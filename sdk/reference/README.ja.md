@@ -1,0 +1,44 @@
+# OSTF SDK 図解APIリファレンス
+
+[![English](../../docs/images/nav/lang-en.svg)](README.md) [![日本語](../../docs/images/nav/lang-ja.svg)](README.ja.md) [![Español](../../docs/images/nav/lang-es.svg)](README.es.md) [![简体中文](../../docs/images/nav/lang-zh.svg)](README.zh.md)
+
+作りたい音楽機能、またはお使いのプログラミング言語からAPIを選べます。各項目で使う場面、得られる結果、呼び出し方を確認できます。全体図では、その操作が扱うOSTFの分野を確認できます。 [OSTFの全体図](../../docs/OVERVIEW.ja.md)
+
+## プログラミング言語別
+
+| 言語 | 収録範囲 |
+|---|---|
+| [TypeScript](../../docs/read/ja/sdk/reference/typescript/README.md) | 公開関数・クラス・型・定数とSQLiteのサブパス。 |
+| [JavaScript](../../docs/read/ja/sdk/reference/javascript/README.md) | ESモジュールとして実行時に利用できる公開名。 |
+| [Python](../../docs/read/ja/sdk/reference/python/README.md) | `ostf_sdk.__all__` の公開名と、公開クラスが宣言するメンバー。 |
+| [C++](../../docs/read/ja/sdk/reference/cpp/README.md) | プレビューの公開ヘッダーと任意のVST3発見草案。 |
+| [Rust](../../docs/read/ja/sdk/reference/rust/README.md) | プレビューのクレートが公開する項目、再エクスポート、固有メソッド。 |
+
+<a id="how-to-use-the-reference"></a>
+
+## 目的からAPIを探す
+
+- [選択区間で鳴っている音を調べる](../../docs/read/ja/sdk/reference/python/score.md#read_core_note_window)
+- [繰り返しで採用されるテイクを調べる](../../docs/read/ja/sdk/reference/python/score.md#read_core_visit_note_window)
+- [持続音を2回の発音と休符に分ける](../../docs/read/ja/sdk/reference/typescript/tools.md#writedraftcorenotesplits)
+- [選択した音だけアクセントを変える](../../docs/read/ja/sdk/reference/javascript/tools.md#writedraftcorenotevelocities)
+- [演奏の表情カーブを読む](../../docs/read/ja/sdk/reference/python/audio.md#sample_expression_source_lane)
+- [表情からベロシティを提案する](../../docs/read/ja/sdk/reference/python/audio.md#interpret_expression_velocity)
+- [テンポ変更をまたぐ2拍を秒で表示する](../../docs/read/ja/sdk/reference/cpp/archive.md#ostfelapsedscoreseconds)
+- [コード区間をタイムラインに表示する](../../docs/read/ja/sdk/reference/cpp/archive.md#ostfharmonyspan)
+- [Liteのコード譜をScoreに展開する](../../docs/read/ja/sdk/reference/python/migrate.md#expand_lite)
+- [PCMに対応するゲインとディレイを掛ける](../../docs/read/ja/sdk/reference/python/audio.md#render_portable_dsp_serial)
+
+<a id="譜面の選択範囲を読む例"></a>
+
+## 選択範囲ではどの音が鳴る？
+
+480 PPQのピアノロールで360 tickから600 tickの手前までを選びます。メロディーは選択より前に始まり、後まで伸びています。結果には元の開始位置と長さが残ります。リズムの最後の音は音高の代わりに打楽器スロット `brush` を持ちます。
+
+![選択範囲に重なる旋律と打楽器](../../docs/images/api/ja/core-note-window.svg)
+
+[TypeScript](../../docs/read/ja/sdk/reference/typescript/score.md#readcorenotewindow) · [JavaScript](../../docs/read/ja/sdk/reference/javascript/score.md#readcorenotewindow) · [Python](../../docs/read/ja/sdk/reference/python/score.md#read_core_note_window) · [2回目だけ伴奏を休ませる例](../../docs/guides/ja/score.md#visit-parts)
+
+`Draft` や `Candidate` は実際の公開名の一部です。受理する版、上限、診断は操作別の契約で確認できます。
+
+[操作別の契約](../../docs/read/ja/sdk/API_REFERENCE.md) · [SDKの導入](../../docs/guides/ja/start.md) · [SDK対応範囲](../../docs/read/ja/docs/SDK_COVERAGE_PLAN.md) · [規格と全フィールド](../../docs/read/ja/docs/SPECIFICATION.md)

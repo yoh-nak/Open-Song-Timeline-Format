@@ -27,7 +27,7 @@ A single-purpose tool checks the input identity, digest, length and frame range,
 ostf-validate --audio-model --auto my-project.ostfp
 ```
 
-[Audio Model · Validator](../../../examples/sdk/ostfp-audio-model.md)
+[Audio Model · Validator](../../read/en/examples/sdk/ostfp-audio-model.md)
 
 Each JSON fragment below uses Audio Model 1.0. In a project, resolve the illustrative IDs to actual objects, analyses and assets.
 
@@ -228,7 +228,7 @@ Keep the melody and try different phrasing or voices without re-entering the lyr
 
 [Listen to three syllables rendered from their Score](workshop.md#voice)
 
-[three-vowels.ostf](../../../examples/sdk/three-vowels.ostf) · [ostfp-audio-model.md](../../../examples/sdk/ostfp-audio-model.md)
+[three-vowels.ostf](../../../examples/sdk/three-vowels.ostf) · [ostfp-audio-model.md](../../read/en/examples/sdk/ostfp-audio-model.md)
 
 ## Try a processor shipped in the SDK
 
@@ -255,6 +255,6 @@ print(result["status"], struct.unpack("<6d", result["output"].copy_bytes()))
 
 ## Further reading
 
-[![API reference](../../images/nav/api-en.svg)](../../../sdk/API_REFERENCE.md) [![Download](../../images/nav/download-en.svg)](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v0.5.0)
+[![API reference](../../images/nav/api-en.svg)](../../read/en/sdk/API_REFERENCE.md) [![Download](../../images/nav/download-en.svg)](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v0.5.0)
 
-[OSTF 6.0.0](../../../spec/6.0/SPECIFICATION.md) · [SDK 0.5.0](../../../sdk/SCOPE.json)
+[OSTF 6.0.0](../../read/en/spec/6.0/SPECIFICATION.md) · [SDK 0.5.0](../../../sdk/SCOPE.json)

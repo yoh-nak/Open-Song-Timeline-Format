@@ -1,0 +1,539 @@
+# JavaScript · Read scores, notes, timing and history
+
+[![English](../../../../../images/nav/lang-en.svg)](score.md) [![日本語](../../../../../images/nav/lang-ja.svg)](../../../../ja/sdk/reference/javascript/score.md) [![Español](../../../../../images/nav/lang-es.svg)](../../../../es/sdk/reference/javascript/score.md) [![简体中文](../../../../../images/nav/lang-zh.svg)](../../../../zh/sdk/reference/javascript/score.md)
+
+Machine-assisted reader translation · consult the original for normative wording · [Source](../../../../../../sdk/reference/javascript/score.md)
+
+
+
+Read scores, notes, timing and history
+
+[Binding index](README.md)
+
+## addCoreSubtitle
+
+[JA](../../../../ja/sdk/reference/javascript/score.md#addcoresubtitle) · [ES](../../../../es/sdk/reference/javascript/score.md#addcoresubtitle) · [ZH](../../../../zh/sdk/reference/javascript/score.md#addcoresubtitle)
+
+**When to use**　Add a subtitle to a score that has none.
+
+**What you get**　Get the bytes of the score or project with the subtitle added.
+
+**Relevant part of OSTF**　[Core](../../../../../OVERVIEW.md#core)
+
+Insert an original-language subtitle when the field is absent.
+
+~~~js
+await addCoreSubtitle(source, expected, subtitle, maxByteLength)
+~~~
+
+**Returns** `Promise<ByteSequence>`
+
+[Declaration](../../../../../../sdk/typescript/src/core.ts#L269) · [Operation contract](../../API_REFERENCE.md#core-and-ostfp-inspection)
+
+## evaluateDraftCoreTimeMap
+
+[JA](../../../../ja/sdk/reference/javascript/score.md#evaluatedraftcoretimemap) · [ES](../../../../es/sdk/reference/javascript/score.md#evaluatedraftcoretimemap) · [ZH](../../../../zh/sdk/reference/javascript/score.md#evaluatedraftcoretimemap)
+
+**When to use**　Convert a position in a draft score or project to another clock.
+
+**What you get**　Evaluate the stored time map. Select the entry point for a standalone score or a package.
+
+**Relevant part of OSTF**　[Core](../../../../../OVERVIEW.md#core)
+
+Evaluate a verified standalone draft Score's non-audio map.
+
+~~~js
+evaluateDraftCoreTimeMap(source, maxByteLength, mapId, input)
+~~~
+
+**Returns** `Readonly<{ mapId: string; fromClockId: string; toClockId: string; coordinate: Readonly<{ numerator: bigint; denominator: bigint; }>; }>`
+
+[Declaration](../../../../../../sdk/typescript/src/native-time-map.ts#L52) · [Operation contract](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L3900)
+
+## evaluateDraftOstfpTimeMap
+
+[JA](../../../../ja/sdk/reference/javascript/score.md#evaluatedraftostfptimemap) · [ES](../../../../es/sdk/reference/javascript/score.md#evaluatedraftostfptimemap) · [ZH](../../../../zh/sdk/reference/javascript/score.md#evaluatedraftostfptimemap)
+
+**When to use**　Convert a position in a draft score or project to another clock.
+
+**What you get**　Evaluate the stored time map. Select the entry point for a standalone score or a package.
+
+**Relevant part of OSTF**　[Core](../../../../../OVERVIEW.md#core) · [OSTFP](../../../../../OVERVIEW.md#project)
+
+Evaluate a map with the package's verified Production ownership context.
+
+~~~js
+await evaluateDraftOstfpTimeMap(source, limits, mapId, input)
+~~~
+
+**Returns** `Promise<Readonly<{ mapId: string; fromClockId: string; toClockId: string; coordinate: Readonly<{ numerator: bigint; denominator: bigint; }>; }>>`
+
+[Declaration](../../../../../../sdk/typescript/src/native-time-map.ts#L57) · [Operation contract](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L3940)
+
+## inspectCore
+
+[JA](../../../../ja/sdk/reference/javascript/score.md#inspectcore) · [ES](../../../../es/sdk/reference/javascript/score.md#inspectcore) · [ZH](../../../../zh/sdk/reference/javascript/score.md#inspectcore)
+
+**When to use**　Display a score's basic information while retaining its original bytes.
+
+**What you get**　Read a supported Core score's title, version, PPQ and unmodified byte sequence.
+
+**Relevant part of OSTF**　[Core](../../../../../OVERVIEW.md#core)
+
+Inspect Core metadata and retain exact bytes. Throws on failure of the bounded checks.
+
+~~~js
+inspectCore(source, maxByteLength)
+~~~
+
+**Returns** `CoreInspection`
+
+[Declaration](../../../../../../sdk/typescript/src/core.ts#L25) · [Operation contract](../../API_REFERENCE.md#core-and-ostfp-inspection) · [Usage example](../../../../../../examples/sdk/preserve_core.mjs#L10)
+
+## inspectCoreMigrationSource
+
+[JA](../../../../ja/sdk/reference/javascript/score.md#inspectcoremigrationsource) · [ES](../../../../es/sdk/reference/javascript/score.md#inspectcoremigrationsource) · [ZH](../../../../zh/sdk/reference/javascript/score.md#inspectcoremigrationsource)
+
+**When to use**　Find blockers before migrating an older score.
+
+**What you get**　Inspect the original, its version, declared assets and migration blockers.
+
+**Relevant part of OSTF**　[Core](../../../../../OVERVIEW.md#core)
+
+Preserve standalone Core bytes and inspect version, resources and supported references.
+
+~~~js
+await inspectCoreMigrationSource(source, maxByteLength)
+~~~
+
+**Returns** `Promise<Readonly<{ original: ByteSequence; identity: Readonly<ArtifactIdentity>; format: "OSTF"; version: string; inventoryStatus: "declared-only" | "core-metadata"; ... 4 more ...; blockers: readonly Readonly<...>[]; }>>`
+
+[Declaration](../../../../../../sdk/typescript/src/validation.ts#L582) · [Operation contract](../../API_REFERENCE.md#candidate-midi-take-group-validation) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L474)
+
+## inspectNativeCoreCandidate
+
+[JA](../../../../ja/sdk/reference/javascript/score.md#inspectnativecorecandidate) · [ES](../../../../es/sdk/reference/javascript/score.md#inspectnativecorecandidate) · [ZH](../../../../zh/sdk/reference/javascript/score.md#inspectnativecorecandidate)
+
+**When to use**　Open a standalone score specifically as Core 6.0.0.
+
+**What you get**　Inspect the header and supported scope, and retrieve the original bytes and basic information.
+
+**Relevant part of OSTF**　[Core](../../../../../OVERVIEW.md#core)
+
+Inspect candidate Core metadata and Song references, retaining exact input bytes.
+
+~~~js
+inspectNativeCoreCandidate(source, maxByteLength)
+~~~
+
+**Returns** `CoreInspection<"6.0.0">`
+
+[Declaration](../../../../../../sdk/typescript/src/validation.ts#L163) · [Operation contract](../../API_REFERENCE.md#standalone-core-migration-and-transaction-receipts) · [Usage example](../../../../../../examples/sdk/check_candidate_score_roundtrip.mjs#L57)
+
+## inspectNativeCoreDraft
+
+[JA](../../../../ja/sdk/reference/javascript/score.md#inspectnativecoredraft) · [ES](../../../../es/sdk/reference/javascript/score.md#inspectnativecoredraft) · [ZH](../../../../zh/sdk/reference/javascript/score.md#inspectnativecoredraft)
+
+**When to use**　Open an early experimental Core document.
+
+**What you get**　Use the reader for the draft identifier to obtain the original bytes and a score overview.
+
+**Relevant part of OSTF**　[Core](../../../../../OVERVIEW.md#core)
+
+Inspect draft Core metadata and Song references, retaining the exact input bytes.
+
+~~~js
+inspectNativeCoreDraft(source, maxByteLength)
+~~~
+
+**Returns** `CoreInspection<"6.0.0-draft.1">`
+
+[Declaration](../../../../../../sdk/typescript/src/validation.ts#L159) · [Operation contract](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L3857)
+
+## previewCoreSubtitleAddition
+
+[JA](../../../../ja/sdk/reference/javascript/score.md#previewcoresubtitleaddition) · [ES](../../../../es/sdk/reference/javascript/score.md#previewcoresubtitleaddition) · [ZH](../../../../zh/sdk/reference/javascript/score.md#previewcoresubtitleaddition)
+
+**When to use**　Preview adding a subtitle to a song that has none.
+
+**What you get**　Get a preview that can be compared with the original identity.
+
+**Relevant part of OSTF**　[Core](../../../../../OVERVIEW.md#core)
+
+Preview insertion of a missing subtitle.
+
+~~~js
+await previewCoreSubtitleAddition(source, subtitle, maxByteLength)
+~~~
+
+**Returns** `Promise<Readonly<CoreSubtitlePresenceEditPreview>>`
+
+[Declaration](../../../../../../sdk/typescript/src/core.ts#L228) · [Operation contract](../../API_REFERENCE.md#core-and-ostfp-inspection)
+
+## previewCoreSubtitleEdit
+
+[JA](../../../../ja/sdk/reference/javascript/score.md#previewcoresubtitleedit) · [ES](../../../../es/sdk/reference/javascript/score.md#previewcoresubtitleedit) · [ZH](../../../../zh/sdk/reference/javascript/score.md#previewcoresubtitleedit)
+
+**When to use**　Preview replacing an existing subtitle.
+
+**What you get**　Compare the original score with the preview of the replacement.
+
+**Relevant part of OSTF**　[Core](../../../../../OVERVIEW.md#core)
+
+Preview replacement of an existing standalone Core subtitle.
+
+~~~js
+await previewCoreSubtitleEdit(source, subtitle, maxByteLength)
+~~~
+
+**Returns** `Promise<Readonly<CoreSubtitleEditPreview>>`
+
+[Declaration](../../../../../../sdk/typescript/src/core.ts#L221) · [Operation contract](../../API_REFERENCE.md#core-and-ostfp-inspection)
+
+## previewCoreSubtitleRemoval
+
+[JA](../../../../ja/sdk/reference/javascript/score.md#previewcoresubtitleremoval) · [ES](../../../../es/sdk/reference/javascript/score.md#previewcoresubtitleremoval) · [ZH](../../../../zh/sdk/reference/javascript/score.md#previewcoresubtitleremoval)
+
+**When to use**　Preview adding or removing the score subtitle.
+
+**What you get**　Compare the field before and after the proposed change.
+
+**Relevant part of OSTF**　[Core](../../../../../OVERVIEW.md#core)
+
+Preview deletion of an existing subtitle.
+
+~~~js
+await previewCoreSubtitleRemoval(source, maxByteLength)
+~~~
+
+**Returns** `Promise<Readonly<CoreSubtitlePresenceEditPreview>>`
+
+[Declaration](../../../../../../sdk/typescript/src/core.ts#L236) · [Operation contract](../../API_REFERENCE.md#core-and-ostfp-inspection)
+
+## previewCoreTitleEdit
+
+[JA](../../../../ja/sdk/reference/javascript/score.md#previewcoretitleedit) · [ES](../../../../es/sdk/reference/javascript/score.md#previewcoretitleedit) · [ZH](../../../../zh/sdk/reference/javascript/score.md#previewcoretitleedit)
+
+**When to use**　Preview a title change before committing the edit.
+
+**What you get**　Compare the before and after identities. For a package, also check the impact on related documents.
+
+**Relevant part of OSTF**　[Core](../../../../../OVERVIEW.md#core)
+
+Preview the exact standalone Core bytes that a title edit would produce.
+
+~~~js
+await previewCoreTitleEdit(source, title, maxByteLength)
+~~~
+
+**Returns** `Promise<Readonly<CoreTitleEditPreview>>`
+
+[Declaration](../../../../../../sdk/typescript/src/core.ts#L157) · [Operation contract](../../API_REFERENCE.md#core-and-ostfp-inspection)
+
+## readCoreNoteWindow
+
+[JA](../../../../ja/sdk/reference/javascript/score.md#readcorenotewindow) · [ES](../../../../es/sdk/reference/javascript/score.md#readcorenotewindow) · [ZH](../../../../zh/sdk/reference/javascript/score.md#readcorenotewindow)
+
+**When to use**　Draw the notes sounding in a piano-roll selection from a saved take.
+
+**What you get**　Read each overlapping note's track, clip, pitch or drum slot and original start and end ticks, including notes that began before the selection.
+
+**Relevant part of OSTF**　[Core](../../../../../OVERVIEW.md#core)
+
+![Meloody and percussion in the selection range of piano roll](../../../../../images/workshop/core-note-window.svg)
+
+The shaded area selects ticks 360–600. For a note that starts before tick 360 and continues into the selection, you still receive its original start and duration.
+
+Read eligible saved Score notes on the source clock, in track/clip/note order.
+
+~~~js
+readCoreNoteWindow(source, startTick, endTick, maxInputBytes, maxChecks, trackId, clipId)
+~~~
+
+**Returns** `CoreWindowNote[]`
+
+[Declaration](../../../../../../sdk/typescript/src/validation.ts#L1585) · [Operation contract](../../API_REFERENCE.md#read-a-core-note-window) · [Usage example](../../../../../../examples/sdk/core-note-window/read.mjs#L4)
+
+## readCoreVisitNoteWindow
+
+[JA](../../../../ja/sdk/reference/javascript/score.md#readcorevisitnotewindow) · [ES](../../../../es/sdk/reference/javascript/score.md#readcorevisitnotewindow) · [ZH](../../../../zh/sdk/reference/javascript/score.md#readcorevisitnotewindow)
+
+**When to use**　Show the chosen take's notes on the second pass through a bar.
+
+**What you get**　For overlapping notes, read the Visit ID, source position, pitch or drum slot and playback start/end ticks after per-track fixed or silent Parts and cuts.
+
+**Relevant part of OSTF**　[Core](../../../../../OVERVIEW.md#core)
+
+![Two games are used in take and pronunciation areas.](../../../../../../sdk/reference/music/visit-notes.svg)
+
+At the same written position the first pass plays MIDI pitch 67 and the second plays 60 from a different take. The horizontal axis shows playback order. The second note ends at the Visit boundary.
+
+Find gates overlapping a half-open performance window for fixed tracks in a resolved finite plan.
+
+~~~js
+readCoreVisitNoteWindow(source, planId, startTick, endTick, maxInputBytes, maxChecks)
+~~~
+
+**Returns** `CoreVisitNote[]`
+
+[Declaration](../../../../../../sdk/typescript/src/validation.ts#L1679) · [Operation contract](../../API_REFERENCE.md#read-a-finite-visit-note-window) · [Usage example](../../../../../../examples/sdk/visit-note-window/read.mjs#L5)
+
+## removeCoreSubtitle
+
+[JA](../../../../ja/sdk/reference/javascript/score.md#removecoresubtitle) · [ES](../../../../es/sdk/reference/javascript/score.md#removecoresubtitle) · [ZH](../../../../zh/sdk/reference/javascript/score.md#removecoresubtitle)
+
+**When to use**　Remove a saved subtitle.
+
+**What you get**　Get output with the subtitle field removed.
+
+**Relevant part of OSTF**　[Core](../../../../../OVERVIEW.md#core)
+
+Delete an existing original-language subtitle.
+
+~~~js
+await removeCoreSubtitle(source, expected, maxByteLength)
+~~~
+
+**Returns** `Promise<ByteSequence>`
+
+[Declaration](../../../../../../sdk/typescript/src/core.ts#L276) · [Operation contract](../../API_REFERENCE.md#core-and-ostfp-inspection)
+
+## replaceCandidateCoreTitle
+
+[JA](../../../../ja/sdk/reference/javascript/score.md#replacecandidatecoretitle) · [ES](../../../../es/sdk/reference/javascript/score.md#replacecandidatecoretitle) · [ZH](../../../../zh/sdk/reference/javascript/score.md#replacecandidatecoretitle)
+
+**When to use**　Change the song title stored in a score.
+
+**What you get**　Get the updated score in a supported format. An OSTFP package has a separate title.
+
+**Relevant part of OSTF**　[Core](../../../../../OVERVIEW.md#core)
+
+Produce a candidate Core revision with only the /song/title token changed.
+
+~~~js
+await replaceCandidateCoreTitle(source, expected, title, maxByteLength)
+~~~
+
+**Returns** `Promise<ByteSequence>`
+
+[Declaration](../../../../../../sdk/typescript/src/core.ts#L193) · [Operation contract](../../API_REFERENCE.md#extract-baseline-companions-for-migration-review)
+
+## replaceCoreSubtitle
+
+[JA](../../../../ja/sdk/reference/javascript/score.md#replacecoresubtitle) · [ES](../../../../es/sdk/reference/javascript/score.md#replacecoresubtitle) · [ZH](../../../../zh/sdk/reference/javascript/score.md#replacecoresubtitle)
+
+**When to use**　Correct the wording of an existing subtitle.
+
+**What you get**　Get output containing the replacement subtitle.
+
+**Relevant part of OSTF**　[Core](../../../../../OVERVIEW.md#core)
+
+Replace an existing original-language subtitle in standalone Core.
+
+~~~js
+await replaceCoreSubtitle(source, expected, subtitle, maxByteLength)
+~~~
+
+**Returns** `Promise<ByteSequence>`
+
+[Declaration](../../../../../../sdk/typescript/src/core.ts#L262) · [Operation contract](../../API_REFERENCE.md#core-and-ostfp-inspection)
+
+## replaceCoreTitle
+
+[JA](../../../../ja/sdk/reference/javascript/score.md#replacecoretitle) · [ES](../../../../es/sdk/reference/javascript/score.md#replacecoretitle) · [ZH](../../../../zh/sdk/reference/javascript/score.md#replacecoretitle)
+
+**When to use**　Change the song title stored in a score.
+
+**What you get**　Get the updated score in a supported format. An OSTFP package has a separate title.
+
+**Relevant part of OSTF**　[Core](../../../../../OVERVIEW.md#core)
+
+Produce a standalone Core revision with only the /song/title token changed.
+
+~~~js
+await replaceCoreTitle(source, expected, title, maxByteLength)
+~~~
+
+**Returns** `Promise<ByteSequence>`
+
+[Declaration](../../../../../../sdk/typescript/src/core.ts#L186) · [Operation contract](../../API_REFERENCE.md#core-and-ostfp-inspection)
+
+## setCandidateCoreSubtitle
+
+[JA](../../../../ja/sdk/reference/javascript/score.md#setcandidatecoresubtitle) · [ES](../../../../es/sdk/reference/javascript/score.md#setcandidatecoresubtitle) · [ZH](../../../../zh/sdk/reference/javascript/score.md#setcandidatecoresubtitle)
+
+**When to use**　Set a subtitle in a standalone 6.0 score or supported package.
+
+**What you get**　Receive the edited output separately from the original input.
+
+**Relevant part of OSTF**　[Core](../../../../../OVERVIEW.md#core)
+
+Set the subtitle of a standalone candidate Core, or remove it with null.
+
+~~~js
+await setCandidateCoreSubtitle(source, expected, subtitle, maxByteLength)
+~~~
+
+**Returns** `Promise<ByteSequence>`
+
+[Declaration](../../../../../../sdk/typescript/src/core.ts#L200) · [Operation contract](../../API_REFERENCE.md#extract-baseline-companions-for-migration-review)
+
+## validateCandidateCoreTakeGroups
+
+[JA](../../../../ja/sdk/reference/javascript/score.md#validatecandidatecoretakegroups) · [ES](../../../../es/sdk/reference/javascript/score.md#validatecandidatecoretakegroups) · [ZH](../../../../zh/sdk/reference/javascript/score.md#validatecandidatecoretakegroups)
+
+**When to use**　Check takes and the saved comp before switching takes.
+
+**What you get**　Inspect take references, ranges and selections. Choose the function for the document version and use diagnostics to find errors.
+
+**Relevant part of OSTF**　[Core](../../../../../OVERVIEW.md#core)
+
+Validate inherited Take Group and Clip Choice semantics in a candidate Core Score.
+
+~~~js
+validateCandidateCoreTakeGroups(source, maxByteLength, maxChecks)
+~~~
+
+**Returns** `Readonly<{ scope: "core-take-group-identities"; core: CoreInspection<"6.0.0">; diagnostics: readonly CoreTakeGroupDiagnostic[]; }>`
+
+[Declaration](../../../../../../sdk/typescript/src/validation.ts#L1366) · [Operation contract](../../API_REFERENCE.md#candidate-midi-take-group-validation) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L109)
+
+## validateCoreInterchange
+
+[JA](../../../../ja/sdk/reference/javascript/score.md#validatecoreinterchange) · [ES](../../../../es/sdk/reference/javascript/score.md#validatecoreinterchange) · [ZH](../../../../zh/sdk/reference/javascript/score.md#validatecoreinterchange)
+
+**When to use**　Inspect external source material and its targets in a score.
+
+**What you get**　Check original references, digests and targets to identify required resources and deferred targets.
+
+**Relevant part of OSTF**　[Core](../../../../../OVERVIEW.md#core)
+
+Validate Interchange references and declared digests without opening source URIs.
+
+~~~js
+validateCoreInterchange(source, maxByteLength)
+~~~
+
+**Returns** `Readonly<{ core: CoreInspection<"5.4.0">; requiredResourceIds: readonly string[]; deferredTargets: readonly string[]; }>`
+
+[Declaration](../../../../../../sdk/typescript/src/validation.ts#L10) · [Operation contract](../../API_REFERENCE.md#interchange元資料の参照) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L923)
+
+## validateCoreResourceStructure
+
+[JA](../../../../ja/sdk/reference/javascript/score.md#validatecoreresourcestructure) · [ES](../../../../es/sdk/reference/javascript/score.md#validatecoreresourcestructure) · [ZH](../../../../zh/sdk/reference/javascript/score.md#validatecoreresourcestructure)
+
+**When to use**　Show where resource declarations in a standalone score are invalid.
+
+**What you get**　Inspect the resource entries and locate structural issues using their diagnostics.
+
+**Relevant part of OSTF**　[Core](../../../../../OVERVIEW.md#core)
+
+Report structural findings for the pinned Core 5.4 resource rows.
+
+~~~js
+validateCoreResourceStructure(source, maxByteLength)
+~~~
+
+**Returns** `Readonly<{ scope: "core-resource-structure"; core: CoreInspection<"5.4.0">; diagnostics: readonly Readonly<{ pointer: string; keyword: string; }>[]; }>`
+
+[Declaration](../../../../../../sdk/typescript/src/validation.ts#L195) · [Operation contract](../../API_REFERENCE.md#core-54-資源行の構造診断) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L822)
+
+## validateCoreSongReferences
+
+[JA](../../../../ja/sdk/reference/javascript/score.md#validatecoresongreferences) · [ES](../../../../es/sdk/reference/javascript/score.md#validatecoresongreferences) · [ZH](../../../../zh/sdk/reference/javascript/score.md#validatecoresongreferences)
+
+**When to use**　Check the melody track or lyrics document referenced by a song.
+
+**What you get**　See whether the inspected Song references resolve.
+
+**Relevant part of OSTF**　[Core](../../../../../OVERVIEW.md#core)
+
+Validate Core song-to-melody and song-to-lyric-document references.
+
+~~~js
+validateCoreSongReferences(source, maxByteLength)
+~~~
+
+**Returns** `Readonly<{ scope: "core-song-references"; core: CoreInspection<"5.4.0">; }>`
+
+[Declaration](../../../../../../sdk/typescript/src/validation.ts#L47) · [Operation contract](../../API_REFERENCE.md#manifest-and-member-inspection-scoped-validation-and-projection) · [Usage example](../../../../../../examples/sdk/inspect_ostfp.mjs#L16)
+
+## validateCoreSpecialTrackReferences
+
+[JA](../../../../ja/sdk/reference/javascript/score.md#validatecorespecialtrackreferences) · [ES](../../../../es/sdk/reference/javascript/score.md#validatecorespecialtrackreferences) · [ZH](../../../../zh/sdk/reference/javascript/score.md#validatecorespecialtrackreferences)
+
+**When to use**　Check a specialized track's references before opening it.
+
+**What you get**　Determine whether its voice, document or other targets resolve.
+
+**Relevant part of OSTF**　[Core](../../../../../OVERVIEW.md#core)
+
+Validate the local targets of Special Tracks declarations in a baseline Core.
+
+~~~js
+validateCoreSpecialTrackReferences(source, maxByteLength)
+~~~
+
+**Returns** `Readonly<{ scope: "core-special-track-references"; core: CoreInspection<"5.4.0">; }>`
+
+[Declaration](../../../../../../sdk/typescript/src/validation.ts#L69) · [Operation contract](../../API_REFERENCE.md#manifest-and-member-inspection-scoped-validation-and-projection) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L2083)
+
+## validateCoreTakeGroups
+
+[JA](../../../../ja/sdk/reference/javascript/score.md#validatecoretakegroups) · [ES](../../../../es/sdk/reference/javascript/score.md#validatecoretakegroups) · [ZH](../../../../zh/sdk/reference/javascript/score.md#validatecoretakegroups)
+
+**When to use**　Check takes and the saved comp before switching takes.
+
+**What you get**　Inspect take references, ranges and selections. Choose the function for the document version and use diagnostics to find errors.
+
+**Relevant part of OSTF**　[Core](../../../../../OVERVIEW.md#core)
+
+Validate group IDs, owner references, local Comp IDs and saved selections in an OSTF 5.4 Score.
+
+~~~js
+validateCoreTakeGroups(source, maxByteLength, maxChecks)
+~~~
+
+**Returns** `Readonly<{ scope: "core-take-group-identities"; core: CoreInspection<"5.4.0">; diagnostics: readonly CoreTakeGroupDiagnostic[]; }>`
+
+[Declaration](../../../../../../sdk/typescript/src/validation.ts#L1360) · [Operation contract](../../API_REFERENCE.md#manifest-and-member-inspection-scoped-validation-and-projection)
+
+## validateCoreVocalReferences
+
+[JA](../../../../ja/sdk/reference/javascript/score.md#validatecorevocalreferences) · [ES](../../../../es/sdk/reference/javascript/score.md#validatecorevocalreferences) · [ZH](../../../../zh/sdk/reference/javascript/score.md#validatecorevocalreferences)
+
+**When to use**　Check lyrics, voices and notes before handing data to a singing application.
+
+**What you get**　See whether the inspected vocal references match their targets in the score.
+
+**Relevant part of OSTF**　[Core](../../../../../OVERVIEW.md#core)
+
+Validate Core lyric and voice references independently of Special Tracks.
+
+~~~js
+validateCoreVocalReferences(source, maxByteLength)
+~~~
+
+**Returns** `Readonly<{ scope: "core-vocal-references"; core: CoreInspection<"6.0.0" | "5.4.0" | "6.0.0-draft.1">; documentIds: readonly string[]; voiceIds: readonly string[]; }>`
+
+[Declaration](../../../../../../sdk/typescript/src/validation.ts#L55) · [Operation contract](../../API_REFERENCE.md#manifest-and-member-inspection-scoped-validation-and-projection) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L2061)
+
+## validateNativeOstfpHistory
+
+[JA](../../../../ja/sdk/reference/javascript/score.md#validatenativeostfphistory) · [ES](../../../../es/sdk/reference/javascript/score.md#validatenativeostfphistory) · [ZH](../../../../zh/sdk/reference/javascript/score.md#validatenativeostfphistory)
+
+**When to use**　Inspect the edit history stored in a package.
+
+**What you get**　Trace each history entry to its saved target to find inconsistencies.
+
+**Relevant part of OSTF**　[OSTFP](../../../../../OVERVIEW.md#project)
+
+Validate native history fields against bounded ZIP members and previously resolved active paths.
+
+~~~js
+await validateNativeOstfpHistory(manifest, members, activePaths)
+~~~
+
+**Returns** `Promise<Readonly<{ entries: readonly Readonly<{ id: string; path: string; kind: string; formatVersion: string; sha256: string; byteLength: number; }>[]; sourceHistoryId: string | null; }>>`
+
+[Declaration](../../../../../../sdk/typescript/src/native-history.ts#L20) · [Operation contract](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L3991)

@@ -1,5 +1,7 @@
 # Open Song Timeline Format SDK for TypeScript and JavaScript
 
+[![English](../../docs/images/nav/lang-en.svg)](../../docs/read/en/sdk/typescript/README.md) [![日本語](../../docs/images/nav/lang-ja.svg)](../../docs/read/ja/sdk/typescript/README.md) [![Español](../../docs/images/nav/lang-es.svg)](../../docs/read/es/sdk/typescript/README.md) [![简体中文](../../docs/images/nav/lang-zh.svg)](../../docs/read/zh/sdk/typescript/README.md)
+
 [Illustrated language reference](https://github.com/yoh-nak/Open-Song-Timeline-Format/blob/sdk-v0.5.0/sdk/reference/typescript/README.md)
 
 The Node.js SDK **0.5.0** is available as an npm tarball on GitHub Releases. It reads Core Scores and OSTFP packages, retains original bytes, and provides scoped editing, validation and conversion. A host can query the running SDK for its supported Lite, Expression, Portable DSP and Reproducibility operations. [Download SDK 0.5.0](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v0.5.0) · [Specification and SDK scope](https://github.com/yoh-nak/Open-Song-Timeline-Format/tree/sdk-v0.5.0)

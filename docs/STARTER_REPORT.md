@@ -1,5 +1,7 @@
 # OSTF 6 Codex開始セット — 作成報告
 
+[![English](images/nav/lang-en.svg)](read/en/docs/STARTER_REPORT.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/STARTER_REPORT.md) [![Español](images/nav/lang-es.svg)](read/es/docs/STARTER_REPORT.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/STARTER_REPORT.md)
+
 **Starter 0.1.0 · 2026-11-26 · 開発開始用**
 
 ## 完成した範囲

@@ -1,5 +1,7 @@
 # Python · Check capabilities and reproducibility
 
+[![English](../../../docs/images/nav/lang-en.svg)](../../../docs/read/en/sdk/reference/python/evidence.md) [![日本語](../../../docs/images/nav/lang-ja.svg)](../../../docs/read/ja/sdk/reference/python/evidence.md) [![Español](../../../docs/images/nav/lang-es.svg)](../../../docs/read/es/sdk/reference/python/evidence.md) [![简体中文](../../../docs/images/nav/lang-zh.svg)](../../../docs/read/zh/sdk/reference/python/evidence.md)
+
 対応能力・根拠・再現性を確かめる。
 
 [言語別索引 / Index](README.md)

@@ -1,0 +1,2370 @@
+# TypeScript · Open packages and resolve resources
+
+[![English](../../../../../images/nav/lang-en.svg)](archive.md) [![日本語](../../../../../images/nav/lang-ja.svg)](../../../../ja/sdk/reference/typescript/archive.md) [![Español](../../../../../images/nav/lang-es.svg)](../../../../es/sdk/reference/typescript/archive.md) [![简体中文](../../../../../images/nav/lang-zh.svg)](../../../../zh/sdk/reference/typescript/archive.md)
+
+Machine-assisted reader translation · consult the original for normative wording · [Source](../../../../../../sdk/reference/typescript/archive.md)
+
+
+
+Open packages and resolve resources
+
+[Binding index](README.md)
+
+## addCandidateProductionHostExtension
+
+[JA](../../../../ja/sdk/reference/typescript/archive.md#addcandidateproductionhostextension) · [ES](../../../../es/sdk/reference/typescript/archive.md#addcandidateproductionhostextension) · [ZH](../../../../zh/sdk/reference/typescript/archive.md#addcandidateproductionhostextension)
+
+**When to use**　Save new host-extension settings in an existing production session.
+
+**What you get**　Get a package with the extension added to a supported Production document.
+
+**Relevant part of OSTF**　[OSTFP](../../../../../OVERVIEW.md#project) · [Production](../../../../../OVERVIEW.md#production)
+
+Append a new host extension to an existing candidate Production member.
+
+~~~typescript
+addCandidateProductionHostExtension(source: Uint8Array, expected: Readonly<ArtifactIdentity>, limits: OstfpLimits, namespace: string, version: string, payload: Uint8Array): Promise<ByteSequence>
+~~~
+
+**Call** `await addCandidateProductionHostExtension(source, expected, limits, namespace, version, payload)`
+
+**Returns** `Promise<ByteSequence>`
+
+[Declaration](../../../../../../sdk/typescript/src/package.ts#L5555) · [Operation contract](../../API_REFERENCE.md#note-split-editing) · [Usage example](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L1570)
+
+## addOstfpScoreSubtitle
+
+[JA](../../../../ja/sdk/reference/typescript/archive.md#addostfpscoresubtitle) · [ES](../../../../es/sdk/reference/typescript/archive.md#addostfpscoresubtitle) · [ZH](../../../../zh/sdk/reference/typescript/archive.md#addostfpscoresubtitle)
+
+**When to use**　Add a subtitle to a score that has none.
+
+**What you get**　Get the bytes of the score or project with the subtitle added.
+
+**Relevant part of OSTF**　[Core](../../../../../OVERVIEW.md#core) · [OSTFP](../../../../../OVERVIEW.md#project)
+
+Add a missing Score subtitle and rebind supported OSTFP companions.
+
+~~~typescript
+addOstfpScoreSubtitle(source: Uint8Array, expected: Readonly<ArtifactIdentity>, subtitle: string, limits: OstfpLimits): Promise<ByteSequence>
+~~~
+
+**Call** `await addOstfpScoreSubtitle(source, expected, subtitle, limits)`
+
+**Returns** `Promise<ByteSequence>`
+
+[Declaration](../../../../../../sdk/typescript/src/package.ts#L5110) · [Operation contract](../../API_REFERENCE.md#core-and-ostfp-inspection)
+
+## appendCandidateHistorySnapshotAndReissueEvidence
+
+[JA](../../../../ja/sdk/reference/typescript/archive.md#appendcandidatehistorysnapshotandreissueevidence) · [ES](../../../../es/sdk/reference/typescript/archive.md#appendcandidatehistorysnapshotandreissueevidence) · [ZH](../../../../zh/sdk/reference/typescript/archive.md#appendcandidatehistorysnapshotandreissueevidence)
+
+**When to use**　Keep a checkpoint to restore the current project.
+
+**What you get**　Store the input ZIP as named history. Operations that reissue evidence update the corresponding materials as well.
+
+**Relevant part of OSTF**　[OSTFP](../../../../../OVERVIEW.md#project)
+
+Append a candidate checkpoint and explicitly reissue the affected evidence.
+
+~~~typescript
+appendCandidateHistorySnapshotAndReissueEvidence(source: Uint8Array, limits: OstfpLimits, historyId: string, path: string, newIds: Readonly<Partial<Record<PackageEvidenceRole, string>>>, maxDocumentBytes: number): Promise<Readonly<{ historyId: string; original: ByteSequence; output: ByteSequence; reissued: readonly Readonly<{ role: PackageEvidenceRole; path: string; oldId: string; id: string; identity: Readonly<...>; original: ByteSequence; }>[]; rebound: readonly string[]; renderHistoryId: string | null; }>>
+~~~
+
+**Call** `await appendCandidateHistorySnapshotAndReissueEvidence(source, limits, historyId, path, newIds, maxDocumentBytes)`
+
+**Returns** `Promise<Readonly<{ historyId: string; original: ByteSequence; output: ByteSequence; reissued: readonly Readonly<{ role: PackageEvidenceRole; path: string; oldId: string; id: string; identity: Readonly<...>; original: ByteSequence; }>[]; rebound: readonly string[]; renderHistoryId: string | null; }>>`
+
+[Declaration](../../../../../../sdk/typescript/src/package.ts#L3133) · [Operation contract](../../API_REFERENCE.md#candidate-ostfp-history-snapshot)
+
+## attachDraftPackageEvidence
+
+[JA](../../../../ja/sdk/reference/typescript/archive.md#attachdraftpackageevidence) · [ES](../../../../es/sdk/reference/typescript/archive.md#attachdraftpackageevidence) · [ZH](../../../../zh/sdk/reference/typescript/archive.md#attachdraftpackageevidence)
+
+**When to use**　Attach evidence to the project and identify what it describes.
+
+**What you get**　Bind evidence to the source and specify its role when adding it to the package.
+
+**Relevant part of OSTF**　[Profiles & evidence](../../../../../OVERVIEW.md#assurance) · [OSTFP](../../../../../OVERVIEW.md#project)
+
+Author and attach an active draft evidence document without binding its own ZIP identity.
+
+~~~typescript
+attachDraftPackageEvidence(source: Uint8Array, limits: OstfpLimits, role: PackageEvidenceRole, id: string, path: string, maxDocumentBytes: number): Promise<ByteSequence>
+~~~
+
+**Call** `await attachDraftPackageEvidence(source, limits, role, id, path, maxDocumentBytes)`
+
+**Returns** `Promise<ByteSequence>`
+
+[Declaration](../../../../../../sdk/typescript/src/package.ts#L3088) · [Operation contract](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L3243)
+
+## AudioModelPlaybackError
+
+[JA](../../../../ja/sdk/reference/typescript/archive.md#audiomodelplaybackerror) · [ES](../../../../es/sdk/reference/typescript/archive.md#audiomodelplaybackerror) · [ZH](../../../../zh/sdk/reference/typescript/archive.md#audiomodelplaybackerror)
+
+**When to use**　Check a saved Audio Model and its render references before replaying nondestructive edits.
+
+**What you get**　Find the inspected scope, diagnostic locations and deferred renders. Inspection does not generate a waveform.
+
+**Relevant part of OSTF**　[Production](../../../../../OVERVIEW.md#production)
+
+~~~typescript
+AudioModelPlaybackError
+~~~
+
+**Public members**
+
+- `constructor(readonly reason: "selection-conflict" | "unresolved-plan" | "participant-mute-automation", readonly renderId: string, readonly editPlanId: string, readonly sourceTick: number, readonly interval?: Readonly<{ planId: string; visitId: string; startTick: number; endTick: number }>): AudioModelPlaybackError`
+
+[Declaration](../../../../../../sdk/typescript/src/package.ts#L4872) · [Operation contract](../../API_REFERENCE.md#saved-audio-model-selection-across-a-finite-visit)
+
+## DraftAudioModelDeferredRender
+
+[JA](../../../../ja/sdk/reference/typescript/archive.md#draftaudiomodeldeferredrender) · [ES](../../../../es/sdk/reference/typescript/archive.md#draftaudiomodeldeferredrender) · [ZH](../../../../zh/sdk/reference/typescript/archive.md#draftaudiomodeldeferredrender)
+
+**When to use**　Check a saved Audio Model and its render references before replaying nondestructive edits.
+
+**What you get**　Find the inspected scope, diagnostic locations and deferred renders. Inspection does not generate a waveform.
+
+**Relevant part of OSTF**　[Production](../../../../../OVERVIEW.md#production)
+
+~~~typescript
+DraftAudioModelDeferredRender
+~~~
+
+**Public members**
+
+- `renderId: string`
+- `documentPath: string`
+- `pointer: string`
+- `blockedBy: DraftAudioModelDiagnostic`
+
+**Used by** [validateCandidateAudioModel](archive.md#validatecandidateaudiomodel) · [validateDraftAudioModel](archive.md#validatedraftaudiomodel) · [validateOstfpAudioModel](archive.md#validateostfpaudiomodel)
+
+[Declaration](../../../../../../sdk/typescript/src/package.ts#L3026)
+
+## DraftAudioModelDiagnostic
+
+[JA](../../../../ja/sdk/reference/typescript/archive.md#draftaudiomodeldiagnostic) · [ES](../../../../es/sdk/reference/typescript/archive.md#draftaudiomodeldiagnostic) · [ZH](../../../../zh/sdk/reference/typescript/archive.md#draftaudiomodeldiagnostic)
+
+**When to use**　Check a saved Audio Model and its render references before replaying nondestructive edits.
+
+**What you get**　Find the inspected scope, diagnostic locations and deferred renders. Inspection does not generate a waveform.
+
+**Relevant part of OSTF**　[Production](../../../../../OVERVIEW.md#production)
+
+~~~typescript
+DraftAudioModelDiagnostic
+~~~
+
+**Public members**
+
+- `documentPath: string`
+- `pointer: string`
+
+**Used by** [validateCandidateAudioModel](archive.md#validatecandidateaudiomodel) · [validateDraftAudioModel](archive.md#validatedraftaudiomodel) · [validateOstfpAudioModel](archive.md#validateostfpaudiomodel)
+
+[Declaration](../../../../../../sdk/typescript/src/package.ts#L3021)
+
+## DraftScoreMetadataEditOptions
+
+[JA](../../../../ja/sdk/reference/typescript/archive.md#draftscoremetadataeditoptions) · [ES](../../../../es/sdk/reference/typescript/archive.md#draftscoremetadataeditoptions) · [ZH](../../../../zh/sdk/reference/typescript/archive.md#draftscoremetadataeditoptions)
+
+**When to use**　Change a draft score title or subtitle and keep dependent documents consistent.
+
+**What you get**　Apply supported metadata edits and reissue evidence. Edit options govern associated renders.
+
+**Relevant part of OSTF**　[Core](../../../../../OVERVIEW.md#core) · [OSTFP](../../../../../OVERVIEW.md#project) · [Profiles & evidence](../../../../../OVERVIEW.md#assurance)
+
+~~~typescript
+DraftScoreMetadataEditOptions
+~~~
+
+**Public members**
+
+- `reissueAudioRenders?: boolean`
+
+**Used by** [replaceDraftScoreTitleAndReissueEvidence](archive.md#replacedraftscoretitleandreissueevidence) · [setDraftScoreSubtitleAndReissueEvidence](archive.md#setdraftscoresubtitleandreissueevidence)
+
+[Declaration](../../../../../../sdk/typescript/src/package.ts#L3163)
+
+## extractOstfpInterchangeOriginal
+
+[JA](../../../../ja/sdk/reference/typescript/archive.md#extractostfpinterchangeoriginal) · [ES](../../../../es/sdk/reference/typescript/archive.md#extractostfpinterchangeoriginal) · [ZH](../../../../zh/sdk/reference/typescript/archive.md#extractostfpinterchangeoriginal)
+
+**When to use**　Recover the original external file retained during import.
+
+**What you get**　Get the bytes and identity of the selected source in its original media format.
+
+**Relevant part of OSTF**　[OSTFP](../../../../../OVERVIEW.md#project)
+
+Extract one explicitly retained Interchange original without transforming its bytes.
+
+~~~typescript
+extractOstfpInterchangeOriginal(source: Uint8Array, limits: OstfpLimits, sourceId: string): Promise<Readonly<{ sourceId: string; resourceId: string; mediaType: string; output: ByteSequence; identity: Readonly<ArtifactIdentity>; }>>
+~~~
+
+**Call** `await extractOstfpInterchangeOriginal(source, limits, sourceId)`
+
+**Returns** `Promise<Readonly<{ sourceId: string; resourceId: string; mediaType: string; output: ByteSequence; identity: Readonly<ArtifactIdentity>; }>>`
+
+[Declaration](../../../../../../sdk/typescript/src/package.ts#L2820) · [Operation contract](../../API_REFERENCE.md#ostfp-interchange原本の抽出) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L937)
+
+## inspectCandidateAudioCompSelection
+
+[JA](../../../../ja/sdk/reference/typescript/archive.md#inspectcandidateaudiocompselection) · [ES](../../../../es/sdk/reference/typescript/archive.md#inspectcandidateaudiocompselection) · [ZH](../../../../zh/sdk/reference/typescript/archive.md#inspectcandidateaudiocompselection)
+
+**When to use**　Identify renders affected by choosing another vocal take.
+
+**What you get**　Find the saved comp ID and the render references to review.
+
+**Relevant part of OSTF**　[Production](../../../../../OVERVIEW.md#production)
+
+Inspect saved Render references before changing the default Audio Comp selection.
+
+~~~typescript
+inspectCandidateAudioCompSelection(source: Uint8Array, limits: OstfpLimits, groupId: string, compId: string | null): Promise<Readonly<{ archiveIdentity: Readonly<ArtifactIdentity>; documentPath: string; existingCompId: string | null; requiresReview: boolean; renderReferences: readonly { ...; }[]; }>>
+~~~
+
+**Call** `await inspectCandidateAudioCompSelection(source, limits, groupId, compId)`
+
+**Returns** `Promise<Readonly<{ archiveIdentity: Readonly<ArtifactIdentity>; documentPath: string; existingCompId: string | null; requiresReview: boolean; renderReferences: readonly { ...; }[]; }>>`
+
+[Declaration](../../../../../../sdk/typescript/src/package.ts#L5455) · [Operation contract](../../API_REFERENCE.md#保存済みaudio-compの選択) · [Usage example](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L1077)
+
+## inspectEditionOstfp
+
+[JA](../../../../ja/sdk/reference/typescript/archive.md#inspecteditionostfp) · [ES](../../../../es/sdk/reference/typescript/archive.md#inspecteditionostfp) · [ZH](../../../../zh/sdk/reference/typescript/archive.md#inspecteditionostfp)
+
+**When to use**　Open a released 6.0 project with its associated documents.
+
+**What you get**　Access the project after checking Manifest 2.0.0 and its bindings to supported documents.
+
+**Relevant part of OSTF**　[OSTFP](../../../../../OVERVIEW.md#project)
+
+Open an edition package for read-only inspection, including all supported companion forms.
+
+~~~typescript
+inspectEditionOstfp(source: Uint8Array, limits: OstfpLimits): Promise<OstfpInspection<"6.0.0">>
+~~~
+
+**Call** `await inspectEditionOstfp(source, limits)`
+
+**Returns** `Promise<OstfpInspection<"6.0.0">>`
+
+[Declaration](../../../../../../sdk/typescript/src/package.ts#L3016) · [Operation contract](../../API_REFERENCE.md#inspect-the-active-generation-snapshot)
+
+## inspectNativeOstfpCandidate
+
+[JA](../../../../ja/sdk/reference/typescript/archive.md#inspectnativeostfpcandidate) · [ES](../../../../es/sdk/reference/typescript/archive.md#inspectnativeostfpcandidate) · [ZH](../../../../zh/sdk/reference/typescript/archive.md#inspectnativeostfpcandidate)
+
+**When to use**　Open a project written in a specific candidate or early draft version.
+
+**What you get**　Inspect supported content and access the original package and embedded documents.
+
+**Relevant part of OSTF**　[OSTFP](../../../../../OVERVIEW.md#project)
+
+Open the M5 candidate package within the scoped companion contract.
+
+~~~typescript
+inspectNativeOstfpCandidate(source: Uint8Array, limits: OstfpLimits): Promise<OstfpInspection<"6.0.0">>
+~~~
+
+**Call** `await inspectNativeOstfpCandidate(source, limits)`
+
+**Returns** `Promise<OstfpInspection<"6.0.0">>`
+
+[Declaration](../../../../../../sdk/typescript/src/package.ts#L3010) · [Operation contract](../../API_REFERENCE.md#extract-baseline-companions-for-migration-review) · [Usage example](../../../../../../examples/sdk/check_candidate_score_roundtrip.mjs#L69)
+
+## inspectNativeOstfpDraft
+
+[JA](../../../../ja/sdk/reference/typescript/archive.md#inspectnativeostfpdraft) · [ES](../../../../es/sdk/reference/typescript/archive.md#inspectnativeostfpdraft) · [ZH](../../../../zh/sdk/reference/typescript/archive.md#inspectnativeostfpdraft)
+
+**When to use**　Open a project written in a specific candidate or early draft version.
+
+**What you get**　Inspect supported content and access the original package and embedded documents.
+
+**Relevant part of OSTF**　[OSTFP](../../../../../OVERVIEW.md#project)
+
+Open a draft-1 package and retain the exact outer and history member bytes.
+
+~~~typescript
+inspectNativeOstfpDraft(source: Uint8Array, limits: OstfpLimits): Promise<OstfpInspection<"6.0.0-draft.1">>
+~~~
+
+**Call** `await inspectNativeOstfpDraft(source, limits)`
+
+**Returns** `Promise<OstfpInspection<"6.0.0-draft.1">>`
+
+[Declaration](../../../../../../sdk/typescript/src/package.ts#L3004) · [Operation contract](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L679)
+
+## inspectOstfp
+
+[JA](../../../../ja/sdk/reference/typescript/archive.md#inspectostfp) · [ES](../../../../es/sdk/reference/typescript/archive.md#inspectostfp) · [ZH](../../../../zh/sdk/reference/typescript/archive.md#inspectostfp)
+
+**When to use**　Explore the score and resources inside a project.
+
+**What you get**　Open with the version-specific entry point to inspect embedded scores, members and resource references while retaining the original bytes.
+
+**Relevant part of OSTF**　[OSTFP](../../../../../OVERVIEW.md#project)
+
+Inspect a bounded Manifest 1.4.0 / Score 5.4.0 package without writing to disk.
+
+~~~typescript
+inspectOstfp(source: Uint8Array, limits: OstfpLimits): Promise<OstfpInspection>
+~~~
+
+**Call** `await inspectOstfp(source, limits)`
+
+**Returns** `Promise<OstfpInspection>`
+
+[Declaration](../../../../../../sdk/typescript/src/package.ts#L2758) · [Operation contract](../../API_REFERENCE.md#read-a-retained-dsp-alternative) · [Usage example](../../../../../../examples/sdk/inspect_ostfp.mjs#L10)
+
+## inspectOstfpAudioCompSelection
+
+[JA](../../../../ja/sdk/reference/typescript/archive.md#inspectostfpaudiocompselection) · [ES](../../../../es/sdk/reference/typescript/archive.md#inspectostfpaudiocompselection) · [ZH](../../../../zh/sdk/reference/typescript/archive.md#inspectostfpaudiocompselection)
+
+**When to use**　Identify renders affected by choosing another vocal take.
+
+**What you get**　Find the saved comp ID and the render references to review.
+
+**Relevant part of OSTF**　[Production](../../../../../OVERVIEW.md#production)
+
+Inspect a fixed OSTFP 1.4.0 Audio Comp selection before saving it.
+
+~~~typescript
+inspectOstfpAudioCompSelection(source: Uint8Array, limits: OstfpLimits, groupId: string, compId: string | null): Promise<Readonly<{ archiveIdentity: Readonly<ArtifactIdentity>; documentPath: string; existingCompId: string | null; requiresReview: boolean; renderReferences: readonly { ...; }[]; }>>
+~~~
+
+**Call** `await inspectOstfpAudioCompSelection(source, limits, groupId, compId)`
+
+**Returns** `Promise<Readonly<{ archiveIdentity: Readonly<ArtifactIdentity>; documentPath: string; existingCompId: string | null; requiresReview: boolean; renderReferences: readonly { ...; }[]; }>>`
+
+[Declaration](../../../../../../sdk/typescript/src/package.ts#L5462) · [Operation contract](../../API_REFERENCE.md#保存済みaudio-compの選択) · [Usage example](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L941)
+
+## inspectOstfpHostInventory
+
+[JA](../../../../ja/sdk/reference/typescript/archive.md#inspectostfphostinventory) · [ES](../../../../es/sdk/reference/typescript/archive.md#inspectostfphostinventory) · [ZH](../../../../zh/sdk/reference/typescript/archive.md#inspectostfphostinventory)
+
+**When to use**　List documents and assets a host must handle before loading.
+
+**What you get**　List the package contents. The host retrieves external assets.
+
+**Relevant part of OSTF**　[OSTFP](../../../../../OVERVIEW.md#project)
+
+Return the saved version combination and local binding targets of an inspected OSTFP.
+
+~~~typescript
+inspectOstfpHostInventory(project: OstfpInspection<CoreReadVersion>): Promise<{ history?: Readonly<{ entries: readonly Readonly<{ id: string; path: string; kind: string; formatVersion: string; sha256: string; byteLength: number; }>[]; sourceHistoryId: string | null; }>; ... 9 more ...; requiredOpaqueDocumentPaths: readonly string[]; }>
+~~~
+
+**Call** `await inspectOstfpHostInventory(project)`
+
+**Returns** `Promise<{ history?: Readonly<{ entries: readonly Readonly<{ id: string; path: string; kind: string; formatVersion: string; sha256: string; byteLength: number; }>[]; sourceHistoryId: string | null; }>; ... 9 more ...; requiredOpaqueDocumentPaths: readonly string[]; }>`
+
+[Declaration](../../../../../../sdk/typescript/src/ostfp-host-inventory.ts#L17) · [Operation contract](../../API_REFERENCE.md#ostfp-host-inventory) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L2347)
+
+## inspectOstfpMigrationSource
+
+[JA](../../../../ja/sdk/reference/typescript/archive.md#inspectostfpmigrationsource) · [ES](../../../../es/sdk/reference/typescript/archive.md#inspectostfpmigrationsource) · [ZH](../../../../zh/sdk/reference/typescript/archive.md#inspectostfpmigrationsource)
+
+**When to use**　Assess an older project before migration.
+
+**What you get**　Inspect the original, score and package versions, documents, assets and blockers.
+
+**Relevant part of OSTF**　[OSTFP](../../../../../OVERVIEW.md#project)
+
+Inspect migration input without changing any original package bytes or version.
+
+~~~typescript
+inspectOstfpMigrationSource(source: Uint8Array, limits: OstfpLimits): Promise<Readonly<{ original: ByteSequence; archiveIdentity: Readonly<ArtifactIdentity>; packageVersion: string; scoreVersion: string; memberPaths: readonly string[]; ... 6 more ...; blockers: readonly Readonly<...>[]; }>>
+~~~
+
+**Call** `await inspectOstfpMigrationSource(source, limits)`
+
+**Returns** `Promise<Readonly<{ original: ByteSequence; archiveIdentity: Readonly<ArtifactIdentity>; packageVersion: string; scoreVersion: string; memberPaths: readonly string[]; ... 6 more ...; blockers: readonly Readonly<...>[]; }>>`
+
+[Declaration](../../../../../../sdk/typescript/src/package.ts#L3993) · [Operation contract](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L481)
+
+## inspectOstfpPrefix
+
+[JA](../../../../ja/sdk/reference/typescript/archive.md#inspectostfpprefix) · [ES](../../../../es/sdk/reference/typescript/archive.md#inspectostfpprefix) · [ZH](../../../../zh/sdk/reference/typescript/archive.md#inspectostfpprefix)
+
+**When to use**　Recognize the leading entries of an OSTFP archive during file detection.
+
+**What you get**　Read the recognition result for mimetype and Manifest. Full member verification is a separate operation.
+
+**Relevant part of OSTF**　[OSTFP](../../../../../OVERVIEW.md#project)
+
+Recognize the first two local records. Retain the input without extracting any members.
+
+~~~typescript
+inspectOstfpPrefix(source: Uint8Array, maxByteLength: number): OstfpPrefixInspection
+~~~
+
+**Call** `inspectOstfpPrefix(source, maxByteLength)`
+
+**Returns** `OstfpPrefixInspection`
+
+[Declaration](../../../../../../sdk/typescript/src/ostfp.ts#L11) · [Operation contract](../../API_REFERENCE.md#core-and-ostfp-inspection)
+
+## inspectOstfpProductionHostExtension
+
+[JA](../../../../ja/sdk/reference/typescript/archive.md#inspectostfpproductionhostextension) · [ES](../../../../es/sdk/reference/typescript/archive.md#inspectostfpproductionhostextension) · [ZH](../../../../zh/sdk/reference/typescript/archive.md#inspectostfpproductionhostextension)
+
+**When to use**　Pass production host-extension data to a compatible adapter.
+
+**What you get**　Identify the extension payload and its document. The adapter interprets its internal format.
+
+**Relevant part of OSTF**　[OSTFP](../../../../../OVERVIEW.md#project) · [Production](../../../../../OVERVIEW.md#production)
+
+Read one opaque Production host extension without changing the package or its source bytes.
+
+~~~typescript
+inspectOstfpProductionHostExtension(source: Uint8Array, limits: OstfpLimits, namespace: string, version: string, options: { readonly candidate?: boolean } = {}): Promise<Readonly<{ documentPath: string; production: ByteSequence; original: ByteSequence; data: unknown; inspectionScope: "legacy-production" | "package"; }> | null>
+~~~
+
+**Call** `await inspectOstfpProductionHostExtension(source, limits, namespace, version, options)`
+
+**Returns** `Promise<Readonly<{ documentPath: string; production: ByteSequence; original: ByteSequence; data: unknown; inspectionScope: "legacy-production" | "package"; }> | null>`
+
+[Declaration](../../../../../../sdk/typescript/src/package.ts#L5282) · [Operation contract](../../API_REFERENCE.md#note-split-editing) · [Usage example](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L1520)
+
+## inspectOstfpVelocityEditScope
+
+[JA](../../../../ja/sdk/reference/typescript/archive.md#inspectostfpvelocityeditscope) · [ES](../../../../es/sdk/reference/typescript/archive.md#inspectostfpvelocityeditscope) · [ZH](../../../../zh/sdk/reference/typescript/archive.md#inspectostfpvelocityeditscope)
+
+**When to use**　Identify dependent package documents before changing note velocities.
+
+**What you get**　Read the package identity and see which documents need review and why.
+
+**Relevant part of OSTF**　[OSTFP](../../../../../OVERVIEW.md#project) · [Core](../../../../../OVERVIEW.md#core)
+
+Inspect package and companion review requirements before proposing a velocity edit.
+
+~~~typescript
+inspectOstfpVelocityEditScope(source: Uint8Array, limits: OstfpLimits, options: { readonly candidate?: boolean } = {}): Promise<Readonly<{ archiveIdentity: Readonly<ArtifactIdentity>; packageReviewRequired: boolean; reviews: readonly OstfpVelocityEditReview[]; }>>
+~~~
+
+**Call** `await inspectOstfpVelocityEditScope(source, limits, options)`
+
+**Returns** `Promise<Readonly<{ archiveIdentity: Readonly<ArtifactIdentity>; packageReviewRequired: boolean; reviews: readonly OstfpVelocityEditReview[]; }>>`
+
+[Declaration](../../../../../../sdk/typescript/src/package.ts#L5268) · [Operation contract](../../API_REFERENCE.md#optional-ostf-tools-discovery-draft) · [Usage example](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L1333)
+
+## inspectSuppliedOstfpExternalAsset
+
+[JA](../../../../ja/sdk/reference/typescript/archive.md#inspectsuppliedostfpexternalasset) · [ES](../../../../es/sdk/reference/typescript/archive.md#inspectsuppliedostfpexternalasset) · [ZH](../../../../zh/sdk/reference/typescript/archive.md#inspectsuppliedostfpexternalasset)
+
+**When to use**　Check whether a separately obtained audio asset is the one a project requires.
+
+**What you get**　Compare bytes already obtained by the host with the declaration. The caller controls retrieval.
+
+**Relevant part of OSTF**　[OSTFP](../../../../../OVERVIEW.md#project)
+
+Check bytes supplied by a host after authorization, without fetching the URI.
+
+~~~typescript
+inspectSuppliedOstfpExternalAsset(project: OstfpInspection<CoreReadVersion>, assetId: string, source: Uint8Array, maxByteLength: number): Promise<Readonly<{ assetId: string; archiveIdentity: Readonly<ArtifactIdentity>; identity: Readonly<ArtifactIdentity>; declaredSha256: string | null; bytes: ByteSequence; }>>
+~~~
+
+**Call** `await inspectSuppliedOstfpExternalAsset(project, assetId, source, maxByteLength)`
+
+**Returns** `Promise<Readonly<{ assetId: string; archiveIdentity: Readonly<ArtifactIdentity>; identity: Readonly<ArtifactIdentity>; declaredSha256: string | null; bytes: ByteSequence; }>>`
+
+[Declaration](../../../../../../sdk/typescript/src/ostfp-host-inventory.ts#L41) · [Operation contract](../../API_REFERENCE.md#ostfp-host-inventory) · [Usage example](../../../../../../examples/sdk/check_host_external_asset.mjs#L24)
+
+## openProject
+
+[JA](../../../../ja/sdk/reference/typescript/archive.md#openproject) · [ES](../../../../es/sdk/reference/typescript/archive.md#openproject) · [ZH](../../../../zh/sdk/reference/typescript/archive.md#openproject)
+
+**When to use**　Open the user's chosen .ostf or .ostfp in an editor.
+
+**What you get**　Detect format and version from the bytes. Access the standalone score or use a package handle to reach its score and assets.
+
+**Relevant part of OSTF**　[Core](../../../../../OVERVIEW.md#core) · [OSTFP](../../../../../OVERVIEW.md#project)
+
+Open a standalone Score or an OSTFP by its bytes and declared edition.
+
+~~~typescript
+openProject(source: Uint8Array, limits: OstfpLimits): Promise<CoreInspection<"6.0.0"> | CoreInspection<"5.4.0"> | OstfpInspection<"6.0.0" | "5.4.0">>
+~~~
+
+**Call** `await openProject(source, limits)`
+
+**Returns** `Promise<CoreInspection<"6.0.0"> | CoreInspection<"5.4.0"> | OstfpInspection<"6.0.0" | "5.4.0">>`
+
+[Declaration](../../../../../../sdk/typescript/src/package.ts#L2786) · [Operation contract](../../API_REFERENCE.md#edition-companion-resources) · [Usage example](../../../../../../examples/sdk/workshop/read-chart.mjs#L7)
+
+## OstfpAudioCropCheck
+
+[JA](../../../../ja/sdk/reference/typescript/archive.md#ostfpaudiocropcheck) · [ES](../../../../es/sdk/reference/typescript/archive.md#ostfpaudiocropcheck) · [ZH](../../../../zh/sdk/reference/typescript/archive.md#ostfpaudiocropcheck)
+
+**When to use**　Check the trim, gain and fades of a comped take.
+
+**What you get**　Compare candidate and output regions using their IDs, status and expected frame ranges.
+
+**Relevant part of OSTF**　[Production](../../../../../OVERVIEW.md#production)
+
+~~~typescript
+OstfpAudioCropCheck
+~~~
+
+**Public members**
+
+- `groupId: string`
+- `compId: string`
+- `outputRegionId: string`
+- `candidateRegionId: string | null`
+- `status: "exact" | "differs" | "unresolved"`
+- `gainStatus: "exact" | "differs" | "unresolved"`
+- `fadeStatus: "exact" | "differs" | "unrepresentable" | "unresolved"`
+- `idealFrameRange: Readonly<{ start: Readonly<{ numerator: string; denominator: string }>; end: Readonly<{ numerator: string; denominator: string }>; }> | null`
+
+[Declaration](../../../../../../sdk/typescript/src/package.ts#L235)
+
+## OstfpAudioSelectionDiagnostic
+
+[JA](../../../../ja/sdk/reference/typescript/archive.md#ostfpaudioselectiondiagnostic) · [ES](../../../../es/sdk/reference/typescript/archive.md#ostfpaudioselectiondiagnostic) · [ZH](../../../../zh/sdk/reference/typescript/archive.md#ostfpaudioselectiondiagnostic)
+
+**When to use**　Check the trim, gain and fades of a comped take.
+
+**What you get**　Compare candidate and output regions using their IDs, status and expected frame ranges.
+
+**Relevant part of OSTF**　[Production](../../../../../OVERVIEW.md#production)
+
+~~~typescript
+OstfpAudioSelectionDiagnostic
+~~~
+
+**Public members**
+
+- `code: "missing-region" | "conflicting-region" | "invalid-take-group-channel" | "missing-active-comp" | "managed-region-automation" | "duplicate-visit-override" | "unresolved-finite-visit" | "invalid-visit-source" | "visit-override-outside-group" | "unresolved-visit-comp" | AudioTransitionCode | AudioMemberCode | AudioCropDiagnosticCode | TakeSelectionDiagnosticCode | TakeGroupReferenceCode | TakeIntervalCode`
+- `documentPath: string`
+- `pointer: string`
+- `subjectId: string`
+- `cropCheck?: OstfpAudioCropCheck`
+
+**Used by** [validateCandidateAudioTakeGroups](archive.md#validatecandidateaudiotakegroups) · [validateOstfpAudioTakeGroups](archive.md#validateostfpaudiotakegroups)
+
+[Declaration](../../../../../../sdk/typescript/src/package.ts#L154)
+
+## OstfpAudioVisitInspection
+
+[JA](../../../../ja/sdk/reference/typescript/archive.md#ostfpaudiovisitinspection) · [ES](../../../../es/sdk/reference/typescript/archive.md#ostfpaudiovisitinspection) · [ZH](../../../../zh/sdk/reference/typescript/archive.md#ostfpaudiovisitinspection)
+
+**When to use**　Determine which take and passage plays during repetitions or jumps.
+
+**What you get**　Map each Visit to its source-score interval and trace the selected comp and asset ranges.
+
+**Relevant part of OSTF**　[Production](../../../../../OVERVIEW.md#production)
+
+~~~typescript
+OstfpAudioVisitInspection
+~~~
+
+**Public members**
+
+- `cropChecks: readonly OstfpAudioCropCheck[]`
+- `groups: readonly { readonly groupId: string; readonly compId: string | null; readonly source: "saved" | "visit" }[]`
+- `segments: readonly OstfpAudioVisitSegment[]`
+- `slices: readonly OstfpAudioVisitSlice[]`
+
+[Declaration](../../../../../../sdk/typescript/src/package.ts#L249)
+
+## OstfpAudioVisitSegment
+
+[JA](../../../../ja/sdk/reference/typescript/archive.md#ostfpaudiovisitsegment) · [ES](../../../../es/sdk/reference/typescript/archive.md#ostfpaudiovisitsegment) · [ZH](../../../../zh/sdk/reference/typescript/archive.md#ostfpaudiovisitsegment)
+
+**When to use**　Determine which take and passage plays during repetitions or jumps.
+
+**What you get**　Map each Visit to its source-score interval and trace the selected comp and asset ranges.
+
+**Relevant part of OSTF**　[Production](../../../../../OVERVIEW.md#production)
+
+~~~typescript
+OstfpAudioVisitSegment
+~~~
+
+**Public members**
+
+- `sourceStartTick: number`
+- `sourceEndTick: number`
+- `visitStartTick: number`
+- `visitEndTick: number`
+- `entry: "visit-entry" | "continuous" | "hard-cut"`
+
+[Declaration](../../../../../../sdk/typescript/src/package.ts#L201)
+
+## OstfpAudioVisitSlice
+
+[JA](../../../../ja/sdk/reference/typescript/archive.md#ostfpaudiovisitslice) · [ES](../../../../es/sdk/reference/typescript/archive.md#ostfpaudiovisitslice) · [ZH](../../../../zh/sdk/reference/typescript/archive.md#ostfpaudiovisitslice)
+
+**When to use**　Determine which take and passage plays during repetitions or jumps.
+
+**What you get**　Map each Visit to its source-score interval and trace the selected comp and asset ranges.
+
+**Relevant part of OSTF**　[Production](../../../../../OVERVIEW.md#production)
+
+~~~typescript
+OstfpAudioVisitSlice
+~~~
+
+**Public members**
+
+- `regionId: string`
+- `assetId: string`
+- `segmentIndex: number`
+- `startTick: number`
+- `endTick: number`
+- `visitStartTick: number`
+- `visitEndTick: number`
+- `regionStartOffsetTicks: number`
+- `regionEndOffsetTicks: number`
+- `regionDurationTicks: number`
+- `phase: Readonly< OstfpNativePhase | { mode: "fit"; denominator: string; startNumerator: string; endNumerator: string } >`
+
+[Declaration](../../../../../../sdk/typescript/src/package.ts#L218)
+
+## OstfpAutomationValue
+
+[JA](../../../../ja/sdk/reference/typescript/archive.md#ostfpautomationvalue) · [ES](../../../../es/sdk/reference/typescript/archive.md#ostfpautomationvalue) · [ZH](../../../../zh/sdk/reference/typescript/archive.md#ostfpautomationvalue)
+
+**When to use**　Show which parameter value applies at the playback cursor.
+
+**What you get**　Associate the lane and control target with the value's source and evaluated result.
+
+**Relevant part of OSTF**　[Production](../../../../../OVERVIEW.md#production)
+
+~~~typescript
+OstfpAutomationValue
+~~~
+
+**Public members**
+
+- `laneId: string`
+- `targetKind: string`
+- `targetId: string`
+- `parameter: string`
+- `source: "static" | "point" | "linear" | "held" | "unresolved-baseline" | "outside-region"`
+- `value: number | boolean | null`
+
+[Declaration](../../../../../../sdk/typescript/src/package.ts#L270)
+
+## OstfpFixedVisitEvents
+
+[JA](../../../../ja/sdk/reference/typescript/archive.md#ostfpfixedvisitevents) · [ES](../../../../es/sdk/reference/typescript/archive.md#ostfpfixedvisitevents) · [ZH](../../../../zh/sdk/reference/typescript/archive.md#ostfpfixedvisitevents)
+
+**When to use**　Schedule MIDI notes and events across finite Visit boundaries.
+
+**What you get**　Relate note-on, note-off and discrete events in the Visit to their source tracks, clips and notes.
+
+**Relevant part of OSTF**　[Core](../../../../../OVERVIEW.md#core) · [OSTFP](../../../../../OVERVIEW.md#project)
+
+~~~typescript
+OstfpFixedVisitEvents
+~~~
+
+**Public members**
+
+- `midiEntryPrograms: readonly OstfpMidiEntryProgram[]`
+- `midiEntryState: readonly OstfpMidiEntryState[]`
+- `midiEntryOrder: readonly OstfpMidiEntryOrder[]`
+- `midiEntryWarnings: readonly OstfpMidiEntryWarning[]`
+- `gates: readonly { readonly trackId: string; readonly clipId: string; readonly noteId: string; readonly sourceAttackTick: number; readonly sourceReleaseTick: number; readonly onset: boolean; readonly cut: boolean; readonly conditional: boolean }[]`
+- `midiEvents: readonly { readonly trackId: string; readonly clipId: string; readonly eventId: string; readonly targetNoteId: string | null; readonly status: "untargeted" | "target-not-active" | "conditional-target" | "target-active" }[]`
+- `unsupportedTrackIds: readonly string[]`
+- `clipChoiceDependencyDiagnostics: readonly CoreTakeGroupDiagnostic[]`
+
+[Declaration](../../../../../../sdk/typescript/src/package.ts#L367)
+
+## OstfpInspection
+
+[JA](../../../../ja/sdk/reference/typescript/archive.md#ostfpinspection) · [ES](../../../../es/sdk/reference/typescript/archive.md#ostfpinspection) · [ZH](../../../../zh/sdk/reference/typescript/archive.md#ostfpinspection)
+
+**When to use**　Explore the score and resources inside a project.
+
+**What you get**　Open with the version-specific entry point to inspect embedded scores, members and resource references while retaining the original bytes.
+
+**Relevant part of OSTF**　[OSTFP](../../../../../OVERVIEW.md#project)
+
+~~~typescript
+OstfpInspection
+~~~
+
+**Public members**
+
+- `inspectPreparedSessionRoute(): Readonly<{ planId: string; visitId: string; anchorIndex: number; route: ReturnType<typeof inspectBoundScorePerformancePlanRoute> }> | null` — Check the starting conditions and play routes saved in the prepared session.
+- `inspectPerformancePlanRoute(planId: string): ReturnType<typeof inspectBoundScorePerformancePlanRoute>` — Follow a limited play plan and see which areas of the score are played in what order.
+- `inspectProductionDeviceChain(channelId: string): readonly OstfpProductionDeviceSlot[]` — Get the channel’s equipment slot and stored state in order.
+- `inspectAudioVisitOverrideDiagnostics(maxChecks: number, includeSavedSelection?: boolean): readonly OstfpAudioSelectionDiagnostic[]` — Visit shows the voice selection problem arising from another take specification along with the object.
+- `inspectVisitPlayback(planId: string, visitId: string, visitTick: number, maxChecks: number): OstfpVisitPlaybackInspection` — Check the selection and production status in the carcass position in Visit.
+- `inspectPlaybackAt(sourceTick: number): OstfpPlaybackAtInspection` — Check the material and preparation required for play at the score.
+- `inspectProductionAutomation(sourceTick: number): readonly OstfpAutomationValue[]` — The indicated ticket on the score evaluates the value of the stored automation trains.
+- `inspectLiveAudioComp(groupId: string, options?: OstfpLiveAudioOptions): OstfpLiveAudioInspection` — Check the comp selected in the live start conditions and keep the saved options.
+- `validateVisitAudioModel(planId: string, visitId: string, maxChecks: number, maxIntervals: number): { readonly checkedIntervals: number; readonly visitEndTick: number }` — Check the audio model within Visit and get the number of confirmed areas and the end of Visit.
+- `inspectAudioVisit(planId: string, visitId: string, maxChecks: number): OstfpAudioVisitInspection` — In this repeated play Visit, we will check which comp audio zone is used.
+- `storedRenderers: OstfpStoredRenderersInspection | null`
+- `playback: OstfpPlaybackInspection | null`
+- `productionRouting: OstfpProductionRoutingInspection | null`
+- `portableDeviceDependencies: readonly OstfpPortableDeviceInspection[]`
+- `scope: "manifest-member-bindings"`
+- `original: ByteSequence`
+- `score: CoreInspection<Version>`
+- `history?: Awaited<ReturnType<typeof validateNativeOstfpHistory>>`
+- `scorePath: string`
+- `memberPaths: readonly string[]`
+- `opaqueDocumentPaths: readonly string[]`
+- `requiredOpaqueDocumentPaths: readonly string[]`
+- `dspGraphIds: readonly string[]`
+- `resourceUses: readonly OstfpResourceUseInspection[]`
+- `unboundResources: readonly UnboundOstfpResource[]`
+- `unresolvedExternalAssetIds: readonly string[]`
+- `readMember(path: string): ByteSequence` — Read the files in the package in the specified path.
+- `resolveResource(documentPath: string, resourceKind: string, resourceId: string): ByteSequence` — Identify and use the asset referred to in the document.
+
+**Used by** [attachBaselineGenerationContext](generation.md#attachbaselinegenerationcontext) · [inspectCandidateGenerationInput](generation.md#inspectcandidategenerationinput) · [inspectDraftAudioRenderProvenance](migrate.md#inspectdraftaudiorenderprovenance) · [inspectDraftHistoryProject](migrate.md#inspectdrafthistoryproject) · [inspectDraftHistorySnapshot](migrate.md#inspectdrafthistorysnapshot)
+
+[Declaration](../../../../../../sdk/typescript/src/package.ts#L390) · [Operation contract](../../API_REFERENCE.md#open-a-score-or-project)
+
+## OstfpLimits
+
+[JA](../../../../ja/sdk/reference/typescript/archive.md#ostfplimits) · [ES](../../../../es/sdk/reference/typescript/archive.md#ostfplimits) · [ZH](../../../../zh/sdk/reference/typescript/archive.md#ostfplimits)
+
+**When to use**　Bound memory use when opening a large project.
+
+**What you get**　Set limits appropriate to the caller on archive size, member count and decompressed data.
+
+**Relevant part of OSTF**　[OSTFP](../../../../../OVERVIEW.md#project)
+
+~~~typescript
+OstfpLimits
+~~~
+
+**Public members**
+
+- `maxArchiveBytes: number`
+- `maxMembers: number`
+- `maxExpandedBytes: number`
+
+**Used by** [addCandidateProductionHostExtension](archive.md#addcandidateproductionhostextension) · [addOstfpScoreSubtitle](archive.md#addostfpscoresubtitle) · [adoptDraftDspFallbackReplacement](generation.md#adoptdraftdspfallbackreplacement) · [adoptDraftGenerationCandidate](generation.md#adoptdraftgenerationcandidate) · [adoptDraftRenderReplacementCandidate](generation.md#adoptdraftrenderreplacementcandidate)
+
+[Declaration](../../../../../../sdk/typescript/src/zip.ts#L18) · [Operation contract](../../API_REFERENCE.md#manifest-and-member-inspection-scoped-validation-and-projection)
+
+## OstfpLiveAudioInspection
+
+[JA](../../../../ja/sdk/reference/typescript/archive.md#ostfpliveaudioinspection) · [ES](../../../../es/sdk/reference/typescript/archive.md#ostfpliveaudioinspection) · [ZH](../../../../zh/sdk/reference/typescript/archive.md#ostfpliveaudioinspection)
+
+**When to use**　Select a take at playback using manual choices or activation order.
+
+**What you get**　Supply live selection conditions to inspect the chosen comp, region and reasons for any fallback.
+
+**Relevant part of OSTF**　[Production](../../../../../OVERVIEW.md#production)
+
+~~~typescript
+OstfpLiveAudioInspection
+~~~
+
+**Public members**
+
+- `groupId: string`
+- `compId: string | null`
+- `source: "saved" | "manual" | "cycle" | "random" | "weighted" | "fallback"`
+- `fallbackReason: "unknown-manual-comp" | "missing-launch-index" | "missing-unit-draw" | null`
+- `regionIds: readonly string[]`
+
+[Declaration](../../../../../../sdk/typescript/src/package.ts#L262)
+
+## OstfpLiveAudioOptions
+
+[JA](../../../../ja/sdk/reference/typescript/archive.md#ostfpliveaudiooptions) · [ES](../../../../es/sdk/reference/typescript/archive.md#ostfpliveaudiooptions) · [ZH](../../../../zh/sdk/reference/typescript/archive.md#ostfpliveaudiooptions)
+
+**When to use**　Select a take at playback using manual choices or activation order.
+
+**What you get**　Supply live selection conditions to inspect the chosen comp, region and reasons for any fallback.
+
+**Relevant part of OSTF**　[Production](../../../../../OVERVIEW.md#production)
+
+~~~typescript
+OstfpLiveAudioOptions
+~~~
+
+**Public members**
+
+- `manualCompId?: string | null`
+- `launchIndex?: number`
+- `unitDraw?: number`
+
+[Declaration](../../../../../../sdk/typescript/src/package.ts#L256)
+
+## OstfpMidiEntryOrder
+
+[JA](../../../../ja/sdk/reference/typescript/archive.md#ostfpmidientryorder) · [ES](../../../../es/sdk/reference/typescript/archive.md#ostfpmidientryorder) · [ZH](../../../../zh/sdk/reference/typescript/archive.md#ostfpmidientryorder)
+
+**When to use**　Determine the starting MIDI state after jumping into a song.
+
+**What you get**　Inspect event order, bank, program, inherited values and uncertainties at the entry point.
+
+**Relevant part of OSTF**　[Core](../../../../../OVERVIEW.md#core) · [OSTFP](../../../../../OVERVIEW.md#project)
+
+~~~typescript
+OstfpMidiEntryOrder
+~~~
+
+**Public members**
+
+- `event: OstfpMidiEntryWarning`
+- `controller: number | null`
+- `order: number`
+- `value: number`
+- `orderStatus: "unique-key" | "tied-key" | "unresolved-route"`
+
+[Declaration](../../../../../../sdk/typescript/src/package.ts#L342)
+
+## OstfpMidiEntryProgram
+
+[JA](../../../../ja/sdk/reference/typescript/archive.md#ostfpmidientryprogram) · [ES](../../../../es/sdk/reference/typescript/archive.md#ostfpmidientryprogram) · [ZH](../../../../zh/sdk/reference/typescript/archive.md#ostfpmidientryprogram)
+
+**When to use**　Determine the starting MIDI state after jumping into a song.
+
+**What you get**　Inspect event order, bank, program, inherited values and uncertainties at the entry point.
+
+**Relevant part of OSTF**　[Core](../../../../../OVERVIEW.md#core) · [OSTFP](../../../../../OVERVIEW.md#project)
+
+~~~typescript
+OstfpMidiEntryProgram
+~~~
+
+**Public members**
+
+- `program: OstfpMidiEntryOrder`
+- `bankMsb: number | null`
+- `bankLsb: number | null`
+- `status: "explicit" | "missing-bank" | "ambiguous-order"`
+
+[Declaration](../../../../../../sdk/typescript/src/package.ts#L360)
+
+## OstfpMidiEntryState
+
+[JA](../../../../ja/sdk/reference/typescript/archive.md#ostfpmidientrystate) · [ES](../../../../es/sdk/reference/typescript/archive.md#ostfpmidientrystate) · [ZH](../../../../zh/sdk/reference/typescript/archive.md#ostfpmidientrystate)
+
+**When to use**　Determine the starting MIDI state after jumping into a song.
+
+**What you get**　Inspect event order, bank, program, inherited values and uncertainties at the entry point.
+
+**Relevant part of OSTF**　[Core](../../../../../OVERVIEW.md#core) · [OSTFP](../../../../../OVERVIEW.md#project)
+
+~~~typescript
+OstfpMidiEntryState
+~~~
+
+**Public members**
+
+- `busId: string`
+- `channel: number`
+- `eventType: OstfpMidiEntryWarning["eventType"]`
+- `controller: number | null`
+- `sourceEntryTick: number`
+- `value: number | null`
+- `status: "explicit" | "tied-key"`
+
+[Declaration](../../../../../../sdk/typescript/src/package.ts#L350)
+
+## OstfpMidiEntryWarning
+
+[JA](../../../../ja/sdk/reference/typescript/archive.md#ostfpmidientrywarning) · [ES](../../../../es/sdk/reference/typescript/archive.md#ostfpmidientrywarning) · [ZH](../../../../zh/sdk/reference/typescript/archive.md#ostfpmidientrywarning)
+
+**When to use**　Determine the starting MIDI state after jumping into a song.
+
+**What you get**　Inspect event order, bank, program, inherited values and uncertainties at the entry point.
+
+**Relevant part of OSTF**　[Core](../../../../../OVERVIEW.md#core) · [OSTFP](../../../../../OVERVIEW.md#project)
+
+~~~typescript
+OstfpMidiEntryWarning
+~~~
+
+**Public members**
+
+- `trackId: string`
+- `clipId: string`
+- `eventId: string`
+- `eventType: "controlChange" | "programChange" | "pitchBend"`
+- `channel: number | null`
+- `sourceEventTick: number`
+- `sourceEntryTick: number`
+- `busId: string | null`
+- `busStatus: "resolved" | "undeclared" | "missing" | "ambiguous"`
+- `effectiveChannel: number | null`
+
+[Declaration](../../../../../../sdk/typescript/src/package.ts#L329)
+
+## OstfpNativePhase
+
+[JA](../../../../ja/sdk/reference/typescript/archive.md#ostfpnativephase) · [ES](../../../../es/sdk/reference/typescript/archive.md#ostfpnativephase) · [ZH](../../../../zh/sdk/reference/typescript/archive.md#ostfpnativephase)
+
+**When to use**　Find the source offset when starting playback inside an audio region.
+
+**What you get**　Read start and end phase and fractional frames to choose boundary rounding and end-of-asset handling.
+
+**Relevant part of OSTF**　[Production](../../../../../OVERVIEW.md#production)
+
+~~~typescript
+type OstfpNativePhase = Readonly<{ mode: "native"; sourceStartFrame: number; sourceFrameCount: number; } & ( { status: "missing-sample-rate" | "invalid-tempo-map" | "missing-tempo" | "precision-limit" } | { status: "integrated"; start: { readonly numerator: string; readonly denominator: string }; end: { readonly numerator: string; readonly denominator: string }; exhaustion: "exhausted-at-entry" | "reaches-window-end" | "within-window" } )>
+~~~
+
+[Declaration](../../../../../../sdk/typescript/src/package.ts#L209)
+
+## OstfpNativeStateInspection
+
+[JA](../../../../ja/sdk/reference/typescript/archive.md#ostfpnativestateinspection) · [ES](../../../../es/sdk/reference/typescript/archive.md#ostfpnativestateinspection) · [ZH](../../../../zh/sdk/reference/typescript/archive.md#ostfpnativestateinspection)
+
+**When to use**　Find the asset needed to restore a saved plug-in state.
+
+**What you get**　Match the state asset to its device and check availability before handing it to the host.
+
+**Relevant part of OSTF**　[Production](../../../../../OVERVIEW.md#production)
+
+~~~typescript
+OstfpNativeStateInspection
+~~~
+
+**Public members**
+
+- `deviceId: string`
+- `assetId: string`
+- `requiredBySavedSelection: boolean`
+- `status: OstfpStoredAssetStatus | "missing-plugin"`
+
+[Declaration](../../../../../../sdk/typescript/src/package.ts#L176)
+
+## OstfpPlaybackAtInspection
+
+[JA](../../../../ja/sdk/reference/typescript/archive.md#ostfpplaybackatinspection) · [ES](../../../../es/sdk/reference/typescript/archive.md#ostfpplaybackatinspection) · [ZH](../../../../zh/sdk/reference/typescript/archive.md#ostfpplaybackatinspection)
+
+**When to use**　Show candidate regions and mute state at a given tick.
+
+**What you get**　Follow the current selection and routing to determine which regions and channels can play.
+
+**Relevant part of OSTF**　[Production](../../../../../OVERVIEW.md#production)
+
+~~~typescript
+OstfpPlaybackAtInspection
+~~~
+
+**Public members**
+
+- `routing: OstfpPlaybackRoutingAt`
+- `sourceTick: number`
+- `regions: readonly OstfpPlaybackAtRegion[]`
+- `deviceStates: readonly { readonly deviceId: string; readonly enabled: boolean; readonly bypass: boolean }[]`
+- `portableDevices: readonly OstfpPortableDeviceInspection[]`
+- `nativeStateRequirements: readonly Pick<OstfpNativeStateInspection, "deviceId" | "assetId" | "status">[]`
+
+[Declaration](../../../../../../sdk/typescript/src/package.ts#L307)
+
+## OstfpPlaybackAtRegion
+
+[JA](../../../../ja/sdk/reference/typescript/archive.md#ostfpplaybackatregion) · [ES](../../../../es/sdk/reference/typescript/archive.md#ostfpplaybackatregion) · [ZH](../../../../zh/sdk/reference/typescript/archive.md#ostfpplaybackatregion)
+
+**When to use**　Show candidate regions and mute state at a given tick.
+
+**What you get**　Follow the current selection and routing to determine which regions and channels can play.
+
+**Relevant part of OSTF**　[Production](../../../../../OVERVIEW.md#production)
+
+~~~typescript
+OstfpPlaybackAtRegion
+~~~
+
+**Public members**
+
+- `id: string`
+- `channelId: string`
+- `assetId: string`
+- `selection: AudioRegionSelection`
+- `regionMuted: boolean`
+- `channelMuted: boolean | null`
+- `status: OstfpPlaybackRegionInspection["status"]`
+
+[Declaration](../../../../../../sdk/typescript/src/package.ts#L279)
+
+## OstfpPlaybackInspection
+
+[JA](../../../../ja/sdk/reference/typescript/archive.md#ostfpplaybackinspection) · [ES](../../../../es/sdk/reference/typescript/archive.md#ostfpplaybackinspection) · [ZH](../../../../zh/sdk/reference/typescript/archive.md#ostfpplaybackinspection)
+
+**When to use**　List the audio asset selected for each region of a song.
+
+**What you get**　Use saved selections and reported problems to identify playable regions.
+
+**Relevant part of OSTF**　[Production](../../../../../OVERVIEW.md#production)
+
+~~~typescript
+OstfpPlaybackInspection
+~~~
+
+**Public members**
+
+- `selectionDiagnostics: readonly OstfpAudioSelectionDiagnostic[]`
+- `regions: readonly OstfpPlaybackRegionInspection[]`
+- `selectionIssues: readonly string[]`
+
+[Declaration](../../../../../../sdk/typescript/src/package.ts#L168)
+
+## OstfpPlaybackRegionInspection
+
+[JA](../../../../ja/sdk/reference/typescript/archive.md#ostfpplaybackregioninspection) · [ES](../../../../es/sdk/reference/typescript/archive.md#ostfpplaybackregioninspection) · [ZH](../../../../zh/sdk/reference/typescript/archive.md#ostfpplaybackregioninspection)
+
+**When to use**　List the audio asset selected for each region of a song.
+
+**What you get**　Use saved selections and reported problems to identify playable regions.
+
+**Relevant part of OSTF**　[Production](../../../../../OVERVIEW.md#production)
+
+~~~typescript
+OstfpPlaybackRegionInspection
+~~~
+
+**Public members**
+
+- `id: string`
+- `channelId: string`
+- `sourceAssetId: string`
+- `selection: AudioRegionSelection`
+- `status: "not-required" | "selection-conflict" | "invalid-channel" | "undeclared" | "wrong-kind" | "source-frame-range" | "bound" | "unbound"`
+
+[Declaration](../../../../../../sdk/typescript/src/package.ts#L146)
+
+## OstfpPlaybackRouteAt
+
+[JA](../../../../ja/sdk/reference/typescript/archive.md#ostfpplaybackrouteat) · [ES](../../../../es/sdk/reference/typescript/archive.md#ostfpplaybackrouteat) · [ZH](../../../../zh/sdk/reference/typescript/archive.md#ostfpplaybackrouteat)
+
+**When to use**　Trace a channel's audio route to the master output.
+
+**What you get**　Follow input and output connections to identify missing routes and other reported problems.
+
+**Relevant part of OSTF**　[Production](../../../../../OVERVIEW.md#production)
+
+~~~typescript
+OstfpPlaybackRouteAt
+~~~
+
+**Public members**
+
+- `gate: "passes" | "disabled" | "muted" | "unresolved"`
+- `tapPoint: "preFader" | "postFader" | null`
+
+[Declaration](../../../../../../sdk/typescript/src/package.ts#L289)
+
+## OstfpPlaybackRoutingAt
+
+[JA](../../../../ja/sdk/reference/typescript/archive.md#ostfpplaybackroutingat) · [ES](../../../../es/sdk/reference/typescript/archive.md#ostfpplaybackroutingat) · [ZH](../../../../zh/sdk/reference/typescript/archive.md#ostfpplaybackroutingat)
+
+**When to use**　Trace a channel's audio route to the master output.
+
+**What you get**　Follow input and output connections to identify missing routes and other reported problems.
+
+**Relevant part of OSTF**　[Production](../../../../../OVERVIEW.md#production)
+
+~~~typescript
+OstfpPlaybackRoutingAt
+~~~
+
+**Public members**
+
+- `solo: OstfpSoloInspection | null`
+- `edges: readonly OstfpPlaybackRouteAt[]`
+- `masterPathChannelIds: readonly string[] | null`
+
+[Declaration](../../../../../../sdk/typescript/src/package.ts#L301)
+
+## OstfpPortableDeviceInspection
+
+[JA](../../../../ja/sdk/reference/typescript/archive.md#ostfpportabledeviceinspection) · [ES](../../../../es/sdk/reference/typescript/archive.md#ostfpportabledeviceinspection) · [ZH](../../../../zh/sdk/reference/typescript/archive.md#ostfpportabledeviceinspection)
+
+**When to use**　Inspect the graph and connections needed to run a device with Portable DSP.
+
+**What you get**　Find output nodes, referenced resources and required sidechains for execution.
+
+**Relevant part of OSTF**　[Production](../../../../../OVERVIEW.md#production) · [Expression & DSP](../../../../../OVERVIEW.md#sound)
+
+~~~typescript
+OstfpPortableDeviceInspection
+~~~
+
+**Public members**
+
+- `routing: OstfpPortableRoutingInspection | null`
+- `deviceId: string`
+- `enabled: boolean`
+- `bypass: boolean`
+- `graphId: string | null`
+- `status: "disabled" | "missing-graph" | "role-mismatch" | "missing-production-pin" | "invalid-connections" | "instantaneous-cycle" | "mapped"`
+- `outputNodeIds: readonly string[]`
+- `resourceUses: readonly OstfpResourceUseInspection[]`
+
+[Declaration](../../../../../../sdk/typescript/src/package.ts#L119)
+
+## OstfpPortableRoutingInspection
+
+[JA](../../../../ja/sdk/reference/typescript/archive.md#ostfpportableroutinginspection) · [ES](../../../../es/sdk/reference/typescript/archive.md#ostfpportableroutinginspection) · [ZH](../../../../zh/sdk/reference/typescript/archive.md#ostfpportableroutinginspection)
+
+**When to use**　Inspect the graph and connections needed to run a device with Portable DSP.
+
+**What you get**　Find output nodes, referenced resources and required sidechains for execution.
+
+**Relevant part of OSTF**　[Production](../../../../../OVERVIEW.md#production) · [Expression & DSP](../../../../../OVERVIEW.md#sound)
+
+~~~typescript
+OstfpPortableRoutingInspection
+~~~
+
+**Public members**
+
+- `channelId: string | null`
+- `slotStatus: "missing-slot" | "ambiguous-slot" | "slot-width-mismatch" | "mapped"`
+- `sidechains: readonly OstfpSidechainInspection[]`
+- `missingRequiredSidechainPortIds: readonly string[]`
+
+[Declaration](../../../../../../sdk/typescript/src/package.ts#L112)
+
+## OstfpPrefixInspection
+
+[JA](../../../../ja/sdk/reference/typescript/archive.md#ostfpprefixinspection) · [ES](../../../../es/sdk/reference/typescript/archive.md#ostfpprefixinspection) · [ZH](../../../../zh/sdk/reference/typescript/archive.md#ostfpprefixinspection)
+
+**When to use**　Recognize the leading entries of an OSTFP archive during file detection.
+
+**What you get**　Read the recognition result for mimetype and Manifest. Full member verification is a separate operation.
+
+**Relevant part of OSTF**　[OSTFP](../../../../../OVERVIEW.md#project)
+
+~~~typescript
+OstfpPrefixInspection
+~~~
+
+**Public members**
+
+- `original: ByteSequence`
+- `scope: "local-header-prefix"`
+
+**Used by** [inspectOstfpPrefix](archive.md#inspectostfpprefix)
+
+[Declaration](../../../../../../sdk/typescript/src/ostfp.ts#L3)
+
+## OstfpProductionDeviceSlot
+
+[JA](../../../../ja/sdk/reference/typescript/archive.md#ostfpproductiondeviceslot) · [ES](../../../../es/sdk/reference/typescript/archive.md#ostfpproductiondeviceslot) · [ZH](../../../../zh/sdk/reference/typescript/archive.md#ostfpproductiondeviceslot)
+
+**When to use**　Display the saved order and state of mixer inserts.
+
+**What you get**　Inspect enabled and bypassed devices, including any plug-in and saved state declared for a slot.
+
+**Relevant part of OSTF**　[Production](../../../../../OVERVIEW.md#production)
+
+~~~typescript
+OstfpProductionDeviceSlot
+~~~
+
+**Public members**
+
+- `deviceId: string`
+- `role: string`
+- `enabled: boolean`
+- `bypass: boolean`
+- `onUnavailable: "reportAndPreserve" | "preserveAndBypass" | "preserveAndSilence" | null`
+- `plugin: Readonly<RecordValue> | null`
+- `state: OstfpNativeStateInspection | null`
+- `stateBytes: ByteSequence | null`
+
+[Declaration](../../../../../../sdk/typescript/src/package.ts#L422)
+
+## OstfpProductionRoute
+
+[JA](../../../../ja/sdk/reference/typescript/archive.md#ostfpproductionroute) · [ES](../../../../es/sdk/reference/typescript/archive.md#ostfpproductionroute) · [ZH](../../../../zh/sdk/reference/typescript/archive.md#ostfpproductionroute)
+
+**When to use**　Trace a channel's audio route to the master output.
+
+**What you get**　Follow input and output connections to identify missing routes and other reported problems.
+
+**Relevant part of OSTF**　[Production](../../../../../OVERVIEW.md#production)
+
+~~~typescript
+OstfpProductionRoute
+~~~
+
+**Public members**
+
+- `kind: "output" | "send" | "sidechain"`
+- `sourceChannelId: string`
+- `targetChannelId: string`
+- `enabled: boolean`
+- `id?: string`
+
+[Declaration](../../../../../../sdk/typescript/src/package.ts#L130)
+
+## OstfpProductionRoutingInspection
+
+[JA](../../../../ja/sdk/reference/typescript/archive.md#ostfpproductionroutinginspection) · [ES](../../../../es/sdk/reference/typescript/archive.md#ostfpproductionroutinginspection) · [ZH](../../../../zh/sdk/reference/typescript/archive.md#ostfpproductionroutinginspection)
+
+**When to use**　Trace a channel's audio route to the master output.
+
+**What you get**　Follow input and output connections to identify missing routes and other reported problems.
+
+**Relevant part of OSTF**　[Production](../../../../../OVERVIEW.md#production)
+
+~~~typescript
+OstfpProductionRoutingInspection
+~~~
+
+**Public members**
+
+- `edges: readonly OstfpProductionRoute[]`
+- `issues: readonly { readonly path: string; readonly code: string }[]`
+- `cycleStatus: "detected" | "indeterminate" | "not-detected"`
+
+[Declaration](../../../../../../sdk/typescript/src/package.ts#L138)
+
+## OstfpRenderAlternativeInspection
+
+[JA](../../../../ja/sdk/reference/typescript/archive.md#ostfprenderalternativeinspection) · [ES](../../../../es/sdk/reference/typescript/archive.md#ostfprenderalternativeinspection) · [ZH](../../../../zh/sdk/reference/typescript/archive.md#ostfprenderalternativeinspection)
+
+**When to use**　Locate fallback audio when a plug-in is unavailable.
+
+**What you get**　Find the asset's declared device or region and its availability.
+
+**Relevant part of OSTF**　[Production](../../../../../OVERVIEW.md#production)
+
+~~~typescript
+OstfpRenderAlternativeInspection
+~~~
+
+**Public members**
+
+- `id: string`
+- `relationship?: "unassessed" | "approximation"`
+- `basis?: "author-declaration" | "authored-fixture"`
+- `deviceId: string`
+- `graphId: string`
+- `assetId: string`
+- `assetStatus: OstfpStoredAssetStatus`
+- `regionIds: readonly string[]`
+- `savedRegionIds: readonly string[]`
+- `issues: readonly string[]`
+
+[Declaration](../../../../../../sdk/typescript/src/package.ts#L183)
+
+## OstfpResourceMetadataIssue
+
+[JA](../../../../ja/sdk/reference/typescript/archive.md#ostfpresourcemetadataissue) · [ES](../../../../es/sdk/reference/typescript/archive.md#ostfpresourcemetadataissue) · [ZH](../../../../zh/sdk/reference/typescript/archive.md#ostfpresourcemetadataissue)
+
+**When to use**　Find why an asset referenced by a graph or sidecar cannot be used.
+
+**What you get**　Trace the source and target, resolution status and any metadata issue.
+
+**Relevant part of OSTF**　[OSTFP](../../../../../OVERVIEW.md#project) · [Production](../../../../../OVERVIEW.md#production)
+
+~~~typescript
+type OstfpResourceMetadataIssue = | "coefficient-byte-length" | "sample-rate" | "audio-channels" | "source-frame-range" | "sample-loop-range"
+~~~
+
+[Declaration](../../../../../../sdk/typescript/src/package.ts#L86)
+
+## OstfpResourceUseInspection
+
+[JA](../../../../ja/sdk/reference/typescript/archive.md#ostfpresourceuseinspection) · [ES](../../../../es/sdk/reference/typescript/archive.md#ostfpresourceuseinspection) · [ZH](../../../../zh/sdk/reference/typescript/archive.md#ostfpresourceuseinspection)
+
+**When to use**　Find why an asset referenced by a graph or sidecar cannot be used.
+
+**What you get**　Trace the source and target, resolution status and any metadata issue.
+
+**Relevant part of OSTF**　[OSTFP](../../../../../OVERVIEW.md#project) · [Production](../../../../../OVERVIEW.md#production)
+
+~~~typescript
+OstfpResourceUseInspection
+~~~
+
+**Public members**
+
+- `dspGraphId: string | null`
+- `metadataIssues: readonly OstfpResourceMetadataIssue[]`
+- `documentPath: string`
+- `sourcePointer: string`
+- `targetDocumentPath: string | null`
+- `resourceKind: string`
+- `resourceId: string`
+- `status: "bound" | "unbound" | "undeclared" | "wrong-kind" | "missing-production" | "missing-production-pin"`
+
+[Declaration](../../../../../../sdk/typescript/src/package.ts#L93)
+
+## OstfpScoreSubtitleEditPreview
+
+[JA](../../../../ja/sdk/reference/typescript/archive.md#ostfpscoresubtitleeditpreview) · [ES](../../../../es/sdk/reference/typescript/archive.md#ostfpscoresubtitleeditpreview) · [ZH](../../../../zh/sdk/reference/typescript/archive.md#ostfpscoresubtitleeditpreview)
+
+**When to use**　Preview replacing an existing subtitle.
+
+**What you get**　Compare the original score with the preview of the replacement.
+
+**Relevant part of OSTF**　[Core](../../../../../OVERVIEW.md#core) · [OSTFP](../../../../../OVERVIEW.md#project)
+
+Preview for a Score subtitle replacement.
+
+~~~typescript
+OstfpScoreSubtitleEditPreview
+~~~
+
+**Used by** [previewOstfpScoreSubtitleEdit](archive.md#previewostfpscoresubtitleedit)
+
+[Declaration](../../../../../../sdk/typescript/src/package.ts#L4087)
+
+## OstfpScoreSubtitlePresenceEditPreview
+
+[JA](../../../../ja/sdk/reference/typescript/archive.md#ostfpscoresubtitlepresenceeditpreview) · [ES](../../../../es/sdk/reference/typescript/archive.md#ostfpscoresubtitlepresenceeditpreview) · [ZH](../../../../zh/sdk/reference/typescript/archive.md#ostfpscoresubtitlepresenceeditpreview)
+
+**When to use**　Preview adding or removing the score subtitle.
+
+**What you get**　Compare the field before and after the proposed change.
+
+**Relevant part of OSTF**　[Core](../../../../../OVERVIEW.md#core) · [OSTFP](../../../../../OVERVIEW.md#project)
+
+Preview for adding or removing the Score subtitle.
+
+~~~typescript
+OstfpScoreSubtitlePresenceEditPreview
+~~~
+
+**Used by** [previewOstfpScoreSubtitleAddition](archive.md#previewostfpscoresubtitleaddition) · [previewOstfpScoreSubtitleRemoval](archive.md#previewostfpscoresubtitleremoval)
+
+[Declaration](../../../../../../sdk/typescript/src/package.ts#L4089)
+
+## OstfpScoreTitleEditPreview
+
+[JA](../../../../ja/sdk/reference/typescript/archive.md#ostfpscoretitleeditpreview) · [ES](../../../../es/sdk/reference/typescript/archive.md#ostfpscoretitleeditpreview) · [ZH](../../../../zh/sdk/reference/typescript/archive.md#ostfpscoretitleeditpreview)
+
+**When to use**　Preview a title change before committing the edit.
+
+**What you get**　Compare the before and after identities. For a package, also check the impact on related documents.
+
+**Relevant part of OSTF**　[Core](../../../../../OVERVIEW.md#core) · [OSTFP](../../../../../OVERVIEW.md#project)
+
+Preview for a Score title replacement.
+
+~~~typescript
+OstfpScoreTitleEditPreview
+~~~
+
+**Used by** [previewOstfpScoreTitleEdit](archive.md#previewostfpscoretitleedit)
+
+[Declaration](../../../../../../sdk/typescript/src/package.ts#L4086)
+
+## OstfpScoreTitleImpact
+
+[JA](../../../../ja/sdk/reference/typescript/archive.md#ostfpscoretitleimpact) · [ES](../../../../es/sdk/reference/typescript/archive.md#ostfpscoretitleimpact) · [ZH](../../../../zh/sdk/reference/typescript/archive.md#ostfpscoretitleimpact)
+
+**When to use**　Preview a title change before committing the edit.
+
+**What you get**　Compare the before and after identities. For a package, also check the impact on related documents.
+
+**Relevant part of OSTF**　[Core](../../../../../OVERVIEW.md#core) · [OSTFP](../../../../../OVERVIEW.md#project)
+
+~~~typescript
+OstfpScoreTitleImpact
+~~~
+
+**Public members**
+
+- `documentPath: string`
+- `pointer: string`
+- `targetPath: string`
+- `kind: "score-digest" | "companion-digest" | "production-digest"`
+- `currentSha256: string`
+- `resultingSha256?: string`
+
+[Declaration](../../../../../../sdk/typescript/src/package.ts#L4067)
+
+## OstfpSidechainInspection
+
+[JA](../../../../ja/sdk/reference/typescript/archive.md#ostfpsidechaininspection) · [ES](../../../../es/sdk/reference/typescript/archive.md#ostfpsidechaininspection) · [ZH](../../../../zh/sdk/reference/typescript/archive.md#ostfpsidechaininspection)
+
+**When to use**　Check which signal paths remain active under solo or sidechaining.
+
+**What you get**　Inspect the selected source channels and sidechain connections and their enabled state.
+
+**Relevant part of OSTF**　[Production](../../../../../OVERVIEW.md#production)
+
+~~~typescript
+OstfpSidechainInspection
+~~~
+
+**Public members**
+
+- `id: string`
+- `sourceChannelId: string`
+- `targetPortId: string`
+- `enabled: boolean`
+- `status: "unknown-port" | "duplicate-target" | "invalid-target" | "missing-source" | "invalid-source" | "width-mismatch" | "disabled" | "mapped"`
+
+[Declaration](../../../../../../sdk/typescript/src/package.ts#L104)
+
+## OstfpSoloInspection
+
+[JA](../../../../ja/sdk/reference/typescript/archive.md#ostfpsoloinspection) · [ES](../../../../es/sdk/reference/typescript/archive.md#ostfpsoloinspection) · [ZH](../../../../zh/sdk/reference/typescript/archive.md#ostfpsoloinspection)
+
+**When to use**　Check which signal paths remain active under solo or sidechaining.
+
+**What you get**　Inspect the selected source channels and sidechain connections and their enabled state.
+
+**Relevant part of OSTF**　[Production](../../../../../OVERVIEW.md#production)
+
+~~~typescript
+OstfpSoloInspection
+~~~
+
+**Public members**
+
+- `active: boolean`
+- `selectedSourceChannelIds: readonly string[]`
+- `sourceChannelIdsWithMasterPath: readonly string[]`
+- `eligibleSidechainIds: readonly string[]`
+
+[Declaration](../../../../../../sdk/typescript/src/package.ts#L294)
+
+## OstfpStoredRenderersInspection
+
+[JA](../../../../ja/sdk/reference/typescript/archive.md#ostfpstoredrenderersinspection) · [ES](../../../../es/sdk/reference/typescript/archive.md#ostfpstoredrenderersinspection) · [ZH](../../../../zh/sdk/reference/typescript/archive.md#ostfpstoredrenderersinspection)
+
+**When to use**　Locate fallback audio when a plug-in is unavailable.
+
+**What you get**　Find the asset's declared device or region and its availability.
+
+**Relevant part of OSTF**　[Production](../../../../../OVERVIEW.md#production)
+
+~~~typescript
+OstfpStoredRenderersInspection
+~~~
+
+**Public members**
+
+- `nativeStates: readonly OstfpNativeStateInspection[]`
+- `alternatives: readonly OstfpRenderAlternativeInspection[]`
+
+[Declaration](../../../../../../sdk/typescript/src/package.ts#L196)
+
+## OstfpVelocityEditReview
+
+[JA](../../../../ja/sdk/reference/typescript/archive.md#ostfpvelocityeditreview) · [ES](../../../../es/sdk/reference/typescript/archive.md#ostfpvelocityeditreview) · [ZH](../../../../zh/sdk/reference/typescript/archive.md#ostfpvelocityeditreview)
+
+**When to use**　Identify dependent package documents before changing note velocities.
+
+**What you get**　Read the package identity and see which documents need review and why.
+
+**Relevant part of OSTF**　[OSTFP](../../../../../OVERVIEW.md#project) · [Core](../../../../../OVERVIEW.md#core)
+
+~~~typescript
+OstfpVelocityEditReview
+~~~
+
+**Public members**
+
+- `documentPath: string`
+- `role: string`
+- `reasons: readonly string[]`
+
+**Used by** [inspectOstfpVelocityEditScope](archive.md#inspectostfpvelocityeditscope)
+
+[Declaration](../../../../../../sdk/typescript/src/package.ts#L5254)
+
+## OstfpVelocityEditReviewError
+
+[JA](../../../../ja/sdk/reference/typescript/archive.md#ostfpvelocityeditreviewerror) · [ES](../../../../es/sdk/reference/typescript/archive.md#ostfpvelocityeditreviewerror) · [ZH](../../../../zh/sdk/reference/typescript/archive.md#ostfpvelocityeditreviewerror)
+
+**When to use**　Identify dependent package documents before changing note velocities.
+
+**What you get**　Read the package identity and see which documents need review and why.
+
+**Relevant part of OSTF**　[OSTFP](../../../../../OVERVIEW.md#project) · [Core](../../../../../OVERVIEW.md#core)
+
+~~~typescript
+OstfpVelocityEditReviewError
+~~~
+
+**Public members**
+
+- `constructor(readonly reviews: readonly OstfpVelocityEditReview[]): OstfpVelocityEditReviewError`
+
+[Declaration](../../../../../../sdk/typescript/src/package.ts#L5260) · [Operation contract](../../API_REFERENCE.md#optional-ostf-tools-discovery-draft)
+
+## OstfpVisitPlaybackInspection
+
+[JA](../../../../ja/sdk/reference/typescript/archive.md#ostfpvisitplaybackinspection) · [ES](../../../../es/sdk/reference/typescript/archive.md#ostfpvisitplaybackinspection) · [ZH](../../../../zh/sdk/reference/typescript/archive.md#ostfpvisitplaybackinspection)
+
+**When to use**　Determine whether each track sounds on a repeat.
+
+**What you get**　Inspect how the Visit is realized, solo state and routing to the master for that pass.
+
+**Relevant part of OSTF**　[Core](../../../../../OVERVIEW.md#core) · [OSTFP](../../../../../OVERVIEW.md#project)
+
+~~~typescript
+OstfpVisitPlaybackInspection
+~~~
+
+**Public members**
+
+- `fixedEvents: OstfpFixedVisitEvents`
+- `scoreTracks: readonly OstfpVisitScoreTrackInspection[]`
+- `visitTick: number`
+- `segmentIndex: number`
+- `visit: OstfpAudioVisitInspection`
+- `playback: OstfpPlaybackAtInspection`
+
+[Declaration](../../../../../../sdk/typescript/src/package.ts#L381)
+
+## OstfpVisitScoreTrackInspection
+
+[JA](../../../../ja/sdk/reference/typescript/archive.md#ostfpvisitscoretrackinspection) · [ES](../../../../es/sdk/reference/typescript/archive.md#ostfpvisitscoretrackinspection) · [ZH](../../../../zh/sdk/reference/typescript/archive.md#ostfpvisitscoretrackinspection)
+
+**When to use**　Determine whether each track sounds on a repeat.
+
+**What you get**　Inspect how the Visit is realized, solo state and routing to the master for that pass.
+
+**Relevant part of OSTF**　[Core](../../../../../OVERVIEW.md#core) · [OSTFP](../../../../../OVERVIEW.md#project)
+
+~~~typescript
+OstfpVisitScoreTrackInspection
+~~~
+
+**Public members**
+
+- `trackId: string`
+- `channelId: string | null`
+- `enabled: boolean`
+- `realization: "fixed" | "open" | "silent" | "unspecified"`
+- `realizationSource: "part" | "plan-default"`
+- `playingRole: string | null`
+- `playingRoleSource: "visit-part" | "direction" | "track" | null`
+- `status: "track-disabled" | "fixed-input" | "requires-realization" | "silent" | "unspecified"`
+- `soloSelected: boolean | null`
+- `masterPath: boolean | null`
+
+[Declaration](../../../../../../sdk/typescript/src/package.ts#L316)
+
+## packageScore
+
+[JA](../../../../ja/sdk/reference/typescript/archive.md#packagescore) · [ES](../../../../es/sdk/reference/typescript/archive.md#packagescore) · [ZH](../../../../zh/sdk/reference/typescript/archive.md#packagescore)
+
+**When to use**　Give someone a standalone score as a project.
+
+**What you get**　Get an OSTFP that preserves the original score, adds a Manifest and has been read back.
+
+**Relevant part of OSTF**　[Core](../../../../../OVERVIEW.md#core) · [OSTFP](../../../../../OVERVIEW.md#project)
+
+Create a three-member OSTFP from a standalone Score, preserving its original bytes.
+
+~~~typescript
+packageScore(source: Uint8Array, limits: OstfpLimits, projectId: string, title: string): Promise<OstfpInspection<"6.0.0" | "5.4.0">>
+~~~
+
+**Call** `await packageScore(source, limits, projectId, title)`
+
+**Returns** `Promise<OstfpInspection<"6.0.0" | "5.4.0">>`
+
+[Declaration](../../../../../../sdk/typescript/src/package.ts#L2765) · [Operation contract](../../API_REFERENCE.md#open-a-score-or-project) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L22)
+
+## previewOstfpScoreSubtitleAddition
+
+[JA](../../../../ja/sdk/reference/typescript/archive.md#previewostfpscoresubtitleaddition) · [ES](../../../../es/sdk/reference/typescript/archive.md#previewostfpscoresubtitleaddition) · [ZH](../../../../zh/sdk/reference/typescript/archive.md#previewostfpscoresubtitleaddition)
+
+**When to use**　Preview adding a subtitle to a song that has none.
+
+**What you get**　Get a preview that can be compared with the original identity.
+
+**Relevant part of OSTF**　[Core](../../../../../OVERVIEW.md#core) · [OSTFP](../../../../../OVERVIEW.md#project)
+
+Preview the package impact of inserting a missing Score subtitle.
+
+~~~typescript
+previewOstfpScoreSubtitleAddition(source: Uint8Array, subtitle: string, limits: OstfpLimits): Promise<Readonly<OstfpScoreSubtitlePresenceEditPreview>>
+~~~
+
+**Call** `await previewOstfpScoreSubtitleAddition(source, subtitle, limits)`
+
+**Returns** `Promise<Readonly<OstfpScoreSubtitlePresenceEditPreview>>`
+
+[Declaration](../../../../../../sdk/typescript/src/package.ts#L5021) · [Operation contract](../../API_REFERENCE.md#core-and-ostfp-inspection)
+
+## previewOstfpScoreSubtitleEdit
+
+[JA](../../../../ja/sdk/reference/typescript/archive.md#previewostfpscoresubtitleedit) · [ES](../../../../es/sdk/reference/typescript/archive.md#previewostfpscoresubtitleedit) · [ZH](../../../../zh/sdk/reference/typescript/archive.md#previewostfpscoresubtitleedit)
+
+**When to use**　Preview replacing an existing subtitle.
+
+**What you get**　Compare the original score with the preview of the replacement.
+
+**Relevant part of OSTF**　[Core](../../../../../OVERVIEW.md#core) · [OSTFP](../../../../../OVERVIEW.md#project)
+
+Inventory digest bindings affected by replacement of an existing Score subtitle.
+
+~~~typescript
+previewOstfpScoreSubtitleEdit(source: Uint8Array, subtitle: string, limits: OstfpLimits): Promise<Readonly<OstfpScoreSubtitleEditPreview>>
+~~~
+
+**Call** `await previewOstfpScoreSubtitleEdit(source, subtitle, limits)`
+
+**Returns** `Promise<Readonly<OstfpScoreSubtitleEditPreview>>`
+
+[Declaration](../../../../../../sdk/typescript/src/package.ts#L5012) · [Operation contract](../../API_REFERENCE.md#core-and-ostfp-inspection)
+
+## previewOstfpScoreSubtitleRemoval
+
+[JA](../../../../ja/sdk/reference/typescript/archive.md#previewostfpscoresubtitleremoval) · [ES](../../../../es/sdk/reference/typescript/archive.md#previewostfpscoresubtitleremoval) · [ZH](../../../../zh/sdk/reference/typescript/archive.md#previewostfpscoresubtitleremoval)
+
+**When to use**　Preview adding or removing the score subtitle.
+
+**What you get**　Compare the field before and after the proposed change.
+
+**Relevant part of OSTF**　[Core](../../../../../OVERVIEW.md#core) · [OSTFP](../../../../../OVERVIEW.md#project)
+
+Preview the package impact of deleting an existing Score subtitle.
+
+~~~typescript
+previewOstfpScoreSubtitleRemoval(source: Uint8Array, limits: OstfpLimits): Promise<Readonly<OstfpScoreSubtitlePresenceEditPreview>>
+~~~
+
+**Call** `await previewOstfpScoreSubtitleRemoval(source, limits)`
+
+**Returns** `Promise<Readonly<OstfpScoreSubtitlePresenceEditPreview>>`
+
+[Declaration](../../../../../../sdk/typescript/src/package.ts#L5030) · [Operation contract](../../API_REFERENCE.md#core-and-ostfp-inspection)
+
+## previewOstfpScoreTitleEdit
+
+[JA](../../../../ja/sdk/reference/typescript/archive.md#previewostfpscoretitleedit) · [ES](../../../../es/sdk/reference/typescript/archive.md#previewostfpscoretitleedit) · [ZH](../../../../zh/sdk/reference/typescript/archive.md#previewostfpscoretitleedit)
+
+**When to use**　Preview a title change before committing the edit.
+
+**What you get**　Compare the before and after identities. For a package, also check the impact on related documents.
+
+**Relevant part of OSTF**　[Core](../../../../../OVERVIEW.md#core) · [OSTFP](../../../../../OVERVIEW.md#project)
+
+Inventory the verified native digest bindings affected by a Score title edit.
+
+~~~typescript
+previewOstfpScoreTitleEdit(source: Uint8Array, title: string, limits: OstfpLimits): Promise<Readonly<OstfpScoreTitleEditPreview>>
+~~~
+
+**Call** `await previewOstfpScoreTitleEdit(source, title, limits)`
+
+**Returns** `Promise<Readonly<OstfpScoreTitleEditPreview>>`
+
+[Declaration](../../../../../../sdk/typescript/src/package.ts#L5003) · [Operation contract](../../API_REFERENCE.md#core-and-ostfp-inspection) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L789)
+
+## readOstfpDocumentBytes
+
+[JA](../../../../ja/sdk/reference/typescript/archive.md#readostfpdocumentbytes) · [ES](../../../../es/sdk/reference/typescript/archive.md#readostfpdocumentbytes) · [ZH](../../../../zh/sdk/reference/typescript/archive.md#readostfpdocumentbytes)
+
+**When to use**　Extract a specific score or sidecar exactly as stored.
+
+**What you get**　Get the document bytes after checking the declared path and digest.
+
+**Relevant part of OSTF**　[OSTFP](../../../../../OVERVIEW.md#project)
+
+Read one uniquely declared Score or companion by its exact stored path and digest.
+
+~~~typescript
+readOstfpDocumentBytes(source: Uint8Array, limits: OstfpLimits, path: string): Promise<Readonly<{ scope: "declared-document-bytes"; original: ByteSequence; packageVersion: "1.4.0" | "2.0.0" | "2.0.0-draft.1"; scoreVersion: "6.0.0" | "5.4.0" | "6.0.0-draft.1"; declaration: Readonly<...>; member: ByteSequence; }>>
+~~~
+
+**Call** `await readOstfpDocumentBytes(source, limits, path)`
+
+**Returns** `Promise<Readonly<{ scope: "declared-document-bytes"; original: ByteSequence; packageVersion: "1.4.0" | "2.0.0" | "2.0.0-draft.1"; scoreVersion: "6.0.0" | "5.4.0" | "6.0.0-draft.1"; declaration: Readonly<...>; member: ByteSequence; }>>`
+
+[Declaration](../../../../../../sdk/typescript/src/package.ts#L3969) · [Operation contract](../../API_REFERENCE.md#read-a-declared-ostfp-document)
+
+## removeCandidateProductionHostExtension
+
+[JA](../../../../ja/sdk/reference/typescript/archive.md#removecandidateproductionhostextension) · [ES](../../../../es/sdk/reference/typescript/archive.md#removecandidateproductionhostextension) · [ZH](../../../../zh/sdk/reference/typescript/archive.md#removecandidateproductionhostextension)
+
+**When to use**　Remove one specified host extension from a project.
+
+**What you get**　Get the package with the uniquely identified extension removed.
+
+**Relevant part of OSTF**　[OSTFP](../../../../../OVERVIEW.md#project) · [Production](../../../../../OVERVIEW.md#production)
+
+Remove a uniquely identified host extension from candidate Production.
+
+~~~typescript
+removeCandidateProductionHostExtension(source: Uint8Array, expected: Readonly<ArtifactIdentity>, limits: OstfpLimits, namespace: string, version: string): Promise<ByteSequence>
+~~~
+
+**Call** `await removeCandidateProductionHostExtension(source, expected, limits, namespace, version)`
+
+**Returns** `Promise<ByteSequence>`
+
+[Declaration](../../../../../../sdk/typescript/src/package.ts#L5585) · [Operation contract](../../API_REFERENCE.md#note-split-editing) · [Usage example](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L1577)
+
+## removeOstfpScoreSubtitle
+
+[JA](../../../../ja/sdk/reference/typescript/archive.md#removeostfpscoresubtitle) · [ES](../../../../es/sdk/reference/typescript/archive.md#removeostfpscoresubtitle) · [ZH](../../../../zh/sdk/reference/typescript/archive.md#removeostfpscoresubtitle)
+
+**When to use**　Remove a saved subtitle.
+
+**What you get**　Get output with the subtitle field removed.
+
+**Relevant part of OSTF**　[Core](../../../../../OVERVIEW.md#core) · [OSTFP](../../../../../OVERVIEW.md#project)
+
+Remove an existing Score subtitle and rebind supported OSTFP companions.
+
+~~~typescript
+removeOstfpScoreSubtitle(source: Uint8Array, expected: Readonly<ArtifactIdentity>, limits: OstfpLimits): Promise<ByteSequence>
+~~~
+
+**Call** `await removeOstfpScoreSubtitle(source, expected, limits)`
+
+**Returns** `Promise<ByteSequence>`
+
+[Declaration](../../../../../../sdk/typescript/src/package.ts#L5117) · [Operation contract](../../API_REFERENCE.md#core-and-ostfp-inspection)
+
+## replaceCandidatePackageTitleAndReissueEvidence
+
+[JA](../../../../ja/sdk/reference/typescript/archive.md#replacecandidatepackagetitleandreissueevidence) · [ES](../../../../es/sdk/reference/typescript/archive.md#replacecandidatepackagetitleandreissueevidence) · [ZH](../../../../zh/sdk/reference/typescript/archive.md#replacecandidatepackagetitleandreissueevidence)
+
+**When to use**　Keep evidence linked to the current Manifest after renaming a project.
+
+**What you get**　Get the renamed package with the affected evidence bindings updated.
+
+**Relevant part of OSTF**　[OSTFP](../../../../../OVERVIEW.md#project) · [Profiles & evidence](../../../../../OVERVIEW.md#assurance)
+
+Edit the candidate Manifest title and explicitly reissue its embedded evidence.
+
+~~~typescript
+replaceCandidatePackageTitleAndReissueEvidence(source: Uint8Array, limits: OstfpLimits, title: string, newIds: Readonly<Partial<Record<PackageEvidenceRole, string>>>, maxDocumentBytes: number): Promise<Readonly<{ original: ByteSequence; output: ByteSequence; reissued: readonly Readonly<{ role: PackageEvidenceRole; path: string; oldId: string; id: string; identity: Readonly<...>; original: ByteSequence; }>[]; rebound: readonly string[]; renderHistoryId: string | null; }>>
+~~~
+
+**Call** `await replaceCandidatePackageTitleAndReissueEvidence(source, limits, title, newIds, maxDocumentBytes)`
+
+**Returns** `Promise<Readonly<{ original: ByteSequence; output: ByteSequence; reissued: readonly Readonly<{ role: PackageEvidenceRole; path: string; oldId: string; id: string; identity: Readonly<...>; original: ByteSequence; }>[]; rebound: readonly string[]; renderHistoryId: string | null; }>>`
+
+[Declaration](../../../../../../sdk/typescript/src/package.ts#L3124) · [Operation contract](../../API_REFERENCE.md#candidate-ostfp-manifest-title-and-evidence)
+
+## replaceCandidateProductionHostExtension
+
+[JA](../../../../ja/sdk/reference/typescript/archive.md#replacecandidateproductionhostextension) · [ES](../../../../es/sdk/reference/typescript/archive.md#replacecandidateproductionhostextension) · [ZH](../../../../zh/sdk/reference/typescript/archive.md#replacecandidateproductionhostextension)
+
+**When to use**　Apply reviewed host-extension settings to a project.
+
+**What you get**　Get a package with the extension payload updated. The host interprets it and decides compatibility.
+
+**Relevant part of OSTF**　[OSTFP](../../../../../OVERVIEW.md#project) · [Production](../../../../../OVERVIEW.md#production)
+
+Replace one existing opaque payload in a candidate OSTFP without rebinding Score.
+
+~~~typescript
+replaceCandidateProductionHostExtension(source: Uint8Array, expected: Readonly<ArtifactIdentity>, limits: OstfpLimits, namespace: string, version: string, payload: Uint8Array): Promise<ByteSequence>
+~~~
+
+**Call** `await replaceCandidateProductionHostExtension(source, expected, limits, namespace, version, payload)`
+
+**Returns** `Promise<ByteSequence>`
+
+[Declaration](../../../../../../sdk/typescript/src/package.ts#L5547) · [Operation contract](../../API_REFERENCE.md#note-split-editing) · [Usage example](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L1582)
+
+## replaceCandidateScoreTitle
+
+[JA](../../../../ja/sdk/reference/typescript/archive.md#replacecandidatescoretitle) · [ES](../../../../es/sdk/reference/typescript/archive.md#replacecandidatescoretitle) · [ZH](../../../../zh/sdk/reference/typescript/archive.md#replacecandidatescoretitle)
+
+**When to use**　Change the song title stored in a score.
+
+**What you get**　Get the updated score in a supported format. An OSTFP package has a separate title.
+
+**Relevant part of OSTF**　[Core](../../../../../OVERVIEW.md#core)
+
+Edit the Score title in a candidate OSTFP within the scoped metadata rewrite contract.
+
+~~~typescript
+replaceCandidateScoreTitle(source: Uint8Array, limits: OstfpLimits, title: string): Promise<Readonly<{ original: ByteSequence; output: ByteSequence; reissued: readonly Readonly<{ role: PackageEvidenceRole; path: string; oldId: string; id: string; identity: Readonly<...>; original: ByteSequence; }>[]; rebound: readonly string[]; renderHistoryId: string | null; }>>
+~~~
+
+**Call** `await replaceCandidateScoreTitle(source, limits, title)`
+
+**Returns** `Promise<Readonly<{ original: ByteSequence; output: ByteSequence; reissued: readonly Readonly<{ role: PackageEvidenceRole; path: string; oldId: string; id: string; identity: Readonly<...>; original: ByteSequence; }>[]; rebound: readonly string[]; renderHistoryId: string | null; }>>`
+
+[Declaration](../../../../../../sdk/typescript/src/package.ts#L3143) · [Operation contract](../../API_REFERENCE.md#extract-baseline-companions-for-migration-review) · [Usage example](../../../../../../examples/sdk/candidate_migration_roundtrip.mjs#L20)
+
+## replaceDraftPackageTitleAndReissueEvidence
+
+[JA](../../../../ja/sdk/reference/typescript/archive.md#replacedraftpackagetitleandreissueevidence) · [ES](../../../../es/sdk/reference/typescript/archive.md#replacedraftpackagetitleandreissueevidence) · [ZH](../../../../zh/sdk/reference/typescript/archive.md#replacedraftpackagetitleandreissueevidence)
+
+**When to use**　Keep evidence linked to the current Manifest after renaming a project.
+
+**What you get**　Get the renamed package with the affected evidence bindings updated.
+
+**Relevant part of OSTF**　[OSTFP](../../../../../OVERVIEW.md#project) · [Profiles & evidence](../../../../../OVERVIEW.md#assurance)
+
+Edit the Manifest title and explicitly reissue every embedded evidence binding.
+
+~~~typescript
+replaceDraftPackageTitleAndReissueEvidence(source: Uint8Array, limits: OstfpLimits, title: string, newIds: Readonly<Partial<Record<PackageEvidenceRole, string>>>, maxDocumentBytes: number): Promise<Readonly<{ original: ByteSequence; output: ByteSequence; reissued: readonly Readonly<{ role: PackageEvidenceRole; path: string; oldId: string; id: string; identity: Readonly<...>; original: ByteSequence; }>[]; rebound: readonly string[]; renderHistoryId: string | null; }>>
+~~~
+
+**Call** `await replaceDraftPackageTitleAndReissueEvidence(source, limits, title, newIds, maxDocumentBytes)`
+
+**Returns** `Promise<Readonly<{ original: ByteSequence; output: ByteSequence; reissued: readonly Readonly<{ role: PackageEvidenceRole; path: string; oldId: string; id: string; identity: Readonly<...>; original: ByteSequence; }>[]; rebound: readonly string[]; renderHistoryId: string | null; }>>`
+
+[Declaration](../../../../../../sdk/typescript/src/package.ts#L3108) · [Operation contract](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L3569)
+
+## replaceDraftScoreTitleAndReissueEvidence
+
+[JA](../../../../ja/sdk/reference/typescript/archive.md#replacedraftscoretitleandreissueevidence) · [ES](../../../../es/sdk/reference/typescript/archive.md#replacedraftscoretitleandreissueevidence) · [ZH](../../../../zh/sdk/reference/typescript/archive.md#replacedraftscoretitleandreissueevidence)
+
+**When to use**　Change a draft score title or subtitle and keep dependent documents consistent.
+
+**What you get**　Apply supported metadata edits and reissue evidence. Edit options govern associated renders.
+
+**Relevant part of OSTF**　[Core](../../../../../OVERVIEW.md#core) · [OSTFP](../../../../../OVERVIEW.md#project) · [Profiles & evidence](../../../../../OVERVIEW.md#assurance)
+
+Edit the Score title, rebind allowed companions and reissue evidence.
+
+~~~typescript
+replaceDraftScoreTitleAndReissueEvidence(source: Uint8Array, limits: OstfpLimits, title: string, newIds: Readonly<Partial<Record<PackageEvidenceRole, string>>>, maxDocumentBytes: number, options: DraftScoreMetadataEditOptions = {}): Promise<Readonly<{ original: ByteSequence; output: ByteSequence; reissued: readonly Readonly<{ role: PackageEvidenceRole; path: string; oldId: string; id: string; identity: Readonly<...>; original: ByteSequence; }>[]; rebound: readonly string[]; renderHistoryId: string | null; }>>
+~~~
+
+**Call** `await replaceDraftScoreTitleAndReissueEvidence(source, limits, title, newIds, maxDocumentBytes, options)`
+
+**Returns** `Promise<Readonly<{ original: ByteSequence; output: ByteSequence; reissued: readonly Readonly<{ role: PackageEvidenceRole; path: string; oldId: string; id: string; identity: Readonly<...>; original: ByteSequence; }>[]; rebound: readonly string[]; renderHistoryId: string | null; }>>`
+
+[Declaration](../../../../../../sdk/typescript/src/package.ts#L3115) · [Operation contract](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L3245)
+
+## replaceMinimalOstfpScoreTitle
+
+[JA](../../../../ja/sdk/reference/typescript/archive.md#replaceminimalostfpscoretitle) · [ES](../../../../es/sdk/reference/typescript/archive.md#replaceminimalostfpscoretitle) · [ZH](../../../../zh/sdk/reference/typescript/archive.md#replaceminimalostfpscoretitle)
+
+**When to use**　Change the song title stored in a score.
+
+**What you get**　Get the updated score in a supported format. An OSTFP package has a separate title.
+
+**Relevant part of OSTF**　[Core](../../../../../OVERVIEW.md#core) · [OSTFP](../../../../../OVERVIEW.md#project)
+
+Produce a new minimal OSTFP with a changed Score title and matching Manifest digest.
+
+~~~typescript
+replaceMinimalOstfpScoreTitle(source: Uint8Array, expected: Readonly<ArtifactIdentity>, title: string, limits: OstfpLimits): Promise<ByteSequence>
+~~~
+
+**Call** `await replaceMinimalOstfpScoreTitle(source, expected, title, limits)`
+
+**Returns** `Promise<ByteSequence>`
+
+[Declaration](../../../../../../sdk/typescript/src/package.ts#L5089) · [Operation contract](../../API_REFERENCE.md#core-and-ostfp-inspection)
+
+## replaceOstfpScoreSubtitle
+
+[JA](../../../../ja/sdk/reference/typescript/archive.md#replaceostfpscoresubtitle) · [ES](../../../../es/sdk/reference/typescript/archive.md#replaceostfpscoresubtitle) · [ZH](../../../../zh/sdk/reference/typescript/archive.md#replaceostfpscoresubtitle)
+
+**When to use**　Correct the wording of an existing subtitle.
+
+**What you get**　Get output containing the replacement subtitle.
+
+**Relevant part of OSTF**　[Core](../../../../../OVERVIEW.md#core) · [OSTFP](../../../../../OVERVIEW.md#project)
+
+Replace an existing Score subtitle and rebind supported OSTFP companions.
+
+~~~typescript
+replaceOstfpScoreSubtitle(source: Uint8Array, expected: Readonly<ArtifactIdentity>, subtitle: string, limits: OstfpLimits): Promise<ByteSequence>
+~~~
+
+**Call** `await replaceOstfpScoreSubtitle(source, expected, subtitle, limits)`
+
+**Returns** `Promise<ByteSequence>`
+
+[Declaration](../../../../../../sdk/typescript/src/package.ts#L5103) · [Operation contract](../../API_REFERENCE.md#core-and-ostfp-inspection)
+
+## replaceOstfpScoreTitle
+
+[JA](../../../../ja/sdk/reference/typescript/archive.md#replaceostfpscoretitle) · [ES](../../../../es/sdk/reference/typescript/archive.md#replaceostfpscoretitle) · [ZH](../../../../zh/sdk/reference/typescript/archive.md#replaceostfpscoretitle)
+
+**When to use**　Change the song title stored in a score.
+
+**What you get**　Get the updated score in a supported format. An OSTFP package has a separate title.
+
+**Relevant part of OSTF**　[Core](../../../../../OVERVIEW.md#core) · [OSTFP](../../../../../OVERVIEW.md#project)
+
+Replace a Score title in OSTFP while retaining all declared local assets and bindings.
+
+~~~typescript
+replaceOstfpScoreTitle(source: Uint8Array, expected: Readonly<ArtifactIdentity>, title: string, limits: OstfpLimits): Promise<ByteSequence>
+~~~
+
+**Call** `await replaceOstfpScoreTitle(source, expected, title, limits)`
+
+**Returns** `Promise<ByteSequence>`
+
+[Declaration](../../../../../../sdk/typescript/src/package.ts#L5096) · [Operation contract](../../API_REFERENCE.md#core-and-ostfp-inspection) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L802)
+
+## setCandidateScoreSubtitle
+
+[JA](../../../../ja/sdk/reference/typescript/archive.md#setcandidatescoresubtitle) · [ES](../../../../es/sdk/reference/typescript/archive.md#setcandidatescoresubtitle) · [ZH](../../../../zh/sdk/reference/typescript/archive.md#setcandidatescoresubtitle)
+
+**When to use**　Set a subtitle in a standalone 6.0 score or supported package.
+
+**What you get**　Receive the edited output separately from the original input.
+
+**Relevant part of OSTF**　[Core](../../../../../OVERVIEW.md#core)
+
+Set a candidate Score subtitle, or remove it by supplying null.
+
+~~~typescript
+setCandidateScoreSubtitle(source: Uint8Array, limits: OstfpLimits, subtitle: string | null): Promise<Readonly<{ original: ByteSequence; output: ByteSequence; reissued: readonly Readonly<{ role: PackageEvidenceRole; path: string; oldId: string; id: string; identity: Readonly<...>; original: ByteSequence; }>[]; rebound: readonly string[]; renderHistoryId: string | null; }>>
+~~~
+
+**Call** `await setCandidateScoreSubtitle(source, limits, subtitle)`
+
+**Returns** `Promise<Readonly<{ original: ByteSequence; output: ByteSequence; reissued: readonly Readonly<{ role: PackageEvidenceRole; path: string; oldId: string; id: string; identity: Readonly<...>; original: ByteSequence; }>[]; rebound: readonly string[]; renderHistoryId: string | null; }>>`
+
+[Declaration](../../../../../../sdk/typescript/src/package.ts#L3149) · [Operation contract](../../API_REFERENCE.md#extract-baseline-companions-for-migration-review) · [Usage example](../../../../../../examples/sdk/edit_candidate_subtitle_with_local_asset.mjs#L24)
+
+## setDraftScoreSubtitleAndReissueEvidence
+
+[JA](../../../../ja/sdk/reference/typescript/archive.md#setdraftscoresubtitleandreissueevidence) · [ES](../../../../es/sdk/reference/typescript/archive.md#setdraftscoresubtitleandreissueevidence) · [ZH](../../../../zh/sdk/reference/typescript/archive.md#setdraftscoresubtitleandreissueevidence)
+
+**When to use**　Change a draft score title or subtitle and keep dependent documents consistent.
+
+**What you get**　Apply supported metadata edits and reissue evidence. Edit options govern associated renders.
+
+**Relevant part of OSTF**　[Core](../../../../../OVERVIEW.md#core) · [OSTFP](../../../../../OVERVIEW.md#project) · [Profiles & evidence](../../../../../OVERVIEW.md#assurance)
+
+Set a draft Score subtitle, or remove it by supplying null.
+
+~~~typescript
+setDraftScoreSubtitleAndReissueEvidence(source: Uint8Array, limits: OstfpLimits, subtitle: string | null, newIds: Readonly<Partial<Record<PackageEvidenceRole, string>>>, maxDocumentBytes: number, options: DraftScoreMetadataEditOptions = {}): Promise<Readonly<{ original: ByteSequence; output: ByteSequence; reissued: readonly Readonly<{ role: PackageEvidenceRole; path: string; oldId: string; id: string; identity: Readonly<...>; original: ByteSequence; }>[]; rebound: readonly string[]; renderHistoryId: string | null; }>>
+~~~
+
+**Call** `await setDraftScoreSubtitleAndReissueEvidence(source, limits, subtitle, newIds, maxDocumentBytes, options)`
+
+**Returns** `Promise<Readonly<{ original: ByteSequence; output: ByteSequence; reissued: readonly Readonly<{ role: PackageEvidenceRole; path: string; oldId: string; id: string; identity: Readonly<...>; original: ByteSequence; }>[]; rebound: readonly string[]; renderHistoryId: string | null; }>>`
+
+[Declaration](../../../../../../sdk/typescript/src/package.ts#L3155) · [Operation contract](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L3250)
+
+## transferReviewedProductionHostExtension
+
+[JA](../../../../ja/sdk/reference/typescript/archive.md#transferreviewedproductionhostextension) · [ES](../../../../es/sdk/reference/typescript/archive.md#transferreviewedproductionhostextension) · [ZH](../../../../zh/sdk/reference/typescript/archive.md#transferreviewedproductionhostextension)
+
+**When to use**　Apply reviewed host-extension settings to a project.
+
+**What you get**　Get a package with the extension payload updated. The host interprets it and decides compatibility.
+
+**Relevant part of OSTF**　[OSTFP](../../../../../OVERVIEW.md#project) · [Production](../../../../../OVERVIEW.md#production)
+
+Apply a host-reviewed payload from a fixed OSTFP 1.4 source to a candidate.
+
+~~~typescript
+transferReviewedProductionHostExtension(source: Uint8Array, expectedSource: Readonly<ArtifactIdentity>, target: Uint8Array, expectedTarget: Readonly<ArtifactIdentity>, limits: OstfpLimits, namespace: string, version: string, reviewedPayload: Uint8Array): Promise<ByteSequence>
+~~~
+
+**Call** `await transferReviewedProductionHostExtension(source, expectedSource, target, expectedTarget, limits, namespace, version, reviewedPayload)`
+
+**Returns** `Promise<ByteSequence>`
+
+[Declaration](../../../../../../sdk/typescript/src/package.ts#L5563) · [Operation contract](../../API_REFERENCE.md#note-split-editing) · [Usage example](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L1558)
+
+## UnboundOstfpResource
+
+[JA](../../../../ja/sdk/reference/typescript/archive.md#unboundostfpresource) · [ES](../../../../es/sdk/reference/typescript/archive.md#unboundostfpresource) · [ZH](../../../../zh/sdk/reference/typescript/archive.md#unboundostfpresource)
+
+**When to use**　Locate the package asset referenced by a document resource ID.
+
+**What you get**　Follow bindings by document, resource type and ID to find unresolved resources.
+
+**Relevant part of OSTF**　[OSTFP](../../../../../OVERVIEW.md#project)
+
+~~~typescript
+UnboundOstfpResource
+~~~
+
+**Public members**
+
+- `documentPath: string`
+- `resourceKind: string`
+- `resourceId: string`
+
+[Declaration](../../../../../../sdk/typescript/src/package.ts#L80)
+
+## validateCandidateAudioModel
+
+[JA](../../../../ja/sdk/reference/typescript/archive.md#validatecandidateaudiomodel) · [ES](../../../../es/sdk/reference/typescript/archive.md#validatecandidateaudiomodel) · [ZH](../../../../zh/sdk/reference/typescript/archive.md#validatecandidateaudiomodel)
+
+**When to use**　Check a saved Audio Model and its render references before replaying nondestructive edits.
+
+**What you get**　Find the inspected scope, diagnostic locations and deferred renders. Inspection does not generate a waveform.
+
+**Relevant part of OSTF**　[Production](../../../../../OVERVIEW.md#production)
+
+Report Audio Model findings in a candidate OSTFP package.
+
+~~~typescript
+validateCandidateAudioModel(source: Uint8Array, limits: OstfpLimits): Promise<Readonly<{ scope: "candidate-audio-model"; diagnostics: readonly DraftAudioModelDiagnostic[]; deferredRenders: readonly DraftAudioModelDeferredRender[]; }>>
+~~~
+
+**Call** `await validateCandidateAudioModel(source, limits)`
+
+**Returns** `Promise<Readonly<{ scope: "candidate-audio-model"; diagnostics: readonly DraftAudioModelDiagnostic[]; deferredRenders: readonly DraftAudioModelDeferredRender[]; }>>`
+
+[Declaration](../../../../../../sdk/typescript/src/package.ts#L3059) · [Operation contract](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L2720)
+
+## validateCandidateAudioTakeGroups
+
+[JA](../../../../ja/sdk/reference/typescript/archive.md#validatecandidateaudiotakegroups) · [ES](../../../../es/sdk/reference/typescript/archive.md#validatecandidateaudiotakegroups) · [ZH](../../../../zh/sdk/reference/typescript/archive.md#validatecandidateaudiotakegroups)
+
+**When to use**　Catch broken take group or comp references before playback.
+
+**What you get**　Locate membership and selection problems in a supported Production document.
+
+**Relevant part of OSTF**　[Production](../../../../../OVERVIEW.md#production)
+
+Report saved Production Audio Take Group selection diagnostics for a candidate OSTFP package.
+
+~~~typescript
+validateCandidateAudioTakeGroups(source: Uint8Array, limits: OstfpLimits, maxChecks = 100000): Promise<Readonly<{ scope: "ostfp-audio-take-group-selection"; productionPresent: boolean; diagnostics: readonly OstfpAudioSelectionDiagnostic[]; }>>
+~~~
+
+**Call** `await validateCandidateAudioTakeGroups(source, limits, maxChecks)`
+
+**Returns** `Promise<Readonly<{ scope: "ostfp-audio-take-group-selection"; productionPresent: boolean; diagnostics: readonly OstfpAudioSelectionDiagnostic[]; }>>`
+
+[Declaration](../../../../../../sdk/typescript/src/package.ts#L4053) · [Operation contract](../../API_REFERENCE.md#manifest-and-member-inspection-scoped-validation-and-projection) · [Usage example](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L983)
+
+## validateDraftAudioModel
+
+[JA](../../../../ja/sdk/reference/typescript/archive.md#validatedraftaudiomodel) · [ES](../../../../es/sdk/reference/typescript/archive.md#validatedraftaudiomodel) · [ZH](../../../../zh/sdk/reference/typescript/archive.md#validatedraftaudiomodel)
+
+**When to use**　Check a saved Audio Model and its render references before replaying nondestructive edits.
+
+**What you get**　Find the inspected scope, diagnostic locations and deferred renders. Inspection does not generate a waveform.
+
+**Relevant part of OSTF**　[Production](../../../../../OVERVIEW.md#production)
+
+Report Audio Model findings from the native package reader.
+
+~~~typescript
+validateDraftAudioModel(source: Uint8Array, limits: OstfpLimits): Promise<Readonly<{ scope: "draft-audio-model"; diagnostics: readonly DraftAudioModelDiagnostic[]; deferredRenders: readonly DraftAudioModelDeferredRender[]; }>>
+~~~
+
+**Call** `await validateDraftAudioModel(source, limits)`
+
+**Returns** `Promise<Readonly<{ scope: "draft-audio-model"; diagnostics: readonly DraftAudioModelDiagnostic[]; deferredRenders: readonly DraftAudioModelDeferredRender[]; }>>`
+
+[Declaration](../../../../../../sdk/typescript/src/package.ts#L3054) · [Operation contract](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L2493)
+
+## validateOstfp
+
+[JA](../../../../ja/sdk/reference/typescript/archive.md#validateostfp) · [ES](../../../../es/sdk/reference/typescript/archive.md#validateostfp) · [ZH](../../../../zh/sdk/reference/typescript/archive.md#validateostfp)
+
+**When to use**　Explain which step failed when opening a project.
+
+**What you get**　Use diagnostics to see how far ZIP, Manifest and reference inspection progressed.
+
+**Relevant part of OSTF**　[OSTFP](../../../../../OVERVIEW.md#project)
+
+Run bounded baseline package checks, retaining captured bytes when a stage fails.
+
+~~~typescript
+validateOstfp(source: Uint8Array, limits: OstfpLimits): Promise<Readonly<{ stage: "manifest"; original: ByteSequence; manifest: ByteSequence | null; project: null; diagnostics: readonly Readonly<{ pointer: string; keyword: string; memberPath: string; }>[]; error: null; }> | ... 5 more ... | Readonly<...>>
+~~~
+
+**Call** `await validateOstfp(source, limits)`
+
+**Returns** `Promise<Readonly<{ stage: "manifest"; original: ByteSequence; manifest: ByteSequence | null; project: null; diagnostics: readonly Readonly<{ pointer: string; keyword: string; memberPath: string; }>[]; error: null; }> | ... 5 more ... | Readonly<...>>`
+
+[Declaration](../../../../../../sdk/typescript/src/package.ts#L2904) · [Operation contract](../../API_REFERENCE.md#ostfpの段階別validator) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L886)
+
+## validateOstfpAudioModel
+
+[JA](../../../../ja/sdk/reference/typescript/archive.md#validateostfpaudiomodel) · [ES](../../../../es/sdk/reference/typescript/archive.md#validateostfpaudiomodel) · [ZH](../../../../zh/sdk/reference/typescript/archive.md#validateostfpaudiomodel)
+
+**When to use**　Check a saved Audio Model and its render references before replaying nondestructive edits.
+
+**What you get**　Find the inspected scope, diagnostic locations and deferred renders. Inspection does not generate a waveform.
+
+**Relevant part of OSTF**　[Production](../../../../../OVERVIEW.md#production)
+
+Inspect the supported Audio Model semantics of a baseline OSTFP project.
+
+~~~typescript
+validateOstfpAudioModel(source: Uint8Array, limits: OstfpLimits): Promise<Readonly<{ scope: "ostfp-5.4-audio-model"; diagnostics: readonly DraftAudioModelDiagnostic[]; deferredRenders: readonly DraftAudioModelDeferredRender[]; }>>
+~~~
+
+**Call** `await validateOstfpAudioModel(source, limits)`
+
+**Returns** `Promise<Readonly<{ scope: "ostfp-5.4-audio-model"; diagnostics: readonly DraftAudioModelDiagnostic[]; deferredRenders: readonly DraftAudioModelDeferredRender[]; }>>`
+
+[Declaration](../../../../../../sdk/typescript/src/package.ts#L3064) · [Operation contract](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L3275)
+
+## validateOstfpAudioTakeGroups
+
+[JA](../../../../ja/sdk/reference/typescript/archive.md#validateostfpaudiotakegroups) · [ES](../../../../es/sdk/reference/typescript/archive.md#validateostfpaudiotakegroups) · [ZH](../../../../zh/sdk/reference/typescript/archive.md#validateostfpaudiotakegroups)
+
+**When to use**　Catch broken take group or comp references before playback.
+
+**What you get**　Locate membership and selection problems in a supported Production document.
+
+**Relevant part of OSTF**　[Production](../../../../../OVERVIEW.md#production)
+
+Report saved Production Audio Take Group selection diagnostics for an OSTFP package.
+
+~~~typescript
+validateOstfpAudioTakeGroups(source: Uint8Array, limits: OstfpLimits, maxChecks = 100000): Promise<Readonly<{ scope: "ostfp-audio-take-group-selection"; productionPresent: boolean; diagnostics: readonly OstfpAudioSelectionDiagnostic[]; }>>
+~~~
+
+**Call** `await validateOstfpAudioTakeGroups(source, limits, maxChecks)`
+
+**Returns** `Promise<Readonly<{ scope: "ostfp-audio-take-group-selection"; productionPresent: boolean; diagnostics: readonly OstfpAudioSelectionDiagnostic[]; }>>`
+
+[Declaration](../../../../../../sdk/typescript/src/package.ts#L4048) · [Operation contract](../../API_REFERENCE.md#manifest-and-member-inspection-scoped-validation-and-projection) · [Usage example](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L891)
+
+## validateOstfpCoreResourceStructure
+
+[JA](../../../../ja/sdk/reference/typescript/archive.md#validateostfpcoreresourcestructure) · [ES](../../../../es/sdk/reference/typescript/archive.md#validateostfpcoreresourcestructure) · [ZH](../../../../zh/sdk/reference/typescript/archive.md#validateostfpcoreresourcestructure)
+
+**When to use**　Find invalid resource declarations in an embedded score.
+
+**What you get**　Use the member and diagnostic location to find the declaration to correct.
+
+**Relevant part of OSTF**　[Core](../../../../../OVERVIEW.md#core) · [OSTFP](../../../../../OVERVIEW.md#project)
+
+Report resource structure findings at the actual Manifest Score member path.
+
+~~~typescript
+validateOstfpCoreResourceStructure(source: Uint8Array, limits: OstfpLimits): Promise<Readonly<{ scope: "ostfp-core-resource-structure"; project: OstfpInspection<"5.4.0">; diagnostics: readonly Readonly<{ memberPath: string; pointer: string; keyword: string; }>[]; }>>
+~~~
+
+**Call** `await validateOstfpCoreResourceStructure(source, limits)`
+
+**Returns** `Promise<Readonly<{ scope: "ostfp-core-resource-structure"; project: OstfpInspection<"5.4.0">; diagnostics: readonly Readonly<{ memberPath: string; pointer: string; keyword: string; }>[]; }>>`
+
+[Declaration](../../../../../../sdk/typescript/src/package.ts#L2869) · [Operation contract](../../API_REFERENCE.md#ostfpのscore資源行の構造診断) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L846)
+
+## validateOstfpManifestAssetStructure
+
+[JA](../../../../ja/sdk/reference/typescript/archive.md#validateostfpmanifestassetstructure) · [ES](../../../../es/sdk/reference/typescript/archive.md#validateostfpmanifestassetstructure) · [ZH](../../../../zh/sdk/reference/typescript/archive.md#validateostfpmanifestassetstructure)
+
+**When to use**　Catch errors in asset lists and resource bindings before loading them.
+
+**What you get**　Locate structural errors in Manifest asset and binding entries.
+
+**Relevant part of OSTF**　[OSTFP](../../../../../OVERVIEW.md#project)
+
+Report Manifest asset and binding structure without resolving the declarations.
+
+~~~typescript
+validateOstfpManifestAssetStructure(source: Uint8Array, limits: OstfpLimits): Promise<Readonly<{ scope: "ostfp-manifest-asset-structure"; original: ByteSequence; manifest: ByteSequence; diagnostics: readonly Readonly<{ pointer: string; keyword: string; memberPath: string; }>[]; }>>
+~~~
+
+**Call** `await validateOstfpManifestAssetStructure(source, limits)`
+
+**Returns** `Promise<Readonly<{ scope: "ostfp-manifest-asset-structure"; original: ByteSequence; manifest: ByteSequence; diagnostics: readonly Readonly<{ pointer: string; keyword: string; memberPath: string; }>[]; }>>`
+
+[Declaration](../../../../../../sdk/typescript/src/package.ts#L2839) · [Operation contract](../../API_REFERENCE.md#ostfp-manifest-140-素材束縛の構造診断) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L850)
+
+## validateOstfpManifestStructure
+
+[JA](../../../../ja/sdk/reference/typescript/archive.md#validateostfpmanifeststructure) · [ES](../../../../es/sdk/reference/typescript/archive.md#validateostfpmanifeststructure) · [ZH](../../../../zh/sdk/reference/typescript/archive.md#validateostfpmanifeststructure)
+
+**When to use**　Validate the Manifest document on its own.
+
+**What you get**　Locate structural issues in the Manifest independently of package validation.
+
+**Relevant part of OSTF**　[OSTFP](../../../../../OVERVIEW.md#project)
+
+Report bounded Manifest 1.4.0 structure before member or resource resolution.
+
+~~~typescript
+validateOstfpManifestStructure(source: Uint8Array, limits: OstfpLimits): Promise<Readonly<{ scope: "ostfp-manifest-structure"; original: ByteSequence; manifest: ByteSequence; diagnostics: readonly Readonly<{ pointer: string; keyword: string; memberPath: string; }>[]; }>>
+~~~
+
+**Call** `await validateOstfpManifestStructure(source, limits)`
+
+**Returns** `Promise<Readonly<{ scope: "ostfp-manifest-structure"; original: ByteSequence; manifest: ByteSequence; diagnostics: readonly Readonly<{ pointer: string; keyword: string; memberPath: string; }>[]; }>>`
+
+[Declaration](../../../../../../sdk/typescript/src/package.ts#L2846) · [Operation contract](../../API_REFERENCE.md#ostfp-manifest-140の構造診断) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L851)
+
+## validateOstfpResourceStructure
+
+[JA](../../../../ja/sdk/reference/typescript/archive.md#validateostfpresourcestructure) · [ES](../../../../es/sdk/reference/typescript/archive.md#validateostfpresourcestructure) · [ZH](../../../../zh/sdk/reference/typescript/archive.md#validateostfpresourcestructure)
+
+**When to use**　Check resource entries across score and DSP documents.
+
+**What you get**　Get structural issues grouped by supported document.
+
+**Relevant part of OSTF**　[OSTFP](../../../../../OVERVIEW.md#project)
+
+Report baseline Score and supported companion resource structure findings.
+
+~~~typescript
+validateOstfpResourceStructure(source: Uint8Array, limits: OstfpLimits): Promise<Readonly<{ scope: "ostfp-resource-structure"; project: OstfpInspection<"5.4.0">; diagnostics: readonly Readonly<{ memberPath: string; pointer: string; keyword: string; }>[]; }>>
+~~~
+
+**Call** `await validateOstfpResourceStructure(source, limits)`
+
+**Returns** `Promise<Readonly<{ scope: "ostfp-resource-structure"; project: OstfpInspection<"5.4.0">; diagnostics: readonly Readonly<{ memberPath: string; pointer: string; keyword: string; }>[]; }>>`
+
+[Declaration](../../../../../../sdk/typescript/src/package.ts#L2877) · [Operation contract](../../API_REFERENCE.md#ostfpのcoreとportable-dsp資源行の構造診断) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L1063)
+
+## writeCandidateAudioCompSelection
+
+[JA](../../../../ja/sdk/reference/typescript/archive.md#writecandidateaudiocompselection) · [ES](../../../../es/sdk/reference/typescript/archive.md#writecandidateaudiocompselection) · [ZH](../../../../zh/sdk/reference/typescript/archive.md#writecandidateaudiocompselection)
+
+**When to use**　Change which audio comp will be selected when the project reopens.
+
+**What you get**　Get a package with the saved selection updated. The playback engine assembles the audio for that selection.
+
+**Relevant part of OSTF**　[Production](../../../../../OVERVIEW.md#production)
+
+Change the saved selection among existing Audio Comps in a candidate OSTFP.
+
+~~~typescript
+writeCandidateAudioCompSelection(source: Uint8Array, expected: Readonly<ArtifactIdentity>, limits: OstfpLimits, groupId: string, compId: string | null, retirement?: { readonly renderIds: readonly string[]; readonly historyId: string }): Promise<ByteSequence>
+~~~
+
+**Call** `await writeCandidateAudioCompSelection(source, expected, limits, groupId, compId, retirement)`
+
+**Returns** `Promise<ByteSequence>`
+
+[Declaration](../../../../../../sdk/typescript/src/package.ts#L5325) · [Operation contract](../../API_REFERENCE.md#保存済みaudio-compの選択) · [Usage example](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L1014)
+
+## writeOstfpAudioCompSelection
+
+[JA](../../../../ja/sdk/reference/typescript/archive.md#writeostfpaudiocompselection) · [ES](../../../../es/sdk/reference/typescript/archive.md#writeostfpaudiocompselection) · [ZH](../../../../zh/sdk/reference/typescript/archive.md#writeostfpaudiocompselection)
+
+**When to use**　Change which audio comp will be selected when the project reopens.
+
+**What you get**　Get a package with the saved selection updated. The playback engine assembles the audio for that selection.
+
+**Relevant part of OSTF**　[Production](../../../../../OVERVIEW.md#production)
+
+Change the saved selection while retaining OSTFP 1.4.0 and Core 5.4.0.
+
+~~~typescript
+writeOstfpAudioCompSelection(source: Uint8Array, expected: Readonly<ArtifactIdentity>, limits: OstfpLimits, groupId: string, compId: string | null): Promise<ByteSequence>
+~~~
+
+**Call** `await writeOstfpAudioCompSelection(source, expected, limits, groupId, compId)`
+
+**Returns** `Promise<ByteSequence>`
+
+[Declaration](../../../../../../sdk/typescript/src/package.ts#L5336) · [Operation contract](../../API_REFERENCE.md#保存済みaudio-compの選択) · [Usage example](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L898)
+
+## writeOstfpCompOutputVelocities
+
+[JA](../../../../ja/sdk/reference/typescript/archive.md#writeostfpcompoutputvelocities) · [ES](../../../../es/sdk/reference/typescript/archive.md#writeostfpcompoutputvelocities) · [ZH](../../../../zh/sdk/reference/typescript/archive.md#writeostfpcompoutputvelocities)
+
+**When to use**　Adjust the velocities of output notes from an accepted comp.
+
+**What you get**　Get a score or package with the matching output velocities updated.
+
+**Relevant part of OSTF**　[OSTFP](../../../../../OVERVIEW.md#project) · [Core](../../../../../OVERVIEW.md#core)
+
+Prepare an OSTFP velocity edit restricted to the named Comp's output Notes.
+
+~~~typescript
+writeOstfpCompOutputVelocities(source: Uint8Array, expected: Readonly<ArtifactIdentity>, limits: OstfpLimits, maxChecks: number, groupId: string, compId: string, selectedNoteIds: readonly string[], changes: readonly DraftVelocityChange[], options: { readonly candidate?: boolean } = {}): Promise<ByteSequence>
+~~~
+
+**Call** `await writeOstfpCompOutputVelocities(source, expected, limits, maxChecks, groupId, compId, selectedNoteIds, changes, options)`
+
+**Returns** `Promise<ByteSequence>`
+
+[Declaration](../../../../../../sdk/typescript/src/package.ts#L5154) · [Operation contract](../../API_REFERENCE.md#note-split-editing) · [Usage example](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L444)
+
+## writeOstfpNoteSplits
+
+[JA](../../../../ja/sdk/reference/typescript/archive.md#writeostfpnotesplits) · [ES](../../../../es/sdk/reference/typescript/archive.md#writeostfpnotesplits) · [ZH](../../../../zh/sdk/reference/typescript/archive.md#writeostfpnotesplits)
+
+**When to use**　Save note splits in an OSTFP project that also contains assets.
+
+**What you get**　Check the input ZIP identity and supported layout, then get a ZIP with the clip edits and related bindings updated.
+
+**Relevant part of OSTF**　[OSTFP](../../../../../OVERVIEW.md#project) · [Core](../../../../../OVERVIEW.md#core)
+
+![The pitch 60 consistency sound is divided into two sounds of the same height.](../../../../../../sdk/reference/music/note-split.svg)
+
+In this standalone Core edit, the held note at ticks 800–1040 becomes two notes at the same pitch, from 800 to 900 and from 920 to 1040. The 20 ticks between them are silent.
+
+Prepare a Note split in an OSTFP 1.4 package with optional routing-only Production.
+
+~~~typescript
+writeOstfpNoteSplits(source: Uint8Array, expected: Readonly<ArtifactIdentity>, limits: OstfpLimits, trackId: string, clipId: string, selectedIds: readonly string[], proposal: Uint8Array, newNoteIds: readonly string[], options: { readonly candidate?: boolean } = {}): Promise<ByteSequence>
+~~~
+
+**Call** `await writeOstfpNoteSplits(source, expected, limits, trackId, clipId, selectedIds, proposal, newNoteIds, options)`
+
+**Returns** `Promise<ByteSequence>`
+
+[Declaration](../../../../../../sdk/typescript/src/package.ts#L5182) · [Operation contract](../../API_REFERENCE.md#note-split-editing) · [Usage example](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L583)
+
+## writeOstfpNoteVelocities
+
+[JA](../../../../ja/sdk/reference/typescript/archive.md#writeostfpnotevelocities) · [ES](../../../../es/sdk/reference/typescript/archive.md#writeostfpnotevelocities) · [ZH](../../../../zh/sdk/reference/typescript/archive.md#writeostfpnotevelocities)
+
+**When to use**　Save note velocity edits inside an OSTFP project.
+
+**What you get**　Get a ZIP with the selected velocities and affected bindings updated for a supported package layout.
+
+**Relevant part of OSTF**　[OSTFP](../../../../../OVERVIEW.md#project) · [Core](../../../../../OVERVIEW.md#core)
+
+![Comparison of speed of 3 sounds. Only the two sounds you choose will change.](../../../../../../sdk/reference/music/velocity.svg)
+
+In this standalone Core edit, the first note’s velocity rises from 60 to 70. The second note had no saved velocity and now receives 50. The note outside the selection stays at 55.
+
+Write direct Score Note velocity changes with optional routing-only Production.
+
+~~~typescript
+writeOstfpNoteVelocities(source: Uint8Array, expected: Readonly<ArtifactIdentity>, limits: OstfpLimits, target: Pick<DraftToolTake, "trackId" | "clipId">, selectedNoteIds: readonly string[], changes: readonly DraftVelocityChange[], options: { readonly candidate?: boolean } = {}): Promise<ByteSequence>
+~~~
+
+**Call** `await writeOstfpNoteVelocities(source, expected, limits, target, selectedNoteIds, changes, options)`
+
+**Returns** `Promise<ByteSequence>`
+
+[Declaration](../../../../../../sdk/typescript/src/package.ts#L5127) · [Operation contract](../../API_REFERENCE.md#optional-ostf-tools-discovery-draft) · [Usage example](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L636)
+
+## writeOstfpScaleAdditions
+
+[JA](../../../../ja/sdk/reference/typescript/archive.md#writeostfpscaleadditions) · [ES](../../../../es/sdk/reference/typescript/archive.md#writeostfpscaleadditions) · [ZH](../../../../zh/sdk/reference/typescript/archive.md#writeostfpscaleadditions)
+
+**When to use**　Save an agreed scale so another application can read it without the tool.
+
+**What you get**　Get the score or supported package with the scale added over the selected interval.
+
+**Relevant part of OSTF**　[OSTFP](../../../../../OVERVIEW.md#project) · [Core](../../../../../OVERVIEW.md#core)
+
+Add Scales to an OSTFP 1.4 Score with optional routing-only Production.
+
+~~~typescript
+writeOstfpScaleAdditions(source: Uint8Array, expected: Readonly<ArtifactIdentity>, limits: OstfpLimits, startTick: number, endTick: number, proposal: Uint8Array, options: { readonly candidate?: boolean } = {}): Promise<ByteSequence>
+~~~
+
+**Call** `await writeOstfpScaleAdditions(source, expected, limits, startTick, endTick, proposal, options)`
+
+**Returns** `Promise<ByteSequence>`
+
+[Declaration](../../../../../../sdk/typescript/src/package.ts#L5169) · [Operation contract](../../API_REFERENCE.md#note-split-editing) · [Usage example](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L626)
+
+## writeOstfpVelocityBatch
+
+[JA](../../../../ja/sdk/reference/typescript/archive.md#writeostfpvelocitybatch) · [ES](../../../../es/sdk/reference/typescript/archive.md#writeostfpvelocitybatch) · [ZH](../../../../zh/sdk/reference/typescript/archive.md#writeostfpvelocitybatch)
+
+**When to use**　Apply note velocity edits across several clips together.
+
+**What you get**　Match clips and notes to their owners, then use per-clip changes in a batch write.
+
+**Relevant part of OSTF**　[OSTFP](../../../../../OVERVIEW.md#project) · [Core](../../../../../OVERVIEW.md#core)
+
+Prepare one baseline or candidate OSTFP output for multiple direct Clip edits.
+
+~~~typescript
+writeOstfpVelocityBatch(source: Uint8Array, expected: Readonly<ArtifactIdentity>, limits: OstfpLimits, edits: readonly DraftClipVelocityEdit[], options: { readonly candidate?: boolean } = {}): Promise<ByteSequence>
+~~~
+
+**Call** `await writeOstfpVelocityBatch(source, expected, limits, edits, options)`
+
+**Returns** `Promise<ByteSequence>`
+
+[Declaration](../../../../../../sdk/typescript/src/package.ts#L5141) · [Operation contract](../../API_REFERENCE.md#note-split-editing) · [Usage example](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L512)

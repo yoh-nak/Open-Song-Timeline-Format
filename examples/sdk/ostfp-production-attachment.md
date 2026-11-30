@@ -1,5 +1,7 @@
 # OSTFP 1.4のProduction添付資料
 
+[![English](../../docs/images/nav/lang-en.svg)](../../docs/read/en/examples/sdk/ostfp-production-attachment.md) [![日本語](../../docs/images/nav/lang-ja.svg)](../../docs/read/ja/examples/sdk/ostfp-production-attachment.md) [![Español](../../docs/images/nav/lang-es.svg)](../../docs/read/es/examples/sdk/ostfp-production-attachment.md) [![简体中文](../../docs/images/nav/lang-zh.svg)](../../docs/read/zh/examples/sdk/ostfp-production-attachment.md)
+
 デバイスや音声領域を含まないProduction Session 0.7.0に添付資料を収録し、Score編集後も同じ素材を取り出す例です。Productionの `assets` に次の宣言を追加します。以下の `sha256` には `asset.bin` の実際のSHA-256を入れます。
 
 ```json

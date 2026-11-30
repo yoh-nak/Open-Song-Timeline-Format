@@ -1,0 +1,800 @@
+<a id="typescript--read-scores-notes-timing-and-history"></a>
+# TypeScript · 譜面・ノート・時間軸・編集履歴を調べる
+
+[![English](../../../../../images/nav/lang-en.svg)](../../../../en/sdk/reference/typescript/score.md) [![日本語](../../../../../images/nav/lang-ja.svg)](score.md) [![Español](../../../../../images/nav/lang-es.svg)](../../../../es/sdk/reference/typescript/score.md) [![简体中文](../../../../../images/nav/lang-zh.svg)](../../../../zh/sdk/reference/typescript/score.md)
+
+機械翻訳を含む閲覧用資料です。規範上の記述は原文を参照してください · [原文](../../../../../../sdk/reference/typescript/score.md)
+
+
+
+譜面・ノート・時間軸・編集履歴を調べる
+
+[この言語の索引](README.md)
+
+## addCoreSubtitle
+
+[EN](../../../../en/sdk/reference/typescript/score.md#addcoresubtitle) · [ES](../../../../es/sdk/reference/typescript/score.md#addcoresubtitle) · [ZH](../../../../zh/sdk/reference/typescript/score.md#addcoresubtitle)
+
+**使う場面**　副題が未設定の譜面に副題を付けたい。
+
+**得られるもの**　副題を追加した譜面またはプロジェクトのバイト列を得られる。
+
+**関連する仕様分野**　[Core](../../../../../OVERVIEW.ja.md#core)
+
+楽曲の副題が未設定のとき、原語の副題を追加します。
+
+~~~typescript
+addCoreSubtitle(source: Uint8Array, expected: Readonly<ArtifactIdentity>, subtitle: string, maxByteLength: number): Promise<ByteSequence>
+~~~
+
+**呼び出し方** `await addCoreSubtitle(source, expected, subtitle, maxByteLength)`
+
+**戻り値** `Promise<ByteSequence>`
+
+[宣言](../../../../../../sdk/typescript/src/core.ts#L269) · [操作の契約](../../API_REFERENCE.md#core-and-ostfp-inspection)
+
+## CoreInspection
+
+[EN](../../../../en/sdk/reference/typescript/score.md#coreinspection) · [ES](../../../../es/sdk/reference/typescript/score.md#coreinspection) · [ZH](../../../../zh/sdk/reference/typescript/score.md#coreinspection)
+
+**使う場面**　単体譜面の基本情報を表示し、読み込んだ原本も保持したい。
+
+**得られるもの**　対応するCoreの曲名・版・PPQと、変更前のバイト列を参照できる。
+
+**関連する仕様分野**　[Core](../../../../../OVERVIEW.ja.md#core)
+
+~~~typescript
+CoreInspection
+~~~
+
+**公開メンバー**
+
+- `original: ByteSequence`
+- `format: "OSTF"`
+- `version: Version`
+- `title: string`
+- `ppq: number`
+
+**この型を使う操作** [inspectCore](score.md#inspectcore) · [inspectNativeCoreCandidate](score.md#inspectnativecorecandidate) · [inspectNativeCoreDraft](score.md#inspectnativecoredraft) · [migrateCoreToNativeDraft](migrate.md#migratecoretonativedraft) · [migrateDraftCoreToCandidate](migrate.md#migratedraftcoretocandidate)
+
+[宣言](../../../../../../sdk/typescript/src/core.ts#L16) · [操作の契約](../../API_REFERENCE.md#open-a-score-or-project)
+
+## CoreSubtitleEditPreview
+
+[EN](../../../../en/sdk/reference/typescript/score.md#coresubtitleeditpreview) · [ES](../../../../es/sdk/reference/typescript/score.md#coresubtitleeditpreview) · [ZH](../../../../zh/sdk/reference/typescript/score.md#coresubtitleeditpreview)
+
+**使う場面**　既存の副題の変更を確定前に見たい。
+
+**得られるもの**　副題差し替えのプレビューで、原本と変更結果を比較できる。
+
+**関連する仕様分野**　[Core](../../../../../OVERVIEW.ja.md#core)
+
+~~~typescript
+CoreSubtitleEditPreview
+~~~
+
+**公開メンバー**
+
+- `originalIdentity: Readonly<ArtifactIdentity>`
+- `resultIdentity: Readonly<ArtifactIdentity>`
+- `previousSubtitle: string`
+- `nextSubtitle: string`
+- `changedPointers: readonly "/song/subtitle"[]`
+
+**この型を使う操作** [previewCoreSubtitleEdit](score.md#previewcoresubtitleedit)
+
+[宣言](../../../../../../sdk/typescript/src/core.ts#L207)
+
+## CoreSubtitlePresenceEditPreview
+
+[EN](../../../../en/sdk/reference/typescript/score.md#coresubtitlepresenceeditpreview) · [ES](../../../../es/sdk/reference/typescript/score.md#coresubtitlepresenceeditpreview) · [ZH](../../../../zh/sdk/reference/typescript/score.md#coresubtitlepresenceeditpreview)
+
+**使う場面**　副題の有無を変える際に変更を事前確認したい。
+
+**得られるもの**　副題フィールドの追加・削除の確認に使う変更前後の情報を扱える。
+
+**関連する仕様分野**　[Core](../../../../../OVERVIEW.ja.md#core)
+
+~~~typescript
+CoreSubtitlePresenceEditPreview
+~~~
+
+**公開メンバー**
+
+- `previousSubtitle: string | null`
+- `nextSubtitle: string | null`
+
+**この型を使う操作** [previewCoreSubtitleAddition](score.md#previewcoresubtitleaddition) · [previewCoreSubtitleRemoval](score.md#previewcoresubtitleremoval)
+
+[宣言](../../../../../../sdk/typescript/src/core.ts#L215)
+
+## CoreTakeGroupDiagnostic
+
+[EN](../../../../en/sdk/reference/typescript/score.md#coretakegroupdiagnostic) · [ES](../../../../es/sdk/reference/typescript/score.md#coretakegroupdiagnostic) · [ZH](../../../../zh/sdk/reference/typescript/score.md#coretakegroupdiagnostic)
+
+**使う場面**　テイク切替前に、保存された候補と採用Compが整合しているか確かめたい。
+
+**得られるもの**　テイクの参照・区間・選択を検査し、問題がある箇所を診断から特定できる。入力の版に合う関数を選ぶ。
+
+**関連する仕様分野**　[Core](../../../../../OVERVIEW.ja.md#core)
+
+~~~typescript
+CoreTakeGroupDiagnostic
+~~~
+
+**公開メンバー**
+
+- `code: "invalid-id" | "duplicate-id" | "unresolved-track" | "unresolved-active-comp" | TakeSelectionDiagnosticCode | TakeGroupReferenceCode | TakeIntervalCode | VisitOverrideCode | ClipChoiceDiagnosticCode`
+- `pointer: string`
+
+**この型を使う操作** [validateCandidateCoreTakeGroups](score.md#validatecandidatecoretakegroups) · [validateCoreTakeGroups](score.md#validatecoretakegroups)
+
+[宣言](../../../../../../sdk/typescript/src/validation.ts#L1289)
+
+## CoreTitleEditPreview
+
+[EN](../../../../en/sdk/reference/typescript/score.md#coretitleeditpreview) · [ES](../../../../es/sdk/reference/typescript/score.md#coretitleeditpreview) · [ZH](../../../../zh/sdk/reference/typescript/score.md#coretitleeditpreview)
+
+**使う場面**　曲名変更を確定する前に、元データと変更後の影響を比較したい。
+
+**得られるもの**　変更前後の識別情報を照合できる。パッケージでは関連文書への影響も確認する。
+
+**関連する仕様分野**　[Core](../../../../../OVERVIEW.ja.md#core)
+
+~~~typescript
+CoreTitleEditPreview
+~~~
+
+**公開メンバー**
+
+- `originalIdentity: Readonly<ArtifactIdentity>`
+- `resultIdentity: Readonly<ArtifactIdentity>`
+- `previousTitle: string`
+- `nextTitle: string`
+- `changedPointers: readonly "/song/title"[]`
+
+**この型を使う操作** [previewCoreTitleEdit](score.md#previewcoretitleedit)
+
+[宣言](../../../../../../sdk/typescript/src/core.ts#L148)
+
+## CoreVisitNote
+
+[EN](../../../../en/sdk/reference/typescript/score.md#corevisitnote) · [ES](../../../../es/sdk/reference/typescript/score.md#corevisitnote) · [ZH](../../../../zh/sdk/reference/typescript/score.md#corevisitnote)
+
+**使う場面**　同じ元ノートの複数の演奏をピアノロール上で区別したい。
+
+**得られるもの**　Visit IDと演奏位置で各出現を区別し、noteから元クリップ・元ノートIDと編集前の区間をたどれる。
+
+**関連する仕様分野**　[Core](../../../../../OVERVIEW.ja.md#core)
+
+![2回目だけ伴奏が休む2トラックの演奏区間](../../../../../images/api/ja/visit-parts.svg)
+
+1回目はリズムの2音が候補に入ります。2回目はリズムのパートが休み、メロディーだけが残ります。
+
+著作記録が1つの最終訪問で発生する。ソースノートは完全なゲートを保持しています。
+
+~~~typescript
+CoreVisitNote
+~~~
+
+**公開メンバー**
+
+- `visitId: string`
+- `note: CoreWindowNote`
+- `performanceStartTick: number`
+- `performanceEndTick: number`
+
+**この型を使う操作** [readCoreVisitNoteWindow](score.md#readcorevisitnotewindow)
+
+[宣言](../../../../../../sdk/typescript/src/validation.ts#L1671) · [操作の契約](../../API_REFERENCE.md#read-a-finite-visit-note-window)
+
+## CoreWindowNote
+
+[EN](../../../../en/sdk/reference/typescript/score.md#corewindownote) · [ES](../../../../es/sdk/reference/typescript/score.md#corewindownote) · [ZH](../../../../zh/sdk/reference/typescript/score.md#corewindownote)
+
+**使う場面**　ピアノロールの選択範囲に鳴っている音を、保存済みのテイクから取り出したい。
+
+**得られるもの**　選択区間に重なる有効なノートの所属トラック・クリップ、音高または打楽器スロット、元の開始・終了tickを読める。選択前から伸びている音も含む。
+
+**関連する仕様分野**　[Core](../../../../../OVERVIEW.ja.md#core)
+
+~~~typescript
+CoreWindowNote
+~~~
+
+**公開メンバー**
+
+- `trackId: string`
+- `clipId: string`
+- `id: string`
+- `startTick: number`
+- `endTick: number`
+- `pitch?: number`
+- `soundSlotId?: string`
+- `velocity?: number`
+- `probability: number`
+
+**この型を使う操作** [readCoreNoteWindow](score.md#readcorenotewindow)
+
+[宣言](../../../../../../sdk/typescript/src/validation.ts#L1572) · [操作の契約](../../API_REFERENCE.md#read-a-finite-visit-note-window)
+
+## DraftTimeCoordinate
+
+[EN](../../../../en/sdk/reference/typescript/score.md#drafttimecoordinate) · [ES](../../../../es/sdk/reference/typescript/score.md#drafttimecoordinate) · [ZH](../../../../zh/sdk/reference/typescript/score.md#drafttimecoordinate)
+
+**使う場面**　草案の譜面またはプロジェクトで、指定した位置を別の時間座標で表したい。
+
+**得られるもの**　保存された時間マップを評価して、対応する座標を得られる。入力が単体かパッケージかで入口を選ぶ。
+
+**関連する仕様分野**　[Core](../../../../../OVERVIEW.ja.md#core)
+
+~~~typescript
+DraftTimeCoordinate
+~~~
+
+**公開メンバー**
+
+- `numerator: number`
+- `denominator: number`
+
+**この型を使う操作** [evaluateDraftCoreTimeMap](score.md#evaluatedraftcoretimemap) · [evaluateDraftOstfpTimeMap](score.md#evaluatedraftostfptimemap)
+
+[宣言](../../../../../../sdk/typescript/src/native-time-map.ts#L9)
+
+## evaluateDraftCoreTimeMap
+
+[EN](../../../../en/sdk/reference/typescript/score.md#evaluatedraftcoretimemap) · [ES](../../../../es/sdk/reference/typescript/score.md#evaluatedraftcoretimemap) · [ZH](../../../../zh/sdk/reference/typescript/score.md#evaluatedraftcoretimemap)
+
+**使う場面**　草案の譜面またはプロジェクトで、指定した位置を別の時間座標で表したい。
+
+**得られるもの**　保存された時間マップを評価して、対応する座標を得られる。入力が単体かパッケージかで入口を選ぶ。
+
+**関連する仕様分野**　[Core](../../../../../OVERVIEW.ja.md#core)
+
+Scoreの非オーディオマップを確認した独自のデザインを評価します。
+
+~~~typescript
+evaluateDraftCoreTimeMap(source: Uint8Array, maxByteLength: number, mapId: string, input: DraftTimeCoordinate): Readonly<{ mapId: string; fromClockId: string; toClockId: string; coordinate: Readonly<{ numerator: bigint; denominator: bigint; }>; }>
+~~~
+
+**呼び出し方** `evaluateDraftCoreTimeMap(source, maxByteLength, mapId, input)`
+
+**戻り値** `Readonly<{ mapId: string; fromClockId: string; toClockId: string; coordinate: Readonly<{ numerator: bigint; denominator: bigint; }>; }>`
+
+[宣言](../../../../../../sdk/typescript/src/native-time-map.ts#L52) · [操作の契約](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し](../../../../../../sdk/typescript/tests/bytes.test.mjs#L3900)
+
+## evaluateDraftOstfpTimeMap
+
+[EN](../../../../en/sdk/reference/typescript/score.md#evaluatedraftostfptimemap) · [ES](../../../../es/sdk/reference/typescript/score.md#evaluatedraftostfptimemap) · [ZH](../../../../zh/sdk/reference/typescript/score.md#evaluatedraftostfptimemap)
+
+**使う場面**　草案の譜面またはプロジェクトで、指定した位置を別の時間座標で表したい。
+
+**得られるもの**　保存された時間マップを評価して、対応する座標を得られる。入力が単体かパッケージかで入口を選ぶ。
+
+**関連する仕様分野**　[Core](../../../../../OVERVIEW.ja.md#core) · [OSTFP](../../../../../OVERVIEW.ja.md#project)
+
+パッケージの認証された生産所有権文脈を含む地図を評価します。
+
+~~~typescript
+evaluateDraftOstfpTimeMap(source: Uint8Array, limits: OstfpLimits, mapId: string, input: DraftTimeCoordinate): Promise<Readonly<{ mapId: string; fromClockId: string; toClockId: string; coordinate: Readonly<{ numerator: bigint; denominator: bigint; }>; }>>
+~~~
+
+**呼び出し方** `await evaluateDraftOstfpTimeMap(source, limits, mapId, input)`
+
+**戻り値** `Promise<Readonly<{ mapId: string; fromClockId: string; toClockId: string; coordinate: Readonly<{ numerator: bigint; denominator: bigint; }>; }>>`
+
+[宣言](../../../../../../sdk/typescript/src/native-time-map.ts#L57) · [操作の契約](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し](../../../../../../sdk/typescript/tests/bytes.test.mjs#L3940)
+
+## inspectCore
+
+[EN](../../../../en/sdk/reference/typescript/score.md#inspectcore) · [ES](../../../../es/sdk/reference/typescript/score.md#inspectcore) · [ZH](../../../../zh/sdk/reference/typescript/score.md#inspectcore)
+
+**使う場面**　単体譜面の基本情報を表示し、読み込んだ原本も保持したい。
+
+**得られるもの**　対応するCoreの曲名・版・PPQと、変更前のバイト列を参照できる。
+
+**関連する仕様分野**　[Core](../../../../../OVERVIEW.ja.md#core)
+
+コアメタデータをチェックし、正確なバイトを保存します。制限されたチェックの失敗について
+
+~~~typescript
+inspectCore(source: Uint8Array, maxByteLength: number): CoreInspection
+~~~
+
+**呼び出し方** `inspectCore(source, maxByteLength)`
+
+**戻り値** `CoreInspection`
+
+[宣言](../../../../../../sdk/typescript/src/core.ts#L25) · [操作の契約](../../API_REFERENCE.md#core-and-ostfp-inspection) · [実際の呼び出し](../../../../../../examples/sdk/preserve_core.mjs#L10)
+
+## inspectCoreMigrationSource
+
+[EN](../../../../en/sdk/reference/typescript/score.md#inspectcoremigrationsource) · [ES](../../../../es/sdk/reference/typescript/score.md#inspectcoremigrationsource) · [ZH](../../../../zh/sdk/reference/typescript/score.md#inspectcoremigrationsource)
+
+**使う場面**　旧版Scoreを移行する前に何が引っかかるか知りたい。
+
+**得られるもの**　原本、版、素材宣言、移行を妨げる項目を確認できる。
+
+**関連する仕様分野**　[Core](../../../../../OVERVIEW.ja.md#core)
+
+独立したコアバイトを保存し、バージョン、リソース、およびサポートされた参照を検証します。
+
+~~~typescript
+inspectCoreMigrationSource(source: Uint8Array, maxByteLength: number): Promise<Readonly<{ original: ByteSequence; identity: Readonly<ArtifactIdentity>; format: "OSTF"; version: string; inventoryStatus: "declared-only" | "core-metadata"; ... 4 more ...; blockers: readonly Readonly<...>[]; }>>
+~~~
+
+**呼び出し方** `await inspectCoreMigrationSource(source, maxByteLength)`
+
+**戻り値** `Promise<Readonly<{ original: ByteSequence; identity: Readonly<ArtifactIdentity>; format: "OSTF"; version: string; inventoryStatus: "declared-only" | "core-metadata"; ... 4 more ...; blockers: readonly Readonly<...>[]; }>>`
+
+[宣言](../../../../../../sdk/typescript/src/validation.ts#L582) · [操作の契約](../../API_REFERENCE.md#candidate-midi-take-group-validation) · [実際の呼び出し](../../../../../../sdk/typescript/tests/bytes.test.mjs#L474)
+
+## inspectNativeCoreCandidate
+
+[EN](../../../../en/sdk/reference/typescript/score.md#inspectnativecorecandidate) · [ES](../../../../es/sdk/reference/typescript/score.md#inspectnativecorecandidate) · [ZH](../../../../zh/sdk/reference/typescript/score.md#inspectnativecorecandidate)
+
+**使う場面**　6.0.0の単体Scoreを版指定で読みたい。
+
+**得られるもの**　6.0.0のヘッダーと対応範囲を検査し、原本と基本情報を取り出せる。
+
+**関連する仕様分野**　[Core](../../../../../OVERVIEW.ja.md#core)
+
+候補者のコアメタデータと歌の参照を検証し、正確な入力バイトを保持します。
+
+~~~typescript
+inspectNativeCoreCandidate(source: Uint8Array, maxByteLength: number): CoreInspection<"6.0.0">
+~~~
+
+**呼び出し方** `inspectNativeCoreCandidate(source, maxByteLength)`
+
+**戻り値** `CoreInspection<"6.0.0">`
+
+[宣言](../../../../../../sdk/typescript/src/validation.ts#L163) · [操作の契約](../../API_REFERENCE.md#standalone-core-migration-and-transaction-receipts) · [実際の呼び出し](../../../../../../examples/sdk/check_candidate_score_roundtrip.mjs#L57)
+
+## inspectNativeCoreDraft
+
+[EN](../../../../en/sdk/reference/typescript/score.md#inspectnativecoredraft) · [ES](../../../../es/sdk/reference/typescript/score.md#inspectnativecoredraft) · [ZH](../../../../zh/sdk/reference/typescript/score.md#inspectnativecoredraft)
+
+**使う場面**　初期の実験版Coreを開きたい。
+
+**得られるもの**　草案の識別子に対応する読取経路で、原本と譜面概要を得られる。
+
+**関連する仕様分野**　[Core](../../../../../OVERVIEW.ja.md#core)
+
+プロジェクトのコアメタデータと歌の参照をチェックし、正確な入力バイトを保持します。
+
+~~~typescript
+inspectNativeCoreDraft(source: Uint8Array, maxByteLength: number): CoreInspection<"6.0.0-draft.1">
+~~~
+
+**呼び出し方** `inspectNativeCoreDraft(source, maxByteLength)`
+
+**戻り値** `CoreInspection<"6.0.0-draft.1">`
+
+[宣言](../../../../../../sdk/typescript/src/validation.ts#L159) · [操作の契約](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し](../../../../../../sdk/typescript/tests/bytes.test.mjs#L3857)
+
+## previewCoreSubtitleAddition
+
+[EN](../../../../en/sdk/reference/typescript/score.md#previewcoresubtitleaddition) · [ES](../../../../es/sdk/reference/typescript/score.md#previewcoresubtitleaddition) · [ZH](../../../../zh/sdk/reference/typescript/score.md#previewcoresubtitleaddition)
+
+**使う場面**　副題を持たない曲に副題を追加する前に変更案を確認したい。
+
+**得られるもの**　追加操作のプレビューを得て、元の識別情報と照合できる。
+
+**関連する仕様分野**　[Core](../../../../../OVERVIEW.ja.md#core)
+
+欠けているサブタイトルの入力を予測する。
+
+~~~typescript
+previewCoreSubtitleAddition(source: Uint8Array, subtitle: string, maxByteLength: number): Promise<Readonly<CoreSubtitlePresenceEditPreview>>
+~~~
+
+**呼び出し方** `await previewCoreSubtitleAddition(source, subtitle, maxByteLength)`
+
+**戻り値** `Promise<Readonly<CoreSubtitlePresenceEditPreview>>`
+
+[宣言](../../../../../../sdk/typescript/src/core.ts#L228) · [操作の契約](../../API_REFERENCE.md#core-and-ostfp-inspection)
+
+## previewCoreSubtitleEdit
+
+[EN](../../../../en/sdk/reference/typescript/score.md#previewcoresubtitleedit) · [ES](../../../../es/sdk/reference/typescript/score.md#previewcoresubtitleedit) · [ZH](../../../../zh/sdk/reference/typescript/score.md#previewcoresubtitleedit)
+
+**使う場面**　既存の副題の変更を確定前に見たい。
+
+**得られるもの**　副題差し替えのプレビューで、原本と変更結果を比較できる。
+
+**関連する仕様分野**　[Core](../../../../../OVERVIEW.ja.md#core)
+
+既存の独自のコアサブタイトルの置き換えを予測します。
+
+~~~typescript
+previewCoreSubtitleEdit(source: Uint8Array, subtitle: string, maxByteLength: number): Promise<Readonly<CoreSubtitleEditPreview>>
+~~~
+
+**呼び出し方** `await previewCoreSubtitleEdit(source, subtitle, maxByteLength)`
+
+**戻り値** `Promise<Readonly<CoreSubtitleEditPreview>>`
+
+[宣言](../../../../../../sdk/typescript/src/core.ts#L221) · [操作の契約](../../API_REFERENCE.md#core-and-ostfp-inspection)
+
+## previewCoreSubtitleRemoval
+
+[EN](../../../../en/sdk/reference/typescript/score.md#previewcoresubtitleremoval) · [ES](../../../../es/sdk/reference/typescript/score.md#previewcoresubtitleremoval) · [ZH](../../../../zh/sdk/reference/typescript/score.md#previewcoresubtitleremoval)
+
+**使う場面**　副題の有無を変える際に変更を事前確認したい。
+
+**得られるもの**　副題フィールドの追加・削除の確認に使う変更前後の情報を扱える。
+
+**関連する仕様分野**　[Core](../../../../../OVERVIEW.ja.md#core)
+
+既存のサブタイトルの削除を予測します。
+
+~~~typescript
+previewCoreSubtitleRemoval(source: Uint8Array, maxByteLength: number): Promise<Readonly<CoreSubtitlePresenceEditPreview>>
+~~~
+
+**呼び出し方** `await previewCoreSubtitleRemoval(source, maxByteLength)`
+
+**戻り値** `Promise<Readonly<CoreSubtitlePresenceEditPreview>>`
+
+[宣言](../../../../../../sdk/typescript/src/core.ts#L236) · [操作の契約](../../API_REFERENCE.md#core-and-ostfp-inspection)
+
+## previewCoreTitleEdit
+
+[EN](../../../../en/sdk/reference/typescript/score.md#previewcoretitleedit) · [ES](../../../../es/sdk/reference/typescript/score.md#previewcoretitleedit) · [ZH](../../../../zh/sdk/reference/typescript/score.md#previewcoretitleedit)
+
+**使う場面**　曲名変更を確定する前に、元データと変更後の影響を比較したい。
+
+**得られるもの**　変更前後の識別情報を照合できる。パッケージでは関連文書への影響も確認する。
+
+**関連する仕様分野**　[Core](../../../../../OVERVIEW.ja.md#core)
+
+タイトル編集が生成する正確な独立したコアバイトを予測します。
+
+~~~typescript
+previewCoreTitleEdit(source: Uint8Array, title: string, maxByteLength: number): Promise<Readonly<CoreTitleEditPreview>>
+~~~
+
+**呼び出し方** `await previewCoreTitleEdit(source, title, maxByteLength)`
+
+**戻り値** `Promise<Readonly<CoreTitleEditPreview>>`
+
+[宣言](../../../../../../sdk/typescript/src/core.ts#L157) · [操作の契約](../../API_REFERENCE.md#core-and-ostfp-inspection)
+
+## readCoreNoteWindow
+
+[EN](../../../../en/sdk/reference/typescript/score.md#readcorenotewindow) · [ES](../../../../es/sdk/reference/typescript/score.md#readcorenotewindow) · [ZH](../../../../zh/sdk/reference/typescript/score.md#readcorenotewindow)
+
+**使う場面**　ピアノロールの選択範囲に鳴っている音を、保存済みのテイクから取り出したい。
+
+**得られるもの**　選択区間に重なる有効なノートの所属トラック・クリップ、音高または打楽器スロット、元の開始・終了tickを読める。選択前から伸びている音も含む。
+
+**関連する仕様分野**　[Core](../../../../../OVERVIEW.ja.md#core)
+
+![ピアノロールの選択範囲に重なるメロディーと打楽器](../../../../../images/api/ja/core-note-window.svg)
+
+色付きの360～600 tickが選択範囲です。360 tickより前に始まり、選択範囲にかかる音も、元の開始位置と長さで読み取れます。
+
+資格のある保存されたスコアノートをソース時計で、トラック/クリップ/ノートの順序で読む。
+
+~~~typescript
+readCoreNoteWindow(source: Uint8Array, startTick: number, endTick: number, maxInputBytes: number, maxChecks: number, trackId: string | null = null, clipId: string | null = null): CoreWindowNote[]
+~~~
+
+**呼び出し方** `readCoreNoteWindow(source, startTick, endTick, maxInputBytes, maxChecks, trackId, clipId)`
+
+**戻り値** `CoreWindowNote[]`
+
+[宣言](../../../../../../sdk/typescript/src/validation.ts#L1585) · [操作の契約](../../API_REFERENCE.md#read-a-core-note-window) · [実際の呼び出し](../../../../../../examples/sdk/core-note-window/read.mjs#L4)
+
+## readCoreVisitNoteWindow
+
+[EN](../../../../en/sdk/reference/typescript/score.md#readcorevisitnotewindow) · [ES](../../../../es/sdk/reference/typescript/score.md#readcorevisitnotewindow) · [ZH](../../../../zh/sdk/reference/typescript/score.md#readcorevisitnotewindow)
+
+**使う場面**　同じ小節を繰り返す曲で、2回目に選ばれたテイクの音を再生順に表示したい。
+
+**得られるもの**　演奏区間に重なるノートについて、Visit ID、元の譜面位置・音高または打楽器スロットと、トラック別の固定演奏・無音とカットを反映した演奏上の開始・終了tickを得られる。
+
+**関連する仕様分野**　[Core](../../../../../OVERVIEW.ja.md#core)
+
+![2回の演奏で採用されるテイクと発音区間](../../../../../images/api/ja/visit-notes.svg)
+
+譜面上の同じ位置で1回目はMIDI 67、2回目は別テイクの60が鳴ります。横軸は演奏順です。2回目の音はVisitの末尾で切れます。
+
+解決された最終計画で固定トラックのための半開いたパフォーマンスウィンドウを覆うゲートを見つける。
+
+~~~typescript
+readCoreVisitNoteWindow(source: Uint8Array, planId: string, startTick: number, endTick: number, maxInputBytes: number, maxChecks: number): CoreVisitNote[]
+~~~
+
+**呼び出し方** `readCoreVisitNoteWindow(source, planId, startTick, endTick, maxInputBytes, maxChecks)`
+
+**戻り値** `CoreVisitNote[]`
+
+[宣言](../../../../../../sdk/typescript/src/validation.ts#L1679) · [操作の契約](../../API_REFERENCE.md#read-a-finite-visit-note-window) · [実際の呼び出し](../../../../../../examples/sdk/visit-note-window/read.mjs#L5)
+
+## removeCoreSubtitle
+
+[EN](../../../../en/sdk/reference/typescript/score.md#removecoresubtitle) · [ES](../../../../es/sdk/reference/typescript/score.md#removecoresubtitle) · [ZH](../../../../zh/sdk/reference/typescript/score.md#removecoresubtitle)
+
+**使う場面**　保存済みの副題を取り除きたい。
+
+**得られるもの**　副題のフィールドを削除した出力を得られる。
+
+**関連する仕様分野**　[Core](../../../../../OVERVIEW.ja.md#core)
+
+既存のオリジナル言語サブタイトルを削除します。
+
+~~~typescript
+removeCoreSubtitle(source: Uint8Array, expected: Readonly<ArtifactIdentity>, maxByteLength: number): Promise<ByteSequence>
+~~~
+
+**呼び出し方** `await removeCoreSubtitle(source, expected, maxByteLength)`
+
+**戻り値** `Promise<ByteSequence>`
+
+[宣言](../../../../../../sdk/typescript/src/core.ts#L276) · [操作の契約](../../API_REFERENCE.md#core-and-ostfp-inspection)
+
+## replaceCandidateCoreTitle
+
+[EN](../../../../en/sdk/reference/typescript/score.md#replacecandidatecoretitle) · [ES](../../../../es/sdk/reference/typescript/score.md#replacecandidatecoretitle) · [ZH](../../../../zh/sdk/reference/typescript/score.md#replacecandidatecoretitle)
+
+**使う場面**　譜面の曲名を書き換えて保存したい。
+
+**得られるもの**　対応する形式・構成のScoreの曲名を変更した出力を得られる。パッケージの題名は別項目。
+
+**関連する仕様分野**　[Core](../../../../../OVERVIEW.ja.md#core)
+
+候補のコアレビューを生成し、/曲/タイトルのトークンだけが変更されました。
+
+~~~typescript
+replaceCandidateCoreTitle(source: Uint8Array, expected: Readonly<ArtifactIdentity>, title: string, maxByteLength: number): Promise<ByteSequence>
+~~~
+
+**呼び出し方** `await replaceCandidateCoreTitle(source, expected, title, maxByteLength)`
+
+**戻り値** `Promise<ByteSequence>`
+
+[宣言](../../../../../../sdk/typescript/src/core.ts#L193) · [操作の契約](../../API_REFERENCE.md#extract-baseline-companions-for-migration-review)
+
+## replaceCoreSubtitle
+
+[EN](../../../../en/sdk/reference/typescript/score.md#replacecoresubtitle) · [ES](../../../../es/sdk/reference/typescript/score.md#replacecoresubtitle) · [ZH](../../../../zh/sdk/reference/typescript/score.md#replacecoresubtitle)
+
+**使う場面**　保存済みの副題を新しい表記に直したい。
+
+**得られるもの**　対象の副題を置き換えた出力を得られる。
+
+**関連する仕様分野**　[Core](../../../../../OVERVIEW.ja.md#core)
+
+既存のオリジナル言語のサブタイトルをスタンダードコアに置き換える。
+
+~~~typescript
+replaceCoreSubtitle(source: Uint8Array, expected: Readonly<ArtifactIdentity>, subtitle: string, maxByteLength: number): Promise<ByteSequence>
+~~~
+
+**呼び出し方** `await replaceCoreSubtitle(source, expected, subtitle, maxByteLength)`
+
+**戻り値** `Promise<ByteSequence>`
+
+[宣言](../../../../../../sdk/typescript/src/core.ts#L262) · [操作の契約](../../API_REFERENCE.md#core-and-ostfp-inspection)
+
+## replaceCoreTitle
+
+[EN](../../../../en/sdk/reference/typescript/score.md#replacecoretitle) · [ES](../../../../es/sdk/reference/typescript/score.md#replacecoretitle) · [ZH](../../../../zh/sdk/reference/typescript/score.md#replacecoretitle)
+
+**使う場面**　譜面の曲名を書き換えて保存したい。
+
+**得られるもの**　対応する形式・構成のScoreの曲名を変更した出力を得られる。パッケージの題名は別項目。
+
+**関連する仕様分野**　[Core](../../../../../OVERVIEW.ja.md#core)
+
+単独のコア修正を生成し、 /song/title トークンだけが変更されました。
+
+~~~typescript
+replaceCoreTitle(source: Uint8Array, expected: Readonly<ArtifactIdentity>, title: string, maxByteLength: number): Promise<ByteSequence>
+~~~
+
+**呼び出し方** `await replaceCoreTitle(source, expected, title, maxByteLength)`
+
+**戻り値** `Promise<ByteSequence>`
+
+[宣言](../../../../../../sdk/typescript/src/core.ts#L186) · [操作の契約](../../API_REFERENCE.md#core-and-ostfp-inspection)
+
+## setCandidateCoreSubtitle
+
+[EN](../../../../en/sdk/reference/typescript/score.md#setcandidatecoresubtitle) · [ES](../../../../es/sdk/reference/typescript/score.md#setcandidatecoresubtitle) · [ZH](../../../../zh/sdk/reference/typescript/score.md#setcandidatecoresubtitle)
+
+**使う場面**　6.0の単体Scoreまたは対応するパッケージで副題を設定したい。
+
+**得られるもの**　対応する副題編集の結果を、元の入力と別の出力として取得できる。
+
+**関連する仕様分野**　[Core](../../../../../OVERVIEW.ja.md#core)
+
+独自の候補者コアのサブタイトルを設定するか、ゼロで削除します。
+
+~~~typescript
+setCandidateCoreSubtitle(source: Uint8Array, expected: Readonly<ArtifactIdentity>, subtitle: string | null, maxByteLength: number): Promise<ByteSequence>
+~~~
+
+**呼び出し方** `await setCandidateCoreSubtitle(source, expected, subtitle, maxByteLength)`
+
+**戻り値** `Promise<ByteSequence>`
+
+[宣言](../../../../../../sdk/typescript/src/core.ts#L200) · [操作の契約](../../API_REFERENCE.md#extract-baseline-companions-for-migration-review)
+
+## validateCandidateCoreTakeGroups
+
+[EN](../../../../en/sdk/reference/typescript/score.md#validatecandidatecoretakegroups) · [ES](../../../../es/sdk/reference/typescript/score.md#validatecandidatecoretakegroups) · [ZH](../../../../zh/sdk/reference/typescript/score.md#validatecandidatecoretakegroups)
+
+**使う場面**　テイク切替前に、保存された候補と採用Compが整合しているか確かめたい。
+
+**得られるもの**　テイクの参照・区間・選択を検査し、問題がある箇所を診断から特定できる。入力の版に合う関数を選ぶ。
+
+**関連する仕様分野**　[Core](../../../../../OVERVIEW.ja.md#core)
+
+候補のコアスコアで相続したTake GroupとClip Choiceセマンティックを有効にします。
+
+~~~typescript
+validateCandidateCoreTakeGroups(source: Uint8Array, maxByteLength: number, maxChecks: number): Readonly<{ scope: "core-take-group-identities"; core: CoreInspection<"6.0.0">; diagnostics: readonly CoreTakeGroupDiagnostic[]; }>
+~~~
+
+**呼び出し方** `validateCandidateCoreTakeGroups(source, maxByteLength, maxChecks)`
+
+**戻り値** `Readonly<{ scope: "core-take-group-identities"; core: CoreInspection<"6.0.0">; diagnostics: readonly CoreTakeGroupDiagnostic[]; }>`
+
+[宣言](../../../../../../sdk/typescript/src/validation.ts#L1366) · [操作の契約](../../API_REFERENCE.md#candidate-midi-take-group-validation) · [実際の呼び出し](../../../../../../sdk/typescript/tests/bytes.test.mjs#L109)
+
+## validateCoreInterchange
+
+[EN](../../../../en/sdk/reference/typescript/score.md#validatecoreinterchange) · [ES](../../../../es/sdk/reference/typescript/score.md#validatecoreinterchange) · [ZH](../../../../zh/sdk/reference/typescript/score.md#validatecoreinterchange)
+
+**使う場面**　譜面に記録された外部形式の元資料と対象を確認したい。
+
+**得られるもの**　元資料の参照・ダイジェストと対象を検査し、必要な資源や保留対象を特定できる。
+
+**関連する仕様分野**　[Core](../../../../../OVERVIEW.ja.md#core)
+
+オープンソース URI なしで Interchange リファレンスと宣言された消化を有効にします。
+
+~~~typescript
+validateCoreInterchange(source: Uint8Array, maxByteLength: number): Readonly<{ core: CoreInspection<"5.4.0">; requiredResourceIds: readonly string[]; deferredTargets: readonly string[]; }>
+~~~
+
+**呼び出し方** `validateCoreInterchange(source, maxByteLength)`
+
+**戻り値** `Readonly<{ core: CoreInspection<"5.4.0">; requiredResourceIds: readonly string[]; deferredTargets: readonly string[]; }>`
+
+[宣言](../../../../../../sdk/typescript/src/validation.ts#L10) · [操作の契約](../../API_REFERENCE.md#interchange元資料の参照) · [実際の呼び出し](../../../../../../sdk/typescript/tests/bytes.test.mjs#L923)
+
+## validateCoreResourceStructure
+
+[EN](../../../../en/sdk/reference/typescript/score.md#validatecoreresourcestructure) · [ES](../../../../es/sdk/reference/typescript/score.md#validatecoreresourcestructure) · [ZH](../../../../zh/sdk/reference/typescript/score.md#validatecoreresourcestructure)
+
+**使う場面**　単体Scoreの資源宣言に問題がある箇所を利用者へ示したい。
+
+**得られるもの**　対象の資源行を検査し、構造の問題を診断位置からたどれる。
+
+**関連する仕様分野**　[Core](../../../../../OVERVIEW.ja.md#core)
+
+コア 5.4 リソースラインの構造的な発見を報告します。
+
+~~~typescript
+validateCoreResourceStructure(source: Uint8Array, maxByteLength: number): Readonly<{ scope: "core-resource-structure"; core: CoreInspection<"5.4.0">; diagnostics: readonly Readonly<{ pointer: string; keyword: string; }>[]; }>
+~~~
+
+**呼び出し方** `validateCoreResourceStructure(source, maxByteLength)`
+
+**戻り値** `Readonly<{ scope: "core-resource-structure"; core: CoreInspection<"5.4.0">; diagnostics: readonly Readonly<{ pointer: string; keyword: string; }>[]; }>`
+
+[宣言](../../../../../../sdk/typescript/src/validation.ts#L195) · [操作の契約](../../API_REFERENCE.md#core-54-資源行の構造診断) · [実際の呼び出し](../../../../../../sdk/typescript/tests/bytes.test.mjs#L822)
+
+## validateCoreSongReferences
+
+[EN](../../../../en/sdk/reference/typescript/score.md#validatecoresongreferences) · [ES](../../../../es/sdk/reference/typescript/score.md#validatecoresongreferences) · [ZH](../../../../zh/sdk/reference/typescript/score.md#validatecoresongreferences)
+
+**使う場面**　曲情報から指定した旋律トラックや歌詞文書を参照できるか確かめたい。
+
+**得られるもの**　検査対象のSong参照が解決するかを確認できる。
+
+**関連する仕様分野**　[Core](../../../../../OVERVIEW.ja.md#core)
+
+Core song-to-melody and song-to-lyric-document references を有効にします。
+
+~~~typescript
+validateCoreSongReferences(source: Uint8Array, maxByteLength: number): Readonly<{ scope: "core-song-references"; core: CoreInspection<"5.4.0">; }>
+~~~
+
+**呼び出し方** `validateCoreSongReferences(source, maxByteLength)`
+
+**戻り値** `Readonly<{ scope: "core-song-references"; core: CoreInspection<"5.4.0">; }>`
+
+[宣言](../../../../../../sdk/typescript/src/validation.ts#L47) · [操作の契約](../../API_REFERENCE.md#manifest-and-member-inspection-scoped-validation-and-projection) · [実際の呼び出し](../../../../../../examples/sdk/inspect_ostfp.mjs#L16)
+
+## validateCoreSpecialTrackReferences
+
+[EN](../../../../en/sdk/reference/typescript/score.md#validatecorespecialtrackreferences) · [ES](../../../../es/sdk/reference/typescript/score.md#validatecorespecialtrackreferences) · [ZH](../../../../zh/sdk/reference/typescript/score.md#validatecorespecialtrackreferences)
+
+**使う場面**　専用トラックを開く前に、その参照先を確かめたい。
+
+**得られるもの**　専用トラックの参照を検査し、対応する声部や文書等を結び付けられるかを判断できる。
+
+**関連する仕様分野**　[Core](../../../../../OVERVIEW.ja.md#core)
+
+基礎コアで特別トラック宣言の地元のターゲットを確認します。
+
+~~~typescript
+validateCoreSpecialTrackReferences(source: Uint8Array, maxByteLength: number): Readonly<{ scope: "core-special-track-references"; core: CoreInspection<"5.4.0">; }>
+~~~
+
+**呼び出し方** `validateCoreSpecialTrackReferences(source, maxByteLength)`
+
+**戻り値** `Readonly<{ scope: "core-special-track-references"; core: CoreInspection<"5.4.0">; }>`
+
+[宣言](../../../../../../sdk/typescript/src/validation.ts#L69) · [操作の契約](../../API_REFERENCE.md#manifest-and-member-inspection-scoped-validation-and-projection) · [実際の呼び出し](../../../../../../sdk/typescript/tests/bytes.test.mjs#L2083)
+
+## validateCoreTakeGroups
+
+[EN](../../../../en/sdk/reference/typescript/score.md#validatecoretakegroups) · [ES](../../../../es/sdk/reference/typescript/score.md#validatecoretakegroups) · [ZH](../../../../zh/sdk/reference/typescript/score.md#validatecoretakegroups)
+
+**使う場面**　テイク切替前に、保存された候補と採用Compが整合しているか確かめたい。
+
+**得られるもの**　テイクの参照・区間・選択を検査し、問題がある箇所を診断から特定できる。入力の版に合う関数を選ぶ。
+
+**関連する仕様分野**　[Core](../../../../../OVERVIEW.ja.md#core)
+
+グループID、オーナー参照、ローカルコンパID、および OSTF 5.4 スコアで保存された選択を確認します。
+
+~~~typescript
+validateCoreTakeGroups(source: Uint8Array, maxByteLength: number, maxChecks: number): Readonly<{ scope: "core-take-group-identities"; core: CoreInspection<"5.4.0">; diagnostics: readonly CoreTakeGroupDiagnostic[]; }>
+~~~
+
+**呼び出し方** `validateCoreTakeGroups(source, maxByteLength, maxChecks)`
+
+**戻り値** `Readonly<{ scope: "core-take-group-identities"; core: CoreInspection<"5.4.0">; diagnostics: readonly CoreTakeGroupDiagnostic[]; }>`
+
+[宣言](../../../../../../sdk/typescript/src/validation.ts#L1360) · [操作の契約](../../API_REFERENCE.md#manifest-and-member-inspection-scoped-validation-and-projection)
+
+## validateCoreVocalReferences
+
+[EN](../../../../en/sdk/reference/typescript/score.md#validatecorevocalreferences) · [ES](../../../../es/sdk/reference/typescript/score.md#validatecorevocalreferences) · [ZH](../../../../zh/sdk/reference/typescript/score.md#validatecorevocalreferences)
+
+**使う場面**　歌詞・声部・ノートの対応を歌唱ソフトへ渡す前に点検したい。
+
+**得られるもの**　検査対象の歌唱参照が譜面内の対象と一致するかを確認できる。
+
+**関連する仕様分野**　[Core](../../../../../OVERVIEW.ja.md#core)
+
+コア・リリックと音声の参照を特別トラックから独立して確認する。
+
+~~~typescript
+validateCoreVocalReferences(source: Uint8Array, maxByteLength: number): Readonly<{ scope: "core-vocal-references"; core: CoreInspection<"6.0.0" | "5.4.0" | "6.0.0-draft.1">; documentIds: readonly string[]; voiceIds: readonly string[]; }>
+~~~
+
+**呼び出し方** `validateCoreVocalReferences(source, maxByteLength)`
+
+**戻り値** `Readonly<{ scope: "core-vocal-references"; core: CoreInspection<"6.0.0" | "5.4.0" | "6.0.0-draft.1">; documentIds: readonly string[]; voiceIds: readonly string[]; }>`
+
+[宣言](../../../../../../sdk/typescript/src/validation.ts#L55) · [操作の契約](../../API_REFERENCE.md#manifest-and-member-inspection-scoped-validation-and-projection) · [実際の呼び出し](../../../../../../sdk/typescript/tests/bytes.test.mjs#L2061)
+
+## validateNativeOstfpHistory
+
+[EN](../../../../en/sdk/reference/typescript/score.md#validatenativeostfphistory) · [ES](../../../../es/sdk/reference/typescript/score.md#validatenativeostfphistory) · [ZH](../../../../zh/sdk/reference/typescript/score.md#validatenativeostfphistory)
+
+**使う場面**　パッケージに残された変更履歴を検査したい。
+
+**得られるもの**　履歴項目と保存された対象との対応を追い、不整合を見つけられる。
+
+**関連する仕様分野**　[OSTFP](../../../../../OVERVIEW.ja.md#project)
+
+国内の歴史フィールドを ZIP の制限されたメンバーと以前解決されたアクティブなパスに対して認証します。
+
+~~~typescript
+validateNativeOstfpHistory(manifest: unknown, members: ReadonlyMap<string, ByteSequence>, activePaths: readonly string[]): Promise<Readonly<{ entries: readonly Readonly<{ id: string; path: string; kind: string; formatVersion: string; sha256: string; byteLength: number; }>[]; sourceHistoryId: string | null; }>>
+~~~
+
+**呼び出し方** `await validateNativeOstfpHistory(manifest, members, activePaths)`
+
+**戻り値** `Promise<Readonly<{ entries: readonly Readonly<{ id: string; path: string; kind: string; formatVersion: string; sha256: string; byteLength: number; }>[]; sourceHistoryId: string | null; }>>`
+
+[宣言](../../../../../../sdk/typescript/src/native-history.ts#L20) · [操作の契約](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し](../../../../../../sdk/typescript/tests/bytes.test.mjs#L3991)

@@ -1,0 +1,61 @@
+<a id="changelog"></a>
+# 变更日志
+
+[![English](../../images/nav/lang-en.svg)](../en/CHANGELOG.md) [![日本語](../../images/nav/lang-ja.svg)](../ja/CHANGELOG.md) [![Español](../../images/nav/lang-es.svg)](../es/CHANGELOG.md) [![简体中文](../../images/nav/lang-zh.svg)](CHANGELOG.md)
+
+本阅读版含机器翻译，规范性措辞请以原文为准 · [原文](../../../CHANGELOG.md)
+
+
+
+## SDK 0.5.0
+
+现有的性能窗口查询在TypeScript/JavaScript和Python现在跟随固定和沉默的每条路径访问部分。早期通话者保持相同的六个参数和结果类型。那些将沉默的故障视为未支持的通话者现在可以获得一个成功的空白列表。使用 The `core-visit-part-note-window` 他们试图检测这种行为。公共符号组不变。 [释放笔记](docs/releases/SDK-0.5.0.md)
+
+## SDK 0.4.0
+
+新增内容 `readCoreVisitNoteWindow` / `read_core_visit_note_window` 和The `CoreVisitNote` 结果类型。在性能时钟上阅读重复的行和访问特定的物质化 Comp 笔记。现有核心和小型源窗API保持其原始行为。现有呼叫者不需要移民。没有任何公共 API 被删除或重新命名。OSTF 仍然是 6.0.0。 [释放笔记](docs/releases/SDK-0.4.0.md)
+
+## SDK 0.3.0
+
+添加了在核心 6.0.0 轨道和 JavaScript/TypeScript 和 Python 中的活性材料化 Comps 的有限源标记选项。添加了五种语言视图的图形公开API参考,具有原住民预览范围。 [释放笔记](docs/releases/SDK-0.3.0.md)
+
+<a id="sdk-020--2026-11-30-japan"></a>
+## SDK 0.2.0 · 2026-11-30 (日本)
+
+- 阅读 standalone Lite 1.0.0 旋律笔记,超越一曲-tick 间隔 `readLiteNoteWindow` 或 `read_lite_note_window`是的示例和钢琴角色图表使用相同的两条线输入。
+- OSTF 6.0.0 和所有交换方案保持其发布版本。 [SDK 发布笔记](docs/releases/SDK-0.2.0.md)
+
+<a id="ostf-600-and-sdk-010--2026-11-30-japan"></a>
+## OSTF 6.0.0 和 SDK 0.1.0 · 2026-11-30 (日本)
+
+- 核心 6.0.0 与 OSTFP Manifest 2.0.0 相结合。该版本包含了 5.4.0 编写版,文档 19 个家庭,并在六个角色中定义了 9 个活跃伴侣组合。离线目录包含18个图表和一个字段参考。
+- TypeScript 和 Python 包将单独打开分数和项目,保留原始比特,解决声明资产,创建分数仅的项目,并实施有限编辑、验证和迁移。操作参考和实施配置文件确定支持范围。C++ 和 Rust 有单独的预览连接。
+- Generative Music 1.2.0 是以历史无历史的音乐拍摄为目标。可再生性 1.1.0 和分布式会议 0.8 为新 6.0 数据保留继承的报告、权威和事件结构。老年观察和事件保持其原始主题。
+- 源档案包括一个粘贴的基线,源承诺,版和独立的SDK版本,会员列表和检查。npm 档案和 Python 轮子从 GitHub 发布中可用。C++ 和 Rust 船作为源预测。
+
+[下载释放](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/ostf-v6.0.0) · [释放笔记](docs/releases/OSTF-6.0.0-SDK-0.1.0.md)
+
+[Specification](spec/6.0/SPECIFICATION.md) · [支持 SDK 操作](sdk/API_REFERENCE.md) · [移民与损失](spec/6.0/COMPATIBILITY_AND_MIGRATION.md)
+
+<a id="development-history"></a>
+## 发展史
+
+- 准备和匹配本地 OSTF 5.4.0 参考树。
+- 将有限的核心 5.4.0 数据/原始比特检查、 OSTFP 局部预定检查和核心保存示例添加到两个 SDK 中。
+- 制定验证和转换结果的边界,并记录M1实施漏洞。
+
+- 添加有限的 OSTFP Manifest 1.4.0 存储库,通过支票确认会员比特和两个 SDK 的本地强制性分辨率。
+- 添加分散的核心歌曲参考验证和一个成员遗弃列表的仅分数投影。
+<a id="starter-010--2026-11-26"></a>
+## 入门包 0.1.0 — 2026-11-26
+
+- 保留正确的 OSTF 5.4.0 发布档案,并记录其来源/会员身份。
+- 制定 OSTF 6.0 范围、遗产、建筑、移民和版本决策草案。
+- 添加简要的 Codex 项目指南、日本开始/退出提示和阶段实施计划。
+- 添加独立版本的TypeScript/Python开发插槽,以限制比特身份和诊断。
+- 地图所有 17 个概念 SDK 操作到实行阶段工作,具有明确未支持的范围。
+- 定义 OSTF Studio 的逐步整合、文档维护和单独规格/SDK 发布报告。
+- 提供一个本地基线提取工具和源档案包装工具。
+- 记录没有 SDK 安装、构建、打印检查、时间表验证、测试、传输、人工智能执行或远程发布。
+
+本文描述了一个开发启动器,而不是一个完成的OSTF 6.0发布。

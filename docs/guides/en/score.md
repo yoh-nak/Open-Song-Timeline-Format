@@ -62,7 +62,7 @@ notes = read_lite_note_window(data, 3600, 4320, 65536, 128)
 print([n.pitch for n in notes])
 ```
 
-[Lite JSON](../../../examples/sdk/note-window/phrase.ostfl.json) · [SVG / Python](../../../examples/sdk/note-window/draw.py) · [API](../../../sdk/API_REFERENCE.md#read-a-lite-note-window)
+[Lite JSON](../../../examples/sdk/note-window/phrase.ostfl.json) · [SVG / Python](../../../examples/sdk/note-window/draw.py) · [API](../../read/en/sdk/API_REFERENCE.md#read-a-lite-note-window)
 
 <a name="first-chart"></a>
 
@@ -137,7 +137,7 @@ Both bindings return the same four positions and labels.
 11520  G
 ```
 
-[four-bars.ostfl.json](../../../examples/sdk/four-bars.ostfl.json) · [lite-expansion.md](../../../examples/sdk/lite-expansion.md)
+[four-bars.ostfl.json](../../../examples/sdk/four-bars.ostfl.json) · [lite-expansion.md](../../read/en/examples/sdk/lite-expansion.md)
 
 ### Integrate just Lite conversion
 
@@ -226,9 +226,9 @@ This fixture has a constant tempo. Its first row gives あ, IPA `a`, MIDI 60, on
 
 ## Further reading
 
-[![API reference](../../images/nav/api-en.svg)](../../../sdk/API_REFERENCE.md) [![Download](../../images/nav/download-en.svg)](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v0.5.0)
+[![API reference](../../images/nav/api-en.svg)](../../read/en/sdk/API_REFERENCE.md) [![Download](../../images/nav/download-en.svg)](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v0.5.0)
 
-[OSTF 6.0.0](../../../spec/6.0/SPECIFICATION.md) · [SDK 0.5.0](../../../sdk/SCOPE.json)
+[OSTF 6.0.0](../../read/en/spec/6.0/SPECIFICATION.md) · [SDK 0.5.0](../../../sdk/SCOPE.json)
 
 ## Read a Core selection
 
@@ -246,7 +246,7 @@ Both melody notes start at source tick 240. On the first pass MIDI 67 plays from
 
 ![Two passes of a phrase on a performance-tick piano roll](../../../sdk/reference/music/visit-notes.svg)
 
-[JavaScript](../../../examples/sdk/visit-note-window/read.mjs) · [Python](../../../examples/sdk/visit-note-window/read.py) · [Core](../../../examples/sdk/visit-note-window/repeat.ostf) · [API](../../../sdk/API_REFERENCE.md#read-a-finite-visit-note-window)
+[JavaScript](../../../examples/sdk/visit-note-window/read.mjs) · [Python](../../../examples/sdk/visit-note-window/read.py) · [Core](../../../examples/sdk/visit-note-window/repeat.ostf) · [API](../../read/en/sdk/API_REFERENCE.md#read-a-finite-visit-note-window)
 
 <a id="visit-parts"></a>
 
@@ -261,4 +261,4 @@ node examples/sdk/visit-note-window/read.mjs examples/sdk/visit-note-window/rest
 python examples/sdk/visit-note-window/read.py examples/sdk/visit-note-window/rest-on-repeat.ostf
 ~~~
 
-[Score](../../../examples/sdk/visit-note-window/rest-on-repeat.ostf) · [API](../../../sdk/API_REFERENCE.md#read-a-finite-visit-note-window)
+[Score](../../../examples/sdk/visit-note-window/rest-on-repeat.ostf) · [API](../../read/en/sdk/API_REFERENCE.md#read-a-finite-visit-note-window)

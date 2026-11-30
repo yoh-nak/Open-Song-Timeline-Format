@@ -1,5 +1,7 @@
 # 候補OSTFPのホスト拡張を保存する
 
+[![English](../../docs/images/nav/lang-en.svg)](../../docs/read/en/examples/sdk/candidate-production-host-extension.md) [![日本語](../../docs/images/nav/lang-ja.svg)](../../docs/read/ja/examples/sdk/candidate-production-host-extension.md) [![Español](../../docs/images/nav/lang-es.svg)](../../docs/read/es/examples/sdk/candidate-production-host-extension.md) [![简体中文](../../docs/images/nav/lang-zh.svg)](../../docs/read/zh/examples/sdk/candidate-production-host-extension.md)
+
 対象はProductionを同梱した候補OSTFPです。例ではホスト自身が管理する `org.example.daw` の設定を保存します。編集を開始した時点のZIPのSHA-256と長さを保持し、確定時に現在のZIPを渡してください。別の編集が先に確定した場合、SDKは `SDK.STALE_ARTIFACT` を返します。
 
 ## TypeScript

@@ -1,5 +1,7 @@
 # Open Song Timeline Format SDK for Python
 
+[![English](../../docs/images/nav/lang-en.svg)](../../docs/read/en/sdk/python/README.md) [![日本語](../../docs/images/nav/lang-ja.svg)](../../docs/read/ja/sdk/python/README.md) [![Español](../../docs/images/nav/lang-es.svg)](../../docs/read/es/sdk/python/README.md) [![简体中文](../../docs/images/nav/lang-zh.svg)](../../docs/read/zh/sdk/python/README.md)
+
 [Illustrated language reference](https://github.com/yoh-nak/Open-Song-Timeline-Format/blob/sdk-v0.5.0/sdk/reference/python/README.md)
 
 The Python SDK **0.5.0** is available as a wheel on GitHub Releases. It reads Core Scores and OSTFP packages, retains original bytes, and provides scoped editing, validation and conversion. Runtime operations use the Python standard library. [Download SDK 0.5.0](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v0.5.0) · [Specification and SDK scope](https://github.com/yoh-nak/Open-Song-Timeline-Format/tree/sdk-v0.5.0)

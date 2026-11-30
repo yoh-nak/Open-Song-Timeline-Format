@@ -1,5 +1,7 @@
 # 候補OSTFPでノートを分割する
 
+[![English](../../docs/images/nav/lang-en.svg)](../../docs/read/en/examples/sdk/candidate-note-split.md) [![日本語](../../docs/images/nav/lang-ja.svg)](../../docs/read/ja/examples/sdk/candidate-note-split.md) [![Español](../../docs/images/nav/lang-es.svg)](../../docs/read/es/examples/sdk/candidate-note-split.md) [![简体中文](../../docs/images/nav/lang-zh.svg)](../../docs/read/zh/examples/sdk/candidate-note-split.md)
+
 ホストが選択したTrack、Clip、NoteのIDと、選択時のOSTFP全体の識別子を保存します。分割案の `startTick` と `endTick` はScore全体のTickです。追加するNoteには、Score内で未使用のIDを割り当てます。
 
 ```ts

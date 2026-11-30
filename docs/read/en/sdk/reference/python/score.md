@@ -1,0 +1,1045 @@
+# Python · Read scores, notes, timing and history
+
+[![English](../../../../../images/nav/lang-en.svg)](score.md) [![日本語](../../../../../images/nav/lang-ja.svg)](../../../../ja/sdk/reference/python/score.md) [![Español](../../../../../images/nav/lang-es.svg)](../../../../es/sdk/reference/python/score.md) [![简体中文](../../../../../images/nav/lang-zh.svg)](../../../../zh/sdk/reference/python/score.md)
+
+Machine-assisted reader translation · consult the original for normative wording · [Source](../../../../../../sdk/reference/python/score.md)
+
+
+
+Read scores, notes, timing and history
+
+[Binding index](README.md)
+
+## add_core_subtitle
+
+[JA](../../../../ja/sdk/reference/python/score.md#add_core_subtitle) · [ES](../../../../es/sdk/reference/python/score.md#add_core_subtitle) · [ZH](../../../../zh/sdk/reference/python/score.md#add_core_subtitle)
+
+**When to use**　Add a subtitle to a score that has none.
+
+**What you get**　Get the bytes of the score or project with the subtitle added.
+
+**Relevant part of OSTF**　[Core](../../../../../OVERVIEW.md#core)
+
+Insert an original-language subtitle when the field is absent.
+
+~~~python
+add_core_subtitle(source: bytes | bytearray, expected: ArtifactIdentity, subtitle: str, max_byte_length: int) -> ByteSequence
+~~~
+
+**Call** `add_core_subtitle(source, expected, subtitle, max_byte_length)`
+
+**Returns** `ByteSequence`
+
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_core.py#L274) · [Operation contract](../../API_REFERENCE.md#core-and-ostfp-inspection)
+
+## CoreInspection
+
+[JA](../../../../ja/sdk/reference/python/score.md#coreinspection) · [ES](../../../../es/sdk/reference/python/score.md#coreinspection) · [ZH](../../../../zh/sdk/reference/python/score.md#coreinspection)
+
+**When to use**　Display a score's basic information while retaining its original bytes.
+
+**What you get**　Read a supported Core score's title, version, PPQ and unmodified byte sequence.
+
+**Relevant part of OSTF**　[Core](../../../../../OVERVIEW.md#core)
+
+~~~python
+CoreInspection
+~~~
+
+**Public members**
+
+- `original: ByteSequence`
+- `format: str`
+- `version: str`
+- `title: str`
+- `ppq: int`
+
+**Used by** [inspect_core](score.md#inspect_core) · [inspect_native_core_candidate](score.md#inspect_native_core_candidate) · [inspect_native_core_draft](score.md#inspect_native_core_draft) · [open_project](archive.md#open_project)
+
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_core.py#L20) · [Operation contract](../../API_REFERENCE.md#open-a-score-or-project)
+
+## CoreInterchangeInspection
+
+[JA](../../../../ja/sdk/reference/python/score.md#coreinterchangeinspection) · [ES](../../../../es/sdk/reference/python/score.md#coreinterchangeinspection) · [ZH](../../../../zh/sdk/reference/python/score.md#coreinterchangeinspection)
+
+**When to use**　Inspect external source material and its targets in a score.
+
+**What you get**　Check original references, digests and targets to identify required resources and deferred targets.
+
+**Relevant part of OSTF**　[Core](../../../../../OVERVIEW.md#core)
+
+~~~python
+CoreInterchangeInspection
+~~~
+
+**Public members**
+
+- `core: CoreInspection`
+- `required_resource_ids: tuple[str, ...]`
+- `deferred_targets: tuple[str, ...]`
+
+**Used by** [validate_core_interchange](score.md#validate_core_interchange)
+
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L17)
+
+## CoreMigrationSource
+
+[JA](../../../../ja/sdk/reference/python/score.md#coremigrationsource) · [ES](../../../../es/sdk/reference/python/score.md#coremigrationsource) · [ZH](../../../../zh/sdk/reference/python/score.md#coremigrationsource)
+
+**When to use**　Find blockers before migrating an older score.
+
+**What you get**　Inspect the original, its version, declared assets and migration blockers.
+
+**Relevant part of OSTF**　[Core](../../../../../OVERVIEW.md#core)
+
+~~~python
+CoreMigrationSource
+~~~
+
+**Public members**
+
+- `original: ByteSequence`
+- `identity: ArtifactIdentity`
+- `format: str`
+- `version: str`
+- `inventory_status: str`
+- `inspection: CoreInspection | None`
+- `song_reference_diagnostic: Diagnostic | None`
+- `resources: tuple[CoreMigrationResource, ...]`
+- `blockers: tuple[CoreMigrationBlocker, ...]`
+- `special_track_diagnostic: Diagnostic | None`
+
+**Used by** [inspect_core_migration_source](score.md#inspect_core_migration_source)
+
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L723)
+
+## CoreResourceStructureDiagnostic
+
+[JA](../../../../ja/sdk/reference/python/score.md#coreresourcestructurediagnostic) · [ES](../../../../es/sdk/reference/python/score.md#coreresourcestructurediagnostic) · [ZH](../../../../zh/sdk/reference/python/score.md#coreresourcestructurediagnostic)
+
+**When to use**　Show where resource declarations in a standalone score are invalid.
+
+**What you get**　Inspect the resource entries and locate structural issues using their diagnostics.
+
+**Relevant part of OSTF**　[Core](../../../../../OVERVIEW.md#core)
+
+~~~python
+CoreResourceStructureDiagnostic
+~~~
+
+**Public members**
+
+- `pointer: str`
+- `keyword: str`
+
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L231)
+
+## CoreResourceStructureInspection
+
+[JA](../../../../ja/sdk/reference/python/score.md#coreresourcestructureinspection) · [ES](../../../../es/sdk/reference/python/score.md#coreresourcestructureinspection) · [ZH](../../../../zh/sdk/reference/python/score.md#coreresourcestructureinspection)
+
+**When to use**　Show where resource declarations in a standalone score are invalid.
+
+**What you get**　Inspect the resource entries and locate structural issues using their diagnostics.
+
+**Relevant part of OSTF**　[Core](../../../../../OVERVIEW.md#core)
+
+~~~python
+CoreResourceStructureInspection
+~~~
+
+**Public members**
+
+- `core: CoreInspection`
+- `diagnostics: tuple[CoreResourceStructureDiagnostic, ...]`
+- `scope: str`
+
+**Used by** [validate_core_resource_structure](score.md#validate_core_resource_structure)
+
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L237)
+
+## CoreSongReferenceInspection
+
+[JA](../../../../ja/sdk/reference/python/score.md#coresongreferenceinspection) · [ES](../../../../es/sdk/reference/python/score.md#coresongreferenceinspection) · [ZH](../../../../zh/sdk/reference/python/score.md#coresongreferenceinspection)
+
+**When to use**　Check the melody track or lyrics document referenced by a song.
+
+**What you get**　See whether the inspected Song references resolve.
+
+**Relevant part of OSTF**　[Core](../../../../../OVERVIEW.md#core)
+
+~~~python
+CoreSongReferenceInspection
+~~~
+
+**Public members**
+
+- `core: CoreInspection`
+- `scope: str`
+
+**Used by** [validate_core_song_references](score.md#validate_core_song_references)
+
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L32)
+
+## CoreSpecialTrackReferenceInspection
+
+[JA](../../../../ja/sdk/reference/python/score.md#corespecialtrackreferenceinspection) · [ES](../../../../es/sdk/reference/python/score.md#corespecialtrackreferenceinspection) · [ZH](../../../../zh/sdk/reference/python/score.md#corespecialtrackreferenceinspection)
+
+**When to use**　Check a specialized track's references before opening it.
+
+**What you get**　Determine whether its voice, document or other targets resolve.
+
+**Relevant part of OSTF**　[Core](../../../../../OVERVIEW.md#core)
+
+~~~python
+CoreSpecialTrackReferenceInspection
+~~~
+
+**Public members**
+
+- `core: CoreInspection`
+- `scope: str`
+
+**Used by** [validate_core_special_track_references](score.md#validate_core_special_track_references)
+
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L92)
+
+## CoreSubtitleEditPreview
+
+[JA](../../../../ja/sdk/reference/python/score.md#coresubtitleeditpreview) · [ES](../../../../es/sdk/reference/python/score.md#coresubtitleeditpreview) · [ZH](../../../../zh/sdk/reference/python/score.md#coresubtitleeditpreview)
+
+**When to use**　Preview replacing an existing subtitle.
+
+**What you get**　Compare the original score with the preview of the replacement.
+
+**Relevant part of OSTF**　[Core](../../../../../OVERVIEW.md#core)
+
+~~~python
+CoreSubtitleEditPreview
+~~~
+
+**Public members**
+
+- `original_identity: ArtifactIdentity`
+- `result_identity: ArtifactIdentity`
+- `previous_subtitle: str`
+- `next_subtitle: str`
+- `changed_pointers: tuple[Literal['/song/subtitle'], ...]`
+
+**Used by** [preview_core_subtitle_edit](score.md#preview_core_subtitle_edit)
+
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_core.py#L212)
+
+## CoreSubtitlePresenceEditPreview
+
+[JA](../../../../ja/sdk/reference/python/score.md#coresubtitlepresenceeditpreview) · [ES](../../../../es/sdk/reference/python/score.md#coresubtitlepresenceeditpreview) · [ZH](../../../../zh/sdk/reference/python/score.md#coresubtitlepresenceeditpreview)
+
+**When to use**　Preview adding or removing the score subtitle.
+
+**What you get**　Compare the field before and after the proposed change.
+
+**Relevant part of OSTF**　[Core](../../../../../OVERVIEW.md#core)
+
+~~~python
+CoreSubtitlePresenceEditPreview
+~~~
+
+**Public members**
+
+- `original_identity: ArtifactIdentity`
+- `result_identity: ArtifactIdentity`
+- `previous_subtitle: str | None`
+- `next_subtitle: str | None`
+- `changed_pointers: tuple[Literal['/song/subtitle'], ...]`
+
+**Used by** [preview_core_subtitle_addition](score.md#preview_core_subtitle_addition) · [preview_core_subtitle_removal](score.md#preview_core_subtitle_removal)
+
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_core.py#L221)
+
+## CoreTakeGroupDiagnostic
+
+[JA](../../../../ja/sdk/reference/python/score.md#coretakegroupdiagnostic) · [ES](../../../../es/sdk/reference/python/score.md#coretakegroupdiagnostic) · [ZH](../../../../zh/sdk/reference/python/score.md#coretakegroupdiagnostic)
+
+**When to use**　Check takes and the saved comp before switching takes.
+
+**What you get**　Inspect take references, ranges and selections. Choose the function for the document version and use diagnostics to find errors.
+
+**Relevant part of OSTF**　[Core](../../../../../OVERVIEW.md#core)
+
+~~~python
+CoreTakeGroupDiagnostic
+~~~
+
+**Public members**
+
+- `code: Literal['invalid-id', 'duplicate-id', 'unresolved-track', 'unresolved-active-comp'] | TakeSelectionDiagnosticCode | TakeGroupReferenceCode | TakeIntervalCode | VisitOverrideCode | ClipChoiceDiagnosticCode`
+- `pointer: str`
+
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L1493)
+
+## CoreTakeGroupInspection
+
+[JA](../../../../ja/sdk/reference/python/score.md#coretakegroupinspection) · [ES](../../../../es/sdk/reference/python/score.md#coretakegroupinspection) · [ZH](../../../../zh/sdk/reference/python/score.md#coretakegroupinspection)
+
+**When to use**　Check takes and the saved comp before switching takes.
+
+**What you get**　Inspect take references, ranges and selections. Choose the function for the document version and use diagnostics to find errors.
+
+**Relevant part of OSTF**　[Core](../../../../../OVERVIEW.md#core)
+
+~~~python
+CoreTakeGroupInspection
+~~~
+
+**Public members**
+
+- `core: CoreInspection`
+- `diagnostics: tuple[CoreTakeGroupDiagnostic, ...]`
+- `scope: str`
+
+**Used by** [validate_candidate_core_take_groups](score.md#validate_candidate_core_take_groups) · [validate_core_take_groups](score.md#validate_core_take_groups)
+
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L1499)
+
+## CoreTitleEditPreview
+
+[JA](../../../../ja/sdk/reference/python/score.md#coretitleeditpreview) · [ES](../../../../es/sdk/reference/python/score.md#coretitleeditpreview) · [ZH](../../../../zh/sdk/reference/python/score.md#coretitleeditpreview)
+
+**When to use**　Preview a title change before committing the edit.
+
+**What you get**　Compare the before and after identities. For a package, also check the impact on related documents.
+
+**Relevant part of OSTF**　[Core](../../../../../OVERVIEW.md#core)
+
+~~~python
+CoreTitleEditPreview
+~~~
+
+**Public members**
+
+- `original_identity: ArtifactIdentity`
+- `result_identity: ArtifactIdentity`
+- `previous_title: str`
+- `next_title: str`
+- `changed_pointers: tuple[Literal['/song/title'], ...]`
+
+**Used by** [preview_core_title_edit](score.md#preview_core_title_edit)
+
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_core.py#L156)
+
+## CoreVisitNote
+
+[JA](../../../../ja/sdk/reference/python/score.md#corevisitnote) · [ES](../../../../es/sdk/reference/python/score.md#corevisitnote) · [ZH](../../../../zh/sdk/reference/python/score.md#corevisitnote)
+
+**When to use**　Distinguish repeated occurrences of the same source note in a piano roll.
+
+**What you get**　Use Visit ID and playback position for each occurrence. Trace its source clip, note ID and original interval through the note.
+
+**Relevant part of OSTF**　[Core](../../../../../OVERVIEW.md#core)
+
+![The second time I'm going to play with two track games.](../../../../../../sdk/reference/music/visit-parts.svg)
+
+The first pass includes both rhythm notes. On the second pass the rhythm part rests and only the melody remains.
+
+An authored note occurrence in one finite Visit. The source note keeps its full gate.
+
+~~~python
+CoreVisitNote
+~~~
+
+**Public members**
+
+- `visit_id: str`
+- `note: CoreWindowNote`
+- `performance_start_tick: int`
+- `performance_end_tick: int`
+
+**Used by** [read_core_visit_note_window](score.md#read_core_visit_note_window)
+
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L1893) · [Operation contract](../../API_REFERENCE.md#read-a-finite-visit-note-window)
+
+## CoreVocalReferenceInspection
+
+[JA](../../../../ja/sdk/reference/python/score.md#corevocalreferenceinspection) · [ES](../../../../es/sdk/reference/python/score.md#corevocalreferenceinspection) · [ZH](../../../../zh/sdk/reference/python/score.md#corevocalreferenceinspection)
+
+**When to use**　Check lyrics, voices and notes before handing data to a singing application.
+
+**What you get**　See whether the inspected vocal references match their targets in the score.
+
+**Relevant part of OSTF**　[Core](../../../../../OVERVIEW.md#core)
+
+~~~python
+CoreVocalReferenceInspection
+~~~
+
+**Public members**
+
+- `core: CoreInspection`
+- `document_ids: tuple[str, ...]`
+- `voice_ids: tuple[str, ...]`
+- `scope: str`
+
+**Used by** [validate_core_vocal_references](score.md#validate_core_vocal_references)
+
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L72)
+
+## CoreWindowNote
+
+[JA](../../../../ja/sdk/reference/python/score.md#corewindownote) · [ES](../../../../es/sdk/reference/python/score.md#corewindownote) · [ZH](../../../../zh/sdk/reference/python/score.md#corewindownote)
+
+**When to use**　Draw the notes sounding in a piano-roll selection from a saved take.
+
+**What you get**　Read each overlapping note's track, clip, pitch or drum slot and original start and end ticks, including notes that began before the selection.
+
+**Relevant part of OSTF**　[Core](../../../../../OVERVIEW.md#core)
+
+~~~python
+CoreWindowNote
+~~~
+
+**Public members**
+
+- `track_id: str`
+- `clip_id: str`
+- `id: str`
+- `start_tick: int`
+- `end_tick: int`
+- `pitch: int | None`
+- `sound_slot_id: str | None`
+- `velocity: int | None`
+- `probability: float`
+
+**Used by** [read_core_note_window](score.md#read_core_note_window)
+
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L1794) · [Operation contract](../../API_REFERENCE.md#read-a-finite-visit-note-window)
+
+## DraftTimeMapEvaluation
+
+[JA](../../../../ja/sdk/reference/python/score.md#drafttimemapevaluation) · [ES](../../../../es/sdk/reference/python/score.md#drafttimemapevaluation) · [ZH](../../../../zh/sdk/reference/python/score.md#drafttimemapevaluation)
+
+**When to use**　Convert a position in a draft score or project to another clock.
+
+**What you get**　Evaluate the stored time map. Select the entry point for a standalone score or a package.
+
+**Relevant part of OSTF**　[Core](../../../../../OVERVIEW.md#core)
+
+~~~python
+DraftTimeMapEvaluation
+~~~
+
+**Public members**
+
+- `map_id: str`
+- `from_clock_id: str`
+- `to_clock_id: str`
+- `coordinate: Fraction`
+
+**Used by** [evaluate_draft_core_time_map](score.md#evaluate_draft_core_time_map) · [evaluate_draft_ostfp_time_map](score.md#evaluate_draft_ostfp_time_map)
+
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_native_time_map.py#L15)
+
+## evaluate_draft_core_time_map
+
+[JA](../../../../ja/sdk/reference/python/score.md#evaluate_draft_core_time_map) · [ES](../../../../es/sdk/reference/python/score.md#evaluate_draft_core_time_map) · [ZH](../../../../zh/sdk/reference/python/score.md#evaluate_draft_core_time_map)
+
+**When to use**　Convert a position in a draft score or project to another clock.
+
+**What you get**　Evaluate the stored time map. Select the entry point for a standalone score or a package.
+
+**Relevant part of OSTF**　[Core](../../../../../OVERVIEW.md#core)
+
+Evaluate a verified standalone draft Score's non-audio map.
+
+~~~python
+evaluate_draft_core_time_map(source: bytes | bytearray, max_byte_length: int, map_id: str, numerator: int, denominator: int) -> DraftTimeMapEvaluation
+~~~
+
+**Call** `evaluate_draft_core_time_map(source, max_byte_length, map_id, numerator, denominator)`
+
+**Returns** `DraftTimeMapEvaluation`
+
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_native_time_map.py#L63) · [Operation contract](../../API_REFERENCE.md#generation-exchange-11-project-artifacts)
+
+## evaluate_draft_ostfp_time_map
+
+[JA](../../../../ja/sdk/reference/python/score.md#evaluate_draft_ostfp_time_map) · [ES](../../../../es/sdk/reference/python/score.md#evaluate_draft_ostfp_time_map) · [ZH](../../../../zh/sdk/reference/python/score.md#evaluate_draft_ostfp_time_map)
+
+**When to use**　Convert a position in a draft score or project to another clock.
+
+**What you get**　Evaluate the stored time map. Select the entry point for a standalone score or a package.
+
+**Relevant part of OSTF**　[Core](../../../../../OVERVIEW.md#core) · [OSTFP](../../../../../OVERVIEW.md#project)
+
+Evaluate a map with the package's verified Production ownership context.
+
+~~~python
+evaluate_draft_ostfp_time_map(source: bytes | bytearray, limits: OstfpLimits, map_id: str, numerator: int, denominator: int) -> DraftTimeMapEvaluation
+~~~
+
+**Call** `evaluate_draft_ostfp_time_map(source, limits, map_id, numerator, denominator)`
+
+**Returns** `DraftTimeMapEvaluation`
+
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_native_time_map.py#L72) · [Operation contract](../../API_REFERENCE.md#generation-exchange-11-project-artifacts)
+
+## inspect_core
+
+[JA](../../../../ja/sdk/reference/python/score.md#inspect_core) · [ES](../../../../es/sdk/reference/python/score.md#inspect_core) · [ZH](../../../../zh/sdk/reference/python/score.md#inspect_core)
+
+**When to use**　Display a score's basic information while retaining its original bytes.
+
+**What you get**　Read a supported Core score's title, version, PPQ and unmodified byte sequence.
+
+**Relevant part of OSTF**　[Core](../../../../../OVERVIEW.md#core)
+
+Inspect Core metadata and retain exact bytes, or raise SdkError.
+
+~~~python
+inspect_core(source: bytes | bytearray, max_byte_length: int) -> CoreInspection
+~~~
+
+**Call** `inspect_core(source, max_byte_length)`
+
+**Returns** `CoreInspection`
+
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_core.py#L28) · [Operation contract](../../API_REFERENCE.md#core-and-ostfp-inspection) · [Usage example](../../../../../../examples/sdk/preserve_core.py#L16)
+
+## inspect_core_migration_source
+
+[JA](../../../../ja/sdk/reference/python/score.md#inspect_core_migration_source) · [ES](../../../../es/sdk/reference/python/score.md#inspect_core_migration_source) · [ZH](../../../../zh/sdk/reference/python/score.md#inspect_core_migration_source)
+
+**When to use**　Find blockers before migrating an older score.
+
+**What you get**　Inspect the original, its version, declared assets and migration blockers.
+
+**Relevant part of OSTF**　[Core](../../../../../OVERVIEW.md#core)
+
+Preserve standalone Core bytes and inspect version, resources and supported references.
+
+~~~python
+inspect_core_migration_source(source: bytes | bytearray, max_byte_length: int) -> CoreMigrationSource
+~~~
+
+**Call** `inspect_core_migration_source(source, max_byte_length)`
+
+**Returns** `CoreMigrationSource`
+
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L736) · [Operation contract](../../API_REFERENCE.md#candidate-midi-take-group-validation) · [Usage example](../../../../../../sdk/python/tests/test_bytes.py#L431)
+
+## inspect_native_core_candidate
+
+[JA](../../../../ja/sdk/reference/python/score.md#inspect_native_core_candidate) · [ES](../../../../es/sdk/reference/python/score.md#inspect_native_core_candidate) · [ZH](../../../../zh/sdk/reference/python/score.md#inspect_native_core_candidate)
+
+**When to use**　Open a standalone score specifically as Core 6.0.0.
+
+**What you get**　Inspect the header and supported scope, and retrieve the original bytes and basic information.
+
+**Relevant part of OSTF**　[Core](../../../../../OVERVIEW.md#core)
+
+Inspect candidate Core metadata and Song references, retaining exact input bytes.
+
+~~~python
+inspect_native_core_candidate(source: bytes | bytearray, max_byte_length: int) -> CoreInspection
+~~~
+
+**Call** `inspect_native_core_candidate(source, max_byte_length)`
+
+**Returns** `CoreInspection`
+
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L193) · [Operation contract](../../API_REFERENCE.md#standalone-core-migration-and-transaction-receipts) · [Usage example](../../../../../../sdk/python/tests/test_bytes.py#L2839)
+
+## inspect_native_core_draft
+
+[JA](../../../../ja/sdk/reference/python/score.md#inspect_native_core_draft) · [ES](../../../../es/sdk/reference/python/score.md#inspect_native_core_draft) · [ZH](../../../../zh/sdk/reference/python/score.md#inspect_native_core_draft)
+
+**When to use**　Open an early experimental Core document.
+
+**What you get**　Use the reader for the draft identifier to obtain the original bytes and a score overview.
+
+**Relevant part of OSTF**　[Core](../../../../../OVERVIEW.md#core)
+
+Inspect draft Core metadata and Song references, retaining exact input bytes.
+
+~~~python
+inspect_native_core_draft(source: bytes | bytearray, max_byte_length: int) -> CoreInspection
+~~~
+
+**Call** `inspect_native_core_draft(source, max_byte_length)`
+
+**Returns** `CoreInspection`
+
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L188) · [Operation contract](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Usage example](../../../../../../sdk/python/tests/test_bytes.py#L3092)
+
+## NativeHistoryEntry
+
+[JA](../../../../ja/sdk/reference/python/score.md#nativehistoryentry) · [ES](../../../../es/sdk/reference/python/score.md#nativehistoryentry) · [ZH](../../../../zh/sdk/reference/python/score.md#nativehistoryentry)
+
+**When to use**　Inspect the edit history stored in a package.
+
+**What you get**　Trace each history entry to its saved target to find inconsistencies.
+
+**Relevant part of OSTF**　[OSTFP](../../../../../OVERVIEW.md#project)
+
+~~~python
+NativeHistoryEntry
+~~~
+
+**Public members**
+
+- `id: str`
+- `path: str`
+- `kind: str`
+- `format_version: str`
+- `sha256: str`
+- `byte_length: int`
+
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_native_history.py#L17)
+
+## NativeHistoryValidation
+
+[JA](../../../../ja/sdk/reference/python/score.md#nativehistoryvalidation) · [ES](../../../../es/sdk/reference/python/score.md#nativehistoryvalidation) · [ZH](../../../../zh/sdk/reference/python/score.md#nativehistoryvalidation)
+
+**When to use**　Inspect the edit history stored in a package.
+
+**What you get**　Trace each history entry to its saved target to find inconsistencies.
+
+**Relevant part of OSTF**　[OSTFP](../../../../../OVERVIEW.md#project)
+
+~~~python
+NativeHistoryValidation
+~~~
+
+**Public members**
+
+- `entries: tuple[NativeHistoryEntry, ...]`
+- `source_history_id: str | None`
+
+**Used by** [validate_native_ostfp_history](score.md#validate_native_ostfp_history)
+
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_native_history.py#L27)
+
+## preview_core_subtitle_addition
+
+[JA](../../../../ja/sdk/reference/python/score.md#preview_core_subtitle_addition) · [ES](../../../../es/sdk/reference/python/score.md#preview_core_subtitle_addition) · [ZH](../../../../zh/sdk/reference/python/score.md#preview_core_subtitle_addition)
+
+**When to use**　Preview adding a subtitle to a song that has none.
+
+**What you get**　Get a preview that can be compared with the original identity.
+
+**Relevant part of OSTF**　[Core](../../../../../OVERVIEW.md#core)
+
+Preview insertion of a missing subtitle.
+
+~~~python
+preview_core_subtitle_addition(source: bytes | bytearray, subtitle: str, max_byte_length: int) -> CoreSubtitlePresenceEditPreview
+~~~
+
+**Call** `preview_core_subtitle_addition(source, subtitle, max_byte_length)`
+
+**Returns** `CoreSubtitlePresenceEditPreview`
+
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_core.py#L236) · [Operation contract](../../API_REFERENCE.md#core-and-ostfp-inspection)
+
+## preview_core_subtitle_edit
+
+[JA](../../../../ja/sdk/reference/python/score.md#preview_core_subtitle_edit) · [ES](../../../../es/sdk/reference/python/score.md#preview_core_subtitle_edit) · [ZH](../../../../zh/sdk/reference/python/score.md#preview_core_subtitle_edit)
+
+**When to use**　Preview replacing an existing subtitle.
+
+**What you get**　Compare the original score with the preview of the replacement.
+
+**Relevant part of OSTF**　[Core](../../../../../OVERVIEW.md#core)
+
+Preview replacement of an existing standalone Core subtitle.
+
+~~~python
+preview_core_subtitle_edit(source: bytes | bytearray, subtitle: str, max_byte_length: int) -> CoreSubtitleEditPreview
+~~~
+
+**Call** `preview_core_subtitle_edit(source, subtitle, max_byte_length)`
+
+**Returns** `CoreSubtitleEditPreview`
+
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_core.py#L229) · [Operation contract](../../API_REFERENCE.md#core-and-ostfp-inspection)
+
+## preview_core_subtitle_removal
+
+[JA](../../../../ja/sdk/reference/python/score.md#preview_core_subtitle_removal) · [ES](../../../../es/sdk/reference/python/score.md#preview_core_subtitle_removal) · [ZH](../../../../zh/sdk/reference/python/score.md#preview_core_subtitle_removal)
+
+**When to use**　Preview adding or removing the score subtitle.
+
+**What you get**　Compare the field before and after the proposed change.
+
+**Relevant part of OSTF**　[Core](../../../../../OVERVIEW.md#core)
+
+Preview deletion of an existing subtitle.
+
+~~~python
+preview_core_subtitle_removal(source: bytes | bytearray, max_byte_length: int) -> CoreSubtitlePresenceEditPreview
+~~~
+
+**Call** `preview_core_subtitle_removal(source, max_byte_length)`
+
+**Returns** `CoreSubtitlePresenceEditPreview`
+
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_core.py#L245) · [Operation contract](../../API_REFERENCE.md#core-and-ostfp-inspection)
+
+## preview_core_title_edit
+
+[JA](../../../../ja/sdk/reference/python/score.md#preview_core_title_edit) · [ES](../../../../es/sdk/reference/python/score.md#preview_core_title_edit) · [ZH](../../../../zh/sdk/reference/python/score.md#preview_core_title_edit)
+
+**When to use**　Preview a title change before committing the edit.
+
+**What you get**　Compare the before and after identities. For a package, also check the impact on related documents.
+
+**Relevant part of OSTF**　[Core](../../../../../OVERVIEW.md#core)
+
+Preview the exact standalone Core bytes that a title edit would produce.
+
+~~~python
+preview_core_title_edit(source: bytes | bytearray, title: str, max_byte_length: int) -> CoreTitleEditPreview
+~~~
+
+**Call** `preview_core_title_edit(source, title, max_byte_length)`
+
+**Returns** `CoreTitleEditPreview`
+
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_core.py#L164) · [Operation contract](../../API_REFERENCE.md#core-and-ostfp-inspection)
+
+## read_core_note_window
+
+[JA](../../../../ja/sdk/reference/python/score.md#read_core_note_window) · [ES](../../../../es/sdk/reference/python/score.md#read_core_note_window) · [ZH](../../../../zh/sdk/reference/python/score.md#read_core_note_window)
+
+**When to use**　Draw the notes sounding in a piano-roll selection from a saved take.
+
+**What you get**　Read each overlapping note's track, clip, pitch or drum slot and original start and end ticks, including notes that began before the selection.
+
+**Relevant part of OSTF**　[Core](../../../../../OVERVIEW.md#core)
+
+![Meloody and percussion in the selection range of piano roll](../../../../../images/workshop/core-note-window.svg)
+
+The shaded area selects ticks 360–600. For a note that starts before tick 360 and continues into the selection, you still receive its original start and duration.
+
+Read eligible saved Score notes on the source clock, in track/clip/note order.
+
+~~~python
+read_core_note_window(source: bytes | bytearray, start_tick: int, end_tick: int, max_input_bytes: int, max_checks: int, track_id: str | None=None, clip_id: str | None=None) -> list[CoreWindowNote]
+~~~
+
+**Call** `read_core_note_window(source, start_tick, end_tick, max_input_bytes, max_checks, track_id, clip_id)`
+
+**Returns** `list[CoreWindowNote]`
+
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L1806) · [Operation contract](../../API_REFERENCE.md#read-a-core-note-window) · [Usage example](../../../../../../examples/sdk/core-note-window/draw.py#L9)
+
+## read_core_visit_note_window
+
+[JA](../../../../ja/sdk/reference/python/score.md#read_core_visit_note_window) · [ES](../../../../es/sdk/reference/python/score.md#read_core_visit_note_window) · [ZH](../../../../zh/sdk/reference/python/score.md#read_core_visit_note_window)
+
+**When to use**　Show the chosen take's notes on the second pass through a bar.
+
+**What you get**　For overlapping notes, read the Visit ID, source position, pitch or drum slot and playback start/end ticks after per-track fixed or silent Parts and cuts.
+
+**Relevant part of OSTF**　[Core](../../../../../OVERVIEW.md#core)
+
+![Two games are used in take and pronunciation areas.](../../../../../../sdk/reference/music/visit-notes.svg)
+
+At the same written position the first pass plays MIDI pitch 67 and the second plays 60 from a different take. The horizontal axis shows playback order. The second note ends at the Visit boundary.
+
+Find gates overlapping a half-open performance window for fixed tracks in a resolved finite plan.
+
+~~~python
+read_core_visit_note_window(source: bytes | bytearray, plan_id: str, start_tick: int, end_tick: int, max_input_bytes: int, max_checks: int) -> list[CoreVisitNote]
+~~~
+
+**Call** `read_core_visit_note_window(source, plan_id, start_tick, end_tick, max_input_bytes, max_checks)`
+
+**Returns** `list[CoreVisitNote]`
+
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L1901) · [Operation contract](../../API_REFERENCE.md#read-a-finite-visit-note-window) · [Usage example](../../../../../../examples/sdk/visit-note-window/read.py#L6)
+
+## remove_core_subtitle
+
+[JA](../../../../ja/sdk/reference/python/score.md#remove_core_subtitle) · [ES](../../../../es/sdk/reference/python/score.md#remove_core_subtitle) · [ZH](../../../../zh/sdk/reference/python/score.md#remove_core_subtitle)
+
+**When to use**　Remove a saved subtitle.
+
+**What you get**　Get output with the subtitle field removed.
+
+**Relevant part of OSTF**　[Core](../../../../../OVERVIEW.md#core)
+
+Delete an existing original-language subtitle.
+
+~~~python
+remove_core_subtitle(source: bytes | bytearray, expected: ArtifactIdentity, max_byte_length: int) -> ByteSequence
+~~~
+
+**Call** `remove_core_subtitle(source, expected, max_byte_length)`
+
+**Returns** `ByteSequence`
+
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_core.py#L281) · [Operation contract](../../API_REFERENCE.md#core-and-ostfp-inspection)
+
+## replace_candidate_core_title
+
+[JA](../../../../ja/sdk/reference/python/score.md#replace_candidate_core_title) · [ES](../../../../es/sdk/reference/python/score.md#replace_candidate_core_title) · [ZH](../../../../zh/sdk/reference/python/score.md#replace_candidate_core_title)
+
+**When to use**　Change the song title stored in a score.
+
+**What you get**　Get the updated score in a supported format. An OSTFP package has a separate title.
+
+**Relevant part of OSTF**　[Core](../../../../../OVERVIEW.md#core)
+
+Produce a candidate Core revision with only the /song/title token changed.
+
+~~~python
+replace_candidate_core_title(source: bytes | bytearray, expected: ArtifactIdentity, title: str, max_byte_length: int) -> ByteSequence
+~~~
+
+**Call** `replace_candidate_core_title(source, expected, title, max_byte_length)`
+
+**Returns** `ByteSequence`
+
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_core.py#L196) · [Operation contract](../../API_REFERENCE.md#extract-baseline-companions-for-migration-review)
+
+## replace_core_subtitle
+
+[JA](../../../../ja/sdk/reference/python/score.md#replace_core_subtitle) · [ES](../../../../es/sdk/reference/python/score.md#replace_core_subtitle) · [ZH](../../../../zh/sdk/reference/python/score.md#replace_core_subtitle)
+
+**When to use**　Correct the wording of an existing subtitle.
+
+**What you get**　Get output containing the replacement subtitle.
+
+**Relevant part of OSTF**　[Core](../../../../../OVERVIEW.md#core)
+
+Replace an existing original-language subtitle in standalone Core.
+
+~~~python
+replace_core_subtitle(source: bytes | bytearray, expected: ArtifactIdentity, subtitle: str, max_byte_length: int) -> ByteSequence
+~~~
+
+**Call** `replace_core_subtitle(source, expected, subtitle, max_byte_length)`
+
+**Returns** `ByteSequence`
+
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_core.py#L267) · [Operation contract](../../API_REFERENCE.md#core-and-ostfp-inspection)
+
+## replace_core_title
+
+[JA](../../../../ja/sdk/reference/python/score.md#replace_core_title) · [ES](../../../../es/sdk/reference/python/score.md#replace_core_title) · [ZH](../../../../zh/sdk/reference/python/score.md#replace_core_title)
+
+**When to use**　Change the song title stored in a score.
+
+**What you get**　Get the updated score in a supported format. An OSTFP package has a separate title.
+
+**Relevant part of OSTF**　[Core](../../../../../OVERVIEW.md#core)
+
+Produce a standalone Core revision with only the /song/title token changed.
+
+~~~python
+replace_core_title(source: bytes | bytearray, expected: ArtifactIdentity, title: str, max_byte_length: int) -> ByteSequence
+~~~
+
+**Call** `replace_core_title(source, expected, title, max_byte_length)`
+
+**Returns** `ByteSequence`
+
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_core.py#L189) · [Operation contract](../../API_REFERENCE.md#core-and-ostfp-inspection)
+
+## set_candidate_core_subtitle
+
+[JA](../../../../ja/sdk/reference/python/score.md#set_candidate_core_subtitle) · [ES](../../../../es/sdk/reference/python/score.md#set_candidate_core_subtitle) · [ZH](../../../../zh/sdk/reference/python/score.md#set_candidate_core_subtitle)
+
+**When to use**　Set a subtitle in a standalone 6.0 score or supported package.
+
+**What you get**　Receive the edited output separately from the original input.
+
+**Relevant part of OSTF**　[Core](../../../../../OVERVIEW.md#core)
+
+Set the subtitle of a standalone candidate Core, or remove it with None.
+
+~~~python
+set_candidate_core_subtitle(source: bytes | bytearray, expected: ArtifactIdentity, subtitle: str | None, max_byte_length: int) -> ByteSequence
+~~~
+
+**Call** `set_candidate_core_subtitle(source, expected, subtitle, max_byte_length)`
+
+**Returns** `ByteSequence`
+
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_core.py#L203) · [Operation contract](../../API_REFERENCE.md#extract-baseline-companions-for-migration-review)
+
+## validate_candidate_core_take_groups
+
+[JA](../../../../ja/sdk/reference/python/score.md#validate_candidate_core_take_groups) · [ES](../../../../es/sdk/reference/python/score.md#validate_candidate_core_take_groups) · [ZH](../../../../zh/sdk/reference/python/score.md#validate_candidate_core_take_groups)
+
+**When to use**　Check takes and the saved comp before switching takes.
+
+**What you get**　Inspect take references, ranges and selections. Choose the function for the document version and use diagnostics to find errors.
+
+**Relevant part of OSTF**　[Core](../../../../../OVERVIEW.md#core)
+
+Validate inherited Take Group and Clip Choice semantics in a candidate Core Score.
+
+~~~python
+validate_candidate_core_take_groups(source: bytes | bytearray, max_byte_length: int, max_checks: int) -> CoreTakeGroupInspection
+~~~
+
+**Call** `validate_candidate_core_take_groups(source, max_byte_length, max_checks)`
+
+**Returns** `CoreTakeGroupInspection`
+
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L1584) · [Operation contract](../../API_REFERENCE.md#candidate-midi-take-group-validation) · [Usage example](../../../../../../sdk/python/tests/test_bytes.py#L399)
+
+## validate_core_interchange
+
+[JA](../../../../ja/sdk/reference/python/score.md#validate_core_interchange) · [ES](../../../../es/sdk/reference/python/score.md#validate_core_interchange) · [ZH](../../../../zh/sdk/reference/python/score.md#validate_core_interchange)
+
+**When to use**　Inspect external source material and its targets in a score.
+
+**What you get**　Check original references, digests and targets to identify required resources and deferred targets.
+
+**Relevant part of OSTF**　[Core](../../../../../OVERVIEW.md#core)
+
+Validate Interchange references and declared digests without opening source URIs.
+
+~~~python
+validate_core_interchange(source: bytes | bytearray, max_byte_length: int) -> CoreInterchangeInspection
+~~~
+
+**Call** `validate_core_interchange(source, max_byte_length)`
+
+**Returns** `CoreInterchangeInspection`
+
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L23) · [Operation contract](../../API_REFERENCE.md#interchange元資料の参照) · [Usage example](../../../../../../sdk/python/tests/test_bytes.py#L574)
+
+## validate_core_resource_structure
+
+[JA](../../../../ja/sdk/reference/python/score.md#validate_core_resource_structure) · [ES](../../../../es/sdk/reference/python/score.md#validate_core_resource_structure) · [ZH](../../../../zh/sdk/reference/python/score.md#validate_core_resource_structure)
+
+**When to use**　Show where resource declarations in a standalone score are invalid.
+
+**What you get**　Inspect the resource entries and locate structural issues using their diagnostics.
+
+**Relevant part of OSTF**　[Core](../../../../../OVERVIEW.md#core)
+
+Report structural findings for the pinned Core 5.4 resource rows.
+
+~~~python
+validate_core_resource_structure(source: bytes | bytearray, max_byte_length: int) -> CoreResourceStructureInspection
+~~~
+
+**Call** `validate_core_resource_structure(source, max_byte_length)`
+
+**Returns** `CoreResourceStructureInspection`
+
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L243) · [Operation contract](../../API_REFERENCE.md#core-54-資源行の構造診断) · [Usage example](../../../../../../sdk/python/tests/test_bytes.py#L466)
+
+## validate_core_song_references
+
+[JA](../../../../ja/sdk/reference/python/score.md#validate_core_song_references) · [ES](../../../../es/sdk/reference/python/score.md#validate_core_song_references) · [ZH](../../../../zh/sdk/reference/python/score.md#validate_core_song_references)
+
+**When to use**　Check the melody track or lyrics document referenced by a song.
+
+**What you get**　See whether the inspected Song references resolve.
+
+**Relevant part of OSTF**　[Core](../../../../../OVERVIEW.md#core)
+
+Validate Core song-to-melody and song-to-lyric-document references.
+
+~~~python
+validate_core_song_references(source: bytes | bytearray, max_byte_length: int) -> CoreSongReferenceInspection
+~~~
+
+**Call** `validate_core_song_references(source, max_byte_length)`
+
+**Returns** `CoreSongReferenceInspection`
+
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L63) · [Operation contract](../../API_REFERENCE.md#manifest-and-member-inspection-scoped-validation-and-projection) · [Usage example](../../../../../../examples/sdk/inspect_ostfp.py#L22)
+
+## validate_core_special_track_references
+
+[JA](../../../../ja/sdk/reference/python/score.md#validate_core_special_track_references) · [ES](../../../../es/sdk/reference/python/score.md#validate_core_special_track_references) · [ZH](../../../../zh/sdk/reference/python/score.md#validate_core_special_track_references)
+
+**When to use**　Check a specialized track's references before opening it.
+
+**What you get**　Determine whether its voice, document or other targets resolve.
+
+**Relevant part of OSTF**　[Core](../../../../../OVERVIEW.md#core)
+
+Validate local Special Tracks targets in a baseline Core.
+
+~~~python
+validate_core_special_track_references(source: bytes | bytearray, max_byte_length: int) -> CoreSpecialTrackReferenceInspection
+~~~
+
+**Call** `validate_core_special_track_references(source, max_byte_length)`
+
+**Returns** `CoreSpecialTrackReferenceInspection`
+
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L97) · [Operation contract](../../API_REFERENCE.md#manifest-and-member-inspection-scoped-validation-and-projection) · [Usage example](../../../../../../sdk/python/tests/test_bytes.py#L2850)
+
+## validate_core_take_groups
+
+[JA](../../../../ja/sdk/reference/python/score.md#validate_core_take_groups) · [ES](../../../../es/sdk/reference/python/score.md#validate_core_take_groups) · [ZH](../../../../zh/sdk/reference/python/score.md#validate_core_take_groups)
+
+**When to use**　Check takes and the saved comp before switching takes.
+
+**What you get**　Inspect take references, ranges and selections. Choose the function for the document version and use diagnostics to find errors.
+
+**Relevant part of OSTF**　[Core](../../../../../OVERVIEW.md#core)
+
+Validate group IDs, owner references, local Comp IDs and saved selections in an OSTF 5.4 Score.
+
+~~~python
+validate_core_take_groups(source: bytes | bytearray, max_byte_length: int, max_checks: int) -> CoreTakeGroupInspection
+~~~
+
+**Call** `validate_core_take_groups(source, max_byte_length, max_checks)`
+
+**Returns** `CoreTakeGroupInspection`
+
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L1578) · [Operation contract](../../API_REFERENCE.md#manifest-and-member-inspection-scoped-validation-and-projection)
+
+## validate_core_vocal_references
+
+[JA](../../../../ja/sdk/reference/python/score.md#validate_core_vocal_references) · [ES](../../../../es/sdk/reference/python/score.md#validate_core_vocal_references) · [ZH](../../../../zh/sdk/reference/python/score.md#validate_core_vocal_references)
+
+**When to use**　Check lyrics, voices and notes before handing data to a singing application.
+
+**What you get**　See whether the inspected vocal references match their targets in the score.
+
+**Relevant part of OSTF**　[Core](../../../../../OVERVIEW.md#core)
+
+Validate Core lyric and voice references independently of Special Tracks.
+
+~~~python
+validate_core_vocal_references(source: bytes | bytearray, max_byte_length: int) -> CoreVocalReferenceInspection
+~~~
+
+**Call** `validate_core_vocal_references(source, max_byte_length)`
+
+**Returns** `CoreVocalReferenceInspection`
+
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L79) · [Operation contract](../../API_REFERENCE.md#manifest-and-member-inspection-scoped-validation-and-projection) · [Usage example](../../../../../../sdk/python/tests/test_bytes.py#L2827)
+
+## validate_native_ostfp_history
+
+[JA](../../../../ja/sdk/reference/python/score.md#validate_native_ostfp_history) · [ES](../../../../es/sdk/reference/python/score.md#validate_native_ostfp_history) · [ZH](../../../../zh/sdk/reference/python/score.md#validate_native_ostfp_history)
+
+**When to use**　Inspect the edit history stored in a package.
+
+**What you get**　Trace each history entry to its saved target to find inconsistencies.
+
+**Relevant part of OSTF**　[OSTFP](../../../../../OVERVIEW.md#project)
+
+Validate history fields against bounded members and resolved active paths.
+
+~~~python
+validate_native_ostfp_history(manifest: object, members: Mapping[str, ByteSequence], active_paths: Sequence[str]) -> NativeHistoryValidation
+~~~
+
+**Call** `validate_native_ostfp_history(manifest, members, active_paths)`
+
+**Returns** `NativeHistoryValidation`
+
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_native_history.py#L42) · [Operation contract](../../API_REFERENCE.md#generation-exchange-11-project-artifacts)

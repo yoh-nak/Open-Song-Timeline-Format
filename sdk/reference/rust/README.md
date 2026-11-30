@@ -1,5 +1,7 @@
 # Rust · preview API
 
+[![English](../../../docs/images/nav/lang-en.svg)](../../../docs/read/en/sdk/reference/rust/README.md) [![日本語](../../../docs/images/nav/lang-ja.svg)](../../../docs/read/ja/sdk/reference/rust/README.md) [![Español](../../../docs/images/nav/lang-es.svg)](../../../docs/read/es/sdk/reference/rust/README.md) [![简体中文](../../../docs/images/nav/lang-zh.svg)](../../../docs/read/zh/sdk/reference/rust/README.md)
+
 [全言語 / All languages](../README.md)
 
 プレビューで公開している宣言とメンバーを掲載します。各機能の対応範囲はネイティブSDKのマニュアルで確認できます。

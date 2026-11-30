@@ -1,6 +1,6 @@
 # OSTF SDKをインストールする
 
-[Lite、Core、OSTFP、Toolsの使い分けを図で見る](../../OVERVIEW.md)
+[Lite、Core、OSTFP、Toolsの使い分けを図で見る](../../OVERVIEW.ja.md)
 
 [![English](../../images/nav/lang-en.svg)](../en/start.md) [![日本語](../../images/nav/lang-ja.svg)](../ja/start.md) [![Español](../../images/nav/lang-es.svg)](../es/start.md) [![简体中文](../../images/nav/lang-zh.svg)](../zh/start.md)
 

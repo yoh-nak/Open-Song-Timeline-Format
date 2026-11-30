@@ -1,0 +1,475 @@
+<a id="開発引き継ぎ記録"></a>
+# Registro de desarrollo y verificación
+
+[![English](../../../images/nav/lang-en.svg)](../../en/docs/PROGRESS-013.md) [![日本語](../../../images/nav/lang-ja.svg)](../../ja/docs/PROGRESS-013.md) [![Español](../../../images/nav/lang-es.svg)](PROGRESS-013.md) [![简体中文](../../../images/nav/lang-zh.svg)](../../zh/docs/PROGRESS-013.md)
+
+Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
+
+[Todos los registros](PROGRESS.md) · 1201–1263
+
+<a id="2026-11-30github-資料の多言語化"></a>
+## 2026-11-30 · Documentación de GitHub en cuatro idiomas
+
+El idioma elegido en el README se mantiene al abrir el mapa y su diagrama, las guías, la edición de lectura de la especificación y cada entrada de la API. Al cambiar de idioma se conserva el identificador de la API. Las cuatro ediciones comparten declaraciones y ejemplos. [Directorio](../README.md) · [Mapa](../../../OVERVIEW.es.md) · [Referencia de la API](../../../../sdk/reference/README.es.md)
+
+Se añadieron comprobaciones de ejemplos, bloques de código, nombres públicos, enlaces y figuras. Las ediciones con traducción asistida enlazan al original. La actualización abarca la documentación del repositorio. Los archivos ya publicados de la especificación y del SDK conservan sus bytes. Los futuros cambios de API actualizarán las entradas correspondientes en cada idioma.
+
+En 472 páginas de cuatro idiomas se verificaron 5.044 entradas de API (1.261 por idioma), 58.185 enlaces locales y 87 diagramas traducidos. Se renderizaron en el navegador 91 imágenes, incluidos los cuatro mapas de OSTF, y se comprobó que el texto cabe en los límites de cada imagen.
+
+<a id="2026-11-30sdk-050-正式公開"></a>
+## 2026-11-30 SDK 0.5.0 Publicado oficialmente
+
+etiquetas `sdk-v0.5.0` El comité de emisión. `706fd8395183b200f1551cae15e13e27e636ff02`y Los test de distribución de Windows, Ubuntu y macOS y la previsión nativa de Ubuntu y macOS han logrado cinco empleos. En el paquete instalado de cada entorno distribuido, los 43 casos de juego, los 24 casos de posición de puntuación y los 13 casos de Lite pasaron en ambos idiomas. Además de la nueva introducción de Windows, los recortes tradicionales son cinco sonidos, el segundo consoante es cuatro sonidos, y los ejemplos publicados se confirman en JavaScript y Python, compilando el tipo público de TypeScript con configuraciones estrictas. [CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46349240209) · [Resultados y programas de reproducción.](../../../../examples/sdk/visit-note-window)
+
+Los cinco archivos de GitHub Releases se obtuvieron a partir de la URL pública, y los archivos pre-distribuidos y el total de los bajos, la longitud y SHA-256 se unieron. Los manuales de la etiqueta en japonés y inglés, los gráficos de juego, los rasgos de muestra, los gráficos completos, el índice integral de API y el índice Python también coincidieron con los comités publicados en URL. La próxima vez, el software de la canción ordenará los requisitos para entregar las letras y notas almacenadas en las zonas especificadas de score. [Publicado el registro.](../../../releases/receipts/SDK-0.5.0.json) · [Descripción](../../../guides/es/score.md#visit-parts)
+
+<a id="2026-11-30sdk-050-発行候補"></a>
+## 2026-11-30 SDK 0.5.0 Candidato de emisión
+
+El plan de juego limitado de Core 6.0.0 añadió ejemplos en los que cada parte de Visit cambiaba el juego fijo y el sonido de la pista. Mantener la señal de la búsqueda de orden de juego y verificar los mismos 43 casos en Título/JavaScript y Python, y los 24 casos de la búsqueda de posición de puntuación convencional. Si se necesita un juego externo y se queda una pista no especificada, se diagnostica, incluido Visit fuera de la gama. [Cambios en API](../sdk/API_REFERENCE.md#read-a-finite-visit-note-window) · [Caso común](../../../../sdk/fixtures/core-visit-note-window.json)
+
+Desde la salida de SDK, el acompañamiento se detuvo durante la repetición y se produjo un gráfico en el que su melodía suena el otro take. 4 Modelo de uso de las lenguas, Guía de introducción y distribución. En relación con la declaración de API y los índices, se han verificado 42 páginas, 1.261 artículos, 7.902 enlaces internos, 10 gráficos musicales y 545 referencias en las páginas del manual de muestras 135. La definición de campo estándar es suficiente para la regla de parte existente de 6.0.0. A continuación, se realizará el examen de distribución de los candidatos. [Descripción y operación de ejemplos](../../../guides/es/score.md#visit-parts) · [La publicación de la nota](releases/SDK-0.5.0.md)
+
+<a id="2026-11-30sdk-040-正式公開"></a>
+## 2026-11-30 SDK 0.4.0 Publicado oficialmente
+
+El comité de emisión. `e5d1349362e521b0b485b79b09baf6e4d7215999`El tag es `sdk-v0.4.0`y El test de distribución de Windows, Ubuntu y macOS y la verificación nativa de Ubuntu y macOS han sido exitosos. El test de distribución de macOS se terminó por primera vez en 15 minutos, y el mismo comité reemplazó el trabajo correspondiente. Con SDK instalado en ambos idiomas, 27 nuevos casos de búsqueda de orden de juego, 24 casos de búsqueda de posicionamiento de puntuación existente y 13 casos de búsqueda de Lite. Las referencias API de idiomas 42 han confirmado las referencias de 1.261 artículos, 7.899 enlaces internos y 9 dibujos que muestran comportamiento musical. [CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46344595467) · [Ejemplo de puntuación y ejemplo de lectura.](../../../../examples/sdk/visit-note-window)
+
+Obtenemos 5 archivos de la URL pública y las distribuciones verificadas coincidieron con todos los bajos, longitud y SHA-256 . El gráfico completo, la página de explicación, el índice API y el índice Python también se han obtenido sin certificación y se han conformado con el contenido del comité de publicación. En la nueva introducción de Windows, los ejemplos publicados de JavaScript y Python producen cinco sonidos idénticos y pueden compilar el tipo público de TypeScript con configuraciones estrictas. La próxima vez, se añaden los casos en los que se mezclan el juego fijo y la pista sin sonido dentro del mismo Visit a ambos idiomas. [El registro de los archivos públicos.](../../../releases/receipts/SDK-0.4.0.json)
+
+<a id="2026-11-30ostf全体図と仕様分野別api索引"></a>
+## 2026-11-30 OSTF gráficos completos y especificaciones Indicadores de API
+
+Un diagrama relaciona las hojas de acordes de Lite, el Score de Core para la interpretación, el proyecto OSTFP con sus recursos y las propuestas entre anfitriones y herramientas. Cada API indica su documento o contrato y las operaciones que cruzan áreas figuran en ambos índices. Los requisitos de conformidad siguen las definiciones publicadas. Clasificamos las 1.261 entradas de cinco lenguajes y verificamos 7.899 enlaces internos de 42 páginas de API, 11 destinos del diagrama general y 540 destinos de enlaces en 134 páginas de manuales y ejemplos. Comprobamos localmente el diagrama renderizado para la web. Se incluye en el paquete fuente del SDK 0.4.0. [Todo el mapa](../../../OVERVIEW.es.md) · [API Referencia](../../../../sdk/reference/README.es.md)
+
+<a id="2026-11-30sdk-040-発行候補"></a>
+## 2026-11-30 SDK 0.4.0 Candidato de emisión
+
+Ex Comité `3d424fd`y Para los planes limitados fijables de Core 6.0.0, TipoScript/JavaScript `readCoreVisitNoteWindow` Y en Python. `read_core_visit_note_window`En ambos idiomas. `CoreVisitNote` y añadirlo. Se mantiene la API de Source Tick existente. Se repetieron 27 casos en total, se verificó el Visit Comp, la anécdota explícita, la sección de secuencia, el corte de las puertas, la máxima límite y el diagnóstico en ambos idiomas, y los 24 casos Core existentes también pasaron en ambos idiomas.[Escorpión](../../../../examples/sdk/visit-note-window/repeat.ostf) · [Contrato y parámetros.](../sdk/API_REFERENCE.md#read-a-finite-visit-note-window)
+
+El gráfico muestra dos melodías que salen de la misma posición de puntuación a partir del resultado de ejecución SDK. Actualizar los manuales de puntuación y ejecución de índices específicos, API específicos de idiomas, materiales de introducción, inglés y otros cuatro idiomas. Los estándares y las definiciones de todos los campos se mantienen en 6.0.0 para que sean suficientes con las reglas existentes de la nota de corte. La Declaración de C++ y Rust es el alcance de la previsión existente. El Comité de Candidatos para la Emisión se dirige al examen de distribución y descarga pública.
+
+<a id="2026-11-30sdk-030のapiを音楽制作の目的から選ぶ"></a>
+## 2026-11-30 Elegir API de SDK 0.3.0 para la producción de música
+
+En el Índice de 5 idiomas se añade la API “Lo que quiero → llamado primero”. En el comienzo de cada elemento público se escribe el uso y los resultados obtenidos, y los miembros de argumento, valor de retorno y tipo se publican en un texto que puede ser buscado. En el C++, la zona de código sigue la zona que se utiliza para mostrar el espectro de código desde la función que abre el score.[El objetivo de la API.](../../../../sdk/reference/README.es.md)
+
+La nota, la velocidad, el ritmo y el segundo antes de la división, el espacio de código, el cubo de expresión y la entrada y la salida de los DSP de la línea recta, y el diagrama de gama de Core y Lite también se publicaron en la operación correspondiente. En la división de notas, 20 tick en el mismo pitch, y en DSP, la salida de Python SDK confirma que el primer ejemplo +1 del canal izquierdo será −2 después de dos cuadros. El gráfico de ritmo es un ejemplo de cálculo que utiliza el ejemplo de verificación del reloj en C++. Los ocho cuadros fueron grabados en local.[Introducción y cálculo del gráfico.](../../../../tools/api_reference_music.py)
+
+La comparación de reproducción con la Declaración Pública, las páginas 42 de 5 idiomas, los usos y resultados de 1.256 puntos, los gráficos y los enlaces de referencia mutua. No se han hecho cambios en el SDK, la reconstrucción de los distribuidores o las actualizaciones de las etiquetas publicadas. Al añadir la siguiente API, escribe el uso y los resultados, y el gráfico que describe el orden de reproducción y la ubicación de almacenamiento cuando vuelve a visitar la misma barra en Limited Visit, junto con el ejemplo de implementación correspondiente.
+
+<a id="2026-11-30sdk-030-正式公開と図解リファレンスの検証"></a>
+## 2026-11-30 SDK 0.3.0 Publicidad oficial y verificación de referencias
+
+emitir comité `34e9873cfacbd09ce21e701a5977a63fda7b70a5`Y el tag `sdk-v0.3.0`y Publicado la Declaración de TypeScript 381, la Exportación de JavaScript 272, el nombre público de Python 477 y la Declaración de Previsión C++ 89 (incluida la sobrecarga) y la Rust Previsión 37. En 42 páginas se analizaron 5.994 enlaces y 1.142 referencias SVG. La comparación de la regeneración con la declaración se realiza en tres ambientes de distribución CI. También se ha atribuido otra imagen y secciones a las funciones que incluyen la misma letra del tipo C++. [El lenguaje de referencias.](../../../../sdk/reference/README.es.md)
+
+La distribución de Windows, Ubuntu y macOS y la verificación nativa de Ubuntu y macOS han logrado cinco puestos de trabajo. También Windows ha introducido la nueva npm y el círculo para la publicación, y ha publicado los ejemplos de introducción de TypeScript, JavaScript y Python, así como los 13 casos de 24 casos de Core y Lite en ambas implementaciones. El resultado de la reproducción del mapa de la zona es el mismo que el comité. C++17 y Rust 1.85.1 también se compilaron y ejecutaron. Los cinco archivos de GitHub Releases se han recuperado desde la URL pública y se han conformado con la longitud pre-distribución, SHA-256 y todos los bytes. [Los registros de verificación](../../../releases/receipts/SDK-0.3.0.json) · [CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46335619232)
+
+El siguiente paso es relacionar el orden de reproducción con Source Tick en un Score con Visit finitas sobre el mismo intervalo y un Comp por Visit. La norma es 6.0.0. El procesamiento avanzado de audio y la integración con motores externos continúan en el plan de cobertura.
+
+<a id="2026-11-30sdk-030-発行候補と全公開apiの図解"></a>
+## 2026-11-30 SDK 0.3.0 Candidato de publicación y diseño de API público completo
+
+La búsqueda de un solo core se realiza en ambos idiomas y se verifica la frontera, el escopo, el empleo, el percusión, el error, etc. en 24 casos. En el índice API de 5 idiomas se han presentado declaraciones, ejemplos de uso y gráficos I/O. El comité de candidatos realizará la verificación de la distribución y, después de la publicación, se reunirá con las cosas públicas. [Diseño de referencias.](../../../../sdk/reference/README.es.md) · [El uso de ejemplo](../../../../examples/sdk/core-note-window)
+
+<a id="2026-11-30sdk-020-正式公開と規格楽曲ライブラリ"></a>
+## 2026-11-30 SDK 0.2.0 Publicación oficial y Biblioteca de Estándares y Música
+
+emitir comité `0b35ca83e6264ce060f213eda53320a97cf42434`Y el tag `sdk-v0.2.0`y El Windows, Ubuntu y macOS han verificado los paquetes de distribución y los esquemas en ambos idiomas y han logrado todos los cinco empleos de CI, incluyendo la previsión nativa de Ubuntu y macOS. La búsqueda de la zona Lite verifica 13 casos de entrada y las listas de capacidades en cada lengua. Introducir la nueva npm y la roda para Windows, una columna de pitch para el ejemplo de lectura. `[60, 67, 64]` Se ha confirmado la coherencia de los trabajos de reproducción. El texto estándar es 6.0.0.
+
+En el ZIP de la fuente se incluyen las direcciones estándar, los dibujos, los 13 puntos originales de 5.4, el proyecto de puntuación de 6.0 y la fuente de audio audible de Daybreak. 5.4 de 13 puntos coincidió con el antiguo registro oficial de Git blob. Recupero todos los cinco archivos de la URL pública y comprobó la coherencia de bajos, longitud y SHA-256 con los archivos verificados. A continuación, se crean contratos de búsqueda intergénero y entradas comunes con varios track de Core y Take válidos. [Edición pública](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v0.2.0) · [CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46331487998) · [El registro de los archivos públicos.](../../../releases/receipts/SDK-0.2.0.json)
+
+<a id="2026-11-30正式規格デモ曲をリポジトリの入口に配置"></a>
+## 2026-11-30 - Colocación de canciones normales y de demostración oficiales en la entrada del repositorio
+
+Desde el top de 4 idiomas, 6.0.0 se puede avanzar directamente al texto, ZIP estándar oficial, lista de canciones y fuente de audio auditivo. 5.4 lo mismo que `docs/SPECIFICATION.md` En ella se publicó una versión de la lectura y los documentos heredados. El antiguo registro oficial. `examples/` Con un ZIP de distribución fija, 13 archivos. `examples/5.4/` Recogido como original. La antigua canción de demostración "A path into the chorus" se convierte en 6.0.0 en la ruta de transición de SDK y el proyecto Manifest 2.0.0 que incluye el mismo Score con un solo Score. `examples/6.0/` Recogido por ellos. En "Daybreak" se pueden comparar las diferencias entre la versión original y la edición parcial en dos WAVs. No hay cambios en los estándares y las funciones de SDK. [Guía de normas](SPECIFICATION.md) · [La canción de la manifestación](../examples/README.md)
+
+Confirmar la total coincidencia entre la versión anterior de SHA-256 de 13 puntos y el largo de bytes, el single y el pacote de 6.0 en Windows. Leí los archivos de 6.0 2 canciones 4 en ambos Validator de TypeScript y Python y comprobó las referencias locales de 89 a 439 páginas. A continuación, verifique la distribución de los comités que incluyen esta configuración.
+
+<a id="2026-11-30公開済み規格の出典リンクを配布検査で扱う"></a>
+## 2026-11-30 Tratar los enlaces de origen de las normas publicadas por el test de distribución
+
+El candidato del SDK 0.2.0 falló en la verificación de tres entornos al interpretar como archivo del ZIP la URL oficial citada en la especificación 6.0.0. Ahora se reconoce la URL oficial de esa edición y se siguen verificando las dependencias locales y los hashes del catálogo y los esquemas. No se publicarán los archivos del candidato que falló. La especificación, el SDK, los enlaces del manual y los diagramas no cambiaron.
+
+<a id="2026-11-30区間検索の能力宣言"></a>
+## 2026-11-30 Declaración de la capacidad de búsqueda interregional
+
+Buscar el perfil de implementación. `lite-note-window` Me permitió que pudiera verlo. En ambos idiomas, las solicitudes para Lite requieren una confirmación de límites. `unknown`La petición de Core. `unsupported`y Esta diferencia se incluye en el examen de distribución. No se puede cambiar el gráfico que responde a las operaciones anteriores para mostrar los mismos resultados de búsqueda. Para la distribución de 0.2.0 se utilizan los comités que incluyen una declaración de capacidad.
+
+<a id="2026-11-30sdk-020-配布候補"></a>
+## 2026-11-30 SDK 0.2.0 candidato de distribución
+
+Distribución de la versión 0.1.0 y la actualización de la guía `fd938ea` En el punto de partida, se implementó la búsqueda de zonas de la melodía Lite única en ambos idiomas. Heredará los límites de número, unidad y evento existentes de todas las canciones y verifica las entradas en el rango vacío. El número de datos está establecido en 5.4. `docs/OSTF_LITE.md` § 5–7, 6.0.0 D6-102 de este artículo. No hay cambios en los estándares y esquemas.
+
+En Windows, se ha verificado la construcción de TypeScript, 13 casos cada en ambos idiomas (limite, sonido simultáneo, retención de entrada, rechazo, etc.). El piano roll y el código de reproducción que se dibuja a partir de los datos reales, los ejemplos de operaciones en cuatro idiomas, las referencias de ambos SDK y el nombre del paquete de los gráficos de introducción. Generó todos los índices de API y examinó las referencias de la página 87 de la muestra manual local. A continuación, el comité de candidatos realizará una verificación de distribución aislada de tres ambientes y recibirá las distribuciones exitosas publicadas en GitHub Releases. [El uso de ejemplo](../../../guides/es/score.md#note-window) · [La publicación de la nota](releases/SDK-0.2.0.md)
+
+<a id="2026-11-30sdkのインストールとコード譜の実習"></a>
+## 2026-11-30 Instalación de SDK y práctica de los códigos
+
+Actualizado el guía de instalación de cuatro idiomas. La selección de los paquetes distribuidos y la confirmación de las versiones se muestran en el gráfico, y los códigos de 4 bar y los scripts de lectura se trasladan a cualquier práctica que trate de datos musicales. También se puede ver este curso de desarrollo por parte de la guía de desarrollo. [Guía de instalación](../../../guides/es/start.md) · [Ejercicios de código.](../../../guides/es/score.md#first-chart)
+
+En el nuevo proyecto Node.js de Windows y en el entorno virtual Python, se introduce sin poner los scores o los escríptos de muestra, y ambos se descargan SDK `0.1.0` Confirmó que lo mostraron. Verificó los enlaces internos y ancaras de la página de guía y renderizó los 5 SVG actualizados.
+
+<a id="2026-11-30配布版sdkの導入とai開発の図解実習"></a>
+## 2026-11-30 Introducción de SDK distribuida y desarrollo de la AI
+
+En cuatro idiomas, se añade una práctica de guiar desde la selección de archivos de GitHub Releases hasta la exhibición de los rastros de código Lite y una práctica de crear herramientas de aprendizaje con el mismo puntuación en el Código y el Código Claude. En los ejemplos de éxito de la implementación de SDK se publicó un resumen de la salida de ejecución, y en el desarrollo de la AI se publicó un mapa de procedimientos, una solicitud, una diferencia de referencia y las condiciones de conciliación. El antiguo guía de AI "preparado para la distribución" se ha publicado y se ha convertido en una línea de orientación a 0.1.0. Los otros 15 elementos de la finalidad se van desde el método de entrada, procesamiento y verificación a los gráficos de uso existentes y de implementación. [Instalación de la finalidad.](../../../guides/es/start.md) · [AI desarrollado](../../../guides/es/build.md) · [La fuente de la lectura.](../../../../examples/sdk/first-chart)
+
+La verificación coincide con el registro de las manos de la rueda NPM y SHA-256 de la ronda oficial de Release. En los nuevos folletos, Node.js 24.19.0/npm 11.17.0 y Python 3.12.14 se introducen offline cada uno en el entorno virtual, y ambas versiones de SDK son 0.1.0. Las cuatro líneas de la copia original, la diferencia que hizo el último G de la copia en DM, el fracaso en las entradas incorrectas, la retención de los bajos de entrada, se confirmó con el ejemplo de la lectura de ambas lenguas y la diferencia de referencia. La fuerza que añade el final es la final. `[11520,15360) G`y No hay cambios en la distribución de la biblioteca.
+
+Se han analizado 1278 enlaces locales (enlaces de 338) en 4 idiomas y las conexiones con los mapas de uso y implementación de cada 15 idiomas. También se ha superado el control de enlaces existentes del manual de distribución. El método de inicio de Codex es la ayuda local de CLI y el documento oficial, y el método de inicio de Claude Code se alinea con el documento oficial. No se mide la calidad de las sesiones de diálogo de ambos productos ni el código de producción. En el futuro, si publicamos la pantalla de operación de la máquina real, registramos la versión cliente, el idioma objeto y los ejemplos de operación confirmados.
+
+<a id="2026-11-30図譜面音で追える6小節の制作実習"></a>
+## 2026-11-30 Graba y puntuación de 6 bar de producción
+
+Añade las prácticas de escucha a los manuales de 4 idiomas README y objetivo. En la canción de 6/8 "Daybreak" se puede compartir el código por Lite, pasar a Core 6.0.0, editar bares específicas y seguir el almacenamiento en OSTFP. Se ha realizado la visualización de código de JavaScript y la generación y descarga por Python en la versión distribuida de SDK 0.1.0. En otro caso fijo, se confirma que los eventos multiplicados de la Sesión Distribuida 0.7 se aceptan como uno y que los resultados de Daybreak de dos divisións coinciden con los 7116 bajos originales y SHA-256 . [La práctica](../../../guides/es/workshop.md) · [Introducción y código de procesamiento.](../../../../examples/sdk/workshop)
+
+Reparación de la transferencia, separación y deficiencia por sonido artificial y, el software de sonido transmite el sonido para cambiar las configuraciones de pitch, duplicidad, resonancia, sonido infantil y respiración. El nuevo WAV 10 puntos, el original y la OSTFP después de la redacción, los tres puntos de reproducción dibujados a partir de los datos reales coinciden en unidades de byte. 2 take de la banda acompañada coincide con un PCM fuera del rango especificado, y la diferencia entre las canciones es sólo la nota de base de la 4 bar. La falta de 40 ms coincidió con el sonido original en el ciclo de 40 frame requerido por la parte superior, mientras que el sonido 2 take coincidió con el inicio del 1020 frame.
+
+En la versión distribuida de ambos idiomas, Validator muestra el paquete con el original, el editor y los lyrics y el resultado. También se han superado los esquemas de Lite 1.0/Core 6.0, 962 referencias locales de 4 idiomas y 20 páginas (230 enlaces de ahorro) y los controles de enlaces existentes del manual de distribución. A continuación, cuando se añaden ejemplos que utilizan un juego real o un producto de canción, los activos autorizados, las versiones del motor, el audio original y los resultados de procesamiento. La calidad separada de la composición de la AI y los instrumentos reales, la precisión de la sincronización de la canción natural y las redes reales están fuera del objeto de medición de este material de enseñanza.
+
+<a id="2026-11-30制作例と単機能の組み込み手順を図で対応付けた"></a>
+## 2026-11-30 El modelo de producción y el procedimiento de integración de las funciones únicas se han resuelto en gráficos.
+
+De README, tres personas crean los mismos 4 bares y avanzan en el procedimiento de implementación de cada capítulo. Se han añadido 15 ejemplos de producción para la entrada, el procesamiento, la salida o el gráfico de la división. En Japón, Inglés, Español y Simplificado, cada lengua china incluyó el SVG, y los cinco controles de la canción mostraron puntos para escuchar por separado.[Introducción y entrega de canciones del SDK.](../../../guides/es/score.md) · [Exemplos de improvisación automática.](../../../guides/es/sessions.md#adlib) · [El tiempo de escucha.](../../../guides/es/audio.md#warp)
+
+Declaración de capacidad de conversión de Lite en la versión distribuida SDK 0.1.0, 4 bar de armonía, pronunciación vocal de 3 sonidos y pitch, hora de inicio (2500/3125/3750 ms), autorizador de sesión, y la salida de DSP. En el bar de G, cinco sonidos se acercaron dentro de la frontera, y cuando cambiaron a F, los candidatos volvieron vacíos como fuera del objeto. También se han realizado pruebas de esquema para Validator y Lite Core Audio Model. En las páginas 16 de cuatro idiomas, se han verificado 666 referencias locales y 90 enlaces, y se han dibujado 60 gráficos de ejecución.
+
+Generar un WAV de 48 kHz y 440 Hz sintético para conectar todos los bajos. El número de cuadros es de 24000 y 36000, y la intersección de cero en dirección correcta es de 220 y 330 veces. Cada uno de los 12.000 cuadros de la primera y última parte coincidió. Los gráficos se crean a partir de 5 ms de RMS para ambos archivos.[Exemplos de WAV](../../../../examples/sdk/anchored_sustain.py)
+
+Este resultado de audiencia es un ejemplo de un solo sonido con un ciclo conocido, y la calidad de la actuación o la canción no se mide. La próxima vez que añade un ejemplo de motor real, el activo objeto, la versión del motor, la zona de cambio y la fuente de sonido comparada se registrarán.
+
+<a id="2026-11-304言語の目的別マニュアルと単機能の実装例"></a>
+## 2026-11-30 Manual específico de cuatro idiomas y ejemplos de implementación de funciones únicas
+
+Se puede leer en GitHub con tres manuales: inglés, japonés, español y chino. Si cambiamos el lenguaje de cada capítulo, vamos al mismo tema. En 15 gráficos, le presentó la letra, la progresión de la corda y la canción, la colaboración, la sesión distribuida, la creación de la cloud DAW y la AI, y le explicó las herramientas sonoras de un solo funcionamiento.[Espectáculos y canciones.](../../../guides/es/score.md) · [La colaboración y el](../../../guides/es/sessions.md) · [Editar la voz](../../../guides/es/audio.md)
+
+En la versión distribuida de SDK 0.1.0, el 4 y sonido de Lite se distribuyó en ambos idiomas y se combinó con los ejemplos de lyrics y nota de respuesta, autorizadores de sesión y salida de Gayne Daley. Testado los resultados y las sesiones en Validator de ambos idiomas. Los nuevos muestras de Lite y Core y los cinco fragmentos JSON del Audi Model se han combinado con cada esquema. En el análisis de enlaces, se verificaron los referencias de 74 de los documentos y 283 de los dibujos y la navegación se crearon y se crearon SVG.[4 bares pequeños.](../../../../examples/sdk/four-bars.ostfl.json) · [3 Sonidos de la madre](../../../../examples/sdk/three-vowels.ostf)
+
+A continuación, cuando se integra el motor real, para este ejemplo de diseño se registran I/O, mantenimiento fuera de la zona objeto y los resultados de audiencia junto con la versión del motor. El rango de verificación de esta vez es el documento y los ejemplos SDK, la naturaleza de la canción, la precisión de la separación del sistema y la sincronización a través de la red no se miden.
+
+<a id="2026-11-30ostf-600-と汎用sdk-010を正式発行"></a>
+## 2026-11-30 OSTF 6.0.0 y SDK multiplicado 0.1.0 oficialmente lanzado
+
+Título independiente de SDK. `ostf-v6.0.0`、`sdk-v0.1.0` Los dos se han comprobado y los dos se han comprobado. `d64393976ac76e5874f2ac4789f5e077de8994b3` Se conectó a ella. La última verificación de npm, wheel y ZIP fuente se ha distribuido. El ZIP estándar, en conjunto con el catálogo de los mismos registros de auditoría y todos los 52 archivos, se ha empaquetado, reemplazado y revisado.
+
+Obtuvo todos los 5 archivos de la URL pública de GitHub Releases sin autenticación y se conformó con el SHA-256 de todos los bajos. Identificación de cada archivo. `STATUS.json` y `publication.githubRelease` que se conserva. No se han hecho cambios ni reconstrucciones en el código SDK. Los siguientes desarrollos incluyen la ampliación de la previsión de C++ y Rust, el DSP adicional, la edición de audio avanzada y la coordinación de los motores externos. La inscripción en el npm y PyPI es un proyecto diferente. [GitHub se lanza](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/ostf-v6.0.0)
+
+<a id="2026-11-30ostf-60とsdk-010の発行準備完了"></a>
+## 2026-11-30 OSTF 6.0 y SDK 0.1.0 están listos para la emisión
+
+El comité de emisión. `d64393976ac76e5874f2ac4789f5e077de8994b3` En Windows Server 2022, Ubuntu 24.04 y macOS 15, se introdujo el npm y la rueda aislados, y logró la declaración de capacidad de SDK, CLI, prueba de conformidad y el archivo distribuido. El C++ y el Rust también se han probado en Ubuntu y MacOS. [3 Exámenes de distribución del medio ambiente y 2 Exámenes nativos del medio ambiente](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46314573220)
+
+Los dos ZIP de la misma comisión coincidieron en unidades de byte. Se han combinado 291 archivos de CRC y 290 hashes en el catálogo de Windows y se han recuperado 89 archivos de 5.4 fijos. El manual y los muestras han confirmado 61 de los 226 puntos de referencia. Nombre y longitud de los npm locales, ruedas y ZIP fuente SHA-256[Los registros de verificación](../../../../STATUS.json)y `releasePreparation` Y está.
+
+La emisión oficial espera las instrucciones del propietario. El procesamiento adicional de DSP, la ampliación de las operaciones de C++ y Rust y la interacción entre los productos reales de OSTF Tools se seguirán como un desarrollo futuro.
+
+<a id="発行準備対象のsdk-010と公開api索引"></a>
+## SDK 0.1.0 y el índice de API público.
+
+La versión distribuida de la SDK fue 0.1.0 y se preparó un ejemplo de introducción y una historia de cambios que corresponda a la versión.[Indicadores de API](../sdk/PUBLIC_API_INDEX.md)Se conectan a 376 declaraciones públicas de TypeScript, 1 adición de SQLite y 473 nombres públicos de Python. El test de distribución se combina con la fuente de índice. Si se descuida el pin de producción externo en el documento de producción, el pin de producción de contexto válido se combina con el documento real interno.
+
+El RC5[3 Exámenes de separación del medio ambiente.](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46313275334)Se ha logrado. En Windows 0.1.0, 76 pruebas de TypeScript, 66 pruebas de Python, 18 esquemas y ambos pruebas de CLI, 61 materiales y 226 referencias han sido conectados con éxito. El nombre y la declaración que se han revisado también coinciden. Tras el cambio de Validator[Examen de distribución RC5](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46313873041)También ha logrado. Los ficheros de distribución exactos de 0.1.0 y las pruebas en un entorno limpio se registran en el siguiente trabajo.
+
+<a id="validatorで入れ子の生成スナップショットと再現性グラフを検査"></a>
+## Validator para comprobar las imágenes de reproducción y los gráficos de reproducción de las entradas.
+
+Se añadió la lectura y el análisis de contexto de la OSTFP que especificó las versiones en ambos idiomas. Abre la OSTFP interna en un límite superior independiente, comparando con el estado musical de los padres. Ambos Validator identifican automáticamente los nuevos formatos y examina las referencias de la afirmación, observación, recursos y procesamiento de reproductividad 1.1.0.[El fuego y el regreso.](../sdk/API_REFERENCE.md#inspect-the-active-generation-snapshot)
+
+En Windows, los test de compatibilidad de ambos SDK, incluyendo el edificio de TypeScript y 18 esquemas, han sido exitosos. La finalidad normal de ZIP es 0. Los ejemplos de almacenamiento de otro puntuación en el interior y la actualización del diagrama de todos los miembros, y las observaciones que indican que no existe, ambos CLI y el mismo documento JSON Pointer devuelven el valor final 1. De nuevo se reanuda la entrada de ZIP. A continuación, el material que será objeto de emisión y la instalación aislada de los distribuidores SDK especificados.
+
+<a id="分散生成再現性の全構造を持つ60文書"></a>
+## Documento 6.0 con toda la estructura de distribución, generación y reproductividad
+
+En el D6-103 se adoptaron tres versiones de los documentos anexos. Se limitará a los puntos permitidos para la diferencia con el esquema original 5.4 y se aceptará un documento de sesión preparado ligero y de prueba. A las entradas generales de ambos SDK se añadió la conexión de versiones, autorizadores y ID activo, y la verificación de la conexión de recursos.[Un ejemplo independiente.](../../../../examples/sdk/full_companions.py)
+
+En Windows, la construcción de TypeScript y 76 pruebas, 66 pruebas de Python, compilación de todos los 18 esquemas, 59 materiales y 158 referencias, ambos pruebas de compatibilidad con el layout público por SDK, 19 series y 89 original de pruebas, y la versión de catálogo antiguo 6 re-codificación. Se han confirmado los recursos de snapshots compartidos en el nuevo ZIP, eventos de sesiones, mantenimiento de puntuaciones, autorizaciones y identidad de objeto y pin. El SDK es el RC5. A continuación, el candidato Validator verá la ruta en la que se trata de una combinación de nuevos roles y la verificación de distribución en la instalación aislada.
+
+<a id="未知の補足文書と必須指定の保持"></a>
+## Documentación no identificada y documentación obligatoria.
+
+La descarga general de Manifest y SDK RC4 de la versión 6 del catálogo de distribución permitió el tratamiento de los documentos complementarios y metadatos de terceros. En Windows, ambos SDK eliminaron la binaria de los documentos arbitrarios y obligatorios y mantienen el ZIP original y la especificación obligatoria. No coincidencia con el conocido Lite texto, se negó a introducir la serie reservada en otro papel, editar la canción fuera del alcance de respuesta. 15 compilaciones de esquemas, la versión 5 de los distribuidores existentes, 59 materiales y 157 referencias se reanudaron.[Reglas de los documentos adicionales.](../spec/6.0/NATIVE_MIGRATION_DRAFT.md#任意補足文書)
+
+El RC3[Distribución separada](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46310922639)Se ha logrado. A continuación, se elaborará una forma de vincular toda la estructura de la sesión de generación, reproductividad y distribución de 5.4 a un nuevo proyecto 6.0.
+
+<a id="自作のscoreからostfpを作成する"></a>
+## Crear OSTFP a partir de su propio resultado.
+
+SDK para RC3 `packageScore` / `package_score` Se añadió. Crea Manifest con el ID y el título especificado por el anfitrión, almacena los bajos originales de la puntuación y devuelve los resultados revisados por ZIP. Responde a las fiestas 5.4 y 6.0.[Escorpión vacío](../../../../examples/sdk/empty-score.ostf)y[Procedimiento de conservación de ambas lenguas.](../sdk/DEVELOPER_GUIDE.ja.md#自作スコアを新規プロジェクトとして保存する)Se añadió.
+
+El examen de conformidad de los candidatos que utilizan Windows TypeScript Build 76 y Python 66 fue un éxito. El ZIP SHA-256 es un lenguaje independiente que tiene un puntual vacío. `7dd0fd71d0b0886488029a96f16b497da52f9ce799e799065e6f2f1e0971ea3f`Es el caso fijo 02. `2943310fbecb362774c5056f636c049cfb4a4ce9a98f3389f116d8d4a73acbd7` y se acordó. ID del proyecto. `p1`El título es “Traducción”. A continuación se verifica la introducción de RC3 aislada y la herencia de documentos que pueden ser utilizados activamente en 5.4.
+
+<a id="継承時計拡張読込規則の採用"></a>
+## El reloj, el reloj y las reglas de la extensión.
+
+6.0 A este artículo se añadió el ámbito de aplicación y los ejemplos específicos de D6-102, 104-107, 110 y 111. Se puede leer el código original de 19 series, el tiempo determinado por el número decimal del texto original, el tratamiento de la expansión desconocida, la capacidad de operación, el mantenimiento de los bajos completos y el paso de unicode 15.0.0, independientemente de ambos SDK. También se ha añadido el examen de contratación antes de la publicación, que se encuentra en contacto con el registro de lectura mecánica.[6.0 El texto](../spec/6.0/SPECIFICATION.md#継承と適合性の判断)
+
+Se compiló 15 esquemas en Windows y se examinó la configuración de distribución, incluyendo seis roles en ambos SDK y la transición de la versión anterior, 59 documentos y 156 referencias. El SDK RC2[3 Introducción de la separación del medio ambiente y ambos ensayos nativos](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46309115867)Los cinco trabajos han logrado. A continuación, se clasifican los procedimientos para comenzar a escribir un nuevo proyecto y las condiciones para utilizar los documentos en la actividad 5.4 en 6.0.
+
+<a id="音声モデルの相互検査を配布環境で再現する"></a>
+## Reproducir el examen mutuo de los modelos sonoros en un entorno distribuido
+
+TypeScript permite que todos los casos generados sean transferidos a un solo proceso de Python. En ambos SDK se comparan los resultados de la lectura, el bit completo del activo, el código de diagnóstico y el documento JSON Pointer y el número de procesamientos. En Windows, se realizó un examen específico, que incluía los candidatos y los proyectos iniciales, y dos pruebas de diagnóstico, retención de render y retención de entrada de STFT por ambos CLI. A continuación, veremos los resultados del entorno de distribución de RC2 y el registro de evaluación de 6.0.
+
+<a id="固定版と60を共通の入口から開く"></a>
+## Se abre la versión fija y la versión 6.0 desde una entrada común.
+
+TypeScript `0.1.0-rc.2` y Python `0.1.0rc2` en `openProject` / `open_project` Se añadió. Identificar los puntos únicos y los OSTFP en byte, aplicando el procesamiento de descarga y los límites superiores que coinciden con la declaración de entrada. El original se puede obtener con un trabajo completo. Se incluyen Core 5.4.0, 6.0.0 y Manifest 1.4.0 y 2.0.0. El proyecto inicial se abre en una entrada especial.[Exemplos de uso de ambas lenguas](../sdk/DEVELOPER_GUIDE.ja.md)
+
+En Windows se han realizado 75 pruebas de fuente y 65 pruebas de Python. También se han registrado 89 archivos originales. El RC1[Versión distribuida de la fuente.](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46307709069)En Ubuntu, la reproducción ZIP de fuente, la introducción de Windows y Ubuntu, ambos ensayos nativos fueron exitosos. En macOS, el subproceso de Python del modelo sonoro se ha desactivado en 30 segundos. A continuación, resumir el inicio del mismo vector de prueba para combinar la introducción de RC2 aislada y el alcance de adopción de este texto estándar.
+
+<a id="正確なコミットから規格sdk資料をまとめるソース配布"></a>
+## Distribución de fuentes para recopilar los datos SDK y los estándares de comisión exacta.
+
+`python tools/package_source.py --edition` Lea los bajos almacenados en Git y graba las versiones estándar y las versiones SDK. Los índices y los semillas de verificación se generan dentro del ZIP distribuido. Recibe normas, SDK, herramientas, todas las muestras, exámenes, licencias y registros de progreso juntos.[uso después de obtener.](SCHEMA_AND_DOCUMENTATION.md#offline-field-reference)
+
+Compromiso en Windows `4408634` El ZIP de los 285 archivos generados dos veces fue totalmente coherente. tamaño 8,016,664 bits, SHA-256 y `52022a9bacd434a3d2e1d99fdb93fb4777fc4b152fcecfdaea52ae3a4b8f1063`y En el momento de la implementación, se combinaron los archivos de verificación con 5.4 original 89 y se confirmaron 156 referencias locales de 59 muestras manuales y explicadas. Esta prueba de reproducción se ha añadido a la distribución CI de Ubuntu. Candidatos de SDK distribuidos[3 El uso de la izolación ambiental.](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46306323780)y[Versión de referencia del CI.](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46306927106)Es un éxito. A continuación, unir el registro de evaluación de los estándares y el rango de contratación para comprobar los procedimientos de uso de un solo Score y OSTFP en ambos SDKs.
+
+<a id="60のオフライン項目リファレンス"></a>
+## 6.0 Referencia de artículos offline
+
+En la versión 5 del catálogo de distribución, se añadió un índice HTML y una serie de páginas generadas a partir de los esquemas de 15 que coinciden. Puedes leer el JSON Pointer, la limitación, el esquema sub, la división de condiciones y los puntos de referencia de cada elemento. Los documentos de la versión 5.4 también pueden ser consultados en el ZIP. El día en inglés.[Proceso de creación](SCHEMA_AND_DOCUMENTATION.md#offline-field-reference)Puedes crear el mismo material.
+
+En Windows, se analizó HTML de forma independiente, con 16 páginas, 4.222 definiciones y artículos, y 5.394 enlaces. La compilación de 15 esquemas, la descarga de las últimas versiones de catálogo 4 y el examen de adecuación de la versión candidata de TypeScript y Python han sido exitosos. Se detectó una desigualdad en cada prueba de cambios en la falta de página, el cambio de byte y el re-calculado de hash. El examen CLI de RC1, que se introdujo en Windows, también se completó en ambos idiomas. A continuación, el resultado del entorno de distribución real y la gama de aplicaciones para los implementadores.
+
+<a id="windowsの配布cliが報告するファイルの照合"></a>
+## Windows distribuye los archivos informados por CLI
+
+Distribución de candidatos.[CI 46305443007](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46305443007)El test de distribución de Ubuntu y MacOS y el test de C++ y Rust han sido exitosos. En Windows se introdujo el npm y la rueda, y el contenido de salida de Lite, SHA-256 y el tipo de medios coincidieron. Python y Node se llaman directorios temporales. `~` y `%7E` Por ello, la comparación de las letras de URI ha fallado.
+
+En la revisión de introducción, devolver URI a los pases locales y comparar el vacío en la salida, la tida,`#`、`%` Además, añadió el caso de regreso. En Windows se ha restaurado el mismo nombre de archivo de la etiqueta de 3 ruedas. La comparación de los identificadores de contenido se refiere a todos los elementos como siempre. La prueba de nuevo del árbol de trabajo local limpio se interrumpió con el permiso de lectura de los materiales de desarrollo. Después de la modificación, concluye el examen de distribución de Windows y establezca una referencia de artículos 6.0 que se puede leer en línea.
+
+<a id="汎用sdkの初回配布候補-010-rc1"></a>
+## Candidato de distribución inicial de SDK multiplicado 0.1.0-rc.1
+
+El TypeScript `0.1.0-rc.1`La distribución de datos de Python. `0.1.0rc1` Avanzó por adelante. El nombre del módulo, el nombre de CLI y la API pública se mantienen. La descripción de npm y wheel describió los procedimientos de instalación local, obtención de declaraciones de capacidad y verificación de puntuación única. El npm ha registrado la obtención de compiladores fija y el hash de la integridad en los archivos de bloqueo.[TypeScript](../sdk/typescript/README.md)y[Python](../sdk/python/README.md)
+
+Windows Building, todos los 74 testes de TypeScript, todos los 64 testes de Python y 19 series de registros logrados. En ambos casos, se han encontrado cinco versiones de SDK y la misma versión de SDK. El examen de distribución de separación local logró la nueva instalación y versión de npm y ruedas, alcanzando un máximo de 180 segundos en el examen de CLI. La distribución de los estándares previos.[46303808089](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46303808089)y logró. A continuación, el candidato SDK se refiere a Windows, Ubuntu y macOS desde un comité limpio y se registra la gama de respuesta y el identificador de cada resultado.
+
+<a id="配布目録から読める規格本文"></a>
+## Es un texto que se puede leer desde el catálogo de distribución.
+
+La versión de la catedral 4. `specificationEntryPoint` En la versión de documentos 6.0, prioridades de herencia, 19 series de originales, límites de transferencia, conservación y ejecución. El esquema original y el capítulo estándar pueden ser recuperados desde el ZIP original 5.4 de la misma paquete. Los documentos de verificación y conversión y cualquier proyecto de OSTF Tools también se incluyeron en la configuración offline. Abre la misma entrada en lengua japonesa y en inglés.[La versión preparatoria de este artículo.](../spec/6.0/SPECIFICATION.md)
+
+Compiló 15 esquemas en Windows y confirmó que todos los enlaces de Markdown de este artículo se resolveron dentro de la configuración, 19 series de pases originales están en el registro fijo, rechazó el intercambio de entradas, traspaso y recuperación en ambos SDK. La versión 3 también se ha revisado. El certificado de distribución de la versión de la identificación.[CI 46303176593](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46303176593)y logró. El siguiente proyecto se llevará a cabo con la versión inicial del candidato SDK, el objeto de ejecución y los procedimientos de uso que se incorporan al paquete de distribución, y se verificará con la instalación de separación.
+
+<a id="d6-101で60の文書版とスキーマ識別子を採用"></a>
+## D6-101 adopta la versión de documento 6.0 y el identificador de esquema
+
+Core `6.0.0` y Manifest `2.0.0` La unión, la versión de seis roles acompañados y los 10 nuevos esquemas URI han sido determinados por el lado estándar. En el caso de que se lea y escriba la versión, no hay necesidad de reescribir los datos asociados con la contratación. 5.4 y los proyectos iniciales se aplican cada una de las versiones tradicionales.[Decisión de normas.](../spec/6.0/DECISIONS.md#5-d6-101--60-のネイティブ識別子)y[La versión de la máquina.](../../../../registry/native-migration-draft-1.json)
+
+En Windows, comparamos los catálogos de distribución antes de la contratación y todos los registros de esquemas 15 y licencias 1 coincidieron. En ambos casos, se realizaron 15 placas de esquema. Se han heredado 19 series de exámenes, 18 esquemas y 65 referencias exteriores del proyecto, y los dos exámenes de la versión candidata de la SDK han sido exitosos. Los exámenes incluyen el OSTFP que utiliza seis roles simultáneamente, la proyección a 5.4, la recuperación del ZIP original y el rechazo de los catálogos que han modificado la versión de los documentos anexos adoptados. Vamos primero.[DSP](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46301752100)y[Cinco ofertas de SDK](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46302412589)La distribución también ha logrado. A continuación, se puede encontrar las diferencias entre los estándares de la serie 5.4 19 y 6.0 desde la entrada de la distribución que se puede leer en línea.
+
+<a id="利用先から照会できるsdkの操作と制限"></a>
+## Se puede usar y limitar el SDK.
+
+En ambos los perfiles de implementación de SDK, se puede ver como ofertas separadas la conversión de un solo Lite, la obtención de la línea de Tick de la Expresión, la sugerencia de velocidad de nota, el rendimiento directo de DSP portátil y la creación de observaciones comparativas de OSTFP fijo. Los anfitriones, además de la serie, la versión y la operación, pueden leer los límites de cada reclamación. En la versión de la fuente de Windows, ambas declaraciones coincidieron con un esquema fijo y cinco ofertas y todas las declaraciones de dependencia.[Lista de operaciones](../sdk/API_REFERENCE.md#describe-this-implementation)
+
+La construcción de TypeScript con todos los 74 pruebas, los 64 pruebas de Python y las 19 series de pruebas de registros heredados han sido exitosos. La declaración de conformidad después de la instalación de aislamiento también se añadió a la revisión de distribución. En este momento, no se han obtenido nuevos resultados de la revisión de distribución. El siguiente proyecto combinará la combinación de las versiones de Core Manifest y los documentos anexos con el texto normativo, el registro y la generación de esquemas para determinar los identificadores que pueden ser determinados antes de su publicación.
+
+<a id="portable-dspのゲインと整数遅延から音声を出力"></a>
+## Portable DSP genes y retraso total de audio.
+
+A los tres cadenas de 48 kHz estero, se aplicó el doble del reverso de genes y el retraso de dos cadenas. Los cinco cadros de Tel incorporados en la versión fija y la versión trasladada de los candidatos coincidieron con el trabajo esperado. El subnormal es nulo y el subnormal es positivo. En el caso de la entrada no limitada y en el sobreflujo de subida, se reportó un canal de marco fallido y sólo se devolvió el marco terminado antes. El caso de la Resolución 04 fue rechazado como fuera del alcance de respuesta.[gráficos de entrada](../../../../examples/sdk/serial-delay.dsp.json)y[Condiciones de los dos SDK.](../sdk/API_REFERENCE.md#render-a-serial-portable-dsp-graph)
+
+Creación de TypeScript en Windows, todos los 74 exámenes, todos los 64 exámenes de Python, la combinación de materiales fiables y registros de contratos, y el examen de esquemas fiables de DSP de muestras. Hay una ruta de ejecución limitada a todos los contratos de la versión fija 17. La compatibilidad de todo el módulo, la mezcla de Production, los instrumentos y otros nodos DSP se verifican por separado. A continuación, asegúrese de que las operaciones y limitaciones medidas se pueden leer en el Implementation Profile de SDK. La distribución de los proyectos de observación de la CI ha logrado éxito.[Distribución CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46301049029)
+
+<a id="保存結果の比較から新規observationを作成"></a>
+## Crea una nueva observación de la comparación de los resultados de almacenamiento
+
+En el caso fijo 09, se midió en TypeScript y Python que los activos de 25 bits se mantienen como se declaró, que no coinciden con los 36 bits de la referencia y que ambos valores JSON eran iguales. La nueva Observación registró los horarios de ejecución, los observadores, el entorno y la identidad comparada del activo y los valores falsos. La comparación, que bajó el límite de 61 bytes a 60, fue rechazada por ambos SDK. Tres de las primeras que se registraron. `not-run` La salida de ambas muestras, que se mantienen y se añaden un resultado de ejecución, pasó a un esquema fijo.[Tipos de Node / TypeScript](../../../../examples/sdk/observe_equality.mjs)y[Exemplos de Python](../../../../examples/sdk/observe_equality.py)
+
+En Windows se han realizado 73 pruebas de TipoScript y 63 pruebas de Python. En el contrato de SDK 5.4 se realizó una implementación parcial de 16 operaciones. A continuación, en el PRIMITIVO compatible con el DSP Portable, introduzca un relojo de relojes y muestras claras para calcular la salida de voz real. Las comparaciones condicionadas y la reexecución de los procesos de producción permanecen. La interpretación de la expresión anterior también ha logrado éxito.[Distribución CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46300401463)
+
+<a id="expressionのノート提案と競合を実行レポートに記録"></a>
+## Notas de la expresión Propuestas y resultados en el informe de la competencia
+
+En las versiones fijas 03 y 6.0, la propuesta de velocidad de la nota inicial permitida por el anfitrión fue de 60, y los valores almacenados fueron de 80. En el mismo nivel, los valores son diferentes por dos rayos. `priority-tie` Ambos los números no fueron devueltos y los números no fueron devueltos. En 14 casos de derivados comunes, se han confirmado las prioridades de la línea obligatoria, el promedio de peso, el círculo de pares, el clan, el Clip de propiedad y la posición de pronunciación.[Entrada del examen](../../../../sdk/fixtures/expression-velocity.json)
+
+En Windows, la construcción de TypeScript con todos los 72 exámenes, los 62 exámenes de Python, los documentos fiables y los registros de contratos han sido un éxito. De los 17 contratos, 15 operaciones están parcialmente implementadas. A continuación, se mide de hecho la coherencia de bajos de los resultados de reproducción almacenada y se crea un registro de observación. Se mantiene el rendering real de la DSP Portable, el reloj de juego de Express y otros destinos. La distribución de los cálculos de Len previo CI fue exitosa.[Distribución CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46299582278)
+
+<a id="固定版と候補版のmusical-expressionレーンを計算"></a>
+## Calcular las versiones fiestas y candidatas de la versión musical de la expresión
+
+En el caso fijo 03 y la versión de la candidatura, se calcularon los siete casos de Source Tick en ambos SDK. En las líneas lineales, 15, 360 0.5, 46,080 0.825 y 61,440 no tienen valor. El tren de etapa se mantuvo en 0.5 hasta el final. También se detectó un vocabulario desconocido, un límite inferior que contradice con el vocabulario de reserva, la repetición horaria y el exceso del campo de valor de los puntos posteriores. La velocidad de los resultados es de 80. En Windows se han realizado 71 pruebas de TipoScript, 61 pruebas de Python, 19 series de archivos fiables y 89 pruebas de índice.[Entrada común.](../../../../sdk/fixtures/expression-source-lanes.json)
+
+A continuación, pida una sugerencia para la nota utilizando la pertenencia de la nota de caso fijo 03, la posición de pronunciación, la prioridad de múltiples rutas y el mapa numérico. La distribución de los proyectos de creación de sugerencias previas CI ha logrado con éxito en Ubuntu y macOS. En la ejecución pasada de Source Tick, los trabajos de distribución de macOS han fallado y las pruebas de distribución se han realizado con éxito en el proceso posterior del reloj de voz, el registro de contratos y la creación de propuestas.[Propuesta de CI.](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46298442609)y[Ejecución del pasado.](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46296755749)
+
+<a id="閉じた音楽スナップショットから編集提案を作成"></a>
+## Crear una propuesta de edición de snapshots musicales cerrados
+
+En ambos SDK, se creó una propuesta de 747 bits que cambió el nombre de la canción y la revisión sólo desde el caso fijo 08. El SHA-256 es el `349cdf46b53eeea51122260a04f05f19b9ab2174678b696e894b5b906a346ce1` De acuerdo, el destinatario pudo reconstruir la propuesta de los dos catálogos y los activos conservados y confirmar la gama de cambios en los documentos. Se rechazó el cambio de nombre de la canción protegida, el cambio no declarado y el mensaje de un bito mayor que el límite superior. En el caso de añadir y eliminar los activos de texto en la lyrics, las declaraciones de los activos y las referencias del lado del documento se combinaron con ambos SDK.[El uso y el envío.](../sdk/DEVELOPER_GUIDE.ja.md#編集前後のスナップショットから提案を作る)
+
+En Windows se han realizado 70 pruebas de TypeScript y 60 pruebas de Python. La receta de la variedad de activos es un trabajo. 14 de los 17 contratos han sido parcialmente implementados, y 3 operaciones de interpretación de la expresión, renderización por DSP portátil y creación de documentos de observación no han sido implementadas. A continuación, se utilizan las reglas del vocabulario, la interpretación de la línea del caso fijo 03 para tratar los valores realmente calculados y las pruebas de la competencia. La distribución de las relojes sonoras que se inició fue un éxito.[Distribución CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46297334499)
+
+<a id="17のsdk契約と公開apiの対応を照合"></a>
+## 17 de acuerdo con el contrato SDK y la API pública.
+
+La lectura de la gama de activos, los catálogos, los fragmentos, la preparación de las transacciones, la verificación, la destrucción y la recepción de empleos de producción se han conformado con el API público y los exámenes de ejecución. En el registro se registraron 13 operaciones. La creación de propuestas de edición, la interpretación de la expresión, el rendering de DSP portátil y la creación de documentos de observación de Reproducibilidad permanecen en la implementación. Si el alcance del objeto de SDK y los registros de progreso se dividen, la prueba que coincide con las operaciones de la versión fija 17 fallará.[El uso y la limitación de otras operaciones](../sdk/API_REFERENCE.md#sdk-contract-coverage)
+
+En Windows se han realizado 69 pruebas de TypeScript, 59 pruebas de Python, 19 series de archivos fiables, 89 archivos y registros de contratos. A continuación, dos snapshots de música cerrados, que coinciden con el rango de permiso de edición y protección de los documentos para crear el original de la propuesta de Efficient Exchange. El original está en una distribución fija. `docs/SDK_CONTRACT.md` §3。[Procedimiento de la versión fija.](../baseline/README.md)
+
+<a id="音声素材の時計で秒数上限を照合"></a>
+## El reloj de audio acet tiene un límite máximo de segundos.
+
+La versión de la versión 04 se trasladará a la versión de la producción. `source-audio` Con un WAVE de 48000 Hz PCM vinculado, se confirmó que el final de los 14 400 cajones coincidía con el valor de la decadencia de 0.3 segundos. En el marco 1 de la final, ambos SDK distinguieron dos límites superiores decimales entre 1 / 48.000 segundos. Si se entregó el finito fuera del alcance, entre las zonas vacías, el límite superior cero y el ID de los activos de la parte Manifest también se examinó en caso común.[Exemplos para los desarrolladores.](../sdk/DEVELOPER_GUIDE.ja.md#音声素材の末尾から03秒を選ぶ)y[8 Casos comunes.](../../../../sdk/fixtures/source-frame-limits.json)
+
+En Windows, los test de TipScript, el test de contrato de 46 bits y el test de Generation Exchange 9, el test de contrato de 42 bits de Python y el test de Generation Exchange 5 fueron exitosos. También se han realizado pruebas de referencia para los archivos de la serie 19 y 89 de documentos fiables. El rango de API candidato es el tiempo dentro de los activos de un total de PCM vinculado al paquete. La distribución del proyecto anterior se está llevando a cabo en el momento de este registro. A continuación, sobre las operaciones de SDK Contract 17, resolveremos la diferencia entre el estado de ejecución de la lectura mecánica y las pruebas existentes de ejecución.[La distribución del proyecto anterior.](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46296755749)
+
+<a id="元の譜面と演奏順で異なる長さを比較"></a>
+## Comparación de los resultados y las diferencias en el juego.
+
+Para el candidato Core 6.0.0 Source Tick y el único Limit Visit Performance Tick, se adoptó la regla para comparar el BMM escrito en el original JSON con el límite superior de los segundos en proporción total a D6-104. Utilizando las mismas entradas en ambos SDK, Visit confirmó que el inicial 480 Tick fue de 0.48 segundos en la puntuación y de 0.24 segundos en la orden de juego. El cambio de ritmo es de 0.72 segundos y el límite máximo es de 0.72 segundos. `0.719999999999999999` También se ha identificado el exceso.[Exemplos de entrada](../../../../examples/sdk/decimal-clocks.candidate.ostf)y[Determinación del juicio](../spec/6.0/DECISIONS.md#8-d6-104--id時間変換)
+
+En Windows, la verificación de la integración de los esquemas y SDK de la edificación de tipografía con 45 pruebas, 41 pruebas de Python, el proyecto inicial y la versión candidata fue exitosa. Los límites entre las zonas 128 y 129 se han comprobado, el final de la puntuación, la longitud no declarada y la incorrecta aplicación a las zonas 5.4. También se han encontrado los datos de la serie 19 y 89 de los archivos fiables. El siguiente trabajo es combinar la tasa de muestra real del activo de voz con el rango de Frame de fuente dentro del activo a la misma límite superior de segundos. La proyección de la música del proyecto anterior Snapshot fue exitosa en la distribución CI.[Distribución CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46295585170)
+
+<a id="親プロジェクトから音楽スナップショットを作成"></a>
+## Crea un snapshot de música desde su proyecto.
+
+En ambos SDK se ha implementado una proyección fija de 5.4. Mantener el resultado, la producción, la expresión, el DSP y sus vinculaciones, excepto los activos dedicados a la generación, reproductividad, historia de intercambio y historia. El resultado es devolver el ZIP original y el pasaporte perdido. Se confirmó que si los documentos musicales y el historial se refieren al mismo factor DSP, el bite completo del factor y la vinculación de la parte musical permanecerán. Se conservan las proyecciones de los padres, incluidos los documentos auxiliares desconocidos y la extensión que no tiene sentido.[muestra](../../../../examples/sdk/musical_snapshot.mjs)y[Cuatro valores de acuerdo.](../../../../sdk/fixtures/musical-snapshot-projection.json)
+
+En Windows, los test de TypeScript Building 44 y Python 40 han sido exitosos. El SHA-256 de ZIP de salida de la versión fija 03.09/10/12 coincidió en ambos idiomas. El ejemplo 10 de la muestra de ejecución dejó 8 miembros de los padres de 11 miembros y creó un catálogo para comenzar la edición. También se ha logrado el éxito de la lista de snapshots preparada. A continuación, para la comparación horaria de M5, se analizará el caso de la conciliación de los límites de diez y limitados de Visit en el 6.0 Candidate Score y el resultado de la comparación de la versión fija de Ofer.[El proyecto anterior de CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46294597637)
+
+<a id="準備済み音楽スナップショットをトランザクションの起点にする"></a>
+## Preparado para hacer un snapshot de música en el punto de partida de la transacción
+
+Los dos SDK crearon un catálogo de música de 3.589 bits de ZIP interno con 10 fijos fija y inicializaron los hostes de transacciones con el mismo SHA-256 . En la creación de contextos de producción y la creación de catálogos, se compartió el examen de pertenencia de los documentos musicales y los activos. En el caso de los recientes, la generación, la reproducción y el intercambio de historias permanecen. `musical-snapshot` rechaza la declaración.[Exemplos de uso de ambas lenguas](../sdk/DEVELOPER_GUIDE.ja.md#音楽スナップショットを編集の起点にする)
+
+El test de TypeScript Build 43 de Windows y el test de Python 39 han sido exitosos. Los padres, incluyendo el historial de producción, revisaron el catálogo erróneo y los activos no pertenecidos. A continuación, se clasifican los registros de la historia de los padres y los recursos, y se crea una snapshot independiente que mantiene los activos que utilizan los documentos musicales. El proceso de transferencia de datos fue exitoso. El pasado `186692c` El examen de macOS se ha vuelto a ejecutar, pero el esquema de candidatos se ha vuelto temporalmente. En el mismo caso, la prueba de distribución fue exitosa.[Todos los proyectos de transferencia de catálogo CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46293137454)y[Recuerda los registros del pasado](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46289516827/job/141437162467)
+
+<a id="固定54の全プロジェクトから転送目録を作成"></a>
+## Crear un catálogo de transferencias de todos los proyectos de 5.4 fija
+
+Ambas SDK identificaron a todos los miembros de seis ejemplos de OSTFP de la versión fija y crearon un BoundInventory de Eficiente Exchange 1.0.0. En el ejemplo 04, aparte del ZIP original, se obtuvo el catálogo de 3.540 bits y los registros de transferencia de 8.380 bits. El SHA-256 en el catálogo de ambas lenguas coincidió. También se examinó la conservación original de cualquier documento desconocido, el rechazo de documentos obligatorios desconocidos, los activos externos y el tamaño excesivo.[API y el uso.](../sdk/DEVELOPER_GUIDE.ja.md#ostfp全体を転送する目録を作る)
+
+En Windows se realizó un test de referencia para los archivos TypeScript Build 42, Python 38 y serie 19 y 89 con éxito. También se incluye el paquete de pruebas de distribución. La respuesta de los activos previos fue exitosa. El siguiente proyecto es crear una lista de transferencias para comprobar la pertenencia de los Score, Production, Expression, DSP y los activos en las snapshots musicales sin historia.[Respuesta de activo en CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46291995063)
+
+<a id="許可された素材からefficient-exchangeの範囲要求に応答"></a>
+## Responde a las demandas de rango de Eficient Exchange de los activos permitidos
+
+A ambos SDK. `readBlobRange`／`read_blob_range` Se ha implementado. El anfitrión evalúa el derecho de acceso a los clientes y SDK responde para verificar el identificador completo del activo, el intervalo medio abierto y el SHA-256 de la cancha. Calcular previamente los tamaños de la respuesta, incluyendo JSON y Base64, y si el límite superior se rechaza antes de obtener el activo.[Usar el ejemplo](../sdk/DEVELOPER_GUIDE.ja.md#許可した素材の一部を返す)
+
+En Windows, los test de TypeScript Building 41 y Python 37 han sido exitosos. Las respuestas ex-004 y ex-010 en el caso fijo 08 coincidieron con los valores originales en ambos idiomas. También se han identificado activos vacíos, solicitudes no autorizadas, cambios fuera de la zona de selección y una diferencia de 1 bits en el tamaño de la respuesta. A continuación, la creación de Inventory de 1.0 estándar se seguirá a partir de la descripción completa del proyecto. El proceso de producción de entradas ha sido exitoso. En los trabajos de distribución de macOS del proyecto anterior, la prueba de candidatos alcanzó un tiempo de 15 minutos y volvió a funcionar el trabajo fallido.[El proyecto de entrada de la CE.](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46291309849)y[Reapareció el objeto.](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46289516827)
+
+<a id="候補パッケージの生成入力を照合"></a>
+## Conocer la capacidad de producción del paquete candidato.
+
+Ambos SDK seleccionaron el contexto de producción activo de Manifest 2.0.0 para identificar los recursos de dependencia resuelto, el origen del contexto y los identificadores externos de ZIP. En ambos idiomas, los ZIP de diferentes bytes, incluyendo el mismo contexto, fueron reexaminados y se negó a reiniciar con el antiguo identificador de ZIP. Si se especificó el ID de reivindicación de reproductividad, si tiene un activo externo no resolto, también se negó la introducción del proyecto 1 .[Normas](../spec/6.0/NATIVE_MIGRATION_DRAFT.md#アクティブな要求と結果の設計案)y[El uso de ejemplo](../sdk/DEVELOPER_GUIDE.ja.md#生成入力を選び同じファイルで再開する)
+
+Se han realizado 36 pruebas de integración de Windows, TipoScript Building y 40 pruebas y Python. El primer proyecto de Python produjo un control de dependencia que voló, y los test existentes detectaron el retorno de la edición y restauraron la posición de llamada y reexerceron. El informe/proyecto de fuentes sonoras alternativas también ha sido exitoso. En el caso del SDK. `readBlobRange` Se trata de las licencias de acceso necesarias, la identificación completa de los empleos, el alcance y el examen de los chancos en ambos idiomas.[El proyecto anterior de CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46290484426)
+
+<a id="解釈レポートと代替音源の申告を継承"></a>
+## La interpretación del informe y la declaración de fuentes alternativas.
+
+El informe de interpretación de Expression y la evidencia de la identidad de activo, la relación y el fundamento de las fuentes alternativas de audio de DSP portátil se han vuelto a la misma estructura con el esquema de candidatos fija 5.4. 5.4 Abriendo las fuentes alternativas de audio almacenadas en ambos SDK, se puede obtener la relación y la base declarada por el autor. En el caso de la relación del ejemplo 5 y la entrada con declaración del creador de base, ambos SDK devolvió la misma declaración y la misma zona de elección del origen.[Normas](../spec/6.0/COMPATIBILITY_AND_MIGRATION.md#54の各系列を60候補と併用する場合)y[Exemplos de SDK](../sdk/DEVELOPER_GUIDE.ja.md#保存された代替音源の申告を表示する)
+
+Los exámenes de TipScript Build 40 en Windows, los 36 exámenes de Python, los esquemas candidatos y los exámenes de SDK integrados han sido exitosos. Los valores de base informativa desconocida, el ID de evidencia repetido y la equivalencia sonora no definida fueron rechazados por Schema. La estructura de los informes de ejecución utilizó las entradas de ensayo y no se realizó la medición sonora. El proyecto de reproducción de los 19 archivos de la primera versión coincidió con el bit. A continuación, se trata del contexto activo y la identificación de las entradas de los candidatos OSTFP que se utilizan para la demanda de producción.
+
+<a id="expressionとportable-dspの未知の拡張を原本で受け渡す"></a>
+## Expresiones y extensiones desconocidas de DSP portátiles.
+
+El esquema de candidatos restauró la ruta de documentos 5.4 y la extensión con el espacio de nombre del gráfico DSP. Tipos de script `readOstfpDocumentBytes` Y en Python. `read_ostfp_document_bytes` Combinando el paso exacto declarado en el Manifest con SHA-256 y devolviendo el original del documento y el paquete. La versión aplicable está establecida en 5.4, el proyecto 1 y los tres grupos de candidatos 6.0.[Diferencias de esquema.](../spec/6.0/DRAFT_SCHEMA_BUNDLE.md)y[Exemplos de uso de ambos SDK](../sdk/DEVELOPER_GUIDE.ja.md#未知の拡張を含む同梱文書を取り出す)
+
+Los exámenes de TipScript Build 40 en Windows, los 36 exámenes de Python, los exámenes de esquema y la integración SDK con el ID local/public del candidato del candidato han sido exitosos. En los tres paquetes creados desde el ejemplo fijo 03.04.05, la expansión se refirió al mantenimiento original y a la negativa a la edición que no pudo confirmar su significado. Los hechos equivocados, el conflicto de declaraciones por letras pequeñas de los pases y la combinación de versiones diferentes también fueron rechazados por ambos SDK. El registro de distribución del proyecto anterior v2 se ha superado por CI. A continuación, revisaremos los límites de tiempo de prueba que permanecen en el informe de la expresión y en la declaración de fuentes alternativas de sonido DSP, con el tratamiento de las pruebas.[El proyecto anterior de CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46288907781)
+
+<a id="インストール済みsdkの機能宣言を配布記録に収録"></a>
+## Descargar la declaración de funcionalidad de SDK instalado en el registro de distribución
+
+Los registros de verificación distribuida v2 almacenan individualmente los perfiles de implementación obtenidos de npm y wheel, combinando en línea las versiones de bait, SHA-256 e implementado ID y SDK. En Windows, 816 bits de TypeScript y 804 bits de Python, ambos archivos, esquemas candidatos y reproducción de catálogos. Se rechazó el cambio de 1 byte y los ejemplos que actualizaron el hash y cambiaron el idioma. Los antiguos registros v1 pueden ser verificados como historias y se rechazaron en el modo que requiere los registros actuales. Los registros de Windows se obtuvieron en un árbol de trabajo, incluidos los cambios.
+
+La selección de ofertas del proyecto anterior también ha superado el test de distribución y nativo de Ubuntu MacOS. A continuación, se establece la estructura de la extensión heredada en Express y Portable DSP y una API de dos idiomas que extraen los documentos no interpretados como originales.[El proyecto anterior.](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46286976383)
+
+<a id="ホストが要求する操作を一つのofferで照合"></a>
+## La operación que el anfitrión pide en una sola oferta.
+
+A ambos SDK. `selectOffer`y`select_offer` Se ha implementado. El anfitrión puede especificar simultáneamente la versión contractual del módulo, la versión documental, la operación, el ID de funciones y los límites superiores. También confirmará la dependencia registrada en la declaración y devolverá la primera oferta que cumple con las condiciones y el diagnóstico del candidato examinado antes. Las funciones privadas que no se conocen no se resolverán. En el caso fijo, no se selecciona la primera solicitud que se cumplan junto con una oferta que puede ser reducida en local y una oferta que sólo puede verse.[Cuatro muestras de ofertas.](../../../../examples/sdk/implementation-offers.json)y[Código de la parte del anfitrión](../sdk/DEVELOPER_GUIDE.ja.md#複数のofferから選ぶ)
+
+Creación de TipoScript con 40 pruebas en Windows, 36 pruebas de Python y un examen de integración de esquemas candidatos. La muestra ha pasado el esquema de Implementation Profile 1.0.0. La API de los trabajos anteriores ha logrado dos puestos de trabajo en Ubuntu y macOS. A continuación, la combinación de las versiones de los estándares candidatos y el alcance de respuesta de los documentos y operaciones que SDK trata se retirarán de la distribución.[El proyecto anterior.](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46286053902)
+
+<a id="sdkに対応する変換方向を問い合わせる"></a>
+## Pregúntate sobre la dirección de conversión de SDK.
+
+Las API públicas de ambos SDK devolverán una columna de bytes de Implementation Profile 1.0.0 que identifica la implementación llamada. La primera oferta se trata de la conversión doble de un solo Lite 1.0.0 y Core 5.4.0. Se puede leer la dirección de conversión de la reclamación, la versión objeto, los límites y las bases de la declaración propia. Las solicitudes de entrega directa de los candidatos con el Score 6.0.0 no serán objeto de esta oferta.[API](../sdk/API_REFERENCE.md#describe-this-implementation)y[El uso de ejemplo](../sdk/DEVELOPER_GUIDE.ja.md#sdkの対応機能を取得する)
+
+El test de TypeScript 39 y el test de Python 35 son exitosos en Windows. En el examen de integración de los esquemas candidatos, se verificó la salida de ambos SDK en esquemas fijos, combinando diferentes ID de ejecución con una relación común de reclamación, oferta y dependencia. En el mismo examen se realizó una ampliación de los casos y una reducción estricta. El catálogo V3 de los proyectos anteriores también ha sido exitoso en la CI de Ubuntu y MacOS. A continuación, el ID de función individual solicitado por el anfitrión se combina con la reclamación en la oferta seleccionada.[El proyecto anterior de CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46285527974)
+
+<a id="候補配布物だけで固定版の規範を照合"></a>
+## Sólo se cumplen las normas de la versión fija.
+
+El catálogo de candidatos v3 incluye el ZIP oficial de 5.4.0, el bloqueo de la luz y el plan de estándar. Dos catálogos creados independientemente en Windows coincidieron en unidades de bytes y verificaron en línea siete tipos y 60 documentos con los esquemas ZIP 10 que se estendieron. Se confirmó también el rechazo de la modificación de ZIP y de la definición equivocada, la descarga del antiguo catálogo v2, el esquema de candidatos y el examen de ambos SDK.[La composición de los candidatos.](../spec/6.0/DRAFT_SCHEMA_BUNDLE.md)
+
+El cambio de versión fija de los trabajos anteriores ha sido un éxito en cuatro puestos de trabajo de Ubuntu y macOS. A continuación, la Declaración de Funcionamiento a la que el Host de terceros se le interrogará a SDK y el alcance de implementación y verificación indicado en la Declaración. La combinación de los documentos activos de los estándares oficiales y el alcance de respuesta de los SDK públicos se mantienen.[El proyecto anterior de CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46284867214)
+
+<a id="独立交換形式の版とスキーマを60候補に結合"></a>
+## Configurar la versión y el esquema de un formato de intercambio independiente con los candidatos 6.0
+
+Para Plugin Context, Generation Exchange, Implementation Profile, Lite y Efficient Exchange, se establecieron los identificadores y las versiones para aplicar los esquemas fiables de 5.4 y se incluyeron en un cuadro de lectura mecánica. Se han vinculado siete tipos de documentos, incluyendo los informes de conversión y la inventaría de transferencia, a cada una de las rutas o definiciones. El ejemplo 08 y 13 extraen mensajes individuales del catálogo, y dos inventores examinan el hash y la longitud del antiguo bit.[Normas y Respuesta.](../spec/6.0/COMPATIBILITY_AND_MIGRATION.md#独立して交換する固定版文書の識別)
+
+Se registraron 10 esquemas originales en Windows en línea y se han verificado estructuralmente 60 documentos y mensajes. Cada versión. `6.0.0` Se rechazó la contradición sustituida y la contradición que cambió solo el resultado objetivo en el Contexto de Plugin a 6.0.0. El examen de Python y TipScript, de 19 series y 89 miembros, también fue exitoso. La modificación anterior de los códigos de repetición ha logrado con éxito en la distribución CI de Ubuntu y macOS.[C. El registro de la realización](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46284094661)
+
+A continuación, también se puede ver el esquema original de este libro de lectura mecánica y la versión fija de las distribuciones de candidatos que están en el escenario. La combinación de documentos activos de la versión oficial y el alcance de operación de SDK público es un desafío continuo.
+
+<a id="コードのない小節を含むliteを厳密に往復"></a>
+## Caminar de forma estricta a Little, incluyendo bares sin código
+
+El desarrollo es `["C","G",null,null]` 4 bar, pero el SDK está equivocado. `["C","G"]` Recibió su candidatura y rechazó la conversión por desacuerdo en el momento de la reorganización. En ambos SDK, se modificó para asegurarse de que todos los códigos aparezcan en la misma relación de ubicación y etiqueta cuando el bar sólo se desplaza del ciclo de candidatura. Puede devolver la entrada efectiva según las especificaciones fiestas.[Exemplos y reglas de uso.](../spec/6.0/COMPATIBILITY_AND_MIGRATION.md#厳密なlite書き出しの拒否)
+
+Para cada SDK en Windows, todos los 9 840 bares de 1 a 8 bares que pueden ser creados sin código y C y G se combinaron con el cálculo de los ciclos más cortos independientes, así como la coherencia de los valores lógicos de los puntuaciones reimplementadas. Tipo de edificación,`bytes.test.mjs` 38 de Python. `test_bytes.py` Se han pasado 34 casos. Se añadieron cinco pruebas de distribución.
+
+El proyecto anterior `b467acb` En Ubuntu 24.04 y macOS 15, el convertidor de ruedas npm aisladas confirmó tres tipos de pérdidas, la conversión del raper explicada y la mantenimiento de la salida existente. Se han logrado cuatro puestos de trabajo, incluyendo candidatos nativos.[C. El registro de la realización](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46283592041)
+
+En el siguiente proyecto, la identificación y la resolución de referencia de la forma independiente que se combina con 6.0, incluido el caso en que un esquema de versión fija, como el consuelo Lite y el informe de conversión, establezca varias formas de documento.
+
+<a id="プロジェクトidを保持するostfplite変換を両converterに追加"></a>
+## Mantener el ID del proyecto en OSTFP→Añadir la conversión Lite a ambos Converter
+
+El SDK de TypeScript y Python devolverá el informe de conversión, aunque no puede especificar el ID dedicado al rapper.`ostf-convert collapse-package-lite` Mantener el ID del proyecto de forma estándar. Como resultado de la entrega del ejemplo oficial 03 en Windows, los informes de ambos CLI coincidieron con todos los puntos. Se confirmó la pérdida de instrucciones de juego, documentos de expresión y identificación del proyecto en el ejemplo de la versión fija 06. El rapper mínimo pudo generar un Lite formal con la expresión del ID, y los bajos guardados se mantuvieron en la reexecución que especificó la salida existente. El informe de éxito y rechazo se unió con la definición común de la versión fija y el esquema Lite.[Exemplos de ejecución](../examples/sdk/lite-expansion.md)
+
+En Windows, se ha pasado el examen de la construcción de TypeScript y ambos SDK. Previo de los documentos. `f5a1828` La distribución también ha logrado.[C. El registro de la realización](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46282894634)
+
+A continuación, asegúrese de que el Lite válido, incluido un bar sin código, puede recurrir a la implementación y a la conversión estricta.
+
+<a id="lite書き出しで失われる同梱文書をmanifestの順に特定"></a>
+## Los documentos que se pierden en la escritura son identificados por el Manifest.
+
+Ambos SDKs tienen una conversión de OSTFP fijo. `manifest.json` y `/documents` Además, devolverá los pases de los documentos que no pueden ser convertidos. 5.4.0 en el ejemplo oficial de la Figura 03 `expression.json`En el caso oficial 04 `production.json`、`dsp.json`、`example.json` He confirmado el. Cada elemento se refirió a todo el documento, y el informe SHA-256 y el director de trabajo coincidieron con la entrada ZIP. En 63 y 64 pruebas complementarias, se diferenció si el diagnóstico supera el límite máximo de 64 casos.[El uso de ejemplo](../examples/sdk/lite-expansion.md)
+
+Creación de TypeScript en Windows.`bytes.test.mjs` 38 y Python. `test_bytes.py` Se han logrado 34 cosas. La respuesta a las pérdidas de MIDI se ha producido con éxito por los cuatro candidatos nativos distribuidos en Ubuntu 24.04 y macOS 15.[C. El registro de la realización](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46282177317)
+
+A continuación, se trata de si el origen de la llamada mantiene la información de identificación del proyecto original y se refiere a los tres tipos de pérdidas de la identificación del proyecto, como se muestra en el ejemplo oficial 06; instrucciones de juego; documentos de expresión; y las tres tipos de pérdidas de la identificación del proyecto.
+
+<a id="記譜とmidi制御イベントをlite損失として個別に報告"></a>
+## Los registros y los eventos de control MIDI se reportan individualmente como pérdidas de Lite
+
+Aunque puede mantener la misma nota, Lite no puede registrar el CD64 de los espectáculos o el CD64 de los pedales de sustensión. Los dos SDK. `/notation` en `notation-data`、`/tracks/0/clips/0/midiEvents` en `midi-expression` Corregido para devolverlo. En Windows, se ha realizado un examen de conversión estricta de ambos idiomas. El caso de entrada se convirtió en el candidato Core después de la API de transición pública, y también se completó el examen con 15 esquemas de la configuración local y la planificación pública.[Entrada del examen común.](../../../../sdk/fixtures/lite-collapse-cases.json)
+
+Justo antes `ade0410` La prueba de la pequeña de la rueda npm y el aislamiento añadido fue exitosa en las tareas de distribución de Ubuntu 24.04 y macOS 15. Los dos candidatos indígenas también han tenido éxito.`STATUS.json` El estado de almacenamiento de GitHub se ajusta a la realidad del desarrollador remoto, revelando la ausencia de lanzamiento oficial.[C. El registro de la realización](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46281624693)
+
+A continuación, cuando se incluye Production o Expression en OSTFP, el conjunto de los informes de rechazo del paquete puede identificar el documento y el significado del objeto con la versión fija de las reglas de conversión Lite. Los trabajos restantes de la publicación oficial son la confirmación de este texto y la versión de los estándares, la determinación del alcance de respuesta del SDK público, la verificación de las distribuciones objeto.
+
+<a id="ostfp全体のlite書き出しで失われる位置を照合"></a>
+## El OSTFP se encuentra en el lugar perdido en toda la letra Lite.
+
+Un título que sólo existe en el Manifiesto. `manifest.json` y `/title` en `unsupported-field` Ampliar las dos reglas para informar. En el mismo informe. `arrangement/melody.ostf` Se ha conseguido la pérdida de varios track, o lyrics documentos y frases en posición. El informe de rechazo SHA-256 y el jefe de trabajo coincidieron con todo el ZIP de entrada. En Windows, se realizó un test de construcción de tipografía y conversión estricta 2 y un test de compatibilidad de Python 2.
+
+En la audiencia de distribución se realizan estos cuatro exámenes de npm y wheel. El examen de Python también se encuentra en el lugar de los módulos que realmente se cargan. El anterior. `d4ec448` Fue un éxito en cuatro trabajos de Ubuntu y MacOS.[C. El registro de la realización](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46280953809)
+
+La confirmación siguiente incluye la revisión de distribución aislada de los comités que incluyen esta modificación y la clasificación de pérdidas en el caso de incluir registros y expresiones MIDI en una escritura pequeña estricta. La confección de la versión de los estándares oficiales y la operación de lanzamiento del SDK continúa.
+
+<a id="liteで保持できないトラック歌詞サブタイトルを特定"></a>
+## No se puede mantener en Lite, track, lyrics, subtítulos
+
+Conversiones estrictas de dos SDK, con dos traces. `/tracks` en `multiple-tracks`En el caso de las traducciones y lyrics en japonés. `/lyrics/documents` y `/lyrics/phrases` en `lyrics-structure` Corregido para devolverlo. Antes de nada. `unknown-required-semantics` Y fue. Mantiene las condiciones de rechazo estructural existentes, la identificación de las entradas y no crear la salida.[Los dos idiomas tienen un examen común.](../../../../sdk/fixtures/lite-collapse-cases.json)
+
+Añadió los subtítulos en la API de edición del candidato Core y luego proyectó en 5.4 para probar una conversión Lite rigorosa. El informe de rechazo de ambos idiomas coincide con todos los artículos y el esquema de versión fija. `$defs/ConversionReport` pasaron por el pasado. El objeto está en el centro de la proyección, y la posición. `/song/subtitle`y El test de conversión estricta que se refiere a la construcción de TypeScript en Windows, Python `test_bytes.py` El examen de los 34 candidatos fue exitoso. Antes de uno `dc02dd2` La distribución de Ubuntu y macOS y el número de candidatos nativos 4 trabajos han logrado.[C. El registro de la realización](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46279527128)
+
+A continuación, verificar la misma clasificación de pérdidas de Lite contra los miembros de los resultados de OSTFP y asegurarse de que las pérdidas generadas al mismo tiempo de la parte Manifest y la posición de cada documento permanecerán independientes.
+
+<a id="19系列の候補対応表とliteからの往復"></a>
+## 19 series de listas de candidaturas y viajes desde Lite
+
+Para la serie 19 heredada a partir de 5.4.0, los documentos utilizados por candidatos, el alcance de intercambio en versión fija, el tratamiento de la conservación y la transferencia se han resumido en materiales compatibles.`tools/check_conformance_inventory.mjs` En la serie se incluyeron todas las versiones de 19 series, la falta de serie y la distribución fija de 89 miembros.[Documentos compatibles](../spec/6.0/COMPATIBILITY_AND_MIGRATION.md)
+
+Lyrics y horarios de puntuación en japonés. `examples/01-song.ostfl.json` Se distribuyó y se trasladó en ambos SDK, y los candidatos Core 2,459 bits coincidieron en ambos idiomas. El reproyecto de core fijo y el reimplemento de core después de la conversión de Lite estricta también coinciden con el bite. Se ha realizado un examen de candidaturas de 15 esquemas en Windows y se ha logrado tanto en la configuración local como en la planificación pública. Modificación de transición `f6f51a0` La distribución de la separación y los candidatos nativos también han logrado el éxito de Ubuntu y macOS.[Distribución CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46278913014)
+
+A continuación, en el caso de que el resultado editado por el candidato no pueda expresarse en Lite, la posición de diagnóstico de conversión estricta y el mantenimiento original se ajustan en ambos idiomas. En la declaración oficial de lanzamiento se mantendrán las diferencias de reglas de cada serie, los identificadores públicos y las operaciones de respuesta de SDK.

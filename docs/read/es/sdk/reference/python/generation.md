@@ -1,0 +1,1973 @@
+<a id="python--track-generation-inputs-candidates-and-adoption"></a>
+# Python · Seguir las entradas, propuestas y adopciones de una generación
+
+[![English](../../../../../images/nav/lang-en.svg)](../../../../en/sdk/reference/python/generation.md) [![日本語](../../../../../images/nav/lang-ja.svg)](../../../../ja/sdk/reference/python/generation.md) [![Español](../../../../../images/nav/lang-es.svg)](generation.md) [![简体中文](../../../../../images/nav/lang-zh.svg)](../../../../zh/sdk/reference/python/generation.md)
+
+Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../../../../sdk/reference/python/generation.md)
+
+
+
+Seguir las entradas, propuestas y adopciones de una generación
+
+[Índice del lenguaje](README.md)
+
+## adopt_draft_dsp_fallback_replacement
+
+[EN](../../../../en/sdk/reference/python/generation.md#adopt_draft_dsp_fallback_replacement) · [JA](../../../../ja/sdk/reference/python/generation.md#adopt_draft_dsp_fallback_replacement) · [ZH](../../../../zh/sdk/reference/python/generation.md#adopt_draft_dsp_fallback_replacement)
+
+**Cuándo usarla**　Adopta un candidato generado que utiliza un render de respaldo de DSP.
+
+**Qué se obtiene**　Comprueba el recurso de respaldo y su vínculo antes de efectuar la adopción compatible.
+
+**Área de OSTF**　[Generación](../../../../../OVERVIEW.es.md#generation) · [Expresión y DSP](../../../../../OVERVIEW.es.md#sound)
+
+Atomicamente adoptará una sustitución de retroceso de DSP portátil verificada y registrará su recepción.
+
+~~~python
+adopt_draft_dsp_fallback_replacement(storage: EfficientCheckpointStorage, namespace: str, max_bytes: int, adoption_id: str, source: bytes, expected: ArtifactIdentity, candidate: bytes, limits: OstfpLimits, alternative_id: str) -> dict[str, object]
+~~~
+
+**Llamada** `adopt_draft_dsp_fallback_replacement(storage, namespace, max_bytes, adoption_id, source, expected, candidate, limits, alternative_id)`
+
+**Devuelve** `dict[str, object]`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_native_adoption.py#L101) · [Contrato de la operación](../../API_REFERENCE.md#portable-dspフォールバック置換の候補検査)
+
+## adopt_draft_generation_candidate
+
+[EN](../../../../en/sdk/reference/python/generation.md#adopt_draft_generation_candidate) · [JA](../../../../ja/sdk/reference/python/generation.md#adopt_draft_generation_candidate) · [ZH](../../../../zh/sdk/reference/python/generation.md#adopt_draft_generation_candidate)
+
+**Cuándo usarla**　Incorpora al proyecto un candidato de generación ya revisado.
+
+**Qué se obtiene**　Verifica las condiciones de adopción y obtén el estado resultante. Para solo inspeccionar el candidato, usa la validación.
+
+**Área de OSTF**　[Generación](../../../../../OVERVIEW.es.md#generation) · [OSTFP](../../../../../OVERVIEW.es.md#project)
+
+~~~python
+adopt_draft_generation_candidate(storage: EfficientCheckpointStorage, namespace: str, max_bytes: int, adoption_id: str, base: DraftGenerationArtifacts, output: DraftGenerationArtifacts, limits: OstfpLimits, request: bytes | bytearray, outcome: bytes | bytearray, max_document_bytes: int) -> dict[str, object]
+~~~
+
+**Llamada** `adopt_draft_generation_candidate(storage, namespace, max_bytes, adoption_id, base, output, limits, request, outcome, max_document_bytes)`
+
+**Devuelve** `dict[str, object]`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_native_adoption.py#L66) · [Contrato de la operación](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Ejemplo de uso](../../../../../../examples/sdk/draft_adoption_replay.py#L25)
+
+## adopt_draft_render_replacement_candidate
+
+[EN](../../../../en/sdk/reference/python/generation.md#adopt_draft_render_replacement_candidate) · [JA](../../../../ja/sdk/reference/python/generation.md#adopt_draft_render_replacement_candidate) · [ZH](../../../../zh/sdk/reference/python/generation.md#adopt_draft_render_replacement_candidate)
+
+**Cuándo usarla**　Sustituye un render antiguo por un candidato verificado.
+
+**Qué se obtiene**　Obtén el estado de adopción del intercambio de render compatible.
+
+**Área de OSTF**　[Generación](../../../../../OVERVIEW.es.md#generation) · [Producción](../../../../../OVERVIEW.es.md#production)
+
+Adopción explícita para un paquete con una sustitución de un solo Render verificada.
+
+~~~python
+adopt_draft_render_replacement_candidate(storage: EfficientCheckpointStorage, namespace: str, max_bytes: int, adoption_id: str, base: DraftGenerationArtifacts, output: DraftGenerationArtifacts, limits: OstfpLimits, request: bytes | bytearray, outcome: bytes | bytearray, max_document_bytes: int, previous_render_id: str, replacement_render_id: str) -> dict[str, object]
+~~~
+
+**Llamada** `adopt_draft_render_replacement_candidate(storage, namespace, max_bytes, adoption_id, base, output, limits, request, outcome, max_document_bytes, previous_render_id, replacement_render_id)`
+
+**Devuelve** `dict[str, object]`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_native_adoption.py#L81) · [Contrato de la operación](../../API_REFERENCE.md#draft-ostfp-to-54) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L1319)
+
+## attach_baseline_generation_context
+
+[EN](../../../../en/sdk/reference/python/generation.md#attach_baseline_generation_context) · [JA](../../../../ja/sdk/reference/python/generation.md#attach_baseline_generation_context) · [ZH](../../../../zh/sdk/reference/python/generation.md#attach_baseline_generation_context)
+
+**Cuándo usarla**　Entrega el Context de generación 5.4 junto con el proyecto.
+
+**Qué se obtiene**　Obtén un paquete con el Context indicado que otra aplicación pueda volver a leer.
+
+**Área de OSTF**　[Generación](../../../../../OVERVIEW.es.md#generation) · [OSTFP](../../../../../OVERVIEW.es.md#project)
+
+Conexión de un contexto recientemente autorado y una snapshot independiente ZIP a un padre 5.4.
+
+~~~python
+attach_baseline_generation_context(parent_source: bytes | bytearray, parent_limits: OstfpLimits, snapshot_source: bytes | bytearray, snapshot_limits: OstfpLimits, *, identifier: str, context_id: str, snapshot_uri: str, max_document_bytes: int, document_path: str, snapshot_path: str, asset_id: str) -> BaselineGenerationContextAttachment
+~~~
+
+**Llamada** `attach_baseline_generation_context(parent_source, parent_limits, snapshot_source, snapshot_limits, identifier=identifier, context_id=context_id, snapshot_uri=snapshot_uri, max_document_bytes=max_document_bytes, document_path=document_path, snapshot_path=snapshot_path, asset_id=asset_id)`
+
+**Devuelve** `BaselineGenerationContextAttachment`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L428) · [Contrato de la operación](../../API_REFERENCE.md#draft-ostfp-to-54)
+
+## author_baseline_generation_context
+
+[EN](../../../../en/sdk/reference/python/generation.md#author_baseline_generation_context) · [JA](../../../../ja/sdk/reference/python/generation.md#author_baseline_generation_context) · [ZH](../../../../zh/sdk/reference/python/generation.md#author_baseline_generation_context)
+
+**Cuándo usarla**　Identifica la canción de entrada para un servicio de generación 5.4.
+
+**Qué se obtiene**　Crea un Context vinculado a la instantánea de canción indicada.
+
+**Área de OSTF**　[Generación](../../../../../OVERVIEW.es.md#generation)
+
+Escribe un nuevo contexto de música generativa independiente para una snapshot musical cerrada de 5.4.
+
+~~~python
+author_baseline_generation_context(source: bytes | bytearray, limits: OstfpLimits, *, identifier: str, context_id: str, snapshot_uri: str, max_document_bytes: int) -> BaselineGenerationContext
+~~~
+
+**Llamada** `author_baseline_generation_context(source, limits, identifier=identifier, context_id=context_id, snapshot_uri=snapshot_uri, max_document_bytes=max_document_bytes)`
+
+**Devuelve** `BaselineGenerationContext`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L392) · [Contrato de la operación](../../API_REFERENCE.md#draft-ostfp-to-54)
+
+## author_draft_generation_candidate
+
+[EN](../../../../en/sdk/reference/python/generation.md#author_draft_generation_candidate) · [JA](../../../../ja/sdk/reference/python/generation.md#author_draft_generation_candidate) · [ZH](../../../../zh/sdk/reference/python/generation.md#author_draft_generation_candidate)
+
+**Cuándo usarla**　Comparte un arreglo generado por IA como candidato para compararlo o adoptarlo.
+
+**Qué se obtiene**　Crea o examina el documento candidato y sus materiales asociados. El programa que llama aporta las notas o el audio generados.
+
+**Área de OSTF**　[Generación](../../../../../OVERVIEW.es.md#generation)
+
+Empaquete un resultado propuesto y verifica su alcance de nota antes de devolver al candidato.
+
+~~~python
+author_draft_generation_candidate(base: DraftGenerationArtifacts, limits: OstfpLimits, request: bytes | bytearray, proposed_score: bytes | bytearray, *, context_id: str, outcome_id: str, max_document_bytes: int, evidence_ids: dict[str, str] | None=None, archive_expression_reports: tuple[str, ...]=()) -> DraftGenerationCandidate
+~~~
+
+**Llamada** `author_draft_generation_candidate(base, limits, request, proposed_score, context_id=context_id, outcome_id=outcome_id, max_document_bytes=max_document_bytes, evidence_ids=evidence_ids, archive_expression_reports=archive_expression_reports)`
+
+**Devuelve** `DraftGenerationCandidate`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_native_generation.py#L600) · [Contrato de la operación](../../API_REFERENCE.md#draft-ostfp-to-54) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L1189)
+
+## author_draft_generation_outcome
+
+[EN](../../../../en/sdk/reference/python/generation.md#author_draft_generation_outcome) · [JA](../../../../ja/sdk/reference/python/generation.md#author_draft_generation_outcome) · [ZH](../../../../zh/sdk/reference/python/generation.md#author_draft_generation_outcome)
+
+**Cuándo usarla**　Registra qué candidato devolvió una solicitud de generación.
+
+**Qué se obtiene**　Crea un Outcome o verifícalo con la solicitud y los materiales candidatos aportados.
+
+**Área de OSTF**　[Generación](../../../../../OVERVIEW.es.md#generation)
+
+Enlazar una solicitud verificada a un proyecto de producción y contexto distinto.
+
+~~~python
+author_draft_generation_outcome(base: DraftGenerationArtifacts, output: DraftGenerationArtifacts, limits: OstfpLimits, request: bytes | bytearray, max_document_bytes: int, identifier: str) -> dict[str, object]
+~~~
+
+**Llamada** `author_draft_generation_outcome(base, output, limits, request, max_document_bytes, identifier)`
+
+**Devuelve** `dict[str, object]`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_native_generation.py#L132) · [Contrato de la operación](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L1419)
+
+## author_draft_generation_request
+
+[EN](../../../../en/sdk/reference/python/generation.md#author_draft_generation_request) · [JA](../../../../ja/sdk/reference/python/generation.md#author_draft_generation_request) · [ZH](../../../../zh/sdk/reference/python/generation.md#author_draft_generation_request)
+
+**Cuándo usarla**　Solicita generación para una canción y verifica su origen al recibirla.
+
+**Qué se obtiene**　Crea una Request o comprueba su correspondencia con el Context y el ZIP aportados.
+
+**Área de OSTF**　[Generación](../../../../../OVERVIEW.es.md#generation)
+
+Conexión de un solo intervalo de trayectoria y puntuación a los bajos de contexto exactos.
+
+~~~python
+author_draft_generation_request(source: bytes | bytearray, limits: OstfpLimits, context: bytes | bytearray, max_document_bytes: int, *, identifier: str, track_id: str, start_tick: int, duration_ticks: int, instruction: str) -> dict[str, object]
+~~~
+
+**Llamada** `author_draft_generation_request(source, limits, context, max_document_bytes, identifier=identifier, track_id=track_id, start_tick=start_tick, duration_ticks=duration_ticks, instruction=instruction)`
+
+**Devuelve** `dict[str, object]`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_native_generation.py#L17) · [Contrato de la operación](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L1241)
+
+## BaselineActiveGenerationContextDiagnostic
+
+[EN](../../../../en/sdk/reference/python/generation.md#baselineactivegenerationcontextdiagnostic) · [JA](../../../../ja/sdk/reference/python/generation.md#baselineactivegenerationcontextdiagnostic) · [ZH](../../../../zh/sdk/reference/python/generation.md#baselineactivegenerationcontextdiagnostic)
+
+**Cuándo usarla**　Comprueba que el Context de generación guardado sigue correspondiendo a la canción.
+
+**Qué se obtiene**　Consulta el resultado de la comprobación del Context activo y la ubicación de los problemas.
+
+**Área de OSTF**　[Generación](../../../../../OVERVIEW.es.md#generation) · [OSTFP](../../../../../OVERVIEW.es.md#project)
+
+~~~python
+BaselineActiveGenerationContextDiagnostic
+~~~
+
+**Miembros públicos**
+
+- `code: str`
+- `message: str`
+- `document_path: str`
+- `pointer: str`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L476)
+
+## BaselineActiveGenerationContextValidation
+
+[EN](../../../../en/sdk/reference/python/generation.md#baselineactivegenerationcontextvalidation) · [JA](../../../../ja/sdk/reference/python/generation.md#baselineactivegenerationcontextvalidation) · [ZH](../../../../zh/sdk/reference/python/generation.md#baselineactivegenerationcontextvalidation)
+
+**Cuándo usarla**　Comprueba que el Context de generación guardado sigue correspondiendo a la canción.
+
+**Qué se obtiene**　Consulta el resultado de la comprobación del Context activo y la ubicación de los problemas.
+
+**Área de OSTF**　[Generación](../../../../../OVERVIEW.es.md#generation) · [OSTFP](../../../../../OVERVIEW.es.md#project)
+
+~~~python
+BaselineActiveGenerationContextValidation
+~~~
+
+**Miembros públicos**
+
+- `status: str`
+- `diagnostics: tuple[BaselineActiveGenerationContextDiagnostic, ...]`
+- `document_path: str | None`
+- `context_id: str | None`
+- `snapshot_identity: ArtifactIdentity | None`
+- `scope: str`
+
+**Usado por** [inspect_edition_generation_context](generation.md#inspect_edition_generation_context) · [validate_baseline_active_generation_context](generation.md#validate_baseline_active_generation_context)
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L484)
+
+## BaselineGenerationContext
+
+[EN](../../../../en/sdk/reference/python/generation.md#baselinegenerationcontext) · [JA](../../../../ja/sdk/reference/python/generation.md#baselinegenerationcontext) · [ZH](../../../../zh/sdk/reference/python/generation.md#baselinegenerationcontext)
+
+**Cuándo usarla**　Identifica la canción de entrada para un servicio de generación 5.4.
+
+**Qué se obtiene**　Crea un Context vinculado a la instantánea de canción indicada.
+
+**Área de OSTF**　[Generación](../../../../../OVERVIEW.es.md#generation)
+
+~~~python
+BaselineGenerationContext
+~~~
+
+**Miembros públicos**
+
+- `output: ByteSequence`
+- `output_identity: ArtifactIdentity`
+- `snapshot: ByteSequence`
+- `snapshot_identity: ArtifactIdentity`
+- `score_identity: ArtifactIdentity`
+
+**Usado por** [author_baseline_generation_context](generation.md#author_baseline_generation_context)
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L384)
+
+## BaselineGenerationContextAttachment
+
+[EN](../../../../en/sdk/reference/python/generation.md#baselinegenerationcontextattachment) · [JA](../../../../ja/sdk/reference/python/generation.md#baselinegenerationcontextattachment) · [ZH](../../../../zh/sdk/reference/python/generation.md#baselinegenerationcontextattachment)
+
+**Cuándo usarla**　Entrega el Context de generación 5.4 junto con el proyecto.
+
+**Qué se obtiene**　Obtén un paquete con el Context indicado que otra aplicación pueda volver a leer.
+
+**Área de OSTF**　[Generación](../../../../../OVERVIEW.es.md#generation) · [OSTFP](../../../../../OVERVIEW.es.md#project)
+
+~~~python
+BaselineGenerationContextAttachment
+~~~
+
+**Miembros públicos**
+
+- `original: ByteSequence`
+- `output: ByteSequence`
+- `output_identity: ArtifactIdentity`
+- `snapshot_identity: ArtifactIdentity`
+- `inspection: OstfpInspection`
+
+**Usado por** [attach_baseline_generation_context](generation.md#attach_baseline_generation_context)
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L420)
+
+## CandidateGenerationInput
+
+[EN](../../../../en/sdk/reference/python/generation.md#candidategenerationinput) · [JA](../../../../ja/sdk/reference/python/generation.md#candidategenerationinput) · [ZH](../../../../zh/sdk/reference/python/generation.md#candidategenerationinput)
+
+**Cuándo usarla**　Comprueba los documentos de entrada y la canción antes de enviar un trabajo de generación.
+
+**Qué se obtiene**　Examina el Context de la versión indicada o el vínculo de entrada para identificar la canción referenciada.
+
+**Área de OSTF**　[Generación](../../../../../OVERVIEW.es.md#generation)
+
+~~~python
+CandidateGenerationInput
+~~~
+
+**Miembros públicos**
+
+- `project: OstfpInspection`
+- `context_id: str`
+- `context_path: str`
+- `context: ByteSequence`
+- `archive_identity: ArtifactIdentity`
+- `context_identity: ArtifactIdentity`
+- `scope: str`
+
+**Usado por** [inspect_candidate_generation_input](generation.md#inspect_candidate_generation_input)
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_native_generation.py#L32)
+
+## CandidateRenderDependency
+
+[EN](../../../../en/sdk/reference/python/generation.md#candidaterenderdependency) · [JA](../../../../ja/sdk/reference/python/generation.md#candidaterenderdependency) · [ZH](../../../../zh/sdk/reference/python/generation.md#candidaterenderdependency)
+
+**Cuándo usarla**　Comprueba de qué recursos y documentos depende un render candidato.
+
+**Qué se obtiene**　Enumera las dependencias referenciadas para elegir qué aportar a la verificación.
+
+**Área de OSTF**　[Generación](../../../../../OVERVIEW.es.md#generation) · [Producción](../../../../../OVERVIEW.es.md#production)
+
+~~~python
+CandidateRenderDependency
+~~~
+
+**Miembros públicos**
+
+- `render_id: str`
+- `document_path: str`
+- `pointer: str`
+- `previous_score_sha256: str`
+- `candidate_score_sha256: str`
+- `output_asset_id: str`
+- `output_identity: ArtifactIdentity`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_native_generation.py#L363)
+
+## commit_generation_provider_candidate
+
+[EN](../../../../en/sdk/reference/python/generation.md#commit_generation_provider_candidate) · [JA](../../../../ja/sdk/reference/python/generation.md#commit_generation_provider_candidate) · [ZH](../../../../zh/sdk/reference/python/generation.md#commit_generation_provider_candidate)
+
+**Cuándo usarla**　Registra el candidato en el trabajo antes de devolverlo desde el servicio.
+
+**Qué se obtiene**　Obtén el resultado confirmado y entrega el candidato vinculado a su solicitud.
+
+**Área de OSTF**　[Generación](../../../../../OVERVIEW.es.md#generation)
+
+Compromete a un candidato verificado y su siguiente estado de trabajo en curso como una revisión.
+
+~~~python
+commit_generation_provider_candidate(storage: EfficientCheckpointStorage, storage_key: str, expected_revision: str, service_namespace: str, requester: str, job_id: str, publication: bytes | bytearray, result_project: bytes | bytearray, state_message_id: str, max_bytes: int, max_message_bytes: int, limits: OstfpLimits) -> GenerationProviderCandidateResult
+~~~
+
+**Llamada** `commit_generation_provider_candidate(storage, storage_key, expected_revision, service_namespace, requester, job_id, publication, result_project, state_message_id, max_bytes, max_message_bytes, limits)`
+
+**Devuelve** `GenerationProviderCandidateResult`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2598) · [Contrato de la operación](../../API_REFERENCE.md#generation-exchange-11-project-artifacts)
+
+## commit_generation_provider_job_state
+
+[EN](../../../../en/sdk/reference/python/generation.md#commit_generation_provider_job_state) · [JA](../../../../ja/sdk/reference/python/generation.md#commit_generation_provider_job_state) · [ZH](../../../../zh/sdk/reference/python/generation.md#commit_generation_provider_job_state)
+
+**Cuándo usarla**　Confirma avances o el estado terminal en un servicio de generación.
+
+**Qué se obtiene**　Obtén la actualización confirmada para consultas posteriores.
+
+**Área de OSTF**　[Generación](../../../../../OVERVIEW.es.md#generation)
+
+Comprende una actualización de trabajadores confiables. La publicación y la cancelación utilizan sus operaciones dedicadas.
+
+~~~python
+commit_generation_provider_job_state(storage: EfficientCheckpointStorage, storage_key: str, expected_revision: str, service_namespace: str, requester: str, job_id: str, message: bytes | bytearray, max_bytes: int, max_message_bytes: int, limits: OstfpLimits) -> GenerationProviderJobStateResult
+~~~
+
+**Llamada** `commit_generation_provider_job_state(storage, storage_key, expected_revision, service_namespace, requester, job_id, message, max_bytes, max_message_bytes, limits)`
+
+**Devuelve** `GenerationProviderJobStateResult`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2754) · [Contrato de la operación](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_generation_exchange.py#L182)
+
+## commit_generation_provider_submit
+
+[EN](../../../../en/sdk/reference/python/generation.md#commit_generation_provider_submit) · [JA](../../../../ja/sdk/reference/python/generation.md#commit_generation_provider_submit) · [ZH](../../../../zh/sdk/reference/python/generation.md#commit_generation_provider_submit)
+
+**Cuándo usarla**　Registra una solicitud aceptada por el servicio de generación.
+
+**Qué se obtiene**　Obtén el resultado de recepción confirmado para consultar después el trabajo.
+
+**Área de OSTF**　[Generación](../../../../../OVERVIEW.es.md#generation)
+
+Compromete una presentación aprobada antes de exponer su aceptación o respuesta replicada.
+
+~~~python
+commit_generation_provider_submit(storage: EfficientCheckpointStorage, storage_key: str, expected_revision: str | None, service_namespace: str, requester: str, submit: GenerationSubmitBinding, request_path: str, proposed_job_id: str, response_message_id: str, max_bytes: int, max_message_bytes: int, limits: OstfpLimits) -> GenerationProviderSubmitResult
+~~~
+
+**Llamada** `commit_generation_provider_submit(storage, storage_key, expected_revision, service_namespace, requester, submit, request_path, proposed_job_id, response_message_id, max_bytes, max_message_bytes, limits)`
+
+**Devuelve** `GenerationProviderSubmitResult`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2536) · [Contrato de la operación](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_generation_exchange.py#L176)
+
+## compare_candidate_frame_duration_limit
+
+[EN](../../../../en/sdk/reference/python/generation.md#compare_candidate_frame_duration_limit) · [JA](../../../../ja/sdk/reference/python/generation.md#compare_candidate_frame_duration_limit) · [ZH](../../../../zh/sdk/reference/python/generation.md#compare_candidate_frame_duration_limit)
+
+**Cuándo usarla**　Comprueba si un pasaje cabe en el límite de duración de una solicitud de generación.
+
+**Qué se obtiene**　Compara el límite con fotogramas, un intervalo de la partitura o una Visit de ejecución según el reloj admitido.
+
+**Área de OSTF**　[Generación](../../../../../OVERVIEW.es.md#generation)
+
+Compare Frames de fuente de audio PCM vinculado con un límite de oferta decimal literal.
+
+~~~python
+compare_candidate_frame_duration_limit(archive: bytes | bytearray, limits: OstfpLimits, offer: bytes | bytearray, max_document_bytes: int, *, asset_id: str, start_frame: int, frame_count: int) -> str
+~~~
+
+**Llamada** `compare_candidate_frame_duration_limit(archive, limits, offer, max_document_bytes, asset_id=asset_id, start_frame=start_frame, frame_count=frame_count)`
+
+**Devuelve** `str`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L1813) · [Contrato de la operación](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L390)
+
+## compare_candidate_source_duration_limit
+
+[EN](../../../../en/sdk/reference/python/generation.md#compare_candidate_source_duration_limit) · [JA](../../../../ja/sdk/reference/python/generation.md#compare_candidate_source_duration_limit) · [ZH](../../../../zh/sdk/reference/python/generation.md#compare_candidate_source_duration_limit)
+
+**Cuándo usarla**　Comprueba si un pasaje cabe en el límite de duración de una solicitud de generación.
+
+**Qué se obtiene**　Compara el límite con fotogramas, un intervalo de la partitura o una Visit de ejecución según el reloj admitido.
+
+**Área de OSTF**　[Generación](../../../../../OVERVIEW.es.md#generation)
+
+Compare el rango de puntaje de fuente de un candidato con el límite de oferta decimal literal.
+
+~~~python
+compare_candidate_source_duration_limit(score: bytes | bytearray, offer: bytes | bytearray, max_document_bytes: int, *, start_tick: int, duration_ticks: int) -> str
+~~~
+
+**Llamada** `compare_candidate_source_duration_limit(score, offer, max_document_bytes, start_tick=start_tick, duration_ticks=duration_ticks)`
+
+**Devuelve** `str`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L1793) · [Contrato de la operación](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L344)
+
+## compare_draft_visit_duration_limit
+
+[EN](../../../../en/sdk/reference/python/generation.md#compare_draft_visit_duration_limit) · [JA](../../../../ja/sdk/reference/python/generation.md#compare_draft_visit_duration_limit) · [ZH](../../../../zh/sdk/reference/python/generation.md#compare_draft_visit_duration_limit)
+
+**Cuándo usarla**　Comprueba si un pasaje cabe en el límite de duración de una solicitud de generación.
+
+**Qué se obtiene**　Compara el límite con fotogramas, un intervalo de la partitura o una Visit de ejecución según el reloj admitido.
+
+**Área de OSTF**　[Generación](../../../../../OVERVIEW.es.md#generation)
+
+Compare un proyecto de rango de visita final con el límite de duración decimal literal de una oferta.
+
+~~~python
+compare_draft_visit_duration_limit(score: bytes | bytearray, offer: bytes | bytearray, max_document_bytes: int, *, performance_plan_id: str, visit_id: str, start_tick: int, duration_ticks: int) -> str
+~~~
+
+**Llamada** `compare_draft_visit_duration_limit(score, offer, max_document_bytes, performance_plan_id=performance_plan_id, visit_id=visit_id, start_tick=start_tick, duration_ticks=duration_ticks)`
+
+**Devuelve** `str`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L1831) · [Contrato de la operación](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L347)
+
+## correlate_generation_candidate
+
+[EN](../../../../en/sdk/reference/python/generation.md#correlate_generation_candidate) · [JA](../../../../ja/sdk/reference/python/generation.md#correlate_generation_candidate) · [ZH](../../../../zh/sdk/reference/python/generation.md#correlate_generation_candidate)
+
+**Cuándo usarla**　Comprueba que un arreglo candidato procede del trabajo esperado.
+
+**Qué se obtiene**　Compara la identidad del candidato con la solicitud y el trabajo originales.
+
+**Área de OSTF**　[Generación](../../../../../OVERVIEW.es.md#generation)
+
+Corroborate entrega contra un trabajo retenido sin inventar un snapshot perdido.
+
+~~~python
+correlate_generation_candidate(candidate: GenerationCandidateBinding, job: GenerationJobSnapshot, prior: GenerationCandidateBinding | None=None) -> GenerationCandidateCorrelation
+~~~
+
+**Llamada** `correlate_generation_candidate(candidate, job, prior)`
+
+**Devuelve** `GenerationCandidateCorrelation`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2239) · [Contrato de la operación](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_generation_exchange.py#L51)
+
+## correlate_generation_offer
+
+[EN](../../../../en/sdk/reference/python/generation.md#correlate_generation_offer) · [JA](../../../../ja/sdk/reference/python/generation.md#correlate_generation_offer) · [ZH](../../../../zh/sdk/reference/python/generation.md#correlate_generation_offer)
+
+**Cuándo usarla**　Coteja las condiciones ofrecidas por un servicio con una solicitud.
+
+**Qué se obtiene**　Usa el resultado de la comparación de capacidades para elegir el destino.
+
+**Área de OSTF**　[Generación](../../../../../OVERVIEW.es.md#generation)
+
+Corroborate la capacidad exata seleccionada y una oferta contra las pruebas de descubrimiento.
+
+~~~python
+correlate_generation_offer(discovery: GenerationCapabilities, submit: GenerationSubmitBinding) -> GenerationOfferCorrelation
+~~~
+
+**Llamada** `correlate_generation_offer(discovery, submit)`
+
+**Devuelve** `GenerationOfferCorrelation`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L1710) · [Contrato de la operación](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_generation_exchange.py#L42)
+
+## DraftAdoptionCheckpoint
+
+[EN](../../../../en/sdk/reference/python/generation.md#draftadoptioncheckpoint) · [JA](../../../../ja/sdk/reference/python/generation.md#draftadoptioncheckpoint) · [ZH](../../../../zh/sdk/reference/python/generation.md#draftadoptioncheckpoint)
+
+**Cuándo usarla**　Sigue la adopción de un candidato generado desde el estado inicial.
+
+**Qué se obtiene**　Crea un punto de control de adopción y lee después el estado guardado.
+
+**Área de OSTF**　[Generación](../../../../../OVERVIEW.es.md#generation)
+
+~~~python
+DraftAdoptionCheckpoint
+~~~
+
+**Miembros públicos**
+
+- `revision: str`
+- `project: ByteSequence`
+- `receipts: tuple[dict[str, object], ...]`
+
+**Usado por** [read_draft_adoption](generation.md#read_draft_adoption)
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_native_adoption.py#L26)
+
+## DraftCandidateRenderDependencies
+
+[EN](../../../../en/sdk/reference/python/generation.md#draftcandidaterenderdependencies) · [JA](../../../../ja/sdk/reference/python/generation.md#draftcandidaterenderdependencies) · [ZH](../../../../zh/sdk/reference/python/generation.md#draftcandidaterenderdependencies)
+
+**Cuándo usarla**　Comprueba de qué recursos y documentos depende un render candidato.
+
+**Qué se obtiene**　Enumera las dependencias referenciadas para elegir qué aportar a la verificación.
+
+**Área de OSTF**　[Generación](../../../../../OVERVIEW.es.md#generation) · [Producción](../../../../../OVERVIEW.es.md#production)
+
+~~~python
+DraftCandidateRenderDependencies
+~~~
+
+**Miembros públicos**
+
+- `original: ByteSequence`
+- `original_identity: ArtifactIdentity`
+- `original_score_identity: ArtifactIdentity`
+- `candidate_score_identity: ArtifactIdentity`
+- `dependencies: tuple[CandidateRenderDependency, ...]`
+- `scope: str`
+
+**Usado por** [inspect_draft_candidate_render_dependencies](generation.md#inspect_draft_candidate_render_dependencies)
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_native_generation.py#L374)
+
+## DraftCandidateRenderReplacementVerification
+
+[EN](../../../../en/sdk/reference/python/generation.md#draftcandidaterenderreplacementverification) · [JA](../../../../ja/sdk/reference/python/generation.md#draftcandidaterenderreplacementverification) · [ZH](../../../../zh/sdk/reference/python/generation.md#draftcandidaterenderreplacementverification)
+
+**Cuándo usarla**　Revisa el impacto de sustituir un render antes de aceptar la propuesta.
+
+**Qué se obtiene**　Coteja las dependencias compatibles y las diferencias del paquete, incluido el audio guardado que se inspecciona.
+
+**Área de OSTF**　[Generación](../../../../../OVERVIEW.es.md#generation) · [Producción](../../../../../OVERVIEW.es.md#production)
+
+~~~python
+DraftCandidateRenderReplacementVerification
+~~~
+
+**Miembros públicos**
+
+- `previous_render_id: str`
+- `replacement_render_id: str`
+- `document_path: str`
+- `score_identity: ArtifactIdentity`
+- `previous_asset_id: str`
+- `previous_identity: ArtifactIdentity`
+- `asset_id: str`
+- `output_identity: ArtifactIdentity`
+- `source_identity: ArtifactIdentity`
+- `candidate_identity: ArtifactIdentity`
+- `scope: str`
+
+**Usado por** [verify_draft_candidate_render_replacement](generation.md#verify_draft_candidate_render_replacement)
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_native_generation.py#L417)
+
+## DraftCandidateReportReissueError
+
+[EN](../../../../en/sdk/reference/python/generation.md#draftcandidatereportreissueerror) · [JA](../../../../ja/sdk/reference/python/generation.md#draftcandidatereportreissueerror) · [ZH](../../../../zh/sdk/reference/python/generation.md#draftcandidatereportreissueerror)
+
+**Cuándo usarla**　Averigua por qué no se puede reemitir el informe del candidato de sustitución.
+
+**Qué se obtiene**　Distingue en el cliente los errores que impidieron la reemisión.
+
+**Área de OSTF**　[Generación](../../../../../OVERVIEW.es.md#generation)
+
+~~~python
+DraftCandidateReportReissueError
+~~~
+
+**Miembros públicos**
+
+- `__init__(self, document_path: str, fields: tuple[str, ...]) -> None`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_native_generation.py#L576) · [Contrato de la operación](../../API_REFERENCE.md#ostfp-interchange原本の抽出)
+
+## DraftGenerationArtifacts
+
+[EN](../../../../en/sdk/reference/python/generation.md#draftgenerationartifacts) · [JA](../../../../ja/sdk/reference/python/generation.md#draftgenerationartifacts) · [ZH](../../../../zh/sdk/reference/python/generation.md#draftgenerationartifacts)
+
+**Cuándo usarla**　Comparte un arreglo generado por IA como candidato para compararlo o adoptarlo.
+
+**Qué se obtiene**　Crea o examina el documento candidato y sus materiales asociados. El programa que llama aporta las notas o el audio generados.
+
+**Área de OSTF**　[Generación](../../../../../OVERVIEW.es.md#generation)
+
+~~~python
+DraftGenerationArtifacts
+~~~
+
+**Miembros públicos**
+
+- `project: bytes | bytearray`
+- `context: bytes | bytearray`
+
+**Usado por** [adopt_draft_generation_candidate](generation.md#adopt_draft_generation_candidate) · [adopt_draft_render_replacement_candidate](generation.md#adopt_draft_render_replacement_candidate) · [author_draft_generation_candidate](generation.md#author_draft_generation_candidate) · [author_draft_generation_outcome](generation.md#author_draft_generation_outcome) · [verify_draft_generation_note_scope](generation.md#verify_draft_generation_note_scope)
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_native_generation.py#L127)
+
+## DraftGenerationCandidate
+
+[EN](../../../../en/sdk/reference/python/generation.md#draftgenerationcandidate) · [JA](../../../../ja/sdk/reference/python/generation.md#draftgenerationcandidate) · [ZH](../../../../zh/sdk/reference/python/generation.md#draftgenerationcandidate)
+
+**Cuándo usarla**　Comparte un arreglo generado por IA como candidato para compararlo o adoptarlo.
+
+**Qué se obtiene**　Crea o examina el documento candidato y sus materiales asociados. El programa que llama aporta las notas o el audio generados.
+
+**Área de OSTF**　[Generación](../../../../../OVERVIEW.es.md#generation)
+
+~~~python
+DraftGenerationCandidate
+~~~
+
+**Miembros públicos**
+
+- `candidate: ByteSequence`
+- `context: ByteSequence`
+- `outcome: ByteSequence`
+- `verification: dict[str, object]`
+
+**Usado por** [author_draft_generation_candidate](generation.md#author_draft_generation_candidate)
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_native_generation.py#L355)
+
+## DraftGenerationOutcomeVerification
+
+[EN](../../../../en/sdk/reference/python/generation.md#draftgenerationoutcomeverification) · [JA](../../../../ja/sdk/reference/python/generation.md#draftgenerationoutcomeverification) · [ZH](../../../../zh/sdk/reference/python/generation.md#draftgenerationoutcomeverification)
+
+**Cuándo usarla**　Registra qué candidato devolvió una solicitud de generación.
+
+**Qué se obtiene**　Crea un Outcome o verifícalo con la solicitud y los materiales candidatos aportados.
+
+**Área de OSTF**　[Generación](../../../../../OVERVIEW.es.md#generation)
+
+~~~python
+DraftGenerationOutcomeVerification
+~~~
+
+**Miembros públicos**
+
+- `original: ByteSequence`
+- `binding: dict[str, object]`
+- `verified_request: DraftGenerationRequestVerification`
+- `output_project: OstfpInspection`
+
+**Usado por** [verify_draft_generation_outcome](generation.md#verify_draft_generation_outcome)
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_native_generation.py#L161)
+
+## DraftGenerationRequestVerification
+
+[EN](../../../../en/sdk/reference/python/generation.md#draftgenerationrequestverification) · [JA](../../../../ja/sdk/reference/python/generation.md#draftgenerationrequestverification) · [ZH](../../../../zh/sdk/reference/python/generation.md#draftgenerationrequestverification)
+
+**Cuándo usarla**　Solicita generación para una canción y verifica su origen al recibirla.
+
+**Qué se obtiene**　Crea una Request o comprueba su correspondencia con el Context y el ZIP aportados.
+
+**Área de OSTF**　[Generación](../../../../../OVERVIEW.es.md#generation)
+
+~~~python
+DraftGenerationRequestVerification
+~~~
+
+**Miembros públicos**
+
+- `original: ByteSequence`
+- `binding: dict[str, object]`
+- `project: OstfpInspection`
+
+**Usado por** [verify_draft_generation_request](generation.md#verify_draft_generation_request)
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_native_generation.py#L98)
+
+## GenerationCancellationReply
+
+[EN](../../../../en/sdk/reference/python/generation.md#generationcancellationreply) · [JA](../../../../ja/sdk/reference/python/generation.md#generationcancellationreply) · [ZH](../../../../zh/sdk/reference/python/generation.md#generationcancellationreply)
+
+**Cuándo usarla**　Responde a una consulta de estado o cancelación de un trabajo de generación.
+
+**Qué se obtiene**　El servicio emite una respuesta. El cliente puede consultar el estado comunicado o la decisión sobre la cancelación.
+
+**Área de OSTF**　[Generación](../../../../../OVERVIEW.es.md#generation)
+
+~~~python
+GenerationCancellationReply
+~~~
+
+**Miembros públicos**
+
+- `original_request: ByteSequence`
+- `disposition: str`
+- `status: str`
+- `current: GenerationJobSnapshot`
+- `received: GenerationJobSnapshot`
+
+**Usado por** [inspect_generation_cancellation_reply](generation.md#inspect_generation_cancellation_reply)
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2153)
+
+## GenerationCandidateBinding
+
+[EN](../../../../en/sdk/reference/python/generation.md#generationcandidatebinding) · [JA](../../../../ja/sdk/reference/python/generation.md#generationcandidatebinding) · [ZH](../../../../zh/sdk/reference/python/generation.md#generationcandidatebinding)
+
+**Cuándo usarla**　Comprueba que un arreglo candidato procede del trabajo esperado.
+
+**Qué se obtiene**　Compara la identidad del candidato con la solicitud y el trabajo originales.
+
+**Área de OSTF**　[Generación](../../../../../OVERVIEW.es.md#generation)
+
+~~~python
+GenerationCandidateBinding
+~~~
+
+**Miembros públicos**
+
+- `original: ByteSequence`
+- `artifact: GenerationProjectArtifactInspection`
+- `published_at_sequence: int`
+- `candidate_id: str`
+- `job_id: str`
+- `request_id: str`
+- `request_sha256: str`
+- `base_context_bytes: ByteSequence`
+- `output_context_bytes: ByteSequence`
+- `base_context: OstfpInspection`
+- `output_context: OstfpInspection`
+- `active_context_status: str`
+- `base_context_status: str`
+- `output_selections: tuple[GenerationOutputSelection, ...]`
+- `missing_required_output_ids: tuple[object, ...]`
+- `resource_bindings: tuple[GenerationResourceBinding, ...]`
+
+**Usado por** [correlate_generation_candidate](generation.md#correlate_generation_candidate) · [inspect_generation_candidate_binding](generation.md#inspect_generation_candidate_binding) · [inspect_generation_client_job](generation.md#inspect_generation_client_job) · [inspect_generation_job_history](generation.md#inspect_generation_job_history) · [validate_generation_candidate](generation.md#validate_generation_candidate)
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L336)
+
+## GenerationCandidateCorrelation
+
+[EN](../../../../en/sdk/reference/python/generation.md#generationcandidatecorrelation) · [JA](../../../../ja/sdk/reference/python/generation.md#generationcandidatecorrelation) · [ZH](../../../../zh/sdk/reference/python/generation.md#generationcandidatecorrelation)
+
+**Cuándo usarla**　Comprueba que un arreglo candidato procede del trabajo esperado.
+
+**Qué se obtiene**　Compara la identidad del candidato con la solicitud y el trabajo originales.
+
+**Área de OSTF**　[Generación](../../../../../OVERVIEW.es.md#generation)
+
+~~~python
+GenerationCandidateCorrelation
+~~~
+
+**Miembros públicos**
+
+- `status: str`
+- `candidate: GenerationCandidateBinding`
+- `job: GenerationJobSnapshot`
+
+**Usado por** [correlate_generation_candidate](generation.md#correlate_generation_candidate)
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2233)
+
+## GenerationCandidateDiagnostic
+
+[EN](../../../../en/sdk/reference/python/generation.md#generationcandidatediagnostic) · [JA](../../../../ja/sdk/reference/python/generation.md#generationcandidatediagnostic) · [ZH](../../../../zh/sdk/reference/python/generation.md#generationcandidatediagnostic)
+
+**Cuándo usarla**　Muestra al usuario un fallo de generación o un problema del candidato.
+
+**Qué se obtiene**　Lee los diagnósticos de la notificación o del candidato y muéstralos junto al trabajo o candidato correspondiente.
+
+**Área de OSTF**　[Generación](../../../../../OVERVIEW.es.md#generation)
+
+~~~python
+GenerationCandidateDiagnostic
+~~~
+
+**Miembros públicos**
+
+- `code: str`
+- `severity: str`
+- `status: str`
+- `output_id: object`
+- `requirement_id: object`
+- `pointer: str | None`
+- `evidence_index: int | None`
+
+**Usado por** [validate_generation_candidate](generation.md#validate_generation_candidate)
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L1362)
+
+## GenerationCapabilities
+
+[EN](../../../../en/sdk/reference/python/generation.md#generationcapabilities) · [JA](../../../../ja/sdk/reference/python/generation.md#generationcapabilities) · [ZH](../../../../zh/sdk/reference/python/generation.md#generationcapabilities)
+
+**Cuándo usarla**　Elige un servicio al que enviar la solicitud de generación.
+
+**Qué se obtiene**　Lee las funciones y condiciones declaradas por el proveedor.
+
+**Área de OSTF**　[Generación](../../../../../OVERVIEW.es.md#generation)
+
+~~~python
+GenerationCapabilities
+~~~
+
+**Miembros públicos**
+
+- `original_request: ByteSequence`
+- `original_reply: ByteSequence`
+- `coverage: str`
+- `capability_ids: tuple[str, ...]`
+
+**Usado por** [correlate_generation_offer](generation.md#correlate_generation_offer) · [inspect_generation_capabilities](generation.md#inspect_generation_capabilities)
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L1618)
+
+## GenerationClientJob
+
+[EN](../../../../en/sdk/reference/python/generation.md#generationclientjob) · [JA](../../../../ja/sdk/reference/python/generation.md#generationclientjob) · [ZH](../../../../zh/sdk/reference/python/generation.md#generationclientjob)
+
+**Cuándo usarla**　Sigue un trabajo de generación desde un cliente o servicio.
+
+**Qué se obtiene**　Conserva la asociación entre solicitudes y trabajos al procesar estados y respuestas.
+
+**Área de OSTF**　[Generación](../../../../../OVERVIEW.es.md#generation)
+
+~~~python
+GenerationClientJob
+~~~
+
+**Miembros públicos**
+
+- `history: GenerationJobHistory`
+- `diagnostics: tuple[GenerationDiagnosticNotice, ...]`
+
+**Usado por** [inspect_generation_client_job](generation.md#inspect_generation_client_job)
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2385)
+
+## GenerationDiagnosticNotice
+
+[EN](../../../../en/sdk/reference/python/generation.md#generationdiagnosticnotice) · [JA](../../../../ja/sdk/reference/python/generation.md#generationdiagnosticnotice) · [ZH](../../../../zh/sdk/reference/python/generation.md#generationdiagnosticnotice)
+
+**Cuándo usarla**　Muestra al usuario un fallo de generación o un problema del candidato.
+
+**Qué se obtiene**　Lee los diagnósticos de la notificación o del candidato y muéstralos junto al trabajo o candidato correspondiente.
+
+**Área de OSTF**　[Generación](../../../../../OVERVIEW.es.md#generation)
+
+~~~python
+GenerationDiagnosticNotice
+~~~
+
+**Miembros públicos**
+
+- `original: ByteSequence`
+- `message_id: str`
+- `in_reply_to: str | None`
+- `job_id: str | None`
+- `request_sha256: str | None`
+- `diagnostics: tuple[GenerationWireDiagnostic, ...]`
+
+**Usado por** [inspect_generation_diagnostic](generation.md#inspect_generation_diagnostic)
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2333)
+
+## GenerationJobHistory
+
+[EN](../../../../en/sdk/reference/python/generation.md#generationjobhistory) · [JA](../../../../ja/sdk/reference/python/generation.md#generationjobhistory) · [ZH](../../../../zh/sdk/reference/python/generation.md#generationjobhistory)
+
+**Cuándo usarla**　Rastrea los cambios de estado de un trabajo de generación.
+
+**Qué se obtiene**　Lee las transiciones registradas, las actualizaciones intermedias y el resultado final.
+
+**Área de OSTF**　[Generación](../../../../../OVERVIEW.es.md#generation)
+
+~~~python
+GenerationJobHistory
+~~~
+
+**Miembros públicos**
+
+- `current: GenerationJobSnapshot`
+- `snapshots: tuple[GenerationJobSnapshot, ...]`
+- `candidates: tuple[GenerationCandidateCorrelation, ...]`
+- `missing_publication_ids: tuple[str, ...]`
+
+**Usado por** [inspect_generation_job_history](generation.md#inspect_generation_job_history)
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2266)
+
+## GenerationJobProgress
+
+[EN](../../../../en/sdk/reference/python/generation.md#generationjobprogress) · [JA](../../../../ja/sdk/reference/python/generation.md#generationjobprogress) · [ZH](../../../../zh/sdk/reference/python/generation.md#generationjobprogress)
+
+**Cuándo usarla**　Muestra el progreso de un trabajo de generación prolongado.
+
+**Qué se obtiene**　Lee el estado, el progreso y las novedades del trabajo.
+
+**Área de OSTF**　[Generación](../../../../../OVERVIEW.es.md#generation)
+
+~~~python
+GenerationJobProgress
+~~~
+
+**Miembros públicos**
+
+- `phase_id: str`
+- `completed_units: int`
+- `total_units: int`
+- `unit: str`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L1415)
+
+## GenerationJobSnapshot
+
+[EN](../../../../en/sdk/reference/python/generation.md#generationjobsnapshot) · [JA](../../../../ja/sdk/reference/python/generation.md#generationjobsnapshot) · [ZH](../../../../zh/sdk/reference/python/generation.md#generationjobsnapshot)
+
+**Cuándo usarla**　Muestra el progreso de un trabajo de generación prolongado.
+
+**Qué se obtiene**　Lee el estado, el progreso y las novedades del trabajo.
+
+**Área de OSTF**　[Generación](../../../../../OVERVIEW.es.md#generation)
+
+~~~python
+GenerationJobSnapshot
+~~~
+
+**Miembros públicos**
+
+- `original: ByteSequence`
+- `job_id: str`
+- `request_id: str`
+- `request_sha256: str`
+- `sequence: int`
+- `state: str`
+- `cancellation_requested: bool`
+- `candidate_ids: tuple[str, ...]`
+- `progress: GenerationJobProgress | None`
+
+**Usado por** [correlate_generation_candidate](generation.md#correlate_generation_candidate) · [inspect_generation_cancellation_reply](generation.md#inspect_generation_cancellation_reply) · [inspect_generation_client_job](generation.md#inspect_generation_client_job) · [inspect_generation_job_history](generation.md#inspect_generation_job_history) · [inspect_generation_job_state](generation.md#inspect_generation_job_state)
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L1423)
+
+## GenerationJobUpdate
+
+[EN](../../../../en/sdk/reference/python/generation.md#generationjobupdate) · [JA](../../../../ja/sdk/reference/python/generation.md#generationjobupdate) · [ZH](../../../../zh/sdk/reference/python/generation.md#generationjobupdate)
+
+**Cuándo usarla**　Muestra el progreso de un trabajo de generación prolongado.
+
+**Qué se obtiene**　Lee el estado, el progreso y las novedades del trabajo.
+
+**Área de OSTF**　[Generación](../../../../../OVERVIEW.es.md#generation)
+
+~~~python
+GenerationJobUpdate
+~~~
+
+**Miembros públicos**
+
+- `status: str`
+- `current: GenerationJobSnapshot`
+- `received: GenerationJobSnapshot`
+
+**Usado por** [inspect_generation_job_state](generation.md#inspect_generation_job_state)
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L1443)
+
+## GenerationOfferCorrelation
+
+[EN](../../../../en/sdk/reference/python/generation.md#generationoffercorrelation) · [JA](../../../../ja/sdk/reference/python/generation.md#generationoffercorrelation) · [ZH](../../../../zh/sdk/reference/python/generation.md#generationoffercorrelation)
+
+**Cuándo usarla**　Coteja las condiciones ofrecidas por un servicio con una solicitud.
+
+**Qué se obtiene**　Usa el resultado de la comparación de capacidades para elegir el destino.
+
+**Área de OSTF**　[Generación](../../../../../OVERVIEW.es.md#generation)
+
+~~~python
+GenerationOfferCorrelation
+~~~
+
+**Miembros públicos**
+
+- `capability_id: object`
+- `offer_id: object`
+- `status: str`
+- `findings: tuple[GenerationOfferFinding, ...]`
+- `resource_ids: tuple[str, ...]`
+
+**Usado por** [correlate_generation_offer](generation.md#correlate_generation_offer)
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L1633)
+
+## GenerationProjectArtifactInspection
+
+[EN](../../../../en/sdk/reference/python/generation.md#generationprojectartifactinspection) · [JA](../../../../ja/sdk/reference/python/generation.md#generationprojectartifactinspection) · [ZH](../../../../zh/sdk/reference/python/generation.md#generationprojectartifactinspection)
+
+**Cuándo usarla**　Examina los materiales de proyecto referenciados en un intercambio de generación.
+
+**Qué se obtiene**　Examina los materiales aportados para cotejarlos con las referencias del candidato o la solicitud.
+
+**Área de OSTF**　[Generación](../../../../../OVERVIEW.es.md#generation)
+
+~~~python
+GenerationProjectArtifactInspection
+~~~
+
+**Miembros públicos**
+
+- `archive_identity: ArtifactIdentity`
+- `project: OstfpInspection`
+
+**Usado por** [inspect_generation_project_artifact](generation.md#inspect_generation_project_artifact) · [verify_generation_request_member](generation.md#verify_generation_request_member)
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L39)
+
+## GenerationProviderCandidateResult
+
+[EN](../../../../en/sdk/reference/python/generation.md#generationprovidercandidateresult) · [JA](../../../../ja/sdk/reference/python/generation.md#generationprovidercandidateresult) · [ZH](../../../../zh/sdk/reference/python/generation.md#generationprovidercandidateresult)
+
+**Cuándo usarla**　Registra el candidato en el trabajo antes de devolverlo desde el servicio.
+
+**Qué se obtiene**　Obtén el resultado confirmado y entrega el candidato vinculado a su solicitud.
+
+**Área de OSTF**　[Generación](../../../../../OVERVIEW.es.md#generation)
+
+~~~python
+GenerationProviderCandidateResult
+~~~
+
+**Miembros públicos**
+
+- `state: str`
+- `revision: str | None`
+- `reconciled: bool`
+- `publication: ByteSequence | None`
+- `job_state: ByteSequence | None`
+
+**Usado por** [commit_generation_provider_candidate](generation.md#commit_generation_provider_candidate)
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2590)
+
+## GenerationProviderCheckpoint
+
+[EN](../../../../en/sdk/reference/python/generation.md#generationprovidercheckpoint) · [JA](../../../../ja/sdk/reference/python/generation.md#generationprovidercheckpoint) · [ZH](../../../../zh/sdk/reference/python/generation.md#generationprovidercheckpoint)
+
+**Cuándo usarla**　Reanuda un servicio de generación tras una interrupción.
+
+**Qué se obtiene**　Guarda un punto de control y restaura los registros del servicio al reiniciar.
+
+**Área de OSTF**　[Generación](../../../../../OVERVIEW.es.md#generation)
+
+~~~python
+GenerationProviderCheckpoint
+~~~
+
+**Miembros públicos**
+
+- `ledger: GenerationSubmissionLedger`
+- `jobs: tuple[GenerationProviderJob, ...]`
+
+**Usado por** [restore_generation_provider_checkpoint](generation.md#restore_generation_provider_checkpoint)
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2413)
+
+## GenerationProviderJob
+
+[EN](../../../../en/sdk/reference/python/generation.md#generationproviderjob) · [JA](../../../../ja/sdk/reference/python/generation.md#generationproviderjob) · [ZH](../../../../zh/sdk/reference/python/generation.md#generationproviderjob)
+
+**Cuándo usarla**　Sigue un trabajo de generación desde un cliente o servicio.
+
+**Qué se obtiene**　Conserva la asociación entre solicitudes y trabajos al procesar estados y respuestas.
+
+**Área de OSTF**　[Generación](../../../../../OVERVIEW.es.md#generation)
+
+~~~python
+GenerationProviderJob
+~~~
+
+**Miembros públicos**
+
+- `requester: str`
+- `request_path: str`
+- `submit: GenerationSubmitBinding`
+- `history: GenerationJobHistory`
+
+**Usado por** [save_generation_provider_checkpoint](generation.md#save_generation_provider_checkpoint)
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2405)
+
+## GenerationProviderJobStateResult
+
+[EN](../../../../en/sdk/reference/python/generation.md#generationproviderjobstateresult) · [JA](../../../../ja/sdk/reference/python/generation.md#generationproviderjobstateresult) · [ZH](../../../../zh/sdk/reference/python/generation.md#generationproviderjobstateresult)
+
+**Cuándo usarla**　Confirma avances o el estado terminal en un servicio de generación.
+
+**Qué se obtiene**　Obtén la actualización confirmada para consultas posteriores.
+
+**Área de OSTF**　[Generación](../../../../../OVERVIEW.es.md#generation)
+
+~~~python
+GenerationProviderJobStateResult
+~~~
+
+**Miembros públicos**
+
+- `state: str`
+- `revision: str | None`
+- `reconciled: bool`
+- `job_state: ByteSequence | None`
+
+**Usado por** [commit_generation_provider_job_state](generation.md#commit_generation_provider_job_state)
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2747)
+
+## GenerationProviderSubmitResult
+
+[EN](../../../../en/sdk/reference/python/generation.md#generationprovidersubmitresult) · [JA](../../../../ja/sdk/reference/python/generation.md#generationprovidersubmitresult) · [ZH](../../../../zh/sdk/reference/python/generation.md#generationprovidersubmitresult)
+
+**Cuándo usarla**　Registra una solicitud aceptada por el servicio de generación.
+
+**Qué se obtiene**　Obtén el resultado de recepción confirmado para consultar después el trabajo.
+
+**Área de OSTF**　[Generación](../../../../../OVERVIEW.es.md#generation)
+
+~~~python
+GenerationProviderSubmitResult
+~~~
+
+**Miembros públicos**
+
+- `state: str`
+- `revision: str | None`
+- `reconciled: bool`
+- `response: ByteSequence | None`
+
+**Usado por** [commit_generation_provider_submit](generation.md#commit_generation_provider_submit) · [respond_generation_provider_job](generation.md#respond_generation_provider_job)
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2529)
+
+## GenerationStatusReply
+
+[EN](../../../../en/sdk/reference/python/generation.md#generationstatusreply) · [JA](../../../../ja/sdk/reference/python/generation.md#generationstatusreply) · [ZH](../../../../zh/sdk/reference/python/generation.md#generationstatusreply)
+
+**Cuándo usarla**　Responde a una consulta de estado o cancelación de un trabajo de generación.
+
+**Qué se obtiene**　El servicio emite una respuesta. El cliente puede consultar el estado comunicado o la decisión sobre la cancelación.
+
+**Área de OSTF**　[Generación](../../../../../OVERVIEW.es.md#generation)
+
+~~~python
+GenerationStatusReply
+~~~
+
+**Miembros públicos**
+
+- `original_request: ByteSequence`
+- `reply_binding: str`
+- `status: str`
+- `current: GenerationJobSnapshot`
+- `received: GenerationJobSnapshot`
+
+**Usado por** [inspect_generation_status_reply](generation.md#inspect_generation_status_reply)
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2195)
+
+## GenerationSubmission
+
+[EN](../../../../en/sdk/reference/python/generation.md#generationsubmission) · [JA](../../../../ja/sdk/reference/python/generation.md#generationsubmission) · [ZH](../../../../zh/sdk/reference/python/generation.md#generationsubmission)
+
+**Cuándo usarla**　Comprueba qué materiales referencia una solicitud de generación enviada.
+
+**Qué se obtiene**　Rastrea las identidades del envío y de la solicitud para detectar confusiones entre solicitudes.
+
+**Área de OSTF**　[Generación](../../../../../OVERVIEW.es.md#generation)
+
+~~~python
+GenerationSubmission
+~~~
+
+**Miembros públicos**
+
+- `original: ByteSequence`
+- `disposition: str`
+- `job: GenerationJobSnapshot | None`
+
+**Usado por** [inspect_generation_submission](generation.md#inspect_generation_submission)
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L1436)
+
+## GenerationSubmissionDecision
+
+[EN](../../../../en/sdk/reference/python/generation.md#generationsubmissiondecision) · [JA](../../../../ja/sdk/reference/python/generation.md#generationsubmissiondecision) · [ZH](../../../../zh/sdk/reference/python/generation.md#generationsubmissiondecision)
+
+**Cuándo usarla**　Gestiona una solicitud de generación reenviada.
+
+**Qué se obtiene**　Usa el historial de recepción y la decisión registrada para relacionar el envío con uno anterior.
+
+**Área de OSTF**　[Generación](../../../../../OVERVIEW.es.md#generation)
+
+~~~python
+GenerationSubmissionDecision
+~~~
+
+**Miembros públicos**
+
+- `disposition: str`
+- `job_id: str | None`
+- `code: str | None`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L1460)
+
+## GenerationSubmissionLedger
+
+[EN](../../../../en/sdk/reference/python/generation.md#generationsubmissionledger) · [JA](../../../../ja/sdk/reference/python/generation.md#generationsubmissionledger) · [ZH](../../../../zh/sdk/reference/python/generation.md#generationsubmissionledger)
+
+**Cuándo usarla**　Gestiona una solicitud de generación reenviada.
+
+**Qué se obtiene**　Usa el historial de recepción y la decisión registrada para relacionar el envío con uno anterior.
+
+**Área de OSTF**　[Generación](../../../../../OVERVIEW.es.md#generation)
+
+Ladrador local para las presentaciones autorizadas aprobadas en un solo espacio de nombre de servicio.
+
+~~~python
+GenerationSubmissionLedger
+~~~
+
+**Miembros públicos**
+
+- `__init__(self, service_namespace: str) -> None`
+- `service_namespace: str (property)`
+- `register(self, requester: str, submit: GenerationSubmitBinding, new_job_id: str) -> GenerationSubmissionDecision` — Registrar las solicitudes de producción de clientes certificados y determinar si recibe repetidamente o un nuevo empleo. Registrar una presentación aprobada para una identidad autenticada por el anfitrión.
+- `expire(self, job_id: str) -> None` — Se trata de un trabajo producido como terminado.
+- `mark_state_lost(self) -> None` — Se registra en el registro de recepción la pérdida del estado de conservación del trabajo.
+- `active_job_ids(self) -> tuple[str, ...]` — En la lista de recibos se incluyen los ID de trabajo actuales.
+- `verify_advances_from(self, previous: 'GenerationSubmissionLedger') -> None` — Verificar si los cambios de la antigua contabilidad a la actual contabilidad se unen con el historial.
+- `verify_retained_job(self, requester: str, submit: GenerationSubmitBinding, job_id: str) -> None` — Asegúrese de que el trabajo guardado se vincula correctamente con el cliente y el contenido presentado.
+- `checkpoint(self, max_bytes: int) -> ByteSequence` — Retire el registro actual como punto de verificación y conservarlo para reapertura.
+- `@classmethod restore(cls, service_namespace: str, source: bytes | bytearray, max_bytes: int) -> 'GenerationSubmissionLedger'` — Lea los puntos de verificación almacenados en el espacio de nombre especificado y vuelve a rastrear.
+
+**Usado por** [save_generation_provider_checkpoint](generation.md#save_generation_provider_checkpoint)
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L1466) · [Contrato de la operación](../../API_REFERENCE.md#generation-exchange-11-project-artifacts)
+
+## GenerationSubmitBinding
+
+[EN](../../../../en/sdk/reference/python/generation.md#generationsubmitbinding) · [JA](../../../../ja/sdk/reference/python/generation.md#generationsubmitbinding) · [ZH](../../../../zh/sdk/reference/python/generation.md#generationsubmitbinding)
+
+**Cuándo usarla**　Comprueba qué materiales referencia una solicitud de generación enviada.
+
+**Qué se obtiene**　Rastrea las identidades del envío y de la solicitud para detectar confusiones entre solicitudes.
+
+**Área de OSTF**　[Generación](../../../../../OVERVIEW.es.md#generation)
+
+~~~python
+GenerationSubmitBinding
+~~~
+
+**Miembros públicos**
+
+- `original: ByteSequence`
+- `request_bytes: ByteSequence`
+- `request_identity: ArtifactIdentity`
+- `project: GenerationProjectArtifactInspection`
+- `base_context: OstfpInspection`
+- `active_context_status: str`
+- `scope_anchors: tuple[GenerationScopeAnchor, ...]`
+- `resource_bindings: tuple[GenerationResourceBinding, ...]`
+
+**Usado por** [commit_generation_provider_submit](generation.md#commit_generation_provider_submit) · [correlate_generation_offer](generation.md#correlate_generation_offer) · [inspect_generation_cancellation_reply](generation.md#inspect_generation_cancellation_reply) · [inspect_generation_candidate_binding](generation.md#inspect_generation_candidate_binding) · [inspect_generation_client_job](generation.md#inspect_generation_client_job)
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L95)
+
+## initialize_draft_adoption
+
+[EN](../../../../en/sdk/reference/python/generation.md#initialize_draft_adoption) · [JA](../../../../ja/sdk/reference/python/generation.md#initialize_draft_adoption) · [ZH](../../../../zh/sdk/reference/python/generation.md#initialize_draft_adoption)
+
+**Cuándo usarla**　Sigue la adopción de un candidato generado desde el estado inicial.
+
+**Qué se obtiene**　Crea un punto de control de adopción y lee después el estado guardado.
+
+**Área de OSTF**　[Generación](../../../../../OVERVIEW.es.md#generation)
+
+~~~python
+initialize_draft_adoption(storage: EfficientCheckpointStorage, namespace: str, project: bytes | bytearray, limits: OstfpLimits, max_bytes: int)
+~~~
+
+**Llamada** `initialize_draft_adoption(storage, namespace, project, limits, max_bytes)`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_native_adoption.py#L59) · [Contrato de la operación](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L1187)
+
+## inspect_candidate_generation_input
+
+[EN](../../../../en/sdk/reference/python/generation.md#inspect_candidate_generation_input) · [JA](../../../../ja/sdk/reference/python/generation.md#inspect_candidate_generation_input) · [ZH](../../../../zh/sdk/reference/python/generation.md#inspect_candidate_generation_input)
+
+**Cuándo usarla**　Comprueba los documentos de entrada y la canción antes de enviar un trabajo de generación.
+
+**Qué se obtiene**　Examina el Context de la versión indicada o el vínculo de entrada para identificar la canción referenciada.
+
+**Área de OSTF**　[Generación](../../../../../OVERVIEW.es.md#generation)
+
+Inspeccione el contexto de la generación del candidato activo y pin el paquete exacto examinado.
+
+~~~python
+inspect_candidate_generation_input(source: bytes | bytearray, limits: OstfpLimits, context_id: str, expected_archive: ArtifactIdentity | None=None) -> CandidateGenerationInput
+~~~
+
+**Llamada** `inspect_candidate_generation_input(source, limits, context_id, expected_archive)`
+
+**Devuelve** `CandidateGenerationInput`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_native_generation.py#L42) · [Contrato de la operación](../../API_REFERENCE.md#inspect-an-active-generation-input)
+
+## inspect_draft_candidate_render_dependencies
+
+[EN](../../../../en/sdk/reference/python/generation.md#inspect_draft_candidate_render_dependencies) · [JA](../../../../ja/sdk/reference/python/generation.md#inspect_draft_candidate_render_dependencies) · [ZH](../../../../zh/sdk/reference/python/generation.md#inspect_draft_candidate_render_dependencies)
+
+**Cuándo usarla**　Comprueba de qué recursos y documentos depende un render candidato.
+
+**Qué se obtiene**　Enumera las dependencias referenciadas para elegir qué aportar a la verificación.
+
+**Área de OSTF**　[Generación](../../../../../OVERVIEW.es.md#generation) · [Producción](../../../../../OVERVIEW.es.md#production)
+
+Inspector salvó dependencias de Render de un resultado propuesto sin empaquetar a un candidato.
+
+~~~python
+inspect_draft_candidate_render_dependencies(source: bytes | bytearray, limits: OstfpLimits, proposed_score: bytes | bytearray) -> DraftCandidateRenderDependencies
+~~~
+
+**Llamada** `inspect_draft_candidate_render_dependencies(source, limits, proposed_score)`
+
+**Devuelve** `DraftCandidateRenderDependencies`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_native_generation.py#L397) · [Contrato de la operación](../../API_REFERENCE.md#draft-ostfp-to-54)
+
+## inspect_edition_generation_context
+
+[EN](../../../../en/sdk/reference/python/generation.md#inspect_edition_generation_context) · [JA](../../../../ja/sdk/reference/python/generation.md#inspect_edition_generation_context) · [ZH](../../../../zh/sdk/reference/python/generation.md#inspect_edition_generation_context)
+
+**Cuándo usarla**　Comprueba los documentos de entrada y la canción antes de enviar un trabajo de generación.
+
+**Qué se obtiene**　Examina el Context de la versión indicada o el vínculo de entrada para identificar la canción referenciada.
+
+**Área de OSTF**　[Generación](../../../../../OVERVIEW.es.md#generation)
+
+Véase el snapshot musical sin historia exacto declarado por un documento de generación de edición completa.
+
+~~~python
+inspect_edition_generation_context(project: OstfpInspection, snapshot_limits: OstfpLimits) -> BaselineActiveGenerationContextValidation
+~~~
+
+**Llamada** `inspect_edition_generation_context(project, snapshot_limits)`
+
+**Devuelve** `BaselineActiveGenerationContextValidation`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L506) · [Contrato de la operación](../../API_REFERENCE.md#inspect-the-active-generation-snapshot)
+
+## inspect_generation_cancellation_reply
+
+[EN](../../../../en/sdk/reference/python/generation.md#inspect_generation_cancellation_reply) · [JA](../../../../ja/sdk/reference/python/generation.md#inspect_generation_cancellation_reply) · [ZH](../../../../zh/sdk/reference/python/generation.md#inspect_generation_cancellation_reply)
+
+**Cuándo usarla**　Responde a una consulta de estado o cancelación de un trabajo de generación.
+
+**Qué se obtiene**　El servicio emite una respuesta. El cliente puede consultar el estado comunicado o la decisión sobre la cancelación.
+
+**Área de OSTF**　[Generación](../../../../../OVERVIEW.es.md#generation)
+
+Correlación de un reconocimiento de cancelación sin proyectar un resultado final.
+
+~~~python
+inspect_generation_cancellation_reply(cancel_request: bytes | bytearray, reply: bytes | bytearray, max_message_bytes: int, submit: GenerationSubmitBinding, previous: GenerationJobSnapshot) -> GenerationCancellationReply
+~~~
+
+**Llamada** `inspect_generation_cancellation_reply(cancel_request, reply, max_message_bytes, submit, previous)`
+
+**Devuelve** `GenerationCancellationReply`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2161) · [Contrato de la operación](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_generation_exchange.py#L129)
+
+## inspect_generation_candidate_binding
+
+[EN](../../../../en/sdk/reference/python/generation.md#inspect_generation_candidate_binding) · [JA](../../../../ja/sdk/reference/python/generation.md#inspect_generation_candidate_binding) · [ZH](../../../../zh/sdk/reference/python/generation.md#inspect_generation_candidate_binding)
+
+**Cuándo usarla**　Comprueba que un arreglo candidato procede del trabajo esperado.
+
+**Qué se obtiene**　Compara la identidad del candidato con la solicitud y el trabajo originales.
+
+**Área de OSTF**　[Generación](../../../../../OVERVIEW.es.md#generation)
+
+Correlación de una notificación de candidato y resolución de sus recursos de contexto almacenados.
+
+~~~python
+inspect_generation_candidate_binding(message: bytes | bytearray, max_message_bytes: int, submit: GenerationSubmitBinding, expected_job_id: str, project_source: bytes | bytearray, limits: OstfpLimits) -> GenerationCandidateBinding
+~~~
+
+**Llamada** `inspect_generation_candidate_binding(message, max_message_bytes, submit, expected_job_id, project_source, limits)`
+
+**Devuelve** `GenerationCandidateBinding`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L1306) · [Contrato de la operación](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_generation_exchange.py#L46)
+
+## inspect_generation_capabilities
+
+[EN](../../../../en/sdk/reference/python/generation.md#inspect_generation_capabilities) · [JA](../../../../ja/sdk/reference/python/generation.md#inspect_generation_capabilities) · [ZH](../../../../zh/sdk/reference/python/generation.md#inspect_generation_capabilities)
+
+**Cuándo usarla**　Elige un servicio al que enviar la solicitud de generación.
+
+**Qué se obtiene**　Lee las funciones y condiciones declaradas por el proveedor.
+
+**Área de OSTF**　[Generación](../../../../../OVERVIEW.es.md#generation)
+
+Leer un intercambio explícito de descubrimiento y conservar su solicitud y respuesta exacta.
+
+~~~python
+inspect_generation_capabilities(request: bytes | bytearray, reply: bytes | bytearray, max_message_bytes: int) -> GenerationCapabilities
+~~~
+
+**Llamada** `inspect_generation_capabilities(request, reply, max_message_bytes)`
+
+**Devuelve** `GenerationCapabilities`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L1675) · [Contrato de la operación](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_generation_exchange.py#L41)
+
+## inspect_generation_client_job
+
+[EN](../../../../en/sdk/reference/python/generation.md#inspect_generation_client_job) · [JA](../../../../ja/sdk/reference/python/generation.md#inspect_generation_client_job) · [ZH](../../../../zh/sdk/reference/python/generation.md#inspect_generation_client_job)
+
+**Cuándo usarla**　Sigue un trabajo de generación desde un cliente o servicio.
+
+**Qué se obtiene**　Conserva la asociación entre solicitudes y trabajos al procesar estados y respuestas.
+
+**Área de OSTF**　[Generación](../../../../../OVERVIEW.es.md#generation)
+
+Reconcilia las pruebas de trabajo suministradas localmente sin utilizar los diagnósticos como transiciones estatales.
+
+~~~python
+inspect_generation_client_job(submit: GenerationSubmitBinding, snapshots: tuple[GenerationJobSnapshot, ...], publications: tuple[GenerationCandidateBinding, ...], diagnostic_messages: tuple[bytes | bytearray, ...], max_diagnostic_bytes: int) -> GenerationClientJob
+~~~
+
+**Llamada** `inspect_generation_client_job(submit, snapshots, publications, diagnostic_messages, max_diagnostic_bytes)`
+
+**Devuelve** `GenerationClientJob`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2390) · [Contrato de la operación](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_generation_exchange.py#L54)
+
+## inspect_generation_diagnostic
+
+[EN](../../../../en/sdk/reference/python/generation.md#inspect_generation_diagnostic) · [JA](../../../../ja/sdk/reference/python/generation.md#inspect_generation_diagnostic) · [ZH](../../../../zh/sdk/reference/python/generation.md#inspect_generation_diagnostic)
+
+**Cuándo usarla**　Muestra al usuario un fallo de generación o un problema del candidato.
+
+**Qué se obtiene**　Lee los diagnósticos de la notificación o del candidato y muéstralos junto al trabajo o candidato correspondiente.
+
+**Área de OSTF**　[Generación](../../../../../OVERVIEW.es.md#generation)
+
+Lea un diagnóstico de cable y vincula cada identidad que el remitente realmente proporciona.
+
+~~~python
+inspect_generation_diagnostic(message: bytes | bytearray, max_message_bytes: int, submit: GenerationSubmitBinding, expected_job_id: str | None=None, expected_reply_to: str | None=None) -> GenerationDiagnosticNotice
+~~~
+
+**Llamada** `inspect_generation_diagnostic(message, max_message_bytes, submit, expected_job_id, expected_reply_to)`
+
+**Devuelve** `GenerationDiagnosticNotice`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2342) · [Contrato de la operación](../../API_REFERENCE.md#generation-exchange-11-project-artifacts)
+
+## inspect_generation_job_history
+
+[EN](../../../../en/sdk/reference/python/generation.md#inspect_generation_job_history) · [JA](../../../../ja/sdk/reference/python/generation.md#inspect_generation_job_history) · [ZH](../../../../zh/sdk/reference/python/generation.md#inspect_generation_job_history)
+
+**Cuándo usarla**　Rastrea los cambios de estado de un trabajo de generación.
+
+**Qué se obtiene**　Lee las transiciones registradas, las actualizaciones intermedias y el resultado final.
+
+**Área de OSTF**　[Generación](../../../../../OVERVIEW.es.md#generation)
+
+Validar la historia disponible sin sintetizar secuencias desaparecidas.
+
+~~~python
+inspect_generation_job_history(submit: GenerationSubmitBinding, snapshots: tuple[GenerationJobSnapshot, ...], publications: tuple[GenerationCandidateBinding, ...]=()) -> GenerationJobHistory
+~~~
+
+**Llamada** `inspect_generation_job_history(submit, snapshots, publications)`
+
+**Devuelve** `GenerationJobHistory`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2273) · [Contrato de la operación](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_generation_exchange.py#L140)
+
+## inspect_generation_job_state
+
+[EN](../../../../en/sdk/reference/python/generation.md#inspect_generation_job_state) · [JA](../../../../ja/sdk/reference/python/generation.md#inspect_generation_job_state) · [ZH](../../../../zh/sdk/reference/python/generation.md#inspect_generation_job_state)
+
+**Cuándo usarla**　Muestra el progreso de un trabajo de generación prolongado.
+
+**Qué se obtiene**　Lee el estado, el progreso y las novedades del trabajo.
+
+**Área de OSTF**　[Generación](../../../../../OVERVIEW.es.md#generation)
+
+Mantenga el estado de trabajo más alto y distingue entre la entrega de acero y la reproducción.
+
+~~~python
+inspect_generation_job_state(message: bytes | bytearray, max_message_bytes: int, submit: GenerationSubmitBinding, previous: GenerationJobSnapshot) -> GenerationJobUpdate
+~~~
+
+**Llamada** `inspect_generation_job_state(message, max_message_bytes, submit, previous)`
+
+**Devuelve** `GenerationJobUpdate`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2102) · [Contrato de la operación](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_generation_exchange.py#L52)
+
+## inspect_generation_project_artifact
+
+[EN](../../../../en/sdk/reference/python/generation.md#inspect_generation_project_artifact) · [JA](../../../../ja/sdk/reference/python/generation.md#inspect_generation_project_artifact) · [ZH](../../../../zh/sdk/reference/python/generation.md#inspect_generation_project_artifact)
+
+**Cuándo usarla**　Examina los materiales de proyecto referenciados en un intercambio de generación.
+
+**Qué se obtiene**　Examina los materiales aportados para cotejarlos con las referencias del candidato o la solicitud.
+
+**Área de OSTF**　[Generación](../../../../../OVERVIEW.es.md#generation)
+
+Inspeccione el descriptor de ProjectArtifact desde la presentación o la publicación del candidato.
+
+~~~python
+inspect_generation_project_artifact(descriptor: object, source: bytes | bytearray, limits: OstfpLimits) -> GenerationProjectArtifactInspection
+~~~
+
+**Llamada** `inspect_generation_project_artifact(descriptor, source, limits)`
+
+**Devuelve** `GenerationProjectArtifactInspection`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L44) · [Contrato de la operación](../../API_REFERENCE.md#generation-exchange-11-project-artifacts)
+
+## inspect_generation_status_reply
+
+[EN](../../../../en/sdk/reference/python/generation.md#inspect_generation_status_reply) · [JA](../../../../ja/sdk/reference/python/generation.md#inspect_generation_status_reply) · [ZH](../../../../zh/sdk/reference/python/generation.md#inspect_generation_status_reply)
+
+**Cuándo usarla**　Responde a una consulta de estado o cancelación de un trabajo de generación.
+
+**Qué se obtiene**　El servicio emite una respuesta. El cliente puede consultar el estado comunicado o la decisión sobre la cancelación.
+
+**Área de OSTF**　[Generación](../../../../../OVERVIEW.es.md#generation)
+
+Correlación de una respuesta de encuesta a su solicitud real y el rescatado completo.
+
+~~~python
+inspect_generation_status_reply(status_request: bytes | bytearray, reply: bytes | bytearray, max_message_bytes: int, submit: GenerationSubmitBinding, previous: GenerationJobSnapshot) -> GenerationStatusReply
+~~~
+
+**Llamada** `inspect_generation_status_reply(status_request, reply, max_message_bytes, submit, previous)`
+
+**Devuelve** `GenerationStatusReply`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2203) · [Contrato de la operación](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_generation_exchange.py#L116)
+
+## inspect_generation_submission
+
+[EN](../../../../en/sdk/reference/python/generation.md#inspect_generation_submission) · [JA](../../../../ja/sdk/reference/python/generation.md#inspect_generation_submission) · [ZH](../../../../zh/sdk/reference/python/generation.md#inspect_generation_submission)
+
+**Cuándo usarla**　Comprueba qué materiales referencia una solicitud de generación enviada.
+
+**Qué se obtiene**　Rastrea las identidades del envío y de la solicitud para detectar confusiones entre solicitudes.
+
+**Área de OSTF**　[Generación](../../../../../OVERVIEW.es.md#generation)
+
+Correlación de la presentación aceptada, rejuvenecida o rechazada a la presentación exacta.
+
+~~~python
+inspect_generation_submission(message: bytes | bytearray, max_message_bytes: int, submit: GenerationSubmitBinding) -> GenerationSubmission
+~~~
+
+**Llamada** `inspect_generation_submission(message, max_message_bytes, submit)`
+
+**Devuelve** `GenerationSubmission`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2069) · [Contrato de la operación](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_generation_exchange.py#L35)
+
+## inspect_generation_submit_binding
+
+[EN](../../../../en/sdk/reference/python/generation.md#inspect_generation_submit_binding) · [JA](../../../../ja/sdk/reference/python/generation.md#inspect_generation_submit_binding) · [ZH](../../../../zh/sdk/reference/python/generation.md#inspect_generation_submit_binding)
+
+**Cuándo usarla**　Comprueba qué materiales referencia una solicitud de generación enviada.
+
+**Qué se obtiene**　Rastrea las identidades del envío y de la solicitud para detectar confusiones entre solicitudes.
+
+**Área de OSTF**　[Generación](../../../../../OVERVIEW.es.md#generation)
+
+Véase los bajos de envío congelados y el proyecto de solicitud obtenido independientemente.
+
+~~~python
+inspect_generation_submit_binding(message: bytes | bytearray, max_message_bytes: int, max_request_bytes: int, project_source: bytes | bytearray, limits: OstfpLimits, request_path: str) -> GenerationSubmitBinding
+~~~
+
+**Llamada** `inspect_generation_submit_binding(message, max_message_bytes, max_request_bytes, project_source, limits, request_path)`
+
+**Devuelve** `GenerationSubmitBinding`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L106) · [Contrato de la operación](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_generation_exchange.py#L29)
+
+## MusicalSnapshotProjection
+
+[EN](../../../../en/sdk/reference/python/generation.md#musicalsnapshotprojection) · [JA](../../../../ja/sdk/reference/python/generation.md#musicalsnapshotprojection) · [ZH](../../../../zh/sdk/reference/python/generation.md#musicalsnapshotprojection)
+
+**Cuándo usarla**　Envía a una IA el estado musical de la producción actual.
+
+**Qué se obtiene**　Obtén una instantánea basada en la partitura, la expresión activa y el DSP. Para transferir todo el proyecto, usa el inventario completo.
+
+**Área de OSTF**　[Generación](../../../../../OVERVIEW.es.md#generation) · [OSTFP](../../../../../OVERVIEW.es.md#project)
+
+~~~python
+MusicalSnapshotProjection
+~~~
+
+**Miembros públicos**
+
+- `original: ByteSequence`
+- `snapshot: OstfpInspection`
+- `omitted_member_paths: tuple[str, ...]`
+
+**Usado por** [project_ostfp_musical_snapshot](generation.md#project_ostfp_musical_snapshot)
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_musical_snapshot.py#L11)
+
+## project_ostfp_musical_snapshot
+
+[EN](../../../../en/sdk/reference/python/generation.md#project_ostfp_musical_snapshot) · [JA](../../../../ja/sdk/reference/python/generation.md#project_ostfp_musical_snapshot) · [ZH](../../../../zh/sdk/reference/python/generation.md#project_ostfp_musical_snapshot)
+
+**Cuándo usarla**　Envía a una IA el estado musical de la producción actual.
+
+**Qué se obtiene**　Obtén una instantánea basada en la partitura, la expresión activa y el DSP. Para transferir todo el proyecto, usa el inventario completo.
+
+**Área de OSTF**　[Generación](../../../../../OVERVIEW.es.md#generation) · [OSTFP](../../../../../OVERVIEW.es.md#project)
+
+Mantener el puntuación y apoyar a los propietarios musicales activos, incluidos los activos también utilizados por la historia.
+
+~~~python
+project_ostfp_musical_snapshot(source: bytes | bytearray, limits: OstfpLimits) -> MusicalSnapshotProjection
+~~~
+
+**Llamada** `project_ostfp_musical_snapshot(source, limits)`
+
+**Devuelve** `MusicalSnapshotProjection`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_musical_snapshot.py#L30) · [Contrato de la operación](../../API_REFERENCE.md#efficient-exchange-request-inspection) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L3481)
+
+## read_draft_adoption
+
+[EN](../../../../en/sdk/reference/python/generation.md#read_draft_adoption) · [JA](../../../../ja/sdk/reference/python/generation.md#read_draft_adoption) · [ZH](../../../../zh/sdk/reference/python/generation.md#read_draft_adoption)
+
+**Cuándo usarla**　Sigue la adopción de un candidato generado desde el estado inicial.
+
+**Qué se obtiene**　Crea un punto de control de adopción y lee después el estado guardado.
+
+**Área de OSTF**　[Generación](../../../../../OVERVIEW.es.md#generation)
+
+~~~python
+read_draft_adoption(storage: EfficientCheckpointStorage, namespace: str, max_bytes: int) -> DraftAdoptionCheckpoint | None
+~~~
+
+**Llamada** `read_draft_adoption(storage, namespace, max_bytes)`
+
+**Devuelve** `DraftAdoptionCheckpoint | None`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_native_adoption.py#L32) · [Contrato de la operación](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Ejemplo de uso](../../../../../../examples/sdk/draft_adoption_replay.py#L28)
+
+## respond_generation_provider_job
+
+[EN](../../../../en/sdk/reference/python/generation.md#respond_generation_provider_job) · [JA](../../../../ja/sdk/reference/python/generation.md#respond_generation_provider_job) · [ZH](../../../../zh/sdk/reference/python/generation.md#respond_generation_provider_job)
+
+**Cuándo usarla**　Responde a una consulta de estado o cancelación de un trabajo de generación.
+
+**Qué se obtiene**　El servicio emite una respuesta. El cliente puede consultar el estado comunicado o la decisión sobre la cancelación.
+
+**Área de OSTF**　[Generación](../../../../../OVERVIEW.es.md#generation)
+
+Responde a una solicitud de control de trabajo utilizando el alcance de la solicitud del anfitrión autenticado.
+
+~~~python
+respond_generation_provider_job(storage: EfficientCheckpointStorage, storage_key: str, expected_revision: str, service_namespace: str, requester: str, message: bytes | bytearray, response_message_id: str, allow_cancel: bool, max_bytes: int, max_message_bytes: int, limits: OstfpLimits) -> GenerationProviderSubmitResult
+~~~
+
+**Llamada** `respond_generation_provider_job(storage, storage_key, expected_revision, service_namespace, requester, message, response_message_id, allow_cancel, max_bytes, max_message_bytes, limits)`
+
+**Devuelve** `GenerationProviderSubmitResult`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2664) · [Contrato de la operación](../../API_REFERENCE.md#generation-exchange-11-project-artifacts)
+
+## restore_generation_provider_checkpoint
+
+[EN](../../../../en/sdk/reference/python/generation.md#restore_generation_provider_checkpoint) · [JA](../../../../ja/sdk/reference/python/generation.md#restore_generation_provider_checkpoint) · [ZH](../../../../zh/sdk/reference/python/generation.md#restore_generation_provider_checkpoint)
+
+**Cuándo usarla**　Reanuda un servicio de generación tras una interrupción.
+
+**Qué se obtiene**　Guarda un punto de control y restaura los registros del servicio al reiniciar.
+
+**Área de OSTF**　[Generación](../../../../../OVERVIEW.es.md#generation)
+
+Restablecer y recoger mensajes y archivos originales en un punto de verificación del proveedor conjunto.
+
+~~~python
+restore_generation_provider_checkpoint(service_namespace: str, source: bytes | bytearray, max_bytes: int, max_message_bytes: int, limits: OstfpLimits) -> GenerationProviderCheckpoint
+~~~
+
+**Llamada** `restore_generation_provider_checkpoint(service_namespace, source, max_bytes, max_message_bytes, limits)`
+
+**Devuelve** `GenerationProviderCheckpoint`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2424) · [Contrato de la operación](../../API_REFERENCE.md#generation-exchange-11-project-artifacts)
+
+## save_generation_provider_checkpoint
+
+[EN](../../../../en/sdk/reference/python/generation.md#save_generation_provider_checkpoint) · [JA](../../../../ja/sdk/reference/python/generation.md#save_generation_provider_checkpoint) · [ZH](../../../../zh/sdk/reference/python/generation.md#save_generation_provider_checkpoint)
+
+**Cuándo usarla**　Reanuda un servicio de generación tras una interrupción.
+
+**Qué se obtiene**　Guarda un punto de control y restaura los registros del servicio al reiniciar.
+
+**Área de OSTF**　[Generación](../../../../../OVERVIEW.es.md#generation)
+
+Validar y publicar de forma atómica un punto de verificación completo del proveedor.
+
+~~~python
+save_generation_provider_checkpoint(storage: EfficientCheckpointStorage, storage_key: str, expected_revision: str | None, ledger: GenerationSubmissionLedger, jobs: tuple[GenerationProviderJob, ...], max_bytes: int, max_message_bytes: int, limits: OstfpLimits) -> EfficientCheckpointWrite
+~~~
+
+**Llamada** `save_generation_provider_checkpoint(storage, storage_key, expected_revision, ledger, jobs, max_bytes, max_message_bytes, limits)`
+
+**Devuelve** `EfficientCheckpointWrite`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2472) · [Contrato de la operación](../../API_REFERENCE.md#generation-exchange-11-project-artifacts)
+
+## validate_baseline_active_generation_context
+
+[EN](../../../../en/sdk/reference/python/generation.md#validate_baseline_active_generation_context) · [JA](../../../../ja/sdk/reference/python/generation.md#validate_baseline_active_generation_context) · [ZH](../../../../zh/sdk/reference/python/generation.md#validate_baseline_active_generation_context)
+
+**Cuándo usarla**　Comprueba que el Context de generación guardado sigue correspondiendo a la canción.
+
+**Qué se obtiene**　Consulta el resultado de la comprobación del Context activo y la ubicación de los problemas.
+
+**Área de OSTF**　[Generación](../../../../../OVERVIEW.es.md#generation) · [OSTFP](../../../../../OVERVIEW.es.md#project)
+
+Validar el contexto activo seleccionado sin requerir una solicitud de intercambio.
+
+~~~python
+validate_baseline_active_generation_context(source: bytes | bytearray, limits: OstfpLimits, snapshot_limits: OstfpLimits) -> BaselineActiveGenerationContextValidation
+~~~
+
+**Llamada** `validate_baseline_active_generation_context(source, limits, snapshot_limits)`
+
+**Devuelve** `BaselineActiveGenerationContextValidation`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L493) · [Contrato de la operación](../../API_REFERENCE.md#draft-ostfp-to-54) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L890)
+
+## validate_generation_candidate
+
+[EN](../../../../en/sdk/reference/python/generation.md#validate_generation_candidate) · [JA](../../../../ja/sdk/reference/python/generation.md#validate_generation_candidate) · [ZH](../../../../zh/sdk/reference/python/generation.md#validate_generation_candidate)
+
+**Cuándo usarla**　Comparte un arreglo generado por IA como candidato para compararlo o adoptarlo.
+
+**Qué se obtiene**　Crea o examina el documento candidato y sus materiales asociados. El programa que llama aporta las notas o el audio generados.
+
+**Área de OSTF**　[Generación](../../../../../OVERVIEW.es.md#generation)
+
+Reportar los diagnósticos locales mientras se mantiene el candidato y sus pruebas originales.
+
+~~~python
+validate_generation_candidate(binding: GenerationCandidateBinding) -> tuple[GenerationCandidateDiagnostic, ...]
+~~~
+
+**Llamada** `validate_generation_candidate(binding)`
+
+**Devuelve** `tuple[GenerationCandidateDiagnostic, ...]`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L1372) · [Contrato de la operación](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_generation_exchange.py#L50)
+
+## verify_draft_candidate_render_replacement
+
+[EN](../../../../en/sdk/reference/python/generation.md#verify_draft_candidate_render_replacement) · [JA](../../../../ja/sdk/reference/python/generation.md#verify_draft_candidate_render_replacement) · [ZH](../../../../zh/sdk/reference/python/generation.md#verify_draft_candidate_render_replacement)
+
+**Cuándo usarla**　Revisa el impacto de sustituir un render antes de aceptar la propuesta.
+
+**Qué se obtiene**　Coteja las dependencias compatibles y las diferencias del paquete, incluido el audio guardado que se inspecciona.
+
+**Área de OSTF**　[Generación](../../../../../OVERVIEW.es.md#generation) · [Producción](../../../../../OVERVIEW.es.md#production)
+
+Verifique los vínculos de reemplazo suministrados independientemente sin admitir a un candidato nota-solo.
+
+~~~python
+verify_draft_candidate_render_replacement(source: bytes | bytearray, source_limits: OstfpLimits, candidate: bytes | bytearray, candidate_limits: OstfpLimits, proposed_score: bytes | bytearray, previous_render_id: str, replacement_render_id: str) -> DraftCandidateRenderReplacementVerification
+~~~
+
+**Llamada** `verify_draft_candidate_render_replacement(source, source_limits, candidate, candidate_limits, proposed_score, previous_render_id, replacement_render_id)`
+
+**Devuelve** `DraftCandidateRenderReplacementVerification`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_native_generation.py#L443) · [Contrato de la operación](../../API_REFERENCE.md#draft-ostfp-to-54)
+
+## verify_draft_generation_note_scope
+
+[EN](../../../../en/sdk/reference/python/generation.md#verify_draft_generation_note_scope) · [JA](../../../../ja/sdk/reference/python/generation.md#verify_draft_generation_note_scope) · [ZH](../../../../zh/sdk/reference/python/generation.md#verify_draft_generation_note_scope)
+
+**Cuándo usarla**　Comprueba que un arreglo candidato afecte solo al pasaje permitido.
+
+**Qué se obtiene**　Examina intervalos de notas o diferencias del paquete para decidir si aceptas el candidato.
+
+**Área de OSTF**　[Generación](../../../../../OVERVIEW.es.md#generation)
+
+Verificar las diferencias de puntuación-sólo nota después de la verificación exacta del resultado.
+
+~~~python
+verify_draft_generation_note_scope(base: DraftGenerationArtifacts, output: DraftGenerationArtifacts, limits: OstfpLimits, request: bytes | bytearray, outcome: bytes | bytearray, max_document_bytes: int) -> dict[str, object]
+~~~
+
+**Llamada** `verify_draft_generation_note_scope(base, output, limits, request, outcome, max_document_bytes)`
+
+**Devuelve** `dict[str, object]`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_native_generation.py#L209) · [Contrato de la operación](../../API_REFERENCE.md#generation-exchange-11-project-artifacts)
+
+## verify_draft_generation_outcome
+
+[EN](../../../../en/sdk/reference/python/generation.md#verify_draft_generation_outcome) · [JA](../../../../ja/sdk/reference/python/generation.md#verify_draft_generation_outcome) · [ZH](../../../../zh/sdk/reference/python/generation.md#verify_draft_generation_outcome)
+
+**Cuándo usarla**　Registra qué candidato devolvió una solicitud de generación.
+
+**Qué se obtiene**　Crea un Outcome o verifícalo con la solicitud y los materiales candidatos aportados.
+
+**Área de OSTF**　[Generación](../../../../../OVERVIEW.es.md#generation)
+
+Verificar el resultado recibido sin solicitar o adoptar al candidato.
+
+~~~python
+verify_draft_generation_outcome(base: DraftGenerationArtifacts, output: DraftGenerationArtifacts, limits: OstfpLimits, request: bytes | bytearray, outcome: bytes | bytearray, max_document_bytes: int) -> DraftGenerationOutcomeVerification
+~~~
+
+**Llamada** `verify_draft_generation_outcome(base, output, limits, request, outcome, max_document_bytes)`
+
+**Devuelve** `DraftGenerationOutcomeVerification`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_native_generation.py#L168) · [Contrato de la operación](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L1451)
+
+## verify_draft_generation_package_scope
+
+[EN](../../../../en/sdk/reference/python/generation.md#verify_draft_generation_package_scope) · [JA](../../../../ja/sdk/reference/python/generation.md#verify_draft_generation_package_scope) · [ZH](../../../../zh/sdk/reference/python/generation.md#verify_draft_generation_package_scope)
+
+**Cuándo usarla**　Comprueba que un arreglo candidato afecte solo al pasaje permitido.
+
+**Qué se obtiene**　Examina intervalos de notas o diferencias del paquete para decidir si aceptas el candidato.
+
+**Área de OSTF**　[Generación](../../../../../OVERVIEW.es.md#generation)
+
+Verifique un paquete del delta limitado, incluyendo las actualizaciones exactas de la digestión dependiente.
+
+~~~python
+verify_draft_generation_package_scope(base: DraftGenerationArtifacts, output: DraftGenerationArtifacts, limits: OstfpLimits, request: bytes | bytearray, outcome: bytes | bytearray, max_document_bytes: int) -> dict[str, object]
+~~~
+
+**Llamada** `verify_draft_generation_package_scope(base, output, limits, request, outcome, max_document_bytes)`
+
+**Devuelve** `dict[str, object]`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_native_generation.py#L268) · [Contrato de la operación](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L1474)
+
+## verify_draft_generation_request
+
+[EN](../../../../en/sdk/reference/python/generation.md#verify_draft_generation_request) · [JA](../../../../ja/sdk/reference/python/generation.md#verify_draft_generation_request) · [ZH](../../../../zh/sdk/reference/python/generation.md#verify_draft_generation_request)
+
+**Cuándo usarla**　Solicita generación para una canción y verifica su origen al recibirla.
+
+**Qué se obtiene**　Crea una Request o comprueba su correspondencia con el Context y el ZIP aportados.
+
+**Área de OSTF**　[Generación](../../../../../OVERVIEW.es.md#generation)
+
+Verificar una solicitud de generación externa con el contexto suministrado y ZIP.
+
+~~~python
+verify_draft_generation_request(source: bytes | bytearray, limits: OstfpLimits, context: bytes | bytearray, request: bytes | bytearray, max_document_bytes: int) -> DraftGenerationRequestVerification
+~~~
+
+**Llamada** `verify_draft_generation_request(source, limits, context, request, max_document_bytes)`
+
+**Devuelve** `DraftGenerationRequestVerification`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_native_generation.py#L104) · [Contrato de la operación](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L1176)
+
+## verify_draft_render_replacement_package_scope
+
+[EN](../../../../en/sdk/reference/python/generation.md#verify_draft_render_replacement_package_scope) · [JA](../../../../ja/sdk/reference/python/generation.md#verify_draft_render_replacement_package_scope) · [ZH](../../../../zh/sdk/reference/python/generation.md#verify_draft_render_replacement_package_scope)
+
+**Cuándo usarla**　Revisa el impacto de sustituir un render antes de aceptar la propuesta.
+
+**Qué se obtiene**　Coteja las dependencias compatibles y las diferencias del paquete, incluido el audio guardado que se inspecciona.
+
+**Área de OSTF**　[Generación](../../../../../OVERVIEW.es.md#generation) · [Producción](../../../../../OVERVIEW.es.md#production)
+
+Verifique un único delta del paquete Render de reemplazo y el resultado exacto de la generación vinculada.
+
+~~~python
+verify_draft_render_replacement_package_scope(base: DraftGenerationArtifacts, output: DraftGenerationArtifacts, limits: OstfpLimits, request: bytes | bytearray, outcome: bytes | bytearray, max_document_bytes: int, previous_render_id: str, replacement_render_id: str) -> dict[str, object]
+~~~
+
+**Llamada** `verify_draft_render_replacement_package_scope(base, output, limits, request, outcome, max_document_bytes, previous_render_id, replacement_render_id)`
+
+**Devuelve** `dict[str, object]`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_native_generation.py#L481) · [Contrato de la operación](../../API_REFERENCE.md#draft-ostfp-to-54)
+
+## verify_generation_request_member
+
+[EN](../../../../en/sdk/reference/python/generation.md#verify_generation_request_member) · [JA](../../../../ja/sdk/reference/python/generation.md#verify_generation_request_member) · [ZH](../../../../zh/sdk/reference/python/generation.md#verify_generation_request_member)
+
+**Cuándo usarla**　Compara una solicitud recibida por separado con la guardada en el paquete.
+
+**Qué se obtiene**　Coteja los bytes de Request en la ruta de miembro indicada expresamente.
+
+**Área de OSTF**　[Generación](../../../../../OVERVIEW.es.md#generation)
+
+Corroborate los bajetas de solicitud exactos en un camino de miembro del paquete seleccionado por el llamador.
+
+~~~python
+verify_generation_request_member(artifact: GenerationProjectArtifactInspection, path: str, request_sha256: object, request_byte_length: object) -> ByteSequence
+~~~
+
+**Llamada** `verify_generation_request_member(artifact, path, request_sha256, request_byte_length)`
+
+**Devuelve** `ByteSequence`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L61) · [Contrato de la operación](../../API_REFERENCE.md#generation-exchange-11-project-artifacts)

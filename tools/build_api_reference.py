@@ -8,6 +8,7 @@ import re
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from reader_locales import switcher
 from api_reference_native import cpp, rust
 from api_reference_examples import INTRO
 from api_reference_editorial import API_AREAS, AREAS, IMAGES, METHODS, PURPOSES, TASKS, canonical
@@ -38,6 +39,10 @@ written = set()
 def emit(path, body):
     path = OUT / path
     written.add(path)
+    if path.suffix == ".md":
+        title, content = body.split("\n\n", 1)
+        source = path.relative_to(ROOT)
+        body = title + "\n\n" + switcher(source, source) + "\n\n" + content
     if path.exists() and path.read_text("utf8") == body:
         return
     if "--write" not in sys.argv:

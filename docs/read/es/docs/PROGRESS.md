@@ -1,0 +1,22 @@
+<a id="開発引き継ぎ記録"></a>
+# Registro de desarrollo y verificación
+
+[![English](../../../images/nav/lang-en.svg)](../../en/docs/PROGRESS.md) [![日本語](../../../images/nav/lang-ja.svg)](../../ja/docs/PROGRESS.md) [![Español](../../../images/nav/lang-es.svg)](PROGRESS.md) [![简体中文](../../../images/nav/lang-zh.svg)](../../zh/docs/PROGRESS.md)
+
+Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
+
+| Registros (1 = más antiguo) | Fechas | Primer título de la página |
+|---|---|---|
+| [1201–1263](PROGRESS-013.md) | 2026-11-30 | 2026-11-30 · Documentación de GitHub en cuatro idiomas |
+| [1101–1200](PROGRESS-012.md) | — | MIDI toma informado antes de la transición. |
+| [1001–1100](PROGRESS-011.md) | — | Distinguir la revisión de Render de almacenamiento y la extensión desconocida |
+| [901–1000](PROGRESS-010.md) | — | Con C++ Direction se puede obtener la configuración y el candidato de VocalFreedom. |
+| [801–900](PROGRESS-009.md) | 2026-11-29 | Validator 5.4.0 estándar para ver la referencia de la canción. |
+| [701–800](PROGRESS-008.md) | 2026-11-29 | 2026-11-29 — Rust SDK Expresión, Generación y Reproducibilidad |
+| [601–700](PROGRESS-007.md) | 2026-11-28 – 2026-11-29 | 2026-11-29 — Verificar el almacenamiento de velocidad limitada de OSTFP con Production |
+| [501–600](PROGRESS-006.md) | 2026-11-28 | 2026-11-28 — Certificación de la historia del candidato Render CLI |
+| [401–500](PROGRESS-005.md) | 2026-11-28 | 2026-11-28 — Su voz Take de la sección conecta, derivado, origen y evaluación. |
+| [301–400](PROGRESS-004.md) | 2026-11-27 – 2026-11-28 | 2026-11-28 — Comprobar la integridad y referencia de los activos de la OSTFP |
+| [201–300](PROGRESS-003.md) | 2026-11-27 | 2026-11-27 — Conversiones de Interchange. |
+| [101–200](PROGRESS-002.md) | 2026-11-27 | 2026-11-27 — M5 Divulgado Sesión Comienza y detiene |
+| [1–100](PROGRESS-001.md) | 2026-11-26 – 2026-11-27 | 2026-11-27 — El control de los números de la conversión de M3 Lite y la unificación de la salida de UTF-8 |

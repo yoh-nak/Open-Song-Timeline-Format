@@ -10,7 +10,7 @@
 
 [SDKをインストール](start.md)してから、[4小節のコード譜を読む実習](score.md#first-chart)で入力ファイルと見本のプログラムを用意します。次の2つの資料も `ostf-lab` に `API_REFERENCE.md`、`SCOPE.json` の名前で保存してください。
 
-[インストール実習](start.md) · [APIリファレンス](../../../sdk/API_REFERENCE.md) · [SDKの対応範囲](../../../sdk/SCOPE.json)
+[インストール実習](start.md) · [APIリファレンス](../../read/ja/sdk/API_REFERENCE.md) · [SDKの対応範囲](../../../sdk/SCOPE.json)
 
 <a name="codex"></a>
 
@@ -98,4 +98,4 @@ print(f"[{chord['start']},{chord['start'] + chord['duration']}) {chord['label']}
 
 この範囲を読めれば、コード表示だけを第三者のDAWやプラグインに組み込めます。演奏や音声合成を扱う場合は、次の作例から必要な範囲だけ選んでください。
 
-[目的別の実装図へ](start.md#choose) · [処理前後を聴く](workshop.md) · [DAW・VST3開発の資料（日本語）](../../AI_DEVELOPMENT_GUIDE.ja.md)
+[目的別の実装図へ](start.md#choose) · [処理前後を聴く](workshop.md) · [DAW・VST3開発の資料（日本語）](../../read/ja/docs/AI_DEVELOPMENT_GUIDE.ja.md)

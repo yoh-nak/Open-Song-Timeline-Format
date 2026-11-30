@@ -1,0 +1,22 @@
+<a id="開発引き継ぎ記録"></a>
+# 开发与验证记录
+
+[![English](../../../images/nav/lang-en.svg)](../../en/docs/PROGRESS.md) [![日本語](../../../images/nav/lang-ja.svg)](../../ja/docs/PROGRESS.md) [![Español](../../../images/nav/lang-es.svg)](../../es/docs/PROGRESS.md) [![简体中文](../../../images/nav/lang-zh.svg)](PROGRESS.md)
+
+本阅读版含机器翻译，规范性措辞请以原文为准 · [原文](../../../PROGRESS.md)
+
+| 记录编号（最早为 1） | 日期 | 本页首个标题 |
+|---|---|---|
+| [1201–1263](PROGRESS-013.md) | 2026-11-30 | 2026-11-30 · GitHub 文档的四种语言版本 |
+| [1101–1200](PROGRESS-012.md) | — | MIDI take 引用终止之前报告 |
+| [1001–1100](PROGRESS-011.md) | — | 保存Render的重新发布与未知扩展的评论区分 |
+| [901–1000](PROGRESS-010.md) | — | 通过 C++ Direction 概述,获得 VocalFreedom 的设置和候选人 |
+| [801–900](PROGRESS-009.md) | 2026-11-29 | 固定 5.4.0 Validator 也检查歌曲参考 |
+| [701–800](PROGRESS-008.md) | 2026-11-29 | 2026-11-29 — Rust SDK 的Expression、Generation、Reproducibility Asset 查看 |
+| [601–700](PROGRESS-007.md) | 2026-11-28 – 2026-11-29 | 2026-11-29 — 候选人Production与OSTFP的有限速度保存验证 |
+| [501–600](PROGRESS-006.md) | 2026-11-28 | 2026-11-28 — 候选人Render的历史验证CLI |
+| [401–500](PROGRESS-005.md) | 2026-11-28 | 2026-11-28 — 音声Take的Section 束縛、衍生、起源、评估保持 |
+| [301–400](PROGRESS-004.md) | 2026-11-27 – 2026-11-28 | 2026-11-28 — 试用OSTFP的资产的完整性和参考点 |
+| [201–300](PROGRESS-003.md) | 2026-11-27 | 2026-11-27 — 交换的模型转换。 |
+| [101–200](PROGRESS-002.md) | 2026-11-27 | 2026-11-27 — M5 分布式会议启动、停止验证 |
+| [1–100](PROGRESS-001.md) | 2026-11-26 – 2026-11-27 | 2026-11-27 — M3的Lite转换的数字测试和UTF-8输出的统一 |

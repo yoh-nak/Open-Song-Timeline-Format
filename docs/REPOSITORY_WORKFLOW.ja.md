@@ -1,5 +1,7 @@
 # 規格とSDKを一緒に管理する方法
 
+[![English](images/nav/lang-en.svg)](read/en/docs/REPOSITORY_WORKFLOW.ja.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/REPOSITORY_WORKFLOW.ja.md) [![Español](images/nav/lang-es.svg)](read/es/docs/REPOSITORY_WORKFLOW.ja.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/REPOSITORY_WORKFLOW.ja.md)
+
 ## 開始時は1つの作業フォルダー
 
 この開始セットでは、仕様を `spec/`、SDKを `sdk/` に分け、同じリポジトリ内に置きます。仕様の変更と、それに伴うSDK・サンプル・資料の変更を同じ差分として扱うためです。

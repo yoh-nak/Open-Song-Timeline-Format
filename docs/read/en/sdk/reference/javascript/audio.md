@@ -1,0 +1,103 @@
+# JavaScript · Interpret expression and process audio
+
+[![English](../../../../../images/nav/lang-en.svg)](audio.md) [![日本語](../../../../../images/nav/lang-ja.svg)](../../../../ja/sdk/reference/javascript/audio.md) [![Español](../../../../../images/nav/lang-es.svg)](../../../../es/sdk/reference/javascript/audio.md) [![简体中文](../../../../../images/nav/lang-zh.svg)](../../../../zh/sdk/reference/javascript/audio.md)
+
+Machine-assisted reader translation · consult the original for normative wording · [Source](../../../../../../sdk/reference/javascript/audio.md)
+
+
+
+Interpret expression and process audio
+
+[Binding index](README.md)
+
+## interpretExpressionVelocity
+
+[JA](../../../../ja/sdk/reference/javascript/audio.md#interpretexpressionvelocity) · [ES](../../../../es/sdk/reference/javascript/audio.md#interpretexpressionvelocity) · [ZH](../../../../zh/sdk/reference/javascript/audio.md#interpretexpressionvelocity)
+
+**When to use**　Determine sounding velocity from authored notes and expression.
+
+**What you get**　Evaluate velocity for supported Expression conditions. Use a write operation to edit the stored note.
+
+**Relevant part of OSTF**　[Expression & DSP](../../../../../OVERVIEW.md#sound) · [Core](../../../../../OVERVIEW.md#core)
+
+![Melody's energy rains rise and the speed to the first sound.](../../../../../../sdk/reference/music/expression.svg)
+
+The horizontal axis is score time in ticks. Each point is an energy sample. Under this song’s rule, the first sample (0.25) proposes velocity 60, while the note’s saved velocity remains 80.
+
+Evaluate a single source-clock velocity mapping with a host review of the bound constraints.
+
+~~~js
+await interpretExpressionVelocity(project, interpretationId, reportId, maxPoints, permits)
+~~~
+
+**Returns** `Promise<{ archiveIdentity: Readonly<ArtifactIdentity>; expressionSha256: string; report: { id: string; interpretationId: string; basis: string; evaluations: { value?: number; mappingId: string; status: string; contributingLaneIds: string[]; reasonCodes: string[]; }[]; }; }>`
+
+[Declaration](../../../../../../sdk/typescript/src/expression.ts#L147) · [Operation contract](../../API_REFERENCE.md#interpret-a-source-tick-note-velocity) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L171)
+
+## renderPortableDspSerial
+
+[JA](../../../../ja/sdk/reference/javascript/audio.md#renderportabledspserial) · [ES](../../../../es/sdk/reference/javascript/audio.md#renderportabledspserial) · [ZH](../../../../zh/sdk/reference/javascript/audio.md#renderportabledspserial)
+
+**When to use**　Apply saved serial gain and delay to audio you have decoded.
+
+**What you get**　Supply matching floating-point PCM, rate and channel count. Read the processed PCM, compensation, tail length and frames completed for partial output.
+
+**Relevant part of OSTF**　[Expression & DSP](../../../../../OVERVIEW.md#sound)
+
+![Examples of input and output of the left channel through straight line genes and delays.](../../../../../../sdk/reference/music/serial-delay.svg)
+
+The horizontal axis counts frames. The input values +1 and +0.25 appear two frames later as −2 and −0.5. The plot shows the raw render including the tail.
+
+Execute a fresh raw graph invocation on explicitly supplied interleaved float64le input.
+
+~~~js
+await renderPortableDspSerial(project, graphId, inputF64le, options)
+~~~
+
+**Returns** `Promise<{ status: "partial" | "complete"; failure: { frame: number; channel: number; nodeId: string | null; } | null; archiveIdentity: Readonly<ArtifactIdentity>; ... 9 more ...; output: ByteSequence; }>`
+
+[Declaration](../../../../../../sdk/typescript/src/dsp-render.ts#L88) · [Operation contract](../../API_REFERENCE.md#render-a-serial-portable-dsp-graph) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L221)
+
+## sampleExpressionSourceLane
+
+[JA](../../../../ja/sdk/reference/javascript/audio.md#sampleexpressionsourcelane) · [ES](../../../../es/sdk/reference/javascript/audio.md#sampleexpressionsourcelane) · [ZH](../../../../zh/sdk/reference/javascript/audio.md#sampleexpressionsourcelane)
+
+**When to use**　Read an expression curve at a particular tick.
+
+**What you get**　Evaluate the supported lane with its saved interpolation rule before applying the value to its target.
+
+**Relevant part of OSTF**　[Expression & DSP](../../../../../OVERVIEW.md#sound)
+
+![Melody's energy rains rise and the speed to the first sound.](../../../../../../sdk/reference/music/expression.svg)
+
+The horizontal axis is score time in ticks. Each point is an energy sample. Under this song’s rule, the first sample (0.25) proposes velocity 60, while the note’s saved velocity remains 80.
+
+Sample one bound lane on its source clock, before destination selection or interpretation.
+
+~~~js
+await sampleExpressionSourceLane(project, laneId, atTick, maxPoints)
+~~~
+
+**Returns** `Promise<{ archiveIdentity: Readonly<ArtifactIdentity>; expressionSha256: string; path: string; laneId: string; namespace: string; vocabularyVersion: string; dimensionId: string; unit: string; atTick: number; value: number | null; target: Row; }>`
+
+[Declaration](../../../../../../sdk/typescript/src/expression.ts#L50) · [Operation contract](../../API_REFERENCE.md#sample-an-expression-source-lane) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L137)
+
+## verifyDraftDspFallbackReplacement
+
+[JA](../../../../ja/sdk/reference/javascript/audio.md#verifydraftdspfallbackreplacement) · [ES](../../../../es/sdk/reference/javascript/audio.md#verifydraftdspfallbackreplacement) · [ZH](../../../../zh/sdk/reference/javascript/audio.md#verifydraftdspfallbackreplacement)
+
+**When to use**　Preview replacing a stale DSP fallback render.
+
+**What you get**　Compare the existing fallback with its proposed replacement before deciding on adoption.
+
+**Relevant part of OSTF**　[Production](../../../../../OVERVIEW.md#production) · [Expression & DSP](../../../../../OVERVIEW.md#sound)
+
+Validate one authored fallback replacement and return the captured candidate for host commit.
+
+~~~js
+await verifyDraftDspFallbackReplacement(source, expected, candidate, limits, alternativeId)
+~~~
+
+**Returns** `Promise<Readonly<{ baseIdentity: Readonly<ArtifactIdentity>; alternativeId: string; previousAssetId: string; assetId: string; outputIdentity: Readonly<ArtifactIdentity>; output: ByteSequence; }>>`
+
+[Declaration](../../../../../../sdk/typescript/src/dsp-fallback-replacement.ts#L9) · [Operation contract](../../API_REFERENCE.md#portable-dspフォールバック置換の候補検査)

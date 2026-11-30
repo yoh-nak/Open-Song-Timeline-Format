@@ -27,7 +27,7 @@ Comprueba identidad, hash, longitud y rango de frames. Envía al motor solo la o
 ostf-validate --audio-model --auto my-project.ostfp
 ```
 
-[Audio Model · Validator](../../../examples/sdk/ostfp-audio-model.md)
+[Audio Model · Validator](../../read/es/examples/sdk/ostfp-audio-model.md)
 
 Los fragmentos JSON usan Audio Model 1.0. Al integrarlos, vincula los ID de ejemplo con objetos, análisis y recursos reales del proyecto.
 
@@ -37,7 +37,7 @@ Los fragmentos JSON usan Audio Model 1.0. Al integrarlos, vincula los ID de ejem
 
 La conservación del timbre depende del material y de la separación que consiga el motor.
 
-![El E4 estimado sube 100 cents hasta F4 entre C4 y G4.](../../images/workflows/pitch.svg)
+![El E4 estimado sube 100 cents hasta F4 entre C4 y G4.](../../images/workflows/es/pitch.svg)
 
 *El E4 estimado sube 100 cents hasta F4 entre C4 y G4.*
 
@@ -65,7 +65,7 @@ La conservación del timbre depende del material y de la separación que consiga
 
 Un clic detrás de una voz puede coincidir con una consonante que interesa conservar.
 
-![El motor estima el sonido del intervalo perdido a partir de ambos lados.](../../images/workflows/repair.svg)
+![El motor estima el sonido del intervalo perdido a partir de ambos lados.](../../images/workflows/es/repair.svg)
 
 *El motor estima el sonido del intervalo perdido a partir de ambos lados.*
 
@@ -93,7 +93,7 @@ Un clic detrás de una voz puede coincidir con una consonante que interesa conse
 
 Una aplicación de práctica puede ofrecer una batería más baja sin disponer de las pistas originales.
 
-![La mezcla se descompone en estimaciones percusivas y sostenidas.](../../images/workflows/stems.svg)
+![La mezcla se descompone en estimaciones percusivas y sostenidas.](../../images/workflows/es/stems.svg)
 
 *La mezcla se descompone en estimaciones percusivas y sostenidas.*
 
@@ -127,7 +127,7 @@ Una aplicación de práctica puede ofrecer una batería más baja sin disponer d
 
 Se puede aclarar una vocal y conservar la consonante inicial y la respiración final.
 
-![Las regiones sonoras y sordas se tratan con controles separados.](../../images/workflows/timbre.svg)
+![Las regiones sonoras y sordas se tratan con controles separados.](../../images/workflows/es/timbre.svg)
 
 *Las regiones sonoras y sordas se tratan con controles separados.*
 
@@ -168,7 +168,7 @@ Se puede aclarar una vocal y conservar la consonante inicial y la respiración f
 
 El golpe inicial queda en el pulso y la cola de la frase se alarga.
 
-![Se fija el ataque y se mueve el extremo de 24000 a 36000 frames.](../../images/workflows/warp.svg)
+![Se fija el ataque y se mueve el extremo de 24000 a 36000 frames.](../../images/workflows/es/warp.svg)
 
 *Se fija el ataque y se mueve el extremo de 24000 a 36000 frames.*
 
@@ -208,7 +208,7 @@ Escucha los WAV uno tras otro. Es el mismo la de 440 Hz, con un cuarto de segund
 
 [Original (0,50 s)](../../../examples/sdk/anchored-sustain/source.wav) · [Alargado (0,75 s)](../../../examples/sdk/anchored-sustain/extended.wav) · [Ejemplo Python para reproducir los WAV](../../../examples/sdk/anchored_sustain.py)
 
-![Las envolventes RMS arrancan juntas; la caída final pasa de cerca de 500 ms a cerca de 750 ms.](../../images/workflows/sustain-envelope.svg)
+![Las envolventes RMS arrancan juntas; la caída final pasa de cerca de 500 ms a cerca de 750 ms.](../../images/workflows/es/sustain-envelope.svg)
 
 Para esta nota sintética se insertaron dos copias de un intervalo de 55 ciclos en fase. Los primeros y los últimos 12000 frames coinciden exactamente con el PCM original. Para voz o acordes reales se necesita un motor adecuado y una comprobación del tono y del ataque.
 
@@ -218,7 +218,7 @@ Para esta nota sintética se insertaron dos copias de un intervalo de 55 ciclos 
 
 La misma melodía puede probarse con distintas voces o intenciones.
 
-![Tres vocales alineadas con tres notas se envían al motor de canto.](../../images/workflows/singing.svg)
+![Tres vocales alineadas con tres notas se envían al motor de canto.](../../images/workflows/es/singing.svg)
 
 *Tres vocales alineadas con tres notas se envían al motor de canto.*
 
@@ -228,7 +228,7 @@ La misma melodía puede probarse con distintas voces o intenciones.
 
 [Escuchar tres sílabas a partir de su partitura](workshop.md#voice)
 
-[three-vowels.ostf](../../../examples/sdk/three-vowels.ostf) · [ostfp-audio-model.md](../../../examples/sdk/ostfp-audio-model.md)
+[three-vowels.ostf](../../../examples/sdk/three-vowels.ostf) · [ostfp-audio-model.md](../../read/es/examples/sdk/ostfp-audio-model.md)
 
 ## Probar un procesador incluido en el SDK
 
@@ -255,6 +255,6 @@ print(result["status"], struct.unpack("<6d", result["output"].copy_bytes()))
 
 ## Más información
 
-[![Índice de API](../../images/nav/api-es.svg)](../../../sdk/API_REFERENCE.md) [![Descargar](../../images/nav/download-es.svg)](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v0.5.0)
+[![Índice de API](../../images/nav/api-es.svg)](../../read/es/sdk/API_REFERENCE.md) [![Descargar](../../images/nav/download-es.svg)](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v0.5.0)
 
-[OSTF 6.0.0](../../../spec/6.0/SPECIFICATION.md) · [SDK 0.5.0](../../../sdk/SCOPE.json)
+[OSTF 6.0.0](../../read/es/spec/6.0/SPECIFICATION.md) · [SDK 0.5.0](../../../sdk/SCOPE.json)

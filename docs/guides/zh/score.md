@@ -44,7 +44,7 @@ python -m pip install --no-index ./ostf_sdk_development-0.5.0-py3-none-any.whl
 
 在两个小节交界处选择一段旋律。SDK 按原始顺序返回 MIDI 音高 60、67、64。55 在选区起点结束，72 在选区终点开始，因此均未选中。在仓库根目录运行以下示例。返回的起止位置从乐曲起点计算，并保留音符的完整时值。
 
-![绿色的三个音符与 3600 至 4320 tick 的选区重叠。](../../images/workshop/lite-note-window.svg)
+![绿色的三个音符与 3600 至 4320 tick 的选区重叠。](../../images/api/zh/lite-note-window.svg)
 
 ```js
 import { readFileSync } from 'node:fs';
@@ -62,7 +62,7 @@ notes = read_lite_note_window(data, 3600, 4320, 65536, 128)
 print([n.pitch for n in notes])
 ```
 
-[Lite JSON](../../../examples/sdk/note-window/phrase.ostfl.json) · [SVG / Python](../../../examples/sdk/note-window/draw.py) · [API](../../../sdk/API_REFERENCE.md#read-a-lite-note-window)
+[Lite JSON](../../../examples/sdk/note-window/phrase.ostfl.json) · [SVG / Python](../../../examples/sdk/note-window/draw.py) · [API](../../read/zh/sdk/API_REFERENCE.md#read-a-lite-note-window)
 
 <a name="first-chart"></a>
 
@@ -98,7 +98,7 @@ node chart.mjs four-bars.ostfl.json
 
 排练前，只需用一个 Lite 文件把歌名、拍号和四个和弦发给乐手。
 
-![Am、F、C、G 在 Core 中分别从第 0、3840、7680、11520 tick 开始。](../../images/workflows/lite.svg)
+![Am、F、C、G 在 Core 中分别从第 0、3840、7680、11520 tick 开始。](../../images/workflows/zh/lite.svg)
 
 *Am、F、C、G 在 Core 中分别从第 0、3840、7680、11520 tick 开始。*
 
@@ -137,7 +137,7 @@ print([(c["start"], c["label"]) for c in core["harmony"]["chords"]])
 11520  G
 ```
 
-[four-bars.ostfl.json](../../../examples/sdk/four-bars.ostfl.json) · [lite-expansion.md](../../../examples/sdk/lite-expansion.md)
+[four-bars.ostfl.json](../../../examples/sdk/four-bars.ostfl.json) · [lite-expansion.md](../../read/zh/examples/sdk/lite-expansion.md)
 
 ### 只接入 Lite 转换
 
@@ -162,7 +162,7 @@ SDK 0.5.0 的输出为 `lite 1.0.0 ['lite.expand', 'lite.collapse']`。这项声
 
 两种乐器可以同时换和弦，又各自选择合适的指法和伴奏。
 
-![和弦符号与位置一起传递，具体的音符排列由演奏方决定。](../../images/workflows/harmony.svg)
+![和弦符号与位置一起传递，具体的音符排列由演奏方决定。](../../images/workflows/zh/harmony.svg)
 
 *和弦符号与位置一起传递，具体的音符排列由演奏方决定。*
 
@@ -180,7 +180,7 @@ SDK 0.5.0 的输出为 `lite 1.0.0 ['lite.expand', 'lite.collapse']`。这项声
 
 示例中的人声从第二小节开始唱三个元音。编辑器可以同时导入文字、IPA 音素和音高。
 
-![歌词单元 u1 通过 ID 关联到音符 n1；音符的起点相对于片段。](../../images/workflows/handoff.svg)
+![歌词单元 u1 通过 ID 关联到音符 n1；音符的起点相对于片段。](../../images/workflows/zh/handoff.svg)
 
 *歌词单元 u1 通过 ID 关联到音符 n1；音符的起点相对于片段。*
 
@@ -226,17 +226,17 @@ for link in lyrics["alignments"]:
 
 ## 参考资料
 
-[![API 索引](../../images/nav/api-zh.svg)](../../../sdk/API_REFERENCE.md) [![下载](../../images/nav/download-zh.svg)](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v0.5.0)
+[![API 索引](../../images/nav/api-zh.svg)](../../read/zh/sdk/API_REFERENCE.md) [![下载](../../images/nav/download-zh.svg)](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v0.5.0)
 
-[OSTF 6.0.0](../../../spec/6.0/SPECIFICATION.md) · [SDK 0.5.0](../../../sdk/SCOPE.json)
+[OSTF 6.0.0](../../read/zh/spec/6.0/SPECIFICATION.md) · [SDK 0.5.0](../../../sdk/SCOPE.json)
 
 ## 读取 Core 选区
 
 在两轨 Core 6.0.0 乐谱中查询 [360, 600)。已选 Comp 的旋律音符从 240 延续至 720，结果还包含两个节奏音符。
 
-![原始音符范围与选区](../../images/workshop/core-note-window.svg)
+![原始音符范围与选区](../../images/api/zh/core-note-window.svg)
 
-[JavaScript](../../../examples/sdk/core-note-window/read.mjs) · [Python](../../../examples/sdk/core-note-window/read.py) · [API](../../../sdk/reference/README.md)
+[JavaScript](../../../examples/sdk/core-note-window/read.mjs) · [Python](../../../examples/sdk/core-note-window/read.py) · [API](../../../sdk/reference/README.zh.md)
 
 <a id="visit-note-window"></a>
 
@@ -244,9 +244,9 @@ for link in lyrics["alignments"]:
 
 两次旋律在原谱中都从第240 tick开始。第一次采用保存的Comp，MIDI音高67从演奏位置240持续到720，跨过480处的段落边界。第二次采用该Visit指定的Comp，音高60从演奏位置960持续到本次Visit的终点1200。
 
-![在演奏时间轴上比较两次反复的音高和时长](../../../sdk/reference/music/visit-notes.svg)
+![在演奏时间轴上比较两次反复的音高和时长](../../images/api/zh/visit-notes.svg)
 
-[JavaScript](../../../examples/sdk/visit-note-window/read.mjs) · [Python](../../../examples/sdk/visit-note-window/read.py) · [Core](../../../examples/sdk/visit-note-window/repeat.ostf) · [API](../../../sdk/API_REFERENCE.md#read-a-finite-visit-note-window)
+[JavaScript](../../../examples/sdk/visit-note-window/read.mjs) · [Python](../../../examples/sdk/visit-note-window/read.py) · [Core](../../../examples/sdk/visit-note-window/repeat.ostf) · [API](../../read/zh/sdk/API_REFERENCE.md#read-a-finite-visit-note-window)
 
 <a id="visit-parts"></a>
 
@@ -254,11 +254,11 @@ for link in lyrics["alignments"]:
 
 第一遍有一个旋律音符和两个候选节奏音符。第二遍将节奏轨的 Part 设为 `silent`，替代旋律仍在第 960 至 1200 tick 之间演奏。浅色鼓点的概率为 0.5。
 
-![第二遍只保留旋律，节奏轨休止](../../../sdk/reference/music/visit-parts.svg)
+![第二遍只保留旋律，节奏轨休止](../../images/api/zh/visit-parts.svg)
 
 ~~~sh
 node examples/sdk/visit-note-window/read.mjs examples/sdk/visit-note-window/rest-on-repeat.ostf
 python examples/sdk/visit-note-window/read.py examples/sdk/visit-note-window/rest-on-repeat.ostf
 ~~~
 
-[Score](../../../examples/sdk/visit-note-window/rest-on-repeat.ostf) · [API](../../../sdk/API_REFERENCE.md#read-a-finite-visit-note-window)
+[Score](../../../examples/sdk/visit-note-window/rest-on-repeat.ostf) · [API](../../read/zh/sdk/API_REFERENCE.md#read-a-finite-visit-note-window)

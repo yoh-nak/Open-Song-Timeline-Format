@@ -1,5 +1,7 @@
 # Python · Track generation inputs, candidates and adoption
 
+[![English](../../../docs/images/nav/lang-en.svg)](../../../docs/read/en/sdk/reference/python/generation.md) [![日本語](../../../docs/images/nav/lang-ja.svg)](../../../docs/read/ja/sdk/reference/python/generation.md) [![Español](../../../docs/images/nav/lang-es.svg)](../../../docs/read/es/sdk/reference/python/generation.md) [![简体中文](../../../docs/images/nav/lang-zh.svg)](../../../docs/read/zh/sdk/reference/python/generation.md)
+
 生成の入力・候補・採用を追う。
 
 [言語別索引 / Index](README.md)

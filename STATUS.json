@@ -947,5 +947,30 @@
     "draftToolCoreNoteSplitSave": "Both SDKs prepare pinned standalone Core 5.4.0 Note split candidates for a basic direct-Clip subset and preserve all unedited Score bytes.",
     "draftToolOstfpNoteSplitSave": "Both SDKs save basic Note splits in OSTFP 1.4 with no companions or routing-only Production Session 0.7.0 (device-free Track, Bus and Master with validated output and send routes), preserving local asset bytes and refreshing Score and Production digest links. Every stroke inherits explicit release velocity, probability 0 or 1, and a valid relative velocity deviation. Fractional probability requires a separate contract.",
     "nextAction": "OSTF 6.0.0 and SDK 0.5.0 are published on GitHub Releases. Next evaluate source-tick handoff of authored Core lyrics and linked notes for singing applications. Package registry publication is a separate step."
+  },
+  "documentationReaderEditions": {
+    "languages": [
+      "en",
+      "ja",
+      "es",
+      "zh"
+    ],
+    "directory": "docs/read/",
+    "overview": "docs/OVERVIEW.md",
+    "apiReference": "sdk/reference/README.md",
+    "coveredBindings": [
+      "TypeScript",
+      "JavaScript",
+      "Python",
+      "C++ preview",
+      "Rust preview"
+    ],
+    "policy": "Reading editions of the repository documentation. Published specifications and release records retain their original authority.",
+    "validation": "python tools/check_reader_editions.py",
+    "verifiedPages": 472,
+    "publicApiEntriesPerLanguage": 1261,
+    "verifiedLocalLinks": 58185,
+    "overviewMaps": 4,
+    "translatedApiAndGuideFigures": 87
   }
 }

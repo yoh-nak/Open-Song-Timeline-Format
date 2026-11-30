@@ -1,5 +1,7 @@
 # Adopt an SDK-authored Note candidate
 
+[![English](../../docs/images/nav/lang-en.svg)](../../docs/read/en/examples/sdk/draft-note-candidate-adoption.md) [![日本語](../../docs/images/nav/lang-ja.svg)](../../docs/read/ja/examples/sdk/draft-note-candidate-adoption.md) [![Español](../../docs/images/nav/lang-es.svg)](../../docs/read/es/examples/sdk/draft-note-candidate-adoption.md) [![简体中文](../../docs/images/nav/lang-zh.svg)](../../docs/read/zh/examples/sdk/draft-note-candidate-adoption.md)
+
 Create a candidate with authorDraftGenerationCandidate or author_draft_generation_candidate using the existing draft project and generation context, an exact request document, and the proposed Score bytes. Choose distinct result context and outcome IDs.
 
 Initialize a checkpoint with the current project. When a caller explicitly selects the candidate, pass its candidate ZIP and context as the output artifacts, and its outcome bytes as the adoption outcome. Use a stable adoption ID for retries. Read the checkpoint to obtain the committed ZIP and receipt.

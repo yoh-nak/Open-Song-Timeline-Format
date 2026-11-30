@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 740 236" role="img" aria-labelledby="title desc" font-family="sans-serif" fill="#183346" xml:lang="ja"><title id="title">譜面上のコード進行</title><desc id="desc">Liteの例を展開するとAm・F・C・Gが各3840 tick続く。</desc><rect width="740" height="236" rx="12" fill="#f4f8f7" /><text x="22" y="32" font-size="22" text-anchor="start">譜面上のコード進行</text>
+<text x="22" y="65" font-size="15" text-anchor="start">4小節・4/4拍子・四分音符あたり960 tick</text>
+<text x="30.0" y="100" font-size="15" text-anchor="start">第1小節</text>
+<rect x="30" y="110" width="158" height="48" fill="#cee8e2" />
+<text x="42.0" y="141" font-size="22" text-anchor="start">Am</text>
+<text x="30.0" y="182" font-size="14" text-anchor="start">0</text>
+<text x="190.0" y="100" font-size="15" text-anchor="start">第2小節</text>
+<rect x="190" y="110" width="158" height="48" fill="#d5e5f3" />
+<text x="202.0" y="141" font-size="22" text-anchor="start">F</text>
+<text x="190.0" y="182" font-size="14" text-anchor="start">3840</text>
+<text x="350.0" y="100" font-size="15" text-anchor="start">第3小節</text>
+<rect x="350" y="110" width="158" height="48" fill="#cee8e2" />
+<text x="362.0" y="141" font-size="22" text-anchor="start">C</text>
+<text x="350.0" y="182" font-size="14" text-anchor="start">7680</text>
+<text x="510.0" y="100" font-size="15" text-anchor="start">第4小節</text>
+<rect x="510" y="110" width="158" height="48" fill="#d5e5f3" />
+<text x="522.0" y="141" font-size="22" text-anchor="start">G</text>
+<text x="510.0" y="182" font-size="14" text-anchor="start">11520</text>
+<text x="670" y="182" font-size="14" text-anchor="start">15360</text>
+<text x="22" y="220" font-size="15" text-anchor="start">譜面のtick · 各コードが1小節続く</text>
+</svg>

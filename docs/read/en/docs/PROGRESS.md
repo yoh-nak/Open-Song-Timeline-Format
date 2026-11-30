@@ -1,0 +1,22 @@
+<a id="開発引き継ぎ記録"></a>
+# Development and verification log
+
+[![English](../../../images/nav/lang-en.svg)](PROGRESS.md) [![日本語](../../../images/nav/lang-ja.svg)](../../ja/docs/PROGRESS.md) [![Español](../../../images/nav/lang-es.svg)](../../es/docs/PROGRESS.md) [![简体中文](../../../images/nav/lang-zh.svg)](../../zh/docs/PROGRESS.md)
+
+Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
+
+| Entries (oldest = 1) | Dates | First heading on this page |
+|---|---|---|
+| [1201–1263](PROGRESS-013.md) | 2026-11-30 | 2026-11-30 · GitHub documentation in four languages |
+| [1101–1200](PROGRESS-012.md) | — | Report the MIDI take reference failing before moving |
+| [1001–1100](PROGRESS-011.md) | — | Distinguish Render re-publishing and unknown extensions reviews |
+| [901–1000](PROGRESS-010.md) | — | C++ Direction Summary to get the vocalFreedom settings and candidates |
+| [801–900](PROGRESS-009.md) | 2026-11-29 | Fixed 5.4.0 Validator also check the song references |
+| [701–800](PROGRESS-008.md) | 2026-11-29 | 2026-11-29 — View Rust SDK’s Expression, Generation and Reproducibility asset |
+| [601–700](PROGRESS-007.md) | 2026-11-28 – 2026-11-29 | 2026-11-29 — CandidateProduction with OSTFP limited velocity storage checked |
+| [501–600](PROGRESS-006.md) | 2026-11-28 | 2026-11-28 — Certificate of CLI Render History. |
+| [401–500](PROGRESS-005.md) | 2026-11-28 | 2026-11-28 — Sound Take Section Binding, Derivate, Output, Retention |
+| [301–400](PROGRESS-004.md) | 2026-11-27 – 2026-11-28 | 2026-11-28 — Testing the integrity and reference of the OSTFP asset. |
+| [201–300](PROGRESS-003.md) | 2026-11-27 | 2026-11-27 — Conversion of Interchange. |
+| [101–200](PROGRESS-002.md) | 2026-11-27 | 2026-11-27 — M5 Distributed Session starts and stops |
+| [1–100](PROGRESS-001.md) | 2026-11-26 – 2026-11-27 | 2026-11-27 — M3's Lite Conversion Numerical Testing and Unification of UTF-8 Output |

@@ -1,0 +1,510 @@
+<a id="開発引き継ぎ記録"></a>
+# 开发与验证记录
+
+[![English](../../../images/nav/lang-en.svg)](../../en/docs/PROGRESS-012.md) [![日本語](../../../images/nav/lang-ja.svg)](../../ja/docs/PROGRESS-012.md) [![Español](../../../images/nav/lang-es.svg)](../../es/docs/PROGRESS-012.md) [![简体中文](../../../images/nav/lang-zh.svg)](PROGRESS-012.md)
+
+本阅读版含机器翻译，规范性措辞请以原文为准 · [原文](../../../PROGRESS.md)
+
+[全部记录](PROGRESS.md) · 1101–1200
+
+<a id="midiテイクの参照切れを移行前に報告"></a>
+## MIDI take 引用终止之前报告
+
+保持无音Comp的选择的候选人Score,即使指定不存在的Comp,Converter也允许转移。在固定Core 5.4.0 和OSTFP 1.4.0 转移之前,SDK 继承的 Take Group 和 Clip Choice 已修订。单独的 `/takeGroups/0/activeCompId`在包中,返回其位置和Manifest的Score通道。正常的候选人得分可以通过固定版本和草案以工作一致恢复。在Windows上使用TypeScript 5.9.3的构建,`bytes.test.mjs` 38个Python `test_bytes.py` 已有34件。接下来,将两分布的CLI的转变结果与现有输出力保持一致。
+
+使用相同固定版本的ZIP,从构建的TypeScript和源的Python运行了两个CLI。正常的選擇從轉移後的Score重新閱讀。参考终止是计划、执行和终止代码1 ,输入是工作一致,没有新输出,现有输出也是一工作一致。以下项目是通过清洁分配品的确认,包括此修正案,以及对正式版本的继承系列的回应表。
+
+<a id="候補validatorの隔離配布を3環境で確認"></a>
+## 在3个环境中确认候选人Validator的隔离分配
+
+清洁的 `4a9790f` 在Windows中重新构建和隔离npm和wheel。经过单个Score和OSTFP的正常例子和参考错误测试,以独立的验证脚本与分配物品的哈什和开始和结束时的承诺相匹配。當地的記錄 `artifacts/sdk-distribution-JkOM1e/verification.json`是的。Ubuntu 24.04 和 macOS 15 也成功了分离分配和原住民候选人的四个工作。[CI 执行记录](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46276850873)
+
+<a id="候補scoreのmidi-take-group検査を両sdkvalidatorに接続"></a>
+## 将MIDI Take Group测试连接到SDK和Validator。
+
+固定 5.4.0 `midiTakeGroup51` 从继承的选择、参考、Clip Choice的测试,连接到候选版的公开API。返回单元和OSTFP中的Score与JSON Pointer相同的诊断代码。文件和样品 `examples/sdk/midi-take-selection.candidate.ostf` 分享它。在 Windows 中使用 TypeScript 构建`bytes.test.mjs` 37个Python。 `test_bytes.py` 已有33个通道。已选择无音Comp,已被引用,原始保留,测试量最高限度,输入版拒绝。接下来,从清洁的命令重建npm和wheel,并检查单元和包装的CLI。
+
+<a id="固定版と候補版の配布cliで分数フレームの診断を照合"></a>
+## 固定版本和候选版本的分布CLI以分数框的诊断
+
+继承Take/Comp §8 `fit` 使用仪式,添加了100个框分配给3Tick的输入。中央1 Tick 存储在整数区(33,67)中,CLI 和 CLI 都报告了原来的理想区(100/3,200/3)并指出了输出区域。基因费德是一致的,终端代码是1的,测试后ZIP是比特一致的。在Windows中使用19bf89b的npm和wheel引入隔离,`tools/check_installed_sdk_clis.mjs` 它已经完成了。验证的对象是固定OSTFP 1.4.0 和候选人 2.0.0。接下来,候选人Core的MIDI Take Group诊断将以单个Score和包装组成。
+
+<a id="audio-take-group-cliを隔離配布で検証"></a>
+## Audio Take Group CLI 以隔离分配验证
+
+在Windows上,从19bf89b到npm和wheel在离线建造并引入隔离。通过了固定和候选人诊断和候选人的成功,终止代码和输入保持等TypeScript 14考试和Python 12考试。此分類上一篇: Artifacts/audio-take-cli-ad89dd05添加了在 SDK 响应范围内验证的版本和诊断。接下来,在Validator的JSON输出中确认包括分数框在内的克罗普诊断的两种语言一致性。
+
+<a id="候補ostfpのaudio-take-group-cli自動判別を検証"></a>
+## 候选人OSTFP的Audio Take Group CLI自动识别验证
+
+在固定版和候选版的两CLI中,检测到管理対象区域的自动化,并将诊断与SDK相结合。正常的候选人是终止代码0、不一致的候选人是1、输入ZIP也被保留。在Windows上,TypeScript 14测试和Python 12测试已经完成。接下来,包括此案的隔离分配审查。
+
+<a id="audio-take-group診断をvalidator-cliから取得"></a>
+## 通过Validator CLI获得Audio Take Group诊断
+
+兩種語言的 CLI 加入 --audio-take-groups --auto。固定 5.4 测试输入,保存选项的诊断和对象位置与 SDK 输出相匹配,终点代码为 1。在Windows上成功完成了TypeScript 14测试和Python 12测试。接下来,在候选人OSTFP中进行自动判断和检查新CLI的隔离分配。
+
+<a id="comp選択render退役を隔離配布で検証"></a>
+## Comp 選擇·Render 退役分配以隔離分配檢查
+
+在清洁的Ed3e261中,重新构建和引入了非线npm包和轮子,并进行了TypeScript 14测试和Python 12测试,包括Comp选项的预检、保存和Render退役。分布的CLI、Audio Model、转移和会议的现有审查也成功了。记录在本地 artifacts/sdk-distribution-ByLh8l/verification.json 中。在正常运行中,无法获得现有setuptools的代码数据,并在已批准的运行中重新测试。
+
+<a id="固定54向けのcomp選択事前検査"></a>
+## 固定 5.4 的 Comp 選擇預測
+
+从两个SDK的公开API,可以获得影响的保存Render和输入ZIP识别器,在写固定版本之前。写入时的参考位置与预检查结果一致,并拒绝将识别符转换为另一个ZIP。在Windows上,TypeScript构建和14个测试,Python12个测试通过了。接下来,将分布包装引入隔离环境,并检查新API的导线。
+
+<a id="固定54の保存render付きcomp選択を検証"></a>
+## 固定 5.4 保存 Render 与 Comp 选择 检查
+
+在固定OSTFP中,如果因选项解除而保存Render的输出发生变化,则被拒绝提到相关参考。在相同的Render 参见独立的转换输出的对比中,取消了选项,并确认了重新录制后的 Audio Model 和 Render 音频的原始字符。在Windows上,TypeScript 14测试和Python 12测试已经完成。接下来将公布固定版本的保存前检查,并与书面诊断相结合。
+
+<a id="固定54のaudio-modelを検証してcomp選択を保存"></a>
+## 检查固定 5.4 音频模型,保存 Comp 选项
+
+在保存之前和重新下载后运行固定版本Validator。两SDK 只保留了资产的音频模型,并确认拒绝与准确的 JSON Pointer 相匹配的 SHA-256 资产。在Windows上,TypeScript的构建和14个测试,Python12个测试通过了。接下来,准备包含固定版本的保存Render的对比输入。
+
+<a id="固定54のcomp選択を同じ版で保存"></a>
+## 将固定 5.4 计算选项保存到相同版本
+
+TypeScript 和 Python 的公开 API 可存储 OSTFP 1.4.0/Core 5.4.0 的现有 Comp 选项。分享候选人版本的写入和提前考试。取消选项后,Score、音频资产、Visit指定仍保持,当原始Comp重新选择时,考试的ZIP完全一致。在Windows上,TypeScript构建和14个测试,Python12个测试通过了。接下来,我们将考虑与固定版Audio Model的存储条件。
+
+<a id="固定54の管理対象region診断を検証"></a>
+## 固定 5.4 的管理対象区域诊断检查
+
+OSTFP 1.4.0/Core 5.4.0 测试输入确定了Take 候选人和Comp 输出的单独自动化列,并确认报告两个位置。原来的ZIP和Production的工作保持,没有列因的对比没有诊断。在Windows上,TypeScript 14测试和Python 12测试已经完成。接下来,检查与候选人共享的范围,以便可以保存固定 5.4 的现有Comp选项。
+
+<a id="管理対象regionの自動化を保存前に検出"></a>
+## 在保存管理区域的自动化之前检测
+
+Audio Take Group 的 Validator 添加了管理区域的自动化诊断,并在 Comp 存储的预检查中还返回了相关列的 JSON Pointer。输入可以阅读和保存。在Windows上,TypeScript的构建和比特工具50测试,Python的工具12测试。接下来,同样的诊断也应确认固定 5.4 的合适例子。
+
+<a id="複数render退役後のvisitと素材束縛を検証"></a>
+## 多 Render 退休后检查Visit 和 Asset 绑定
+
+如果两个Render 覆盖一个Comp的全部输出,则明确表示两者同时退役并明确选择另一个Comp的Visit、元资产、Render 资产的完整比特和元 ZIP 历史。其中一方缺席的请求被拒绝。在现有测试中使用的管理对区的自动化被拒绝在Visit再生测试中进行,因此修复到有效的频道自动化。在Windows上,TypeScript 14测试和Python 12测试已经完成。接下来,写入前检查也将诊断受管理的区域的自动化不整合。
+
+<a id="複数出力の退役条件と自動化の保持を検証"></a>
+## 检查多输出退出条件和保持自动化
+
+只有一部分被退役的多输出Comp确认,对 ZIP 是否合理拒绝保存。退役成功时,独立频道的穆特自动化也在重新录制后一致。在 Windows 中,TypeScript 14 测试和 Python 12 测试都通过了 19 分类和 89 个固定文件的参考。接下来是多输出所有退役的情况下独立Visit和资产绑定的确认。
+
+<a id="comp管理下の保存renderを退役"></a>
+## Comp 管理下的保存 Render 退出
+
+如果在交换后没有选择路径,并且可以针对同一Comp的全部输出,则将相关Comp和输出区域从现行文件中删除。两SDK在退休后拒绝重新选举和确认了前ZIP的完整保留。在Windows上,TypeScript构建和14个测试,Python12个测试通过了。接下来,如果只有一部分多输出被退役,并检查保持独立自动化。
+
+<a id="保存renderを素材と元zipを保持して退役"></a>
+## 保存 Render 保持资产和旧 ZIP 退役
+
+Comp 交换时只删除现有集合所显示的 Render,并将原始候选人 ZIP 存储在现有历史格式中。已被转换,仅适用于Comp管理以外的输出。在SDK中,双方都拒绝了原始ZIP和音频资产的完整比特和受管理的输出。Windows的TypeScript构建和14测试,Python12测试通过。接下来,当当前的Comp输出引用时,设计替代输出或选择解除。
+
+<a id="comp選択の影響を保存前に取得"></a>
+## Comp 選擇的影響保存之前獲得
+
+兩個SDK都加入了閱讀專門的測試API。返回所需的 ZIP 标识符和相关变更的 Render 区域 参考位置。保存处理使用相同的判断。在Windows上,TypeScript构建和14个测试,Python12个测试通过了。接下来,明确关闭受影响的Render,并制定保留资产的编辑合同。
+
+<a id="comp選択の変更が影響するrender参照を特定"></a>
+## Comp 选择的变化影响的 Render 参见确定
+
+保存Render的输出保持固定,只添加了输入区域的模块变化的对比。TypeScript 和 Python 都拒绝存储,并在 JSON Pointer 中返回对象覆盖的AudioRegionIds 元素。只有输出而改变的对比显示 outputAudioRegionIds。在Windows上,TypeScript构建和14个测试,Python12个测试通过了。接下来,我们将考虑保存的Render的终止和保留资产的编辑合同。
+
+<a id="pythonでcomp選択と保存renderの依存を検証"></a>
+## 在Python中选择Comp和保存Render的依赖验证
+
+通过启用现有Comp的更改,保存Render的输出区域的图案发生变化时拒绝输入。在指向独立输出区域的对比中,重新录制后相匹配了Audio Model和Render音频的原比特。在Windows上,Python的12个工具测试已经通过。接下来,检查保存Render的输入侧是否发生变化。
+
+<a id="audio-comp選択と保存renderの依存を照合"></a>
+## Audio Comp 选择和保存 Render 的依赖
+
+兩個 SDK 都會拒絕寫入,如果該區域改變轉換器被用於保存 Render 的輸入或出口。TypeScript 确认拒绝相关的 Render 和保持独立的 Render。在Windows上,TypeScript构建和14个测试,Python12个测试通过了。使用非空的Render在Python中进行对比测试和相关的Render播放后续。
+
+<a id="素材のみを記述するaudio-modelでcomp選択を保存"></a>
+## 只存储在Audio Model中所描述的Comp选项
+
+在OSTFP中,候选人检查并保留了Audio Model的资产声明,并在两个Comp之间交换并重新录制。只有继承默认的Visit交换,出力ZIP完全符合预期。在Windows上,TypeScript构建和14个测试,Python12个测试通过了。Render 的 Audio Model 更改仍在需要审查。下面是保存Render的应用范围,并通过选择更改测试旧Render的判断。
+
+<a id="複数audio-comp間の切替と有限visitを検証"></a>
+## 多音频 Comp 之间的交换和有限Visit 验证
+
+相同的候选人OSTFP的资产参见两个存储的Comp之间改变了选择。重新加载后,只有继承默认的Visit将其转换为新的选项,无声指定和原始Comp的明确指定保持。完全符合ZIP的预期,包括输出量和重新计算的Manifest。在Windows上,有14个TypeScript和12个Python通过。接下来,如果您在包含音频模型的包中更改保存选项,请检查Render依赖和清晰度处理。
+
+<a id="候補ostfpの保存済みaudio-comp選択を更新"></a>
+## 候选人OSTFP保存的Audio Comp选项更新
+
+在 TypeScript 和 Python 中添加了保存的 Comp 选择和解除 API。检查原来的 ZIP 标识符,同时更新 Production 选择和输出模块,重新计算 Manifest 的黑客。Windows 的 TypeScript 构建和焦点测试,以及 12 个 Python 工具测试成功。接下来,检查多个Comp之间的交换和独立有限Visit指定的组合。恢复的Render的生成和依赖文件的重新计算尚未实施。
+
+<a id="製品非依存の公開契約と対応台帳"></a>
+## 产品不依赖的公开合同与应书簿
+
+搜索现有SDK、规格、测试和样品,并确保产品专用API的定义不在现有代码中。从 STATUS.json 删除产品单元的测试描述,将 SDK 兼容表和样品集成到操作名称。过去的进展、变革历史和固定 5.4 文件将保持为历史。SDK的执行测试没有进行,确认了JSON的下载和差异。下面是候选人OSTFP的Audio Comp选项保存的共同API。
+
+<a id="audio-compの保存選択とミュートの不一致を特定"></a>
+## 识别 Audio Comp 的存储选项和模块不一致
+
+Audio Comp 的选择被解除的候选人表示,如果输出区域的单曲不一致,则该区域的单曲。在 Windows 中,TypeScript 和 Python 发现了不一致性,并接受了与 ActiveCompId 和 mute 同时安排的对比。在共享测试中,框架边界考试也通过了。SDK API 将输入音频计算选项后续。
+
+<a id="候補audio-comp出力の1フレーム超過を検出"></a>
+## 候选人Audio Comp输出超过1个框
+
+候选人的笔记分配后,在保存的Audio Comp的输出区域中只增加了1个sourceFrameCount,并更新了Production的Manifest黑客。Windows 的 SDK 都报告了指 SourceFrameCount 的 region-frame-window-outside-asset,并以完整的资产获得了原始资产和Render资产。经过了 12 个 TypeScript 焦点测试和 Python 工具测试。音频编辑的输入和Render的重生,这一点不适用。
+
+<a id="候補ostfpのaudio-takescomps検査api"></a>
+## 候选人OSTFP的Audio Takes/Comps测试API
+
+固定 5.4 的相同选择和克罗普诊断可用于候选人Reader。Windows 的 TypeScript 焦点测试和 12 个 Python 工具测试成功了。候选人在Note分配后,Audio Takes/Comps诊断和原资产保存Render的完整工作仍保持。音频Take的编辑和框架准确的编辑证据后续。
+
+<a id="audio-modelの適合性台帳から配布試験とサンプルを参照"></a>
+## 在 Audio Model 的兼容性记录中查看分发测试和样品
+
+Audio Model 簿中添加了源测试、隔离分配审查、证据独立验证和使用例的参考。Windows 上的计算机测试成功了。CI 46268141732的原始工作在两台操作系统中都成功,分发工作在确认时进行。以下音频验证是Takes/Comps编辑后框界限,保存Render的清晰度,保留原始资产。
+
+<a id="候補audio-modelの診断サンプルを追加"></a>
+## 添加候选人Audio Model的诊断样本
+
+在 CLI 和 TypeScript 和 Python 的 API 中,我添加了Production 文档的诊断位置和保留 Render 阅读的例子。在 Windows 中,对正常候选人进行两种语言的编码。缺失的面具窗口的诊断顺序已在现有异常系统测试中确认。
+
+<a id="audio-modelの配布cli検証を成果物に保存"></a>
+## Audio Model 的分布 CLI 验证保存到结果中
+
+在隔离分配中,确认了两CLI的STFT诊断、依赖Render的保留和原始保留的记录,将与Bit长和SHA-256一起报告和CI成果。在Windows的源测试中,我确认了登录输出。独立验证接受了正确的考试报告,拒绝了成功记录的缺陷和记录内容的变化。新隔离分配CI未确认。
+
+<a id="stftのマスク窓素材を独立に診断"></a>
+## STFT的面具窗口资产独立诊断
+
+如果表达式结构有效,诊断API将检查相同表达式的面具和窗户。作为一个候选人没有资产比特存在,只有两条连接,Windows的TypeScript和Python CLI分别返回了两个诊断,并保留了依赖的Render,因为第一次诊断。终止代码1和输入的完整保留也符合。
+
+<a id="不正なstft素材idにも参照位置を付ける"></a>
+## STFT Asset ID 也将引用虚假的位置。
+
+按现有识别子规则检查面具和窗口的资产ID,并在失败时将其与该领域连接。在Windows上,两台SDK将同样的诊断返回虚假的窗口ID。此前的CLI格式识别和短窗资产的隔离分配测试在CI 46267371324上也成功了Ubuntu macOS。
+
+<a id="stft窓idの宣言欠落と素材未束縛の診断を区別"></a>
+## STFT 窗口 ID 的声明缺乏与资产 无束缚的诊断区分
+
+如果 window 是 asset,则 windowsAssetId 必备,如果插入的窗口,则将忽略现有合同。在 Windows 中,候选人和SDK 都拒绝了 ID 缺陷,而 SDK 将 SDK.INVALID_MANIFEST 返回 stft/windowAssetId。ID 没有资产的束缚,还保留了返回 SDK.UNRESOLVED_RESOURCE 的对比。隔离分配CI未确认。
+
+<a id="配布audio-model-validatorの形式判別を検査"></a>
+## 分布 Audio Model Validator 的格式识别测试
+
+隔离npm 轮的CLI考试固定 5.4 和候选人返回各个范围,Manifest 草案在格式检测中否认。在Windows的源CLI中,两种语言的JSON和终端代码相匹配了三种案例。隔离分配未确认。
+
+<a id="validator-cliでaudio-modelの診断と保留renderを取得"></a>
+## 通过 Validator CLI 获得 Audio Model 的诊断和保留 Render
+
+TypeScript 和 Python CLI 添加了 --audio-model --auto。在 Windows 固定 5.4 和候选人的正常例子,以及窗口资产的长度被检查为不正当的候选人。在异常案例中,诊断、保留Render和终止代码1一致,保持输入ZIP。隔离分配CI中使用的焦点测试添加。
+
+<a id="候補audio-modelの診断apiとstft素材の位置"></a>
+## 候选人Audio Model的诊断API和STFT资产的位置
+
+TypeScript 和 Python 添加了候选 OSTFP 的 Audio Model 测试 API。STFT 资产的长度、限制性、束缚的失败与参考领域的位置有关。在 Windows 中,SDK 将面具的 assetId 和窗口的 stft/windowAssetId 区分开来,并在缺陷、长度和无限值的对比下返回了 Production 文档中的相同位置。隔离分配的结果未确定。
+
+<a id="候補stftの窓係数とマスク係数の範囲を区別"></a>
+## 候选人STFT的窗口因子和面具因子的范围区分
+
+同包的资产·明确束縛·Render pin 添加了正确整合的对照。Windows 的 TypeScript 和 Python 接受了负数、1 以上有限窗口函数,并拒绝了 NaN 负数的无限大小,SDK.INVALID_MANIFEST。TypeScript 包含了窗口资产的完整比特。在候选标准中,明确了窗因子的有限性和面具范围的差异。隔离分配CI未确认。
+
+<a id="audio-modelの同梱先production版を生成スキーマで明示"></a>
+## Audio Model 同包的Production 版本在生成方案中明确
+
+将生成的 Audio Model 说明中的 Production 0.5.0 更正为清单指定的目标版本：草案为 0.8.0-draft.1，候选版为 0.8.0。Audio Model 本身仍为 1.0.0，结构约束不变。继承清单记录了文字差异，公开分发目录检查核对候选版本。在 Windows 上，草案清单、TypeScript 候选符合性测试及 15 个候选模式的编译均通过。
+
+<a id="候補の共通識別定義をソースと照合"></a>
+## 与候选人的共同定义相匹配。
+
+即使公开安排的目录正确更新,SHA-256的定义被替换为32个数字的方案将与检查输出相结合拒绝。在Windows上,我确认了这个对比和TypeScript的候选匹配测试。此外,在CI 46266033302的Ubuntu macOS的隔离分配中,已准备的路径CLI的两SDK的证据记录和合并通过。
+
+<a id="候補の識別情報スキーマから草案証拠のルートを除外"></a>
+## 从候选人的身份信息计划中排除草案证据的路线
+
+候选人evidence.schema.json 保留了个人身份和工作身份信息的共同定义,并且不接受路线上的草案证据文件。理由是目前的候选人参考限于零件,候选人的证据文件必须遵循package-evidence.schema.json。草案生成、参考先的片段和SDK的文档版将保持。在Windows上,15个计划的公开安排和两SDK的候选考试顺序已经通过。旧分销报告也经过了独立检查。
+
+<a id="候補の公開スキーマ対応表を配布目録と照合"></a>
+## 候选人公开投票表与分配目录相匹配
+
+预计公开的候选方案中,10个中泄漏的表中,列出了Audio Model、过渡历史和识别信息的辅助定义。明确补助定义和Manifest文件角色的差异,并在合适性记录检查中确保符合表中的发布文件与目录完全相匹配。在Windows上,在图书检查和公开安排中包含的15个图表的编辑成功了。
+
+<a id="配布報告で準備済み経路cliの個別証拠を照合"></a>
+## 在分发报告中准备的路径CLI的个别证据
+
+隔离npm 轮子为每个 CLI 测试添加了成功标志。两件报告生成和独立验证。在 Windows 中,重新审查了旧报告,并确认了两者都接受了测试报告,并且拒绝了没有Python方面的测试报告。新隔离分配的实施正在等待CI。
+
+<a id="配布validatorの不正な準備済みセッション拒否を試験"></a>
+## 分布Validator的非法准备会议拒绝测试
+
+仅在Snapshot中更改了Score长,并将Manifest文件SHA-256更新的候选人添加到隔离分布CLI考试。在Windows的源CLI确认了相同的SDK.STALE_ARTIFACT,终端代码1和输入ZIP的完整保存。隔离分配的执行结果等待CI。
+
+<a id="validator-cliから準備済み経路を取得"></a>
+## 從 Validator CLI 獲得已準備的路線
+
+在 TypeScript 和 Python Validator 中添加了 -prepared-session-route --auto。在Windows上,正常的候选人,没有会议,不正当的Snapshot的JSON和终端代码都与CLI相匹配。隔离npm/wheel的CLI考试添加了接受案例。
+
+<a id="3環境の準備済み経路の配布証拠をsdk対応表へ反映"></a>
+## 3 环境准备的路径分配证据反映在SDK响应表中
+
+8981e2c的CI 46264950631通过了Ubuntu和macOS的隔离分布和原住民候选人工作。已准备的路径一致、固定 0.7 投影、C++ 启动包括Visit 和全路径输出。两台OS的公开证据结果的ID为15311483340和15311334403。Windows 隔离分配报告和 OS 的工作都反映在 SCOPE.json 上。
+
+<a id="windowsの隔離npmwheelで準備済み経路を確認"></a>
+## Windows 隔离npm 轮子准备的路径查看
+
+从清洁的8981e2c在Windows上创建的npm轮子隔离安装,分销审计sdk-distribution-hJZsOw通过。已准备的路径一致,固定 0.7 投影后没有候选路径,CLI 候选人回归和公开配置的重生确认。独立验证也一致了现行报告、源委员会、成果的识别人。CI 46264950631的Ubuntu MacOS 原始工作也通过了。
+
+<a id="準備済み経路apiを配布適合試験に追加"></a>
+## 已准备的路径API分配合适考试添加
+
+通过分布审计的候选方案验证,我们添加了TypeScript和Python的准备路径一致性,并在固定 0.7 明确投影后没有候选路径的测试。在Windows上,使用SDK的来源和Ajv 8.17.1的候选人验证模型通过了15个图表。隔离npm 轮子的新考试等待CI。
+
+<a id="typescriptpythonの準備済み経路全体をsdk間で照合"></a>
+## TypeScript 和 Python 的整個已準備的路徑在 SDK 中連接
+
+共享候选人开始Visit和附件,并在JSON上比较了所有Visit区和部分设置,并在Windows上确认一致。即使在呼叫侧编辑 Python 的回归值,下一个获取结果仍然保持着原始路径。与此同时,我们还添加了相同的比较。
+
+<a id="typescriptpythonの準備済み経路api"></a>
+## TypeScript 和 Python 已准备的路径 API
+
+从下载时验证的扫描截图中保持计划ID、Visit ID、启动附件,并在呼叫时返回现有Score路线。在Windows上构建TypeScript,并确认了两个SDK的启动附件1、路径一致、没有会议的回报值。其余的CI不确认。
+
+<a id="分散セッションがない候補でもscore経路を保持"></a>
+## 沒有分散會議的候選人也保持Score路線
+
+与同一分数的没有会议的候选人添加到共享考试。Windows 的 C++ 返回了没有准备的路径,得分概述完全符合如果有会议。TypeScript 和 Python 也确认了从 Score 获得的有限路径一致性。Rust 和 OS 以外的 CI 未確認。
+
+<a id="cの準備済みセッション経路で全visit区間とパート設定を照合"></a>
+## C++ 已准备的会议路径将所有 Visit 区域和部分设置相匹配
+
+CLI 的路径输出包括有限Performance Plan 的所有区域和部分设置。在Windows上,无压缩、Deflate再存储、无列表的所有候选人都符合Score概述,再存储前的路径JSON也完全一致。与此相同的比较。
+
+<a id="cで検証済み分散セッションのvisit経路を取得"></a>
+## 通过 C++ 验证分散会议的 Visit 路径
+
+从候选人OSTFP的验证会议中,添加了LimitPerformance Plan和启动Visit的附件返回API。区域与现有Score概述相同。在 Windows 中,由于没有列表,我们确认在逆行中列出的Visit顺序顺序顺序顺序顺序顺序顺序顺序。OS 別 CI 會檢查已準備的路線的 CLI 重新儲存版本。
+
+<a id="準備済みセッションの空の名簿と権限担当者の欠落を拒否"></a>
+## 拒绝准备的会议空白列表和授权官员缺席
+
+承认清单的忽视,如果明确,将现有候选人合同,包括空而不是授权人,列入转会草案。在Windows的TypeScript、Python和C++中,确认了两种对比的拒绝。Rust 和 OS 以外的 CI 未確認。
+
+<a id="参加者名簿を省略した準備済みセッションも受理"></a>
+## 忽略了参与者名单,准备了会议也接受了。
+
+除了任何參與者以外的候選人加入了共享考試。在 Windows 中,TypeScript、Python、C++ 接受,而在 Rust 中,CI 会检查具有明确列表的候选人相同的 Visit 路径。添加了封闭的形状拒绝对抗,CI 46263894337在Ubuntu MacOS本地工作中取得了成功。
+
+<a id="pythonで共有の準備済み分散セッションを検証"></a>
+## 在Python中查看已准备的共享分布式会议
+
+在Windows上确认正常的候选人下载和5个案例拒绝。对象包括Score长、Visit、负责Track、Snapshot和Score识别信息的附加字段。Ubuntu 和 MacOS 的同一测试添加到 CI。直前更改的CI 46263894337在确认时正在执行。
+
+<a id="crustの準備済みセッション検証を候補スキーマの閉じた形に合わせた"></a>
+## C++ 和 Rust 已准备的会议验证符合候选人计划的封闭形式
+
+添加了未允许在候选人的Session-snapshot和Score Identity添加字段的测试。在Windows上,C++和TypeScript接受了正常的候选人,并拒绝对每个层添加未知的字段的对比。Rust 和 OS 以外的 CI 未確認。
+
+<a id="cで分散セッションの参加者と担当trackを検査"></a>
+## 在 C++ 中查看分散会议的参与者和负责人Track
+
+准备好的候选人参与者ID、类型、权威官员属性、负责Track的存在和重复性进行检查。在Windows上,C++和TypeScript接受了正常的候选人,并拒绝对不存在的Track分配。Rust 和 OS 以外的 CI 的额外考试未确认。此事件的重演是此目的之外的。
+
+<a id="cで準備済みセッションのvisit参照を照合"></a>
+## C++ 已准备的会议参见
+
+使用 Score 概述的有限Performance Plan 来检查会议所指定的 Visit 的属性。在Windows上接受正常候选人,并拒绝将其替换为未知的Visit,保持Score和Manifest的整合。TypeScript 也拒绝了同一候选人。Rust 和 OS 以外的 CI 的额外考试未确认。接下来是参与者和负责的Track。
+
+<a id="cで準備済み分散セッションのscore参照を照合"></a>
+## C++ 已准备好分散会议的Score参考
+
+候选人配备预定分布式会议 0.1.0 的版本、状态、文件和改进 ID 和 Score 的 SHA-256 的长度。尽管在Windows上接受了正常的候选人,并重新计算了Manifest的文档黑客,但Score主席拒绝了不同的候选人。TypeScript 也拒绝了相同的对比。Rust 和 OS 以外的 CI 未確認。C++的Visit路径和参与者的联系是后续工作。
+
+<a id="sdkの素材解決契約をapiリファレンスに反映"></a>
+## SDK 的 Asset 解决协议反映在 API 参考中
+
+例如,DSP指数,ZIP的会员获得和Manifest的三个元素的文档参考添加到API参考。此分類上一篇: 沒有明確的聯繫的共享對抗通過CI 46263123489的Ubuntu MacOS 原始工作。错误绑定的CI 46263297835在确认时正在运行。
+
+<a id="dsp素材が別素材に誤って束縛された候補を拒否"></a>
+## DSP Asset 拒绝被错误绑在其他资产的候选人
+
+添加了同一长度、媒体类型和另一个SHA-256的资产,只取代了连接。Windows 的 TypeScript 和 Python 是候选人,而 C++ 通过了 Score 参考文献后获得资产后返回了 SDK.INVALID_MANIFEST。Rust 和 OS 以外的 CI 未確認。
+
+<a id="素材の直接取得と文書参照の違いを規格草案に反映"></a>
+## 直接收购资产与文档参考的差异反映在标准草案中
+
+候选转移草案的资产束縛节中,列出了Portable DSP的指数例和,如果没有束縛,参考解决协议。没有改变 SDK 或 SDK 行为。CI 46263010073的Ubuntu 和 macOS 原始工作取得了成功,Python 获得指数、长度不一致,C++ 的Deflate 版本得到确认。没有明确的关联的OS单独测试可通过CI 46263123489验证。
+
+<a id="zip内に存在する素材の暗黙解決を検査"></a>
+## 检查 ZIP 中存在的资产的隐藏解决方案
+
+DSP指数保持了资产、宣言和黑客,并添加了共享对比,除了Manifest的明确限制。在Windows上,TypeScript和Python打开包并直接阅读资产,但拒绝解决文档参考。C++ 宣言资产收回 SDK.ASSET_NOT_FOUND。Rust 和 OS 等待其他额外考试。
+
+<a id="pythonでも共有候補のdsp素材を照合"></a>
+## Python 的 DSP 资产共享
+
+在Windows上,Python SDK从共享候选人的明确封锁中获得了8个字符,并在SDK.INVALID_MANIFEST中拒绝了不同文件侧长度的候选人。同样的测试添加到Ubuntu MacOS的CI。在 Windows 的 C++ 下载例中,Deflate 重新存储版本也符合 SHA-256 函数。
+
+<a id="portable-dsp素材のos別検証とdeflate版の照合"></a>
+## Portable DSP Asset 的 OS 和 Deflate 版本的兼容性
+
+在 CI 46262537957 上,Ubuntu MacOS的候选人和分发工作都成功了。在 CI 46262741994 的两台操作系统的原始工作中,C++ 的资产分数和Rust 的资产完全分数相匹配。此外,同样的C++测试也适用于现有Deflate再存储版本。Deflate 版本的 Asset 附件的运行结果未确认。
+
+<a id="dsp素材宣言の長さ不一致を照合"></a>
+## DSP Asset 声明的长度不一致
+
+DSP文档中只改变了因素资产的长度,并重新计算了Manifest文档SHA-256。在Windows上,TypeScript的候选人Reader拒绝了。C++ 文档参考条例是正确的,在获得证券时拒绝了 SDK.INVALID_MANIFEST。Rust 和 OS 的其他运行由 CI 确认。
+
+<a id="候補portable-dspの宣言素材をsdk間で照合"></a>
+## 候选人在SDK之间将Portable DSP的声明资产合并
+
+共享候选人添加了8比特的因素资产和明确束缚。在Windows的TypeScript中,转移前资产比特相匹配,在C++例中通过验证文件侧资产声明和约束的SHA-256相匹配。Rust的考试中,我添加了完整的班分。以前的CI 46262537957在确认时正在运行。DSP 图的解释和执行不受此验证的约束。
+
+<a id="候補ostfpのportable-dsp本文版を照合"></a>
+## 候选人OSTFP的Portable DSP本文版
+
+已添加一个可携带的 DSP 文档,该文档具有 Production 引用。在对比中,只将本文的版本返回旧版本,并重新计算了Manifest的文件SHA-256。在 Windows 中,TypeScript 和 C++ 接受了正常候选人,而本文版拒绝了不一致的候选人在 SDK.INVALID_MANIFEST 中。Rust 和 OS 以外的 CI 未確認。接下来,我们将查看候选人的 DSP 图和资产的下载响应范围。
+
+<a id="候補ostfpのproduction依存の対照試験"></a>
+## 候选人OSTFP的生产依赖的对抗考试
+
+只改變了Expression的Production SHA-256並添加了Manifest的Expression Hash重新計算的對比。除了包装证据文件外,从不例子中分为产生的 Evidence 不一致。在Windows中,TypeScript候选人Reader和C++同包文件的合并拒绝了旧的Score修正和Production依赖不一致的SDK.INVALID_MANIFEST。Rust 和 OS 的其他运行由 CI 确认。接下来,添加一个独特的对比的Portable DSP。
+
+<a id="候補ostfpのc同梱文書照合"></a>
+## 候选人OSTFP的C++同包文件
+
+C++ 清晰验证 API 将与候选人OSTFP 的 Production Session、Musical Expression、Portable DSP 版本和Score 参考相结合,并进行声明的 Production 依赖测试。在Windows中接受了TypeScript生成的正常例子,并更新了Manifest的黑客,但Expression的参考修正拒绝了旧例子。Ubuntu 和 MacOS 的 CI 和 Portable DSP 的独特对比尚未确认。接下来,将生产依赖不一致和可携带DSP的对比添加到共享测试。
+
+<a id="製品非依存の方針を開始手順と適合試験に反映"></a>
+## 产品不依赖政策反映在开始程序和合适性测试
+
+目前的SDK、标准、样品CI确认没有Studio独特的公开口或集成路径。将启动程序和开发计划与共同的API政策相结合,并将不透明扩展数据的试用名称扩展。接下来,候选人OSTFP的C++同包文件参考验证进行。
+
+<a id="cとrustの候補読込の検査境界を明確化"></a>
+## C++ 和 Rust 的候选人阅读测试界限
+
+确认了C++的阅读实施,并区分了Manifest和Score成员的合并,以及Expression本身的Score修正参考和Production依赖的合并。Rust README 添加了共享 ZIP 和旧修改参考的对比生成和配置的程序。只有文件变更,没有额外的执行考试。
+
+<a id="sdk間の候補ostfp試験に古いexpression改訂参照を追加"></a>
+## SDK 之间的候选人OSTFP 考试添加旧的表达改编参考
+
+与 TypeScript 生成的对比 ZIP 仅改变了Expression 的Score 修正参考,并更新了 Manifest 的文件 SHA-256。TypeScript 被拒绝使用 SDK.INVALID_MANIFEST。在Rust通过同一ZIP的会员联盟后,加入了与合作伙伴联盟API拒绝的考试。Windows 生成、运行 TypeScript 和 Rust 型测试成功。Rust 正在等待。
+
+<a id="別sdk生成の候補にproductionとexpressionの依存を追加"></a>
+## 添加Production和Expression依赖于其他SDK生成候选人
+
+通过 TypeScript 创建的共同候选人OSTFP 添加了 Production 和 Expression,并将 Score 的文档 ID、修改 ID 和 Expression 的 Production SHA-256 连接到真实文件。在 Windows 中,创建项目和候选人、TypeScript重新阅读成功。Rust 相互操作考试添加了两个角色和候选人pin 的测试。Rust 可通过 CI 进行验证。
+
+<a id="rust候補expressionのscore識別子を対照"></a>
+## Rust 候选人对抗Expression 的Score ID
+
+使用ScoreHash和Production依赖相匹配的候选人,并添加了明确的documentId和revisionId一致的例子,分别改变了拒绝的例子。Windows 的 Rust 1.85.1 已通过测试类型和警告测试。额外的对抗执行将由OS 单CI 确认。
+
+<a id="rust候補expressionの版照合がubuntuで通過"></a>
+## Rust 候选人Expression 的版本已通过 Ubuntu
+
+在 CI 46261271965的Ubuntu原住民工作中,Rust单个考试和TypeScript生成候选人的下载通过了。候选人Expression本文版、Score pin版、Production依赖的完整比特合并案例。macOS 原始工作正在记录时等待。
+
+<a id="rust候補文書の版とハッシュ検査を台帳に接続"></a>
+## 将 Rust 候选文件版本和黑客测试连接到图书馆
+
+在Rust README中,申请人Expression的本文版、Score pin和Production完整字符的验证,并从合适记录中添加了对象单个考试的参考。图书馆的19个分类和固定89个文件进行了检查。c12829b的CI 46261271965在确认时等待。
+
+<a id="rustの候補expressionに対するscore版の対照を追加"></a>
+## 添加Rust的候选人对Expression的Score版本的对比
+
+除了候选人Expression本文的任何版本,Score 黑客是正确的,但只有Score pin的版本添加了 5.4.0 输入。在Windows上使用rustc 1.85.1的全型测试和警告测试成功。链接和执行将通过CI验证。
+
+<a id="rust候補readerの文書版不一致の対照を追加"></a>
+## 添加 Rust 候选人 Reader 的文档版不一致的对抗
+
+候选人Expression 1.1.0的Manifest声明添加了内部测试回归案例,仅将本文的版本为1.0.0,同时保持了Score和Production的黑客。Windows 的 Rust 单人测试在此会议上没有进行。查看 Ubuntu MacOS 的 Cargo 测试。
+
+<a id="crustの候補読込を現行ci証拠へ更新"></a>
+## C++ 和 Rust 的候选人阅读更新到现行CI 证据
+
+Ubuntu 和 MacOS 的原始CI 确认了 C++17 的候选人 ZIP 和 SHA-256 接口以及 Rust 1.85.1 的单一测试和单独的 SDK 生成的候选人下载。SDK/SCOPE.json 两种语言的参考更新到相同的 b30cd83 和 OS 分类工作。未添加书面和分配的应对范围。
+
+<a id="sdkの機械可読対応表を新しい隔離配布へ更新"></a>
+## SDK 机械可读的响应表更新到新隔离分配
+
+SDK/SCOPE.json的Windows分布证据更新到清洁的b30cd83报告格式1。除了现有操作之外,还反映了STFT、EditPlan、Render转移保留和DSP补充文件的验证范围。现行格式必备和 -scope 结合了实际分配物、源、运行时间和候选配置。官方版本的回应声明未实施。
+
+<a id="現行の配布ciで報告形式版を必須化"></a>
+## 现行分布CI 必备报告格式版
+
+目前的CI的独立验证添加了--require-current-report。在 Windows 中,我们确认已承诺以定义接收格式1的存储结果,并在常规验证中接受没有版本字段的旧报告,并在现有格式时必需拒绝。改變後的CI結果未確認。
+
+<a id="形式版1の配布報告の拒否条件を照合"></a>
+## 符合形式版1的分发报告拒绝条款
+
+在Windows的隔离分发结果的复制中,不符合的报告格式版本、不符合日志、未执行声明和候选证据的矛盾都被不同的诊断拒绝。未进行候选考试的报告的零合同也被添加到公开政策。实际包装和原产物没有任何变化。
+
+<a id="報告形式1のubuntumacos配布ciを確認"></a>
+## 报告格式1的Ubuntu、macOS分布CI验证
+
+b30cd83的CI 46260206599通过了两个OS的隔离分配和原生候选人考试。确认成果的验证和上传,并在状态记录中写出成果ID。CI 外部下载重新连接未进行。更新了公共政策分配验证链接。
+
+<a id="形式版1の隔離配布監査と独立再照合が通過"></a>
+## 格式版1的隔离分配审查和独立重新审查通过
+
+在 Windows 中,从清洁的 b30cd83 创建了 npm 和 wheel,并进行了隔离分配、草案和候选人的合适测试、旅行测试和候选配置的重生。sdk-distribution-DeQL93 格式版 1 报告以单独的命令与命令指定进行验证,并重新连接目录、日志和分发文件的标识符。Ubuntu 和 MacOS 的 CCI 未能确认结果。
+
+<a id="配布監査の候補証拠の必須項目を機械検査"></a>
+## 分配审查的候选证据的必需品机械检查
+
+新分布报告添加了格式版1并在候选考试成功时要求计划列表、日志、公开目录、再生目录、旅行考试。对抗添加格式版本到复制现有Ubuntu CI成果的反对,通过,拒绝切断播放目录的记录。新生成器的隔离分布未确认。
+
+<a id="公開候補配置の再生成と版付き識別子の運用"></a>
+## 公开候选人配置的重生和版与识别器的运营
+
+f145522的源头分开输出前两次产生的目录完全一致。两方的15个计划和标准文件与相同的目录和工作树合并。正式发行委员会的目录连接和公开身份证的保留反映在公开政策中。没有正式向外公开。
+
+<a id="候補audio-modelのcommon参照を固定54に照合"></a>
+## 候选人的Audio Model的Common参考固定 5.4 相匹配
+
+在公开配置验证中,添加了STFT窗口资产ID、STFT扩展和EditPlan未解决的对象ID的参考点。窗口资产 ID 的参考转换为相同的Common的Extensions,目录的黑客也拒绝更新了对比。Windows 候选人合格考试通过。SDK的实施没有变化,隔离分配未确认。
+
+<a id="候補coreの継承参照先を公開配置で照合"></a>
+## 候选人Core的继承参考公开配置
+
+候选人加入了Core的Musical Model、Notation、Interchange、Special Tracks的参考与固定5.4兼容ID相匹配的测试。在Windows的候选人合格测试中确认,Noteation转向现有Interchange,目录黑客也拒绝更新对比。隔离分配未确认。
+
+<a id="継承スキーマの完全バイト固定を検証"></a>
+## 继承斯基马的完整工作固定验证
+
+对固定 5.4 通用方案的改造被替换为空白,并添加了 JSON 值、文件长和更新后目录黑客集合的对比。公开候选人配置的验证被拒绝,因为与 5.4 固定记录不一致。Windows 候选人合格考试通过。此分离的CI不确认。
+
+<a id="候補スキーマ識別子と配置の対照を追加"></a>
+## 添加候选人计划识别器和配置的对比
+
+添加了对比,只改变 Manifest 图表 ID 和对比,将图表中的 ID、图表和字符串集成到配置和不同的 ID。在 Windows 中重新生成候选人公开配置,并通过候选人计划匹配测试。隔离分配CI未确认。
+
+<a id="候補スキーマ識別子の割当根拠を決定記録に追記"></a>
+## 候选人斯基马身份证的分配依据添加到决议记录中
+
+版型候选人URI和未改变内容的5.4继承方案的旧ID、完整的字符保持处理。在Windows上播放了候选人配置,并检查了16个文件和15个图表的离线编辑。正式登记和公开未进行。
+
+<a id="移行書き出し拒否の隔離配布証拠を公開方針に反映"></a>
+## 转移出发拒绝分离分配的证据反映在公开政策
+
+CI 46259222972 成功了两个OS的隔离分配和原住民候选人的所有四个工作。未知Production扩展的写出拒绝和未创建的输出先保持被记录为验证。现有输出保护的后续对比被区分为Windows实验。在正式版的条件表中相互参见了候选公开方案和文档版的响应。
+
+<a id="移行保留時の出力保護を対応表へ反映"></a>
+## 转移保留时的输出保护回应表中反映
+
+兩個Converter的Windows實驗反映在相應表和狀態簿中。在转移时区分了I/O保护和Audio Model下载的证据,并记录了音频重组未确认。CI 46259222972 包括先前的写作拒绝,在记录时正在进行隔离分配。
+
+<a id="移行保留時に既存の出力先も保持することを確認"></a>
+## 确保在转移保留时保持现有输出前
+
+在未知的扩展留下的保存Render转移中,除了输出点未创建的情况外,如果指定现有文件,则确保Converter 将保持其字符串和输入 ZIP。Windows 测试成功了。以前的CI 46259222972 既是 OS 原始人成功,分发是在记录时进行的。
+
+<a id="状態台帳の残作業を製品非依存の条件に整理"></a>
+## 状态簿的残留工作安排在产品不依赖条件下
+
+从现状记录中取消了对特定产品的整合为残条件的描述。保留过去的实验记录,并将独立主机的相互操作、Score的意义验证、再生验证列为残留工作。JSON 和 JSON 的差异CI 46259222972 包括在转会保留时写入拒绝,在记录时正在执行。
+
+<a id="移行保留時のconverter出力契約を記録"></a>
+## 转换时的转换输出合同记录
+
+在重新发布后,未知扩展的计划在Ubuntu macOS的CI 46258978642上通过了4个工作岗位。在随后的Windows测试中确认的migrate-draft的终端值和标准输出JSON反映在手册和响应表中。写出拒绝的额外案例的隔离分配未确认。
+
+<a id="未知拡張が残るconverter書き出しの拒否を照合"></a>
+## 未知的扩展留下Converter写作拒绝
+
+即使指定保存Render的重新发行,如果未知的扩展仍然存在,则确认两位转换器的移民导航将返回JSON的计划导航相同阻碍原因,并保留原来的ZIP而不产生输出。Windows的音频模型测试成功。额外对抗的隔离分配未确认。

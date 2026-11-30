@@ -1,5 +1,7 @@
 # JavaScript · Retain bytes and inspect diagnostics
 
+[![English](../../../docs/images/nav/lang-en.svg)](../../../docs/read/en/sdk/reference/javascript/bytes.md) [![日本語](../../../docs/images/nav/lang-ja.svg)](../../../docs/read/ja/sdk/reference/javascript/bytes.md) [![Español](../../../docs/images/nav/lang-es.svg)](../../../docs/read/es/sdk/reference/javascript/bytes.md) [![简体中文](../../../docs/images/nav/lang-zh.svg)](../../../docs/read/zh/sdk/reference/javascript/bytes.md)
+
 原本のバイト・版・診断を扱う。
 
 [言語別索引 / Index](README.md)

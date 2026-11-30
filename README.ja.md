@@ -2,21 +2,23 @@
 
 [![English](docs/images/nav/lang-en.svg)](README.md) [![日本語](docs/images/nav/lang-ja.svg)](README.ja.md) [![Español](docs/images/nav/lang-es.svg)](docs/locales/es.md) [![简体中文](docs/images/nav/lang-zh.svg)](docs/locales/zh.md)
 
-[図で見るOSTFの全体像 · Lite・Core・OSTFP・Toolsの使い分け](docs/OVERVIEW.md)
+[日本語で読む資料一覧](docs/read/ja/README.md)
 
-**[言語別・全公開APIの図解リファレンス](sdk/reference/README.md)** · TypeScript / JavaScript / Python / C++ / Rust
+[図で見るOSTFの全体像 · Lite・Core・OSTFP・Toolsの使い分け](docs/OVERVIEW.ja.md)
+
+**[言語別・全公開APIの図解リファレンス](sdk/reference/README.ja.md)** · TypeScript / JavaScript / Python / C++ / Rust
 
 SDK 0.5.0では、同じ小節の2回目だけ伴奏を休ませたときに、どの音が残るかを調べられます。 [図解 / Piano roll](docs/guides/ja/score.md#visit-parts)
 
 ## 正式規格とデモ曲
 
-**[OSTF 6.0.0 規格本文](spec/6.0/SPECIFICATION.md)** · [規格の読み方](docs/SPECIFICATION.md) · [規格書一式（ZIP）](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/download/ostf-v6.0.0/OSTF-6.0.0-specification.zip) · [楽曲・プロジェクトの一覧](examples/README.md) · [Daybreakを試聴](examples/sdk/workshop/song/base.wav)
+**[OSTF 6.0.0 規格本文](docs/read/ja/spec/6.0/SPECIFICATION.md)** · [規格の読み方](docs/read/ja/docs/SPECIFICATION.md) · [規格書一式（ZIP）](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/download/ostf-v6.0.0/OSTF-6.0.0-specification.zip) · [楽曲・プロジェクトの一覧](docs/read/ja/examples/README.md) · [Daybreakを試聴](examples/sdk/workshop/song/base.wav)
 
 [.ostf · A path into the chorus](examples/6.0/a-path-into-the-chorus.ostf) · [.ostfp · A path into the chorus](examples/6.0/a-path-into-the-chorus.ostfp)
 
 **OSTF 6.0.0規格とTypeScript／JavaScript・Python SDK 0.5.0を正式公開しました。**
 
-[![ダウンロード](docs/images/nav/download-ja.svg)](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v0.5.0) [![リリースノート](docs/images/nav/notes-ja.svg)](docs/releases/SDK-0.5.0.md)
+[![ダウンロード](docs/images/nav/download-ja.svg)](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v0.5.0) [![リリースノート](docs/images/nav/notes-ja.svg)](docs/read/ja/docs/releases/SDK-0.5.0.md)
 
 [SDK 0.2.0 · 小節線をまたぐ選択範囲のノートを読む](docs/guides/ja/score.md#note-window)
 
@@ -34,7 +36,7 @@ Open Song Timeline Format（OSTF）は、楽曲のタイムライン、ノート
 
 [コード譜だけ渡す](docs/guides/ja/score.md#lite) · [遠隔で同じ位置に戻る](docs/guides/ja/sessions.md#session) · [AIに1パートを頼む](docs/guides/ja/sessions.md#arrange) · [一言から全曲案を作る](docs/guides/ja/sessions.md#compose)
 
-[![楽譜・歌声](docs/images/nav/score-ja.svg)](docs/guides/ja/score.md) [![セッション・AI](docs/images/nav/sessions-ja.svg)](docs/guides/ja/sessions.md) [![音声編集](docs/images/nav/audio-ja.svg)](docs/guides/ja/audio.md) [![API 索引](docs/images/nav/api-ja.svg)](sdk/reference/README.md) [![音で試す](docs/images/nav/lab-ja.svg)](docs/guides/ja/workshop.md)
+[![楽譜・歌声](docs/images/nav/score-ja.svg)](docs/guides/ja/score.md) [![セッション・AI](docs/images/nav/sessions-ja.svg)](docs/guides/ja/sessions.md) [![音声編集](docs/images/nav/audio-ja.svg)](docs/guides/ja/audio.md) [![API 索引](docs/images/nav/api-ja.svg)](sdk/reference/README.ja.md) [![音で試す](docs/images/nav/lab-ja.svg)](docs/guides/ja/workshop.md)
 
 [![Buy Me a Coffeeで開発を支援する](docs/images/buy-me-a-coffee.svg)](https://buymeacoffee.com/yohsukenak) [![お問い合わせ・提案](docs/images/nav/contact-ja.svg)](https://github.com/yoh-nak/Open-Song-Timeline-Format/issues)
 
@@ -49,21 +51,21 @@ Open Song Timeline Format（OSTF）は、楽曲のタイムライン、ノート
 | Validator / Converter | 両言語のCLIで、対応する形式と構成の検証・抽出・移行を開発しています。 |
 | OSTF Tools | DAWとツール間の任意の相互運用契約を策定中です。最小Windowsホストと試験用モジュールでVST3の発見を検証済みです。 |
 
-規格とSDKは独立したバージョンで管理します。試作形式・APIを利用する際は、対応する版、操作、検証範囲を確認してください。 [開発状況](STATUS.json) · [検証・進捗記録](docs/PROGRESS.md) · [SDK対応範囲](docs/SDK_COVERAGE_PLAN.md)
+規格とSDKは独立したバージョンで管理します。試作形式・APIを利用する際は、対応する版、操作、検証範囲を確認してください。 [開発状況](STATUS.json) · [検証・進捗記録](docs/read/ja/docs/PROGRESS.md) · [SDK対応範囲](docs/read/ja/docs/SDK_COVERAGE_PLAN.md)
 
 ## 仕様・開発者資料
 
 各項目・制約・スキーマ間の参照を調べるには、規格ZIP `OSTF-6.0.0-specification.zip` を展開して `reference/index.html` を開いてください。 [GitHub Releases](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/ostf-v6.0.0)
 
-[OSTF 6.0.0規格本文](spec/6.0/SPECIFICATION.md)から、対応する文書版、5.4からの継承条項、オフライン資料を確認できます。
+[OSTF 6.0.0規格本文](docs/read/ja/spec/6.0/SPECIFICATION.md)から、対応する文書版、5.4からの継承条項、オフライン資料を確認できます。
 
-- [OSTF 6.0の設計と規格草案](spec/6.0/ARCHITECTURE.md) · [試作形式と5.4からの移行](spec/6.0/NATIVE_MIGRATION_DRAFT.md) · [互換性と変換経路](spec/6.0/COMPATIBILITY_AND_MIGRATION.md) · [設計判断](spec/6.0/DECISIONS.md)
-- [SDKの概要](sdk/README.md) · [APIリファレンス](sdk/API_REFERENCE.md) · [開発者マニュアル](sdk/DEVELOPER_GUIDE.ja.md) · [SDK使用例](examples/sdk/)
-- [AI開発ツールでOSTF対応DAW・OSTF Toolsを作る](docs/AI_DEVELOPMENT_GUIDE.ja.md)
-- [OSTF Tools相互運用草案](spec/6.0/OSTF_TOOLS_DRAFT.ja.md)
-- [OSTF 5.4.0基準資料](baseline/) · [継承スキーマとリファレンスの索引](docs/SCHEMA_AND_DOCUMENTATION.md#comprehensive-inherited-materials)
-- [開発計画](docs/DEVELOPMENT_PLAN.ja.md) · [開発ルール](AGENTS.md)
+- [OSTF 6.0の設計と規格草案](docs/read/ja/spec/6.0/ARCHITECTURE.md) · [試作形式と5.4からの移行](docs/read/ja/spec/6.0/NATIVE_MIGRATION_DRAFT.md) · [互換性と変換経路](docs/read/ja/spec/6.0/COMPATIBILITY_AND_MIGRATION.md) · [設計判断](docs/read/ja/spec/6.0/DECISIONS.md)
+- [SDKの概要](docs/read/ja/sdk/README.md) · [APIリファレンス](docs/read/ja/sdk/API_REFERENCE.md) · [開発者マニュアル](docs/read/ja/sdk/DEVELOPER_GUIDE.ja.md) · [SDK使用例](examples/sdk/)
+- [AI開発ツールでOSTF対応DAW・OSTF Toolsを作る](docs/read/ja/docs/AI_DEVELOPMENT_GUIDE.ja.md)
+- [OSTF Tools相互運用草案](docs/read/ja/spec/6.0/OSTF_TOOLS_DRAFT.ja.md)
+- [OSTF 5.4.0基準資料](baseline/) · [継承スキーマとリファレンスの索引](docs/read/ja/docs/SCHEMA_AND_DOCUMENTATION.md#comprehensive-inherited-materials)
+- [開発計画](docs/read/ja/docs/DEVELOPMENT_PLAN.ja.md) · [開発ルール](docs/read/ja/repository-instructions.md)
 
 ## ライセンス
 
-仕様・スキーマ・仕様例はCC0 1.0、SDKと補助ツールはMITです。各ファイルのライセンスの適用範囲は [LICENSE-POLICY.md](LICENSE-POLICY.md) と [NOTICE.md](NOTICE.md) を参照してください。
+仕様・スキーマ・仕様例はCC0 1.0、SDKと補助ツールはMITです。各ファイルのライセンスの適用範囲は [LICENSE-POLICY.md](docs/read/ja/LICENSE-POLICY.md) と [NOTICE.md](docs/read/ja/NOTICE.md) を参照してください。

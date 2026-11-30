@@ -1,0 +1,44 @@
+"""Paths shared by the GitHub reader editions and the public API generator."""
+
+from pathlib import Path
+from os.path import relpath
+
+ROOT = Path(__file__).resolve().parents[1]
+LANGUAGES = {"en": "English", "ja": "日本語", "es": "Español", "zh": "简体中文"}
+LANDINGS = dict(
+    en=Path("README.md"),
+    ja=Path("README.ja.md"),
+    es=Path("docs/locales/es.md"),
+    zh=Path("docs/locales/zh.md"),
+)
+GUIDES = Path("docs/guides")
+READERS = Path("docs/read")
+HISTORY = Path("docs/PROGRESS.md")
+
+
+def edition(source, language):
+    if source in {Path("docs/OVERVIEW.md"), Path("sdk/reference/README.md")}:
+        return source if language == "en" else source.with_suffix(f".{language}.md")
+    if source in LANDINGS.values():
+        return LANDINGS[language]
+    if source.is_relative_to(GUIDES):
+        return GUIDES / language / source.name
+    if source == Path("AGENTS.md"):
+        return READERS / language / "repository-instructions.md"
+    return READERS / language / source
+
+
+def relative(page, target):
+    return Path(relpath(ROOT / target, ROOT / page.parent)).as_posix()
+
+
+def switcher(source, page):
+    buttons = []
+    for code, name in LANGUAGES.items():
+        icon = relative(page, Path(f"docs/images/nav/lang-{code}.svg"))
+        target_page = edition(source, code)
+        if source == HISTORY:
+            target_page = target_page.with_name(page.name)
+        target = relative(page, target_page)
+        buttons.append(f"[![{name}]({icon})]({target})")
+    return " ".join(buttons)

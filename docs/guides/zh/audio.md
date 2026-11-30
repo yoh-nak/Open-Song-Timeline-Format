@@ -27,7 +27,7 @@
 ostf-validate --audio-model --auto my-project.ostfp
 ```
 
-[Audio Model · Validator](../../../examples/sdk/ostfp-audio-model.md)
+[Audio Model · Validator](../../read/zh/examples/sdk/ostfp-audio-model.md)
 
 下列 JSON 是 Audio Model 1.0 的片段。集成时，请把示例 ID 绑定到项目中实际存在的对象、分析记录和素材。
 
@@ -37,7 +37,7 @@ ostf-validate --audio-model --auto my-project.ostfp
 
 能否保持原音色取决于素材、分离质量和处理引擎。
 
-![在 C4 与 G4 之间，将估计出的 E4 提升 100 音分到 F4。](../../images/workflows/pitch.svg)
+![在 C4 与 G4 之间，将估计出的 E4 提升 100 音分到 F4。](../../images/workflows/zh/pitch.svg)
 
 *在 C4 与 G4 之间，将估计出的 E4 提升 100 音分到 F4。*
 
@@ -65,7 +65,7 @@ ostf-validate --audio-model --auto my-project.ostfp
 
 歌声后面的一声咔哒可能与辅音同时出现，要先确定需要保留的声音。
 
-![只重建中间缺失的源帧区间，两侧的声音提供上下文。](../../images/workflows/repair.svg)
+![只重建中间缺失的源帧区间，两侧的声音提供上下文。](../../images/workflows/zh/repair.svg)
 
 *只重建中间缺失的源帧区间，两侧的声音提供上下文。*
 
@@ -93,7 +93,7 @@ ostf-validate --audio-model --auto my-project.ostfp
 
 练习应用可以让用户单独调低鼓声，再跟着原曲演奏。
 
-![将混合波形估计为打击乐和持续音两条波形。](../../images/workflows/stems.svg)
+![将混合波形估计为打击乐和持续音两条波形。](../../images/workflows/zh/stems.svg)
 
 *将混合波形估计为打击乐和持续音两条波形。*
 
@@ -127,7 +127,7 @@ ostf-validate --audio-model --auto my-project.ostfp
 
 可以试着提亮元音，同时保留开头的辅音和结尾的吸气声。
 
-![将基频、共振峰和气声控制分别应用到对应区间。](../../images/workflows/timbre.svg)
+![将基频、共振峰和气声控制分别应用到对应区间。](../../images/workflows/zh/timbre.svg)
 
 *将基频、共振峰和气声控制分别应用到对应区间。*
 
@@ -168,7 +168,7 @@ ostf-validate --audio-model --auto my-project.ostfp
 
 可以只延长一句的尾音，让开头的敲击仍准确落在拍点。
 
-![起音锚点固定，将结束位置从 24000 帧移到 36000 帧。](../../images/workflows/warp.svg)
+![起音锚点固定，将结束位置从 24000 帧移到 36000 帧。](../../images/workflows/zh/warp.svg)
 
 *起音锚点固定，将结束位置从 24000 帧移到 36000 帧。*
 
@@ -208,7 +208,7 @@ ostf-validate --audio-model --auto my-project.ostfp
 
 [原音（0.50 秒）](../../../examples/sdk/anchored-sustain/source.wav) · [延长后（0.75 秒）](../../../examples/sdk/anchored-sustain/extended.wav) · [重新生成 WAV 的 Python 示例](../../../examples/sdk/anchored_sustain.py)
 
-![两条 RMS 包络的起音一致，末尾衰减从接近 500 ms 移至接近 750 ms。](../../images/workflows/sustain-envelope.svg)
+![两条 RMS 包络的起音一致，末尾衰减从接近 500 ms 移至接近 750 ms。](../../images/workflows/zh/sustain-envelope.svg)
 
 这个合成单音示例插入了两段相位对齐的 55 周期波形。开头与末尾各 12000 帧和原 PCM 完全一致。处理真实人声或和弦时，应选用适合素材的伸缩引擎并另行核对音高和起音。
 
@@ -218,7 +218,7 @@ ostf-validate --audio-model --auto my-project.ostfp
 
 同一段旋律可以换声线、换唱法，而无需重录歌词。
 
-![对齐的三个元音和三个音符送入歌声引擎，输出音频素材。](../../images/workflows/singing.svg)
+![对齐的三个元音和三个音符送入歌声引擎，输出音频素材。](../../images/workflows/zh/singing.svg)
 
 *对齐的三个元音和三个音符送入歌声引擎，输出音频素材。*
 
@@ -228,7 +228,7 @@ ostf-validate --audio-model --auto my-project.ostfp
 
 [试听由曲谱合成的三个音节](workshop.md#voice)
 
-[three-vowels.ostf](../../../examples/sdk/three-vowels.ostf) · [ostfp-audio-model.md](../../../examples/sdk/ostfp-audio-model.md)
+[three-vowels.ostf](../../../examples/sdk/three-vowels.ostf) · [ostfp-audio-model.md](../../read/zh/examples/sdk/ostfp-audio-model.md)
 
 ## 试用 SDK 自带的处理器
 
@@ -255,6 +255,6 @@ print(result["status"], struct.unpack("<6d", result["output"].copy_bytes()))
 
 ## 参考资料
 
-[![API 索引](../../images/nav/api-zh.svg)](../../../sdk/API_REFERENCE.md) [![下载](../../images/nav/download-zh.svg)](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v0.5.0)
+[![API 索引](../../images/nav/api-zh.svg)](../../read/zh/sdk/API_REFERENCE.md) [![下载](../../images/nav/download-zh.svg)](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v0.5.0)
 
-[OSTF 6.0.0](../../../spec/6.0/SPECIFICATION.md) · [SDK 0.5.0](../../../sdk/SCOPE.json)
+[OSTF 6.0.0](../../read/zh/spec/6.0/SPECIFICATION.md) · [SDK 0.5.0](../../../sdk/SCOPE.json)

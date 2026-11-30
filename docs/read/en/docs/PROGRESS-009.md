@@ -1,0 +1,516 @@
+<a id="開発引き継ぎ記録"></a>
+# Development and verification log
+
+[![English](../../../images/nav/lang-en.svg)](PROGRESS-009.md) [![日本語](../../../images/nav/lang-ja.svg)](../../ja/docs/PROGRESS-009.md) [![Español](../../../images/nav/lang-es.svg)](../../es/docs/PROGRESS-009.md) [![简体中文](../../../images/nav/lang-zh.svg)](../../zh/docs/PROGRESS-009.md)
+
+Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
+
+[All entries](PROGRESS.md) · 801–900
+
+<a id="固定540のvalidatorでも歌唱参照を検査"></a>
+## Fixed 5.4.0 Validator also check the song references
+
+With TypeScript and Python's single Core CLI and gradual OSTFP Validator, it reports unresolved Voice of input without Special Tracks in the core-vocal-references stage. The package diagnosis retains the full bite of the input. Both CLI refused the test score with end code 1, and both SDK package return test passed. Windows has 59 TypeScript and Python 49.
+
+<a id="候補readerでspecial-tracksがない歌唱参照を検査"></a>
+## Candidate Reader Without Special Tracks Song Reference Tested
+
+The single OSTF and OSTFP of the candidate version connected the song reference test to the usual path to open. We refuse unresolved Voice references without Special Tracks. Both SDKs passed the single and package return case, and all 59 TypeScript and Python all 49 passed on Windows. The previous committee e0dc2ae public layout audit was successful on the GitHub Actions 46234531573, as well as on the Ubuntu macOS.
+
+<a id="正式発行までの未確定事項を検証記録と対応づけ"></a>
+## Check uncertain things until official release.
+
+The public policy, standard text and version, schema identifier, SDK public side, compatible routes, evidence of testing of material and remaining work. Additional language and host verification policies of D6-109 have been updated to the current non-product-dependent policy. The corresponding register was passed and the identification and public status of the candidate version remained.
+
+<a id="公開配置の規範資料に未記載のファイルがないことを検証"></a>
+## Verify that there are no unlisted files in the public layout standard documents.
+
+The candidate's public layout was verified in accordance with the regulatory collection of each file and intermediate directory lists below normative. The return case added unlisted documents to the candidate suitability exam. Windows has rejected the unlisted material and passed the existing results and 15 schemes.
+
+<a id="候補公開配置の再生成を配布監査へ追加"></a>
+## Add to the revision of the candidate public layout to the distribution audit
+
+Standards generated the candidate public layout, including this text, from the same input to two directories and confirmed that the full byte of the catalogue and the identification information of the published file match. This image was added to the distribution audit and the verifier of the preserved results. The existing Windows distribution record has also passed. The entire CI, including additional projects, will be verified by the following execution.
+
+<a id="候補コンパニオン6役割の原典と意味条件を整理"></a>
+## Candidate Companion 6 role original and meaning conditions.
+
+Fixed 5.4.0 package rules, the candidate version of the transition book, the active members' identificator and reference conditions were matched by role-level. Reproduced the candidate public layout and verified the standard text co-packing and 15 schemes offline compilation. Official release is not implemented.
+
+<a id="coreとmanifestの候補規則を固定原典へ対応づけ"></a>
+## Keep Core and Manifest's candidate rules in a fixed original.
+
+The D6-106 Core version selection, Manifest's Score Declaration, Asset Binding, Additional Documents and History, 5.4.0 original items and candidate terms and judgments were followed. The corresponding register and fixed Portable DSP case candidate transfer, reverse projection and original restoration have been executed and passed. The Python launched version 46233946396 was successful with Ubuntu and macOS.
+
+<a id="候補sdk対応表に成果物再照合の証拠を反映"></a>
+## The candidate SDK responding table reflects evidence of re-resultation of results.
+
+The Ubuntu and macOS test record is updated to 46233608780, including the results review. Windows Audit confirmed operations isolated SDKs between the song reference and PCM asset travel, adds the three-generation Core response that does not require Special Tracks for the reference test of the corresponding table. The matching bookbook, existing Windows distribution and SDK support range have passed.
+
+<a id="両非windows環境で保存済み成果物の照合まで完了"></a>
+## Both of them have been saved in a non-Windows environment until the results are finished.
+
+At GitHub Actions 46233608780, both the Ubuntu and macOS jobs of approximately 4237c ended, passing both the isolated distribution matching test and the re-connection of the saved results. The performance after the Python start is traced by 46233946396
+
+<a id="草案適合監査のpython起動を17回から1回に削減"></a>
+## Reduce Python Startup from 17 to 1 times.
+
+Generation Exchange’s range and time limit 17 cases were combined to one Python run, keeping independent input and diagnosis. With Windows's isolated npm wheel, the entire design scheme matching test passed and 17 cases were verified. The time required in macOS is checked again.
+
+<a id="macos監査の時間切れを確認"></a>
+## Confirm the expiry of macOS audits.
+
+GitHub Actions 46232591868's macOS jobs ended with a subprocess of 600 seconds of the matching test and did not reach re-consumption of the saved results. Keeping the case, macOS extended its subprocess maximum to 900 seconds. The Ubuntu limit is 600 seconds.
+
+<a id="配布監査の長時間工程をログで識別"></a>
+## Identify the long-time work of the distribution audit.
+
+In the run 46232591868 Ubuntu Jobs, we confirmed the success of all projects, including the revision of stored results. macOS Jobs is conducting a distribution audit step, including candidate conformity at the time of confirmation. To track the waiting points in re-execution, isolated CLI, candidate scheme, and score-OSTFP journey starts to be shown individually. Testing and differentiation tests have passed.
+
+<a id="各osの配布監査で保存済み成果物を再照合"></a>
+## Repeat the results stored in each OS distribution audit.
+
+The distribution audit of Ubuntu and macOS added a work to re-download and match the npm, wheel, schema and logs generated in the same running from the report. The candidate distribution specifications listed the results of the audit and the rescued results. The verifier has passed through the existing results of Windows. Added CI projects are verified by running on GitHub.
+
+<a id="同梱台帳の不一致を候補適合試験で常時検査"></a>
+## Not agreeing with the corresponding list of candidates in regular examination.
+
+The name space of the same package book and the production version transfer changed separately, adding two return cases refusing to re-calculate the length of the catalogue SHA-256 to the candidate scheme review. Windows's existing isolation npm and wheel passed the entire candidate matching test, and the 15 schemes compiled by public ID was also re-confirmed.
+
+<a id="候補配布に収録した移行台帳とスキーマ識別子を照合"></a>
+## Candidate to the transfer book and schema identifier.
+
+In the public layout audit of version 2, the name space of the recorded booklet, the candidate and inherited file collection and the partner edition transfer is matched with the value of the generator. It is reflected in the rules of public distribution. Both two tests passed the existing Windows audit results and changed the name space and the production edition move individually to re-calculate the catalogue SHA-256 were rejected. The publication and official publication of the URL is not implemented.
+
+<a id="候補版のsdk対応範囲と移行台帳を照合"></a>
+## Candidate SDK Response Range and Transition Book
+
+In SDK support range, it recorded Ubuntu and macOS’ distribution audit jobs, source committees, processing systems and testing operations. Public policy responded to the candidate version combination, transition and reverse projections from 5.4, and evidence of runtime. The 19 classifications and fixed documents of the corresponding bookbook have passed 89 and Windows Distribution Audit’s SDK compatible range has passed. The official version of the standard text and the identification scheme will continue.
+
+<a id="linuxとmacosの隔離配布監査が通過"></a>
+## Isolated distribution audits for Linux and macOS are passed.
+
+With GitHub Actions running 46231857910, the bb38ea5 Ubuntu 24.04 and macOS 15 jobs were successful together. Corrected examples and tests that read the existing work tree build results and verified the CLI, candidate scheme, and song asset travel from npm isolation wheel in Node 22.13.1 and Python 3.13.9. For Windows Native VST3, see the previous Windows Audit records. The following is to comply with the scope of public response and standard text and compatible transition book.
+
+<a id="linuxとmacosの配布監査経路を追加"></a>
+## Added Distribution Audit Routes for Linux and macOS
+
+It added Ubuntu 24.04 and macOS 15 configurations to GitHub Actions so that it could play the same distribution audits outside of Windows. deploy a fixed original in Node 22.13.1 and Python 3.13.9 to perform existing isolated installations and audits of the candidate schemes. Because the non-Windows runtime in the local Windows was not available, the judgment is made in the running log on the host.
+
+<a id="候補版の共通往復検証を製品非依存の名称に整理"></a>
+## Order the common return verification of the candidate version to the product's non-dependent name.
+
+As Candidate Score and OSTFP's storage tests were a common verification using fixed Portable DSP cases, they changed the scripts, test output, and new audit reports as Candidate travel verification. The fields of the existing report and the result pass can be read on the verifier. After the change of name production, single Score and OSTFP testing, existing distribution audit and SDK response range combination passed. The entire distribution audit in the new name is not carried out.
+
+<a id="隔離配布物で歌唱素材と候補スキーマを再検証"></a>
+## Isolated distribution with singing asset and candidate scheme re-check
+
+A clean build of 4f5af9b4e2a8c90a36174d5150900fbebfb9f255 ran on Windows x64 with Node.js 22.13.1 and Python 3.13.9. The CLI check exceeded the default 180-second timeout. Retrying with 600 seconds completed the distribution audit. The isolated npm and wheel checks passed for singing references and PCM round trips, as did the CLI, VST3 and 15 candidate schemas in the public layout. The artifacts and logs in sdk-distribution-TCLJdj and the identities of 19 draft and 16 candidate files were checked against SDK coverage. Other operating systems were not audited in this run.
+
+<a id="候補ostfp素材移行修正後の全sdk回帰検証"></a>
+## All SDK return verification after OSTFP asset transfer modification
+
+Windows clean 6d07c3765a97d5c82077c360da16369abffeb5d4 rebuilt TypeScript and run three test files registered in package.json with OSTF_TEST_PYTHON. 59 cases passed. Python’s unittest discovery passed 49 times. The next is to rebuild the latest distribution and match the compatibility with the candidate scheme from the isolated installation.
+
+<a id="sdk間の歌唱素材往復でpcm-wavのフレームを照合"></a>
+## SONG ACSET between SDKs Combined with the PCM WAV Frame
+
+The clear bond asset that is associated with the song reference has been updated to a 48kHz, 16-bit PCM WAV active. In the OSTFP journey of TypeScript → Python → TypeScript, we used Python standardwave and TypeScript PCM testing to verify two-frame formats and sample values. The Windows target test passed in both languages. The subject is the test sound recovery, and playback on the market DAW is not verified.
+
+<a id="候補ostfpの歌唱データをsdk間で往復"></a>
+## Candidate OSTFP's Song Data Translated Between SDKs
+
+I downloaded the candidate OSTFP stored in Windows's TypeScript SDK in Python SDK and checked the lyrics, Voice references and explicit binding asset. In Python, the song name was re-edited and saved, and re-readed on the TypeScript side to combine the original byte of the song name, Voice, explicit binding asset and unbinding attachment. One subject test that specified OSTF_TEST_PYTHON was passed. Market hosts and audio decoding are not verified.
+
+<a id="候補移行で明示束縛したcore素材を解決"></a>
+## Core asset is clearly linked to the candidate transfer.
+
+5.4.0 OSTFP, including the original song references and sound-based test asset, replicated the failure that became standalone-resource-unverified in the transition from the draft to the candidate. The two SDKs were modified to the Core test at the time of transition, so as to deliver the clear bond of the verified package. TypeScript build and one subject test for both languages passed. After changing the name of the candidate version and re-read, asset byts can be obtained from binding. The journey between audio decoding and independent hosts is not verified.
+
+<a id="候補ostfpの歌唱参照と素材保持を再読込で確認"></a>
+## Candidate OSTFP's song reference and asset retain checked by re-read
+
+5.4.0 OSTFP was transferred to a candidate through the 6.0 draft and changed the score song name and re-readed after saving. We re-examined the content of lyrics and Voice and matched the complete byte of the unbinded same name attached voice.txt. In Windows, one of the existing objects tests for TypeScript and Python were run and both passed. The following is to check the travel, including clearly binding song related assets and the storage results of different hosts.
+
+<a id="歌唱参照とパッケージ素材の境界を明確化"></a>
+## Sing references and clarify the boundaries of package asset
+
+Fixed 5.4.0 Core schemes include lyricDocument, lyricVoice, vocalProfile and vocalPerformance. It described the hereditary rules that don’t secretly link Core ID and asset pass in the 6.0 draft and added examples to the developer guide to extract and test Scores from the candidate OSTFP. The following is to link the storage and re-read examples of this combination to the appropriate test.
+
+<a id="歌詞歌唱のローカル参照検査を公開"></a>
+## Lyrics – Local reference test of the song.
+
+With TypeScript and Python, Core 5.4.0, 6.0.0-draft.1 and candidate 6.0.0 lyrics, Voice and VocalPerformance references can be tested without Special Tracks. Return the original ID and job order. TypeScript build and one subject test for both languages passed. Next, check the lyrics asset references in the package and the boundaries of the external song data.
+
+<a id="製品固有のsdk統合を撤去"></a>
+## Remove Product-Independent SDK Integration
+
+We removed the integration specifications and guidelines dedicated to Studio from public materials. Dedicated receipt samples, fixed product extension checks, product binary and private settings deal with the distribution test scores have been removed. Common OSTF Tools contract and anonymous VST3 pathway ⁇ ined. Using the existing isolated npm wheel and anonymous VST3 in Windows, check_installed_sdk_clis.mjs was completed with end code 0. The 19 classifications and fixed documents of the corresponding book were also included. C++ product demonstration deleted the dedicated test input and transferred the common vector of the frame limit to any fourth argument. The C++ test is not performed. Next is to check the common lyrics and song references.
+
+<a id="2026-11-29--製品非依存の配布監査で共通提案apiを検証"></a>
+## 2026-11-29 — Check the common proposed API in non-dependent product distribution audits
+
+is clean. `618cdf9a035ec30fdd777e905f7279ed627a424c` It was rebuilt in Windows x64's Node.js 22.13.1 and Python 3.11.9. The extension requirements generated by isolated npm and wheel API were fully consistent, and independent VST3 responded. The conventional velocity proposals, the rejection of non-responsive operations, CLI, SQLite, Render, and candidate public schemes passed.`sdk-distribution-rU8olV` The distribution and logs. The following goes on to verify the standard’s other common features and non-Windows environments.
+
+<a id="2026-11-29--共通提案要求を配布試験に接続"></a>
+## 2026-11-29 — Joint proposal requests to distribute to the exam
+
+In the independent VST3 distribution test, the speedity and extension operations requirements were installed and generated from TypeScript SDK. If Python wheel is also specified, it will generate, analyze and verify that the byte that is sent corresponds to the same extension requirements. We conducted the text and book review. The following is to conduct a clean distribution audit using the test module.
+
+<a id="2026-11-29--両sdkで共通提案要求を組み立てる"></a>
+## 2026-11-29 — The two SDKs have joint proposals.
+
+TypeScript and Python generated common proposal requests from negotiated objects and operations, adding an API to test four fields on the recipient side. Keeping the operational unique JSON in the original byte and refusing unconventional operations, objects disconformity, excess size, additional keys, repeated keys. TypeScript builds and 14 tests, and 12 Python tests passed. The requirements generated by both SDKs were completely consistent, and the independent Windows VST3 returned the proposal for unregistered extensions. Product-indicated processing and operation-indicated input verification is placed on the call side.
+
+<a id="2026-11-29--sdkの公開面と配布検証から製品依存を除去"></a>
+## 2026-11-29 — Remove product dependency from the public side and distribution verification of SDK
+
+I have looked at the public side of TypeScript, Python, C++ and Rust. No public function with the Studio name or core implementation that fixed the Studio name space was confirmed. The multi-purpose Production Extension API was ⁇ ined so that the calling side would specify any name space and version. From the API reference and shared test, the Studio-indicated name space was removed and the verification of SDK-adaptive tables was translated into real product-free distribution audits. Product audits are kept as any integrated record. It has passed 13 isolated TypeScript, 11 Python, product binary-free distribution records and existing any product distribution records.
+
+In the C++ trial of common proposals transfer, each proposal retained an existing IID. Build independent Windows test tools and obtained traditional velocity proposals with the same common IID and unregistered test extension operations and confirmed the refusal of non-response operations. The CLI test for isolated distribution was passed. The interoperability of common transportation by real products is not verified.
+
+<a id="2026-11-29--汎用sdkの開発方針と拡張交渉を確認"></a>
+## 2026-11-29 — Confirm the development policy and expansion negotiations of the SDK
+
+AGENTS.md and the development plan reflected SDK’s target use priorities, Studio derived polypropylene operations priorities, product-indicated processing separation, and initial release conditions. Current proposal testing, limited editing and storage are separated from the product selection algorithm, and dependence on Windows modules and default pre-set is in any distribution test. The existing proposed routes for VST3 were listed in the draft policy to add common transportation to use operational IIDs. Not registered operations to the Core, and inter-compatible extension operations, mandatory functions, and operations provided by only one side were combined in a common vector. It has passed 13 TypeScript and 11 Python. Next, the common transfer will be tested while ⁇ ining existing operations, and the entire standard SDK implementation will also be parallel.
+
+<a id="2026-11-29--studio本体で外部sdk作成の候補を開く"></a>
+## 2026-11-29 — Open a candidate for external SDK creation in the Studio Console
+
+Windows Studio (SHA-256) `be74c79e3c4f655c8206dcc79170a09c0dcb37483e0def933b3145f3e6337b2d`In the isolated SDK generating single 6.0 candidates and candidates OSTFP, SDK changed the turn name to candidates OSTFP opening the start test passed. Change after candidate ZIP (SHA-256 `29f7c9b722853c030e39198424cb33e56c7735ec17e0aba6205dd7240ce490c7`2) has kept two assets and one history, and the previous after-bits opened in Studio matched. The fixed 5.4 timeline exam was also passed. The editing of the candidate by the Studio console is not verified.
+
+<a id="2026-11-29--studio実製品3種を同じ配布監査で検証"></a>
+## 2026-11-29 — Studio verifies three real products with the same distribution audit.
+
+In the first review, the parallel building updated the Studio-made Note Split and detected and stopped the incompatibility of the input hash. Fix the binary on the out-of-distribution work folder and clean. `f1da73fa06e4c06fe2461918ae0e55c22b456084` and performed again.`sdk-distribution-I3XtxU` In Scale Editor's status recovery, Velocity Shaper's foreign language travel, Note Split's storage, re-read, competition and endowment, 15 public schemes and distribution were matched by separate commands. In SDK’s response range, we also recorded the hash of real product 3 modules. The existing review read-up test from the Studio side and the single core and OSTFP 1.4 disk travel test from the Note Split were also passed. The candidate editing storage of the Studio console and third-party DAW's interconnection have not been verified.
+
+<a id="2026-11-29--studio製note-splitの提案を確定再読込undo"></a>
+## 2026-11-29 — Confirm and re-read the proposal for Studio-made Notes Split.
+
+Distribution to CLI Audit. `OSTF_STUDIO_NOTE_SPLIT_MODULE` I added it. The independent flow of Windows used 2 notes and 4 pronunciations of the actual product, and saved 5.4 and 6.0 candidate OSTFPs in a isolated TypeScript and Python SDK to re-read each other. Candidate's Score byte, note's location and velocity, out-of-selection notes, rejected the old choice and competition in SQLite to maintain a different project, and confirmed the complete consistency of the former ZIP in the Undo re-connection after. Travel through the Studio and third party DAW is not verified. Next, we will summarize the test of the actual product 3 modules into a clean distribution review.
+
+<a id="2026-11-29--note-splitterの確定競合undoを独立ホストで検証"></a>
+## 2026-11-29 — Note Splitter Confirm, Competition and Endo Verified by Independent Host
+
+The test VST3 distribution proposals obtained from public IID were checked for the selection time modification and host booking ID. In the existing SQLite checkpoint API, the candidate OSTFP was conditionally saved and refused to reuse competition and old options based on the same modification. Maintain the name space of different projects, closed and reopened SQLite after Undo to verify full consistency with the original ZIP. Product DAW and Studio console’s Under-Save routes are not verified.
+
+Studio-made Note Split Windows Module (SHA-256) `9530fdfe4e641b62ecec5c7be6857edcd66fa45eb03223f7828ea694eb59dabd`It was discovered in an independent field. Two notes of the public proposal; each of the four pronunciations passed a separate SDK test for both languages. Next, this product proposal also passes the candidate OSTFP confirmation, re-read and Undo test.
+
+<a id="2026-11-29--公開vst3のnote-splitter提案をostfpに保存"></a>
+## 2026-11-29 — Save the Public VST3 Note Splitter Proposal to OSTFP
+
+Independent Windows Prolov has saved the split proposals obtained in public IID from the test VST3 to the 5.4 and 6.0 OSTFP candidates with a isolated TypeScript and Python SDK. The full byte of the Score matched in mutual re-coding, after division not ID, time and velocity, not of empty proposal and not of optional content, and the candidate OSTFP plug-in status. The following is the confirmation of the public proposal and the pathway to connect the host’s revision and Undo, and the verification in the actual product modules.
+
+<a id="2026-11-29--note-splitterの公開vst3試作iid"></a>
+## 2026-11-29 — Note Splitter VST3 Test IID
+
+In the studio, the Note Division Proposal Test by SDK has begun to be used. `split-notes` We added public VST3 test IID. Implemented the public interface of C++ and host Helper, and built a Windows Test VST3 and independent flow. Normal VST3 classes were excluded, and the proposals obtained from the test tool matched the common vector in the existing parter of the isolated TypeScript and Python SDK. The adoption to the actual product and the editing confirmation and storage journey by proposals obtained from public IID have not been verified.
+
+<a id="2026-11-29--lf版規範文書を含む配布監査完走"></a>
+## 2026-11-29 — Distribution audit, including LF version standard documents, is completed.
+
+Windows x64 Node.js 22.13.1 and Python 3.11.9 `7baff02fd942b84adc5520a5c1b823915ba812f0` The distribution audit was re-examined.`sdk-distribution-2GGbqT` The npm, wheel, CLI, SQLite, Render scheme verification passed and joined the publicly candidate scheme 15 and standard source 6 files. The standard source packed was completely in line with the Git blob of the generator commit. The OSTF Tools used in this run is the test input.
+
+<a id="2026-11-29--規範文書付き配布監査と改行の再現性"></a>
+## 2026-11-29 — Regular documentation with distribution audits and revisionability.
+
+is clean. `6a2a6ab433fd6bdce2c9680786113c8264127a3d` Windows x64 uses Node.js 24.19.0 and Python 3.13.9. `sdk-distribution-TeARVU` The audit is completed. The actual product Scale Editor setup recovery, Velocity Shaper's foreign language travel, publicly compiled 15 schemes, and the hashing of the same-packed standard source passed. He then solved the difference that arose from the work tree's CRLF and made it possible to distribute the standard source in LF. The six files that were reproduced were fully compatible with the same file of the commit, and 15 schemes were able to compile. Re-examination of the distribution form and other environments outside Windows is not performed.
+
+<a id="2026-11-29--公開候補の規範文書を配布目録に束縛"></a>
+## 2026-11-29 — The public candidate's standard documents are bound to the distribution list.
+
+In Catalog Version 2, the candidate standard 4 documents, transition records, and CC0 licenses were recorded in the original relative path, making it possible to match the length and SHA-256 . 15 Scheme offline compilation, verification of the old catalogue, removal from the list of candidate documents and the refusal to modify the same length. Next, we will re-execute the distribution audit with a new catalogue and continue to verify the necessary document form for official release.
+
+<a id="2026-11-29--公開候補目録に版結合と継承元zipを固定"></a>
+## 2026-11-29 — Public list of candidates fixed the edition bond and hereditary ZIP.
+
+The list of public layouts included a core, Manifest, Score combination and a fixed 5.4 ZIP version and length SHA-256 in the list. The identification of all 16 members that were reproduced was reviewed and matched with JVPL03, and 15 schemes were able to compile offline. Controversy entries, which changed the catalogue version, the score version link, and the successor ZIP hash each were rejected. We also checked the old records. The following is the candidate material that can track the version of the standard document and the distribution verification outside of Windows.
+
+<a id="2026-11-29--公開配置コンパイル込みの低バージョン配布監査"></a>
+## 2026-11-29 — Public layout compilation low version distribution audit
+
+Windows x64 Node.js 22.13.1 and Python 3.11.9, Clean `cd696ceebc773ad7d8ce96bc683c0132bb35a7c2` The distribution audit was re-examined.`sdk-distribution-JVPL03` After the npm, wheel, CLI, SQLite, Render and candidate conformity test, the public layout CLI ⁇  a compilation of 15 schemes. In another command, the distribution log scheme identification information was re-connected. The development charter added reference orders to the candidate version, the priority of the standards, the transition book and the scope of verification. Next, the candidate version and standard text will be fixed into the distribution directory and continue the distribution verification outside of Windows.
+
+<a id="2026-11-29--nodejs-22で公開配置の単独コンパイルを確実に実行"></a>
+## 2026-11-29 — Node.js 22 is a public layout for a single compilation.
+
+The Node.js 22.13.1 `import.meta.main` Due to the undefined, the public layout of the previous audit CLI was completed without carrying out the compilation alone. The entry point assessment was modified and the distribution audit confirmed that CLI ⁇  the number of compilations. The previous time. `Xfoc5I` The public layout was compiled offline from Node.js 22.13.1 and 24.19.0 in the CLI after modification, confirming 15 schemes in both. Node.js 22.13.1 also confirmed failure due to a lack of argument.
+
+<a id="2026-11-29--nodejs-22とpython-311で配布監査完走"></a>
+## 2026-11-29 — Node.js 22 and Python 3.11 are available.
+
+is clean. `bf737d5220d30da5c7d584f70be34ed566f9e433` From that, Windows x64's Node.js 22.13.1 and Python 3.11.9 rebuild the npm and wheel, isolated CLI, OSTF Tools Test Input, SQLite, Render, Design and Candidate Scheme review was completed.`sdk-distribution-Xfoc5I` We have shared the hash and logs. 48 Python tests using the new wheel and the unicode 15.0 official NFC and NFD standardized vector 19.074 lines were also passed. This distribution audit does not carry out native VST3. The following is the verification of distribution outside of Windows and the confirmation of the standard text and identificator of the official version.
+
+<a id="2026-11-29--python-311でunicode-15のzipパスを検査"></a>
+## 2026-11-29 — Test the ZIP Pass of Unicode 15 in Python 3.11
+
+The re-audit was stopped after passing the Render Project, and Python 3.11 had Unicode 14 because it was not ASCII in the draft scheme audit. It supplemented the 10 characters combination class added in Unicode 15 and ⁇ ined the collision ratio of UTF-8 flag, NFC and small characters. One return test was conducted with Python 3.11.9 and matched with the standardization and comparison key of Python 3.13.9 with 3,004 entries. Next, make the wheel after the correction and run the entire distribution audit again.
+
+<a id="2026-11-29--配布監査のrender試験からソースローダー依存を除去"></a>
+## 2026-11-29 — Remove the source loader dependency from the Render test of the distribution audit
+
+Node.js 22.13.1 and Python 3.11.9 rebuild the npm wheel, and CLI, tool editing, and SQLite work passed. As the Render test launched and stopped the source loader for Node.js 24, the distribution audits modified it to download directly the isolated JavaScript installed. The Render subject test passed at the same runtime. Next, the entire distribution audit will be re-executed with a clean committee.
+
+<a id="2026-11-29--windows-x64で最低版に近い配布実行を検証"></a>
+## 2026-11-29 — Check the distribution running near the lowest version in Windows x64
+
+The combination of Node.js 22.13.1 and Python 3.11.9 also completed the CLI test in both languages. The speed editing and the re-read of the Note Splitter.
+
+The official Node.js has received 22.0.0 and 22.13.1 in line with the distributed SHA-256 and the integrated distribution of Python 3.11.9 has also been launched. Using the existing audit isolation npm, we completed the Validator Converter, candidate reference diagnosis, storage, transfer and recovery CLI test at Node.js 22.0.0. By installing the existing wheel offline to Python 3.11.9, checkpoint exchange with Node.js 22.13.1 passed a full consistent re-sending, SQLite transfer, competition, and backup response loss recovery. The exam used the existing distribution. There will remain rebuild and distribution tests in each environment.
+
+<a id="2026-11-29--ランタイム条件とsqliteの追加実測"></a>
+## 2026-11-29 — Runtime Conditions and Additional Testing of SQLite
+
+In the compliance scan testing, both SDK versions and runtime conditions were matched with npm and Python package definitions. Node.js 22 adds the conditions for using the SQLite adapter in a standard boot to the API reference. The Node.js 24.22.3 and Python 3.13.9 re-execute the checkpoint test of existing isolated distribution and passed the full consistency re-sending, SQLite transfer, competition, and reserve response loss recovery. Node.js 22 and Python 3.11 are still being tested.
+
+<a id="2026-11-29--sdk対応範囲と配布監査を直接照合"></a>
+## 2026-11-29 — SDK support range and distribution audit directly.
+
+Results to the verifier. `--scope sdk/SCOPE.json` I added it. The existing `sdk-distribution-OJG6jU` In contrast, the recorded source committees, runtime, candidate public schemes and Studio real products test evidence were accompanied. In the counter-examination, the runtime, the candidate Manifest version, and the source committees each rejected the disagreement. Next, the verified combination will be put down into the official version of the response environment and operating range.
+
+<a id="2026-11-29--sdkの機械可読な対応範囲を候補版に照合"></a>
+## 2026-11-29 — SDK’s machine readable response range to the candidate version.
+
+`sdk/SCOPE.json` Windows x64 build-isolation install performance, verified runtime, Core 6.0.0 and Manifest 2.0.0 version combination, candidate verified target operations recorded. In compliance checking, the recorded candidate edition is transferred to the notebook and the version of TypeScript SDK is matched with the package definition. The release of formal standards, SDK responsibility declarations, and other environments will continue to be verified individually.
+
+<a id="2026-11-29--実製品を含む配布一式の監査"></a>
+## 2026-11-29 — Distribution of real products.
+
+`07fa1f02f57e9d8cfd59c7a84dc422766d3949ca` Clean work tree. `sdk-distribution-OJG6jU` The audit is completed. Scale Editor's undefault settings recovery and Velocity Shaper's candidate OSTFP reciprocal re-readings passed by isolated npm wheel. In a separate command, CLI logs, distribution items, design and candidate schemes, candidate test logs and ID information for entries for Studio were combined. In the contrast test of synthetic data, the same length of log changes and the lack of real product records were rejected. The following is the official version of the standard text, the version identificator and SDK's action that indicates responsibility, match with confirmed evidence.
+
+<a id="2026-11-29--配布cliログとネイティブ試験入力の識別"></a>
+## 2026-11-29 — Distribution CLI logs and identifying native test entries
+
+The distribution audit was installed and saved the CLI logs and their hash. If you do any test of VST3, the Prove Test Module/Real Product Module’s length and the hash must be matched before the execution. The results verifier responds to the role of the log and specified test input. Check the Node and existing. `sdk-distribution-jB3RIO` The verification passed. The following is to combine the actual product log and identification information with the new audit results.
+
+<a id="2026-11-29--実製品の非既定設定を復元"></a>
+## 2026-11-29 — Restore the unprecedented setup of the actual product.
+
+In the Studio Scale Editor test for Windows Synth, we changed the window width of the obtained default component status from 1120 to 1320. The actual product accepted the setting and re-output status to the OSTFP and re-applicated the candidate OSTFP from the separate process that re-readed. The re-acquired settings matched the original storage byte and the public proposal for the code also matched. Controller status, other settings, and product DAW configuration recovery are not verified.
+
+<a id="2026-11-29--scale-editorの実製品コンポーネント状態を再適用"></a>
+## 2026-11-29 — Reapply the actual product component status in Scale Editor
+
+Windows verification process. `--capture-state` I added it. The designated class. `IComponent::getState` Acquired up to 65,536 bytes and used the default status acquired from the Studio Scale Editor for the 5.4 and 6.0 candidate OSTFP asset binding. The candidate re-read from the OSTFP to the same class of different processes. `setState` After submitting, the public proposal to the same code was accepted. In both languages, SDKs also confirmed the consistency of Score and Production documents and status asset. Other settings other than the default, controller side status and product DAW recovery are not verified. Next, we will check the restore of the setup that can be distinguished from the default value.
+
+<a id="2026-11-29--scale-editor構成を伴うostfpの編集保存"></a>
+## 2026-11-29 — Save OSTFP with Scale Editor configuration
+
+The actual product proposals obtained by the known IID of Windows Synth Scale Editor were confirmed in both languages isolated SDK to the 5.4 and 6.0 OSTFP candidates with Production Session. After re-reading, the score, production documentation, binding state byte matched, tool and sound source order, bipass, unavailable time policy, competition refusal and endowed. The state of the composition used untransparent byte lines for maintenance testing. Next, in the state obtained from the actual product, each verifies the public proposals for setup restoration and after restoration to different instances.
+
+<a id="2026-11-29--実製品scale提案を両言語の隔離sdkで比較"></a>
+## 2026-11-29 — Comparing Scale proposals with both languages isolated SDK
+
+Installed CLI extended any Studio product test. The same Scale proposals obtained from the actual product are determined by isolated TypeScript and Python for fixed 5.4 and 6.0 candidate OSTFP each. Both SDKs re-coded scores matched by byte units, refused competition and confirmed that they would fully restore the original ZIP in Undo. The results are ahead. `sdk-distribution-jB3RIO` I reused it. Next is the candidate OSTFP, which includes the Production Session configuration in Scale Editor, matching both the established Score and tool settings. Studio `467a6cc064dca7b0689eb607cf27f28e86b9e7f9` So the 6.0 candidates use the read-specific resume display, so the Studio and third-party DAW's editing storage and re-read real product test requires a matching building.
+
+<a id="2026-11-29--配布一式の再検証とstudio製scale-editorの公開契約"></a>
+## 2026-11-29 — Distributed one-form re-check and Studio Scale Editor public contract
+
+`3b02c192b2e4a087a66a5828381ad76022abfd74` In the clean work tree, we used TypeScript 5.9.3 and Python 3.13.9 to re-check the isolated npm wheel. The first time the installed CLI project was over 180 seconds, and the re-examination successfully changed the subproject top limit to 600 seconds.`sdk-distribution-jB3RIO/verification.json` And the distribution material, schemes, candidate logs, and the identification information for the exam entries for Studio. Fixed 0.7 checkpoint foreign language exchange, SQLite transfer, competition and response loss recovery were also re-confirmed.
+
+In a separate run using the same isolated distribution, the Studio Scale Editor’s Windows Synth version with public IID was discovered at the minimum host and the suggestions for host-created code were confirmed in TypeScript SDK. 5.4 and 6.0 candidates confirmed the single score and OSTFP re-downloaded score's byte consistency, the old editing refusal, and the original ZIP recovery by Undo. The Studio. `tools/check_scale_sdk.py` But the same product module was tested with the Python reference host and the proposal, confirmation, re-read and original restoration of Core 5.4/OSTFP 1.4 passed. The product module SHA-256 `79db8c4e6827157423d0dc18a5fb16ff7803ec2759897e18f48bfd3d3dcf85e3`and Studio app and third-party DAW's mutual reserve and tool configuration recovery on the candidate are not verified. Next, the same product proposal is confirmed and compared with the candidate OSTFP in the isolated distribution of Python.
+
+<a id="2026-11-29--distributed-sessionのホスト適合条件を明文化"></a>
+## 2026-11-29 — Distributed Session Hosting Conditions
+
+In this article of conformity, independent history, continuation, certification, clock and delivery are divided and the authorization ID and clock anchor that is transferred from the host and the actual synchronization and certification verification conditions are listed. Added reopen and re-send to the API reference if the storage results are unknown. The 19 series of compliance records and fixed 89 members have passed the test. The execution code has not changed. The following is to meet the rest conditions of product limit and the standard and distribution SDK issuing conditions.
+
+<a id="2026-11-29--sqlite保存応答喪失後の固定07復旧"></a>
+## 2026-11-29 — SQLite saved back 0.7 fixed after loss of response
+
+Simulating the situation of loss of stored response and immediate re-coding immediately after the event entry into SQLite in both TypeScript and Python distribution, SDK `unknown` I confirmed to return it. Opening the DB on the other SDK and re-sending the same event, it was treated as re-sending to maintain the fixed state of the Modification 2 and the common vector byte line. The subject distribution examination unit and book review passed. Restoration within the product and forced stops of the OS and power disruptions have not been verified.
+
+<a id="2026-11-29--sqliteチェックポイントの異言語プロセス間競合"></a>
+## 2026-11-29 — Competition between SQLite checkpoints trans-language processes
+
+The isolated distribution of TypeScript and Python SDK connected from a separate process to the same SQLite DB and both competed with the same storage candidate after reading Modification 1. Only one team succeeded, and the opponent returned the competition. The final modification was 2 and the storage byte matched the confirmed record. The subject examination included in the distribution audit was conducted again. Product hosts, recovery in the event of disorders, clock synchronization, communication delivery are subject to another verification.
+
+<a id="2026-11-29--配布sdk間でsqliteの固定07チェックポイントを再開"></a>
+## 2026-11-29 — Restart the fixed 0.7 checkpoint of SQLite between the distributed SDK
+
+Isolated distribution TypeScript SDK is ready to SQLite DB and saved the fixed 0.7 state, closed the connection and opened the same DB in Python SDK and confirmed the event. Re-opened with TypeScript and confirmed full consistency with the common vector, refusal to update by old storage modifications, re-sending modifications and maintenance of the byte lines. The distribution audits were conducted by the subject examination unit and conformity book check. This time it was used for a sequential connection to the same local DB, with product host, certification, synchronized clock, network delivery and simultaneous access resistance not verified.
+
+<a id="2026-11-29--固定07チェックポイントの配布sdk間交換"></a>
+## 2026-11-29 — Fixed 0.7 checkpoint distribution SDK exchange
+
+In both isolated installed SDKs, read the preparation check points saved to each other and established the same fixed 0.7 event. The prepared record of 1,748 bytes and the confirmation of 2,312 bytes both matched the common vector and confirmed that Python’s confirmed record was re-read and re-send in TypeScript and no additional writing. The examination was included in the distribution audit. Additional examination units and book checks have been carried out, and the entire distribution audit after the addition has not been carried out again. The following is to match the real host storage pathway and the corresponding range of clock and communication.
+
+<a id="2026-11-29--固定07の独立履歴と共通チェックポイントを検証"></a>
+## 2026-11-29 — Verify a fixed 0.7 independent history and common checkpoint.
+
+With a separate distribution TypeScript and Python SDK, fixed 0.7 ready-made documents and 4 events were entered into the independent history API. The same stop status, modification 4 and final Visit were introduced, the same byte re-send was not accepted and the history broken in order was refused. Complete work of the received event and prepared documents. In addition to the draft scheme audit, each of the two SDKs conducted one source test for the conservation of common checkpoints and the refusal to damage. Next is the test to exchange the stored checkpoints directly between the distributed SDKs.
+
+<a id="2026-11-29--固定distributed-session-07のイベント保全"></a>
+## 2026-11-29 — Fixed Distributed Session 0.7
+
+Four types of start-to-distribution changes, visitor changes and stops re-published to fixed 0.7 were recorded in each 5.4 distribution test ZIP. The design scheme audition of TypeScript and Python SDK, all four types of pre-tested `draft-companion-unsupported` Returning, we confirmed that the review extract retains the full byte of the event document and each ZIP. The recorded and stored history and the state transition are beyond this scope of verification. The following is the distribution range and fixed version of the independent life cycle test in the conformity book.
+
+<a id="2026-11-29--固定distributed-session-07の変換拒否と原本保全"></a>
+## 2026-11-29 — Fixed Distributed Session 0.7 Conversion Refusal and Original Conservation
+
+The fixed 0.7 prepared document, clearly projected to 5.4 from the candidate, was tested with a isolated TypeScript and Python SDK. 5.4 The Silent Transition to the Project. `draft-companion-unsupported` And returning the document pass, Writer refuses to convert. The review extract retained the full byte of the document and ZIP original, and refused to indicate that the upper limit is below one byte. The entire schema audition passed. The following is to check the routes and response range to separate the fixed 0.7 running event series.
+
+<a id="2026-11-29--役割別の変換診断と配布試験を対応付け"></a>
+## 2026-11-29 — To respond to a different conversion diagnosis and distribution test.
+
+The corresponding book. `companionDiagnosticEvidence` The diagnosis was confirmed with a pre-test from fixed 5.4 and reverse projection from the candidate to 5.4. It re-executed the Candidate Scheme Audit with the isolated installed TypeScript and Python SDK, and verified the reasons and membership passes to prevent the re-projection of Generation, Reproducibility and Prepared Session. Unreasonable diagnosis from fixed 0.7 documents to the draft remains a role-specific distribution test. Next is fixed 0.7 conversion refusal and history preservation confirmation.
+
+<a id="2026-11-29--付属文書の変換診断とrust証拠診断の整合"></a>
+## 2026-11-29 — Combination of Conversion Diagnosis and Rust evidence diagnosis
+
+In the transition contract, the role of other conversion obstacles and Writer's diagnosis were listed. Rust's candidate Package Evidence distinguishes the objective disagreement between structural fraud and real Manifest, and the latter `SDK.STALE_ARTIFACT` to do it. Windows Rust 1.85.1 has passed a shared integration test of 18 units, including valid and old evidence objects. TypeScript and Python conversion APIs have not changed. The following is to link the evidence of the distribution examination that corresponds to the version and diagnostic table.
+
+<a id="2026-11-29--60候補のアクティブ付属文書を継承規則に対応付け"></a>
+## 2026-11-29 — 6.0 Active Annex documents of the candidate to comply with heritage rules
+
+It listed the six roles of the Manifest individually, and set up the conditions for fixed 5.4 series and version, candidate family version, re-binding and history. Compatibility Book Tool combines the roles and versions of the table with the transfer book. 19 series, fixed 89 members, draft band 19 files and 65 files between references test passed. Since the SDK code and scheme values have not changed, the distribution test refer to existing evidence. The following is the response table for different conversion failures and diagnosis.
+
+<a id="2026-11-29--60候補の規範適用順を明文化"></a>
+## 2026-11-29 — 6.0 Candidate's Rules of Application
+
+`spec/6.0/NATIVE_MIGRATION_DRAFT.md` In the edition link, the procedure to choose the standard, fixed 5.4 and candidate differences priority relations, withdrawn draft differences, structure and meaning matching, re-binding when converting, candidate URL and matching dependency treatment were added. D6-106 was updated to the adoption decision for development. The 19 series and fixed 89 members of the Compatibility Book test and differentiation test were passed. The SDK test is not re-examined due to the modification of the document. The following is the active version of each attached document and the heritage terms in a table.
+
+<a id="2026-11-29--typescriptpythonの隔離配布監査を再実行"></a>
+## 2026-11-29 — Re-execute TypeScript and Python isolated distribution audits
+
+is clean. `cab2ce2` I used Node 24.19.0, TypeScript 5.9.3, Python 3.13.9 and setuptools 77.0.3 Local npm wheel production and isolation installation, both SDK's CLI, OSTF Tools' JSON fiction, transition and restoration, draft 18 and candidate 15 schemes, public scheduled layout, Studio receipt checkers passed. The audit record. `artifacts/sdk-distribution-dkUdZW/verification.json`and Travel with product version Studio and third party DAW is not included in this re-execution. The following is to determine the adoption of this standard and the formally declared operations other scope of verification.
+
+<a id="2026-11-29--候補スキーマ再監査とrust適合性台帳"></a>
+## 2026-11-29 — Candidate scheme review and Rust compliance book
+
+Played 15 schemes and public scheduled layout 16 files, and performed a difference from fixed 5.4 in Node 24.19.0 and local AJV 2020, public scheduled ID and reference, and tested TypeScript candidate Reader. Python launching is not available, and this candidate review does not implement Python routes. In Rust 1.85.1, 18 units and 10 all-integrated passed, adding the location of the target operations and tests to the conformity book. Next, re-checking the distribution pathways including Python and updating the standard adoption and target operations remaining conditions.
+
+<a id="2026-11-29--rust-sdkの調性読取とリリース条件再点検"></a>
+## 2026-11-29 — Rust SDK's compatibility read and release conditions check again
+
+Fixed 5.4 Core `key`and`keyChange` According to the definition, the initial harmony and harmony changes, the writing of the main sound, the unregistered mode name, the differentiation between unregistered and unindicated. Windows Rust 1.85.1 has passed a single integration of 18 ZIPs and one TypeScript generator candidate. Confirmed the remaining conditions of public policy and recorded the need for official identification and regulation confirmation of this text, the conformity of the response declaration as a whole, and the distribution verification for each subject environment. The following update is the validation of the suitability book and the candidate scheme.
+
+<a id="2026-11-29--rust-sdkのspecial-tracks-id衝突とボーカル値域"></a>
+## 2026-11-29 — Rust SDK's Special Tracks ID collision and vocal value range
+
+In line with Python SDK’s Special Tracks Reference Test, we will test the harmony, MIDI, History, Take Group and other non-projected statements and the collision of Special Tracks ID. Test the vocal curve by matching the units and parameters, the limit values and the normalization values range, and the strength of the Technique Breath Event. Windows Rust 1.85.1 has passed a single 17 ZIPs and one TypeScript generator candidate integration. Next remaining Core reference verification and re-check of release conditions.
+
+<a id="2026-11-29--rust-sdkのspecial-tracksとchorusメンバー照合"></a>
+## 2026-11-29 — Rust SDK’s Special Tracks and Horus Members
+
+Fixed 5.4 `ostf-special-tracks-1.0.schema.json` Following the Special Tracks chapter, we return the summary of Lyrics, Vocal, Horus in declaration order. Lyrics Documents and Voice Properties, Core Track that responds to Voice, the same Voice's Vocal Declaration Repeat, and the Horus Members check that the same Profile's Vocal Declaration is referred to. Windows Rust 1.85.1 passes a single 17 ZIPs and one TypeScript generator candidate integration. ID collision with the unprojected core area, all scheme items, vocal values are the next project.
+
+<a id="2026-11-29--rust-sdkのボーカルイベント時刻とカーブ範囲"></a>
+## 2026-11-29 — Rust SDK's vocal event time and curve range
+
+In accordance with the vocal time rule of the fixed 5.4 full-range manual, the same Voice, Clip and StartTick phoneme event refuses to repeat the non-defined mixture of order and order values. The event's absolute start, clip end, the increased single score of the curve point, and the Pitch Curve point's target Note gate (half-open interval) are connected. Windows Rust 1.85.1 has passed 17 single and one candidate ZIP integration. The following is the Horus member reference and vocal parameters meaning limitation.
+
+<a id="2026-11-29--rust-sdkのボーカルカーブとイベント参照"></a>
+## 2026-11-29 — Rust SDK's vocal curves and events
+
+Following the fixed 5.4 core scheme and the vocal ownership rules of the full-range manual, the Voice Repeat in the Clip, the ID of the curve and event, the explicit reference to the Voice owned Note, the Pitch Curve pitch note, and the phoneme Event lyrics document. TypeScript generating candidates added Pitch Curve and Phoneme Event to ZIP. Windows Rust 1.85.1 has passed 16 single and one integrated. The following is the phoneme event order of the same tick, the curve range, and the Horus members.
+
+<a id="2026-11-29--rust-sdkのvocal-performance所有参照と歌詞付き候補zip"></a>
+## 2026-11-29 — Rust SDK's Vocal Performance ownership references and lyrics with candidate ZIP
+
+Fixed 5.4 `vocalPerformance` According to the definition, the Performance Voice belongs to the Track of the clip and it is checked that the clear Note list contains only the Notes of the same clip and all the Local Alignment of the same Voice. He generated and read candidate ZIPs, including lyrics, Voice, Alignment, and Vocal Performance, with TypeScript SDK and Rust. Windows Rust 1.85.1 has passed 15 units and one integration. The following is a reference to the Vocal Carb Event and the membership of the Choras.
+
+<a id="2026-11-29--rust-sdkの歌詞内部とvoiceの参照検査"></a>
+## 2026-11-29 — Rust SDK Lyrics Internal and Voice Reference Testing
+
+Fixed 5.4 `lyricPhrase`、`lyricUnit`、`lyricAlignment`、`lyricVoice` According to the definition, reference in lyrics, link to Notes Track, text document in the Alignment that specified Voice and track. A Voice Signed Alignment confirms its existence. Windows Rust 1.85.1 has passed 15 single and one candidate ZIP return test. The positive exam of the lyrics link was confirmed in a single test. The following is a reference to the candidate ZIP, Vocal Performance and the test of the unrespondered core areas.
+
+<a id="2026-11-29--rust-sdkの主歌詞文書参照と歌詞素材id"></a>
+## 2026-11-29 — Rust SDK's main lyrics Document Reference and lyrics Asset ID
+
+Fixed 5.4 `schema/ostf-5.4.0.schema.json` And with Python SDK’s Song reference,`primaryLyricDocumentId` Check the lyrics document and return to the summary. Add the document, phrase, unit, allegnment, voice and asset declaration ID to the existing Core summary ID index. Windows Rust 1.85.1 has passed a single 15 ZIPs and one TypeScript generator candidate integration. The following is to solve the link and references to the Note Track within lyrics.
+
+<a id="2026-11-29--rust-sdkのscore主要idとメロディートラック参照"></a>
+## 2026-11-29 — Rust SDK’s Score Main ID and Melody Track
+
+In line with the fixed 5.4 Core ID rules and Python SDK's Song Reference Test, it refuses the ID collision between Track, Clip, Note, Sound Slot and Section. The main melody and melody list Track match, the list replications, the main melody list members are also checked and returned as a summary. Windows Rust 1.85.1 passes a single 15 ZIPs and one TypeScript generator candidate integration. The following is to check the lyrics document references and other Core ID areas that are not included in the summary.
+
+<a id="2026-11-29--rust-sdkのクリップ表示とノートid照合"></a>
+## 2026-11-29 — Rust SDK’s clip display and note ID
+
+In the Score Summary, it returns any display name and validity of the clip. Fixed 5.4 `docs/COMPLETE_MANUAL.md` In accordance with the rules of the Core ID, the clip ID and note ID of the subject to read are matched each in the whole Score. Windows Rust 1.85.1 has passed a single 15 ZIPs and one TypeScript generator candidate integration. The entire document, including other types of IDs, is tested as follows.
+
+<a id="2026-11-29--rust-sdkのscoreノート概要"></a>
+## 2026-11-29 — Rust SDK’s Score Note
+
+5.4 and 6.0 scores are based on the note’s clip relative position, absolute position, length, pitch or sound slot, velocity, and validity. Notes before the clip start also treat if the absolute position is not negative. Sound Slot declaration indexed and unresolved note reference returns the diagnosis. Windows Rust 1.85.1 has passed 15 single tests and one integrated ZIP test for TypeScript generating candidates. The following is the display name and validity of the clip, and the note ID’s meaning check. Notes editing and the overall score compliance verification are different.
+
+<a id="2026-11-29--rust-sdkのscore概要に拍子とsectionを追加"></a>
+## 2026-11-29 — Add time signature and Section to the Rust SDK’s Score Review
+
+Combined with the corresponding item of the C++ reference summary, you get time signature column, shooting group, section, any song length and bar original point. Check time signature’s time, division and group total and section ID and area. Windows Rust 1.85.1 has passed 15 single tests and one integrated ZIP test for TypeScript generating candidates. The following is the reading of individual notes and sound slot references.
+
+<a id="2026-11-29--rust-sdkの参照用score概要"></a>
+## 2026-11-29 — Rust SDK Reference Score Summary
+
+See the Studio Co-operative C++ Reference Summary and get from 5.4 and 6.0 candidates' single Score and certified OSTFP titles, PPQ, tempo column, track, clip area, and note numbers. The candidate ZIP routes also match the Manifest and Score versions. Windows Rust 1.85.1 has passed 15 single tests and one integrated ZIP test for TypeScript generating candidates. Time signature, Section, note content and reference integrity testing are the following work.
+
+<a id="2026-11-29--rust-sdkのprepared-session演奏位置api"></a>
+## 2026-11-29 — Rust SDK Prepared Session Playing Location API
+
+Python SDK’s Prepared Session verification results, returning the verified Visit to play order `candidate_prepared_route` I added it. Returns each Visit's starting source, accumulated play stick, length and standard snapshot to the sequence position of Visit. Windows Rust 1.85.1 has passed a single 14 ZIP integration test with different source and play order. Next, we will review the Rust’s Score Reading and Meaning Verification Response Table and expand its range according to the Priorities of Studio Use.
+
+<a id="2026-11-29--rust-sdkのprepared-session有限演奏プラン検証"></a>
+## 2026-11-29 — Rust SDK Prepared Session Limited Play Plan
+
+The Python SDK `_ordered_finite_visits` and `_visit_source_ranges` Refer to Visit ID and consecutive ordinal, explanatory zone or section reference, visit area repeat, accumulated play tacks upper boundaries. Section is indexed once when necessary. Windows Rust 1.85.1 has passed a single integration of 14 ZIPs and one TypeScript SDK generator candidate. Section routes and exceeding the upper limit were confirmed individually. The open API of the play location and the whole score will be validated.
+
+<a id="2026-11-29--rust-sdkのprepared-session参加者とトラック割当"></a>
+## 2026-11-29 — Rust SDK’s Prepared Session Participants and track allocations
+
+The Prepared Session candidate’s list of participants is matched with the track ID of the 5.4 inherited score. If there is a list of participants, check the presence of the session authority, the unity of the participant ID, the type of regulations, the share duplication and undefined track within the participants. Windows Rust 1.85.1 has passed 14 single and 1 ZIP integration test generated by TypeScript SDK. The integration exam included the real track percentage. The following is the limited play plan’s Visit order, area reference, and play tacks verification.
+
+<a id="2026-11-29--typescript生成候補zipとrust-sdkの相互運用"></a>
+## 2026-11-29 — TypeScript Generation Candidate ZIP and Rust SDK Interoperation
+
+Through TypeScript SDK creation, attachment and transfer API, we generated a candidate ZIP with both Prepared Distributed Session and Generation Reproducibility Package Evidence. TypeScript candidate tested with Reader and confirmed the original ZIP in Rust, the presence of three roles, score-visit references, and evidence subject Manifest. Windows Rust 1.85.1 has passed 13 single and one interoperability tests. Participants in Rust and the meaning of the play route will remain verified.
+
+<a id="2026-11-29--rust-sdkのpackage-evidence数値照合"></a>
+## 2026-11-29 — Rust SDK Package Evidence
+
+The candidate compares the subjects of the Manifest and Package Evidence in a structural comparison, and the numbers are rounded to the double-flowing minority points without a 10-fold value. Non-zero values that exceed the 64-bit range with a post-regular index are equal only in the case of the same number tokens. Windows Rust 1.85.1 has passed 13 units and 1 shared integration. In the ZIP integration test, Manifest’s total asset head and the small number of evidence sides matched, and the old subjects rejected as usual. The following is the Prepared Session and Package Evidence Interoperation Test with ZIP candidates for existing SDK generations.
+
+<a id="2026-11-29--rust-sdkの候補package-evidence対象照合"></a>
+## 2026-11-29 — Rust SDK’s Package Evidence Candidate
+
+Candidates and Python. `_package_evidence.py` According to both evidence documents, except the description of the Manifest, Generation and Reproducibility. `subject` and to compare. Identification, type, version and reproductibility of the evidence. `assertion` I also check. The key order of the JSON object is ignored, but the listing of numbers requires consistency at this stage. Windows Rust 1.85.1 passed 12 units and two shared integrations, and the evidence document itself has been valid but denied the old objects. The following is the disagreement of the number matching and the evidence produced by SDK, the ZIP candidate for the Prepared Session.
+
+<a id="2026-11-29--rust-sdkのprepared-distributed-session参照検査"></a>
+## 2026-11-29 — Rust SDK Prepared Distributed Session
+
+`spec/6.0/native-session-snapshot.draft-1.schema.json` See the candidate series and Python candidate Reader and check the Prepared Distributed Session 0.1.0's Score Complete Bite Identification, Document ID and Revision ID, Limited Play Plan and Visit unanimous reference. Windows Rust 1.85.1 has 12 single and two integrated passes. The snapshot exam is single, and the snapshot match on the ZIP candidate, the participant table and the playing path meaning verification has not been carried out. Next is the active subject of Package Evidence.
+
+<a id="2026-11-29--rust-sdkの候補production-sessionピン検証"></a>
+## 2026-11-29 — Rust SDK Candidate Production Session Pine Verification
+
+`spec/6.0/NATIVE_MIGRATION_DRAFT.md` Following the full job bond, the candidate's Score matched API `productionSha256` I also check. Not depending on the document order, refusing any documents that have changed the job as a reference or equal value as JSON. Windows Rust 1.85.1 has passed 11 single and 2 integrated. The existing studio. `portable-dsp.candidate.ostfp` I have a score and production pine. Prepared Distributed Session and Package Evidence.
+
+<a id="2026-11-29--rust-sdkの候補manifest文書idとscoreピン"></a>
+## 2026-11-29 — Rust SDK Candidate Manifest Document ID and ScorePin
+
+Python candidate Reader's document description and ScorePin limitations, with the candidate Manifest's document ID form and duplication. `required` Test the type. From this article of Production Session, Expression, and Portable DSP, we added API that match the Score version, SHA-256 and the specified document ID and Revision ID. Windows Rust 1.85.1 has passed 10 single and 2 shared tests. The Expression test confirmed that asset bonds were valid, but if the Scorepin disconnected, it would refuse. The following is the add-on pin to Production, related to the Score of other attached documents, in real samples.
+
+<a id="2026-11-29--rust-sdkの60候補manifest役割検査"></a>
+## 2026-11-29 — Rust SDK's 6.0 candidate Manifest role test
+
+`spec/6.0/DRAFT_SCHEMA_BUNDLE.md` And Python candidate Reader, when reading the OSTFP 2.0.0 bonds, active attached document 6 roles duplicates, series and versions per role, asset bonds owned documents and types are tested. Additional DSP cases are treated as arbitrary. The fixed 5.4 route is as usual. Windows Rust 1.85.1 has 10 single and 4 integrated passes. The following is the text of the candidate attached documents with the link to the score, and the Manifest document ID, etc. This verification does not include the conformity of the meaning of this article.
+
+<a id="2026-11-29--rust-sdkのmanifest素材束縛一括照合"></a>
+## 2026-11-29 — Rust SDK’s Manifest Asset
+
+The document pass asset type and asset ID indexed bonds and shared the existing individual reference and 5.4 Reproducibility dependency reference. The new one-screen API compiles the manifest bonds of the Manifest in the same document and type and complies with the declaration of this article. Windows Rust 1.85.1 has passed nine single and four integrated (including six fixed 5.4 distribution cases). Non-binded declarations and the whole document’s meaning verification are subject to. The following is to match the Manifest meaning test required when reading the 6.0 candidate package with the existing SDK.
+
+<a id="2026-11-29--rust-sdkの共有依存と54-expression素材束縛の検証"></a>
+## 2026-11-29 — Rust SDK shared dependence and 5.4 Expression asset binding verification
+
+Added shared fiction using fixed 5.4 Expression 1.0.0 and Reproducibility 1.0.0 asset declaration. Expression’s embedded asset acquisition, the repeated elimination and acquisition of dependent IDs shared in two branches, and the only dependent asset confirmed SHA-256 disconformity refusal. Windows Rust 1.85.1 has passed nine single and two shared fiction tests. The test package is intended for the verification of limited asset references, and the conformity verification of the entire document is not carried out. The following is the Manifest bonding one-scale and reference index improvement.
+
+<a id="2026-11-29--rust-sdkのreproducibility依存素材の一括参照"></a>
+## 2026-11-29 — Rust SDK Reproducibility Dependent Asset
+
+Fixed 5.4 Reproducibility 1.0.0 resource dependency and OSTFP 1.4.0 asset bonds have been used to add APIs to gather and obtain the original byts of the starting point and the progressive dependency asset. The order of achievement prioritized the depth of the declaration order that was the beginning point. Windows Rust 1.85.1 passed nine single and three shared fiction tests, rejecting the linking failure and cycle. In the current project, the re-execution of real distribution examples and the meaning verification of the full textbook are not carried out. 5.4 Expression asset binding examples and dependency sharing cases are verified.
+
+<a id="2026-11-29--rust-sdkの固定54配布例での素材参照検証"></a>
+## 2026-11-29 — Rust SDK’s fixed 5.4 distribution case asset reference verification
+
+Fixed 5.4 ZIP `examples/` In the six OSTFP originals included, the original job retention and the membership of Manifest were verified.`09-reproducibility.ostfp` Two of them,`10-generative-portable-project.ostfp` Four of the Generation Production Session and Portable DSPs were able to get the same job as the corresponding members.`03-musical-expression.ostfp` The unconnected photo returned the empty result. As this distribution example does not have a bond of Expression asset, the 5.4 Expression bond case is required separately. Nine units of Windows Rust 1.85.1 and one distribution case test with the Node in the Deflate back end passed. The following is a reference to the dependent asset.

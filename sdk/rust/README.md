@@ -1,5 +1,7 @@
 # Rust SDK development preview
 
+[![English](../../docs/images/nav/lang-en.svg)](../../docs/read/en/sdk/rust/README.md) [![日本語](../../docs/images/nav/lang-ja.svg)](../../docs/read/ja/sdk/rust/README.md) [![Español](../../docs/images/nav/lang-es.svg)](../../docs/read/es/sdk/rust/README.md) [![简体中文](../../docs/images/nav/lang-zh.svg)](../../docs/read/zh/sdk/rust/README.md)
+
 [図解APIリファレンス / Illustrated API reference](../reference/rust/README.md)
 
 This dependency-free crate provides the original-byte storage needed by readers and editors. It captures a private copy within a caller-supplied byte limit and supports bounded half-open range copies. Counts use the same nonnegative safe-integer bound and error precedence as the TypeScript and Python SDKs.

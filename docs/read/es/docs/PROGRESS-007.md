@@ -1,0 +1,510 @@
+<a id="開発引き継ぎ記録"></a>
+# Registro de desarrollo y verificación
+
+[![English](../../../images/nav/lang-en.svg)](../../en/docs/PROGRESS-007.md) [![日本語](../../../images/nav/lang-ja.svg)](../../ja/docs/PROGRESS-007.md) [![Español](../../../images/nav/lang-es.svg)](PROGRESS-007.md) [![简体中文](../../../images/nav/lang-zh.svg)](../../zh/docs/PROGRESS-007.md)
+
+Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
+
+[Todos los registros](PROGRESS.md) · 601–700
+
+<a id="2026-11-29--候補production付きostfpの限定ベロシティ保存を検証"></a>
+## 2026-11-29 — Verificar el almacenamiento de velocidad limitada de OSTFP con Production
+
+En ambos SDK, se trasladó 5.4 ZIP con Production al candidato y se reincorporó después de la edición de velocity de un solo clip. Production ha confirmado que los cambios en este artículo son sólo SHA-256 de Score, y la política de uso ininterrumpido de la Hach Production de Manifest, los bajos del estado de activos y plugins, la orden de las herramientas y fuentes sonoras, el bipas y la utilidad. Se utilizan 13 tipos TypeScript y 11 Python. Los distribuidores y los productos de estudio no están verificados. El siguiente proyecto es el camino para determinar un conjunto de múltiples clips del candidato OSTFP.
+
+<a id="2026-11-29--候補ostfpの限定ベロシティ確定"></a>
+## 2026-11-29 — La velocidad limitada de la OSTFP.
+
+Se añadió la designación de candidato a la API de almacenamiento de un solo clip de ambos SDK. El candidato Reader se examina pre- y posteriormente y se identifica con todo el identificador ZIP. 5.4 Candidato de origen ZIP confirmó el rechazo de la edición de los resultados, el mantenimiento de los activos y el historial, el antiguo identificador de paquete. Se han realizado 13 pruebas de diseño y objeto de TypeScript y 11 pruebas de Python. El viaje de los candidatos con el paquete Production, varios clips, estudio productos reales no se han verificado. A continuación, verifique el estado de los hashes y herramientas dependientes en la configuración con Production candidato.
+
+<a id="2026-11-29--候補coreのベロシティ編集"></a>
+## 2026-11-29 — La velocidad de la core.
+
+En TypeScript y Python, se ha activado la solución de rango de sección de core 6.0.0 candidato y el almacenamiento de velocidad limitada de un solo score. Mantener los controles de dependencia tradicionales y confirmar el rechazo a los bajos después de la conservación, la reutilización, los valores antiguos y la extensión de dependencia. Se han realizado 13 pruebas de TypeScript y 11 pruebas de Python. La confirmación de los candidatos a la OSTFP y el viaje en los productos reales de Studio están fuera del objeto de esta verificación. A continuación, el contrato de conservación del candidato OSTFP y la ruta de reincorporamiento existente.
+
+<a id="2026-11-29--限定編集から外れる保存結果の拒否を配布試験に組み込み"></a>
+## 2026-11-29 — El rechazo de los resultados de la edición limitada se incluye en el examen de distribución.
+
+Utilizando los paquetes que pueden ser aceptados en el candidato Reader, se añadió al proceso de distribución que el controlador de recepción de estudio rechazará la modificación adicional del título del paquete y la modificación del mixer que ha actualizado correctamente el hash de referencia. Se realizó un examen con cuatro grupos normales y se realizó una verificación de distribución de ambos SDK. El resultado es `artifacts/sdk-distribution-gFDJaD/verification.json` y `studioCandidateFixture.sdkUnexpectedChangesRejected` Se ha registrado. Los productos de estudio no están verificados. El siguiente proyecto se ajusta a la operación de los estándares y a las pruebas de distribución real.
+
+<a id="2026-11-29--studio限定編集のcompanionを再束縛した期待値と照合"></a>
+## 2026-11-29 — El estudio de Redacción Limitada de Companion se ha vuelto vinculado con el valor de las expectativas.
+
+El controlador de recepción creó las expectativas de los miembros reales de los hechos de puntuación de la producción original y de DSP y los hechos de referencia de la producción existentes, comparando con los hechos conservados.`sdk-distribution-w8D1KM` Los tres ficheros de contraseña han pasado. Se ha cambiado el valor de mixer de Production, se ha creado un ZIP candidato válido que ha actualizado las referencias de Production de DSP y los hashes de impacto total de Manifest, y se ha confirmado que los controladores de recepción rechazan la modificación del contenido de Production. La redistribución y la reconstrucción de los productos de estudio no se han verificado. El siguiente proyecto se reunirá con los registros de recepción del producto y las últimas normas y pruebas de distribución.
+
+<a id="2026-11-29--studio受入で限定編集以外のmanifest変更を検出"></a>
+## 2026-11-29 — Descubra los cambios de Manifest en la recepción de estudio, excepto la edición limitada
+
+La comparación Manifest de los controladores de recepción se extendió a todos los campos, excepto SHA-256 en el documento de encuesta con Score. El candidato Reader continúa conectando a los miembros reales con SHA-256`sdk-distribution-w8D1KM` Sólo el nombre de la canción, el nombre de la canción y el título secundario y el título secundario fueron enviados por el archivo de contraste OSTFP. Por otra parte, se confirmó que los controladores de recepción que han cambiado el nombre del paquete, metadatos y declaraciones de activos externos en ZIP que puede leer SDK se rechazan. La reconstrucción de la distribución y los productos reales de Studio no se han verificado. El siguiente trabajo se adaptará al alcance de la edición y el resultado de la recepción de la compañía almacenada en las mismas condiciones.
+
+<a id="2026-11-29--副題のみの受入ケースを含む配布一括試験が通過"></a>
+## 2026-11-29 — Sólo se realizan los exámenes de entrega, incluidos los casos de admisión.
+
+Reestableció y instaló ambos SDK, y realizó los exámenes de CLI, OSTF Tools, Save Render, Proyecto y esquema candidato. El identificador de puntuación de OSTF y OSTFP, que cambió sólo el subtitulo, coincidió, y también pasó la recuperación original de 5.4 estándar. Sólo los nombres de la canción, los nombres de la canción y los subtipos y los subtipos, sólo cuatro grupos se verán publicados en el esquema previsto.`artifacts/sdk-distribution-w8D1KM/verification.json` Reincorporó la distribución de los resultados. Los productos de estudio no están verificados. El siguiente proyecto está en consonancia con las normas oficiales que permanecen para la inspección de almacenamiento en el caso de recepción del producto.
+
+<a id="2026-11-29--副題だけを変更するstudio受入ケースを追加"></a>
+## 2026-11-29 — Sólo cambia el subtitulo y añade el caso de admisión de estudio.
+
+El controlador de recepción permitió que sólo los subtitulos pudieran examinar los cambios, y agregó el cuarto caso de contraste a la editación del estado inicial, la edición del nombre de la canción, el nombre de la canción y los subtitulos del examen de distribución. El npm existente. `sdk-distribution-R0ct2a` En el único OSTF y OSTFP editado, la puntuación del identificador de bit completo de los resultados, mantenimiento del nombre de la canción, restablecimiento de ZIP fija 5.4 confirmado. También se confirmó que cinco pruebas de esquema publicadas para los archivos de contraste solo subtitulos y que se rechazará si el nombre de la canción no ha sido cambiado en el caso de los nombres de la canción. No se realizó la prueba de distribución única y la prueba del producto real de Studio. El siguiente proyecto es la reconstrucción de los registros de distribución, incluido el caso 4 y las condiciones de recepción.
+
+<a id="2026-11-29--studio受入チェッカーに指定ビルドの識別子を追加"></a>
+## 2026-11-29 — Añadir un identificador de la construcción especificado al controlador de recepción de estudio
+
+`--product-build` Se puede añadir y guardar el nombre de archivo especificado, SHA-256 y el tamaño de los bites. `declaredProductBuild` Me he hecho registrar.`sdk-distribution-R0ct2a` En el archivo de contraste de paquete único, los archivos de npm fueron entregados como archivos de identificación subcontrolada y se confirmó la conformidad con el SHA-256 solicitado por un comando distinto. También se confirmó la compatibilidad de los comandos existentes y el rechazo de la bandera repetida. El funcionamiento de los productos de Studio no se ha verificado. El siguiente proceso es determinar si los archivos y registros de ejecución obtenidos en la construcción del producto pueden ser verificados bajo las mismas condiciones de recepción.
+
+<a id="2026-11-29--共通保存処理を組み込んだ配布版の一括検証が通過"></a>
+## 2026-11-29 — La versión distribuida que se integra en el procesamiento de almacenamiento común ha sido verificada.
+
+Reconstruido npm y wheel, incluyendo la versión de TypeScript que compartió el procesamiento de almacenamiento. En el caso de la versión de instalación aislada de Converter y el almacenamiento del anfitrión, se confirmó el mantenimiento de los activos, el rechazo de los antiguos identificadores de entrada y la no escritura en las fuentes de salida existentes. También se ha realizado una verificación única, incluida el diseño y el esquema de candidatos, el modelo de audio, las herramientas de OSTF y el examen de recibo de estudio, y los registros de distribución. `artifacts/sdk-distribution-R0ct2a/verification.json`y Los registros de los exámenes de productos de Studio se añaden a la guía de coordinación. No se realizó la verificación en los productos de estudio que respondieron a los candidatos. El siguiente proyecto se ajusta a la forma de almacenamiento de los resultados de la recepción del producto y el registro de adecuación de los candidatos.
+
+<a id="2026-11-29--ローカル素材を保持するホスト編集保存例を追加"></a>
+## 2026-11-29 — Añadir ejemplos de edición y almacenamiento de host para mantener un activo local
+
+`examples/sdk/edit_candidate_subtitle_with_local_asset.mjs` Se añadió el SHA-256 de entrada, la redacción de subtitulos, la redistribución del activo core objeto, y el almacenamiento y descarga de archivos separados. Utilice el mismo procesamiento de salida nuevo que TypeScript Converter para crear una salida de un archivo temporal completado. Tanto el npm y el árbol de trabajo existentes, los identificadores de los activos han sido mantenidos, los antiguos identificadores de los archivos han sido rechazados y las no escritas a la fuente de salida existente han sido verificadas. Los exámenes CLI existentes, incluidos las ruedas de aislamiento, han pasado. La reconstrucción de la distribución después del movimiento de los ayudantes y los productos reales de Studio no se han verificado. El siguiente proyecto consiste en la reexecución de los nuevos resultados de distribución y la conexión con la recepción del producto.
+
+<a id="2026-11-29--ローカル素材に束縛したcoreリソースの対照試験"></a>
+## 2026-11-29 — Exámenes de contraste de recursos core vinculados a los activos locales
+
+Creó dos OSTFP candidatos con el mismo puntuación, y agregó a uno solo una declaración de activos de Manifest y un activo de notas con hash.`sdk-distribution-5ZVhFF` En ambos CLI de npm y rueda de aislamiento, la lista de inventos no vinculados en el enlace se hizo vacía y confirmó que la edición de subtitulos y la proyección 5.4 logró. Después de la proyección, la declaración de activo, la vinculación y el trabajo completo resuelto coincidieron con la entrada. También se ha confirmado la negativa de la parte no vinculada y se ha actualizado el tabla de respuesta de operaciones. No se realizó la reconstrucción de los productos y distribuciones de estudio. El siguiente proyecto se adaptará a este caso de contraste con el procedimiento de lectura y almacenamiento del anfitrión.
+
+<a id="2026-11-29--未束縛coreリソースに対する操作別対応を検証"></a>
+## 2026-11-29 — Verificar la reacción de operaciones indefinidas a los recursos core.
+
+`sdk-distribution-5ZVhFF` En el npm y la rueda de izolación, los candidatos OSTFP, incluyendo los activos de notas no vinculadas, han comprobado la edición de subtitulos de inventario y las proyecciones de 5.4. Después de la edición limitada del subtitulo, también se mostró el mismo ID no vinculado en la inventaría del anfitrión. 5.4 La proyección `SDK.UNRESOLVED_RESOURCE` No lo devuelven y no lo crearon. El original también fue mantenido en pleno trabajo. Se añadió una tabla diferente de operaciones al guía de cooperación de Studio, incluyendo la respuesta de activos externos y activos obligatorios. No se realizó la reconstrucción de los productos y distribuciones reales de Studio. El siguiente proyecto es el caso de contraste que explica la vinculación de los activos locales y la conformidad de las condiciones de recepción del producto.
+
+<a id="2026-11-29--ホスト例で未束縛リソースを外部素材と区別"></a>
+## 2026-11-29 — Diferenciar los recursos no vinculados con los activos externos en el ejemplo de host.
+
+En el caso de la inventación del candidato OSTFP, se añadió una lista de pases de documentos, tipos e identidad de recursos no vinculados, y los pases de documentos necesarios de transparencia. Establecido. `sdk-distribution-5ZVhFF` En ambos Validator, se confirmó que los activos de notas no vinculadas declarados a los resultados aparecen en la pantalla del anfitrión y se diferencian de la lista de activos externos. Los caminos sin activos, los activos exteriores no resoltos de advertencia y el rechazo de descarga de los activos exteriores obligatorios también se han confirmado en el test CLI distribuido. La reconstrucción de la distribución y el estudio de los productos reales no se han realizado. El siguiente proyecto se adaptará a las diferentes condiciones de respuesta operativas que utilizan la misma inventaría con materiales de coordinación.
+
+<a id="2026-11-29--外部素材を選択時のostfpに照合するホスト例を追加"></a>
+## 2026-11-29 — Añadir el ejemplo de host que se corresponde con la OSTFP al elegir un activo externo
+
+`examples/sdk/check_host_external_asset.mjs` Se añadió. Después de que el archivo SHA-256 sea elegido, el anfitrión lea con límite máximo los bajos de los activos locales preparados después de la aprobación. Los candidatos y los fijos 5.4 confirmaron el identificador de los activos de archivo y el hash de declaración. El número de candidatos que se presentan en el caso 5.4. `SDK.STALE_ARTIFACT` y se negó. En el primer examen, la rueda de aislamiento no pudo leerse de la caja de arena, por lo que se reexaminó con una conducción lectible,`sdk-distribution-5ZVhFF` El examen de adecuación de ambos SDK y el esquema público previsto ha sido aprobado. No se realizó la reconstrucción de los productos y distribuciones reales de Studio. El siguiente trabajo se ajusta a los casos de uso de los activos verificados y a las condiciones de recepción del producto.
+
+<a id="2026-11-29--外部素材照合を候補固定54の隔離配布版で検証"></a>
+## 2026-11-29 — Extensión de los activos exteriores para la verificación de la versión de distribución aislada de 5.4
+
+El candidato con la misma declaración de OSTFP y de allí proyectado 5.4 OSTFP estándar, los ingresos del anfitrión se han probado en ambos SDK. No hay hash, no hay coherencia de hash, excede el límite superior, verifica otro tipo de ID de activo y confirma que los bajos devolucionados se mantendrán a pesar de cambiar el buf de entrada original. Verificando el identificador de cada archivo, la salida 5.4 SHA-256 coincidió con ambos SDK. Se realizó el examen de distribución y se realizó el registro de distribución. `artifacts/sdk-distribution-5ZVhFF/verification.json`y Los productos de estudio no están verificados. El siguiente proyecto es la combinación de las condiciones que el anfitrión entrega a la operación los activos adquiridos y los límites entre los vínculos almacenados.
+
+<a id="2026-11-29--ホストが供給した外部素材のバイトを両sdkで照合"></a>
+## 2026-11-29 — Los activos exteriores que los anfitriones proporcionan se suman a ambos SDK.
+
+A TypeScript y Python se añadió un API que combina el ID de activo externo de la OSTFP probada con los bajos proporcionados por el anfitrión. Si hay SHA-256 declaración, se solicita la consistencia, y si no, se devolverá el resultado sin identificador de empleo obtenido y la declaración hash. No hay cambios en la adquisición o mantenimiento. En el examen de conformidad entre TypeScript Building y ambos SDK, se confirmó la consistencia, la desacuerda, el exceso de límite superior, el rechazo de la identificación local de activos y el mantenimiento de la lista no resuelta. En el test de Python, los límites superiores que se utilizaron equivocadamente en el argumento de posición se corregieron y reexaminaron para la designación de palabras clave. La reconstrucción de la distribución y el estudio de los productos reales no se han realizado. El siguiente proyecto se unió a la API con una versión distribuida aislada y fija 5.4.
+
+<a id="2026-11-29--警告指定の外部素材を候補から54へ投影"></a>
+## 2026-11-29 — Proyecto de los activos externos indicados de alerta a 5.4 del candidato
+
+Como el Manifest 1.4 fija puede expresar los activos exteriores de alerta, ambos SDK han actualizado para mantener la declaración de alerta de alerta a través del examen de descarga, en el caso de las proyecciones de los candidatos. La falta de activos obligatorios y otras condiciones de bloqueo de proyección continúan aplicándose. En el primer edificio de TypeScript se detectó la repetición de nombres de variables, y después de la modificación, se pasó una verificación de distribución. En ambos distribuidos Converter se confirmó la declaración y el mantenimiento del ID no resuelto, la salida de 5.4 con subtitulos, el rechazo de los activos obligatorios. Los registros de distribución `artifacts/sdk-distribution-Dp5Dnr/verification.json`y Los productos de estudio no están verificados. El siguiente proyecto se adaptará a las fronteras de coordinación de los huéspedes que autorizan y solucionan los activos externos.
+
+<a id="2026-11-29--未解決の外部素材を含む候補の操作別対応を照合"></a>
+## 2026-11-29 — La respuesta de los candidatos, incluidos los activos externos no resueltos.
+
+`sdk-distribution-pzs1th` En ambos distribuidos Converter, los activos exteriores indicados de alerta no se han resuelto, pero la edición de subtitulos del candidato ha sido exitosa y ha confirmado que mantendrá la declaración original y el ID no resuelto. 5.4 La proyección `unresolved-external-asset` y se rechaza. La primera prueba de proyección fue modificada en función de las condiciones de proyección claras de la implementación. La falta de activos es la falta de ambos. `SDK.UNRESOLVED_RESOURCE` No lo rechazan y no lo conservan. La reconstrucción de la distribución y el estudio de los productos reales no se han realizado. El siguiente proyecto confirmará la compatibilidad con las políticas de proyección de los candidatos con activos externos.
+
+<a id="2026-11-29--外部ホストで未解決の外部素材を区別"></a>
+## 2026-11-29 — Distinguir los activos externos no resueltos en el anfitrión externo
+
+`sdk-distribution-pzs1th` En la izolación de npm y la rueda de ambos Validator, el candidato OSTFP confirmó las condiciones de ausencia de los activos externos. En la especificación de alerta se muestra un ID no resuelto y el número de vinculaciones locales existente y el traslado no han cambiado. Se debe designar. `SDK.UNRESOLVED_RESOURCE` De vuelta, el inventario no pudo. Ambos casos se añadieron al examen de CLI distribuido y actualizaron la guía de cooperación de estudio. La reconstrucción de la distribución y el estudio de los productos reales no se han realizado. El siguiente proyecto se adaptará a la respuesta operativa del anfitrión y a los registros de verificación de cada candidato y versión fija.
+
+<a id="2026-11-29--外部ホスト向け候補インベントリ例を両validatorで検証"></a>
+## 2026-11-29 — Verificar los ejemplos de inventos de candidatos para anfitriones exteriores en ambos Validator
+
+En el caso de los huéspedes externos, además del identificador de archivo, se aseguró de que la versión pasada de Score, SHA-256 coincidiera.`sdk-distribution-pzs1th` En la izolación de npm y la rueda de ambos Validator, el candidato OSTFP muestra el número de vinculaciones de activos y los trasladores, y se confirma que si se especifica la versión anterior de la diagnosis de vuelta. El comando de inicio que no devuelve JSON también se ha probado independientemente. La reconstrucción de la distribución y el estudio de los productos reales no se han realizado. El siguiente proyecto coincidirá con la exhibición de host en el caso de que el activo externo del candidato no se resuelva y con el rango de respuesta de operaciones diferentes.
+
+<a id="2026-11-29--sectionchord参照を含むostfpのnote分割を配布版で検証"></a>
+## 2026-11-29 — Verificar la división de notas de OSTFP con referencia Section/Chord en versión distribuida
+
+Se ha dividido y descargado de nuevo la OSTFP fija 5.4 compatible, incluida la extensión core que se refiere a una nota, sección Chord sin cambios al mismo tiempo. La extensión incluye el bit completo de los resultados, el hash de la producción de los resultados de Manifest después de la actualización y los activos resueltos por Production. También ha pasado el examen de distribución, incluido el esquema de candidatos y el examen de admisión de estudio. Los registros de distribución `artifacts/sdk-distribution-pzs1th/verification.json`y Los productos de estudio no están verificados. El siguiente proyecto coincide con la tabla de respuesta para los huéspedes externos y las condiciones reales del producto.
+
+<a id="2026-11-29--変更対象外のsectionchordを参照する拡張の保持"></a>
+## 2026-11-29 — Mantener la extensión que se refiere a Sección Chord fuera de los cambios.
+
+En la edición de notas limitadas de ambos SDK, se trató Sección y Chord, que las auditorias de dependencia resolvieron unilateralmente, como fuera del objeto de cambio. En el ejemplo de trabajo compartido de Velocity Shaper, se negó a mantener los objetos y extensiones de ambos tipos y depender de la Sección no existente y los objetos alterados de Notas y Clip Track. Se han realizado 13 pruebas de TypeScript y OSTF Tools y 11 pruebas de Python. La reconstrucción de la distribución y el estudio de los productos reales no se han realizado. El siguiente trabajo se confirmará en la versión distribuida y, de acuerdo con las mismas condiciones de dependencia dentro del paquete.
+
+<a id="2026-11-29--track依存のcore拡張を維持する限定編集を検証"></a>
+## 2026-11-29 — Verificar la edición limitada para mantener la extensión core de la dependencia de track
+
+Combinado con el tipo de referencia de la extensión de rutas 5.4 fija y probado la edición de subtitulos de los candidatos con la extensión actual válida que dependen sólo del Track existente. TypeScript y Python coincidieron con los resultados en OSTFP, manteniendo el contenido y la extensión completa de Track. El SHA-256 de ZIP producido por ambos SDK también coincidió. Se reafirmó en el npm y la rueda aislada, junto con el rechazo de edición de la extensión que depende de todo el documento, y se pasó el examen de distribución de esquema. Los registros de distribución `artifacts/sdk-distribution-q76YK5/verification.json`y No se ha realizado ninguna verificación del producto real de Studio. El siguiente proyecto corresponde a esta edición limitada y a la gama de respuesta de la edición que cambia el objeto de referencia.
+
+<a id="2026-11-29--現在有効な文書依存core拡張を持つ候補の編集を保留"></a>
+## 2026-11-29 — Documentos actuales dependen de la extensión core para el candidato de la edición reservada
+
+Actualizó el nombre de la canción y el título secundario de los candidatos únicos OSTF y OSTFP en ambos SDK. Si hay una extensión de core que depende de todo el documento actual, se niega a cambiar los valores y mantendrá el bajto original con la reindicación del mismo valor. La forma de extensión de core 5.4 está mantenida. En el examen de conformidad de candidatos de TypeScript Building y ambos SDK, rechazó la modificación de los subtitulos de ambos formatos, incluida la extensión de dependencia de documentos que corresponde al esquema, y confirmó que la reidentificación de la canción del candidato ZIP devolvió el original. La dependencia `none` También se realizó el examen de mantenimiento de los activos. El siguiente proyecto es el rechazo en la versión de distribución aislada y el tratamiento de la dependencia del objeto. La reconstrucción de la distribución y el estudio de los productos reales no se han realizado.
+
+<a id="2026-11-29--未知core拡張と未束縛素材の同時保持を照合"></a>
+## 2026-11-29 — Extensiones de core desconocidas y mantenimiento simultáneo de activos no vinculados.
+
+La entrada de la misma prueba de OSTFP, dependiendo del rango `none` Combinado con la expansión desconocida de core y los activos binarios no vinculados declarados. En los exámenes de compatibilidad de tipo TypeScript y Python, después de la edición del nombre de la canción y la proyección en 5.4 fijo, se mantienen las extensiones y los bajos de los activos, incluidos los indicadores de índice y el escape de Unicode, y los identificadores ZIP de proyección de ambos SDK coincidieron. También se reafirmó el rechazo de los miembros del ZIP. Este examen utilizó SDK de fuente y no se realizó la reconstrucción de la distribución y el estudio de los productos reales. El siguiente proyecto coincide con el alcance de la dependencia de la expansión desconocida y el tratamiento de la edición limitada.
+
+<a id="2026-11-29--同一メタデータの再指定を再構築した配布cliで検証"></a>
+## 2026-11-29 — Reconstrucción de la reindicación de los mismos metadatos con el distribuido CLI verificado
+
+Se ha reindicado el nombre de la canción y el subtigo almacenado en el candidato OSTFP en el convertidor de npm y wheel. Se confirmó la compatibilidad completa de los bajos con el ZIP anterior, el mismo identificador I/O, la lista de reincorporados vacíos, la no-script para las fuentes existentes y la negativa a la eliminación si no hay subtitulos. Se ha realizado un examen de distribución, incluido el proyecto y el esquema de candidatos y el examen de recepción.`artifacts/sdk-distribution-aNw5T4/verification.json` Recuperar el logotipo y los resultados. Los productos de estudio no están verificados. El siguiente proyecto corresponde a las diferencias entre las normas oficiales y la implementación de los candidatos.
+
+<a id="2026-11-29--候補ostfpの曲名副題に同じ値を指定した場合の保持"></a>
+## 2026-11-29 — Si el nombre de la canción y el subtitulo del candidato OSTFP se especifican los mismos valores.
+
+Los candidatos únicos devolverán el original cuando se especifican los mismos valores, mientras que los candidatos de OSTFP devolverán el error de redistribución de las pruebas del proyecto. En la API OSTFP de TypeScript y Python, los candidatos han permitido que después de la prueba exitosa, el ZIP original y el vazio se vuelvan ligados. La eliminación de los subtipos que no existen es igual a la única. `SDK.UNSUPPORTED_FORMAT` Se ha hecho. El examen de conformidad de los esquemas candidatos de TypeScript Building y SDK pasó, y la reindicación de los títulos y subtitulos confirmó el bit completo. No se realizó la reconstrucción de la versión distribuida aislada y el ensayo del producto real de Studio. El siguiente trabajo es la reindicación en el nuevo CLI de distribución, el identificador de salida y la incorporación no escrita.
+
+<a id="2026-11-29--保存済みrender付き候補の副題編集拒否を検証"></a>
+## 2026-11-29 — Recuerda el rechazo de la redacción del subtitulo del candidato con Render guardado
+
+No hay evidencia de incorporación, y los candidatos que tienen un Audi Model Render reeditado,`sdk-distribution-LltG2w` Se ha probado la edición de subtitulos en ambos convertidores de npm y wheel. Ambos piden una revisión separada de Render. `SDK.UNSUPPORTED_FORMAT` Retorno, sin crear salida y mantener el trabajo completo del candidato y los resultados de verificación de los Render existentes. Se ha realizado un examen de fuente para el Audio Model. En este proyecto no se realizó la reconstrucción de la distribución y el examen de los productos de Studio. El siguiente proyecto corresponde a las diferencias entre el alcance de la respuesta de los candidatos y las normas e implementación que permanecen en la versión oficial.
+
+<a id="2026-11-29--候補ostfpの副題編集に依存文書の拒否試験を追加"></a>
+## 2026-11-29 — Añadir el examen de rechazo de documentos dependientes a la edición de subtitulos del candidato OSTFP
+
+`sdk-distribution-LltG2w` En el npm y la rueda de izolación, los candidatos integrados con la prueba de la generación y los candidatos preparados con la sesión distribuida se examinaron. Ambos convertidores cambian el título. `SDK.UNSUPPORTED_FORMAT` Se negó, no creó archivos de salida y se aseguró de mantener el bit completo de la entrada. Se han establecido las condiciones de referencia de la API. El rechazo a la edición de subtitulos de los candidatos que tienen solo un Render de audio se examina independientemente en el siguiente proyecto. No se realizó el examen de los productos de estudio.
+
+<a id="2026-11-29--副題編集後の54投影を両配布cliで照合"></a>
+## 2026-11-29 — 5.4 Después de la redacción de subtitulos, las proyecciones se distribuyen en CLI.
+
+`sdk-distribution-LltG2w` Utilizando el npm y la rueda de izolación para añadir, reemplazar y eliminar los subtipos de DSP portátil fijo 04 en cada etapa, se proyectó los dos OSTF y OSTFP individuales a 5.4 fijo. En la combinación de los estadios de SDK y edición de 6 rutas, se comprobó que el resultado después de la proyección coincidió completamente en los dos caminos y que se reflejaría el subtitulo especificado o su eliminación. Actualizamos la tabla de respuesta. La reconstrucción de la distribución y el examen de los productos reales de Studio no se realizó en este proyecto. El siguiente proyecto se adaptará al alcance de la respuesta de las operaciones candidatos y el caso de distribución adecuado.
+
+<a id="2026-11-29--スキーマ付き配布一括試験の再実行が通過"></a>
+## 2026-11-29 — La entrega de los exámenes en el circuito se reanuda.
+
+Se han completado los exámenes de un máximo de 600 segundos. Audio Model y ambos Converter candidatos Render transferencia y verificación de reproducción, el CLI y el examen de edición de npm y rueda aislada, el examen de diseño y esquema candidato de conformidad, 15 esquemas de configuración pública y 15 archivos de control de recepción de estudio han pasado. `artifacts/sdk-distribution-LltG2w/verification.json` Se reanuda el logotipo de los resultados y las candidaturas. Comisiones de estudio. `d37a1d1` La previsión de Manifest se acepta hasta 1.2.0, por lo que el destino de los candidatos 2.0.0 por producto no se ha verificado. El siguiente proyecto es la última versión pública prevista y el examen de recepción en el ámbito de la adaptación, y la construcción de productos correspondientes.
+
+<a id="2026-11-29--audio-model試験を単独で再検証"></a>
+## 2026-11-29 — Reexaminar el modelo de audio por sí solo
+
+El examen de la fuente de audio Modelo, que se refiere a la npm y la rueda, se llevó a cabo por sí solo, y se pasó uno en el Node 24.19.0. El tiempo total fue de 222 segundos y el límite máximo del subproceso anterior superó los 180 segundos. En las herramientas de distribución. `OSTF_DISTRIBUTION_TIMEOUT_MS` Añadió y mostró el comando y la salida obtenida en el momento de la salida del tiempo. En un máximo de 600 segundos se reanuda el examen de distribución con esquema. La confirmación de los registros de distribución y la confirmación del producto real de Studio se rastrean por separado.
+
+Después de pasar el test de edición de CLI en la edificación de TypeScript y la versión de ambos instales, el subproceso del test de fuente de Audio Model se retiró en 180 segundos. Los casos de admisión en el establecimiento público se cumplen con los siguientes exámenes independientes: El examen se repite individualmente y luego se realiza de nuevo.
+
+<a id="2026-11-29--studio受入対照ファイルを公開予定スキーマで照合"></a>
+## 2026-11-29 — Estudio recibe los archivos de control publicados en el esquema.
+
+En el examen de distribución con esquema, se añadió un proceso para examinar el estado inicial de los casos de recepción por DSP Portable, tres grupos después de la edición del nombre de la canción y después de la edición del título secundario en el esquema previsto para la publicación. El existente. `sdk-distribution-YUimYG` Se utilizó el npm y la colocación pública de izolación para pasar 15 DSPs Manifest, Score, Production y OSTFP. La primera lista de sujetos incluyó documentos complementarios arbitrarios, por lo que, después de la prueba del candidato Reader, se limitó a los sujetos de contacto con el esquema público a los documentos activos. El almacenamiento y la reproducción de los productos de Studio real no se ha verificado. El siguiente proyecto reexecutará el proceso de distribución después de la modificación y verificará la producción de los registros de verificación y la reincorporación de los resultados.
+
+<a id="2026-11-28--公開予定スキーマの文書間参照を照合"></a>
+## 2026-11-28 — En el caso de los documentos que se encuentran en el esquema público.
+
+El Manifest, Production, Expression, Portable DSP, Preparado Distributed Session, Package Evidence y la especificación de la versión de puntuación de Production se incorporaron en el verificador de ubicación pública. Se realizó la compilación de los 15 esquemas de distribución existentes y la reincorporación de los resultados de distribución. Después de actualizar el catálogo, se negó el caso en que los subjetos de los resultados de la expresión y de la evidencia de paquete fueron reemplazados por otra definición válida, y el caso en que los resultados de la producción fueron devueltos a la versión del proyecto. La reconstrucción de SDK, la distribución de URL pública y la verificación de los productos reales de Studio no se realizaron. El siguiente proyecto utilizará el paquete de candidatos producido y el esquema público previsto para reunir las pruebas de adecuación de la gama de respuesta.
+
+<a id="2026-11-28--公開予定スキーマのcompanion版結合を台帳に照合"></a>
+## 2026-11-28 — La versión de la Companion de los esquemas está disponible en el registro.
+
+Certificaciones de configuración pública, el manifiesto de 6 roles activos y la versión familiar del esquema de texto, y los documentos complementarios arbitrarios `required: false` Se le permitió entrar en el registro del contrato de transferencia. Se realizó la compilación de los 15 esquemas de distribución existentes y la reanudación de los resultados. La versión antigua de Production, la antigua familia de la Sesión Distribuida, la versión del proyecto de Package Evidence, el permiso de la versión antigua de Manifest y los cinco casos de eliminación de las restricciones obligatorias de los documentos complementarios se negaron a actualizar el catálogo. No se realizó la revisión de SDK y la verificación de los productos reales de Studio. El siguiente proyecto es el cumplimiento de las reglas de vinculación que fijan la versión de referencia entre los esquemas publicamente previstos y los casos de adecuación de candidatos.
+
+<a id="2026-11-28--公開予定スキーマの名前空間と版結合を台帳に照合"></a>
+## 2026-11-28 — El nombre de la versión y el espacio del esquema están listados en el registro.
+
+El certificador de ubicación pública aseguró que el espacio de nombre del catálogo y las versiones de los descritores Core, Manifest y Score se conectaran con el registro de contrato de transición. El existente. `sdk-distribution-YUimYG` En la presentación pública, se compilaron 15 esquemas offline y se reincorporaron los resultados de distribución, incluidos el npm y la rueda. Se confirmó que cambiaron el espacio de nombre y se rechazaron los casos en los que cambiaron las versiones Score en Core o Manifest para actualizar la longitud del catálogo SHA-256 . Esta vez, no se realizó la reproducción de los consoles SDK y la configuración pública y la verificación de los productos reales de Studio. El siguiente proyecto confirmará la combinación entre la versión de Companion y la versión de Role-Family de Manifest.
+
+<a id="2026-11-28--studio受入チェッカーで副題編集済み対照ファイルを検証"></a>
+## 2026-11-28 — Control de recepción de estudio para revisar los archivos de contraste editados con subtítulos
+
+Aceptar el checker. `--subtitle` Se añadió. La versión distribuida de NPM Converter, que ha editado el nombre de la canción y los subtitulos, se ha convertido en un único OSTF y OSTFP para confirmar la coherencia de los identificadores de bites completos de ambos Scores, el mantenimiento de la historia del activo y la recuperación de los bites completos de ZIP 5.4 fija. Se rechazó si se especificó el valor esperado de subtitulo en un archivo que no ha cambiado el subtitulo. El CLI de la npm y la rueda de separación, el esquema de diseño y candidato, la verificación de la planificación pública han pasado, y los resultados y los identificadores del log también se han reincorporado. Los registros de distribución `artifacts/sdk-distribution-YUimYG/verification.json`y No se realizó el almacenamiento y la reutilización de los productos de Studio. El siguiente proyecto revisará la combinación de las versiones de este texto de los estándares candidatos y el esquema previsto para la publicación, y llevará a cabo el mismo caso de recepción en el momento en que la construcción de productos Studio correspondiente pueda estar disponible.
+
+<a id="2026-11-28--単体候補ostfの副題編集を両converterに追加"></a>
+## 2026-11-28 — Añade la edición de subtitulos de OSTF de un solo candidato a ambos Converter
+
+`set-candidate-core-subtitle` y `remove-candidate-core-subtitle` Se ha hecho público y se ha devuelto el ID de I/O en JSON. El test CLI de TypeScript 5.9.3 y la versión npm y Wheel se ha superado. Después de agregar, reemplazar y eliminar un subtitulo de Unicode, se confirmó que la salida única y el resultado en el OSTFP candidato coincidieron completamente con los bajos, que el identificador de JSON coincidió con los bajos reales y que la salida existente no cambió. Actualizó los ejemplos de uso de CLI y las condiciones de conformidad de los estándares candidatos. Los registros de distribución `artifacts/sdk-distribution-rMUp3N/verification.json`y El siguiente trabajo es pasar el archivo de contraseña editado subtítulo al controlador de recepción de estudio con la verificación de distribución con un esquema. La verificación de la distribución con esquema y el almacenamiento y la reutilización de los productos realistas de Studio no se realizaron esta vez.
+
+<a id="2026-11-28--単体候補ostfの副題編集を両sdkに追加"></a>
+## 2026-11-28 — Añade la edición de subtitulos de OSTF a ambos SDKs
+
+Después de unir el identificador de bit completo de la entrada, se permitió agregar, reemplazar y eliminar los subtipos del OSTF candidato único. En el caso de DSP fijo, los candidatos confirmaron que cada cambio después de un solo Score y el Score dentro del OSTFP candidato coincidía completamente en los bits de TipeScript y Python. El examen de conformidad de TypeScript Building y el esquema candidato ha sido aprobado. El siguiente trabajo es la verificación de la respuesta y distribución del convertidor. Los productos de estudio no están verificados.
+
+<a id="2026-11-28--候補ostfpの副題編集を配布converterで検証"></a>
+## 2026-11-28 — Configurar la edición de subtitulos del candidato OSTFP distribuido con Converter
+
+Se publicó la adición, reemplazo y eliminación de los subtitulos en ambos Converter. En la versión de npm y de rueda, unicode comparó la salida de tres etapas con SDK, confirmando la descripción completa de ZIP, el identificador de entrada y salida, el reinicio y la salida existente. Los registros de distribución `artifacts/sdk-distribution-lNqn8y/verification.json`y En este proyecto no se realizaron pruebas de distribución con esquema y los productos reales de Studio. El siguiente proyecto se reúne con la redacción de subtitulos de la OSTF y el mantenimiento del historial de los anfitriones.
+
+<a id="2026-11-28--候補ostfpのscore副題編集を両sdkで公開"></a>
+## 2026-11-28 — Publicado la edición de subtitulos de los candidatos de OSTFP en ambos SDK
+
+También publicó la edición limitada de metadatos existente en el subtipo de la versión candidata y implementó la adición, sustitución y eliminación expresa. Los candidatos de DSP portátil fija se han configurado para reemplazar y eliminar los subtitulos de Unicode, así como la conservación de los nombres, historias y ZIP antiguos restaurados. El SHA-256 de ZIP candidato en cada etapa coincidió con ambos SDK y también pasó el examen de conformidad de TypeScript y el examen de conformidad de candidato. El siguiente trabajo verifica las operaciones de ambos Converter y la versión distribuida aislada. Los productos de estudio no están verificados.
+
+<a id="2026-11-28--候補インベントリの外部ホスト用サンプルを追加"></a>
+## 2026-11-28 — Añadir muestras para los anfitriones exteriores de la invitación del candidato
+
+Creó una muestra de CLI para obtener la versión y el transitorio del candidato OSTFP. El QhDtjN utilizó el npm y la rueda de izolación para ser un candidato de DSP portátil fijo, el identificador, el número de vinculaciones y la salida de la historia coincidieron. 5.4 No se ha presentado la lista de entradas fija y no se ha informado de que no es candidato. El siguiente proyecto es la combinación de los archivos reales que el anfitrión del producto devolverá y el alcance de respuesta de los candidatos a la norma. El proceso de distribución completo con este esquema y el producto real de Studio no se han verificado.
+
+<a id="2026-11-28--候補ホストインベントリをvalidator-cliから取得"></a>
+## 2026-11-28 — Obtener la invitación de los candidatos al anfitrión de Validator CLI
+
+`--candidate-inventory` Añadió a ambos los CLI para obtener documentos, activos, vinculaciones y historias de respuesta exitosa. Se confirmó que la lista de los candidatos en el npm y la rueda de separación coincide con SDK y se rechaza sin devolver la lista si se especificó erróneamente 5.4. La respuesta de los candidatos ordinarios también se confirmó como siempre. Los registros de distribución `artifacts/sdk-distribution-QhDtjN/verification.json`y El siguiente proyecto es el uso de ejemplos para los huéspedes externos y la gama de objetos de los estándares y los productos de estudio.
+
+<a id="2026-11-28--ホスト用インベントリに候補ostfpの履歴を公開"></a>
+## 2026-11-28 — Publican el historial de los candidatos a la inventaría de host.
+
+Añadió información de identificación de historias y entradas a las entradas de host de TypeScript y Python. Incluso el candidato que ha falsificado la versión de ZIP en el paquete interno, puede obtener una declaración de historias revisadas por el exterior, y en la restauración se niega a la versión real. Se confirmó el examen de candidato, que incluye la coherencia entre las entradas históricas de ambos SDK y el esquema de configuración pública, el edificio de TypeScript. El siguiente proyecto es la verificación de la coordinación externa que utiliza la inventaría para el anfitrión. Las versiones de distribución de la nueva API y los productos reales de Studio no se han verificado.
+
+<a id="2026-11-28--候補ostfpの適合証拠とstudio受入を対応付け"></a>
+## 2026-11-28 — Candidato de pruebas de conformidad de OSTFP y la recepción de estudio.
+
+En el candidato 2.0.0, la estructura, la integridad de los documentos, los activos, el historial, la planificación pública y las pruebas necesarias para los productos reales de Studio se reunieron en los documentos de conformidad. Se conectó desde la política de distribución a los registros de At6Sw9 más recientes y reincorporó los resultados de la distribución, los logs de conformidad, los datos de recepción y la configuración pública. No se ha realizado la prueba de adecuación de SDK en este proyecto. El siguiente trabajo es la confirmación de las referencias normales que permanecen y el registro de ejecución en los productos correspondientes. Los productos de estudio no están verificados.
+
+<a id="2026-11-28--studio受入チェッカーのsdkによる対照試験を配布工程へ組み込み"></a>
+## 2026-11-28 — Introducir los exámenes de contraste por SDK del controlador de recepción de estudio en el proceso de distribución
+
+Se editó el nombre de la canción de los candidatos únicos OSTF y OSTFP en el convertidor de npm aislado para que ambos se entregaran al controlador de recepción. Compara los identificadores de los puntos editados en el paquete y compara los resultados de recuperación de los 5.4 ZIP originales con las expectativas. Los resultados de los exámenes de SDK `studioCandidateFixture.sdkControlChecks` y en el registro. La verificación de la distribución de la npm y la rueda aislada y la reanudación de los resultados han pasado, y los ensayos de contraste también han sido exitosos. Los registros de distribución `artifacts/sdk-distribution-At6Sw9/verification.json`y El siguiente proyecto consiste en que los candidatos OSTF y OSTFP que el producto ha conservado sean compatibles con las mismas condiciones, así como en que se establezcan los restos de este artículo de los estándares candidatos. La entrega de los productos del estudio no ha sido verificada.
+
+<a id="2026-11-28--studioの候補受入データに54復元期待値を記録"></a>
+## 2026-11-28 — Los datos de recepción de los candidatos de Studio registran 5.4 expectativas de recuperación.
+
+Recuperó los datos de recepción 5.4 ZIP originales al momento de la generación y proporcionó una comparación entre las entradas y los bajos completos. Los valores de espera generados se registran con el ID de la historia y los identificadores, y se reincorporan con el historiador de la historia y con el registro original 5.4 fijo. El fjyrL5 ha reproducido los datos de recepción en la versión npm aislada y se ha logrado. A pesar de la actualización del hash de las expectativas de los registros de distribución, el cambio de las expectativas de recuperación se negó. El proceso de distribución completo y el producto real del estudio no se han realizado. El siguiente proyecto consiste en determinar la adopción de I/O de los productos y el alcance de su adecuación.
+
+<a id="2026-11-28--studio受入の移行元を固定54の原典台帳と照合"></a>
+## 2026-11-28 — La transferencia de la recepción de estudio está fijada con el registro original 5.4.
+
+Actualizó el checker para adaptar el antiguo ZIP mantenido en la redacción del candidato OSTFP al SHA-256 bits de la versión portátil de DSP 04. El fjyrL5 aceptó el muestreo esperado en la versión npm de la izolación y rechazó la entrada que actualizó la información de identificación y almacenó otro 5.4 ZIP válido tanto para los candidatos como para después de la recuperación. El árbol de estudio es 7e1dbd8 y no se ha verificado el destino de los productos reales. El siguiente proyecto debe cumplir con las mismas condiciones de recepción que los archivos generados por el producto correspondiente, y establecer este artículo de normas de candidato.
+
+<a id="2026-11-28--候補適合試験ログを配布記録へ追加"></a>
+## 2026-11-28 — Añadir el registro de exámenes correspondientes al registro de distribución.
+
+El certificado de distribución con esquema, el resultado de la prueba del esquema candidato y SDK. `candidate-conformance.log` Se conservaron y incluyeron los identificadores en el registro de distribución. Se realizó la verificación de la distribución con el esquema de la npm y la rueda de izolación y la reconciliación de los resultados. Se rechazó el caso de que el log se cambiara a la misma longitud. Los registros de distribución `artifacts/sdk-distribution-fjyrL5/verification.json`y Los resultados de los productos reales de Studio están fuera del objeto de este log. El siguiente trabajo es la conformidad de los estándares y la confirmación de la recepción del producto.
+
+<a id="2026-11-28--候補ostfpの履歴idとパスの衝突を照合"></a>
+## 2026-11-28 — Identificar el ID de la historia del candidato OSTFP y los pasaportes.
+
+Se verificó el conflicto de diferencias de tamaño con otros pasajes de historial, los miembros de reserva de puntuación activa, y la repetición del ID de historial entre los pasajes separados en la NMApJR npm-wheel. A pesar de que los esquemas de presentación y publicidad permitieron, ambos Reader rechazaron cuatro casos. El siguiente proyecto será confirmado antes de la publicación del candidato, para organizar la adecuación del historial, los documentos y los activos y la recepción del producto. Los productos de estudio no están verificados.
+
+<a id="2026-11-28--候補zipの履歴メンバー識別子の不一致を検証"></a>
+## 2026-11-28 — Verificar la incompatibilidad de los identificadores de miembros del candidato ZIP
+
+Mientras que la forma del Manifiesto se ajusta, los miembros de la historia SHA-256 y el director de trabajo y el ID de la transición crearon tres candidatos diferentes cada uno. La rueda de NMApJR de izolación npm rechazó todos los casos antes de avanzar en la recuperación explícita. Se ha pasado el examen de adecuación del candidato, incluido el esquema de candidaturas y la colocación pública. Los productos de estudio no están verificados. El siguiente proyecto revertirá si la edición y el almacenamiento de los candidatos con historias de transición pueden ser verificados en el estudio y cubrirá independientemente el rango de adecuación de los candidatos.
+
+<a id="2026-11-28--候補履歴zipの外側読取と内側復元の検査を照合"></a>
+## 2026-11-28 — La lectura externa y el examen de recuperación interna del ZIP.
+
+Los miembros del historial declararon 1.4.0 y la entidad creó un OSTFP candidato 2.0.0. El npm y la rueda de NMApJR se separaron para mantener el historial en la lectura externa del candidato y devolvió SDK.INVALID_MANIFEST en el momento de la recuperación. 5.4 Proyectos de la situación actual para no reportaron el ID del historial objeto y los miembros del historial no salieron. Se reanuda el examen de adecuación. El siguiente proyecto organizará el I/O de los productos reales para los candidatos con historias y las condiciones de referencia de los estándares restantes. Los productos de estudio no están verificados.
+
+<a id="2026-11-28--公開配置の対応表を作成し配布検証を再実行"></a>
+## 2026-11-28 — Crea una tabla de respuestas y repita la verificación de la distribución.
+
+Se muestra una serie de diagramas de estándar o 5.4 fija que coinciden con los esquemas 15 de la configuración pública. Se creó el npm y la rueda aislada de las fuentes actuales, se comprobaron los muestras de viaje, las diferencias en los esquemas de 6 heredados, las referencias de la colocación pública, los diseños y los exámenes de adecuación de ambos SDK. También se han recuperado los resultados conservados. Los registros de distribución `artifacts/sdk-distribution-NMApJR/verification.json`y El siguiente trabajo es la confirmación de las reglas de referencia y conexión de la versión que permanece en este artículo de normas y la recepción de productos en el edificio de estudio. La distribución pública de URL y los productos de estudio no se han verificado.
+
+<a id="2026-11-28--公開配置の参照先定義をオフラインで照合"></a>
+## 2026-11-28 — En el caso de la publicidad, se puede ver la definición en línea.
+
+En el caso de los registros de la configuración pública, el esquema se ha verificado hasta JSON Pointer. VYLXzy confirmó la compilación de los esquemas 15 de la configuración pública y la redistribución de los resultados. A pesar de actualizar el catálogo, se negó a la definición de defectos dentro del mismo archivo y la definición de defectos dentro del archivo de dependencia 5.4 fijo. Todos los procedimientos de distribución y los productos reales de Studio no han sido revisados. El siguiente proyecto elaborará el documento estándar y la tabla de respuesta de los esquemas públicos y reexecutará los procedimientos de distribución.
+
+<a id="2026-11-28--公開配置の継承スキーマとライセンスを原典照合"></a>
+## 2026-11-28 — La licencia y el esquema de herencia de la disposición pública.
+
+La prueba de la colocación pública también se ha vinculado a la fijación 5.4 de los registros originales. Compilaron los esquemas de 15 candidatos de VYLXzy y confirmaron la revisión de los resultados distribuidos. Se rechazó el esquema de herencia y las licencias, los dos casos que cambiaron el contenido y el catálogo de depósitos manteniendo el director de trabajo. No se ha vuelto a implementar todo el proceso de distribución del SDK. El siguiente proyecto confirmará la conformidad de los esquemas fiables dependientes y las normas de candidato, y seguirá las condiciones de recepción del producto de Studio.
+
+<a id="2026-11-28--productionと関連3スキーマの継承差分を台帳化"></a>
+## 2026-11-28 — La producción y los tres esquemas relacionados con la herencia.
+
+En Production, Audio Model, Expression y Portable DSP, JSON Pointer ha listado las restricciones estructurales de la identificación, referencia y prueba de versiones que cambian de 5.4 a 5.4. El proyecto y los seis sujetos de los candidatos coincidieron, y el examen de candidato pasó con ambos SDK fuente y el esquema de alojamiento público. Los cambios no declarados en la limitación de propiedades adicionales de los esquemas adicionales 4 se rechazaron. El siguiente proyecto confirmará la identidad y la solución de dependencia de los esquemas asociados con una versión heredada. Todos los procedimientos de distribución y los productos de estudio no se han verificado.
+
+<a id="2026-11-28--候補coreとmanifestの54継承差分を検証"></a>
+## 2026-11-28 — 5.4 Diferencia de herencia entre Core y Manifest
+
+El proceso de comparación de JSON Pointer utilizado en el proyecto también se aplicó a los esquemas candidatos. El identificador de la versión 5.4 está en contacto con el registro original y se ha confirmado que no hay diferencias no declaradas en los candidatos Core y Manifest. Los datos de prueba que cambiaron el límite de PPQ del candidato Core fueron reportados y rechazados. Los exámenes de candidatos tanto SDK de la fuente como del esquema de distribución pública han pasado. La verificación total de la distribución después de esta modificación y el producto real de Studio no se han verificado. El siguiente proyecto resuelve las diferencias de herencia entre Production, Expression y DSP de la misma manera.
+
+<a id="2026-11-28--studio受入試験で移行元zipの復元を照合"></a>
+## 2026-11-28 — En el estudio de admisión, se recupera el ZIP.
+
+El controlador de OSTFP para los candidatos que examinan la edición de la canción de la puntuación se añadió el mantenimiento de la referencia de la transición y la recuperación de los bits completos de la 5.4 ZIP original. VYLXzy aceptó la salida SDK en la versión npm aislada y rechazó a los candidatos, excepto las referencias de la transmisión de Manifest, dejando el archivo de historial. El árbol de estudio está en 7e1dbd8 y el movimiento de los productos que responden a la OSTFP candidato no se ha verificado. El siguiente proyecto consiste en la toma de entradas después de la respuesta del producto y el ordenamiento de las condiciones de conformidad de los candidatos a los esquemas de herencia.
+
+<a id="2026-11-28--互換経路の索引と往復サンプルを追加"></a>
+## 2026-11-28 — Añadir un índice de ruta compatible y muestras de viaje
+
+5.4 El proyecto y la transferencia de los candidatos, la proyección de 5.4 en el estado editado y la restauración del ZIP anterior se han resumido en un documento compatible. Fixed Portable DSP ejemplo 04 muestra de desarrollo y VYLXzy en la versión npm aislada ejecutó el mismo identificador. 5.4 En la proyección se confirmó el nombre de la canción después de la modificación, y en la recuperación del historial se confirmó el bit completo del ZIP anterior. Se conectó a la prueba de distribución para realizar muestras. El proceso de distribución completo después de esta modificación no se ha vuelto a aplicar. El siguiente proyecto combina el I/O real en Studio con los checers de recepción existentes o refleja el alcance de respuesta en el material de la versión candidata.
+
+<a id="2026-11-28--配布converterで候補ostfpから54の元zipを復元"></a>
+## 2026-11-28 — Recuperar el ZIP de 5.4 desde el OSTFP candidato con el convertidor de distribución
+
+En ambos convertidores. `restore-candidate-source` Se añadió. Para los candidatos que han evitado la adición arbitraria a la historia, se confirmó el ID de la historia, el identificador del ZIP anterior, el bito de salida y la fuerza de salida existente en el npm-wheel. También se realizó la revisión de los resultados y la revisión de los resultados. Los registros de distribución `artifacts/sdk-distribution-VYLXzy/verification.json`y El siguiente proyecto agregará las condiciones de respuesta de la transición, proyección y recuperación de historias en el índice para usuarios de los estándares. Los productos de estudio no están verificados.
+
+<a id="2026-11-28--候補ostfpから固定54の移行元を復元"></a>
+## 2026-11-28 — Recuperar la transición de 5.4 fijo de la OSTFP candidato
+
+El programa de recuperación de los candidatos se ha publicado en ambos SDK. Abre el historial de la transición del candidato en un límite superior independiente y devolver el trabajo completo en combinación con la versión 5.4 fija y el identificador. Portable DSP ejemplo 04 puede restaurar el original 5.4 de los candidatos editados, y se rechazó en ambos SDK si el límite de ZIP de la historia es de 1 byte. También se ha confirmado que TypeScript no ha rechazado la transferencia. El examen de esquema candidato por TypeScript Building y SDK de fuente ha pasado. El siguiente proyecto se publicará la recuperación directa de los candidatos en Converter y se confirmará en ambos CLI de npm y rueda aislada. Los productos de estudio no están verificados.
+
+<a id="2026-11-28--converterで任意補足の退避と履歴復元を照合"></a>
+## 2026-11-28 — Converter para evitar y restaurar el historial.
+
+Los dos convertidores. `plan-migration` y `migrate-draft` en `--archive-optional-supplement PATH` Se añadió. En el npm y en la rueda de izolación, el informe de la designación de evasión, el rechazo de los documentos obligatorios,`restore-source` La recuperación completa de ZIP por 5.4 confirmó el mantenimiento completo de los bajos del ZIP anterior después de la transición de OSTFP candidato. También se realizó la revisión de los resultados y el control de la distribución. Los registros de distribución `artifacts/sdk-distribution-4McXK0/verification.json`y El siguiente proyecto está organizando las condiciones para tratar la recuperación de la historia del candidato OSTFP a través del SDK público. Los productos de estudio no están verificados.
+
+<a id="2026-11-28--明示選択した任意補足文書を履歴へ退避"></a>
+## 2026-11-28 — Evitar el registro de los documentos adicionales elegidos.
+
+A la transición 5.4 de ambos SDK se añadió la designación de paso de los documentos complementarios arbitrarios. Eliminó los documentos desconocidos de la configuración activa y aseguró que mantuvieron el ZIP original en un historial completo. Se rechazó la designación de documentos obligatorios. El examen de conformidad entre el diseño y el diseño de TypeScript ha sido aprobado. El log `artifacts/optional-supplement-archive.log`y Esta modificación se ha verificado en la fuente SDK. El siguiente proyecto incluye las opciones de conversor, la recuperación de historias y la herencia de los candidatos a OSTFP en una versión distribuida aislada. Los productos de estudio no están verificados.
+
+<a id="2026-11-28--未知補足文書を配布converterで抽出"></a>
+## 2026-11-28 — Extracto de documentos extraídos desconocidos distribuido con Converter
+
+`extract-migration-review` En el examen se añadió un complemento fijo 5.4 desconocido y un complemento obligatorio desconocido. Los antiguos ZIP y los documentos de extracción identificadores, códigos de diagnóstico, contenido, y la salida no en el momento de la reexecución se confirmaron en ambos CLI de npm y rueda aislada. También se realizó la revisión de los resultados y el control de la distribución. Los registros de distribución `artifacts/sdk-distribution-aeveE7/verification.json`y El siguiente proyecto incluye las condiciones de explicación en el caso de que se conservan los documentos arbitrarios de la versión anterior en el historial y las condiciones de mantenimiento de la dependencia obligatoria. Los productos de estudio no están verificados.
+
+<a id="2026-11-28--54の不透明な補足文書を移行レビューで抽出"></a>
+## 2026-11-28 — 5.4 Extracto de documentos complementarios no transparentes en la revisión de la transición
+
+A la extración de revisión de transición de ambos SDK se añadieron documentos adicionales desconocidos y inapropiados y documentos necesarios de transparencia, y sólo se extrajeron una vez en múltiples diagnósticos del mismo paso. El proyecto de esquema ha examinado cinco casos de desacuerdo conocido, obligatorio conocido, desacuerdo desconocido, obligatorio desconocido y incompatible con este texto. En el caso de que se conserve la transferencia, se mantiene el ZIP y los documentos originales en pleno trabajo. El log `artifacts/supplement-review-final.log`y El siguiente proyecto es la revisión de la distribución de CLI de la extracción y el ordenamiento de la reversibilidad en caso de que las versiones antiguas se queden solo en el historial. Los productos de estudio no están verificados.
+
+<a id="2026-11-28--候補の任意補足文書の互換性を照合"></a>
+## 2026-11-28 — Compatibilidad de los documentos complementarios del candidato.
+
+Sobre el documento adicional de DSP portátil fijo 04 se mantuvo la notación completa y el trabajo completo en la edición del candidato y la proyección 5.4. 402OA3 Npm Wheel se ha rechazado la familia desconocida, los documentos obligatorios y que el texto ha sido llevado a cabo. Los esquemas de candidatos y los esquemas de posicionamiento público también rechazaron la designación obligatoria con familias desconocidas, y confirmó que las condiciones del lado del texto serán revisadas por el Reader. El siguiente proyecto corresponderá a las condiciones de promoción para la revisión de transición y recuperación de historias para las entradas fixas 5.4 incluidas documentos desconocidos. Los productos de estudio no están verificados.
+
+<a id="2026-11-28--共有素材修正版を配布検証し未束縛素材の保持を照合"></a>
+## 2026-11-28 — Compartir los activos revisados para verificar la distribución y mantener los activos no vinculados.
+
+Introducir nuevos npm y ruedas aisladas, comprobar la proyección de 5.4 de activos compartidos, el diseño y el esquema de candidatos, el almacén público y los datos de recepción de estudio. Los activos binarios no vinculados declarados se mantienen en bits completos incluso después de la edición de la canción y la proyección 5.4, y ZIP, que guardó la misma línea de bits sin declaración, ambos SDK se negaron. También se reanuda el resultado. Los registros de distribución `artifacts/sdk-distribution-402OA3/verification.json`y El siguiente proyecto coincidirá con los límites de compatibilidad de los documentos complementarios conocidos y los documentos desconocidos en el texto normativo del candidato. Los productos de estudio no están verificados.
+
+<a id="2026-11-28--候補ostfpの共有素材を54投影で保持"></a>
+## 2026-11-28 — Mantener el activo compartido de la OSTFP con una proyección de 5.4
+
+Debido a que la proyección 5.4 de los candidatos de OSTFP aplicaba restricciones de recursos para un solo core, se modificó para usar la vinculación local del paquete de candidatos en ambos SDK. En las entradas que Core y Expression se refieren a los mismos activos, ambos vínculos y activos se mantienen después de la edición del nombre y la proyección 5.4, y la salida de ambos SDK coincidió con SHA-256 . Las proyecciones solas se rechazan como de costumbre, ya que no utilizan la vinculación local. El siguiente proyecto es la verificación de la distribución aislada del nuevo SDK y el mantenimiento de los miembros desconocidos. Los productos de estudio no están verificados.
+
+<a id="2026-11-28--候補素材束縛の参照元を照合"></a>
+## 2026-11-28 — El activo de los candidatos se encuentra vinculado.
+
+El activo vocal de la candidata Expression fue resuelto a partir de la fuente de referencia declarada. Lopmog de la npm y la rueda aislada rechazó la obtención de otros documentos y diferentes pases de letras grandes y pequeñas. El candidato ZIP también rechazó cinco casos de otros documentos, discrepancias en tamaño y letra, recursos no declarados, duplicado de vinculación y activos no declarados en ambos SDK. En el proyecto de normas se establecen las reglas de referencia. El siguiente proyecto coincide con el caso en que varios documentos comparte el mismo activo y el rango de retención de miembros desconocidos en el examen de candidatura. Los productos de estudio no están verificados.
+
+<a id="2026-11-28--候補manifestと実scoreの照合を追加検証"></a>
+## 2026-11-28 — Conocer el manifiesto y la comparación de los resultados.
+
+Manifest, que anuncia la versión candidata, ha creado seis casos en los que se establece 5.4, el proyecto y los resultados de diferentes formatos se almacenan y se mantiene la actualización del hash de las figuras. El Manifest solo confirmó que se ajustó y que el Real Score no se ajustó en los esquemas de presentación de candidatos y públicos. Lopmog, el npm y la rueda aislada rechazaron todos los casos. El siguiente proyecto organizará las relaciones de referencia y dependencia que no sean los resultados en el ZIP en este texto de normas y se ajustará con el objeto del examen de conformidad. Los productos de estudio no están verificados.
+
+<a id="2026-11-28--候補アクティブ文書6役割の版とハッシュを照合"></a>
+## 2026-11-28 — Documentos activos de candidatos 6 versión de roles y hash.
+
+Production, Expression, DSP, Sesión Distribuida Preparación, Generación y Reproducibilidad se han intercambiado con la versión del proyecto y se han revisado los casos en que se ha mantenido y actualizado el hash de la descripción. En la rueda npm de LOpmog, los dos rechazaron 12 casos y el código de diagnóstico coincidió. El esquema de candidatos y el esquema de presentación pública también rechazaron las versiones documentales inapropiadas. El proceso de distribución completo y los productos reales de Studio no se ejecutan en este proyecto. El siguiente proyecto es el examen de las versiones de puntuación real y los descritores de puntuación de Manifest, y la regla de referencia de este artículo estándar.
+
+<a id="2026-11-28--候補manifestとscoreの版結合を照合"></a>
+## 2026-11-28 — La versión de los candidatos se asocia con el Manifest y el Score.
+
+Figura 5.4, el proyecto, la versión Manifest candidato y los nueve conjuntos de la versión Score se compararon con el esquema de npm, el esquema de candidato y el esquema de posicionamiento público de LOpmog. Sólo los candidatos 2.0.0 y Core 6.0.0 se aceptaron en la ruta de descarga del candidato. Se añadió a la lista de documentos activos 6 roles. El siguiente proyecto coincidirá con el resto del papel con las condiciones que coinciden con la descripción del candidato Manifest y la versión de la versión real de Payout Hash. Los productos de estudio no están verificados.
+
+<a id="2026-11-28--公開配置の実スキーマで候補版の組み合わせを検証"></a>
+## 2026-11-28 — Comprobar la combinación de las versiones en el esquema público.
+
+El examen de conformidad del candidato combinó el ID de esquema y la estructura de la colocación pública con el grupo del candidato para que se realizara el mismo caso de aceptación y rechazo en los archivos reales. El examen de candidata que utilizó el npm y la rueda de izolación de LOpmog ha sido aprobado. Modificó la versión de Core y rechazó la configuración que actualizó el hash de catálogo y la longitud del archivo como una desacuerda. El proceso de distribución completo después de esta modificación no se ha vuelto a aplicar. El siguiente proyecto agregará la unión de versión y las condiciones de herencia de la forma candidata en este artículo de normas y se ajustará a las condiciones de viaje del producto.
+
+<a id="2026-11-28--配布検証の入力草案を現行ソースと照合"></a>
+## 2026-11-28 — El proyecto de verificación de la distribución se encuentra en contacto con la fuente actual.
+
+En el momento de la designación del esquema de verificación de distribución, se aseguró de que las copias de la entrada coincidieron con los proyectos reproducidos de la fuente actual. Reporta los archivos adicionales, faltados y de contenido diferentes en la lista y termina antes de entrar en el edificio SDK. En el antiguo bandel se identificaron y rechazaron dos archivos, Express y Portable DSP. En la actual banda se han pasado los test de conformidad de ambos SDK distribuidos, los test de esquema y la reanudación de los resultados almacenados. Los registros de distribución `artifacts/sdk-distribution-LOpmog/verification.json`y El siguiente proyecto es la confirmación de la integración de este texto y el registro de los estándares para la identificación pública de los candidatos 6.0 y la confirmación de la conexión de las versiones.
+
+<a id="2026-11-28--曲名編集後の互換投影を配布cliで照合"></a>
+## 2026-11-28 — Después de la redacción de la canción, distribuye la proyección de compatibilidad en CLI.
+
+Creó un candidato a partir del modelo de DSP portátil fija 04 y aplicó la misma edición de canciones en el mismo puntuación dentro de los únicos OSTF y OSTFP. En el npm y la rueda de aislamiento, se confirmó que las proyecciones 5.4 únicas devuelven el mismo puntuación con un bit completo como las proyecciones 5.4 del paquete. En la tabla de respuesta de SDK se añaden las condiciones de aplicación de ambas rutas. En la fuente actual, se produjo un proyecto de 18 y 15 esquemas de candidatos, y se pasó el examen de adecuación del SDK distribuido y la revisión de los resultados. En el antiguo proyecto generado, la prueba de Expresión y DSP falleció, lo que describió los procedimientos de reproducción de la misma salida de control. Los registros de distribución `artifacts/sdk-distribution-quNkvA/verification.json`y El siguiente proyecto debe verificar la identidad de los objetos de prueba y los esquemas de producción actuales en el momento del inicio de la verificación de distribución. Los resultados de los productos de estudio no se han verificado.
+
+<a id="2026-11-28--配布converterから候補単体ostfの曲名を編集"></a>
+## 2026-11-28 — Editar el nombre de la canción de los candidatos únicos OSTF desde el distribuidor Converter
+
+En ambos convertidores. `set-candidate-core-title` Se añadió. En el npm y la rueda de izolación, los identificadores de entrada y salida, la misma edición de los candidatos OSTFP, confirmó la completa coherencia de bit con el resultado, la no escritura de la salida existente. En el proyecto de normas se han identificado los objetos y los cambios. Los registros de distribución `artifacts/sdk-distribution-Dd3uV2/verification.json`y El siguiente proyecto es la revisión de los exámenes de transición y compatibilidad de los candidatos y la tabla de respuesta de los estándares y SDK. La entrega de los productos del estudio no ha sido verificada.
+
+<a id="2026-11-28--候補の単体ostfを両sdkでタイトル編集"></a>
+## 2026-11-28 — Redigir el título de los candidatos únicos OSTF en ambos SDK
+
+Añadió en TypeScript y Python una edición de títulos dedicada a Core candidato. En los datos de recepción portable DSP, la salida del título de Unicode coincidió con los bits en ambos SDK y confirmó el rechazo de los diferentes identificadores de entrada y el mantenimiento de los bits completos del mismo título original. El edificio TypeScript y los controles de recepción de escores únicos existentes también han pasado. Las nuevas API en los productos reales de Studio y los paquetes distribuidos no se han verificado. El siguiente trabajo es la conexión con Converter y la verificación de distribución.
+
+<a id="2026-11-28--studio受入チェッカーで候補の単体ostfを検証"></a>
+## 2026-11-28 — Verificar el OSTF individual del candidato en el controlador de recepción de estudio
+
+El estudio actual continúa. `7e1dbd8`y El alcance de recepción de Manifest para Preview es de 1.2.0 y el destino real del producto del candidato no se ha verificado. Asegúrese de que los cheques de edición de título existentes se ajustan a un solo OSTF, aceptan el Score y OSTFP editados creados por TypeScript SDK y rechazan los Score únicos diferentes del título esperado. El paquete también confirmó dos activos y un historial. El siguiente proyecto consiste en adoptar I/O real en un edificio que puede conectar a la conexión de candidato Reader de Studio y establecer un rango de conformidad de estándares y SDK que pueden avanzar independientemente.
+
+<a id="2026-11-28--候補出典のrender再検証を配布cliから実行"></a>
+## 2026-11-28 — Reexecutar la revisión de Render de la fuente del candidato distribuido por CLI
+
+En ambos convertidores. `verify-candidate-render-projection` Se añadió. Tanto la npm y la rueda instaladas aisladamente, se confirmaron que se derivan las fuentes del candidato y el Render de la proyección 5.4 con la prueba incorporada y se rechazaron los diferentes candidatos en SDK.STALE_ARTIFACT. Los registros de distribución `artifacts/sdk-distribution-8KPC7T/verification.json`y No se realizó ninguna prueba de esquema y de estudio de los productos reales. El siguiente proyecto reafirma las condiciones de retorno del producto en la versión actual de Studio y prioriza la falta de coordinación.
+
+<a id="2026-11-28--54保存renderの候補出典を再検証"></a>
+## 2026-11-28 — 5.4 Revisar la fuente de los candidatos de Render.
+
+Se añadió la designación de OSTFP candidato a la verificación de proyección Render de ambos SDK. Compare el ZIP de la fuente y re-proyectar y comparar todos los miembros de 5.4. En los ensayos compartidos, se confirmó la repetición de la conversión incorporada con evidencia en ambos SDK y se confirmó la coherencia entre la verificación única y la verificación única en ambos SDK. También se realizó la verificación de la distribución de npm. Los registros de distribución `artifacts/sdk-distribution-ri95Zj/verification.json`y La nueva opción de la fuente de candidato se confirmó en el examen compartido de la fuente. El siguiente trabajo incluye la verificación de fuentes de candidato de 5.4 de salida para Converter CLI.
+
+<a id="2026-11-28--候補ostfpの保存renderを54へ投影"></a>
+## 2026-11-28 — Proyecto de Render de OSTFP para 5.4
+
+En ambos SDK, el candidato ZIP, que puede reproducirse completamente desde la historia del proyecto, mantenió el sonido de almacenamiento y se vinculó de nuevo a una puntuación de 5.4. De la prueba de transferencia compartida de TypeScript, Python también llamó y confirmó el rechazo de los candidatos integrados de la fuente de salida SHA-256 consistente, mantenimiento total de la voz y posterior edición. También se ha ido a través de la construcción de TypeScript. El paquete de distribución y el viaje de los productos reales de Studio en este proyecto no se ha verificado. El siguiente proyecto es una API de verificación que corresponde a la fuente de candidato desde la salida 5.4.
+
+<a id="2026-11-28--準備済みセッションの投影を両配布cliから実行"></a>
+## 2026-11-28 — Proyecto de sesiones preparadas a partir de ambas distribuciones CLI
+
+`project-candidate --prepared-session FILE.json` Se añadió. Se estableció la misma lista de participantes y el límite superior del documento en el npm y la rueda instalados aisladamente, y se confirmó que 5.4 ZIP, 0.7 snapshots identificadores, y los ancares de Visit antiguos coinciden. Los registros de distribución `artifacts/sdk-distribution-bWNDdA/verification.json`y El siguiente proyecto establecerá el contrato de historia y evidencia en caso de proyectar el Render de almacenamiento de la versión candidato a 5.4.
+
+<a id="2026-11-28--候補の準備済みセッションを54へ投影"></a>
+## 2026-11-28 — Prepara la sesión de los candidatos para 5.4.
+
+Añadió una proyección de 0.7 para mostrar a los participantes en ambos SDK de la OSTFP candidato. Los participantes, el estado, el plan y las referencias de puntuación de los candidatos, ambos SDK devuelven el mismo ID de 5.4 ZIP. Las especificaciones diferentes de la lista de participantes fijados se rechazaron en el examen TypeScript. La sesión de redacción y operación no ha sido aprobada. El siguiente proyecto permitirá que el CLI de distribución determine los límites superiores con los participantes.
+
+<a id="2026-11-28--候補証拠の保持と抽出を配布cliで検証"></a>
+## 2026-11-28 — Mantener y extraer las pruebas de candidatos distribuido por CLI
+
+En ambos Converter, la información de identificación de las pruebas perdidas durante la proyección 5.4 con límite superior se ha añadido una ruta para extraer las pruebas especificadas por el candidato ZIP en un bit completo. Se confirmó el rechazo de un límite superior de menos de 1 byte del total en el npm y la rueda aislada, los informes en el mismo límite superior del total, los datos de extracción y el mantenimiento completo de los bytes del candidato original. Los registros de distribución `artifacts/sdk-distribution-LHYww2/verification.json`y El siguiente proyecto se adaptará a la versión candidata de la proyección 5.4 compatible de la sesión preparada.
+
+<a id="2026-11-28--候補ostfpの54投影で埋込証拠を保持"></a>
+## 2026-11-28 — Mantener las pruebas incorporadas en la proyección 5.4 de los candidatos OSTFP
+
+El límite de conservación de las pruebas se publicó en la candidata OSTFP Projection API de ambos SDK. Los trabajos completos de Generation y Reproducibility se devuelven separados del candidato original, excepto los miembros de la prueba de la salida 5.4. Reexecutó el examen de conformidad de los esquemas de 15 candidatos, confirmó que la salida SHA-256 coincidió en ambos SDKs, el número total de bajas aceptó las especificaciones y rechazó la falta de 1 bajas. El siguiente proyecto publicará un recorrido proyectil que mantiene pruebas de la distribución CLI.
+
+<a id="2026-11-28--候補ostfpの54投影を配布cliで検証"></a>
+## 2026-11-28 — 5.4 proyección de OSTFP candidato distribuido por CLI verificado
+
+`ostf-convert project-candidate` Publicado en público. Desde el candidato editado OSTFP, ambos CLI de la rueda y npm instalados aisladamente devolvió la misma salida 5.4, versión, información de identificación y ID de historia de descuento. También se ha confirmado el contenido de las fuentes existentes. Los registros de distribución `artifacts/sdk-distribution-yLs2if/verification.json`y El siguiente proyecto establecerá una ruta que se combinará con la proyección 5.4 sin destruir las pruebas de incorporación del candidato.
+
+<a id="2026-11-28--候補ostfpの現行状態を54へ投影"></a>
+## 2026-11-28 — Proyectar el estado actual de la OSTFP a 5.4
+
+A ambos SDK se añadió una proyección de 5.4 de la OSTFP candidato. El caso estándar 04 se ha editado y luego proyectado el candidato derivado, el título editado, el bit completo del activo, el ID de descuento de la historia, y la coherencia de la salida SHA-256 de ambos SDK. Se confirmó en TypeScript que las proyecciones con la prueba de inserción del candidato se rechazaron. La distribución del CLI no está disponible. El siguiente proyecto conectará la proyección OSTFP candidato a CLI.
+
+<a id="2026-11-28--候補coreから固定54への投影"></a>
+## 2026-11-28 — Proyección de la parte del candidato a la 5.4 fija
+
+A ambos SDK y Converter se añadió una proyección de 5.4 de un solo candidato Core. En el CLI de distribución aislada proyectó los candidatos derivados del caso fijo 04 y coincidió con el resultado original 5.4 con un bit completo. El caso de que la versión de unicode no puede reproducir el escape fue rechazado por ambos CLI y no se produjo la salida. Los registros de distribución `artifacts/sdk-distribution-7gdiv3/verification.json`y El siguiente proyecto está preparando un diagnóstico de 5.4 proyección para todo el candidato OSTFP.
+
+<a id="2026-11-28--studio受入用データに単体の候補ostfを追加"></a>
+## 2026-11-28 — Añadir un único candidato OSTF a los datos de admisión de estudio
+
+El candidato de recepción emitió un OSTF único de los mismos bajos con el Score dentro de la OSTFP y se añadió al objeto de los valores esperados y los registros de verificación de distribución. Los dos modos de Validator de la versión npm almacenada regresaron el SHA-256 de la misma longitud. La copia de prueba que utilizó los registros de distribución pasados pasó a la actualización y se negó a cambiar el único OSTF con la misma longitud. Esta vez, no se realizó la reconstrucción de la distribución y la implementación de los productos Studio. El siguiente proyecto verifica ambos archivos con los productos que se ajustan a la forma de candidato.
+
+<a id="2026-11-28--単体ostfの候補変換を両配布cliに追加"></a>
+## 2026-11-28 — Añadir la conversión de candidato de OSTF individual a ambos distribuidos CLI
+
+`ostf-convert migrate-candidate-core` Publicado en público. En el examen de la npm y la rueda de aislamiento, la información de identificación completa de la OSTF del candidato de la misma proyección de puntuación coincidió. También se ha confirmado que no se ha escrito sobre las fuentes existentes y que ya se ha rechazado la entrada de las versiones candidatos para no crear nuevas fuentes. Los registros de distribución `artifacts/sdk-distribution-EpK1EU/verification.json`y El siguiente proyecto añade las entradas y expectativas de OSTF únicas a los datos de recepción de estudio.
+
+<a id="2026-11-28--配布validatorで単体の候補coreを検査"></a>
+## 2026-11-28 — Distribución Validator para examinar un solo candidato Core
+
+`--candidate-core` Se añade a ambos CLI. El npm y la rueda instalados aisladamente, la versión y la longitud de SHA-256 de un solo core obtenido por el candidato OSTFP del caso fijo 04 se han confirmado que el proyecto Core será SDK.UNSUPPORTED_FORMAT. Los registros de distribución `artifacts/sdk-distribution-PUs9wX/verification.json`y Esta vez se realizó el test de distribución de CLI, OSTF Tools y Render. El siguiente proyecto publicará la versión candidata de un solo core en CLI.
+
+<a id="2026-11-28--公開用スキーマ配置を配布工程で再検証"></a>
+## 2026-11-28 — Revisa el sistema de distribución de los sistemas públicos.
+
+El catálogo de la colocación pública, la longitud SHA-256 y el ID y el paso de la colocación, se añadió un examen que coincide con los puntos de referencia. Se produjo simultáneamente en el ensayo de distribución aislada y compiló 15 esquemas en AJV. conservado. `artifacts/sdk-distribution-jfvKXa` En NPM, Wheel, Proyecto, Candidato y Publicidad, se reincorporó la entrada de admisión de estudio. El candidato modificado fue rechazado. La distribución y recepción de los productos en la URL pública no se realizan.
+
+<a id="2026-11-28--公開予定のスキーマ配置をローカル生成"></a>
+## 2026-11-28 — El plan de creación de los planos locales.
+
+`--candidate-public-layout` Se ha generado un esquema de identificación pública, un archivo heredado de bit completo y un catálogo de información de identificación. Se ha registrado en AJV con la longitud de los 16 archivos generados y SHA-256 y se ha compilado offline con el ID de registro de los 15 esquemas. También se realizó la revisión de los proyectos existentes. La distribución de la URL no se realiza. El siguiente proyecto incluirá en el proyecto de distribución los ensayos que revertirán la colocación pública almacenada.
+
+<a id="2026-11-28--候補スキーマの公開予定idをオフラインで検証"></a>
+## 2026-11-28 — Verificar el ID público del programa de candidatos en línea
+
+Los candidatos registraron los esquemas 15 en AJV, tanto con el nombre local como con la identificación pública, y coincidieron con las soluciones de referencia y los ejemplos de aceptación y rechazo existentes. También se ha comprobado la repetición del ID público y se ha mantenido el ID existente de 5.4 fijo. En ambos casos, se realizó el examen de transferencia y edición de candidatos. La distribución de la URL no se realiza. El siguiente trabajo es la generación y verificación local de los archivos de configuración pública.
+
+<a id="2026-11-28--候補ostfpのタイトル編集を配布cliで検証"></a>
+## 2026-11-28 — Candidato de la edición del título de OSTFP distribuido por CLI.
+
+En ambos convertidores. `set-candidate-score-title` Se añadió. Se ha editado la misma entrada de candidato en npm y rueda instalados aisladamente, y se ha confirmado la total coherencia de los informes y ZIP de salida, la re-codificación y el rechazo de las fuentes existentes. El resultado de npm también fue entregado a la herramienta de comparación de recepción de estudio, confirmando que se conservaron dos activos y un historial. Los registros de distribución. `artifacts/sdk-distribution-riPrEf/verification.json`y La implementación del producto no se realiza. El siguiente proyecto es la conexión con el recorrido de lectura y almacenamiento de los candidatos del lado del producto.
+
+<a id="2026-11-28--両sdkで候補ostfpのscoreタイトルを編集"></a>
+## 2026-11-28 — Editar el título de los resultados de los candidatos OSTFP en ambos SDK
+
+Conexió el candidato Reader con la editación y reiniciación de los metadatos de puntuación existentes. Editó los candidatos generados de la Figura 04 en ambos SDK y confirmó la consonancia de SHA-256 de ZIP de salida y el mantenimiento de un bit completo de la historia del activo. La redacción con la prueba incorporada fue rechazada en el examen de TypeScript. El siguiente proyecto se conecta a un CLI que puede llamar la edición del candidato en el lado del producto.
+
+<a id="2026-11-28--studio再保存の比較ツール"></a>
+## 2026-11-28 — Redes de estudio Redes de estudio.
+
+Se añade un caso de recepción que solo modifica el título de puntuación en el caso Portable DSP 04. Examinar la vinculación en el candidato Reader y comparar los valores de los otros puntos, el contenido de las compañías, dos activos y un bit completo de la historia. Fue un éxito con la salida de contraste creada en SDK y rechazó que los títulos designados eran diferentes. No se ha realizado ninguna operación en los productos de estudio. El siguiente proyecto transmite la salida de productos que se adaptan a la forma de candidato a este instrumento de comparación.
+
+<a id="2026-11-28--studio受入用入力を配布検証記録に関連付け"></a>
+## 2026-11-28 — Estudio recibe la entrada de ingreso en el registro de verificación distribuida.
+
+CLI de SDK de distribución aislada, la reproducción del historial de Render de conservación, el proyecto y el examen de conformidad de los candidatos se verificaron en la misma ejecución. El npm generó el OSTFP y las expectativas de los candidatos a la recepción,`artifacts/sdk-distribution-d1vsXN/verification.json` Recuerda información de identificación. Tras la conservación, el examen de unidad pasó y se negó a modificar la misma longitud del candidato OSTFP. No se realizó la implementación de los productos de estudio. El siguiente proyecto examinará las entradas de recepción en la ruta de producto que trata el formato candidato.
+
+<a id="2026-11-28--配布converterで候補renderの再発行と履歴照合"></a>
+## 2026-11-28 — Converter para la redistribución de los candidatos Render.
+
+En el npm y el conversor de ruedas instalado aislado, se introdujo el mismo proyecto de OSTFP, que incluye Render de almacenamiento y la prueba de inserción. Ambos generaron el mismo ZIP candidato y comprobaron la reproducción completa del historial especificado. El Manifest cambió y ambos se negaron en STALE_ARTIFACT. Los registros de distribución. `artifacts/sdk-distribution-DVNzhI/verification.json`y El siguiente proyecto refleja la combinación de las versiones oficiales de los candidatos del CLI distribuido y el esquema candidato en los documentos de recepción del producto.

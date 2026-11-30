@@ -1,0 +1,1973 @@
+<a id="python--track-generation-inputs-candidates-and-adoption"></a>
+# Python · 跟踪生成输入、候选与采用
+
+[![English](../../../../../images/nav/lang-en.svg)](../../../../en/sdk/reference/python/generation.md) [![日本語](../../../../../images/nav/lang-ja.svg)](../../../../ja/sdk/reference/python/generation.md) [![Español](../../../../../images/nav/lang-es.svg)](../../../../es/sdk/reference/python/generation.md) [![简体中文](../../../../../images/nav/lang-zh.svg)](generation.md)
+
+本阅读版含机器翻译，规范性措辞请以原文为准 · [原文](../../../../../../sdk/reference/python/generation.md)
+
+
+
+跟踪生成输入、候选与采用
+
+[当前编程语言索引](README.md)
+
+## adopt_draft_dsp_fallback_replacement
+
+[EN](../../../../en/sdk/reference/python/generation.md#adopt_draft_dsp_fallback_replacement) · [JA](../../../../ja/sdk/reference/python/generation.md#adopt_draft_dsp_fallback_replacement) · [ES](../../../../es/sdk/reference/python/generation.md#adopt_draft_dsp_fallback_replacement)
+
+**使用场景**　采纳使用 DSP 替代渲染的生成候选。
+
+**可以获得什么**　核对备用素材及其绑定，再继续受支持的采纳操作。
+
+**所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation) · [表达和DSP](../../../../../OVERVIEW.zh.md#sound)
+
+原子采用验证的移动 DSP 落后替代,并记录其收件。
+
+~~~python
+adopt_draft_dsp_fallback_replacement(storage: EfficientCheckpointStorage, namespace: str, max_bytes: int, adoption_id: str, source: bytes, expected: ArtifactIdentity, candidate: bytes, limits: OstfpLimits, alternative_id: str) -> dict[str, object]
+~~~
+
+**调用方式** `adopt_draft_dsp_fallback_replacement(storage, namespace, max_bytes, adoption_id, source, expected, candidate, limits, alternative_id)`
+
+**返回值** `dict[str, object]`
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_native_adoption.py#L101) · [操作约定](../../API_REFERENCE.md#portable-dspフォールバック置換の候補検査)
+
+## adopt_draft_generation_candidate
+
+[EN](../../../../en/sdk/reference/python/generation.md#adopt_draft_generation_candidate) · [JA](../../../../ja/sdk/reference/python/generation.md#adopt_draft_generation_candidate) · [ES](../../../../es/sdk/reference/python/generation.md#adopt_draft_generation_candidate)
+
+**使用场景**　将已检查的生成候选采纳到项目中。
+
+**可以获得什么**　核对采纳条件并取得采纳后的状态。仅需检查时使用验证操作。
+
+**所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation) · [OSTFP](../../../../../OVERVIEW.zh.md#project)
+
+~~~python
+adopt_draft_generation_candidate(storage: EfficientCheckpointStorage, namespace: str, max_bytes: int, adoption_id: str, base: DraftGenerationArtifacts, output: DraftGenerationArtifacts, limits: OstfpLimits, request: bytes | bytearray, outcome: bytes | bytearray, max_document_bytes: int) -> dict[str, object]
+~~~
+
+**调用方式** `adopt_draft_generation_candidate(storage, namespace, max_bytes, adoption_id, base, output, limits, request, outcome, max_document_bytes)`
+
+**返回值** `dict[str, object]`
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_native_adoption.py#L66) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../examples/sdk/draft_adoption_replay.py#L25)
+
+## adopt_draft_render_replacement_candidate
+
+[EN](../../../../en/sdk/reference/python/generation.md#adopt_draft_render_replacement_candidate) · [JA](../../../../ja/sdk/reference/python/generation.md#adopt_draft_render_replacement_candidate) · [ES](../../../../es/sdk/reference/python/generation.md#adopt_draft_render_replacement_candidate)
+
+**使用场景**　将旧渲染替换为已核实的候选。
+
+**可以获得什么**　取得受支持渲染替换的采纳状态。
+
+**所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation) · [制作](../../../../../OVERVIEW.zh.md#production)
+
+明确的采用与确认单轮替代的包。
+
+~~~python
+adopt_draft_render_replacement_candidate(storage: EfficientCheckpointStorage, namespace: str, max_bytes: int, adoption_id: str, base: DraftGenerationArtifacts, output: DraftGenerationArtifacts, limits: OstfpLimits, request: bytes | bytearray, outcome: bytes | bytearray, max_document_bytes: int, previous_render_id: str, replacement_render_id: str) -> dict[str, object]
+~~~
+
+**调用方式** `adopt_draft_render_replacement_candidate(storage, namespace, max_bytes, adoption_id, base, output, limits, request, outcome, max_document_bytes, previous_render_id, replacement_render_id)`
+
+**返回值** `dict[str, object]`
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_native_adoption.py#L81) · [操作约定](../../API_REFERENCE.md#draft-ostfp-to-54) · [调用示例](../../../../../../sdk/python/tests/test_bytes.py#L1319)
+
+## attach_baseline_generation_context
+
+[EN](../../../../en/sdk/reference/python/generation.md#attach_baseline_generation_context) · [JA](../../../../ja/sdk/reference/python/generation.md#attach_baseline_generation_context) · [ES](../../../../es/sdk/reference/python/generation.md#attach_baseline_generation_context)
+
+**使用场景**　将已创建的 5.4 生成 Context 随项目交付。
+
+**可以获得什么**　得到包含指定 Context 的包，供其他应用重新读取。
+
+**所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation) · [OSTFP](../../../../../OVERVIEW.zh.md#project)
+
+连接一个新创作的背景和一个独立的ZIP截图到一个 5.4 父母。
+
+~~~python
+attach_baseline_generation_context(parent_source: bytes | bytearray, parent_limits: OstfpLimits, snapshot_source: bytes | bytearray, snapshot_limits: OstfpLimits, *, identifier: str, context_id: str, snapshot_uri: str, max_document_bytes: int, document_path: str, snapshot_path: str, asset_id: str) -> BaselineGenerationContextAttachment
+~~~
+
+**调用方式** `attach_baseline_generation_context(parent_source, parent_limits, snapshot_source, snapshot_limits, identifier=identifier, context_id=context_id, snapshot_uri=snapshot_uri, max_document_bytes=max_document_bytes, document_path=document_path, snapshot_path=snapshot_path, asset_id=asset_id)`
+
+**返回值** `BaselineGenerationContextAttachment`
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L428) · [操作约定](../../API_REFERENCE.md#draft-ostfp-to-54)
+
+## author_baseline_generation_context
+
+[EN](../../../../en/sdk/reference/python/generation.md#author_baseline_generation_context) · [JA](../../../../ja/sdk/reference/python/generation.md#author_baseline_generation_context) · [ES](../../../../es/sdk/reference/python/generation.md#author_baseline_generation_context)
+
+**使用场景**　向 5.4 生成服务明确本次输入的歌曲。
+
+**可以获得什么**　创建绑定到指定歌曲快照的 Context 文档。
+
+**所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation)
+
+创作新鲜的独特的生成音乐背景为一个封闭的 5.4 音乐截图。
+
+~~~python
+author_baseline_generation_context(source: bytes | bytearray, limits: OstfpLimits, *, identifier: str, context_id: str, snapshot_uri: str, max_document_bytes: int) -> BaselineGenerationContext
+~~~
+
+**调用方式** `author_baseline_generation_context(source, limits, identifier=identifier, context_id=context_id, snapshot_uri=snapshot_uri, max_document_bytes=max_document_bytes)`
+
+**返回值** `BaselineGenerationContext`
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L392) · [操作约定](../../API_REFERENCE.md#draft-ostfp-to-54)
+
+## author_draft_generation_candidate
+
+[EN](../../../../en/sdk/reference/python/generation.md#author_draft_generation_candidate) · [JA](../../../../ja/sdk/reference/python/generation.md#author_draft_generation_candidate) · [ES](../../../../es/sdk/reference/python/generation.md#author_draft_generation_candidate)
+
+**使用场景**　将 AI 编曲作为候选方案交给对方比较或采纳。
+
+**可以获得什么**　创建或检查候选文档及相关资料。生成音符或音频由调用方负责。
+
+**所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation)
+
+包装一个提议的分数,并在返回候选人之前检查其笔记范围。
+
+~~~python
+author_draft_generation_candidate(base: DraftGenerationArtifacts, limits: OstfpLimits, request: bytes | bytearray, proposed_score: bytes | bytearray, *, context_id: str, outcome_id: str, max_document_bytes: int, evidence_ids: dict[str, str] | None=None, archive_expression_reports: tuple[str, ...]=()) -> DraftGenerationCandidate
+~~~
+
+**调用方式** `author_draft_generation_candidate(base, limits, request, proposed_score, context_id=context_id, outcome_id=outcome_id, max_document_bytes=max_document_bytes, evidence_ids=evidence_ids, archive_expression_reports=archive_expression_reports)`
+
+**返回值** `DraftGenerationCandidate`
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_native_generation.py#L600) · [操作约定](../../API_REFERENCE.md#draft-ostfp-to-54) · [调用示例](../../../../../../sdk/python/tests/test_bytes.py#L1189)
+
+## author_draft_generation_outcome
+
+[EN](../../../../en/sdk/reference/python/generation.md#author_draft_generation_outcome) · [JA](../../../../ja/sdk/reference/python/generation.md#author_draft_generation_outcome) · [ES](../../../../es/sdk/reference/python/generation.md#author_draft_generation_outcome)
+
+**使用场景**　记录生成请求返回了哪个候选结果。
+
+**可以获得什么**　创建 Outcome，或将其与传入的请求及候选资料核对。
+
+**所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation)
+
+将验证的请求与一个单独的输出项目和背景联系起来。
+
+~~~python
+author_draft_generation_outcome(base: DraftGenerationArtifacts, output: DraftGenerationArtifacts, limits: OstfpLimits, request: bytes | bytearray, max_document_bytes: int, identifier: str) -> dict[str, object]
+~~~
+
+**调用方式** `author_draft_generation_outcome(base, output, limits, request, max_document_bytes, identifier)`
+
+**返回值** `dict[str, object]`
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_native_generation.py#L132) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/python/tests/test_bytes.py#L1419)
+
+## author_draft_generation_request
+
+[EN](../../../../en/sdk/reference/python/generation.md#author_draft_generation_request) · [JA](../../../../ja/sdk/reference/python/generation.md#author_draft_generation_request) · [ES](../../../../es/sdk/reference/python/generation.md#author_draft_generation_request)
+
+**使用场景**　为一首歌创建生成请求，并在接收端核对来源。
+
+**可以获得什么**　可创建 Request，或核对请求与所提供 Context 和 ZIP 的对应关系。
+
+**所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation)
+
+将一个单一的轨道和点数点间隔连接到准确的背景比特。
+
+~~~python
+author_draft_generation_request(source: bytes | bytearray, limits: OstfpLimits, context: bytes | bytearray, max_document_bytes: int, *, identifier: str, track_id: str, start_tick: int, duration_ticks: int, instruction: str) -> dict[str, object]
+~~~
+
+**调用方式** `author_draft_generation_request(source, limits, context, max_document_bytes, identifier=identifier, track_id=track_id, start_tick=start_tick, duration_ticks=duration_ticks, instruction=instruction)`
+
+**返回值** `dict[str, object]`
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_native_generation.py#L17) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/python/tests/test_bytes.py#L1241)
+
+## BaselineActiveGenerationContextDiagnostic
+
+[EN](../../../../en/sdk/reference/python/generation.md#baselineactivegenerationcontextdiagnostic) · [JA](../../../../ja/sdk/reference/python/generation.md#baselineactivegenerationcontextdiagnostic) · [ES](../../../../es/sdk/reference/python/generation.md#baselineactivegenerationcontextdiagnostic)
+
+**使用场景**　核对项目中保存的生成 Context 是否仍对应当前歌曲。
+
+**可以获得什么**　查看有效 Context 的核对结果及问题位置。
+
+**所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation) · [OSTFP](../../../../../OVERVIEW.zh.md#project)
+
+~~~python
+BaselineActiveGenerationContextDiagnostic
+~~~
+
+**公开成员**
+
+- `code: str`
+- `message: str`
+- `document_path: str`
+- `pointer: str`
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L476)
+
+## BaselineActiveGenerationContextValidation
+
+[EN](../../../../en/sdk/reference/python/generation.md#baselineactivegenerationcontextvalidation) · [JA](../../../../ja/sdk/reference/python/generation.md#baselineactivegenerationcontextvalidation) · [ES](../../../../es/sdk/reference/python/generation.md#baselineactivegenerationcontextvalidation)
+
+**使用场景**　核对项目中保存的生成 Context 是否仍对应当前歌曲。
+
+**可以获得什么**　查看有效 Context 的核对结果及问题位置。
+
+**所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation) · [OSTFP](../../../../../OVERVIEW.zh.md#project)
+
+~~~python
+BaselineActiveGenerationContextValidation
+~~~
+
+**公开成员**
+
+- `status: str`
+- `diagnostics: tuple[BaselineActiveGenerationContextDiagnostic, ...]`
+- `document_path: str | None`
+- `context_id: str | None`
+- `snapshot_identity: ArtifactIdentity | None`
+- `scope: str`
+
+**使用的** [inspect_edition_generation_context](generation.md#inspect_edition_generation_context) · [validate_baseline_active_generation_context](generation.md#validate_baseline_active_generation_context)
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L484)
+
+## BaselineGenerationContext
+
+[EN](../../../../en/sdk/reference/python/generation.md#baselinegenerationcontext) · [JA](../../../../ja/sdk/reference/python/generation.md#baselinegenerationcontext) · [ES](../../../../es/sdk/reference/python/generation.md#baselinegenerationcontext)
+
+**使用场景**　向 5.4 生成服务明确本次输入的歌曲。
+
+**可以获得什么**　创建绑定到指定歌曲快照的 Context 文档。
+
+**所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation)
+
+~~~python
+BaselineGenerationContext
+~~~
+
+**公开成员**
+
+- `output: ByteSequence`
+- `output_identity: ArtifactIdentity`
+- `snapshot: ByteSequence`
+- `snapshot_identity: ArtifactIdentity`
+- `score_identity: ArtifactIdentity`
+
+**使用的** [author_baseline_generation_context](generation.md#author_baseline_generation_context)
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L384)
+
+## BaselineGenerationContextAttachment
+
+[EN](../../../../en/sdk/reference/python/generation.md#baselinegenerationcontextattachment) · [JA](../../../../ja/sdk/reference/python/generation.md#baselinegenerationcontextattachment) · [ES](../../../../es/sdk/reference/python/generation.md#baselinegenerationcontextattachment)
+
+**使用场景**　将已创建的 5.4 生成 Context 随项目交付。
+
+**可以获得什么**　得到包含指定 Context 的包，供其他应用重新读取。
+
+**所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation) · [OSTFP](../../../../../OVERVIEW.zh.md#project)
+
+~~~python
+BaselineGenerationContextAttachment
+~~~
+
+**公开成员**
+
+- `original: ByteSequence`
+- `output: ByteSequence`
+- `output_identity: ArtifactIdentity`
+- `snapshot_identity: ArtifactIdentity`
+- `inspection: OstfpInspection`
+
+**使用的** [attach_baseline_generation_context](generation.md#attach_baseline_generation_context)
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L420)
+
+## CandidateGenerationInput
+
+[EN](../../../../en/sdk/reference/python/generation.md#candidategenerationinput) · [JA](../../../../ja/sdk/reference/python/generation.md#candidategenerationinput) · [ES](../../../../es/sdk/reference/python/generation.md#candidategenerationinput)
+
+**使用场景**　确定生成任务输入前，核对文档与歌曲。
+
+**可以获得什么**　检查指定版本的生成 Context 或输入绑定，识别被引用的歌曲。
+
+**所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation)
+
+~~~python
+CandidateGenerationInput
+~~~
+
+**公开成员**
+
+- `project: OstfpInspection`
+- `context_id: str`
+- `context_path: str`
+- `context: ByteSequence`
+- `archive_identity: ArtifactIdentity`
+- `context_identity: ArtifactIdentity`
+- `scope: str`
+
+**使用的** [inspect_candidate_generation_input](generation.md#inspect_candidate_generation_input)
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_native_generation.py#L32)
+
+## CandidateRenderDependency
+
+[EN](../../../../en/sdk/reference/python/generation.md#candidaterenderdependency) · [JA](../../../../ja/sdk/reference/python/generation.md#candidaterenderdependency) · [ES](../../../../es/sdk/reference/python/generation.md#candidaterenderdependency)
+
+**使用场景**　采纳生成的渲染前检查其依赖哪些素材和文档。
+
+**可以获得什么**　列出候选所引用的依赖，据此确定验证输入。
+
+**所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation) · [制作](../../../../../OVERVIEW.zh.md#production)
+
+~~~python
+CandidateRenderDependency
+~~~
+
+**公开成员**
+
+- `render_id: str`
+- `document_path: str`
+- `pointer: str`
+- `previous_score_sha256: str`
+- `candidate_score_sha256: str`
+- `output_asset_id: str`
+- `output_identity: ArtifactIdentity`
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_native_generation.py#L363)
+
+## commit_generation_provider_candidate
+
+[EN](../../../../en/sdk/reference/python/generation.md#commit_generation_provider_candidate) · [JA](../../../../ja/sdk/reference/python/generation.md#commit_generation_provider_candidate) · [ES](../../../../es/sdk/reference/python/generation.md#commit_generation_provider_candidate)
+
+**使用场景**　将服务返回的生成候选记录到任务。
+
+**可以获得什么**　取得提交结果，并交付关联到请求的候选。
+
+**所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation)
+
+委托一个经过验证的候选人和其下一个正在运行的就业状态作为一个审查。
+
+~~~python
+commit_generation_provider_candidate(storage: EfficientCheckpointStorage, storage_key: str, expected_revision: str, service_namespace: str, requester: str, job_id: str, publication: bytes | bytearray, result_project: bytes | bytearray, state_message_id: str, max_bytes: int, max_message_bytes: int, limits: OstfpLimits) -> GenerationProviderCandidateResult
+~~~
+
+**调用方式** `commit_generation_provider_candidate(storage, storage_key, expected_revision, service_namespace, requester, job_id, publication, result_project, state_message_id, max_bytes, max_message_bytes, limits)`
+
+**返回值** `GenerationProviderCandidateResult`
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2598) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts)
+
+## commit_generation_provider_job_state
+
+[EN](../../../../en/sdk/reference/python/generation.md#commit_generation_provider_job_state) · [JA](../../../../ja/sdk/reference/python/generation.md#commit_generation_provider_job_state) · [ES](../../../../es/sdk/reference/python/generation.md#commit_generation_provider_job_state)
+
+**使用场景**　在生成服务中提交进度或结束状态。
+
+**可以获得什么**　取得已提交的状态更新，以供后续查询。
+
+**所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation)
+
+提供可靠的工人更新。发布和取消使用其专门的操作。
+
+~~~python
+commit_generation_provider_job_state(storage: EfficientCheckpointStorage, storage_key: str, expected_revision: str, service_namespace: str, requester: str, job_id: str, message: bytes | bytearray, max_bytes: int, max_message_bytes: int, limits: OstfpLimits) -> GenerationProviderJobStateResult
+~~~
+
+**调用方式** `commit_generation_provider_job_state(storage, storage_key, expected_revision, service_namespace, requester, job_id, message, max_bytes, max_message_bytes, limits)`
+
+**返回值** `GenerationProviderJobStateResult`
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2754) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/python/tests/test_generation_exchange.py#L182)
+
+## commit_generation_provider_submit
+
+[EN](../../../../en/sdk/reference/python/generation.md#commit_generation_provider_submit) · [JA](../../../../ja/sdk/reference/python/generation.md#commit_generation_provider_submit) · [ES](../../../../es/sdk/reference/python/generation.md#commit_generation_provider_submit)
+
+**使用场景**　记录生成服务已受理的请求。
+
+**可以获得什么**　取得已提交的受理结果，供之后查询任务。
+
+**所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation)
+
+提交批准的提交,在提交其接受或重复回复之前。
+
+~~~python
+commit_generation_provider_submit(storage: EfficientCheckpointStorage, storage_key: str, expected_revision: str | None, service_namespace: str, requester: str, submit: GenerationSubmitBinding, request_path: str, proposed_job_id: str, response_message_id: str, max_bytes: int, max_message_bytes: int, limits: OstfpLimits) -> GenerationProviderSubmitResult
+~~~
+
+**调用方式** `commit_generation_provider_submit(storage, storage_key, expected_revision, service_namespace, requester, submit, request_path, proposed_job_id, response_message_id, max_bytes, max_message_bytes, limits)`
+
+**返回值** `GenerationProviderSubmitResult`
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2536) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/python/tests/test_generation_exchange.py#L176)
+
+## compare_candidate_frame_duration_limit
+
+[EN](../../../../en/sdk/reference/python/generation.md#compare_candidate_frame_duration_limit) · [JA](../../../../ja/sdk/reference/python/generation.md#compare_candidate_frame_duration_limit) · [ES](../../../../es/sdk/reference/python/generation.md#compare_candidate_frame_duration_limit)
+
+**使用场景**　检查一段演奏是否符合生成请求的时长限制。
+
+**可以获得什么**　可按受支持的时间轴，用帧、原谱区间或演奏 Visit 的长度核对限制。
+
+**所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation)
+
+比较连接的 PCM 音频的源框与一个字面十数字的报价限制。
+
+~~~python
+compare_candidate_frame_duration_limit(archive: bytes | bytearray, limits: OstfpLimits, offer: bytes | bytearray, max_document_bytes: int, *, asset_id: str, start_frame: int, frame_count: int) -> str
+~~~
+
+**调用方式** `compare_candidate_frame_duration_limit(archive, limits, offer, max_document_bytes, asset_id=asset_id, start_frame=start_frame, frame_count=frame_count)`
+
+**返回值** `str`
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L1813) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/python/tests/test_bytes.py#L390)
+
+## compare_candidate_source_duration_limit
+
+[EN](../../../../en/sdk/reference/python/generation.md#compare_candidate_source_duration_limit) · [JA](../../../../ja/sdk/reference/python/generation.md#compare_candidate_source_duration_limit) · [ES](../../../../es/sdk/reference/python/generation.md#compare_candidate_source_duration_limit)
+
+**使用场景**　检查一段演奏是否符合生成请求的时长限制。
+
+**可以获得什么**　可按受支持的时间轴，用帧、原谱区间或演奏 Visit 的长度核对限制。
+
+**所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation)
+
+比较一个候选人得分的源点范围与字面十数报价限制。
+
+~~~python
+compare_candidate_source_duration_limit(score: bytes | bytearray, offer: bytes | bytearray, max_document_bytes: int, *, start_tick: int, duration_ticks: int) -> str
+~~~
+
+**调用方式** `compare_candidate_source_duration_limit(score, offer, max_document_bytes, start_tick=start_tick, duration_ticks=duration_ticks)`
+
+**返回值** `str`
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L1793) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/python/tests/test_bytes.py#L344)
+
+## compare_draft_visit_duration_limit
+
+[EN](../../../../en/sdk/reference/python/generation.md#compare_draft_visit_duration_limit) · [JA](../../../../ja/sdk/reference/python/generation.md#compare_draft_visit_duration_limit) · [ES](../../../../es/sdk/reference/python/generation.md#compare_draft_visit_duration_limit)
+
+**使用场景**　检查一段演奏是否符合生成请求的时长限制。
+
+**可以获得什么**　可按受支持的时间轴，用帧、原谱区间或演奏 Visit 的长度核对限制。
+
+**所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation)
+
+比较一个草案的最终访问范围与一个报价的字面十数期限。
+
+~~~python
+compare_draft_visit_duration_limit(score: bytes | bytearray, offer: bytes | bytearray, max_document_bytes: int, *, performance_plan_id: str, visit_id: str, start_tick: int, duration_ticks: int) -> str
+~~~
+
+**调用方式** `compare_draft_visit_duration_limit(score, offer, max_document_bytes, performance_plan_id=performance_plan_id, visit_id=visit_id, start_tick=start_tick, duration_ticks=duration_ticks)`
+
+**返回值** `str`
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L1831) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/python/tests/test_bytes.py#L347)
+
+## correlate_generation_candidate
+
+[EN](../../../../en/sdk/reference/python/generation.md#correlate_generation_candidate) · [JA](../../../../ja/sdk/reference/python/generation.md#correlate_generation_candidate) · [ES](../../../../es/sdk/reference/python/generation.md#correlate_generation_candidate)
+
+**使用场景**　核对候选编曲是否来自预期的任务。
+
+**可以获得什么**　读取候选标识，检查其与原请求及任务的对应关系。
+
+**所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation)
+
+反对保留的工作,而不发明失踪的照片。
+
+~~~python
+correlate_generation_candidate(candidate: GenerationCandidateBinding, job: GenerationJobSnapshot, prior: GenerationCandidateBinding | None=None) -> GenerationCandidateCorrelation
+~~~
+
+**调用方式** `correlate_generation_candidate(candidate, job, prior)`
+
+**返回值** `GenerationCandidateCorrelation`
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2239) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/python/tests/test_generation_exchange.py#L51)
+
+## correlate_generation_offer
+
+[EN](../../../../en/sdk/reference/python/generation.md#correlate_generation_offer) · [JA](../../../../ja/sdk/reference/python/generation.md#correlate_generation_offer) · [ES](../../../../es/sdk/reference/python/generation.md#correlate_generation_offer)
+
+**使用场景**　检查服务提供的条件是否符合请求。
+
+**可以获得什么**　根据能力匹配结果选择请求接收方。
+
+**所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation)
+
+确认精确选择的能力,并提供一个对发现证据的报价。
+
+~~~python
+correlate_generation_offer(discovery: GenerationCapabilities, submit: GenerationSubmitBinding) -> GenerationOfferCorrelation
+~~~
+
+**调用方式** `correlate_generation_offer(discovery, submit)`
+
+**返回值** `GenerationOfferCorrelation`
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L1710) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/python/tests/test_generation_exchange.py#L42)
+
+## DraftAdoptionCheckpoint
+
+[EN](../../../../en/sdk/reference/python/generation.md#draftadoptioncheckpoint) · [JA](../../../../ja/sdk/reference/python/generation.md#draftadoptioncheckpoint) · [ES](../../../../es/sdk/reference/python/generation.md#draftadoptioncheckpoint)
+
+**使用场景**　从初始状态开始跟踪生成候选的采纳过程。
+
+**可以获得什么**　为采纳起点创建检查点，并可在之后读取已存状态。
+
+**所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation)
+
+~~~python
+DraftAdoptionCheckpoint
+~~~
+
+**公开成员**
+
+- `revision: str`
+- `project: ByteSequence`
+- `receipts: tuple[dict[str, object], ...]`
+
+**使用的** [read_draft_adoption](generation.md#read_draft_adoption)
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_native_adoption.py#L26)
+
+## DraftCandidateRenderDependencies
+
+[EN](../../../../en/sdk/reference/python/generation.md#draftcandidaterenderdependencies) · [JA](../../../../ja/sdk/reference/python/generation.md#draftcandidaterenderdependencies) · [ES](../../../../es/sdk/reference/python/generation.md#draftcandidaterenderdependencies)
+
+**使用场景**　采纳生成的渲染前检查其依赖哪些素材和文档。
+
+**可以获得什么**　列出候选所引用的依赖，据此确定验证输入。
+
+**所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation) · [制作](../../../../../OVERVIEW.zh.md#production)
+
+~~~python
+DraftCandidateRenderDependencies
+~~~
+
+**公开成员**
+
+- `original: ByteSequence`
+- `original_identity: ArtifactIdentity`
+- `original_score_identity: ArtifactIdentity`
+- `candidate_score_identity: ArtifactIdentity`
+- `dependencies: tuple[CandidateRenderDependency, ...]`
+- `scope: str`
+
+**使用的** [inspect_draft_candidate_render_dependencies](generation.md#inspect_draft_candidate_render_dependencies)
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_native_generation.py#L374)
+
+## DraftCandidateRenderReplacementVerification
+
+[EN](../../../../en/sdk/reference/python/generation.md#draftcandidaterenderreplacementverification) · [JA](../../../../ja/sdk/reference/python/generation.md#draftcandidaterenderreplacementverification) · [ES](../../../../es/sdk/reference/python/generation.md#draftcandidaterenderreplacementverification)
+
+**使用场景**　采纳渲染替换提案前检查其影响。
+
+**可以获得什么**　核对受支持的依赖和包差异，已保存的音频也是检查对象。
+
+**所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation) · [制作](../../../../../OVERVIEW.zh.md#production)
+
+~~~python
+DraftCandidateRenderReplacementVerification
+~~~
+
+**公开成员**
+
+- `previous_render_id: str`
+- `replacement_render_id: str`
+- `document_path: str`
+- `score_identity: ArtifactIdentity`
+- `previous_asset_id: str`
+- `previous_identity: ArtifactIdentity`
+- `asset_id: str`
+- `output_identity: ArtifactIdentity`
+- `source_identity: ArtifactIdentity`
+- `candidate_identity: ArtifactIdentity`
+- `scope: str`
+
+**使用的** [verify_draft_candidate_render_replacement](generation.md#verify_draft_candidate_render_replacement)
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_native_generation.py#L417)
+
+## DraftCandidateReportReissueError
+
+[EN](../../../../en/sdk/reference/python/generation.md#draftcandidatereportreissueerror) · [JA](../../../../ja/sdk/reference/python/generation.md#draftcandidatereportreissueerror) · [ES](../../../../es/sdk/reference/python/generation.md#draftcandidatereportreissueerror)
+
+**使用场景**　查明为何无法为替换后的候选重新签发报告。
+
+**可以获得什么**　调用方可区分阻碍重新签发的错误。
+
+**所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation)
+
+~~~python
+DraftCandidateReportReissueError
+~~~
+
+**公开成员**
+
+- `__init__(self, document_path: str, fields: tuple[str, ...]) -> None`
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_native_generation.py#L576) · [操作约定](../../API_REFERENCE.md#ostfp-interchange原本の抽出)
+
+## DraftGenerationArtifacts
+
+[EN](../../../../en/sdk/reference/python/generation.md#draftgenerationartifacts) · [JA](../../../../ja/sdk/reference/python/generation.md#draftgenerationartifacts) · [ES](../../../../es/sdk/reference/python/generation.md#draftgenerationartifacts)
+
+**使用场景**　将 AI 编曲作为候选方案交给对方比较或采纳。
+
+**可以获得什么**　创建或检查候选文档及相关资料。生成音符或音频由调用方负责。
+
+**所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation)
+
+~~~python
+DraftGenerationArtifacts
+~~~
+
+**公开成员**
+
+- `project: bytes | bytearray`
+- `context: bytes | bytearray`
+
+**使用的** [adopt_draft_generation_candidate](generation.md#adopt_draft_generation_candidate) · [adopt_draft_render_replacement_candidate](generation.md#adopt_draft_render_replacement_candidate) · [author_draft_generation_candidate](generation.md#author_draft_generation_candidate) · [author_draft_generation_outcome](generation.md#author_draft_generation_outcome) · [verify_draft_generation_note_scope](generation.md#verify_draft_generation_note_scope)
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_native_generation.py#L127)
+
+## DraftGenerationCandidate
+
+[EN](../../../../en/sdk/reference/python/generation.md#draftgenerationcandidate) · [JA](../../../../ja/sdk/reference/python/generation.md#draftgenerationcandidate) · [ES](../../../../es/sdk/reference/python/generation.md#draftgenerationcandidate)
+
+**使用场景**　将 AI 编曲作为候选方案交给对方比较或采纳。
+
+**可以获得什么**　创建或检查候选文档及相关资料。生成音符或音频由调用方负责。
+
+**所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation)
+
+~~~python
+DraftGenerationCandidate
+~~~
+
+**公开成员**
+
+- `candidate: ByteSequence`
+- `context: ByteSequence`
+- `outcome: ByteSequence`
+- `verification: dict[str, object]`
+
+**使用的** [author_draft_generation_candidate](generation.md#author_draft_generation_candidate)
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_native_generation.py#L355)
+
+## DraftGenerationOutcomeVerification
+
+[EN](../../../../en/sdk/reference/python/generation.md#draftgenerationoutcomeverification) · [JA](../../../../ja/sdk/reference/python/generation.md#draftgenerationoutcomeverification) · [ES](../../../../es/sdk/reference/python/generation.md#draftgenerationoutcomeverification)
+
+**使用场景**　记录生成请求返回了哪个候选结果。
+
+**可以获得什么**　创建 Outcome，或将其与传入的请求及候选资料核对。
+
+**所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation)
+
+~~~python
+DraftGenerationOutcomeVerification
+~~~
+
+**公开成员**
+
+- `original: ByteSequence`
+- `binding: dict[str, object]`
+- `verified_request: DraftGenerationRequestVerification`
+- `output_project: OstfpInspection`
+
+**使用的** [verify_draft_generation_outcome](generation.md#verify_draft_generation_outcome)
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_native_generation.py#L161)
+
+## DraftGenerationRequestVerification
+
+[EN](../../../../en/sdk/reference/python/generation.md#draftgenerationrequestverification) · [JA](../../../../ja/sdk/reference/python/generation.md#draftgenerationrequestverification) · [ES](../../../../es/sdk/reference/python/generation.md#draftgenerationrequestverification)
+
+**使用场景**　为一首歌创建生成请求，并在接收端核对来源。
+
+**可以获得什么**　可创建 Request，或核对请求与所提供 Context 和 ZIP 的对应关系。
+
+**所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation)
+
+~~~python
+DraftGenerationRequestVerification
+~~~
+
+**公开成员**
+
+- `original: ByteSequence`
+- `binding: dict[str, object]`
+- `project: OstfpInspection`
+
+**使用的** [verify_draft_generation_request](generation.md#verify_draft_generation_request)
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_native_generation.py#L98)
+
+## GenerationCancellationReply
+
+[EN](../../../../en/sdk/reference/python/generation.md#generationcancellationreply) · [JA](../../../../ja/sdk/reference/python/generation.md#generationcancellationreply) · [ES](../../../../es/sdk/reference/python/generation.md#generationcancellationreply)
+
+**使用场景**　响应生成任务的状态查询或取消请求。
+
+**可以获得什么**　服务生成回复，调用方可查看任务状态或取消处理结果。
+
+**所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation)
+
+~~~python
+GenerationCancellationReply
+~~~
+
+**公开成员**
+
+- `original_request: ByteSequence`
+- `disposition: str`
+- `status: str`
+- `current: GenerationJobSnapshot`
+- `received: GenerationJobSnapshot`
+
+**使用的** [inspect_generation_cancellation_reply](generation.md#inspect_generation_cancellation_reply)
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2153)
+
+## GenerationCandidateBinding
+
+[EN](../../../../en/sdk/reference/python/generation.md#generationcandidatebinding) · [JA](../../../../ja/sdk/reference/python/generation.md#generationcandidatebinding) · [ES](../../../../es/sdk/reference/python/generation.md#generationcandidatebinding)
+
+**使用场景**　核对候选编曲是否来自预期的任务。
+
+**可以获得什么**　读取候选标识，检查其与原请求及任务的对应关系。
+
+**所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation)
+
+~~~python
+GenerationCandidateBinding
+~~~
+
+**公开成员**
+
+- `original: ByteSequence`
+- `artifact: GenerationProjectArtifactInspection`
+- `published_at_sequence: int`
+- `candidate_id: str`
+- `job_id: str`
+- `request_id: str`
+- `request_sha256: str`
+- `base_context_bytes: ByteSequence`
+- `output_context_bytes: ByteSequence`
+- `base_context: OstfpInspection`
+- `output_context: OstfpInspection`
+- `active_context_status: str`
+- `base_context_status: str`
+- `output_selections: tuple[GenerationOutputSelection, ...]`
+- `missing_required_output_ids: tuple[object, ...]`
+- `resource_bindings: tuple[GenerationResourceBinding, ...]`
+
+**使用的** [correlate_generation_candidate](generation.md#correlate_generation_candidate) · [inspect_generation_candidate_binding](generation.md#inspect_generation_candidate_binding) · [inspect_generation_client_job](generation.md#inspect_generation_client_job) · [inspect_generation_job_history](generation.md#inspect_generation_job_history) · [validate_generation_candidate](generation.md#validate_generation_candidate)
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L336)
+
+## GenerationCandidateCorrelation
+
+[EN](../../../../en/sdk/reference/python/generation.md#generationcandidatecorrelation) · [JA](../../../../ja/sdk/reference/python/generation.md#generationcandidatecorrelation) · [ES](../../../../es/sdk/reference/python/generation.md#generationcandidatecorrelation)
+
+**使用场景**　核对候选编曲是否来自预期的任务。
+
+**可以获得什么**　读取候选标识，检查其与原请求及任务的对应关系。
+
+**所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation)
+
+~~~python
+GenerationCandidateCorrelation
+~~~
+
+**公开成员**
+
+- `status: str`
+- `candidate: GenerationCandidateBinding`
+- `job: GenerationJobSnapshot`
+
+**使用的** [correlate_generation_candidate](generation.md#correlate_generation_candidate)
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2233)
+
+## GenerationCandidateDiagnostic
+
+[EN](../../../../en/sdk/reference/python/generation.md#generationcandidatediagnostic) · [JA](../../../../ja/sdk/reference/python/generation.md#generationcandidatediagnostic) · [ES](../../../../es/sdk/reference/python/generation.md#generationcandidatediagnostic)
+
+**使用场景**　向用户显示生成失败或候选问题。
+
+**可以获得什么**　读取通知或候选关联的诊断，与相应任务或候选一起展示。
+
+**所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation)
+
+~~~python
+GenerationCandidateDiagnostic
+~~~
+
+**公开成员**
+
+- `code: str`
+- `severity: str`
+- `status: str`
+- `output_id: object`
+- `requirement_id: object`
+- `pointer: str | None`
+- `evidence_index: int | None`
+
+**使用的** [validate_generation_candidate](generation.md#validate_generation_candidate)
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L1362)
+
+## GenerationCapabilities
+
+[EN](../../../../en/sdk/reference/python/generation.md#generationcapabilities) · [JA](../../../../ja/sdk/reference/python/generation.md#generationcapabilities) · [ES](../../../../es/sdk/reference/python/generation.md#generationcapabilities)
+
+**使用场景**　选择可接收生成请求的服务。
+
+**可以获得什么**　读取服务商声明的功能和支持条件。
+
+**所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation)
+
+~~~python
+GenerationCapabilities
+~~~
+
+**公开成员**
+
+- `original_request: ByteSequence`
+- `original_reply: ByteSequence`
+- `coverage: str`
+- `capability_ids: tuple[str, ...]`
+
+**使用的** [correlate_generation_offer](generation.md#correlate_generation_offer) · [inspect_generation_capabilities](generation.md#inspect_generation_capabilities)
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L1618)
+
+## GenerationClientJob
+
+[EN](../../../../en/sdk/reference/python/generation.md#generationclientjob) · [JA](../../../../ja/sdk/reference/python/generation.md#generationclientjob) · [ES](../../../../es/sdk/reference/python/generation.md#generationclientjob)
+
+**使用场景**　从客户端或生成服务跟踪任务。
+
+**可以获得什么**　处理状态和回复时保持请求与任务的对应关系。
+
+**所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation)
+
+~~~python
+GenerationClientJob
+~~~
+
+**公开成员**
+
+- `history: GenerationJobHistory`
+- `diagnostics: tuple[GenerationDiagnosticNotice, ...]`
+
+**使用的** [inspect_generation_client_job](generation.md#inspect_generation_client_job)
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2385)
+
+## GenerationDiagnosticNotice
+
+[EN](../../../../en/sdk/reference/python/generation.md#generationdiagnosticnotice) · [JA](../../../../ja/sdk/reference/python/generation.md#generationdiagnosticnotice) · [ES](../../../../es/sdk/reference/python/generation.md#generationdiagnosticnotice)
+
+**使用场景**　向用户显示生成失败或候选问题。
+
+**可以获得什么**　读取通知或候选关联的诊断，与相应任务或候选一起展示。
+
+**所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation)
+
+~~~python
+GenerationDiagnosticNotice
+~~~
+
+**公开成员**
+
+- `original: ByteSequence`
+- `message_id: str`
+- `in_reply_to: str | None`
+- `job_id: str | None`
+- `request_sha256: str | None`
+- `diagnostics: tuple[GenerationWireDiagnostic, ...]`
+
+**使用的** [inspect_generation_diagnostic](generation.md#inspect_generation_diagnostic)
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2333)
+
+## GenerationJobHistory
+
+[EN](../../../../en/sdk/reference/python/generation.md#generationjobhistory) · [JA](../../../../ja/sdk/reference/python/generation.md#generationjobhistory) · [ES](../../../../es/sdk/reference/python/generation.md#generationjobhistory)
+
+**使用场景**　追踪生成任务的状态变更。
+
+**可以获得什么**　按记录查看状态转换、中途更新和最终结果。
+
+**所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation)
+
+~~~python
+GenerationJobHistory
+~~~
+
+**公开成员**
+
+- `current: GenerationJobSnapshot`
+- `snapshots: tuple[GenerationJobSnapshot, ...]`
+- `candidates: tuple[GenerationCandidateCorrelation, ...]`
+- `missing_publication_ids: tuple[str, ...]`
+
+**使用的** [inspect_generation_job_history](generation.md#inspect_generation_job_history)
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2266)
+
+## GenerationJobProgress
+
+[EN](../../../../en/sdk/reference/python/generation.md#generationjobprogress) · [JA](../../../../ja/sdk/reference/python/generation.md#generationjobprogress) · [ES](../../../../es/sdk/reference/python/generation.md#generationjobprogress)
+
+**使用场景**　在耗时的生成任务中显示进度。
+
+**可以获得什么**　读取任务状态、进度与更新信息以供显示。
+
+**所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation)
+
+~~~python
+GenerationJobProgress
+~~~
+
+**公开成员**
+
+- `phase_id: str`
+- `completed_units: int`
+- `total_units: int`
+- `unit: str`
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L1415)
+
+## GenerationJobSnapshot
+
+[EN](../../../../en/sdk/reference/python/generation.md#generationjobsnapshot) · [JA](../../../../ja/sdk/reference/python/generation.md#generationjobsnapshot) · [ES](../../../../es/sdk/reference/python/generation.md#generationjobsnapshot)
+
+**使用场景**　在耗时的生成任务中显示进度。
+
+**可以获得什么**　读取任务状态、进度与更新信息以供显示。
+
+**所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation)
+
+~~~python
+GenerationJobSnapshot
+~~~
+
+**公开成员**
+
+- `original: ByteSequence`
+- `job_id: str`
+- `request_id: str`
+- `request_sha256: str`
+- `sequence: int`
+- `state: str`
+- `cancellation_requested: bool`
+- `candidate_ids: tuple[str, ...]`
+- `progress: GenerationJobProgress | None`
+
+**使用的** [correlate_generation_candidate](generation.md#correlate_generation_candidate) · [inspect_generation_cancellation_reply](generation.md#inspect_generation_cancellation_reply) · [inspect_generation_client_job](generation.md#inspect_generation_client_job) · [inspect_generation_job_history](generation.md#inspect_generation_job_history) · [inspect_generation_job_state](generation.md#inspect_generation_job_state)
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L1423)
+
+## GenerationJobUpdate
+
+[EN](../../../../en/sdk/reference/python/generation.md#generationjobupdate) · [JA](../../../../ja/sdk/reference/python/generation.md#generationjobupdate) · [ES](../../../../es/sdk/reference/python/generation.md#generationjobupdate)
+
+**使用场景**　在耗时的生成任务中显示进度。
+
+**可以获得什么**　读取任务状态、进度与更新信息以供显示。
+
+**所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation)
+
+~~~python
+GenerationJobUpdate
+~~~
+
+**公开成员**
+
+- `status: str`
+- `current: GenerationJobSnapshot`
+- `received: GenerationJobSnapshot`
+
+**使用的** [inspect_generation_job_state](generation.md#inspect_generation_job_state)
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L1443)
+
+## GenerationOfferCorrelation
+
+[EN](../../../../en/sdk/reference/python/generation.md#generationoffercorrelation) · [JA](../../../../ja/sdk/reference/python/generation.md#generationoffercorrelation) · [ES](../../../../es/sdk/reference/python/generation.md#generationoffercorrelation)
+
+**使用场景**　检查服务提供的条件是否符合请求。
+
+**可以获得什么**　根据能力匹配结果选择请求接收方。
+
+**所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation)
+
+~~~python
+GenerationOfferCorrelation
+~~~
+
+**公开成员**
+
+- `capability_id: object`
+- `offer_id: object`
+- `status: str`
+- `findings: tuple[GenerationOfferFinding, ...]`
+- `resource_ids: tuple[str, ...]`
+
+**使用的** [correlate_generation_offer](generation.md#correlate_generation_offer)
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L1633)
+
+## GenerationProjectArtifactInspection
+
+[EN](../../../../en/sdk/reference/python/generation.md#generationprojectartifactinspection) · [JA](../../../../ja/sdk/reference/python/generation.md#generationprojectartifactinspection) · [ES](../../../../es/sdk/reference/python/generation.md#generationprojectartifactinspection)
+
+**使用场景**　检查生成交换引用的项目资料。
+
+**可以获得什么**　检查传入资料，以便与候选或请求中的引用比对。
+
+**所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation)
+
+~~~python
+GenerationProjectArtifactInspection
+~~~
+
+**公开成员**
+
+- `archive_identity: ArtifactIdentity`
+- `project: OstfpInspection`
+
+**使用的** [inspect_generation_project_artifact](generation.md#inspect_generation_project_artifact) · [verify_generation_request_member](generation.md#verify_generation_request_member)
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L39)
+
+## GenerationProviderCandidateResult
+
+[EN](../../../../en/sdk/reference/python/generation.md#generationprovidercandidateresult) · [JA](../../../../ja/sdk/reference/python/generation.md#generationprovidercandidateresult) · [ES](../../../../es/sdk/reference/python/generation.md#generationprovidercandidateresult)
+
+**使用场景**　将服务返回的生成候选记录到任务。
+
+**可以获得什么**　取得提交结果，并交付关联到请求的候选。
+
+**所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation)
+
+~~~python
+GenerationProviderCandidateResult
+~~~
+
+**公开成员**
+
+- `state: str`
+- `revision: str | None`
+- `reconciled: bool`
+- `publication: ByteSequence | None`
+- `job_state: ByteSequence | None`
+
+**使用的** [commit_generation_provider_candidate](generation.md#commit_generation_provider_candidate)
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2590)
+
+## GenerationProviderCheckpoint
+
+[EN](../../../../en/sdk/reference/python/generation.md#generationprovidercheckpoint) · [JA](../../../../ja/sdk/reference/python/generation.md#generationprovidercheckpoint) · [ES](../../../../es/sdk/reference/python/generation.md#generationprovidercheckpoint)
+
+**使用场景**　生成服务中断后恢复受理状态和任务。
+
+**可以获得什么**　保存检查点，重启时恢复服务记录。
+
+**所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation)
+
+~~~python
+GenerationProviderCheckpoint
+~~~
+
+**公开成员**
+
+- `ledger: GenerationSubmissionLedger`
+- `jobs: tuple[GenerationProviderJob, ...]`
+
+**使用的** [restore_generation_provider_checkpoint](generation.md#restore_generation_provider_checkpoint)
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2413)
+
+## GenerationProviderJob
+
+[EN](../../../../en/sdk/reference/python/generation.md#generationproviderjob) · [JA](../../../../ja/sdk/reference/python/generation.md#generationproviderjob) · [ES](../../../../es/sdk/reference/python/generation.md#generationproviderjob)
+
+**使用场景**　从客户端或生成服务跟踪任务。
+
+**可以获得什么**　处理状态和回复时保持请求与任务的对应关系。
+
+**所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation)
+
+~~~python
+GenerationProviderJob
+~~~
+
+**公开成员**
+
+- `requester: str`
+- `request_path: str`
+- `submit: GenerationSubmitBinding`
+- `history: GenerationJobHistory`
+
+**使用的** [save_generation_provider_checkpoint](generation.md#save_generation_provider_checkpoint)
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2405)
+
+## GenerationProviderJobStateResult
+
+[EN](../../../../en/sdk/reference/python/generation.md#generationproviderjobstateresult) · [JA](../../../../ja/sdk/reference/python/generation.md#generationproviderjobstateresult) · [ES](../../../../es/sdk/reference/python/generation.md#generationproviderjobstateresult)
+
+**使用场景**　在生成服务中提交进度或结束状态。
+
+**可以获得什么**　取得已提交的状态更新，以供后续查询。
+
+**所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation)
+
+~~~python
+GenerationProviderJobStateResult
+~~~
+
+**公开成员**
+
+- `state: str`
+- `revision: str | None`
+- `reconciled: bool`
+- `job_state: ByteSequence | None`
+
+**使用的** [commit_generation_provider_job_state](generation.md#commit_generation_provider_job_state)
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2747)
+
+## GenerationProviderSubmitResult
+
+[EN](../../../../en/sdk/reference/python/generation.md#generationprovidersubmitresult) · [JA](../../../../ja/sdk/reference/python/generation.md#generationprovidersubmitresult) · [ES](../../../../es/sdk/reference/python/generation.md#generationprovidersubmitresult)
+
+**使用场景**　记录生成服务已受理的请求。
+
+**可以获得什么**　取得已提交的受理结果，供之后查询任务。
+
+**所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation)
+
+~~~python
+GenerationProviderSubmitResult
+~~~
+
+**公开成员**
+
+- `state: str`
+- `revision: str | None`
+- `reconciled: bool`
+- `response: ByteSequence | None`
+
+**使用的** [commit_generation_provider_submit](generation.md#commit_generation_provider_submit) · [respond_generation_provider_job](generation.md#respond_generation_provider_job)
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2529)
+
+## GenerationStatusReply
+
+[EN](../../../../en/sdk/reference/python/generation.md#generationstatusreply) · [JA](../../../../ja/sdk/reference/python/generation.md#generationstatusreply) · [ES](../../../../es/sdk/reference/python/generation.md#generationstatusreply)
+
+**使用场景**　响应生成任务的状态查询或取消请求。
+
+**可以获得什么**　服务生成回复，调用方可查看任务状态或取消处理结果。
+
+**所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation)
+
+~~~python
+GenerationStatusReply
+~~~
+
+**公开成员**
+
+- `original_request: ByteSequence`
+- `reply_binding: str`
+- `status: str`
+- `current: GenerationJobSnapshot`
+- `received: GenerationJobSnapshot`
+
+**使用的** [inspect_generation_status_reply](generation.md#inspect_generation_status_reply)
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2195)
+
+## GenerationSubmission
+
+[EN](../../../../en/sdk/reference/python/generation.md#generationsubmission) · [JA](../../../../ja/sdk/reference/python/generation.md#generationsubmission) · [ES](../../../../es/sdk/reference/python/generation.md#generationsubmission)
+
+**使用场景**　检查已提交的生成请求引用了哪些内容。
+
+**可以获得什么**　追踪提交内容及请求标识，发现与其他请求混淆的情况。
+
+**所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation)
+
+~~~python
+GenerationSubmission
+~~~
+
+**公开成员**
+
+- `original: ByteSequence`
+- `disposition: str`
+- `job: GenerationJobSnapshot | None`
+
+**使用的** [inspect_generation_submission](generation.md#inspect_generation_submission)
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L1436)
+
+## GenerationSubmissionDecision
+
+[EN](../../../../en/sdk/reference/python/generation.md#generationsubmissiondecision) · [JA](../../../../ja/sdk/reference/python/generation.md#generationsubmissiondecision) · [ES](../../../../es/sdk/reference/python/generation.md#generationsubmissiondecision)
+
+**使用场景**　处理重复发送的生成请求。
+
+**可以获得什么**　根据受理历史及判定，将本次提交与先前提交关联起来。
+
+**所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation)
+
+~~~python
+GenerationSubmissionDecision
+~~~
+
+**公开成员**
+
+- `disposition: str`
+- `job_id: str | None`
+- `code: str | None`
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L1460)
+
+## GenerationSubmissionLedger
+
+[EN](../../../../en/sdk/reference/python/generation.md#generationsubmissionledger) · [JA](../../../../ja/sdk/reference/python/generation.md#generationsubmissionledger) · [ES](../../../../es/sdk/reference/python/generation.md#generationsubmissionledger)
+
+**使用场景**　处理重复发送的生成请求。
+
+**可以获得什么**　根据受理历史及判定，将本次提交与先前提交关联起来。
+
+**所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation)
+
+在一个服务名称空间中授权地批准的提交的本地列表。
+
+~~~python
+GenerationSubmissionLedger
+~~~
+
+**公开成员**
+
+- `__init__(self, service_namespace: str) -> None`
+- `service_namespace: str (property)`
+- `register(self, requester: str, submit: GenerationSubmitBinding, new_job_id: str) -> GenerationSubmissionDecision` — 注册认证客户的生成请求,并确定是否重复接收或新工作。 注册已批准的提交,以便由主机验证的身份。
+- `expire(self, job_id: str) -> None` — 指定生產工作作為期限結束。
+- `mark_state_lost(self) -> None` — 收到工作存储状态失去的记录。
+- `active_job_ids(self) -> tuple[str, ...]` — 在接收簿中列出目前有效的职位ID。
+- `verify_advances_from(self, previous: 'GenerationSubmissionLedger') -> None` — 从旧的图书馆到现有的图书馆的变化是否与历史相结合。
+- `verify_retained_job(self, requester: str, submit: GenerationSubmitBinding, job_id: str) -> None` — 保留的工作是否正确地与客户提交内容相连。
+- `checkpoint(self, max_bytes: int) -> ByteSequence` — 将现有记录作为检查点提取并保存为重新打开。
+- `@classmethod restore(cls, service_namespace: str, source: bytes | bytearray, max_bytes: int) -> 'GenerationSubmissionLedger'` — 在指定名称空间中阅读保存的检查点,然后重新启动跟踪。
+
+**使用的** [save_generation_provider_checkpoint](generation.md#save_generation_provider_checkpoint)
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L1466) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts)
+
+## GenerationSubmitBinding
+
+[EN](../../../../en/sdk/reference/python/generation.md#generationsubmitbinding) · [JA](../../../../ja/sdk/reference/python/generation.md#generationsubmitbinding) · [ES](../../../../es/sdk/reference/python/generation.md#generationsubmitbinding)
+
+**使用场景**　检查已提交的生成请求引用了哪些内容。
+
+**可以获得什么**　追踪提交内容及请求标识，发现与其他请求混淆的情况。
+
+**所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation)
+
+~~~python
+GenerationSubmitBinding
+~~~
+
+**公开成员**
+
+- `original: ByteSequence`
+- `request_bytes: ByteSequence`
+- `request_identity: ArtifactIdentity`
+- `project: GenerationProjectArtifactInspection`
+- `base_context: OstfpInspection`
+- `active_context_status: str`
+- `scope_anchors: tuple[GenerationScopeAnchor, ...]`
+- `resource_bindings: tuple[GenerationResourceBinding, ...]`
+
+**使用的** [commit_generation_provider_submit](generation.md#commit_generation_provider_submit) · [correlate_generation_offer](generation.md#correlate_generation_offer) · [inspect_generation_cancellation_reply](generation.md#inspect_generation_cancellation_reply) · [inspect_generation_candidate_binding](generation.md#inspect_generation_candidate_binding) · [inspect_generation_client_job](generation.md#inspect_generation_client_job)
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L95)
+
+## initialize_draft_adoption
+
+[EN](../../../../en/sdk/reference/python/generation.md#initialize_draft_adoption) · [JA](../../../../ja/sdk/reference/python/generation.md#initialize_draft_adoption) · [ES](../../../../es/sdk/reference/python/generation.md#initialize_draft_adoption)
+
+**使用场景**　从初始状态开始跟踪生成候选的采纳过程。
+
+**可以获得什么**　为采纳起点创建检查点，并可在之后读取已存状态。
+
+**所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation)
+
+~~~python
+initialize_draft_adoption(storage: EfficientCheckpointStorage, namespace: str, project: bytes | bytearray, limits: OstfpLimits, max_bytes: int)
+~~~
+
+**调用方式** `initialize_draft_adoption(storage, namespace, project, limits, max_bytes)`
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_native_adoption.py#L59) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/python/tests/test_bytes.py#L1187)
+
+## inspect_candidate_generation_input
+
+[EN](../../../../en/sdk/reference/python/generation.md#inspect_candidate_generation_input) · [JA](../../../../ja/sdk/reference/python/generation.md#inspect_candidate_generation_input) · [ES](../../../../es/sdk/reference/python/generation.md#inspect_candidate_generation_input)
+
+**使用场景**　确定生成任务输入前，核对文档与歌曲。
+
+**可以获得什么**　检查指定版本的生成 Context 或输入绑定，识别被引用的歌曲。
+
+**所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation)
+
+检查活跃的候选人世代背景,并点击所审查的准确包。
+
+~~~python
+inspect_candidate_generation_input(source: bytes | bytearray, limits: OstfpLimits, context_id: str, expected_archive: ArtifactIdentity | None=None) -> CandidateGenerationInput
+~~~
+
+**调用方式** `inspect_candidate_generation_input(source, limits, context_id, expected_archive)`
+
+**返回值** `CandidateGenerationInput`
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_native_generation.py#L42) · [操作约定](../../API_REFERENCE.md#inspect-an-active-generation-input)
+
+## inspect_draft_candidate_render_dependencies
+
+[EN](../../../../en/sdk/reference/python/generation.md#inspect_draft_candidate_render_dependencies) · [JA](../../../../ja/sdk/reference/python/generation.md#inspect_draft_candidate_render_dependencies) · [ES](../../../../es/sdk/reference/python/generation.md#inspect_draft_candidate_render_dependencies)
+
+**使用场景**　采纳生成的渲染前检查其依赖哪些素材和文档。
+
+**可以获得什么**　列出候选所引用的依赖，据此确定验证输入。
+
+**所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation) · [制作](../../../../../OVERVIEW.zh.md#production)
+
+检查员拯救了Render依赖于一个提议的分数,而没有包装一个候选人。
+
+~~~python
+inspect_draft_candidate_render_dependencies(source: bytes | bytearray, limits: OstfpLimits, proposed_score: bytes | bytearray) -> DraftCandidateRenderDependencies
+~~~
+
+**调用方式** `inspect_draft_candidate_render_dependencies(source, limits, proposed_score)`
+
+**返回值** `DraftCandidateRenderDependencies`
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_native_generation.py#L397) · [操作约定](../../API_REFERENCE.md#draft-ostfp-to-54)
+
+## inspect_edition_generation_context
+
+[EN](../../../../en/sdk/reference/python/generation.md#inspect_edition_generation_context) · [JA](../../../../ja/sdk/reference/python/generation.md#inspect_edition_generation_context) · [ES](../../../../es/sdk/reference/python/generation.md#inspect_edition_generation_context)
+
+**使用场景**　确定生成任务输入前，核对文档与歌曲。
+
+**可以获得什么**　检查指定版本的生成 Context 或输入绑定，识别被引用的歌曲。
+
+**所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation)
+
+查看完整版《世代》文档所宣布的无历史音乐截图。
+
+~~~python
+inspect_edition_generation_context(project: OstfpInspection, snapshot_limits: OstfpLimits) -> BaselineActiveGenerationContextValidation
+~~~
+
+**调用方式** `inspect_edition_generation_context(project, snapshot_limits)`
+
+**返回值** `BaselineActiveGenerationContextValidation`
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L506) · [操作约定](../../API_REFERENCE.md#inspect-the-active-generation-snapshot)
+
+## inspect_generation_cancellation_reply
+
+[EN](../../../../en/sdk/reference/python/generation.md#inspect_generation_cancellation_reply) · [JA](../../../../ja/sdk/reference/python/generation.md#inspect_generation_cancellation_reply) · [ES](../../../../es/sdk/reference/python/generation.md#inspect_generation_cancellation_reply)
+
+**使用场景**　响应生成任务的状态查询或取消请求。
+
+**可以获得什么**　服务生成回复，调用方可查看任务状态或取消处理结果。
+
+**所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation)
+
+与取消认证相连,而无需预测终端结果。
+
+~~~python
+inspect_generation_cancellation_reply(cancel_request: bytes | bytearray, reply: bytes | bytearray, max_message_bytes: int, submit: GenerationSubmitBinding, previous: GenerationJobSnapshot) -> GenerationCancellationReply
+~~~
+
+**调用方式** `inspect_generation_cancellation_reply(cancel_request, reply, max_message_bytes, submit, previous)`
+
+**返回值** `GenerationCancellationReply`
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2161) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/python/tests/test_generation_exchange.py#L129)
+
+## inspect_generation_candidate_binding
+
+[EN](../../../../en/sdk/reference/python/generation.md#inspect_generation_candidate_binding) · [JA](../../../../ja/sdk/reference/python/generation.md#inspect_generation_candidate_binding) · [ES](../../../../es/sdk/reference/python/generation.md#inspect_generation_candidate_binding)
+
+**使用场景**　核对候选编曲是否来自预期的任务。
+
+**可以获得什么**　读取候选标识，检查其与原请求及任务的对应关系。
+
+**所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation)
+
+与候选人通知相关联,并解决其存储的背景资源。
+
+~~~python
+inspect_generation_candidate_binding(message: bytes | bytearray, max_message_bytes: int, submit: GenerationSubmitBinding, expected_job_id: str, project_source: bytes | bytearray, limits: OstfpLimits) -> GenerationCandidateBinding
+~~~
+
+**调用方式** `inspect_generation_candidate_binding(message, max_message_bytes, submit, expected_job_id, project_source, limits)`
+
+**返回值** `GenerationCandidateBinding`
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L1306) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/python/tests/test_generation_exchange.py#L46)
+
+## inspect_generation_capabilities
+
+[EN](../../../../en/sdk/reference/python/generation.md#inspect_generation_capabilities) · [JA](../../../../ja/sdk/reference/python/generation.md#inspect_generation_capabilities) · [ES](../../../../es/sdk/reference/python/generation.md#inspect_generation_capabilities)
+
+**使用场景**　选择可接收生成请求的服务。
+
+**可以获得什么**　读取服务商声明的功能和支持条件。
+
+**所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation)
+
+阅读一个明确的发现交换,并保持其准确的请求和答案。
+
+~~~python
+inspect_generation_capabilities(request: bytes | bytearray, reply: bytes | bytearray, max_message_bytes: int) -> GenerationCapabilities
+~~~
+
+**调用方式** `inspect_generation_capabilities(request, reply, max_message_bytes)`
+
+**返回值** `GenerationCapabilities`
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L1675) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/python/tests/test_generation_exchange.py#L41)
+
+## inspect_generation_client_job
+
+[EN](../../../../en/sdk/reference/python/generation.md#inspect_generation_client_job) · [JA](../../../../ja/sdk/reference/python/generation.md#inspect_generation_client_job) · [ES](../../../../es/sdk/reference/python/generation.md#inspect_generation_client_job)
+
+**使用场景**　从客户端或生成服务跟踪任务。
+
+**可以获得什么**　处理状态和回复时保持请求与任务的对应关系。
+
+**所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation)
+
+将本地提供的工作证据合并,而不使用诊断作为国家过渡。
+
+~~~python
+inspect_generation_client_job(submit: GenerationSubmitBinding, snapshots: tuple[GenerationJobSnapshot, ...], publications: tuple[GenerationCandidateBinding, ...], diagnostic_messages: tuple[bytes | bytearray, ...], max_diagnostic_bytes: int) -> GenerationClientJob
+~~~
+
+**调用方式** `inspect_generation_client_job(submit, snapshots, publications, diagnostic_messages, max_diagnostic_bytes)`
+
+**返回值** `GenerationClientJob`
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2390) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/python/tests/test_generation_exchange.py#L54)
+
+## inspect_generation_diagnostic
+
+[EN](../../../../en/sdk/reference/python/generation.md#inspect_generation_diagnostic) · [JA](../../../../ja/sdk/reference/python/generation.md#inspect_generation_diagnostic) · [ES](../../../../es/sdk/reference/python/generation.md#inspect_generation_diagnostic)
+
+**使用场景**　向用户显示生成失败或候选问题。
+
+**可以获得什么**　读取通知或候选关联的诊断，与相应任务或候选一起展示。
+
+**所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation)
+
+阅读一个电线诊断,并将发送者实际提供的每个身份连接。
+
+~~~python
+inspect_generation_diagnostic(message: bytes | bytearray, max_message_bytes: int, submit: GenerationSubmitBinding, expected_job_id: str | None=None, expected_reply_to: str | None=None) -> GenerationDiagnosticNotice
+~~~
+
+**调用方式** `inspect_generation_diagnostic(message, max_message_bytes, submit, expected_job_id, expected_reply_to)`
+
+**返回值** `GenerationDiagnosticNotice`
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2342) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts)
+
+## inspect_generation_job_history
+
+[EN](../../../../en/sdk/reference/python/generation.md#inspect_generation_job_history) · [JA](../../../../ja/sdk/reference/python/generation.md#inspect_generation_job_history) · [ES](../../../../es/sdk/reference/python/generation.md#inspect_generation_job_history)
+
+**使用场景**　追踪生成任务的状态变更。
+
+**可以获得什么**　按记录查看状态转换、中途更新和最终结果。
+
+**所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation)
+
+验证可用的历史,而不合成缺失的序列。
+
+~~~python
+inspect_generation_job_history(submit: GenerationSubmitBinding, snapshots: tuple[GenerationJobSnapshot, ...], publications: tuple[GenerationCandidateBinding, ...]=()) -> GenerationJobHistory
+~~~
+
+**调用方式** `inspect_generation_job_history(submit, snapshots, publications)`
+
+**返回值** `GenerationJobHistory`
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2273) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/python/tests/test_generation_exchange.py#L140)
+
+## inspect_generation_job_state
+
+[EN](../../../../en/sdk/reference/python/generation.md#inspect_generation_job_state) · [JA](../../../../ja/sdk/reference/python/generation.md#inspect_generation_job_state) · [ES](../../../../es/sdk/reference/python/generation.md#inspect_generation_job_state)
+
+**使用场景**　在耗时的生成任务中显示进度。
+
+**可以获得什么**　读取任务状态、进度与更新信息以供显示。
+
+**所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation)
+
+保持最高的职位状态,并区分钢材交付与重演。
+
+~~~python
+inspect_generation_job_state(message: bytes | bytearray, max_message_bytes: int, submit: GenerationSubmitBinding, previous: GenerationJobSnapshot) -> GenerationJobUpdate
+~~~
+
+**调用方式** `inspect_generation_job_state(message, max_message_bytes, submit, previous)`
+
+**返回值** `GenerationJobUpdate`
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2102) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/python/tests/test_generation_exchange.py#L52)
+
+## inspect_generation_project_artifact
+
+[EN](../../../../en/sdk/reference/python/generation.md#inspect_generation_project_artifact) · [JA](../../../../ja/sdk/reference/python/generation.md#inspect_generation_project_artifact) · [ES](../../../../es/sdk/reference/python/generation.md#inspect_generation_project_artifact)
+
+**使用场景**　检查生成交换引用的项目资料。
+
+**可以获得什么**　检查传入资料，以便与候选或请求中的引用比对。
+
+**所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation)
+
+从提交或候选人出版物检查项目Artifact描述器。
+
+~~~python
+inspect_generation_project_artifact(descriptor: object, source: bytes | bytearray, limits: OstfpLimits) -> GenerationProjectArtifactInspection
+~~~
+
+**调用方式** `inspect_generation_project_artifact(descriptor, source, limits)`
+
+**返回值** `GenerationProjectArtifactInspection`
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L44) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts)
+
+## inspect_generation_status_reply
+
+[EN](../../../../en/sdk/reference/python/generation.md#inspect_generation_status_reply) · [JA](../../../../ja/sdk/reference/python/generation.md#inspect_generation_status_reply) · [ES](../../../../es/sdk/reference/python/generation.md#inspect_generation_status_reply)
+
+**使用场景**　响应生成任务的状态查询或取消请求。
+
+**可以获得什么**　服务生成回复，调用方可查看任务状态或取消处理结果。
+
+**所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation)
+
+将查询答案与其实际请求和保留的完整截图相关联。
+
+~~~python
+inspect_generation_status_reply(status_request: bytes | bytearray, reply: bytes | bytearray, max_message_bytes: int, submit: GenerationSubmitBinding, previous: GenerationJobSnapshot) -> GenerationStatusReply
+~~~
+
+**调用方式** `inspect_generation_status_reply(status_request, reply, max_message_bytes, submit, previous)`
+
+**返回值** `GenerationStatusReply`
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2203) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/python/tests/test_generation_exchange.py#L116)
+
+## inspect_generation_submission
+
+[EN](../../../../en/sdk/reference/python/generation.md#inspect_generation_submission) · [JA](../../../../ja/sdk/reference/python/generation.md#inspect_generation_submission) · [ES](../../../../es/sdk/reference/python/generation.md#inspect_generation_submission)
+
+**使用场景**　检查已提交的生成请求引用了哪些内容。
+
+**可以获得什么**　追踪提交内容及请求标识，发现与其他请求混淆的情况。
+
+**所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation)
+
+与准确的提交相连,重新播放或拒绝提交。
+
+~~~python
+inspect_generation_submission(message: bytes | bytearray, max_message_bytes: int, submit: GenerationSubmitBinding) -> GenerationSubmission
+~~~
+
+**调用方式** `inspect_generation_submission(message, max_message_bytes, submit)`
+
+**返回值** `GenerationSubmission`
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2069) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/python/tests/test_generation_exchange.py#L35)
+
+## inspect_generation_submit_binding
+
+[EN](../../../../en/sdk/reference/python/generation.md#inspect_generation_submit_binding) · [JA](../../../../ja/sdk/reference/python/generation.md#inspect_generation_submit_binding) · [ES](../../../../es/sdk/reference/python/generation.md#inspect_generation_submit_binding)
+
+**使用场景**　检查已提交的生成请求引用了哪些内容。
+
+**可以获得什么**　追踪提交内容及请求标识，发现与其他请求混淆的情况。
+
+**所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation)
+
+查看冷冻提交比特和独立获得的请求项目。
+
+~~~python
+inspect_generation_submit_binding(message: bytes | bytearray, max_message_bytes: int, max_request_bytes: int, project_source: bytes | bytearray, limits: OstfpLimits, request_path: str) -> GenerationSubmitBinding
+~~~
+
+**调用方式** `inspect_generation_submit_binding(message, max_message_bytes, max_request_bytes, project_source, limits, request_path)`
+
+**返回值** `GenerationSubmitBinding`
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L106) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/python/tests/test_generation_exchange.py#L29)
+
+## MusicalSnapshotProjection
+
+[EN](../../../../en/sdk/reference/python/generation.md#musicalsnapshotprojection) · [JA](../../../../ja/sdk/reference/python/generation.md#musicalsnapshotprojection) · [ES](../../../../es/sdk/reference/python/generation.md#musicalsnapshotprojection)
+
+**使用场景**　把当前制作状态中的音乐数据交给 AI。
+
+**可以获得什么**　取得基于乐谱、有效演奏表情和 DSP 等的快照。若传输整个项目，请使用完整项目清单。
+
+**所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation) · [OSTFP](../../../../../OVERVIEW.zh.md#project)
+
+~~~python
+MusicalSnapshotProjection
+~~~
+
+**公开成员**
+
+- `original: ByteSequence`
+- `snapshot: OstfpInspection`
+- `omitted_member_paths: tuple[str, ...]`
+
+**使用的** [project_ostfp_musical_snapshot](generation.md#project_ostfp_musical_snapshot)
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_musical_snapshot.py#L11)
+
+## project_ostfp_musical_snapshot
+
+[EN](../../../../en/sdk/reference/python/generation.md#project_ostfp_musical_snapshot) · [JA](../../../../ja/sdk/reference/python/generation.md#project_ostfp_musical_snapshot) · [ES](../../../../es/sdk/reference/python/generation.md#project_ostfp_musical_snapshot)
+
+**使用场景**　把当前制作状态中的音乐数据交给 AI。
+
+**可以获得什么**　取得基于乐谱、有效演奏表情和 DSP 等的快照。若传输整个项目，请使用完整项目清单。
+
+**所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation) · [OSTFP](../../../../../OVERVIEW.zh.md#project)
+
+保持得分,并支持活跃的音乐所有者,包括历史也使用的资产。
+
+~~~python
+project_ostfp_musical_snapshot(source: bytes | bytearray, limits: OstfpLimits) -> MusicalSnapshotProjection
+~~~
+
+**调用方式** `project_ostfp_musical_snapshot(source, limits)`
+
+**返回值** `MusicalSnapshotProjection`
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_musical_snapshot.py#L30) · [操作约定](../../API_REFERENCE.md#efficient-exchange-request-inspection) · [调用示例](../../../../../../sdk/python/tests/test_bytes.py#L3481)
+
+## read_draft_adoption
+
+[EN](../../../../en/sdk/reference/python/generation.md#read_draft_adoption) · [JA](../../../../ja/sdk/reference/python/generation.md#read_draft_adoption) · [ES](../../../../es/sdk/reference/python/generation.md#read_draft_adoption)
+
+**使用场景**　从初始状态开始跟踪生成候选的采纳过程。
+
+**可以获得什么**　为采纳起点创建检查点，并可在之后读取已存状态。
+
+**所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation)
+
+~~~python
+read_draft_adoption(storage: EfficientCheckpointStorage, namespace: str, max_bytes: int) -> DraftAdoptionCheckpoint | None
+~~~
+
+**调用方式** `read_draft_adoption(storage, namespace, max_bytes)`
+
+**返回值** `DraftAdoptionCheckpoint | None`
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_native_adoption.py#L32) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../examples/sdk/draft_adoption_replay.py#L28)
+
+## respond_generation_provider_job
+
+[EN](../../../../en/sdk/reference/python/generation.md#respond_generation_provider_job) · [JA](../../../../ja/sdk/reference/python/generation.md#respond_generation_provider_job) · [ES](../../../../es/sdk/reference/python/generation.md#respond_generation_provider_job)
+
+**使用场景**　响应生成任务的状态查询或取消请求。
+
+**可以获得什么**　服务生成回复，调用方可查看任务状态或取消处理结果。
+
+**所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation)
+
+回复工作控制请求,使用验证主机的请求范围。
+
+~~~python
+respond_generation_provider_job(storage: EfficientCheckpointStorage, storage_key: str, expected_revision: str, service_namespace: str, requester: str, message: bytes | bytearray, response_message_id: str, allow_cancel: bool, max_bytes: int, max_message_bytes: int, limits: OstfpLimits) -> GenerationProviderSubmitResult
+~~~
+
+**调用方式** `respond_generation_provider_job(storage, storage_key, expected_revision, service_namespace, requester, message, response_message_id, allow_cancel, max_bytes, max_message_bytes, limits)`
+
+**返回值** `GenerationProviderSubmitResult`
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2664) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts)
+
+## restore_generation_provider_checkpoint
+
+[EN](../../../../en/sdk/reference/python/generation.md#restore_generation_provider_checkpoint) · [JA](../../../../ja/sdk/reference/python/generation.md#restore_generation_provider_checkpoint) · [ES](../../../../es/sdk/reference/python/generation.md#restore_generation_provider_checkpoint)
+
+**使用场景**　生成服务中断后恢复受理状态和任务。
+
+**可以获得什么**　保存检查点，重启时恢复服务记录。
+
+**所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation)
+
+恢复并在联合供应商检查点恢复原始邮件和档案。
+
+~~~python
+restore_generation_provider_checkpoint(service_namespace: str, source: bytes | bytearray, max_bytes: int, max_message_bytes: int, limits: OstfpLimits) -> GenerationProviderCheckpoint
+~~~
+
+**调用方式** `restore_generation_provider_checkpoint(service_namespace, source, max_bytes, max_message_bytes, limits)`
+
+**返回值** `GenerationProviderCheckpoint`
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2424) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts)
+
+## save_generation_provider_checkpoint
+
+[EN](../../../../en/sdk/reference/python/generation.md#save_generation_provider_checkpoint) · [JA](../../../../ja/sdk/reference/python/generation.md#save_generation_provider_checkpoint) · [ES](../../../../es/sdk/reference/python/generation.md#save_generation_provider_checkpoint)
+
+**使用场景**　生成服务中断后恢复受理状态和任务。
+
+**可以获得什么**　保存检查点，重启时恢复服务记录。
+
+**所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation)
+
+验证和原子发布一个完整的供应商检查点。
+
+~~~python
+save_generation_provider_checkpoint(storage: EfficientCheckpointStorage, storage_key: str, expected_revision: str | None, ledger: GenerationSubmissionLedger, jobs: tuple[GenerationProviderJob, ...], max_bytes: int, max_message_bytes: int, limits: OstfpLimits) -> EfficientCheckpointWrite
+~~~
+
+**调用方式** `save_generation_provider_checkpoint(storage, storage_key, expected_revision, ledger, jobs, max_bytes, max_message_bytes, limits)`
+
+**返回值** `EfficientCheckpointWrite`
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2472) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts)
+
+## validate_baseline_active_generation_context
+
+[EN](../../../../en/sdk/reference/python/generation.md#validate_baseline_active_generation_context) · [JA](../../../../ja/sdk/reference/python/generation.md#validate_baseline_active_generation_context) · [ES](../../../../es/sdk/reference/python/generation.md#validate_baseline_active_generation_context)
+
+**使用场景**　核对项目中保存的生成 Context 是否仍对应当前歌曲。
+
+**可以获得什么**　查看有效 Context 的核对结果及问题位置。
+
+**所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation) · [OSTFP](../../../../../OVERVIEW.zh.md#project)
+
+验证所选择的活跃背景,而不需要交换请求。
+
+~~~python
+validate_baseline_active_generation_context(source: bytes | bytearray, limits: OstfpLimits, snapshot_limits: OstfpLimits) -> BaselineActiveGenerationContextValidation
+~~~
+
+**调用方式** `validate_baseline_active_generation_context(source, limits, snapshot_limits)`
+
+**返回值** `BaselineActiveGenerationContextValidation`
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L493) · [操作约定](../../API_REFERENCE.md#draft-ostfp-to-54) · [调用示例](../../../../../../sdk/python/tests/test_bytes.py#L890)
+
+## validate_generation_candidate
+
+[EN](../../../../en/sdk/reference/python/generation.md#validate_generation_candidate) · [JA](../../../../ja/sdk/reference/python/generation.md#validate_generation_candidate) · [ES](../../../../es/sdk/reference/python/generation.md#validate_generation_candidate)
+
+**使用场景**　将 AI 编曲作为候选方案交给对方比较或采纳。
+
+**可以获得什么**　创建或检查候选文档及相关资料。生成音符或音频由调用方负责。
+
+**所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation)
+
+报告本地诊断,同时保留候选人及其原始证据。
+
+~~~python
+validate_generation_candidate(binding: GenerationCandidateBinding) -> tuple[GenerationCandidateDiagnostic, ...]
+~~~
+
+**调用方式** `validate_generation_candidate(binding)`
+
+**返回值** `tuple[GenerationCandidateDiagnostic, ...]`
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L1372) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/python/tests/test_generation_exchange.py#L50)
+
+## verify_draft_candidate_render_replacement
+
+[EN](../../../../en/sdk/reference/python/generation.md#verify_draft_candidate_render_replacement) · [JA](../../../../ja/sdk/reference/python/generation.md#verify_draft_candidate_render_replacement) · [ES](../../../../es/sdk/reference/python/generation.md#verify_draft_candidate_render_replacement)
+
+**使用场景**　采纳渲染替换提案前检查其影响。
+
+**可以获得什么**　核对受支持的依赖和包差异，已保存的音频也是检查对象。
+
+**所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation) · [制作](../../../../../OVERVIEW.zh.md#production)
+
+检查独立交付的替代承包,而不接受一个笔记单独的候选人。
+
+~~~python
+verify_draft_candidate_render_replacement(source: bytes | bytearray, source_limits: OstfpLimits, candidate: bytes | bytearray, candidate_limits: OstfpLimits, proposed_score: bytes | bytearray, previous_render_id: str, replacement_render_id: str) -> DraftCandidateRenderReplacementVerification
+~~~
+
+**调用方式** `verify_draft_candidate_render_replacement(source, source_limits, candidate, candidate_limits, proposed_score, previous_render_id, replacement_render_id)`
+
+**返回值** `DraftCandidateRenderReplacementVerification`
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_native_generation.py#L443) · [操作约定](../../API_REFERENCE.md#draft-ostfp-to-54)
+
+## verify_draft_generation_note_scope
+
+[EN](../../../../en/sdk/reference/python/generation.md#verify_draft_generation_note_scope) · [JA](../../../../ja/sdk/reference/python/generation.md#verify_draft_generation_note_scope) · [ES](../../../../es/sdk/reference/python/generation.md#verify_draft_generation_note_scope)
+
+**使用场景**　采纳局部编曲前核对改动是否限于允许范围。
+
+**可以获得什么**　检查音符范围或包差异，以判断是否采纳候选。
+
+**所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation)
+
+检查分数仅在准确结果验证后注意差异。
+
+~~~python
+verify_draft_generation_note_scope(base: DraftGenerationArtifacts, output: DraftGenerationArtifacts, limits: OstfpLimits, request: bytes | bytearray, outcome: bytes | bytearray, max_document_bytes: int) -> dict[str, object]
+~~~
+
+**调用方式** `verify_draft_generation_note_scope(base, output, limits, request, outcome, max_document_bytes)`
+
+**返回值** `dict[str, object]`
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_native_generation.py#L209) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts)
+
+## verify_draft_generation_outcome
+
+[EN](../../../../en/sdk/reference/python/generation.md#verify_draft_generation_outcome) · [JA](../../../../ja/sdk/reference/python/generation.md#verify_draft_generation_outcome) · [ES](../../../../es/sdk/reference/python/generation.md#verify_draft_generation_outcome)
+
+**使用场景**　记录生成请求返回了哪个候选结果。
+
+**可以获得什么**　创建 Outcome，或将其与传入的请求及候选资料核对。
+
+**所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation)
+
+检查获得的结果,没有申请或接受候选人。
+
+~~~python
+verify_draft_generation_outcome(base: DraftGenerationArtifacts, output: DraftGenerationArtifacts, limits: OstfpLimits, request: bytes | bytearray, outcome: bytes | bytearray, max_document_bytes: int) -> DraftGenerationOutcomeVerification
+~~~
+
+**调用方式** `verify_draft_generation_outcome(base, output, limits, request, outcome, max_document_bytes)`
+
+**返回值** `DraftGenerationOutcomeVerification`
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_native_generation.py#L168) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/python/tests/test_bytes.py#L1451)
+
+## verify_draft_generation_package_scope
+
+[EN](../../../../en/sdk/reference/python/generation.md#verify_draft_generation_package_scope) · [JA](../../../../ja/sdk/reference/python/generation.md#verify_draft_generation_package_scope) · [ES](../../../../es/sdk/reference/python/generation.md#verify_draft_generation_package_scope)
+
+**使用场景**　采纳局部编曲前核对改动是否限于允许范围。
+
+**可以获得什么**　检查音符范围或包差异，以判断是否采纳候选。
+
+**所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation)
+
+检查一个有限的包装德尔塔,包括准确的依赖性消化更新。
+
+~~~python
+verify_draft_generation_package_scope(base: DraftGenerationArtifacts, output: DraftGenerationArtifacts, limits: OstfpLimits, request: bytes | bytearray, outcome: bytes | bytearray, max_document_bytes: int) -> dict[str, object]
+~~~
+
+**调用方式** `verify_draft_generation_package_scope(base, output, limits, request, outcome, max_document_bytes)`
+
+**返回值** `dict[str, object]`
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_native_generation.py#L268) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/python/tests/test_bytes.py#L1474)
+
+## verify_draft_generation_request
+
+[EN](../../../../en/sdk/reference/python/generation.md#verify_draft_generation_request) · [JA](../../../../ja/sdk/reference/python/generation.md#verify_draft_generation_request) · [ES](../../../../es/sdk/reference/python/generation.md#verify_draft_generation_request)
+
+**使用场景**　为一首歌创建生成请求，并在接收端核对来源。
+
+**可以获得什么**　可创建 Request，或核对请求与所提供 Context 和 ZIP 的对应关系。
+
+**所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation)
+
+检查与供应的背景和ZIP的外部发电请求。
+
+~~~python
+verify_draft_generation_request(source: bytes | bytearray, limits: OstfpLimits, context: bytes | bytearray, request: bytes | bytearray, max_document_bytes: int) -> DraftGenerationRequestVerification
+~~~
+
+**调用方式** `verify_draft_generation_request(source, limits, context, request, max_document_bytes)`
+
+**返回值** `DraftGenerationRequestVerification`
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_native_generation.py#L104) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/python/tests/test_bytes.py#L1176)
+
+## verify_draft_render_replacement_package_scope
+
+[EN](../../../../en/sdk/reference/python/generation.md#verify_draft_render_replacement_package_scope) · [JA](../../../../ja/sdk/reference/python/generation.md#verify_draft_render_replacement_package_scope) · [ES](../../../../es/sdk/reference/python/generation.md#verify_draft_render_replacement_package_scope)
+
+**使用场景**　采纳渲染替换提案前检查其影响。
+
+**可以获得什么**　核对受支持的依赖和包差异，已保存的音频也是检查对象。
+
+**所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation) · [制作](../../../../../OVERVIEW.zh.md#production)
+
+检查一个单个替代 Render 包 Delta 和准确的链接生成结果。
+
+~~~python
+verify_draft_render_replacement_package_scope(base: DraftGenerationArtifacts, output: DraftGenerationArtifacts, limits: OstfpLimits, request: bytes | bytearray, outcome: bytes | bytearray, max_document_bytes: int, previous_render_id: str, replacement_render_id: str) -> dict[str, object]
+~~~
+
+**调用方式** `verify_draft_render_replacement_package_scope(base, output, limits, request, outcome, max_document_bytes, previous_render_id, replacement_render_id)`
+
+**返回值** `dict[str, object]`
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_native_generation.py#L481) · [操作约定](../../API_REFERENCE.md#draft-ostfp-to-54)
+
+## verify_generation_request_member
+
+[EN](../../../../en/sdk/reference/python/generation.md#verify_generation_request_member) · [JA](../../../../ja/sdk/reference/python/generation.md#verify_generation_request_member) · [ES](../../../../es/sdk/reference/python/generation.md#verify_generation_request_member)
+
+**使用场景**　核对另行收到的生成请求与包中所存的请求是否相同。
+
+**可以获得什么**　按明确指定的成员路径比对 Request 字节。
+
+**所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation)
+
+在呼叫者选择的包成员路径上进行准确的请求比特。
+
+~~~python
+verify_generation_request_member(artifact: GenerationProjectArtifactInspection, path: str, request_sha256: object, request_byte_length: object) -> ByteSequence
+~~~
+
+**调用方式** `verify_generation_request_member(artifact, path, request_sha256, request_byte_length)`
+
+**返回值** `ByteSequence`
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L61) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts)

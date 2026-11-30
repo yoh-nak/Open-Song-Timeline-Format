@@ -1,0 +1,716 @@
+<a id="開発引き継ぎ記録"></a>
+# Registro de desarrollo y verificación
+
+[![English](../../../images/nav/lang-en.svg)](../../en/docs/PROGRESS-004.md) [![日本語](../../../images/nav/lang-ja.svg)](../../ja/docs/PROGRESS-004.md) [![Español](../../../images/nav/lang-es.svg)](PROGRESS-004.md) [![简体中文](../../../images/nav/lang-zh.svg)](../../zh/docs/PROGRESS-004.md)
+
+Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
+
+[Todos los registros](PROGRESS.md) · 301–400
+
+<a id="2026-11-28--試作ostfpの素材の完全性と参照先を照合"></a>
+## 2026-11-28 — Comprobar la integridad y referencia de los activos de la OSTFP
+
+Física 5.4.0 `docs/PACKAGE_AND_MIGRATION.md` Ver las reglas de vinculación del activo. El mismo ZIP fue entregado a ambos SDK, y confirmó la aceptación de la declaración correcta y el rechazo de la vinculación a los recursos no declarados, con la diferencia de letras grandes y pequeñas de los pases, las diferencias en los presidentes de declaración, SHA-256 con la misma longitud de trabajo real diferente. Cuatro rechazados. `SDK.INVALID_MANIFEST`y Se realizó un test de esquema de prueba en Node 24.19.0, Python 3.13.9 y Ajv 8.17.1. No hay cambios en los centros de SDK y la reconstrucción de las distribuciones.
+
+A continuación, se resuelve la vinculación de recursos core eficaz y se resuelve la desacuerda entre el tipo de medios y la longitud de hash del lado del documento.
+
+<a id="2026-11-28--zip階層の通常ファイルとディレクトリを照合"></a>
+## 2026-11-28 — Conexión de los archivos y directorios habituales de la capa ZIP
+
+El directorio de los padres de manera clara y oculta y el caso con archivos normales que coinciden con los padres, al romper las letras de tamaño pequeño. En Node 24.19.0 y Python 3.13.9 ambos SDK se leen los dos primeros y los últimos. `SDK.INVALID_PACKAGE_HEADER` He confirmado el. Se añade un ejemplo a la prueba. No hay cambios en los centros de SDK y la reconstrucción de las distribuciones.
+
+A continuación, se transfiere del examen de entrada ZIP de Manifest al examen de vinculación de activos y se diagnostica la incompatibilidad entre los pases de declaración y el trabajo real de activos con una entrada común.
+
+<a id="2026-11-28--unicodeのzip名と衝突を両sdkで検証"></a>
+## 2026-11-28 — Verificar el nombre ZIP y el impacto de Unicode con ambos SDK
+
+Manifiesto Físico 1.4. `#/$defs/path` Y, de acuerdo con el procesamiento de Unicode 15 de SDK, se añadió un test para crear un ZIP común de dos personas que se enfrentan en el NFC, el nombre real de la forma de descomposición y el caso de Unicode. Node 24.19.0 y Python 3.13.9 ambos SDK aceptan el nombre de NFC, disolución y colisión. `SDK.INVALID_PACKAGE_HEADER` y se negó. También se realizó el test existente AJV 8.17.1. No hay cambios en el SDK.
+
+A continuación, los nombres de la capa de los archivos y los directorios se encuentran en conflicto, así como el tratamiento de directorios claros y secretos.
+
+<a id="2026-11-28--manifestの実メンバー参照を照合"></a>
+## 2026-11-28 — Los miembros del Manifiesto de verdad.
+
+Figura 5.4.0 Manifest `#/$defs/path` Y se ha referido a la procesamiento de nombres de ambos SDK y se ha descrito la total conformidad con el nombre real en las especificaciones de prueba. Nombre real `score.json` Sólo una declaración. `Score.json` Se añade un ZIP común. Ajv 8.17.1 acepta la forma de la declaración, y ambos SDK en Node 24.19.0 y Python 3.13.9 `SDK.INVALID_MANIFEST` y se negó. El SDK no ha cambiado.
+
+A continuación, verifica la regularización de Unicode 15 y el conflicto de casillas con el mismo ZIP.
+
+<a id="2026-11-28--任意補足文書の保持と移行診断"></a>
+## 2026-11-28 — Conservación y diagnóstico de transición de documentos complementarios arbitrarios
+
+Física 5.4.0 `docs/PACKAGE_AND_MIGRATION.md` Y se ha referido a Manifest 1.4 y se ha registrado en la tabla de respuesta SDK las condiciones de aceptación de los documentos complementarios del Manifest de prueba. En ambos SDK, si la declaración de complementos conocidos incluye un texto JSON ilegítimo, el plan de transición se ha modificado para mantener el ZIP original y devolver el diagnóstico a los pases objeto.
+
+En Ajv 8.17.1, Node 24.19.0 y Python 3.13.9 se incluyeron cuatro entradas. Los documentos adicionales arbitrarios conocidos se mantuvieron en pleno trabajo con la transición y la proyección 5.4, y los documentos adicionales obligatorios, desconocidos y falsos de este texto fueron rechazados por el plan de transición. La construcción oficial de TypeScript 5.9.3, 45 TipScript y 36 Python han sido exitosos. La reconstrucción de las distribuciones no se realizó.
+
+A continuación, sobre la limitación de los pases de Manifest, el examen estructural del esquema de prueba y el nombre real de los miembros de ambos SDK y la determinación de los conflictos.
+
+<a id="2026-11-28--manifest履歴参照を両sdkで照合"></a>
+## 2026-11-28 — La historia de los manifestos se refiere a ambos SDK.
+
+Añadió un test de desarrollo para transmitir el mismo OSTFP a TypeScript y Python. Ajv 8.17.1 no incluye campos de historia. `migration` Se negó y aceptó la estructura de referencia con una serie de historias vacías. No existe un ID de referencia ZIP, y ambos SDK en Node 24.19.0 y Python 3.13.9 `SDK.INVALID_MANIFEST` y se negó. También se realizó el examen de AJV.
+
+A continuación, se comparará la aceptación de una familia conocida, el rechazo de la designación obligatoria, la conservación y el diagnóstico de una familia desconocida en el momento de la transición.
+
+<a id="2026-11-28--coreとmanifestのスキーマ継承を照合"></a>
+## 2026-11-28 — La herencia de los esquemas de Core y Manifest.
+
+Para los esquemas de core fija 5.4.0 y OSTFP Manifest 1.4 se registraron las diferencias de prueba entre D6-101 y D6-103 en el registro de transición. A la prueba de los esquemas de producción se añadió la fusión de bajas fija y la fusión de posiciones diferenciales en dos direcciones, y en las especificaciones de prueba se describió el ámbito de cambios y el objeto de la prueba de significado.
+
+Generó 18 esquemas en el nodo 24.19.0 y confirmó dos conexiones hereditarias en el ajv 8.17.1 y los ejemplos de transición, escritura y rechazo existentes. Otro directorio de pruebas en Core. `song` También se ha confirmado que se ha cambiado y se ha rechazado como una diferencia en el registro. Se ha comprobado la clasificación de las categorías 19 del Registro de Condiciones. No hay cambios en la fuente de SDK y no se realizó la reconstrucción de las pruebas lingüísticas y distribuciones en este proyecto.
+
+A continuación, se comparará el tratamiento de los documentos complementarios arbitrarios de Manifest y las referencias mutuas de la declaración de historias, utilizando la misma entrada en el esquema y ambos SDK.
+
+<a id="2026-11-28--配布検査の再実行と正式リリース条件の整理"></a>
+## 2026-11-28 — Reorganización de las pruebas de distribución y el cumplimiento de las condiciones oficiales.
+
+`tools/check_sdk_distribution.mjs` Se añadió. Configurar TipoScript y setuptools fija y construir archivos npm y Python en directorios nuevos fuera de Git control, instalar en línea y localmente, ejecutar un test CLI distribuido común. El tiempo de éxito `verification.json` En la versión del entorno de ejecución, ambos distribuidores SHA-256 y la longitud de los registros.
+
+Node 24.19.0, TypeScript 5.9.3, Python 3.13.9 y setuptools 77.0.3 ejecutó el guión y la construcción formal, la reinstalación de ambos distribuidores, la audiencia de los CLI y la verificación de Validator y Converter. En el plan de desarrollo, se registró el texto normativo 6.0, identificadores, transición y adecuación, el alcance de respuesta de cada SDK, el entorno objeto y los trabajos que permanecen en el punto de uso.
+
+Luego se produjo un esquema fijo de 5.4.0 a 18 y se realizaron todos los testes existentes para AJV 8.17.1 Draft 2020-12. Los ejemplos trasladados 03.04.05 confirmaron los resultados esperados de la sesión de prueba, las pruebas y el resultado de la producción y los casos de rechazo, y los eventos fijos de 0.7 reeditados. A continuación, los cambios en el test Core Manifest de D6-101 y D6-103 se ajustan a 5.4.0 y se identifican las verificaciones adicionales necesarias para la formalización.
+
+<a id="2026-11-28--インストール済みcliでのpcm監査検証"></a>
+## 2026-11-28 — Verificación de auditoría PCM en CLI instalado
+
+`tools/check_installed_sdk_clis.mjs` Extendido y instalado npm SDK de 5.4.0 caso09 para configurar OSTFP derivado y PCM sintético. Para los registros de auditoría local creados a partir de la desacuerda de los canales, se examinan en el CLI distribuidos seis casos de reexamen normal y tabla de diagnóstico común. Si usted ha entregado el paso de ejecución de Python, verifica la misma entrada en el punto de entrada de la rueda instalada.
+
+El tipo de prueba se realizó con TypeScript 5.9.3 para corregir los errores de tipo, como ID de recursos de SDK, alcance de documentos y acceso a la serie. En Python 3.13.9 se escribió sobre las variables de los test de auditoría encontrados en la ejecución, se corregía la diferencia entre los vacíos JSON en el momento de la transición y los argumentos que no importaron los test de transición, la falta de proyección para los estándares antiguos. Las expectativas del vector común existente se mantienen.
+
+Pasaron la compilación de producción de TypeScript, 45 pruebas sobre su salida, 45 sobre el código TypeScript y 36 sobre el código Python. Se instalaron por separado el paquete npm local y el wheel. Ambas CLI superaron las comprobaciones de distribución con una auditoría válida y seis casos de diagnóstico. Se verificaron las referencias de 19 categorías de conformidad. Las dependencias de compilación fueron TypeScript 5.9.3 y setuptools 77.0.3. Queda documentar el entorno aislado reproducible y revisar los requisitos de publicación pendientes.
+
+<a id="2026-11-28--pcm監査cliの共通診断表"></a>
+## 2026-11-28 — Tabla de diagnóstico común de la auditoría PCM CLI
+
+Se añadió un tabla de diagnóstico que se lea desde los test PCM mixtos de ambos SDK. Para la falta de activos externos, la modificación, la falta de archivos de entrada, la repetición del ID de activos, el activo único de más de 16 MiB y el activo externo total de más de 64 MiB, verifica con el código final, la etapa y el código de diagnóstico. El examen de límite genera archivos temporales durante el test y almacena los números y las expectativas de diagnóstico en el repositorio.
+
+Con el CLI de la fuente de TypeScript, se han verificado los resultados esperados de los seis casos y se han verificado las referencias de la clasificación de los registros de conformidad 19. Python y la construcción oficial de TypeScript no se ejecutan. A continuación, se establece una ruta de verificación que puede realizar el mismo caso en ambos idiomas con un CLI instalado.
+
+<a id="2026-11-28--旧pcm監査レコードのcli範囲指定"></a>
+## 2026-11-28 — Determina el rango de CLI del antiguo registro de auditoría PCM
+
+Los dos SDK. `--pcm-audit` en `--scope` Se añadió. Incluso en los registros de versión 1 que no tengan un alcance de prueba, solo se puede elegir un activo directo o una combinación que incluya un entorno de dependencia, proceso y observación. En las auditorias que tienen un alcance conservado, se rechaza la designación explícita contradictoria. El comportamiento de la ignorancia designada y el límite superior de los activos locales externos se mantienen.
+
+En los testes de tipo de PCM mixto, se confirmó el CLI que especificó la antigua auditoría y el rango de expresión, la ignorancia y la contradicción de la rango, y el rechazo de los toques duplicados. También se ha confirmado el número de referencias de la clasificación 19. Python y la construcción oficial de TypeScript no se ejecutan. A continuación, se resumen los límites de entrada de pruebas de CLI y el diagnóstico en caso de fracaso en una tabla de verificación de ejecución común en ambos idiomas.
+
+<a id="2026-11-28--pcm監査のcli照合"></a>
+## 2026-11-28 — La evaluación del PCM.
+
+Validator CLI de ambos SDK `--pcm-audit` Se añadió. Entre el nombre de los miembros de la auditoría y el perfil de JSON, Claim ID, Indice de pruebas, OSTFP, y el informe, y el activo externo sólo lee un conjunto de identificadores de recursos y archivos locales explicados. Aplicar un límite máximo de 16 MiB y un total de 64 MiB para llamar a las API de auditoría de paquetes existentes. Utilizar el alcance de prueba conservado.
+
+En el test de objetos de TypeScript, se verificó la coherencia entre los resultados de CLI y SDK, el código de final en falta de activo 1 y el código de final de ID externo duplicado 2. Python y la construcción oficial de TypeScript no se ejecutan. A continuación, para los registros de auditoría de la versión 1 que no tienen un rango de prueba, se establece una especificación de rango explícita en CLI.
+
+<a id="2026-11-28--パッケージpcm監査の一括照合"></a>
+## 2026-11-28 — El paquete de control del PCM.
+
+De acuerdo con la regla de fusión de recursos fija 5.4.0 y la regla de fusión de bites completos, se añadió un API de verificación de paquetes para ambos SDKs. El informe y cualquier identificador de OSTFP, la diferencia de suministro por Manifest, el conjunto de ID de activo de observación seleccionada, y la totalidad de los activos internos y externos. Utilice el mismo proceso de solución de activos que la API de recuento, sin obtener URI ni comparar PCM.
+
+En los testes de PCM Mixed TypeScript, se confirmó el rechazo de la unificación, la falta y modificación de los activos externos, el límite de bits total y la diferencia de suministro correcta, si los activos dependientes necesarios no están disponibles en la lista de auditoría. También se ha confirmado el número de referencias de la clasificación 19. Python y la construcción oficial de TypeScript no se ejecutan. A continuación, se elaborará el alcance y los resultados de la prueba que puede ser utilizado por CLI.
+
+<a id="2026-11-28--pcm監査レコードのostfp全体の識別子"></a>
+## 2026-11-28 — Identificadores de los registros de auditoría de PCM de la OSTFP completa
+
+De conformidad con el principio de fijo de 5.4.0 bits completo, los registros de auditoría de PCM generados de los paquetes en ambos SDK se aseguraron de que el SHA-256 y la longitud de todo el OSTFP se conservan arbitrariamente. Se puede guardar y descuidar de manera clara. El control de la diferencia de suministro de la auditoría se ajusta a un trabajo completo si hay un identificador. La versión existente 1 sin identificador combina el informe y la vinculación de Manifest en el ámbito tradicional.
+
+En los testes objeto de TypeScript se confirmó que la aceptación del paquete original, el rechazo de reembolsos que cambió sólo la modificación de Manifest, y la revisión que ignoró el identificador, se confirmó que la misma vinculación de reembolsos puede coincidir. También se ha confirmado el número de referencias de la clasificación 19. Python y la construcción oficial de TypeScript no se ejecutan. A continuación, se establece el rango de diferencia de suministro y la cobertura que se puede comprobar en una sola operación.
+
+<a id="2026-11-28--監査記録の供給区分とmanifestの照合"></a>
+## 2026-11-28 — Diferencia entre el registro de auditoría y el manifiesto.
+
+Utilizando la conexión de recursos de reproducción fija 5.4.0, se añadió un API que combina con el paquete ID de suministro externo de los registros de auditoría PCM en ambos SDK. Descripción completa de los datos y observaciones del informe, identificador de los activos y comprobación de la integración de los identificadores de suministro externo y la falta de vinculación Manifest para cada activo incluido en la lista de auditoría. Este examen no incluye la recuperación de los baitos externos ni la prueba de identidad de todo el ZIP.
+
+En el test de TypeScript, se confirmó la aceptación de las diferencias de suministro correctas y el rechazo por la adición, ausencia o diferentes informes de ID externo. Se ha comprobado la clasificación de las categorías 19 del Registro de Condiciones. Python y la construcción oficial de TypeScript no se ejecutan. A continuación, se elaborará la forma de guardar el paquete original entero de manera arbitraria en los registros de auditoría.
+
+<a id="2026-11-28--processと観測環境を含む監査範囲の共通検証"></a>
+## 2026-11-28 — Verificación conjunta de los niveles de auditoría, incluyendo el proceso y el entorno de observación
+
+De acuerdo con las secciones 5.4.0 de Reproducibility, los test PCM combinados de ambos SDK incluyeron tres activos: los parámetros del proceso, la dependencia de su flujo y la composición de un entorno de observación diferente. Recupera los registros de auditoría como JSON y reincorpora todos los activos sin especificar un rango adicional. Se rechaza si uno de los tres activos está ausente de la lista.
+
+Se han realizado 45 pruebas de fuente de TypeScript y se han comprobado las referencias de la clasificación 19 de los registros de compatibilidad. Python y la construcción oficial de TypeScript no se ejecutan. A continuación, el registro de auditoría establece la gama de ID de suministro externo que se puede conectar con la vinculación Manifest del OSTFP original.
+
+<a id="2026-11-28--pcm監査レコードに検査範囲を保存"></a>
+## 2026-11-28 — Conservar el alcance de prueba en los registros de auditoría PCM
+
+5.4.0 Reproducibility de la observación y la diferencia y el control de la versión 1 del formato de auditoría local. `evidenceScope` Se añadió. Las entradas de ambos SDK se registran con tres valores falsos que incluyen los activos de la dependencia, el proceso y el entorno de observación. El examen de cobertura utiliza las condiciones registradas y se niega si la designación explícita de la parte convocante es contradictoria. En la versión 1 de los registros tradicionales, el lado de la llamada puede especificar el rango.
+
+En los testes de TypeScript, se confirmó la recuperación de la gama de almacenamiento, la recepción de los registros de la versión anterior, la contradicción y el rechazo del tipo falso. Se ha comprobado la clasificación de las categorías 19 del Registro de Condiciones. Python y la construcción oficial de TypeScript no se ejecutan. A continuación, se establece un caso común de almacenamiento y reconciliación que añade efectivamente el activo del proceso y el entorno de observación.
+
+<a id="2026-11-28--選択した観測に対する監査素材の網羅性"></a>
+## 2026-11-28 — La cobertura de los activos de auditoría para las observaciones seleccionadas
+
+Reutilizó el procesamiento existente que sigue las referencias de activos en los apartados 3, 5 y 8 de la Figura 5.4.0 Reproducibility, y agregó a ambos SDK un examen de rango selectivo de los registros de auditoría. El Implementation Profile resuelve los activos necesarios para la observación de PCM que se mantienen en pino y combina una lista de registros de auditoría con el conjunto de ID. La dependencia, el proceso y el entorno se incluyen por el llamador. También se pueden utilizar APIs que reincorporan sólo los activos en la lista existente.
+
+En un test de objetos de PCM mixto, se confirmó la recepción de la lista correcta, la ausencia de activos seleccionados y el rechazo de activos fuera de la rango en que los bajos completos coinciden. También se ha confirmado el número de referencias de la clasificación 19. Python y la construcción oficial de TypeScript no se ejecutan. A continuación, se elaborará un método posterior compatible para mantener la declaración de alcance de prueba en los registros de auditoría.
+
+<a id="2026-11-28--ローカル監査レコードの証拠再照合"></a>
+## 2026-11-28 — Revisión de los registros de auditoría local
+
+De acuerdo con los apartados 3. y 8. de la Reproducibilidad fija 5.4.0, se añadió un API que reincorporaba el informe en el registro de auditoría PCM de la versión 1 de ambos SDK y el bit completo del activo. Identificar el ID de observación, el ID de reclamación, el estado y la base del informe, y alinear cada activo enumerado con los registros de auditoría y las declaraciones de recursos del informe. La reexecución de la comparación o la cobertura de los activos enumerados en el registro de auditoría no se incluye en el ámbito de la prueba.
+
+Se añadió a la prueba PCM mixta común la reincorporación después de la conservación de JSON, el cambio en el estado de informe y el rechazo de la falta de activos externos. Python y la construcción oficial de TypeScript no se ejecutan. A continuación, se elaborará un examen de que la lista de activos de los registros de auditoría cumple con el rango de elección.
+
+<a id="2026-11-28--pcm比較不能のローカル監査記録"></a>
+## 2026-11-28 — Un registro de auditoría local incomparable de PCM
+
+5.4.0 Reproducibility de acuerdo con la identidad de pruebas y la diferencia de observaciones en los apartados 3 y 8, ambos SDK `PcmComparisonUnavailableError` Se ha añadido un API para convertir JSON en registros de auditoría locales. La versión 1 tiene la longitud de SHA-256 de los informes y los activos asociados, el ID de Claim y Observación, el estado de informe original y la base, los valores de incompatibilidad, el ID de suministro externo. No se incluyen las líneas bits originales y los valores de cálculo.
+
+El test de objeto de PCM mixto añadió el movimiento JSON de los registros de auditoría, la identidad de los activos y el mantenimiento del estado de informe original. Python y la construcción oficial de TypeScript no se ejecutan. A continuación, se define el rango de reincorporar los registros de auditoría y los informes originales.
+
+<a id="2026-11-28--比較条件が不一致の場合の照合済みpcm証拠"></a>
+## 2026-11-28 — En caso de incumplimiento de las condiciones comparativas, la prueba del PCM
+
+Figura 5.4.0 Reproducibility de conformidad con los apartados 3, 6.3 y 6.4, que no coinciden con las condiciones de comparación de PCM en ambos SDK `PcmComparisonUnavailableError` Se ha extendido. Cuando se cumple el trabajo completo, la declaración de decodificación y la ventana de selección, se mantiene la evidencia y los puntos y los valores de desacuerdo. Si se combinan los activos dentro y fuera del paquete, también se mantiene el ID de activos externo. Los códigos de diagnóstico SDK existentes heredan y no generan valores comparativos.
+
+En los testes de tipo TypeScript, se encontró la diferencia entre el número de cuadros de canal y ritmo, el bits de entrada externa y el estado de informe, y el diagnóstico fuera del alcance. Python y la construcción oficial de TypeScript no se ejecutan. A continuación, se considerará una forma de explicación para la auditoría que puede permanecer sin la publicación de razones incomparables y resultados de verificación.
+
+<a id="2026-11-28--混合pcmのレートチャンネル診断"></a>
+## 2026-11-28 — Diagnóstico de canales de velocidad de PCM mixto
+
+De acuerdo con las condiciones de comparación de las secciones 6.3 y 6.4 de Reproducibilidad Figura 5.4.0, los dos SDK diagnostican individualmente la inconsistencia entre las tasas de muestra, el número de canales y el número de ramas selectivas de PCM. En el vector común, se añadió la condición para comparar los activos de paquete de estereotipo de 48 kHz con los estereotipos externos de 44.1 kHz o monolares de 48 kHz. Las declaraciones de hash y decodificación de los activos externos se ajustan a cada WAVE para examinar las inconsistencias de las condiciones comparativas.
+
+Tipo de prueba en los dos casos. `SDK.UNSUPPORTED_FORMAT` Se ha confirmado el diagnóstico, incluido las condiciones de prueba. También se ha confirmado el número de referencias de la clasificación 19. Python y la construcción oficial de TypeScript no se ejecutan. A continuación, se considerará la forma de resultado que mantendrá los hechos de los activos verificados en el momento de no ser comparable.
+
+<a id="2026-11-28--混合pcmの無効な比較窓と診断位置"></a>
+## 2026-11-28 — La ventana de comparación infiel y la posición de diagnóstico del PCM mixto
+
+De acuerdo con Reproducibility 5.4.0 §§6.3–6.4, los vectores PCM compartidos cubren ventanas explícitas de distinta longitud para recursos internos y externos y una ventana externa que supera el fin de archivo. Ambos SDK incluyen en el diagnóstico de rango los JSON Pointer de la Claim y la ventana de comparación del informe.
+
+Tipo de prueba en el test de tipo TypeScript, que no es compatible. `SDK.UNSUPPORTED_FORMAT` y fuera de la extensión. `SDK.UNRESOLVED_RESOURCE` Y bien `/claims/0/reference/selector/window` He confirmado el. También se ha confirmado el número de referencias de la clasificación 19. Python y la construcción oficial de TypeScript no se ejecutan. A continuación, se verifica la inconsistencia de los canales de tasa de muestra en PCM mixto y el rango de diagnóstico de cada uno.
+
+<a id="2026-11-28--パッケージ内外のpcmと異なる開始位置のrms比較"></a>
+## 2026-11-28 — Comparación de RMS de diferentes posiciones de inicio con PCM dentro y fuera del paquete
+
+De conformidad con la fijación 5.4.0 Reproducibility 6.4 y 8, se añadió las condiciones para comparar el marco 1 de un vector PCM común con el marco 0 de referencia externa. En ambos test de SDK, se verifica la coherencia con los valores esperados de RMS 0.375 y el número de marco comparativo 1, y los valores de medición reportados. La ventana de comparación es un marco que combina un total de 104 bits de WAVE completo.
+
+El test de los objetos de TypeScript fue exitoso y se confirmó el rechazo en 103 bits. Python y la construcción oficial de TypeScript no se ejecutan. A continuación, verifica la longitud de la ventana de desacuerdo y el alcance fuera de la ruta que combina los activos dentro y fuera del paquete.
+
+<a id="2026-11-28--パッケージ内外のpcm素材を併用する共通検証"></a>
+## 2026-11-28 — Verificación común que combina los activos PCM dentro y fuera del paquete
+
+De conformidad con la Figura 5.4.0 Reproducibility 3, 6.3 y 8, se añadió las condiciones para combinar las referencias comparativas entre los objetos dentro del paquete y la oferta externa a la vector común PCM existente. Ambos los test de SDK compone WAVE de la misma columna de PCM estereotipo para recualificar el error absoluto máximo en la OSTFP derivada sin vinculaciones Manifest de los activos externos. Se examinan dos cuadros, un límite de 104 bytes en total, la falta de activos externos y la modificación del mismo tamaño.
+
+Se han realizado 45 pruebas de fuente en TypeScript. Python y la construcción oficial de TypeScript no se ejecutan. A continuación, verifique las ventanas de apertura de diferentes posiciones de inicio con la misma configuración de activo y graba el rango de verificación de ejecución de SDK.
+
+<a id="2026-11-28--明示的に供給したパッケージ外証拠の照合"></a>
+## 2026-11-28 — El pacote que se presenta fuera de la evidencia.
+
+De acuerdo con la identidad de los recursos de Figura 5.4.0 Reproducibility Secciones 3, 8 y el tratamiento de URI, se añadió un mapa de activo externo a las API de recuento de los paquetes de ambos SDK. Sólo aceptar el ID no vinculado en el rango de elección, y combinar los activos vinculados de Manifest con un límite de bits común. El resultado de los recuerdos devuelve el ID utilizado en la oferta externa. No hay cambios en la URI ni en el Manifest.
+
+En los testes de objetos de TypeScript se confirmó la completación de la dependencia externa, el límite del límite superior compartido, la modificación de la misma longitud, la inscripción de la identificación vinculada y el rechazo de la identificación externa. También se ha confirmado el número de referencias de la clasificación 19. Python y la construcción oficial de TypeScript no se ejecutan. A continuación, se elaboran los datos de verificación comunes de la computación PCM que combina el paquete y los activos externos.
+
+<a id="2026-11-28--パッケージ内証拠による観測値の再計算"></a>
+## 2026-11-28 — Redescubrir los valores de observación por prueba en el paquete.
+
+De acuerdo con las versiones 5.4.0 de Reproducibility 3, 6 y 8, se añadió un API para recualificar los valores de observación de los activos vinculados al Manifest en ambos SDK. Reutilizado para la comparación existente, el activo no vinculado es un error. Antes de copiar el activo, se aplicó un límite de bits individual y total, y en PCM se obligó a un límite de marco. El rastreo de dependencia está en funcionamiento por defecto y no obtendrá ningún activo de URI.
+
+En el test de objetos de TypeScript, se verificó la comparación de bajas en el paquete y el recuento de los errores máximos de PCM, la dependencia no vinculada, el límite de bajas y la especificación del límite de cuadro de PCM. La implementación de Python y la construcción oficial de TypeScript no se han realizado. A continuación, se considerará el contrato de conciliación en el caso de que la parte expresa de los activos fuera del paquete lo llame.
+
+<a id="2026-11-28--選択した観測のパッケージ内素材可用性"></a>
+## 2026-11-28 — Disponibilidad de activos en el paquete de observación seleccionado
+
+Física 5.4.0 `docs/REPRODUCIBILITY.md` De acuerdo con los versículos 3, 5 y 8, ambos SDK seleccionaron las observaciones que el perfil de implementación dejó pino, y agregaron una API para confirmar la falta de vinculación Manifest del activo necesario. Compartir el proceso de selección de los activos existentes y la complejidad completa de los activos existentes. En la configuración inicial, la dependencia incluye los activos del proceso y el entorno de observación en la opción. URI no se puede obtener.
+
+Se han realizado 45 pruebas de fuente en TypeScript. Devolver 2 activos vinculados y 1 activos de dependencia no vinculados, excluir declaraciones no relacionadas, y verificar si sólo elegir activos directos. La verificación de ejecución de Python y la construcción oficial de TypeScript no se han realizado. A continuación, elaboraremos una API para recalcularse utilizando los activos suministrados en el paquete a partir de este resultado.
+
+<a id="2026-11-28--manifestで束縛されていない証拠素材"></a>
+## 2026-11-28 — La evidencia no está vinculada por el Manifiesto.
+
+Física 5.4.0 `docs/REPRODUCIBILITY.md` 3o y 10o. `docs/PACKAGE_AND_MIGRATION.md` Confirmó la vinculación de los recursos. El OSTFP Validator de ambos SDK devolverá hasta 32 recursos de Reproducibility no vinculados a Manifest en el momento de la prueba de paquete exitosa. CLI también extrae la misma información de disponibilidad y el código final se mantiene con éxito. La URI se mantiene y no hace ninguna estimación de obtención o identidad.
+
+En los testes de objetos de TypeScript y CLI, 32 de los 33 añadidos y la bandera descuidada se devuelven, y los diagnósticos habituales confirmaron que el código final en el vacío era 0. También se ha confirmado el número de referencias de la clasificación 19. La verificación de ejecución de Python y la construcción oficial de TypeScript no se han realizado. A continuación, se elaboran los activos necesarios para la observación seleccionada y las conexiones de disponibilidad limitadas a su dependencia.
+
+<a id="2026-11-28--大規模依存グラフとostfpの所見上限"></a>
+## 2026-11-28 — Los límites de dependencia masiva y los límites de OSTFP.
+
+Física 5.4.0 `docs/SPECIFICATION.md` y `docs/PACKAGE_AND_MIGRATION.md` He confirmado el. En el Manifiesto 1.4 se utilizó un único informe de Reproducibilidad para comprobar el límite superior, ya que hasta un documento activo de la misma función. En ambos SDK, el OSTFP Validator ha convertido el examen de dependencia de los recursos en una etapa especial para resolver el problema que antes terminó el examen de miembros en un ciclo. Las entradas normales rechazan el ciclo como siempre.
+
+Se han realizado 45 pruebas de fuente en TypeScript. Se han confirmado 12.000 ciclos de auto-circuito en el final de la cadena de dependencia, 32 ciclos independientes dentro de la OSTFP y diagnósticos de límite superior, y rechazo de descarga normal. Python y la construcción oficial de TypeScript no se ejecutan. A continuación, se seguirá el examen en el informe para verificar la gama de pruebas que no pueden ser diagnosticadas por los vínculos de recursos de Manifest.
+
+<a id="2026-11-28--独立した循環の集約"></a>
+## 2026-11-28 — Un círculo independiente.
+
+Figura 5.4.0 Reproducibility se extendió el test no circular de la sección 5 para que cada componente de conexión sólida que circula en ambos SDK regresara su visión. Las diferencias de ruta dentro del mismo componente no se repiten y el número de identidades del mismo componente es máximo de 16 unidades. No se utilizan los reembolsos, el límite máximo de la recogida se comparte con el diagnóstico de referencia.
+
+Un vector común `sdk/fixtures/reproducibility-cycles.json` Utilizando, en dos pruebas de Tipescrit se han identificado dos componentes de los recursos y el proceso, excepto las líneas que dependen de la circulación, un límite superior y dos límites. La verificación de ejecución de Python y la construcción oficial de TypeScript no se han realizado. A continuación, verifique el límite de diagnóstico en un paquete con gran gráfico de dependencia y varios informes.
+
+<a id="2026-11-28--依存配列の位置と循環の診断"></a>
+## 2026-11-28 — Diagnóstico de la posición de la secuencia de dependencia y el ciclo.
+
+De acuerdo con el parágrafo 5 de Reproducibilidad 5.4.0, los dos SDK devuelven el Pointer JSON con la etiqueta en los elementos no resoltos y repetidos de la secuencia de dependencia. El mismo tipo de análisis se utiliza para el examen de ciclo. El diagnóstico de la circulación incluye un máximo de 16 IDs de la ruta circular real, y las líneas que sólo se refieren a la circulación son excluidas de la ruta.
+
+En el test de objetos de TypeScript, se verificó simultáneamente el ciclo que llega a los elementos no resueltos, los elementos reproducidos y la misma secuencia de dependencia. También se ha confirmado el número de referencias de la clasificación 19. La verificación de ejecución de Python y la construcción oficial de TypeScript no se han realizado. A continuación, se establece la gama y el vector de verificación para reportar independientemente varios ciclos.
+
+<a id="2026-11-28--資源依存とprocess単位の診断"></a>
+## 2026-11-28 — La dependencia de los recursos y el diagnóstico de las unidades de proceso
+
+De acuerdo con el capítulo 5.4.0 de Reproducibilidad, se ha hecho que las dependencias de recursos y de proceso sean verificadas en unidades en ambos SDKs. El examen de referencia relacionado del proceso se independizó de la dependencia, para que no desapareciera el diagnóstico de una línea por falta de otra. El ciclo se verifica en una lista de dependencias que se puede resolver. Los problemas de la lista se solucionan excepto en el caso de los problemas.
+
+En un test de TypeScript, se comprobaron que cuatro referencias no resueltas en los recursos, software, proceso y Claim regresan al mismo tiempo con una ubicación. También se ha confirmado el número de referencias de la clasificación 19. Python y la construcción oficial de TypeScript no se ejecutan. A continuación, se añade a la diagnóstico el identificador que está involucrado en las adhesiones y en el ciclo de la lista de dependencia.
+
+<a id="2026-11-28--reproducibilityの複数所見と上限"></a>
+## 2026-11-28 — Reproducibilidad y límite de reproducción.
+
+Se permitió agregar los controles de referencia independientes dentro del informe de 5.4.0 en ambos SDKs. El límite superior de la API estándar será determinado por el lado de la llamada. OSTFP Validator devolverá un máximo de 32 casos y, si se detecta una observación adicional, dará un diagnóstico límite. Los primeros errores tradicionales también se mantienen. Correción del error en la variable de ubicación de Claim Observation en la implementación anterior de Python.
+
+En el test de objetos de TypeScript y en el CLI, se verificaron las referencias no resueltas de Clam y medio ambiente en la misma Observación. También se han confirmado los límites de la línea 1 y 2 y las clasificaciones del registro de conformidad 19. Python y la construcción oficial de TypeScript no se ejecutan. A continuación, los diagramas de Proceso y Recursos que se reúnen en un solo grupo se devolverán a cada punto independiente.
+
+<a id="2026-11-28--reproducibility参照エラーの位置とcli照合"></a>
+## 2026-11-28 — Reproducibility referencia de la ubicación del error y la conexión CLI
+
+De acuerdo con la estructura de informes fija 5.4.0, ambos SDK han añadido JSON Pointer, que ha puesto el punto de partida de los miembros del informe en la diagnóstico de referencia de Claim, Observación, Proceso y activo ambiental. El diagnóstico que no pertenece a un solo campo, como un ciclo, se refiere a todo el miembro. Luego, comienza realmente el CLI de TypeScript y lo mismo que el SDK sobre el paquete derivado de la versión fija 09 `/observations/0/claimId` Confirmó que lo devolvió. Python y la construcción oficial de TypeScript no se ejecutan. A continuación, agregar varios errores de referencia independientes con un límite superior.
+
+<a id="2026-11-28--ostfp-validatorへのreproducibility参照検査の統合"></a>
+## 2026-11-28 — Integración de los test de referencia Reproducibility a OSTFP Validator
+
+Física 5.4.0 `docs/REPRODUCIBILITY.md` El examen de referencia del informe que corresponde a los apartados 3 a 5, 7 a 8 se integró en el OSTFP Validator de ambos SDK. ZIP, Manifest, miembro y estructura de los recursos después de la prueba `reproducibility-graph` ejecutarlo . Devolver los nombres de los miembros del informe fallido, el puntero de ruta, el código de diagnóstico y los detalles, y mantener archivos y proyectos descargados.
+
+En TypeScript se ha verificado el paquete derivado que ha recualificado Manifest para cambiar el ejemplo fijo 09 y sólo la referencia de Claim en Observación. Python y la construcción oficial de TypeScript no se ejecutan. A continuación, añade el JSON Pointer para identificar el error de referencia en el informe y devolver la misma posición con CLI y SDK.
+
+<a id="2026-11-28--reproducibility報告書全体の局所参照検査"></a>
+## 2026-11-28 — Reproducibilidad de los datos de la revisión local.
+
+Física 5.4.0 `docs/REPRODUCIBILITY.md` De acuerdo con los apartados 3 a 5, 7 a 8 y el esquema correspondiente, se añadió API de prueba que no necesitaba la elección de la observación a ambos SDK. Verificar la circulación de recursos y procesos, los activos ambientales y las referencias locales del proceso. En la siguiente obra, las referencias a los elementos de Claim, el activo, el método, el proceso y la observación, el medio ambiente, el proceso y las pruebas también se incluyeron en el objeto de la prueba. Mantener el informe original.
+
+En el test de objetos de TypeScript, se confirmó la recepción del caso fijo 09, los bajos originales, los ciclos de proceso no seleccionados y el rechazo de Claim no resuelto. La verificación de ejecución de Python y la construcción oficial de TypeScript no se han realizado. A continuación, el OSTFP Validator llama a este examen y le conecta a los miembros objeto.
+
+<a id="2026-11-28--公式developへの保存と再計算時の証拠範囲"></a>
+## 2026-11-28 — El rango de evidencia de la conservación y el recuento en el desarrollo oficial
+
+Conectar local a GitHub oficial y comprometerse con los estándares de desarrollo, SDK, documentos y pruebas `dbc0e26` Como `develop` Puso en el pulso. La operación se ha registrado en AGENTS.md. El ZIP original de fijación 5.4.0 coincide con el SHA-256 pinado y se excluye el directorio de referencia desarrollado.
+
+A la comparación de equivalencia y al recuento de los errores de PCM, se añadió un argumento que permite elegir la combinación de la dependencia indirecta, el activo de proceso y el activo ambiental de observación en ambos SDK. Antes de comparar el balance de bajas de los activos seleccionados, compare los límites existentes. En el test de tipo TypeScript, se confirmó el recuento con el activo ambiental y la diagnosis de la falta de activo. Python y la construcción oficial de TypeScript no se ejecutan. A continuación, el gráfico de declaración de reproductividad 5.4.0 está establecido para determinar el rango de verificación de Validator sin elecciones de observación.
+
+<a id="2026-11-28--observationが指定する環境素材の完全バイト照合"></a>
+## 2026-11-28 — La observación de los activos medioambientales.
+
+Física 5.4.0 `docs/REPRODUCIBILITY.md` En el capítulo 3, 4, 8 y los esquemas correspondientes se han comprobado los Environment, Software y RandomStream. En ambos SDK, el entorno de Observación declaró la composición, los resultados del software, las cifras de descuento y el estado inicial, para que se pudiera combinar completamente con opciones individuales. Se puede utilizar si no hay proceso. Cada ID de activo se conta sólo una vez dentro del límite superior común, y si se combina el rastreamiento de dependencia, los activos ambientales también se añaden al punto de partida. Las evaluaciones humanas que no especifican el medio ambiente devolverán una lista de ID vacío.
+
+Los testes de fuente de TypeScript han sido exitosos. Se han confirmado activos compartidos, seguimiento de dependencias, bajas de activos y ausencia de declaraciones, límite total. La verificación de ejecución de Python y la construcción oficial de TypeScript no se han realizado. A continuación, se organizan los ejemplos de uso en caso de especificar el proceso, cada rango de prueba del entorno de observación a la vez y el rango de aplicación para las API de recuento de informes.
+
+<a id="2026-11-28--process由来の素材の完全バイト照合"></a>
+## 2026-11-28 — La totalidad de los activos procedentes del proceso.
+
+Física 5.4.0 `docs/REPRODUCIBILITY.md` Se ha visto los apartados 3 a 5, 8 y el esquema correspondiente, y se ha implementado la opción de agregar los activos procedentes del proceso a las pruebas de ambos SDK. A excepción de las repeticiones por ID de activo, se verifica la longitud y el SHA-256 en los límites superiores individuales y totales existentes. Cuando se combina la opción de seguimiento de dependencia, los activos añadidos también son el punto de partida. Luego se analizó el punto de inicio y el resultado de la dependencia.
+
+En Node 24.19.0 se han realizado 44 pruebas de fuente de Tipecrist. Se confirmó la falta de bajas, la modificación, el límite total y la combinación de seguimiento de dependencia en los testes objeto. Python y la construcción oficial de TypeScript no se ejecutan. A continuación, considerar el rango independiente de los activos que se refiere directamente desde el entorno de Observación sin Proceso.
+
+<a id="2026-11-28--processと実行環境の局所参照"></a>
+## 2026-11-28 — Ver el proceso y el entorno de ejecución.
+
+Física 5.4.0 `docs/REPRODUCIBILITY.md` 4o, 5o y 8o. `schema/ostf-reproducibility-1.0.schema.json` De acuerdo con esto, ambos SDK examinan los procesos accesibles que Claim y Observation se refieren. Asegúrese de que no hay círculos en el gráfico de dependencia del proceso, y resolver el software y los flujos de desigualdad dentro de un entorno especificado. A continuación, se añadió un proceso para resolver la configuración, los archivos de ejecución, las cifras de desigualdad y el ID de activo de estado inicial en el registro de recursos. Los resultados de la prueba de referencia `provenance` devolver como
+
+En 44 pruebas de fuentes de TypeScript, se han verificado referencias no resueltas en el orden de llegada, la circulación, el software y el sido. La verificación de ejecución de Python y la construcción oficial de TypeScript no se han realizado. El siguiente proyecto es la llamada de recursos procedentes del Proceso y la verificación de API y límites superiores, que se incluyen claramente en la conexión de bit completo por parte de la parte.
+
+<a id="2026-11-28--観測証拠の間接依存素材"></a>
+## 2026-11-28 — Propiedades indirectas de la evidencia de observación.
+
+Física 5.4.0 `docs/REPRODUCIBILITY.md` 3o, 5o y 8o. `schema/ostf-reproducibility-1.0.schema.json` y `Resource.dependencies` A continuación, se añadió la opción de combinar el bit completo de los activos dependientes que llegan directamente de los activos en ambos SDK. Las dependencias compartidas se cuentan una vez por ID y se aplican los límites superiores individuales y totales existentes. La evaluación de la circulación reutilizó el gráfico de los recursos del paquete. Entonces, se devuelve el ID de punto de inicio y el ID de dependencia de cada activo para la auditoría. Las llamadas existentes hacen una conexión directa con las tradicionales.
+
+Los testes de tipo TypeScript y los testes de fuente han sido exitosos. Confirmó la dependencia compartida, los límites de los límites de suministro, la falta de empleo de suministro y declaración, el ciclo y los resultados de la auditoría. En la sección 19 de la lista de datos se ha registrado el número de referencias. Python y la construcción oficial de TypeScript no se ejecutan. A continuación, el artículo 5 de la norma. `Process` y la observación del entorno local.
+
+<a id="2026-11-28--外部手法評価プロトコルの証拠照合"></a>
+## 2026-11-28 — Proyectos externos y pruebas de protocolo de evaluación
+
+Física 5.4.0 `docs/REPRODUCIBILITY.md` 3o, 7o y 8o. `schema/ostf-reproducibility-1.0.schema.json` En ambos casos, la evidencia de los SDK. `methodResourceId` y `protocolResourceId` Se añadió. El activo corresponde a los activos completos dentro del límite de bits existente, manteniendo el informe original y el activo. Para el juicio humano. `human-decision` Recuerda y devuelve la pregunta original. Como siguiente proyecto, se añadió un proceso para confirmar la integridad en el informe a partir de los valores de medición, unidades y valores de la metodología reportada. La verificación de la repetición de la metodología y el valor de medición permanece en el exterior.
+
+En los testes de fuente de TypeScript, se encontró una falta de activo externo, un cambio en el mismo tamaño, una desacuerda de la base de la evaluación, una falta de valores de informe, una desacuerda, una desacuerda y una diferencia de unidades. Python y la construcción oficial de TypeScript no se ejecutan. A continuación, se utilizará el gráfico de dependencia de los recursos en el capítulo 5 para tratar el total de la dependencia que llega directamente del activo como otro ámbito de prueba.
+
+<a id="2026-11-28--pcm誤差の再計算と測定記録の照合"></a>
+## 2026-11-28 — Reparación de los errores de PCM y el registro de medición.
+
+Física 5.4.0 `reference/ostf-5.4.0/docs/REPRODUCIBILITY.md` 6.3 y 6.4 y 8 de la misma versión. `schema/ostf-reproducibility-1.0.schema.json` He visto a la. En ambos SDK, se implementó una API que recuenta el error absoluto máximo y el error RMS de 16 bits PCM WAVE utilizando un decodificador explicado. Verificar la declaración de descuento y bits completos de los activos suministrados y tratar las ventanas conjuntas, conjuntas y individuales. En la siguiente fase, se realizó la combinación de los valores, unidades, cuantía de ramas y número de canales de Measurement. La unidad de comparación es la espesor de normalización, y devuelve separadamente los resultados de la complejidad de los registros de medición y el estado recuestionado.
+
+En el nodo 24.19.0, 44 pruebas de fuente de TypeScript han sido exitosas. Un vector común `sdk/fixtures/pcm-observation-comparison.json` En el error máximo de 0.5, RMS alrededor de 0.3535533905932738, selección de rango, límite superior, datos metadatos no coincidencia se confirmó y la coherencia de rango de medición, inconsistencia y desigualdad también se confirmó en el test objeto. Python Runtime y la edificación oficial de TypeScript no se ejecutan. A continuación, las normas fiestas. `identified-method` y `human-protocol` Compatible con los resultados externos y el contenido de los informes, manteniendo la información que pertenece a la ejecución y la evaluación humana.
+
+<a id="2026-11-28--等価比較の測定記録との照合"></a>
+## 2026-11-28 — Comparar los valores con los registros de medida.
+
+Física 5.4.0 `REPRODUCIBILITY.md` El capítulo 8 y `ostf-reproducibility-1.0.schema.json` y `Measurement` En el caso de las dos SDK, se ha hecho un recuento independiente para comprobar la comparación de tipos, unidades y valores falsos de los registros de medición correspondientes. Incluye la falta, el tipo y la falta de unidad, los candidatos múltiples, la coherencia y la desacuerda en el resultado. De nuevo, la contradicción con el estado de informe no cambia el informe original.
+
+El Node 24.19.0 ha realizado 44 pruebas de fuente. Utilizando los informes de derivados de los ensayos elaborados en el caso fijo 09, los valores de medición coinciden con el recuento, pero el estado de informe confirmaron los casos contradictorios, los números 0, las diferencias de unidades, las diferencias de género comparado y las mediciones repetidas. Python y la edificación oficial de TypeScript no se implementan. En la investigación de la siguiente obra, se confirmó que el procesamiento PCM existente se encarga principalmente del examen de los activos y la información de marco. A continuación, se define las condiciones de entrada y decodificación que pueden redimensionar los errores de PCM en las secciones 6.3 y 6.4 de la norma fija.
+
+<a id="2026-11-28--reproducibilityのバイトjson値比較"></a>
+## 2026-11-28 — Comparación de los valores JSON de Reproducibility
+
+Física 5.4.0 `REPRODUCIBILITY.md` 6.1 y 6.2 y `ostf-reproducibility-1.0.schema.json` En el caso de que los dos actores se encuentren en un SDK. `bytes-equal` y `json-value-equal` Se ha añadido una API para re-calcular. Tratar el rango de bajos, JSON Pointer, ID local y repartir el estado de informes y los resultados de recuento. No hay referencia comparativa. `preserved-result` La comparación de empleo verifica el identificador total del objeto.
+
+El Node 24.19.0 ha realizado 44 pruebas de fuente. Se ha confirmado que el JSON de la etiqueta separada en el caso fijo 09 no es coherente con los bajos y coincide con los valores JSON. La gama y la selección de ID local, la identificación duplicada, los números que pierden la precisión y la falsificación de Unicode también se han verificado. Python y la edificación oficial de TypeScript no se implementan. A continuación, los tipos de comparación, unidades y valores incluidos en el Measurement del informe se combinan con el resultado de la recaudación.
+
+<a id="2026-11-28--observationの対象証拠素材の直接照合"></a>
+## 2026-11-28 — Observación de los objetos y la evidencia del activo.
+
+Física 5.4.0 `REPRODUCIBILITY.md` 3o y 8o. `ostf-reproducibility-1.0.schema.json` y `Subject`、`Observation`、`Resource` En ambos casos, con SDK. `met`／`unmet` El objeto de observación reportada, referencias comparativas, activos obligatorios y pruebas adjuntas se ajustan a la longitud de SHA-256 de un bit completo suministrado. El mismo ID de activo se cuenta una sola vez, y también se verifica el observador y la evidencia del horario y las referencias del entorno. Los resultados de los informes no se recuentan y limitan el alcance de la prueba a una fusión directa de activos.
+
+El Node 24.19.0 ha realizado 44 pruebas de fuente. Los datos derivados específicos de la prueba, elaborados en el caso fijo 09, incluyen la eliminación repetida de los activos, la falta de activos, la modificación de la misma longitud, el límite máximo de los bajos totales,`not-run` Confirmó su rechazo. Python y la edificación oficial de TypeScript no se implementan. A continuación, recualce los criterios de comparación de bajas de un estándar fijo y JSON con el activo objeto completo.
+
+<a id="2026-11-28--implementation-profileの証拠参照照合"></a>
+## 2026-11-28 — Implementation Profile de los datos.
+
+Física 5.4.0 `IMPLEMENTATION_PROFILES.md` El número 9 y `REPRODUCIBILITY.md` Se ha visto el capítulo 8 y se ha combinado el SHA-256 byte de los documentos de prueba que se proporcionan en ambos SDK y se ha añadido una API para resolver la reclamación o observación de Reproducibility 1.0 con un ID de registro. Observation confirma las referencias a Claim en el mismo informe. Los informes externos devuelven el resultado completo del trabajo y no interpretan el contenido.
+
+44 pruebas de fuente en Node 24.19.0 fueron exitosas y los testes de objetos que añadieron cambios de la misma longitud fueron exitosos. En el caso de los números de 07.09 `authored-fixture` y `not-run` Se ha confirmado el rechazo de la retención, la referencia anterior no coincide con la corrección de la ficha. Python y la edificación oficial de TypeScript no se implementan. A continuación, se concretará la coherencia de las pruebas y los objetos que tienen el informe de ejecución, evaluación independiente y decisión humana.
+
+<a id="2026-11-28--implementation-profileの単一offer要求照合"></a>
+## 2026-11-28 — Implementation Profile de una oferta única.
+
+Física 5.4.0 `IMPLEMENTATION_PROFILES.md` De acuerdo con los capítulos 7 a 10, se añadió a ambos SDK un API que corresponde a una oferta que especificó el requisito de módulo, familia, versión y acción y condiciones digitales. Busca los Claims que responden a cada línea de solicitud y combina los límites superiores y los valores de respuesta. Si no se puede determinar el límite, si el límite exigido no es declarado, la oferta de producción específica no se resuelve. El uso de la dependencia y la declaración de conformidad se tratarán por separado.
+
+En Node 24.19.0 se realizaron 43 pruebas de fuente. El caso fijo 07 confirmó la coherencia, el error de versión, las operaciones no declaradas, la violación de los límites superiores, las operaciones únicas para otras ofertas, la dependencia inaccesible y la generación de ofertas no resolvidas. Python y la edificación oficial de TypeScript no se implementan. A continuación, se procederá al tratamiento que coincida con la referencia de pruebas con el trabajo completo del informe presentado por el llamador.
+
+<a id="2026-11-28--implementation-profileのoffer条件"></a>
+## 2026-11-28 — Implementation Profile Condiciones de oferta
+
+Física 5.4.0 `ostf-implementation-profile-1.0.schema.json` y `Limits` y `IMPLEMENTATION_PROFILES.md` A lo largo de los capítulos 7, 8 se aseguró de que ambos SDK se ajustaron a los límites de referencia y los valores de respuesta de la oferta. Devolver el conjunto de los valores mínimos y correspondientes del límite superior de los números y mostrar los elementos vacíos. La dependencia eliminará repetidamente con el ID sólo la parte de la Oferta y los Claims de referencia y mantendrá la disponibilidad en el momento de la declaración.
+
+43 pruebas de fuente en Node 24.19.0 fueron exitosas, confirmando un límite superior más duro, una acumulación de sólo 48 kHz, una incompatibilidad de los canales, una separación con otras ofertas, la eliminación repetida de la dependencia y el rechazo de restricciones ilegales. Python y la edificación oficial de TypeScript no se implementan. Cuando se especifican las condiciones de familia, operación y número requeridas, se procede a un proyecto que cumpla con las condiciones de una oferta única o que coincida.
+
+<a id="2026-11-28--implementation-profile-10の宣言検査"></a>
+## 2026-11-28 — Implementation Profile 1.0 de la declaración
+
+Física 5.4.0 `ostf-implementation-profile-1.0.schema.json` y `IMPLEMENTATION_PROFILES.md` De acuerdo con los versículos 2, 6 y 9, se añadió API de lectura a ambos SDK. Mantener la relación de trabajo completo de la entrada, la operación declarada y el alcance y la dependencia de Claim-Offer. Reproducir el ID local, rechazar las observaciones reportadas que se basan en referencias, la extensión de la familia, la confluencia sin límites y la reivindicación. La obtención de pruebas externas o la confirmación de pruebas no se incluyen en este examen.
+
+Se han realizado 43 pruebas de fuente en Node 24.19.0. Con el trabajo de la 07a. `authored-fixture` La conservación, la falta de referencia, el alcance de la versión, el alcance y la base de la falta de información, así como los resultados de las pruebas de objeto incluidos en los límites también han sido exitosos. Python y la edificación oficial de TypeScript no se implementan. A continuación, coincidir con los límites de la misma oferta y detectar las condiciones que no coinciden.
+
+<a id="2026-11-28--固定07チェックポイントの共通バイト検査"></a>
+## 2026-11-28 — Prueba de trabajo común de 0.7 puntos de verificación fija
+
+Los dos SDK utilizan la misma entrada. `sdk/fixtures/baseline-session-checkpoint.json` Se añadió. El japonés incluye los resultados, los snapshots de preparación y los eventos de recepción en el bit original de UTF-8 y creó un código de producto y una configuración independiente con la longitud inmediata después de la preparación y después de la recepción del evento y SHA-256 . Se añadió el corte, la longitud excesiva, la diferencia de versión, los registros vacíos, la repetición de los registros de recepción y la modificación de los puntuaciones a las pruebas de descarga y actualización de ambos vínculos.
+
+42 pruebas de fuente en Node 24.19.0 fueron exitosas y los testes de objetos después de la adición de caso de modificación de puntuación fueron exitosos. Se ha confirmado el cumplimiento completo de los requisitos de trabajo con las expectativas comunes y no se ha confirmado ninguna inscripción adicional de cada caso de daño. Python y la edificación oficial de TypeScript no se implementan, y los resultados de ejecución entre las lenguas no se confirman.
+
+Verificamos los criterios del siguiente proyecto. Física 5.4.0 `IMPLEMENTATION_PROFILES.md` Los apartados 6 a 9 se refieren a la familia, la versión, la operación, el alcance, la dependencia y la evidencia individualmente. Por el contrario,`sdk/SCOPE.json` Es un registro de desarrollo independiente y no tiene un identificador de perfil oficial. La siguiente está estable. `ostf-implementation-profile-1.0.schema.json` Comenzar con la lectura segura de la declaración.
+
+<a id="2026-11-28--固定07履歴の条件付き保存"></a>
+## 2026-11-28 — 0.7 Conserva con condiciones de historia fija
+
+Conforme a las reglas de modificación de estado de 5.4.0 fijo y de transferencia de prueba, ambos SDK están disponibles `EfficientCheckpointStorage` Se ha añadido un API de historias que se utilizan. Salva los resultados, las snapshots de preparación y los eventos de recepción en el trabajo anterior y verifica de nuevo cuando se lee. El concurso conservará y devolverá el historial almacenado y no se escribe la reenviada del mismo valor. En caso de pérdida de la respuesta, se verifica con la ficha de trabajo completa existente.
+
+El Node 24.19.0 ha realizado 41 pruebas de fuente. Concurso con SQLite, recibiendo reenviado, la respuesta de la pérdida de respuestas y la retención de los bites después de reiniciar. Python y la edificación oficial de TypeScript no se implementan. A continuación, combinar el formato de almacenamiento de ambos idiomas con datos de prueba comunes y verificar la negativa de un marco ilícito y una contabilidad.
+
+<a id="2026-11-28--固定07の状態履歴検証"></a>
+## 2026-11-28 — Verificación de la historia del estado de 0.7
+
+Física 5.4.0 `ostf-distributed-session-0.7.schema.json` y las reglas heredadas de «Event and authority» fundamentan una API de ambos SDK que verifica el historial de estado desde una instantánea preparada sin posición. Reutiliza las comprobaciones de autenticación, Score fijado, eventos y reintentos. Calcula las revisiones, Visit, dominios de reloj y asignaciones de Track en orden de aceptación. Limita la cantidad de entradas, los bytes totales y el recorrido de Visit, y conserva los bytes de cada evento en su primera aceptación.
+
+El Node 24.19.0 ha realizado 41 pruebas de fuente. Se confirmó el inicio, la descompensación, el cambio de Visit, la reenviada después de la interrupción y el rechazo de eventos de nuevo estado después de diferentes dominios de relojes. Python y la edificación oficial de TypeScript no se implementan. Para la sostenibilidad, se ha publicado en el transitorio un proyecto de conservación que utiliza la comparación de las versiones de almacenamiento existentes y la actualización de una vez.
+
+<a id="2026-11-28--固定07の受理済みイベント再送"></a>
+## 2026-11-28 — Reenvío de eventos 0.7 aceptados.
+
+De acuerdo con las reglas de la herencia de 5.4.0 fijo "Event and authority" y de la entrega de eventos aceptados, se añadió el argumento que transmite el original del registro de host a los controles de recepción de ambos SDK. La edición, la sesión y el puntuación se unen y reciben la modificación y verifican el valor JSON del mismo ID y luego se reenvian. El reenvio mantiene la actual modificación y devolve el trabajo completo de ambas entradas. Con el mismo ID, los valores son diferentes. `SDK.IDEMPOTENCY_CONFLICT`Una antigua modificación sin registro. `SDK.STALE_ARTIFACT` Serán los.
+
+41 pruebas de fuente en Node 24.19.0 han sido exitosas y han confirmado eventos antiguos que no transmiten los valores equivalentes, fracasos de autenticación, conflictos de contenido y registros. Python y la edificación oficial de TypeScript no se implementan. A continuación, se añade un cálculo de transferencia de recibos 0.7 fija y se verifica el estado de autorización, visita, reloj y porcentaje en varios eventos.
+
+<a id="2026-11-28--固定07の状態イベント内容検査"></a>
+## 2026-11-28 — Revisión del contenido de los acontecimientos en el estado fijo 0.7
+
+Física 5.4.0 `ostf-distributed-session-0.7.schema.json` y `sessionStateChangedPayload` y `position`Se trata de un evento y una autoridad. En el examen de recepción de ambos SDK, los participantes de la subida y Track, ubicación limitada en Visit, incertidumbre del reloj y ritmo efectivo se han identificado para que los tipos de inicio, cambio de Visit, subida y parada sean devueltos. También se ha corregido el error en la configuración condicional de Python que se introdujo en el proyecto anterior.
+
+En el nodo 24.19.0, 41 pruebas de fuente fueron exitosas. Desconocido Track, la fuente de Visit Tick no está integrada, los resultados y los ritmos diferentes, los días de calendario no existen rechazado. Python y la edificación oficial de TypeScript no se implementan. A continuación, implementar el historial que coincide con el ID de evento aceptado y los valores JSON completos después de la autenticación y la verificación del pin de puntuación.
+
+<a id="2026-11-28--固定07の状態イベント受信照合"></a>
+## 2026-11-28 — Concepción de eventos de 0.7 estado fijo
+
+Física 5.4.0 `ostf-distributed-session-0.7.schema.json` En base a la herencia "Event and authority", se añadió un API que combina el marco externo de los eventos de estado de 0.7 en ambos SDKs. Las autorizaciones creadas de snapshots, editores certificados, registros de participantes, puntuación completa de puntuación, plan limitado, el anfitrión actual de la modificación y mantener las 3 entradas originales. Se añade un ejemplo de sucesos que se reincorporan en la parte receptora.
+
+El Node 24.19.0 ha realizado 41 pruebas de fuente. En caso de inconsistencia de autorización, la modificación antigua, solo el final de puntuación cambió, el falso editor se negó. Python y la edificación oficial de TypeScript no se implementan. A continuación, se realizará un contrato de verificación de los pagos del evento de estado y la historia del reciente para tratar el reenvio de los ID recibidos.
+
+<a id="2026-11-28--distributed-07再発行のスキーマ検査経路"></a>
+## 2026-11-28 — Distributed 0.7 Recuperación de esquemas de ruta de prueba
+
+`tools/check_native_draft_schemas.mjs` A continuación, se añadió un SHA-256 de esquema 0.7 fijo y se descargaron con la tabla, y se añadió un caso para examinar los snapshots de preparación que salieron de SDK y el inicio, cambio de visado, cambio de cuota y parada. El esquema sólo utiliza la versión fija en otra instancia AJV. Los test de ambos SDK añadieron evidencia de repetición y no uso, incertidumbre del reloj no limitado y rechazo de Tick innecesario para los eventos ubicados.
+
+El Node 24.19.0 fue un éxito de prueba de fuente y confirmó la estructura del guión de prueba de esquema. Los módulos de AJV 2020, Python y TypeScript compiladores no están disponibles en este entorno, y la verificación de salida 0.7 de AJV estándar, Python es ejecutado y la construcción oficial no se realiza. A continuación, los permisos necesarios para la recepción y reexamen de eventos fiables 0.7 que se extienden, el pin de puntuación y las reglas de los eventos repetidos.
+
+<a id="2026-11-28--distributed-sessionライフサイクルの07再発行"></a>
+## 2026-11-28 — Distributed Session 0.7 ciclo de vida de la redistribución
+
+Física 5.4.0 `ostf-distributed-session-0.7.schema.json` y `event`、`position`、`sessionStateChangedPayload` A la vez, ambos SDK han añadido un API que extiende el ciclo de vida de prueba como una nueva sesión 0.7. Compatible con los editores certificados, los registros, el historial de pruebas y el puntuación de proyección 5.4. Los cambios de inicio y visado requieren un reloj inseguro de la parte del usuario, y para la asignación y suspensión se requiere un Tick de actuación de la parte del usuario. El stopTick se extiende como un contexto de observación y la reenviada se acumula en un evento aceptado. Devolver los resultados de la entrada y el resultado de la reedición.
+
+41 pruebas de fuente en Node 24.19.0 fueron exitosas y los testes de objetos, que añadieron una acción especial para la interrupción, también fueron exitosos. Se confirmó la conversión de UTC, la desacreditación y el cambio de Visit, la suspensión y el rechazo por falta de evidencia. Python se ejecuta, la prueba de salida 0.7 estándar por AJV, la construcción oficial de TypeScript no se ejecuta. A continuación, verifique los snapshots re-publicados y todos los tipos de eventos con un esquema 0.7 fijo.
+
+<a id="2026-11-28--再生中の割当解除とイベントスキーマ"></a>
+## 2026-11-28 — Descargar y desactivar los eventos.
+
+Física 5.4.0 `ostf-distributed-session-0.7.schema.json` y `sessionStateChangedPayload` Se trata de cuatro tipos de pruebas. `native-session-event.draft-1.schema.json` Además, se añadió a los objetos de la producción de esquemas y pruebas estructurales. En ambos testes de SDK, después de la disolución de los dividendos durante la reproducción y la reinserción del mismo bits, Visit creó un historial de transición hacia adelante.
+
+En el nodo 24.19.0, la prueba de fuente del objeto fue exitosa. El reenvio no consumió la modificación y confirmó que se mantuvieron los ancares del reloj antes de la entrega. La herramienta de generación ha emitido 18 esquemas y se ha convertido en referencia. El test de estructura en AJV, Python ejecutado y la construcción oficial de TypeScript no se ejecutó. A continuación, comparar las reglas de aceptación de eventos de 0.7 fija y el método de combinación de los eventos de prueba y definir la gama de registros que pueden ser explicitamente convertidos.
+
+<a id="2026-11-28--distributed-sessionのtrack割当変更"></a>
+## 2026-11-28 — Cambios en la Sesión Distribuida
+
+Física 5.4.0 `ostf-distributed-session-0.7.schema.json` y `sessionStateChangedPayload` Con base en "Event and Authority" heredado, se añadió un registro de participantes a los esquemas de SDK y snapshots experimentales. El autorizado ha emitido. `assignmentChanged` Substituir la lista de seguimiento de los participantes en el registro fijo durante la preparación o reproducción. Mantener el Visit y el reloj y rechazar la operación de reemplazar el registro inicial con una proyección de 5.4 de los snapshots preparados.
+
+41 pruebas de fuente en Node 24.19.0 fueron exitosas y los testes de objetos que confirmaron la coherencia de los registros en el momento de la proyección fueron exitosos. La actualización de la distribución en el estado de preparación, los participantes desconocidos, el rastreamiento, la distribución de la ubicación y el rechazo de la desacuerda de los emisores se confirmaron. Python y la edificación oficial de TypeScript no se implementan. A continuación, la disolución de las participaciones en la reproducción y la modificación de los eventos posteriores se incorporarán en un ciclo de vida de prueba continuado.
+
+<a id="2026-11-28--distributed-sessionの前方visit切替"></a>
+## 2026-11-28 — Vistas de la sesión distribuida.
+
+Física 5.4.0 `ostf-distributed-session-0.7.schema.json` y `sessionStateChangedPayload` Y heredó. `COMPLETE_MANUAL.md` En base a "Event and authority", ambos SDK se han extendido la transición de pruebas limitada al vizito vecino a cualquier vizito delante. Se ajusta la orden del plan limitado establecido y el ancar de inicio de la llegada. Reverse, cambiar a la misma Visita, rechazar los objetos no declarados. Actualizó la descripción de SDK y draft.
+
+En el test de objeto de Node 24.19.0, la fuente confirmó el desplazamiento de la visita 1 → 3 que vuelve a la fuente, la actualización de la visita acumulada y la modificación, la retrocesión y la negativa de la visita no declarada. Python y la construcción oficial de TypeScript no se ejecutan. La siguiente versión está estable. `assignmentChanged` En el caso de los participantes de la prueba, examinar las diferencias entre los registros de los participantes y especificar los contratos de autoridad y reparto.
+
+<a id="2026-11-28--distributed-sessionのイベント再送"></a>
+## 2026-11-28 — Reproducción de la sesión distribuida.
+
+Física 5.4.0 `SPECIFICATION.md` 2o y 10o,`schema/ostf-distributed-session-0.7.schema.json`、`COMPLETE_MANUAL.md` Se trata de un “evento y autoridad”. En el ciclo de vida de prueba de ambos SDK, se modificó para tratar como aceptado incluso después de la interrupción de la entrega completa de bajas de los eventos recibidos. El reenvio no actualiza la versión de estado o el evento inmediatamente anterior y si los bajos son diferentes con el mismo ID. `SDK.IDEMPOTENCY_CONFLICT`Si se utiliza el nuevo ID en el estado antiguo `SDK.STALE_ARTIFACT` devolverlo . La cantidad y el tamaño de los recibos se aplican también a la entrega.
+
+En el nodo 24.19.0 se realizó un test de un objeto. Reinserción antes de la interrupción, la orden y los bajos del evento anterior, el mismo ID que solo cambió el vacío, confirmó un nuevo evento antiguo. Python y la edificación oficial de TypeScript no se implementan. A continuación, se combina la migración de visitas vecina de la prueba y el esquí frontal de la versión fija.
+
+<a id="2026-11-27--special-tracksの移行事前診断"></a>
+## 2026-11-27 — Prediagnóstico de la transición de Special Tracks
+
+Física 5.4.0 `COMPLETE_MANUAL.md`El análisis basado en los apartados 2 a 5 de Special Tracks Profile 1.0.0 se conectó con la previsión de transición de ambos SDK. El único core devuelve un diagnóstico especial, la OSTFP. `plan-migration` y `migrate-draft` Identificador de entrada, pasaporte de puntuación,`/specialTracks`Los diagnósticos incluidos en el JSON. Mantener el ZIP de entrada y no crear ZIP de salida si no se puede mover.
+
+En el nodo 24.19.0, 41 pruebas de fuente fueron exitosas y se confirmó el código final del CLI 1, la diagnóstica, la retención de las entradas y la ausencia de la salida. Python y la construcción oficial de TypeScript no se ejecutan. A continuación, verifique los límites de la transferencia y el ciclo de vida de prueba de la Sesión Distribuida 0.7 con la luz de las reglas y las normas fixas.
+
+<a id="2026-11-27--special-tracksの試作移行と54逆投影"></a>
+## 2026-11-27 — Traslado de prueba de Special Tracks y proyección inversa 5.4
+
+Se aplicó a las transacciones de prueba Core y OSTFP únicas de ambos SDK y la proyección inversa, los Tracks Especiales de referencia y el control de conflicto de ID. Física 5.4.0 `COMPLETE_MANUAL.md`Los apartados 2 a 5 de "Special Tracks Profile 1.0.0" se basan en las condiciones de mantenimiento de los trayectos de transición de prueba. En el caso de TypeScript, se ha comprobado que el 5.4→Test→5.4Score coincide con un bit completo y que el OSTFP original del historial también será restaurado con un bit completo. El conflicto con el ID de otro título fue rechazado por los dos en el momento de la transición y en el momento de la proyección inversa.
+
+Se han realizado 41 pruebas de fuente en Node 24.19.0. Los test de equivalencia de Python se describen y no se ejecuta la construcción oficial de TypeScript. A continuación, en la previsión de Converter se muestra esta razón de rechazo, para que el usuario pueda identificar el punto de solución antes de entrar en vigor.
+
+<a id="2026-11-27--任意core機能のid宣言と局所id"></a>
+## 2026-11-27 — Declaración de identidad de la función arbitraria Core y ID local
+
+Establecimiento `schema/ostf-5.4.0.schema.json` y `COMPLETE_MANUAL.md` En el caso de los capítulos 11, 73 y 78 de la Coré heredada, se añadió la Biblioteca de Frases, la Presentación, las opciones de clips, el proceso de generación y la escala de la canción a la prueba de enfrentamiento especial de las dos pistas SDK. Los mensajes de contacto incluyen el JSON Pointer en la sección de declaración. Las notas, los ID de documento opacos y los ID de referencia en el Phrase Template no se tratan como conflictos.
+
+En el nodo 24.19.0 se realizó un test de un objeto. Confirmó el consentimiento del mismo nombre de Template, Role Definition, Candidate, Local Notes, Document ID y Referencias. Python y la edificación oficial de TypeScript no se implementan. A continuación, examinar si se pueden mantener las tracciones y voces especiales en la ruta de 5.4→6.0 prueba→5.4 y verificar las referencias de Core que se ha leído de nuevo.
+
+<a id="2026-11-27--段階別validatorのspecial-tracks検査"></a>
+## 2026-11-27 — Evaluación de los pasos de Validator.
+
+Tanto los SDK están en fase de OSTFP Validator y CLI de un solo core. `special-tracks` Se añadió. En el grupo Take se verifica y, al pasar, se dirige a Interchange. Establecimiento `schema/ostf-5.4.0.schema.json` Descargar la declaración y agregar los temas de la canción, créditos, cambios de armonía, curvas de voz, phoneme, registros de historia, etc. a los objetos de conflicto de identidad. La versión fija. `COMPLETE_MANUAL.md`“Special Tracks Profile 1.0.0” Sección 2 y heredado por Core “11. Global Core ID Uniqueness.
+
+En los testes de objetos de TypeScript, se confirmó el paso normal de la OSTFP y la diagnóstico gradual por conflicto con el título de la canción y la retención completa de los bajos de ZIP de entrada. Python y la edificación oficial de TypeScript no se implementan. A continuación, se establecen las reglas para distinguir las declaraciones en la Biblioteca de Frase, Presentación y Clip Choices, entre el ID local y las referencias.
+
+<a id="2026-11-27--special-tracksの所有関係とostfp往復"></a>
+## 2026-11-27 — La propiedad de Special Tracks y los viajes de OSTFP
+
+Física 5.4.0 `COMPLETE_MANUAL.md`“Special Tracks Profile 1.0.0” Secciones 2, 4 y heredado por Core “11. En base a Global Core ID Uniqueness, el procesamiento de referencia de Voice, Alignment y VocalPerformance se comparte con el test Core existente en ambos SDKs. El ID de Special Tracks se alinea con las declaraciones core como Notes, Clips, Directions, Voice y Visit. Los identificadores o objetos de referencia en los extensiones o en otros perfiles no se añaden a este objeto de referencia.
+
+En Node 24.19.0, 41 pruebas de fuente fueron exitosas y los testes de objetos después de la adición de los casos de viaje de OSTFP fueron exitosos. Confianza con Note ID, notas de VocalPerformance desconocidas, OSTFP confirmó el bit completo de los resultados después del viaje. Python y la edificación oficial de TypeScript no se implementan. Luego se conecta a Validator de paso y desciende la declaración de ID de Core desde el esquema fijo para complementar la declaración no correspondiente.
+
+<a id="2026-11-27--special-tracks参照検査"></a>
+## 2026-11-27 — Especial Tracks Exámenes de referencia
+
+Desde el registro de 19 familias, se inició el experimento especial Tracks, que no había sido registrado. Física 5.4.0 `COMPLETE_MANUAL.md`“Special Tracks Profile 1.0.0” de los apartados 3 a 5 y `schema/ostf-special-tracks-1.0.schema.json` Basado en ambos SDK, se añadió un API para examinar los documentos lyrics y el filtro vocal, la declaración vocal y las referencias a vocal de Chorus. Mantener el original core.
+
+En el nodo 24.19.0 se realizó un test de un objeto. La referencia anterior confirmó que el rechazo de la voz que pertenece a los diferentes documentos de lyrics, no puede ser un miembro de la declaración de lyrics. Python y la construcción oficial no se han realizado. A continuación, examinar el conflicto de identidad y la propiedad de VocalPerformance con todo el Core y seguir adelante para confirmar el viaje del paquete.
+
+<a id="2026-11-27--生成候補の採用前依存検査"></a>
+## 2026-11-27 — Examen de dependencia antes de la contratación del candidato.
+
+Aseguró que las API de empleo, tanto los candidatos de generación ordinarios como los candidatos de reemplazo Render, llegaron a una verificación de resultados común antes de la conservación. A los candidatos que quedan cualquier activo externo, se le otorga el identificador Contexto correcto. `SDK.UNRESOLVED_RESOURCE` Volvió y añadió a la prueba de ambos SDK que la versión del punto de verificación SQLite, el bit completo del proyecto y la receta de empleo eran los mismos. La base de la especificación es fija 5.4.0 `COMPLETE_MANUAL.md`"3.2 History-free context snapshot" y las condiciones de dependencia de la transferencia de prueba.
+
+En el nodo 24.19.0 se realizó un test de un objeto. Python y la construcción oficial de TypeScript no se ejecutan. A continuación, revisaremos la verificación, los documentos y las implementaciones que no están suficientes para la preparación pública sobre la herencia de los estándares y la respuesta de prueba de 19 familias.
+
+<a id="2026-11-27--試作context証拠と生成利用時の依存検査"></a>
+## 2026-11-27 — Test de evidencia de contexto y dependencia en el uso de la producción.
+
+Física 5.4.0 `COMPLETE_MANUAL.md`Se cotejó «3.2 History-free context snapshot» con el borrador de migración 6.0. Ambos SDK conservan la identidad byte por byte de la evidencia de Context del prototipo. Al usarlo como base de una solicitud o como resultado, rechazan recursos externos, declaraciones sin vincular, usos de recursos sin resolver y documentos obligatorios opacos. En el ZIP derivado con un recurso externo opcional se verificó la evidencia. Al crear la solicitud o el resultado se obtuvo `SDK.UNRESOLVED_RESOURCE` Se añadió la prueba a ambos idiomas.
+
+Se han realizado 40 pruebas de fuente en Node 24.19.0. Después de la revisión del caso, se realizó un ensayo de éxito. Python y la edificación oficial de TypeScript no se implementan. A continuación, se confirmará el alcance en que se aplicará el examen de dependencia en la entrada de contratación del candidato de prueba y se reflejará en el registro de conformidad para el candidato.
+
+<a id="2026-11-27--generation-exchangeと試作移行の閉包確認"></a>
+## 2026-11-27 — Generation Exchange y la transferencia de pruebas.
+
+De los ejemplos fiables 10 y 11, se crearon ejemplos de derivados que añadieron una declaración de factores no vinculados que no se utilizan en el gráfico a la DSP de los adhesivos en ambos idiomas. Los niños, los padres y los submit recuestionaron la longitud de los diagramas y añadieron pruebas para asegurarse de que todas las referencias de gráficos existentes se pueden resolver. Física 5.4.0 `COMPLETE_MANUAL.md`Un análisis común basado en "3.2 History-free context snapshot" que permite la creación de un contenido de submit en Tipescript y un contenido de prueba 6.0. `SDK.UNRESOLVED_RESOURCE` Lo devuelve.
+
+Se han realizado 40 pruebas de fuente en Node 24.19.0. Después de la transferencia, un test fue exitoso. Python y la edificación oficial de TypeScript no se implementan. A continuación, la extensión que se demuestra por la evidencia de contexto externo de la prueba 6.0 que se crea directamente coincide con las condiciones que se aplican a los snapshots 5.4 cerrados del transitorio.
+
+<a id="2026-11-27--組み込み生成スナップショットの閉包"></a>
+## 2026-11-27 — Envasado para producir snapshots.
+
+Se crearon ejemplos derivados que añadieron una descripción de activos externos a la insertadora de 10 casos fiables Manifest en ambos idiomas. Actualizando la longitud de hash ZIP de Manifest y Generation externo y manteniendo el activo musical tradicional, el Validator de etapa de Tipescritus `SDK.UNRESOLVED_RESOURCE` Devuelvo la entrada y aseguré que quedara. Física 5.4.0 `COMPLETE_MANUAL.md`De acuerdo con la "3.2 History-free context snapshot", las rutas de lectura compartidas por Generation Exchange y Validator de ambos SDK requieren un vínculo interno para los activos declarados sin referencia.
+
+En Node 24.19.0 se han realizado 39 pruebas de fuente. Python y la edificación oficial de TypeScript no se implementan. A continuación, se verifica directamente la rechazo de la ruta de intercambio en el caso de derivados que tienen un activo declarado sin referencia y se confirma la respuesta con el examen de cierre de la transición de prueba 6.0.
+
+<a id="2026-11-27--生成コンテキスト照合と親の任意外部素材"></a>
+## 2026-11-27 — Producción de un activo de contextos y de los padres.
+
+La etiqueta de activos externos de Manifest 1.4 no contiene información sobre los documentos de propiedad. En ambos casos, el SDK no se ha resuelto. `onMissing: "warn"` Se ha dejado en los resultados de la prueba y se ha modificado para verificar los activos necesarios desde el vínculo interno de los propietarios de música. El rechazo de los snapshots con activos externos se mantiene. La base está estable. `schema/ostf-package-manifest-1.4.schema.json` y `#/$defs/externalAsset`、`GENERATION_INTEGRATION.md` El quinto y `COMPLETE_MANUAL.md` 3.2 Historia-free context snapshot.
+
+Se confirmó en TipoScript el rechazo de la fusión en caso de que los padres añadieran cualquier descriptor externo en el caso de Figura 10 y excepto el vínculo interno del factor DSP. En Node 24.19.0 se han realizado 39 pruebas de fuente. El test de Python está descrito y no se ejecuta la construcción oficial de TypeScript. A continuación, el caso derivado que pone la descrición externa en el lado de la snapshot, examinando de vuelta los requisitos de la dependencia cerrada.
+
+<a id="2026-11-27--生成コンテキストのdsp素材差分"></a>
+## 2026-11-27 — Diferencia de activos DSP en el contexto de producción
+
+Desde el ejemplo de fija 5.4.0 10, un factor FIR de los padres cambió y se agregó a los dos testes de SDK, los ejemplos derivados que actualizaron conjuntamente los recursos DSP, los activos de Manifest y SHA-256 de los documentos DSP. Los resultados son Score, Production, Expression y Snapshots. Los padres y los snapshots tienen el mismo ID de la fuente en diferentes ramas de bajas, así como la validación de las fases. `SDK.STALE_ARTIFACT` Lo devuelve. La base es `docs/GENERATION_INTEGRATION.md` El capítulo 5.
+
+En Node 24.19.0 se han realizado 39 pruebas de fuente de TypeScript. Python y la edificación oficial de TypeScript no se implementan. A continuación, se comparan las reglas de excepción de la historia de la misma sección si los activos no resolvidos pertenecen únicamente a la historia de los padres y los casos de dependencia musical de acuerdo con el esquema de Manifest fijo.
+
+<a id="2026-11-27--固定版ostfpの生成コンテキスト照合"></a>
+## 2026-11-27 — Contexto de la versión fija de OSTFP
+
+Física 5.4.0 `docs/GENERATION_INTEGRATION.md` El quinto y `schema/ostf-generative-music-1.1.schema.json` Basado en ambos SDK, se añadió la generación-context a Validator de paso. Compartir API dedicado existente con procesamiento de conexión y utilizar el mismo proyecto familiar después de la estructura y las pruebas de referencia. En caso de fracaso, devolver el paso de documento, JSON Pointer, código de diagnóstico SDK y mantener el bit completo de ZIP de entrada. No hay cambios en los requisitos de la norma heredada.
+
+En el Node 24.19.0, la CLI fuente pasó sin diagnóstico el caso fijo 03.04.05.09/10/12. Los 10 y 12 llegaron a la generación-context. Se añadió a los test de ambos idiomas un ejemplo de origen que cambió sólo la expresión de los padres desde el ejemplo fijo 10. Se han realizado 39 pruebas de fuente de TypeScript y se han producido ejemplos `SDK.STALE_ARTIFACT` Asegúrese de mantener el ingreso. También se ha registrado el registro de 19 familias. La implementación de Python y la construcción oficial de TypeScript no se han realizado. A continuación, se utilizará el caso de derivados que solo hayan cambiado los activos dependientes de DSP para comprobar si cada enlace está en vigor.
+
+<a id="2026-11-27--試作履歴スナップショットの復元"></a>
+## 2026-11-27 — Recuperación de la historia de pruebas de snapshots
+
+Seleccionó el OSTFP de prueba con ID de historial en ambos SDK y agregó API que reembolsaba los límites de ZIP individuales y los identificadores para devolver el bit completo original. El re-snapshot del convertidor escribe los resultados en el procedimiento de salida exclusivo existente. Es una operación que especifica el historial de la versión de prueba, y los transitores de la versión fija son tratados con restore-source.
+
+Después de la introducción offline del paquete npm utilizando el transpilo experimental de Node 24.19.0, se confirmó la recuperación de historias, ID no existente, rechazo de salida existente y rastreamiento de historias de Render rotas. Python y la construcción oficial no se han verificado. A continuación, se preparan para el lanzamiento de las familias de los estándares y se enfrentan a la falta de conformidad de alta prioridad.
+
+<a id="2026-11-27--render来歴の段階追跡cli"></a>
+## 2026-11-27 — Render Tracking Fase de la historia CLI
+
+A los convertidores de ambos SDK se añadió el trace-render DRAFT.ostfp RENDER_ID [--max-hops N]. En los análisis de historias existentes, se evalúa la edición y la transición de los puntuaciones y se limita el número de parágrafos de ZIP de historias, el archivo acumulado y el extendido acumulado. Se llega a la versión fija, no está conectado con el historial, se divide en el estado de la conexión hasta el medio del camino y se devuelve la fase y el diagnóstico de la conexión con JSON.
+
+Se han realizado 38 pruebas de fuente de TypeScript. En el caso fijo 05 se confirmó la historia de tres fases, el resultado en el camino por un punto superior, no conectado, rechazo del argumento negativo, mantenimiento de los bajos de entrada. No hay tiempo de Python. Python y la construcción oficial no se han verificado. A continuación, verifique la recuperación completa de los pasillos instalados y el historial de prueba.
+
+<a id="2026-11-27--不正render来歴の配布cli検証"></a>
+## 2026-11-27 — Revisión de datos de Render Fake Distribution CLI
+
+De los ejemplos de reemplazo de prueba existentes, el digesto de Production está en vigor pero Render no existe, y se ha añadido a la verificación de los CLI instalados. Si el CLI de ambos SDK no puede comenzar la conexión con la versión de paquete, por ejemplo, los invalidos y los SDK devuelven el diagnóstico en JSON. En este caso, el pasaporte y el punter serán null.
+
+Introducido en local el paquete npm con la transferencia experimental de Node 24.19.0, sin ID de historias falsificadas, registro de transición, diferencia de versión del paquete y mantenimiento de entrada. Python y los edificios oficiales de TypeScript no están verificados. A continuación, añade un CLI de lectura de la historia de Render con varios historias.
+
+<a id="2026-11-27--移行済みrenderのcli照合"></a>
+## 2026-11-27 — El CLI de Render trasladado.
+
+Se añadió la verify-render-migrations DRAFT.ostfp a los convertidores de ambos SDK. El registro de Render derivado de la transición se combina con el Validator existente y devolve el ID original, el ZIP histórico y el identificador de la salida almacenada de Render verificable y la diagnóstica en JSON. Si no hay registros identificables, el absent se devolverá. No se producen archivos de salida ni re-rendering.
+
+Se han realizado 38 pruebas de fuente de TypeScript. Render de reedición de casos derivados de caso fijo 05 se conformó con los resultados de SDK y los resultados de CLI, la entrada ZIP de mantenimiento de bit completo, sin registro de transición se confirmó absent. No hay tiempo de Python. Los exámenes de Python, la construcción formal y la historia anormal del CLI no se han verificado. A continuación, se ampliará el diagnóstico de historias ilegales y la verificación de los distribuidores.
+
+<a id="2026-11-27--converterのaudio-render再発行オプション"></a>
+## 2026-11-27 — Opción de reedición de Audio Render de Converter
+
+A los plan-migration y migrate-draft de ambos SDK se añadió --reissue-audio-renders. Incluye valores de selección en JSON de plan y salida. Se admite por escrito la combinación con archive-reproducibility y se niega a la repetición de la misma opción. Utilizando la valoración negativa de las transferencias de prueba existentes, al tiempo de la reedición se mantiene el bito de la salida almacenada y el ZIP original.
+
+Se han realizado 38 pruebas de fuente en TypeScript. En el caso de audio modelo derivado, creado en base al caso fijo 05, se confirmó la rechazo estándar, la redistribución explícita, la coherencia total de la salida de SDK y CLI, y la rechazo de la repetición. No hay tiempo de Python. Python y la construcción oficial no se han verificado. A continuación, añade un recorrido para leer y verificar la historia del Render trasladado en CLI.
+
+<a id="2026-11-27--converter-cliでの計画確認と試作移行"></a>
+## 2026-11-27 — Converter CLI confirma el plan y la transición de prueba
+
+En ambos SDKs, se añadió el plan-migration y el migra-draft a los convertidores. JSON incluye el identificador de la fuente de transición, la versión objeto, la posibilidad de transición y el diagnóstico. Si se necesita la redistribución de las pruebas en la ruta estándar, no se puede extraer y sólo los documentos de Reproducibilidad explicados pueden ser registros en --archive-reproducibility. En el momento de la creación, se utilizan los procesamientos exclusivos existentes.
+
+Se ha realizado el rechazo estándar del caso fijo 09, la planificación y la transición con una historial explícita, y la restauración completa de los bajos del ZIP anterior en el CLI de Node. Después de la introducción offline del paquete npm con transpilar experimental, se confirmó la transición, el rechazo y la recuperación. Los edificios oficiales de TypeScript y Python no se han verificado. A continuación, verás el CLI y los ejemplos fiables que pueden revelar la redistribución de Audio Render.
+
+<a id="2026-11-27--converter-cliでの移行元復元"></a>
+## 2026-11-27 — Recuperación de conversiones en Converter CLI
+
+En ambos SDKs se añadió el restore-source DRAFT.ostfp OUTPUT a ostf-convert. Aplicar un límite de ZIP estándar independiente a la historia y extraer el ZIP original probado. Utilice el mismo procesamiento de salida exclusivo con el convertidor existente para incluir el ID de historia y el identificador de ZIP original en los informes de éxito.
+
+Introducir en línea el paquete npm local con la transferencia experimental de Node 24.19.0 y comprobar el Validator instalado, la extracción original, la recuperación de bites completos del ZIP de la transmisión, y la rechazo de la salida existente. La confirmación oficial de los edificios de TypeScript, Python Runtime y Wheel no se ha realizado. A continuación, se añade la ruta CLI para crear un ZIP de prueba de la confirmación del plan de transición.
+
+<a id="2026-11-27--共有素材の保持と移行元zipの復元"></a>
+## 2026-11-27 — Conservación de activos compartidos y recuperación del ZIP de la transición
+
+Ambos SDK identificaron 1.4.0 OSTFP originales de la migración.sourceHistoryId de la OSTFP de prueba y añadieron una API que devuelve los bajos completos sobre un otro ZIP superior y un subconjunto de identificación. En el caso fijo 09 se confirmó que los recursos de Reproducibility y Score se vincularon a un mismo activo, y que sólo los activos de Score pueden ser resueltos en la colección actual después de la historialización. Los activos dedicados permanecen en el ZIP.
+
+Se han realizado 38 pruebas de fuente de TypeScript. Se ha confirmado la coherencia de los bajos de recuperación de los casos fiables y derivados y el límite superior del ZIP interno. No hay tiempo de Python. Python y la construcción oficial no se han verificado. A continuación, conectar el conversor CLI y la recuperación ZIP original para la verificación de los distribuidores.
+
+<a id="2026-11-27--reproducibility履歴と新規対象の分離"></a>
+## 2026-11-27 — Reproducibilidad y la separación de nuevos objetos.
+
+De acuerdo con las reglas de REPRODUCIBILITY.md de 5.4.0 y el historial de prueba, se añadió una opción de transición para mantener el documento de Reproducibility especificado en ambos SDK al ZIP anterior. Elimina los activos vinculados que no se comparten con los documentos antiguos, la vinculación y otros documentos de la colección actual de la versión de prueba. Las pruebas externas de los nuevos objetos tienen un nuevo ID y un desconocido, sin reescritar las observaciones antiguas. El rechazo previo de transición continúa.
+
+Se han realizado 38 pruebas de fuente de TypeScript. En el caso fijo 09 se confirmó la evidencia de nuevas pruebas, los identificadores de los documentos antiguos, el bit completo del ZIP antiguo y la historialización de los activos dedicados. No hay tiempo de Python. Python y la construcción oficial no se han verificado. A continuación, verifica el mantenimiento de los activos compartidos y establece una ruta para retirar claramente el ZIP original.
+
+<a id="2026-11-27--expression履歴不一致と後続候補の検証"></a>
+## 2026-11-27 — Expresiones de historias incompatibles y verificación de los candidatos posteriores
+
+Se añadieron 12 pruebas derivadas de ambos casos fijos de SDK. Los informes de expresión en el ZIP de historias se faltan o cambian, y aunque los Manifest y los dijetos de historias se integran, el candidato se niega a retirar el informe actual. Los candidatos que han mantenido claramente el historial de los ejemplos fiables han creado el siguiente candidato de cambio de nota de los resultados adoptados y han confirmado que el trabajo completo del ZIP de la historia original coincide.
+
+Se han realizado 38 pruebas de fuente de TypeScript. No hay tiempo de Python. Python y la construcción oficial no se han verificado. A continuación, el ejemplo fijo 09 se prepara para la historia de observación de Reproducibility y la redistribución de un nuevo identificador de objetos.
+
+<a id="2026-11-27--履歴保持を伴うexpression報告の整理と候補採用"></a>
+## 2026-11-27 — Elaboración y contratación de los informes de expresión con el mantenimiento del historial.
+
+A la creación de candidatos de prueba de ambos SDK se añadió la opción de eliminar el informe autorizado-fixture del antiguo Score de la colección actual de los candidatos, a menos que el llamador haya explicado el paso del documento. Requiere la coherencia de ZIP de la historia fijo 1.4.0 del transitor, el paso de su documento de expresión y el informe en su conjunto. La verificación del candidato reafirma las mismas condiciones y no permite cambios en ZIP de historial ni otros empleos reales. No hay resultados de evaluación nuevos.
+
+Se han realizado 38 pruebas de fuente de TypeScript. En el caso fijo 12, se confirmó el rechazo predeterminado, la conservación de un historial explícito, 1 cambio de nota y la contratación de candidatos. No hay tiempo de Python. Python y la construcción oficial no se han verificado. A continuación, se añaden los casos de falta de informes anteriores y de cambios en el contenido.
+
+<a id="2026-11-27--移行済み要求の候補とexpression報告の再発行"></a>
+## 2026-11-27 — Reeditar los candidatos de solicitud transferida y el informe de la expresión
+
+Para el caso fijo 12, se creó un nuevo requisito que se refiere a la nota inicial en todo el estándar de la salida transitoria Contexto, y sólo se cambió el piezo manualmente. Se confirmó que la creación de candidaturas se rechazó debido a la necesidad de redistribuir los informes de expression.json. A ambos errores SDK se añadió el pasaporte de documento y los campos correspondientes, manteniendo el código de diagnóstico SDK tradicional. Cuando no se creó la candidatura, se comprobó que el ZIP y el historial de recepción de la tienda de contratación no cambiaron.
+
+Se han realizado 38 pruebas de fuente en TypeScript. No hay tiempo de Python. En el caso de los casos fijos, la capacidad de salida y la contratación de los candidatos no se ha logrado debido a que no se ha implementado la reedición del informe Expresion. A continuación, diseñar una redistribución y historialización explícita que combine la claridad del informe y el mantenimiento de las pruebas originales y conectarla con la creación de candidatos.
+
+<a id="2026-11-27--移行済みcontextを基準とする新規要求"></a>
+## 2026-11-27 — Requisitos nuevos que se basan en el contexto
+
+A ambos SDK se añadió un API para crear nuevas solicitudes, combinando el contexto de prueba y la historia del candidato original. El rastro, el rango de clic y las instrucciones se introducen claramente desde la fuente de llamada y se niegan a reutilizar el ID de solicitud anterior. Prueba ZIP y Contexto externo en el mismo bit de obtención, y devolve los requisitos y la historia de la obtención separadamente.
+
+Se han realizado 38 pruebas de fuente de TypeScript. Revertió las solicitudes de prueba creadas en el caso fijo 12, y confirmó el rechazo de las nuevas instrucciones, los identificadores de contexto externo y el ID de solicitud de historia. No hay tiempo de Python. Python y la construcción oficial no se han verificado. A continuación, se crean los candidatos y resultados de la síntesis de este requisito a los estándares y se verifica el alcance de la redacción y los límites de la contratación.
+
+<a id="2026-11-27--新規contextとgeneration候補の来歴照合"></a>
+## 2026-11-27 — El nuevo Contexto y la nueva generación.
+
+A ambos SDK se añadió un API que especificaba claramente el nuevo Contexto y los candidatos anteriores. Para el Contexto de los candidatos seleccionados se devuelve el identificador del proyecto antiguo y el documento de la generación, solicitud y candidato, el identificador del Contexto, el nuevo Contexto y el identificador del ZIP de prueba. Verificar la coherencia de ZIP de la historia, ejecutar de nuevo la transición de prueba desde el anterior snapshot para conectar el identificador de salida. No se realizan copias o solicitudes de solicitud.
+
+Se han realizado 38 pruebas de fuente de TypeScript. El ejemplo 12 confirmó la concordancia de las fuentes con el Contexto y la negativa en caso de que el mismo documento nuevo cumpliera con el Contexto estándar. No hay tiempo de Python. Python y la construcción oficial no se han verificado. A continuación, veremos los caminos que se utilizan como el criterio de las exigencias de prueba para crear claramente un nuevo contexto.
+
+<a id="2026-11-27--移行スナップショットからの新規context作成"></a>
+## 2026-11-27 — Crear un nuevo Contexto desde Snapshots de transición
+
+En ambos SDKs, se especificó un contexto histórico de 5.4.0 fijo y se añadió una ruta para crear un nuevo contexto externo de generación para trasladar los snapshots anteriores en el proceso de transición de prueba existente. Solicita un nuevo ID y mantenga el ZIP de la anterior snapshot en su historia. Las solicitudes y los candidatos del proyecto anterior se tratan como historias y no se copian en el nuevo Contexto.
+
+Se han realizado 38 pruebas de fuente de TypeScript. El contexto nuevo creado de la salida de 12 casos fiables Contexto se unió con la evidencia existente Validator, confirmando el bit completo de ZIP histórico y la negativa a reutilizar el ID. No hay tiempo de Python. Python y la construcción oficial no se han verificado. A continuación, se relacionará con las operaciones de reedición que explican el contexto nuevo y los identificadores de solicitudes anteriores y candidatos.
+
+<a id="2026-11-27--過去のgeneration要求候補とcontextの対応"></a>
+## 2026-11-27 — Requisitos de las generaciones anteriores, candidatos y respostas a los contextos.
+
+Figura 5.4.0 GENERATION_INTEGRATION.md y ostf-generative-music-1.1.schema.json se unen a la solicitud y el candidato, y añadió el registro de referencia de los candidatos y demandas para la preparación para la reedición de ambos SDK. Contexto de los criterios de la solicitud, los requisitos originales del candidato y los estándares y los resultados de la solicitud. Se diferencia y devuelve los diagnósticos derivados de la falta de referencia, la inconsistencia con los estándares y el examen de snapshots.
+
+Se han realizado 38 pruebas de fuente de TypeScript. En los casos fiables 10 y 12 se confirmó la transmisión de diagnóstico de la ex límite de snapshots. No hay tiempo de Python. Python y la construcción oficial no se han verificado. A continuación, implementar los pasos para crear un nuevo Contexto de la generación desde un snapshot musical trasladado.
+
+<a id="2026-11-27--generation文脈の再発行準備"></a>
+## 2026-11-27 — Preparados para la reinserción de la generación.
+
+Basado en la generación_INTEGRATION.md fija 5.4.0, se añadió un API de planificación que coincide con los últimos contextos y snapshots en ambos SDKs. El resultado de la obtención de pruebas responde a los recursos del proyecto original, el identificador de trabajo completo, el pasado activeContextId, los hashes y las diagnósticas individuales de Score/Production. Aplicar un límite de ZIP independiente a los snapshots. Las designaciones activas pasadas no se aceptan como las reivindicaciones actuales, y la posibilidad de transición se ajusta al plan original.
+
+Se han realizado 38 pruebas de fuente de TypeScript. Se han encontrado 10 y 12 puntos de punta y el límite superior. No hay tiempo de Python. Python y la construcción oficial no se han verificado. A continuación, se verifica la respuesta de las solicitudes originales, los registros de candidatos y el Contexto y se conecta a la creación de un nuevo Contexto.
+
+<a id="2026-11-27--移行前の証拠素材の台帳"></a>
+## 2026-11-27 — La evidencia de los activos antes de la transferencia
+
+De acuerdo con la Sección 3 de PACKAGE_AND_MIGRATION.md de 5.4.0 fijo, ambos SDK de la extración de pruebas coinciden con el pasaporte de documentos y el tipo de recursos y el ID de la vinculación de Manifest. Declaración de los recursos, Reproducibility dependencia ID, los pases de activos de los recursos vinculados y la devolución de los ingresos completos. Los recursos no vinculados también mantienen la declaración y no se obtiene la URI.
+
+Se han realizado 38 pruebas de fuente de TypeScript. En el caso fijo 09/10/12, la identidad de los recursos, el hash del activo y la longitud y el bit completo. No hay tiempo de Python. Python, la construcción oficial y la reedición de pruebas no se han verificado o implementado. A continuación, incorporar el contexto de la generación en el punto de partida, los identificadores extraídos en un plan de reedición explícito.
+
+<a id="2026-11-27--固定例の移行判定と証拠抽出"></a>
+## 2026-11-27 — El proceso de transferencia y la obtención de pruebas.
+
+Se añadió el caso de fijación 5.4.0 02 al caso de retorno de bit completo de Core y se añadió el caso 09/10/12 al caso en el que se necesitaba la redistribución de pruebas. Las nuevas API de ambos SDK, además del plan de transición, devuelven el antiguo bit y el identificador de los documentos Reproducibility/Generation que necesitan la reedición. La salida es el resultado de la prueba y la posibilidad de transición a la versión de prueba se determina por las reglas existentes.
+
+Se han realizado 38 pruebas de fuente de TypeScript. Se ha confirmado la coherencia de bites completos por la proyección reversa del ejemplo 02, el identificador ZIP fijo del ejemplo 09, 10 y 12, el bites completo de los documentos sujetos y la negativa a la transición de no re-emitir. Python Runtime y los compiladores oficiales de TypeScript no están disponibles, y Python y la construcción oficial no están verificados. A continuación, se registran los activos que se refieren a los documentos de prueba y se vinculan con el procedimiento de reedición.
+
+<a id="2026-11-27--インストール済みsdk-cliの検証手順"></a>
+## 2026-11-27 — Procedimiento de verificación de SDK CLI instalado
+
+Se añade tools/check_installed_sdk_clis.mjs. Instalar un OSTFP para la verificación desde el paquete npm instalado y conectar en directorios separados los bits originales de Validator, Converter y los identificadores, y las fuentes de salida existentes. Si usted ha transferido un entorno virtual de Python, identifica los console_scripts de los metadatos instalados y realiza la misma entrada y las expectativas.
+
+El transpilo experimental de Node 24.19.0 introdujo un JS temporal offline con npm pack y npm install, y la verificación de la ruta npm instalada fue exitosa. El compilador oficial de TypeScript 5.9.3 no estaba disponible y no existía en la nueva cache offline. No hay tiempo de Python. La construcción oficial, el tipo de prueba y Python Wheel no se han verificado. No se ha enviado en ningún registro de distribución.
+
+<a id="2026-11-27--原本抽出converter-cli"></a>
+## 2026-11-27 — Converter CLI de la versión original
+
+En ambos SDK se añadió el extract-original de ostf-convert FILE.ostfp SOURCE_ID OUTPUT. Reutilizar los límites de entrada de la API de extracción original existente y Validator, y después de escribir una salida temporal en el mismo directorio de padres, se confirma con la creación exclusiva de la ligazón de hardware. Mantener el punto de salida existente y devolver el identificador en JSON cuando la nueva salida sea exitosa.
+
+El Node 24.19.0 ha realizado 38 pruebas de fuente. Converter subproceso confirmó el bito original y el identificador, el rechazo de salida existente y la retención de bito. También se ha confirmado el caso fija de Validator 04 y la ayuda de Converter. Python ha añadido implementaciones y pruebas, pero no tiene un entorno de ejecución. El edificio oficial y el CLI instalado no se han verificado. A continuación, se establece una verificación que permite la reproducción de ambos CLI desde el paquete.
+
+<a id="2026-11-27--interchange保持原本の抽出と損失参照"></a>
+## 2026-11-27 — Interchange Conserva la extracción y pérdida del original.
+
+La versión fija de Interchange coincidió con los apartados 2 y 5 de la fuente y el perdido, así como los apartados 2 y 5 de la COMPLETE_MANUAL.md. Ambos SDKs han especificado el ID de fuente de OSTFP y han añadido la operación de devolución de los bajos originales, combinando las declaraciones de originalPreserved y el hash de vinculación. Se conectó el punto de conversión de los registros de pérdida maped/approximated a la barra de referencia. Las referencias omitted se mantienen como historias.
+
+Se han realizado 38 pruebas de fuente en TypeScript. Se ha confirmado el original completo bits y identificadores, no existente Source, indisponible mapped referencias y omitted mantenimiento. No hay tiempo de Python. Python y la construcción oficial no se han verificado. A continuación, conectar el extracto original a Converter CLI para proteger los archivos existentes de salida.
+
+<a id="2026-11-27--interchange変換記録と損失申告"></a>
+## 2026-11-27 — Interchange Conversion Records y declaración de pérdidas
+
+La versión fija de COMPLETE_MANUAL.md coincide con el capítulo 5 de Interchange y el capítulo 1 de Schema/ostf-interchange-1.0.schema.json Conversion Loss. En ambos SDK se verifican las líneas obligatorias de la línea de pérdida, distinción, gravedad, referencia original y los registros de respuesta de cada característica declarada en semántico Subset. El OSTFP, que ha declarado la salida de almacenamiento, está vinculando sus recursos y la salida de almacenamiento de byteIdentical se alinea con el hash original de almacenamiento. La realización de la prueba de trabajo real y la conversión de las fuentes externas está fuera del objeto de esta etapa.
+
+Se han realizado 38 pruebas de fuente de TypeScript. Se han confirmado las características no registradas, los datos originales inolvidables, la falta de vinculación de salida y la incompatibilidad de hash de byteIdentical. No hay tiempo de Python. Python, la construcción oficial y la conformidad con todos los estándares no se han verificado. A continuación, veremos las operaciones de salida que se utilizan para la conversión de tipo de línea de pérdida y el mantenimiento original.
+
+<a id="2026-11-27--interchangeロケータの構文と元バイト範囲"></a>
+## 2026-11-27 — Interchange Locator y el alcance de los trabajos anteriores.
+
+La versión fija de COMPLETE_MANUAL.md incluye los versiones 3 a 4 de Interchange y el Locator de schema/ostf-interchange-1.0.schema.json. En ambos SDK, se verifica la forma del locatario, la decimocuarta de byteRange y midiEvent, los coordenados normalizados de PageRegion y el tipo de rango de letras del espacio de nombre. En relación con la longitud de los bajos de los documentos originales que se pueden obtener a partir de OSTFP, la longitud de los bajos de estale, unresolved y conflicted no se aplica de nuevo a los bajos actuales. Ningún selector incluido en XPath se ejecuta.
+
+Se han realizado 38 pruebas de fuente de TypeScript. La longitud es cero, el final es más allá de la gama, se ha confirmado la conservación como una estación. No hay tiempo de Python. Python y la construcción oficial no se han verificado. A continuación, veremos los referencias de recursos en el registro de conversiones y los registros de pérdidas de Interchange.

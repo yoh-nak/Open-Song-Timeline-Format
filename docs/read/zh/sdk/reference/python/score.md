@@ -1,0 +1,1046 @@
+<a id="python--read-scores-notes-timing-and-history"></a>
+# Python · 读取乐谱、音符、时间与编辑历史
+
+[![English](../../../../../images/nav/lang-en.svg)](../../../../en/sdk/reference/python/score.md) [![日本語](../../../../../images/nav/lang-ja.svg)](../../../../ja/sdk/reference/python/score.md) [![Español](../../../../../images/nav/lang-es.svg)](../../../../es/sdk/reference/python/score.md) [![简体中文](../../../../../images/nav/lang-zh.svg)](score.md)
+
+本阅读版含机器翻译，规范性措辞请以原文为准 · [原文](../../../../../../sdk/reference/python/score.md)
+
+
+
+读取乐谱、音符、时间与编辑历史
+
+[当前编程语言索引](README.md)
+
+## add_core_subtitle
+
+[EN](../../../../en/sdk/reference/python/score.md#add_core_subtitle) · [JA](../../../../ja/sdk/reference/python/score.md#add_core_subtitle) · [ES](../../../../es/sdk/reference/python/score.md#add_core_subtitle)
+
+**使用场景**　为尚未设置副标题的乐谱添加副标题。
+
+**可以获得什么**　得到添加了副标题的乐谱或项目字节。
+
+**所属规范领域**　[Core](../../../../../OVERVIEW.zh.md#core)
+
+如果歌曲尚未设置副标题，就添加一个原文副标题。
+
+~~~python
+add_core_subtitle(source: bytes | bytearray, expected: ArtifactIdentity, subtitle: str, max_byte_length: int) -> ByteSequence
+~~~
+
+**调用方式** `add_core_subtitle(source, expected, subtitle, max_byte_length)`
+
+**返回值** `ByteSequence`
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_core.py#L274) · [操作约定](../../API_REFERENCE.md#core-and-ostfp-inspection)
+
+## CoreInspection
+
+[EN](../../../../en/sdk/reference/python/score.md#coreinspection) · [JA](../../../../ja/sdk/reference/python/score.md#coreinspection) · [ES](../../../../es/sdk/reference/python/score.md#coreinspection)
+
+**使用场景**　显示独立乐谱的基本信息，同时保留原始数据。
+
+**可以获得什么**　读取受支持 Core 乐谱的曲名、版本、PPQ 和未经修改的字节序列。
+
+**所属规范领域**　[Core](../../../../../OVERVIEW.zh.md#core)
+
+~~~python
+CoreInspection
+~~~
+
+**公开成员**
+
+- `original: ByteSequence`
+- `format: str`
+- `version: str`
+- `title: str`
+- `ppq: int`
+
+**使用的** [inspect_core](score.md#inspect_core) · [inspect_native_core_candidate](score.md#inspect_native_core_candidate) · [inspect_native_core_draft](score.md#inspect_native_core_draft) · [open_project](archive.md#open_project)
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_core.py#L20) · [操作约定](../../API_REFERENCE.md#open-a-score-or-project)
+
+## CoreInterchangeInspection
+
+[EN](../../../../en/sdk/reference/python/score.md#coreinterchangeinspection) · [JA](../../../../ja/sdk/reference/python/score.md#coreinterchangeinspection) · [ES](../../../../es/sdk/reference/python/score.md#coreinterchangeinspection)
+
+**使用场景**　检查乐谱中记录的外部格式来源资料与目标。
+
+**可以获得什么**　检查原资料引用、摘要与目标，识别所需资源及待处理目标。
+
+**所属规范领域**　[Core](../../../../../OVERVIEW.zh.md#core)
+
+~~~python
+CoreInterchangeInspection
+~~~
+
+**公开成员**
+
+- `core: CoreInspection`
+- `required_resource_ids: tuple[str, ...]`
+- `deferred_targets: tuple[str, ...]`
+
+**使用的** [validate_core_interchange](score.md#validate_core_interchange)
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L17)
+
+## CoreMigrationSource
+
+[EN](../../../../en/sdk/reference/python/score.md#coremigrationsource) · [JA](../../../../ja/sdk/reference/python/score.md#coremigrationsource) · [ES](../../../../es/sdk/reference/python/score.md#coremigrationsource)
+
+**使用场景**　迁移旧版 Score 前查找阻碍项。
+
+**可以获得什么**　可查看原件、版本、素材声明及阻碍迁移的条目。
+
+**所属规范领域**　[Core](../../../../../OVERVIEW.zh.md#core)
+
+~~~python
+CoreMigrationSource
+~~~
+
+**公开成员**
+
+- `original: ByteSequence`
+- `identity: ArtifactIdentity`
+- `format: str`
+- `version: str`
+- `inventory_status: str`
+- `inspection: CoreInspection | None`
+- `song_reference_diagnostic: Diagnostic | None`
+- `resources: tuple[CoreMigrationResource, ...]`
+- `blockers: tuple[CoreMigrationBlocker, ...]`
+- `special_track_diagnostic: Diagnostic | None`
+
+**使用的** [inspect_core_migration_source](score.md#inspect_core_migration_source)
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L723)
+
+## CoreResourceStructureDiagnostic
+
+[EN](../../../../en/sdk/reference/python/score.md#coreresourcestructurediagnostic) · [JA](../../../../ja/sdk/reference/python/score.md#coreresourcestructurediagnostic) · [ES](../../../../es/sdk/reference/python/score.md#coreresourcestructurediagnostic)
+
+**使用场景**　向用户标明独立乐谱中资源声明的问题位置。
+
+**可以获得什么**　检查目标资源条目，通过诊断位置追踪结构问题。
+
+**所属规范领域**　[Core](../../../../../OVERVIEW.zh.md#core)
+
+~~~python
+CoreResourceStructureDiagnostic
+~~~
+
+**公开成员**
+
+- `pointer: str`
+- `keyword: str`
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L231)
+
+## CoreResourceStructureInspection
+
+[EN](../../../../en/sdk/reference/python/score.md#coreresourcestructureinspection) · [JA](../../../../ja/sdk/reference/python/score.md#coreresourcestructureinspection) · [ES](../../../../es/sdk/reference/python/score.md#coreresourcestructureinspection)
+
+**使用场景**　向用户标明独立乐谱中资源声明的问题位置。
+
+**可以获得什么**　检查目标资源条目，通过诊断位置追踪结构问题。
+
+**所属规范领域**　[Core](../../../../../OVERVIEW.zh.md#core)
+
+~~~python
+CoreResourceStructureInspection
+~~~
+
+**公开成员**
+
+- `core: CoreInspection`
+- `diagnostics: tuple[CoreResourceStructureDiagnostic, ...]`
+- `scope: str`
+
+**使用的** [validate_core_resource_structure](score.md#validate_core_resource_structure)
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L237)
+
+## CoreSongReferenceInspection
+
+[EN](../../../../en/sdk/reference/python/score.md#coresongreferenceinspection) · [JA](../../../../ja/sdk/reference/python/score.md#coresongreferenceinspection) · [ES](../../../../es/sdk/reference/python/score.md#coresongreferenceinspection)
+
+**使用场景**　核对歌曲信息引用的旋律轨道或歌词文档。
+
+**可以获得什么**　查看受检的 Song 引用能否解析。
+
+**所属规范领域**　[Core](../../../../../OVERVIEW.zh.md#core)
+
+~~~python
+CoreSongReferenceInspection
+~~~
+
+**公开成员**
+
+- `core: CoreInspection`
+- `scope: str`
+
+**使用的** [validate_core_song_references](score.md#validate_core_song_references)
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L32)
+
+## CoreSpecialTrackReferenceInspection
+
+[EN](../../../../en/sdk/reference/python/score.md#corespecialtrackreferenceinspection) · [JA](../../../../ja/sdk/reference/python/score.md#corespecialtrackreferenceinspection) · [ES](../../../../es/sdk/reference/python/score.md#corespecialtrackreferenceinspection)
+
+**使用场景**　打开专用轨道前核对其引用。
+
+**可以获得什么**　检查引用能否解析到对应声部、文档等目标。
+
+**所属规范领域**　[Core](../../../../../OVERVIEW.zh.md#core)
+
+~~~python
+CoreSpecialTrackReferenceInspection
+~~~
+
+**公开成员**
+
+- `core: CoreInspection`
+- `scope: str`
+
+**使用的** [validate_core_special_track_references](score.md#validate_core_special_track_references)
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L92)
+
+## CoreSubtitleEditPreview
+
+[EN](../../../../en/sdk/reference/python/score.md#coresubtitleeditpreview) · [JA](../../../../ja/sdk/reference/python/score.md#coresubtitleeditpreview) · [ES](../../../../es/sdk/reference/python/score.md#coresubtitleeditpreview)
+
+**使用场景**　预览替换已有副标题的效果。
+
+**可以获得什么**　可将原文与替换后的副标题对照查看。
+
+**所属规范领域**　[Core](../../../../../OVERVIEW.zh.md#core)
+
+~~~python
+CoreSubtitleEditPreview
+~~~
+
+**公开成员**
+
+- `original_identity: ArtifactIdentity`
+- `result_identity: ArtifactIdentity`
+- `previous_subtitle: str`
+- `next_subtitle: str`
+- `changed_pointers: tuple[Literal['/song/subtitle'], ...]`
+
+**使用的** [preview_core_subtitle_edit](score.md#preview_core_subtitle_edit)
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_core.py#L212)
+
+## CoreSubtitlePresenceEditPreview
+
+[EN](../../../../en/sdk/reference/python/score.md#coresubtitlepresenceeditpreview) · [JA](../../../../ja/sdk/reference/python/score.md#coresubtitlepresenceeditpreview) · [ES](../../../../es/sdk/reference/python/score.md#coresubtitlepresenceeditpreview)
+
+**使用场景**　预览添加或删除乐谱副标题的效果。
+
+**可以获得什么**　可对照变更前后的副标题字段。
+
+**所属规范领域**　[Core](../../../../../OVERVIEW.zh.md#core)
+
+~~~python
+CoreSubtitlePresenceEditPreview
+~~~
+
+**公开成员**
+
+- `original_identity: ArtifactIdentity`
+- `result_identity: ArtifactIdentity`
+- `previous_subtitle: str | None`
+- `next_subtitle: str | None`
+- `changed_pointers: tuple[Literal['/song/subtitle'], ...]`
+
+**使用的** [preview_core_subtitle_addition](score.md#preview_core_subtitle_addition) · [preview_core_subtitle_removal](score.md#preview_core_subtitle_removal)
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_core.py#L221)
+
+## CoreTakeGroupDiagnostic
+
+[EN](../../../../en/sdk/reference/python/score.md#coretakegroupdiagnostic) · [JA](../../../../ja/sdk/reference/python/score.md#coretakegroupdiagnostic) · [ES](../../../../es/sdk/reference/python/score.md#coretakegroupdiagnostic)
+
+**使用场景**　切换录音片段前核对各条 take 与保存的 comp。
+
+**可以获得什么**　按输入版本选择函数，检查 take 的引用、范围和选择，通过诊断定位问题。
+
+**所属规范领域**　[Core](../../../../../OVERVIEW.zh.md#core)
+
+~~~python
+CoreTakeGroupDiagnostic
+~~~
+
+**公开成员**
+
+- `code: Literal['invalid-id', 'duplicate-id', 'unresolved-track', 'unresolved-active-comp'] | TakeSelectionDiagnosticCode | TakeGroupReferenceCode | TakeIntervalCode | VisitOverrideCode | ClipChoiceDiagnosticCode`
+- `pointer: str`
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L1493)
+
+## CoreTakeGroupInspection
+
+[EN](../../../../en/sdk/reference/python/score.md#coretakegroupinspection) · [JA](../../../../ja/sdk/reference/python/score.md#coretakegroupinspection) · [ES](../../../../es/sdk/reference/python/score.md#coretakegroupinspection)
+
+**使用场景**　切换录音片段前核对各条 take 与保存的 comp。
+
+**可以获得什么**　按输入版本选择函数，检查 take 的引用、范围和选择，通过诊断定位问题。
+
+**所属规范领域**　[Core](../../../../../OVERVIEW.zh.md#core)
+
+~~~python
+CoreTakeGroupInspection
+~~~
+
+**公开成员**
+
+- `core: CoreInspection`
+- `diagnostics: tuple[CoreTakeGroupDiagnostic, ...]`
+- `scope: str`
+
+**使用的** [validate_candidate_core_take_groups](score.md#validate_candidate_core_take_groups) · [validate_core_take_groups](score.md#validate_core_take_groups)
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L1499)
+
+## CoreTitleEditPreview
+
+[EN](../../../../en/sdk/reference/python/score.md#coretitleeditpreview) · [JA](../../../../ja/sdk/reference/python/score.md#coretitleeditpreview) · [ES](../../../../es/sdk/reference/python/score.md#coretitleeditpreview)
+
+**使用场景**　提交曲名修改前比较其影响。
+
+**可以获得什么**　核对变更前后的标识。处理项目包时也可检查对相关文档的影响。
+
+**所属规范领域**　[Core](../../../../../OVERVIEW.zh.md#core)
+
+~~~python
+CoreTitleEditPreview
+~~~
+
+**公开成员**
+
+- `original_identity: ArtifactIdentity`
+- `result_identity: ArtifactIdentity`
+- `previous_title: str`
+- `next_title: str`
+- `changed_pointers: tuple[Literal['/song/title'], ...]`
+
+**使用的** [preview_core_title_edit](score.md#preview_core_title_edit)
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_core.py#L156)
+
+## CoreVisitNote
+
+[EN](../../../../en/sdk/reference/python/score.md#corevisitnote) · [JA](../../../../ja/sdk/reference/python/score.md#corevisitnote) · [ES](../../../../es/sdk/reference/python/score.md#corevisitnote)
+
+**使用场景**　在钢琴卷帘中区分同一原始音符的多次演奏。
+
+**可以获得什么**　用 Visit ID 和演奏位置区分各次出现，并通过 note 追溯原片段、音符 ID 及编辑前区间。
+
+**所属规范领域**　[Core](../../../../../OVERVIEW.zh.md#core)
+
+![第二次陪伴休息2 track的演奏区](../../../../../images/api/zh/visit-parts.svg)
+
+首次演奏包含节奏声部的两个音符。第二次该声部休止，只保留旋律。
+
+作者笔记在一个终点访问中出现。源笔记保持其完整的门。
+
+~~~python
+CoreVisitNote
+~~~
+
+**公开成员**
+
+- `visit_id: str`
+- `note: CoreWindowNote`
+- `performance_start_tick: int`
+- `performance_end_tick: int`
+
+**使用的** [read_core_visit_note_window](score.md#read_core_visit_note_window)
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L1893) · [操作约定](../../API_REFERENCE.md#read-a-finite-visit-note-window)
+
+## CoreVocalReferenceInspection
+
+[EN](../../../../en/sdk/reference/python/score.md#corevocalreferenceinspection) · [JA](../../../../ja/sdk/reference/python/score.md#corevocalreferenceinspection) · [ES](../../../../es/sdk/reference/python/score.md#corevocalreferenceinspection)
+
+**使用场景**　向歌声软件交付数据前，核对歌词、声部与音符。
+
+**可以获得什么**　确定受检歌唱引用是否与乐谱内相应目标一致。
+
+**所属规范领域**　[Core](../../../../../OVERVIEW.zh.md#core)
+
+~~~python
+CoreVocalReferenceInspection
+~~~
+
+**公开成员**
+
+- `core: CoreInspection`
+- `document_ids: tuple[str, ...]`
+- `voice_ids: tuple[str, ...]`
+- `scope: str`
+
+**使用的** [validate_core_vocal_references](score.md#validate_core_vocal_references)
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L72)
+
+## CoreWindowNote
+
+[EN](../../../../en/sdk/reference/python/score.md#corewindownote) · [JA](../../../../ja/sdk/reference/python/score.md#corewindownote) · [ES](../../../../es/sdk/reference/python/score.md#corewindownote)
+
+**使用场景**　从已保存的 take 读取钢琴卷帘选区里正在发声的音符。
+
+**可以获得什么**　读取相交音符的轨道、片段、音高或打击乐槽以及原始起止 tick，包括在选区之前开始的延音。
+
+**所属规范领域**　[Core](../../../../../OVERVIEW.zh.md#core)
+
+~~~python
+CoreWindowNote
+~~~
+
+**公开成员**
+
+- `track_id: str`
+- `clip_id: str`
+- `id: str`
+- `start_tick: int`
+- `end_tick: int`
+- `pitch: int | None`
+- `sound_slot_id: str | None`
+- `velocity: int | None`
+- `probability: float`
+
+**使用的** [read_core_note_window](score.md#read_core_note_window)
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L1794) · [操作约定](../../API_REFERENCE.md#read-a-finite-visit-note-window)
+
+## DraftTimeMapEvaluation
+
+[EN](../../../../en/sdk/reference/python/score.md#drafttimemapevaluation) · [JA](../../../../ja/sdk/reference/python/score.md#drafttimemapevaluation) · [ES](../../../../es/sdk/reference/python/score.md#drafttimemapevaluation)
+
+**使用场景**　将草案乐谱或项目中的位置换算到另一时间坐标。
+
+**可以获得什么**　计算保存的时间映射并取得对应坐标；按独立乐谱或项目包选择入口。
+
+**所属规范领域**　[Core](../../../../../OVERVIEW.zh.md#core)
+
+~~~python
+DraftTimeMapEvaluation
+~~~
+
+**公开成员**
+
+- `map_id: str`
+- `from_clock_id: str`
+- `to_clock_id: str`
+- `coordinate: Fraction`
+
+**使用的** [evaluate_draft_core_time_map](score.md#evaluate_draft_core_time_map) · [evaluate_draft_ostfp_time_map](score.md#evaluate_draft_ostfp_time_map)
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_native_time_map.py#L15)
+
+## evaluate_draft_core_time_map
+
+[EN](../../../../en/sdk/reference/python/score.md#evaluate_draft_core_time_map) · [JA](../../../../ja/sdk/reference/python/score.md#evaluate_draft_core_time_map) · [ES](../../../../es/sdk/reference/python/score.md#evaluate_draft_core_time_map)
+
+**使用场景**　将草案乐谱或项目中的位置换算到另一时间坐标。
+
+**可以获得什么**　计算保存的时间映射并取得对应坐标；按独立乐谱或项目包选择入口。
+
+**所属规范领域**　[Core](../../../../../OVERVIEW.zh.md#core)
+
+评估一个确认的单独草案,评分的非音频地图。
+
+~~~python
+evaluate_draft_core_time_map(source: bytes | bytearray, max_byte_length: int, map_id: str, numerator: int, denominator: int) -> DraftTimeMapEvaluation
+~~~
+
+**调用方式** `evaluate_draft_core_time_map(source, max_byte_length, map_id, numerator, denominator)`
+
+**返回值** `DraftTimeMapEvaluation`
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_native_time_map.py#L63) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts)
+
+## evaluate_draft_ostfp_time_map
+
+[EN](../../../../en/sdk/reference/python/score.md#evaluate_draft_ostfp_time_map) · [JA](../../../../ja/sdk/reference/python/score.md#evaluate_draft_ostfp_time_map) · [ES](../../../../es/sdk/reference/python/score.md#evaluate_draft_ostfp_time_map)
+
+**使用场景**　将草案乐谱或项目中的位置换算到另一时间坐标。
+
+**可以获得什么**　计算保存的时间映射并取得对应坐标；按独立乐谱或项目包选择入口。
+
+**所属规范领域**　[Core](../../../../../OVERVIEW.zh.md#core) · [OSTFP](../../../../../OVERVIEW.zh.md#project)
+
+评估包的验证生产所有权背景的地图。
+
+~~~python
+evaluate_draft_ostfp_time_map(source: bytes | bytearray, limits: OstfpLimits, map_id: str, numerator: int, denominator: int) -> DraftTimeMapEvaluation
+~~~
+
+**调用方式** `evaluate_draft_ostfp_time_map(source, limits, map_id, numerator, denominator)`
+
+**返回值** `DraftTimeMapEvaluation`
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_native_time_map.py#L72) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts)
+
+## inspect_core
+
+[EN](../../../../en/sdk/reference/python/score.md#inspect_core) · [JA](../../../../ja/sdk/reference/python/score.md#inspect_core) · [ES](../../../../es/sdk/reference/python/score.md#inspect_core)
+
+**使用场景**　显示独立乐谱的基本信息，同时保留原始数据。
+
+**可以获得什么**　读取受支持 Core 乐谱的曲名、版本、PPQ 和未经修改的字节序列。
+
+**所属规范领域**　[Core](../../../../../OVERVIEW.zh.md#core)
+
+检查核心代数据并保留准确的比特,或升级 SdkError。
+
+~~~python
+inspect_core(source: bytes | bytearray, max_byte_length: int) -> CoreInspection
+~~~
+
+**调用方式** `inspect_core(source, max_byte_length)`
+
+**返回值** `CoreInspection`
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_core.py#L28) · [操作约定](../../API_REFERENCE.md#core-and-ostfp-inspection) · [调用示例](../../../../../../examples/sdk/preserve_core.py#L16)
+
+## inspect_core_migration_source
+
+[EN](../../../../en/sdk/reference/python/score.md#inspect_core_migration_source) · [JA](../../../../ja/sdk/reference/python/score.md#inspect_core_migration_source) · [ES](../../../../es/sdk/reference/python/score.md#inspect_core_migration_source)
+
+**使用场景**　迁移旧版 Score 前查找阻碍项。
+
+**可以获得什么**　可查看原件、版本、素材声明及阻碍迁移的条目。
+
+**所属规范领域**　[Core](../../../../../OVERVIEW.zh.md#core)
+
+保留单独的核心字节,并检查版本、资源和支持的参考。
+
+~~~python
+inspect_core_migration_source(source: bytes | bytearray, max_byte_length: int) -> CoreMigrationSource
+~~~
+
+**调用方式** `inspect_core_migration_source(source, max_byte_length)`
+
+**返回值** `CoreMigrationSource`
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L736) · [操作约定](../../API_REFERENCE.md#candidate-midi-take-group-validation) · [调用示例](../../../../../../sdk/python/tests/test_bytes.py#L431)
+
+## inspect_native_core_candidate
+
+[EN](../../../../en/sdk/reference/python/score.md#inspect_native_core_candidate) · [JA](../../../../ja/sdk/reference/python/score.md#inspect_native_core_candidate) · [ES](../../../../es/sdk/reference/python/score.md#inspect_native_core_candidate)
+
+**使用场景**　按 Core 6.0.0 指定版本读取独立乐谱。
+
+**可以获得什么**　核对版本头和支持范围，取得原始字节及基本信息。
+
+**所属规范领域**　[Core](../../../../../OVERVIEW.zh.md#core)
+
+检查候选人的核心数据和歌曲参考,保持准确的输入比特。
+
+~~~python
+inspect_native_core_candidate(source: bytes | bytearray, max_byte_length: int) -> CoreInspection
+~~~
+
+**调用方式** `inspect_native_core_candidate(source, max_byte_length)`
+
+**返回值** `CoreInspection`
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L193) · [操作约定](../../API_REFERENCE.md#standalone-core-migration-and-transaction-receipts) · [调用示例](../../../../../../sdk/python/tests/test_bytes.py#L2839)
+
+## inspect_native_core_draft
+
+[EN](../../../../en/sdk/reference/python/score.md#inspect_native_core_draft) · [JA](../../../../ja/sdk/reference/python/score.md#inspect_native_core_draft) · [ES](../../../../es/sdk/reference/python/score.md#inspect_native_core_draft)
+
+**使用场景**　打开早期实验版 Core 文档。
+
+**可以获得什么**　通过对应草案标识的读取入口取得原件及乐谱概览。
+
+**所属规范领域**　[Core](../../../../../OVERVIEW.zh.md#core)
+
+检查草案的核心数据和歌曲参考,保持准确的输入比特。
+
+~~~python
+inspect_native_core_draft(source: bytes | bytearray, max_byte_length: int) -> CoreInspection
+~~~
+
+**调用方式** `inspect_native_core_draft(source, max_byte_length)`
+
+**返回值** `CoreInspection`
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L188) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/python/tests/test_bytes.py#L3092)
+
+## NativeHistoryEntry
+
+[EN](../../../../en/sdk/reference/python/score.md#nativehistoryentry) · [JA](../../../../ja/sdk/reference/python/score.md#nativehistoryentry) · [ES](../../../../es/sdk/reference/python/score.md#nativehistoryentry)
+
+**使用场景**　检查包内保存的变更历史。
+
+**可以获得什么**　核对历史条目与保存对象的对应，发现不一致。
+
+**所属规范领域**　[OSTFP](../../../../../OVERVIEW.zh.md#project)
+
+~~~python
+NativeHistoryEntry
+~~~
+
+**公开成员**
+
+- `id: str`
+- `path: str`
+- `kind: str`
+- `format_version: str`
+- `sha256: str`
+- `byte_length: int`
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_native_history.py#L17)
+
+## NativeHistoryValidation
+
+[EN](../../../../en/sdk/reference/python/score.md#nativehistoryvalidation) · [JA](../../../../ja/sdk/reference/python/score.md#nativehistoryvalidation) · [ES](../../../../es/sdk/reference/python/score.md#nativehistoryvalidation)
+
+**使用场景**　检查包内保存的变更历史。
+
+**可以获得什么**　核对历史条目与保存对象的对应，发现不一致。
+
+**所属规范领域**　[OSTFP](../../../../../OVERVIEW.zh.md#project)
+
+~~~python
+NativeHistoryValidation
+~~~
+
+**公开成员**
+
+- `entries: tuple[NativeHistoryEntry, ...]`
+- `source_history_id: str | None`
+
+**使用的** [validate_native_ostfp_history](score.md#validate_native_ostfp_history)
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_native_history.py#L27)
+
+## preview_core_subtitle_addition
+
+[EN](../../../../en/sdk/reference/python/score.md#preview_core_subtitle_addition) · [JA](../../../../ja/sdk/reference/python/score.md#preview_core_subtitle_addition) · [ES](../../../../es/sdk/reference/python/score.md#preview_core_subtitle_addition)
+
+**使用场景**　向歌曲添加首个副标题前预览修改。
+
+**可以获得什么**　取得新增副标题的预览，并与原件标识比对。
+
+**所属规范领域**　[Core](../../../../../OVERVIEW.zh.md#core)
+
+提前插入一个缺失的字幕。
+
+~~~python
+preview_core_subtitle_addition(source: bytes | bytearray, subtitle: str, max_byte_length: int) -> CoreSubtitlePresenceEditPreview
+~~~
+
+**调用方式** `preview_core_subtitle_addition(source, subtitle, max_byte_length)`
+
+**返回值** `CoreSubtitlePresenceEditPreview`
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_core.py#L236) · [操作约定](../../API_REFERENCE.md#core-and-ostfp-inspection)
+
+## preview_core_subtitle_edit
+
+[EN](../../../../en/sdk/reference/python/score.md#preview_core_subtitle_edit) · [JA](../../../../ja/sdk/reference/python/score.md#preview_core_subtitle_edit) · [ES](../../../../es/sdk/reference/python/score.md#preview_core_subtitle_edit)
+
+**使用场景**　预览替换已有副标题的效果。
+
+**可以获得什么**　可将原文与替换后的副标题对照查看。
+
+**所属规范领域**　[Core](../../../../../OVERVIEW.zh.md#core)
+
+预览替换现有独立核心子标题。
+
+~~~python
+preview_core_subtitle_edit(source: bytes | bytearray, subtitle: str, max_byte_length: int) -> CoreSubtitleEditPreview
+~~~
+
+**调用方式** `preview_core_subtitle_edit(source, subtitle, max_byte_length)`
+
+**返回值** `CoreSubtitleEditPreview`
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_core.py#L229) · [操作约定](../../API_REFERENCE.md#core-and-ostfp-inspection)
+
+## preview_core_subtitle_removal
+
+[EN](../../../../en/sdk/reference/python/score.md#preview_core_subtitle_removal) · [JA](../../../../ja/sdk/reference/python/score.md#preview_core_subtitle_removal) · [ES](../../../../es/sdk/reference/python/score.md#preview_core_subtitle_removal)
+
+**使用场景**　预览添加或删除乐谱副标题的效果。
+
+**可以获得什么**　可对照变更前后的副标题字段。
+
+**所属规范领域**　[Core](../../../../../OVERVIEW.zh.md#core)
+
+预览删除现有标题。
+
+~~~python
+preview_core_subtitle_removal(source: bytes | bytearray, max_byte_length: int) -> CoreSubtitlePresenceEditPreview
+~~~
+
+**调用方式** `preview_core_subtitle_removal(source, max_byte_length)`
+
+**返回值** `CoreSubtitlePresenceEditPreview`
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_core.py#L245) · [操作约定](../../API_REFERENCE.md#core-and-ostfp-inspection)
+
+## preview_core_title_edit
+
+[EN](../../../../en/sdk/reference/python/score.md#preview_core_title_edit) · [JA](../../../../ja/sdk/reference/python/score.md#preview_core_title_edit) · [ES](../../../../es/sdk/reference/python/score.md#preview_core_title_edit)
+
+**使用场景**　提交曲名修改前比较其影响。
+
+**可以获得什么**　核对变更前后的标识。处理项目包时也可检查对相关文档的影响。
+
+**所属规范领域**　[Core](../../../../../OVERVIEW.zh.md#core)
+
+预测一个标题编辑会产生的准确单独核心字节。
+
+~~~python
+preview_core_title_edit(source: bytes | bytearray, title: str, max_byte_length: int) -> CoreTitleEditPreview
+~~~
+
+**调用方式** `preview_core_title_edit(source, title, max_byte_length)`
+
+**返回值** `CoreTitleEditPreview`
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_core.py#L164) · [操作约定](../../API_REFERENCE.md#core-and-ostfp-inspection)
+
+## read_core_note_window
+
+[EN](../../../../en/sdk/reference/python/score.md#read_core_note_window) · [JA](../../../../ja/sdk/reference/python/score.md#read_core_note_window) · [ES](../../../../es/sdk/reference/python/score.md#read_core_note_window)
+
+**使用场景**　从已保存的 take 读取钢琴卷帘选区里正在发声的音符。
+
+**可以获得什么**　读取相交音符的轨道、片段、音高或打击乐槽以及原始起止 tick，包括在选区之前开始的延音。
+
+**所属规范领域**　[Core](../../../../../OVERVIEW.zh.md#core)
+
+![钢琴滚的选择范围重复的旋律和 percussion](../../../../../images/api/zh/core-note-window.svg)
+
+阴影区域选中 360～600 tick。即使音符在 360 tick 之前开始、延续到选区内，读取时仍会得到其原始起点和时长。
+
+在源时钟中,在轨道/剪辑/笔记顺序中阅读可选保存的评分。
+
+~~~python
+read_core_note_window(source: bytes | bytearray, start_tick: int, end_tick: int, max_input_bytes: int, max_checks: int, track_id: str | None=None, clip_id: str | None=None) -> list[CoreWindowNote]
+~~~
+
+**调用方式** `read_core_note_window(source, start_tick, end_tick, max_input_bytes, max_checks, track_id, clip_id)`
+
+**返回值** `list[CoreWindowNote]`
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L1806) · [操作约定](../../API_REFERENCE.md#read-a-core-note-window) · [调用示例](../../../../../../examples/sdk/core-note-window/draw.py#L9)
+
+## read_core_visit_note_window
+
+[EN](../../../../en/sdk/reference/python/score.md#read_core_visit_note_window) · [JA](../../../../ja/sdk/reference/python/score.md#read_core_visit_note_window) · [ES](../../../../es/sdk/reference/python/score.md#read_core_visit_note_window)
+
+**使用场景**　按演奏顺序显示同一小节第二遍选中的 take 的音符。
+
+**可以获得什么**　对相交音符读取 Visit ID、原谱位置、音高或打击乐槽，以及应用各轨固定演奏、静音和截断后的演奏起止 tick。
+
+**所属规范领域**　[Core](../../../../../OVERVIEW.zh.md#core)
+
+![兩個演奏中採用的 take 和 發音區](../../../../../images/api/zh/visit-notes.svg)
+
+谱面上同一位置首次演奏 MIDI 音高 67，第二次换用另一条录次的音高 60。横轴表示播放顺序。第二次的音符在该 Visit 的末尾截断。
+
+在解决的终端计划中找到一扇半开放性能窗口的固定轨道门。
+
+~~~python
+read_core_visit_note_window(source: bytes | bytearray, plan_id: str, start_tick: int, end_tick: int, max_input_bytes: int, max_checks: int) -> list[CoreVisitNote]
+~~~
+
+**调用方式** `read_core_visit_note_window(source, plan_id, start_tick, end_tick, max_input_bytes, max_checks)`
+
+**返回值** `list[CoreVisitNote]`
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L1901) · [操作约定](../../API_REFERENCE.md#read-a-finite-visit-note-window) · [调用示例](../../../../../../examples/sdk/visit-note-window/read.py#L6)
+
+## remove_core_subtitle
+
+[EN](../../../../en/sdk/reference/python/score.md#remove_core_subtitle) · [JA](../../../../ja/sdk/reference/python/score.md#remove_core_subtitle) · [ES](../../../../es/sdk/reference/python/score.md#remove_core_subtitle)
+
+**使用场景**　删除已保存的副标题。
+
+**可以获得什么**　得到已移除副标题字段的输出。
+
+**所属规范领域**　[Core](../../../../../OVERVIEW.zh.md#core)
+
+删除现有原始语言字幕。
+
+~~~python
+remove_core_subtitle(source: bytes | bytearray, expected: ArtifactIdentity, max_byte_length: int) -> ByteSequence
+~~~
+
+**调用方式** `remove_core_subtitle(source, expected, max_byte_length)`
+
+**返回值** `ByteSequence`
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_core.py#L281) · [操作约定](../../API_REFERENCE.md#core-and-ostfp-inspection)
+
+## replace_candidate_core_title
+
+[EN](../../../../en/sdk/reference/python/score.md#replace_candidate_core_title) · [JA](../../../../ja/sdk/reference/python/score.md#replace_candidate_core_title) · [ES](../../../../es/sdk/reference/python/score.md#replace_candidate_core_title)
+
+**使用场景**　修改并保存乐谱里的曲名。
+
+**可以获得什么**　得到已更新曲名的受支持乐谱。OSTFP 包标题是另一个字段。
+
+**所属规范领域**　[Core](../../../../../OVERVIEW.zh.md#core)
+
+创建一个候选人核心修订,只有 /song/title 标志变更。
+
+~~~python
+replace_candidate_core_title(source: bytes | bytearray, expected: ArtifactIdentity, title: str, max_byte_length: int) -> ByteSequence
+~~~
+
+**调用方式** `replace_candidate_core_title(source, expected, title, max_byte_length)`
+
+**返回值** `ByteSequence`
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_core.py#L196) · [操作约定](../../API_REFERENCE.md#extract-baseline-companions-for-migration-review)
+
+## replace_core_subtitle
+
+[EN](../../../../en/sdk/reference/python/score.md#replace_core_subtitle) · [JA](../../../../ja/sdk/reference/python/score.md#replace_core_subtitle) · [ES](../../../../es/sdk/reference/python/score.md#replace_core_subtitle)
+
+**使用场景**　修正已有副标题的文字。
+
+**可以获得什么**　得到已替换目标副标题的输出。
+
+**所属规范领域**　[Core](../../../../../OVERVIEW.zh.md#core)
+
+将现有原始语言字幕替换为独立核心。
+
+~~~python
+replace_core_subtitle(source: bytes | bytearray, expected: ArtifactIdentity, subtitle: str, max_byte_length: int) -> ByteSequence
+~~~
+
+**调用方式** `replace_core_subtitle(source, expected, subtitle, max_byte_length)`
+
+**返回值** `ByteSequence`
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_core.py#L267) · [操作约定](../../API_REFERENCE.md#core-and-ostfp-inspection)
+
+## replace_core_title
+
+[EN](../../../../en/sdk/reference/python/score.md#replace_core_title) · [JA](../../../../ja/sdk/reference/python/score.md#replace_core_title) · [ES](../../../../es/sdk/reference/python/score.md#replace_core_title)
+
+**使用场景**　修改并保存乐谱里的曲名。
+
+**可以获得什么**　得到已更新曲名的受支持乐谱。OSTFP 包标题是另一个字段。
+
+**所属规范领域**　[Core](../../../../../OVERVIEW.zh.md#core)
+
+创建一个单独的核心修订,只有 /song/title 标志变更。
+
+~~~python
+replace_core_title(source: bytes | bytearray, expected: ArtifactIdentity, title: str, max_byte_length: int) -> ByteSequence
+~~~
+
+**调用方式** `replace_core_title(source, expected, title, max_byte_length)`
+
+**返回值** `ByteSequence`
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_core.py#L189) · [操作约定](../../API_REFERENCE.md#core-and-ostfp-inspection)
+
+## set_candidate_core_subtitle
+
+[EN](../../../../en/sdk/reference/python/score.md#set_candidate_core_subtitle) · [JA](../../../../ja/sdk/reference/python/score.md#set_candidate_core_subtitle) · [ES](../../../../es/sdk/reference/python/score.md#set_candidate_core_subtitle)
+
+**使用场景**　为独立 6.0 乐谱或受支持的项目包设置副标题。
+
+**可以获得什么**　取得单独的编辑输出，保留原始输入。
+
+**所属规范领域**　[Core](../../../../../OVERVIEW.zh.md#core)
+
+设置一个单独的候选人核心的字幕,或者用无删除它。
+
+~~~python
+set_candidate_core_subtitle(source: bytes | bytearray, expected: ArtifactIdentity, subtitle: str | None, max_byte_length: int) -> ByteSequence
+~~~
+
+**调用方式** `set_candidate_core_subtitle(source, expected, subtitle, max_byte_length)`
+
+**返回值** `ByteSequence`
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_core.py#L203) · [操作约定](../../API_REFERENCE.md#extract-baseline-companions-for-migration-review)
+
+## validate_candidate_core_take_groups
+
+[EN](../../../../en/sdk/reference/python/score.md#validate_candidate_core_take_groups) · [JA](../../../../ja/sdk/reference/python/score.md#validate_candidate_core_take_groups) · [ES](../../../../es/sdk/reference/python/score.md#validate_candidate_core_take_groups)
+
+**使用场景**　切换录音片段前核对各条 take 与保存的 comp。
+
+**可以获得什么**　按输入版本选择函数，检查 take 的引用、范围和选择，通过诊断定位问题。
+
+**所属规范领域**　[Core](../../../../../OVERVIEW.zh.md#core)
+
+在候选人核心分数中验证继承的Take Group和Clip Choice分数。
+
+~~~python
+validate_candidate_core_take_groups(source: bytes | bytearray, max_byte_length: int, max_checks: int) -> CoreTakeGroupInspection
+~~~
+
+**调用方式** `validate_candidate_core_take_groups(source, max_byte_length, max_checks)`
+
+**返回值** `CoreTakeGroupInspection`
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L1584) · [操作约定](../../API_REFERENCE.md#candidate-midi-take-group-validation) · [调用示例](../../../../../../sdk/python/tests/test_bytes.py#L399)
+
+## validate_core_interchange
+
+[EN](../../../../en/sdk/reference/python/score.md#validate_core_interchange) · [JA](../../../../ja/sdk/reference/python/score.md#validate_core_interchange) · [ES](../../../../es/sdk/reference/python/score.md#validate_core_interchange)
+
+**使用场景**　检查乐谱中记录的外部格式来源资料与目标。
+
+**可以获得什么**　检查原资料引用、摘要与目标，识别所需资源及待处理目标。
+
+**所属规范领域**　[Core](../../../../../OVERVIEW.zh.md#core)
+
+验证交换参考和未经开源 URI 的声明消化。
+
+~~~python
+validate_core_interchange(source: bytes | bytearray, max_byte_length: int) -> CoreInterchangeInspection
+~~~
+
+**调用方式** `validate_core_interchange(source, max_byte_length)`
+
+**返回值** `CoreInterchangeInspection`
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L23) · [操作约定](../../API_REFERENCE.md#interchange元資料の参照) · [调用示例](../../../../../../sdk/python/tests/test_bytes.py#L574)
+
+## validate_core_resource_structure
+
+[EN](../../../../en/sdk/reference/python/score.md#validate_core_resource_structure) · [JA](../../../../ja/sdk/reference/python/score.md#validate_core_resource_structure) · [ES](../../../../es/sdk/reference/python/score.md#validate_core_resource_structure)
+
+**使用场景**　向用户标明独立乐谱中资源声明的问题位置。
+
+**可以获得什么**　检查目标资源条目，通过诊断位置追踪结构问题。
+
+**所属规范领域**　[Core](../../../../../OVERVIEW.zh.md#core)
+
+报告对基于核心 5.4 资源行的结构发现。
+
+~~~python
+validate_core_resource_structure(source: bytes | bytearray, max_byte_length: int) -> CoreResourceStructureInspection
+~~~
+
+**调用方式** `validate_core_resource_structure(source, max_byte_length)`
+
+**返回值** `CoreResourceStructureInspection`
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L243) · [操作约定](../../API_REFERENCE.md#core-54-資源行の構造診断) · [调用示例](../../../../../../sdk/python/tests/test_bytes.py#L466)
+
+## validate_core_song_references
+
+[EN](../../../../en/sdk/reference/python/score.md#validate_core_song_references) · [JA](../../../../ja/sdk/reference/python/score.md#validate_core_song_references) · [ES](../../../../es/sdk/reference/python/score.md#validate_core_song_references)
+
+**使用场景**　核对歌曲信息引用的旋律轨道或歌词文档。
+
+**可以获得什么**　查看受检的 Song 引用能否解析。
+
+**所属规范领域**　[Core](../../../../../OVERVIEW.zh.md#core)
+
+验证核心歌曲到旋律和歌曲到歌曲文档参考。
+
+~~~python
+validate_core_song_references(source: bytes | bytearray, max_byte_length: int) -> CoreSongReferenceInspection
+~~~
+
+**调用方式** `validate_core_song_references(source, max_byte_length)`
+
+**返回值** `CoreSongReferenceInspection`
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L63) · [操作约定](../../API_REFERENCE.md#manifest-and-member-inspection-scoped-validation-and-projection) · [调用示例](../../../../../../examples/sdk/inspect_ostfp.py#L22)
+
+## validate_core_special_track_references
+
+[EN](../../../../en/sdk/reference/python/score.md#validate_core_special_track_references) · [JA](../../../../ja/sdk/reference/python/score.md#validate_core_special_track_references) · [ES](../../../../es/sdk/reference/python/score.md#validate_core_special_track_references)
+
+**使用场景**　打开专用轨道前核对其引用。
+
+**可以获得什么**　检查引用能否解析到对应声部、文档等目标。
+
+**所属规范领域**　[Core](../../../../../OVERVIEW.zh.md#core)
+
+在基线核心中验证本地特殊轨道目标。
+
+~~~python
+validate_core_special_track_references(source: bytes | bytearray, max_byte_length: int) -> CoreSpecialTrackReferenceInspection
+~~~
+
+**调用方式** `validate_core_special_track_references(source, max_byte_length)`
+
+**返回值** `CoreSpecialTrackReferenceInspection`
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L97) · [操作约定](../../API_REFERENCE.md#manifest-and-member-inspection-scoped-validation-and-projection) · [调用示例](../../../../../../sdk/python/tests/test_bytes.py#L2850)
+
+## validate_core_take_groups
+
+[EN](../../../../en/sdk/reference/python/score.md#validate_core_take_groups) · [JA](../../../../ja/sdk/reference/python/score.md#validate_core_take_groups) · [ES](../../../../es/sdk/reference/python/score.md#validate_core_take_groups)
+
+**使用场景**　切换录音片段前核对各条 take 与保存的 comp。
+
+**可以获得什么**　按输入版本选择函数，检查 take 的引用、范围和选择，通过诊断定位问题。
+
+**所属规范领域**　[Core](../../../../../OVERVIEW.zh.md#core)
+
+验证组 ID、所有者参考、本地 Comp ID 和保存选项在 OSTF 5.4 分数中。
+
+~~~python
+validate_core_take_groups(source: bytes | bytearray, max_byte_length: int, max_checks: int) -> CoreTakeGroupInspection
+~~~
+
+**调用方式** `validate_core_take_groups(source, max_byte_length, max_checks)`
+
+**返回值** `CoreTakeGroupInspection`
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L1578) · [操作约定](../../API_REFERENCE.md#manifest-and-member-inspection-scoped-validation-and-projection)
+
+## validate_core_vocal_references
+
+[EN](../../../../en/sdk/reference/python/score.md#validate_core_vocal_references) · [JA](../../../../ja/sdk/reference/python/score.md#validate_core_vocal_references) · [ES](../../../../es/sdk/reference/python/score.md#validate_core_vocal_references)
+
+**使用场景**　向歌声软件交付数据前，核对歌词、声部与音符。
+
+**可以获得什么**　确定受检歌唱引用是否与乐谱内相应目标一致。
+
+**所属规范领域**　[Core](../../../../../OVERVIEW.zh.md#core)
+
+认证核心语音和语音参考,独立于特殊轨道。
+
+~~~python
+validate_core_vocal_references(source: bytes | bytearray, max_byte_length: int) -> CoreVocalReferenceInspection
+~~~
+
+**调用方式** `validate_core_vocal_references(source, max_byte_length)`
+
+**返回值** `CoreVocalReferenceInspection`
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L79) · [操作约定](../../API_REFERENCE.md#manifest-and-member-inspection-scoped-validation-and-projection) · [调用示例](../../../../../../sdk/python/tests/test_bytes.py#L2827)
+
+## validate_native_ostfp_history
+
+[EN](../../../../en/sdk/reference/python/score.md#validate_native_ostfp_history) · [JA](../../../../ja/sdk/reference/python/score.md#validate_native_ostfp_history) · [ES](../../../../es/sdk/reference/python/score.md#validate_native_ostfp_history)
+
+**使用场景**　检查包内保存的变更历史。
+
+**可以获得什么**　核对历史条目与保存对象的对应，发现不一致。
+
+**所属规范领域**　[OSTFP](../../../../../OVERVIEW.zh.md#project)
+
+对限制会员和解决的活跃路径进行历史字段验证。
+
+~~~python
+validate_native_ostfp_history(manifest: object, members: Mapping[str, ByteSequence], active_paths: Sequence[str]) -> NativeHistoryValidation
+~~~
+
+**调用方式** `validate_native_ostfp_history(manifest, members, active_paths)`
+
+**返回值** `NativeHistoryValidation`
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_native_history.py#L42) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts)

@@ -1,0 +1,256 @@
+<a id="ostf-60-開発計画"></a>
+# OSTF 6.0 development plan
+
+[![English](../../../images/nav/lang-en.svg)](DEVELOPMENT_PLAN.ja.md) [![日本語](../../../images/nav/lang-ja.svg)](../../ja/docs/DEVELOPMENT_PLAN.ja.md) [![Español](../../../images/nav/lang-es.svg)](../../es/docs/DEVELOPMENT_PLAN.ja.md) [![简体中文](../../../images/nav/lang-zh.svg)](../../zh/docs/DEVELOPMENT_PLAN.ja.md)
+
+Machine-assisted reader translation · consult the original for normative wording · [Source](../../../DEVELOPMENT_PLAN.ja.md)
+
+
+
+<a id="sdk-050-公開後の次期開発"></a>
+## SDK 0.5.0 Next development after publication
+
+The application to extract lyrics and corresponding notes from the track and score areas specified by the song software is the following candidate. Based on the existing lyrics transfer examples and reference tests, if one sound beats into multiple sounds, you decide how to return the original ID and time for window-breaking note, no lyrics sound, and lack of reference. The synthetic engine is selected on the call side. TypeScript/JavaScript and Python are shared score to get the same lyrics and soundtrack and add a chart to see where you sing. [Examples of existing transfer to the song software.](../../../guides/en/score.md) · [SDK 0.5.0 Public Record](../../../releases/receipts/SDK-0.5.0.json)
+
+<a id="sdk-050-の開発範囲"></a>
+## SDK 0.5.0 development range
+
+Keep the existing signals of play order search, limited Visit track `fixed`and`silent` to deal with. The priority of the part is the default value of the plan, and the default value of the plan. `unspecified` In this case, we will see how each track is performed. It requires external realization. `open` Plans, including uncertain track, are diagnosed without returning partial results. The score, which only repeats the second time to rest with the accompaniment, combines note, comp, play time, both SDK diagnosis, drawings, and installed distribution. The standard is OSTF 6.0.0.
+
+<a id="sdk-040-公開後の次期開発"></a>
+## SDK 0.4.0 Next development after publication
+
+Repeat the same bar and use the score to make the accompanying track unnoticed for the second time, and match the priority when the Visit's track separate part is fixed and unnoticed, the original note ID, and the play area with TypeScript/JavaScript and Python. The diagnosis of the open part that requires external input and the condition where the result is partially returned will also be determined first. All track fixed images introduced in SDK 0.4.0 are left as a return example. [The public record.](../../../releases/receipts/SDK-0.4.0.json)
+
+<a id="sdk-040-の開発範囲"></a>
+## SDK 0.4.0 development range
+
+For the limited Performance Plan in single Core 6.0.0, the fixed play note is viewed in the half-open interval of the Performance Tick. If you match the Source Tick, real gate, Visit ID and re-visit the same area, comp write on, no-sound choices, sequential Section and hardcuts in TypeScript/JavaScript and Python. The target is a plan that uses a fixed standard for all track. Parts different realization methods, live play, clip choices, and audio processing will be treated afterwards. Maintain the standard 6.0.0 and existing Source Tick API.
+
+<a id="sdk-030-公開後の次期開発"></a>
+## SDK 0.3.0 Next development after publication
+
+From the Source Tick when saved, move to the note view that follows the play order of limited visits. Play the same bar twice and only one Visit changes the Comp with a common score, first determining output order, original note ID, play location, upper limit, and unreserved conditions. [0.3.0 Public record](../../../releases/receipts/SDK-0.3.0.json)
+
+<a id="sdk-030-の公開範囲"></a>
+## Public range of SDK 0.3.0
+
+For a single Core 6.0.0 storage status, the note is viewed in the half-open interval of Source Tick and any track clip. Combined with the output of the Comp in recruitment and the usual clip, except for candidate, non-recruitment output and invalid notes. In both SDKs, you read the same score, selection range, unusual input and match the results of the distribution and drawings installed. Performance Visit changes and live choices are subject to the following period.
+
+The public declaration generates a list of language-indications, arguments and results charts and members, and tests the conformity with the declaration by SDK’s distribution verification.
+
+<a id="sdk-020-公開後の次期開発"></a>
+## SDK 0.2.0 Next development after publication
+
+Distribution checks for 0.2.0[The public record.](../../../releases/receipts/SDK-0.2.0.json)to see. In Core 6.0.0, specify the track, clip and take in use to determine the range of note reading. First, define the common score and expectations, including simultaneous sound, clip limits, and out-of-take, and verify the entry, range and top limits of the target note in both languages. The subsequent audio processing, AI and distribution sessions will be traced in the SDK response table.
+
+<a id="sdk-020-の対象と完了条件"></a>
+## SDK 0.2.0 subject and completion conditions
+
+Add a reading API to TypeScript and Python that shows the melodies of fixed Lite 1.0.0 within the specified areas. Use the half-open interval of Source Tick (PPQ 960) to verify section boundaries, simultaneous pronunciation, no sound, false input and input retention in common cases and both distribution. The text scheme of Standard 6.0.0 is inherited. All 19 series and SDK Contracts are in the current state of the corresponding table. The next time we will consider the validity range of multiple track, clip and Take in Core.
+
+Examples that can be executed for each function, light graphs that can be reproduced from input and output, Japanese operating description, and API index at the same time. If the chart does not change with internal amendments, the reasons will be left in the progress record.
+
+**2026-11-30 hours**　OSTF 6.0.0 and SDK 0.1.0 were officially released on GitHub Releases. 19 series of inheritance, public API, scheme and use cases, the issue subject npm wheel passed the 3 environmental distribution test.
+
+**Open Song Timeline Format** The standard of fixed 5.4 documents, 6.0 text and SDKs of each language are managed in the same repository. The scope of implementation and the results of implementation are traced by each operation.
+
+<a id="1-開発の到達点"></a>
+## 1 The point of development.
+
+The first result is “a limited SDK that can open, refer and save content without losing real 5.4 data.” It reflects the problems arising from implementation in the 6.0 design. The existing files. `version` in one line. `6.0.0` The work to change does not include the transition.
+
+Standard drawings, SDK codes, response range and execution records are updated parallelly. The standard areas that the SDK does not comply will clarify how far it is possible to maintain, understand, edit and execute. Features that require unavailable engines divide the stages of type or storage structure and the stages that can be executed.
+
+<a id="2-進捗の正本"></a>
+## The original progress.
+
+- [`../STATUS.json`](../../../../STATUS.json)Current target version, stage, work status, unrealized things.
+- [`PROGRESS.md`](PROGRESS.md)Changed files, the basis of judgment, the work carried out, the following specific one hand.
+- [`SDK_COVERAGE_PLAN.md`](SDK_COVERAGE_PLAN.md)Concept API and module implementation plan. No real capacity declaration.
+- `spec/6.0/`6.0 design draft and compatibility and change judgment.
+
+`STATUS.json` It is a record of work status. It is not interpreted as part of OSTF Implementation Profile or public projects. Do not mix the planned completion conditions with what you actually achieved in the same field.
+
+<a id="3-段階別の作業"></a>
+## Third stage of work.
+
+| The stage | Specific results. | Extending the Declaration of Resolution. |
+|---|---|---|
+| **M0 standard document fixed.** | 5.4 To develop the archives and understand the original, version and dependence. Read the existing work and change history. | You can identify the version of the Schema Standard document referred to by the implementation. |
+| **M1 can be stored by SDK** | In TypeScript/JavaScript and Python, 5.4 Core and OSTFP are limited to download, reference, retention and writing. | Objects, limits, original retention methods and errors can be explained by public API. |
+| **M2 Meaning and Limited Editing** | Implement reference relationships, time units, editing range, pre-modification status matchings, related hash updates. | You can refuse changes outside the support range and keep permitted editions consistently. |
+| **M3 Lite and a small example of use.** | Implementing the implementation of the Lite according to the regulations and the explanation of losses. Make a small CLI sample. | It adds no quantification, no sound generation and no code interpretation, and shows a different direction response range. |
+| **M4 exchange and production coordination** | Starting from local exchange state machines, the partial acquisition, proposal, application, production request and candidate receipt will be implemented gradually. | It distinguishes part data, total state, production candidate and recruitment, and deals with re-testing and old state. |
+| **M5 6.0 form confirmation and transition** | Decide to adopt the necessary changes found in implementation, and the 6.0 standard text, scheme, transition from 5.x, and projections to the old version. | The reasons for the change, the effects of compatibility and the implementation range of SDK can be traced. |
+| **M6 is integrated.** | Establish the boundaries of operations and interoperations that can be shared in multiple uses. Add the required language and converter and engine. | The SDK version, operations, the subject format and the actual implementation conditions depending on the destination of use are explained. |
+
+The M5 consideration continues from M0. The order of the table does not mean "Do not think about 6.0 before that." The time of publishing the 6.0 wire format as compatible is divided from the starting point of the design draft.
+
+<a id="60とsdk-010の発行準備結果"></a>
+### 6.0 and SDK 0.1.0 release preparation results
+
+| Objective | The content tested. |
+|---|---|
+| The standard scheme. | Core 6.0.0 and Manifest 2.0.0 combined version, 19 series inheritance, fixed 5.4 original 89 files, and catalogue 7 18 schemes. |
+| Compatibility and SDK | On the input listed in the response table, the original retention, asset solution, limited editing, transition and projections, and diagnosis of non-response operations were complied in both languages. |
+| Implementation and Reproduction. | Windows Server 2022, Ubuntu 24.04 and macOS 15 introduced 0.1.0 npm and wheel isolation. Source ZIP was consistent with two generations from the same committee. |
+| Extension | C++ and Rust are a preview. Additional DSP and external engines for the general host, any OSTF Tools interoperation on the actual product is continued. |
+
+The authorized committees and verified files have been[Prepared record.](../../../../STATUS.json)The scope and method of verification.[Public Policy](RELEASE_POLICY.ja.md#1-現在の状態)is there. The future objectives include additional DSPs, advanced audio editing, external engine cooperation and extension of native SDKs. [GitHub Releases](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/ostf-v6.0.0)
+
+<a id="m0基準資料の固定"></a>
+### M0: Standards of document fixed
+
+In the repository routes, Codex runs the following.
+
+```text
+python tools/bootstrap_baseline.py
+```
+
+The name of the Python environment. `python3` and `py` In this case, use what is available. advance is `reference/ostf-5.4.0/` is . This is the implementation of co-packed materials and not the conformity verification of specifications or the SDK operation test.
+
+The first order to read is the root. `AGENTS.md` and `START_HERE.ja.md`、`STATUS.json` and `docs/PROGRESS.md`The standard version. `docs/SPECIFICATION.md`、`docs/SDK_CONTRACT.md`、`docs/IMPLEMENTATION_PROFILES.md`、`docs/PACKAGE_AND_MIGRATION.md` is . For more information, go to the document scheme sample of the target function. You don’t need to read the huge all-item references every time from the beginning.
+
+The original ZIP and the adopted 5.4 standards are not edited. If any doubt is found, record the file name, section, JSON Pointer, and examples and distinguish the correction in 6.0 and 5.4 compatibility.
+
+<a id="m1最初に実装する範囲"></a>
+### M1: the range to be implemented first
+
+The order of implementation is the common data type and byte line ownership, Core’s rigorous input processing, package content reference, maintenance and writing, ability and diagnosis publicity. You do not need to make the internal class configuration identical with TypeScript and Python. The result, losses and failures can be seen from the outside.
+
+| Objective | Required behavior in M1. |
+|---|---|
+| Property of entrance. | Changes in the call source variable buffer do not change the identity of the open project or request. |
+| UTF-8 and JSON | Keep the original job line. Repeat keys, unlimited numbers, the number range of the target form, etc. Re-series from analyzed objects are not treated as the original byte line. |
+| Core 5.4 | Precise version and necessary structure. The necessary meaning that is not understood must be returned as unreacted and does not pretend to be read. |
+| OSTFP | Uncompressed first. `mimetype`The 2nd Member Manifest, its version, the declared members and the real data response. The first file content follows the standard number. |
+| The extent. | Set up the maximum and diagnosis on the input size, members number, the total volume of deployment, the repeat of the name, the path to the outside of the route, etc. Asset does not run. |
+| Keep it. | Keep unchanged original files, unknown extensions, inactive assets, IDs, audio sources and plugins in untransparent state. |
+| preserved | Difference between unchanged original rewrite and intentional reconfiguration. If the real job of the new ZIP or JSON changes, use a new hash. |
+| Capacity | `basic/read`、`preserve`、`write` and recording the scope. No all modules are adjusted or all forms are edited. |
+
+“You can copy the job as well” and “I understand the meaning of all core items” are different abilities. Even if the original package can be retained, we do not declare that it is possible to play internal sound. If the SDK can write a new minimum core, it creates a real effective structure including required collection, time units and IDs. Do not replace unimplemented writing with an empty JSON or successful flag.
+
+The use of M1 is to open the input file, display the asset that is called, edited, composed and kept, and save it to another output point. You don’t need to write the original file. In the unimplemented stage of storing the entire package, we report the completion range of the core unit and then move to the following.
+
+<a id="m2意味の検査と限定編集"></a>
+### M2: Testing of meaning and limited editing
+
+The first edited object is limited to the small operations of the core units that pursue the impact of meaning. If you change your core ID, time, note, or lyrics, you will solve the references and clock that actually affect. If you change the core within the package, connections such as Production, Expression, and DSP may be updated. If you cannot deal with the relevant owner, we will return the editing as unreasonable.
+
+Manage and divide the status prior to change, status after change, permitted JSON Pointer, protection range, and necessary assets. Divide the processing of making proposals and the processing that reflects into the actual project. If the existing song has changed after the proposal was created, it is treated as an application to the old state.
+
+This stage of local editing API is not called the complete implementation of Efficient Exchange. If you name the proposal and transaction of the protocol, the rules on the bits association, state transfer, re-testing, and sustainability of the version will also be implemented.
+
+<a id="m3liteと変換"></a>
+### M3: Lite and Conversion
+
+Lite’s implementation uses PPQ, default values, intervals, time, IDs and neglect rules set by the standard version. We do not judge that the lyrics are synthesized or add any voice from the code name.
+
+The cuts are implemented as an independent function and indicate the unexpressed spacecraft, audio, production status, and extension. Just keeping the original file as an attachment does not report that the conversion was lost. Real mutual conversions to MIDI, MusicXML, etc. determine the direction of the target and corresponding text and work separately.
+
+Both SDKs and Converter deal with fixed Lite deployment, the strict cutting of single core and clear rapperOSTFPs, and the conversion to ignore the song metadata specified in single core. Fixed cases in both directions, refusal reports, and re-implementation to the original score are also verified in the isolated package. The unique conversion function ID and limitations are listed in the Implementation Profile obtained by contacting the SDK. General music information and the loss-acceptable conversion of OSTFP are continuous challenges.[API and range.](../sdk/API_REFERENCE.md#describe-this-implementation)
+
+<a id="m4交換生成連携"></a>
+### M4: Exchange and Production Coordination
+
+First, implement local asset solution and state machine. No external services or AI models contracts are conditioned for the initial setup. The client that deals with data exchange and the engine that generates audio and note are independent implementations.
+
+Efficient Exchange defines 13 operations, and Generation Exchange 1.1 defines 10 operations as standard. Not all operations have been implemented at a time, list the operations and state routes that have been implemented. Until the candidate receipt is completed, the host’s recruitment process is not considered complete.
+
+<a id="m5m660の確定と利用先"></a>
+### M5 and M6: 6.0 to be identified and used.
+
+The amendments will address the impacted document, scheme, API sample, 5.4 meaning differences, reason for acceptance, written version, and loss of conversion. It is not necessary to expand the problem that can be solved only by SDK correction to 6.0 format changes.
+
+Until the official structure and version combination of 6.0 is determined, the SDK implementation object is displayed as 5.4. If you’re trying 6.0 draft, use development identification and clear limitations that can be distinguished from published 5.4 data. It does not distribute any files that have a formal 6.0 as sample.
+
+
+<a id="m5の移行適合性"></a>
+#### M5 transitional compatibility.
+
+I leave the following results for each edition. The cases confirmed in the draft will be re-executed to the formal edition of the candidate scheme and distributed SDK.
+
+| The Case | confirm the result. | Evidence in the draft. |
+|---|---|---|
+| Transition from fixed 5.4 OSTFP | Compatible with the version and role of the distributed object and can recover the asset and original of the retained object. Active documents are returned to the diagnosis. | Fixed cases 03 to 05 and the transition of generated cases, hash and history verification |
+| Edited after the transition. | The ZIP prior to transfer is fully consistent with the original recovery. 5.4 The current state projections reflect the editing and report the history missed in the projections. | Independent history reading upper limit, original restoration, and current state projection both SDK exam |
+| Version and role contradictory OSTFP | Refuse if the Manifest and the Payload do not match and can be distinguished from the non-compatible version. | 6 Role Payload Version, History Declaration Version, Manifest Disconformity Testing |
+| Transition from existing 6.0 draft to candidate version | Keep your previous job and apply the changes you have adopted. Repair and screening to the old version independently. | Core `6.0.0`Manifest `2.0.0` The candidate conversion was implemented in both SDKs. Fixed examples and limited configurations have verified candidate transfer, original restoration, and projections to 5.4. The edition and identificator are adopted in D6-101. |
+
+The entrance to the project. [Distribution schema verification procedure](../spec/6.0/DRAFT_SCHEMA_BUNDLE.md) Please see it.
+
+<a id="m6任意のostf-tools相互運用"></a>
+### M6: Any OSTF Tools interoperate
+
+The DAW and OSTF Tools development materials are referred to in the SDK sample and conformity test of the same repository. [AI Development Tools Development Guide](AI_DEVELOPMENT_GUIDE.ja.md) From use to use, and when the SDK for distribution is set, add the image-based procedure for obtaining, installing and running samples performed in that version.
+
+OSTF SDK is a music-producing SDK shared in DAW, plugins, AI co-operations and web applications. Priorities are determined by the need for standards and the need for re-use music operations. The existing implementation is referred to as a basis for the use case. Read, maintain, verify and transfer the entire standard, AI coordination, distributed sessions, audio and song data development will also progress parallelly.
+
+| The current function. | It is considered as a common API. | The product and the extent of use. |
+|---|---|---|
+| Code reference and scale editing. | Harmony Context Obtaining, Scale Proposal Testing, Adding and Save With Range | Scale Selection Algorithm, Hearing, Editor Settings |
+| The speed editing. | Solution of target notes, original values and modifications, speed editing and storing | Carb production, UI, pre-set, and product calculation standard |
+| Notes Divided | Testing between divisions, allocation of stable IDs, update of references, save | Distribution patterns of pronunciation generate, preview, product settings |
+| OSTF Tools | Capacity negotiations, copying operations and objects, proposals and transactions | VST3 and other adapters, individual product setup recovery and any integration test |
+
+Product-indicated API Adapter receipt procedures are managed in each product repository. SDK’s public API, terms of use, distribution verification and initial release conditions are not product-dependent. The adoption and priority of APIs are determined on the basis of standard contracts and common interoperability requirements. The implementation order or internal specifications of specific products are not included in the application conditions. The new API defines shared operations and compliance conditions and is verified by independent entries and hosts. If the request is accepted from the use place, it will record the common I/O and the appropriate conditions that can be repeated in another use place. The SDK response tables list the broad operations, versions and environments that have confirmed implementation and verification. APIs with product names, product units corresponding tables or release conditions are not set.
+
+The new operations will prioritize the way to add a version-based operating ID and payload agreement on the common proposed transfer. Maintain the existing discovery IID and each proposed IID, and the new common routes are combined with several different operations and then step-by-step shift the use.[Extension of OSTF Tools](../spec/6.0/OSTF_TOOLS_DRAFT.ja.md#共通提案搬送の設計方針)
+
+
+1. [OSTF Tools Testing](../spec/6.0/OSTF_TOOLS_DRAFT.ja.md) In capacity negotiations, editing and playing pathways, defining compatibility and verifying non-dependent product reference codes.
+2. Specificate the ABI and C++ header that match VST3 test IID and verify the discoveries with the same test VST3 for the minimum host.
+3. Add the sound layer and select note to link the speed change proposals to the editing transaction and verify the confirmation/Undo/concurrent/project separation. The range of chains that can be expressed in the Production Session.
+4. Use tools that match independent hosts and public contracts to save and re-read editing results and verify the restore of the tool configuration of OSTFP.
+
+<a id="4-言語の優先順位"></a>
+## Priority of language.
+
+The initial work is aimed at TypeScript/JavaScript and Python. Once the function is implemented in one language, the same observable meaning will be transferred to the other and the common case can be used. There is no need to first create massive abstraction to unite the internal structure of all languages.
+
+C++ and Rust are gradually arranged based on the common contractual demand and the boundaries of I/O and real-time audio processing.
+
+<a id="5-検証と記録"></a>
+## 5 Verification and recording.
+
+In the preparation of this starter, we do not carry out SDK build, testing, schema verification, audio processing, and AI processing. Created samples and expectations are not the results of the test.
+
+In the future Codex work, you will follow the user instructions for that session. If the implementation is permitted, we will check the specific risks of the download, maintenance, conversion and status transfer associated with changes. If you have no instructions to verify, make the implementation, document and record. `not-run` I will leave it. Operations that repeatedly require additional approval of the verification or transcribe unrealized to successful operations are not accepted.
+
+Recommended cases include the retention of unknown data, replicating JSON key, external changes in the input buffer, JSON seriesed in separate order, ZIP recompressed the same content, asset missing, old after-update suggestions, protected lyrics and notes, failure storage on the way, and non-reaction conversions. There is no need to increase the test to only check that the number of reference names exist.
+
+<a id="sdkの確認用コマンド"></a>
+### Confirmation of the SDK Command.
+
+Fixed 5.4 SDK Contract 17 operations have implementation with a limited input, output and execution conditions each. The book contains the scope of verification and remaining work for each operation.[The SDK agreement.](SDK_COVERAGE_PLAN.md)and[Machine readability range.](../../../../sdk/SCOPE.json)
+
+Follow the following in the Route of Repository. The compiler and Python versions that you use, isolated installation audit procedure[The SDK procedure.](../sdk/README.md)Please see it.
+
+```text
+npm --prefix sdk/typescript ci
+npm --prefix sdk/typescript run typecheck
+npm --prefix sdk/typescript run build
+npm --prefix sdk/typescript test
+python -m unittest discover -s sdk/python/tests -p "test_*.py"
+```
+
+TypeScript testing actually uses built-in output. Record the lock files generated during dependency installation, and do not provide an exhausted dependency hash or passing results from before running. If the SDK range has expanded, add the case that corresponds to the change.
+
+<a id="6-各作業の終了時"></a>
+## At the end of each work.
+
+The changes, the standards used, the extent to be implemented, the extent to not respond, the verification carried out, the verification not carried out, and the following minimum tasks are recorded. Report separately what you have written the code and what has been done in the target environment. Ordinary local implementation judgment continues to work, and only serious specification judgments that do not match meaning, are treated with examples and options.
+
+<a id="7-参照元"></a>
+## 7 – Reference to
+
+This plan will be used as a implementation objective after the implementation of the standard version of the same package.
+
+- [OSTF 5.4 SDK Contract](https://github.com/yoh-nak/Open-Song-Timeline-Format-5.4/blob/10cb3a405a2369315631d470aac0f1eafa3c50cb/docs/SDK_CONTRACT.md)
+- [OSTF 5.4 Implementation Profiles](https://github.com/yoh-nak/Open-Song-Timeline-Format-5.4/blob/10cb3a405a2369315631d470aac0f1eafa3c50cb/docs/IMPLEMENTATION_PROFILES.md)
+- [OSTF 5.4 Package and Migration](https://github.com/yoh-nak/Open-Song-Timeline-Format-5.4/blob/10cb3a405a2369315631d470aac0f1eafa3c50cb/docs/PACKAGE_AND_MIGRATION.md)
+- [OSTF 5.4 Example Guide](https://github.com/yoh-nak/Open-Song-Timeline-Format-5.4/blob/10cb3a405a2369315631d470aac0f1eafa3c50cb/docs/EXAMPLES_GUIDE.md)
+
+If the link does not open before the reference spread, please do the M0 spread. This plan does not change the standard of 5.4.

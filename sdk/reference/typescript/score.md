@@ -1,5 +1,7 @@
 # TypeScript · Read scores, notes, timing and history
 
+[![English](../../../docs/images/nav/lang-en.svg)](../../../docs/read/en/sdk/reference/typescript/score.md) [![日本語](../../../docs/images/nav/lang-ja.svg)](../../../docs/read/ja/sdk/reference/typescript/score.md) [![Español](../../../docs/images/nav/lang-es.svg)](../../../docs/read/es/sdk/reference/typescript/score.md) [![简体中文](../../../docs/images/nav/lang-zh.svg)](../../../docs/read/zh/sdk/reference/typescript/score.md)
+
 譜面・ノート・時間軸・編集履歴を調べる。
 
 [言語別索引 / Index](README.md)

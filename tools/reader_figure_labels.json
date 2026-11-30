@@ -1,0 +1,647 @@
+{
+  "A chord chart on the score timeline": {
+    "ja": "譜面上のコード進行",
+    "es": "Acordes en la línea de tiempo",
+    "zh": "乐谱时间线上的和弦进行"
+  },
+  "The Lite example expands to Am, F, C and G, each lasting 3840 ticks.": {
+    "ja": "Liteの例を展開するとAm・F・C・Gが各3840 tick続く。",
+    "es": "Al expandir el ejemplo Lite, Am, F, C y G duran 3840 ticks cada uno.",
+    "zh": "Lite 示例展开为 Am、F、C、G，每个和弦持续 3840 tick。"
+  },
+  "Four bars   ·   4/4   ·   960 ticks per quarter note": {
+    "ja": "4小節・4/4拍子・四分音符あたり960 tick",
+    "es": "Cuatro compases · 4/4 · 960 ticks por negra",
+    "zh": "四小节 · 4/4 拍 · 每四分音符 960 tick"
+  },
+  "Score ticks   ·   Each chord label spans one bar.": {
+    "ja": "譜面のtick · 各コードが1小節続く",
+    "es": "Ticks de la partitura · Cada acorde ocupa un compás.",
+    "zh": "乐谱 tick · 每个和弦占一个小节"
+  },
+  "From expression to a velocity proposal": {
+    "ja": "表情カーブからベロシティを提案する",
+    "es": "De la expresión a una propuesta de velocidad MIDI",
+    "zh": "由表情曲线提出力度建议"
+  },
+  "Sampled energy values rise along the melody. The range ends before tick 61440.": {
+    "ja": "旋律に沿ってenergyが上昇する。61440 tickは範囲外。",
+    "es": "La energía aumenta a lo largo de la melodía. El tick 61440 queda fuera del intervalo.",
+    "zh": "能量值随旋律上升，区间不包含 61440 tick。"
+  },
+  "Melody expression lane   ·   normalized energy": {
+    "ja": "旋律の表情レーン · 正規化したenergy",
+    "es": "Carril de expresión de la melodía · energía normalizada",
+    "zh": "旋律表情轨 · 归一化能量"
+  },
+  "out of range": {
+    "ja": "範囲外",
+    "es": "fuera de rango",
+    "zh": "超出范围"
+  },
+  "At tick 0: energy 0.25 gives a proposed velocity of 60. The score still stores 80.": {
+    "ja": "0 tickのenergyは0.25。提案値は60、譜面に保存されたベロシティは80。",
+    "es": "En el tick 0, la energía 0,25 sugiere una velocidad de 60. La partitura conserva 80.",
+    "zh": "在 0 tick 处，能量 0.25 对应建议力度 60；乐谱中仍保存 80。"
+  },
+  "One held note becomes two attacks": {
+    "ja": "長い1音を2回の発音に分ける",
+    "es": "Una nota sostenida se divide en dos ataques",
+    "zh": "将一个持续音拆为两次发音"
+  },
+  "The pitch stays at 60. The new notes are separated by 20 ticks.": {
+    "ja": "音高は60のまま。新しい2音の間に20 tickの休符が入る。",
+    "es": "La altura sigue en 60. Las nuevas notas quedan separadas por 20 ticks.",
+    "zh": "音高保持为 60，两音之间留出 20 tick 的休止。"
+  },
+  "MIDI pitch 60   ·   C4 (middle C)": {
+    "ja": "MIDI音高60 · C4（中央ド）",
+    "es": "Altura MIDI 60 · C4 (do central)",
+    "zh": "MIDI 音高 60 · C4（中央 C）"
+  },
+  "Before": {
+    "ja": "編集前",
+    "es": "Antes",
+    "zh": "编辑前"
+  },
+  "After": {
+    "ja": "編集後",
+    "es": "Después",
+    "zh": "编辑后"
+  },
+  "Score ticks   ·   The empty space from 900 to 920 is a rest.": {
+    "ja": "譜面のtick · 900から920までの空白は休符",
+    "es": "Ticks de la partitura · El espacio entre 900 y 920 es un silencio.",
+    "zh": "乐谱 tick · 900 到 920 之间的空白为休止"
+  },
+  "An impulse through gain and delay": {
+    "ja": "ゲインとディレイを通したインパルス",
+    "es": "Un impulso con ganancia y retardo",
+    "zh": "脉冲经过增益与延迟"
+  },
+  "Two positive input samples appear two frames later with opposite sign and twice the amplitude.": {
+    "ja": "正の入力2点が2フレーム後に符号反転し、振幅は2倍になる。",
+    "es": "Dos muestras positivas aparecen dos fotogramas después con signo opuesto y amplitud doble.",
+    "zh": "两个正值输入采样在两帧后输出，符号相反，振幅加倍。"
+  },
+  "Left channel   ·   48 kHz   ·   signed sample amplitudes": {
+    "ja": "左チャンネル · 48 kHz · 符号付き振幅",
+    "es": "Canal izquierdo · 48 kHz · amplitudes con signo",
+    "zh": "左声道 · 48 kHz · 带符号的采样振幅"
+  },
+  "Input": {
+    "ja": "入力",
+    "es": "Entrada",
+    "zh": "输入"
+  },
+  "Raw output": {
+    "ja": "出力",
+    "es": "Salida",
+    "zh": "输出"
+  },
+  "Frame index   ·   Gain −2 and delay 2 frames. Output includes the tail.": {
+    "ja": "フレーム番号 · ゲイン−2、遅延2フレーム。出力はテールを含む。",
+    "es": "Índice de fotograma · Ganancia −2 y retardo de 2 fotogramas. Se incluye la cola.",
+    "zh": "帧索引 · 增益 −2，延迟 2 帧，输出包含尾音。"
+  },
+  "A tempo change alters the duration of a beat": {
+    "ja": "テンポ変更で1拍の長さが変わる",
+    "es": "Cómo cambia la duración del pulso con el tempo",
+    "zh": "速度变化如何影响一拍的时长"
+  },
+  "The first 480 ticks take half a second and the next 480 take a full second.": {
+    "ja": "最初の480 tickは0.5秒、次の480 tickは1秒。",
+    "es": "Los primeros 480 ticks duran medio segundo y los siguientes 480 duran un segundo.",
+    "zh": "前 480 tick 用时半秒，后 480 tick 用时一秒。"
+  },
+  "480 ticks per quarter note   ·   Two equal beats on the score": {
+    "ja": "四分音符あたり480 tick · 譜面上で等しい2拍",
+    "es": "480 ticks por negra · Dos pulsos iguales en la partitura",
+    "zh": "每四分音符 480 tick · 乐谱上等长的两拍"
+  },
+  "Score ticks": {
+    "ja": "譜面のtick",
+    "es": "Ticks escritos",
+    "zh": "乐谱 tick"
+  },
+  "Elapsed time": {
+    "ja": "経過時間",
+    "es": "Tiempo",
+    "zh": "经过时间"
+  },
+  "Change accents on selected notes": {
+    "ja": "選択した音のアクセントを変える",
+    "es": "Cambiar los acentos de las notas seleccionadas",
+    "zh": "调整选中音符的重音"
+  },
+  "n1 goes from 60 to 70, n2 from unspecified to 50. The third note is unchanged.": {
+    "ja": "n1は60から70、未指定のn2は50に変わる。3音目の値は維持する。",
+    "es": "n1 pasa de 60 a 70 y n2 pasa de un valor sin definir a 50. Se conserva la tercera nota.",
+    "zh": "n1 从 60 改为 70，n2 从未指定改为 50。第三个音符保持原值。"
+  },
+  "Note-on velocity   ·   0–127": {
+    "ja": "ノートオン・ベロシティ · 0–127",
+    "es": "Velocidad de ataque MIDI · 0–127",
+    "zh": "音符起始力度 · 0–127"
+  },
+  "unset": {
+    "ja": "未指定",
+    "es": "sin definir",
+    "zh": "未指定"
+  },
+  "untouched @ 1200 ticks": {
+    "ja": "選択外 @ 1200 tick",
+    "es": "Sin editar · 1200 ticks",
+    "zh": "未编辑 · 1200 tick"
+  },
+  "Pitch and gate length stay the same. The unselected note keeps velocity 55.": {
+    "ja": "音高と長さを保つ。選択外の音のベロシティは55。",
+    "es": "Se conservan la altura y la duración. La nota no seleccionada mantiene la velocidad 55.",
+    "zh": "音高与时长保持不变，未选中音符的力度仍为 55。"
+  },
+  "The same phrase on two passes": {
+    "ja": "同じフレーズを2回演奏する",
+    "es": "Una frase en dos pasadas",
+    "zh": "同一乐句的两次演奏"
+  },
+  "A saved G4 gives way to an alternate C4 on the second pass.": {
+    "ja": "1回目のG4が2回目には別テイクのC4になる。",
+    "es": "En la segunda pasada, una toma alternativa en C4 sustituye al G4 guardado.",
+    "zh": "第二次经过时，已保存的 G4 换为另一录制片段的 C4。"
+  },
+  "Performance ticks   ·   Both melody notes start at source tick 240": {
+    "ja": "演奏順のtick · 旋律2音の譜面上の開始はどちらも240 tick",
+    "es": "Ticks de ejecución · Ambas notas parten del tick escrito 240",
+    "zh": "演奏 tick · 两个旋律音均从乐谱位置 240 tick 开始"
+  },
+  "Repeat": {
+    "ja": "繰り返し",
+    "es": "Repetición",
+    "zh": "反复"
+  },
+  "first Visit": {
+    "ja": "1回目",
+    "es": "1.ª pasada",
+    "zh": "第一次"
+  },
+  "second Visit": {
+    "ja": "2回目",
+    "es": "2.ª pasada",
+    "zh": "第二次"
+  },
+  "First Visit: hold across the section join at 480. Second Visit: cut at 1200.": {
+    "ja": "1回目は480の区間境界をまたいで伸ばし、2回目は1200で音を切る。",
+    "es": "Primera pasada: sostener al cruzar 480. Segunda: cortar en 1200.",
+    "zh": "第一次演奏跨过 480 的区段边界，第二次在 1200 处截断。"
+  },
+  "Rest one track on the repeat": {
+    "ja": "繰り返しの2回目だけ伴奏を休ませる",
+    "es": "Silenciar una pista en la repetición",
+    "zh": "反复时让一条轨道休止"
+  },
+  "First pass: melody and two rhythm gates. Second pass: alternate melody alone.": {
+    "ja": "1回目は旋律とリズム2音。2回目は別テイクの旋律だけ。",
+    "es": "Primera pasada: melodía y dos notas rítmicas. Segunda: solo la melodía alternativa.",
+    "zh": "第一次有旋律和两个节奏音，第二次只保留替代旋律。"
+  },
+  "Performance ticks": {
+    "ja": "演奏順のtick",
+    "es": "Ticks de ejecución",
+    "zh": "演奏 tick"
+  },
+  "First visit": {
+    "ja": "1回目",
+    "es": "Primera pasada",
+    "zh": "第一次"
+  },
+  "Second visit": {
+    "ja": "2回目",
+    "es": "Segunda pasada",
+    "zh": "第二次"
+  },
+  "Melody": {
+    "ja": "旋律",
+    "es": "Melodía",
+    "zh": "旋律"
+  },
+  "Rhythm": {
+    "ja": "リズム",
+    "es": "Ritmo",
+    "zh": "节奏"
+  },
+  "silent Part: rest": {
+    "ja": "silentのPart：休み",
+    "es": "Part silent: silencio",
+    "zh": "silent Part：休止"
+  },
+  "The rhythm rests on the repeat. The lighter first-pass hit has probability 0.5.": {
+    "ja": "2回目はリズムが休む。薄い色の打音は確率0.5の候補。",
+    "es": "El ritmo descansa en la repetición. El golpe claro de la primera pasada tiene probabilidad 0,5.",
+    "zh": "第二次节奏声部休止。第一次浅色打击音的触发概率为 0.5。"
+  },
+  "Lite note gates across two bars": {
+    "ja": "2小節をまたぐLiteのノート",
+    "es": "Notas Lite a lo largo de dos compases",
+    "zh": "跨越两小节的 Lite 音符"
+  },
+  "Five authored notes. Pitches 60, 67 and 64 intersect source ticks 3600 through 4319.": {
+    "ja": "5つの音のうち、音高60・67・64が3600〜4319 tickに重なる。",
+    "es": "De las cinco notas, las alturas 60, 67 y 64 se solapan con los ticks 3600 a 4319.",
+    "zh": "五个音符中，音高 60、67 和 64 的音符与 3600 至 4319 tick 重叠。"
+  },
+  "Source ticks · PPQ 960": {
+    "ja": "譜面のtick · PPQ 960",
+    "es": "Ticks de origen · PPQ 960",
+    "zh": "乐谱 tick · PPQ 960"
+  },
+  "Core note window, source ticks at 480 PPQ": {
+    "ja": "Coreのノート区間、480 PPQの譜面位置",
+    "es": "Ventana de notas Core en ticks de origen a 480 PPQ",
+    "zh": "Core 音符选区，480 PPQ 的乐谱位置"
+  },
+  "Three saved gates intersect the selected interval [360, 600). Bars show full note gates.": {
+    "ja": "3音が半開区間[360, 600)に重なる。横棒は元の発音区間を示す。",
+    "es": "Tres notas se solapan con [360, 600). Las barras muestran sus duraciones completas.",
+    "zh": "三个已保存音符与半开区间 [360, 600) 重叠，横条显示完整发音区间。"
+  },
+  "Saved notes · source ticks (480 PPQ)": {
+    "ja": "保存済みノート · 譜面のtick（480 PPQ）",
+    "es": "Notas guardadas · ticks de origen (480 PPQ)",
+    "zh": "已保存的音符 · 乐谱 tick（480 PPQ）"
+  },
+  "Selection [360, 600)": {
+    "ja": "選択 [360, 600)",
+    "es": "Selección [360, 600)",
+    "zh": "选区 [360, 600)"
+  },
+  "Bar 1": {
+    "ja": "第1小節",
+    "es": "Compás 1",
+    "zh": "第 1 小节"
+  },
+  "Bar 2": {
+    "ja": "第2小節",
+    "es": "Compás 2",
+    "zh": "第 2 小节"
+  },
+  "Bar 3": {
+    "ja": "第3小節",
+    "es": "Compás 3",
+    "zh": "第 3 小节"
+  },
+  "Bar 4": {
+    "ja": "第4小節",
+    "es": "Compás 4",
+    "zh": "第 4 小节"
+  },
+  "/s/      vowel                 breath": {
+    "ja": "/s/　　母音　　　　　ブレス",
+    "es": "/s/     vocal          aliento",
+    "zh": "/s/　　元音　　　　气声"
+  },
+  "440 Hz   /   48 kHz mono PCM": {
+    "ja": "440 Hz ／ 48 kHz モノラルPCM",
+    "es": "440 Hz / PCM mono a 48 kHz",
+    "zh": "440 Hz / 48 kHz 单声道 PCM"
+  },
+  "A brief becomes a reviewable song candidate": {
+    "ja": "曲のイメージから比較・採用できる候補へ",
+    "es": "De una idea a una canción candidata que se puede revisar",
+    "zh": "从创作意图到可供审核的歌曲候选"
+  },
+  "A client requests the missing byte range": {
+    "ja": "クライアントが不足しているバイト範囲を要求する",
+    "es": "El cliente solicita el intervalo de bytes que falta",
+    "zh": "客户端请求缺少的字节区间"
+  },
+  "A harmony-aware generator proposes a fill for one bar": {
+    "ja": "コードに沿った1小節のフィルを生成器が提案",
+    "es": "Un generador propone un adorno de un compás acorde con la armonía",
+    "zh": "生成器根据和声为一个小节建议加花"
+  },
+  "A/B · component levels and dropout": {
+    "ja": "A/B比較 · 成分のレベルと音の欠落",
+    "es": "A/B · nivel de componentes y pérdida de señal",
+    "zh": "A/B 对照 · 成分电平与信号缺失"
+  },
+  "Analysis: source-separation    /    estimated objects    /    bound waveform assets": {
+    "ja": "音源分離の解析 ／ 推定オブジェクト ／ 結び付けた波形素材",
+    "es": "Separación de fuentes / objetos estimados / ondas vinculadas",
+    "zh": "音源分离分析 / 估计对象 / 绑定的波形素材"
+  },
+  "Bar 4 · G": {
+    "ja": "4小節目 · G",
+    "es": "Compás 4 · G",
+    "zh": "第 4 小节 · G"
+  },
+  "Bass · A": {
+    "ja": "ベース · A",
+    "es": "Bajo · A",
+    "zh": "贝斯 · A"
+  },
+  "Bass · B": {
+    "ja": "ベース · B",
+    "es": "Bajo · B",
+    "zh": "贝斯 · B"
+  },
+  "Brief": {
+    "ja": "曲のイメージ",
+    "es": "Idea musical",
+    "zh": "创作意图"
+  },
+  "Candidate · bass": {
+    "ja": "候補 · ベース",
+    "es": "Candidato · bajo",
+    "zh": "候选 · 贝斯"
+  },
+  "Chorus · bass": {
+    "ja": "サビ · ベース",
+    "es": "Estribillo · bajo",
+    "zh": "副歌 · 贝斯"
+  },
+  "Clip + notes": {
+    "ja": "クリップとノート",
+    "es": "Clip y notas",
+    "zh": "片段与音符"
+  },
+  "Daybreak · six bars": {
+    "ja": "Daybreak · 6小節",
+    "es": "Daybreak · seis compases",
+    "zh": "Daybreak · 六个小节"
+  },
+  "E4 → F4  (+100 cents)": {
+    "ja": "E4 → F4（+100セント）",
+    "es": "E4 → F4 (+100 cents)",
+    "zh": "E4 → F4（+100 音分）"
+  },
+  "Efficient Exchange 1.0.0    /    blob range    /    full byte length + SHA-256": {
+    "ja": "Efficient Exchange 1.0.0 ／ バイト範囲 ／ 全体のバイト長 + SHA-256",
+    "es": "Efficient Exchange 1.0.0 / intervalo del blob / longitud total y SHA-256",
+    "zh": "Efficient Exchange 1.0.0 / 字节区间 / 总字节数及 SHA-256"
+  },
+  "Estimate two stems from a mixed waveform": {
+    "ja": "混合波形から2つのステムを推定",
+    "es": "Estimación de dos pistas separadas a partir de una mezcla",
+    "zh": "从混合波形估计两条分轨"
+  },
+  "Estimated stems": {
+    "ja": "推定したステム",
+    "es": "Pistas estimadas",
+    "zh": "估计的分轨"
+  },
+  "Extend the sustain with fixed attack and retained pitch": {
+    "ja": "アタックと音高を維持して持続部を延長",
+    "es": "Alargar el sostenimiento conservando ataque y altura",
+    "zh": "保留起音与音高，延长持续段"
+  },
+  "Extended": {
+    "ja": "伸長後",
+    "es": "Alargado",
+    "zh": "延长后"
+  },
+  "Four bars of Lite become positioned Core chord events": {
+    "ja": "Liteの4小節をCoreの時刻付きコードに展開",
+    "es": "Cuatro compases Lite se convierten en acordes Core con posición temporal",
+    "zh": "将 Lite 四个小节展开为带时间位置的 Core 和弦事件"
+  },
+  "Host transaction": {
+    "ja": "ホストの確定処理",
+    "es": "Transacción del anfitrión",
+    "zh": "宿主事务"
+  },
+  "IPA · Score time and consonant A/B": {
+    "ja": "IPA · 譜面時刻と子音のA/B比較",
+    "es": "AFI · tiempo en la partitura y comparación A/B de consonantes",
+    "zh": "国际音标 · 乐谱时间与辅音 A/B 对照"
+  },
+  "Independent controls": {
+    "ja": "独立した制御",
+    "es": "Controles separados",
+    "zh": "独立控制"
+  },
+  "Local reconstruction": {
+    "ja": "周囲から復元",
+    "es": "Reconstrucción local",
+    "zh": "局部重建"
+  },
+  "Longer sustain": {
+    "ja": "持続部を延長",
+    "es": "Sostenimiento más largo",
+    "zh": "延长持续段"
+  },
+  "Lyric units + alignment": {
+    "ja": "歌詞単位と音符の対応",
+    "es": "Letra y alineación",
+    "zh": "歌词单元与对齐"
+  },
+  "Lyrics and note timing meet in an explicit alignment": {
+    "ja": "歌詞とノートの時刻を明示的に対応付ける",
+    "es": "Alineación explícita de la letra con el tiempo de las notas",
+    "zh": "将歌词与音符时间显式对齐"
+  },
+  "Measured in 5 ms windows. The two attacks coincide; the release ends at 500 ms in the source and 750 ms in the extended WAV.": {
+    "ja": "5 msの窓で測定。両方のアタックは同時。原音のリリースは500 ms、延長後のWAVでは750 msで終了。",
+    "es": "Medido en ventanas de 5 ms. Los ataques coinciden. La extinción termina a los 500 ms en el original y a los 750 ms en el WAV alargado.",
+    "zh": "按 5 毫秒窗口测量。两者起音重合；原始 WAV 的释放段在 500 毫秒结束，延长版则在 750 毫秒结束。"
+  },
+  "Mixture": {
+    "ja": "ミックス",
+    "es": "Mezcla",
+    "zh": "混音"
+  },
+  "One possible fill": {
+    "ja": "フィルの候補",
+    "es": "Un posible adorno",
+    "zh": "一种加花方案"
+  },
+  "One possible voicing": {
+    "ja": "ボイシングの例",
+    "es": "Una disposición posible",
+    "zh": "一种和弦排列"
+  },
+  "Only the authority advances the shared session": {
+    "ja": "共有セッションを進めるのは権限を持つ参加者",
+    "es": "Solo la autoridad hace avanzar el estado compartido",
+    "zh": "共享会话仅由授权方推进"
+  },
+  "Only the selected bass region is open to a change": {
+    "ja": "変更の対象は選択したベース区間のみ",
+    "es": "Solo se puede cambiar la región de bajo seleccionada",
+    "zh": "只允许修改选中的贝斯区域"
+  },
+  "Original frames": {
+    "ja": "元のフレーム",
+    "es": "Frames originales",
+    "zh": "原始帧"
+  },
+  "Piano": {
+    "ja": "ピアノ",
+    "es": "Piano",
+    "zh": "钢琴"
+  },
+  "RMS envelope   /   5 ms per bin": {
+    "ja": "RMSエンベロープ ／ 1区間5 ms",
+    "es": "Envolvente RMS / 5 ms por intervalo",
+    "zh": "RMS 包络 / 每个窗口 5 毫秒"
+  },
+  "RMS envelopes of the original and extended 440 Hz WAV samples": {
+    "ja": "元の440 Hz WAVと延長後のWAVのRMSエンベロープ",
+    "es": "Envolventes RMS de las muestras WAV de 440 Hz original y alargada",
+    "zh": "原始与延长后的 440 Hz WAV 采样的 RMS 包络"
+  },
+  "Raise the middle pitch of an estimated chord": {
+    "ja": "推定した和音の中央の音を上げる",
+    "es": "Elevar la nota central de un acorde estimado",
+    "zh": "升高估计和弦的中间音"
+  },
+  "Render aligned syllables and notes with an external voice": {
+    "ja": "音節と音符を対応付け、外部エンジンで歌声を合成",
+    "es": "Sintetizar con una voz externa las sílabas alineadas con las notas",
+    "zh": "由外部歌声引擎合成已对齐的音节与音符"
+  },
+  "Rendered voice": {
+    "ja": "合成した歌声",
+    "es": "Voz sintetizada",
+    "zh": "合成歌声"
+  },
+  "Repair only the selected source-frame interval": {
+    "ja": "選択した素材フレームの区間だけを修復",
+    "es": "Reparar solo el intervalo seleccionado de la fuente",
+    "zh": "仅修复选定的源帧区间"
+  },
+  "Replayed event order": {
+    "ja": "再現したイベント順",
+    "es": "Orden reproducido",
+    "zh": "重放的事件顺序"
+  },
+  "Route voiced sound, an onset and breath separately": {
+    "ja": "有声音・立ち上がり・ブレスを個別に扱う",
+    "es": "Tratar por separado voz, ataque y respiración",
+    "zh": "分别处理浊音、起音与呼吸"
+  },
+  "Same snapshot": {
+    "ja": "同じスナップショット",
+    "es": "Misma instantánea",
+    "zh": "相同快照"
+  },
+  "Score    /    lyrics.units + alignments    /    vocal editor": {
+    "ja": "Score ／ lyrics.unitsとalignments ／ 歌唱エディター",
+    "es": "Score / lyrics.units y alignments / editor vocal",
+    "zh": "Score / lyrics.units 与 alignments / 歌声编辑器"
+  },
+  "Score pin    /    roster + authority    /    ordered events + clock anchor": {
+    "ja": "譜面の固定参照 ／ 参加者と権限 ／ 順序付きイベントと時計基準",
+    "es": "Partitura fijada / participantes y autoridad / eventos ordenados y anclaje del reloj",
+    "zh": "乐谱固定引用 / 参与者与权限 / 有序事件和时钟锚点"
+  },
+  "Sections + melody": {
+    "ja": "セクションと旋律",
+    "es": "Secciones y melodía",
+    "zh": "区段与旋律"
+  },
+  "Session A": {
+    "ja": "セッションA",
+    "es": "Sesión A",
+    "zh": "会话 A"
+  },
+  "Source": {
+    "ja": "元音声",
+    "es": "Original",
+    "zh": "原始声音"
+  },
+  "Source · missing interval": {
+    "ja": "元音声 · 欠損区間",
+    "es": "Original · tramo perdido",
+    "zh": "原始声音 · 缺失区间"
+  },
+  "The same harmony timeline can guide different instruments": {
+    "ja": "同じ和声タイムラインを異なる楽器で共有する",
+    "es": "Una misma línea armónica guía distintos instrumentos",
+    "zh": "不同乐器共享同一和声时间线"
+  },
+  "Two edits start from the same base": {
+    "ja": "同じ基準状態から始まる2つの編集",
+    "es": "Dos ediciones parten de la misma base",
+    "zh": "从同一基准状态开始的两次编辑"
+  },
+  "Verified local cache": {
+    "ja": "照合済みのキャッシュ",
+    "es": "Caché local verificada",
+    "zh": "已核验的本地缓存"
+  },
+  "air": {
+    "ja": "息",
+    "es": "aire",
+    "zh": "气声"
+  },
+  "aligned lyrics + pitch + expression    /    voice engine    /    audio asset": {
+    "ja": "歌詞の対応 + 音高 + 表情 ／ 歌声エンジン ／ 音声素材",
+    "es": "Letra alineada, altura y expresión / motor vocal / recurso de audio",
+    "zh": "对齐的歌词、音高和表情 / 歌声引擎 / 音频素材"
+  },
+  "analysis + note object    /    pitch-shift    /    compare replacement render": {
+    "ja": "解析と音符オブジェクト ／ 音高変更 ／ 置換レンダーを比較",
+    "es": "Análisis y objeto de nota / cambio de altura / comparar el render de sustitución",
+    "zh": "分析与音符对象 / 移调 / 比较替换渲染"
+  },
+  "base digest    /    scoped proposal    /    atomic commit or stale base": {
+    "ja": "基準のダイジェスト ／ 範囲付き提案 ／ 一括確定または基準の失効",
+    "es": "Huella de la base / propuesta acotada / confirmación atómica o base obsoleta",
+    "zh": "基准摘要 / 限定范围的提案 / 原子提交或基准过期"
+  },
+  "bass A": {
+    "ja": "ベース A",
+    "es": "bajo A",
+    "zh": "贝斯 A"
+  },
+  "bass B": {
+    "ja": "ベース B",
+    "es": "bajo B",
+    "zh": "贝斯 B"
+  },
+  "chord + meter + beat window    /    external generator    /    candidate notes": {
+    "ja": "コード・拍子・拍の範囲 ／ 外部生成器 ／ ノート候補",
+    "es": "Acorde, compás e intervalo de pulsos / generador externo / notas candidatas",
+    "zh": "和弦、拍号与拍范围 / 外部生成器 / 候选音符"
+  },
+  "harmony.chords    /    start + duration + label    /    host voicing": {
+    "ja": "harmony.chords ／ 開始・長さ・表示名 ／ ホスト側のボイシング",
+    "es": "harmony.chords / inicio, duración y etiqueta / disposición de voces en el anfitrión",
+    "zh": "harmony.chords / 起点、时长和标签 / 宿主的和弦排列"
+  },
+  "host creates a base    /    external composition engine    /    OSTF candidate": {
+    "ja": "ホストが原案を作成 ／ 外部の作曲エンジン ／ OSTF候補",
+    "es": "Base creada por el anfitrión / motor de composición externo / candidato OSTF",
+    "zh": "宿主创建基础资料 / 外部作曲引擎 / OSTF 候选"
+  },
+  "piano": {
+    "ja": "ピアノ",
+    "es": "piano",
+    "zh": "钢琴"
+  },
+  "pitch / harmonics / formants / consonants / breath    ·    engine-specific controls": {
+    "ja": "音高・倍音・フォルマント・子音・ブレス ／ エンジン固有の制御",
+    "es": "Altura, armónicos, formantes, consonantes y respiración / controles del motor",
+    "zh": "音高、谐波、共振峰、辅音、呼吸 / 引擎专用控制"
+  },
+  "receipt": {
+    "ja": "受領記録",
+    "es": "comprobante",
+    "zh": "回执"
+  },
+  "source frames    /    contextual estimate    /    replacement waveform + original": {
+    "ja": "素材フレーム ／ 前後からの推定 ／ 置換波形と原波形",
+    "es": "Frames de origen / estimación por contexto / onda de sustitución y original",
+    "zh": "源帧 / 结合上下文估计 / 替换波形与原波形"
+  },
+  "time-warp    /    frame anchors    /    pitchPolicy = preserve": {
+    "ja": "時間伸縮 ／ フレーム基準点 ／ pitchPolicy = preserve",
+    "es": "Ajuste temporal / anclajes de frame / pitchPolicy = preserve",
+    "zh": "时间伸缩 / 帧锚点 / pitchPolicy = preserve"
+  },
+  "track ID + tick range    /    pinned context    /    preview and accept": {
+    "ja": "トラックIDとtick範囲 ／ 固定した文脈 ／ プレビュー後に採用",
+    "es": "ID de pista e intervalo de ticks / contexto fijado / revisar y aceptar",
+    "zh": "轨道 ID 与 tick 区间 / 固定上下文 / 预览并采纳"
+  }
+}

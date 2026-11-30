@@ -1,5 +1,7 @@
 # OSTFP Audio Model validator
 
+[![English](../../docs/images/nav/lang-en.svg)](../../docs/read/en/examples/sdk/ostfp-audio-model.md) [![日本語](../../docs/images/nav/lang-ja.svg)](../../docs/read/ja/examples/sdk/ostfp-audio-model.md) [![Español](../../docs/images/nav/lang-es.svg)](../../docs/read/es/examples/sdk/ostfp-audio-model.md) [![简体中文](../../docs/images/nav/lang-zh.svg)](../../docs/read/zh/examples/sdk/ostfp-audio-model.md)
+
 ## Fixed OSTFP 5.4
 
 Use the same archive bytes and ZIP limits as the package reader.

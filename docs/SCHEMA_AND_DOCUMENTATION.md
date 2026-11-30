@@ -1,5 +1,7 @@
 # Schema and documentation development contract
 
+[![English](images/nav/lang-en.svg)](read/en/docs/SCHEMA_AND_DOCUMENTATION.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/SCHEMA_AND_DOCUMENTATION.md) [![Español](images/nav/lang-es.svg)](read/es/docs/SCHEMA_AND_DOCUMENTATION.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/SCHEMA_AND_DOCUMENTATION.md)
+
 ## Preserve the exact baseline
 
 The 5.4 archive contains 44 schemas, 19 of which form the current reference set. `baseline.lock.json` pins the actual files. Their identifiers and declared combinations remain the authority for implementing 5.4. Decision D6-101 adopts the identifiers for the 6.0 edition.
@@ -64,4 +66,10 @@ The local fixed baseline remains under its included licenses. Link to external s
 
 After local baseline preparation, the pinned release provides the [complete parameter reference](../reference/ostf-5.4.0/docs/PARAMETER_REFERENCE.md), the [complete integrated manual](../reference/ostf-5.4.0/docs/COMPLETE_MANUAL.md), the [Japanese manual](../reference/ostf-5.4.0/docs/COMPLETE_MANUAL.ja.md), and the [sample guide](../reference/ostf-5.4.0/docs/EXAMPLES_GUIDE.md) with its [machine-readable catalog](../reference/ostf-5.4.0/docs/EXAMPLE_CATALOG.json). Preserve these as the inherited 5.4 references. Track draft changes in the 6.0 registry and decision log, and place new usage examples in the project-owned examples tree. Update reference, manual and examples together when a rule or supported operation changes.
 
+## GitHub reader editions
 
+Readers can choose English, Japanese, Spanish or Simplified Chinese on the overview, API reference and documentation directory. The published specification and release evidence remain the authoritative originals. Code fences, public identifiers, file names and diagnostic codes keep their spelling across the editions.
+
+The four overview diagrams and the API landing pages are edited by language. For derived pages, update the reviewed terms in `tools/reader_text.json` and the affected translations in `tools/reader_catalog/`. Run `python tools/render_reader_editions.py collect tools/reader_catalog --pending artifacts/reader-pending.json` to identify missing segments and `python tools/render_reader_editions.py write tools/reader_catalog` to render them. Use `python tools/render_reader_editions.py check tools/reader_catalog` to detect stale editions. Run `python tools/check_reader_editions.py` to compare navigation, links, code and API entries. Future changes to the SDK use the existing public API index generation command first.
+
+The overview, API use cases and outcomes, and specification entry text have editorial translations. The initial draft of longer reference and historical prose used the M2M100 418M model from the CTranslate2 conversion `michaelfeil/ct2fast-m2m100_418M` at revision `06bd83294674f3737eb929e501aa5beafaa229d8`. The checked-in dictionaries are sufficient to render the editions offline with Python. Review changes to quantities, musical terms and normative requirements against the original before accepting a translation.

@@ -1,0 +1,510 @@
+<a id="開発引き継ぎ記録"></a>
+# Development and verification log
+
+[![English](../../../images/nav/lang-en.svg)](PROGRESS-007.md) [![日本語](../../../images/nav/lang-ja.svg)](../../ja/docs/PROGRESS-007.md) [![Español](../../../images/nav/lang-es.svg)](../../es/docs/PROGRESS-007.md) [![简体中文](../../../images/nav/lang-zh.svg)](../../zh/docs/PROGRESS-007.md)
+
+Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
+
+[All entries](PROGRESS.md) · 601–700
+
+<a id="2026-11-29--候補production付きostfpの限定ベロシティ保存を検証"></a>
+## 2026-11-29 — CandidateProduction with OSTFP limited velocity storage checked
+
+In both SDKs, the 5.4 ZIP with Production was transferred to the candidate and re-downloaded after a single clip's velocity editing. Production confirmed that the modifications in this article were only SHA-256 of Score, and that Manifest's Production Hash, asset and plugin status byte, tool and sound source order, bipass and untemporary policy. There are 13 TypeScript and 11 Python passes. Distribution and Studio products are not verified. The next project is a path to determine the multiple clips of the candidate OSTFP.
+
+<a id="2026-11-29--候補ostfpの限定ベロシティ確定"></a>
+## 2026-11-29 — Limited speed of the OSTFP.
+
+Added candidate designations to both SDK's single Clip Save API. The candidate Reader pre- and post-tests the entire ZIP ID. 5.4 Originary candidate ZIP confirmed the rejection of the editing byte, asset and history, and the old package ID. 13 build and target tests of TypeScript and 11 Python tests have passed. Candidate's co-packing with Production, multiple clips, studio real products are not verified. Next, check the dependent hash and tool status in the candidate Production configuration.
+
+<a id="2026-11-29--候補coreのベロシティ編集"></a>
+## 2026-11-29 — Core's velocity editing
+
+TypeScript and Python have activated the Chord Section range solution for Core 6.0.0 candidates and the limited velocity storage for single Scores. It ⁇ ined the traditional dependency check and confirmed the refusal to save after byte, re-read, old value and dependency extension. 13 TypeScript objective tests and 11 Python objective tests have passed. The confirmation of the candidate to the OSTFP and the travel on the Studio real products are outside of this verification. The following is to match the preservation contract of the candidate OSTFP and the existing re-binding pathway.
+
+<a id="2026-11-29--限定編集から外れる保存結果の拒否を配布試験に組み込み"></a>
+## 2026-11-29 — The limited editing refusal to save the results is included in the distribution test.
+
+Using the package that can be accepted by the candidate Reader, adds to the distribution process that the additional change in the package title and the correctly updated mixer change of the reference hash will be refused by the Studio receipt checker. They were tested in combination with four normal groups and passed the SDK’s schema-based distribution one-stop verification. The result is `artifacts/sdk-distribution-gFDJaD/verification.json` The `studioCandidateFixture.sdkUnexpectedChangesRejected` I recorded it. The original product is not verified. The following project complies with the standard operational response and the actual distribution evidence.
+
+<a id="2026-11-29--studio限定編集のcompanionを再束縛した期待値と照合"></a>
+## 2026-11-29 — Studio Limited Editing Company Re-Binding Expectations and Compliance
+
+The receipt checker made the original Production DSP score hash and existing Production reference hash only real members matched expectations, and began to compare with the preserved text.`sdk-distribution-w8D1KM` Three counter files passed. Changed the production mixer value, created a valid candidate ZIP that updated DSP's Production reference and Manifest's full impact hash, and confirmed that the receipt checker would refuse to change the content of Production. Distribution rebuilding and Studio actual products are not verified. The next project combines product receipt records and the latest standards and distribution evidence.
+
+<a id="2026-11-29--studio受入で限定編集以外のmanifest変更を検出"></a>
+## 2026-11-29 — Discover Manifest changes other than limited editing in Studio receipt
+
+The Manifest comparison of the receipt checker was extended to all fields, except SHA-256 in the Score and Co-Packed Documents. The candidate Reader will continue to match the real members and SHA-256 .`sdk-distribution-w8D1KM` Only the song name, song name and subtitle and subtitle OSTFP counter file passed. In a separate way, the SDK readable ZIP confirmed that three receipt checks who changed the package title, metadata and external asset declaration individually will refuse. Distribution rebuilding and Studio actual products are not verified. The following work is stored under the same conditions and corresponds to the editing scope and receipt results of the Company.
+
+<a id="2026-11-29--副題のみの受入ケースを含む配布一括試験が通過"></a>
+## 2026-11-29 — Examination is passed only by sub-subject receipt case.
+
+We reconstructed both SDKs and isolated them, and conducted the CLI, OSTF Tools, Save Render, Design and Candidate Scheme tests. The single OSTF and OSTFP score identifiers that changed only the subtitles coincided, and the fixed 5.4 original recovery passed. First state, only song name, song name and subtitle and subtitle only four groups are scheduled to be published in the scheme.`artifacts/sdk-distribution-w8D1KM/verification.json` and re-distribution of the results. The original product is not verified. The next project is in line with the official standards remaining for the storage check on the product receipt case.
+
+<a id="2026-11-29--副題だけを変更するstudio受入ケースを追加"></a>
+## 2026-11-29 — Add a Studio receipt case to change only subtitles.
+
+The receipt checker was able to check only the subtitles changes and added the fourth counter case to the initial state of the distribution exam, song name editing, song name and subtitles editing. The existing NPM `sdk-distribution-R0ct2a` In single OSTF and OSTFP edited, the score's full byte identifiers consistent, retained the name of the curve, fixed 5.4 ZIP recovery confirmed. We also confirmed the public scheduled scheme testing for only subtitles to counter files and we will refuse if the song name is not changed in the case of the song name only. Re-execution of the single distribution test and Studio real product test have not been carried out. The next project is the reconstruction of the distribution record including the fourth case and the acceptance conditions.
+
+<a id="2026-11-29--studio受入チェッカーに指定ビルドの識別子を追加"></a>
+## 2026-11-29 — Add the designated building ID to the Studio receipt checker.
+
+`--product-build` Add and save the file if you are passing through the file name, SHA-256 byte length. `declaredProductBuild` I tried to record it.`sdk-distribution-R0ct2a` In the single package counter file, the npm archive was delivered as a sub-identification file and confirmed the consistency to the length requested by a separate command SHA-256 . It also confirmed the compatibility of existing commands and the rejection of duplicate flag. The actual functioning of the Studio product is not verified. The following process will match whether the files and execution records obtained in the product building can be verified under the same receipt conditions.
+
+<a id="2026-11-29--共通保存処理を組み込んだ配布版の一括検証が通過"></a>
+## 2026-11-29 — Combined storage processing, the distribution version has passed a complete verification.
+
+We rebuilt the npm and wheel, including the typecrypt version that shared the storage processing. In the isolated installed version of the Converter and host storage examples, the asset was retained, the old input ID was rejected, and the non-script to the existing output was confirmed. Projects and candidate schemes, Audio Model, OSTF Tools, and Studio Admission Control Examinations have also passed a single-screening verification and distributed record. `artifacts/sdk-distribution-R0ct2a/verification.json`and The record items of the Studio product test were added to the co-ordinate guide. The verification on the real Studio product that responded to the candidate has not been carried out. The following project complies with the form to save the product receipt results and the candidate matching record.
+
+<a id="2026-11-29--ローカル素材を保持するホスト編集保存例を追加"></a>
+## 2026-11-29 — Add host editing and storing examples to keep local asset
+
+`examples/sdk/edit_candidate_subtitle_with_local_asset.mjs` It added SHA-256 input, subtitles editing, re-solving the target core asset, and save and re-download to different files. Use the same new output processing as TypeScript Converter to create output from a temporary file that has completed the writing. In both the existing isolation npm and the work tree, the asset identifiers have been retained, the old archive identifiers have been rejected, and the non-script to the existing output has been verified. The existing CLI test, including the isolation wheel, has passed. Distribution rebuilding after the Helper move and Studio real products are not verified. The next project is the re-execution of new distribution results and the connection to the product receipt.
+
+<a id="2026-11-29--ローカル素材に束縛したcoreリソースの対照試験"></a>
+## 2026-11-29 — Local asset linked core resource counter test
+
+They created two OSTFP candidates with the same score, adding only one Manifest asset declaration, binding and hashed note asset.`sdk-distribution-5ZVhFF` In both isolated npm wheel CLI, the linked inventory unlinked list becomes empty, confirming that subtitles editing and 5.4 projections are successful. After the projection, asset declaration, binding and solved full work agreed with entry. The non-binding side also reaffirmed the refusal and updated the operational response table. The real product and distribution reconstruction were not carried out. The next project will match this counter case with the host's reading and storage procedure.
+
+<a id="2026-11-29--未束縛coreリソースに対する操作別対応を検証"></a>
+## 2026-11-29 — Verify the operational response to unbinded core resources.
+
+`sdk-distribution-5ZVhFF` In the isolated npm wheel, the candidate OSTFP’s inventory, subtitles editing and 5.4 projections, including unbinded note asset, were verified. After the limited subtitles editing, the same unbinded ID was displayed in the host's inventory. 5.4 Projects `SDK.UNRESOLVED_RESOURCE` They did not return and did not create output. The original was kept in full work. We added a separate table of operations to the Studio Cooperation Guide, including the external asset and the necessary asset response. The real product and distribution of the studio is not rebuilt. The next project is the counter case that clarifies the binding of local asset and the conformity of the product receipt conditions.
+
+<a id="2026-11-29--ホスト例で未束縛リソースを外部素材と区別"></a>
+## 2026-11-29 — Distinguish unlimited resources from external assets in the host example
+
+The candidate OSTFP’s inventory example added a list of documents pass, type ID, and pass for unbinded resources, as well as the required non-transparency documents. fixed. `sdk-distribution-5ZVhFF` In both Validator, it was confirmed that the unbinded note asset declared to Score appeared in the host display and was distinguished from the external asset list. Asset-free routes, unresolved external assets of warning treatment, and the refusal to download for mandatory external assets were also confirmed in the distribution CLI test. Distribution reconstruction and Studio real product testing have not been carried out. The following project combines the operating different response conditions using the same inventory with coordinated documents.
+
+<a id="2026-11-29--外部素材を選択時のostfpに照合するホスト例を追加"></a>
+## 2026-11-29 — Add host examples matching the OSTFP when selecting an external asset
+
+`examples/sdk/check_host_external_asset.mjs` I added it. Following the SHA-256 archive at the time of choice, the host read with a maximum limit the byte of the local asset prepared after approval. Both candidates and fixed 5.4 confirmed the archive asset ID and declaration hash. The candidate's identity will be submitted to 5.4 after the project. `SDK.STALE_ARTIFACT` and refused it. In the first test, the isolation wheel was not able to read from the sandbox, so it was re-tested with readable execution,`sdk-distribution-5ZVhFF` Both SDKs and publicly scheduled schemes passed the candidate suitability exam. The real product and distribution of the studio is not rebuilt. The following project complies with the use of the verified asset and the product receipt conditions.
+
+<a id="2026-11-29--外部素材照合を候補固定54の隔離配布版で検証"></a>
+## 2026-11-29 — External asset is validated with a fixed 5.4 isolated distribution version.
+
+The candidate with the same declaration OSTFP and the fixed 5.4 OSTFP projected from there, host input byte match tested in both SDKs. There was no hash, hash disconnected, exceeding the upper limit, checked different asset IDs and confirmed that the returned byte would be retained even if the original input buffer was changed. Verified the identificator for each archive, 5.4 output SHA-256 coincided with both SDKs. Examination is completed and the record is distributed. `artifacts/sdk-distribution-5ZVhFF/verification.json`and The original product is not verified. The next project is the condition of the host transferring the acts obtained to operation and the limitation of the stored bond.
+
+<a id="2026-11-29--ホストが供給した外部素材のバイトを両sdkで照合"></a>
+## 2026-11-29 — Both external assets provided by the host are combined with SDK.
+
+TypeScript and Python added an API that match the external asset ID of the tested OSTFP and the byte provided by hosts. If there is a declaration of SHA-256 requires consensus, and if not, returns the result without the identification of the job and the declaration hash. There is no change in the acquisition or preservation. In the TypeScript Building and both SDK candidate matching test, it confirmed consistency, incoherence, exceeding top limit, local asset ID rejection and unresolved lists. The upper limit, which was mistakenly used in the Python test, was corrected and re-tested to the keyword designation. Distribution reconstruction and Studio real product testing have not been carried out. The next project will match the same API with the isolated distribution version and fixed 5.4.
+
+<a id="2026-11-29--警告指定の外部素材を候補から54へ投影"></a>
+## 2026-11-29 — Advertising designated external asset from the candidate to 5.4.
+
+As fixed Manifest 1.4 can express the external asset of warning, both SDKs have been updated to keep the warning declaration assigned through the download test, limited to the projections from candidates. The lack of mandatory assets and other projections blocking conditions continue to apply. The first building of TypeScript detected the repeat of the variable names, and a single distribution verification passed after the correction. In both distribution Converter declaration and unresolved ID retained, 5.4 output with subtitles, the refusal of the required asset was confirmed. The distribution record. `artifacts/sdk-distribution-Dp5Dnr/verification.json`and The original product is not verified. The next project will meet the co-operative boundaries of hosts that are responsible for the approval and resolution of external assets.
+
+<a id="2026-11-29--未解決の外部素材を含む候補の操作別対応を照合"></a>
+## 2026-11-29 — The candidate’s operational response, including unresolved external assets, is
+
+`sdk-distribution-pzs1th` In both distribution Converter, the warning assigned external asset was unresolved but the candidate subtitles editing was successful and confirmed to keep the original declaration and unresolved ID. 5.4 Projects `unresolved-external-asset` and refuse it. The points that were supposed to be successful in the first test were modified in light of the clear projection conditions of implementation. The lack of asset is both operations. `SDK.UNRESOLVED_RESOURCE` They refuse and do not save. Distribution reconstruction and Studio real product testing have not been carried out. The next project will verify the projection policy and compatibility of candidates with external assets.
+
+<a id="2026-11-29--外部ホストで未解決の外部素材を区別"></a>
+## 2026-11-29 — Distinguish unresolved external assets with external hosts
+
+`sdk-distribution-pzs1th` The isolation of both npm and wheel Validator confirmed the absence of the candidate OSTFP external asset. The warning indication shows an unresolved ID, and the existing local bonds and transit sources have not changed. It is necessary to designate. `SDK.UNRESOLVED_RESOURCE` After returning, the inventory did not come out. Added both cases to the CLI test and updated the Studio Cooperative Guide. Distribution reconstruction and Studio real product testing have not been carried out. The following project will match the host's operational response and the candidate and fixed version of each verification record.
+
+<a id="2026-11-29--外部ホスト向け候補インベントリ例を両validatorで検証"></a>
+## 2026-11-29 — Verify the candidate inventory for external hosts with both Validator
+
+In the external host example, the archive ID was added to the Score’s Pass-Version SHA-256 as well.`sdk-distribution-pzs1th` The isolation of both npm and wheel Validator showed the candidate OSTFP asset bonds and transit sources and confirmed that if the old version was specified, the diagnosis will be returned. The start command that does not return JSON has also been tested independently. Distribution reconstruction and Studio real product testing have not been carried out. The following project will match the host display if the candidate’s external asset is unresolved and the operating different response range.
+
+<a id="2026-11-29--sectionchord参照を含むostfpのnote分割を配布版で検証"></a>
+## 2026-11-29 — Verify OSTFP’s Notes Division in Distributed Version, Including Section-Chord Reference
+
+Fixed 5.4 compatible OSTFPs, including core extension that refer to the unchanged Note Section Chord at the same time, were divided and re-readed in rebuilt isolated npm wheel. The full bit of Score, including the extension, the updated Manifest’s Score Production Hash, and the asset solved by Production. They also passed the distribution single-scale exam, including the candidate schema and the studio admission counter-exam. The distribution record. `artifacts/sdk-distribution-pzs1th/verification.json`and The original product is not verified. The next project will match the response table for external hosts and the residual conditions of the actual product.
+
+<a id="2026-11-29--変更対象外のsectionchordを参照する拡張の保持"></a>
+## 2026-11-29 — Keep the extension to refer to Section Chord outside of the change subject.
+
+In the limited note editing of both SDKs, the dependence audit unintentionally solved Section and Chord were treated as non-changed. In the Velocity Shaper’s shared example, he retained both different extensions and target objects and refused to depend on not existing Section or modified Note Clip Track. 13 builds of TypeScript and OSTF Tools tests and 11 Python tests have passed. Distribution reconstruction and Studio real product testing have not been carried out. The following work is confirmed in the distribution version and in accordance with the same dependence conditions within the package.
+
+<a id="2026-11-29--track依存のcore拡張を維持する限定編集を検証"></a>
+## 2026-11-29 — Track-dependent limited editing to maintain core extension
+
+The fixed 5.4 core route extension has been tested with the reference type and the candidate’s subtitles editing with current valid extension that depends only on the existing Track. TypeScript and Python both matched the score in OSTFP and ⁇ ined the full byte of Track content and extensions. The ZIP SHA-256 produced by both SDKs was also consistent. In combination with the edit refusal of the extension that depends on the whole document, it was re-confirmed by isolated npm wheel and a scheme-based distribution single test passed. The distribution record. `artifacts/sdk-distribution-q76YK5/verification.json`and The verification on the Studio product is not performed. The following project complies with this limited editing and the response range of editing that changes the reference subject itself.
+
+<a id="2026-11-29--現在有効な文書依存core拡張を持つ候補の編集を保留"></a>
+## 2026-11-29 — Currently valid document depending on the core extension of the candidate to edit.
+
+The candidate's single OSTF and OSTFP song name and subtitles editing was updated in both SDKs. If there is a core extension that depends on the entire current document, refuse to change the value and retain the original byte with the same value re-indications. Fixed 5.4 core extension shape was ⁇ ined. In the TypeScript Building and both SDK candidate matching test, we refused to change subtitles in both formats, including the scheme-friendly document dependency extension, and confirmed that the candidate ZIP's song name re-ign will return the original. The dependency. `none` The extension and asset retention test also passed. The next project is the refusal in the isolated distribution version and the treatment of object dependency. Distribution reconstruction and Studio real product testing have not been carried out.
+
+<a id="2026-11-29--未知core拡張と未束縛素材の同時保持を照合"></a>
+## 2026-11-29 — Unknown core extension and unbinded asset simultaneous maintenance.
+
+Depending on the same exam entry of the candidate OSTFP. `none` The unknown core extension and declared unbinded binary asset combined. In the TypeScript and Python candidate matching test, even after song name editing and fixed 5.4 projections, the extension and asset byts, including the index label and the Unicode scape, were retained, and both SDK’s projection ZIP identifiers matched. The refusal of ZIP members was confirmed again. This test used source SDK, distribution reconstruction and Studio real product testing were not carried out. The next project combines the dependency range of unknown expansion and the treatment of limited editing times.
+
+<a id="2026-11-29--同一メタデータの再指定を再構築した配布cliで検証"></a>
+## 2026-11-29 — Re-construction of the same metadata re-indications with distributed CLI verification
+
+Isolated npm wheel's Converter re-indicated the song name and subtitles saved to the candidate OSTFP. The full byte consistency with the former ZIP, the same I/O ID, the empty re-binding list, the non-up to the existing output, and the removal refusal if there is no subtitles. Proposal and candidate scheme and receipt counter-exam included distributed one-stop exam passed,`artifacts/sdk-distribution-aNw5T4/verification.json` The results and matching logs were re-connected. The original product is not verified. The next project will meet the remaining formal rules and the differences between the candidate implementation.
+
+<a id="2026-11-29--候補ostfpの曲名副題に同じ値を指定した場合の保持"></a>
+## 2026-11-29 — Keep the same value to the song name and subtitles of the candidate OSTFP.
+
+The individual candidate returns the original when the same value is specified, while the candidate OSTFP returns the error to re-publish the proof of the draft. With the TypeScript and Python candidate OSTFP API, the test successfully made it possible to return the original ZIP and the empty re-binding. Removing the non-existent subtitles is the same as one. `SDK.UNSUPPORTED_FORMAT` became . TypeScript Build and both SDK candidate scheme matching tests passed, and the full bit was confirmed in the re-indication of song names and subtitles. The reconstruction of the isolated distribution version and Studio real product testing have not been carried out. The next project is re-indicated in the new distribution CLI, output identifier, non-signed matching.
+
+<a id="2026-11-29--保存済みrender付き候補の副題編集拒否を検証"></a>
+## 2026-11-29 — Saveed Render with Subtitles of the candidate Edit Rejection Verification
+
+No inserted evidence and re-published Audio Model Render candidates,`sdk-distribution-LltG2w` The isolation of npm and wheel both converters tested subtitles editing. Both of them are requesting a separate review of the Render. `SDK.UNSUPPORTED_FORMAT` Returned, not produced output and ⁇ ined the candidate's full job and the verification results of the existing Render. The audio model subject source test passed one. In this project, the rebuilding of distribution and Studio product testing were not carried out. The next project will match the range of candidate response and the differences between the standards and implementation remaining in the official version.
+
+<a id="2026-11-29--候補ostfpの副題編集に依存文書の拒否試験を追加"></a>
+## 2026-11-29 — Added the Dependency Document Refusal Exam to the Subtitles Editing of the Candidate OSTFP
+
+`sdk-distribution-LltG2w` The isolated npm wheel tested the candidate with the embedded Generation proof and the prepared Distributed Session candidate. Both converters change the subtitle. `SDK.UNSUPPORTED_FORMAT` I refused, not created output files and confirmed to maintain the full byte of the input. I have listed the conditions for the API reference. The rejection of subtitles editing of the candidate with only the Audio Model Render is independently tested in the following project. The test of the product is not performed.
+
+<a id="2026-11-29--副題編集後の54投影を両配布cliで照合"></a>
+## 2026-11-29 — 5.4 Projects after subtitle editing in both distribution CLI
+
+`sdk-distribution-LltG2w` The isolation of the npm wheel used to add, replace and remove the subtitles of fixed Portable DSP case 04 in each stage, both single OSTF and OSTFP were projected to fixed 5.4. In a combination of SDK editing stages on the 6th Street, it was confirmed that the post-projection score is fully matching by byte on both routes and that the specified subtitles or removal of them will be reflected. Updated the response table. The reconstruction of the distribution and the testing of Studio real products were not carried out in this project. The next project will match the remaining response range of candidate operations and the distribution appropriate case.
+
+<a id="2026-11-29--スキーマ付き配布一括試験の再実行が通過"></a>
+## 2026-11-29 — The scam and the distribution of the exam will be re-examined.
+
+The 600-second final test is completed. Audio Model and both Converter candidate Render transfer and play verification, isolated npm wheel CLI and editing exam, design and candidate scheme matching exam, public layout 15 schemes, and Studio receipt counter-file 15 passed. `artifacts/sdk-distribution-LltG2w/verification.json` The results and candidates matched the log. The studio committee. `d37a1d1` The preview is accepted until Manifest 1.2.0 so the candidate 2.0.0 travel by product is not verified. The next project is the final public scheduled version and the corresponding range of matching, and the acceptance test in the corresponding product building.
+
+<a id="2026-11-29--audio-model試験を単独で再検証"></a>
+## 2026-11-29 — Repeat the Audio Model Examination.
+
+The audio model source test referring to the isolated npm wheel was conducted again on its own and one passed in Node 24.19.0. The total time was 222 seconds, and the previous subprocess maximum exceeded 180 seconds. Distributing Tools. `OSTF_DISTRIBUTION_TIMEOUT_MS` Added and showed the commands and output obtained at time-out. We rebounded a single distribution test with schema in a maximum of 600 seconds. Confirmation of the distribution record and confirmation of the Studio actual product are traced separately.
+
+The 2026-11-29 distribution single-scale test passed the TypeScript Build and CLI editing test for both installed versions, and the subprocess of the Audio Model source test was timed out in 180 seconds. The admission case in public placement is completed by the following independent examinations. The single-exam is performed after re-examing the Audio Model exam individually.
+
+<a id="2026-11-29--studio受入対照ファイルを公開予定スキーマで照合"></a>
+## 2026-11-29 — Studio receipt control files are scheduled to be published in the scheme.
+
+The scheme-based distribution test added a process to test the initial state of the Portable DSP receipt case, after song name editing and after subtitles editing three groups in public scheduled scheme. The existing `sdk-distribution-YUimYG` Using the isolation of npm and public layout, a total of 15 Manifest Score Production DSPs within single Core and OSTFP passed. As the first subject list included any additional documents, after the candidate Reader examination, the subject to the public scheme was limited to active documents. Storage and re-read by Studio products are not verified. The next project will re-execute the distribution process after the amendment and verify the production of the verification records and the re-consumption of the results.
+
+<a id="2026-11-28--公開予定スキーマの文書間参照を照合"></a>
+## 2026-11-28 — The publication of the schema documents.
+
+Manifest, Production, Expression, Portable DSP, Prepared Distributed Session, Package Evidence’s specified references and Production’s Score version designations were incorporated into the public layout verifier. The compilation of the 15 schemes of existing distribution and the re-consumption of the distribution results passed. After updating the catalogue, the case replaced the Subject of Expression’s Score and Package Evidence with another valid definition, and the case rejected the Product’s Score to the draft version. SDK rebuilding, public URL distribution, and Studio real product verification have not been carried out. The next project will use the produced candidate package and publicly scheduled scheme to match the proof of conformity in the range of response.
+
+<a id="2026-11-28--公開予定スキーマのcompanion版結合を台帳に照合"></a>
+## 2026-11-28 — Publication of the Companion version of the schema.
+
+Public layout verifier, active 6 roles Manifest description and this text scheme family version, and any additional document `required: false` I made it to be transferred into the contract book. The compilation of the 15 schemes of existing distribution and the revision of the results passed. The old version of Production, the old family of the Distributed Session, the draft version of Package Evidence, the old version of Manifest’s permission, and five cases of removal of the mandatory limitation of the additional documents refused to update the catalogue. SDK's rebuilding and Studio's actual product verification have not been carried out. The next project is the linking rules and candidate matching cases that fix the reference version between the public scheduled schemes.
+
+<a id="2026-11-28--公開予定スキーマの名前空間と版結合を台帳に照合"></a>
+## 2026-11-28 — The name space and version link to the public scheme.
+
+The public layout verifier made it possible to match the name space of the catalogue and the version of the Core, Manifest, Score descriptions to the transition contract book. The existing `sdk-distribution-YUimYG` In public layout, 15 schemes were offline compiled and distributed outcomes, including npm wheel, were reassembled. We confirmed that the name space was changed and refused to change the Score version in Core or Manifest to update the catalogue length SHA-256 case. This time, SDK console and public layout reproduction and studio real products verification have not been carried out. The next project will verify the matching of the publication of the Companion version and the role-family version of the Manifest.
+
+<a id="2026-11-28--studio受入チェッカーで副題編集済み対照ファイルを検証"></a>
+## 2026-11-28 — Studio receipt checkers edit subtitles and verify counter files.
+
+Acceptance to the checker. `--subtitle` I added it. The distributed version of npm Converter edited the song name and subtitles with a single OSTF and OSTFP, confirming the consistency of the full byte identificator of both Scores, the retention of asset history, and the full byte recovery of fixed 5.4 ZIP. If you specified the expectations for the subtitles to a file that has not changed the subtitles, we refused. The isolated npm and wheel CLI, the draft and candidate scheme, the public scheduled layout verification passed, and the result and log identifier were also re-connected. The distribution record. `artifacts/sdk-distribution-YUimYG/verification.json`and The storage and re-read of the Studio product is not performed. The next project will review the version link of the candidate standard text and the publication scheduled scheme, and the same receipt case will be carried out at the time the corresponding Studio product building is ready.
+
+<a id="2026-11-28--単体候補ostfの副題編集を両converterに追加"></a>
+## 2026-11-28 — Add one-candidate OSTF subtitle editing to both Converter
+
+`set-candidate-core-subtitle` and `remove-candidate-core-subtitle` I/O identifier is returned in JSON. TypeScript 5.9.3 build and isolated npm and wheel version CLI test passed. After adding, replacing and deleting Unicode subtitles, the single output and the candidate OSTFP score were fully matched by byte, the JSON ID was matched by real byte, and the existing output was not changed. CLI has updated the use examples and candidate standards consistency conditions. The distribution record. `artifacts/sdk-distribution-rMUp3N/verification.json`and The next task is to pass the counter file edited by subtitles to the Studio receipt checker with a scheme-based distribution verification. Distribution verification with schema and storage and re-read of Studio real products are not carried out this time.
+
+<a id="2026-11-28--単体候補ostfの副題編集を両sdkに追加"></a>
+## 2026-11-28 — Add a subtitle editing of the single candidate OSTF to both SDKs
+
+The full bit ID of the entrance was combined to allow the subtitles of the single candidate OSTF to be added, replaced and deleted. The candidate for a fixed DSP case confirmed that the single score and the candidate OSTFP score after each change were fully byte-equivalent in both TypeScript and Python. TypeScript build and candidate scheme matching exam passed. The next project is a single subtitle Converter response and distribution verification. The original product is not verified.
+
+<a id="2026-11-28--候補ostfpの副題編集を配布converterで検証"></a>
+## 2026-11-28 — Candidate OSTFP subtitles editing distributed by Converter verified
+
+Add, replace and delete subtitles to both Converter. In the isolated npm version and wheel version, we compared the three-stage output of Unicode subtitles with SDK, confirming the complete byte of ZIP, input and output identifier, re-binding binding, and non-signature of existing output. The distribution record. `artifacts/sdk-distribution-lNqn8y/verification.json`and In this project, the schema-based distribution test and Studio real products were not carried out. The next project will combine the subtitles editing of the single candidate OSTF and the storytelling of the host.
+
+<a id="2026-11-28--候補ostfpのscore副題編集を両sdkで公開"></a>
+## 2026-11-28 — Posts Tagged ‘Score Subtitles’ for OSTFP in both SDKs
+
+The existing limited metadata editing has also been published in the subtitles of the candidate version, and added, replaced and clear removal has been implemented. Fixed Portable DSP candidates set Unicode subtitles to replace and delete, and confirm the preservation of the original ZIPs that have been recovered. The SHA-256 of the ZIP candidate in each stage matched both SDKs and passed the TypeScript Building and the candidate matching test. The next process will verify operations from both Converter and isolated distribution versions. The original product is not verified.
+
+<a id="2026-11-28--候補インベントリの外部ホスト用サンプルを追加"></a>
+## 2026-11-28 — Add sample for the candidate inventory external hosts
+
+We created a sample from CLI to obtain the candidate OSTFP version and transition source. Using QhDtjN's isolated npm wheel and a fixed Portable DSP candidate, the identificator, binding number and history output were matched. Fixed 5.4 entries were not returned to the list and ⁇  not candidates. The next project is the real file returned by the product host and the range of response of the standard candidate. The entire delivery procedure with the scheme and the Studio actual products are not verified.
+
+<a id="2026-11-28--候補ホストインベントリをvalidator-cliから取得"></a>
+## 2026-11-28 — Get the candidate host inventory from Validator CLI
+
+`--candidate-inventory` Added it to both CLIs, making it possible to obtain documents, assets, binding and history from successful answers. The list of candidates in the isolated npm wheel matched the SDK and confirmed that if you erroneously specified 5.4, the list will not be returned. The regular candidates responded as usual. The distribution record. `artifacts/sdk-distribution-QhDtjN/verification.json`and The next project is the use of external hosts and the standard subject range and studio real products.
+
+<a id="2026-11-28--ホスト用インベントリに候補ostfpの履歴を公開"></a>
+## 2026-11-28 — The host inventory will publish the history of the OSTFP candidate.
+
+Added history ID and entries identification information to TypeScript and Python host inventory. Even the candidate who has false version of the ZIP package can obtain a declaration of the history that has been checked by the outside, and refuses the failure of the version of the entity in the restoration. The candidate test, including both SDK history inventory consistency and public layout scheme, confirmed TypeScript build. The next project is the verification of external coordination using host inventory. This new API’s isolated distribution and Studio real products are not verified.
+
+<a id="2026-11-28--候補ostfpの適合証拠とstudio受入を対応付け"></a>
+## 2026-11-28 — Support the candidate's OSTFP compliance proof and Studio receipt.
+
+The candidate 2.0.0 summarized the necessary evidence for the structure, document integrity, asset, history, public planning and Studio real products into compulsory documents. Connected from the distribution policy to the latest At6Sw9 record and re-connected the distribution results, matching logs, receipt data, and public layouts. The SDK’s conformity test has not been performed again in this project. The following project is the remaining standard reference confirmation and implementation record on the corresponding product. The original product is not verified.
+
+<a id="2026-11-28--studio受入チェッカーのsdkによる対照試験を配布工程へ組み込み"></a>
+## 2026-11-28 — Integrate the SDK of the Studio Reception Checker's counter test into the distribution process.
+
+In the isolated npm Converter, the candidate edited the single OSTF and OSTFP song names, so that both were passed to the receiving checker. Compare the edited Score IDs in the single and package, matching the original 5.4 ZIP recovery results with the expected value. The result of the SDK test. `studioCandidateFixture.sdkControlChecks` to record it. The isolated npm and wheel distribution verification and re-connection of results passed, and the counter test was successful. The distribution record. `artifacts/sdk-distribution-At6Sw9/verification.json`and The next project is to match the candidate OSTF and OSTFP that the product has saved under the same conditions and to determine the remaining items in this article of the candidate standard. The real travel of the Studio product is not verified.
+
+<a id="2026-11-28--studioの候補受入データに54復元期待値を記録"></a>
+## 2026-11-28 — Studio's candidate receipt data recorded 5.4 recovery expectations
+
+Recovered the original 5.4 ZIP at the time of receipt data generation, making it possible to compare input and full byte. The expectations to be generated record history ID and identificator, and in re-consideration of the results match the history description and fixed 5.4 original book. Recovered receipt data in fjyrL5's isolated npm version and successfully matched. Despite the updating of the expected value hash of the distribution record, the change in the expected value of restoration was refused. The entire process of distribution and the Studio actual products were not implemented. The next project is to determine the adoption of the product I/O and the scope of candidacy.
+
+<a id="2026-11-28--studio受入の移行元を固定54の原典台帳と照合"></a>
+## 2026-11-28 — Studio receipt transition source fixed 5.4 with the original bookbook.
+
+The previous ZIP, which was ⁇ ined in the editing of the candidate OSTFP, has been updated to match the fixed SHA-256 byte long in Portable DSP case 04. I accepted the expected sample in fjyrL5's isolated npm version and refused to enter both the candidate and after re-save another valid 5.4 ZIP stored and updated identification information. Studio Tree is 7e1dbd8 and the actual product candidacy has not been verified. The following project is to meet the same receipt conditions as the files produced by the corresponding product, and to establish the candidate rules in this article.
+
+<a id="2026-11-28--候補適合試験ログを配布記録へ追加"></a>
+## 2026-11-28 — Add the appropriate test log to the distribution record.
+
+Distribution verification with schema, the candidate schema and SDK exam output. `candidate-conformance.log` It was kept and included in the distribution record. The isolation npm wheel’s schema-based distribution verification and re-connection of the results have passed. I refused the case that changed the log to the same length. The distribution record. `artifacts/sdk-distribution-fjyrL5/verification.json`and The results of the Studio product are outside of this log. The following project is to verify the scope of compliance with the standard and product receipt.
+
+<a id="2026-11-28--候補ostfpの履歴idとパスの衝突を照合"></a>
+## 2026-11-28 — Candidate OSTFP's history ID and pass conflict.
+
+Another history pass active score reservation member has been verified by NMApJR’s isolated npm wheel, and the history ID repeat between different passes. In the form permitted by the candidate and public layout scheme, both Reader refused four cases. The following project will be confirmed before the publication of the candidate, and the correspondence of history, documents and assets and the receipt of products will be arranged. The original product is not verified.
+
+<a id="2026-11-28--候補zipの履歴メンバー識別子の不一致を検証"></a>
+## 2026-11-28 — Verify the failure of ZIP member identities
+
+While the Manifest shapes match, SHA-256 of history members, the job leader and the transitioner ID each created three different candidates. NMApJR's isolated npm wheel rejected all cases before it went on to clear recovery. The candidate suitability exam, including the candidate scheme and public layout, passed. The original product is not verified. The next project will re-confirm whether the editing and storage of candidates with a transition history can be verified in the Studio, and independently fill the applicant’s suitability range.
+
+<a id="2026-11-28--候補履歴zipの外側読取と内側復元の検査を照合"></a>
+## 2026-11-28 — External reading of ZIP and internal recovery tests.
+
+History members announced 1.4.0 and the entity created 2.0.0 candidate OSTFP. NMApJR's isolated npm wheel retained the history byte in the external candidate reading and returned SDK.INVALID_MANIFEST at the time of clear recovery. 5.4 The current status of the project has ⁇  the subject history ID and the history member has not exhibited it. The candidate matching examination was re-examined. The next project will arrange the I/O of the actual product to the historical candidate and the remaining standard reference conditions. The original product is not verified.
+
+<a id="2026-11-28--公開配置の対応表を作成し配布検証を再実行"></a>
+## 2026-11-28 — Create a public layout response table and re-execute the distribution verification.
+
+Showed a series of standard boxes or fixed 5.4 that match the 15 schemes of public layout. We created a isolated npm wheel from the current source and verified the travel sample, the differences in heritage six schemes, the public layout reference, both SDK's draft and candidate matching exam. The reserve of the results has also passed. The distribution record. `artifacts/sdk-distribution-NMApJR/verification.json`and The following project is the establishment of the version association and reference rules that remain in this article and the receipt of products in the Studio-supported building. Public URL distribution and Studio real products are not verified.
+
+<a id="2026-11-28--公開配置の参照先定義をオフラインで照合"></a>
+## 2026-11-28 — The definition of public layout is defined offline.
+
+In the public layout directory verification, we made it possible to check up to the JSON Pointer reference scheme. VYLXzy's public layout 15 schemes compiled and distributed results re-considered. Even updating the directory, the defective definition in the same file and the defective definition in the fixed 5.4 dependent file were refused. All the distribution procedures and Studio actual products have not been verified again. The next project will set up the standard documents and public schemes, and re-execute the distribution procedure.
+
+<a id="2026-11-28--公開配置の継承スキーマとライセンスを原典照合"></a>
+## 2026-11-28 — Public layout inheritance schema and license original.
+
+The verification of public layout was also linked to the fixed 5.4 original book. VYLXzy compiled the 15 candidate schemes and confirmed the re-consumption of the distribution results. He refused two cases against the inheritance scheme and license, which changed the content and layout directory while keeping the job manager. The SDK all distribution processes are not implemented again. The next project will verify the compliance of the dependent fixed schemes and candidate standards and follow the product receipt conditions for Studio.
+
+<a id="2026-11-28--productionと関連3スキーマの継承差分を台帳化"></a>
+## 2026-11-28 — Production and related 3 schemes' inheritance.
+
+Production, Audio Model, Expression and Portable DSP listed the structural limitations of version identification, reference, and testing from fixed 5.4 in JSON Pointer. The proposal and the six objects of the candidates were matched, and the candidate exam passed both source SDK and public layout scheme. Additional 4 schemes of unannunciated additional property limit changes were rejected. The next project will verify the identity and dependency of the accompanying scheme with hereditary version. All the distribution procedures and Studio actual products are not verified.
+
+<a id="2026-11-28--候補coreとmanifestの54継承差分を検証"></a>
+## 2026-11-28 — The 5.4 inheritance difference between Core and Manifest.
+
+The JSON Pointer comparison processing used in the draft was also applied to candidate schemes. The fixed 5.4 original ID and bookmark matched and confirmed that there was no undeclared difference in candidate Core and Manifest. The test data that changed the PPQ top limit of the candidate Core was rejected by reporting the indicator concerned. Both sources SDK and public layout scheme candidate exam passed. The entire distribution verification after this change and the Studio actual products are not verified. The next project will match the successive differences of Production, Expression and DSP in the same way.
+
+<a id="2026-11-28--studio受入試験で移行元zipの復元を照合"></a>
+## 2026-11-28 — The study admission test to recover the ZIP.
+
+The candidate for the OSTFP checker to test Score's song name editing, added the conservation of the transitional reference and the original 5.4 ZIP full byte recovery. VYLXzy's isolated npm version accepted SDK output and rejected the candidate except the Manifest's transitional reference, leaving history files. Studio Tree is 7e1dbd8, and the product travel that responds to the candidate OSTFP has not been verified. The next project is to arrange the entrance collection after product response and the applicant's suitability conditions for the inheritance scheme.
+
+<a id="2026-11-28--互換経路の索引と往復サンプルを追加"></a>
+## 2026-11-28 — Add the index of compatible routes and travel samples.
+
+5.4 The transition of the draft and candidates, the 5.4 projections of the edited state, the restoration of the former ZIP, has been summarized into a compatible document. Fixed Portable DSP Example 04 samples were run in the development tree and the isolated npm version of VYLXzy and verified the same ID. 5.4 In the projection, the song name after change was confirmed, and in history recovery the full byte of the former ZIP. We also connected to the distribution check for samples to be performed. The entire distribution procedure after this change has not been implemented again. The next project combines the actual I/O in Studio with the existing receipt checker or reflects the range of response in the candidate version of the material.
+
+<a id="2026-11-28--配布converterで候補ostfpから54の元zipを復元"></a>
+## 2026-11-28 — Distribution Converter to Restore 5.4 ZIP from the candidate OSTFP
+
+to both converters. `restore-candidate-source` I added it. The candidates who have escaped any supplement to history, the history ID, the former ZIP identificator, output byte, and non-script of existing output were confirmed in isolated npm wheel. The draft and candidate scheme with distribution checking and re-evaluation of the results were also passed. The distribution record. `artifacts/sdk-distribution-VYLXzy/verification.json`and The next project will aggregate the response conditions for transition, projection and history restoration in the standard user index. The original product is not verified.
+
+<a id="2026-11-28--候補ostfpから固定54の移行元を復元"></a>
+## 2026-11-28 — Restore a fixed 5.4 transition from the candidate OSTFP
+
+The candidate dedicated recovery API was published to both SDKs. Open the candidate's transitional history at an independent upper limit and match the fixed version 5.4 with the identificator to return the full job. Portable DSP example 04 can restore the original 5.4 from edited candidates and refuse both SDKs if the ZIP upper limit of history is 1 byte. TypeScript also confirmed the rejection of the transition not declared. The candidate schema exam by TypeScript Build and Source SDK passed. The next project will publish the direct recovery from the candidate in Converter and verify it by both CLIs of isolated npm and wheel. The original product is not verified.
+
+<a id="2026-11-28--converterで任意補足の退避と履歴復元を照合"></a>
+## 2026-11-28 — Converter to eliminate any supplement and recover history.
+
+The two converters. `plan-migration` and `migrate-draft` to `--archive-optional-supplement PATH` I added it. Isolation in npm wheel, reporting the departure designated, refusal of the required documents,`restore-source` By 5.4 ZIP's complete recovery, the candidate OSTFP transition confirmed the full byte of the former ZIP. The scheme with the distribution checking and revision of the results were also passed. The distribution record. `artifacts/sdk-distribution-4McXK0/verification.json`and The next project is to arrange the conditions to deal with candidate OSTFP's history recovery through public SDK. The original product is not verified.
+
+<a id="2026-11-28--明示選択した任意補足文書を履歴へ退避"></a>
+## 2026-11-28 — Clearly selected additional documents to the history.
+
+The 5.4 transition of both SDKs added the pass indication of the arbitrary supplementary document. Remove unknown any documents from the active configuration and confirm that the original ZIP is kept in history with a full bit. The obligatory documents were refused. TypeScript build and design scheme matching test passed. The log. `artifacts/optional-supplement-archive.log`and This change has been verified by Source SDK. The next project combines Converter’s options, history recovery and succession to the candidate OSTFP in a separate distribution version. The original product is not verified.
+
+<a id="2026-11-28--未知補足文書を配布converterで抽出"></a>
+## 2026-11-28 — Extract unknown supplementary documents distributed by Converter
+
+`extract-migration-review` In the test, fixed 5.4 unknown arbitrary supplements and unknown mandatory supplements were added. The original ZIP and the extract document identifiers, diagnostic codes, content, and output non-signature during re-execution were confirmed by both isolated npm and wheel CLI. The scheme with the distribution checking and revision of the results were also passed. The distribution record. `artifacts/sdk-distribution-aeveE7/verification.json`and The following project is to set out the clear conditions when storing any document of the old version in history and the conditions to maintain a mandatory dependence relationship. The original product is not verified.
+
+<a id="2026-11-28--54の不透明な補足文書を移行レビューで抽出"></a>
+## 2026-11-28 — 5.4 Untransparent supplementary documents extracted in the transition review
+
+The transitional review of both SDK extract was added unknown and incompatible supplementary documents and mandatory non-transparent documents, which were only extracted once in multiple diagnoses of the same path. In the draft Schema all-compliance examination, we verified five cases of known arbitrary, known mandatory, unknown arbitrary, unknown mandatory and this text incompatible. In the case of retaining the transfer, the original ZIP and the document are kept in full bit. The log. `artifacts/supplement-review-final.log`and The next work is to re-check the CLI distribution of the extract and reversibility arrangement if the old version of the document is left only in history. The original product is not verified.
+
+<a id="2026-11-28--候補の任意補足文書の互換性を照合"></a>
+## 2026-11-28 — Compatibility of the candidate's arbitrary supplementary documents.
+
+Fixed Portable DSP Example 04 supplementary documents have been kept with the description and full bit in candidate editing and 5.4 projections. 402OA3 isolated npm wheel rejected the documents that claim the unknown family, mandatory designation, and this article was executed. The candidate scheme and the public layout scheme also refused unknown families and mandatory appointment, and the terms of this page confirmed that Reader will check. The next project will comply with fixed 5.4 entries, including unknown documents, with transitional review extract and history restoration and upgrading to the candidate version. The original product is not verified.
+
+<a id="2026-11-28--共有素材修正版を配布検証し未束縛素材の保持を照合"></a>
+## 2026-11-28 — Share asset modified version to verify the distribution and to keep unbinded asset.
+
+The new npm wheel was introduced isolated and shared asset 5.4 projections, draft and candidate schemes, public layouts, and studio receipt data verified. The declared unbinded binary asset was kept in full byte even after the song name editing and 5.4 projections, and ZIP, which had stored the same byte line without declaration, both SDK refused. The re-resultation of the results is also passed. The distribution record. `artifacts/sdk-distribution-402OA3/verification.json`and The following project will match the compatibility limits of known supplementary documents and unknown documents with the candidate's standard text and exam. The original product is not verified.
+
+<a id="2026-11-28--候補ostfpの共有素材を54投影で保持"></a>
+## 2026-11-28 — Keep OSTFP’s shared asset in 5.4 projections
+
+As the 5.4 projections of the candidate OSTFP applied resource restrictions for single core, it was modified to use the local binding of the candidate package in both SDKs. In the input that refer to the same asset by Core and Express, both bonds and assets were ⁇ ined after the song name editing and 5.4 projections, with both SDK output SHA-256 matching. Single projections are rejected as usual because they do not use local bonds. The next project is the isolated distribution verification of the new SDK and the maintenance conditions of unknown members. The original product is not verified.
+
+<a id="2026-11-28--候補素材束縛の参照元を照合"></a>
+## 2026-11-28 — Candidate asset linked to reference source.
+
+The candidate Expression vocabulary asset was resolved from the declared reference source. LOpmog's isolated npm wheel refused to obtain other documents and different passes of large letters and small letters. The ZIP candidate also rejected the other documents, disconnect in size letters, non-deklare resource, binding duplicate and non-deklare asset five cases in both SDKs. In the draft regulations, the reference rules are listed. The following project combines the case in which multiple documents share the same asset and the retention range of unknown members in the candidate exam. The original product is not verified.
+
+<a id="2026-11-28--候補manifestと実scoreの照合を追加検証"></a>
+## 2026-11-28 — Additional verification of the matching of the candidate Manifest and RealScore
+
+The candidate announces the Manifest, fixed 5.4, the draft, created six cases of storing scores in different formats and keeping the hash of the descriptions up to date. The Manifest units matched and the real score was not matched by the candidate and public layout scheme. LOpmog's isolation npm wheel rejected all cases. The following project will arrange the reference and dependence relations other than the score within ZIP in the standard text and match the subject of the appropriate exam. The original product is not verified.
+
+<a id="2026-11-28--候補アクティブ文書6役割の版とハッシュを照合"></a>
+## 2026-11-28 — Candidate Active Document 6 Role Edition and Hash
+
+Production, Expression, DSP, prepared Distributed Session, and Generation Reproducibility proof document consists were exchanged in the draft version and checked if the hash of the description was ⁇ ined and updated. In LOpmog's isolated npm wheel, both rejected 12 cases and the diagnostic code agreed. The candidate scheme and the public layout scheme also rejected an inappropriate documentary version. The entire distribution process and Studio real products are not running again in this project. The following project is the test if the actual Score version and the Manifest’s Score descriptors differ, and the standard of this article’s reference rules.
+
+<a id="2026-11-28--候補manifestとscoreの版結合を照合"></a>
+## 2026-11-28 — Candidate to Manifest and Score Edition.
+
+Fixed 5.4, the design, candidate Manifest and Score edition compared nine sets with LOpmog's isolated npm wheel, candidate scheme, and public layout scheme. The candidate 2.0.0 and Core 6.0.0 groups were only accepted on the candidate’s read route. The standard draft has been added to the active document 6 roles edition. The next project will match the conditions that the candidate Manifest's description and the actual Pailroad's version Hash match in the remaining role. The original product is not verified.
+
+<a id="2026-11-28--公開配置の実スキーマで候補版の組み合わせを検証"></a>
+## 2026-11-28 — Check the combination of candidate versions in the real scheme of public layout
+
+The candidate conformity test matched the public layout scheme ID and structure to the candidate band, so that the same acceptance and rejection case would be performed in real files. The candidate exam passed using LOpmog's isolation npm wheel. Changing the version of Core, the file's directory hash and length also updated layout was refused as incompatible. The entire distribution procedure after this change has not been implemented again. The following project will aggregate the version of the candidate form and the heritage conditions in the standard text and comply with the travel conditions of the product.
+
+<a id="2026-11-28--配布検証の入力草案を現行ソースと照合"></a>
+## 2026-11-28 — Proposal for the entry certificate with current source.
+
+At the time of designation of the scheme of distribution verification, the input copy was made in line with the draft re-generated from the current source. Report the list of added, missing and disadvantaged files and end before entering the SDK building. In the old band, they identified and rejected two files, Express and Portable DSP. The current band has passed the matching test of both distributed SDKs, schema tests, and the re-consumption of preserved results. The distribution record. `artifacts/sdk-distribution-LOpmog/verification.json`and The next project is to confirm the integration of the standard text and bookbook to establish the public ID of 6.0 candidates and the version link.
+
+<a id="2026-11-28--曲名編集後の互換投影を配布cliで照合"></a>
+## 2026-11-28 — Compatible projections after editing are distributed in CLI.
+
+Created a candidate from Fixed Portable DSP Example 04 and applied the same song name editing to the same score within single OSTF and OSTFP. In the isolated npm wheel, it was confirmed that a single 5.4 projection returns the same score in full byte as the 5.4 projection of the package. The SDK response table has added the application conditions for both routes. In the current source, we produced a draft of 18 candidates and 15 schemes, and we passed the matching test of the distributed SDK and the re-consumption of the results. The old-generated draft described the reproduction procedures from the same check-out as the Expression DSP test failed. The distribution record. `artifacts/sdk-distribution-quNkvA/verification.json`and The next project is to verify the identity of the test subject and the current production scheme at the start of the distribution verification. The travel on the Studio product is not verified.
+
+<a id="2026-11-28--配布converterから候補単体ostfの曲名を編集"></a>
+## 2026-11-28 — Edit the song name of the candidate single OSTF from the Distribution Converter
+
+to both converters. `set-candidate-core-title` I added it. In the isolated npm wheel, the input and output identifier, the same edited candidate OSTFP's score has confirmed full byte consistency, the non-script of existing output. In the draft standard we have specified identification and change objects. The distribution record. `artifacts/sdk-distribution-Dd3uV2/verification.json`and The next project is the re-examination of the candidate's transition, compatibility exam and standard and SDK response table. The real travel of the Studio product is not verified.
+
+<a id="2026-11-28--候補の単体ostfを両sdkでタイトル編集"></a>
+## 2026-11-28 — Edit the title in both SDKs of the candidate's single OSTF.
+
+TypeScript and Python have been added to a candidate core title editing. In Portable DSP receipt data, the output of the Unicode title matched byts in both SDKs and confirmed the rejection of the full byte of the original title and different input identifiers. TypeScript build and existing single Score receipt checks have also passed. The new API in the Studio real products and distribution packages is not verified. The next process is to connect to the Converter and Distribution Verification.
+
+<a id="2026-11-28--studio受入チェッカーで候補の単体ostfを検証"></a>
+## 2026-11-28 — Studio receipt checker verifies the candidate's single OSTF
+
+The current studio committee continues. `7e1dbd8`and The Preview Manifest receipt range is up to 1.2.0 and the candidate's actual product travel is not verified. The existing title editing checker is also matched with a single OSTF, accepted the edited single Score and OSTFP created by TypeScript SDK, and confirmed that it will reject different single Score from the expected title. The package side also confirmed the retention of two assets and one history. The next project is to take real I/O in a building that can connect the Studio's candidate Reader connection and to establish the standard and SDK compatibility range that can be independently advanced.
+
+<a id="2026-11-28--候補出典のrender再検証を配布cliから実行"></a>
+## 2026-11-28 — Render re-verification of the candidate source from distributing CLI
+
+to both converters. `verify-candidate-render-projection` I added it. Both isolated installed npm wheel, the 5.4 projections with embedded evidence matched the candidate source and Render and confirmed that the different candidates were rejected in SDK.STALE_ARTIFACT. The distribution record. `artifacts/sdk-distribution-8KPC7T/verification.json`and In this implementation, the schema has not been tested and the studio real product has not been returned. The next project will re-confirm the presuppositions for product return in the current version of Studio and prioritize the lack of coordination.
+
+<a id="2026-11-28--54保存renderの候補出典を再検証"></a>
+## 2026-11-28 — 5.4 Repeat the reserve Render candidate source
+
+Both SDK's Render projections have been added to the nomination of the candidate OSTFP. Compare the source ZIP and re-project and compare all members of 5.4. In the shared test, the re-revision of the embedded with evidence conversion was confirmed in both SDKs and the consistency of single verification and single verification was confirmed in both SDKs. The isolation NPM wheel distribution verification has also passed. The distribution record. `artifacts/sdk-distribution-ri95Zj/verification.json`and The new candidate source option was confirmed in the source's shared exam. The next project is to add the 5.4 output candidate source verification to the Converter CLI.
+
+<a id="2026-11-28--候補ostfpの保存renderを54へ投影"></a>
+## 2026-11-28 — Projects the OSTFP Save Render to 5.4
+
+In both SDKs, the candidate ZIP, which can be fully reproduced from the draft history, retained the sound and re-binded to a 5.4 score. From TypeScript’s shared transition test, Python also called out and confirmed the rejection of the sub-edited candidate, SHA-256 consistency with embedded proof output, full retention of sound. TypeScript build has also passed. The distribution packaging and travel of Studio real products in this project are not verified. The next project is the verification API that complies with the candidate source from 5.4 output.
+
+<a id="2026-11-28--準備済みセッションの投影を両配布cliから実行"></a>
+## 2026-11-28 — Execute the projection of the prepared session from both distribution CLI
+
+`project-candidate --prepared-session FILE.json` I added it. The same list of participants and document top limits were specified on the isolated installed npm and wheel, and the 5.4 ZIP, 0.7 snapshots identifier, and the former Visit anchor were confirmed to match. The distribution record. `artifacts/sdk-distribution-bWNDdA/verification.json`and The following project will establish the history and evidence agreement if the preservation Render of the candidate version is projected to 5.4.
+
+<a id="2026-11-28--候補の準備済みセッションを54へ投影"></a>
+## 2026-11-28 — Projects the candidate’s prepared session to 5.4.
+
+The candidate OSTFP added 0.7 projections to reveal participants in both SDKs. The candidate's participants, status, plan, and score references matched and both SDK returned the same 5.4 ZIP ID. Different designations from the fixed list of participants were refused in the TypeScript test. The editing and operation of the session is not supported. The next project will allow the distribution CLI to determine the upper boundaries with the participants.
+
+<a id="2026-11-28--候補証拠の保持と抽出を配布cliで検証"></a>
+## 2026-11-28 — Hold and extract of candidate evidence distributed by CLI verified
+
+In both Converter, with the upper limit 5.4 projections returned the identification information of missing evidence and added a pathway to extract the evidence specified from the candidate ZIP in full byte. The isolated npm wheel confirmed the rejection of a maximum limit less than one byte of the total, reporting at the same maximum limit as the total, extract data and the full bit retention of the candidate original. The distribution record. `artifacts/sdk-distribution-LHYww2/verification.json`and The next project will respond to the 5.4 compatible projections of the prepared session.
+
+<a id="2026-11-28--候補ostfpの54投影で埋込証拠を保持"></a>
+## 2026-11-28 — Keep the inserted evidence with the 5.4 projections of the candidate OSTFP
+
+The evidence retention limit was published to both SDK candidates OSTFP projector API. The full job of Generation and Reproducibility is returned separately from the candidate original, with the exception of the proof members from the 5.4 output. The candidate 15 schemes performed the conformity test again, both SDKs matched output SHA-256 and the total number of bytes accepted the appointment and confirmed that one byte will refuse a deficiency. The next project will publish a projection pathway that keeps evidence from the distribution CLI.
+
+<a id="2026-11-28--候補ostfpの54投影を配布cliで検証"></a>
+## 2026-11-28 — 5.4 projections of the candidate OSTFP are distributed by CLI verified
+
+`ostf-convert project-candidate` I opened it. From the edited candidate OSTFP, both CLIs of the isolated installed npm wheel returned the same 5.4 output, version, identification information, and missing history ID. We also confirmed the existing output. The distribution record. `artifacts/sdk-distribution-yLs2if/verification.json`and The next project will establish a pathway to be combined with 5.4 projections without destroying the candidate’s insert evidence.
+
+<a id="2026-11-28--候補ostfpの現行状態を54へ投影"></a>
+## 2026-11-28 — Projects the current status of the OSTFP to 5.4
+
+Both SDKs added 5.4 projections of the candidate OSTFP. Fixed case 04 derived candidates edited and then projected, edited title, full bit of asset, history missing ID, both SDK output SHA-256 consistency confirmed. TypeScript confirmed that the projections with candidate’s embedded evidence will be rejected. Distribution CLI is not supported. The next project connects the candidate OSTFP projections to the CLI.
+
+<a id="2026-11-28--候補coreから固定54への投影"></a>
+## 2026-11-28 — Projects from Core to Fixed 5.4
+
+Both SDKs and Converter have added a 5.4 projection of single candidate Core. The isolated distribution CLI projected a candidate derived from fixed case 04 and matched the original 5.4 score with a full bit. Examples of unable to reproduce the version of the Unicode scape were rejected by both CLI and did not create output. The distribution record. `artifacts/sdk-distribution-7gdiv3/verification.json`and The next project will set up a 5.4 projection-capability diagnosis for the candidate OSTFP as a whole.
+
+<a id="2026-11-28--studio受入用データに単体の候補ostfを追加"></a>
+## 2026-11-28 — Add a single candidate OSTF to the Studio receipt data
+
+Admission candidate OSTFP with the same byte of a single OSTF output and added to the subject of the expectations and distribution verification records. Both Validator modes of the saved npm version returned the same length and SHA-256 . The test copy using past distribution records passed the post-up update and was refused to change the single OSTF at the same length. This time, the distribution one-form rebuilding and the studio product operation have not been carried out. The following project will verify both files with the product that meets the candidate format.
+
+<a id="2026-11-28--単体ostfの候補変換を両配布cliに追加"></a>
+## 2026-11-28 — Add single OSTF candidate conversion to both distribution CLI
+
+`ostf-convert migrate-candidate-core` I opened it. In the isolation npm wheel test, the full bit and identification information of the candidate OSTF from the same draft Score matched. We also confirmed that the non-uppositions of existing output and that we refused to enter the already candidate version and did not create new output. The distribution record. `artifacts/sdk-distribution-EpK1EU/verification.json`and The next project adds the input and expectations of a single OSTF to the Studio receipt data.
+
+<a id="2026-11-28--配布validatorで単体の候補coreを検査"></a>
+## 2026-11-28 — Distribution Validator Tests Single Core Candidates
+
+`--candidate-core` Added to both CLIs. In isolated installed npm and wheel, the single core version and length SHA-256 obtained from the fixed case 04 candidate OSTFP will be the same report, the draft Core confirmed that it will be SDK.UNSUPPORTED_FORMAT. The distribution record. `artifacts/sdk-distribution-PUs9wX/verification.json`and This time we conducted the CLI, OSTF Tools and Render distribution test. The next project will publish the single Core candidate version conversion in CLI.
+
+<a id="2026-11-28--公開用スキーマ配置を配布工程で再検証"></a>
+## 2026-11-28 — Repeat the public scam layout in the distribution process.
+
+List of public layouts, length SHA-256 , ID and layout passes, and reference points matching tests have been added. It was produced at the same time in the isolated distribution test and compiled 15 schemes in AJV. is preserved. `artifacts/sdk-distribution-jfvKXa` In npm, wheel, draft, candidate and public layout and Studio receipt entries were re-connected. The changed candidate Core was rejected. Distribution to public URLs and receipt of products are not performed.
+
+<a id="2026-11-28--公開予定のスキーマ配置をローカル生成"></a>
+## 2026-11-28 — Create a local scheme for public planning.
+
+`--candidate-public-layout` In public intended ID entry scheme, a full byte inheritance file, identifying information directory was generated. The length of the generated 16 files and the SHA-256 matched, registered in AJV with 15 schemes listed ID and compiled offline. The existing draft and book review was also passed. The URL is not implemented. The next project will incorporate the test to re-check the stored public use layout into the distribution project.
+
+<a id="2026-11-28--候補スキーマの公開予定idをオフラインで検証"></a>
+## 2026-11-28 — Check the public scheduled ID of the candidate schema offline.
+
+The candidates registered 15 schemes in AJV with both local names and publicly scheduled IDs, matching the reference solution and existing acceptance and refusal cases. Repeat the public ID was also tested and ⁇ ined a fixed 5.4 existing ID. Both SDKs have re-examinated the candidate transfer and editing exam. The URL is not implemented. The next project is to generate and verify the local file layout for public use.
+
+<a id="2026-11-28--候補ostfpのタイトル編集を配布cliで検証"></a>
+## 2026-11-28 — Candidate OSTFP title editing distributed by CLI verified
+
+to both converters. `set-candidate-score-title` I added it. The same candidate input was edited in the isolated installed npm and wheel, and the report and output ZIP were fully consistent, re-readed, and confirmed the refusal of existing output. The npm output was also handed over to the Studio receipt comparison tool, confirming that two assets and one history were retained. The distribution check record. `artifacts/sdk-distribution-riPrEf/verification.json`and The product is not implemented. The next project is the connection with the candidate read and storage pathway of the product side.
+
+<a id="2026-11-28--両sdkで候補ostfpのscoreタイトルを編集"></a>
+## 2026-11-28 — Edit the candidate OSTFP score title in both SDKs
+
+Candidate Reader connected to the existing Score metadata editing and re-binding processing. He edited the candidates generated from fixed case 04 in both SDKs and confirmed the full bit retention of the output ZIP SHA-256 consistency and asset history. Editing with embedded evidence was refused in the TypeScript test. The next project connects candidate editing to the CLI that can call on the product side.
+
+<a id="2026-11-28--studio再保存の比較ツール"></a>
+## 2026-11-28 — Studio Reserve Comparison Tools
+
+Added a receipt case that only changes the score title in Portable DSP example 04. Test the bonds in the candidate Reader and compare the other score values, the contents of the partner, two assets and one full-bit history. Successfully with the counter output created in SDK and refused that the designated title was different. Operations on the Studio product are not performed. The next project will transfer the product output that is in accordance with the candidate form to this comparative tool.
+
+<a id="2026-11-28--studio受入用入力を配布検証記録に関連付け"></a>
+## 2026-11-28 — Studio receipt input to distribute verification records.
+
+CLI of isolated distribution SDK, stored Render history recovery, the draft and candidate conformity test verified in the same execution. The NPM will generate the OSTFP and expectations.`artifacts/sdk-distribution-d1vsXN/verification.json` I recorded the identification information. After the storage, a single test passed and refused to change the same length of the candidate OSTFP. Implementation in the Studio product is not implemented. The next project will test the receipt input in the product pathway that deals with the candidate form.
+
+<a id="2026-11-28--配布converterで候補renderの再発行と履歴照合"></a>
+## 2026-11-28 — Distribution Converter re-publishing and history of the candidate Render
+
+In the isolated installed npm and wheel Converter, the same draft OSTFP, which includes stored Render and embedded evidence, was entered. Both sides generated the same candidate ZIP and verified complete reproduction from the specified history. The modified Manifest was rejected by STALE_ARTIFACT. The distribution check record. `artifacts/sdk-distribution-DVNzhI/verification.json`and The next project will reflect the combination of the official version of the CLI and the candidate scheme in the product receipt documents.

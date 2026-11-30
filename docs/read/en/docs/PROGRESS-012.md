@@ -1,0 +1,510 @@
+<a id="開発引き継ぎ記録"></a>
+# Development and verification log
+
+[![English](../../../images/nav/lang-en.svg)](PROGRESS-012.md) [![日本語](../../../images/nav/lang-ja.svg)](../../ja/docs/PROGRESS-012.md) [![Español](../../../images/nav/lang-es.svg)](../../es/docs/PROGRESS-012.md) [![简体中文](../../../images/nav/lang-zh.svg)](../../zh/docs/PROGRESS-012.md)
+
+Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
+
+[All entries](PROGRESS.md) · 1101–1200
+
+<a id="midiテイクの参照切れを移行前に報告"></a>
+## Report the MIDI take reference failing before moving
+
+In the candidate score that retains the choice of no-sound Comp, even when it specifies a non-existing Comp, Converter allowed the transfer. Fixed Core 5.4.0 and OSTFP 1.4.0 were modified to test the Take Group and Clip Choice that both SDK inherited. in solitary. `/takeGroups/0/activeCompId`In the package, it returns its location and the Manifest's Score Pass. The normal candidate score was able to restore by job consistency through a fixed version and draft. Windows has a TypeScript 5.9.3 building.`bytes.test.mjs` 38 of Python. `test_bytes.py` 34 cases passed. The following is to match the transition results of both distribution CLI and the preservation of existing output.
+
+Using the same fixed version of ZIP, I run both CLI from built-in TypeScript and source Python. The normal choice was read back from the transfer score. Reference termination was planned and executed as well as end code 1, entries were byte consistent, no new output, existing output and byte consistent. The following work is confirmed in clean distribution, including this amendment, and the corresponding table of the successory series for the official version.
+
+<a id="候補validatorの隔離配布を3環境で確認"></a>
+## Verify the isolation distribution of the candidate Validator in 3 environments
+
+is clean. `4a9790f` We have built and insulated the npm and wheel in Windows. Single Score and OSTFP normally-reference check passed, with a separate verification script matched the hash of distribution and commitments at the start and end. The local record. `artifacts/sdk-distribution-JkOM1e/verification.json`and Ubuntu 24.04 and macOS 15 also have four successful jobs in isolated distribution and native candidates.[I performed the record.](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46276850873)
+
+<a id="候補scoreのmidi-take-group検査を両sdkvalidatorに接続"></a>
+## Connect the MIDI Take Group test to both SDK and Validator.
+
+Fixed 5.4.0 `midiTakeGroup51` The test of the Clip Choice was linked to the public API of the candidate. Returns the same diagnostic code and JSON Pointer to a single and OSTFP score. Documents and samples. `examples/sdk/midi-take-selection.candidate.ostf` to share it. TypeScript build in Windows.`bytes.test.mjs` 37 of Python. `test_bytes.py` 33 cases passed. Selected audio comp, reference failed, original retention, test volume maximum, input version rejection confirmed. Next, rebuild the npm and wheel from a clean commitment and verify the CLI of the single and package.
+
+<a id="固定版と候補版の配布cliで分数フレームの診断を照合"></a>
+## Distribution of fixed and candidate versions with CLI to diagnose the score frame
+
+Take/Comp § 8 `fit` Using the ceremony, I added 100 frame to 3 Tick assigned input. When the central 1 Tick was saved in a total number range [33, 67) both CLI ⁇  the original ideal range as [100/3, 200/3) and indicated the output Region. The gene feed is consistent, the end code is 1, and the ZIP after the test is byte consistent. In Windows 19bf89b, the NPM and Wheel were introduced.`tools/check_installed_sdk_clis.mjs` It was finished. The validation subject is fixed OSTFP 1.4.0 and candidate 2.0.0. Next, the MIDI Take Group diagnosis of the candidate Core will be combined with single Score and package.
+
+<a id="audio-take-group-cliを隔離配布で検証"></a>
+## Audio Take Group CLI Isolated Distribution
+
+Windows built off-line npm and wheel from 19bf89b to introduced isolation. TypeScript 14 and Python 12 tests, including fixed and candidate diagnosis and candidate success, end code and input maintenance, passed. Local results are in artifacts/audio-take-cli-ad89dd05. Added the verified version and diagnosis to the SDK response range. The following is to verify the two languages consistency of the crop diagnosis, including a score frame with Validator's JSON output.
+
+<a id="候補ostfpのaudio-take-group-cli自動判別を検証"></a>
+## Candidate OSTFP Audio Take Group CLI Automatic Identification Verification
+
+In both fixed and candidate versions, the CLI detected the automation of the controlled Region and matched the diagnosis with SDK. The normal candidate was end code 0, the uncompatible candidate was one, and the input ZIP was retained. Windows has passed the TypeScript 14 test and Python 12 test. The following is the isolation distribution audit, including this case.
+
+<a id="audio-take-group診断をvalidator-cliから取得"></a>
+## Audio Take Group diagnosis from Validator CLI
+
+Add --audio-take-groups --auto to both languages. In the fixed 5.4 test input, the diagnosis of the storage choice and the target position matched the SDK output and became the end code 1. I was successful in the TypeScript 14 and Python 12 testing on Windows. The following is to verify the automatic judgment in the candidate OSTFP and the isolated distribution of the new CLI.
+
+<a id="comp選択render退役を隔離配布で検証"></a>
+## Comp Selection Render Retirement Isolated Distribution
+
+With clean ed3e261, we rebuilt and introduced the offline npm packages and wheel, and conducted the TypeScript 14 and Python 12 tests, including pre-testing, storage, and Render removal of comp choices. The existing CLI, Audio Model, Transition and Session audits were also successful. The record is located in the local artifacts/sdk-distribution-ByLh8l/verification.json. Normally running did not get the metadata of existing setuptools and tested again with approved running.
+
+<a id="固定54向けのcomp選択事前検査"></a>
+## Fixed 5.4 Comp Selection Pre-Test
+
+From both SDK’s public API, it was made possible to obtain the stored Render and input ZIP identifiers affecting before writing a fixed version. The reference position at the time of writing and the pre-test results matched and refused to change the ID to another ZIP. In Windows, the TypeScript Build and 14 tests and Python 12 tests passed. The next is to introduce the distribution package in a isolated environment and verify the new API line.
+
+<a id="固定54の保存render付きcomp選択を検証"></a>
+## Fixed 5.4 Save Render with Comp Choice Check
+
+In the fixed OSTFP, if the output of the Save Render changes due to optional discharge, we refused referring to the relevant reference. In contrast that the same Render referred to independent mutated output, the option was disabled and the original byte of the Audio Model and Render sound after re-download was confirmed. Windows has passed the TypeScript 14 test and Python 12 test. The following is to publish the preservation pre-examination of a fixed version and complete the written diagnosis.
+
+<a id="固定54のaudio-modelを検証してcomp選択を保存"></a>
+## Check the fixed 5.4 Audio Model and save the Comp option.
+
+Run the fixed version of Validator before and after saving. Both SDKs have confirmed that they have kept the only Asset Audio Model and refused the incompatible asset SHA-256 with a accurate JSON Pointer. Windows builds TypeScript with 14 tests and Python 12 tests. Next, you will be preparing a counter input including a fixed version of the Save Render.
+
+<a id="固定54のcomp選択を同じ版で保存"></a>
+## Save the fixed 5.4 Comp option in the same version
+
+It made it possible to save the existing Comp options of OSTFP 1.4.0/Core 5.4.0 from the public API of TypeScript and Python. Share the list of candidates and pre-examination. After the opt-out, the score, voice asset, visit indications were kept and when the original comp was re-selected, the ZIP for the test was fully consistent. In Windows, the TypeScript Build and 14 tests and Python 12 tests passed. Next, we will consider the storage conditions with a fixed version of the Audio Model.
+
+<a id="固定54の管理対象region診断を検証"></a>
+## Fixed 5.4 control subject region diagnosis verification
+
+In the test input of OSTFP 1.4.0/Core 5.4.0, Take and Comp output set separate automated trains and confirmed to report both positions. The original ZIP and Production jobs were retained, and there was no diagnosis of non-ren contrast. Windows has passed the TypeScript 14 test and Python 12 test. Following is to check the range to share with the candidate so that you can save the existing Comp option of fixed 5.4.
+
+<a id="管理対象regionの自動化を保存前に検出"></a>
+## Detect the automatization of the controlled region before saved
+
+Audio Take Group’s Validator added the automated diagnosis of the controlled Region and also made it possible to return the target train JSON Pointer in the Pre-Test of Comp Storage. The entrance can be read and kept. In Windows, the TypeScript build and byte tools test 50 and Python tools test 12 passed. The same diagnosis is also confirmed in the case of fixed 5.4.
+
+<a id="複数render退役後のvisitと素材束縛を検証"></a>
+## Multi-Render withdrawal after checking Visit and asset bonds
+
+If the two Render cover the full output of one Comp, both will be clearly dismissed at the same time and the other Comp will be clearly selected by Visit, the full bit of the former asset and Render asset, and the former ZIP history. The request for a lack of ID was rejected. The automation of the controlled region used in the existing trials was rejected to Visit Repeat Test, so it was modified to effective channel automation. Windows has passed the TypeScript 14 test and Python 12 test. The following is the pre-write examination and the diagnosis of automated irregularities in the subject region.
+
+<a id="複数出力の退役条件と自動化の保持を検証"></a>
+## Verify multiple output deployment conditions and automatization maintenance.
+
+Multi-output Comp, which was subject to only a part of the service, confirmed in both SDKs that the target ZIP would refuse to save it reasonably. At the time of retirement success, the mutation automation of independent channels agreed after re-read. Windows passed the TypeScript 14 test, Python 12 test, and included 19 classifications of the corresponding bookbook and 89 references of fixed documents. The following is the confirmation of the independent Visit and asset bonds in case all multiple output has been dismissed.
+
+<a id="comp管理下の保存renderを退役"></a>
+## Save Render under Comp Control.
+
+If there is no choice path after switching and you can target the entire output of the same Comp, the comp and output Region will be removed from the current document. Both SDKs confirmed re-election refusal after retirement and the full preservation of the former ZIP. In Windows, the TypeScript Build and 14 tests and Python 12 tests passed. Next, if only a part of the multiple output is subject to retirement, it will verify the maintenance of independent automation.
+
+<a id="保存renderを素材と元zipを保持して退役"></a>
+## Save Render to keep the asset and the previous ZIP and withdraw.
+
+Remove only the Render specified at the time of Comp change from the current collection and save the original candidate ZIP in the existing history format. It is already mutated and only targeted output outside comp management. In both SDKs, the original ZIP and audio asset were completely byte and controlled output rejection. Windows TypeScript Build and 14 tests, Python 12 tests passed. The following is to design the alternative output or optional disconnection if the current Comp is referring to output.
+
+<a id="comp選択の影響を保存前に取得"></a>
+## Get the impact of the Comp choice before saved
+
+We added a reading-specific test API to both SDKs. Returns the target ZIP ID and the Render/Region reference location related to changes. Conservation processing uses the same judgment. In Windows, the TypeScript Build and 14 tests and Python 12 tests passed. The following is to clearly disable the affected Render and create an editing contract to keep the asset.
+
+<a id="comp選択の変更が影響するrender参照を特定"></a>
+## Identify Render references that affect the changes in the Comp choice
+
+Save Render output fixed and only the mute of the entrance region added a contrast that changes. It refuses to save both TypeScript and Python and returns the object covered AudioRegionIds elements with JSON Pointer. The output only changes the output AudioRegionIds. In Windows, the TypeScript Build and 14 tests and Python 12 tests passed. The following is to consider the termination of the saved Render and the editing agreement with the asset.
+
+<a id="pythonでcomp選択と保存renderの依存を検証"></a>
+## Select Comp and Save Render in Python.
+
+With the changes to activate the existing Comp, we refused to write if the mute of the Render Output Region changes. In contrast to the independent output region, the audio model and Render sound were matched after re-download. Windows has passed 12 Python tools tests. Then check if changes occur only on the input side of the Save Render.
+
+<a id="audio-comp選択と保存renderの依存を照合"></a>
+## Select and Save Audio Comp Render Dependency.
+
+Both SDKs refuse to write if the region that changes the mute is used for input or output of the Save Render. TypeScript confirmed the rejection of related Render and the preservation of independent Render. In Windows, the TypeScript Build and 14 tests and Python 12 tests passed. In Python, the counter-test and related Render reproduction with non-free Render continues.
+
+<a id="素材のみを記述するaudio-modelでcomp選択を保存"></a>
+## Save the comp option in the Audio Model to describe only asset.
+
+The candidate tested and retained the asset declaration of the Audio Model in the OSTFP and switched between two Comps and re-readed them. Only the Visit that inherits the default changed and the output ZIP was fully in line with the expectations. In Windows, the TypeScript Build and 14 tests and Python 12 tests passed. The change in the Audio Model with Render continues to be reviewed. The following is to test the scope of the Save Render and the judgment of the old Render by choice changes.
+
+<a id="複数audio-comp間の切替と有限visitを検証"></a>
+## Change between multiple Audio Comp and check the limited Visit.
+
+The same candidate changed the choice between two saved Comps that refer to the OSTFP asset. After re-download, only the Visit that inherits the default was switched to a new option, and the no-sound designation and the original Comp's clear designation were retained. The output mouth and re-calculated Manifest included expectations were fully consistent with ZIP. Windows has 14 TypeScript and 12 Python passed. The following is to check Render dependency and brightness when you change the storage options in packages including Audio Model.
+
+<a id="候補ostfpの保存済みaudio-comp選択を更新"></a>
+## Updated Audio Comp Selection for the Save OSTFP
+
+TypeScript and Python have been saved to select and disable the Comp API. Check the original ZIP ID and update the Production selection and output mouth at the same time to re-calculate the Manifest hash. Windows's TypeScript Build and Focus Test, and 12 Python Tools Test were successful. The following is to check the switch between multiple Comps and the combination of independent limited Visit designations. Recovery Render production and re-calculation of dependent documents have not been implemented.
+
+<a id="製品非依存の公開契約と対応台帳"></a>
+## Non-dependent public contracts and accounting.
+
+We searched for current SDKs, specifications, tests, and samples and verified that the product-specific API definitions were not in the current code. Remove the test description of product units from STATUS.json and unite SDK corresponding tables and samples into operating names. Past progress, history of changes and fixed 5.4 documents are kept as history. SDK’s run test was not done and the JSON’s download and differences were confirmed. Next is the common API to save the candidate OSTFP's Audio Comp choice.
+
+<a id="audio-compの保存選択とミュートの不一致を特定"></a>
+## Identify the storage choice of Audio Comp and the disconformity of the mute
+
+The candidate who dismissed the choice of Audio Comp, made it possible to indicate the region's mute if only the output Region's mute is incompatible. In Windows, TypeScript and Python detected disintegration and accepted the counteract that set activeCompId and mute simultaneously. The frame-border exam in the shared test was also passed. The SDK API that enters the AudioComp choice is later.
+
+<a id="候補audio-comp出力の1フレーム超過を検出"></a>
+## Discover over 1 frame of the Audio Comp output.
+
+After the candidate's Note split, he added only one sourceFrameCount in the saved Audio Comp output Region and updated the Manifest Hash for Production. Both Windows SDKs ⁇  the region-frame-window-outside-asset referring to the sourceFrameCount, and were able to obtain the original asset and Render asset in full byte. 12 TypeScript Focus and Python Tools Tests have passed. The audio editing and rendering are out of this subject.
+
+<a id="候補ostfpのaudio-takescomps検査api"></a>
+## Audio Takes/Comps Test API for OSTFP
+
+Fixed 5.4 is also available to candidate Reader with the same selection and crop diagnosis. Windows TypeScript Focus Test and 12 Python Tools Test have succeeded. After the note division, the full bit of the Audio Takes/Comps diagnosis and the original asset/Save Render was ⁇ ined. The audio-Take editing and frame accuracy editing proof is followed.
+
+<a id="audio-modelの適合性台帳から配布試験とサンプルを参照"></a>
+## View the distribution exam and sample from the Audio Model Compatibility Book.
+
+Audio Model's bookbook added references to source tests, isolated distribution audits, independent verification of evidence, and use cases. Windows book checking was successful. CI 46268141732's native jobs succeeded in both OSs and the distribution jobs are running at the time of confirmation. The following sound verification includes the frame limit after Takes/Comps editing, the freshness of Render stored, and the original asset stored.
+
+<a id="候補audio-modelの診断サンプルを追加"></a>
+## Add a diagnostic sample of the candidate Audio Model
+
+I added examples of reading the diagnostic location and reserve Render of the Production document in CLI and TypeScript and Python API. In Windows, both languages have been recorded with normal candidates. The diagnosis order of the missing mask and window was confirmed by an existing abnormal system test.
+
+<a id="audio-modelの配布cli検証を成果物に保存"></a>
+## Audio Model Distribution CLI verification is stored in results.
+
+The logs that confirmed the reserve and original preservation of both CLI's STFT diagnosis and dependent Render in isolated distribution include the report and CI outcomes with the byte manager and SHA-256. I checked the log output in the Windows source test. Independent verification accepted the correct test report and refused to change success records and log content. The new isolation distribution is not confirmed.
+
+<a id="stftのマスク窓素材を独立に診断"></a>
+## STFT’s mask and window asset is independently diagnosed
+
+If the structure of the expression is active, the diagnostic API will test each and every one of the same expression masks and windows. With an asset byte existing and no binding, Windows's TypeScript and Python CLI returned two diagnoses in order and retained the dependent Render for the first diagnosis. The end code 1 and the full retention of the input were also matched.
+
+<a id="不正なstft素材idにも参照位置を付ける"></a>
+## You can also use the false STFT asset ID.
+
+Check the asset ID of the mask and window with existing sub-identification rules, and when failing, link the location to the field. In Windows, both SDKs returned the same diagnosis to a false window ID. Just earlier CLI format identification and short-window asset isolated distribution tests were successfully tested with CI 46267371324, as well as Ubuntu macOS.
+
+<a id="stft窓idの宣言欠落と素材未束縛の診断を区別"></a>
+## STFT window ID declaration deficiency and asset unbinded diagnosis
+
+If the window is asset, the windowAssetId must be, and if the window is integrated, the existing contract to be missed. In Windows, both the candidate scheme and SDK rejected ID failure and SDK returned SDK.INVALID_MANIFEST to stft/windowAssetId. There was an ID and there was no asset binding, and the counter to return SDK.UNRESOLVED_RESOURCE was also ⁇ ined. The isolation distribution is not confirmed.
+
+<a id="配布audio-model-validatorの形式判別を検査"></a>
+## Distribution Audio Model Validator
+
+The isolation npm wheel CLI test is fixed 5.4 and the candidate returns their scope, and the Manifest draft is tested to refuse in format-detection. In Windows's source CLI, both languages JSON and end code matched three cases. The distribution is not confirmed.
+
+<a id="validator-cliでaudio-modelの診断と保留renderを取得"></a>
+## Get Audio Model Diagnosis and Render with Validator CLI
+
+TypeScript and Python CLI have added --audio-model --auto. In Windows, fixed 5.4 and the normal case of the candidate, and the length of the window asset were tested for the wrong candidate. In unusual cases, the diagnosis, retention and end code 1 coincided and the input ZIP was kept. Added to the focus test used in isolation distribution CI.
+
+<a id="候補audio-modelの診断apiとstft素材の位置"></a>
+## Diagnostic Audio Model API and STFT asset location
+
+TypeScript and Python have added a candidate OSTFP Audio Model Test API. STFT asset’s length, limitation and bandage failure was linked to the reference field position. In Windows, both SDKs distinguished the assetId of the mask and the stft/windowAssetId of the window and returned the same position in the Production document in contrast to the lack, length and unlimited values. The outcome of the distribution is not confirmed.
+
+<a id="候補stftの窓係数とマスク係数の範囲を区別"></a>
+## Difference between the window factor and the mask factor range.
+
+Added a counterfeit with the properly packed asset, clarified bonding and Render pin. Windows's TypeScript and Python accepted the negative, one or more limited window factor, and rejected the unlimited size of NaN and negative in SDK.INVALID_MANIFEST. TypeScript complies with the full byte of the window asset. The candidate standard clarified the limitation of window factors and the difference in the range of masks. The isolation distribution is not confirmed.
+
+<a id="audio-modelの同梱先production版を生成スキーマで明示"></a>
+## Audio Model's Production version is generated in the scheme.
+
+Updated the Production 0.5.0 reference in the generated Audio Model description to the inventory’s target version, 0.8.0-draft.1 for the draft and 0.8.0 for the candidate. Audio Model itself remains 1.0.0 with the same structural constraints. The inheritance inventory records the wording change. The public layout check verifies the candidate version. On Windows the draft inventory, TypeScript candidate conformance and compilation of 15 candidate schemas passed.
+
+<a id="候補の共通識別定義をソースと照合"></a>
+## Identify the candidate’s common definition of source.
+
+Even if the list of public scheduled layouts is correctly updated, schemes that have changed the definition of SHA-256 to 32 digits will refuse in accordance with check-out. I have verified this contrast in Windows and the TypeScript candidate matching test. In addition, with the isolated distribution of Ubuntu and macOS of CI 46266033302, the proof record and matching of both SDKs of the prepared route CLI passed.
+
+<a id="候補の識別情報スキーマから草案証拠のルートを除外"></a>
+## Identification of the candidate information scheme except for the proof routes.
+
+Candidateevidence.schema.json retains a common definition of identification and job identification information and does not accept the draft evidence documents on the route. The reason is that the current candidate reference is limited to pieces, and the candidate's evidence documents must follow package-evidence.schema.json. The draft creation and reference pieces and the documentary version of SDK will be ⁇ ined. Windows has 15 schemes in public schedule and both SDK candidate exam formats passed. The old distribution report also passed independent verification.
+
+<a id="候補の公開スキーマ対応表を配布目録と照合"></a>
+## The candidate's public schema corresponds to the distribution catalogue.
+
+The publication of the 10 candidate schemes listed the audio model, transition history, and additional definitions of identification information that were leaked from the table. Explain the differences between the add-on definition and the document role of the Manifest, and verify that the corresponding tables published files are fully consistent with the directory in the compliance scan. The compilation of 15 schemes included in the book check and public planning in Windows was successful.
+
+<a id="配布報告で準備済み経路cliの個別証拠を照合"></a>
+## The distribution report is prepared for the individual evidence of the CLI route.
+
+The isolation npm wheel added success markers to each CLI test. Two reports are verified both in production and independent verification. Windows confirmed the revision of the old reports and the acceptance of both test reports, and the refusal of the test reports without Python side. The new isolation distribution is being implemented.
+
+<a id="配布validatorの不正な準備済みセッション拒否を試験"></a>
+## Distribution Validator's Illicit Prepared Session Refusal Test
+
+He only changed the score head in the snapshot and added candidates that updated the Manifest document SHA-256 to the CLI test. Windows source CLI confirmed the full preservation of the same SDK.STALE_ARTIFACT, end code 1, input ZIP. The outcome of the isolation distribution is waiting.
+
+<a id="validator-cliから準備済み経路を取得"></a>
+## Get a prepared route from Validator CLI
+
+Added the Validator in TypeScript and Python --prepared-session-route --auto. In Windows, normal candidates, no sessions, and unlawful snapshots JSON and end code matched both CLI. Added the acceptance case to the CLI test of isolation npm wheel.
+
+<a id="3環境の準備済み経路の配布証拠をsdk対応表へ反映"></a>
+## 3 Environmental prepared route distribution evidence to the SDK response table
+
+At 8981e2c's CI 46264950631 both the isolated distribution and native candidate jobs passed by Ubuntu and macOS. Prepared routes consistent, fixed 0.7 projections, C++ starts including Visit and the output of all routes. The ID of the public proof results for both OSs is 15311483340 and 15311334403. It reflected the Windows isolation distribution report and both OS jobs to SCOPE.json.
+
+<a id="windowsの隔離npmwheelで準備済み経路を確認"></a>
+## Windows Isolation NPM Wheel Check the Route Ready
+
+Clean 8981e2c made in Windows npm wheel isolated installed and distributed audit sdk-distribution-hJZsOw passed. The prepared route consistent, fixed 0.7 projected after no candidate route, CLI, confirmed the re-generation of the candidate journey and public layout. Independent verification also agreed with current reports and source committees, and the identifier of results. The CI 46264950631 Ubuntu and macOS native jobs are also passed.
+
+<a id="準備済み経路apiを配布適合試験に追加"></a>
+## Prepared route API to distribute the appropriate exam.
+
+The candidate scheme verification used by the distribution audit was added to the test that typescrypt and Python's prepared routes were consistent and that there was no candidate routes after the fixed 0.7 clearly projected. The candidate verification formula using both SDK sources and Ajv 8.17.1 in Windows passed and compiled 15 schemes. The new test on the isolation npm wheel is waiting for CI.
+
+<a id="typescriptpythonの準備済み経路全体をsdk間で照合"></a>
+## TypeScript and Python all-prepared routes between SDKs.
+
+In addition to visits and attachments, all Visit zones and part settings were also compared in JSON and verified consistency in Windows. Although Python's return value was edited on the call and side, the following achievements remained the original path. I added the same comparison to the same.
+
+<a id="typescriptpythonの準備済み経路api"></a>
+## TypeScript and Python API.
+
+Keep the plan ID, Visit ID, Start attachment from the snapshots verified at the time of downloading and return the existing Score path at the time of calling. Build TypeScript in Windows and checked the start attachment 1 with both SDKs, path consistency, session-free return value. I was not confirmed.
+
+<a id="分散セッションがない候補でもscore経路を保持"></a>
+## No distribution session candidates even keep the score path.
+
+We added candidates without session with the same score to the shared exam. Windows's C++ returned no prepared pathway, and the Score Summary was completely consistent with the case of a session. TypeScript and Python also confirmed the consistency of limited routes from Score. Rust and OS are not confirmed.
+
+<a id="cの準備済みセッション経路で全visit区間とパート設定を照合"></a>
+## C++ prepared session path to match all Visit areas and part settings.
+
+The CLI route output includes the entire area and part settings of the limited Performance Plan. In Windows, all candidates without compressed, deflate re-save and listed matched with the Score Summary, and the JSON path before re-save was also fully matched. We do the same comparison with the same.
+
+<a id="cで検証済み分散セッションのvisit経路を取得"></a>
+## Get the Visit route for C++ verified disseminated session
+
+From the candidate OSTFP’s verified session, we added an API that returns the attachment of the limitedPerformance Plan and StartVisit. The area is common with the existing Score Summary. In Windows, without the list, it was confirmed that the Visit listed in reverse sequence was ordered and started add-on 1. The OS separate CI will also check the CLI of the ready-made route in re-save version.
+
+<a id="準備済みセッションの空の名簿と権限担当者の欠落を拒否"></a>
+## Rejection of the vacant list of prepared sessions and the lack of authorized representatives.
+
+Recognizing the abuse of the list, and if clearly stated, the existing candidate agreement, including the authorized representative, was listed in the transition draft. Windows TypeScript, Python and C++ confirmed the rejection of both contradictions. Rust and OS are not confirmed.
+
+<a id="参加者名簿を省略した準備済みセッションも受理"></a>
+## The list of participants was missed and the session was also accepted.
+
+Added candidates except any participants to the shared exam. In Windows, TypeScript, Python and C++ are accepted, and in Rust it is tested by CI that it will be the same Visit path as a candidate with a clear list. Added closed form refusal counterfeit, CI 46263894337 succeeded in the Ubuntu macOS native job.
+
+<a id="pythonで共有の準備済み分散セッションを検証"></a>
+## Check a shared ready-distributed session in Python
+
+I confirmed the normal candidate downloads and 5 cases refusal in Windows. The objects include the additional fields to the Score Manager, Visit, Responsible Track, Snapshot and Score ID. The same test of Ubuntu and macOS has been added to CI. Immediately prior changes, the CI 46263894337 is running at the time of confirmation.
+
+<a id="crustの準備済みセッション検証を候補スキーマの閉じた形に合わせた"></a>
+## C++/Rust prepared session verification matched with the closed form of the candidate scheme.
+
+The candidate’s session-snapshot and Score identity added a test that does not allow additional fields. In Windows, C++ and TypeScript accepted normal candidates and refused to add unknown fields to each of the layers. Rust and OS are not confirmed.
+
+<a id="cで分散セッションの参加者と担当trackを検査"></a>
+## C++ to track the participants and responsibilities of the disseminated session.
+
+Check the prepared candidate’s participant ID, type, authority representative’s membership, the presence and reproduction of the responsible Track. In Windows, C++ and TypeScript accepted normal candidates and rejected allocations to non-existing Track. Additional tests for Rust and OS are not confirmed. The event is out of this subject.
+
+<a id="cで準備済みセッションのvisit参照を照合"></a>
+## In C++, you will be able to see the visitor’s session.
+
+Use the Score Summary’s limited Performance Plan to check the visit membership that the session has specified. They accepted normal candidates on Windows and rejected the candidates that were replaced by an unknown Visit while keeping the Score Manifest integrated. TypeScript also rejected the same candidate. Additional tests for Rust and OS are not confirmed. The following is the participant and tracker.
+
+<a id="cで準備済み分散セッションのscore参照を照合"></a>
+## In C++, you will be able to see the scores of the dispersed session.
+
+The candidate matchs the length of Prepared Distributed Session 0.1.0 version, state and document and modified ID and Score SHA-256 . Although they accepted normal candidates in Windows and re-calculated Manifest's document hash, the Score chief rejected different candidates. TypeScript also refused the same contrast. Rust and OS are not confirmed. The C++ Visit route and the participant’s contact is a subsequent work.
+
+<a id="sdkの素材解決契約をapiリファレンスに反映"></a>
+## SDK’s asset solution agreement reflects API reference
+
+The DSP factor, for example, added to the API reference a document reference by ZIP membership and Manifest's three elements. The clearly unlinked shared counterfeit passed through the Ubuntu-macOS native job of CI 46263123489. Fault-binded CI 46263297835 is running at the time of confirmation.
+
+<a id="dsp素材が別素材に誤って束縛された候補を拒否"></a>
+## DSP asset rejects the candidate that was wrongly bound to another asset
+
+Added an asset with another SHA-256 in the same length and media type and replaced only the bonds. Windows's TypeScript and Python were candidate readings, while C++ returned SDK.INVALID_MANIFEST with asset receipt after passing the Score reference link. Rust and OS are not confirmed.
+
+<a id="素材の直接取得と文書参照の違いを規格草案に反映"></a>
+## The difference between the direct acquisition of asset and the document reference reflects in the standard draft.
+
+The asset bonds of the candidate transition draft listed the portative DSP factor case and the reference settlement agreement if no bonds were made. There is no change in schemes and SDK behaviors. CI 46263010073, the Ubuntu-macOS native job was successful, confirmed by Python’s factor gain, length disconnection, and C++’s default version. Explainless OS separate tests are confirmed at CI 46263123489.
+
+<a id="zip内に存在する素材の暗黙解決を検査"></a>
+## Check the secret solution of assets within ZIP.
+
+He kept the asset, declaration and hash of the DSP factor and added a shared counterfeit except for Manifest’s explicit binding. In Windows, TypeScript and Python opened the package and read the asset directly, but refused to resolve the document reference. The asset declaration in C++ returned the SDK.ASSET_NOT_FOUND. Rust and OS another additional exam awaits CI.
+
+<a id="pythonでも共有候補のdsp素材を照合"></a>
+## In Python, the DSP asset is shared.
+
+In Windows, Python SDK obtained all 8 bytes of the factor from the clear bond of the shared candidate and rejected the candidate with different lengths on the document side in SDK.INVALID_MANIFEST. The same test was added to the CI of Ubuntu and macOS. In the C++ download case for Windows, Deflate re-save version also matched the SHA-256 factor.
+
+<a id="portable-dsp素材のos別検証とdeflate版の照合"></a>
+## Portable DSP asset OS verification and default version.
+
+At CI 46262537957, all the candidates and distribution jobs for Ubuntu macOS were successful. In both OSs of CI 46262741994, the original job coincided with the asset digest of C++ and the asset full byte of Rust. Additionally, the same C++ test was applied to the existing Deflate re-save version. The results of the Deflate Asset Edition are not confirmed.
+
+<a id="dsp素材宣言の長さ不一致を照合"></a>
+## DSP asset declaration length disconnect
+
+The DSP document only changed the length of the factor asset and re-calculated the Manifest document SHA-256 . The candidate for TypeScript in Windows Reader refused. The C++ document reference link was rejected by SDK.INVALID_MANIFEST when the declaration asset was obtained. Rust and other operations are checked by CI.
+
+<a id="候補portable-dspの宣言素材をsdk間で照合"></a>
+## Candidate Portable DSP declaration asset between SDKs
+
+The share candidate added an asset factor of 8 bytes and a clear bond. The asset byte before transition in Windows's TypeScript matched, and the SHA-256 received by verifying the asset declaration and binding on the side of the document in the C++ example matched the expectations. Rust's exam added a full bit score. The previous CI 46262537957 is running at the time of confirmation. The interpretation and implementation of the DSP graph is outside of this verification.
+
+<a id="候補ostfpのportable-dsp本文版を照合"></a>
+## Posts in Portable DSP of OSTFP
+
+Added a Portable DSP document with a Production reference to the shared candidate. In contrast, only the version of this article was returned to the old version, and the Manifest document SHA-256 was re-calculated. In Windows, TypeScript and C++ accepted normal candidates, and this version rejected the disconnected candidates with SDK.INVALID_MANIFEST. Rust and OS are not confirmed. The following is to check the download response range, including the candidate’s DSP graph and asset.
+
+<a id="候補ostfpのproduction依存の対照試験"></a>
+## Candidate OSTFP's Production Dependency Controversy Exam
+
+Expression only changed the Production SHA-256 and added a counter that re-calculated Manifest’s Expression Hash. Except for the Package Evidence documents, the Evidence is divided into incompatibility. In Windows, TypeScript candidate Reader and C++ co-packed documents have rejected both the old Score modification and Production dependency disconnection in SDK.INVALID_MANIFEST. Rust and other operations are checked by CI. Next, add a Portable DSP unique counter.
+
+<a id="候補ostfpのc同梱文書照合"></a>
+## C++ of the OSTFP candidate document.
+
+The C++ clear verification API combines the candidate OSTFP’s Production Session, Musical Expression, Portable DSP version and Score references, and also tests the declared Production dependency. While accepted the normal example of typecrypt generating in Windows and updated the Manifest hash, the Expression reference modification rejected the old example. Ubuntu MacOS’s CI and Portable DSP are unconfirmed. The following is to add Production dependency disconnections and Portable DSP contrast to the shared test.
+
+<a id="製品非依存の方針を開始手順と適合試験に反映"></a>
+## Product non-dependence policy reflects the initiative procedure and conformity test.
+
+The current SDK, standard and sample CI confirmed that there is no Studio-indicated public gateway or integration pathway. The start-up and development plans were combined with the common API policy, widespread the test name of untransparent expansion data. The following is the candidate’s OSTFP C++ package document reference verification.
+
+<a id="cとrustの候補読込の検査境界を明確化"></a>
+## Explain the test limit for C++ and Rust candidate readings
+
+The C++ read implementation was verified and distinguished between the Manifest and Score members and the Expression’s own Score modified reference and the Production dependence. Rust README added the procedure to generate and place the counterpart of shared ZIP and old modified references. Only changes in documents, no additional exams were conducted.
+
+<a id="sdk間の候補ostfp試験に古いexpression改訂参照を追加"></a>
+## Add an old Expression modified reference to the candidate OSTFP exam between SDKs
+
+With the counter-ZIP of TypeScript generated, I changed only the Score modified reference for Expression and updated the SHA-256 document for Manifest. TypeScript was rejected in SDK.INVALID_MANIFEST. In Rust, after passing the same ZIP membership agreement, it added a rejected test with the partner agreement API. Windows creation, TypeScript running and Rust type testing are successful. Rust is waiting.
+
+<a id="別sdk生成の候補にproductionとexpressionの依存を追加"></a>
+## Add Production and Expression Dependency to the SDK Generation Candidate
+
+Added Production and Expression to the common candidate OSTFP created with TypeScript, and linked Score's document ID, modified ID, and Expression's Production SHA-256 to real files. Creating designs and candidates in Windows and typescrypt re-read successfully. Rust added both roles and candidate pin tests to the interoperating test. Rust is verified by CI.
+
+<a id="rust候補expressionのscore識別子を対照"></a>
+## The Rust candidate confronts the Score ID for Expression.
+
+ScoreHash and Production dependency matched candidates, to explain the documentId and revisionId consistent examples, each changed the refusal examples. Windows Rust 1.85.1 has passed the test type and warning test. Additional controls will be verified by OS separately CI.
+
+<a id="rust候補expressionの版照合がubuntuで通過"></a>
+## Rust candidate expression version passes through Ubuntu
+
+In CI 46261271965, the Ubuntu native job passed the Rust single test and the TypeScript generating candidate read. Candidate Expression includes the text version, the score pin version, and the full byte matching case of Production dependency. MacOS Native Jobs is waiting at the record time.
+
+<a id="rust候補文書の版とハッシュ検査を台帳に接続"></a>
+## Connect the version of the Rust candidate document and the hash test to the bookbook
+
+The candidate Expression's text version, Score pin, and Production full-bit verification were explained to Rust README, adding references to the subject single exam from the corresponding book. The 19 classifications and fixed 89 files of the bookbook have been checked. C12829b's CI 46261271965 is in waiting at the time of confirmation.
+
+<a id="rustの候補expressionに対するscore版の対照を追加"></a>
+## Rust's Candidate's Score Version to Expression
+
+In addition to any version of this post, the Score Hash is right but only the Score Pin version added 5.4.0 input. The test and warning tests of the whole type with Rustc 1.85.1 on Windows were successful. The link and execution are checked by CI.
+
+<a id="rust候補readerの文書版不一致の対照を追加"></a>
+## Rust Candidate Reader's Documentary Version Disconformity Controversy
+
+The candidate Expression 1.1.0 Manifest declaration added a case of internal testing with only version 1.0.0 of this article, keeping the score and production hash. Windows's Rust single test was not conducted in this session. Check out the Ubuntu and MacOS off-line Cargo test.
+
+<a id="crustの候補読込を現行ci証拠へ更新"></a>
+## Update C++ and Rust candidate readings to current CI evidence
+
+The native CI of Ubuntu and macOS confirmed that the C++17 candidate ZIP, SHA-256 and Rust 1.85.1 single test and separate SDK generation candidate readings were carried out. The reference to both languages of SDK/SCOPE.json was updated to the same b30cd83 and OS separate jobs. The scope of the recording and distribution is not added.
+
+<a id="sdkの機械可読対応表を新しい隔離配布へ更新"></a>
+## Updates the machine-readable SDK response table to a new isolated distribution
+
+SDK/SCOPE.json Windows distribution proof updated to clean b30cd83 report format 1. In addition to existing operations, it reflects the scope of verification of STFT, EditPlan, Render transfer reserves and DSP supplement documents. The current form required and -scope combined to match real distribution, source, runtime, and candidate layout. The official version of the statement is not implemented.
+
+<a id="現行の配布ciで報告形式版を必須化"></a>
+## The current distribution of the ICI report form is mandatory.
+
+We have added the independent verification of the current CI --require-current-report. We have confirmed that we accepted the conserve results of Form 1 in Windows with commitment and that the old reports without the version fields are accepted in normal verification, and that the current format will be refused if required. The result of the change is not confirmed.
+
+<a id="形式版1の配布報告の拒否条件を照合"></a>
+## Rejection of the form 1 distribution report
+
+With a copy of Windows's isolated distribution results, it was confirmed that the contradictions of unreserved report formats, failure to match logs, not-execution declarations and candidate evidence were rejected by each different diagnosis. The null contract of the report not conducting the candidate exam also added to public policy. Real packaging and original results have not changed.
+
+<a id="報告形式1のubuntumacos配布ciを確認"></a>
+## Report Form 1 Confirm Ubuntu MacOS Distribution CI
+
+B30cd83's CI 46260206599 passed both OS's isolated distribution and native candidate exam. Checked the results and uploaded, and recorded the results ID in the status book. Downloads outside of CI are not performed. Updated the distribution verification link for public policy.
+
+<a id="形式版1の隔離配布監査と独立再照合が通過"></a>
+## Form 1 is a separate distribution audit and independent re-connection passed.
+
+We created npm and wheel from clean b30cd83 in Windows, and performed the isolation distribution, draft and matching test, travel test and candidate layout reproduction. Sdk-distribution-DeQL93 format 1 report was verified with a commitment assignment in a separate command and re-connected the IDs of directories, logs, and distributed files. Ubuntu and macOS committee CI results are not confirmed.
+
+<a id="配布監査の候補証拠の必須項目を機械検査"></a>
+## Providing the necessary items of the candidate proof of the distribution audit.
+
+The new distribution report was formally added to version 1 and requires a scheme list, log, public directory and reproduction directory, and return exam when the candidate triumphed. The controversy to add a format version to the copy of existing Ubuntu CI results passed and refused to cut the record of the reproduction directory. The distribution of the new generator is not confirmed.
+
+<a id="公開候補配置の再生成と版付き識別子の運用"></a>
+## Reproduction of public candidate layout and the operation of the edited ID.
+
+The directory generated two times from the source of f145522 to separate output points was completely consistent. 15 schemes and standard materials of both sides were combined with the same directory and work tree. The linking of the catalogue to the official publishing committee and the preservation of the identified person reflected in public policy. Official publication to the outside is not carried out.
+
+<a id="候補audio-modelのcommon参照を固定54に照合"></a>
+## Common reference for the candidate Audio Model is fixed 5.4.
+
+The public layout verification included STFT window asset ID, STFT extension, and EditPlan unresolved object ID. The window asset ID reference was converted to the same Common Extensions, and the directory hash also refused to update the counterfeit. Windows candidate matching exam passed. No changes in implementation of the SDK and isolation distribution is not confirmed.
+
+<a id="候補coreの継承参照先を公開配置で照合"></a>
+## The Core's heritage reference is placed in public position.
+
+The candidate Core’s Music Model, Notation, Interchange and Special Tracks references were added to a test that matched the fixed 5.4 corresponding ID. Notation turned to the existing Interchange, and the directory hash also confirmed that it would refuse the counterfeit updated in Windows's candidate matching test. The distribution is not confirmed.
+
+<a id="継承スキーマの完全バイト固定を検証"></a>
+## Verify the full fixation of the inherited scheme.
+
+Fixed 5.4 Common scheme replaced the modification with a vacuum and added a contrast that integrated JSON value, file length and post-updated directory hash. The public candidate placement verification was refused due to hash disagreement with 5.4 fixed bills. Windows candidate matching exam passed. This isolation is not confirmed.
+
+<a id="候補スキーマ識別子と配置の対照を追加"></a>
+## Add a candidate scheme identifier and layout contrast.
+
+The Manifest Scheme only changed the catalog ID and added the contrast to change the layout and different IDs as it integrated the scheme’s ID, catalog and bythash. Repeat the candidate public layout in Windows and pass the candidate scheme conformity test. The isolation distribution is not confirmed.
+
+<a id="候補スキーマ識別子の割当根拠を決定記録に追記"></a>
+## Add the basis for the assignment of the candidate schema identification to the record.
+
+The version-based candidate URI and the 5.4 hereditary scheme that does not change the content have explained the treatment of the original ID and full byte retention. Play the candidate layout in Windows and checked 16 files and 15 schemes off-line compilations. Official ID adoption and publication is not implemented.
+
+<a id="移行書き出し拒否の隔離配布証拠を公開方針に反映"></a>
+## Refusal to dissolve distribution evidence in public policy.
+
+CI 46259222972 was successful in all four jobs of both OS isolated distribution and native candidates. Unknown Production extension recorded as verified the writing refusal and uncreated output retention. The latter contrast of the existing output protection was distinguished as a Windows test. In the formal version of the condition table, we refer to each other the response of the candidate public scheme and documentary version.
+
+<a id="移行保留時の出力保護を対応表へ反映"></a>
+## Response to the transfer reservation output protection.
+
+Both Windows Converter tests were reflected in the corresponding table and status book. They distinguished the I/O protection during transition and the evidence of audio model downloads and recorded the sound re-configuration as uncertain. CI 46259222972, including the previous rejection of writing, is being separated distribution at the time of recording.
+
+<a id="移行保留時に既存の出力先も保持することを確認"></a>
+## Make sure that the existing output is kept during the transfer reservation.
+
+In the unknown extension remaining save Render transition, in addition to the output point not created, if you specified the existing file, both Converter confirmed that the byte column and input ZIP will be retained. The Windows test was successful. The previous CI 46259222972 both OS native successfully, and distribution is running at record time.
+
+<a id="状態台帳の残作業を製品非依存の条件に整理"></a>
+## Setting the stock of the product under conditions of non-dependence.
+
+The present status book has been removed from the description as a condition for incorporation into specific products. Keeping past test records, independent hosts interoperation, score meaning verification, and reproduction verification were listed as remaining work. Difference with JSON. CI 46259222972, including written refusal at the time of transfer reservation, is running at the time of recording.
+
+<a id="移行保留時のconverter出力契約を記録"></a>
+## Record the Converter Output Contract at the time of transfer reservation.
+
+The plan, which will be reserved with unknown extension even after the re-publishment designation, passed four jobs on the CI 46258978642 of Ubuntu and macOS. The final value and standard output of the migrate-draft confirmed in the subsequent Windows test, JSON, was reflected in the manual and corresponding table. Additional distribution of cases of rejection is not confirmed.
+
+<a id="未知拡張が残るconverter書き出しの拒否を照合"></a>
+## Unknown extension remains with the rejection of conversion.
+
+If the unknown extension remains even when the Save Render is specified to be re-edited, the migrate draft of both converters returns the same blocking reason in JSON and confirms that the original ZIP is not created without creating output. The Windows Audio Model test was successful. Additional distribution of contrast is not confirmed.

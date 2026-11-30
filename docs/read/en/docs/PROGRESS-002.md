@@ -1,0 +1,696 @@
+<a id="開発引き継ぎ記録"></a>
+# Development and verification log
+
+[![English](../../../images/nav/lang-en.svg)](PROGRESS-002.md) [![日本語](../../../images/nav/lang-ja.svg)](../../ja/docs/PROGRESS-002.md) [![Español](../../../images/nav/lang-es.svg)](../../es/docs/PROGRESS-002.md) [![简体中文](../../../images/nav/lang-zh.svg)](../../zh/docs/PROGRESS-002.md)
+
+Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
+
+[All entries](PROGRESS.md) · 101–200
+
+<a id="2026-11-27--m5のdistributed-session開始停止検証"></a>
+## 2026-11-27 — M5 Distributed Session starts and stops
+
+- See the starting location, instant stop and state modification of Distributed Session 0.7 and check the all Visit sources range and accumulated Tick within the limited plan with both SDKs. Start and stop from ready-made snapshot will match the authorized representative of the host side, the full work ID of the original document, gradual modifications, the clock and location at the start.
+- Node 24.19.0 has passed 27 sources. The second Visit has confirmed the starting location, the unusual Visit, the order of start and stop, and the permission failure. Python running, typescrypt formal testing, clock synchronization and playback testing have not been carried out.
+- The following is the Visit switch and the continuity of the clock.
+
+<a id="2026-11-27--m5のdistributed-session試作スナップショット"></a>
+## 2026-11-27 — M5 Distributed Session Test Snapshot
+
+- Refer to the original Distributed Session 0.7 Score pin and the initial state and added external snapshots to both SDKs. Exact Score ID, Score Document and Modified ID, Limited Plan specified Visit and Source Range check. There is no re-binding or re-initiation of the old event.
+- Node 24.19.0 has passed 27 sources. Examples confirmed the refusal to retain external JSON byte, score identification consistency, non-existent Visit and modified values. Python is running, typescrypt formal testing is not performed.
+- The following is the full examination of the limited plan and the trial contract for the status transfer that requires authority.
+
+<a id="2026-11-27--m5の採用サンプルとdistributed検討"></a>
+## 2026-11-27 — M5 adoption samples and distributed considerations
+
+- `examples/sdk/draft-adoption.mjs` and `draft_adoption_replay.py`Added the implementation procedure. Reuse the same SQLite and full byte input created with TypeScript from Python.
+- With the source running of Node 24.19.0, the production of the case package, candidate adoption, re-selling by the same ID, confirmed the current ZIP and candidate ZIP consistency. It is not possible to verify the Python runtime locally, and it is not possible to verify between Python and SQLite languages. TypeScript is not tested.
+- Distributed Session 0.7 has examined the Score ID and status modifications for Snapshot Event. The history of the previous event and the explicit creation of the new session were listed in the test standard proposal. The new Snapshot verification agreement will be implemented.
+
+<a id="2026-11-27--m5の試作候補採用"></a>
+## 2026-11-27 — The M5 test candidate.
+
+- We added API that clearly adopts differentiated candidates in both SDKs. Save the full ZIP and recruitment records at the same time in the existing conditioned checkpoint store. The original ZIP identifier and the store modification are combined, and the same recruitment ID re-send is combined with the original, candidate and result identifier.
+- Node 24.19.0 has passed 27 sources. In SQLite confirmed the response loss after reading link, re-connection after re-transmission, the rejection of different results of the old ZIP and the same ID, the candidate ZIP's full byte was confirmed. Python running and typescrypt formal testing have not been carried out.
+- The next is to set up the sample of the employment workflow and checkpoint compatibility verification and move to the remaining native profile transfer.
+
+<a id="2026-11-27--m5の生成候補パッケージ差分検証"></a>
+## 2026-11-27 — M5 Production Candidate Package Difference Verification
+
+- Both SDKs have added APIs to check the members' identity, including Notes Difference, Manifest Admissible Changes, Score/Production Pin and other bytes, assets and history. At the time of adoption, the current ZIP identification and atomic switching conditions were listed in the test specifications.
+- Node 24.19.0 has passed 27 sources. Admissible Note changes and Production pin updates, unrelated Manifest title changes and Production text changes have been checked. Python running and typescrypt formal testing have not been carried out. Recruitment operations are not implemented.
+- Next, we compare the former ZIP identifier and implement the behavior of a permanent store contract that switch to a candidate and when re-sending.
+
+<a id="2026-11-27--m5の生成候補note差分検証"></a>
+## 2026-11-27 — M5 Candidate Generation Notes Difference Verification
+
+- See the Note structure in Core 5.4.0 and check the Note difference in Score bound to the test results in TypeScript and Python. Combine the structure of the Track and Clip ahead and check the front-back of simple Notes changes in the request range and Clip range. Repeat the ZIP before opening during verification.
+- Node 24.19.0 has passed 27 sources. Changes in the same note. `[0,480)` They are rejected and the end is consistent. `[0,560)` It was confirmed that it was revealed as an update. Python running and typescrypt formal testing have not been carried out.
+- The following is to check the package differences and re-binding of dependent documents other than the Score, and define the prescribed conditions for the adoption.
+
+<a id="2026-11-27--m5の試作生成結果束縛"></a>
+## 2026-11-27 — The M5 test results are linked.
+
+- 5.4 Generative Music 1.1.0 has added test results documents and schemes based on the original and output contexts of the candidates. In both SDKs, the requirements, the original and output contexts, the target ZIP match and the result document is created and verified. For the Notes Difference Test prior to adoption, the Score Tick area and the range after change were determined.
+- Node 24.19.0 has passed 27 sources. The result of the document travel and the request re-series, the mixture of origin and output, the refusal of the same ZIP was confirmed. Python running and typescrypt formal testing have not been carried out. Score Difference Test and Recruitment are not implemented.
+- Next, add the Note Difference Range Verification to both SDKs.
+
+<a id="2026-11-27--m5の試作生成要求と書き込み範囲"></a>
+## 2026-11-27 — M5 test generation requirements and scripture range.
+
+- 5.4 Generative Music 1.1.0 requirements `baseContextId` And I refer to the semi-open Tick range and added a Schema for local trial generating requirements. In both SDKs, the full bits of the context, real Score PPQ, 1 existing Track, and the specified Tick range are bound to create and verify requests.
+- Node 24.19.0 has passed 27 sources. Requirements have been confirmed, context JSON re-series, PPQ replacement, non-existing Track, Tick refusal to exceed the upper limit. Python running and typescrypt formal testing have not been carried out.
+- The following is to implement the result document that bind the full bit of the verified demand and another output context, and to establish a contract to verify the Score difference before adoption.
+
+<a id="2026-11-27--m5の外部証拠束縛検証"></a>
+## 2026-11-27 — External evidence binding verification of M5
+
+- With TypeScript and Python, we received top-limited external trial documents and added APIs that re-calculate and match the target ZIP, Score and any history identifiers. Keep the JSON job at the time of receipt. 5.4 Generative Music 1.1.0 `baseContextId`Based on the scope of writing, candidate output context, the requirements and results of the test standard draft was added.
+- Node 24.19.0 has passed 27 sources. Test ZIP with fixed case 10 in history to maintain normal receiving bits, confirm the wrong identifier of ZIP, score and history, the claim of unauthorized values, and the refusal to exceed the document maximum. Python running and typescrypt formal testing have not been carried out.
+- The following is to create and verify the test generation requirements using verified context in both SDKs, and to specificate the scope of writing and the contract of the result identifier.
+
+<a id="2026-11-27--m5の新状態に対する生成再現性束縛"></a>
+## 2026-11-27 — Production and reproductive bonds to the new state of M5.
+
+- External testing documents. `OSTF-Draft-Evidence` `0.1.0-draft.1` Added part contract and JSON Schema. Calculate the full byte ID of the package and Score in both SDKs and create a generating context or claim of reproductivity. Any history reference is left with an independent ID and the initial value of reproductivity is `unknown` to do it.
+- Node 24.19.0 has passed 27 sources. Test ZIP, which includes fixed case 10 in history, confirmed the refusal of current and history IDs, score IDs, initial values of claims, and non-existing history IDs. Python running and typescrypt formal testing have not been carried out.
+- The following is to implement the verifier that corresponds to the real job of the bonds received from the outside on both SDKs and specificate the active requirements and result contracts.
+
+<a id="2026-11-27--m5の生成再現性の履歴証拠"></a>
+## 2026-11-27 — Proof of M5 production and reproductivity.
+
+- 5.4.0’s Generative Music 1.1.0, Reproducibility 1.0.0 and fixed examples 09/10/12 were verified. The former context and the original claims remained in history, and the claims and evidence for the new state were required to be re-published. Both SDKs have added a clear reading API for dedicated blockage diagnosis and history projects.
+- Node 24.19.0 has passed 27 sources. Fixed example 10 was opened from history and joined the original Score’s pin and archive ID. Independent ZIP upper limit and no existing history ID refusal, fixed case 09/10/12 re-release diagnosis confirmed. Python running and typescrypt formal testing have not been carried out.
+- The following is to set the structure and entry agreement of the trial profile to create the context and claims for the new state.
+
+<a id="2026-11-27--m5のexpression作例レポート移行"></a>
+## 2026-11-27 — M5 Expression Example Report Transition
+
+- Expression 1.0.0 `Report` with schema. `docs/MUSICAL_EXPRESSION.md` Referring to Section 9 and establishing the transitional conditions for the case report not referring to the proof asset. In both SDKs, you will test the interpretation, maping and line response and maintain the report byte and score music data. Expansion, implementation reports, and evidence asset reports are separate.
+- Node 24.19.0 has passed 27 sources. Fixed case 03 case report and scores were matched before after the transition and confirmed the blocking diagnosis of cases referring to non-existent Mapping. Python has been added, but it has not been executed. TypeScript official testing and Expression execution were not performed.
+- The following is to investigate the fixed examples of Reproducibility and Generative Music, and to determine the transitional conditions for the bond to the new state and the preservation of evidence of the original state.
+
+<a id="2026-11-27--m5のdsp固定例と保存済み音声"></a>
+## 2026-11-27 — M5's DSP fixed example and stored sound
+
+- Portable DSP 1.0.0 `RenderAlternative` And I refer to fixed case 04.05 and added a pathway to keep any workcase document full-bit in both SDKs. In the DSP test transition, the bond and related ID have been checked. `unassessed`／`authored-fixture` Keep the sound connections.
+- Node 24.19.0 has passed 26 sources. Converted fixed example 04.05 and re-readed and matched additional documents, original ZIPs, saved options and binding audio byts. Python is running, TypeScript is officially tested, and no sound assessment is carried out.
+- The following defines the expression report and extension transitional conditions in fixed example 03 and expands the target range.
+
+<a id="2026-11-27--m5のexpressionとportable-dsp移行"></a>
+## 2026-11-27 — M5 Expression and Portable DSP Transition
+
+- Expression and Portable DSP 1.0.0 `score` and `productionSha256` He inherited and implemented the reading and conversion of the 1.1.0-draft.1 trial to both SDKs. In the Manifest, the dependency document is first in line, and after confirming the actual work of the Production, the dependency document is replaced.
+- Node 24.19.0 has passed 25 sources. In the example, we combined the score and production pins from both partners after the transition. The standard example 03 found that the Expression's confirmation items, the 04 additional documents, and the 05 DSP's confirmation items and the Additional documents prevent the transition. Python running, typescrypt formal testing, and real sound comparison were not performed.
+- The following is to determine the transition conditions of recognized additional documents and saved render and eliminate the blocking factor of fixed cases.
+
+<a id="2026-11-27--m5のproduction移行"></a>
+## 2026-11-27 — M5 production transition.
+
+- See the original scheme for Production 0.7.0 and test version. `0.8.0-draft.1` I have defined it. Update the Score version and SHA-256 version, Production version, Manifest's Production description and review output. Production with audioModel, host extension, and portable DSP reference continues to be transferred.
+- Node 24.19.0 has passed 25 sources. Production only joined the new Score pin, Manifest's digest and former ZIP in the exhibition of the host extension. Python running and typescrypt formal testing have not been carried out.
+- Then implement the version and references to Expression and Portable DSP and Production, and check it in a fixed case.
+
+<a id="2026-11-27--m5の単体core移行とコンパニオン設計"></a>
+## 2026-11-27 — M5 single core transition and partner design
+
+- Both SDKs added read and convert the single Core test version 1. The Core 5.4.0 Song reference can be solved and update the version token if there is no asset declaration. The original line will also be kept.
+- in 5.4.0 `schema/ostf-production-session-0.7.schema.json`、`schema/ostf-musical-expression-1.0.schema.json`、`schema/ostf-portable-dsp-1.0.schema.json` Pine confirmed and the score, Production, Dependent Companions, and Manifest's digest upgrades were listed in the transition contract proposal.
+- The Node 24.19.0 `--experimental-transform-types` And the source solution hock passed 25 of both TypeScript test files. It confirmed the complete byte of the single score, re-loading after conversion, the rejection of the old and unresolved asset. Python running and typescrypt formal testing have not been carried out.
+- The following is to define the Production test profile and implement Score pin transition in both SDKs based on a fixed case.
+
+<a id="2026-11-27--m5の試作ostfp移行書き出し"></a>
+## 2026-11-27 — M5 test OSTFP transition
+
+- 5.4.0 Core/Manifest 1.4.0 was added to the both SDK conversion modules with API to convert to the original package of the first test version. If there is no partner, check the score reference and update only the version and the required bonds. The original ZIP is stored in a full-bit history and then re-check the written ZIP.
+- The Node 24.19.0 `--experimental-transform-types` And the source solution hock passed 25 of both TypeScript test files. Other than the scaped version tokens, Score byts, former ZIPs, output identifiers were consistent and the output maximum exceeding and the obligatory asset lack was confirmed. We have added an example of Python. Python running and typescrypt formal testing have not been carried out.
+- Next, add single core trial downloads and transitions to both SDKs and go to the active partner version and the PIN transition rules.
+
+<a id="2026-11-27--m5のネイティブ試作ostfp読み込み"></a>
+## 2026-11-27 — M5 Native Test OSTFP
+
+- Manifest `2.0.0-draft.1` and core `6.0.0-draft.1` On the combination of both SDK dedicated download APIs, the inherited ZIP upper limit testing, score and asset bonding, history testing and full bit retention connected. The existing download API for 5.4.0 requires a traditional version. The Draft 1st Edition. `documents` Limit them to the air line.
+- The Node 24.19.0 `--experimental-transform-types` And the source solution hock passed 25 of both TypeScript test files. Fixed case 10 opened the test ZIP, including history, and confirmed the refusal when the external ZIP, score, history matched the original job and history not declared. Python running and typescrypt formal testing have not been carried out.
+- Next, only change the necessary points of the score and implement pre-processed written output that stores the original ZIP as a history in both SDKs. The official release is not completed.
+
+<a id="2026-11-27--m5の履歴manifest検証"></a>
+## 2026-11-27 — History of M5 Manifest verification
+
+- Based on the 5.4.0 Manifest 1.4 and existing ZIP Pass Rules, test 6.0 version 1 history verification `sdk/typescript/src/native-history.ts` and `sdk/python/src/ostf_sdk/_native_history.py` Added to it. History ID, reservation name and active pass conflict, digest length,`migration.sourceHistoryId` Test the species they indicate. ZIP and active members' pre-examination was the responsibility of the calling party.
+- The Node 24.19.0 `--experimental-transform-types` And with the source solution hack, both TypeScript test files were run and 25 passed. Fixed case 10 used the original ZIP to verify the correct history, pass collision, duplicate ID, reference faults and variations, lack of members, SHA-256 incoherences. Python running and typescrypt formal testing have not been carried out.
+- Next, connect history verification to the download of the native test package with both SDKs and match the active members’ testing and full maintenance of the bits. The official release is not completed.
+
+<a id="2026-11-27--m5の試作移行判定と履歴バイト照合"></a>
+## 2026-11-27 — The M5 test transition and history of work.
+
+- `spec/6.0/NATIVE_MIGRATION_DRAFT.md` Follow the first version of TypeScript. `sdk/typescript/src/conversion.ts`by Python. `sdk/python/src/ostf_sdk/_conversion.py` It added the Manifest 1.4.0/Core 5.4.0 test transition determination and the SHA-256 length of a single history member. If the test of the old version, the original package is not completed, the unresolved dependence, all additional document declarations will be ⁇  as a blocking factor.
+- The Node 24.19.0 `--experimental-transform-types` and the source solution. `sdk/typescript/tests/bytes.test.mjs` It was done and 16 passed. Fixed case 10 history identifiers and the subject-out judgment of the company were also matched on source. Python running and typescrypt formal testing have not been carried out.
+- Next is history ID consistency, active members and history pass conflict,`migration.sourceHistoryId` The reference point and type are tested by both SDKs. The original recording and official release is not completed.
+
+<a id="2026-11-27--m5のネイティブ移行契約案"></a>
+## 2026-11-27 — The M5 Native Transition Agreement
+
+- The test effect Score and Manifest versions, the structure of history areas, the active pathway of profiles, the updating of the pins and the rules for the preservation of the original byte were drawn up. Added a machine-readable version list and part scheme for history fields.
+- The full ZIP ID of fixed example 10 was used as a reference example. Official native scheme, converter, both SDK history verification, Python run and TypeScript formal testing have not been carried out.
+- The following is to implement both the SDK test transfer judgment and history members verification. The official release is not completed.
+
+<a id="2026-11-27--m5の単体core移行前検査"></a>
+## 2026-11-27 — M5 single core transition pre-test
+
+- In both SDKs, one OSTF obtains the original JSON, SHA-256 version and asset declaration. 5.4.0 reuse the existing metadata testing and Song reference testing. The old version keeps the declaration and clarifies the failure of asset uncertified and reference.
+- Node 24.19.0 has passed 24 sources running. The return case confirmed the old edition of Core and OSTFP's original job, non-existing Song references, and the lack of mandatory external assets. Python has also added a response example, but it has not been run. TypeScript test is not performed.
+- The following is the preparation of a transition agreement to deal with the native version of Core and OSTFP and the binding of history and profiles. The official release is not completed.
+
+<a id="2026-11-27--m5のostfp移行前検査"></a>
+## 2026-11-27 — M5 OSTFP Pre-Transition Test
+
+- Both SDKs have been added to the original archive, SHA-256 length, declared profile asset and pre-transition testing that keeps blocking factors. Current Manifest 1.4.0 and Score 5.4.0 share ZIP displays to conduct existing asset binding tests, and other versions return to the declaration list.
+- Node 24.19.0's source running confirmed the fixed example 12 and the original byte retention and testing range of the Manifest 1.3.0 and Score 5.3.0 declaration examples created. There are 23 tests. Python running and TypScript official build-type testing have not been carried out.
+- Next, we add a single Core pre-transition test and a return example of the old version and dependency missing. The 6.0 native conversion is undefined and the formal release preparation is not completed.
+
+<a id="2026-11-27--m4操作監査とm5互換性の根拠"></a>
+## 2026-11-27 — Based on M4 operating audit and M5 compatibility.
+
+- All 10 operations of Generation Exchange were combined with SDK’s public API, and the corresponding document described the scope of verification and the remaining work. It recorded the differences between the Manifest 1.3 description of fixed materials and the 5.4 standard and fixed example Manifest 1.4 to transitional design.
+- If both SDKs do not have Job State's response ID, you will join Job, Digest, and Carson, and refuse if the explicit ID is incompatible. Node 24.19.0 has passed 23 sources running. TypeScript 5.9.3 has been denied access to the registry, and Python running has not been verified due to a lack of environment.
+- The next is to implement the M5 pre-transition test that records the accurate combination of the original byte and profile, unresolved and unresolved dependence. The official release is not completed.
+
+<a id="2026-11-27--m4の提供側ワーカー状態更新"></a>
+## 2026-11-27 — Update of the M4 supplier side worker status
+
+- Both SDKs combine trusted workers’ Job State to a permanent version and determine the start, progress and end in a row. The candidate list and the cancellation flag are updated only for dedicated operations, and the same re-sending does not continue the storage version.
+- 23 source executions, including Node 24.19.0 and memory SQLite return examples, have passed. We added the same standard for Python, but there was no Python in the running environment. TypeScript official test command. `tsc` They stopped without finding.
+- The M4 will have Python and the official building confirmation, transport certification implementation side confirmation, and interoperability of all routes. The following is to review each operation of M4 and the formal judgment of M5 in light of evidence. The official release is not completed.
+
+<a id="2026-11-27--m4の提供側状態照会とキャンセル"></a>
+## 2026-11-27 — M4 Offer status and cancellation.
+
+- In both SDKs the host certified customer, job ID and request digest match to respond to permanent status. The future carcassols, cancellation refusal, receipt waiting, re-send, end differentiate and atomenically establish the flag of the initial receipt and the new order.
+- Node 24.19.0 has passed 22 sources running. The owners have confirmed disagreements, future carcasses, refusal, permanent receipt, reproduction and edition competition. Python running and typescrypt formal testing have not been carried out.
+- The following is the operations that the supplier's workers clearly advance the state, both SDK execution confirmation and M4 remaining work audit. The official release is not completed.
+
+<a id="2026-11-27--m4の提供側候補公開コミット"></a>
+## 2026-11-27 — M4 Offer Party Candidate Public Committee
+
+- In both SDKs, place the candidate notification and result OSTFP in the following sequence of running jobs, adding the ID to Job State and atomically save it. Only after confirmation will return public and state job. The same candidate is re-sended and refuses to change the other client, the old version, and public order.
+- Node 24.19.0 has passed 21 sources running. Used fixed examples to confirm joint storage, repair of the original notification, re-send, client separation, old version and order changes. Python running and typescrypt formal testing have not been carried out.
+- Next, the status check and cancellation of the supplier are linked to a permanent state. The official release is not completed.
+
+<a id="2026-11-27--m4の提供側submit応答と確定保存"></a>
+## 2026-11-27 — M4 Supplier Submit Reply and Confirmed Save
+
+- The acceptance and return of submit approved by both SDKs were linked to the preservation of joint check points. Confirmed stored or read-only stored only returns the response bit, competition and result missing do not return the response.
+- Node 24.19.0 has passed 20 sources running. Not known results of writing, confirmed storage after response loss, competition for the old version, and the re-selling of the same job. Python running and typescrypt formal testing have not been carried out.
+- The M4 remains with candidate publication of supplier transactions, polling cancellation of supplier processing, real transport and interoperability verification. The following is to implement the confirmed preservation of candidates and Job State. The official release is not completed.
+
+<a id="2026-11-27--m4の提供側保存版間の遷移照合"></a>
+## 2026-11-27 — M4's supplier side stored version
+
+- In both SDKs, the joint checkpoint is combined with the current permanent version and then replaced by a version comparison. Maintain the previous key, Request ID, disabled, loss of status, storage history, and candidate ID. He also refuses to remove unfinished jobs.
+- Node 24.19.0's source running passed 19 cases and progressed with additional return cases, version competition, turnback, non-final disadvantage, and cancellation of disadvantage were confirmed. Python running and typescrypt formal testing have not been carried out.
+- Submit re-transmission and candidate publication response to permanent transactions and review the release requirements for M4. The official release is not completed.
+
+<a id="2026-11-27--m4の提供側共同チェックポイント"></a>
+## 2026-11-27 — M4 Offer side check points.
+
+- In both SDKs, the equality log, the former Submit and request OSTFP, Job Snapshot, candidate notification and result OSTFP make one stored data. Re-examine the bonds before and during storage and identify the current candidate list and the defects of the entity. The existing version is replaced by a comparative storage.
+- Node 24.19.0 and SQLite confirmed the rejection of candidate deficiency, version competition, reopen, Submit re-transmission and the result of ZIP's original byte retention. Python running and typescrypt formal testing have not been carried out.
+- The following is to verify the migration consistency with the previous permanent version, the irreversibility of invalidity and the unchanging of candidates. The official release is not completed.
+
+<a id="2026-11-27--m4の提供側台帳チェックポイント"></a>
+## 2026-11-27 — M4 Offer Side Book Check Point.
+
+- In both SDKs, the supplier's equality bookbook can be saved in a JSON byte with editing and restored in the specified name space. Keep the terminated job key and Request ID and stop receiving the name space that has set status loss.
+- Node 24.19.0 has passed 18 sources running. Repair after restoration, name space disconnect, failure, status loss confirmed. Python running and typescrypt formal testing have not been carried out.
+- The following is to gather Job Snapshot and the evidence of candidate publication into a bookbook and one atomic storage. The official release is not completed.
+
+<a id="2026-11-27--m4の提供側submit冪等性"></a>
+## 2026-11-27 — M4 Supplier Side Submit Equality
+
+- In accordance with fixed 5.4.0 provider rules, both SDKs have added a local submit that corresponds to certified customers, keys, Request IDs, requests and ZIP’s full-bit IDs within the service name space. If the same Request ID and content are other keys, we have adopted a policy to link it to the same job.
+- In Node 24.19.0, 18 sources were executed, which confirmed the competition of separate locators, client separations, keys and Request ID during re-sending. Python running and typescrypt formal testing have not been carried out.
+- The following is the joint permanentization of the register, status, candidate publication and failure and loss of status. The official release is not completed.
+
+<a id="2026-11-27--m4のgeneration-exchange共通回帰検証"></a>
+## 2026-11-27 — M4 Generation Exchange Common Return Verification
+
+- Added the public API return test using fixed 5.4.0 exam 10–13 to both SDKs, entering the corresponding document, diagnosis and implementation scope. It is targeted by current candidates and unknown history, waiting cancellations, old answers, and competition in past order.
+- Node 24.19.0's source running passed 17 cases, including 2 additional. Python is running, typescrypt formally build-type testing is not performed.
+- Next is the continuation of the provider equality and public status of the Generation Exchange, and then re-examination of the release suitability range. The official release is not completed.
+
+<a id="2026-11-27--m4の有限visitpcmフレーム時間上限"></a>
+## 2026-11-27 — M4 Limited Visit and PCM Frame Time Limit
+
+- In both SDKs, the Offer upper limit is matched with the limited Visit area and the bounded full number PCM WAV frame range. In Visit, the range is projected into the source area and the original pace between each area is used. In PCM, we compare the exact sample rate.
+- In Node 24.19.0, the multi-zone of the created examples was verified by Visit, the out-of-Visit range, the limit of PCM and metadata disconnect. Python running and typescrypt formal testing have not been carried out.
+- The following is the connection to the corresponding table of the Generation Exchange diagnosis and the verification of both SDKs that are re-executable. The official release is not completed.
+
+<a id="2026-11-27--m4の可変テンポとoffer上限"></a>
+## 2026-11-27 — M4 variable pace and offer limit.
+
+- Reuse the existing tempo map analysis in both SDKs and divide the entire project or single source-tick area of the original score by each tempo point. Sum the number of seconds in reasonable numbers and match the limited positive top.
+- In Node 24.19.0, we verified the entire example of created, the pace shift in the range, the small number top limit, and the pace undefined in the starting position. Python running and typescrypt formal testing have not been carried out.
+- Next is the time limit of Limited Visit and PCM frame, connection to the corresponding table. The official release is not completed.
+
+<a id="2026-11-27--m4のoffer言語時間上限個別機能"></a>
+## 2026-11-27 — M4's Offer language, time limit, individual function
+
+- Both SDKs match the clear language, the source time range of a certain pace that can determine the basis, and the custom limit function ID. It distinguishes information deficiency and explicit incompatibility, and if there are unconfirmed conditions, it also reflects the state of the offer.
+- Node 24.19.0 confirmed the lack of evidence of non-proclamation of fixed 13 languages and the language tag of the created example, the time limit limit, the non-confirmation of multiple rhythms, and the custom limit. Python running and typescrypt formal testing have not been carried out.
+- The following is multiple tempo, limited visit and frame time-based connection to the corresponding table. The official release is not completed.
+
+<a id="2026-11-27--m4のcapabilityリソース照合"></a>
+## 2026-11-27 — M4 Capability Resource
+
+- Following fixed 5.4.0 Generation Exchange 1.1, both SDKs match the Ad Capability settings and environment ID with the asset declaration of response. The choice is compared to the frozen Submit declaration/OSTFP bonding, and if the locator changes, the job identifier and type match.
+- Node 24.19.0 confirmed fixed case ads and failure to create case ad declarations, lack of local binding, locator changes, and length collision. Python running and typescrypt formal testing have not been carried out.
+- The following is to check the language, length, and functional offer restrictions and uncertified treatment. The official release is not completed.
+
+<a id="2026-11-27--m4の単一offerと要求機能の照合"></a>
+## 2026-11-27 — M4's Single Offer and Required Functions
+
+- In accordance with the Offer Declaration of Fixed 5.4.0 Generative Music 1.1, both SDKs match one Offer selected for condition input, output type, particulate, accurate audio format, editing conditions and functional version, and restricted type. Difference between necessity and hope.
+- Node 24.19.0 confirmed the normal system of fixed case 13 and the unconformity of the condition input, audio format and editing function version of the created case, and the unconformity of the desired limitation. Python running and typescrypt formal testing have not been carried out.
+- The following is the Asset Declaration of Capability response and the Submit's conformity, language, length and individual functional limitations. The official release is not completed.
+
+<a id="2026-11-27--m4の診断通知とクライアント履歴"></a>
+## 2026-11-27 — M4 diagnosis notifications and customer history.
+
+- Fixed 5.4.0 Generation Exchange 1.1 diagnostic notifications are read in both SDKs and match the request digest, job, response point and diagnostic code. Collect history and diagnosis with the local client API, keeping the original notification byte and current status.
+- Node 24.19.0 confirmed the independent diagnosis of fixed cases 13, preserving current status, rejection of original jobs, incompatibility jobs and unknown codes. Python running and typescrypt formal testing have not been carried out.
+- The following is the required output, condition input, editing requirements, and limitation verification for one offer. The official release is not completed.
+
+<a id="2026-11-27--m4のcapability問い合わせとoffer照合"></a>
+## 2026-11-27 — M4 Capability Questions and Offers
+
+- Fixed 5.4.0 Generation Exchange 1.1 Capability messages are combined with both SDKs to compare the frozen Capability and advertising values of the Submit, and the selection of the Operations and Output Mode and the number of candidates. A lack of filter response is treated as unconfirmed.
+- In Node 24.19.0, fixed case 13 ads and options Offers, complete and filtered response lack, Capability modification, and response failure were confirmed. Python running and typescrypt formal testing have not been carried out.
+- Next is the diagnosis message and keep history of client integration, the required functional testing of the offer. The official release is not completed.
+
+<a id="2026-11-27--m4のgeneration-exchange保持履歴"></a>
+## 2026-11-27 — M4 Generation Exchange History
+
+- In both SDKs, the saved Job Snapshot is combined with a number of order and the same re-sending is collected. The defect remains, the competition in the same order, the progress in the same phase is backward, the candidate's public order is checked and the candidate ID is returned that does not match the asset byte.
+- In Node 24.19.0, fixed case 13 has confirmed the history of sequence differences and deficiencies and candidates, the aggregation of re-transmission, the competition of past order, and the progress backward between other phases. Python running and typescrypt formal testing have not been carried out.
+- The following is the application of Capability Request Response and Offer. The official release is not completed.
+
+<a id="2026-11-27--m4のキャンセル応答と終端競合"></a>
+## 2026-11-27 — M4 cancellation response and final competition
+
+- Following fixed 5.4.0 Generation Exchange 1.1, both SDKs match the cancellation response to the original request and job. Combined with processing waiting, terminated, rejected snapshots and share the comparison of Job State's current order.
+- Node 24.19.0 confirmed early and late cancellation of fixed case 13 and rejection of end after waiting, return, old response, and diagnosis missing. Python running and typescrypt formal testing have not been carried out.
+- The following is to check the history of order competition, progress and candidate publication with ⁇ ined past conditions. The official release is not completed.
+
+<a id="2026-11-27--m4のポーリングと進捗"></a>
+## 2026-11-27 — M4 Poling and Progress.
+
+- Following the fixed 5.4.0 Generation Exchange 1.1, both SDKs match the Status Request and Job State Request ID and Job Digest Carsole. Keep the units and total quantity within the same progress phase and refuse the retreat of the completed quantity.
+- Node 24.19.0 confirmed the polling of fixed case 13, disconnect in response and progress backward in creating case, phase shift, and total excess. Python running and typescrypt formal testing have not been carried out.
+- Next is to deal with cancellation response and final competition, retained past snapshots competition. The official release is not completed.
+
+<a id="2026-11-27--m4の候補公開とjob-state照合"></a>
+## 2026-11-27 — M4 candidates and Job State.
+
+- In accordance with the Standing 5.4.0 Generation Exchange's candidate publicity rules, both SDKs match candidates with job and demands, public order, and candidate list. If the candidate arrives in advance, the status will be returned. When re-send, the candidate compares the JSON and the result byte identifier, allowing different locators to the same byte.
+- In Node 24.19.0, fixed case 13 confirmed prior candidates, post-state, locator changes, refusal to change public order, and lack from the candidate list. Python running and typescrypt formal testing have not been carried out.
+- Next is the polling, cancellation, progress and past order competition testing. The official release is not completed.
+
+<a id="2026-11-27--m4のsubmissionとjob-state"></a>
+## 2026-11-27 — M4 Submission and Job State
+
+- Fixed 5.4.0 Generation Exchange 1.1 `Submission` and `JobSnapshot` Following, both SDKs match the answers to Submit, Request Digest, Selection Capability and Offer. Job State ⁇ ins the highest reach order and distinguishes old delivery, same re-send, competition, and after-final updates.
+- Node 24.19.0 confirmed the initial receipt of fixed case 13, state progress, old delivery, re-selling of the same content, and end change refusal. Python running and typescrypt formal testing have not been carried out.
+- The following is to match the ID of the candidate notification and public order with Job State, and to deal with polling, cancellation, progress, and competition for past order. The official release is not completed.
+
+<a id="2026-11-27--m4の生成候補validator診断"></a>
+## 2026-11-27 — Diagnosis of the M4 generating candidate Validator
+
+- In both SDKs, you can get the diagnosis of the required output, context, resource, selection, coverage, and audio-score dependency from the candidate. Submit the unresponsible or unconfirmed range as a warning and keep the candidate's former job and creator's evidence.
+- Node 24.19.0 confirmed 13 candidates with fixed cases and 7 types of diagnosis, the preservation of the original byte by created data. Python running and typescrypt formal testing have not been carried out.
+- Submit and candidate license are linked to the verification of the Submission Job State and order number. The official release is not completed.
+
+<a id="2026-11-27--m4のscoreaudio双方向依存"></a>
+## 2026-11-27 — M4 score and audio double-direction dependence
+
+- In both SDKs, the audio that has been obtained from the scoring side type reference also applies dependence testing. Keep the register of the tested ID and Audio for each candidate output, and only process new references if both sides continue to interact.
+- In the Node 24.19.0 creation example, the Circle of Interaction between the Model and Audio and the downstream reference failure were confirmed. Python running and typescrypt formal testing have not been carried out.
+- Next, the test results of dependence and required output are linked to the verification diagnosis of Generation Exchange, keeping evidence of candidates and creators. The official release is not completed.
+
+<a id="2026-11-27--m4のaudio-model識別子証拠"></a>
+## 2026-11-27 — M4 Audio Model Identification Proof
+
+- Fixed 5.4.0 Audio Model 1.0 according to Source, Render, and Engine, both SDK asset input, setting and score declaration SHA-256 complies with the same context certified Manifest ID. Render audio input is also in line with the Source declaration.
+- In the Node 24.19.0 creation examples, normal pin, old score and data input, source and input incompatibility, and separate document-binding settings were confirmed. Python running and typescrypt formal testing have not been carried out.
+- Next, we test the dependence back from Score to Audio in response to the cycle. The official release is not completed.
+
+<a id="2026-11-27--m4のaudio-model横断参照"></a>
+## 2026-11-27 — M4 Audio Model Transition
+
+- 5.4.0 Audio Model 1.0 `Object.relatedEntities` and `musicalObjectId` Connect both SDKs to the existing EntityRef solution. Record the reference prior domain within the output context, follow the re-reference of the audio and the arrival Model Notation dependency.
+- In the Node 24.19.0 creation examples, the solution from Audio through Model to Core, Notation deficiency, and the audio-type reference cycle were confirmed. Python running and typescrypt formal testing have not been carried out.
+- The following is to deal with the digest evidence of the Audio asset render settings and the path from the Score side to the Audio again. The official release is not completed.
+
+<a id="2026-11-27--m4のnotation入れ子依存"></a>
+## 2026-11-27 — M4 Notation dependency.
+
+- Following the Scope internal reference of fixed 5.4.0 Notation 1.0.0, both SDKs match the decorative sound, non-pitch instruments, span navigation, harmony, attribute instruments, and documents from the Reference to Performance Plan. The reference position of the entrance is recorded on the result depending.
+- Node 24.19.0 confirmed the solution of anker, decorative sound, missing instruments, core harmony and Performance Plan. Python running and typescrypt formal testing have not been carried out.
+- The following is to deal with the remaining evidence of Audio and profile cross-reference. The official release is not completed.
+
+<a id="2026-11-27--m4のmodelnotation推移依存"></a>
+## 2026-11-27 — The M4 Model and Notation Drive Dependence.
+
+- Follow the main references of the Models and Notations entities selected in both SDKs according to the definition of fixed 5.4.0 Musical Model and Notation 1.0.0. Returns the solution results of the typed reference along with the field position and does not re-examine the tested entity in the cycle.
+- In the Node 24.19.0 creation examples, we verified multiple references from Notation to Model and Core, lack of reference, and the profile cycle. Python running and typescrypt formal testing have not been carried out.
+- The following is the rest of the entrance Notation reference and the audio evidence reference. The official release is not completed.
+
+<a id="2026-11-27--m4のaudio-model操作と入れ子依存"></a>
+## 2026-11-27 — M4 Audio Model Operation and Input Dependency
+
+- In line with the definition of fixed 5.4.0 Audio Model 1.0, both SDKs follow the input references for operations, wave shapes, analysis and render within the Edit Plan. Operating IDs are limited to ownership plans, leaving the owner and the actual field position in the test results.
+- In the Node 24.19.0 creation example, we verified the separation of the same name operations, the solution from wave shape to Source and asset, and the unbinded operating parameters. Python running and typescrypt formal testing have not been carried out.
+- The following addresses the dependence on the Model Notation and the remaining audio evidence and type references. The official release is not completed.
+
+<a id="2026-11-27--m4のaudio-model推移依存"></a>
+## 2026-11-27 — The M4 Audio Model
+
+- Follow the Audio Model 1.0 of fixed 5.4.0, go to the known direct field from both SDK audio entities selected and check the bond of the Production asset. Dividing unsolved and unbinded, the cycling reference point is tested only once.
+- In Node 24.19.0, the reference from the created example Render to Edit Plan, Source asset, the missing Region, unbinded asset, and the prevention of repeat during cycle were confirmed. Python running and typescrypt formal testing have not been carried out.
+- The following is to deal with the Audio Model's input field and selection operations, and the Model Notation's flow dependency. The official release is not completed.
+
+<a id="2026-11-27--m4の制約継続状態選択エンジン参照"></a>
+## 2026-11-27 — M4 limitations, continuity and choice of engines.
+
+- Fixed 5.4.0 Generative Music 1.1 `Constraint`、`Continuity`、`ContinuityResult`、`EngineIdentity` Following, both SDKs match limit parameters, continuity, selection engine settings and environmental resource. Sign the point of start as a candidate/company.
+- In the Node 24.19.0 creation examples, we confirmed the binding, unbinding, unproclamated, unselected engines excluded, the continuity of the candidate, and the point of start of the indicator. Python running and typescrypt formal testing have not been carried out.
+- The following is to verify the flow dependency from the Model, Notation and Audio entity. The official release is not completed.
+
+<a id="2026-11-27--m4の生成リソース参照照合"></a>
+## 2026-11-27 — The M4 Resource Generation.
+
+- In line with fixed 5.4.0 Generative Music 1.1, both SDKs match the conditional input and reproductivity indications of the requirements and the candidate's output, evaluation and editing possibility clear resource references. Keep the reference points, distinguish non-declarated and non-binded, and return asset bits when bound.
+- Node 24.19.0 confirmed that the fixed case 13’s 2 output asset had the same byte identification as the output context, and that the creation case was not declared or unbinded. Python running and typescrypt formal testing have not been carried out.
+- The following is to deal with the remaining resource items, such as continuity conditions, the model, notation and audio's continuity dependency. The official release is not completed.
+
+<a id="2026-11-27--m4のsubmit-pcmフレーム点アンカー"></a>
+## 2026-11-27 — M4 Submit PCM Frame Point Anker
+
+- Fixed 5.4.0 Generative Music time and editing limits `SourceFrameRange` Following, both SDKs match the full number of PCM WAV frame points specified for the insert/continue entity. Resolve the production asset and PCM metadata within the standard and test the boundaries including the asset end.
+- In the Node 24.19.0 creation case ended, output selection point refusal, out of range, asset metadata disconnected, cutting, and disconnected operations confirmed. Python running and typescrypt formal testing have not been carried out.
+- The following is to verify the specified production resources and the flow dependency from the selection entity. The official release is not completed.
+
+<a id="2026-11-27--m4のmodelnotationaudioエンティティ参照"></a>
+## 2026-11-27 — M4 Model Notation and Audio Entity
+
+- Following the fixed 5.4.0 Music Model, Notation, and Audio Model reference tab, both SDK solves EntityRef from the 1.0.0 profile of Score and Production in the output context. It distinguishes the ID duplication in the entire Notation document and the ID duplication in the Edit Plan of the Audio operation.
+- In Node 24.19.0, the model routes and objects created, the proprietors of Notation and the species ID duplicated, the proprietors of Audio operations duplicated, the unconnected version verified. All types of screws run, Python run and TypeScript formal testing have not been carried out.
+- The following is to deal with the flow dependency from reference and point indication of the PCM frame. The official release is not completed.
+
+<a id="2026-11-27--m4のcore所有者とproductionエンティティ参照"></a>
+## 2026-11-27 — M4 Core owners and Production entities
+
+- Fixed 5.4.0 Musical Model reference tables and each scheme, and extended the corresponding tables for both SDK candidate choice Core and Production. Clip, Note, MIDI Event, Vocal Performance and Visit are not the owners who pay for duplicate IDs. Production uses a partner within the output context.
+- Node 24.19.0 confirmed the created examples of Clip Notes, Lyric Voice, Production asset, incompatible owners, Repeated Notes, and Production deficiencies. All types of running, Python running and TypeScript testing have not been performed.
+- The following addresses the reference type and flow dependency of the Model, Notation and Audio. The official release is not completed.
+
+<a id="2026-11-27--m4のsubmit点アンカー"></a>
+## 2026-11-27 — Submit point anchor of M4.
+
+- Following the fixed 5.4.0 Scope of Generative Music and time and editing limits, list the candidate point of length 0 in both SDKs. In the insert/continue entrance subject, the sourcetick/performance tick points belong to the standard context. The reading, protection and other operations are not resolved.
+- In Node 24.19.0 fixed case 11 and, in the creation case, the source end, exceeding the boundaries, visits, operations, range roles and context IDs were verified. Python running and typescrypt formal testing have not been carried out.
+- The next is to deal with frame points, additional EntityRef, and rotating dependence. The official release is not completed.
+
+<a id="2026-11-27--m4の生成候補のpcmフレーム範囲"></a>
+## 2026-11-27 — M4 Candidate Production PCM Frame Range
+
+- Fixed 5.4.0 Generative Music 1.1 `SourceFrameRange` Following the Asset Declaration of Production Session 0.7, both SDKs solve the logical audioSource and match the frame number, channel number, sample rate and range calculated from RIFF/WAVE's full number PCM data.
+- In the Node 24.19.0 creation examples confirmed the number of frame, target bonding, declaration disconnection, cross-border, and cut RIFF inadequate judgment. Python running and typescrypt formal testing have not been carried out.
+- The following is to deal with insert/continue point indications, additional entity types, flow dependency, and other than PCM WAV. The official release is not completed.
+
+<a id="2026-11-27--m4の生成候補の時間範囲"></a>
+## 2026-11-27 — The time range of M4 candidates.
+
+- Following the range definition of Generative Music 1.1 in fixed 5.4.0 and the Performance Plan’s Visit connectivity, both SDKs combine the half-open interval of the sourcetick with the global performance tick area within a specific Visit. In the coverage, you keep the time domain and Plan Visit.
+- Using the range examples created in Node 24.19.0, the source boundaries, sequence and ordinal order were different to Visit, boundaries, points and frame not matched. Python running and typescrypt formal testing have not been carried out.
+- The following addresses asset’s decoding frame, insert/continue points, additional entity types and flow dependency. The official release is not completed.
+
+<a id="2026-11-27--m4の生成候補のcoreエンティティ参照"></a>
+## 2026-11-27 — See the M4 Core entity of the producing candidate.
+
+- Fixed 5.4.0 common scheme `EntityRef` Along, both SDKs match Core Track and Section with a stable ID without the candidate owner. It distinguishes the missing, repeated and unsatisfied references, and in the collective comparison of the coverage it is treated as a point and another identifier.
+- In Node 24.19.0 re-confirmed the existing pointing path of fixed case 13 and matched the Track Section references, missing IDs, and unaccompanied owners created for fixed case 12 output snapshots. Python running and typescrypt formal testing have not been carried out.
+- The following addresses the specified time domain, additional entity type, and the flow dependency. The official release is not completed.
+
+<a id="2026-11-27--m4の生成候補カバレッジ照合"></a>
+## 2026-11-27 — The M4 Candidate Covers.
+
+- Fixed 5.4.0 Generative Music 1.1 `Coverage` Following, in both SDKs complete coverage declaration particulate and gap check and compare real output choices, target assembly, and cover assembly. Current comparison is the JSON Pointer collection that is fully compatible with the entire project.
+- In Node 24.19.0, fixed case 13 matched the declaration of Expression and Portable DSP and confirmed the consistency of the candidate and Submit's standard context. The subsequent particle type check, Python running and TypScript formal test were not performed.
+- The following is entityRef, the specified time domain, the indicator's inclusion and flow dependency. The official release is not completed.
+
+<a id="2026-11-27--m4のsubmit基準コンテキスト"></a>
+## 2026-11-27 — The M4 Submit Standard Context
+
+- Fixed 5.4.0 `GENERATION_INTEGRATION.md` In accordance with §5 and §9, both SDKs solve Submit storage requirements, selection Capability and Offer, standard contexts and match active music status with parents. The criteria of the candidate are also compared to the submit criteria.
+- In the fixed case of Node 24.19.0 10–13, Submit and candidates verified their active status and output choices. Added criteria are compared, Python run, and TypeScript type testing is not verified.
+- The following is to check output coverage, entities, time domain, and flow dependency. The official release is not completed.
+
+<a id="2026-11-27--m4のアクティブコンテキスト照合"></a>
+## 2026-11-27 — Active context of M4.
+
+- Fixed 5.4.0 `GENERATION_INTEGRATION.md` In accordance with § 5, both SDKs compare the result project and the active context of the Score, Production, Expression, Portable DSP document and the logical asset bonding of each document. It does not depend on the storage ID of the ZIP internal pass or asset and combines declaration hash and asset metadata.
+- Node 24.19.0 confirmed the fixed candidate case 12 and notification case 13. Unreasonable assessments for subsequent external assets, failures, Python running and TypeScript testing are not verified.
+- Next, the output coverage, entity and the specified time domain are combined, and submit and extend the test of the path dependency. The official release is not completed.
+
+<a id="2026-11-27--m4の生成候補出力選択"></a>
+## 2026-11-27 — The M4 Candidate Choice.
+
+- Fixed 5.4.0 Generative Music 1.1 `CandidateOutput` and `PointerSelection` Following, both SDKs respond to the output request ID and solve the output context document and JSON Pointer. You can obtain the mandatory ID that does not appear and the form of choice that is not corresponding.
+- In Node 24.19.0, fixed 13 Expression and Portable DSP routes were solved and both required IDs were confirmed. 15 existing tests have passed. Official TypeScript testing and Python running are not carried out.
+- The next is to combine the active context and the musical state of the parents, and to advance the coverage, entity, and time range verification. The official release is not completed.
+
+<a id="2026-11-27--m4のgeneration-exchange内包コンテキスト"></a>
+## 2026-11-27 — M4 Generation Exchange Internal Package Context
+
+- Fixed 5.4.0 `GENERATION_INTEGRATION.md` §5 and Generative Music 1.1 `Context` Following, both SDKs open the candidate standards and output OSTFPs and match the internal score and production declaration hash. Detect known unresolved references, external assets, mandatory unknown documents and native production and reproduction history.
+- In the source run of Node 24.19.0, I read both contexts of fixed case 12 and verified the original byte consistency and the solution of the resource reference that was detected. Python is running, TypeScript formally build and type testing is not performed.
+- The following is the output selection and demand output combination, and the music status comparison with parent projects including Expression, Portable DSP and related assets. The full verification and formal release preparations are not completed.
+
+<a id="2026-11-27--m4のgeneration-exchange候補通知"></a>
+## 2026-11-27 — M4 Generation Exchange Candidate Notice
+
+- The SDK 5.4.0 Generation Exchange 1.1 `CandidatePublication` I have been linked to the appointed Job and submit. The result is to match the candidates and demands from ZIP’s Generative Music 1.1 partner and to solve the asset bits in the standard and output context.
+- In Node 24.19.0, the fixed case 10–13 was used to confirm the candidate's agreement, the two contexts solved, different jobs and the rejection of change candidates. Type testing and Python running are not performed.
+- Next, read the OSTFP in the context and match the score and production identification, output selection, and flow dependency. The official release is not completed.
+
+<a id="2026-11-27--m4のgeneration-exchange-submit要求照合"></a>
+## 2026-11-27 — M4 Generation Exchange Submit Requests
+
+- Fixed 5.4.0 `schema/ostf-generation-exchange-1.1.schema.json` The `Submit` Based on both SDK decoding upgrades, the request byte identificator, JSON value consistency with the inline requirement, the request ZIP's selection members have added processing to verify full byte consistency.
+- Node 24.19.0 confirmed fixed cases 11 and 10, exceeding the upper limit, modifying the line requests, and rejecting the false letters of Base64. 15 existing tests have passed. TypeScript’s official build-type test and Python’s run are not carried out.
+- The following will be submitted to the candidate notification and submit related, resolving the dependence relationship between the candidate document and output and context. The official release is not completed.
+
+<a id="2026-11-27--m4のgeneration-exchange成果物識別子"></a>
+## 2026-11-27 — M4 Generation Exchange Results Identifier
+
+- Fixed 5.4.0 Generation Exchange 1.1 `ProjectArtifact` Following, both SDKs were added to the request and candidate ZIP full-bit matching and OSTFP test. The SHA-256 and the length of the request members are matched by a different API.
+- Node 24.19.0 source execution confirmed the failure of the request and candidate ZIP consistency recorded in fixed case 13, the preservation of the previous byte, the request member consistency, the modified ZIP and ID failure. 15 existing cases have passed. Official TypeScript Build Type Test and Python Running are not performed.
+- The next `Submit` The Basic 64 decoding upper limit, requiring byte conformity and rigorous JSON analysis, implementing value comparison with inline requirements. The candidate documentation and the integrity of the dependence relationship will be discussed. The official release is not completed.
+
+<a id="2026-11-27--m4の共同チェックポイントsqlite保存と不明結果の照合"></a>
+## 2026-11-27 — M4's Common Check Point SQLite Storage and Unknown Results
+
+- In accordance with the recovery requirements of fixed 5.4.0 Efficient Exchange §11, both SDKs have added SQLite adapter that replaces the joint checkpoint and the ability to re-read and re-read unknown storage responses.
+- Node 24.19.0 has passed 15 source running tests. Recovery after re-opening the file, competition in the old version, response loss and result unknown. Official TypeScript Build Type Test and Python Running are not performed.
+- Following, follow the fixed 5.4.0 Generation Exchange 1.1 and check the demand and candidate result identifier. The official release is not completed.
+
+<a id="2026-11-27--m4の保持取引と受領記録の共同復元"></a>
+## 2026-11-27 — M4 retaining transactions and receipt records joint recovery
+
+- Based on Fixed 5.4.0 Efficient Exchange §11, both SDKs collect current stock IDs, transactions and receipt records and enter storage data. The transactions applied at the time of recovery and records are interconnected, and the recovery results of the key without record are treated as unknown.
+- Node 24.19.0 has passed 14 source running tests. Repair after restoration, the lack of current stock incompatibility and applicable receipt record confirmed. Official TypeScript Build Type Test and Python Running are not performed.
+- The following is the atomic storage adapter, mediation if the writing results are unknown, and subsequent generation exchange results testing. The official release is not completed.
+
+<a id="2026-11-27--m4のcommit要求とcommitresultの通信処理"></a>
+## 2026-11-27 — M4 Commit Requirements and CommitResult Communication Processing
+
+- Fixed 5.4.0 Efficient Exchange §11 and according to the scheme, both SDKs tested commits and made it possible to generate and receive comitResult in accordance with requirements. Identification of the results and diagnosis when the result is unknown.
+- Node 24.19.0 has passed 14 source running tests. Application results, other results confirmed the rejection of digest, the result unknown and the conditions of diagnosis. Official TypeScript Build Type Test and Python Running are not performed.
+- The following is the joint preservation of the current state, transaction and receipt records and the mediation of unknown results after disability. The official release is not completed.
+
+<a id="2026-11-27--m4のメモリ内参照ホストとコミット"></a>
+## 2026-11-27 — M4 in memory reference hosts and committees
+
+- Following fixed 5.4.0 Efficient Exchange §11, both SDKs have added reference hosts in memory. Compare current and standard music snapshots and update the full results and receipt records after host confirmation. The applied condition will end.
+- Node 24.19.0 has passed 14 source running tests. Application, the same key re-send, key competition, the prevention of reversal by destruction, the rejection of the old standards was confirmed. Official TypeScript Build Type Test and Python Running are not performed.
+- The following is to deal with communication processing of commit and commitResult, the permanent atomicity of state and receipt records, the mediation of unknown results. The official release is not completed.
+
+<a id="2026-11-27--m4の取引チェックポイントと検証付き復元"></a>
+## 2026-11-27 — M4 trading checkpoint and verified recovery.
+
+- Fixed 5.4.0 Efficient Exchange §10 to keep the transaction, so that both SDKs can exit and restore checkpoints with name space. Keep the equal key, accurate proposal identifier, state number and end status and request re-examination when accepted transaction is recovered.
+- Node 24.19.0 has passed 14 source running tests. Confirmed the name space disconnection, repeated recording, destroyed re-sending, and re-receiving after restoration. Official TypeScript Build Type Test and Python Running are not performed.
+- The following addresses the host's current status, nuclear application and application results's consistent maintenance. The official release is not completed.
+
+<a id="2026-11-27--m4の状態応答受信と単調性検査"></a>
+## 2026-11-27 — M4 state response receipt and unilateral test.
+
+- Follow the Fixed 5.4.0 Efficient Exchange §10, check the receipt of ProposalStatus in both SDKs and compare the status updates for the same transaction and proposal. The old response does not change the status of retention and refuses the contradiction of the same number and the transfer from the end state.
+- Node 24.19.0 has passed 14 source running tests. The old response, the re-sending of the same content, the contradiction of the same number and the refusal to move after the end were confirmed. Official TypeScript Build Type Test and Python Running are not performed.
+- The following is to deal with the permanent storage output and verified recovery of trade snapshots. The official release is not completed.
+
+<a id="2026-11-27--m4の取引照会破棄要求と状態応答"></a>
+## 2026-11-27 — M4 trading listing, destruction requests and state response
+
+- Following fixed 5.4.0 Efficient Exchange §10, both SDKs have added statusRequest and discard input checks, accurate suggestion digest screening, and ProposalStatus output. The internal awaiting-host does not convert to communication status.
+- Node 24.19.0 has passed 14 source running tests. The correct screening, digest disconnection, output refusal during waiting, destruction response and diagnosis were confirmed. Official TypeScript Build Type Test and Python Running are not performed.
+- The following addresses the recipient side testing and uniformity of state response and the host limit for permanent maintenance and nuclear application. The official release is not completed.
+
+<a id="2026-11-27--m4の取引保持とホスト受理境界"></a>
+## 2026-11-27 — The M4 transaction retention and host reception limits
+
+- Fixed 5.4.0 Efficient Exchange §10 keeps both SDKs in a single call source and service range of memory transactions. Re-send and collision, unified state number, host's explicit reception, terminated identification retention, deal with the maximum number.
+- Node 24.19.0 has passed 14 source running tests. Repair, refusal to reuse the key, the difference between waiting and receipt, repair after destruction, and the retention maximum. Official TypeScript Build Type Test and Python Running are not performed.
+- The following addresses the statusRequest Discard communication envelope, ProposalStatus output, permanent maintenance and nuclear application host connections. The official release is not completed.
+
+<a id="2026-11-27--m4の事前検査での結果blob復元"></a>
+## 2026-11-27 — M4 Pre-Test Results Blob Recovery
+
+- Fixed 5.4.0 Efficient Exchange §§8–10 to restore the resulting members in both SDKs from a copy-literal recipe. Reports the not provided entries required for copy with the identificator, and after restoration do native testing and document range match.
+- Node 24.19.0 has passed 14 source running tests. Copy source deficiency, recovery of Score and Manifest, the original local entries have been confirmed. Official TypeScript Build Type Test and Python Running are not performed.
+- The following will deal with the retention of the transaction, equality, single state number and host reception boundaries. The official release is not completed.
+
+<a id="2026-11-27--m4の提案リソース事前検査"></a>
+## 2026-11-27 — M4 Resource Proposal Pre-test
+
+- Fixed 5.4.0 Efficient Exchange, in accordance with §§9–10, reports the standard and result stock and the lack of local members in both SDKs with accurate identificators. If all exists, the original bonding consistency and document range are checked by existing OSTFP readings.
+- Node 24.19.0 has passed 14 source running tests. Asset not provided, local testing successfully, asset byte lines failure confirmed. Official TypeScript Build Type Test and Python Running are not performed.
+- The next is to supply the recoverable result blob with a recipe and implement the boundaries of ⁇ ining the status of transaction and host reception. The official release is not completed.
+
+<a id="2026-11-27--m4の提案文書の実値範囲検査"></a>
+## 2026-11-27 — M4 Proposal Document Real Value Range Testing
+
+- In accordance with fixed 5.4.0 Efficient Exchange §9, verify the byte IDs of the standard and result documents supplied in both SDKs and match the permission and protection range with real values. Manifest bonding differences respond to the change declaration. If the document is not provided, it returns the unconformity status.
+- Node 24.19.0 has passed 14 source running tests. Replacement within the permission scope, documents not provided, protective values and changes outside the permission scope were confirmed. Official TypeScript Build Type Test and Python Running are not performed.
+- The following is to determine the waiting and preparation of the stage and the actual data of the changed native bonding. The official release is not completed.
+
+<a id="2026-11-27--m4の提案変更宣言と在庫差分の照合"></a>
+## 2026-11-27 — M4 proposal change declaration and stock differences.
+
+- Fixed 5.4.0 Efficient Exchange §9, both SDKs check the changes in the document and asset declaration, root range, JSON Pointer text, standard and result SHA-256 and non-referred membership differences.
+- Node 24.19.0 has passed 14 source running tests. Asset changes have confirmed no declaration and the unlawful rejection of Pointer. Official TypeScript Build Type Test and Python Running are not performed.
+- The following is to deal with the real values of the permission and protection range using the original document and the Manifest bonding changes. The official release is not completed.
+
+<a id="2026-11-27--m4のboundproposal入力と在庫の照合"></a>
+## 2026-11-27 — M4’s BoundProposal input and stock matching
+
+- Fixed 5.4.0 Efficient Exchange §§3·8–9 and in accordance with the scheme, both SDKs test the propose embellope, original digest, read value, supplied standards, result stock, and recipes output. It also indicates the status of unprovided stock.
+- Node 24.19.0 has passed 14 source running tests. We confirmed the absence of stock and refusal of output of the prescription. Official TypeScript Build Type Test and Python Running are not performed.
+- The following is to check the document and asset change description, coverage of changes, permission and protection JSON Pointer. The official release is not completed.
+
+<a id="2026-11-27--m4のblobrecipe復元"></a>
+## 2026-11-27 — M4 BlobRecipe Recovery
+
+- Fixed 5.4.0 Efficient Exchange §8 and follow the scheme, read the independent BlobRecipe in both SDKs and match the complete local copy and literal. The total output length SHA-256 is only returned if it is consistent.
+- Node 24.19.0 has passed 14 source running tests. Recovery success, lack of input, modification, exceeding the upper limit and confirmed final digest discontinuity. Official TypeScript Build Type Test and Python Running are not performed.
+- The following is to deal with the original and embellish test of BoundProposal and the results of the prescription matching with the stock. The official release is not completed.
+
+<a id="2026-11-27--m4のfragment値検証と直接素材依存"></a>
+## 2026-11-27 — M4 Fragment Value Verification and Direct Asset Dependency
+
+- Based on Fixed 5.4.0 Efficient Exchange §7, both SDKs compared the response values with the local documents matched and distinguished non-presented, disconnected and consistent. List the direct asset that has been confirmed by the core resource selection. Continuous closing is not implemented.
+- Node 24.19.0 has passed 13 source running tests. We have verified the case of value change detection, which describes unacquired assets as directly dependent. Official TypeScript Build Type Test and Python Running are not performed.
+- Next, the M4’s Input Testing and Recovery will continue, and Fragment’s Addiction List will gradually expand. The official release is not completed.
+
+<a id="2026-11-27--m4のfragment応答とcoreエンティティ照合"></a>
+## 2026-11-27 — M4 Fragment Response and Core Entity Compatibility
+
+- Follow the fixed 5.4.0 docs/EFFICIENT_EXCHANGE.md §7 and the corresponding scheme, combine the stock, document and selections of Fragment response in both SDKs, and check the real paper load and duplication. In the local selection, it added a non-owned Core Track and Section ID match.
+- Node 24.19.0 has passed 13 source running tests and confirmed the repeated rejection of Track selection and response. Official TypeScript Test Building and Python Running is not implemented.
+- The following is to compare receipt values with fixed documents and address the dependent list of corresponding resource references. The official release is not completed.
+
+<a id="2026-11-27--m4のfragment解決とtypescriptソース実行確認"></a>
+## 2026-11-27 — M4 Fragment Solution and TypeScript Source Execution Confirmation
+
+- Following the fixed 5.4.0 docs/EFFICIENT_EXCHANGE.md §7 and the corresponding scheme, both SDKs combine stock and document identificators and generate JSON Pointer’s selection values and dismissal reasons. Apply the UTF-8 byte maximum and does not claim the integrity of dependence.
+- In Node 24.19.0, 13 TypeScript tests have passed with the type-conversion and modul solution hack. Corrected the test modified literal and SdkError cycle reference during verification. The compilation test is not performed. Python run files are not available and Python tests are not performed.
+- The following is the Fragment response envelope test and the corresponding Core entity reference. The official release is not completed.
+
+<a id="2026-11-27--m4のfragmentrequest入力検査とblob共通データ接続"></a>
+## 2026-11-27 — M4 FragmentRequest Input Test and Blob Common Data Connection
+
+- Following the fixed 5.4.0 docs/EFFICIENT_EXCHANGE.md §§6–7 and the corresponding scheme, both SDK tested the structure of fragmentRequest to fixed stock. The common data of the blob was connected to the existing test entrance and tested order, repeat, missing, airblob and total SHA-256 disconnect.
+- The building type testing and exam exam are not performed. Next, using a fixed stock and a fixed local JSON to solve the choice and report the reasons for missing. The official release is not completed.
+
+<a id="2026-11-27--m4のローカルblob範囲応答"></a>
+## 2026-11-27 — M4 Local Blob Range Response
+
+- Following the fixed 5.4.0 docs/EFFICIENT_EXCHANGE.md §6, combine a complete blob with both SDKs and generate local responses including only the request range. Common confirmation data of differences, repeat, missing, vacuum blob, total SHA-256 disconnection has been added.
+- The building type testing and exam exam are not performed. Next, connect the common data to the existing test entrance and go to the input test for FragmentRequest. The official release is not completed.
+
+<a id="2026-11-27--m4のblobチャンクのローカル組み立て"></a>
+## 2026-11-27 — M4 Blob Chancks.
+
+- In accordance with the fixed 5.4.0 docs/EFFICIENT_EXCHANGE.md §6, the two SDKs set up different chancks and added processing to verify the duplicate range, lack and total SHA-256 . You can set the maximum number of bits.
+- The building type testing and exam exam are not performed. The following addresses both SDK transfer confirmation data and range response from the local blob. The official release is not completed.
+
+<a id="2026-11-27--m4のblob要求とチャンク応答の検査"></a>
+## 2026-11-27 — M4 Blob Requirements and Chank Response Testing
+
+- Following the fixed 5.4.0 docs/EFFICIENT_EXCHANGE.md §6 and the corresponding scheme, both SDKs matched the demand range, response interrelationship, accurate decoding length and chank SHA-256 . If a single chank covers the whole, the total SHA-256 is also compared.
+- The building type testing and exam exam are not performed. The following is to test the integrity of the duplicate zones, the fullness of the entire areas, and the total SHA-256 after the assembly. The official release is not completed.
+
+<a id="2026-11-27--m4の在庫応答の検査と共通データ"></a>
+## 2026-11-27 — M4 stock response testing and common data
+
+- Follow the fixed 5.4.0 docs/EFFICIENT_EXCHANGE.md §§2–5 and stock response scheme, check the emblope with both SDKs and keep it separate from the de-coded stock. The common confirmation data deals with the discontinuity of original, conformity and reading values.
+- The building type testing and exam exam are not performed. Then we check the range and digest of blobRequest and blobChunk. The official release is not completed.
+
+<a id="2026-11-27--m4の在庫バインディングのリソース側照合"></a>
+## 2026-11-27 — The M4 stock bonding resource side.
+
+- Fixed 5.4.0 docs/EFFICIENT_EXCHANGE.md §4 and according to the original rules of docs/PACKAGE_AND_MIGRATION.md, compare the resource type, ID and properties of both SDK documents with the asset declaration. The asset byte line results are kept apart.
+- The building type testing and exam exam are not performed. The following is to deal with the envelope of stock response and the common confirmation data of the original/binding diagnosis. The official release is not completed.
+
+<a id="2026-11-27--m4のローカル在庫manifest原本照合"></a>
+## 2026-11-27 — M4 local stock and Manifest original
+
+- Following the fixed 5.4.0 docs/EFFICIENT_EXCHANGE.md §4 and the Manifest binding scheme, both SDKs added a real member absence and identification match. The Manifest also compares the reading values and examines the declarations of the bonding document and asset and key replications.
+- The building type testing and exam exam are not performed. The following is to deal with the bonding agreement using the resource declaration of verified documents. The official release is not completed.
+
+<a id="2026-11-27--m4のboundinventory原本と宣言の照合"></a>
+## 2026-11-27 — M4’s BoundInventory original and declaration.
+
+- Fixed 5.4.0 docs/EFFICIENT_EXCHANGE.md §§3–4 and matching schemes, both SDKs tested the consistency of the Basic 64 byte-long SHA-256 readings. Manifest and Declaration members are also reviewed.
+- The possibility of real membership, the Manifest original association and native dependency relationships are not implemented. The building type testing and exam exam are not performed. The following is to deal with the Manifest original and local members offered. The official release is not completed.
+
+<a id="2026-11-27--m4のefficient-exchange在庫要求の入力検査"></a>
+## 2026-11-27 — M4 Efficient Exchange Stock Requirements
+
+- Fixed 5.4.0 docs/EFFICIENT_EXCHANGE.md §§2·5, SDK_CONTRACT.md, Exchange and Common schemes, and both SDK tested the structure of inventoryRequest and added API to keep the original. The requested storage and publication of the storage are excluded.
+- M3 has a separate checkpoint. The building type testing and exam exam are not performed. The following is to deal with BoundInventory’s work-related and Manifest’s asset closing. The official release is not completed.
+
+<a id="2026-11-27--m3の最小ostfpと明示的な省略の共通確認用データ"></a>
+## 2026-11-27 — Minimum OSTFP of M3 and explicit ignorance of common confirmation data
+
+- Fixed 5.4.0 docs/OSTF_LITE.md §§9–10 and docs/PACKAGE_AND_MIGRATION.md Package Identification Rules, and both SDKs added common data to confirm the original identification of the archives, the separate rejection of Manifest and Score, the disclosed subtitles and language lists and the rejection of the specified non-indicated items.
+- Building Type Test and CLI Execution was not performed. Next, arrange the M3 direction range and verification items and start testing the M4 Exchange input with a fixed 5.4.0. The official release is not completed.
+
+<a id="2026-11-27--m3の厳密なlite逆変換とレポートの共通データ"></a>
+## 2026-11-27 — M3's rigorous Little reversal and common data of the report
+
+- Fixed 5.4.0 docs/OSTF_LITE.md §§9–10 and implementation profile direction definition. Independent Core’s Standard Lite Output, Converter and Output Identifier, Loss in Rejection and 64 Upper Limit have added data that can be verified by both SDK’s existing test entries.
+- Building Type Test and CLI Execution was not performed. Next, add the common data of minimal OSTFP and explicit metadata neglect and check the different direction release range. The official release is not completed.
+
+<a id="2026-11-27--m3のpython-lite変換cli"></a>
+## 2026-11-27 — M3 by Python Lite Converter
+
+- Python CLI, which calls for a fixed 5.4.0 Lite conversion, is implemented. Independent Lite deployment, independent Core rigorous reversal conversion, any conversion report. Limit the number of bytes and events, and output files and reports are created exclusively new.
+- TypeScript is still used as a library. Building Type Test and CLI Execution was not performed. Next, we add the SDK common confirmation data to both reverse conversion and report and review the difference between the M3 regulations. The official release is not completed.
+
+<a id="2026-11-27--m3のlite共通確認用データと残作業"></a>
+## 2026-11-27 — M3's Lite Common Verification Data and Remains
+
+- In accordance with the rules of fixed 5.4.0 docs/OSTF_LITE.md §§1 and 3–5, we added common data on the numeric phrases, Unicode, duplicate keys, and output byte top limits, so that both SDKs can be downloaded from the existing test entrance.
+- The building type testing and exam exam are not performed. As the remaining work of M3, local CLI, both directions compatibility confirmation and refusal report range confirmation were recorded in the development plan. The following is to deal with CLI using the existing converter API. The official release is not completed.

@@ -1,5 +1,7 @@
 # Python API
 
+[![English](../../../docs/images/nav/lang-en.svg)](../../../docs/read/en/sdk/reference/python/README.md) [![日本語](../../../docs/images/nav/lang-ja.svg)](../../../docs/read/ja/sdk/reference/python/README.md) [![Español](../../../docs/images/nav/lang-es.svg)](../../../docs/read/es/sdk/reference/python/README.md) [![简体中文](../../../docs/images/nav/lang-zh.svg)](../../../docs/read/zh/sdk/reference/python/README.md)
+
 [全言語 / All languages](../README.md)
 
 関数・型・定数から宣言と使用例に進めます。 / Select a public name to see its contract and usage.

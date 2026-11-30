@@ -16,7 +16,7 @@ Guarda los archivos WAV para escucharlos en tu reproductor habitual. Puedes escu
 
 El encargo es «una pieza tranquila de piano al amanecer». Daybreak es un ejemplo escrito a mano de la canción que podría devolver un motor de composición externo. Tiene tres secciones de dos compases, A–B–A′, en 6/8 a 72 negras por minuto. El ejercicio se puede repetir sin llamar a un modelo.
 
-![Seis compases con melodía y dos bajos. Solo cambia el cuarto compás, sobre sol mayor.](../../images/workshop/daybreak.svg)
+![Seis compases con melodía y dos bajos. Solo cambia el cuarto compás, sobre sol mayor.](../../images/workshop/es/daybreak.svg)
 
 Escucha ambas tomas desde 7,5 s. A sostiene el sol. En B, el bajo toca sol–si–re–si y vuelve a coincidir con A a los 10 s. La longitud de cada barra indica la duración de la nota. A–B–A′ en la cabecera son las secciones.
 
@@ -71,7 +71,7 @@ Busca `prepared revision: 1 accepted events: 1` y el SHA-256 del paquete reconst
 
 Elige una fila para desarrollar un complemento de una sola función. Los tres primeros ejercicios usan señales controladas a 12 kHz y el último un tono sostenido a 48 kHz. Cada objetivo enlaza al diagrama de integración de recursos, planes de edición y motores para grabaciones reales.
 
-![Amplitudes antes y después del cambio de tono y forma de onda alrededor del silencio entre 480 y 520 ms.](../../images/workshop/components.svg)
+![Amplitudes antes y después del cambio de tono y forma de onda alrededor del silencio entre 480 y 520 ms.](../../images/workshop/es/components.svg)
 
 A la izquierda, A (turquesa) tiene energía en mi y B (ámbar) en fa. Do y sol permanecen. A la derecha, el hueco de 40 ms de A queda cubierto en B. Las figuras se miden sobre los WAV enlazados.
 
@@ -94,7 +94,7 @@ python examples/sdk/workshop/components.py my-components
 
 La partitura Core alinea さ・い・う, AFI `/s a/ /i/ /u/`, con do, mi y sol. El receptor resuelve los ID de `lyrics.alignments` y añade la posición del clip. Los WAV empiezan en el segundo 2,500 de la canción y duran 1,875 s.
 
-![Envolventes de las tres notas; solo cambia la s inicial entre A y B.](../../images/workshop/syllables.svg)
+![Envolventes de las tres notas; solo cambia la s inicial entre A y B.](../../images/workshop/es/syllables.svg)
 
 Compara el siseo de los primeros 85 ms. La ganancia de `/s/` en B es 0,18 veces la de A. Las muestras siguientes, incluidas las vocales y el aire final, son idénticas.
 

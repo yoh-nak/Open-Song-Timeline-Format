@@ -1,0 +1,1140 @@
+<a id="javascript--open-packages-and-resolve-resources"></a>
+# JavaScript · 打开工程并解析资源
+
+[![English](../../../../../images/nav/lang-en.svg)](../../../../en/sdk/reference/javascript/archive.md) [![日本語](../../../../../images/nav/lang-ja.svg)](../../../../ja/sdk/reference/javascript/archive.md) [![Español](../../../../../images/nav/lang-es.svg)](../../../../es/sdk/reference/javascript/archive.md) [![简体中文](../../../../../images/nav/lang-zh.svg)](archive.md)
+
+本阅读版含机器翻译，规范性措辞请以原文为准 · [原文](../../../../../../sdk/reference/javascript/archive.md)
+
+
+
+打开工程并解析资源
+
+[当前编程语言索引](README.md)
+
+## addCandidateProductionHostExtension
+
+[EN](../../../../en/sdk/reference/javascript/archive.md#addcandidateproductionhostextension) · [JA](../../../../ja/sdk/reference/javascript/archive.md#addcandidateproductionhostextension) · [ES](../../../../es/sdk/reference/javascript/archive.md#addcandidateproductionhostextension)
+
+**使用场景**　在已有制作会话中保存新的宿主扩展设置。
+
+**可以获得什么**　得到已在受支持 Production 文档中添加扩展的包。
+
+**所属规范领域**　[OSTFP](../../../../../OVERVIEW.zh.md#project) · [制作](../../../../../OVERVIEW.zh.md#production)
+
+添加一个新的主机扩展到现有候选人生产成员。
+
+~~~js
+await addCandidateProductionHostExtension(source, expected, limits, namespace, version, payload)
+~~~
+
+**返回值** `Promise<ByteSequence>`
+
+[声明](../../../../../../sdk/typescript/src/package.ts#L5555) · [操作约定](../../API_REFERENCE.md#note-split-editing) · [调用示例](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L1570)
+
+## addOstfpScoreSubtitle
+
+[EN](../../../../en/sdk/reference/javascript/archive.md#addostfpscoresubtitle) · [JA](../../../../ja/sdk/reference/javascript/archive.md#addostfpscoresubtitle) · [ES](../../../../es/sdk/reference/javascript/archive.md#addostfpscoresubtitle)
+
+**使用场景**　为尚未设置副标题的乐谱添加副标题。
+
+**可以获得什么**　得到添加了副标题的乐谱或项目字节。
+
+**所属规范领域**　[Core](../../../../../OVERVIEW.zh.md#core) · [OSTFP](../../../../../OVERVIEW.zh.md#project)
+
+添加一个失去的分数字幕,并返回支持的 OSTFP 伴侣。
+
+~~~js
+await addOstfpScoreSubtitle(source, expected, subtitle, limits)
+~~~
+
+**返回值** `Promise<ByteSequence>`
+
+[声明](../../../../../../sdk/typescript/src/package.ts#L5110) · [操作约定](../../API_REFERENCE.md#core-and-ostfp-inspection)
+
+## appendCandidateHistorySnapshotAndReissueEvidence
+
+[EN](../../../../en/sdk/reference/javascript/archive.md#appendcandidatehistorysnapshotandreissueevidence) · [JA](../../../../ja/sdk/reference/javascript/archive.md#appendcandidatehistorysnapshotandreissueevidence) · [ES](../../../../es/sdk/reference/javascript/archive.md#appendcandidatehistorysnapshotandreissueevidence)
+
+**使用场景**　保存可恢复当前项目的检查点。
+
+**可以获得什么**　将输入 ZIP 保存为带名称的历史。涉及证据重发的操作也会更新关联资料。
+
+**所属规范领域**　[OSTFP](../../../../../OVERVIEW.zh.md#project)
+
+添加一个候选人检查点,并明确重申受影响的证据。
+
+~~~js
+await appendCandidateHistorySnapshotAndReissueEvidence(source, limits, historyId, path, newIds, maxDocumentBytes)
+~~~
+
+**返回值** `Promise<Readonly<{ historyId: string; original: ByteSequence; output: ByteSequence; reissued: readonly Readonly<{ role: PackageEvidenceRole; path: string; oldId: string; id: string; identity: Readonly<...>; original: ByteSequence; }>[]; rebound: readonly string[]; renderHistoryId: string | null; }>>`
+
+[声明](../../../../../../sdk/typescript/src/package.ts#L3133) · [操作约定](../../API_REFERENCE.md#candidate-ostfp-history-snapshot)
+
+## attachDraftPackageEvidence
+
+[EN](../../../../en/sdk/reference/javascript/archive.md#attachdraftpackageevidence) · [JA](../../../../ja/sdk/reference/javascript/archive.md#attachdraftpackageevidence) · [ES](../../../../es/sdk/reference/javascript/archive.md#attachdraftpackageevidence)
+
+**使用场景**　把证据随项目交付，并注明它对应哪份资料。
+
+**可以获得什么**　将证据绑定到指定资料，加入包时声明其角色。
+
+**所属规范领域**　[能力声明与验证记录](../../../../../OVERVIEW.zh.md#assurance) · [OSTFP](../../../../../OVERVIEW.zh.md#project)
+
+作者和附一个活跃的草案证据文件,而不强制自己的ZIP身份。
+
+~~~js
+await attachDraftPackageEvidence(source, limits, role, id, path, maxDocumentBytes)
+~~~
+
+**返回值** `Promise<ByteSequence>`
+
+[声明](../../../../../../sdk/typescript/src/package.ts#L3088) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L3243)
+
+## AudioModelPlaybackError
+
+[EN](../../../../en/sdk/reference/javascript/archive.md#audiomodelplaybackerror) · [JA](../../../../ja/sdk/reference/javascript/archive.md#audiomodelplaybackerror) · [ES](../../../../es/sdk/reference/javascript/archive.md#audiomodelplaybackerror)
+
+**使用场景**　重现非破坏性编辑前，检查保存的 Audio Model 及其渲染引用。
+
+**可以获得什么**　可查看已检查的范围、诊断位置和待核对的渲染。检查本身不会生成波形。
+
+**所属规范领域**　[制作](../../../../../OVERVIEW.zh.md#production)
+
+~~~js
+AudioModelPlaybackError
+~~~
+
+**公开成员**
+
+- `new AudioModelPlaybackError(reason, renderId, editPlanId, sourceTick, interval)`
+
+[声明](../../../../../../sdk/typescript/src/package.ts#L4872) · [操作约定](../../API_REFERENCE.md#saved-audio-model-selection-across-a-finite-visit)
+
+## extractOstfpInterchangeOriginal
+
+[EN](../../../../en/sdk/reference/javascript/archive.md#extractostfpinterchangeoriginal) · [JA](../../../../ja/sdk/reference/javascript/archive.md#extractostfpinterchangeoriginal) · [ES](../../../../es/sdk/reference/javascript/archive.md#extractostfpinterchangeoriginal)
+
+**使用场景**　提取导入时保留的外部格式原件。
+
+**可以获得什么**　获取指定来源资料的字节和标识，保留其原始媒体格式。
+
+**所属规范领域**　[OSTFP](../../../../../OVERVIEW.zh.md#project)
+
+提取一个明确保留的交换原始,而不转换其比特。
+
+~~~js
+await extractOstfpInterchangeOriginal(source, limits, sourceId)
+~~~
+
+**返回值** `Promise<Readonly<{ sourceId: string; resourceId: string; mediaType: string; output: ByteSequence; identity: Readonly<ArtifactIdentity>; }>>`
+
+[声明](../../../../../../sdk/typescript/src/package.ts#L2820) · [操作约定](../../API_REFERENCE.md#ostfp-interchange原本の抽出) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L937)
+
+## inspectCandidateAudioCompSelection
+
+[EN](../../../../en/sdk/reference/javascript/archive.md#inspectcandidateaudiocompselection) · [JA](../../../../ja/sdk/reference/javascript/archive.md#inspectcandidateaudiocompselection) · [ES](../../../../es/sdk/reference/javascript/archive.md#inspectcandidateaudiocompselection)
+
+**使用场景**　改用另一条人声 take 前，找出受影响的渲染。
+
+**可以获得什么**　可追踪已保存的 comp ID 以及更换时需复核的渲染引用。
+
+**所属规范领域**　[制作](../../../../../OVERVIEW.zh.md#production)
+
+在更改默认 Audio Comp 选项之前检查保存的 Render 参考。
+
+~~~js
+await inspectCandidateAudioCompSelection(source, limits, groupId, compId)
+~~~
+
+**返回值** `Promise<Readonly<{ archiveIdentity: Readonly<ArtifactIdentity>; documentPath: string; existingCompId: string | null; requiresReview: boolean; renderReferences: readonly { ...; }[]; }>>`
+
+[声明](../../../../../../sdk/typescript/src/package.ts#L5455) · [操作约定](../../API_REFERENCE.md#保存済みaudio-compの選択) · [调用示例](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L1077)
+
+## inspectEditionOstfp
+
+[EN](../../../../en/sdk/reference/javascript/archive.md#inspecteditionostfp) · [JA](../../../../ja/sdk/reference/javascript/archive.md#inspecteditionostfp) · [ES](../../../../es/sdk/reference/javascript/archive.md#inspecteditionostfp)
+
+**使用场景**　连同关联文档打开正式 6.0 项目。
+
+**可以获得什么**　检查 Manifest 2.0.0 与受支持文档的绑定后访问项目。
+
+**所属规范领域**　[OSTFP](../../../../../OVERVIEW.zh.md#project)
+
+打开一个版包,只需阅读检查,包括所有支持的伴侣表格。
+
+~~~js
+await inspectEditionOstfp(source, limits)
+~~~
+
+**返回值** `Promise<OstfpInspection<"6.0.0">>`
+
+[声明](../../../../../../sdk/typescript/src/package.ts#L3016) · [操作约定](../../API_REFERENCE.md#inspect-the-active-generation-snapshot)
+
+## inspectNativeOstfpCandidate
+
+[EN](../../../../en/sdk/reference/javascript/archive.md#inspectnativeostfpcandidate) · [JA](../../../../ja/sdk/reference/javascript/archive.md#inspectnativeostfpcandidate) · [ES](../../../../es/sdk/reference/javascript/archive.md#inspectnativeostfpcandidate)
+
+**使用场景**　按指定候选版或早期草案版打开项目。
+
+**可以获得什么**　在相应版本的支持范围内检查内容，并访问原始包及内嵌文档。
+
+**所属规范领域**　[OSTFP](../../../../../OVERVIEW.zh.md#project)
+
+開啟 M5 候選人包在解散的伴侶合同中。
+
+~~~js
+await inspectNativeOstfpCandidate(source, limits)
+~~~
+
+**返回值** `Promise<OstfpInspection<"6.0.0">>`
+
+[声明](../../../../../../sdk/typescript/src/package.ts#L3010) · [操作约定](../../API_REFERENCE.md#extract-baseline-companions-for-migration-review) · [调用示例](../../../../../../examples/sdk/check_candidate_score_roundtrip.mjs#L69)
+
+## inspectNativeOstfpDraft
+
+[EN](../../../../en/sdk/reference/javascript/archive.md#inspectnativeostfpdraft) · [JA](../../../../ja/sdk/reference/javascript/archive.md#inspectnativeostfpdraft) · [ES](../../../../es/sdk/reference/javascript/archive.md#inspectnativeostfpdraft)
+
+**使用场景**　按指定候选版或早期草案版打开项目。
+
+**可以获得什么**　在相应版本的支持范围内检查内容，并访问原始包及内嵌文档。
+
+**所属规范领域**　[OSTFP](../../../../../OVERVIEW.zh.md#project)
+
+打开一个草案1包,并保留准确的外部和历史会员字节。
+
+~~~js
+await inspectNativeOstfpDraft(source, limits)
+~~~
+
+**返回值** `Promise<OstfpInspection<"6.0.0-draft.1">>`
+
+[声明](../../../../../../sdk/typescript/src/package.ts#L3004) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L679)
+
+## inspectOstfp
+
+[EN](../../../../en/sdk/reference/javascript/archive.md#inspectostfp) · [JA](../../../../ja/sdk/reference/javascript/archive.md#inspectostfp) · [ES](../../../../es/sdk/reference/javascript/archive.md#inspectostfp)
+
+**使用场景**　查看项目内的乐谱和资源。
+
+**可以获得什么**　按版本选择入口，保留原始字节，同时检查内嵌乐谱、成员及资源引用。
+
+**所属规范领域**　[OSTFP](../../../../../OVERVIEW.zh.md#project)
+
+检查一个有限的 Manifest 1.4.0 / Score 5.4.0 包,而不写到磁盘。
+
+~~~js
+await inspectOstfp(source, limits)
+~~~
+
+**返回值** `Promise<OstfpInspection>`
+
+[声明](../../../../../../sdk/typescript/src/package.ts#L2758) · [操作约定](../../API_REFERENCE.md#read-a-retained-dsp-alternative) · [调用示例](../../../../../../examples/sdk/inspect_ostfp.mjs#L10)
+
+## inspectOstfpAudioCompSelection
+
+[EN](../../../../en/sdk/reference/javascript/archive.md#inspectostfpaudiocompselection) · [JA](../../../../ja/sdk/reference/javascript/archive.md#inspectostfpaudiocompselection) · [ES](../../../../es/sdk/reference/javascript/archive.md#inspectostfpaudiocompselection)
+
+**使用场景**　改用另一条人声 take 前，找出受影响的渲染。
+
+**可以获得什么**　可追踪已保存的 comp ID 以及更换时需复核的渲染引用。
+
+**所属规范领域**　[制作](../../../../../OVERVIEW.zh.md#production)
+
+在保存之前,检查固定 OSTFP 1.4.0 Audio Comp 选项。
+
+~~~js
+await inspectOstfpAudioCompSelection(source, limits, groupId, compId)
+~~~
+
+**返回值** `Promise<Readonly<{ archiveIdentity: Readonly<ArtifactIdentity>; documentPath: string; existingCompId: string | null; requiresReview: boolean; renderReferences: readonly { ...; }[]; }>>`
+
+[声明](../../../../../../sdk/typescript/src/package.ts#L5462) · [操作约定](../../API_REFERENCE.md#保存済みaudio-compの選択) · [调用示例](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L941)
+
+## inspectOstfpHostInventory
+
+[EN](../../../../en/sdk/reference/javascript/archive.md#inspectostfphostinventory) · [JA](../../../../ja/sdk/reference/javascript/archive.md#inspectostfphostinventory) · [ES](../../../../es/sdk/reference/javascript/archive.md#inspectostfphostinventory)
+
+**使用场景**　加载前盘点宿主需处理的文档与素材。
+
+**可以获得什么**　列出收到的项目内容，由宿主另行获取外部素材。
+
+**所属规范领域**　[OSTFP](../../../../../OVERVIEW.zh.md#project)
+
+返回保存的版本组合和检查的 OSTFP 的本地强制目标。
+
+~~~js
+await inspectOstfpHostInventory(project)
+~~~
+
+**返回值** `Promise<{ history?: Readonly<{ entries: readonly Readonly<{ id: string; path: string; kind: string; formatVersion: string; sha256: string; byteLength: number; }>[]; sourceHistoryId: string | null; }>; ... 9 more ...; requiredOpaqueDocumentPaths: readonly string[]; }>`
+
+[声明](../../../../../../sdk/typescript/src/ostfp-host-inventory.ts#L17) · [操作约定](../../API_REFERENCE.md#ostfp-host-inventory) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L2347)
+
+## inspectOstfpMigrationSource
+
+[EN](../../../../en/sdk/reference/javascript/archive.md#inspectostfpmigrationsource) · [JA](../../../../ja/sdk/reference/javascript/archive.md#inspectostfpmigrationsource) · [ES](../../../../es/sdk/reference/javascript/archive.md#inspectostfpmigrationsource)
+
+**使用场景**　迁移前评估旧版项目。
+
+**可以获得什么**　查看原件、乐谱与包版本、文档和素材清单及阻碍项。
+
+**所属规范领域**　[OSTFP](../../../../../OVERVIEW.zh.md#project)
+
+检查转移输入,而无需更改原始包比特或版本。
+
+~~~js
+await inspectOstfpMigrationSource(source, limits)
+~~~
+
+**返回值** `Promise<Readonly<{ original: ByteSequence; archiveIdentity: Readonly<ArtifactIdentity>; packageVersion: string; scoreVersion: string; memberPaths: readonly string[]; ... 6 more ...; blockers: readonly Readonly<...>[]; }>>`
+
+[声明](../../../../../../sdk/typescript/src/package.ts#L3993) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L481)
+
+## inspectOstfpPrefix
+
+[EN](../../../../en/sdk/reference/javascript/archive.md#inspectostfpprefix) · [JA](../../../../ja/sdk/reference/javascript/archive.md#inspectostfpprefix) · [ES](../../../../es/sdk/reference/javascript/archive.md#inspectostfpprefix)
+
+**使用场景**　在文件类型识别阶段检查 OSTFP 的起始布局。
+
+**可以获得什么**　得到开头 mimetype 与 Manifest 的识别结果；全部成员的一致性需另行验证。
+
+**所属规范领域**　[OSTFP](../../../../../OVERVIEW.zh.md#project)
+
+了解前两个地方记录。保持输入,而不提取任何成员。
+
+~~~js
+inspectOstfpPrefix(source, maxByteLength)
+~~~
+
+**返回值** `OstfpPrefixInspection`
+
+[声明](../../../../../../sdk/typescript/src/ostfp.ts#L11) · [操作约定](../../API_REFERENCE.md#core-and-ostfp-inspection)
+
+## inspectOstfpProductionHostExtension
+
+[EN](../../../../en/sdk/reference/javascript/archive.md#inspectostfpproductionhostextension) · [JA](../../../../ja/sdk/reference/javascript/archive.md#inspectostfpproductionhostextension) · [ES](../../../../es/sdk/reference/javascript/archive.md#inspectostfpproductionhostextension)
+
+**使用场景**　将制作会话的宿主扩展交给兼容的适配器。
+
+**可以获得什么**　定位扩展数据及所属文档，由适配器解释其内部格式。
+
+**所属规范领域**　[OSTFP](../../../../../OVERVIEW.zh.md#project) · [制作](../../../../../OVERVIEW.zh.md#production)
+
+阅读一个模糊的制作主机扩展,而不改变包或源字节。
+
+~~~js
+await inspectOstfpProductionHostExtension(source, limits, namespace, version, options)
+~~~
+
+**返回值** `Promise<Readonly<{ documentPath: string; production: ByteSequence; original: ByteSequence; data: unknown; inspectionScope: "legacy-production" | "package"; }> | null>`
+
+[声明](../../../../../../sdk/typescript/src/package.ts#L5282) · [操作约定](../../API_REFERENCE.md#note-split-editing) · [调用示例](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L1520)
+
+## inspectOstfpVelocityEditScope
+
+[EN](../../../../en/sdk/reference/javascript/archive.md#inspectostfpvelocityeditscope) · [JA](../../../../ja/sdk/reference/javascript/archive.md#inspectostfpvelocityeditscope) · [ES](../../../../es/sdk/reference/javascript/archive.md#inspectostfpvelocityeditscope)
+
+**使用场景**　修改包内音符力度前，找出需要复核的关联文档。
+
+**可以获得什么**　可取得目标包的标识，并了解需复核哪些文档及其原因。
+
+**所属规范领域**　[OSTFP](../../../../../OVERVIEW.zh.md#project) · [Core](../../../../../OVERVIEW.zh.md#core)
+
+在提交速度编辑之前,检查包和伴侣审查要求。
+
+~~~js
+await inspectOstfpVelocityEditScope(source, limits, options)
+~~~
+
+**返回值** `Promise<Readonly<{ archiveIdentity: Readonly<ArtifactIdentity>; packageReviewRequired: boolean; reviews: readonly OstfpVelocityEditReview[]; }>>`
+
+[声明](../../../../../../sdk/typescript/src/package.ts#L5268) · [操作约定](../../API_REFERENCE.md#optional-ostf-tools-discovery-draft) · [调用示例](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L1333)
+
+## inspectSuppliedOstfpExternalAsset
+
+[EN](../../../../en/sdk/reference/javascript/archive.md#inspectsuppliedostfpexternalasset) · [JA](../../../../ja/sdk/reference/javascript/archive.md#inspectsuppliedostfpexternalasset) · [ES](../../../../es/sdk/reference/javascript/archive.md#inspectsuppliedostfpexternalasset)
+
+**使用场景**　检查另行取得的声音素材是否为项目要求的文件。
+
+**可以获得什么**　将宿主已取得的字节与声明比对，由调用方控制外部获取。
+
+**所属规范领域**　[OSTFP](../../../../../OVERVIEW.zh.md#project)
+
+检查由主机授权后提供的比特,而无需抓住URI。
+
+~~~js
+await inspectSuppliedOstfpExternalAsset(project, assetId, source, maxByteLength)
+~~~
+
+**返回值** `Promise<Readonly<{ assetId: string; archiveIdentity: Readonly<ArtifactIdentity>; identity: Readonly<ArtifactIdentity>; declaredSha256: string | null; bytes: ByteSequence; }>>`
+
+[声明](../../../../../../sdk/typescript/src/ostfp-host-inventory.ts#L41) · [操作约定](../../API_REFERENCE.md#ostfp-host-inventory) · [调用示例](../../../../../../examples/sdk/check_host_external_asset.mjs#L24)
+
+## openProject
+
+[EN](../../../../en/sdk/reference/javascript/archive.md#openproject) · [JA](../../../../ja/sdk/reference/javascript/archive.md#openproject) · [ES](../../../../es/sdk/reference/javascript/archive.md#openproject)
+
+**使用场景**　在编辑器中打开用户选择的 .ostf 或 .ostfp。
+
+**可以获得什么**　从字节判定版本和格式。独立文件可访问乐谱；包句柄可访问内嵌乐谱与素材。
+
+**所属规范领域**　[Core](../../../../../OVERVIEW.zh.md#core) · [OSTFP](../../../../../OVERVIEW.zh.md#project)
+
+通过其比特和宣布版打开一个单独的分数或 OSTFP。
+
+~~~js
+await openProject(source, limits)
+~~~
+
+**返回值** `Promise<CoreInspection<"6.0.0"> | CoreInspection<"5.4.0"> | OstfpInspection<"6.0.0" | "5.4.0">>`
+
+[声明](../../../../../../sdk/typescript/src/package.ts#L2786) · [操作约定](../../API_REFERENCE.md#edition-companion-resources) · [调用示例](../../../../../../examples/sdk/workshop/read-chart.mjs#L7)
+
+## OstfpVelocityEditReviewError
+
+[EN](../../../../en/sdk/reference/javascript/archive.md#ostfpvelocityeditreviewerror) · [JA](../../../../ja/sdk/reference/javascript/archive.md#ostfpvelocityeditreviewerror) · [ES](../../../../es/sdk/reference/javascript/archive.md#ostfpvelocityeditreviewerror)
+
+**使用场景**　修改包内音符力度前，找出需要复核的关联文档。
+
+**可以获得什么**　可取得目标包的标识，并了解需复核哪些文档及其原因。
+
+**所属规范领域**　[OSTFP](../../../../../OVERVIEW.zh.md#project) · [Core](../../../../../OVERVIEW.zh.md#core)
+
+~~~js
+OstfpVelocityEditReviewError
+~~~
+
+**公开成员**
+
+- `new OstfpVelocityEditReviewError(reviews)`
+
+[声明](../../../../../../sdk/typescript/src/package.ts#L5260) · [操作约定](../../API_REFERENCE.md#optional-ostf-tools-discovery-draft)
+
+## packageScore
+
+[EN](../../../../en/sdk/reference/javascript/archive.md#packagescore) · [JA](../../../../ja/sdk/reference/javascript/archive.md#packagescore) · [ES](../../../../es/sdk/reference/javascript/archive.md#packagescore)
+
+**使用场景**　把手头的独立乐谱以项目形式交付。
+
+**可以获得什么**　得到保留乐谱原件并已创建 Manifest、重新读取核对的 OSTFP。
+
+**所属规范领域**　[Core](../../../../../OVERVIEW.zh.md#core) · [OSTFP](../../../../../OVERVIEW.zh.md#project)
+
+创建一个三位一体的 OSTFP 从一个单独的分数,保留其原始字节。
+
+~~~js
+await packageScore(source, limits, projectId, title)
+~~~
+
+**返回值** `Promise<OstfpInspection<"6.0.0" | "5.4.0">>`
+
+[声明](../../../../../../sdk/typescript/src/package.ts#L2765) · [操作约定](../../API_REFERENCE.md#open-a-score-or-project) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L22)
+
+## previewOstfpScoreSubtitleAddition
+
+[EN](../../../../en/sdk/reference/javascript/archive.md#previewostfpscoresubtitleaddition) · [JA](../../../../ja/sdk/reference/javascript/archive.md#previewostfpscoresubtitleaddition) · [ES](../../../../es/sdk/reference/javascript/archive.md#previewostfpscoresubtitleaddition)
+
+**使用场景**　向歌曲添加首个副标题前预览修改。
+
+**可以获得什么**　取得新增副标题的预览，并与原件标识比对。
+
+**所属规范领域**　[Core](../../../../../OVERVIEW.zh.md#core) · [OSTFP](../../../../../OVERVIEW.zh.md#project)
+
+预测输入失踪的分数子标题的包效应。
+
+~~~js
+await previewOstfpScoreSubtitleAddition(source, subtitle, limits)
+~~~
+
+**返回值** `Promise<Readonly<OstfpScoreSubtitlePresenceEditPreview>>`
+
+[声明](../../../../../../sdk/typescript/src/package.ts#L5021) · [操作约定](../../API_REFERENCE.md#core-and-ostfp-inspection)
+
+## previewOstfpScoreSubtitleEdit
+
+[EN](../../../../en/sdk/reference/javascript/archive.md#previewostfpscoresubtitleedit) · [JA](../../../../ja/sdk/reference/javascript/archive.md#previewostfpscoresubtitleedit) · [ES](../../../../es/sdk/reference/javascript/archive.md#previewostfpscoresubtitleedit)
+
+**使用场景**　预览替换已有副标题的效果。
+
+**可以获得什么**　可将原文与替换后的副标题对照查看。
+
+**所属规范领域**　[Core](../../../../../OVERVIEW.zh.md#core) · [OSTFP](../../../../../OVERVIEW.zh.md#project)
+
+Inventory 消化受现有 Score 子标题的替代影响的链接。
+
+~~~js
+await previewOstfpScoreSubtitleEdit(source, subtitle, limits)
+~~~
+
+**返回值** `Promise<Readonly<OstfpScoreSubtitleEditPreview>>`
+
+[声明](../../../../../../sdk/typescript/src/package.ts#L5012) · [操作约定](../../API_REFERENCE.md#core-and-ostfp-inspection)
+
+## previewOstfpScoreSubtitleRemoval
+
+[EN](../../../../en/sdk/reference/javascript/archive.md#previewostfpscoresubtitleremoval) · [JA](../../../../ja/sdk/reference/javascript/archive.md#previewostfpscoresubtitleremoval) · [ES](../../../../es/sdk/reference/javascript/archive.md#previewostfpscoresubtitleremoval)
+
+**使用场景**　预览添加或删除乐谱副标题的效果。
+
+**可以获得什么**　可对照变更前后的副标题字段。
+
+**所属规范领域**　[Core](../../../../../OVERVIEW.zh.md#core) · [OSTFP](../../../../../OVERVIEW.zh.md#project)
+
+预测删除现有 Score 子标题的包效应。
+
+~~~js
+await previewOstfpScoreSubtitleRemoval(source, limits)
+~~~
+
+**返回值** `Promise<Readonly<OstfpScoreSubtitlePresenceEditPreview>>`
+
+[声明](../../../../../../sdk/typescript/src/package.ts#L5030) · [操作约定](../../API_REFERENCE.md#core-and-ostfp-inspection)
+
+## previewOstfpScoreTitleEdit
+
+[EN](../../../../en/sdk/reference/javascript/archive.md#previewostfpscoretitleedit) · [JA](../../../../ja/sdk/reference/javascript/archive.md#previewostfpscoretitleedit) · [ES](../../../../es/sdk/reference/javascript/archive.md#previewostfpscoretitleedit)
+
+**使用场景**　提交曲名修改前比较其影响。
+
+**可以获得什么**　核对变更前后的标识。处理项目包时也可检查对相关文档的影响。
+
+**所属规范领域**　[Core](../../../../../OVERVIEW.zh.md#core) · [OSTFP](../../../../../OVERVIEW.zh.md#project)
+
+存储由一个评分标题编辑影响的验证的本地消化结合。
+
+~~~js
+await previewOstfpScoreTitleEdit(source, title, limits)
+~~~
+
+**返回值** `Promise<Readonly<OstfpScoreTitleEditPreview>>`
+
+[声明](../../../../../../sdk/typescript/src/package.ts#L5003) · [操作约定](../../API_REFERENCE.md#core-and-ostfp-inspection) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L789)
+
+## readOstfpDocumentBytes
+
+[EN](../../../../en/sdk/reference/javascript/archive.md#readostfpdocumentbytes) · [JA](../../../../ja/sdk/reference/javascript/archive.md#readostfpdocumentbytes) · [ES](../../../../es/sdk/reference/javascript/archive.md#readostfpdocumentbytes)
+
+**使用场景**　从包中按原样提取指定乐谱或附属文档。
+
+**可以获得什么**　核对声明路径与摘要后得到目标文档的字节。
+
+**所属规范领域**　[OSTFP](../../../../../OVERVIEW.zh.md#project)
+
+阅读一个独特地宣布的分数或伴侣,其准确的存储路径和消化。
+
+~~~js
+await readOstfpDocumentBytes(source, limits, path)
+~~~
+
+**返回值** `Promise<Readonly<{ scope: "declared-document-bytes"; original: ByteSequence; packageVersion: "1.4.0" | "2.0.0" | "2.0.0-draft.1"; scoreVersion: "6.0.0" | "5.4.0" | "6.0.0-draft.1"; declaration: Readonly<...>; member: ByteSequence; }>>`
+
+[声明](../../../../../../sdk/typescript/src/package.ts#L3969) · [操作约定](../../API_REFERENCE.md#read-a-declared-ostfp-document)
+
+## removeCandidateProductionHostExtension
+
+[EN](../../../../en/sdk/reference/javascript/archive.md#removecandidateproductionhostextension) · [JA](../../../../ja/sdk/reference/javascript/archive.md#removecandidateproductionhostextension) · [ES](../../../../es/sdk/reference/javascript/archive.md#removecandidateproductionhostextension)
+
+**使用场景**　仅移除项目中指定的宿主扩展。
+
+**可以获得什么**　取得已移除唯一指定扩展的包。
+
+**所属规范领域**　[OSTFP](../../../../../OVERVIEW.zh.md#project) · [制作](../../../../../OVERVIEW.zh.md#production)
+
+从候选人生产中删除一个独特地识别的主机扩展。
+
+~~~js
+await removeCandidateProductionHostExtension(source, expected, limits, namespace, version)
+~~~
+
+**返回值** `Promise<ByteSequence>`
+
+[声明](../../../../../../sdk/typescript/src/package.ts#L5585) · [操作约定](../../API_REFERENCE.md#note-split-editing) · [调用示例](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L1577)
+
+## removeOstfpScoreSubtitle
+
+[EN](../../../../en/sdk/reference/javascript/archive.md#removeostfpscoresubtitle) · [JA](../../../../ja/sdk/reference/javascript/archive.md#removeostfpscoresubtitle) · [ES](../../../../es/sdk/reference/javascript/archive.md#removeostfpscoresubtitle)
+
+**使用场景**　删除已保存的副标题。
+
+**可以获得什么**　得到已移除副标题字段的输出。
+
+**所属规范领域**　[Core](../../../../../OVERVIEW.zh.md#core) · [OSTFP](../../../../../OVERVIEW.zh.md#project)
+
+删除现有 Score 子标题,并将支持的 OSTFP 伴侣重新联系起来。
+
+~~~js
+await removeOstfpScoreSubtitle(source, expected, limits)
+~~~
+
+**返回值** `Promise<ByteSequence>`
+
+[声明](../../../../../../sdk/typescript/src/package.ts#L5117) · [操作约定](../../API_REFERENCE.md#core-and-ostfp-inspection)
+
+## replaceCandidatePackageTitleAndReissueEvidence
+
+[EN](../../../../en/sdk/reference/javascript/archive.md#replacecandidatepackagetitleandreissueevidence) · [JA](../../../../ja/sdk/reference/javascript/archive.md#replacecandidatepackagetitleandreissueevidence) · [ES](../../../../es/sdk/reference/javascript/archive.md#replacecandidatepackagetitleandreissueevidence)
+
+**使用场景**　更改项目名后，使证据仍关联到更新的 Manifest。
+
+**可以获得什么**　得到更新了包标题及受影响证据绑定的输出。
+
+**所属规范领域**　[OSTFP](../../../../../OVERVIEW.zh.md#project) · [能力声明与验证记录](../../../../../OVERVIEW.zh.md#assurance)
+
+编辑候选人宣言标题,并明确重复其内置的证据。
+
+~~~js
+await replaceCandidatePackageTitleAndReissueEvidence(source, limits, title, newIds, maxDocumentBytes)
+~~~
+
+**返回值** `Promise<Readonly<{ original: ByteSequence; output: ByteSequence; reissued: readonly Readonly<{ role: PackageEvidenceRole; path: string; oldId: string; id: string; identity: Readonly<...>; original: ByteSequence; }>[]; rebound: readonly string[]; renderHistoryId: string | null; }>>`
+
+[声明](../../../../../../sdk/typescript/src/package.ts#L3124) · [操作约定](../../API_REFERENCE.md#candidate-ostfp-manifest-title-and-evidence)
+
+## replaceCandidateProductionHostExtension
+
+[EN](../../../../en/sdk/reference/javascript/archive.md#replacecandidateproductionhostextension) · [JA](../../../../ja/sdk/reference/javascript/archive.md#replacecandidateproductionhostextension) · [ES](../../../../es/sdk/reference/javascript/archive.md#replacecandidateproductionhostextension)
+
+**使用场景**　将已复核的宿主扩展设置应用到项目。
+
+**可以获得什么**　取得更新了扩展载荷的项目包，由宿主解释其含义并判断兼容性。
+
+**所属规范领域**　[OSTFP](../../../../../OVERVIEW.zh.md#project) · [制作](../../../../../OVERVIEW.zh.md#production)
+
+在候选人 OSTFP 中取代一个现有模糊的付费负担,而无需重新绑定得分。
+
+~~~js
+await replaceCandidateProductionHostExtension(source, expected, limits, namespace, version, payload)
+~~~
+
+**返回值** `Promise<ByteSequence>`
+
+[声明](../../../../../../sdk/typescript/src/package.ts#L5547) · [操作约定](../../API_REFERENCE.md#note-split-editing) · [调用示例](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L1582)
+
+## replaceCandidateScoreTitle
+
+[EN](../../../../en/sdk/reference/javascript/archive.md#replacecandidatescoretitle) · [JA](../../../../ja/sdk/reference/javascript/archive.md#replacecandidatescoretitle) · [ES](../../../../es/sdk/reference/javascript/archive.md#replacecandidatescoretitle)
+
+**使用场景**　修改并保存乐谱里的曲名。
+
+**可以获得什么**　得到已更新曲名的受支持乐谱。OSTFP 包标题是另一个字段。
+
+**所属规范领域**　[Core](../../../../../OVERVIEW.zh.md#core)
+
+编辑一个候选人 OSTFP 中的分数标题,并在分散的 metadata rewrite 合同中编辑。
+
+~~~js
+await replaceCandidateScoreTitle(source, limits, title)
+~~~
+
+**返回值** `Promise<Readonly<{ original: ByteSequence; output: ByteSequence; reissued: readonly Readonly<{ role: PackageEvidenceRole; path: string; oldId: string; id: string; identity: Readonly<...>; original: ByteSequence; }>[]; rebound: readonly string[]; renderHistoryId: string | null; }>>`
+
+[声明](../../../../../../sdk/typescript/src/package.ts#L3143) · [操作约定](../../API_REFERENCE.md#extract-baseline-companions-for-migration-review) · [调用示例](../../../../../../examples/sdk/candidate_migration_roundtrip.mjs#L20)
+
+## replaceDraftPackageTitleAndReissueEvidence
+
+[EN](../../../../en/sdk/reference/javascript/archive.md#replacedraftpackagetitleandreissueevidence) · [JA](../../../../ja/sdk/reference/javascript/archive.md#replacedraftpackagetitleandreissueevidence) · [ES](../../../../es/sdk/reference/javascript/archive.md#replacedraftpackagetitleandreissueevidence)
+
+**使用场景**　更改项目名后，使证据仍关联到更新的 Manifest。
+
+**可以获得什么**　得到更新了包标题及受影响证据绑定的输出。
+
+**所属规范领域**　[OSTFP](../../../../../OVERVIEW.zh.md#project) · [能力声明与验证记录](../../../../../OVERVIEW.zh.md#assurance)
+
+编辑《宣言》标题,并明确重申所有包含的证据。
+
+~~~js
+await replaceDraftPackageTitleAndReissueEvidence(source, limits, title, newIds, maxDocumentBytes)
+~~~
+
+**返回值** `Promise<Readonly<{ original: ByteSequence; output: ByteSequence; reissued: readonly Readonly<{ role: PackageEvidenceRole; path: string; oldId: string; id: string; identity: Readonly<...>; original: ByteSequence; }>[]; rebound: readonly string[]; renderHistoryId: string | null; }>>`
+
+[声明](../../../../../../sdk/typescript/src/package.ts#L3108) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L3569)
+
+## replaceDraftScoreTitleAndReissueEvidence
+
+[EN](../../../../en/sdk/reference/javascript/archive.md#replacedraftscoretitleandreissueevidence) · [JA](../../../../ja/sdk/reference/javascript/archive.md#replacedraftscoretitleandreissueevidence) · [ES](../../../../es/sdk/reference/javascript/archive.md#replacedraftscoretitleandreissueevidence)
+
+**使用场景**　修改草案项目乐谱的标题或副标题，并保持依赖文档一致。
+
+**可以获得什么**　执行受支持的元数据编辑并重新生成证据，通过编辑选项指定关联渲染的处理方式。
+
+**所属规范领域**　[Core](../../../../../OVERVIEW.zh.md#core) · [OSTFP](../../../../../OVERVIEW.zh.md#project) · [能力声明与验证记录](../../../../../OVERVIEW.zh.md#assurance)
+
+编辑得分标题,拒绝允许的同伴,并重新提交证据。
+
+~~~js
+await replaceDraftScoreTitleAndReissueEvidence(source, limits, title, newIds, maxDocumentBytes, options)
+~~~
+
+**返回值** `Promise<Readonly<{ original: ByteSequence; output: ByteSequence; reissued: readonly Readonly<{ role: PackageEvidenceRole; path: string; oldId: string; id: string; identity: Readonly<...>; original: ByteSequence; }>[]; rebound: readonly string[]; renderHistoryId: string | null; }>>`
+
+[声明](../../../../../../sdk/typescript/src/package.ts#L3115) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L3245)
+
+## replaceMinimalOstfpScoreTitle
+
+[EN](../../../../en/sdk/reference/javascript/archive.md#replaceminimalostfpscoretitle) · [JA](../../../../ja/sdk/reference/javascript/archive.md#replaceminimalostfpscoretitle) · [ES](../../../../es/sdk/reference/javascript/archive.md#replaceminimalostfpscoretitle)
+
+**使用场景**　修改并保存乐谱里的曲名。
+
+**可以获得什么**　得到已更新曲名的受支持乐谱。OSTFP 包标题是另一个字段。
+
+**所属规范领域**　[Core](../../../../../OVERVIEW.zh.md#core) · [OSTFP](../../../../../OVERVIEW.zh.md#project)
+
+生产一个新的最低 OSTFP 与更改的分数标题和匹配的 Manifest 消化。
+
+~~~js
+await replaceMinimalOstfpScoreTitle(source, expected, title, limits)
+~~~
+
+**返回值** `Promise<ByteSequence>`
+
+[声明](../../../../../../sdk/typescript/src/package.ts#L5089) · [操作约定](../../API_REFERENCE.md#core-and-ostfp-inspection)
+
+## replaceOstfpScoreSubtitle
+
+[EN](../../../../en/sdk/reference/javascript/archive.md#replaceostfpscoresubtitle) · [JA](../../../../ja/sdk/reference/javascript/archive.md#replaceostfpscoresubtitle) · [ES](../../../../es/sdk/reference/javascript/archive.md#replaceostfpscoresubtitle)
+
+**使用场景**　修正已有副标题的文字。
+
+**可以获得什么**　得到已替换目标副标题的输出。
+
+**所属规范领域**　[Core](../../../../../OVERVIEW.zh.md#core) · [OSTFP](../../../../../OVERVIEW.zh.md#project)
+
+取代现有 Score 子标题,并重新连接支持的 OSTFP 合作伙伴。
+
+~~~js
+await replaceOstfpScoreSubtitle(source, expected, subtitle, limits)
+~~~
+
+**返回值** `Promise<ByteSequence>`
+
+[声明](../../../../../../sdk/typescript/src/package.ts#L5103) · [操作约定](../../API_REFERENCE.md#core-and-ostfp-inspection)
+
+## replaceOstfpScoreTitle
+
+[EN](../../../../en/sdk/reference/javascript/archive.md#replaceostfpscoretitle) · [JA](../../../../ja/sdk/reference/javascript/archive.md#replaceostfpscoretitle) · [ES](../../../../es/sdk/reference/javascript/archive.md#replaceostfpscoretitle)
+
+**使用场景**　修改并保存乐谱里的曲名。
+
+**可以获得什么**　得到已更新曲名的受支持乐谱。OSTFP 包标题是另一个字段。
+
+**所属规范领域**　[Core](../../../../../OVERVIEW.zh.md#core) · [OSTFP](../../../../../OVERVIEW.zh.md#project)
+
+在 OSTFP 中取代一个分数标题,同时保留所有声明的本地资产和债券。
+
+~~~js
+await replaceOstfpScoreTitle(source, expected, title, limits)
+~~~
+
+**返回值** `Promise<ByteSequence>`
+
+[声明](../../../../../../sdk/typescript/src/package.ts#L5096) · [操作约定](../../API_REFERENCE.md#core-and-ostfp-inspection) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L802)
+
+## setCandidateScoreSubtitle
+
+[EN](../../../../en/sdk/reference/javascript/archive.md#setcandidatescoresubtitle) · [JA](../../../../ja/sdk/reference/javascript/archive.md#setcandidatescoresubtitle) · [ES](../../../../es/sdk/reference/javascript/archive.md#setcandidatescoresubtitle)
+
+**使用场景**　为独立 6.0 乐谱或受支持的项目包设置副标题。
+
+**可以获得什么**　取得单独的编辑输出，保留原始输入。
+
+**所属规范领域**　[Core](../../../../../OVERVIEW.zh.md#core)
+
+设置一个候选人分数子标题,或者通过提供零来删除它。
+
+~~~js
+await setCandidateScoreSubtitle(source, limits, subtitle)
+~~~
+
+**返回值** `Promise<Readonly<{ original: ByteSequence; output: ByteSequence; reissued: readonly Readonly<{ role: PackageEvidenceRole; path: string; oldId: string; id: string; identity: Readonly<...>; original: ByteSequence; }>[]; rebound: readonly string[]; renderHistoryId: string | null; }>>`
+
+[声明](../../../../../../sdk/typescript/src/package.ts#L3149) · [操作约定](../../API_REFERENCE.md#extract-baseline-companions-for-migration-review) · [调用示例](../../../../../../examples/sdk/edit_candidate_subtitle_with_local_asset.mjs#L24)
+
+## setDraftScoreSubtitleAndReissueEvidence
+
+[EN](../../../../en/sdk/reference/javascript/archive.md#setdraftscoresubtitleandreissueevidence) · [JA](../../../../ja/sdk/reference/javascript/archive.md#setdraftscoresubtitleandreissueevidence) · [ES](../../../../es/sdk/reference/javascript/archive.md#setdraftscoresubtitleandreissueevidence)
+
+**使用场景**　修改草案项目乐谱的标题或副标题，并保持依赖文档一致。
+
+**可以获得什么**　执行受支持的元数据编辑并重新生成证据，通过编辑选项指定关联渲染的处理方式。
+
+**所属规范领域**　[Core](../../../../../OVERVIEW.zh.md#core) · [OSTFP](../../../../../OVERVIEW.zh.md#project) · [能力声明与验证记录](../../../../../OVERVIEW.zh.md#assurance)
+
+设置一个草案 Score 子标题,或者通过提供 null 来删除它。
+
+~~~js
+await setDraftScoreSubtitleAndReissueEvidence(source, limits, subtitle, newIds, maxDocumentBytes, options)
+~~~
+
+**返回值** `Promise<Readonly<{ original: ByteSequence; output: ByteSequence; reissued: readonly Readonly<{ role: PackageEvidenceRole; path: string; oldId: string; id: string; identity: Readonly<...>; original: ByteSequence; }>[]; rebound: readonly string[]; renderHistoryId: string | null; }>>`
+
+[声明](../../../../../../sdk/typescript/src/package.ts#L3155) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L3250)
+
+## transferReviewedProductionHostExtension
+
+[EN](../../../../en/sdk/reference/javascript/archive.md#transferreviewedproductionhostextension) · [JA](../../../../ja/sdk/reference/javascript/archive.md#transferreviewedproductionhostextension) · [ES](../../../../es/sdk/reference/javascript/archive.md#transferreviewedproductionhostextension)
+
+**使用场景**　将已复核的宿主扩展设置应用到项目。
+
+**可以获得什么**　取得更新了扩展载荷的项目包，由宿主解释其含义并判断兼容性。
+
+**所属规范领域**　[OSTFP](../../../../../OVERVIEW.zh.md#project) · [制作](../../../../../OVERVIEW.zh.md#production)
+
+从固定 OSTFP 1.4 来源向候选人申请主机审查的付款负担。
+
+~~~js
+await transferReviewedProductionHostExtension(source, expectedSource, target, expectedTarget, limits, namespace, version, reviewedPayload)
+~~~
+
+**返回值** `Promise<ByteSequence>`
+
+[声明](../../../../../../sdk/typescript/src/package.ts#L5563) · [操作约定](../../API_REFERENCE.md#note-split-editing) · [调用示例](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L1558)
+
+## validateCandidateAudioModel
+
+[EN](../../../../en/sdk/reference/javascript/archive.md#validatecandidateaudiomodel) · [JA](../../../../ja/sdk/reference/javascript/archive.md#validatecandidateaudiomodel) · [ES](../../../../es/sdk/reference/javascript/archive.md#validatecandidateaudiomodel)
+
+**使用场景**　重现非破坏性编辑前，检查保存的 Audio Model 及其渲染引用。
+
+**可以获得什么**　可查看已检查的范围、诊断位置和待核对的渲染。检查本身不会生成波形。
+
+**所属规范领域**　[制作](../../../../../OVERVIEW.zh.md#production)
+
+在候选人 OSTFP 包中报告音频模型的发现。
+
+~~~js
+await validateCandidateAudioModel(source, limits)
+~~~
+
+**返回值** `Promise<Readonly<{ scope: "candidate-audio-model"; diagnostics: readonly DraftAudioModelDiagnostic[]; deferredRenders: readonly DraftAudioModelDeferredRender[]; }>>`
+
+[声明](../../../../../../sdk/typescript/src/package.ts#L3059) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L2720)
+
+## validateCandidateAudioTakeGroups
+
+[EN](../../../../en/sdk/reference/javascript/archive.md#validatecandidateaudiotakegroups) · [JA](../../../../ja/sdk/reference/javascript/archive.md#validatecandidateaudiotakegroups) · [ES](../../../../es/sdk/reference/javascript/archive.md#validatecandidateaudiotakegroups)
+
+**使用场景**　播放前发现 take 组或 comp 的引用错误。
+
+**可以获得什么**　可在受支持的 Production 文档中定位归属与选择问题。
+
+**所属规范领域**　[制作](../../../../../OVERVIEW.zh.md#production)
+
+报告保存了生产音频采集集团对候选人OSTFP包的选择诊断。
+
+~~~js
+await validateCandidateAudioTakeGroups(source, limits, maxChecks)
+~~~
+
+**返回值** `Promise<Readonly<{ scope: "ostfp-audio-take-group-selection"; productionPresent: boolean; diagnostics: readonly OstfpAudioSelectionDiagnostic[]; }>>`
+
+[声明](../../../../../../sdk/typescript/src/package.ts#L4053) · [操作约定](../../API_REFERENCE.md#manifest-and-member-inspection-scoped-validation-and-projection) · [调用示例](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L983)
+
+## validateDraftAudioModel
+
+[EN](../../../../en/sdk/reference/javascript/archive.md#validatedraftaudiomodel) · [JA](../../../../ja/sdk/reference/javascript/archive.md#validatedraftaudiomodel) · [ES](../../../../es/sdk/reference/javascript/archive.md#validatedraftaudiomodel)
+
+**使用场景**　重现非破坏性编辑前，检查保存的 Audio Model 及其渲染引用。
+
+**可以获得什么**　可查看已检查的范围、诊断位置和待核对的渲染。检查本身不会生成波形。
+
+**所属规范领域**　[制作](../../../../../OVERVIEW.zh.md#production)
+
+报告来自本地包阅读器的音频模型发现。
+
+~~~js
+await validateDraftAudioModel(source, limits)
+~~~
+
+**返回值** `Promise<Readonly<{ scope: "draft-audio-model"; diagnostics: readonly DraftAudioModelDiagnostic[]; deferredRenders: readonly DraftAudioModelDeferredRender[]; }>>`
+
+[声明](../../../../../../sdk/typescript/src/package.ts#L3054) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L2493)
+
+## validateOstfp
+
+[EN](../../../../en/sdk/reference/javascript/archive.md#validateostfp) · [JA](../../../../ja/sdk/reference/javascript/archive.md#validateostfp) · [ES](../../../../es/sdk/reference/javascript/archive.md#validateostfp)
+
+**使用场景**　向用户说明打开项目失败在哪一步。
+
+**可以获得什么**　结合诊断判断 ZIP、Manifest、引用等已成功读到哪一层。
+
+**所属规范领域**　[OSTFP](../../../../../OVERVIEW.zh.md#project)
+
+运行有限的基线包检查,在一个阶段失败时保留捕获的比特。
+
+~~~js
+await validateOstfp(source, limits)
+~~~
+
+**返回值** `Promise<Readonly<{ stage: "manifest"; original: ByteSequence; manifest: ByteSequence | null; project: null; diagnostics: readonly Readonly<{ pointer: string; keyword: string; memberPath: string; }>[]; error: null; }> | ... 5 more ... | Readonly<...>>`
+
+[声明](../../../../../../sdk/typescript/src/package.ts#L2904) · [操作约定](../../API_REFERENCE.md#ostfpの段階別validator) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L886)
+
+## validateOstfpAudioModel
+
+[EN](../../../../en/sdk/reference/javascript/archive.md#validateostfpaudiomodel) · [JA](../../../../ja/sdk/reference/javascript/archive.md#validateostfpaudiomodel) · [ES](../../../../es/sdk/reference/javascript/archive.md#validateostfpaudiomodel)
+
+**使用场景**　重现非破坏性编辑前，检查保存的 Audio Model 及其渲染引用。
+
+**可以获得什么**　可查看已检查的范围、诊断位置和待核对的渲染。检查本身不会生成波形。
+
+**所属规范领域**　[制作](../../../../../OVERVIEW.zh.md#production)
+
+检查一个基线 OSTFP 项目的支持的音频模型语法。
+
+~~~js
+await validateOstfpAudioModel(source, limits)
+~~~
+
+**返回值** `Promise<Readonly<{ scope: "ostfp-5.4-audio-model"; diagnostics: readonly DraftAudioModelDiagnostic[]; deferredRenders: readonly DraftAudioModelDeferredRender[]; }>>`
+
+[声明](../../../../../../sdk/typescript/src/package.ts#L3064) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L3275)
+
+## validateOstfpAudioTakeGroups
+
+[EN](../../../../en/sdk/reference/javascript/archive.md#validateostfpaudiotakegroups) · [JA](../../../../ja/sdk/reference/javascript/archive.md#validateostfpaudiotakegroups) · [ES](../../../../es/sdk/reference/javascript/archive.md#validateostfpaudiotakegroups)
+
+**使用场景**　播放前发现 take 组或 comp 的引用错误。
+
+**可以获得什么**　可在受支持的 Production 文档中定位归属与选择问题。
+
+**所属规范领域**　[制作](../../../../../OVERVIEW.zh.md#production)
+
+该报告保存了生产音频采集集团对OSTFP包的选择诊断。
+
+~~~js
+await validateOstfpAudioTakeGroups(source, limits, maxChecks)
+~~~
+
+**返回值** `Promise<Readonly<{ scope: "ostfp-audio-take-group-selection"; productionPresent: boolean; diagnostics: readonly OstfpAudioSelectionDiagnostic[]; }>>`
+
+[声明](../../../../../../sdk/typescript/src/package.ts#L4048) · [操作约定](../../API_REFERENCE.md#manifest-and-member-inspection-scoped-validation-and-projection) · [调用示例](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L891)
+
+## validateOstfpCoreResourceStructure
+
+[EN](../../../../en/sdk/reference/javascript/archive.md#validateostfpcoreresourcestructure) · [JA](../../../../ja/sdk/reference/javascript/archive.md#validateostfpcoreresourcestructure) · [ES](../../../../es/sdk/reference/javascript/archive.md#validateostfpcoreresourcestructure)
+
+**使用场景**　查找内嵌乐谱中的无效资源声明。
+
+**可以获得什么**　通过目标成员和诊断位置找到需修正的声明。
+
+**所属规范领域**　[Core](../../../../../OVERVIEW.zh.md#core) · [OSTFP](../../../../../OVERVIEW.zh.md#project)
+
+报告资源结构的发现,在实际的Manifest Score成员路径。
+
+~~~js
+await validateOstfpCoreResourceStructure(source, limits)
+~~~
+
+**返回值** `Promise<Readonly<{ scope: "ostfp-core-resource-structure"; project: OstfpInspection<"5.4.0">; diagnostics: readonly Readonly<{ memberPath: string; pointer: string; keyword: string; }>[]; }>>`
+
+[声明](../../../../../../sdk/typescript/src/package.ts#L2869) · [操作约定](../../API_REFERENCE.md#ostfpのscore資源行の構造診断) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L846)
+
+## validateOstfpManifestAssetStructure
+
+[EN](../../../../en/sdk/reference/javascript/archive.md#validateostfpmanifestassetstructure) · [JA](../../../../ja/sdk/reference/javascript/archive.md#validateostfpmanifestassetstructure) · [ES](../../../../es/sdk/reference/javascript/archive.md#validateostfpmanifestassetstructure)
+
+**使用场景**　读取素材清单与资源绑定前发现写错的条目。
+
+**可以获得什么**　对 Manifest 的素材与绑定条目进行结构诊断，定位需要修正之处。
+
+**所属规范领域**　[OSTFP](../../../../../OVERVIEW.zh.md#project)
+
+报告显示资产和强制结构,而不解决声明。
+
+~~~js
+await validateOstfpManifestAssetStructure(source, limits)
+~~~
+
+**返回值** `Promise<Readonly<{ scope: "ostfp-manifest-asset-structure"; original: ByteSequence; manifest: ByteSequence; diagnostics: readonly Readonly<{ pointer: string; keyword: string; memberPath: string; }>[]; }>>`
+
+[声明](../../../../../../sdk/typescript/src/package.ts#L2839) · [操作约定](../../API_REFERENCE.md#ostfp-manifest-140-素材束縛の構造診断) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L850)
+
+## validateOstfpManifestStructure
+
+[EN](../../../../en/sdk/reference/javascript/archive.md#validateostfpmanifeststructure) · [JA](../../../../ja/sdk/reference/javascript/archive.md#validateostfpmanifeststructure) · [ES](../../../../es/sdk/reference/javascript/archive.md#validateostfpmanifeststructure)
+
+**使用场景**　单独检查 Manifest 文档。
+
+**可以获得什么**　可区分 Manifest 的结构问题与项目包整体的验证结果。
+
+**所属规范领域**　[OSTFP](../../../../../OVERVIEW.zh.md#project)
+
+报告限制了Manifest 1.4.0结构,在会员或资源解决之前。
+
+~~~js
+await validateOstfpManifestStructure(source, limits)
+~~~
+
+**返回值** `Promise<Readonly<{ scope: "ostfp-manifest-structure"; original: ByteSequence; manifest: ByteSequence; diagnostics: readonly Readonly<{ pointer: string; keyword: string; memberPath: string; }>[]; }>>`
+
+[声明](../../../../../../sdk/typescript/src/package.ts#L2846) · [操作约定](../../API_REFERENCE.md#ostfp-manifest-140の構造診断) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L851)
+
+## validateOstfpResourceStructure
+
+[EN](../../../../en/sdk/reference/javascript/archive.md#validateostfpresourcestructure) · [JA](../../../../ja/sdk/reference/javascript/archive.md#validateostfpresourcestructure) · [ES](../../../../es/sdk/reference/javascript/archive.md#validateostfpresourcestructure)
+
+**使用场景**　集中检查乐谱和 DSP 文档的资源条目。
+
+**可以获得什么**　按受支持文档分别取得资源结构的问题位置。
+
+**所属规范领域**　[OSTFP](../../../../../OVERVIEW.zh.md#project)
+
+报告基线分数和支持的伴侣资源结构发现。
+
+~~~js
+await validateOstfpResourceStructure(source, limits)
+~~~
+
+**返回值** `Promise<Readonly<{ scope: "ostfp-resource-structure"; project: OstfpInspection<"5.4.0">; diagnostics: readonly Readonly<{ memberPath: string; pointer: string; keyword: string; }>[]; }>>`
+
+[声明](../../../../../../sdk/typescript/src/package.ts#L2877) · [操作约定](../../API_REFERENCE.md#ostfpのcoreとportable-dsp資源行の構造診断) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L1063)
+
+## writeCandidateAudioCompSelection
+
+[EN](../../../../en/sdk/reference/javascript/archive.md#writecandidateaudiocompselection) · [JA](../../../../ja/sdk/reference/javascript/archive.md#writecandidateaudiocompselection) · [ES](../../../../es/sdk/reference/javascript/archive.md#writecandidateaudiocompselection)
+
+**使用场景**　切换下次打开项目时选中的音频 comp。
+
+**可以获得什么**　得到已更新选中项的项目包，切换后的音频合成由播放端处理。
+
+**所属规范领域**　[制作](../../../../../OVERVIEW.zh.md#production)
+
+在 OSTFP 候选人中更改已保存的 Audio Comps 选项。
+
+~~~js
+await writeCandidateAudioCompSelection(source, expected, limits, groupId, compId, retirement)
+~~~
+
+**返回值** `Promise<ByteSequence>`
+
+[声明](../../../../../../sdk/typescript/src/package.ts#L5325) · [操作约定](../../API_REFERENCE.md#保存済みaudio-compの選択) · [调用示例](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L1014)
+
+## writeOstfpAudioCompSelection
+
+[EN](../../../../en/sdk/reference/javascript/archive.md#writeostfpaudiocompselection) · [JA](../../../../ja/sdk/reference/javascript/archive.md#writeostfpaudiocompselection) · [ES](../../../../es/sdk/reference/javascript/archive.md#writeostfpaudiocompselection)
+
+**使用场景**　切换下次打开项目时选中的音频 comp。
+
+**可以获得什么**　得到已更新选中项的项目包，切换后的音频合成由播放端处理。
+
+**所属规范领域**　[制作](../../../../../OVERVIEW.zh.md#production)
+
+更改保存的选项,同时保持 OSTFP 1.4.0 和 Core 5.4.0。
+
+~~~js
+await writeOstfpAudioCompSelection(source, expected, limits, groupId, compId)
+~~~
+
+**返回值** `Promise<ByteSequence>`
+
+[声明](../../../../../../sdk/typescript/src/package.ts#L5336) · [操作约定](../../API_REFERENCE.md#保存済みaudio-compの選択) · [调用示例](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L898)
+
+## writeOstfpCompOutputVelocities
+
+[EN](../../../../en/sdk/reference/javascript/archive.md#writeostfpcompoutputvelocities) · [JA](../../../../ja/sdk/reference/javascript/archive.md#writeostfpcompoutputvelocities) · [ES](../../../../es/sdk/reference/javascript/archive.md#writeostfpcompoutputvelocities)
+
+**使用场景**　修改已采纳 comp 输出音符的力度。
+
+**可以获得什么**　取得已更新相应输出音符力度的乐谱或项目包。
+
+**所属规范领域**　[OSTFP](../../../../../OVERVIEW.zh.md#project) · [Core](../../../../../OVERVIEW.zh.md#core)
+
+准备一个 OSTFP 速度编辑限制到所谓的 Comp 的输出笔记。
+
+~~~js
+await writeOstfpCompOutputVelocities(source, expected, limits, maxChecks, groupId, compId, selectedNoteIds, changes, options)
+~~~
+
+**返回值** `Promise<ByteSequence>`
+
+[声明](../../../../../../sdk/typescript/src/package.ts#L5154) · [操作约定](../../API_REFERENCE.md#note-split-editing) · [调用示例](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L444)
+
+## writeOstfpNoteSplits
+
+[EN](../../../../en/sdk/reference/javascript/archive.md#writeostfpnotesplits) · [JA](../../../../ja/sdk/reference/javascript/archive.md#writeostfpnotesplits) · [ES](../../../../es/sdk/reference/javascript/archive.md#writeostfpnotesplits)
+
+**使用场景**　分割并保存含素材的 OSTFP 项目内的音符。
+
+**可以获得什么**　先核对输入 ZIP 标识和受支持结构，再取得已更新音符分割及关联绑定的 ZIP。
+
+**所属规范领域**　[OSTFP](../../../../../OVERVIEW.zh.md#project) · [Core](../../../../../OVERVIEW.zh.md#core)
+
+![将Pitch 60的持久声音分为相同高度的2个声音。](../../../../../images/api/zh/note-split.svg)
+
+在此独立 Core 示例中，原本在 800～1040 tick 持续发声的音符拆为两个同音高音符，分别占 800～900 和 920～1040 tick。中间的 20 tick 为休止。
+
+准备一个笔记分成一个 OSTFP 1.4 包与可选路由 - 仅生产。
+
+~~~js
+await writeOstfpNoteSplits(source, expected, limits, trackId, clipId, selectedIds, proposal, newNoteIds, options)
+~~~
+
+**返回值** `Promise<ByteSequence>`
+
+[声明](../../../../../../sdk/typescript/src/package.ts#L5182) · [操作约定](../../API_REFERENCE.md#note-split-editing) · [调用示例](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L583)
+
+## writeOstfpNoteVelocities
+
+[EN](../../../../en/sdk/reference/javascript/archive.md#writeostfpnotevelocities) · [JA](../../../../ja/sdk/reference/javascript/archive.md#writeostfpnotevelocities) · [ES](../../../../es/sdk/reference/javascript/archive.md#writeostfpnotevelocities)
+
+**使用场景**　调整并保存 OSTFP 项目中的音符力度。
+
+**可以获得什么**　在受支持的包结构中得到更新所选力度及关联绑定的 ZIP。
+
+**所属规范领域**　[OSTFP](../../../../../OVERVIEW.zh.md#project) · [Core](../../../../../OVERVIEW.zh.md#core)
+
+![3 音速的比较。只有兩個選擇的聲音會改變。](../../../../../images/api/zh/velocity.svg)
+
+在这个独立 Core 编辑示例中，第一个音符的力度从 60 改为 70。第二个原本未设置力度，现设为 50。选区外音符的力度保持为 55。
+
+直接写下 Score Note 速度的变化与可选路由 - 仅生产。
+
+~~~js
+await writeOstfpNoteVelocities(source, expected, limits, target, selectedNoteIds, changes, options)
+~~~
+
+**返回值** `Promise<ByteSequence>`
+
+[声明](../../../../../../sdk/typescript/src/package.ts#L5127) · [操作约定](../../API_REFERENCE.md#optional-ostf-tools-discovery-draft) · [调用示例](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L636)
+
+## writeOstfpScaleAdditions
+
+[EN](../../../../en/sdk/reference/javascript/archive.md#writeostfpscaleadditions) · [JA](../../../../ja/sdk/reference/javascript/archive.md#writeostfpscaleadditions) · [ES](../../../../es/sdk/reference/javascript/archive.md#writeostfpscaleadditions)
+
+**使用场景**　把已协商的音阶写入歌曲，使其他应用能直接读取。
+
+**可以获得什么**　得到已在选中区间添加音阶的乐谱或受支持的项目包。
+
+**所属规范领域**　[OSTFP](../../../../../OVERVIEW.zh.md#project) · [Core](../../../../../OVERVIEW.zh.md#core)
+
+将尺寸添加到 OSTFP 1.4 得分,可选路由 - 仅生产。
+
+~~~js
+await writeOstfpScaleAdditions(source, expected, limits, startTick, endTick, proposal, options)
+~~~
+
+**返回值** `Promise<ByteSequence>`
+
+[声明](../../../../../../sdk/typescript/src/package.ts#L5169) · [操作约定](../../API_REFERENCE.md#note-split-editing) · [调用示例](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L626)
+
+## writeOstfpVelocityBatch
+
+[EN](../../../../en/sdk/reference/javascript/archive.md#writeostfpvelocitybatch) · [JA](../../../../ja/sdk/reference/javascript/archive.md#writeostfpvelocitybatch) · [ES](../../../../es/sdk/reference/javascript/archive.md#writeostfpvelocitybatch)
+
+**使用场景**　一次修改多个片段中的音符力度。
+
+**可以获得什么**　核对片段、音符及其归属，再按片段汇总为一次批量写入。
+
+**所属规范领域**　[OSTFP](../../../../../OVERVIEW.zh.md#project) · [Core](../../../../../OVERVIEW.zh.md#core)
+
+准备一个基线或候选 OSTFP 输出,以便多次直接剪辑编辑。
+
+~~~js
+await writeOstfpVelocityBatch(source, expected, limits, edits, options)
+~~~
+
+**返回值** `Promise<ByteSequence>`
+
+[声明](../../../../../../sdk/typescript/src/package.ts#L5141) · [操作约定](../../API_REFERENCE.md#note-split-editing) · [调用示例](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L512)

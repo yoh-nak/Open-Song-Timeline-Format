@@ -1,5 +1,7 @@
 # Project a standalone draft Score to 5.4
 
+[![English](../../docs/images/nav/lang-en.svg)](../../docs/read/en/examples/sdk/draft-core-baseline-projection.md) [![日本語](../../docs/images/nav/lang-ja.svg)](../../docs/read/ja/examples/sdk/draft-core-baseline-projection.md) [![Español](../../docs/images/nav/lang-es.svg)](../../docs/read/es/examples/sdk/draft-core-baseline-projection.md) [![简体中文](../../docs/images/nav/lang-zh.svg)](../../docs/read/zh/examples/sdk/draft-core-baseline-projection.md)
+
 Supply the current standalone draft Score bytes and an input and output byte limit. Store output as a separate 5.4 artifact.
 
 ```js

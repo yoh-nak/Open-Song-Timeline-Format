@@ -1,5 +1,7 @@
 # OSTFP曲名編集の参照更新例
 
+[![English](../../docs/images/nav/lang-en.svg)](../../docs/read/en/examples/sdk/ostfp-title-rebinding.md) [![日本語](../../docs/images/nav/lang-ja.svg)](../../docs/read/ja/examples/sdk/ostfp-title-rebinding.md) [![Español](../../docs/images/nav/lang-es.svg)](../../docs/read/es/examples/sdk/ostfp-title-rebinding.md) [![简体中文](../../docs/images/nav/lang-zh.svg)](../../docs/read/zh/examples/sdk/ostfp-title-rebinding.md)
+
 ManifestがPortable DSP 1.0、Expression 1.0、Production 0.7の順に列挙し、前二者がともにProductionを参照するパッケージを想定する。各文書のScore参照は編集前のScoreのSHA-256と一致しているものとする。
 
 1. 元パッケージを `previewOstfpScoreTitleEdit` または `preview_ostfp_score_title_edit` に渡して変更対象と確認対象を調べる。確認対象が空なら、各参照の更新後SHA-256は resultingSha256（Pythonでは resulting_sha256）に入る。同じ対象を指す参照は同じ更新後SHA-256を報告する。無圧縮ZIP32の出力バイト数と上限超過フラグも確認する。例えば入力が圧縮済みで、無圧縮出力だけが設定されたアーカイブ上限を超える場合、プレビューは出力長と超過を報告し、保存はリソース制限エラーを返す。

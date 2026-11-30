@@ -1,5 +1,15 @@
 # 開発引き継ぎ記録
 
+[![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
+
+## 2026-11-30　GitHub 資料の多言語化
+
+READMEで選んだ言語のまま、OSTFの全体図、使い方、規格の閲覧版、プログラミング言語別のAPI項目に進めるようにした。英語・日本語・スペイン語・簡体字中国語の全体図では図中の説明も切り替わる。API項目の言語リンクは同じ識別子を指し、各版から共通の宣言とサンプルに移動できる。 [資料一覧](read/ja/README.md) · [全体像](OVERVIEW.ja.md) · [APIリファレンス](../sdk/reference/README.ja.md)
+
+各言語に共通の例、コードブロック、公開名、参照先、図を照合する検査を追加した。機械翻訳を含む閲覧版には対応する原文へのリンクを付けた。対象は現行のリポジトリ資料で、公開済みの規格とSDKの配布ファイルは発行時の内容を保つ。今後のAPI変更時も各言語の該当項目を同時に更新する。
+
+4言語の閲覧経路472ページで、延べ5,044件のAPI項目（各言語1,261件）、内部リンク58,185件、翻訳図87点を照合した。別途、4種類の全体図を含む91点をブラウザーで描画し、文字のはみ出しがないことを確認した。
+
 ## 2026-11-30　SDK 0.5.0 正式公開
 
 タグ `sdk-v0.5.0` の発行コミットは `706fd8395183b200f1551cae15e13e27e636ff02`。Windows、Ubuntu、macOSの配布試験と、Ubuntu・macOSのネイティブプレビューの計5ジョブが成功した。各配布環境のインストール済みパッケージで演奏順43ケース、譜面位置24ケース、Lite 13ケースが両言語で通過した。Windowsの新規導入先でも、従来の反復譜は5音、2回目の伴奏を休ませた譜面は4音という掲載例をJavaScriptとPythonで確認し、TypeScriptの公開型をstrict設定でコンパイルした。 [CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46349240209) · [再現用の譜面とプログラム](../examples/sdk/visit-note-window/)

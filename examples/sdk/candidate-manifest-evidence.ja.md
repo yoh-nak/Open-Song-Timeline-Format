@@ -1,5 +1,7 @@
 # 候補OSTFPのタイトル変更と証拠再発行
 
+[![English](../../docs/images/nav/lang-en.svg)](../../docs/read/en/examples/sdk/candidate-manifest-evidence.ja.md) [![日本語](../../docs/images/nav/lang-ja.svg)](../../docs/read/ja/examples/sdk/candidate-manifest-evidence.ja.md) [![Español](../../docs/images/nav/lang-es.svg)](../../docs/read/es/examples/sdk/candidate-manifest-evidence.ja.md) [![简体中文](../../docs/images/nav/lang-zh.svg)](../../docs/read/zh/examples/sdk/candidate-manifest-evidence.ja.md)
+
 以下はGenerationとReproducibilityの両証拠を含む候補 `input.ostfp` を `renamed.ostfp` に保存する例です。既存の役割ごとに、新しいIDを一つだけ指定します。対象文書の版はOSTFP Manifest 2.0.0の候補です。
 
 ## TypeScript / JavaScript

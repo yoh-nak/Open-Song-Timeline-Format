@@ -1,5 +1,7 @@
 # OSTF 6.0 開発計画
 
+[![English](images/nav/lang-en.svg)](read/en/docs/DEVELOPMENT_PLAN.ja.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/DEVELOPMENT_PLAN.ja.md) [![Español](images/nav/lang-es.svg)](read/es/docs/DEVELOPMENT_PLAN.ja.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/DEVELOPMENT_PLAN.ja.md)
+
 ## SDK 0.5.0 公開後の次期開発
 
 歌唱ソフトが指定したトラックと譜面区間から歌詞と対応ノートを取り出す用途を次の候補とする。既存の歌詞受け渡し例と参照検査を基に、1音節が複数音にまたがる場合、窓をまたぐノート、歌詞のない音、参照の欠落について元のIDと時間をどう返すかを決める。合成エンジンは呼び出し側で選ぶ。TypeScript／JavaScriptとPythonで同じ歌詞と音列が得られることを共有譜面で照合し、歌う場所が見える図を添える。 [歌唱ソフトへの既存の受け渡し例](guides/ja/score.md) · [SDK 0.5.0公開記録](releases/receipts/SDK-0.5.0.json)

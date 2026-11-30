@@ -1,0 +1,508 @@
+<a id="開発引き継ぎ記録"></a>
+# Development and verification log
+
+[![English](../../../images/nav/lang-en.svg)](PROGRESS-010.md) [![日本語](../../../images/nav/lang-ja.svg)](../../ja/docs/PROGRESS-010.md) [![Español](../../../images/nav/lang-es.svg)](../../es/docs/PROGRESS-010.md) [![简体中文](../../../images/nav/lang-zh.svg)](../../zh/docs/PROGRESS-010.md)
+
+Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
+
+[All entries](PROGRESS.md) · 901–1000
+
+<a id="c-direction概要でvocalfreedomの設定と候補を取得"></a>
+## C++ Direction Summary to get the vocalFreedom settings and candidates
+
+The Voice, lyrics, melodic policies, compliance policies, arbitrary voice species, and alternative phrase candidates are returned in the form. Keep the listing order of candidates and phrases, and match CLI output with the candidate score. By means of public structural changes, the user will be rebuilt. Differences are tested and the results are waiting.
+
+<a id="c-direction概要でphrasingの設定を取得"></a>
+## C++ Direction is a phrasing setup.
+
+Compliance policy, length and onset density range, deployment, circular, energy, and motivation reference returns in the form. Updated CLI examples and score density comparison of candidates. Public structures need to be rebuilt. The difference is checked, and I'm waiting.
+
+<a id="c-direction概要からimprovisationのピッチ指定を取得"></a>
+## C++ Direction Summary to Improvisation
+
+Compliance Policy, Pitch Source Type, Harmony Scale ID's Specification Order, Explain Scale's Main Sound, Pitch and Any Label Returns in Form. We added four methods of parameters to the comparison objects of the CLI example. For public structure changes, the user side needs rebuilding. Differences are tested. The results are waiting.
+
+<a id="c-direction概要から演奏ロールと音域を取得"></a>
+## C++ Direction to play roles and audio fields.
+
+Add the typing values of playingRole and pitchRange to the public review and match the original score in the CLI example. Other types of parameters remain public. After public structure changes, the user will be rebuilt. Differences are tested. Additional waiting. The previous phrasing listing test was passed on CI 46245289218, as well as Ubuntu and macOS.
+
+<a id="c-score概要でtrack-directionの時刻と種類を取得"></a>
+## The C++ Score Summary provides track direction time and type.
+
+Track separate to return the ID, type, time and label of the Direction in declaration order and distinguish between points and intervals without length. I have updated the CLI examples and candidate score comparison. The public projection of the parameters remains. After public structure changes, the user will be rebuilt. The difference has been tested, and ICI is waiting for the result.
+
+<a id="phrasingとvocalfreedomの対照試験を両osで確認"></a>
+## Check the phrasing and vocalFreedom counter test on both OSs
+
+In the native test of Ubuntu and macOS, it confirmed the rejection of the phrase length (46245115825), undeclared Voice (46245173810), and other document alternate phrase (46245224766). The normal example was accepted. The new listed value CI 46245289218 is running. Update the STATUS.json and SDK compatibility tables.
+
+<a id="cでphrasingの列挙値を検査"></a>
+## Test the list value of phrasing in C++.
+
+Fixed Core’s development, contour, and energyShape are combined in a separate set of values. The rejection of the case of entering an effective ascending in the contour into energyShape was opposed to the acceptance of rising. Differences are tested. The results are waiting.
+
+<a id="vocalfreedomの候補phrase文書所属を対照試験に追加"></a>
+## VocalFreedom candidates add the phrase document to the counter exam
+
+The Voice's lyrics document has added two candidates referring to the acceptance examples and a refusal examples that have moved one phrase to another existing document. Differentiate the existence of the Phrase ID and the voice belonging to the document. Differences are tested and the results are waiting.
+
+<a id="cでvocalfreedomのvoiceと歌詞候補を照合"></a>
+## In C++, vocalFreedom’s Voice and Lyrics Candidate
+
+Resolve Voice from the same Track and check lyrics, melody policies, adherence, and arbitrary vocalizationKind. Request only alternatives and match each phrase to the Voice lyrics document. Add the correct Voice and non-proclaimed Voice counter test. Differences are tested and the results are waiting.
+
+<a id="cでphrasing-directionの長さ密度motif参照を検査"></a>
+## Test the length, density and motivation of the phrasing direction in C++.
+
+Following fixed Core's phrasingDirectionParameters, check the adherence, presence of music properties, length and density number range, and reference to MotifRef's Frase Template. The upper length lower limit was added equal acceptance and reverse refusal. The listing values and VokalFreedom details remain. The difference is checked, I wait.
+
+<a id="cでpitchrangeとplayingroleのパラメーターを検査"></a>
+## Test the parameters of pitchRange and playingRole in C++
+
+Check the top-down limit of the audio range from 0 to 127, up-to-down, strict/preferred, and playingRole refuses empty letters. Added acceptance examples that specified the same pitch to the upper bottom limit and only one rejection examples that lowered the upper limit. Differences are tested. Additional exam is waiting.
+
+<a id="vendor-directionの点と区間を混在させる入力を検査"></a>
+## Check the input to mix the point and area of vendor Direction.
+
+The point indication added the acceptance examples including untransparent data and the refusal examples associated with the beginning and period of the same declaration. The test also confirms that the content of untransparent data is not interpreted. The difference is checked, I wait. The previous key inter-regional test was passed by both OS at CI 46244803566.
+
+<a id="cでtrack-directionの点と区間の時刻を検査"></a>
+## In C++, check the point and time between the track direction.
+
+It distinguishes vendor’s point and range and other directions also limit start and end to the safe Tick range. The playingRole end added top-limit candidates and 1 Tick above candidates to the confrontation exam. Differences are tested. The results are waiting.
+
+<a id="cでtrack-directionの宣言idを共通集合へ登録"></a>
+## In C++, track Direction declaration ID is registered to the common collection.
+
+Direction ID was combined with track, clip, note and other unread declarations, adding candidates to reuse Track ID to the refusal. Differences are tested. Additional exam is waiting. In the previous CI 46244669035, 46244741717, the harmony Scale range and the entire song and explanation scale test passed with Ubuntu and macOS. The entire inter-regional key testing is conducted at CI 46244803566.
+
+<a id="cでimprovisationの全区間にわたり実効keyを検査"></a>
+## In C++, you will be able to check the key through the entire Improvisation area.
+
+The direction starts and changes within the range. If the end Tick is out of range, it will be accepted and the same Direction will be delayed by 1 Tick and if the end Tick is included, it will be added a counter test that will refuse. Differences are tested. The results are not confirmed.
+
+<a id="cでimprovisationの曲全体scaleと明示scaleを検査"></a>
+## In C++, the Improvisation song’s whole scale and explanation scale are tested.
+
+The Core 5.4 inheritance will check the Direct Start, Duration and Adherence and when the songscale is selected, the existing entire song scale will be required. In explicitScale, we test the main sound and pitch. The whole song was added to the exams of Scale and No. Effective KeyScale’s entire area of solution is subject to the future. Differences are tested and the results are waiting.
+
+<a id="和声scale参照の欠落とdirection範囲外の重複を試験"></a>
+## Harmony Scale Reference Failure and Repeat External Direction Range Testing
+
+A rejection case, except one of the Scale referred by Direction, and a rejection case that is outside the half-open interval of Direction with the same repeat. Additional exam is waiting. In CI 46244442985, the 7 Key mode was passed by both Ubuntu and macOS. Differences are tested.
+
+<a id="cでimprovisation-directionの和声scale重複を検査"></a>
+## C++ improvisation direction harmony scale repetition.
+
+Following the fixed version of Complete Manual §103, resolve the HarmonyScales reference and check the half-open interval that crosses within the Direction. The reference order opposedly accepted the neighboring areas, and repeatedly added a test that refused. Differences are tested and the results are waiting. The previous 7 mode tests were passed on Ubuntu with CI 46244442985, and macOS was not completed.
+
+<a id="実効keyの境界競合試験と和声の順序を両osで確認"></a>
+## Check the limit, competition and harmony order in both OSs.
+
+In CI 46244373067, after the modification, the harmony objects were ignored in order and booting speed sequence, and the effective Key switched, unknown mode, competition and recovery. The original test of Ubuntu and macOS has passed. The CI 46244442985, which has increased the full mode, is running at the time of confirmation. I have updated the STATUS.json and the corresponding table.
+
+<a id="実効key-scaleで規定7モードを試験"></a>
+## Key Scale test 7 modes.
+
+Add minor, phrygian, lydian, mixolydian, and locrian to the existing major and dorian and match the complete pitch collection of the specified Tick. The recovery case from unknown modes and simultaneous competition is also ⁇ ined. Differences are tested. The results of the previous CI 46244373067 and additional tests are waiting to be confirmed.
+
+<a id="実効keyのciを止めていた和声試験データを修正"></a>
+## Fixed the harmony test data that stopped the Key’s CI.
+
+CI 46244243771 failed to read the normal examples of harmony order on both OSs. Because the two declarations derived from the same Chord had the same ID, they assigned a unique ID to the speed sequence missing side. Differences are tested. The verification of the harmony order and effect key after modification is CI waiting.
+
+<a id="c実効key-scaleの未知モード競合回復を試験"></a>
+## C++ Effects Key Scale Unknown Mode, Competition and Recovery Test
+
+In the unknown mode and simultaneously Tick's multiple modifications, the unresolved continues and the solution will be reopened with subsequent single modifications to the candidate OSTFP's CLI exam. Differences are tested. The results are not confirmed.
+
+<a id="実効key-scaleをcli例と候補試験に接続"></a>
+## Connect Key Scale to CLI exam and candidate exam.
+
+Call API from the arbitrary KEY_TICK argument. The candidate in the OSTFP is C major right before the change, D.D.Dorian at the time of change, and unsolved at the time of the unconformity start. The existing output of one argument remains. Differences are tested. The results of the exam are waiting.
+
+<a id="cで有効なkeyから規定のscaleを導出"></a>
+## Improve standard scale from active key in C++.
+
+In accordance with the Complete Manual §101 of fixed 5.4 documents, 7 types of default modes are derived from the initial key or immediate modification of the specified Tick. In unconformity, unidentified, unknown mode and simultaneous competition returns unresolved. The entire song’s Scale and harmony Scale are independent API. Differences are tested. The API-indicated execution test was not carried out.
+
+<a id="曲全体のscaleのc出力を両osで確認"></a>
+## Check the C++ output of the entire song Scale on both OSs.
+
+In CI 46243959419, the Ubuntu-macOS Native Test matched SongScale with a candidate score. The verified output range for harmony zones, objects, pitch and booting was also included in the SDK response table. The CI 46244027813, which combines multiple objects' order and speed sequence disregard, is running at the time of confirmation. The scale choice remains.
+
+<a id="和声概要で複数対象の順序と速度配列の省略を検査"></a>
+## Harmony Overview Tests the order of multiple objects and the speed sequence.
+
+Notes, Chord Track, Scale and Chord Voicing without a speed sequence were added to the same candidate. The original score and CLI summary match order and neglect. The new IU is not confirmed. In the previous CI 46243873243, duplicate pitch and zero-speed output passed through Ubuntu and macOS. Differences are tested.
+
+<a id="c和声概要で曲全体のscaleを取得"></a>
+## C++ Harmony is a full-scale version of the song.
+
+Add any songscale to OstfScoreOverview and return the ID, head-sound, pitch labels that are written in the song. CLI also came out and added to the match with the candidate Score. Public structures need to be rebuilt. Differences are tested. Additional exam is waiting. In the previous CI 46243741183, 46243805162, the output fusion of species and pitch and other objects passed through Ubuntu and macOS.
+
+<a id="c和声概要でボイシングを取得可能にする"></a>
+## C++ Harmony to make it possible to voice.
+
+Get from Chord the listed pitch and any speed sequence. Repeat pitch, no speed sequence, keep individual null and match existing counter case and CLI output. The public structure needs a rebuilding to change. Differences are tested and the results are waiting.
+
+<a id="cの和声概要から和声の主音根音音程を取得"></a>
+## The C++ harmony summary gives the core sound, root sound and pitch of harmony.
+
+Tested Scale main sound and pitch, Chord root and base pitch reflected in public review and CLI examples. Keep the pitch order. The candidate score and output exam are updated. For public structural changes, the user will be rebuilt. Differences are tested. The results are not confirmed.
+
+<a id="cの和声概要でscale対象を取得可能にする"></a>
+## The C++ harmony summary makes Scale objects accessible.
+
+We added the scale explanation objects in the harmony area in a group of species and IDs. Keep the declaration order and exit the objects in the CLI case. He added targets to the output score. For public structure changes, the user side needs rebuilding. The pitch sound project remains. The difference is checked, I wait.
+
+<a id="cのscore概要からchordscaleの区間を取得可能にする"></a>
+## C++ Score Summary makes it possible to obtain the Chord Scale area.
+
+Add a list of harmony zones to the end of OstfScoreOverview and return the declaration order ID, start, length, and any labels for each type. The CLI example also extract the same information and match the candidate score in CI. Due to the increased layout of public structures, the user side will be rebuilt. Pitch and objects public projections, effective Scale choices remain. Differences are tested. I wait for the result. The previous booting test was passed on the Ubuntu macOS of CI 46243546410.
+
+<a id="cの和声参照と曲全体のscaleを両osで確認"></a>
+## C++ Harmony Reference and Scale of the entire song in both OSs
+
+CI 46243278644, 46243354963, 46243414264 and 46243474208 were tested by Ubuntu macOS. Species different scale objects, pitch 0 lack, and the entire song’s scale ID collision and pitch repeat were refused. The latest Chord booting test is running at CI 46243546410. It was recorded in STATUS.json and SDK corresponding tables.
+
+<a id="cで構造化chordとボイシングを検査"></a>
+## Testing the structuring chord and voice in C++.
+
+Refer to the Chord of Core 5.4 and check the root and pitch group, the basic writing, the boiling pitch and any velocity response. Repeated pitch and zero speed accepted, and added a test that refused long-range disconformity with the speed sequence. The difference is checked, I wait.
+
+<a id="曲全体のscaleにもcの音程id検査を適用"></a>
+## The entire song scale also applies C++ pitch ID testing.
+
+In Core 5.4, the song.scale also applies the test of the writing and pitch collection as the harmony Scale, and it enables the ID to be registered in the common declaration collection. Normally, we added a rejection test, including identity collision with Track and repeated pitch. Differences are tested. I wait for the result.
+
+<a id="cで和声scaleの主音と音程集合を検査"></a>
+## Test the core sound and pitch collection of the harmony scale in C++
+
+Following the spelledPitchClass and Scale intervals of the core, test the main sound scripture and unreplicated 0 to 11 pitch sets, including 0. Added candidates except 0 to be opposed to the existing normal example. The difference has been tested, and ICI is waiting for the result. Scale’s effective choice is out of scale.
+
+<a id="cで和声scaleの対象参照を種別とidで解決"></a>
+## In C++, harmony scale is defined by type and ID.
+
+The Core 5.4 scale objects match the Section, Track, Clip, Chord Notes and refuse to fail, differentiate or repeat. Add a receiving example referring the same Chord ID as a Chord and a refusal example referring as a Note. Differences are tested. I wait for the result. The scale and pitch tests remain.
+
+<a id="c概要のid時刻照合に和声chordsとscalesを追加"></a>
+## Add harmony chords and scales to the C++ ID and time-resume.
+
+Register the harmony event in Core 5.4 in the Common Declaration ID and check the period in a secure Tick range. I accepted the Chord of the Indigenous ID and added a counter test to refuse the same ID as Track. Harmony objects reference and pitch details remain. Differences are tested. The results are waiting. The previous vacuum kit and no declaration Slots and the lower MPE tests were passed by both OS at CI 46243087225 and 46243013890.
+
+<a id="ドラムキットを指定できる推論trackをcで検査"></a>
+## You can select the Drum Kit to test Track in C++
+
+Following the description of Core 5.4's drumKitId, if there is only a pitchNote in the Track that has missed the sort, the kit will be refused to be specified. Track handling, including air track and slot, was ⁇ ined. I added a rejection to I.I. Differences are tested. The implementation results are not confirmed.
+
+<a id="ドラムキットのnote所属を対照試験に追加"></a>
+## Add the Note of the Drum Kit to the Confrontation Exam
+
+The Sound Slot declared within the same Score was referred to by Note and added a test that returns a summary only if you are a member of the specified kit. Only change the list of kits and differentiate the existence of the slot and the kit belonging. Differences have been tested and the results are not confirmed.
+
+<a id="cでドラムキットのsound-slot参照とtrack所属を検査"></a>
+## In C++, check the sound slot reference and track membership.
+
+Core 5.4 inherited drumKit ID and Sound Slot list read, and detect Notes using unreclamated Slots, unreclamated Kit, and out of Kit Slots. Accept the empty kit and add the counter test to refuse the unknown slot. Differences are tested. The results are waiting.
+
+<a id="mpe下側ゾーンのメンバー対照試験を追加"></a>
+## Add MPE Membership Confrontation Exam in the lower zone
+
+The upper-zone members acceptance and master refusal passed through the CI 46242855732 as well as the Ubuntu macOS. If one member was declared in the lower zone, they accepted Channel 2 and added a test that refused 3 members outside of the general MIDI range. Differences are tested. The new exam is waiting.
+
+<a id="cのmidi-note参照と明示チャンネルを両osで確認"></a>
+## Check the MIDI Note reference and explanation channel in both OSs.
+
+I checked the MIDI event’s Note reference at CI 46242707208 and rejected Track ID. In 46242779192 Notes accepted the explanation channel 16 and rejected 17. The Native Examination of both OS passed. MPE members' CI 46242855732 is running at the time of confirmation. It has recorded the verification range in STATUS.json and SDK corresponding tables.
+
+<a id="cでmpe-noteの明示チャンネルをゾーンと照合"></a>
+## In C++, the MPE Note canals are connected to the zone.
+
+Core 5.4 Complete Manual §93–94 calculates the range of membership channels. He accepted the upper zone channel 15 and added a counter test to reject the Master 16 as the Note's explanation channel. The treatment of the channel is not changed. Differences are tested. The new exam is waiting. The previous CI 46242525094 was successful in both native and distribution operations, and the MIDI time and Pitch Bend test were successful in both 46242582254 and 46242641234 operations.
+
+<a id="cでnoteに明示されたmidiチャンネルを検査"></a>
+## Test the MIDI channels specified in Note in C++
+
+Following the 1 to 16 set by Core 5.4, we added a counter test that accepted Channel 16 and rejected 17. Track's inheritance and MPE members' meaningful solutions are not implemented. Differences are tested. Additional exam is waiting.
+
+<a id="cでmidiイベントのnote参照を解決"></a>
+## C++ solves the MIDI Event Note Reference
+
+The Core 5.4 MIDI event targetNoteId is linked to the Note in the Score and other valid IDs are refused. Check the Program Change and Channel Mode that has no reference. The Pitch Bend validity test and the same event refused to indicate the Track ID. The Channel Pitch means integrity. Differences are tested. The results are waiting.
+
+<a id="cでmidiイベント型ごとの値を検査"></a>
+## Test the value of each MIDI event type in C++.
+
+Test the total number required in the 6 events type of Core. It distinguishes the control range between Control Change and Channel Mode, and the Pitch Bend is 14 bits. 16383 and 16384 counter-examinations were added. Physical output, channel resolution, and reference notes remain meaning integrity. Differences are tested. The results are waiting.
+
+<a id="cでmidiイベントのid絶対tick明示チャンネルを検査"></a>
+## In C++, check the MIDI event ID, Absolute Tick and Explain Channel.
+
+The Core 5.4 Clip relative start is tested in the range that can be converted to a position above the Score, and negative relative start is permitted if the absolute position is non-negative. MIDI event ID is matched with the unread declaration and the explanation channel is 1 to 16. The score was accepted with 0 Tick and added a counter test rejected with 1. There will be other routing values. Differences are tested and the results are waiting.
+
+<a id="cでtrackのmidiモードとmpeゾーンを検査"></a>
+## Test the MIDI mode and MPE zone of Track in C++
+
+Core 5.4 inheritance trackMidi and mpeSettings conditions, check out channels 1 to 16, exclusive settings for modes, MPE upper/lower and members 1 to 15. MPE members added 15 and 16 counter exam. Differences are tested and the results are waiting. The MIDI testing of the event unit remains.
+
+<a id="c-score概要で論理midiバス参照を検査"></a>
+## C++ Score Summary and Logical MIDI Bus Reference Test
+
+Read the Core 5.4 inherited midi.buses and solve anybusId of Track within the same Score. BasID is in line with the main declaration. The bus declaration only changed the acceptance and refusal counter-examination added. MIDI mode, event significance verification, and physical port allocation are excluded. Differences are tested. The results are waiting. The previous ID control test CI 46242292311 confirmed passing on the Ubuntu native.
+
+<a id="c歌唱カーブの制御点検査を読みやすく整理"></a>
+## C++ singing curve control point testing is easy to read.
+
+From the vocal performance reference solution, the control point test was extracted to the function. The pitch curve passes the area of the target Note, and the expression curve does not pass the area. Diagnosis and testing conditions are ⁇ ined. Differences have been tested and the results after the change are not confirmed. In the previous CI 46242212100, the change and refusal of asset ID collision passed on Ubuntu.
+
+<a id="調変更と素材宣言の固有idを受理する対照試験"></a>
+## Modification and asset declaration inherent ID acceptance of the counter test
+
+Track and repeated rejection cases have been added to a standard example of an asset declaration and a change that only identifies the ID. Differences are tested. The results are waiting. The previous CI 46241991617 Ubuntu macOS confirmed the receipt at the maximum security end of the clip and the refusal at 1 Tick over.
+
+<a id="調変更の衝突例を正しいキー構造に修正"></a>
+## Modify the conflict case to the right key structure.
+
+The pre-examination coherent objects were incomplete, and the pre-ID coherent structural testing could fail. The candidate set the state and scripture tonic along with the core, and the track and asset declaration ID collision was also added to the test. Differences are tested. The exam after the amendment is waiting. The previous CI 46241991617 passed the over-rejection and reception on the upper limit of the clip ends on Ubuntu.
+
+<a id="c-score概要のid照合に調変更と素材宣言を追加"></a>
+## Change the C++ Score ID and add asset declaration.
+
+Like Rust Summary, the modification and Core Resources ID is matched with the main declaration. A rejection test for the candidate OSTFP to reuse the Track ID by modification was added. The processing of testing the hash and dependence of the asset is different. Differences have been tested and additional exam is waiting.
+
+<a id="cの歌詞なし候補とclip終端超過の検証状況を更新"></a>
+## C++ lyrics No candidates and Clip ends over verification status update
+
+The refusal to refer to the unproclaimed Voice without block was confirmed by the Ubuntu macOS at CI 46241791277. Clip end rejection was confirmed by Ubuntu on CI 46241924973 and macOS is running. The final counter-examination is undergoing at CI 46241991617. Update the STATUS.json and SDK compatibility tables.
+
+<a id="最大安全tickちょうどで終わるclipの対照試験"></a>
+## Maximum Safety Tick Just Ending Clip Confrontation Test
+
+Start 1 Tick early and finish matched with the maximum safe Tick, the normal example added to the existing test that refuses to exceed the end. Differences are tested. The results are waiting. In the previous CI 46241702278, macOS side has also verified the boundaries and breathing strength of the pitch control point.
+
+<a id="cで安全なtick範囲を越えるclip終端を拒否"></a>
+## C++ refuses to overcome the secure Tick range.
+
+Clip starts and the length groups match, and both individually refuse if the end goes beyond the maximum safe Tick within the range. Added a return test with a 1 vacuum clip length to the maximum Tick. Differences are tested. Additional exam is waiting. The candidate who pointed out no announced Voice without block confirmed its refusal on Ubuntu on CI 46241791277. MacOS is confirmed.
+
+<a id="ピッチ制御点の対照試験をubuntuで確認"></a>
+## Check the control point with Ubuntu.
+
+In the CI 46241702278 Ubuntu native test, the subject accepted the control point of the Start Note and rejected the control point of the End Tick and the breathing intensity outside the range. MacOS is waiting. No reference test CI 46241791277 was not completed at the time of confirmation. C++ README describes the lyrics and song references and the range of diagnosis during reading.
+
+<a id="歌詞ブロックなしのscoreでも歌唱参照を検査"></a>
+## Lyrics Without Blocks Score Also Singer Reference Check
+
+Lyrics Without a Block Score also tests Vocal Performance. No voice declaration added the case referring to the song to the return exam. Differences are tested. Additional exam is waiting. The previous CI 46241647343 passed the out-of-range rejection of breathing intensity on Ubuntu.
+
+<a id="ピッチ制御点の開始tickと終了tickを対照試験で確認"></a>
+## Check the start and end of the pitch control point in the counter test.
+
+To the rejection of the control point placed on the end of the target Note Tick, the same candidate added a normal example of moving the control point only to the beginning Tick. Compare the two ends of the half-open interval. The end Tick refusal was passed by Ubuntu on CI 46241574737 and macOS waited for the quo. The contrast and intensity tests are not confirmed. Differences are tested.
+
+<a id="cで歌唱イベントの強度を検査し先行ciを確認"></a>
+## Test the intensity of the song event in C++ and check the previous CI.
+
+The arbitrary strength of the Technique Breath Event is limited to the numbers 0 to 1. A refusal test of breathing intensity 1.5 was added and a differential test was carried out. The new exam is waiting. 46241157184 passed the original and distribution audits of both OSs. 46241230316 and 46241314997 passed the native testing of both OSs and clearly rejected the contradictions of Notes and the unknown Notes of phoneme. The IC 46241574737 of the singing curb control point was not completed at the time of confirmation.
+
+<a id="cで歌唱カーブの制御点と値を検査"></a>
+## Test the control points and values of the singing curve in C++.
+
+Check the support method, the pitch unit and expression parameters, the control point of non-lucky upgrade, the clip time range, the expression value 0 to 1. The pitch control point was limited to the target Note's half-open interval and the end point was added to the refusal test. Differences are tested. Native ICI is waiting for the result.
+
+<a id="cで同時刻の音素順序を照合"></a>
+## In C++, the phoneme order is simultaneous.
+
+Repeat the explicit order within the same Voice simultaneous group, and refuse the mix of explicit and neglected as Rust. The candidate with the same time and order phoneme with different IDs added the OSTFP to the return exam. Differences are tested and the results are waiting. Carb control points and values are tested.
+
+<a id="cで音素技法呼吸イベントの時刻を検査"></a>
+## C++ testing phoneme and breathing events.
+
+Make sure that the event starts not ahead of the 0 Tick of the score and has a positive length and does not exceed the end of the clip. Added a rejection example of the breathing event that starts from the end of the clip. Simultaneous phoneme order and curve control points and values are tested. Differences have been tested and additional exam is waiting.
+
+<a id="cで歌唱カーブ技法の対象noteを照合"></a>
+## In C++ singing carbs and techniques.
+
+The object of the Pitch Curve is a pitch note that belongs to Vocal Performance and refuses to repeat the Pitch Curve to the same Note. Expression Curve and Technique verify their belongings when the objects are clarified. Identification of each event, including Breath Event. Added the unknown Pitch Curve subject return test. Differences have been tested and additional exam is waiting. Time, control points and values are tested.
+
+<a id="cで音素イベントの歌詞unitとnote所属を検査"></a>
+## Test the lyrics Unit and Notes of phoneme events in C++
+
+Connect the phoneme event unit to the Voice lyrics document. If you do not have a list of notes, use the Voice-related alignment and the Clip-in-Note collection to match any note references in phoneme. Added the refusal test of unknown note. The phoneme’s time, value and other song events will be targeted in future. Differences are tested. Additional exam is waiting. After the revisions of the counter test, the Ubuntu native job of CI 46241157184 passed.
+
+<a id="歌詞アラインメントとvocal-performanceの明示note所属を照合"></a>
+## Lyrics Alignment and Vocal Performance Notes
+
+If the alignment that specifies Voice refer to the Note of the same Clip, check that the Note is included in the Vocal Performance's Clear Note List. Added candidates that only designated another real-life Note to the refusal exam. The incident testing used by the secret membership was not implemented. Differences are tested. I wait for confirmation.
+
+<a id="special-tracksなしのci対照試験をcli出力に合わせる"></a>
+## The CLI output matchs the CI counter test without Special Tracks.
+
+In Ubuntu CI 46241010030, the C++ build and candidate OSTFP read successfully, but the JSON comparison of the counter case failed. The CLI summarized the expectations with the actual output contract, as the Special Tracks list missed the keys when it was empty. Record the case name and observation values at the next failure. Differences are tested. The IA after the amendment is not confirmed.
+
+<a id="c-score概要に歌詞アラインメント参照検査を追加"></a>
+## C++ Score summary adds the lyrics link reference test
+
+Unity Notes and any Voice References. If you want to clarify the Voice, it will also coincide with the Unit’s lyrics document and the Note’s Track. Added the refusal test of unknown note. The silent Notes of Vocal Performance by the Alignment are not supported. Differences are tested. The results are waiting.
+
+<a id="c-score概要で歌詞phraseunitの親参照を確認"></a>
+## C++ Score Summary Lyrics Phrase Unit Parent Reference
+
+Solution references from Phrase to Lyrics documents, Units to Phrase and both declarations IDs are also registered in the common collection. The candidate who appointed an unknown parent added the OSTFP to the CI's refusal exam. The alignment is not responding. Differences are tested and the results are waiting. In the previous CI 46240807751, the Voice replication in the clip was refused on both OSs.
+
+<a id="special-tracksなしの歌唱付きscoreを受理する対照試験"></a>
+## Special Tracks Without Singing Score Accepting Controversy Exam
+
+Added the right reference candidate OSTFP that only saved Special Tracks. In contrast to the existing test that refuses the missing Note of the composition, check that if you have a normal song reference, the Special Tracks list can read an empty review. Differences are tested. Additional exam is waiting. In the previous CI 46240737614, the missing Notes rejection of a candidate with Special Tracks passed on Ubuntu and macOS.
+
+<a id="歌詞を含むscoreでspecial-tracksがなくても歌唱参照を照合"></a>
+## Not even with special tracks, including lyrics.
+
+In a lyrics block score, no matter the Special Tracks, it applies the reading test of the lyrics document, Voice and Vocal Performance. Added cases except only Special Tracks from the existing unknown Notes test. Lyrics No Block Trails, Lyrics Alignments and Events Details are subject to the future. Differences are tested. The results are waiting.
+
+<a id="同一clipで同じvoiceを使うvocal-performanceの拒否試験を追加"></a>
+## Add a Voice Performance Refusal Test using the same Voice in the same clip
+
+I assigned the same Voice to another ID’s Vocal Performance, adding a case that refuses to repeat the Voice in the clip. Differences are tested. The results are waiting. In the previous CI 46240620609, both Ubuntu and macOS rejected Voice and Track’s declaration ID collision.
+
+<a id="c-special-tracks読取でvocal-performanceの所属を検査"></a>
+## Read C++ Special Tracks to test Vocal Performance.
+
+Check that the Voice belongs to the same Track, that the Voice does not repeat within the clip, and that the Note reference is in the same clip. Vocal Performance ID is also in line with the unread declaration. The candidate added a rejection test to the OSTFP to set an unknown Note. Related output from the alignment, time of the event and parameters check, and routes without Special Tracks are not supported. Differences are tested and the results are waiting.
+
+<a id="sectionのid衝突拒否を両osで確認"></a>
+## Section ID Conflict Rejection in both OSs
+
+In CI 46240480301 the Ubuntu macOS native test confirmed that it refused the ID collision between Track and Section. Additional rejection cases of documents passed through Ubuntu on CI 46240549941, and macOS is running at the time of confirmation. The voice refusal case CI 46240620609 is not completed. Then, in addition to the C++ summary ID match, determine the scope of checking whether Voice and Notes in Vocal Performance belong to the correct Track Clip.
+
+<a id="cのspecial-tracks読取でvoiceと他の宣言とのid重複を拒否"></a>
+## C++ Special Tracks Reader refuses to repeat ID with Voice and other declarations
+
+Added the Voice that you read when solving Special Tracks to the common ID. I left the existing Voice reference and added a rejection example to CI to add the Voice with the same ID as Track. Differences are tested. The new exam is waiting. In the previous CI 46240419559, Track and Clip’s collision refusal passed on Ubuntu and macOS.
+
+<a id="cの共通宣言id照合をsectionと歌詞文書へ拡張"></a>
+## Extend the Common Declaration ID of C++ to Section and Lyrics Documents
+
+Included the Section and lyrics documents that are already read in the summary of the main declaration ID. I added the input to repeat Track and Section, and keep the existing lyrics references, to repeat the ID of Track and lyrics documents, while keeping the existing lyrics references. The lyrics document consumption applies to the reading pathway that solves major lyrics or Special Tracks. Differences are tested. The results of the exam are waiting.
+
+<a id="c-score概要の主要な宣言で種類をまたぐid重複を拒否"></a>
+## C++ Score Summary Main Declaration Refuses to Repeat Type ID
+
+Like Rust, Sound Slot Track Clip Notes are matched with the same declaration ID collection. The reference solution will continue to be identified by each type of declaration. The candidate OSTFP rejection test, which puts the same ID on Track and Clip, was added. Differences are tested. The results are waiting.
+
+<a id="c-score概要でtrackをまたぐclip-id重複を拒否"></a>
+## C++ Score Recognizes the Clip ID Repeat.
+
+We expanded the coverage range of Clip ID to the whole Score. We put the same Clip ID on different Track and added the candidate OSTFP to the return test that left the additional side note empty. Differences are tested. I passed the CI 46240352954 Ubuntu and macOS Native Test.
+
+<a id="c-score概要でclipをまたぐnote-id重複を拒否"></a>
+## C++ Score recall refuses to repeat the Note ID.
+
+The Note ID in the Score is joined and the clip refuses the same ID with SDK.INVALID_STRUCTURE. Another clip ID added the candidate OSTFP return test with the same note. Differences are tested. I passed the CI 46240211757 Ubuntu and macOS Native Exam. The previous CI 46239773895 passed all four jobs in the native and npm wheel distribution of Ubuntu macOS.
+
+<a id="cでspecial-tracksと追加のcore宣言を照合"></a>
+## Combining C++ with Special Tracks and Additional Core Declaration
+
+Compared to the Rust Summary, it added Provenance Records, Presentation Role, Frase Library, Generation Process, and Clip Choice Group with candidates. Clip Choice added the re-use ID of the candidate input to the C++ CI refusal case, and only the ID in the same structure was opposed to different read success cases. This entry is for the identification test of the summary and is not a complete scheme matching example. The two cases passed through the Ubuntu and macOS native jobs of CI 46240003804.
+
+<a id="製品非依存の配布監査をubuntumacosで確認"></a>
+## Check out the product non-dependent distribution audits with Ubuntu and macOS
+
+0c7b444's CI 46239525070 isolated npm wheel distribution jobs, native candidate jobs passed on both OSs. The SDK response table has been updated to the current audit. Another CI 46239773895, including the C++ return test of unknown metadata, is running at the time of confirmation. The full validity of the official version remains uncertain.
+
+<a id="c概要で未知データと宣言idを区別する回帰試験"></a>
+## C++ resume differentiates unknown data and declaration ID.
+
+If the same ID is placed in a known alternative name declaration, it will be rejected and if placed in unknown metadata, the candidate's OSTFP summary will be tested by CI. The SDK is subject to limited reading activities and does not determine the scheme compatibility or storage of unknown fields. In CI 46239773895, the Ubuntu-macOS Native Job passed a rejection of conflict with known declarations and an overview of candidates, including unknown fields.
+
+<a id="cのspecial-tracks-id衝突検査を相互運用ciで確認"></a>
+## Confirm C++ Special Tracks ID collision testing with interoperable CI
+
+The candidate Core's Special Tracks profile and ID of each declaration shall be matched with the target range song names, lyrics, track, note, etc. In both Ubuntu and macOS jobs in CI 46239525070, we confirmed the rejection of reading of TypeScript generating candidates and re-calculating Manifest by repeating the profile ID to the alternative name. The whole core declaration’s cover inspection is ongoing work. The IC’s npm wheel distribution jobs are running at this record point.
+
+<a id="共通編集操作の名称とabiの位置付けを明確化"></a>
+## Clarify the name of the common editing operations and the location of the ABI.
+
+The OSTF Tools draft and the SDK guide were combined in operating names, and the individual IID of scale adding and note division was listed as a pathway to compatibility with the previous draft. The common proposal transfer was the entrance to new operations, and the existing identificators and public signatures were ⁇ ined. Differential testing was carried out.
+
+<a id="sdkと適合検証を製品非依存に統一"></a>
+## SDK and conformity verification are unified with non-product dependence.
+
+Following the Studio dedicated adapter receipt procedure, which was deleted by previous changes, the distribution verifier’s product separation assessment and old product dedicated reports read gap were deleted. If you want to re-evaluate an old report, use the verifier at the time of its production. Test and sample host extensions used an example name space to maintain SDK public signature, OSTF schemes, and any host extensions in existing files. The development plan and release conditions are the standard contracts and interoperability by independent hosts. I tested the differences between two modified JavaScript texts and Git. We will continue to check the results of the current distribution audit.
+
+<a id="c-score概要にspecial-tracksの読取と参照解決を追加"></a>
+## Add reading and reference solutions for Special Tracks to the C++ Score Summary
+
+Get the vocal declaration of the lyrics in order and match the vocal document and voice response, the vocal track and the vocal declaration of the coral. To the common entry of TypeScript generating candidates, Ubuntu macOS CI 46239154777 passed uncompressed/Deflate read and unsolved coral reference refusal. Score’s entire ID collision and song event meaning testing are outside the scope of this C++ review verification.
+
+<a id="cで主旋律トラックと主要歌詞文書を解決"></a>
+## C++ to solve the main melodic track and the main lyrics document
+
+Add primaryMelodyTrackId and primaryLyricDocumentId to the candidate's score summary and match the declared ID. If you have updated the Manifest Hash, you will return SDK.UNRESOLVED_RESOURCE if there is no reference. Corrected the hashlib import deficiency of the test and recovered the CI file that was temporarily empty during editing from the immediate content. The original test of the Ubuntu macOS was passed on CI 46238810857. Special Tracks’ C++ summary is the next target.
+
+<a id="macosでもネイティブsdkの候補ostfp読取を検証"></a>
+## MacOS also checked the OSTFP readings of native SDK candidates
+
+Run the same native candidate job on both Ubuntu and macOS and succeeded in CI 46238151086. MacOS built C++ Reader in CMake using OpenSSL 3 and tested the overview of the stored Deflate candidate OSTFP and the Manifest hash refusal. In Rust, it performed the interoperation of the ordinary exam and TypeScript generating candidates. I added a macOS test record to the corresponding table of both languages.
+
+<a id="c-readerがzipとして正常なscoreのハッシュ不一致を拒否"></a>
+## The C++ Reader rejects a normal score hash failure as ZIP.
+
+I added a vacuum to the candidate score to keep JSON content and create entries updating Deflate and ZIP CRC. Manifest’s Score SHA-256 didn’t update, and it tested that Linux’s C++ Reader did not return SDK.INVALID_MANIFEST to exit the summary. The GitHub Actions 46237998121 Native test passed.
+
+<a id="linuxでcパッケージreader全体をビルド実行"></a>
+## Build and run the entire C++ Reader package on Linux.
+
+In Ubuntu’s CI 46237822887, the JSONCons 1.5.0 fixed commits, systemzlib and OpenSSL 3 used to build examples of CMake Reader and them. The candidate of TypeScript generated OSTFP and the deflate recompressed version that retained its members' byte, and the versions, song names, PPQ, track lists and clip numbers matched with the original score. Editing and full-sensitive testing are outside the scope of this proof.
+
+<a id="cの素材識別をopenssl-3でlinuxに接続"></a>
+## Connect the C++ asset ID to Linux with OpenSSL 3.
+
+In any C++ package Reader configuration, select Windows's CNG and other OpenSSL Crypto environments. Ubuntu's CI 46237621338 with a vacant, binary 16 MiB over SHA-256 and TypeScript generating candidate OSTFP's score members consistent, confirmed the wrong length and rejection of hash. The entire Linux build of the CMake package Reader, including jsoncons and zlib, is not implemented.
+
+<a id="linuxでc17とtypescript候補ostfpのzip読取を照合"></a>
+## C++17 and TypeScript candidate OSTFP ZIP readings in Linux
+
+The Ubuntu CI 46237391416 conducted the C++17 byteSequence and stored ZIP test, and passed the original byte retention test on the typeScript-generated OSTFP candidate, local and central directory, CRC abnormality, and input limit. The scope verified in Linux is a portable ZIP layer, and the Manifest verification using Windows CNG and external JSON dependence is outside of this job. I recorded the test in the response table.
+
+<a id="linuxでrustプレビューとtypescriptの候補ostfpを照合"></a>
+## Combined with the Rust Preview and TypeScript candidate OSTFP in Linux
+
+In Rust 1.85.1, 18 regular tests and 1 individual interoperational test read the OSTFP candidate for TypeScript generation were successful. Candidates have ⁇ ined ZIP, scores overview, prepared session Visit routes, package evidence. GitHub Actions' Rust Jobs 141265607202 was recorded in the corresponding table. The previous committee 9ce59b3 isolated distribution audits were also passed on Ubuntu and macOS, confirming the rejection of Score extract for review and unlisted passes.
+
+<a id="レビュー抽出後の修正と候補移行を通しで確認"></a>
+## Reviews are confirmed through amendments and candidate transfer.
+
+We extracted the transfer reservation score, revealed and modified the intended voice on the test, and created a new OSTFP that updated the SHA-256 with the score binding. In both SDKs, the re-planning became valid, the transition to the draft and candidates, the re-examination of the song reference, and the complete restoration of the modified ZIP. The original unintegrated ZIP work was also retained. The test in Windows passed both SDKs.
+
+<a id="移行診断からレビュー用scoreを取得する手順を整備"></a>
+## The process of getting a score for review from the transitional diagnosis.
+
+The developer guide added the plan-migration diagnosis location, original extract and post-edit re-examination procedures. The diagnosis when specified the unlisted path was modified to a common statement in Score and confirmed that both CLIs of Windows were unable to create output. This case was added to the isolation distribution audit.
+
+<a id="移行保留時にレビュー用score原本を抽出"></a>
+## Take the original score for review at the time of transfer reservation
+
+From 5.4.0 OSTFP, which reserved the transition with the song reference, it was possible to obtain full score by existing review extract contracts and CLI. In both SDK objective tests, the original consistency and extraction top limit were confirmed. Both Converter CLI ⁇  the same Score input ID and confirmed the rejection of the existing output in TypeScript CLI. The isolated distribution audit added both CLI's extract and above-written refusal.
+
+<a id="歌唱参照の移行診断に実フィールドのjson-pointerを追加"></a>
+## Add JSON Pointer in the real field to the transitional diagnosis of song reference
+
+In the unresolved Voice reference for Lyrics Alignment and VocalPerformance, both SDK pre-transition diagnosis indicates the target field. In Windows, the TypeScript Build and both SDK subject test passed and confirmed that both Converter CLI returned /tracks/0/clips/0/vocalPerformances/0/voiceId. This expectation was added to the isolated distribution audit.
+
+<a id="隔離converterで歌唱参照の移行拒否を検証"></a>
+## Isolate Converter to verify the refusal of the transition of the song reference
+
+5.4.0 OSTFP's unsolved Voice used both Converter's plan-migration and migratory draft to return the same asset identification, score pass diagnostic code and added the case to the distribution audit that keeps the input without creating output. The CLI verification for Windows and the IC 46236144103 for Ubuntu and macOS using a isolated SDK passed.
+
+<a id="未解決の歌唱参照を54移行前に診断"></a>
+## Unresolved song reference 5.4 diagnosed before transition
+
+Determine 5.4.0 Core and OSTFP without Special Tracks before transition with the same reference test as Validator. Unresolved references are ⁇  as vocal-references-unverified, and OSTFP keeps score pass and diagnosis. TypeScript build and target testing, all 49 Python tests have passed. We confirmed that the package conversion is reserved in both SDKs.
+
+<a id="隔離validatorの歌唱参照回帰を両osで確認"></a>
+## Isolate Validator's Song Reference Return on both OSs
+
+Added standalone and OSTFP cases for 5.4.0 and candidate 6.0.0 with an unresolved Voice and no Special Tracks. The isolated npm and wheel validators agreed on exit code, diagnostic stage and diagnostic code. The complete Ubuntu and macOS distribution audits passed in GitHub Actions run 46235513567. The SDK coverage table records the observations.

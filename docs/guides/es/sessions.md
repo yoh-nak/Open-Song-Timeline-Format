@@ -29,7 +29,7 @@ Los ejemplos de borrador utilizan las versiones que indican.
 
 Al reconectarse, un músico puede recuperar la canción y el punto de reproducción del grupo.
 
-![A y B siguen a la autoridad H y reproducen la misma secuencia de eventos.](../../images/workflows/session.svg)
+![A y B siguen a la autoridad H y reproducen la misma secuencia de eventos.](../../images/workflows/es/session.svg)
 
 *A y B siguen a la autoridad H y reproducen la misma secuencia de eventos.*
 
@@ -70,7 +70,7 @@ print(state["sessionId"], state["sessionStatus"], state["authorityParticipantId"
 
 Bajista y arreglista pueden escuchar dos ideas para el mismo compás y conservar la toma elegida.
 
-![Dos ediciones parten de S0. Al aceptar una, el proyecto pasa a S1.](../../images/workflows/coedit.svg)
+![Dos ediciones parten de S0. Al aceptar una, el proyecto pasa a S1.](../../images/workflows/es/coedit.svg)
 
 *Dos ediciones parten de S0. Al aceptar una, el proyecto pasa a S1.*
 
@@ -80,7 +80,7 @@ Bajista y arreglista pueden escuchar dos ideas para el mismo compás y conservar
 
 [Escuchar la toma inicial y la alternativa](workshop.md#song)
 
-[efficient-inventory-request.md](../../../examples/sdk/efficient-inventory-request.md) · [SDK Contract](../../../sdk/API_REFERENCE.md#sdk-contract-coverage)
+[efficient-inventory-request.md](../../read/es/examples/sdk/efficient-inventory-request.md) · [SDK Contract](../../read/es/sdk/API_REFERENCE.md#sdk-contract-coverage)
 
 <a name="cloud"></a>
 
@@ -88,7 +88,7 @@ Bajista y arreglista pueden escuchar dos ideas para el mismo compás y conservar
 
 El navegador puede mostrar primero la estructura de la canción y descargar una toma cuando se vaya a escuchar.
 
-![Se recuperan los últimos 4096 bytes de un recurso de 8 KiB y se comprueba el conjunto.](../../images/workflows/cloud.svg)
+![Se recuperan los últimos 4096 bytes de un recurso de 8 KiB y se comprueba el conjunto.](../../images/workflows/es/cloud.svg)
 
 *Se recuperan los últimos 4096 bytes de un recurso de 8 KiB y se comprueba el conjunto.*
 
@@ -98,7 +98,7 @@ El navegador puede mostrar primero la estructura de la canción y descargar una 
 
 [Recuperar el proyecto en dos partes](workshop.md#exchange)
 
-[efficient-blob-cases.json](../../../sdk/fixtures/efficient-blob-cases.json) · [efficient-inventory-request.md](../../../examples/sdk/efficient-inventory-request.md)
+[efficient-blob-cases.json](../../../sdk/fixtures/efficient-blob-cases.json) · [efficient-inventory-request.md](../../read/es/examples/sdk/efficient-inventory-request.md)
 
 <a name="adlib"></a>
 
@@ -106,7 +106,7 @@ El navegador puede mostrar primero la estructura de la canción y descargar una 
 
 El intérprete puede probar una respuesta diferente en cada vuelta y quedarse con su favorita.
 
-![Un generador propone una frase sobre G en el cuarto compás.](../../images/workflows/adlib.svg)
+![Un generador propone una frase sobre G en el cuarto compás.](../../images/workflows/es/adlib.svg)
 
 *Un generador propone una frase sobre G en el cuarto compás.*
 
@@ -145,7 +145,7 @@ print(preview)
 
 La última nota termina en el tick 15360, justo en el límite del compás. Cambia el acorde final de G a F en una copia del archivo y el generador, que solo admite G, devuelve una lista vacía.
 
-[four-bars.ostfl.json](../../../examples/sdk/four-bars.ostfl.json) · [draft-note-candidate-adoption.md](../../../examples/sdk/draft-note-candidate-adoption.md)
+[four-bars.ostfl.json](../../../examples/sdk/four-bars.ostfl.json) · [draft-note-candidate-adoption.md](../../read/es/examples/sdk/draft-note-candidate-adoption.md)
 
 <a name="arrange"></a>
 
@@ -153,7 +153,7 @@ La última nota termina en el tick 15360, justo en el límite del compás. Cambi
 
 La instrucción puede ser «dale más movimiento al final» manteniendo la melodía y la letra.
 
-![Una nota se convierte en dos dentro de la selección. El material circundante se conserva.](../../images/workflows/arrange.svg)
+![Una nota se convierte en dos dentro de la selección. El material circundante se conserva.](../../images/workflows/es/arrange.svg)
 
 *Una nota se convierte en dos dentro de la selección. El material circundante se conserva.*
 
@@ -163,7 +163,7 @@ La instrucción puede ser «dale más movimiento al final» manteniendo la melod
 
 [Comparar las dos tomas del cuarto compás](workshop.md#song)
 
-[generation_from_history.mjs](../../../examples/sdk/generation_from_history.mjs) · [draft-note-candidate-adoption.md](../../../examples/sdk/draft-note-candidate-adoption.md)
+[generation_from_history.mjs](../../../examples/sdk/generation_from_history.mjs) · [draft-note-candidate-adoption.md](../../read/es/examples/sdk/draft-note-candidate-adoption.md)
 
 <a name="compose"></a>
 
@@ -171,7 +171,7 @@ La instrucción puede ser «dale más movimiento al final» manteniendo la melod
 
 La persona puede empezar con «un piano tranquilo al amanecer». La aplicación necesita un motor de composición de canciones completas.
 
-![Una idea para piano en 6/8 a 72 BPM se convierte en secciones y melodía.](../../images/workflows/compose.svg)
+![Una idea para piano en 6/8 a 72 BPM se convierte en secciones y melodía.](../../images/workflows/es/compose.svg)
 
 *Una idea para piano en 6/8 a 72 BPM se convierte en secciones y melodía.*
 
@@ -185,6 +185,6 @@ La persona puede empezar con «un piano tranquilo al amanecer». La aplicación 
 
 ## Más información
 
-[![Índice de API](../../images/nav/api-es.svg)](../../../sdk/API_REFERENCE.md) [![Descargar](../../images/nav/download-es.svg)](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v0.5.0)
+[![Índice de API](../../images/nav/api-es.svg)](../../read/es/sdk/API_REFERENCE.md) [![Descargar](../../images/nav/download-es.svg)](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v0.5.0)
 
-[OSTF 6.0.0](../../../spec/6.0/SPECIFICATION.md) · [SDK 0.5.0](../../../sdk/SCOPE.json)
+[OSTF 6.0.0](../../read/es/spec/6.0/SPECIFICATION.md) · [SDK 0.5.0](../../../sdk/SCOPE.json)

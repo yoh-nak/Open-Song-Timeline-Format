@@ -80,7 +80,7 @@ A bassist and an arranger can audition alternatives for the same bar while keepi
 
 [Listen to the base and alternate takes](workshop.md#song)
 
-[efficient-inventory-request.md](../../../examples/sdk/efficient-inventory-request.md) · [SDK Contract](../../../sdk/API_REFERENCE.md#sdk-contract-coverage)
+[efficient-inventory-request.md](../../read/en/examples/sdk/efficient-inventory-request.md) · [SDK Contract](../../read/en/sdk/API_REFERENCE.md#sdk-contract-coverage)
 
 <a name="cloud"></a>
 
@@ -98,7 +98,7 @@ A browser can show a song outline immediately and fetch the audio for a take whe
 
 [Retrieve the selected package in two parts](workshop.md#exchange)
 
-[efficient-blob-cases.json](../../../sdk/fixtures/efficient-blob-cases.json) · [efficient-inventory-request.md](../../../examples/sdk/efficient-inventory-request.md)
+[efficient-blob-cases.json](../../../sdk/fixtures/efficient-blob-cases.json) · [efficient-inventory-request.md](../../read/en/examples/sdk/efficient-inventory-request.md)
 
 <a name="adlib"></a>
 
@@ -145,7 +145,7 @@ print(preview)
 
 The final note ends at tick 15360, exactly at the bar boundary. Change the last chord from G to F in a copy of the input and the G-only example returns an empty preview.
 
-[four-bars.ostfl.json](../../../examples/sdk/four-bars.ostfl.json) · [draft-note-candidate-adoption.md](../../../examples/sdk/draft-note-candidate-adoption.md)
+[four-bars.ostfl.json](../../../examples/sdk/four-bars.ostfl.json) · [draft-note-candidate-adoption.md](../../read/en/examples/sdk/draft-note-candidate-adoption.md)
 
 <a name="arrange"></a>
 
@@ -163,7 +163,7 @@ The brief can be as simple as “make the second half bounce” while protecting
 
 [Compare both takes of the fourth bar](workshop.md#song)
 
-[generation_from_history.mjs](../../../examples/sdk/generation_from_history.mjs) · [draft-note-candidate-adoption.md](../../../examples/sdk/draft-note-candidate-adoption.md)
+[generation_from_history.mjs](../../../examples/sdk/generation_from_history.mjs) · [draft-note-candidate-adoption.md](../../read/en/examples/sdk/draft-note-candidate-adoption.md)
 
 <a name="compose"></a>
 
@@ -185,6 +185,6 @@ A listener might supply only “a quiet piano piece at dawn”. An app with a wh
 
 ## Further reading
 
-[![API reference](../../images/nav/api-en.svg)](../../../sdk/API_REFERENCE.md) [![Download](../../images/nav/download-en.svg)](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v0.5.0)
+[![API reference](../../images/nav/api-en.svg)](../../read/en/sdk/API_REFERENCE.md) [![Download](../../images/nav/download-en.svg)](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v0.5.0)
 
-[OSTF 6.0.0](../../../spec/6.0/SPECIFICATION.md) · [SDK 0.5.0](../../../sdk/SCOPE.json)
+[OSTF 6.0.0](../../read/en/spec/6.0/SPECIFICATION.md) · [SDK 0.5.0](../../../sdk/SCOPE.json)

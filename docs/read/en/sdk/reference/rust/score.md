@@ -1,0 +1,413 @@
+# Rust · preview · Read scores, notes, timing and history
+
+[![English](../../../../../images/nav/lang-en.svg)](score.md) [![日本語](../../../../../images/nav/lang-ja.svg)](../../../../ja/sdk/reference/rust/score.md) [![Español](../../../../../images/nav/lang-es.svg)](../../../../es/sdk/reference/rust/score.md) [![简体中文](../../../../../images/nav/lang-zh.svg)](../../../../zh/sdk/reference/rust/score.md)
+
+Machine-assisted reader translation · consult the original for normative wording · [Source](../../../../../../sdk/reference/rust/score.md)
+
+
+
+Read scores, notes, timing and history
+
+[Binding index](README.md)
+
+## inspect_score_overview
+
+[JA](../../../../ja/sdk/reference/rust/score.md#inspect_score_overview) · [ES](../../../../es/sdk/reference/rust/score.md#inspect_score_overview) · [ZH](../../../../zh/sdk/reference/rust/score.md#inspect_score_overview)
+
+**When to use**　List a song's structure and track notes in Rust.
+
+**What you get**　Build a view from the title, PPQ, tempo, meter, sections, tracks and clips.
+
+**Relevant part of OSTF**　[Core](../../../../../OVERVIEW.md#core)
+
+Read a limited Score projection for display. The supplied original bytes are preserved.
+
+~~~rust
+pub fn inspect_score_overview(score: &ByteSequence) -> Result<ScoreOverview, ByteError>
+~~~
+
+**Returns** `Result<ScoreOverview, ByteError>`
+
+[Declaration](../../../../../../sdk/rust/src/score.rs#L274)
+
+## inspect_score_performance_plan_route
+
+[JA](../../../../ja/sdk/reference/rust/score.md#inspect_score_performance_plan_route) · [ES](../../../../es/sdk/reference/rust/score.md#inspect_score_performance_plan_route) · [ZH](../../../../zh/sdk/reference/rust/score.md#inspect_score_performance_plan_route)
+
+**When to use**　Find the order of bars when a song repeats or jumps.
+
+**What you get**　Map score positions to playback order using the Visits and intervals in the saved finite plan.
+
+**Relevant part of OSTF**　[Core](../../../../../OVERVIEW.md#core)
+
+Inspect one finite plan from exact standalone 5.4 or candidate 6.0 Score bytes. This checks timing, ordering and Track references without applying playback.
+
+~~~rust
+pub fn inspect_score_performance_plan_route(score: &ByteSequence, plan_id: &str) -> Result<ScorePerformancePlanRoute, ByteError>
+~~~
+
+**Returns** `Result<ScorePerformancePlanRoute, ByteError>`
+
+[Declaration](../../../../../../sdk/rust/src/score.rs#L27) · [Operation contract](../../API_REFERENCE.md#generation-exchange-11-project-artifacts)
+
+## ScoreClipOverview
+
+[JA](../../../../ja/sdk/reference/rust/score.md#scoreclipoverview) · [ES](../../../../es/sdk/reference/rust/score.md#scoreclipoverview) · [ZH](../../../../zh/sdk/reference/rust/score.md#scoreclipoverview)
+
+**When to use**　Place a clip in an arrangement view and list its notes.
+
+**What you get**　Read the clip ID, start, length and contained notes.
+
+**Relevant part of OSTF**　[Core](../../../../../OVERVIEW.md#core)
+
+~~~rust
+pub struct ScoreClipOverview
+~~~
+
+**Public members**
+
+- `id: String`
+- `name: Option<String>`
+- `enabled: bool`
+- `start_tick: u64`
+- `duration_ticks: u64`
+- `note_count: usize`
+- `notes: Vec<ScoreNoteOverview>`
+
+[Declaration](../../../../../../sdk/rust/src/score.rs#L244)
+
+## ScoreKeyChangeOverview
+
+[JA](../../../../ja/sdk/reference/rust/score.md#scorekeychangeoverview) · [ES](../../../../es/sdk/reference/rust/score.md#scorekeychangeoverview) · [ZH](../../../../zh/sdk/reference/rust/score.md#scorekeychangeoverview)
+
+**When to use**　Show mid-song key changes on a timeline.
+
+**What you get**　Follow each change position and the key effective there.
+
+**Relevant part of OSTF**　[Core](../../../../../OVERVIEW.md#core)
+
+~~~rust
+pub struct ScoreKeyChangeOverview
+~~~
+
+**Public members**
+
+- `id: String`
+- `at_tick: u64`
+- `key: ScoreKeyOverview`
+- `label: Option<String>`
+
+[Declaration](../../../../../../sdk/rust/src/score.rs#L192)
+
+## ScoreKeyOverview
+
+[JA](../../../../ja/sdk/reference/rust/score.md#scorekeyoverview) · [ES](../../../../es/sdk/reference/rust/score.md#scorekeyoverview) · [ZH](../../../../zh/sdk/reference/rust/score.md#scorekeyoverview)
+
+**When to use**　Check how firmly a song's key is specified.
+
+**What you get**　Distinguish the declared states and use any supplied tonic and mode.
+
+**Relevant part of OSTF**　[Core](../../../../../OVERVIEW.md#core)
+
+~~~rust
+pub struct ScoreKeyOverview
+~~~
+
+**Public members**
+
+- `state: ScoreKeyState`
+- `label: Option<String>`
+
+[Declaration](../../../../../../sdk/rust/src/score.rs#L186)
+
+## ScoreKeyState
+
+[JA](../../../../ja/sdk/reference/rust/score.md#scorekeystate) · [ES](../../../../es/sdk/reference/rust/score.md#scorekeystate) · [ZH](../../../../zh/sdk/reference/rust/score.md#scorekeystate)
+
+**When to use**　Check how firmly a song's key is specified.
+
+**What you get**　Distinguish the declared states and use any supplied tonic and mode.
+
+**Relevant part of OSTF**　[Core](../../../../../OVERVIEW.md#core)
+
+~~~rust
+pub enum ScoreKeyState
+~~~
+
+**Public members**
+
+- `Tonal { step: char, alter: i8, mode: String }`
+- `Atonal`
+- `Unspecified`
+
+[Declaration](../../../../../../sdk/rust/src/score.rs#L179)
+
+## ScoreMeterOverview
+
+[JA](../../../../ja/sdk/reference/rust/score.md#scoremeteroverview) · [ES](../../../../es/sdk/reference/rust/score.md#scoremeteroverview) · [ZH](../../../../zh/sdk/reference/rust/score.md#scoremeteroverview)
+
+**When to use**　Draw beat and bar guides across meter changes.
+
+**What you get**　Read the effective position and the time signature's numerator and denominator.
+
+**Relevant part of OSTF**　[Core](../../../../../OVERVIEW.md#core)
+
+~~~rust
+pub struct ScoreMeterOverview
+~~~
+
+**Public members**
+
+- `at_tick: u64`
+- `numerator: u8`
+- `denominator: u8`
+- `beat_groups: Option<Vec<u8>>`
+
+[Declaration](../../../../../../sdk/rust/src/score.rs#L220)
+
+## ScoreNoteOverview
+
+[JA](../../../../ja/sdk/reference/rust/score.md#scorenoteoverview) · [ES](../../../../es/sdk/reference/rust/score.md#scorenoteoverview) · [ZH](../../../../zh/sdk/reference/rust/score.md#scorenoteoverview)
+
+**When to use**　Draw pitched notes and drum hits on different lanes.
+
+**What you get**　Read each note's position, duration and destination as a pitch or sound slot.
+
+**Relevant part of OSTF**　[Core](../../../../../OVERVIEW.md#core)
+
+~~~rust
+pub struct ScoreNoteOverview
+~~~
+
+**Public members**
+
+- `id: String`
+- `relative_start_tick: i64`
+- `start_tick: u64`
+- `duration_ticks: u64`
+- `target: ScoreNoteTarget`
+- `velocity: Option<u8>`
+- `enabled: bool`
+
+[Declaration](../../../../../../sdk/rust/src/score.rs#L261)
+
+## ScoreNoteTarget
+
+[JA](../../../../ja/sdk/reference/rust/score.md#scorenotetarget) · [ES](../../../../es/sdk/reference/rust/score.md#scorenotetarget) · [ZH](../../../../zh/sdk/reference/rust/score.md#scorenotetarget)
+
+**When to use**　Draw pitched notes and drum hits on different lanes.
+
+**What you get**　Read each note's position, duration and destination as a pitch or sound slot.
+
+**Relevant part of OSTF**　[Core](../../../../../OVERVIEW.md#core)
+
+~~~rust
+pub enum ScoreNoteTarget
+~~~
+
+**Public members**
+
+- `Pitch(u8)`
+- `SoundSlot(String)`
+
+[Declaration](../../../../../../sdk/rust/src/score.rs#L255)
+
+## ScoreOverview
+
+[JA](../../../../ja/sdk/reference/rust/score.md#scoreoverview) · [ES](../../../../es/sdk/reference/rust/score.md#scoreoverview) · [ZH](../../../../zh/sdk/reference/rust/score.md#scoreoverview)
+
+**When to use**　List a song's structure and track notes in Rust.
+
+**What you get**　Build a view from the title, PPQ, tempo, meter, sections, tracks and clips.
+
+**Relevant part of OSTF**　[Core](../../../../../OVERVIEW.md#core)
+
+~~~rust
+pub struct ScoreOverview
+~~~
+
+**Public members**
+
+- `version: String`
+- `title: String`
+- `primary_melody_track_id: Option<String>`
+- `melody_track_ids: Option<Vec<String>>`
+- `primary_lyric_document_id: Option<String>`
+- `special_tracks: Vec<ScoreSpecialTrackOverview>`
+- `ppq: u32`
+- `tempos: Vec<ScoreTempoOverview>`
+- `meters: Vec<ScoreMeterOverview>`
+- `sections: Vec<ScoreSectionOverview>`
+- `initial_key: Option<ScoreKeyOverview>`
+- `key_changes: Vec<ScoreKeyChangeOverview>`
+- `duration_ticks: Option<u64>`
+- `bar_origin_tick: Option<u64>`
+- `tracks: Vec<ScoreTrackOverview>`
+
+**Used by** [inspect_score_overview](score.md#inspect_score_overview)
+
+[Declaration](../../../../../../sdk/rust/src/score.rs#L160)
+
+## ScorePerformancePlanRoute
+
+[JA](../../../../ja/sdk/reference/rust/score.md#scoreperformanceplanroute) · [ES](../../../../es/sdk/reference/rust/score.md#scoreperformanceplanroute) · [ZH](../../../../zh/sdk/reference/rust/score.md#scoreperformanceplanroute)
+
+**When to use**　Find the order of bars when a song repeats or jumps.
+
+**What you get**　Map score positions to playback order using the Visits and intervals in the saved finite plan.
+
+**Relevant part of OSTF**　[Core](../../../../../OVERVIEW.md#core)
+
+The timed route of an orderedFinite Score plan, without a session anchor.
+
+~~~rust
+pub struct ScorePerformancePlanRoute
+~~~
+
+**Public members**
+
+- `plan_id: String`
+- `default_realization: String`
+- `visits: Vec<OstfpPreparedVisit>`
+- `visit_segments: Vec<Vec<OstfpPreparedSegment>>`
+- `visit_parts: Vec<Vec<ScoreVisitPart>>`
+
+**Used by** [inspect_score_performance_plan_route](score.md#inspect_score_performance_plan_route)
+
+[Declaration](../../../../../../sdk/rust/src/score.rs#L8)
+
+## ScoreSectionOverview
+
+[JA](../../../../ja/sdk/reference/rust/score.md#scoresectionoverview) · [ES](../../../../es/sdk/reference/rust/score.md#scoresectionoverview) · [ZH](../../../../zh/sdk/reference/rust/score.md#scoresectionoverview)
+
+**When to use**　Display song sections such as an intro or chorus on the timeline.
+
+**What you get**　Use the section ID, name, start and length to position its label and range.
+
+**Relevant part of OSTF**　[Core](../../../../../OVERVIEW.md#core)
+
+~~~rust
+pub struct ScoreSectionOverview
+~~~
+
+**Public members**
+
+- `id: String`
+- `name: String`
+- `start_tick: u64`
+- `duration_ticks: u64`
+- `role: Option<String>`
+
+[Declaration](../../../../../../sdk/rust/src/score.rs#L228)
+
+## ScoreSpecialTrackOverview
+
+[JA](../../../../ja/sdk/reference/rust/score.md#scorespecialtrackoverview) · [ES](../../../../es/sdk/reference/rust/score.md#scorespecialtrackoverview) · [ZH](../../../../zh/sdk/reference/rust/score.md#scorespecialtrackoverview)
+
+**When to use**　Distinguish lyrics and voice tracks from ordinary note tracks.
+
+**What you get**　Identify the specialized track type and its referenced document, voice or track.
+
+**Relevant part of OSTF**　[Core](../../../../../OVERVIEW.md#core)
+
+~~~rust
+pub struct ScoreSpecialTrackOverview
+~~~
+
+**Public members**
+
+- `id: String`
+- `name: String`
+- `target: ScoreSpecialTrackTarget`
+
+[Declaration](../../../../../../sdk/rust/src/score.rs#L200)
+
+## ScoreSpecialTrackTarget
+
+[JA](../../../../ja/sdk/reference/rust/score.md#scorespecialtracktarget) · [ES](../../../../es/sdk/reference/rust/score.md#scorespecialtracktarget) · [ZH](../../../../zh/sdk/reference/rust/score.md#scorespecialtracktarget)
+
+**When to use**　Distinguish lyrics and voice tracks from ordinary note tracks.
+
+**What you get**　Identify the specialized track type and its referenced document, voice or track.
+
+**Relevant part of OSTF**　[Core](../../../../../OVERVIEW.md#core)
+
+~~~rust
+pub enum ScoreSpecialTrackTarget
+~~~
+
+**Public members**
+
+- `Lyrics { document_id: String, voice_ids: Option<Vec<String>> }`
+- `Vocal { voice_id: String, track_id: String, document_id: String }`
+- `Chorus { member_track_ids: Vec<String> }`
+
+[Declaration](../../../../../../sdk/rust/src/score.rs#L207)
+
+## ScoreTempoOverview
+
+[JA](../../../../ja/sdk/reference/rust/score.md#scoretempooverview) · [ES](../../../../es/sdk/reference/rust/score.md#scoretempooverview) · [ZH](../../../../zh/sdk/reference/rust/score.md#scoretempooverview)
+
+**When to use**　Place tempo changes on a tempo track.
+
+**What you get**　Read the starting tick and BPM effective from that position.
+
+**Relevant part of OSTF**　[Core](../../../../../OVERVIEW.md#core)
+
+~~~rust
+pub struct ScoreTempoOverview
+~~~
+
+**Public members**
+
+- `at_tick: u64`
+- `bpm: f64`
+
+[Declaration](../../../../../../sdk/rust/src/score.rs#L214)
+
+## ScoreTrackOverview
+
+[JA](../../../../ja/sdk/reference/rust/score.md#scoretrackoverview) · [ES](../../../../es/sdk/reference/rust/score.md#scoretrackoverview) · [ZH](../../../../zh/sdk/reference/rust/score.md#scoretrackoverview)
+
+**When to use**　Find the clips belonging to one part in the track list.
+
+**What you get**　Read the track ID, name and associated clips together.
+
+**Relevant part of OSTF**　[Core](../../../../../OVERVIEW.md#core)
+
+~~~rust
+pub struct ScoreTrackOverview
+~~~
+
+**Public members**
+
+- `id: String`
+- `name: String`
+- `clips: Vec<ScoreClipOverview>`
+
+[Declaration](../../../../../../sdk/rust/src/score.rs#L237)
+
+## ScoreVisitPart
+
+[JA](../../../../ja/sdk/reference/rust/score.md#scorevisitpart) · [ES](../../../../es/sdk/reference/rust/score.md#scorevisitpart) · [ZH](../../../../zh/sdk/reference/rust/score.md#scorevisitpart)
+
+**When to use**　Inspect a part that changes playing instructions on the second pass.
+
+**What you get**　Read the target track, playing method, declared role and overridden directions for that Visit.
+
+**Relevant part of OSTF**　[Core](../../../../../OVERVIEW.md#core)
+
+An authored Track realization and optional role for one finite Visit.
+
+~~~rust
+pub struct ScoreVisitPart
+~~~
+
+**Public members**
+
+- `track_id: String`
+- `realization: String`
+- `role: Option<String>`
+- `replaces_direction_ids: Option<Vec<String>>`
+
+[Declaration](../../../../../../sdk/rust/src/score.rs#L18)

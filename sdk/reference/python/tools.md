@@ -1,5 +1,7 @@
 # Python · Discover tools and propose edits
 
+[![English](../../../docs/images/nav/lang-en.svg)](../../../docs/read/en/sdk/reference/python/tools.md) [![日本語](../../../docs/images/nav/lang-ja.svg)](../../../docs/read/ja/sdk/reference/python/tools.md) [![Español](../../../docs/images/nav/lang-es.svg)](../../../docs/read/es/sdk/reference/python/tools.md) [![简体中文](../../../docs/images/nav/lang-zh.svg)](../../../docs/read/zh/sdk/reference/python/tools.md)
+
 ツールを発見し、編集を提案する。
 
 [言語別索引 / Index](README.md)

@@ -1,0 +1,39 @@
+<a id="rust-sdk-development-preview"></a>
+# Rust SDK 预览版
+
+[![English](../../../../images/nav/lang-en.svg)](../../../en/sdk/rust/README.md) [![日本語](../../../../images/nav/lang-ja.svg)](../../../ja/sdk/rust/README.md) [![Español](../../../../images/nav/lang-es.svg)](../../../es/sdk/rust/README.md) [![简体中文](../../../../images/nav/lang-zh.svg)](README.md)
+
+本阅读版含机器翻译，规范性措辞请以原文为准 · [原文](../../../../../sdk/rust/README.md)
+
+
+
+[描述的 API 参考](../reference/rust/README.md)
+
+这种无依赖的插槽提供读者和编辑所需的原始比特存储。它在呼叫者提供的比特限制范围内捕获一个私人副本,并支持有限的半开放范围副本。计算器使用与 TypeScript 和 Python SDK 相同的非负面安全集成界限和错误先例。
+
+```text
+cargo test --manifest-path sdk/rust/Cargo.toml
+```
+
+`inspect_ostfp_prefix(&bytes, max_byte_length)` 捕获原始比特并识别存储的 `mimetype` 会员和随后 `manifest.json` 地点主持人它检查领先的媒体类型,并报告错误或不受支持的头衔。
+
+`inspect_ostfp_stored_zip` 它还验证了中央目录、本地标题、CRC和单磁盘的签名或未签名的数据描述器,不压缩的ZIP32与普通ASCII文件名。使用 `inspect_ostfp_zip32` 有一个主机原始的Deflate呼叫回来阅读压缩会员。使用 `inspect_ostfp_zip` 支持的单磁盘 ZIP64 配置,包括 64 位数据描述器。呼叫回收一个固定尺寸的输出滑板,必须报告成功只有当它消耗所有输入并填补该滑板时。这些API保存了档案,并展示了有限、不可变的会员列。
+
+`verify_ostfp_manifest_members` 接受严格的 JSON 解码器和 SHA-256 呼叫回复。通过 SDK 的 `decode_ostfp_manifest_json` 和 `sha256` 对于合并的实施。解码器拒绝双重密钥,不效的 UTF-8 和跟踪数据,在 64 点捕获滑动,并接受平面非负面的全额代币,以便宣布比特长度。验证器检查 5.4 或 6.0 候选人版本对,本地声明,长度和哈希,然后返回准确的分数比特。音乐参考分辨率和完整格式验证仍然开放。 [FIPS 180-4](https://csrc.nist.gov/pubs/fips/180-4/upd1/final)
+
+用途 `inspect_ostfp_manifest_bindings` 通过 ID 或文件路径、资源类型和资源 ID 的准确图形来验证本地资产。呼叫 `declared_resource` 在返回资产比特之前,还可以查看所提到的声明,在分数、生产会议、移动 DSP、音乐表达或 5.4 代和可再生性档案中。5.4 可再生性依赖图为失踪的ID、重复边缘和周期进行检查。此查询验证一个链接资产。完整的文档序列仍然开放。
+
+对于候选人 OSTFP 2.0.0,强制阅读器检查伴侣角色独特性,家庭/版本对和强制所有权。呼叫 `verify_candidate_companion_score_pins` 要查看在候选人生产会议、表达和可携带DSP中的分数点和任何生产会议点。对于这些同行,文件的个人资料和版本必须符合《宣言》,而得分点必须宣布。 `6.0.0` 和得分相匹配。任何生產依賴性消化器對整個生產成員比特進行檢查。对于准备分布式会议,它检查得分身份、终点访问顺序和源线、累积性能点限制以及可选的参与者投票和分配得分轨道。使用 `candidate_prepared_route` 以性能顺序和Snapshot anchor指数获得验证的访问。每个访问报告源位置、性能位置和时间在评分标签中。呼叫 candidate_prepared_route_details for the same route plus all source intervals per Visit, in playback order。呼叫 `verify_candidate_package_evidence` 要检查候选人对抗宣言的证据与遗忘的证据描述。十数值是没有二进制旋转的比较。对于非零值,其正常曝光率超过签署的64位范围,匹配需要相同的数字代币。呼叫 `verify_all_resource_declarations` 要检查任何明确的宣言对其持有文件的义务。呼叫 `reproducibility_resources` 根和其过渡的嵌入 5.4 依赖在深度第一声明顺序。每个资源 ID 都会出现一次。缺失或不符合的依赖性联系失败了搜索。
+
+以便使用共享的配置,设置 `OSTF_TEST_STORED_ZIP` 到存储的候选人OSTFP路线, `OSTF_TEST_DESCRIPTOR_DIR` 由编制的目录 `sdk/cpp/tests/ostfp_score_binding_fixtures.mjs`,和 `OSTF_TEST_BASELINE_EXAMPLES` 5.4 提取的例子目录Deflate 测试使用 Node 作为其主机背景。跑步 `cargo test --manifest-path sdk/rust/Cargo.toml -- --ignored`是的Windows 控制器使用 Rust 1.85.1 和 MSVC 链接器。
+
+创建 TypeScript SDK 后,运行 `node sdk/rust/tests/candidate_interop_fixture.mjs output.ostfp` 源于库存根。设置 `OSTF_TEST_SDK_CANDIDATE` 走这条路,走无知的人。 `reads_typescript_prepared_session_and_evidence` 安静测试。保持所有创建的伴侣测试档案在候选人旁边。没有<unk>子的截图必须以同样的路径解决,如用明确的<unk>子的截图。测试验证了每个档案中的会员完整性,并检查了同事验证拒绝了钢表达审查、不符合的生产依赖和钢携带DSP个人资料版本。
+`inspect_score_overview` 阅读标题、旋律轨道和主要歌曲文档参考、PPQ、节奏和测量事件、部分、可选长度和栏目起源、轨道、剪辑名称、启用状态和间隔以及备忘录预览,带有字符或解决的音频插槽 ID、速度和启用状态,从有限 5.4 或候选人 6.0 分数。使用 `score_overview` 在已验证的包装连接上,也可以查看 Manifest Score 版本。
+概述检查文档、句子、单元、一致和声音之间的语音链接,包括在一致命名一声时的笔记和跟踪所有权。
+语音性能检查涵盖语音/跟踪所有权和明确的本地笔记列表,包括所需的本地调整笔记覆盖。
+语音曲线和事件检查包括语音所有的笔记目标和语音单位文件所有权。概述还检查了同点音频订单、事件限制、曲线点订单和地板笔记门。退款仍在此支票之外。
+此概述展示了《特殊轨道》 1.0 字母、语音和冠军声明的作者顺序。会员资格决定到语音声明,并保留会员命令。
+特殊轨道 ID 也与核心声明在概述之外进行比较。语音检查包括曲线间隔、单位和值范围。
+点击密钥检查保留了所写的音调模式和旋转,并区分了原子和未确定的密钥。
+
+用途 `inspect_score_performance_plan_route` 有一个有限的单独分数和一个明确的计划 ID 检查其最终访问时间线,而无需准备会议。结果提供了默认实现,所有项目的部分和作者跟踪部分,包括他们的选项游戏角色和替代方向 ID。阅读器检查同跟踪所有权和交叉与访问源间隔。在 OstfpVerifiedBindings 上打电话 score_performance_plan_route 以直接查询相同路线,并检查分数版本对抗 Manifest。Playback 留在此 API 之外。

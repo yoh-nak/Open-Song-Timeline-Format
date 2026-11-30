@@ -1,5 +1,7 @@
 # JavaScript API
 
+[![English](../../../docs/images/nav/lang-en.svg)](../../../docs/read/en/sdk/reference/javascript/README.md) [![日本語](../../../docs/images/nav/lang-ja.svg)](../../../docs/read/ja/sdk/reference/javascript/README.md) [![Español](../../../docs/images/nav/lang-es.svg)](../../../docs/read/es/sdk/reference/javascript/README.md) [![简体中文](../../../docs/images/nav/lang-zh.svg)](../../../docs/read/zh/sdk/reference/javascript/README.md)
+
 [全言語 / All languages](../README.md)
 
 ES modules · Node.js 22+. この一覧は実行時にインポートできる名前を掲載します。型情報は対になるTypeScriptのページで確認できます。

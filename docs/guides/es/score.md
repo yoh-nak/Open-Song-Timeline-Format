@@ -44,7 +44,7 @@ Ejecuta los ejemplos desde la raíz del repositorio. Guarda los ejemplos de Java
 
 La selección cruza la barra de compás. Devuelve las notas MIDI 60, 67 y 64 en el orden escrito. La nota 55 termina al inicio y la 72 comienza al final, por lo que ambas quedan fuera. Ejecuta los ejemplos desde la raíz del repositorio. Los tiempos se miden desde el inicio de la canción.
 
-![Tres notas verdes se superponen con el intervalo de 3600 a 4320 ticks.](../../images/workshop/lite-note-window.svg)
+![Tres notas verdes se superponen con el intervalo de 3600 a 4320 ticks.](../../images/api/es/lite-note-window.svg)
 
 ```js
 import { readFileSync } from 'node:fs';
@@ -62,7 +62,7 @@ notes = read_lite_note_window(data, 3600, 4320, 65536, 128)
 print([n.pitch for n in notes])
 ```
 
-[Lite JSON](../../../examples/sdk/note-window/phrase.ostfl.json) · [SVG / Python](../../../examples/sdk/note-window/draw.py) · [API](../../../sdk/API_REFERENCE.md#read-a-lite-note-window)
+[Lite JSON](../../../examples/sdk/note-window/phrase.ostfl.json) · [SVG / Python](../../../examples/sdk/note-window/draw.py) · [API](../../read/es/sdk/API_REFERENCE.md#read-a-lite-note-window)
 
 <a name="first-chart"></a>
 
@@ -98,7 +98,7 @@ La última fila debe ser `11520 G`. Si guardaste la partitura en otra carpeta, s
 
 Para ensayar basta con enviar el título, el compás y los cuatro acordes en un archivo Lite.
 
-![Am, F, C y G empiezan en los ticks 0, 3840, 7680 y 11520.](../../images/workflows/lite.svg)
+![Am, F, C y G empiezan en los ticks 0, 3840, 7680 y 11520.](../../images/workflows/es/lite.svg)
 
 *Am, F, C y G empiezan en los ticks 0, 3840, 7680 y 11520.*
 
@@ -137,7 +137,7 @@ Ambos lenguajes devuelven las mismas cuatro posiciones y etiquetas.
 11520  G
 ```
 
-[four-bars.ostfl.json](../../../examples/sdk/four-bars.ostfl.json) · [lite-expansion.md](../../../examples/sdk/lite-expansion.md)
+[four-bars.ostfl.json](../../../examples/sdk/four-bars.ostfl.json) · [lite-expansion.md](../../read/es/examples/sdk/lite-expansion.md)
 
 ### Integrar solo la conversión Lite
 
@@ -162,7 +162,7 @@ El SDK 0.5.0 imprime `lite 1.0.0 ['lite.expand', 'lite.collapse']`. La declaraci
 
 Cada instrumento puede acompañar la misma melodía a su manera y cambiar de acorde en el mismo instante.
 
-![Los acordes se transmiten con su posición. El intérprete elige la disposición de las voces.](../../images/workflows/harmony.svg)
+![Los acordes se transmiten con su posición. El intérprete elige la disposición de las voces.](../../images/workflows/es/harmony.svg)
 
 *Los acordes se transmiten con su posición. El intérprete elige la disposición de las voces.*
 
@@ -180,7 +180,7 @@ Cada instrumento puede acompañar la misma melodía a su manera y cambiar de aco
 
 En el ejemplo la voz entra en el segundo compás con tres vocales. El editor recibe texto, fonemas IPA y alturas.
 
-![La unidad u1 apunta a la nota n1. El inicio de la nota es relativo al clip.](../../images/workflows/handoff.svg)
+![La unidad u1 apunta a la nota n1. El inicio de la nota es relativo al clip.](../../images/workflows/es/handoff.svg)
 
 *La unidad u1 apunta a la nota n1. El inicio de la nota es relativo al clip.*
 
@@ -226,17 +226,17 @@ El tempo del ejemplo es constante. La primera fila contiene あ, el fonema AFI `
 
 ## Más información
 
-[![Índice de API](../../images/nav/api-es.svg)](../../../sdk/API_REFERENCE.md) [![Descargar](../../images/nav/download-es.svg)](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v0.5.0)
+[![Índice de API](../../images/nav/api-es.svg)](../../read/es/sdk/API_REFERENCE.md) [![Descargar](../../images/nav/download-es.svg)](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v0.5.0)
 
-[OSTF 6.0.0](../../../spec/6.0/SPECIFICATION.md) · [SDK 0.5.0](../../../sdk/SCOPE.json)
+[OSTF 6.0.0](../../read/es/spec/6.0/SPECIFICATION.md) · [SDK 0.5.0](../../../sdk/SCOPE.json)
 
 ## Leer una selección Core
 
 Selecciona el intervalo [360, 600) en una partitura Core 6.0.0 de dos pistas. La nota del Comp activo ocupa [240, 720) y se incluyen dos notas de ritmo.
 
-![Notas completas e intervalo seleccionado](../../images/workshop/core-note-window.svg)
+![Notas completas e intervalo seleccionado](../../images/api/es/core-note-window.svg)
 
-[JavaScript](../../../examples/sdk/core-note-window/read.mjs) · [Python](../../../examples/sdk/core-note-window/read.py) · [API](../../../sdk/reference/README.md)
+[JavaScript](../../../examples/sdk/core-note-window/read.mjs) · [Python](../../../examples/sdk/core-note-window/read.py) · [API](../../../sdk/reference/README.es.md)
 
 <a id="visit-note-window"></a>
 
@@ -244,9 +244,9 @@ Selecciona el intervalo [360, 600) en una partitura Core 6.0.0 de dos pistas. La
 
 Ambas notas empiezan en el tick 240 de la partitura. En la primera pasada suena la nota MIDI 67 del tick 240 al 720 y se sostiene al cruzar el tick 480. En la segunda se elige otra toma. La nota MIDI 60 empieza en el tick 960 de la interpretación y termina en el 1200.
 
-![Notas de las dos pasadas en el tiempo de interpretación](../../../sdk/reference/music/visit-notes.svg)
+![Notas de las dos pasadas en el tiempo de interpretación](../../images/api/es/visit-notes.svg)
 
-[JavaScript](../../../examples/sdk/visit-note-window/read.mjs) · [Python](../../../examples/sdk/visit-note-window/read.py) · [Core](../../../examples/sdk/visit-note-window/repeat.ostf) · [API](../../../sdk/API_REFERENCE.md#read-a-finite-visit-note-window)
+[JavaScript](../../../examples/sdk/visit-note-window/read.mjs) · [Python](../../../examples/sdk/visit-note-window/read.py) · [Core](../../../examples/sdk/visit-note-window/repeat.ostf) · [API](../../read/es/sdk/API_REFERENCE.md#read-a-finite-visit-note-window)
 
 <a id="visit-parts"></a>
 
@@ -254,11 +254,11 @@ Ambas notas empiezan en el tick 240 de la partitura. En la primera pasada suena 
 
 La primera pasada contiene una nota de melodía y dos notas rítmicas posibles. La Parte `silent` de la segunda visita silencia el ritmo. La otra toma de la melodía sigue entre los ticks 960 y 1200. El golpe más claro tiene una probabilidad de 0,5.
 
-![Silencio rítmico en la segunda pasada](../../../sdk/reference/music/visit-parts.svg)
+![Silencio rítmico en la segunda pasada](../../images/api/es/visit-parts.svg)
 
 ~~~sh
 node examples/sdk/visit-note-window/read.mjs examples/sdk/visit-note-window/rest-on-repeat.ostf
 python examples/sdk/visit-note-window/read.py examples/sdk/visit-note-window/rest-on-repeat.ostf
 ~~~
 
-[Score](../../../examples/sdk/visit-note-window/rest-on-repeat.ostf) · [API](../../../sdk/API_REFERENCE.md#read-a-finite-visit-note-window)
+[Score](../../../examples/sdk/visit-note-window/rest-on-repeat.ostf) · [API](../../read/es/sdk/API_REFERENCE.md#read-a-finite-visit-note-window)

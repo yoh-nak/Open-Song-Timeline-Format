@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 740 236" role="img" aria-labelledby="title desc" font-family="sans-serif" fill="#183346" xml:lang="ja"><title id="title">繰り返しの2回目だけ伴奏を休ませる</title><desc id="desc">1回目は旋律とリズム2音。2回目は別テイクの旋律だけ。</desc><rect width="740" height="236" rx="12" fill="#f4f8f7" /><text x="22" y="32" font-size="22" text-anchor="start">繰り返しの2回目だけ伴奏を休ませる</text>
+<text x="22" y="60" font-size="15" text-anchor="start">演奏順のtick</text>
+<text x="216.0" y="82" font-size="15" text-anchor="start">1回目</text>
+<text x="489.59999999999997" y="82" font-size="15" text-anchor="start">2回目</text>
+<text x="22" y="114" font-size="15" text-anchor="start">旋律</text>
+<text x="22" y="161" font-size="15" text-anchor="start">リズム</text>
+<rect x="465.6" y="88" width="2" height="87" fill="#7892a0" />
+<rect x="467.6" y="136" width="228.4" height="33" fill="#e2e7eb" />
+<text x="501.59999999999997" y="158" font-size="14" text-anchor="start">silentのPart：休み</text>
+<rect x="235.2" y="95" width="230.4" height="22" fill="#21766e" />
+<rect x="292.8" y="141" width="57.6" height="22" fill="#49679a" />
+<rect x="350.4" y="141" width="57.6" height="22" fill="#9fafcb" />
+<rect x="580.8" y="95" width="115.2" height="22" fill="#21766e" />
+<text x="120.0" y="193" font-size="13" text-anchor="middle">0</text>
+<text x="235.2" y="193" font-size="13" text-anchor="middle">240</text>
+<text x="350.4" y="193" font-size="13" text-anchor="middle">480</text>
+<text x="465.59999999999997" y="193" font-size="13" text-anchor="middle">720</text>
+<text x="580.8" y="193" font-size="13" text-anchor="middle">960</text>
+<text x="696.0" y="193" font-size="13" text-anchor="middle">1200</text>
+<text x="22" y="221" font-size="15" text-anchor="start">2回目はリズムが休む。薄い色の打音は確率0.5の候補。</text>
+</svg>

@@ -27,7 +27,7 @@ SDK 0.5.0のnpmアーカイブまたはwheelを導入し、このリポジトリ
 ostf-validate --audio-model --auto my-project.ostfp
 ```
 
-[Audio Model · Validator](../../../examples/sdk/ostfp-audio-model.md)
+[Audio Model · Validator](../../read/ja/examples/sdk/ostfp-audio-model.md)
 
 次のJSONはAudio Model 1.0の断片です。組み込む際は、例のIDをプロジェクト内の実在するオブジェクト、解析、素材などに結び付けてください。
 
@@ -37,7 +37,7 @@ ostf-validate --audio-model --auto my-project.ostfp
 
 録音した和音のEだけをFに直す用途です。分離の精度や変換後の音質は、素材と処理エンジンに依存します。
 
-![C4・E4・G4のうち、推定した中央の音だけを100セント上げる。](../../images/workflows/pitch.svg)
+![C4・E4・G4のうち、推定した中央の音だけを100セント上げる。](../../images/workflows/ja/pitch.svg)
 
 *C4・E4・G4のうち、推定した中央の音だけを100セント上げる。*
 
@@ -65,7 +65,7 @@ ostf-validate --audio-model --auto my-project.ostfp
 
 歌声の背後のクリックを消す場合、同じ時刻に鳴る歌まで消さないように範囲を絞ります。
 
-![中央の欠損区間だけを左右の文脈から推定した波形でつなぐ。](../../images/workflows/repair.svg)
+![中央の欠損区間だけを左右の文脈から推定した波形でつなぐ。](../../images/workflows/ja/repair.svg)
 
 *中央の欠損区間だけを左右の文脈から推定した波形でつなぐ。*
 
@@ -93,7 +93,7 @@ ostf-validate --audio-model --auto my-project.ostfp
 
 ドラムだけを練習用に小さくするなど、楽器単位の編集候補を作れます。
 
-![単一のミックスから打楽器と持続音の2つの推定波形を作る。](../../images/workflows/stems.svg)
+![単一のミックスから打楽器と持続音の2つの推定波形を作る。](../../images/workflows/ja/stems.svg)
 
 *単一のミックスから打楽器と持続音の2つの推定波形を作る。*
 
@@ -127,7 +127,7 @@ ostf-validate --audio-model --auto my-project.ostfp
 
 母音の音色を明るくしながら、立ち上がりの子音と語尾の息を保つような編集を設計できます。
 
-![/s/、有声音、ブレスの区間に対し、F0、共鳴、気息の制御を別々に適用する。](../../images/workflows/timbre.svg)
+![/s/、有声音、ブレスの区間に対し、F0、共鳴、気息の制御を別々に適用する。](../../images/workflows/ja/timbre.svg)
 
 */s/、有声音、ブレスの区間に対し、F0、共鳴、気息の制御を別々に適用する。*
 
@@ -168,7 +168,7 @@ ostf-validate --audio-model --auto my-project.ostfp
 
 フレーズの最後だけを伸ばし、最初の打音は同じ位置に残す例です。
 
-![打音の位置を固定し、末尾を24000から36000フレームへ移す。](../../images/workflows/warp.svg)
+![打音の位置を固定し、末尾を24000から36000フレームへ移す。](../../images/workflows/ja/warp.svg)
 
 *打音の位置を固定し、末尾を24000から36000フレームへ移す。*
 
@@ -208,7 +208,7 @@ ostf-validate --audio-model --auto my-project.ostfp
 
 [元の音（0.50秒）](../../../examples/sdk/anchored-sustain/source.wav) · [伸ばした音（0.75秒）](../../../examples/sdk/anchored-sustain/extended.wav) · [WAVを再生成するPython例](../../../examples/sdk/anchored_sustain.py)
 
-![同じ尺度で測った音量。立ち上がりは一致し、末尾の減衰が500 ms付近から750 ms付近へ移る。](../../images/workflows/sustain-envelope.svg)
+![同じ尺度で測った音量。立ち上がりは一致し、末尾の減衰が500 ms付近から750 ms付近へ移る。](../../images/workflows/ja/sustain-envelope.svg)
 
 この単音例では位相が一致する55周期の区間を2回挿入しました。最初の12000フレームと最後の12000フレームは元のPCMと一致します。声や和音で同じことをするには、素材に合った伸縮エンジンで処理し、ピッチとアタックを改めて確認します。
 
@@ -218,7 +218,7 @@ ostf-validate --audio-model --auto my-project.ostfp
 
 ボーカルソフトへのデータ受け渡しをさらに進めると、同じ旋律で異なる歌い方を試聴できます。
 
-![揃えた3つの母音と音符を歌唱エンジンが時間軸上の歌声に変換する。](../../images/workflows/singing.svg)
+![揃えた3つの母音と音符を歌唱エンジンが時間軸上の歌声に変換する。](../../images/workflows/ja/singing.svg)
 
 *揃えた3つの母音と音符を歌唱エンジンが時間軸上の歌声に変換する。*
 
@@ -228,7 +228,7 @@ ostf-validate --audio-model --auto my-project.ostfp
 
 [歌詞・音符付きScoreから合成した3音を聴く](workshop.md#voice)
 
-[three-vowels.ostf](../../../examples/sdk/three-vowels.ostf) · [ostfp-audio-model.md](../../../examples/sdk/ostfp-audio-model.md)
+[three-vowels.ostf](../../../examples/sdk/three-vowels.ostf) · [ostfp-audio-model.md](../../read/ja/examples/sdk/ostfp-audio-model.md)
 
 ## SDKだけで実行できる比較例
 
@@ -255,6 +255,6 @@ print(result["status"], struct.unpack("<6d", result["output"].copy_bytes()))
 
 ## 関連資料
 
-[![API 索引](../../images/nav/api-ja.svg)](../../../sdk/API_REFERENCE.md) [![ダウンロード](../../images/nav/download-ja.svg)](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v0.5.0)
+[![API 索引](../../images/nav/api-ja.svg)](../../read/ja/sdk/API_REFERENCE.md) [![ダウンロード](../../images/nav/download-ja.svg)](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v0.5.0)
 
-[OSTF 6.0.0](../../../spec/6.0/SPECIFICATION.md) · [SDK 0.5.0](../../../sdk/SCOPE.json)
+[OSTF 6.0.0](../../read/ja/spec/6.0/SPECIFICATION.md) · [SDK 0.5.0](../../../sdk/SCOPE.json)

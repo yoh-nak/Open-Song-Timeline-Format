@@ -16,7 +16,7 @@
 
 创作要求是“黎明时的一首安静钢琴曲”。Daybreak 是人工编写的固定范例，演示外部作曲引擎可以交回怎样的完整曲谱。全曲分为 A–B–A′ 三段，每段两小节，6/8 拍，四分音符每分钟 72 拍。练习可在本地重复，无需调用模型。
 
-![六小节的和弦和钢琴卷帘图。两种贝斯版本仅在第四小节 G 和弦处不同。](../../images/workshop/daybreak.svg)
+![六小节的和弦和钢琴卷帘图。两种贝斯版本仅在第四小节 G 和弦处不同。](../../images/workshop/zh/daybreak.svg)
 
 从 7.5 秒开始对比。A 版持续弹奏 G，B 版则弹 G–B–D–B，10 秒后两版重新一致。横条长度代表音符时值。图顶端的 A–B–A′ 表示曲式。
 
@@ -71,7 +71,7 @@ python examples/sdk/workshop/exchange.py
 
 只需一种功能的插件可以任选一行。前三项采用可控的 12 kHz 合成音，最后一项采用 48 kHz 的持续音。点开对应功能即可看到面向真实录音的素材引用、编辑计划和外部引擎实现图。
 
-![左侧是移调前后的频率分量，右侧是修复 480 至 520 毫秒缺口前后的波形。](../../images/workshop/components.svg)
+![左侧是移调前后的频率分量，右侧是修复 480 至 520 毫秒缺口前后的波形。](../../images/workshop/zh/components.svg)
 
 左图中青色 A 在 E4 处有明显能量，橙色 B 则在 F4 处。两边的 C4 和 G4 仍在。右图 A 中间有 40 毫秒静音，B 中已补足。图中的数据取自下面的试听 WAV。
 
@@ -94,7 +94,7 @@ python examples/sdk/workshop/components.py my-components
 
 Core 曲谱将 さ・い・う、国际音标 `/s a/ /i/ /u/` 与 C4、E4、G4 对齐。接收端按 ID 解析 `lyrics.alignments` 并加上片段起点。WAV 从全曲 2.500 秒处开始，时长 1.875 秒。
 
-![三个歌声音符的振幅包络，A 与 B 仅在开头的 /s/ 段不同。](../../images/workshop/syllables.svg)
+![三个歌声音符的振幅包络，A 与 B 仅在开头的 /s/ 段不同。](../../images/workshop/zh/syllables.svg)
 
 听两段开头 85 毫秒的摩擦音。B 中 `/s/` 的增益为 A 的 0.18 倍，随后的元音、音高和呼吸声采样完全一致。
 

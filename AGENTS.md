@@ -1,5 +1,7 @@
 # OSTF specification and SDK development
 
+[![English](docs/images/nav/lang-en.svg)](docs/read/en/repository-instructions.md) [![日本語](docs/images/nav/lang-ja.svg)](docs/read/ja/repository-instructions.md) [![Español](docs/images/nav/lang-es.svg)](docs/read/es/repository-instructions.md) [![简体中文](docs/images/nav/lang-zh.svg)](docs/read/zh/repository-instructions.md)
+
 ## Purpose and source of truth
 
 This repository starts OSTF 6 development from the exact OSTF 5.4.0 written release. The published 6.0.0 edition incorporates that baseline and its adopted changes. Use the current specification, implementation scope and release evidence for ongoing development. Keep the name **Open Song Timeline Format**. Reply to the project owner in Japanese unless requested otherwise.
@@ -65,3 +67,5 @@ Keep project rules concise. Store detailed reasoning in the applicable specifica
 Write a concrete use case and outcome for each new public API. Use figures selectively to explain musical behavior, such as note gates, tempo changes or audio samples. Keep signatures and return types in searchable text. For additions, behavioral changes, renames and removals, update affected language guides, parameter and error contracts, examples, indexes and migration notes in the same milestone. When a public declaration changes, regenerate the language guides and their illustrations using `tools/check_public_api_index.mjs TYPESCRIPT_JS PYTHON --write` (invokes `build_api_reference.py`). Check the result without `--write` and update the usage contract and applicable example.
 
 For public API changes, classify each entry by the documents or interoperability contracts it handles in the illustrated ecosystem guide. Keep multi-area conversions visible from each relevant area.
+
+Maintain the English, Japanese, Spanish and Simplified Chinese reader editions together. Keep the language selector on the same document and link API names to the same declaration in every language. Treat translations as reading aids, preserve the published specification bytes, and label machine-assisted prose. Verify the localized links, diagrams, example code and API anchors whenever the source changes.

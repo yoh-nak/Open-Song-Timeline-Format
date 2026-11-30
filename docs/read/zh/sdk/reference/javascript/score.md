@@ -1,0 +1,540 @@
+<a id="javascript--read-scores-notes-timing-and-history"></a>
+# JavaScript · 读取乐谱、音符、时间与编辑历史
+
+[![English](../../../../../images/nav/lang-en.svg)](../../../../en/sdk/reference/javascript/score.md) [![日本語](../../../../../images/nav/lang-ja.svg)](../../../../ja/sdk/reference/javascript/score.md) [![Español](../../../../../images/nav/lang-es.svg)](../../../../es/sdk/reference/javascript/score.md) [![简体中文](../../../../../images/nav/lang-zh.svg)](score.md)
+
+本阅读版含机器翻译，规范性措辞请以原文为准 · [原文](../../../../../../sdk/reference/javascript/score.md)
+
+
+
+读取乐谱、音符、时间与编辑历史
+
+[当前编程语言索引](README.md)
+
+## addCoreSubtitle
+
+[EN](../../../../en/sdk/reference/javascript/score.md#addcoresubtitle) · [JA](../../../../ja/sdk/reference/javascript/score.md#addcoresubtitle) · [ES](../../../../es/sdk/reference/javascript/score.md#addcoresubtitle)
+
+**使用场景**　为尚未设置副标题的乐谱添加副标题。
+
+**可以获得什么**　得到添加了副标题的乐谱或项目字节。
+
+**所属规范领域**　[Core](../../../../../OVERVIEW.zh.md#core)
+
+如果歌曲尚未设置副标题，就添加一个原文副标题。
+
+~~~js
+await addCoreSubtitle(source, expected, subtitle, maxByteLength)
+~~~
+
+**返回值** `Promise<ByteSequence>`
+
+[声明](../../../../../../sdk/typescript/src/core.ts#L269) · [操作约定](../../API_REFERENCE.md#core-and-ostfp-inspection)
+
+## evaluateDraftCoreTimeMap
+
+[EN](../../../../en/sdk/reference/javascript/score.md#evaluatedraftcoretimemap) · [JA](../../../../ja/sdk/reference/javascript/score.md#evaluatedraftcoretimemap) · [ES](../../../../es/sdk/reference/javascript/score.md#evaluatedraftcoretimemap)
+
+**使用场景**　将草案乐谱或项目中的位置换算到另一时间坐标。
+
+**可以获得什么**　计算保存的时间映射并取得对应坐标；按独立乐谱或项目包选择入口。
+
+**所属规范领域**　[Core](../../../../../OVERVIEW.zh.md#core)
+
+评估一个确认的单独草案,评分的非音频地图。
+
+~~~js
+evaluateDraftCoreTimeMap(source, maxByteLength, mapId, input)
+~~~
+
+**返回值** `Readonly<{ mapId: string; fromClockId: string; toClockId: string; coordinate: Readonly<{ numerator: bigint; denominator: bigint; }>; }>`
+
+[声明](../../../../../../sdk/typescript/src/native-time-map.ts#L52) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L3900)
+
+## evaluateDraftOstfpTimeMap
+
+[EN](../../../../en/sdk/reference/javascript/score.md#evaluatedraftostfptimemap) · [JA](../../../../ja/sdk/reference/javascript/score.md#evaluatedraftostfptimemap) · [ES](../../../../es/sdk/reference/javascript/score.md#evaluatedraftostfptimemap)
+
+**使用场景**　将草案乐谱或项目中的位置换算到另一时间坐标。
+
+**可以获得什么**　计算保存的时间映射并取得对应坐标；按独立乐谱或项目包选择入口。
+
+**所属规范领域**　[Core](../../../../../OVERVIEW.zh.md#core) · [OSTFP](../../../../../OVERVIEW.zh.md#project)
+
+评估包的验证生产所有权背景的地图。
+
+~~~js
+await evaluateDraftOstfpTimeMap(source, limits, mapId, input)
+~~~
+
+**返回值** `Promise<Readonly<{ mapId: string; fromClockId: string; toClockId: string; coordinate: Readonly<{ numerator: bigint; denominator: bigint; }>; }>>`
+
+[声明](../../../../../../sdk/typescript/src/native-time-map.ts#L57) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L3940)
+
+## inspectCore
+
+[EN](../../../../en/sdk/reference/javascript/score.md#inspectcore) · [JA](../../../../ja/sdk/reference/javascript/score.md#inspectcore) · [ES](../../../../es/sdk/reference/javascript/score.md#inspectcore)
+
+**使用场景**　显示独立乐谱的基本信息，同时保留原始数据。
+
+**可以获得什么**　读取受支持 Core 乐谱的曲名、版本、PPQ 和未经修改的字节序列。
+
+**所属规范领域**　[Core](../../../../../OVERVIEW.zh.md#core)
+
+检查核心甲数据并保留准确的比特。这是对有限检查的失败。
+
+~~~js
+inspectCore(source, maxByteLength)
+~~~
+
+**返回值** `CoreInspection`
+
+[声明](../../../../../../sdk/typescript/src/core.ts#L25) · [操作约定](../../API_REFERENCE.md#core-and-ostfp-inspection) · [调用示例](../../../../../../examples/sdk/preserve_core.mjs#L10)
+
+## inspectCoreMigrationSource
+
+[EN](../../../../en/sdk/reference/javascript/score.md#inspectcoremigrationsource) · [JA](../../../../ja/sdk/reference/javascript/score.md#inspectcoremigrationsource) · [ES](../../../../es/sdk/reference/javascript/score.md#inspectcoremigrationsource)
+
+**使用场景**　迁移旧版 Score 前查找阻碍项。
+
+**可以获得什么**　可查看原件、版本、素材声明及阻碍迁移的条目。
+
+**所属规范领域**　[Core](../../../../../OVERVIEW.zh.md#core)
+
+保留单独的核心字节,并检查版本、资源和支持的参考。
+
+~~~js
+await inspectCoreMigrationSource(source, maxByteLength)
+~~~
+
+**返回值** `Promise<Readonly<{ original: ByteSequence; identity: Readonly<ArtifactIdentity>; format: "OSTF"; version: string; inventoryStatus: "declared-only" | "core-metadata"; ... 4 more ...; blockers: readonly Readonly<...>[]; }>>`
+
+[声明](../../../../../../sdk/typescript/src/validation.ts#L582) · [操作约定](../../API_REFERENCE.md#candidate-midi-take-group-validation) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L474)
+
+## inspectNativeCoreCandidate
+
+[EN](../../../../en/sdk/reference/javascript/score.md#inspectnativecorecandidate) · [JA](../../../../ja/sdk/reference/javascript/score.md#inspectnativecorecandidate) · [ES](../../../../es/sdk/reference/javascript/score.md#inspectnativecorecandidate)
+
+**使用场景**　按 Core 6.0.0 指定版本读取独立乐谱。
+
+**可以获得什么**　核对版本头和支持范围，取得原始字节及基本信息。
+
+**所属规范领域**　[Core](../../../../../OVERVIEW.zh.md#core)
+
+检查候选人的核心数据和歌曲参考,保持准确的输入比特。
+
+~~~js
+inspectNativeCoreCandidate(source, maxByteLength)
+~~~
+
+**返回值** `CoreInspection<"6.0.0">`
+
+[声明](../../../../../../sdk/typescript/src/validation.ts#L163) · [操作约定](../../API_REFERENCE.md#standalone-core-migration-and-transaction-receipts) · [调用示例](../../../../../../examples/sdk/check_candidate_score_roundtrip.mjs#L57)
+
+## inspectNativeCoreDraft
+
+[EN](../../../../en/sdk/reference/javascript/score.md#inspectnativecoredraft) · [JA](../../../../ja/sdk/reference/javascript/score.md#inspectnativecoredraft) · [ES](../../../../es/sdk/reference/javascript/score.md#inspectnativecoredraft)
+
+**使用场景**　打开早期实验版 Core 文档。
+
+**可以获得什么**　通过对应草案标识的读取入口取得原件及乐谱概览。
+
+**所属规范领域**　[Core](../../../../../OVERVIEW.zh.md#core)
+
+检查草案的核心金属数据和歌曲参考,保持准确的输入比特。
+
+~~~js
+inspectNativeCoreDraft(source, maxByteLength)
+~~~
+
+**返回值** `CoreInspection<"6.0.0-draft.1">`
+
+[声明](../../../../../../sdk/typescript/src/validation.ts#L159) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L3857)
+
+## previewCoreSubtitleAddition
+
+[EN](../../../../en/sdk/reference/javascript/score.md#previewcoresubtitleaddition) · [JA](../../../../ja/sdk/reference/javascript/score.md#previewcoresubtitleaddition) · [ES](../../../../es/sdk/reference/javascript/score.md#previewcoresubtitleaddition)
+
+**使用场景**　向歌曲添加首个副标题前预览修改。
+
+**可以获得什么**　取得新增副标题的预览，并与原件标识比对。
+
+**所属规范领域**　[Core](../../../../../OVERVIEW.zh.md#core)
+
+提前插入一个缺失的字幕。
+
+~~~js
+await previewCoreSubtitleAddition(source, subtitle, maxByteLength)
+~~~
+
+**返回值** `Promise<Readonly<CoreSubtitlePresenceEditPreview>>`
+
+[声明](../../../../../../sdk/typescript/src/core.ts#L228) · [操作约定](../../API_REFERENCE.md#core-and-ostfp-inspection)
+
+## previewCoreSubtitleEdit
+
+[EN](../../../../en/sdk/reference/javascript/score.md#previewcoresubtitleedit) · [JA](../../../../ja/sdk/reference/javascript/score.md#previewcoresubtitleedit) · [ES](../../../../es/sdk/reference/javascript/score.md#previewcoresubtitleedit)
+
+**使用场景**　预览替换已有副标题的效果。
+
+**可以获得什么**　可将原文与替换后的副标题对照查看。
+
+**所属规范领域**　[Core](../../../../../OVERVIEW.zh.md#core)
+
+预览替换现有独立核心子标题。
+
+~~~js
+await previewCoreSubtitleEdit(source, subtitle, maxByteLength)
+~~~
+
+**返回值** `Promise<Readonly<CoreSubtitleEditPreview>>`
+
+[声明](../../../../../../sdk/typescript/src/core.ts#L221) · [操作约定](../../API_REFERENCE.md#core-and-ostfp-inspection)
+
+## previewCoreSubtitleRemoval
+
+[EN](../../../../en/sdk/reference/javascript/score.md#previewcoresubtitleremoval) · [JA](../../../../ja/sdk/reference/javascript/score.md#previewcoresubtitleremoval) · [ES](../../../../es/sdk/reference/javascript/score.md#previewcoresubtitleremoval)
+
+**使用场景**　预览添加或删除乐谱副标题的效果。
+
+**可以获得什么**　可对照变更前后的副标题字段。
+
+**所属规范领域**　[Core](../../../../../OVERVIEW.zh.md#core)
+
+预览删除现有标题。
+
+~~~js
+await previewCoreSubtitleRemoval(source, maxByteLength)
+~~~
+
+**返回值** `Promise<Readonly<CoreSubtitlePresenceEditPreview>>`
+
+[声明](../../../../../../sdk/typescript/src/core.ts#L236) · [操作约定](../../API_REFERENCE.md#core-and-ostfp-inspection)
+
+## previewCoreTitleEdit
+
+[EN](../../../../en/sdk/reference/javascript/score.md#previewcoretitleedit) · [JA](../../../../ja/sdk/reference/javascript/score.md#previewcoretitleedit) · [ES](../../../../es/sdk/reference/javascript/score.md#previewcoretitleedit)
+
+**使用场景**　提交曲名修改前比较其影响。
+
+**可以获得什么**　核对变更前后的标识。处理项目包时也可检查对相关文档的影响。
+
+**所属规范领域**　[Core](../../../../../OVERVIEW.zh.md#core)
+
+预测一个标题编辑会产生的准确单独核心字节。
+
+~~~js
+await previewCoreTitleEdit(source, title, maxByteLength)
+~~~
+
+**返回值** `Promise<Readonly<CoreTitleEditPreview>>`
+
+[声明](../../../../../../sdk/typescript/src/core.ts#L157) · [操作约定](../../API_REFERENCE.md#core-and-ostfp-inspection)
+
+## readCoreNoteWindow
+
+[EN](../../../../en/sdk/reference/javascript/score.md#readcorenotewindow) · [JA](../../../../ja/sdk/reference/javascript/score.md#readcorenotewindow) · [ES](../../../../es/sdk/reference/javascript/score.md#readcorenotewindow)
+
+**使用场景**　从已保存的 take 读取钢琴卷帘选区里正在发声的音符。
+
+**可以获得什么**　读取相交音符的轨道、片段、音高或打击乐槽以及原始起止 tick，包括在选区之前开始的延音。
+
+**所属规范领域**　[Core](../../../../../OVERVIEW.zh.md#core)
+
+![钢琴滚的选择范围重复的旋律和 percussion](../../../../../images/api/zh/core-note-window.svg)
+
+阴影区域选中 360～600 tick。即使音符在 360 tick 之前开始、延续到选区内，读取时仍会得到其原始起点和时长。
+
+在源时钟中,在轨道/剪辑/笔记顺序中阅读可选保存的评分。
+
+~~~js
+readCoreNoteWindow(source, startTick, endTick, maxInputBytes, maxChecks, trackId, clipId)
+~~~
+
+**返回值** `CoreWindowNote[]`
+
+[声明](../../../../../../sdk/typescript/src/validation.ts#L1585) · [操作约定](../../API_REFERENCE.md#read-a-core-note-window) · [调用示例](../../../../../../examples/sdk/core-note-window/read.mjs#L4)
+
+## readCoreVisitNoteWindow
+
+[EN](../../../../en/sdk/reference/javascript/score.md#readcorevisitnotewindow) · [JA](../../../../ja/sdk/reference/javascript/score.md#readcorevisitnotewindow) · [ES](../../../../es/sdk/reference/javascript/score.md#readcorevisitnotewindow)
+
+**使用场景**　按演奏顺序显示同一小节第二遍选中的 take 的音符。
+
+**可以获得什么**　对相交音符读取 Visit ID、原谱位置、音高或打击乐槽，以及应用各轨固定演奏、静音和截断后的演奏起止 tick。
+
+**所属规范领域**　[Core](../../../../../OVERVIEW.zh.md#core)
+
+![兩個演奏中採用的 take 和 發音區](../../../../../images/api/zh/visit-notes.svg)
+
+谱面上同一位置首次演奏 MIDI 音高 67，第二次换用另一条录次的音高 60。横轴表示播放顺序。第二次的音符在该 Visit 的末尾截断。
+
+在解决的终端计划中找到一扇半开放性能窗口的固定轨道门。
+
+~~~js
+readCoreVisitNoteWindow(source, planId, startTick, endTick, maxInputBytes, maxChecks)
+~~~
+
+**返回值** `CoreVisitNote[]`
+
+[声明](../../../../../../sdk/typescript/src/validation.ts#L1679) · [操作约定](../../API_REFERENCE.md#read-a-finite-visit-note-window) · [调用示例](../../../../../../examples/sdk/visit-note-window/read.mjs#L5)
+
+## removeCoreSubtitle
+
+[EN](../../../../en/sdk/reference/javascript/score.md#removecoresubtitle) · [JA](../../../../ja/sdk/reference/javascript/score.md#removecoresubtitle) · [ES](../../../../es/sdk/reference/javascript/score.md#removecoresubtitle)
+
+**使用场景**　删除已保存的副标题。
+
+**可以获得什么**　得到已移除副标题字段的输出。
+
+**所属规范领域**　[Core](../../../../../OVERVIEW.zh.md#core)
+
+删除现有原始语言字幕。
+
+~~~js
+await removeCoreSubtitle(source, expected, maxByteLength)
+~~~
+
+**返回值** `Promise<ByteSequence>`
+
+[声明](../../../../../../sdk/typescript/src/core.ts#L276) · [操作约定](../../API_REFERENCE.md#core-and-ostfp-inspection)
+
+## replaceCandidateCoreTitle
+
+[EN](../../../../en/sdk/reference/javascript/score.md#replacecandidatecoretitle) · [JA](../../../../ja/sdk/reference/javascript/score.md#replacecandidatecoretitle) · [ES](../../../../es/sdk/reference/javascript/score.md#replacecandidatecoretitle)
+
+**使用场景**　修改并保存乐谱里的曲名。
+
+**可以获得什么**　得到已更新曲名的受支持乐谱。OSTFP 包标题是另一个字段。
+
+**所属规范领域**　[Core](../../../../../OVERVIEW.zh.md#core)
+
+创建一个候选人核心修订,只有 /song/title 标志变更。
+
+~~~js
+await replaceCandidateCoreTitle(source, expected, title, maxByteLength)
+~~~
+
+**返回值** `Promise<ByteSequence>`
+
+[声明](../../../../../../sdk/typescript/src/core.ts#L193) · [操作约定](../../API_REFERENCE.md#extract-baseline-companions-for-migration-review)
+
+## replaceCoreSubtitle
+
+[EN](../../../../en/sdk/reference/javascript/score.md#replacecoresubtitle) · [JA](../../../../ja/sdk/reference/javascript/score.md#replacecoresubtitle) · [ES](../../../../es/sdk/reference/javascript/score.md#replacecoresubtitle)
+
+**使用场景**　修正已有副标题的文字。
+
+**可以获得什么**　得到已替换目标副标题的输出。
+
+**所属规范领域**　[Core](../../../../../OVERVIEW.zh.md#core)
+
+将现有原始语言字幕替换为独立核心。
+
+~~~js
+await replaceCoreSubtitle(source, expected, subtitle, maxByteLength)
+~~~
+
+**返回值** `Promise<ByteSequence>`
+
+[声明](../../../../../../sdk/typescript/src/core.ts#L262) · [操作约定](../../API_REFERENCE.md#core-and-ostfp-inspection)
+
+## replaceCoreTitle
+
+[EN](../../../../en/sdk/reference/javascript/score.md#replacecoretitle) · [JA](../../../../ja/sdk/reference/javascript/score.md#replacecoretitle) · [ES](../../../../es/sdk/reference/javascript/score.md#replacecoretitle)
+
+**使用场景**　修改并保存乐谱里的曲名。
+
+**可以获得什么**　得到已更新曲名的受支持乐谱。OSTFP 包标题是另一个字段。
+
+**所属规范领域**　[Core](../../../../../OVERVIEW.zh.md#core)
+
+创建一个单独的核心修订,只有 /song/title 标志变更。
+
+~~~js
+await replaceCoreTitle(source, expected, title, maxByteLength)
+~~~
+
+**返回值** `Promise<ByteSequence>`
+
+[声明](../../../../../../sdk/typescript/src/core.ts#L186) · [操作约定](../../API_REFERENCE.md#core-and-ostfp-inspection)
+
+## setCandidateCoreSubtitle
+
+[EN](../../../../en/sdk/reference/javascript/score.md#setcandidatecoresubtitle) · [JA](../../../../ja/sdk/reference/javascript/score.md#setcandidatecoresubtitle) · [ES](../../../../es/sdk/reference/javascript/score.md#setcandidatecoresubtitle)
+
+**使用场景**　为独立 6.0 乐谱或受支持的项目包设置副标题。
+
+**可以获得什么**　取得单独的编辑输出，保留原始输入。
+
+**所属规范领域**　[Core](../../../../../OVERVIEW.zh.md#core)
+
+设置单独候选人核心的字幕,或者用零删除它。
+
+~~~js
+await setCandidateCoreSubtitle(source, expected, subtitle, maxByteLength)
+~~~
+
+**返回值** `Promise<ByteSequence>`
+
+[声明](../../../../../../sdk/typescript/src/core.ts#L200) · [操作约定](../../API_REFERENCE.md#extract-baseline-companions-for-migration-review)
+
+## validateCandidateCoreTakeGroups
+
+[EN](../../../../en/sdk/reference/javascript/score.md#validatecandidatecoretakegroups) · [JA](../../../../ja/sdk/reference/javascript/score.md#validatecandidatecoretakegroups) · [ES](../../../../es/sdk/reference/javascript/score.md#validatecandidatecoretakegroups)
+
+**使用场景**　切换录音片段前核对各条 take 与保存的 comp。
+
+**可以获得什么**　按输入版本选择函数，检查 take 的引用、范围和选择，通过诊断定位问题。
+
+**所属规范领域**　[Core](../../../../../OVERVIEW.zh.md#core)
+
+在候选人核心分数中验证继承的Take Group和Clip Choice分数。
+
+~~~js
+validateCandidateCoreTakeGroups(source, maxByteLength, maxChecks)
+~~~
+
+**返回值** `Readonly<{ scope: "core-take-group-identities"; core: CoreInspection<"6.0.0">; diagnostics: readonly CoreTakeGroupDiagnostic[]; }>`
+
+[声明](../../../../../../sdk/typescript/src/validation.ts#L1366) · [操作约定](../../API_REFERENCE.md#candidate-midi-take-group-validation) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L109)
+
+## validateCoreInterchange
+
+[EN](../../../../en/sdk/reference/javascript/score.md#validatecoreinterchange) · [JA](../../../../ja/sdk/reference/javascript/score.md#validatecoreinterchange) · [ES](../../../../es/sdk/reference/javascript/score.md#validatecoreinterchange)
+
+**使用场景**　检查乐谱中记录的外部格式来源资料与目标。
+
+**可以获得什么**　检查原资料引用、摘要与目标，识别所需资源及待处理目标。
+
+**所属规范领域**　[Core](../../../../../OVERVIEW.zh.md#core)
+
+验证交换参考和未经开源 URI 的声明消化。
+
+~~~js
+validateCoreInterchange(source, maxByteLength)
+~~~
+
+**返回值** `Readonly<{ core: CoreInspection<"5.4.0">; requiredResourceIds: readonly string[]; deferredTargets: readonly string[]; }>`
+
+[声明](../../../../../../sdk/typescript/src/validation.ts#L10) · [操作约定](../../API_REFERENCE.md#interchange元資料の参照) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L923)
+
+## validateCoreResourceStructure
+
+[EN](../../../../en/sdk/reference/javascript/score.md#validatecoreresourcestructure) · [JA](../../../../ja/sdk/reference/javascript/score.md#validatecoreresourcestructure) · [ES](../../../../es/sdk/reference/javascript/score.md#validatecoreresourcestructure)
+
+**使用场景**　向用户标明独立乐谱中资源声明的问题位置。
+
+**可以获得什么**　检查目标资源条目，通过诊断位置追踪结构问题。
+
+**所属规范领域**　[Core](../../../../../OVERVIEW.zh.md#core)
+
+报告对基于核心 5.4 资源行的结构发现。
+
+~~~js
+validateCoreResourceStructure(source, maxByteLength)
+~~~
+
+**返回值** `Readonly<{ scope: "core-resource-structure"; core: CoreInspection<"5.4.0">; diagnostics: readonly Readonly<{ pointer: string; keyword: string; }>[]; }>`
+
+[声明](../../../../../../sdk/typescript/src/validation.ts#L195) · [操作约定](../../API_REFERENCE.md#core-54-資源行の構造診断) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L822)
+
+## validateCoreSongReferences
+
+[EN](../../../../en/sdk/reference/javascript/score.md#validatecoresongreferences) · [JA](../../../../ja/sdk/reference/javascript/score.md#validatecoresongreferences) · [ES](../../../../es/sdk/reference/javascript/score.md#validatecoresongreferences)
+
+**使用场景**　核对歌曲信息引用的旋律轨道或歌词文档。
+
+**可以获得什么**　查看受检的 Song 引用能否解析。
+
+**所属规范领域**　[Core](../../../../../OVERVIEW.zh.md#core)
+
+验证核心歌曲到旋律和歌曲到歌曲文档参考。
+
+~~~js
+validateCoreSongReferences(source, maxByteLength)
+~~~
+
+**返回值** `Readonly<{ scope: "core-song-references"; core: CoreInspection<"5.4.0">; }>`
+
+[声明](../../../../../../sdk/typescript/src/validation.ts#L47) · [操作约定](../../API_REFERENCE.md#manifest-and-member-inspection-scoped-validation-and-projection) · [调用示例](../../../../../../examples/sdk/inspect_ostfp.mjs#L16)
+
+## validateCoreSpecialTrackReferences
+
+[EN](../../../../en/sdk/reference/javascript/score.md#validatecorespecialtrackreferences) · [JA](../../../../ja/sdk/reference/javascript/score.md#validatecorespecialtrackreferences) · [ES](../../../../es/sdk/reference/javascript/score.md#validatecorespecialtrackreferences)
+
+**使用场景**　打开专用轨道前核对其引用。
+
+**可以获得什么**　检查引用能否解析到对应声部、文档等目标。
+
+**所属规范领域**　[Core](../../../../../OVERVIEW.zh.md#core)
+
+在基线核心中验证特殊轨道声明的本地目标。
+
+~~~js
+validateCoreSpecialTrackReferences(source, maxByteLength)
+~~~
+
+**返回值** `Readonly<{ scope: "core-special-track-references"; core: CoreInspection<"5.4.0">; }>`
+
+[声明](../../../../../../sdk/typescript/src/validation.ts#L69) · [操作约定](../../API_REFERENCE.md#manifest-and-member-inspection-scoped-validation-and-projection) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L2083)
+
+## validateCoreTakeGroups
+
+[EN](../../../../en/sdk/reference/javascript/score.md#validatecoretakegroups) · [JA](../../../../ja/sdk/reference/javascript/score.md#validatecoretakegroups) · [ES](../../../../es/sdk/reference/javascript/score.md#validatecoretakegroups)
+
+**使用场景**　切换录音片段前核对各条 take 与保存的 comp。
+
+**可以获得什么**　按输入版本选择函数，检查 take 的引用、范围和选择，通过诊断定位问题。
+
+**所属规范领域**　[Core](../../../../../OVERVIEW.zh.md#core)
+
+验证组 ID、所有者参考、本地 Comp ID 和保存选项在 OSTF 5.4 分数中。
+
+~~~js
+validateCoreTakeGroups(source, maxByteLength, maxChecks)
+~~~
+
+**返回值** `Readonly<{ scope: "core-take-group-identities"; core: CoreInspection<"5.4.0">; diagnostics: readonly CoreTakeGroupDiagnostic[]; }>`
+
+[声明](../../../../../../sdk/typescript/src/validation.ts#L1360) · [操作约定](../../API_REFERENCE.md#manifest-and-member-inspection-scoped-validation-and-projection)
+
+## validateCoreVocalReferences
+
+[EN](../../../../en/sdk/reference/javascript/score.md#validatecorevocalreferences) · [JA](../../../../ja/sdk/reference/javascript/score.md#validatecorevocalreferences) · [ES](../../../../es/sdk/reference/javascript/score.md#validatecorevocalreferences)
+
+**使用场景**　向歌声软件交付数据前，核对歌词、声部与音符。
+
+**可以获得什么**　确定受检歌唱引用是否与乐谱内相应目标一致。
+
+**所属规范领域**　[Core](../../../../../OVERVIEW.zh.md#core)
+
+认证核心语音和语音参考,独立于特殊轨道。
+
+~~~js
+validateCoreVocalReferences(source, maxByteLength)
+~~~
+
+**返回值** `Readonly<{ scope: "core-vocal-references"; core: CoreInspection<"6.0.0" | "5.4.0" | "6.0.0-draft.1">; documentIds: readonly string[]; voiceIds: readonly string[]; }>`
+
+[声明](../../../../../../sdk/typescript/src/validation.ts#L55) · [操作约定](../../API_REFERENCE.md#manifest-and-member-inspection-scoped-validation-and-projection) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L2061)
+
+## validateNativeOstfpHistory
+
+[EN](../../../../en/sdk/reference/javascript/score.md#validatenativeostfphistory) · [JA](../../../../ja/sdk/reference/javascript/score.md#validatenativeostfphistory) · [ES](../../../../es/sdk/reference/javascript/score.md#validatenativeostfphistory)
+
+**使用场景**　检查包内保存的变更历史。
+
+**可以获得什么**　核对历史条目与保存对象的对应，发现不一致。
+
+**所属规范领域**　[OSTFP](../../../../../OVERVIEW.zh.md#project)
+
+对 ZIP 成员和以前解决的活跃路径进行本地历史领域的验证。
+
+~~~js
+await validateNativeOstfpHistory(manifest, members, activePaths)
+~~~
+
+**返回值** `Promise<Readonly<{ entries: readonly Readonly<{ id: string; path: string; kind: string; formatVersion: string; sha256: string; byteLength: number; }>[]; sourceHistoryId: string | null; }>>`
+
+[声明](../../../../../../sdk/typescript/src/native-history.ts#L20) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L3991)

@@ -1,0 +1,475 @@
+<a id="開発引き継ぎ記録"></a>
+# 开发与验证记录
+
+[![English](../../../images/nav/lang-en.svg)](../../en/docs/PROGRESS-013.md) [![日本語](../../../images/nav/lang-ja.svg)](../../ja/docs/PROGRESS-013.md) [![Español](../../../images/nav/lang-es.svg)](../../es/docs/PROGRESS-013.md) [![简体中文](../../../images/nav/lang-zh.svg)](PROGRESS-013.md)
+
+本阅读版含机器翻译，规范性措辞请以原文为准 · [原文](../../../PROGRESS.md)
+
+[全部记录](PROGRESS.md) · 1201–1263
+
+<a id="2026-11-30github-資料の多言語化"></a>
+## 2026-11-30 · GitHub 文档的四种语言版本
+
+从 README 选择的语言会沿用到总览及图示、指南、规范阅读版和各 API 条目。切换语言时会打开同一标识符，四种阅读版均可进入同一声明与示例。[文档目录](../README.md) · [总览](../../../OVERVIEW.zh.md) · [API 参考](../../../../sdk/reference/README.zh.md)
+
+已增加针对示例、代码块、公开名称、链接和图示的一致性检查。含机器翻译的阅读版提供原文链接。此次更新针对仓库文档；已发行的规范与 SDK 文件保留发行时的字节。日后修改 API 时同步更新各语言条目。
+
+四种语言共 472 个阅读页面，检查覆盖 5,044 个 API 条目（每种语言 1,261 个）、58,185 个本地链接及 87 张翻译插图。另在浏览器中渲染了包括四张 OSTF 全景图在内的 91 张图，确认文字均在图像边界内。
+
+<a id="2026-11-30sdk-050-正式公開"></a>
+## 2026-11-30 SDK 0.5.0 正式发布
+
+标签 `sdk-v0.5.0` 發行委員會 `706fd8395183b200f1551cae15e13e27e636ff02`是的。Windows、Ubuntu、macOS的分布测试和Ubuntu MacOS的原始预览的总计5个工作成功。每个分布式环境的安装包中,有43个游戏顺序、24个得分位置和Lite 13个案例通过两种语言。在Windows的新推出之前,传统的重复录像5音,第二次伴奏休息的得分4音,在JavaScript和Python中确认了发布例子,并以严格设置编写了TypeScript的公开型号。 [CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46349240209) · [重建的分数和程序](../../../../examples/sdk/visit-note-window)
+
+GitHub 发布的所有 5 个文件都从公开 URL 获取,并将之前的文件与全位长度、SHA-256 相匹配。标签的日本语和英语手册、演奏图、样品谱、整体图、API综合指数和Python指数也与公开URL发布的委员会一致。接下来的歌曲软件将安排将存储的 lyrics 和 note 在 score 的指定区域中交付的要求。 [公开照记录](../../../releases/receipts/SDK-0.5.0.json) · [描述](../../../guides/zh/score.md#visit-parts)
+
+<a id="2026-11-30sdk-050-発行候補"></a>
+## 2026-11-30 SDK 0.5.0 发行候选人
+
+Core 6.0.0 的有限播放计划添加了一些例子,每个 Visit 部分可以将固定播放和无音的曲线交换为曲线。保持播放顺序搜索信号,并在TypeScript/JavaScript和Python两者中查看相同的43个案例,传统的24个案例的得分位置搜索。如果需要外部播放,并且没有指定的轨道留下,则应诊断包括在范围之外的访问。 [改變的API](../sdk/API_REFERENCE.md#read-a-finite-visit-note-window) · [共用案例](../../../../sdk/fixtures/core-visit-note-window.json)
+
+从 SDK 输出,在重复时伴奏休息,产生了旋律的另一个 take 响的图像。四种语言操作例、引入指南、分发名称更新。根据 API 声明和指标,我们确认了 42 页、1261 个项目、7902 个内部链接、10 个音乐图和 135 个手册样本页的 545 个参考点。標準和字段定義足以符合6.0.0的现有部分規則。接下来,我们将进行候选委员会的隔离分配考试。 [描绘和操作例子](../../../guides/zh/score.md#visit-parts) · [发行笔记](releases/SDK-0.5.0.md)
+
+<a id="2026-11-30sdk-040-正式公開"></a>
+## 2026-11-30 SDK 0.4.0 正式发布
+
+發行委員會 `e5d1349362e521b0b485b79b09baf6e4d7215999`标签是 `sdk-v0.4.0`是的。Windows、Ubuntu、macOS的分布测试和Ubuntu、macOS的原始验证成功。macOS 的分布测试首次在 15 分钟内推迟了 Skema 测试,并重新执行了相同委员会的相关工作。兩種語言的安裝SDK,通過了新的遊戲順序搜尋 27 個案例,既存的 score 位置搜尋 24 個案例,Lite 搜尋 13 個案例。不同语言API参考42页的1261个项目,内部链接7899个,显示音乐行为的9张图像的参见。 [CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46344595467) · [样品 score 和阅读例子](../../../../examples/sdk/visit-note-window)
+
+从公开URL获取5个文件,验证的分配与全比特,长度,SHA-256相匹配。标签上的全图、解释页、API综合索引、Python索引也未经认证获得,并与发行委员会的内容相匹配。在Windows的新推出中,发布的JavaScript和Python的例子产生了相同的5个声音,并通过严格设置编译了TypeScript的公开类型。接下来的一次,将固定播放和无声轨道混合在同一Visit内的案例添加到两种语言。 [公开文件的记录](../../../releases/receipts/SDK-0.4.0.json)
+
+<a id="2026-11-30ostf全体図と仕様分野別api索引"></a>
+## 2026-11-30 OSTF 整体图和规格分区API指数
+
+一张图串联了 Lite 简谱式和弦表、用于演奏的 Core Score、包含素材的 OSTFP，以及宿主与工具交换的编辑提案。各 API 条目标明对应文档或契约，跨领域操作同时列入两个索引。符合性以已发布定义为准。已对五种语言的全部 1,261 个条目分类，核对了 42 个 API 页面中的 7,899 个内部链接、总览图的 11 个目标，以及 134 个手册和示例页面的 540 个链接目标。已在本地渲染并查看网页版总览图，并将其纳入 SDK 0.4.0 源码包。 [全部图](../../../OVERVIEW.zh.md) · [火焰参考](../../../../sdk/reference/README.zh.md)
+
+<a id="2026-11-30sdk-040-発行候補"></a>
+## 2026-11-30 SDK 0.4.0 发行候选人
+
+前委員會 `3d424fd`是的。针对单一 Core 6.0.0 的固定有限计划,TypeScript/JavaScript `readCoreVisitNoteWindow` 和Python。 `read_core_visit_note_window`两种语言 `CoreVisitNote` 添加它。保持现有 Source Tick API。共27个案例重复,Visit不同Comp、明显无声、Section连续、差距、门切断、上限、诊断在两种语言进行验证,现有Core 24案例也通过了两种语言。[得分](../../../../examples/sdk/visit-note-window/repeat.ostf) · [合同与参数](../sdk/API_REFERENCE.md#read-a-finite-visit-note-window)
+
+图表将从SDK运行结果中绘制两个来自同一分数位置的旋律。更新目的指数、语言指数API、引入资料、日语和其他四种语言的得分手册和执行例。標準和整個字段的定義保持6.0.0,以便它足以符合已有的 Note Cut Comp 規則。C++ 和 Rust 宣言是现有预览范围。发布候选委员会的隔离分配考试和公开下载的顺序。
+
+<a id="2026-11-30sdk-030のapiを音楽制作の目的から選ぶ"></a>
+## 2026-11-30 SDK 0.3.0 的 API 可用于音乐制作。
+
+5 语言指数中添加了“想做的事情 → 首先打电话的API”。每個公開項目的開始記錄用途和獲得的結果,論點、回歸值、型成員將在可搜尋的文本中發表。在 C++ 代码区间,从打开 score 的函数到显示代码序列的区域。[目的不API参考](../../../../sdk/reference/README.zh.md)
+
+分割前的笔记、速度、速度和秒、代码区、表情卡布、直行DSP的输入和输出图,Core·Lite的范围选图也被列入相关操作中。在笔记分割中,在同一字符中有20tick的停留点,在DSP中,Python SDK 输出显示左频道的前例 +1 是 2 框后 −2。速度图是使用C++时钟验证例的计算例。所有8张图片都以地图为图。[编写图的输入和计算](../../../../tools/api_reference_music.py)
+
+与公开宣言的重生比较,五种语言的42页、1256条的用途和结果、图和相互参考的链接点确认。SDK 主体的更改、分配物重建、公开标签的更新没有进行。在下一个API添加时,还会写出用途和结果,并在有限Visit 中重新访问相同栏时描述播放顺序和存储位置的图表,并与相应的实施例一起安排。
+
+<a id="2026-11-30sdk-030-正式公開と図解リファレンスの検証"></a>
+## 2026-11-30 SDK 0.3.0 正式发布和图形参考验证
+
+发行委员会 `34e9873cfacbd09ce21e701a5977a63fda7b70a5`标签 `sdk-v0.3.0`是的。TypeScript 381 宣言、JavaScript 272 运行时出口、Python 477 公开名称、C++ 预览89 宣言(包括超载)、Rust 预览37 公开项目。42页的链接5994个和参考SVG1142点被检查。与宣言进行再生比较,在三个环境分布CI进行。C++ 类型相同的字符的函数也分配了另一个图像和节点。 [语言与参考](../../../../sdk/reference/README.zh.md)
+
+Windows、Ubuntu、macOS的分布和Ubuntu、macOS的原始验证总计5个工作成功。Windows 也推出了新的 npm 轮子,并发布了 TypeScript、JavaScript、Python 的入门例,Core 的 24 个案例和 13 个案例的 Lite 在两种实施中确认。区域图的重生结果与委托相同。C++17 和 Rust 1.85.1 的输入例子也被编译和运行。GitHub 发布的所有 5 个文件都从公开 URL 获取,并与分发前长度、SHA-256 和全位相匹配。 [验证记录](../../../releases/receipts/SDK-0.3.0.json) · [CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46335619232)
+
+下一步将在同一区间有有限次重复 Visit、每个 Visit 各有 Comp 的 Score 中确定播放顺序与 Source Tick 的对应关系。规范版本为 6.0.0。高级音频处理和外部引擎集成继续列入 SDK 覆盖计划。
+
+<a id="2026-11-30sdk-030-発行候補と全公開apiの図解"></a>
+## 2026-11-30 SDK 0.3.0 发行候选人和全公开API图
+
+单一核心区域搜索以两种语言进行,并在共24个案例中确认边界、斯科普、采纳Comp、 percussion、虚假值等。五种语言的API指数,如宣言、使用例、I/O图。候选人委員會進行分配檢查,並在發行後與公開物相結合。 [描绘参考](../../../../sdk/reference/README.zh.md) · [使用例子](../../../../examples/sdk/core-note-window)
+
+<a id="2026-11-30sdk-020-正式公開と規格楽曲ライブラリ"></a>
+## 2026-11-30 SDK 0.2.0 正式发布和标准音乐图书馆
+
+发行委员会 `0b35ca83e6264ce060f213eda53320a97cf42434`标签 `sdk-v0.2.0`是的。在Windows、Ubuntu、macOS中,检查了两种语言的分布包和方案,并成功了所有CI五个工作,包括Ubuntu、macOS的原始预览。Lite区间搜索以各语言检查共13个输入案例和能力列表。在Windows上发布的针对npm 轮子新引入,阅读例子的 pitch 列 `[60, 67, 64]` 并确认重建图的工作一致性。该标准文本继承了6.0.0。
+
+源 ZIP 包含标准指南、图解、 5.4 的原例 13 分、 6.0 的得分项目、Daybreak 的听音源。5.4 的 13 点与旧官方记录的 Git blob 相匹配。从公开URL获取了所有5个文件,并确认了与已验证的文件的比特兼容、长度、SHA-256。接下来,创建多个Core的轨道和有效Take的区域搜索合同和共同输入。 [公开版](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v0.2.0) · [CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46331487998) · [公开文件的记录](../../../releases/receipts/SDK-0.2.0.json)
+
+<a id="2026-11-30正式規格デモ曲をリポジトリの入口に配置"></a>
+## 2026-11-30 将正式的标准和示威歌曲放置在仓库门口
+
+从四种语言的顶部6.0.0本文、正式标准ZIP、乐曲列表、听音源直接进来。5.4 相同 `docs/SPECIFICATION.md` 此分類上一篇: 經文與傳承資料旧官方报纸 `examples/` 固定分配 ZIP 连接,13 个文件 `examples/5.4/` 原来是被记录的。“A path into the chorus”在SDK的过渡路径中转换为6.0.0,并将Manifest 2.0.0项目包含与单个Score相同的Score。 `examples/6.0/` 收集了。在《Daybreak》中,可以用两个WAV来比较原文和部分编辑的差异。標準和SDK的功能沒有變更。 [標準指南](SPECIFICATION.md) · [示威歌曲](../examples/README.md)
+
+在Windows上,SHA-256的旧版本13点与比特长、6.0曲单曲和内包Score的完整一致性。阅读了 6.0 的 2 曲 4 文件在 TypeScript 和 Python 的 Validator 两者,并检查了从 89 页到 439 个本地参考点。接下来,检查该配置的委托分配。
+
+<a id="2026-11-30公開済み規格の出典リンクを配布検査で扱う"></a>
+## 2026-11-30 以分配测试处理已公布的标准的源链接
+
+SDK 0.2.0 候选分发包在三个环境的检查中，将 6.0.0 规范正文引用的正式发布网址误当作 ZIP 内的文件，导致检查失败。现已识别该版本的官方网址，同时继续检查本地依赖和目录、模式的哈希。失败的分发包不用于发布。规范正文、SDK、手册链接目标及插图均未更改。
+
+<a id="2026-11-30区間検索の能力宣言"></a>
+## 2026-11-30 区域搜索能力宣言
+
+区域搜索 Implementation Profile `lite-note-window` 以便我能照亮。在两种语言的能力清单中,Lite的要求需要限制确认 `unknown`对Core的要求 `unsupported`是的。这个区别也包括在分配考试中。上面的操作符合图表不需要更改,以便显示相同的搜索结果。0.2.0 的分布使用包含能力声明的委托。
+
+<a id="2026-11-30sdk-020-配布候補"></a>
+## 2026-11-30 SDK 0.2.0 分布候选人
+
+0.1.0 版本的分布和最新指南修正 `fd938ea` 在起点上,单一Lite旋律的区域搜索在两种语言中实施。继承所有歌曲的现有次数、单位、事件上限,并在空范围内检查输入。规格原件是固定的 5.4 `docs/OSTF_LITE.md` 第5-7、6.0.0本文的D6-102。没有规则和计划的变化。
+
+在Windows上,我们确认了TypeScript的构建,并在两种语言中检查了13个案例(边界、同时声音、输入保持、拒绝等)。从实际数据绘制的钢琴滚和播放代码,四种语言操作例子,两SDK的参考,引入图表的包名称更新。创建了所有API指数,并检查了本地手册样本87页的参考。接下来,候选人委员会将进行3个环境隔离分布验证,并在GitHub发布中重新获取成功分布。 [使用例子](../../../guides/zh/score.md#note-window) · [发行笔记](releases/SDK-0.2.0.md)
+
+<a id="2026-11-30sdkのインストールとコード譜の実習"></a>
+## 2026-11-30 SDK 安装和编码序列的实习
+
+更新了四种语言的安装指南。分布包的选择和版本确认显示在图中,4bar代码和阅读脚本转移到任何练习处理音乐数据。AI开发指南也可以参见此练习。 [安装指南](../../../guides/zh/start.md) · [练习代码记录](../../../guides/zh/score.md#first-chart)
+
+在Windows的新Node.js项目和Python虚拟环境中,无需放置分数或样品脚本,并下载SDK。 `0.1.0` 我确认要显示。查看指南页面的内部链接和安卡,并更新了5点的SVG。
+
+<a id="2026-11-30配布版sdkの導入とai開発の図解実習"></a>
+## 2026-11-30 分布式 SDK 引入和 AI 开发的图形实践
+
+在四种语言中,从GitHub Releases的文件选择到Lite代码列表的显示,以及在Codex和Claude Code中创建相同分数的重定向工具的练习。SDK的引入成功例子中,执行出力摘要,AI开发中发布了步骤图、请求文、参考差分、合并条件。旧AI指南的“分配准备”已发布,转换为 0.1.0 的路线。其余目的15个项目从输入、处理和确认方法向现有使用图和实施图前进。 [安裝、目的別指標](../../../guides/zh/start.md) · [AI 發展](../../../guides/zh/build.md) · [阅读的源泉](../../../../examples/sdk/first-chart)
+
+在验证中,正式发布的npm轮SHA-256与手动记录相匹配。在新文件夹中,Node.js 24.19.0/npm 11.17.0 和 Python 3.12.14 的虚拟环境分别推出离线,SDK 版本为 0.1.0。原稿的四行、副本的最后G变成Dm的差异、虚假输入中的失败、输入字符的保持,两种语言的阅读记录例和参考差异确认。加入终端的力量是最后的线 `[11520,15360) G`是的。图书馆的分布内容没有变化。
+
+4 语言 28 页的 1278 个本地链接(338 个节点链接)以及每个语言 15 个项目的使用图和实施图的连接。还通过了分发手册的现有链接检查。Codex的启动方式是当地CLI帮助和官方文件,Claude Code的启动方式符合官方文件。两种产品对话会议或生产代码的质量没有被测量。如果未来的实机操作屏幕发布,则将客户端版、目标语言、确认的作例一起记录。
+
+<a id="2026-11-30図譜面音で追える6小節の制作実習"></a>
+## 2026-11-30 图、分数、音频跟踪的6bar制作实习
+
+四种语言的阅读和目的分开手册中添加听力练习。6/8 的歌曲“Daybreak”可以追踪由Lite共享代码、转移到Core 6.0.0、编辑特定的栏目和存储到OSTFP。JavaScript 代码显示和 Python 创建和下载在 SDK 0.1.0 分布版中进行。在另一个固定例子中,Distributed Session 0.7 的重复事件将被接受为一个事件,并确认Daybreak 的 2 分割逆序与原始 7116 位和 SHA-256 相匹配。 [练习](../../../guides/zh/workshop.md) · [输入和处理代码](../../../../examples/sdk/workshop)
+
+由人工音转移、分离、缺陷修复,并将音节传递到歌声软件,以改变字符、倍音、共鳴、子音和呼吸的每个设置。新WAV 10点,原始Score和编辑后OSTFP,从真实数据中绘制的图3点的重生在比特单位一致。伴奏的 2 take 与指定范围之外的 PCM 相匹配,歌曲的差异仅为第 4 条基笔记。40 ms 的缺点与从周边要求的 40 框周期中的原音相匹配,歌声2 take 与初始 1020 框之后相匹配。
+
+在 Validator 中分发两种语言版本,查看原文、编辑、lyrics 和Score 和编辑后包。Lite 1.0/Core 6.0 计划,4 语言 20 页的本地参见962 个(节约链接230 个)和分发手册的现有链接测试也通过了。接下来,当添加使用真实演奏或歌唱产品的例子时,它将符合授权的资产、发动机版本、原音和处理结果。人工智能编辑、实用乐器的分离质量、自然歌曲、实用网络的同步准确度,不受本教材的测量。
+
+<a id="2026-11-30制作例と単機能の組み込み手順を図で対応付けた"></a>
+## 2026-11-30 制作例子和单功能集成程序以图为回应
+
+从 README 到 3 人一起创建相同的 4 bar 的例子和每个章节的实施程序。15个生产例子输入、处理、输出或分裂图添加。日本语、英语、西班牙语、简短字母中国语各包合了SVG,并在歌声的五个控制点上显示了单独听取的点。[SDK的部分引入和歌声传递](../../../guides/zh/score.md) · [自动 improvisation 的实例](../../../guides/zh/sessions.md#adlib) · [时间延长的听力](../../../guides/zh/audio.md#warp)
+
+分布式版本SDK 0.1.0的Lite转换能力声明,4bar的和谐,语音3音的发音和Pitch开始时间(2500/3125/3750ms),会议授权者,DSP的输出。在 G 的酒吧中,五个声音在边界内收集,转换为 F 时,作为对象之外的空候选人返回。Validator 和 Lite Core 音频模型的架构测试也成功了。在四种语言的16页上,我们确认了666个本地参考和90个节点链接,并绘制了60个实施图。
+
+48 kHz、440 Hz 的合成单音WAV 播放,并将全位合成。框架数量为24000和36000,直方向零交叉量为220次和330次。第一和最后的12000个框架都一致了。图表是由每个文件的5msRMS创建的。[WAV的生成例子](../../../../examples/sdk/anchored_sustain.py)
+
+听力结果是具有已知周期的单音例,表演和歌曲的质量未被测量。如果下次添加实体发动机的例子,则将其记录为对象资产、发动机版本、变区和比较音源。
+
+<a id="2026-11-304言語の目的別マニュアルと単機能の実装例"></a>
+## 2026-11-30 四种语言的单用手册和单功能的实施例子
+
+在 GitHub 的 README 和 3 本手册中,您可以选择英语、日本语、西班牙语和简短字母中文。从各个章节转换语言,转向相同主题。在15张图中,Lite谱、chord progression、歌声传递、 collaboration、分散会议、云DAW、AI生成、单功能音频工具。[歌曲和歌声](../../../guides/zh/score.md) · [合作与AI](../../../guides/zh/sessions.md) · [音频编辑](../../../guides/zh/audio.md)
+
+在分布式版本SDK 0.1.0中,Lite的4和音分布在两种语言中,并与Lyrics和Note的响应、会议授权者和Gene Daley的输出发布例相结合。在 Validator 两种语言中测试了Score 和 会议。新型Lite和Core的样品以及音频模型的JSON5个零件都与各个图表相结合。在链接测试中,我们确认了74个文件中的283个参考点,图形和导航描绘并确认了SVG。[小 4 巴](../../../../examples/sdk/four-bars.ostfl.json) · [3 母音的分数](../../../../examples/sdk/three-vowels.ostf)
+
+接下来,当合并真正的发动机时,对于这个设计例子,将记录I/O、对象区外的保持和听力结果与发动机版本。这次验证范围包括文档和SDK样本,歌声的自然性、流程分离的准确性以及网络过渡的同步时间未测量。
+
+<a id="2026-11-30ostf-600-と汎用sdk-010を正式発行"></a>
+## 2026-11-30 OSTF 6.0.0 和多功能 SDK 0.1.0 正式发布
+
+標準和SDK的獨立標籤 `ostf-v6.0.0`、`sdk-v0.1.0` 两者都被检查了。 `d64393976ac76e5874f2ac4789f5e077de8994b3` 连接到它。上次验证的npm,wheel,源ZIP继续分发。標準ZIP與同一監査記錄的目錄和所有52檔案相結合,包裝、重新部署並檢查。
+
+GitHub 发布的公开 URL 获取了所有 5 个文件,并未经认证,并将所有字节、长度和 SHA-256 相匹配。每个文件的识别信息 `STATUS.json` 是的 `publication.githubRelease` 保留了。SDK 代码没有更改或重建。以下开发目标包括C++、Rust的预视扩展、添加DSP、先进的音频编辑和外部发动机合作。npm 和 PyPI 的登记是另一个项目。 [GitHub 发布](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/ostf-v6.0.0)
+
+<a id="2026-11-30ostf-60とsdk-010の発行準備完了"></a>
+## 2026-11-30 OSTF 6.0 和 SDK 0.1.0 的发布准备
+
+发行対象委員會 `d64393976ac76e5874f2ac4789f5e077de8994b3` 因此,Windows Server 2022、Ubuntu 24.04、macOS 15的npm和wheel分离引入,SDK的能力声明、CLI、兼容性测试和分配文件的合并成功。C++ 和 Rust 的预览也被测试在 Ubuntu 和 MacOS 上。 [3 环境分布考试和 2 环境原生考试](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46314573220)
+
+由同一委托组成的源 ZIP 两个单元一致。在 Windows 上部署的 291 个文件的 CRC 和目录中的 290 个黑客,并恢复了固定 5.4 的 89 个文件。手册和样品从61到226个参考点确认。當地npm、wheel、源ZIP的名稱及長度 SHA-256[验证记录](../../../../STATUS.json)是的 `releasePreparation` 是的。
+
+正式发行等待所有者的指示。额外的 DSP 处理、C++ 和 Rust 操作扩展以及实产品之间的 OSTF Tools 相互操作将作为未来的开发。
+
+<a id="発行準備対象のsdk-010と公開api索引"></a>
+## 发布准备的SDK 0.1.0和公开API指数
+
+SDK 的分布版为 0.1.0 并提供适当的引入例和变更历史。[公开API指数](../sdk/PUBLIC_API_INDEX.md)它将TypeScript的 376 个公开声明、SQLite 的 1 个附件和 Python 的 473 个公开名称连接到每个定义。分布测试将指数与来源相匹配。即使在生成文档中忽略了外部的Production pin,也将有效背景的Production pin与内部的真实文档相匹配。
+
+RC5的[3 隔离环境分布、原生测试](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46313275334)它成功了。在Windows的0.1.0中,76个TypeScript测试,66个Python测试,18个图表和CLI测试,61个文档到226个参考点的链接成功。新的公开名称和声明也一致。Validator 更改后[RC5分布考试](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46313873041)也成功了。0.1.0 的准确分配文件和清洁环境中的实验记录在下列工作中。
+
+<a id="validatorで入れ子の生成スナップショットと再現性グラフを検査"></a>
+## 用 Validator 测试输入器的生成扫描和重复性图表
+
+添加了OSTFP阅读和生成背景测试,并将版本指定为两种语言。在独立的顶部打开内部OSTFP,与父母的音乐状态进行比较。兩個 Validator 會自動識別新格式,並檢查重複性 1.1.0 的主張、觀察、資源和處理的參考。[火焰与回归](../sdk/API_REFERENCE.md#inspect-the-active-generation-snapshot)
+
+在Windows上,包括TypeScript的构建和18个图表在内的SDK的兼容性测试成功。正常的ZIP的终点值为0。在内部存储另一个分数并更新了所有成员的数字,并指出不存在的声明的观察,两者CLI和终点值1返回相同的文件JSON Pointer。重新启动ZIP工作。接下来,将发行的文件与指定SDK分配物的隔离安装相匹配。
+
+<a id="分散生成再現性の全構造を持つ60文書"></a>
+## 包含分散、生成和再生性全结构的6.0文件
+
+D6-103 采用了三种附件文件的版本。原典 5.4 计划的差异仅限于允许的地方,并接受轻量级准备的会议和证据文件。兩個SDK的通用下載添加了版本結合、授權者與活性ID、資源結合檢查。[独立制作例子](../../../../examples/sdk/full_companions.py)
+
+在Windows上,TypeScript的构建和76试验,Python的66试验,所有18个图表的编译,59个文件和158个参考图表,两个SDK的公开配置和兼容测试,19系列和89原始图表的图表,旧目录版本6的重新阅读成功。新 ZIP 已确认共享的 snapshots 资源、会议事件、Score 保持、授权者、对象 ID 和 PIN 的不一致性。SDK是RC5。接下来,候选人Validator处理新角色组合的路径和分离安装的分布验证。
+
+<a id="未知の補足文書と必須指定の保持"></a>
+## 未知的补充文件和必备指定
+
+经销目录版6的Manifest和SDK RC4的通用下载,使第三方补充和甲数据文件可处理。在 Windows 中,SDK 将随机和必备文件的二进制提取出来,并保留了 ZIP 原始和必备指定。與已知的Lite本文不一致,預訂的系列放入另一個角色,拒絕編輯曲名之外的應用範圍。15 架构的复制、版本 5 的现有分布物的重新阅读、59 件材料、157 条参考先的合并成功。[附加文件的规则](../spec/6.0/NATIVE_MIGRATION_DRAFT.md#任意補足文書)
+
+RC3的[隔离分配CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46310922639)它成功了。接下来,我们将制定如何将 5.4 生成、再生和分散会议的整个结构与新 6.0 项目相关联。
+
+<a id="自作のscoreからostfpを作成する"></a>
+## 从自己的Score创建OSTFP
+
+SDK 到 RC3 `packageScore` / `package_score` 添加了。创建Manifest与主持人指定的ID和标题,存储Score的原始比特,并返回ZIP重新阅读的结果。固定 5.4 和 6.0 相应。[空的Score](../../../../examples/sdk/empty-score.ostf)和[两种语言的保存程序](../sdk/DEVELOPER_GUIDE.ja.md#自作スコアを新規プロジェクトとして保存する)添加了。
+
+Windows TypeScript Build 76 测试,Python 66 测试,使用 15 个方案的候选人合格测试成功。兩種語言獨立生成的ZIP的SHA-256 是空的Score。 `7dd0fd71d0b0886488029a96f16b497da52f9ce799e799065e6f2f1e0971ea3f`固定例子02 `2943310fbecb362774c5056f636c049cfb4a4ce9a98f3389f116d8d4a73acbd7` 我同意了。项目ID `p1`这个名字叫做“学习”。RC3的隔离引入和在5.4中可活性使用的文档的继承到6.0后面确认。
+
+<a id="継承時計拡張読込規則の採用"></a>
+## 继承、手表、扩张、阅读规则的采用
+
+6.0 本文添加了D6-102、104～107、110、111的应用范围和具体例子。19系列的原文、原文的十字数时定,处理未知扩展、操作各能力、保留完整的字符、Unicode 15.0.0的通道连接,可以从两SDK中独立阅读。还添加了与机械可读簿相匹配的招聘判决。[6.0 本文](../spec/6.0/SPECIFICATION.md#継承と適合性の判断)
+
+在Windows上编写了15个图表,并在SDK中进行了6个角色和从旧版本转移的分布配置测试,59个文件和156个参见点。SDK RC2 是[3 环境隔离引入和两种原生测试](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46309115867)五个工作都成功了。下面是开始写新项目的步骤,以及在 5.4 活动中使用文件在 6.0 的条件。
+
+<a id="音声モデルの相互検査を配布環境で再現する"></a>
+## 在分布环境中重复音频模型的相互检查
+
+TypeScript 将所有创建的案例转移到一个单一的隔离 Python 过程。在SDK中,比较阅读结果、资产的完整比特、诊断代码、文件和JSON Pointer,并将处理件数相匹配。在 Windows 中,包括候选人和初步草案的对象考试和两项STFT的诊断、Render 保留和输入保留的 CLI 经过。接下来,我们将查看RC2的分布环境结果和6.0的判断记录。
+
+<a id="固定版と60を共通の入口から開く"></a>
+## 将固定版本和6.0从共同输入打开
+
+TypeScript `0.1.0-rc.2` 和Python `0.1.0rc2` 為 `openProject` / `open_project` 添加了。单个Score和OSTFP在字体上识别,并应用符合输入声明的下载处理和上限。原件可以用全职工作。Core 5.4.0、6.0.0、Manifest 1.4.0、2.0.0 等。初步草案将在专门的入口开放。[使用两种语言的例子](../sdk/DEVELOPER_GUIDE.ja.md)
+
+在Windows上创建了TypeScript,并通过了75个源测试,在Python上通过了65个。19系列、原典89档案也通过了。RC1的[源分布版CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46307709069)在此,Ubuntu的源ZIP重演,Windows和Ubuntu的隔离引入,两种原始测试成功。在 macOS 中,音频模型的 Python 子过程在 30 秒内停止时间。接下来,将相同的试验维克特的启动总结起来,并将RC2的隔离引入与标准本文的采用范围相匹配。
+
+<a id="正確なコミットから規格sdk資料をまとめるソース配布"></a>
+## 從正確的委員會來收集標準、SDK、資料的來源分配
+
+`python tools/package_source.py --edition` 阅读在 Git 中保存的字符,并记录标准版、SDK 版本和命令。指数和检查符号在分布的ZIP内产生。您可以一起接收标准、SDK、工具、所有样品、考试、许可证和进展记录。[接收后使用](SCHEMA_AND_DOCUMENTATION.md#offline-field-reference)
+
+在Windows中委托 `4408634` 從兩次生成的285檔案的ZIP完全一致。尺寸 8,016,664 位元,SHA-256 位元 `52022a9bacd434a3d2e1d99fdb93fb4777fc4b152fcecfdaea52ae3a4b8f1063`是的。在展开前,我们将查克萨姆和5.4原典89文件结合起来,并从59个手册和描述样品中确认了156个地方的本地参考点。此重复测试添加到Ubuntu分布CI。SDK 分配候选人[3 环境隔离](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46306323780)和[文章参考版CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46306927106)是成功。接下来,将标准判断簿和招聘范围合并,并在SDK中检查单个Score和OSTFP的使用程序。
+
+<a id="60のオフライン項目リファレンス"></a>
+## 6.0 的非线项目参考
+
+在分布目录版本5中,添加了由相同的15个图表产生的HTML索引和序列单页。每個項目都可以閱讀 JSON Pointer、限制、子計劃、條件分區和参考點。原典 5.4 的其他版本文件也可以从 ZIP 附件中查看。英格兰在阅读中[生成程序](SCHEMA_AND_DOCUMENTATION.md#offline-field-reference)可以创建相同的文件。
+
+在 Windows 中,我们独立分析了HTML,并将16页、4222个定义、项目等和5394个链接点结合起来。15个图表的编辑,以前的目录版本4的下载和TypeScript和Python的候选版合适测试成功。页面缺陷、比特变更、重新计算黑客的变化各个测试中发现了不一致。在Windows上推出隔离的RC1的CLI单一测试也以两种语言完成。接下来,将实际分布环境的结果和实施者使用例和应对范围相匹配。
+
+<a id="windowsの配布cliが報告するファイルの照合"></a>
+## Windows 分布的CLI报告的文件
+
+分配候选人[CI 46305443007](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46305443007)此后,Ubuntu、macOS的分布测试和C++、Rust的测试成功。Windows 引入了 npm 和 wheel,Lite 的输出内容、SHA-256、长度和媒体类型相匹配。Python 和 Node 将临时目录名称的芯片 `~` 和 `%7E` 因此,Uri的字符串比较失败了。
+
+在引入审查中,将URI返回本地通道,并比较输出前空白、图尔达、`#`、`%` 加入了回归案例。Windows 恢复了相同的文件名从 3 街头标签。内容标识符的比较,如往常所涉及的所有项目。清洁的本地工作树的重新试验因部署文件的阅读权限而被中断。接下来,完成修正后的Windows分发测试,并安排一个可以离线阅读的6.0项目参考。
+
+<a id="汎用sdkの初回配布候補-010-rc1"></a>
+## 多功能SDK的初始分配候选人 0.1.0-rc.1
+
+TypeScript 是 `0.1.0-rc.1`Python 的分布数据 `0.1.0rc1` 走向前进。模块名称、CLI名称和公开API保持。npm和wheel的描述列出了当地安装,获得能力声明,单个分数验证的程序。npm 發動的锁檔案中記錄了固定編輯器的獲得和完整性黑客。[TypeScript](../sdk/typescript/README.md)・[Python](../sdk/python/README.md)
+
+Windows 构建,TypeScript 全74 次测试,Python 全64 次测试,19 系列的图书馆编辑成功。在两张SDK的照片中,我确认了相同的SDK版本和5个报价。當地隔離分配測試成功到新的npm和wheel的安裝和版本的合併,在CLI一輪測試中達到180秒的最高限度。此前的标准分配的CI[46303808089](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46303808089)于是成功了。接下来,将此SDK候选人从清洁的任务中与Windows、Ubuntu和macOS相结合,并记录每个结果的响应范围和标识符。
+
+<a id="配布目録から読める規格本文"></a>
+## 可以从分布目录中阅读的标准文本
+
+目录版4。 `specificationEntryPoint` 它总结了6.0文档版、继承优先顺序、19系列原典、转移、保存和执行的界限。原始方案和规格章可以从相同的 5.4 原始 ZIP 恢复。测试和转换文件以及任何OSTF Tools 草案也包括在离线配置中。在日本语和英语的README中打开相同的入口。[发布的标准版本文](../spec/6.0/SPECIFICATION.md)
+
+在Windows上编译了15个图表,并确认了从本文中解决的所有Markdown链接在配置中,19系列原始路径在固定记录中,拒绝更换输入,并在SDK中转移和恢复。现有版本3的配置也被重新验证。版识别子招聘项目分配验证[CI 46303176593](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46303176593)于是成功了。接下来的项目将以初期SDK候选人版本、执行对象、分配包装相匹配的使用程序,并通过隔离安装进行验证。
+
+<a id="d6-101で60の文書版とスキーマ識別子を採用"></a>
+## D6-101 采用 6.0 文档版和图表识别器
+
+Core `6.0.0` 和Manifest `2.0.0` 合并、附加6个角色版、新方案10个URI在标准方面确定。在申请版阅读和写作的使用前,不需要重新编写与招聘相关的数据。固定 5.4 和初步草案,各自适用传统版本的组合。[标准的判断](../spec/6.0/DECISIONS.md#5-d6-101--60-のネイティブ識別子)・[机械可读版](../../../../registry/native-migration-draft-1.json)
+
+在Windows上比较了接收后分销目录,并将15个计划和1个许可证的全部记录匹配。在两种配置中,我们将15个滑板的离线编辑。继承19系列的图书检查、草案的18个计划、外部参考65件合并,两SDK的候选版合并考试成功。考验包括使用6个角色同时使用OSTFP,投影到5.4,恢复原始ZIP,并拒绝修改了附件文件的版本的目录。先行[DSP](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46301752100)和[SDK的五大优惠](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46302412589)分配的CI也成功。接下来,请确保您可以从离线分布的输入中获得 5.4 的 19 系列规则和 6.0 的差异。
+
+<a id="利用先から照会できるsdkの操作と制限"></a>
+## 可以从使用前查看的SDK操作和限制
+
+兩個SDK的Implementation Profile 可將單一Lite轉換、Expression 的 Source Tick 列、Note velocity 提案、Portable DSP 直行列列列列列列列列列列列列列列列列列列列列列列列列列列列列列列列列列列列列列列列列列列列列列列列列列列列列列列列列列列列列列列列列列列列列列列列列列列列列列列列列列列列列列列列列列列列列列列列列列列列列列列列列列列列列列列列列列主持人除了系列、版本和操作之外,还可以阅读每个索赔的限制。在Windows的源版中,两项声明都符合固定方案,五项报价和所有声明依赖声明一致。[操作列表](../sdk/API_REFERENCE.md#describe-this-implementation)
+
+TypeScript 构建和所有 74 个测试,Python 所有 64 个测试,继承 19 系列的图书馆测试成功。隔离安装后声明一致也添加到分配审计。目前尚未取得新的分配审计结果。接下来的项目将Core、Manifest和附件文件的版本组合与标准本文、图书馆、计划生成相结合,并确定在发行之前可以确定的识别符。
+
+<a id="portable-dspのゲインと整数遅延から音声を出力"></a>
+## Portable DSP 的基因和全数延迟的音频输出
+
+48 kHz 斯特里奥的 3 个框架,应用了逆向的 2 倍的基因和 2 个框架的延迟。泰尔插入的5个框架固定版和转换的候选版本也符合预期工作。输出修正量为1、子正常为零。如果输入是无限的,并且在登记过流中,报告了失败的框频道,并只返回之前完成的框。固定案例04的複合圖表被拒絕,以反應範圍之外。[入口图](../../../../examples/sdk/serial-delay.dsp.json)・[兩個SDK的呼叫條件](../sdk/API_REFERENCE.md#render-a-serial-portable-dsp-graph)
+
+在Windows上,TypeScript构建所有74个测试,Python所有64个测试,固定文件和合同记录的结合,样品DSP的固定图表测试成功。固定版的所有17条合同都有有限的实施路径。整個模組的合適性,Production的混合物,工具和其他DSP节點分別檢查。接下来,将测量操作和限制从SDK的Implementation Profile中获取。观察创作项目的分布CI成功。[分配CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46301049029)
+
+<a id="保存結果の比較から新規observationを作成"></a>
+## 从保存结果的比较中创建新的Observation
+
+在固定例子09中,25位元的资产被保留如声明,不符合参考36位元,两位JSON值均等于TypeScript和Python。新的 Observation 记录了运行时间、观察员、环境、比较的资产 ID 和虚假值。将61位的最高限度降至60位的比较,两SDK都拒绝了。原件上有三件。 `not-run` 保持和执行结果添加一件的两种样品的输出通过了固定方案。[TypeScript 或 Node 的例子](../../../../examples/sdk/observe_equality.mjs)・[Python 的例子](../../../../examples/sdk/observe_equality.py)
+
+在Windows上,TypeScript构建的所有73个测试,Python的所有63个测试都成功了。在固定 5.4 SDK 合同中,部分实施为 16 操作。接下来是可携带 DSP 的兼容原始,输入明确的时钟和示例列以计算实际音频输出。条件的比较和生产过程的重新执行仍在继续。此前的Expression解释的CI分发也成功了。[分配CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46300401463)
+
+<a id="expressionのノート提案と競合を実行レポートに記録"></a>
+## 表达的笔记 提议和竞赛执行报告记录
+
+在固定案例03和6.0候选版本中,主持人允许的初始笔记的速度提议为60、保存值为80。相同的值不同2列。 `priority-tie` 作为两个人身份报告,没有返回数字。共14件衍生案例确认了必需列的优先事项、重量平均、双数圆、克兰普、所有Clip和发音位置等。[考试入口](../../../../sdk/fixtures/expression-velocity.json)
+
+在Windows上,TypeScript 构建和所有 72 个测试,Python 所有 62 个测试,固定文件和合同记录都成功了。17条合同中有15项操作部分实施。接下来,实际测量 Reproducibility 的保存结果的比特一致性,并创建观察记录。Portable DSP 的真实排行榜、Expression 播放手表和其他目的地也剩下。雷恩预算的CI分布成功。[分配CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46299582278)
+
+<a id="固定版と候補版のmusical-expressionレーンを計算"></a>
+## 计算固定版和候选版的Musical Expression列
+
+在固定例03和转换的候选版本中,Source Tick的7个案例都用SDK计算。在线形列车上,15、360在0.5、46,080在0.825,在终端61,440没有值。步行列车直到终点前保持了0.5。未知的词汇、预订词汇与矛盾的底限、后续点时刻重复、值范围超越也被发现。Score 的速度保持在 80.在Windows上,TypeScript构建的所有71个测试,Python的所有61个测试,固定文件19系列和89个文件的索引测试成功。[共通入口](../../../../sdk/fixtures/expression-source-lanes.json)
+
+接下来,请使用固定例03的笔记属性、发音位置、多列优先排名、数字地图来寻求笔记的提议。此前提议创建项目的CI在Ubuntu和macOS上成功分发。Source Tick 超限工程的过去执行中,macOS 的分销工作失败,随后的音频手表、合同簿、提案制作项目中分销测试成功。[提出的CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46298442609)・[過去的執行](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46296755749)
+
+<a id="閉じた音楽スナップショットから編集提案を作成"></a>
+## 创建编辑建议从关闭的音乐Snapshot
+
+兩個SDK從固定例子08創建了747位的提議,只改變曲名和重視。原始提案的SHA-256 `349cdf46b53eeea51122260a04f05f19b9ab2174678b696e894b5b906a346ce1` 同意,接收者可以从保留的两份目录和资产中重建提议,并确认文件的变更范围。被保护的歌曲名称的更改、未宣布的更改、超越上限1比特的消息被拒绝。在添加或删除 lyrics 的文本资产的另一个例子中,我们将资产声明和文档方面的参考与SDK相结合。[使用方式和传送例子](../sdk/DEVELOPER_GUIDE.ja.md#編集前後のスナップショットから提案を作る)
+
+在Windows上,TypeScript构建的所有70个测试和Python的所有60个测试都成功了。资产的分配食谱是剩余工作。17 条款中有 14 个操作部分实施,Expression 解释、Portable DSP 排序和观察文档创建的 3 个操作未实施。接下来,使用固定例03的词汇、列因解释规则来处理实际计算的值和竞争的证据。前进的音频手表的CI分发成功。[分配CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46297334499)
+
+<a id="17のsdk契約と公開apiの対応を照合"></a>
+## 17 SDK 合同和公开 API 应对
+
+关于资产范围阅读、目录、弗拉格门、交易的准备、审查、确认、破坏、生产工作接收,公开API和执行测试。记录了13个操作的部分实施。编辑提案的创建、表达的解释、可携带DSP的排序和重生可观察文档的创建4个操作仍然存在。如果 SDK 的目标范围与进展记录不同,则符合固定版本 17 操作的测试将失败。[操作其他实施和限制](../sdk/API_REFERENCE.md#sdk-contract-coverage)
+
+在Windows上,TypeScript的全部69个测试,Python的全部59个测试,固定文件19系列、89个文件和合同簿的合并成功。接下来,从两个关闭的音乐幻灯片中,将文档编辑许可范围和保护范围相结合,创建Efficient Exchange的提议原件。原件在固定分配中。 `docs/SDK_CONTRACT.md` §3。[固定版本的开发程序](../baseline/README.md)
+
+<a id="音声素材の時計で秒数上限を照合"></a>
+## 音频资产的手表将秒数的最高限度调整到
+
+固定例04转换为候选版,生产 `source-audio` 被绑在48,000 Hz的PCM WAVE,确认最终14,400框符合十倍值0.3秒。在终端的1框中,两SDK区分了1/48,000秒的两个十级上限。超越范围的终端、空区、上限零和Manifest方面的资产 ID 也被通用案例检查。[开发者使用的例子](../sdk/DEVELOPER_GUIDE.ja.md#音声素材の末尾から03秒を選ぶ)・[共8个案例](../../../../sdk/fixtures/source-frame-limits.json)
+
+在Windows上,TypeScript的构建,Bit合同46考试和Generation Exchange9考试,Python的Bit合同42考试和Generation Exchange5考试取得了成功。固定文件19系列和89文件的参考检查也成功了。候选 API 的范围是包装上连接的全数PCM的资产内时间。此前的分布CI正在在此记录时进行。接下来,关于SDK合同的17操作,解决机械可读的实施状态与现有执行证据的差异。[以前的项目分布](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46296755749)
+
+<a id="元の譜面と演奏順で異なる長さを比較"></a>
+## 与原点和游戏顺序不同长度进行比较
+
+对于候选人Core 6.0.0 的源点和单一有限Visit 的性能点,D6-104 采用了对原始 JSON 的 BPM 和秒的上限进行比较的规则。使用相同的SDK输入,在逆行Visit中,初始480 Tick在分数上是0.48秒,在播放顺序上是0.24秒。速度 改變 0.72 秒左右,最高限度正確 `0.719999999999999999` 超越的也被识别出来。[入口例子](../../../../examples/sdk/decimal-clocks.candidate.ostf)・[具体判断](../spec/6.0/DECISIONS.md#8-d6-104--id時間変換)
+
+在Windows上,TypeScript Building和45测试,Python的41测试,初步草案和候选版本的Skyma SDK集成验证成功。128区和129区之间的边界,得分结束,未宣布的长度,固定 5.4 错误应用被测试。19系列、89档案的固定文件参见。接下来的任务是将音频资产的实际样品率和资产中的源框范围与同一秒的最高限度相匹配。前工程的音乐Snapshot投影在分发CI成功。[分配CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46295585170)
+
+<a id="親プロジェクトから音楽スナップショットを作成"></a>
+## 从父母项目创建音乐幻灯片
+
+兩個SDK都實施了固定5.4投影。保留 Score、Production、Expression、DSP 和其附属性,除了生产、可再生、交换历史和历史专属资产。结果将返回原来的ZIP和错过的路径。如果音乐文档和历史参考相同的DSP函数,确认该函数的完整工作和音乐侧的束缚仍然存在。保留父母的投影,包括未知的辅助文件和未定义的扩展。[样品](../../../../examples/sdk/musical_snapshot.mjs)・[四个合值](../../../../sdk/fixtures/musical-snapshot-projection.json)
+
+在Windows上,TypeScript Build 44测试和Python 40测试成功。固定例子03、09、10、12的输出ZIP的SHA-256在两种语言中相匹配。例10的执行样本留下了11名成员的父母8名成员,并创建了编辑开始的目录。预先准备的Snapshot目录的CI也成功了。下面是M5的时间比较,6.0候选人评分中的十级边界、有限Visit的合适例子和固定版Offer的比较结果。[此前的CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46294597637)
+
+<a id="準備済み音楽スナップショットをトランザクションの起点にする"></a>
+## 准备好的音乐扫描,让交易的起点
+
+兩個SDK從固定例10的內部ZIP創建了3589位音樂目錄,並以相同的SHA-256開始交易主機。创建生成背景和目录的创作,共通了音乐文档和资产的属性检查。接收方,还剩下生成、重复性、交换历史的目录 `musical-snapshot` 拒绝宣言。[使用两种语言的例子](../sdk/DEVELOPER_GUIDE.ja.md#音楽スナップショットを編集の起点にする)
+
+Windows TypeScript Build 43 测试,Python 39 测试成功。包括生產歷史的父母,重新黑客錯誤的目錄,不屬於的資產被檢查。接下来,分类父母的历史记录和资源,并创建一个独立的幻灯片,保留了使用音乐文档的资产。直前的转移目录项目在CI成功。過去的 `186692c` MacOS 考試再次進行,但候選人計劃的時間外。在后续委员会中,同样的分配测试成功。[所有项目转移目录的CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46293137454)・[過去的重新執行記錄](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46289516827/job/141437162467)
+
+<a id="固定54の全プロジェクトから転送目録を作成"></a>
+## 创建固定 5.4 的所有项目的转移目录
+
+兩個SDK從固定版本的六個OSTFP例中識別了所有成員,並創建了Efficient Exchange 1.0.0的BoundInventory。在例04中,除了原来的ZIP之外,该目录本质为3540个字节和传输记录为838个字节。两种语言的SHA-256列表一致。任何未知文件的原始保留、未知必备文件、外部资产、超大小拒绝也被检查。[API 和使用例子](../sdk/DEVELOPER_GUIDE.ja.md#ostfp全体を転送する目録を作る)
+
+在Windows上,TypeScript Build 42测试,Python的38测试,19系列和89文件的参考测试成功。还添加了分配包的考试对象。接下来的资产范围回应的CI成功了。接下来的任务是检查Score、Production、Expression、DSP和资产的属性,并创建传输目录。[资产 范围 回复 CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46291995063)
+
+<a id="許可された素材からefficient-exchangeの範囲要求に応答"></a>
+## 从允许的资产回应Efficient Exchange范围要求
+
+兩個SDK `readBlobRange`／`read_blob_range` 實施了。主持人对客户的访问权进行评估,SDK 确认并回复了完整资产识别、半开放间隔和支票的 SHA-256。答案的尺寸,包括JSON和Base64预算,如果超越上限,在获得资产之前拒绝。[使用例子](../sdk/DEVELOPER_GUIDE.ja.md#許可した素材の一部を返す)
+
+在Windows上,TypeScript Build 41测试和Python 37测试成功。固定例08的答案ex-004和ex-010在两种语言都与原始值相匹配。空资产、不允许要求、选择区外的变更和答案大小1比特差异也被确认。接下来,从完整的项目描述开始创建固定1.0的Inventory。生產入口工程的CI成功。在之前的项目的macOS分布工作中,由于候选人测试达到15分钟的时间外,重新执行了失败工作。[生成入口工程的CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46291309849)・[重新执行目标](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46289516827)
+
+<a id="候補パッケージの生成入力を照合"></a>
+## 加入候选人包装的输入
+
+兩個SDK都選擇了Manifest 2.0.0的活性生成背景,並且可以檢查已解決的依賴資源、背景原件和外部ZIP識別符。在两种语言中,可以重新测试包含相同背景的不同字符的ZIP,并拒绝使用旧的ZIP识别器重启。如果指定了重复性主张ID,如果有未解决的外部资产,则也被拒绝输入第一草案。[標準](../spec/6.0/NATIVE_MIGRATION_DRAFT.md#アクティブな要求と結果の設計案)・[使用例子](../sdk/DEVELOPER_GUIDE.ja.md#生成入力を選び同じファイルで再開する)
+
+Windows 候选集成测试、TypeScript 构建和 40 个测试、Python 的 36 个测试成功。Python 第一草案的生成结果由依赖检查飞行的编辑回归检测到现有测试,恢复呼叫位置并重新运行。此前的报告/替代音源工程也在CI成功。下一篇:SDK合同 `readBlobRange` 需要的访问许可证,完整的职位识别,范围和查克检查处理在两种语言。[此前的CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46290484426)
+
+<a id="解釈レポートと代替音源の申告を継承"></a>
+## 翻译报告和替代音源声明的继承
+
+Expression 的解释报告和证据资产 ID 和 Portable DSP 的替代音源的关系和基础在候选方案中恢复到固定 5.4 相同的结构。5.4 保存的替代音源在两个 SDK 中打开,可以获得作者声明的关系和基础。例05的关系接近,基于创作者声明的输入,两SDK返回了相同声明和原来的相同选择区。[標準](../spec/6.0/COMPATIBILITY_AND_MIGRATION.md#54の各系列を60候補と併用する場合)・[SDK 示例](../sdk/DEVELOPER_GUIDE.ja.md#保存された代替音源の申告を表示する)
+
+在Windows上,TypeScript Build 40测试,Python的36测试,候选方案和SDK的集成测试成功。未知的报告依据、重复的证据ID、未定义的音效等值,斯基玛拒绝了。实施报告的结构使用测试输入,没有音频测量。第一草案的重生物19文件与前版相匹配。接下来,我们将处理在生成要求中使用的候选OSTFP的活跃背景和输入识别。
+
+<a id="expressionとportable-dspの未知の拡張を原本で受け渡す"></a>
+## Expression 和 Portable DSP 的未知扩展
+
+候选人计划恢复了 5.4 文档路线和 DSP 图的名称空间扩展。TypeScript 中的 `readOstfpDocumentBytes` 和Python。 `read_ostfp_document_bytes` 将其与Manifest宣布的准确通道和SHA-256相匹配,并返回文件和包装的原件。适用版是固定 5.4、第1草案和6.0候选人3组。[斯基玛的差异](../spec/6.0/DRAFT_SCHEMA_BUNDLE.md)・[使用SDK的例子](../sdk/DEVELOPER_GUIDE.ja.md#未知の拡張を含む同梱文書を取り出す)
+
+在Windows上,TypeScript Build 40测试,Python的36测试,候选人的本地/公开候选人ID的图表测试和SDK集成测试取得了成功。固定例03、04、05 创建的 3 包中,包含了扩展的原始保留和对未确认意义的编辑的拒绝。错误的黑客、通道大字小字的宣言冲突以及不同版本的组合,两SDK都拒绝了。此前的分布记录v2已通过CI。接下来,我们将重新审视Expression报告和DSP替代音源声明中剩下的试用时间限制,并与证据处理相结合。[此前的CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46288907781)
+
+<a id="インストール済みsdkの機能宣言を配布記録に収録"></a>
+## 安装的SDK功能声明存储在分发记录中
+
+分布验证记录 v2 将从 npm 和 wheel 获取的 Implementation Profile 单独存储,并在离线上连接 SHA-256 、实施 ID 和 SDK 版本。在Windows中,TypeScript的816位和Python的804位,以及两个档案,候选方案和目录的播放相结合。拒绝改变一个字节和更新黑客并更换语言的例子。旧记录v1可以作为历史验证,并在要求现有记录的模式下被拒绝。Windows 记录在工作树上获得,其中包括更改。
+
+此前的报价选择也通过了Ubuntu MacOS的分布和原始测试。接下来,我们将安排在Expression和Portable DSP中继承的扩展结构,以及两种语言的API,将未解释文档作为原始提取出来。[以前的项目CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46286976383)
+
+<a id="ホストが要求する操作を一つのofferで照合"></a>
+## 主持人要求的操作以一个报价进行处理。
+
+兩個SDK `selectOffer`・`select_offer` 實施了。主机可以同时指定模块合同版、文档版、操作、功能ID和上限。声明中记录的依赖关系也确认,并返回满足条件的第一份报价和之前审查的候选人的诊断。未知的私有功能未能解决。在固定例子中,不能选择第一次满足可在本地缩短的报价和仅查看的报价。[四个报价的样本](../../../../examples/sdk/implementation-offers.json)・[主持人的代码](../sdk/DEVELOPER_GUIDE.ja.md#複数のofferから選ぶ)
+
+在Windows上,TypeScript构建和40个测试,Python的36个测试,候选方案集成测试成功。样品通过了固定Implementation Profile 1.0.0 图表。此前的功能宣言API是Ubuntu和macOS的两项工作成功。接下来,将候选标准的版本结合和SDK处理的文件和操作的响应范围从分配物中提取。[以前的项目CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46286053902)
+
+<a id="sdkに対応する変換方向を問い合わせる"></a>
+## 问 SDK 应对转换方向
+
+兩個 SDK 的公開 API 將返回 Implementation Profile 1.0.0 的字符串,以識別被召喚的實施。第一個供應處理單一的Lite 1.0.0和Core 5.4.0的雙方向轉換。可以阅读声明的转换方向、对象版、限制、自我宣言的理由。申请人直接提交 6.0.0 得分的请求将不适用于此报价。[API](../sdk/API_REFERENCE.md#describe-this-implementation)・[使用例子](../sdk/DEVELOPER_GUIDE.ja.md#sdkの対応機能を取得する)
+
+在Windows上,TypeScript的构建39测试,Python的35测试成功。在候选方案集成考试中,两SDK的输出以固定方案进行验证,并与不同的实施ID和共同的claim、offer、依赖关系相匹配。在同一考试中,也进行了固定例的开发和严格缩写。此前的目录v3也成功了Ubuntu MacOS的CI。接下来,主持人要求的个性化功能ID与所选择的报价中的索赔相匹配。[此前的CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46285527974)
+
+<a id="候補配布物だけで固定版の規範を照合"></a>
+## 只需配件,就符合固定版本的规则。
+
+候选人目录 v3 包括 5.4.0 的官方 ZIP、合并锁和标准计划。Windows 独立创建的 2 个目录在字符单元中相匹配,并在 10 个 ZIP 序列中对 7 种和 60 个文件进行了离线验证。ZIP 被修改并指定错误定义的拒绝,旧目录 v2 被下载,候选方案和SDK 两者考试也被确认。[候选人分配的组成](../spec/6.0/DRAFT_SCHEMA_BUNDLE.md)
+
+此前的固定版本交换格式也成功了Ubuntu和macOS的四个工作。接下来,第三方主持人向SDK询问的功能声明和声明所指的实施和验证范围相匹配。正式标准的活跃文件合并和公开SDK的响应范围仍在制定中。[此前的CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46284867214)
+
+<a id="独立交換形式の版とスキーマを60候補に結合"></a>
+## 将独立交换格式的版本和方案结合到6.0候选人
+
+Plugin Context、Generation Exchange、Implementation Profile、Lite 和 Efficient Exchange 将适用于 5.4 固定方案的 ID 和版本定义,并将其列入机械可读的图书馆。我们将7种类型的文件,包括转换报告和转换记录,连接到每个路径或定义。例如,08、13从目录中提取了个别的消息,其中2个插件检查了前班特的哈什和长度。[標準與應用表](../spec/6.0/COMPATIBILITY_AND_MIGRATION.md#独立して交換する固定版文書の識別)
+
+在Windows上,我们已经在线注册了10个原来的图表,并结构验证了60个文档和消息。每個版本 `6.0.0` 被取代的对比和仅在Plugin Context中将目标Score转换为6.0.0的对比被拒绝。候选人计划的TypeScript、Python考试,19系列和89名会员的记录测试也成功了。此前的代码重复修复在Ubuntu MacOS的分布CI中成功。[CI 执行记录](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46284094661)
+
+接下来,我们将能够从正在舞台的候选人分布中参见这台机械可读书簿和固定版本的原典和计划。正式版本的活跃文件和公开SDK的操作范围是持续的挑战。
+
+<a id="コードのない小節を含むliteを厳密に往復"></a>
+## 密切导航Lite,包括无代码的bar
+
+開發原則 `["C","G",null,null]` 4 巴,但旧SDK是错误的 `["C","G"]` 被重复选为候选人,因重新部署时不一致而拒绝转换。在两种SDK中,仅在候选周期中排除字符串时,修正以确保所有代码都显示在相同的位置关系和标签上。可以按固定规格返回有效输入。[使用例和规则](../spec/6.0/COMPATIBILITY_AND_MIGRATION.md#厳密なlite書き出しの拒否)
+
+在Windows上,每個SDK都將從無代碼、C、G 創造的所有 9 840 條路線與獨立最短周期計算相結合,並確認重新開放的Score 的邏輯價值一致。TypeScript 构建`bytes.test.mjs` 38个Python `test_bytes.py` 已有34件。在分布测试中,添加了5个输入案例。
+
+前工程 `b467acb` 在Ubuntu 24.04和macOS 15的分离npm轮子转换器可以确认三种形式的官方例子损失,明确的拉珀转换,保持现有输出。包括原住民候选人在内的4个工作成功。[CI 执行记录](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46283592041)
+
+在下面的项目中,将与标准相匹配,包括如果一个固定版本的方案定义了多种文档形式,如Lite本体和转换报告,并与6.0相结合的独立格式的识别和参考解决方案。
+
+<a id="プロジェクトidを保持するostfplite変換を両converterに追加"></a>
+## 保持项目 ID 的OSTFP→Lite 转换添加到两个转换器
+
+TypeScript 和 Python 的 SDK 还会返回转换报告,即使无法指定拉珀专用 ID。`ostf-convert collapse-package-lite` 保持项目ID的默认状态。在Windows上发布了官方例子03的结果,CLI的两份报告都一致。在固定版本的例子06中确认了游戏指示、表达文件和项目识别损失。最小拉珀可以通过ID的清晰表示产生正规Lite,并在指定现有输出的重新运行中保留了存储的比特。成功和拒绝的报告与固定版本的共同定义和Lite计划相结合。[执行例子](../examples/sdk/lite-expansion.md)
+
+在Windows上,TypeScript的构造和SDK的相关测试都经过了。直前同行文件 `f5a1828` 其分配也成功了。[CI 执行记录](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46282894634)
+
+接下来,请确保有效的Lite,包括没有代码的条纹,能够进行扩展和严格的逆转。
+
+<a id="lite書き出しで失われる同梱文書をmanifestの順に特定"></a>
+## 以小写出失去的同包文件在Manifest的顺序确定
+
+兩個SDK都以固定OSTFP的嚴格Lite轉換 `manifest.json` 是的 `/documents` 除此之外,还会返回无法转换的各文档的路径。固定 5.4.0 的官方例子03 `expression.json`第04章 正式 `production.json`、`dsp.json`、`example.json` 我确认了。每个项目都指的是整个文件,报告中的SHA-256和工作主管符合输入ZIP。补充文件63件和64件,可以区分诊断仅超过64件的最高限度。[使用例子](../examples/sdk/lite-expansion.md)
+
+在 Windows 中创建 TypeScript`bytes.test.mjs` 38 和 Python `test_bytes.py` 34件成功了。此前一份记录和MIDI损失应对成功了Ubuntu 24.04和macOS 15的分布和原住民候选人4个工作。[CI 执行记录](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46282177317)
+
+接下来,如果呼叫源保持旧项目的识别信息,则将与官方例06所示的游戏指南、表达文档和项目识别的三种损失相同输入。
+
+<a id="記譜とmidi制御イベントをlite損失として個別に報告"></a>
+## 记录和MIDI控制事件作为Lite损失单独报告
+
+即使您可以保持相同的笔记,Lite 也无法记录乐器的部分表或 CC64 的支持笔记。兩個SDK `/notation` 為 `notation-data`、`/tracks/0/clips/0/midiEvents` 為 `midi-expression` 修正以返回。Windows 已通过了两种语言的单一包密切转换测试。输入案例是通过公开转移API成为候选核心,并完成了使用15个区域配置和公开预定配置的计划的测试。[共入考试](../../../../sdk/fixtures/lite-collapse-cases.json)
+
+直前 `ade0410` 添加的隔离npm轮的Lite测试在Ubuntu 24.04和macOS 15的分布工作成功。原住民候选人的两份工作也成功了。`STATUS.json` GitHub 存储状态与远程开发的现实相匹配,明确了正式发布的存在。[CI 执行记录](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46281624693)
+
+接下来,在OSTFP 中包含Production 或Expression时,可以从整个包的拒绝报告中识别对象文件和意义的范围与固定版本的Lite转换规则相匹配。正式发布的剩余工作包括规范本文和版确认、公开SDK的响应范围决定、对象分配物的验证。
+
+<a id="ostfp全体のlite書き出しで失われる位置を照合"></a>
+## OSTFP的整个Lite写作中失去的位置
+
+只有在宣言中存在的标题。 `manifest.json` 是的 `/title` 為 `unsupported-field` 作为报告,我修正了两个SDK。在同一份报告中 `arrangement/melody.ostf` 多条轨道,或 lyrics 文档和句子的损失可以通过位置获得。拒绝报告的 SHA-256 和 班长 与整个输入 ZIP 一致。在Windows上,TypeScript构建和严格转换2测试,Python兼容2测试成功。
+
+在分布审计中,从npm和wheel进行这些4个考试。Python 测试也符合实际上下载的模块的位置。前段 `d4ec448` 在Ubuntu和macOS的4个工作中成功。[CI 执行记录](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46280953809)
+
+以下确认包括此更改的委托员的隔离分配评估和严格的Lite写作中包含记录或MIDI表达的损失分类。正式标准版本连接和SDK发布对象操作的确认仍在继续。
+
+<a id="liteで保持できないトラック歌詞サブタイトルを特定"></a>
+## Lite 无法保留的 track ・ lyrics ・ 标题识别
+
+兩個SDK的嚴格Lite轉換,兩個 track `/tracks` 為 `multiple-tracks`以日本语的lyrics和翻译为不同的文件,例如: `/lyrics/documents` 和 `/lyrics/phrases` 為 `lyrics-structure` 修正以返回。以前,无论如何 `unknown-required-semantics` 是的。保留了现有结构上的拒绝、输入识别信息、不产生输出条件。[两种语言共用考试入门](../../../../sdk/fixtures/lite-collapse-cases.json)
+
+添加子标题在编辑API的候选人Core,然后投影到5.4,然后尝试了严格的Lite转换。两种语言的拒绝报告都符合所有条款,固定版本的计划。 `$defs/ConversionReport` 经过了。对象在投影后固定核心,位置 `/song/subtitle`是的。在Windows中与TypeScript的构建相关的严格转换测试,Python `test_bytes.py` 34个候选人斯基马测试成功了。一前一 `dc02dd2` 在Ubuntu、macOS的分布和原住民候选人的总数4个工作成功。[CI 执行记录](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46279527128)
+
+接下来,对OSTFP的Score成员进行同样的Lite损失分类检查,并确保同时产生的Manifest方面损失和每个文件的位置保持独立。
+
+<a id="19系列の候補対応表とliteからの往復"></a>
+## 19系列候选人答案表和从Lite的旅程
+
+关于从固定 5.4.0 继承的 19 系列,将候选人使用的文档版、固定版交换范围、保存和转移处理总结为兼容性文件。`tools/check_conformance_inventory.mjs` 全19系列版、系列过缺、固定配件共89名成员。[相容的文件](../spec/6.0/COMPATIBILITY_AND_MIGRATION.md)
+
+日本语 lyrics 和 分数 时刻 的固定Lite 例子 `examples/01-song.ostfl.json` 它在两种SDK上部署和转换,候选人Core 2,459 位字符在两种语言中相匹配。逆投影的固定核心和严格的Lite转换后重新部署的核心也符合工作。在Windows上进行了15个方案的候选测试,并在本地配置和公开安排都成功。转移修正 `f6f51a0` 隔离分布和原住民候选人也成功了Ubuntu macOS。[分配CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46278913014)
+
+接下来,在候选人编辑的Score中没有不能用Lite表达的项目的情况下,严格逆转的诊断位置和原始保留将以两种语言相匹配。正式发布判决将留下各系列规则差异、公开识别和SDK的响应操作的确认。

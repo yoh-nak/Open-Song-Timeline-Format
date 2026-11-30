@@ -1,0 +1,1018 @@
+# TypeScript · Discover tools and propose edits
+
+[![English](../../../../../images/nav/lang-en.svg)](tools.md) [![日本語](../../../../../images/nav/lang-ja.svg)](../../../../ja/sdk/reference/typescript/tools.md) [![Español](../../../../../images/nav/lang-es.svg)](../../../../es/sdk/reference/typescript/tools.md) [![简体中文](../../../../../images/nav/lang-zh.svg)](../../../../zh/sdk/reference/typescript/tools.md)
+
+Machine-assisted reader translation · consult the original for normative wording · [Source](../../../../../../sdk/reference/typescript/tools.md)
+
+
+
+Discover tools and propose edits
+
+[Binding index](README.md)
+
+## DraftClipVelocityEdit
+
+[JA](../../../../ja/sdk/reference/typescript/tools.md#draftclipvelocityedit) · [ES](../../../../es/sdk/reference/typescript/tools.md#draftclipvelocityedit) · [ZH](../../../../zh/sdk/reference/typescript/tools.md#draftclipvelocityedit)
+
+**When to use**　Apply note velocity edits across several clips together.
+
+**What you get**　Match clips and notes to their owners, then use per-clip changes in a batch write.
+
+**Relevant part of OSTF**　[Core](../../../../../OVERVIEW.md#core)
+
+~~~typescript
+DraftClipVelocityEdit
+~~~
+
+**Public members**
+
+- `trackId: string`
+- `clipId: string`
+- `selectedNoteIds: readonly string[]`
+- `changes: readonly DraftVelocityChange[]`
+
+**Used by** [planDraftVelocityClipEdits](tools.md#plandraftvelocityclipedits) · [writeDraftCoreVelocityBatch](tools.md#writedraftcorevelocitybatch) · [writeOstfpVelocityBatch](archive.md#writeostfpvelocitybatch)
+
+[Declaration](../../../../../../sdk/typescript/src/tool-velocity-host.ts#L25)
+
+## DraftNoteSplit
+
+[JA](../../../../ja/sdk/reference/typescript/tools.md#draftnotesplit) · [ES](../../../../es/sdk/reference/typescript/tools.md#draftnotesplit) · [ZH](../../../../zh/sdk/reference/typescript/tools.md#draftnotesplit)
+
+**When to use**　Receive a proposal to split a sustained note into several attacks.
+
+**What you get**　Read the start, end and velocity of each segment derived from the source note.
+
+**Relevant part of OSTF**　[Core](../../../../../OVERVIEW.md#core) · [OSTF Tools](../../../../../OVERVIEW.md#tools)
+
+~~~typescript
+DraftNoteSplit
+~~~
+
+**Public members**
+
+- `noteId: string`
+- `strokes: readonly { readonly startTick: number; readonly endTick: number; readonly velocity: number }[]`
+
+**Used by** [parseDraftNoteSplits](tools.md#parsedraftnotesplits)
+
+[Declaration](../../../../../../sdk/typescript/src/tool-note-split.ts#L13)
+
+## DraftOstfpScaleHost
+
+[JA](../../../../ja/sdk/reference/typescript/tools.md#draftostfpscalehost) · [ES](../../../../es/sdk/reference/typescript/tools.md#draftostfpscalehost) · [ZH](../../../../zh/sdk/reference/typescript/tools.md#draftostfpscalehost)
+
+**When to use**　Integrate scale edits on a selection with host commit and Undo.
+
+**What you get**　Retain the selection revision and project state to distinguish a proposal from a saved edit.
+
+**Relevant part of OSTF**　[OSTF Tools](../../../../../OVERVIEW.md#tools) · [OSTFP](../../../../../OVERVIEW.md#project)
+
+In-memory host for one OSTFP document. The caller owns durable storage.
+
+~~~typescript
+DraftOstfpScaleHost
+~~~
+
+**Public members**
+
+- `constructor(source: Uint8Array, limits: OstfpLimits, options: { readonly candidate?: boolean } = {}): DraftOstfpScaleHost`
+- `snapshot(): { revision: number; archive: ByteSequence; }` — The editing screen shows the status and modifications that the host is currently keeping.
+- `select(startTick: number, endTick: number): Promise<ScaleSelection>` — Select the operating object and obtain the choice associated with the state of the time.
+- `stage(selection: ScaleSelection, proposal: Uint8Array): Promise<object>` — Examine the suggestions for choice and create an editing transaction before confirmation.
+- `commit(transaction: object): { revision: number; archive: ByteSequence; }` — Confirm the prepared editing in accordance with the current state and obtain the results.
+- `discard(transaction: object): boolean` — Remove the previous editing proposal.
+- `undo(): { revision: number; archive: ByteSequence; }` — You can cancel the previous editing and get the status after restoration.
+
+[Declaration](../../../../../../sdk/typescript/src/tool-scale-host.ts#L10) · [Operation contract](../../API_REFERENCE.md#note-split-editing)
+
+## DraftOwnedVelocityChange
+
+[JA](../../../../ja/sdk/reference/typescript/tools.md#draftownedvelocitychange) · [ES](../../../../es/sdk/reference/typescript/tools.md#draftownedvelocitychange) · [ZH](../../../../zh/sdk/reference/typescript/tools.md#draftownedvelocitychange)
+
+**When to use**　See which notes a proposed velocity change would affect.
+
+**What you get**　Match each target note to its proposed velocity and check selection and ownership.
+
+**Relevant part of OSTF**　[Core](../../../../../OVERVIEW.md#core) · [OSTF Tools](../../../../../OVERVIEW.md#tools)
+
+~~~typescript
+DraftOwnedVelocityChange
+~~~
+
+**Public members**
+
+- `change: DraftVelocityChange`
+
+**Used by** [planDraftVelocityClipEdits](tools.md#plandraftvelocityclipedits)
+
+[Declaration](../../../../../../sdk/typescript/src/tool-velocity-host.ts#L192)
+
+## DraftScaleAddition
+
+[JA](../../../../ja/sdk/reference/typescript/tools.md#draftscaleaddition) · [ES](../../../../es/sdk/reference/typescript/tools.md#draftscaleaddition) · [ZH](../../../../zh/sdk/reference/typescript/tools.md#draftscaleaddition)
+
+**When to use**　Check where a proposed scale would be placed in the selected bars.
+
+**What you get**　Compare its ID, start and duration with the existing scale layout.
+
+**Relevant part of OSTF**　[Core](../../../../../OVERVIEW.md#core) · [OSTF Tools](../../../../../OVERVIEW.md#tools)
+
+~~~typescript
+DraftScaleAddition
+~~~
+
+**Public members**
+
+- `id: string`
+- `start: number`
+- `duration: number`
+- `tonic: { readonly step: string; readonly alter: number }`
+- `intervals: readonly number[]`
+
+**Used by** [parseDraftScaleAdditions](tools.md#parsedraftscaleadditions) · [stageDraftScaleAdditions](tools.md#stagedraftscaleadditions)
+
+[Declaration](../../../../../../sdk/typescript/src/tool-scale.ts#L6)
+
+## DraftScalePlacement
+
+[JA](../../../../ja/sdk/reference/typescript/tools.md#draftscaleplacement) · [ES](../../../../es/sdk/reference/typescript/tools.md#draftscaleplacement) · [ZH](../../../../zh/sdk/reference/typescript/tools.md#draftscaleplacement)
+
+**When to use**　Check where a proposed scale would be placed in the selected bars.
+
+**What you get**　Compare its ID, start and duration with the existing scale layout.
+
+**Relevant part of OSTF**　[Core](../../../../../OVERVIEW.md#core) · [OSTF Tools](../../../../../OVERVIEW.md#tools)
+
+~~~typescript
+DraftScalePlacement
+~~~
+
+**Public members**
+
+- `id: string`
+- `start: number`
+- `duration: number`
+
+**Used by** [readDraftScaleContext](tools.md#readdraftscalecontext) · [stageDraftScaleAdditions](tools.md#stagedraftscaleadditions)
+
+[Declaration](../../../../../../sdk/typescript/src/tool-scale.ts#L14)
+
+## DraftSplitNote
+
+[JA](../../../../ja/sdk/reference/typescript/tools.md#draftsplitnote) · [ES](../../../../es/sdk/reference/typescript/tools.md#draftsplitnote) · [ZH](../../../../zh/sdk/reference/typescript/tools.md#draftsplitnote)
+
+**When to use**　Receive a proposal to split a sustained note into several attacks.
+
+**What you get**　Read the start, end and velocity of each segment derived from the source note.
+
+**Relevant part of OSTF**　[Core](../../../../../OVERVIEW.md#core) · [OSTF Tools](../../../../../OVERVIEW.md#tools)
+
+~~~typescript
+DraftSplitNote
+~~~
+
+**Public members**
+
+- `noteId: string`
+- `startTick: number`
+- `endTick: number`
+
+**Used by** [parseDraftNoteSplits](tools.md#parsedraftnotesplits) · [stageDraftNoteSplits](tools.md#stagedraftnotesplits)
+
+[Declaration](../../../../../../sdk/typescript/src/tool-note-split.ts#L7)
+
+## DraftToolTake
+
+[JA](../../../../ja/sdk/reference/typescript/tools.md#drafttooltake) · [ES](../../../../es/sdk/reference/typescript/tools.md#drafttooltake) · [ZH](../../../../zh/sdk/reference/typescript/tools.md#drafttooltake)
+
+**When to use**　Edit velocities across a selection that changes take partway through.
+
+**What you get**　Match each comp interval to its owning take to delimit the edit.
+
+**Relevant part of OSTF**　[Core](../../../../../OVERVIEW.md#core)
+
+~~~typescript
+DraftToolTake
+~~~
+
+**Public members**
+
+- `trackId: string`
+- `clipId: string`
+- `takeId: string`
+- `notes: readonly { readonly id: string; readonly velocity?: number; readonly velocityDeviation?: number; readonly [field: string]: unknown; }[]`
+
+**Used by** [writeDraftCoreNoteVelocities](tools.md#writedraftcorenotevelocities) · [writeOstfpNoteVelocities](archive.md#writeostfpnotevelocities)
+
+[Declaration](../../../../../../sdk/typescript/src/tool-velocity-host.ts#L7)
+
+## DraftVelocityChange
+
+[JA](../../../../ja/sdk/reference/typescript/tools.md#draftvelocitychange) · [ES](../../../../es/sdk/reference/typescript/tools.md#draftvelocitychange) · [ZH](../../../../zh/sdk/reference/typescript/tools.md#draftvelocitychange)
+
+**When to use**　See which notes a proposed velocity change would affect.
+
+**What you get**　Match each target note to its proposed velocity and check selection and ownership.
+
+**Relevant part of OSTF**　[Core](../../../../../OVERVIEW.md#core) · [OSTF Tools](../../../../../OVERVIEW.md#tools)
+
+~~~typescript
+DraftVelocityChange
+~~~
+
+**Public members**
+
+- `noteId: string`
+- `before: number | null`
+- `after: number`
+
+**Used by** [parseDraftVelocityChanges](tools.md#parsedraftvelocitychanges) · [writeDraftCoreCompOutputVelocities](tools.md#writedraftcorecompoutputvelocities) · [writeDraftCoreNoteVelocities](tools.md#writedraftcorenotevelocities) · [writeOstfpCompOutputVelocities](archive.md#writeostfpcompoutputvelocities) · [writeOstfpNoteVelocities](archive.md#writeostfpnotevelocities)
+
+[Declaration](../../../../../../sdk/typescript/src/tool-velocity-host.ts#L19) · [Operation contract](../../API_REFERENCE.md#optional-ostf-tools-discovery-draft)
+
+## DraftVelocityCompRegion
+
+[JA](../../../../ja/sdk/reference/typescript/tools.md#draftvelocitycompregion) · [ES](../../../../es/sdk/reference/typescript/tools.md#draftvelocitycompregion) · [ZH](../../../../zh/sdk/reference/typescript/tools.md#draftvelocitycompregion)
+
+**When to use**　Edit velocities across a selection that changes take partway through.
+
+**What you get**　Match each comp interval to its owning take to delimit the edit.
+
+**Relevant part of OSTF**　[Core](../../../../../OVERVIEW.md#core)
+
+~~~typescript
+type DraftVelocityCompRegion = | { readonly kind: "source"; readonly startTick: number; readonly durationTicks: number; readonly takeId: string; readonly clipId: string } | { readonly kind: "silence"; readonly startTick: number; readonly durationTicks: number }
+~~~
+
+**Used by** [resolveDraftVelocityCompSpans](tools.md#resolvedraftvelocitycompspans)
+
+[Declaration](../../../../../../sdk/typescript/src/tool-velocity-host.ts#L68)
+
+## DraftVelocityHost
+
+[JA](../../../../ja/sdk/reference/typescript/tools.md#draftvelocityhost) · [ES](../../../../es/sdk/reference/typescript/tools.md#draftvelocityhost) · [ZH](../../../../zh/sdk/reference/typescript/tools.md#draftvelocityhost)
+
+**When to use**　Manage velocity previews, commits and Undo in a host.
+
+**What you get**　Keep proposals bound to their project and revision from selection through Undo.
+
+**Relevant part of OSTF**　[OSTF Tools](../../../../../OVERVIEW.md#tools)
+
+In-memory host reference for one project instance and one editable Take.
+
+~~~typescript
+DraftVelocityHost
+~~~
+
+**Public members**
+
+- `constructor(take: DraftToolTake): DraftVelocityHost`
+- `snapshot(): { revision: number; take: DraftToolTake; }` — The editing screen shows the status and modifications that the host is currently keeping.
+- `select(noteIds: readonly string[]): Selection` — Select the operating object and obtain the choice associated with the state of the time.
+- `stage(selection: Selection, changes: readonly DraftVelocityChange[]): object` — Examine the suggestions for choice and create an editing transaction before confirmation.
+- `commit(transaction: object): { revision: number; take: DraftToolTake; }` — Confirm the prepared editing in accordance with the current state and obtain the results.
+- `discard(transaction: object): boolean` — Remove the previous editing proposal.
+- `undo(): { revision: number; take: DraftToolTake; }` — You can cancel the previous editing and get the status after restoration.
+
+[Declaration](../../../../../../sdk/typescript/src/tool-velocity-host.ts#L368) · [Operation contract](../../API_REFERENCE.md#optional-ostf-tools-discovery-draft)
+
+## DraftVelocityOwnerNotes
+
+[JA](../../../../ja/sdk/reference/typescript/tools.md#draftvelocityownernotes) · [ES](../../../../es/sdk/reference/typescript/tools.md#draftvelocityownernotes) · [ZH](../../../../zh/sdk/reference/typescript/tools.md#draftvelocityownernotes)
+
+**When to use**　Split an edit selection by take or track owner.
+
+**What you get**　Get the target notes and time intervals for each owner before editing.
+
+**Relevant part of OSTF**　[Core](../../../../../OVERVIEW.md#core)
+
+~~~typescript
+DraftVelocityOwnerNotes
+~~~
+
+**Public members**
+
+- `notes: readonly DraftVelocityScopeNote[]`
+- `selectedNoteIds?: readonly string[]`
+
+**Used by** [resolveDraftVelocityOwnerNotes](tools.md#resolvedraftvelocityownernotes)
+
+[Declaration](../../../../../../sdk/typescript/src/tool-velocity-host.ts#L182)
+
+## DraftVelocityOwnerSpan
+
+[JA](../../../../ja/sdk/reference/typescript/tools.md#draftvelocityownerspan) · [ES](../../../../es/sdk/reference/typescript/tools.md#draftvelocityownerspan) · [ZH](../../../../zh/sdk/reference/typescript/tools.md#draftvelocityownerspan)
+
+**When to use**　Split an edit selection by take or track owner.
+
+**What you get**　Get the target notes and time intervals for each owner before editing.
+
+**Relevant part of OSTF**　[Core](../../../../../OVERVIEW.md#core)
+
+~~~typescript
+DraftVelocityOwnerSpan
+~~~
+
+**Public members**
+
+- `startTick: number`
+- `endTick: number`
+- `trackId: string`
+- `clipId: string`
+- `takeId: string`
+
+**Used by** [resolveDraftCoreVelocityCompSpans](tools.md#resolvedraftcorevelocitycompspans) · [resolveDraftVelocityCompSpans](tools.md#resolvedraftvelocitycompspans) · [resolveDraftVelocityOwnerNotes](tools.md#resolvedraftvelocityownernotes) · [resolveDraftVelocityOwnerSpans](tools.md#resolvedraftvelocityownerspans)
+
+[Declaration](../../../../../../sdk/typescript/src/tool-velocity-host.ts#L60)
+
+## DraftVelocityScopeNote
+
+[JA](../../../../ja/sdk/reference/typescript/tools.md#draftvelocityscopenote) · [ES](../../../../es/sdk/reference/typescript/tools.md#draftvelocityscopenote) · [ZH](../../../../zh/sdk/reference/typescript/tools.md#draftvelocityscopenote)
+
+**When to use**　Determine which notes can be edited in a track, take or selection.
+
+**What you get**　Identify the target tick range and notes for a velocity proposal.
+
+**Relevant part of OSTF**　[Core](../../../../../OVERVIEW.md#core)
+
+~~~typescript
+DraftVelocityScopeNote
+~~~
+
+**Public members**
+
+- `id: string`
+- `startTick: number`
+- `velocity?: number | null`
+
+**Used by** [resolveDraftVelocityScope](tools.md#resolvedraftvelocityscope)
+
+[Declaration](../../../../../../sdk/typescript/src/tool-velocity-host.ts#L54)
+
+## DraftVelocityWriteTarget
+
+[JA](../../../../ja/sdk/reference/typescript/tools.md#draftvelocitywritetarget) · [ES](../../../../es/sdk/reference/typescript/tools.md#draftvelocitywritetarget) · [ZH](../../../../zh/sdk/reference/typescript/tools.md#draftvelocitywritetarget)
+
+**When to use**　Apply note velocity edits across several clips together.
+
+**What you get**　Match clips and notes to their owners, then use per-clip changes in a batch write.
+
+**Relevant part of OSTF**　[Core](../../../../../OVERVIEW.md#core)
+
+~~~typescript
+DraftVelocityWriteTarget
+~~~
+
+**Public members**
+
+- `targetTrackId: string`
+- `targetClipId: string`
+
+**Used by** [planDraftVelocityClipEdits](tools.md#plandraftvelocityclipedits)
+
+[Declaration](../../../../../../sdk/typescript/src/tool-velocity-host.ts#L187)
+
+## draftVst3ToolDiscoveryId
+
+[JA](../../../../ja/sdk/reference/typescript/tools.md#draftvst3tooldiscoveryid) · [ES](../../../../es/sdk/reference/typescript/tools.md#draftvst3tooldiscoveryid) · [ZH](../../../../zh/sdk/reference/typescript/tools.md#draftvst3tooldiscoveryid)
+
+**When to use**　Discover an OSTF tool by its public interface ID.
+
+**What you get**　Exchange the capability descriptor, check its size and contents, and read the operations the plug-in declares.
+
+**Relevant part of OSTF**　[OSTF Tools](../../../../../OVERVIEW.md#tools)
+
+~~~typescript
+draftVst3ToolDiscoveryId: "20fda269-4a56-44e5-9749-5ef691965433"
+~~~
+
+[Declaration](../../../../../../sdk/typescript/src/tool-negotiation.ts#L4) · [Operation contract](../../API_REFERENCE.md#optional-ostf-tools-discovery-draft)
+
+## encodeDraftScaleContext
+
+[JA](../../../../ja/sdk/reference/typescript/tools.md#encodedraftscalecontext) · [ES](../../../../es/sdk/reference/typescript/tools.md#encodedraftscalecontext) · [ZH](../../../../zh/sdk/reference/typescript/tools.md#encodedraftscalecontext)
+
+**When to use**　Send the chords and scales of selected bars to a tool.
+
+**What you get**　Read overlapping harmony events in their original ranges and order, then encode that context for a proposal request.
+
+**Relevant part of OSTF**　[Core](../../../../../OVERVIEW.md#core) · [OSTF Tools](../../../../../OVERVIEW.md#tools)
+
+Encode only the public revision 1 request fields for IScaleProposal.
+
+~~~typescript
+encodeDraftScaleContext(context: ReturnType<typeof readDraftScaleContext>): Uint8Array
+~~~
+
+**Call** `encodeDraftScaleContext(context)`
+
+**Returns** `Uint8Array`
+
+[Declaration](../../../../../../sdk/typescript/src/tool-scale.ts#L53) · [Operation contract](../../API_REFERENCE.md#note-split-editing) · [Usage example](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L155)
+
+## encodeDraftToolProposalRequest
+
+[JA](../../../../ja/sdk/reference/typescript/tools.md#encodedrafttoolproposalrequest) · [ES](../../../../es/sdk/reference/typescript/tools.md#encodedrafttoolproposalrequest) · [ZH](../../../../zh/sdk/reference/typescript/tools.md#encodedrafttoolproposalrequest)
+
+**When to use**　Request an edit proposal from different tools through the same contract.
+
+**What you get**　Send the agreed operation and target to a compatible tool. The host commits the proposal it accepts.
+
+**Relevant part of OSTF**　[OSTF Tools](../../../../../OVERVIEW.md#tools)
+
+Encode an agreed operation with the caller's original JSON input bytes.
+
+~~~typescript
+encodeDraftToolProposalRequest(host: ToolCapabilities, tool: ToolCapabilities, target: string, features: ReadonlySet<string>, operation: string, input: Uint8Array): Uint8Array
+~~~
+
+**Call** `encodeDraftToolProposalRequest(host, tool, target, features, operation, input)`
+
+**Returns** `Uint8Array`
+
+[Declaration](../../../../../../sdk/typescript/src/tool-negotiation.ts#L38) · [Operation contract](../../API_REFERENCE.md#共通のツール提案要求)
+
+## inspectDraftCoreCompNoteLinks
+
+[JA](../../../../ja/sdk/reference/typescript/tools.md#inspectdraftcorecompnotelinks) · [ES](../../../../es/sdk/reference/typescript/tools.md#inspectdraftcorecompnotelinks) · [ZH](../../../../zh/sdk/reference/typescript/tools.md#inspectdraftcorecompnotelinks)
+
+**When to use**　Trace a comp output note back to its source take.
+
+**What you get**　Use the take-to-output mapping to identify the output note to edit.
+
+**Relevant part of OSTF**　[Core](../../../../../OVERVIEW.md#core)
+
+Read the selected Comp's declared source-to-output Note links in order.
+
+~~~typescript
+inspectDraftCoreCompNoteLinks(source: Uint8Array, maxBytes: number, maxChecks: number, groupId: string, compId: string): Readonly<{ trackId: string; groupId: string; compId: string; noteLinks: readonly Readonly<{ sourceNoteId: string; outputNoteId: string; }>[]; }>
+~~~
+
+**Call** `inspectDraftCoreCompNoteLinks(source, maxBytes, maxChecks, groupId, compId)`
+
+**Returns** `Readonly<{ trackId: string; groupId: string; compId: string; noteLinks: readonly Readonly<{ sourceNoteId: string; outputNoteId: string; }>[]; }>`
+
+[Declaration](../../../../../../sdk/typescript/src/tool-velocity-host.ts#L83) · [Operation contract](../../API_REFERENCE.md#note-split-editing) · [Usage example](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L466)
+
+## negotiateDraftTool
+
+[JA](../../../../ja/sdk/reference/typescript/tools.md#negotiatedrafttool) · [ES](../../../../es/sdk/reference/typescript/tools.md#negotiatedrafttool) · [ZH](../../../../zh/sdk/reference/typescript/tools.md#negotiatedrafttool)
+
+**When to use**　Show only the tools that can edit the current selection.
+
+**What you get**　Match the versions, operations and targets supported by both host and tool.
+
+**Relevant part of OSTF**　[OSTF Tools](../../../../../OVERVIEW.md#tools)
+
+Select the shared contract and operations for the current host target.
+
+~~~typescript
+negotiateDraftTool(host: ToolCapabilities, tool: ToolCapabilities, target: string, features: ReadonlySet<string>): Readonly<{ revision: number; operations: readonly string[]; }> | null
+~~~
+
+**Call** `negotiateDraftTool(host, tool, target, features)`
+
+**Returns** `Readonly<{ revision: number; operations: readonly string[]; }> | null`
+
+[Declaration](../../../../../../sdk/typescript/src/tool-negotiation.ts#L80) · [Operation contract](../../API_REFERENCE.md#optional-ostf-tools-discovery-draft) · [Usage example](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L176)
+
+## parseDraftNoteSplits
+
+[JA](../../../../ja/sdk/reference/typescript/tools.md#parsedraftnotesplits) · [ES](../../../../es/sdk/reference/typescript/tools.md#parsedraftnotesplits) · [ZH](../../../../zh/sdk/reference/typescript/tools.md#parsedraftnotesplits)
+
+**When to use**　Receive a proposal to split a sustained note into several attacks.
+
+**What you get**　Read the start, end and velocity of each segment derived from the source note.
+
+**Relevant part of OSTF**　[Core](../../../../../OVERVIEW.md#core) · [OSTF Tools](../../../../../OVERVIEW.md#tools)
+
+Check proposed strokes against the host's snapshot of selected Note intervals.
+
+~~~typescript
+parseDraftNoteSplits(source: Uint8Array, selectedNotes: readonly DraftSplitNote[]): readonly DraftNoteSplit[]
+~~~
+
+**Call** `parseDraftNoteSplits(source, selectedNotes)`
+
+**Returns** `readonly DraftNoteSplit[]`
+
+[Declaration](../../../../../../sdk/typescript/src/tool-note-split.ts#L440) · [Operation contract](../../API_REFERENCE.md#note-split-editing) · [Usage example](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L106)
+
+## parseDraftScaleAdditions
+
+[JA](../../../../ja/sdk/reference/typescript/tools.md#parsedraftscaleadditions) · [ES](../../../../es/sdk/reference/typescript/tools.md#parsedraftscaleadditions) · [ZH](../../../../zh/sdk/reference/typescript/tools.md#parsedraftscaleadditions)
+
+**When to use**　Check where a proposed scale would be placed in the selected bars.
+
+**What you get**　Compare its ID, start and duration with the existing scale layout.
+
+**Relevant part of OSTF**　[Core](../../../../../OVERVIEW.md#core) · [OSTF Tools](../../../../../OVERVIEW.md#tools)
+
+Decode additions for a host-owned half-open score tick range.
+
+~~~typescript
+parseDraftScaleAdditions(source: Uint8Array, startTick: number, endTick: number): readonly DraftScaleAddition[]
+~~~
+
+**Call** `parseDraftScaleAdditions(source, startTick, endTick)`
+
+**Returns** `readonly DraftScaleAddition[]`
+
+[Declaration](../../../../../../sdk/typescript/src/tool-scale.ts#L133) · [Operation contract](../../API_REFERENCE.md#note-split-editing) · [Usage example](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L131)
+
+## parseDraftToolDescription
+
+[JA](../../../../ja/sdk/reference/typescript/tools.md#parsedrafttooldescription) · [ES](../../../../es/sdk/reference/typescript/tools.md#parsedrafttooldescription) · [ZH](../../../../zh/sdk/reference/typescript/tools.md#parsedrafttooldescription)
+
+**When to use**　Discover an OSTF tool by its public interface ID.
+
+**What you get**　Exchange the capability descriptor, check its size and contents, and read the operations the plug-in declares.
+
+**Relevant part of OSTF**　[OSTF Tools](../../../../../OVERVIEW.md#tools)
+
+Decode the bounded UTF-8 descriptor before attempting negotiation.
+
+~~~typescript
+parseDraftToolDescription(source: Uint8Array): ToolCapabilities
+~~~
+
+**Call** `parseDraftToolDescription(source)`
+
+**Returns** `ToolCapabilities`
+
+[Declaration](../../../../../../sdk/typescript/src/tool-negotiation.ts#L58) · [Operation contract](../../API_REFERENCE.md#vst3-ostf-tools-descriptor-decoding) · [Usage example](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L174)
+
+## parseDraftToolProposalRequest
+
+[JA](../../../../ja/sdk/reference/typescript/tools.md#parsedrafttoolproposalrequest) · [ES](../../../../es/sdk/reference/typescript/tools.md#parsedrafttoolproposalrequest) · [ZH](../../../../zh/sdk/reference/typescript/tools.md#parsedrafttoolproposalrequest)
+
+**When to use**　Request an edit proposal from different tools through the same contract.
+
+**What you get**　Send the agreed operation and target to a compatible tool. The host commits the proposal it accepts.
+
+**Relevant part of OSTF**　[OSTF Tools](../../../../../OVERVIEW.md#tools)
+
+Validate only the common request envelope. Operation adapters validate input.
+
+~~~typescript
+parseDraftToolProposalRequest(source: Uint8Array): ToolProposalRequest
+~~~
+
+**Call** `parseDraftToolProposalRequest(source)`
+
+**Returns** `ToolProposalRequest`
+
+[Declaration](../../../../../../sdk/typescript/src/tool-negotiation.ts#L25) · [Operation contract](../../API_REFERENCE.md#共通のツール提案要求)
+
+## parseDraftVelocityChanges
+
+[JA](../../../../ja/sdk/reference/typescript/tools.md#parsedraftvelocitychanges) · [ES](../../../../es/sdk/reference/typescript/tools.md#parsedraftvelocitychanges) · [ZH](../../../../zh/sdk/reference/typescript/tools.md#parsedraftvelocitychanges)
+
+**When to use**　See which notes a proposed velocity change would affect.
+
+**What you get**　Match each target note to its proposed velocity and check selection and ownership.
+
+**Relevant part of OSTF**　[Core](../../../../../OVERVIEW.md#core) · [OSTF Tools](../../../../../OVERVIEW.md#tools)
+
+Decode only the proposed changes. Selection and project identity belong to the host.
+
+~~~typescript
+parseDraftVelocityChanges(source: Uint8Array): readonly DraftVelocityChange[]
+~~~
+
+**Call** `parseDraftVelocityChanges(source)`
+
+**Returns** `readonly DraftVelocityChange[]`
+
+[Declaration](../../../../../../sdk/typescript/src/tool-velocity-host.ts#L349) · [Operation contract](../../API_REFERENCE.md#vst3-ostf-tools-descriptor-decoding) · [Usage example](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L293)
+
+## planDraftVelocityClipEdits
+
+[JA](../../../../ja/sdk/reference/typescript/tools.md#plandraftvelocityclipedits) · [ES](../../../../es/sdk/reference/typescript/tools.md#plandraftvelocityclipedits) · [ZH](../../../../zh/sdk/reference/typescript/tools.md#plandraftvelocityclipedits)
+
+**When to use**　Apply note velocity edits across several clips together.
+
+**What you get**　Match clips and notes to their owners, then use per-clip changes in a batch write.
+
+**Relevant part of OSTF**　[Core](../../../../../OVERVIEW.md#core)
+
+Bind validated host-owned candidates to explicit direct Score destinations.
+
+~~~typescript
+planDraftVelocityClipEdits(candidates: ReturnType<typeof resolveDraftVelocityOwnerNotes>, targets: readonly DraftVelocityWriteTarget[], proposals: readonly DraftOwnedVelocityChange[]): readonly DraftClipVelocityEdit[]
+~~~
+
+**Call** `planDraftVelocityClipEdits(candidates, targets, proposals)`
+
+**Returns** `readonly DraftClipVelocityEdit[]`
+
+[Declaration](../../../../../../sdk/typescript/src/tool-velocity-host.ts#L197) · [Operation contract](../../API_REFERENCE.md#note-split-editing) · [Usage example](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L244)
+
+## readDraftScaleContext
+
+[JA](../../../../ja/sdk/reference/typescript/tools.md#readdraftscalecontext) · [ES](../../../../es/sdk/reference/typescript/tools.md#readdraftscalecontext) · [ZH](../../../../zh/sdk/reference/typescript/tools.md#readdraftscalecontext)
+
+**When to use**　Send the chords and scales of selected bars to a tool.
+
+**What you get**　Read overlapping harmony events in their original ranges and order, then encode that context for a proposal request.
+
+**Relevant part of OSTF**　[Core](../../../../../OVERVIEW.md#core) · [OSTF Tools](../../../../../OVERVIEW.md#tools)
+
+Read intersecting Core harmony placements in their authored order.
+
+~~~typescript
+readDraftScaleContext(source: Uint8Array, maxByteLength: number, startTick: number, endTick: number): { original: ByteSequence; ppq: number; startTick: number; endTick: number; chords: (Record<string, unknown> & DraftScalePlacement)[]; scales: (Record<string, unknown> & DraftScalePlacement)[]; }
+~~~
+
+**Call** `readDraftScaleContext(source, maxByteLength, startTick, endTick)`
+
+**Returns** `{ original: ByteSequence; ppq: number; startTick: number; endTick: number; chords: (Record<string, unknown> & DraftScalePlacement)[]; scales: (Record<string, unknown> & DraftScalePlacement)[]; }`
+
+[Declaration](../../../../../../sdk/typescript/src/tool-scale.ts#L20) · [Operation contract](../../API_REFERENCE.md#note-split-editing) · [Usage example](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L153)
+
+## resolveDraftCoreCompOutputNotes
+
+[JA](../../../../ja/sdk/reference/typescript/tools.md#resolvedraftcorecompoutputnotes) · [ES](../../../../es/sdk/reference/typescript/tools.md#resolvedraftcorecompoutputnotes) · [ZH](../../../../zh/sdk/reference/typescript/tools.md#resolvedraftcorecompoutputnotes)
+
+**When to use**　Trace a comp output note back to its source take.
+
+**What you get**　Use the take-to-output mapping to identify the output note to edit.
+
+**Relevant part of OSTF**　[Core](../../../../../OVERVIEW.md#core)
+
+Locate explicitly selected Notes in the chosen Comp's authored output Clips.
+
+~~~typescript
+resolveDraftCoreCompOutputNotes(source: Uint8Array, maxBytes: number, maxChecks: number, groupId: string, compId: string, noteIds: readonly string[]): readonly Readonly<{ before: number | null; trackId: string; clipId: string; noteId: string; }>[]
+~~~
+
+**Call** `resolveDraftCoreCompOutputNotes(source, maxBytes, maxChecks, groupId, compId, noteIds)`
+
+**Returns** `readonly Readonly<{ before: number | null; trackId: string; clipId: string; noteId: string; }>[]`
+
+[Declaration](../../../../../../sdk/typescript/src/tool-velocity-host.ts#L92) · [Operation contract](../../API_REFERENCE.md#note-split-editing) · [Usage example](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L425)
+
+## resolveDraftCoreVelocityCompSpans
+
+[JA](../../../../ja/sdk/reference/typescript/tools.md#resolvedraftcorevelocitycompspans) · [ES](../../../../es/sdk/reference/typescript/tools.md#resolvedraftcorevelocitycompspans) · [ZH](../../../../zh/sdk/reference/typescript/tools.md#resolvedraftcorevelocitycompspans)
+
+**When to use**　Edit velocities across a selection that changes take partway through.
+
+**What you get**　Match each comp interval to its owning take to delimit the edit.
+
+**Relevant part of OSTF**　[Core](../../../../../OVERVIEW.md#core)
+
+Validate Core Take Groups before looking up a host-selected Comp.
+
+~~~typescript
+resolveDraftCoreVelocityCompSpans(source: Uint8Array, maxBytes: number, maxChecks: number, groupId: string, compId: string, startTick: number, endTick: number): readonly DraftVelocityOwnerSpan[]
+~~~
+
+**Call** `resolveDraftCoreVelocityCompSpans(source, maxBytes, maxChecks, groupId, compId, startTick, endTick)`
+
+**Returns** `readonly DraftVelocityOwnerSpan[]`
+
+[Declaration](../../../../../../sdk/typescript/src/tool-velocity-host.ts#L74) · [Operation contract](../../API_REFERENCE.md#note-split-editing) · [Usage example](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L395)
+
+## resolveDraftVelocityCompSpans
+
+[JA](../../../../ja/sdk/reference/typescript/tools.md#resolvedraftvelocitycompspans) · [ES](../../../../es/sdk/reference/typescript/tools.md#resolvedraftvelocitycompspans) · [ZH](../../../../zh/sdk/reference/typescript/tools.md#resolvedraftvelocitycompspans)
+
+**When to use**　Edit velocities across a selection that changes take partway through.
+
+**What you get**　Match each comp interval to its owning take to delimit the edit.
+
+**Relevant part of OSTF**　[Core](../../../../../OVERVIEW.md#core)
+
+Project the host-selected Core Comp region list to editable ownership spans.
+
+~~~typescript
+resolveDraftVelocityCompSpans(trackId: string, regions: readonly DraftVelocityCompRegion[], startTick: number, endTick: number): readonly DraftVelocityOwnerSpan[]
+~~~
+
+**Call** `resolveDraftVelocityCompSpans(trackId, regions, startTick, endTick)`
+
+**Returns** `readonly DraftVelocityOwnerSpan[]`
+
+[Declaration](../../../../../../sdk/typescript/src/tool-velocity-host.ts#L159) · [Operation contract](../../API_REFERENCE.md#note-split-editing) · [Usage example](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L381)
+
+## resolveDraftVelocityOwnerNotes
+
+[JA](../../../../ja/sdk/reference/typescript/tools.md#resolvedraftvelocityownernotes) · [ES](../../../../es/sdk/reference/typescript/tools.md#resolvedraftvelocityownernotes) · [ZH](../../../../zh/sdk/reference/typescript/tools.md#resolvedraftvelocityownernotes)
+
+**When to use**　Split an edit selection by take or track owner.
+
+**What you get**　Get the target notes and time intervals for each owner before editing.
+
+**Relevant part of OSTF**　[Core](../../../../../OVERVIEW.md#core)
+
+Resolve Note candidates for each adopted ownership interval.
+
+~~~typescript
+resolveDraftVelocityOwnerNotes(startTick: number, endTick: number, spans: readonly DraftVelocityOwnerSpan[], owners: readonly DraftVelocityOwnerNotes[], defaultVelocity: number): readonly Readonly<{ notes: readonly Readonly<{ noteId: string; startTick: number; before: number | null; effectiveVelocity: number; }>[]; startTick: number; endTick: number; trackId: string; clipId: string; takeId: string; }>[]
+~~~
+
+**Call** `resolveDraftVelocityOwnerNotes(startTick, endTick, spans, owners, defaultVelocity)`
+
+**Returns** `readonly Readonly<{ notes: readonly Readonly<{ noteId: string; startTick: number; before: number | null; effectiveVelocity: number; }>[]; startTick: number; endTick: number; trackId: string; clipId: string; takeId: string; }>[]`
+
+[Declaration](../../../../../../sdk/typescript/src/tool-velocity-host.ts#L236) · [Operation contract](../../API_REFERENCE.md#note-split-editing) · [Usage example](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L238)
+
+## resolveDraftVelocityOwnerSpans
+
+[JA](../../../../ja/sdk/reference/typescript/tools.md#resolvedraftvelocityownerspans) · [ES](../../../../es/sdk/reference/typescript/tools.md#resolvedraftvelocityownerspans) · [ZH](../../../../zh/sdk/reference/typescript/tools.md#resolvedraftvelocityownerspans)
+
+**When to use**　Split an edit selection by take or track owner.
+
+**What you get**　Get the target notes and time intervals for each owner before editing.
+
+**Relevant part of OSTF**　[Core](../../../../../OVERVIEW.md#core)
+
+Partition an edit range using the host's adopted Take/Clip ownership.
+
+~~~typescript
+resolveDraftVelocityOwnerSpans(startTick: number, endTick: number, spans: readonly DraftVelocityOwnerSpan[]): readonly DraftVelocityOwnerSpan[]
+~~~
+
+**Call** `resolveDraftVelocityOwnerSpans(startTick, endTick, spans)`
+
+**Returns** `readonly DraftVelocityOwnerSpan[]`
+
+[Declaration](../../../../../../sdk/typescript/src/tool-velocity-host.ts#L251) · [Operation contract](../../API_REFERENCE.md#note-split-editing) · [Usage example](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L232)
+
+## resolveDraftVelocityScope
+
+[JA](../../../../ja/sdk/reference/typescript/tools.md#resolvedraftvelocityscope) · [ES](../../../../es/sdk/reference/typescript/tools.md#resolvedraftvelocityscope) · [ZH](../../../../zh/sdk/reference/typescript/tools.md#resolvedraftvelocityscope)
+
+**When to use**　Determine which notes can be edited in a track, take or selection.
+
+**What you get**　Identify the target tick range and notes for a velocity proposal.
+
+**Relevant part of OSTF**　[Core](../../../../../OVERVIEW.md#core)
+
+Resolve a host-supplied range in the active Take without materializing missing velocities.
+
+~~~typescript
+resolveDraftVelocityScope(notes: readonly DraftVelocityScopeNote[], startTick: number, endTick: number, defaultVelocity: number, selectedNoteIds?: readonly string[]): readonly Readonly<{ noteId: string; startTick: number; before: number | null; effectiveVelocity: number; }>[]
+~~~
+
+**Call** `resolveDraftVelocityScope(notes, startTick, endTick, defaultVelocity, selectedNoteIds)`
+
+**Returns** `readonly Readonly<{ noteId: string; startTick: number; before: number | null; effectiveVelocity: number; }>[]`
+
+[Declaration](../../../../../../sdk/typescript/src/tool-velocity-host.ts#L312) · [Operation contract](../../API_REFERENCE.md#note-split-editing) · [Usage example](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L200)
+
+## resolveDraftVelocityTargetRange
+
+[JA](../../../../ja/sdk/reference/typescript/tools.md#resolvedraftvelocitytargetrange) · [ES](../../../../es/sdk/reference/typescript/tools.md#resolvedraftvelocitytargetrange) · [ZH](../../../../zh/sdk/reference/typescript/tools.md#resolvedraftvelocitytargetrange)
+
+**When to use**　Determine which notes can be edited in a track, take or selection.
+
+**What you get**　Identify the target tick range and notes for a velocity proposal.
+
+**Relevant part of OSTF**　[Core](../../../../../OVERVIEW.md#core)
+
+Resolve a Core Chord or Section by ID in Score ticks.
+
+~~~typescript
+resolveDraftVelocityTargetRange(source: Uint8Array, maxByteLength: number, kind: "chord" | "section", id: string, bounds?: { readonly startTick: number; readonly endTick: number }): Readonly<{ startTick: number; endTick: number; }> | null
+~~~
+
+**Call** `resolveDraftVelocityTargetRange(source, maxByteLength, kind, id, bounds)`
+
+**Returns** `Readonly<{ startTick: number; endTick: number; }> | null`
+
+[Declaration](../../../../../../sdk/typescript/src/tool-velocity-host.ts#L279) · [Operation contract](../../API_REFERENCE.md#note-split-editing) · [Usage example](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L215)
+
+## stageDraftNoteSplits
+
+[JA](../../../../ja/sdk/reference/typescript/tools.md#stagedraftnotesplits) · [ES](../../../../es/sdk/reference/typescript/tools.md#stagedraftnotesplits) · [ZH](../../../../zh/sdk/reference/typescript/tools.md#stagedraftnotesplits)
+
+**When to use**　Assign IDs to a note split and check conflicts before committing.
+
+**What you get**　Get a plan that preserves the original ID on the first note and assigns fresh IDs to subsequent notes.
+
+**Relevant part of OSTF**　[Core](../../../../../OVERVIEW.md#core) · [OSTF Tools](../../../../../OVERVIEW.md#tools)
+
+Assign host-provided IDs to a proposal at the same project revision.
+
+~~~typescript
+stageDraftNoteSplits(source: Uint8Array, selectedNotes: readonly DraftSplitNote[], expectedRevision: number, currentRevision: number, reservedIds: readonly string[], newNoteIds: readonly string[]): readonly Readonly<{ sourceNoteId: string; notes: readonly Readonly<{ noteId: string; startTick: number; endTick: number; velocity: number; }>[]; }>[]
+~~~
+
+**Call** `stageDraftNoteSplits(source, selectedNotes, expectedRevision, currentRevision, reservedIds, newNoteIds)`
+
+**Returns** `readonly Readonly<{ sourceNoteId: string; notes: readonly Readonly<{ noteId: string; startTick: number; endTick: number; velocity: number; }>[]; }>[]`
+
+[Declaration](../../../../../../sdk/typescript/src/tool-note-split.ts#L409) · [Operation contract](../../API_REFERENCE.md#note-split-editing) · [Usage example](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L107)
+
+## stageDraftScaleAdditions
+
+[JA](../../../../ja/sdk/reference/typescript/tools.md#stagedraftscaleadditions) · [ES](../../../../es/sdk/reference/typescript/tools.md#stagedraftscaleadditions) · [ZH](../../../../zh/sdk/reference/typescript/tools.md#stagedraftscaleadditions)
+
+**When to use**　Check for clashes with existing scales or edits before inserting a scale.
+
+**What you get**　Pass the host a proposal checked for revision, IDs and overlapping intervals.
+
+**Relevant part of OSTF**　[Core](../../../../../OVERVIEW.md#core) · [OSTF Tools](../../../../../OVERVIEW.md#tools)
+
+Stage additions against the host's current revision and existing Scale placements.
+
+~~~typescript
+stageDraftScaleAdditions(source: Uint8Array, startTick: number, endTick: number, expectedRevision: number, currentRevision: number, existing: readonly DraftScalePlacement[]): readonly DraftScaleAddition[]
+~~~
+
+**Call** `stageDraftScaleAdditions(source, startTick, endTick, expectedRevision, currentRevision, existing)`
+
+**Returns** `readonly DraftScaleAddition[]`
+
+[Declaration](../../../../../../sdk/typescript/src/tool-scale.ts#L87) · [Operation contract](../../API_REFERENCE.md#note-split-editing) · [Usage example](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L136)
+
+## ToolCapabilities
+
+[JA](../../../../ja/sdk/reference/typescript/tools.md#toolcapabilities) · [ES](../../../../es/sdk/reference/typescript/tools.md#toolcapabilities) · [ZH](../../../../zh/sdk/reference/typescript/tools.md#toolcapabilities)
+
+**When to use**　Show only the tools that can edit the current selection.
+
+**What you get**　Match the versions, operations and targets supported by both host and tool.
+
+**Relevant part of OSTF**　[OSTF Tools](../../../../../OVERVIEW.md#tools)
+
+~~~typescript
+ToolCapabilities
+~~~
+
+**Public members**
+
+- `revisions: readonly number[]`
+- `operations: readonly ToolOperation[]`
+
+**Used by** [encodeDraftToolProposalRequest](tools.md#encodedrafttoolproposalrequest) · [negotiateDraftTool](tools.md#negotiatedrafttool) · [parseDraftToolDescription](tools.md#parsedrafttooldescription)
+
+[Declaration](../../../../../../sdk/typescript/src/tool-negotiation.ts#L12)
+
+## ToolOperation
+
+[JA](../../../../ja/sdk/reference/typescript/tools.md#tooloperation) · [ES](../../../../es/sdk/reference/typescript/tools.md#tooloperation) · [ZH](../../../../zh/sdk/reference/typescript/tools.md#tooloperation)
+
+**When to use**　Show only the tools that can edit the current selection.
+
+**What you get**　Match the versions, operations and targets supported by both host and tool.
+
+**Relevant part of OSTF**　[OSTF Tools](../../../../../OVERVIEW.md#tools)
+
+~~~typescript
+ToolOperation
+~~~
+
+**Public members**
+
+- `operation: string`
+- `target: string`
+- `requiredHostFeatures: readonly string[]`
+
+[Declaration](../../../../../../sdk/typescript/src/tool-negotiation.ts#L6)
+
+## ToolProposalRequest
+
+[JA](../../../../ja/sdk/reference/typescript/tools.md#toolproposalrequest) · [ES](../../../../es/sdk/reference/typescript/tools.md#toolproposalrequest) · [ZH](../../../../zh/sdk/reference/typescript/tools.md#toolproposalrequest)
+
+**When to use**　Request an edit proposal from different tools through the same contract.
+
+**What you get**　Send the agreed operation and target to a compatible tool. The host commits the proposal it accepts.
+
+**Relevant part of OSTF**　[OSTF Tools](../../../../../OVERVIEW.md#tools)
+
+~~~typescript
+ToolProposalRequest
+~~~
+
+**Public members**
+
+- `revision: number`
+- `operation: string`
+- `target: string`
+- `input: unknown`
+
+**Used by** [parseDraftToolProposalRequest](tools.md#parsedrafttoolproposalrequest)
+
+[Declaration](../../../../../../sdk/typescript/src/tool-negotiation.ts#L17)
+
+## writeDraftCoreCompOutputVelocities
+
+[JA](../../../../ja/sdk/reference/typescript/tools.md#writedraftcorecompoutputvelocities) · [ES](../../../../es/sdk/reference/typescript/tools.md#writedraftcorecompoutputvelocities) · [ZH](../../../../zh/sdk/reference/typescript/tools.md#writedraftcorecompoutputvelocities)
+
+**When to use**　Adjust the velocities of output notes from an accepted comp.
+
+**What you get**　Get a score or package with the matching output velocities updated.
+
+**Relevant part of OSTF**　[Core](../../../../../OVERVIEW.md#core)
+
+Prepare a velocity-only edit to the explicitly selected Comp's authored outputs.
+
+~~~typescript
+writeDraftCoreCompOutputVelocities(source: Uint8Array, expected: ArtifactIdentity, maxBytes: number, maxChecks: number, groupId: string, compId: string, selectedNoteIds: readonly string[], changes: readonly DraftVelocityChange[]): Promise<Readonly<{ original: ByteSequence; output: ByteSequence; inspection: CoreInspection<"6.0.0" | "5.4.0" | "6.0.0-draft.1">; }>>
+~~~
+
+**Call** `await writeDraftCoreCompOutputVelocities(source, expected, maxBytes, maxChecks, groupId, compId, selectedNoteIds, changes)`
+
+**Returns** `Promise<Readonly<{ original: ByteSequence; output: ByteSequence; inspection: CoreInspection<"6.0.0" | "5.4.0" | "6.0.0-draft.1">; }>>`
+
+[Declaration](../../../../../../sdk/typescript/src/tool-velocity-host.ts#L114) · [Operation contract](../../API_REFERENCE.md#note-split-editing) · [Usage example](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L412)
+
+## writeDraftCoreNoteSplits
+
+[JA](../../../../ja/sdk/reference/typescript/tools.md#writedraftcorenotesplits) · [ES](../../../../es/sdk/reference/typescript/tools.md#writedraftcorenotesplits) · [ZH](../../../../zh/sdk/reference/typescript/tools.md#writedraftcorenotesplits)
+
+**When to use**　Subdivide a sustained note in a standalone .ostf score, leaving gaps for rests.
+
+**What you get**　Get Core with the selected clip note split. Specify start, end and velocity for each attack.
+
+**Relevant part of OSTF**　[Core](../../../../../OVERVIEW.md#core)
+
+![The pitch 60 consistency sound is divided into two sounds of the same height.](../../../../../../sdk/reference/music/note-split.svg)
+
+In this standalone Core edit, the held note at ticks 800–1040 becomes two notes at the same pitch, from 800 to 900 and from 920 to 1040. The 20 ticks between them are silent.
+
+Prepare an edit to direct Notes in a basic standalone Core 5.4 Score.
+
+~~~typescript
+writeDraftCoreNoteSplits(source: Uint8Array, expected: ArtifactIdentity, maxBytes: number, trackId: string, clipId: string, selectedIds: readonly string[], proposal: Uint8Array, newNoteIds: readonly string[]): Promise<Readonly<{ original: ByteSequence; output: ByteSequence; inspection: CoreInspection<"6.0.0" | "5.4.0" | "6.0.0-draft.1">; }>>
+~~~
+
+**Call** `await writeDraftCoreNoteSplits(source, expected, maxBytes, trackId, clipId, selectedIds, proposal, newNoteIds)`
+
+**Returns** `Promise<Readonly<{ original: ByteSequence; output: ByteSequence; inspection: CoreInspection<"6.0.0" | "5.4.0" | "6.0.0-draft.1">; }>>`
+
+[Declaration](../../../../../../sdk/typescript/src/tool-note-split.ts#L19) · [Operation contract](../../API_REFERENCE.md#note-split-editing) · [Usage example](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L65)
+
+## writeDraftCoreNoteVelocities
+
+[JA](../../../../ja/sdk/reference/typescript/tools.md#writedraftcorenotevelocities) · [ES](../../../../es/sdk/reference/typescript/tools.md#writedraftcorenotevelocities) · [ZH](../../../../zh/sdk/reference/typescript/tools.md#writedraftcorenotevelocities)
+
+**When to use**　Adjust accents on selected notes in a standalone .ostf score.
+
+**What you get**　Get Core with updated velocities on notes directly owned by the clip. Their pitch, start and duration are preserved.
+
+**Relevant part of OSTF**　[Core](../../../../../OVERVIEW.md#core)
+
+![Comparison of speed of 3 sounds. Only the two sounds you choose will change.](../../../../../../sdk/reference/music/velocity.svg)
+
+In this standalone Core edit, the first note’s velocity rises from 60 to 70. The second note had no saved velocity and now receives 50. The note outside the selection stays at 55.
+
+Prepare a standalone Core edit for explicitly selected direct Clip notes.
+
+~~~typescript
+writeDraftCoreNoteVelocities(source: Uint8Array, maxByteLength: number, target: Pick<DraftToolTake, "trackId" | "clipId">, selectedNoteIds: readonly string[], changes: readonly DraftVelocityChange[]): Readonly<{ original: ByteSequence; output: ByteSequence; inspection: CoreInspection<"6.0.0" | "5.4.0" | "6.0.0-draft.1">; }>
+~~~
+
+**Call** `writeDraftCoreNoteVelocities(source, maxByteLength, target, selectedNoteIds, changes)`
+
+**Returns** `Readonly<{ original: ByteSequence; output: ByteSequence; inspection: CoreInspection<"6.0.0" | "5.4.0" | "6.0.0-draft.1">; }>`
+
+[Declaration](../../../../../../sdk/typescript/src/tool-velocity-host.ts#L446) · [Operation contract](../../API_REFERENCE.md#optional-ostf-tools-discovery-draft) · [Usage example](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L317)
+
+## writeDraftCoreScaleAdditions
+
+[JA](../../../../ja/sdk/reference/typescript/tools.md#writedraftcorescaleadditions) · [ES](../../../../es/sdk/reference/typescript/tools.md#writedraftcorescaleadditions) · [ZH](../../../../zh/sdk/reference/typescript/tools.md#writedraftcorescaleadditions)
+
+**When to use**　Save an agreed scale so another application can read it without the tool.
+
+**What you get**　Get the score or supported package with the scale added over the selected interval.
+
+**Relevant part of OSTF**　[Core](../../../../../OVERVIEW.md#core)
+
+Build a standalone Score with only the selected Scale array extended.
+
+~~~typescript
+writeDraftCoreScaleAdditions(source: Uint8Array, expectedIdentity: ArtifactIdentity, maxByteLength: number, startTick: number, endTick: number, proposal: Uint8Array): Promise<Readonly<{ original: ByteSequence; output: ByteSequence; inspection: CoreInspection<"6.0.0" | "5.4.0" | "6.0.0-draft.1">; }>>
+~~~
+
+**Call** `await writeDraftCoreScaleAdditions(source, expectedIdentity, maxByteLength, startTick, endTick, proposal)`
+
+**Returns** `Promise<Readonly<{ original: ByteSequence; output: ByteSequence; inspection: CoreInspection<"6.0.0" | "5.4.0" | "6.0.0-draft.1">; }>>`
+
+[Declaration](../../../../../../sdk/typescript/src/tool-scale.ts#L61) · [Operation contract](../../API_REFERENCE.md#note-split-editing) · [Usage example](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L164)
+
+## writeDraftCoreVelocityBatch
+
+[JA](../../../../ja/sdk/reference/typescript/tools.md#writedraftcorevelocitybatch) · [ES](../../../../es/sdk/reference/typescript/tools.md#writedraftcorevelocitybatch) · [ZH](../../../../zh/sdk/reference/typescript/tools.md#writedraftcorevelocitybatch)
+
+**When to use**　Apply note velocity edits across several clips together.
+
+**What you get**　Match clips and notes to their owners, then use per-clip changes in a batch write.
+
+**Relevant part of OSTF**　[Core](../../../../../OVERVIEW.md#core)
+
+Prepare one candidate for distinct direct Clip owners on a pinned Score.
+
+~~~typescript
+writeDraftCoreVelocityBatch(source: Uint8Array, expected: ArtifactIdentity, maxByteLength: number, edits: readonly DraftClipVelocityEdit[]): Promise<Readonly<{ original: ByteSequence; output: ByteSequence; inspection: CoreInspection<"6.0.0" | "5.4.0" | "6.0.0-draft.1">; }>>
+~~~
+
+**Call** `await writeDraftCoreVelocityBatch(source, expected, maxByteLength, edits)`
+
+**Returns** `Promise<Readonly<{ original: ByteSequence; output: ByteSequence; inspection: CoreInspection<"6.0.0" | "5.4.0" | "6.0.0-draft.1">; }>>`
+
+[Declaration](../../../../../../sdk/typescript/src/tool-velocity-host.ts#L33) · [Operation contract](../../API_REFERENCE.md#note-split-editing) · [Usage example](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L489)

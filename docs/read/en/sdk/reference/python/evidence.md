@@ -1,0 +1,470 @@
+# Python · Check capabilities and reproducibility
+
+[![English](../../../../../images/nav/lang-en.svg)](evidence.md) [![日本語](../../../../../images/nav/lang-ja.svg)](../../../../ja/sdk/reference/python/evidence.md) [![Español](../../../../../images/nav/lang-es.svg)](../../../../es/sdk/reference/python/evidence.md) [![简体中文](../../../../../images/nav/lang-zh.svg)](../../../../zh/sdk/reference/python/evidence.md)
+
+Machine-assisted reader translation · consult the original for normative wording · [Source](../../../../../../sdk/reference/python/evidence.md)
+
+
+
+Check capabilities and reproducibility
+
+[Binding index](README.md)
+
+## author_draft_evidence
+
+[JA](../../../../ja/sdk/reference/python/evidence.md#author_draft_evidence) · [ES](../../../../es/sdk/reference/python/evidence.md#author_draft_evidence) · [ZH](../../../../zh/sdk/reference/python/evidence.md#author_draft_evidence)
+
+**When to use**　Attach evidence to the project and identify what it describes.
+
+**What you get**　Bind evidence to the source and specify its role when adding it to the package.
+
+**Relevant part of OSTF**　[Profiles & evidence](../../../../../OVERVIEW.md#assurance)
+
+Author a binding to an exact draft artifact with no execution or observation.
+
+~~~python
+author_draft_evidence(source: bytes | bytearray, limits: OstfpLimits, *, kind: Literal['generation-context', 'reproducibility-claim'], identifier: str, history_id: str | None=None) -> dict[str, object]
+~~~
+
+**Call** `author_draft_evidence(source, limits, kind=kind, identifier=identifier, history_id=history_id)`
+
+**Returns** `dict[str, object]`
+
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_native_evidence.py#L14) · [Operation contract](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Usage example](../../../../../../sdk/python/tests/test_bytes.py#L1239)
+
+## check_implementation_offer
+
+[JA](../../../../ja/sdk/reference/python/evidence.md#check_implementation_offer) · [ES](../../../../es/sdk/reference/python/evidence.md#check_implementation_offer) · [ZH](../../../../zh/sdk/reference/python/evidence.md#check_implementation_offer)
+
+**When to use**　Choose an implementation that meets the required operation and conditions.
+
+**What you get**　Inspect each requirement for a named offer or select the first fully matching offer in declaration order.
+
+**Relevant part of OSTF**　[Profiles & evidence](../../../../../OVERVIEW.md#assurance)
+
+Compare declared conditions for one explicitly named offer.
+
+~~~python
+check_implementation_offer(source: bytes | bytearray, max_byte_length: int, offer_id: str, request: dict[str, object]) -> dict[str, object]
+~~~
+
+**Call** `check_implementation_offer(source, max_byte_length, offer_id, request)`
+
+**Returns** `dict[str, object]`
+
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L1295) · [Operation contract](../../API_REFERENCE.md#selecting-a-declared-offer) · [Usage example](../../../../../../sdk/python/tests/test_bytes.py#L1528)
+
+## describe_capabilities
+
+[JA](../../../../ja/sdk/reference/python/evidence.md#describe_capabilities) · [ES](../../../../es/sdk/reference/python/evidence.md#describe_capabilities) · [ZH](../../../../zh/sdk/reference/python/evidence.md#describe_capabilities)
+
+**When to use**　Discover SDK capabilities when an application starts.
+
+**What you get**　Read this binding's declared operations and conditions as UTF-8.
+
+**Relevant part of OSTF**　[Profiles & evidence](../../../../../OVERVIEW.md#assurance)
+
+Return a fresh UTF-8 snapshot of this binding's bounded operation offers.
+
+~~~python
+describe_capabilities() -> bytes
+~~~
+
+**Call** `describe_capabilities()`
+
+**Returns** `bytes`
+
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L21) · [Operation contract](../../API_REFERENCE.md#describe-this-implementation) · [Usage example](../../../../../../sdk/python/tests/test_bytes.py#L1519)
+
+## DraftEvidenceVerification
+
+[JA](../../../../ja/sdk/reference/python/evidence.md#draftevidenceverification) · [ES](../../../../es/sdk/reference/python/evidence.md#draftevidenceverification) · [ZH](../../../../zh/sdk/reference/python/evidence.md#draftevidenceverification)
+
+**When to use**　Verify that external evidence describes the intended material.
+
+**What you get**　Compare material identities to identify the evidence target.
+
+**Relevant part of OSTF**　[Profiles & evidence](../../../../../OVERVIEW.md#assurance)
+
+~~~python
+DraftEvidenceVerification
+~~~
+
+**Public members**
+
+- `original: ByteSequence`
+- `binding: dict[str, object]`
+- `project: OstfpInspection`
+
+**Used by** [verify_draft_evidence](evidence.md#verify_draft_evidence)
+
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_native_evidence.py#L45)
+
+## inspect_implementation_profile
+
+[JA](../../../../ja/sdk/reference/python/evidence.md#inspect_implementation_profile) · [ES](../../../../es/sdk/reference/python/evidence.md#inspect_implementation_profile) · [ZH](../../../../zh/sdk/reference/python/evidence.md#inspect_implementation_profile)
+
+**When to use**　Find out what another app declares it supports.
+
+**What you get**　Inspect its profile and local references to identify candidate capabilities.
+
+**Relevant part of OSTF**　[Profiles & evidence](../../../../../OVERVIEW.md#assurance)
+
+Inspect local declaration references and retain exact bytes without resolving evidence artifacts.
+
+~~~python
+inspect_implementation_profile(source: bytes | bytearray, max_byte_length: int) -> dict[str, object]
+~~~
+
+**Call** `inspect_implementation_profile(source, max_byte_length)`
+
+**Returns** `dict[str, object]`
+
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L180) · [Operation contract](../../API_REFERENCE.md#implementation-profile-10-declarations) · [Usage example](../../../../../../sdk/python/tests/test_bytes.py#L1520)
+
+## inspect_implementation_profile_evidence
+
+[JA](../../../../ja/sdk/reference/python/evidence.md#inspect_implementation_profile_evidence) · [ES](../../../../es/sdk/reference/python/evidence.md#inspect_implementation_profile_evidence) · [ZH](../../../../zh/sdk/reference/python/evidence.md#inspect_implementation_profile_evidence)
+
+**When to use**　Check the structure and references of evidence supporting a capability claim.
+
+**What you get**　Graph inspection follows relationships inside the document. Supply the external evidence when checking an implementation profile.
+
+**Relevant part of OSTF**　[Profiles & evidence](../../../../../OVERVIEW.md#assurance)
+
+Verify a supplied artifact and resolve only supported native report record types.
+
+~~~python
+inspect_implementation_profile_evidence(source: bytes | bytearray, max_profile_bytes: int, claim_id: str, evidence_index: int, report_source: bytes | bytearray, max_report_bytes: int) -> dict[str, object]
+~~~
+
+**Call** `inspect_implementation_profile_evidence(source, max_profile_bytes, claim_id, evidence_index, report_source, max_report_bytes)`
+
+**Returns** `dict[str, object]`
+
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L268) · [Operation contract](../../API_REFERENCE.md#implementation-profile-10-declarations) · [Usage example](../../../../../../sdk/python/tests/test_bytes.py#L1772)
+
+## inspect_packaged_observation_availability
+
+[JA](../../../../ja/sdk/reference/python/evidence.md#inspect_packaged_observation_availability) · [ES](../../../../es/sdk/reference/python/evidence.md#inspect_packaged_observation_availability) · [ZH](../../../../zh/sdk/reference/python/evidence.md#inspect_packaged_observation_availability)
+
+**When to use**　Check whether the assets used for a reproducibility observation are available.
+
+**What you get**　Match observation references to the evidence and see which assets the package provides.
+
+**Relevant part of OSTF**　[Profiles & evidence](../../../../../OVERVIEW.md#assurance)
+
+Inspect the selected observation's Manifest resource bindings.
+
+~~~python
+inspect_packaged_observation_availability(source: bytes | bytearray, max_profile_bytes: int, claim_id: str, evidence_index: int, project: OstfpInspection, member_path: str, max_report_bytes: int, *, include_dependencies: bool=True, include_process_resources: bool=False, include_observation_environment_resources: bool=False) -> dict[str, object]
+~~~
+
+**Call** `inspect_packaged_observation_availability(source, max_profile_bytes, claim_id, evidence_index, project, member_path, max_report_bytes, include_dependencies=include_dependencies, include_process_resources=include_process_resources, include_observation_environment_resources=include_observation_environment_resources)`
+
+**Returns** `dict[str, object]`
+
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L353) · [Operation contract](../../API_REFERENCE.md#implementation-profile-10-declarations) · [Usage example](../../../../../../sdk/python/tests/test_bytes.py#L1837)
+
+## PCM_WAVE_S16LE_DECODER
+
+[JA](../../../../ja/sdk/reference/python/evidence.md#pcm_wave_s16le_decoder) · [ES](../../../../es/sdk/reference/python/evidence.md#pcm_wave_s16le_decoder) · [ZH](../../../../zh/sdk/reference/python/evidence.md#pcm_wave_s16le_decoder)
+
+**When to use**　Verify an observation against signed 16-bit WAVE samples.
+
+**What you get**　Recompute PCM comparison metrics with a supported decoder. Errors identify inputs that cannot be compared.
+
+**Relevant part of OSTF**　[Profiles & evidence](../../../../../OVERVIEW.md#assurance)
+
+~~~python
+PCM_WAVE_S16LE_DECODER = 'ostf-sdk-riff-wave-s16le-v1'
+~~~
+
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L961) · [Operation contract](../../API_REFERENCE.md#implementation-profile-10-declarations)
+
+## PcmComparisonUnavailableError
+
+[JA](../../../../ja/sdk/reference/python/evidence.md#pcmcomparisonunavailableerror) · [ES](../../../../es/sdk/reference/python/evidence.md#pcmcomparisonunavailableerror) · [ZH](../../../../zh/sdk/reference/python/evidence.md#pcmcomparisonunavailableerror)
+
+**When to use**　Verify an observation against signed 16-bit WAVE samples.
+
+**What you get**　Recompute PCM comparison metrics with a supported decoder. Errors identify inputs that cannot be compared.
+
+**Relevant part of OSTF**　[Profiles & evidence](../../../../../OVERVIEW.md#assurance)
+
+A comparison mismatch after the evidence and both PCM operands were verified.
+
+~~~python
+PcmComparisonUnavailableError
+~~~
+
+**Public members**
+
+- `__init__(self, message, verified_evidence, field, subject, reference)`
+- `to_audit_record(self, *, include_package_identity: bool=True) -> dict[str, object]` — Keep the conditions that are not able to perform the audio comparison in the audit record. Describe this local check without embedding original report or resource bytes.
+
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L977) · [Operation contract](../../API_REFERENCE.md#implementation-profile-10-declarations)
+
+## recompute_implementation_observation_equality
+
+[JA](../../../../ja/sdk/reference/python/evidence.md#recompute_implementation_observation_equality) · [ES](../../../../es/sdk/reference/python/evidence.md#recompute_implementation_observation_equality) · [ZH](../../../../zh/sdk/reference/python/evidence.md#recompute_implementation_observation_equality)
+
+**When to use**　Recheck a reproducibility report against actual data.
+
+**What you get**　Evaluate the match conditions using verified references.
+
+**Relevant part of OSTF**　[Profiles & evidence](../../../../../OVERVIEW.md#assurance)
+
+Recompute a native equality criterion over verified resource bindings.
+
+~~~python
+recompute_implementation_observation_equality(source: bytes | bytearray, max_profile_bytes: int, claim_id: str, evidence_index: int, report_source: bytes | bytearray, max_report_bytes: int, supplied_resources: dict[str, bytes | bytearray], max_resource_bytes: int, max_total_resource_bytes: int, *, include_dependencies: bool=False, include_process_resources: bool=False, include_observation_environment_resources: bool=False) -> dict[str, object]
+~~~
+
+**Call** `recompute_implementation_observation_equality(source, max_profile_bytes, claim_id, evidence_index, report_source, max_report_bytes, supplied_resources, max_resource_bytes, max_total_resource_bytes, include_dependencies=include_dependencies, include_process_resources=include_process_resources, include_observation_environment_resources=include_observation_environment_resources)`
+
+**Returns** `dict[str, object]`
+
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L847) · [Operation contract](../../API_REFERENCE.md#implementation-profile-10-declarations) · [Usage example](../../../../../../sdk/python/tests/test_bytes.py#L1884)
+
+## recompute_implementation_observation_pcm
+
+[JA](../../../../ja/sdk/reference/python/evidence.md#recompute_implementation_observation_pcm) · [ES](../../../../es/sdk/reference/python/evidence.md#recompute_implementation_observation_pcm) · [ZH](../../../../zh/sdk/reference/python/evidence.md#recompute_implementation_observation_pcm)
+
+**When to use**　Verify an observation against signed 16-bit WAVE samples.
+
+**What you get**　Recompute PCM comparison metrics with a supported decoder. Errors identify inputs that cannot be compared.
+
+**Relevant part of OSTF**　[Profiles & evidence](../../../../../OVERVIEW.md#assurance)
+
+Recompute native PCM metrics for the identified signed-16-bit WAVE decoder.
+
+~~~python
+recompute_implementation_observation_pcm(source: bytes | bytearray, max_profile_bytes: int, claim_id: str, evidence_index: int, report_source: bytes | bytearray, max_report_bytes: int, supplied_resources: dict[str, bytes | bytearray], max_resource_bytes: int, max_total_resource_bytes: int, max_compared_frames: int, *, include_dependencies: bool=False, include_process_resources: bool=False, include_observation_environment_resources: bool=False) -> dict[str, object]
+~~~
+
+**Call** `recompute_implementation_observation_pcm(source, max_profile_bytes, claim_id, evidence_index, report_source, max_report_bytes, supplied_resources, max_resource_bytes, max_total_resource_bytes, max_compared_frames, include_dependencies=include_dependencies, include_process_resources=include_process_resources, include_observation_environment_resources=include_observation_environment_resources)`
+
+**Returns** `dict[str, object]`
+
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L1184) · [Operation contract](../../API_REFERENCE.md#implementation-profile-10-declarations) · [Usage example](../../../../../../sdk/python/tests/test_bytes.py#L1969)
+
+## recompute_packaged_observation
+
+[JA](../../../../ja/sdk/reference/python/evidence.md#recompute_packaged_observation) · [ES](../../../../es/sdk/reference/python/evidence.md#recompute_packaged_observation) · [ZH](../../../../zh/sdk/reference/python/evidence.md#recompute_packaged_observation)
+
+**When to use**　Recheck a package observation using specified evidence.
+
+**What you get**　Get a recomputed result from the package references and supplied external materials.
+
+**Relevant part of OSTF**　[Profiles & evidence](../../../../../OVERVIEW.md#assurance) · [OSTFP](../../../../../OVERVIEW.md#project)
+
+Recompute using package bindings and explicitly supplied external evidence.
+
+~~~python
+recompute_packaged_observation(source: bytes | bytearray, max_profile_bytes: int, claim_id: str, evidence_index: int, project: OstfpInspection, member_path: str, max_report_bytes: int, max_resource_bytes: int, max_total_resource_bytes: int, max_compared_frames: int | None=None, *, include_dependencies: bool=True, include_process_resources: bool=False, include_observation_environment_resources: bool=False, external_resources: dict[str, bytes | bytearray] | None=None) -> dict[str, object]
+~~~
+
+**Call** `recompute_packaged_observation(source, max_profile_bytes, claim_id, evidence_index, project, member_path, max_report_bytes, max_resource_bytes, max_total_resource_bytes, max_compared_frames, include_dependencies=include_dependencies, include_process_resources=include_process_resources, include_observation_environment_resources=include_observation_environment_resources, external_resources=external_resources)`
+
+**Returns** `dict[str, object]`
+
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L379) · [Operation contract](../../API_REFERENCE.md#implementation-profile-10-declarations) · [Usage example](../../../../../../sdk/python/tests/test_bytes.py#L1845)
+
+## record_packaged_equality_observation
+
+[JA](../../../../ja/sdk/reference/python/evidence.md#record_packaged_equality_observation) · [ES](../../../../es/sdk/reference/python/evidence.md#record_packaged_equality_observation) · [ZH](../../../../zh/sdk/reference/python/evidence.md#record_packaged_equality_observation)
+
+**When to use**　Record whether local assets match in the current observation.
+
+**What you get**　Run the comparison under the supported fixed-version conditions and record its result.
+
+**Relevant part of OSTF**　[Profiles & evidence](../../../../../OVERVIEW.md#assurance) · [OSTFP](../../../../../OVERVIEW.md#project)
+
+Execute an unconditional fixed Reproducibility equality claim against its local Manifest bindings.
+
+~~~python
+record_packaged_equality_observation(project: OstfpInspection, claim_id: str, actor: dict, max_total_resource_bytes: int) -> dict
+~~~
+
+**Call** `record_packaged_equality_observation(project, claim_id, actor, max_total_resource_bytes)`
+
+**Returns** `dict`
+
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L888) · [Operation contract](../../API_REFERENCE.md#record-a-packaged-equality-observation) · [Usage example](../../../../../../examples/sdk/observe_equality.py#L16)
+
+## select_offer
+
+[JA](../../../../ja/sdk/reference/python/evidence.md#select_offer) · [ES](../../../../es/sdk/reference/python/evidence.md#select_offer) · [ZH](../../../../zh/sdk/reference/python/evidence.md#select_offer)
+
+**When to use**　Choose an implementation that meets the required operation and conditions.
+
+**What you get**　Inspect each requirement for a named offer or select the first fully matching offer in declaration order.
+
+**Relevant part of OSTF**　[Profiles & evidence](../../../../../OVERVIEW.md#assurance)
+
+Choose the first fully matched declaration in document order.
+
+~~~python
+select_offer(source: bytes | bytearray, max_byte_length: int, request: dict[str, object]) -> dict[str, object]
+~~~
+
+**Call** `select_offer(source, max_byte_length, request)`
+
+**Returns** `dict[str, object]`
+
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L1306) · [Operation contract](../../API_REFERENCE.md#selecting-a-declared-offer) · [Usage example](../../../../../../sdk/python/tests/test_bytes.py#L1555)
+
+## validate_reproducibility_graph
+
+[JA](../../../../ja/sdk/reference/python/evidence.md#validate_reproducibility_graph) · [ES](../../../../es/sdk/reference/python/evidence.md#validate_reproducibility_graph) · [ZH](../../../../zh/sdk/reference/python/evidence.md#validate_reproducibility_graph)
+
+**When to use**　Check the structure and references of evidence supporting a capability claim.
+
+**What you get**　Graph inspection follows relationships inside the document. Supply the external evidence when checking an implementation profile.
+
+**Relevant part of OSTF**　[Profiles & evidence](../../../../../OVERVIEW.md#assurance)
+
+Validate document-local declarations without selecting or executing an observation.
+
+~~~python
+validate_reproducibility_graph(source: bytes | bytearray, max_bytes: int, max_findings: int | None=None) -> dict[str, object]
+~~~
+
+**Call** `validate_reproducibility_graph(source, max_bytes, max_findings)`
+
+**Returns** `dict[str, object]`
+
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L584) · [Operation contract](../../API_REFERENCE.md#implementation-profile-10-declarations) · [Usage example](../../../../../../sdk/python/tests/test_bytes.py#L1683)
+
+## verify_draft_evidence
+
+[JA](../../../../ja/sdk/reference/python/evidence.md#verify_draft_evidence) · [ES](../../../../es/sdk/reference/python/evidence.md#verify_draft_evidence) · [ZH](../../../../zh/sdk/reference/python/evidence.md#verify_draft_evidence)
+
+**When to use**　Verify that external evidence describes the intended material.
+
+**What you get**　Compare material identities to identify the evidence target.
+
+**Relevant part of OSTF**　[Profiles & evidence](../../../../../OVERVIEW.md#assurance)
+
+Verify bounded external JSON against the exact draft package it claims.
+
+~~~python
+verify_draft_evidence(source: bytes | bytearray, limits: OstfpLimits, evidence: bytes | bytearray, max_evidence_bytes: int) -> DraftEvidenceVerification
+~~~
+
+**Call** `verify_draft_evidence(source, limits, evidence, max_evidence_bytes)`
+
+**Returns** `DraftEvidenceVerification`
+
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_native_evidence.py#L51) · [Operation contract](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Usage example](../../../../../../sdk/python/tests/test_bytes.py#L1020)
+
+## verify_implementation_observation_bindings
+
+[JA](../../../../ja/sdk/reference/python/evidence.md#verify_implementation_observation_bindings) · [ES](../../../../es/sdk/reference/python/evidence.md#verify_implementation_observation_bindings) · [ZH](../../../../zh/sdk/reference/python/evidence.md#verify_implementation_observation_bindings)
+
+**When to use**　Check whether the assets used for a reproducibility observation are available.
+
+**What you get**　Match observation references to the evidence and see which assets the package provides.
+
+**Relevant part of OSTF**　[Profiles & evidence](../../../../../OVERVIEW.md#assurance)
+
+Verify artifact bindings of an observation reported as met or unmet.
+
+~~~python
+verify_implementation_observation_bindings(source: bytes | bytearray, max_profile_bytes: int, claim_id: str, evidence_index: int, report_source: bytes | bytearray, max_report_bytes: int, supplied_resources: dict[str, bytes | bytearray], max_resource_bytes: int, max_total_resource_bytes: int, *, include_dependencies: bool=False, include_process_resources: bool=False, include_observation_environment_resources: bool=False) -> dict[str, object]
+~~~
+
+**Call** `verify_implementation_observation_bindings(source, max_profile_bytes, claim_id, evidence_index, report_source, max_report_bytes, supplied_resources, max_resource_bytes, max_total_resource_bytes, include_dependencies=include_dependencies, include_process_resources=include_process_resources, include_observation_environment_resources=include_observation_environment_resources)`
+
+**Returns** `dict[str, object]`
+
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L316) · [Operation contract](../../API_REFERENCE.md#implementation-profile-10-declarations) · [Usage example](../../../../../../sdk/python/tests/test_bytes.py#L1808)
+
+## verify_packaged_pcm_audit
+
+[JA](../../../../ja/sdk/reference/python/evidence.md#verify_packaged_pcm_audit) · [ES](../../../../es/sdk/reference/python/evidence.md#verify_packaged_pcm_audit) · [ZH](../../../../zh/sdk/reference/python/evidence.md#verify_packaged_pcm_audit)
+
+**When to use**　Inspect the PCM audit delivered with a project.
+
+**What you get**　Verify the audit records and their provenance against the target package.
+
+**Relevant part of OSTF**　[Profiles & evidence](../../../../../OVERVIEW.md#assurance) · [OSTFP](../../../../../OVERVIEW.md#project)
+
+Verify archive pins, provenance, and selected evidence bytes without rerunning the comparison.
+
+~~~python
+verify_packaged_pcm_audit(audit: object, source: bytes | bytearray, max_profile_bytes: int, claim_id: str, evidence_index: int, project: OstfpInspection, member_path: str, max_report_bytes: int, max_resource_bytes: int, max_total_resource_bytes: int, *, external_resources: dict[str, bytes | bytearray] | None=None, include_dependencies: bool | None=None, include_process_resources: bool | None=None, include_observation_environment_resources: bool | None=None) -> dict[str, object]
+~~~
+
+**Call** `verify_packaged_pcm_audit(audit, source, max_profile_bytes, claim_id, evidence_index, project, member_path, max_report_bytes, max_resource_bytes, max_total_resource_bytes, external_resources=external_resources, include_dependencies=include_dependencies, include_process_resources=include_process_resources, include_observation_environment_resources=include_observation_environment_resources)`
+
+**Returns** `dict[str, object]`
+
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L1113) · [Operation contract](../../API_REFERENCE.md#implementation-profile-10-declarations) · [Usage example](../../../../../../sdk/python/tests/test_bytes.py#L2178)
+
+## verify_packaged_pcm_audit_origins
+
+[JA](../../../../ja/sdk/reference/python/evidence.md#verify_packaged_pcm_audit_origins) · [ES](../../../../es/sdk/reference/python/evidence.md#verify_packaged_pcm_audit_origins) · [ZH](../../../../zh/sdk/reference/python/evidence.md#verify_packaged_pcm_audit_origins)
+
+**When to use**　Inspect the PCM audit delivered with a project.
+
+**What you get**　Verify the audit records and their provenance against the target package.
+
+**Relevant part of OSTF**　[Profiles & evidence](../../../../../OVERVIEW.md#assurance) · [OSTFP](../../../../../OVERVIEW.md#project)
+
+Recheck the saved package/external classification of the listed resources.
+
+~~~python
+verify_packaged_pcm_audit_origins(audit: object, project: OstfpInspection, member_path: str, max_report_bytes: int) -> dict[str, object]
+~~~
+
+**Call** `verify_packaged_pcm_audit_origins(audit, project, member_path, max_report_bytes)`
+
+**Returns** `dict[str, object]`
+
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L1080) · [Operation contract](../../API_REFERENCE.md#implementation-profile-10-declarations) · [Usage example](../../../../../../sdk/python/tests/test_bytes.py#L2172)
+
+## verify_pcm_audit_record
+
+[JA](../../../../ja/sdk/reference/python/evidence.md#verify_pcm_audit_record) · [ES](../../../../es/sdk/reference/python/evidence.md#verify_pcm_audit_record) · [ZH](../../../../zh/sdk/reference/python/evidence.md#verify_pcm_audit_record)
+
+**When to use**　Verify the target and conditions of an audio comparison audit.
+
+**What you get**　Check a record or a set of target ranges. Editing samples requires a separate audio operation.
+
+**Relevant part of OSTF**　[Profiles & evidence](../../../../../OVERVIEW.md#assurance)
+
+Recheck the report and the resources explicitly listed in a version 1 local audit.
+
+~~~python
+verify_pcm_audit_record(audit: object, report_source: bytes | bytearray, max_report_bytes: int, supplied_resources: dict[str, bytes | bytearray], max_resource_bytes: int, max_total_resource_bytes: int) -> dict[str, object]
+~~~
+
+**Call** `verify_pcm_audit_record(audit, report_source, max_report_bytes, supplied_resources, max_resource_bytes, max_total_resource_bytes)`
+
+**Returns** `dict[str, object]`
+
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L1054) · [Operation contract](../../API_REFERENCE.md#implementation-profile-10-declarations) · [Usage example](../../../../../../sdk/python/tests/test_bytes.py#L2098)
+
+## verify_pcm_audit_scope
+
+[JA](../../../../ja/sdk/reference/python/evidence.md#verify_pcm_audit_scope) · [ES](../../../../es/sdk/reference/python/evidence.md#verify_pcm_audit_scope) · [ZH](../../../../zh/sdk/reference/python/evidence.md#verify_pcm_audit_scope)
+
+**When to use**　Verify the target and conditions of an audio comparison audit.
+
+**What you get**　Check a record or a set of target ranges. Editing samples requires a separate audio operation.
+
+**Relevant part of OSTF**　[Profiles & evidence](../../../../../OVERVIEW.md#assurance)
+
+Recheck all evidence required by the caller's selected observation scope.
+
+~~~python
+verify_pcm_audit_scope(audit: object, source: bytes | bytearray, max_profile_bytes: int, claim_id: str, evidence_index: int, report_source: bytes | bytearray, max_report_bytes: int, supplied_resources: dict[str, bytes | bytearray], max_resource_bytes: int, max_total_resource_bytes: int, *, include_dependencies: bool | None=None, include_process_resources: bool | None=None, include_observation_environment_resources: bool | None=None) -> dict[str, object]
+~~~
+
+**Call** `verify_pcm_audit_scope(audit, source, max_profile_bytes, claim_id, evidence_index, report_source, max_report_bytes, supplied_resources, max_resource_bytes, max_total_resource_bytes, include_dependencies=include_dependencies, include_process_resources=include_process_resources, include_observation_environment_resources=include_observation_environment_resources)`
+
+**Returns** `dict[str, object]`
+
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L1136) · [Operation contract](../../API_REFERENCE.md#implementation-profile-10-declarations) · [Usage example](../../../../../../sdk/python/tests/test_bytes.py#L2103)

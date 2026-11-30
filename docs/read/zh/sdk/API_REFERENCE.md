@@ -1,0 +1,1104 @@
+<a id="ostf-sdk-api-reference"></a>
+# SDK 操作约定
+
+[![English](../../../images/nav/lang-en.svg)](../../en/sdk/API_REFERENCE.md) [![日本語](../../../images/nav/lang-ja.svg)](../../ja/sdk/API_REFERENCE.md) [![Español](../../../images/nav/lang-es.svg)](../../es/sdk/API_REFERENCE.md) [![简体中文](../../../images/nav/lang-zh.svg)](API_REFERENCE.md)
+
+本阅读版含机器翻译，规范性措辞请以原文为准 · [原文](../../../../sdk/API_REFERENCE.md)
+
+
+
+[生态系统地图和API区域](../../../OVERVIEW.zh.md)
+
+<a id="read-a-finite-visit-note-window"></a>
+## 阅读完整的访问笔记窗口
+
+**SDK 0.4.0 以此为准。** 使用此查询来列出表演命令钢琴滚,包括使用另一个保存的 Comp 的重复部分。使用现有源窗 API 以显示笔记在其书面顺序中。 [描述的例子](../../../../examples/sdk/visit-note-window/repeat.ostf) · [演奏顺序图](../../../images/api/zh/visit-notes.svg)
+
+`readCoreVisitNoteWindow(source, planId, startTick, endTick, maxInputBytes, maxChecks)` 和 `read_core_visit_note_window(source, plan_id, start_tick, end_tick, max_input_bytes, max_checks)` 提出六个必要的论点。提供单独的核心 6.0.0 位元,独特的计划 ID,非负面安全集成性能标签与开始 ≤ 结束,输入比特限制和跨预算。没有随机选择或默认限制。计划必须订单完成,每次访问至少有一次访问和一部分序列。SDK 0.5.0 添加了轨道特定的实现。一个明确的部分在计划缺陷上占据了先决。A `fixed` 路径使用合格的笔记和保存或访问选定的 Comp。A `silent` 路径不会发出任何笔记,而访问仍消耗其全期。一个 `unspecified` 默认情况是可用的,当每个 Score 轨道在每个访问中都有一个已解决的部分。
+
+每个 CoreVisitNote 都包含 Visit ID、原始源标签的 CoreWindowNote 和性能开始/结束标签。结果超越了半开放的查询,并保持其完整的门。他们按执行攻击分类,然后在链接上授权轨道/剪辑/笔记命令。附近的源部分在一个访问支持。一个差距、向后跳跃或新访问将切断前门。在不停的入口中保持尾巴不会产生新的攻击。条件笔记保留其概率,而无需随机绘图。一个访问选项超越了保存的 Comp,明确的零沉默,该组,并使用其保存的输出剪辑的缺席超越。速度和墙时钟秒不会影响任何点协调。
+
+空的选项和歌曲之前的选项返回一个空的列表后检查输入。无效的论点、错误的笔记、ID、访问常规或点过流、耗尽的比特/工作限制和未支持的版本、计划或剪辑选项会提高SDK诊断。一个开放的部分或未透露的轨道,在所选择的计划中任何地方都出现了不确定的默认情况。 `SDK.UNSUPPORTED_FORMAT`即使在所要求的窗口外。没有部分列表返回。失落的路线上涨 `SDK.UNRESOLVED_RESOURCE`是的双重连接、无效模式和不一致的播放Role 替代增加 `SDK.INVALID_STRUCTURE`. [Track-rest 例子](../../../../examples/sdk/visit-note-window/rest-on-repeat.ostf) · [Diagram](../../../images/api/zh/visit-parts.svg)
+
+结果是有限的阅读投影。它不执行序列,应用生产路由或修改提供的比特。 [字体 / JavaScript](reference/typescript/score.md#readcorevisitnotewindow) · [Python](reference/python/score.md#read_core_visit_note_window)
+
+[描述的语言参考](../../../../sdk/reference/README.zh.md)
+
+<a id="read-a-core-note-window"></a>
+## 阅读一个核心笔记窗口
+
+通过独立的核心 6.0.0 得分比特 `readCoreNoteWindow` 或 `read_core_note_window`是的使用 Score 的自己的 PPQ 和订购的半开源标签范围。提供独立的比特和工作限制,然后可选的跟踪和剪辑 ID。一个剪辑过滤器需要它的持有轨道。未解决的过滤器 `SDK.UNRESOLVED_RESOURCE`是的一个空白间隔仍然证实了输入。
+
+阅读器检查已保存的 MIDI Take 组,并使用启用轨道、剪辑和笔记,包括活跃 Comp 的实质化输出。一个有零概率的笔记被错过了。其他概率将返回,而不提取随机值。结果保留轨道/剪辑/笔记订单和全门,包括 pickups。一行标识一个MIDI字段或音频插槽。Live Take 选择、单独的 Clip 选项和性能命令发布不在此查询之外。 [得分和可行例子](../../../../examples/sdk/core-note-window) · [描述的选择](../../../../sdk/reference/README.zh.md)
+
+<a id="read-a-lite-note-window"></a>
+## 阅读小笔记窗口
+
+`readLiteNoteWindow(source, startTick, endTick, maxInputBytes, maxEvents)` / `read_lite_note_window(source, start_tick, end_tick, max_input_bytes, max_events)` （SDK 0.2.0）。输入为独立 Lite 1.0.0 文档的 UTF-8 字节。返回结果前，整个文档必须通过现有的有限额 Lite 展开检查。事件额度统计全曲的段落、输出的和弦事件和音符。
+
+被限制的 `lite-note-window` 报价宣言 `org.ostf.sdk.lite-note-window.v1`是的主机在使用之前检查其限制。通用报价检查员返回 `unknown` 对于这项强制性要求和 `unsupported` 以核心请求。
+
+供应订购,非负的安全集成源点在960 PPQ。一张笔记与一扇无空的窗口相匹配,当它在窗口结束前开始时,它的结局是在窗口开始后。空的窗户,沉默的窗户和歌曲之外的窗户返回一个空的列表。每个匹配行都有其完整的绝对起点和独家终点,扩展的笔记和剪辑 ID,MIDI 字段和可选速度(JavaScript 缺乏, `None` 在Python。结果保留著作笔记命令。ID 是本地的这个特定的扩展。操作在性能处理之前阅读存储的门。使用范围错误 `SDK.INVALID_ARGUMENT`错误或过度的文件保留了Lite读者的诊断。
+
+[JavaScript 例子](../../../../examples/sdk/note-window/read.mjs) · [Python 例子](../../../../examples/sdk/note-window/read.py) · [描述的例子](../../../guides/zh/score.md#note-window)
+
+**SDK 0.1.0** · [操作验证](../docs/SDK_COVERAGE_PLAN.md)
+
+[所有公共名称和来源声明的字母指数](PUBLIC_API_INDEX.md)
+
+<a id="standalone-core-migration-and-transaction-receipts"></a>
+### Standalone Core 移民和交易收入
+
+`inspectNativeCoreCandidate` / `inspect_native_core_candidate` 阅读一个单独的6.0分数在比特限制下。 `migrateDraftCoreToCandidate` / `migrate_draft_core_to_candidate` 转换一个支持的第一张图点,并保存原始字节。对于现有承诺请求的交易, `makeEfficientCommitResult` / `make_efficient_commit_result` 写一个有限的接收。 `inspectEfficientCommitResult` / `inspect_efficient_commit_result` 检查其相互关系、结果和预期的存储身份。主持人提供实际承诺的结果。
+
+<a id="inspect-the-active-generation-snapshot"></a>
+### 查看活跃一代的Snapshot
+
+通过 OSTFP 2.0.0 手册 `inspectEditionOstfp` / `inspect_edition_ostfp` 和独立的限制为Nested ZIP `inspectEditionGenerationContext` / `inspect_edition_generation_context`是的结果报告 `match`, `absent`或 `invalid`是的一场比赛识别了ZIP的截图,并比较了实际的分数、生产、表达、DSP和所有资源连接。未支持所需的序列或与会员路径和JSON指标的固定截图返回诊断。可再生性图表检查接受 1.0.0 和 1.1.0.
+
+<a id="edition-companion-resources"></a>
+### 版公司资源
+
+返回的包装 `openProject` 或 `open_project` 可以阅读分布式会议 0.8 截图和事件,生成音乐 1.2.0 和播放性 1.1.0.通过持有会员路径、资源类型和本地ID `resolveResource` 或 `resolve_resource`是的使用 `readMember` 或 `read_member` 具体的来源文件。一般读者检查 Manifest 所有权和 Pins。更紧的编辑支持返回操作 `SDK.UNSUPPORTED_FORMAT` 对于这些资料。 [可行多业主例子](../../../../examples/sdk/full_companions.py)
+
+<a id="open-a-score-or-project"></a>
+### 打开一个分数或项目
+
+`await openProject(source, limits)` 和 `open_project(source, limits)` 接收呼叫提供的比特和OSTFP限制。他们返回A `CoreInspection` 一个单独的分数或一个 `OstfpInspection` 一个包。兩個手<unk>保留完整的入口 `original`是的对于一个包,请阅读通过 `score` 并通过包处理解决资源。
+
+在版本 6.0 包中,一般读者将第三方的附加文件和代数据文件展出。 `opaqueDocumentPaths` / `opaque_document_paths`是的通过返回手册阅读一个已宣布的会员,以获得其准确的比特。咨询 `requiredOpaqueDocumentPaths` / `required_opaque_document_paths` 请求支持水平之前。专门的移民和编辑输入点接受更紧的文件组合,并可能返回 `SDK.UNSUPPORTED_FORMAT`.
+
+`await packageScore(source, limits, projectId, title)` 和 `package_score(source, limits, project_id, title)` 将一个单独的分数插入一个新的存储 ZIP32 项目中。提供一个 Manifest 项目 ID 和一个不空的项目标题,包括当歌曲标题是空的时。结果的 `OstfpInspection` 将完整的档案通过 `original` 未改进的输入比特 `score.original`是的三个成员是 `mimetype`, `manifest.json` 和 `score.ostf`。写入器为 Core 5.4.0 选择 Manifest 1.4.0，为 Core 6.0.0 选择 Manifest 2.0.0，并按调用方的限额重新打开输出。附加文档、素材和绑定初始为空。Score 资源引用保留原有含义，未绑定的资源由包读取器报告。 [白色分数](../../../../examples/sdk/empty-score.ostf)
+
+比特限制在格式选择之前适用。输入开始于两个ZIP签名比特 `PK` 通过有限的 ZIP 阅读器。剩余的输入通过核心 JSON 阅读器。核心 5.4.0 和 6.0.0,以及其 Manifest 1.4.0 和 2.0.0 组合,选择现有版本特定的检查。错误的内容、未支持的版本、缺乏数据或耗尽的限制会提高相应的SDK诊断。明确版本的草案读者仍然可用于实验文件。
+
+<a id="render-a-serial-portable-dsp-graph"></a>
+### 播放一系列可携带 DSP 图表
+
+`renderPortableDspSerial(project, graphId, inputF64le, options)` (ASINC) 和 `render_portable_dsp_serial(project, graph_id, input_f64le, options)` 执行从活跃的 Portable DSP 1.0.0 或 1.1.0 伴侣中明确选择的图表。每个呼叫都以重新设置、启用和未过渡开始。供應中間浮動64小<unk>比特,正確的 `sampleRateHz`一或两 `channels`和Bolean `includeTail`是的支持的效应/有用性有一个需要的主要输入和一个单一序列路径的静态收益和整体延迟节点。公共参数不被消耗。呼叫器提供真正的解码输入框。
+
+`maxFrames` 限制原料结果,包括所选择的尾巴。 `maxNodeSamples` 边界框 × 频道 × 节点。 `maxDelaySamples` 将延迟环结合起来。输入、输出和总延迟存储均限于8388,608个尺寸样品。未支持的图表或超过的预算在提交之前失败。结果包括输入和档案身份,DSP消化,原始框架计算,补偿和不可变的flot64le。 `output`是的将原料框 n 在介绍框 n−补偿框中放置。数字失败回归 `status: "partial"`,失败的框架/频道和节点(输入零),只有完成的框架。此操作将所选择的图表独立于生产混合或设备自动化。 [约束项目](../../../../examples/sdk/serial-delay.ostfp) 和 [可读的图形](../../../../examples/sdk/serial-delay.dsp.json)
+
+<a id="record-a-packaged-equality-observation"></a>
+### 记录包装平等观察
+
+`recordPackagedEqualityObservation(project, claimId, actor, maxTotalResourceBytes)` (ASINC) 和 `record_packaged_equality_observation(project, claim_id, actor, max_total_resource_bytes)` 测量一个活跃的再生性 1.0.0 要求在固定 OSTFP。供应新鲜 `observationId` 和 `environmentId`事实上, `observer`, `operatingSystem` 和 `architecture` 在 `actor`是的SDK 记录了当前 UTC 时间、其自己的名称和版本、布莱恩测量和检查资源的 ID。比特预算覆盖了在选择者申请之前所需的完整区别的本地运营商和资源。
+
+该操作接受无条件的存储比特保存和JSON种子平等。它使用由平等验证器支持的本地选择器。缺乏证据或不受支持的条件、依赖和程序相关的索赔,阻止测量结果。返回值包含输入档案身份、报告路径和消化,以及分离的原住民身份。 `environment` 和 `observation` 主持人要保存的记录。一个比特差异是测量 `unmet` 结果。 [Node 例子](../../../../examples/sdk/observe_equality.mjs) 和 [Python 例子](../../../../examples/sdk/observe_equality.py)
+
+<a id="sample-an-expression-source-lane"></a>
+### 示一个表达源线
+
+`sampleExpressionSourceLane(project, laneId, atTick, maxPoints)` (ASINC) 和 `sample_expression_source_lane(project, lane_id, at_tick, max_points)` 阅读一个检查的 OSTFP 的活跃表达伴侣。结果识别了档案,表达会员和SHA-256,路线,尺寸名称空间和版本,单位,作者目标和源点。他的 `value` 是二进制64曲线样本在路径范围内,或外部零(Python) `None`) )目标选择器仍然属于作者。样品先检查是否属于该选项器的特定笔记。
+
+读者检查整个选择曲线,包括点在请求的点后。点数必须符合召唤者的预算(`SDK.RESOURCE_LIMIT`) )缺席的路线提供 `SDK.UNRESOLVED_RESOURCE`是的不一致的基本尺寸和扭曲曲曲线提供 `SDK.INVALID_STRUCTURE`是的性能手表、自定义或外部编程的词汇、合并词汇身份和无情表达扩展需要额外支持。 [共享测试 vectors](../../../../sdk/fixtures/expression-source-lanes.json)
+
+<a id="interpret-a-source-tick-note-velocity"></a>
+### 解释一个源点记速度
+
+`interpretExpressionVelocity(project, interpretationId, reportId, maxPoints, permits)` (ASINC) 和 `interpret_expression_velocity(project, interpretation_id, report_id, max_points, permits)` 评估一张带有音乐表达解释的地图。它必须在其有效起点时以 Clip 和 Note ID 针对核心笔记。提供新报告 ID。选择最多16个单维的基本语音线,分为歌曲或称为核心轨道。点预算适用于所有单一选择的线路。所有三个冲突政策,需要的线路先例,步骤和线性节点,拒绝和粘贴,甚至圆形应用。额外的目的地、手表和词汇含义需要单独实施。
+
+同步托管接收回复 `archiveSha256`, `trackId`, `clipId`, `noteId`, `atTick` 提出的 `velocity`是的只在检查保护和硬核心、生产和世代限制后返回真实,这些限制适用于该值,并在此项目和会议中进行。否认收益 `protected-or-strict-constraint`是的冲突没有数字价值。返回对象识别档案和表达会员,并包含一个分开的 `report` 基于 `implementation-report`是的保存报告或采用笔记编辑是一个单独的托管操作。 [跨界案件](../../../../sdk/fixtures/expression-velocity.json)
+
+<a id="inspect-an-active-generation-input"></a>
+### 检查一个活跃的世代输入
+
+`inspectCandidateGenerationInput(source, limits, contextId, expectedArchive?)` 和 `inspect_candidate_generation_input(source, limits, context_id, expected_archive=None)` 打开一个候选人 OSTFP,验证其活跃的世代包证明 0.1.0 并检查已知的包资源依赖性。他们返回项目,背景的准确比特,ID和路径,以及完整的比特身份和范围。 `candidate-generation-input`是的缺乏活跃背景、无线资源或未解决的外部资产 `SDK.UNRESOLVED_RESOURCE`是的在后续检查中提供返回的档案身份,以检测变更输入(`SDK.STALE_ARTIFACT`) )检查是本地进行的。
+
+<a id="read-a-retained-dsp-alternative"></a>
+### 阅读保存的 DSP 替代品
+
+5.4 固定包与生产, `inspectOstfp` / `inspect_ostfp` 也展示了被拯救的 `relationship` 和 `basis` 在每个检查的移动 DSP 提供替代品。例如, `approximation` 与 `author-declaration` 描述作者与图形和保存音频之间的联系。同一行的 `savedRegionIds` / `saved_region_ids` 由保存的播放选项。未知的关系或基本收益 `SDK.INVALID_MANIFEST`.
+
+<a id="read-a-declared-ostfp-document"></a>
+### 阅读声明的OSTFP文件
+
+`readOstfpDocumentBytes(source, limits, path)` 和 `read_ostfp_document_bytes(source, limits, path)` 返回不变的档案(`original`) ,精确选择的文件字符串(`member`其宣言 `declaration`,包和分数版本,以及范围 `declared-document-bytes`。路径必须与 Score 或文档声明完全相符。ZIP 读取器检查常规限额、文件头一致性和 CRC，提取器核对所选声明的 SHA-256。支持的 Manifest/Score 配对为 1.4.0/5.4.0、2.0.0-draft.1/6.0.0-draft.1 及候选 2.0.0/6.0.0。
+
+未透露的路径 `SDK.UNRESOLVED_RESOURCE`是的缺席的会员,消化混合或争议的所有者为所选择的路径提供 `SDK.INVALID_MANIFEST`是的结果可能包含未解释的扩展。在编辑或重新链接文档之前使用相应的语法检查。
+
+此引用涵盖比特所有权和有限的核心和OSTFP检查API。它不宣布 OSTF 6.0 的序列化或完成第 17 个概念 SDK 合同操作。公共名称和签名可能在 SDK 1.0 之前更改。
+
+<a id="describe-this-implementation"></a>
+## 描述此实施
+
+`describeCapabilities(): Uint8Array` 和Python `describe_capabilities() -> bytes` 返回 UTF-8 比特的实施文件 1.0.0 为运行连接。每个通话都为同一声明提供相同的内容。一个呼叫者可以保持比特和它们的消化,当连接转换请求。两个连接具有不同的实施ID,并使用SDK的语法版本。
+
+报价 `standalone-lite` 宣言限制 `convert` 对于Lite 1.0.0和Core 5.4.0。其特色ID是 `lite.expand` 和 `lite.collapse`是的限制描述了支持的单独输入和呼叫者提供的预算。主张的根源是 `self-declared`是的主持人可以阅读 `moduleVersion`, `featureIds` 和 `limitations` 在个人资料检查员返回的索赔上。 [两种语言的例子](DEVELOPER_GUIDE.ja.md#sdkの対応機能を取得する)
+
+下列提供,每人都有一个自我宣布的有限索赔。功能 ID 使用预定 `org.ostf.sdk.`是的在提起相应的SDK操作之前,检查索赔的限制。
+
+| 提供的能力 | 预定后的功能 | 家庭及版本 | 行动和可观察的产量 |
+|---|---|---|---|
+| `lite-note-window` | `lite-note-window.v1` | OSTF - 小型 1.0.0 | 阅读在源字符中的旋律笔记。 |
+| `expression-source` | `source-lane.v1` | Musical Expression 1.0.0, 1.1.0 | 阅读一个源时钟线值在一个点。 |
+| `expression-velocity` | `velocity-proposal.v1` | Musical Expression 1.0.0, 1.1.0 | 提交分离速度提议或冲突报告。 |
+| `serial-dsp` | `serial-gain-delay.v1` | 移动 DSP 1.0.0, 1.1.0 | 一个静态的利润链和完整的延迟的租赁样品。 |
+| `observed-equality` | `equality-observation.v1` | 可再生性 1.0.0 | 在固定 OSTFP 上写一个独立的存储比特或 JSON 值平等观察。 |
+
+<a id="selecting-a-declared-offer"></a>
+## 选择宣布的报价
+
+`selectOffer(source, maxByteLength, request)` 和 `select_offer(source, max_byte_length, request)` 阅读一个不可变的个人资料,并在文档顺序中查看其报价。结果包括被捕的 `original`但是,The `selectedOfferId` (或 `null` / `None`( ) ,以及 `assessments` 对审查的报价。选择在第一站停止 `declared-match`是的每个评估都包含报价ID、状态和位置相关的发现。
+
+每个需要供应 `module`, `family`, `version` 和 `action`是的可选 `moduleVersion` 继承模块合同的缺陷 `1.0.0`是的可选 `featureIds` 它是不同无情识别者的组合。这些领域也适用于 `checkImplementationOffer` 和 `check_implementation_offer` 单一的名称报价一个完整的固定Lite转换声明覆盖了两个标准方向。一个有限的要求保持范围未解决。未经翻译的私人特征 `feature-semantics-unchecked`是的主机可以检查这些发现并在执行之前应用自己的域名知识。 [四位例子](../../../../examples/sdk/implementation-offers.json)
+
+<a id="candidate-midi-take-group-validation"></a>
+## 候选人 MIDI Take Group 认证
+
+`validateCandidateCoreTakeGroups(source, maxByteLength, maxChecks)` (TypeScript) 和 `validate_candidate_core_take_groups(source, max_byte_length, max_checks)` (Python) 检查一个候选人 Core 6.0.0 得分。结果包含所捕获的核心比特,范围 `core-take-group-identities` 与固定 5.4 验证器相同的 Take Group 和 Clip Choice 诊断。每個發現都包含一個代碼和JSON Pointer。检查限度耗尽率上升 `SDK.RESOURCE_LIMIT`· 输入声明另一个版本上传 `SDK.UNSUPPORTED_FORMAT`.
+
+例如,一 `activeCompId` 其名称 其组中未生产的 Comp `unresolved-active-comp` 在这个领域。候选人 Validator CLI 对单独分数和由 OSTFP Manifest 确定的分数进行检查。其 JSON 包含 Score 的会员路径,用于包装输入和 `null` 单独输入。 [候选人点数例](../../../../examples/sdk/midi-take-selection.candidate.ostf)
+
+固定 5.4.0 转移存储将这些检查应用到一个分数 `takeGroups` 或 `clipChoices`是的检查 `blockers` 在 `inspectCoreMigrationSource` / `inspect_core_migration_source`是的对于 OSTFP 1.4.0 输入, `planNativeOstfpMigration` / `plan_native_ostfp_migration` 它携带得分成员路径和字段指标。一个未解决的保存 Comp 阻止草案写作。一个解决的沉默的 Comp 通过移民保留其身份证。
+
+<a id="candidate-ostfp-history-snapshot"></a>
+## 候选人 OSTFP 历史截图
+
+`restoreCandidateHistorySnapshot(source, limits, historyId, historyLimits)` / `restore_candidate_history_snapshot(source, limits, history_id, history_limits)` 批准外部候选人档案,并在独立历史限制下重新开放选定的候选人ZIP。它返回原始外部比特、选择的历史 ID、准确存储的 ZIP 和其比特身份。
+
+`appendCandidateHistorySnapshot(source, limits, historyId, path)` / `append_candidate_history_snapshot(source, limits, history_id, path)` 构建一个验证的候选人 OSTFP 与存储在新历史 ID 和会员路径的输入档案。它返回原始档案、输出档案及其身份以及历史ID。包含内置证据的包,使用 `appendCandidateHistorySnapshotAndReissueEvidence(source, limits, historyId, path, newIds, maxDocumentBytes)` / `append_candidate_history_snapshot_and_reissue_evidence(source, limits, history_id, path, new_ids, max_document_bytes)`是的为每个活跃的证据角色提供一个新的 ID。结果包括取代的证据比特和验证的产量。恢复检查点将返回输入档案,包括其原始证据。
+
+<a id="candidate-ostfp-manifest-title-and-evidence"></a>
+## 候选人 OSTFP Manifest 标题和证据
+
+`replaceCandidatePackageTitleAndReissueEvidence(source, limits, title, newIds, maxDocumentBytes)` / `replace_candidate_package_title_and_reissue_evidence(source, limits, title, new_ids, max_document_bytes)` 改变一个候选人的Manifest标题。提供一个新的,独特的 ID 为每个嵌入的证据角色。文件比特限制适用于每个重新发放的证据成员。
+
+结果包含原始和验证的输出档案。每一个 `reissued` 输入包括角色、会员路径、旧和新 ID、新比特身份和原始证据比特。得分和其他成员保留他们的准确比特。一个未改变的标题或不完整的身份证被拒绝。拯救回来的 `output` 比特持續編輯。
+
+<a id="byte-and-identity-apis"></a>
+## 比特和身份 APIs
+
+| TypeScript | Python | 含义 |
+|---|---|---|
+| `SDK_VERSION` | `SDK_VERSION` | `0.1.0`是的Python 展示分布版本为 `__version__ = "0.1.0"`. |
+| `ByteSequence.capture(source, maxByteLength)` | `ByteSequence.capture(source, max_byte_length)` | 使用明确的比特限制后保留不可变的原始内容。 |
+| `sequence.byteLength` | `sequence.byte_length` | 完整的比特数,无论文本长度或音频框数。 |
+| `sequence.copyBytes()` | `sequence.copy_bytes()` | TypeScript 返回新鲜可变的比特序列; Python 返回不可变的 `bytes`是的也不允许转换的访问存储内容。 |
+| `sequence.copyRange(offset, length, maxResultBytes)` | `sequence.copy_range(offset, length, max_result_bytes)` | 定位限制比特复制,间隔 `[offset, offset + length)`. |
+| `await sequence.identify()` | `sequence.identify()` | SHA-256 和保留的截图的准确完整比特数。 |
+| `await identifyBytes(source, maxByteLength)` | `identify_bytes(source, max_byte_length)` | 抓住输入,然后识别它。 |
+
+TypeScript 输入是一个本地空间 `Uint8Array` 视图 由普通支持 `ArrayBuffer`,包括视图的比特折扣和长度。一个节点泡沫满足这些条件,当由普通的本地存储支持。共享或外国空间存储是故意在这个初始范围之外。原始内容在返回的消化等待之前被同步捕获。
+
+Python 正確接受 `bytes` 和 `bytearray`它不默认地编码文本,也不接受任意的泡沫出口商。 `bytes` 内容可以内部重复使用,因为它是不可变的。一个字符串被转换为不可变的字符串。呼叫器在捕获期间防止相同的修改;此 API 不提供共享内存同步原始。
+
+算法必须是整合的 `0..9007199254740991`是的Python Booleans 被拒绝作为计算,符合 JavaScript 的实际数字安全集成要求。请求的捕获限制在复制之前进行检查。完全源外的范围被拒绝; Python/JavaScript 滑动行为不应该沉默地粘贴它。最终允许一个零长度范围。范围输出限制限制了返回的副本,而不是已经保留的完整截图。
+
+这些习惯分配完整的比特副本,操作系统分配故障仍然可能。它们不是流媒体阅读器、包解决器或无限资源保证。JavaScript Web Crypto 和 Python hashlib 实施 hashing; 在这里没有重新实施加密原始性。
+
+<a id="identity-value"></a>
+## 身份价值
+
+TypeScript 结果是一个冷冻的对象:
+
+```json
+{
+  "sha256": "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad",
+  "byteLength": 3
+}
+```
+
+这个例子确定了准确的比特 `61 62 63` 以 hexadecimal。这不是STF项目。
+
+Python 返回冷冻 `ArtifactIdentity(sha256, byte_length)` 数据对象。 `identity.as_dict()` 返回一个新的平坦词典使用 `byteLength` 与 TypeScript 结果交换。任何媒体类型、位置、所有权、权威、格式有效性或音频编辑性都不会从消化中得出。
+
+JSON 白色空间、顺序和逃避播放仍然是原始比特的一部分。相同的 JSON 值可能有不同的身份。未来的高级API必须保留原始比特身份,不分于种族平等和任何明确确定的可奈代表性。
+
+<a id="core-and-ostfp-inspection"></a>
+## 核心和OSTFP检查
+
+| TypeScript | Python | 适用范围 |
+|---|---|---|
+| `replaceOstfpScoreTitle(source, expected, title, limits)` | `replace_ostfp_score_title(source, expected, title, limits)` | 取代得分标题和显明得分消化,保留所宣布的本地资产比特和强制性描述。支持无外部资产或模糊的 Manifest 数据的包装,以及支持的 Production 0.7, Expression 1.0 和 Portable DSP 1.0 同行。更新他们的分数点,宣布的表达和DSP生产点,并显示文件消化。生产音频模型数据,主机扩展,表达报告,DSP显示替代品和模糊的扩展需要审查。返回存储的 ZIP32 或原始字节为未改变的标题。TypeScript 是无同步的。 |
+| `replaceOstfpScoreSubtitle(source, expected, subtitle, limits)` | `replace_ostfp_score_subtitle(source, expected, subtitle, limits)` | 在 OSTFP 中取代现有 Score 字幕,在与标题作者相同的伴侣和输出限制之下。需要原始包的身份,并保留本地资产和承包。TypeScript 是无同步的。 |
+| `previewOstfpScoreSubtitleEdit(source, subtitle, limits)` | `preview_ostfp_score_subtitle_edit(source, subtitle, limits)` | 返回 Score 标题预览与相同的受影响的消化指标、审查路径和存储的 ZIP32 输出评估与包标题预览相同。需要一个现有标题。TypeScript 是无同步的。 |
+| `replaceMinimalOstfpScoreTitle(source, expected, title, limits)` | `replace_minimal_ostfp_score_title(source, expected, title, limits)` | 产品存储在 ZIP32 为一个更改的标题在一个三人 OSTFP 没有文件,资产,链接或模糊的 Manifest 数据。包的身份必须匹配。取代得分标题标志和显明得分消化。一个未改变的标题将返回原始比特。TypeScript 是无同步的。 |
+| `previewOstfpScoreTitleEdit(source, title, limits)` | `preview_ostfp_score_title_edit(source, title, limits)` | 返回包的身份、分数预览、受影响的消化指标和需要审查的路径。No-op 预览有空白影响和评论列表。每個影響都包括結果的目標消化(結果Sha256 / resulting_sha256)當評論不必要時。否则,属性不在 TypeScript 和 None 在 Python 中。对于没有评论路径的编辑,预览报告存储的 ZIP32 位长度以及它是否超过 ZIP32 或配置输出限制(存储Zip32Byte 长度 / 存储Zip32Exceeds 限制,存储_zip32_byte_长度 / 存储_zip32_exceeds_限制)。ZIP分配和CRC计算仅在写作时发生。TypeScript 是无同步的。 |
+| `previewCoreTitleEdit(source, title, limit)` | `preview_core_title_edit(source, title, limit)` | 返回原始和结果比特身份,以前和提议的标题,并改变JSON指标。No-op 预测返回平等身份和空白指标列表。TypeScript 是无同步的。 |
+| `replaceCoreTitle(source, expected, title, limit)` | `replace_core_title(source, expected, title, limit)` | 返回新的独立核心 5.4.0 位元,只取代 `/song/title` 值代币。 `expected` 它是原始的SHA-256和比特长度。混乱升高 `SDK.STALE_ARTIFACT`是的TypeScript 呼叫是无同步的。 |
+| `replaceCoreSubtitle(source, expected, subtitle, maxByteLength)` | `replace_core_subtitle(source, expected, subtitle, max_byte_length)` | 替换独立 Core 5.4.0 中 /song/subtitle 处的现有字符串。需要原始标识，不支持缺少副标题字段的情况。TypeScript 版本为异步调用。 |
+| `addCoreSubtitle(source, expected, subtitle, maxByteLength)` | `add_core_subtitle(source, expected, subtitle, max_byte_length)` | 在标题标志后输入一个缺席的子标题。需要原始身份。现有字幕会导致错误。 |
+| `removeCoreSubtitle(source, expected, maxByteLength)` | `remove_core_subtitle(source, expected, max_byte_length)` | 删除现有字符串子标题和一个附属的 comma。需要原始身份。缺席的标题不受支持。 |
+| `previewCoreSubtitleAddition(source, subtitle, maxByteLength)` | `preview_core_subtitle_addition(source, subtitle, max_byte_length)` | 提前添加一个缺失的字幕。报告前值为零/无。 |
+| `previewCoreSubtitleRemoval(source, maxByteLength)` | `preview_core_subtitle_removal(source, max_byte_length)` | 预测删除现有子标题。报告零 / 没有为结果值。 |
+| `addOstfpScoreSubtitle(source, expected, subtitle, limits)` | `add_ostfp_score_subtitle(source, expected, subtitle, limits)` | 添加一个失去的分类和更新支持 OSTFP 消化链接。 |
+| `removeOstfpScoreSubtitle(source, expected, limits)` | `remove_ostfp_score_subtitle(source, expected, limits)` | 删除现有 Score 子标题和更新支持 OSTFP 消化链接。 |
+| `previewOstfpScoreSubtitleAddition(source, subtitle, limits)` | `preview_ostfp_score_subtitle_addition(source, subtitle, limits)` | 报告输入失踪的分数子标题的包效应,包括受影响的消化,审查路径和ZIP32输出大小和可用的限制。 |
+| `previewOstfpScoreSubtitleRemoval(source, limits)` | `preview_ostfp_score_subtitle_removal(source, limits)` | 报告相同的包效应,以删除现有 Score 子标题。结果的子标题是零 / 无。 |
+| `previewCoreSubtitleEdit(source, subtitle, maxByteLength)` | `preview_core_subtitle_edit(source, subtitle, max_byte_length)` | 返回以前和提议的值,原始和结果的身份,以及当值不同时的变更指标。与作者共享替代规则。TypeScript 是无同步的。 |
+| `inspectCore(source, maxByteLength)` | `inspect_core(source, max_byte_length)` | Standalone OSTF 核心 5.4.0。返回 `format`, `version`, `title`, `ppq` 和 `original`. |
+| `inspectOstfpPrefix(source, maxByteLength)` | `inspect_ostfp_prefix(source, max_byte_length)` | 根据名称识别前两个 ZIP 地点记录,并检查存储的模型。返回 `scope: "local-header-prefix"` 和 `original`. |
+
+两家公司都将返回不可变的检查记录。 `original` 是A `ByteSequence` 超越全部供应的输入。核心检查严格检查 UTF-8、JSON 合成、解码双重键、关闭根、标题类型、PPQ 和所需序列类型。其他字段,包括扩展内容,仍然留在原始字节中。没有被曝光的物体。检查限制了JSON的粘贴到64个容器和数字标志到128个字符。它拒绝过流、非零下流、超越安全集成界限的大小,并转向一个整体。计划细节、音乐语法和资源参考需要进一步检查。
+
+ZIP 预定检查从零开始,支持存储的模型,其长度在其本地标题中。显著的付费负载、中央目录、CRC、会员路线、扩张界限和资源连接不在本入口点范围之外。此结果不承载任何宣言版本或完整性声明。
+
+| 代码 | 含义 |
+|---|---|
+| `SDK.INVALID_JSON` | 不合格的 UTF-8、JSON 合成或领先的 BOM。 |
+| `SDK.DUPLICATE_KEY` | JSON 对象重复一个解码的会员名称。 |
+| `SDK.NUMBER_RANGE` | 数字范围或整体准确性检查失败。 |
+| `SDK.INVALID_STRUCTURE` | 检查的核心字段是缺失的,在根上不明确,或者错误地打字或排序。 |
+| `SDK.UNSUPPORTED_FORMAT` | 不同核心家庭/版本或未支持的模型旗帜。 |
+| `SDK.INVALID_PACKAGE_HEADER` | 已检查的 OSTFP 预定被扭曲或扭曲。 |
+
+[开发者手册](DEVELOPER_GUIDE.ja.md)
+
+<a id="manifest-and-member-inspection-scoped-validation-and-projection"></a>
+## 示威和会员检查,发现的验证和投影
+
+| TypeScript | Python | 结果 |
+|---|---|---|
+| `await inspectOstfp(source, limits)` | `inspect_ostfp(source, limits)` | 适用范围 `manifest-member-bindings` 对于 Manifest 1.4.0 与活性核心 5.4.0。 |
+| `inspection.inspectPreparedSessionRoute()` | `inspection.inspect_prepared_session_route()` | 返回已验证的预备的Snapshot的计划 ID、Visit ID、零基的 anchor index 和终点 Score 路线。返回零或无,如果包没有支持的准备截图。 |
+| `inspection.readMember(path)` | `inspection.read_member(path)` | 不可改变的确切字节的验证文件成员,包括 `mimetype` 或 `manifest.json`. |
+| `inspection.resolveResource(documentPath, resourceKind, resourceId)` | `inspection.resolve_resource(document_path, resource_kind, resource_id)` | 准确的本地资产比特为明确的强制性。缺席的成员或强制性升级 `SDK.UNRESOLVED_RESOURCE`. |
+
+例如,解决所指定的比例。 `dsp.json` 与Tuple `("dsp.json", "dspResource", "coefficients")`是的所有三个值都选择了“宣言强制性”。阅读资产会员直接使用其ZIP路径,并且仍然可以成功,当双胞胎没有绑定。如果对 SHA-256 的成员的强制性点不同于对比声明,则候选人包检查拒绝与其成员相同。 `SDK.INVALID_MANIFEST`.
+| `validateCandidateAudioTakeGroups(source, limits, maxChecks?)` | `validate_candidate_audio_take_groups(source, limits, max_checks=100000)` | 运行 Audio Take Group 选项和收获审计,以 OSTFP 2.0.0 与 Core 6.0.0 进行。使用相同的诊断形状和限制与固定阅读器。 |
+| `validateOstfpAudioTakeGroups(source, limits, maxChecks?)` | `validate_ostfp_audio_take_groups(source, limits, max_checks=100000)` | 适用范围 `ostfp-audio-take-group-selection`是的报告 生产文件路径, JSON 指标,诊断代码和主题 ID,与一个单独的生产存在旗。可选工作限制缺陷到100,000。验证员还报告了 Audio Comp 的第一次过渡、输出超越或故障,或者如果不合格地图的代数据阻止检查,则预先诊断。每个管理区域的第一段或框架数据输出指向其受影响的领域,或宣布资产框架。共享资产领域的诊断被推翻。有限的种植差异指向输出区域或其获益Db字段,并携带cropCheck(Python:crop_check)。一个阶段差异可能会反映分裂框架旋转。存储的超线报告双重对,未解决的终端访问或组合,不合格的源选项和非交叉列。存储的直播政策、历史、分区轴、父母接收、接收间隔、计算地图和实质化输出诊断使用相同的工作限制。结构包错误和工作限制错误仍然是SDK错误。 |
+| `validateCoreTakeGroups(source, byteLimit, maxChecks)` | `validate_core_take_groups(source, byte_limit, max_checks)` | 适用范围 `core-take-group-identities`是的返回核心检查和诊断代码与JSON指标的组ID,所有者跟踪参考,本地 Comp ID,存储活跃选择,现场政策,选择历史,部分 anchors,父母 Takes,采取间隔所有权,并计算地图分区,来源选择,和物质化输出存在,所有权和存储旗帜,注明链接,合格的输出门交叉明确的沉默,存储终端访问过渡,和Clip Choice选择和所有权冲突。跨组Clip会员被称为未解决的解释,并保留无缝或未经记录的参考。范围和重复依赖的参考对所有 Clip Choice 状态进行检查。目前的对象依赖是通过保存的类型和所有核心 5.4 ref 类型的 ID 解决,包括资源、音频插槽、鼓套件、信用、贡献者、句子图书馆、发明、起源和集体互动。结构和资源限制错误会导致SDK错误。 |
+| `validateCoreSongReferences(source, limit)` | `validate_core_song_references(source, limit)` | 适用范围 `core-song-references`是的检查主/订购的旋律跟踪ID,主语文档,目标ID的独特性和主会员资格。 |
+| `validateCoreVocalReferences(source, limit)` | `validate_core_vocal_references(source, limit)` | 适用范围 `core-vocal-references`。不论是否存在 Special Tracks，都会检查 Core 5.4.0、6.0.0-draft.1 和候选 6.0.0 中的本地 Lyrics 文档、Voice、Voice 的归属及 VocalPerformance 引用。按声明顺序返回文档与 Voice ID，并保留原始字节。即使没有 Special Tracks 配置，候选 Core 和 OSTFP 读取器也会拒绝未解析的歌唱引用。 |
+| `validateCoreSpecialTrackReferences(source, limit)` | `validate_core_special_track_references(source, limit)` | 适用范围 `core-special-track-references`是的检查本地语音、语音和语音参考、语音所有权和语音性能目标在 5.4 核心。检查特殊轨道 ID 对索引的核心声明,包括笔记和访问。保持准确的核心比特。 |
+
+步骤 OSTFP 验证器和单独的核心 CLI 报告 特殊轨道失败 `special-tracks` 接下来的检查。对于基线 5.4.0,在没有特殊轨道的分数中,有害的核心语音参考报告在 `core-vocal-references`是的成功的验证继续到交换。失败的 OSTFP 报告保留了准确的输入档案和检查的项目。
+
+ID 碰撞消息识别 JSON Pointer 的核心声明。检查的声明包括句子模板和实例,演示角色,Clip Choice组和候选人。模板本地笔记和参考不会输入核心范围的声明。
+| `projectOstfpToScore(inspection)` | `project_ostfp_to_score(inspection)` | 一个明确的分数 - 仅提供准确的输出分数,单独的原始包,错过的文件会员路径和未解决的外部资产 ID。 |
+
+必需 `OstfpLimits` 田野是 `maxArchiveBytes`, `maxMembers`, `maxExpandedBytes` (Python 使用 Snake_case )会员数量包括目录、模型和宣言。扩展限额是所有成员的声明大小,并且每个受膨胀的成员必须产生其确定的声明长度。这些预算在呼叫者提供比特泡沫后适用。TypeScript 需要 Web Crypto 和主机原始 Deflate 解码器为压缩会员。
+
+结果列出无链接资源声明为无链接资源(Python: unbound_resources)。每个不可变的输入都命名了文档路径、资源类型和资源ID。这些输入没有明确的包装强制性。他们的住民从来没有被抓住,而他们的缺席本身并不确定任何操作是否需要他们。读者还检查资源声明 ID 为每个文档中的独特性, URI 存在,家庭特定的类型或目的,所需的比特金属数据和可再生性资源依赖图为缺失的目标,复制和周期。
+
+结果还报告资源使用(Python: resource_uses)为所选的表达和移动DSP参考网站。输入显示源文件和 JSON 指标,目标文件(或零),资源类型/ID 和状态:有限、无限、不明确、错误、缺失生产或缺失生产点。这些都是参考观察。一个具有明显矛盾的生产板的输入仍然失败了检查。强制性意味着目标具有明确确认的宣言强制性。DSP 引用还包括 dspGraphId 和 metadataIssues (Python: dsp_graph_id 和 metadata_issues)。在 dspGraphIds / dsp_graph_ids 中通过明确选择的 ID 过滤,以检查图表的直接资源需求,包括没有资源参考的图表。表达式和转换式转换带有零图形 ID。数据输出代码是比特长度、样品速度、音频频和源框范围和样品路径范围。这些比较支持的使用网站上的声明与匹配的目标声明,即使比特无限。它们不证实对比内容、解码媒体、图形选择、过渡关闭或处理准备。所有编写的图表都被扫描,包括不活跃的图表。
+
+结果包括 portableDeviceDependencies(Python: portable_device_dependencies)为生产设备,明确选择移动。每个项目都有设备 ID、图形 ID、作者启用/过渡旗帜、状态、图形资源使用和输出先驱节点 ID。地图的意思是图表、角色、生产点和有限的终点轨道同意。故障设备没有报告处理依赖性。已过时的启用设备保留所有记录的图形资源使用。失去的图表、角色不匹配、失去的生产点,无效连接和即时周期分别报告。检查检查输入和节点信号类型和宽度,命名和要求的端口,终点独特性,单一的音频输出,并在切断进入边缘后,以明确有效的延迟节点进行审查。此检查包括从输出中分开的节点。此前列表从未提交选定的图表的资源使用。没有执行时间表或临时自动化。一个地图图带有路由报告。它通过频道设备ID和效应/用途插槽宽检查独特的所有权。它报告每个作者侧链按准确的目标PortId,拒绝未提供的终点,双重目标,同频道或主来源,非效应目标,并在路由结果中错误地表示宽度。缺乏有效的启用连接的需要图形侧链端口显示在缺失的RequiredSidechainPortIds(Python: missing_required_sidechain_port_ids)。可选不连接的侧链不会出现。路由仅检查声明,并且不评估旋转、触摸信号、路由周期或自动化。
+
+当当前的生产文件存在时,生产路由(Python:production_routing)报告声明频道依赖图。边缘区分正常输出、发送和侧链;每一个包含其终点和作者允许的旗帜,适当。问题携带生产相关的 JSON 指标和代码。图表包含残疾发送和侧链,因为底部的托波学是作者。解决边缘的确认循环需要先例;如果没有循环被发现,但路由问题存在,则循环状态是无限的。没有本地港口验证、点击评估、延迟补偿、频道自动化评估或直播计划进行。
+
+播放报告直接列出保存默认选项的 Production Audio Region 前提条件;当 Production 缺席时,它是零。常规不变的区域和保存的 Comp 的材料化输出被检查为轨道频道所有权、音频源类型、声明源框范围和明确包装绑定。混合普通区域,采取候选人和不活跃的计算结果保持并报告不需要这个有限视图。选举冲突或缺席声明被报告。阅读此处与 portableDeviceDependencies 为所选的 DSP 资源。访问/现场播放,频道和区域自动化,有效的路由,解码的比特和所有过渡播放依赖仍然不在报告中。
+
+当生产存在时,存储Renderers(Python: stored_renderers)报告宣布插入国家资产和保留的租赁协会。原住民状态检查了插件描述器和资产的目的以及明确的包装内约束。 要求BySavedSelection 适用于启用原住民设备的声明状态,包括启用过渡设备; 可携带选择的设备的保留原住民状态是从其 DSP 依赖性中分开报告的。没有 plug-in 加载。保留的替代品查看生产点,设备/图形/源频道参考点,安全覆盖坐标,音频源连接和区域源ID。替代记录永远不会允许,抑制或取代播放,并且报告不证实时间覆盖,音效等级或真实的播放器的可用性。
+
+inspectAudioVisit(planId, visitId, maxChecks) (Python: inspect_audio_visit) 检查一个准确的订单Finite Score Visit with Production。它返回交叉的 Take Group ID,所选择的 Comp ID 或 null 和选项来源(保存或访问),以及可选普通区域的源点列和所选择的物质化输出。每个列都命名其区域、源资产、基于零的源部分指数和半开源点间隔。呼叫器将组/部分和区域/部分交叉点和速度集成步骤与 maxChecks 限制。通话将保存的旗帜和原始包留下不变。它拒绝不一致保存的区域选择,未解决或过度覆盖的源部分和对所需访问的双重或非干扰的过度。它不适用于免费直播政策、核心轨道实现、生产自动化、框/框转换或DSP。
+
+inspectLiveAudioComp(groupId,选项) (Python: inspect_live_audio_comp(group_id, **选项))解决一个免费发射,没有持久状态。支持的模式是固定、手动、循环、随机和重量。默认或缺席的 LiveSelection 已固定。按政策适当,请输入手动 Comp ID(或零/无),以零为基础的启动Index,或由呼叫器提供的单一单元Draw in [0,1]。一个失去的启动指数/下载或不提供的手册 Comp 返回已保存的选择,有落后原因。残疾的作者候选人,残疾的呼叫者值和不一致的保存区域选择提高诊断。返回的物质化区域 ID 不允许或启动它们。API 不会创建随机引导,也不会改变终端访问选项。
+
+Finite Visit 报告还包括具有原始源界限、从零开始与访问相关界限以及访问输入、连续或硬切断的输入标记的部分。连续标记仅在同一访问中显示源属性。每个区域滑板都包含其与访问相关的边界,以及原始区域地点排序和长度,保留著作的滑板的输入协调。在匹配中,阶段提供了正确的解码框协调,因为开始/结束数字符串在一个共享的名称字符串上。在本地,阶段将从区域开始的原始得分速度集成,包括由访问交付的源时间。凭借声明的生产音频源样品率和可用的速度地图,它为理想坐标和窗口耗尽状态提供减少分裂。算法是对 parsed binary64 BPM 值的准确。中间减少的数字和名称在 4096 位元中被捕获。缺少的甲数据、缺少的初始速度、无效或无效地图和准确性限制是单独的阶段状态。排泄被评估在宣布的区域窗口,而无需解码或切割返回的滑板。没有包装获益,实际样品旋转,伸展或音频产生。
+
+inspectProductionAutomation(sourceTick) (Python: inspect_production_automation(source_tick)) 评估每个作者在一个原始 Score Tick 生产线。结果行标识路线和准确的目标,静态、点、线性、持有、未解决的基线或外部区域状态。在第一点之前,在可用时使用标记静态属性;不透明的设备参数值保持零/未解决。一个区域路线在其半开放寿命之外不活跃。管理的 Take/Comp 区域不能被针对。错误的线条、双重目标、域外值和双重点/目标引起了诊断。一个明确的设备点是正常的声明,插入参数可用性留给主机。请求不会在 Ticks 之间携带状态,也不会发出事件或修改区域。
+
+inspectPlaybackAt(sourceTick) (Python: inspect_playback_at) 将源点自动化放在保存的 Comp 选项上,而不会修改存储的旗帜。它列出其作者寿命包含Tick,其有效的区域和持有频道模特旗帜的地区,以及直接音频源检查可选不模特地区。频道变量被告知是单独的,因为一个侧链可能仍然消耗源。它还返回有效的设备启用/过渡旗帜和重新评估的移动DSP和宣布的原住民国家前提条件。可用的过渡设备保持其前提条件。路由子报告保留了声明的允许旗帜和标签,每个解决的边缘通过,残疾,混乱,或未解决在所需的点。它适用于向可听的边缘发送启用自动化和源头,并适用于跟踪和目标设备启用侧链。可携带的侧链门需要地图和港口;本地港口可用性未解决。Sidechains 永远不会为 masterPathChannelIds 做出贡献,该项目列出了当地门后可能的主路线,并为无效或循环声明提供零。路由报告包含一个单独的子报告,当声明路由可用时。它列出所选的源渠道,其子组,具有可听的路径,以便在潮流后掌握,并与可能选择的上流源的本地通行侧链。单人公交车可用性使用输出和启用发送,而侧链从未选择来源。该报告不评估实际的触摸信号、访问/直播过渡、源框耗尽、显示器可用性或输出听力。
+
+inspectVisitPlayback(planId, visitId, visitTick, maxChecks) (Python: inspect_visit_playback) 将一个最终的访问相关的 Tick 与生产播放检查相结合。所需的点必须在访问中,除非其结束。访问结果包含分区地图、跨组选项和单点列在所需位置。播放结果使用地图的原始来源Tick,包括自动化和本地路由。一个明确的 Visit Comp 超级取代了仅管理的输出不适当资格为此查询。区域选择标签仍然确定保存的分类;有效的模糊和来源前提状态反映了过度。常规区域模具仍然受自动化。scoreTracks (Python: score_tracks) 存储报告 Track enablement, explicit Visit Part or Plan fallback realization, optional Production track-channel binding, and the channel Solo/master-path flags when known. fixed-input identifies Track-level eligibility only; open requires external realization and unspecified remains unresolved. 固定输入仅识别 Track-level 可选性; 需要外部实现,而未确定的则不解决。故障的核心轨道不会改变生产音频区域。固定事件 / 固定事件报告包含活跃的作者笔记门和 MIDI 引用,准确地在所需的来源点击支持的固定轨道。门包括源攻击/释放,起点,切割和条件旗帜。缺陷的剪辑/笔记和概率零笔记被排除;概率永远不会被样本。针对的 MIDI 事件识别活跃、条件或不活跃的目标门。固定核心轨道使用从保存的选项或准确的计划/访问过渡中进行实质化计算剪辑,包括明确的零对沉默。取候选人剪辑仍然被排除,存储的旗帜保留。查询检查会员的所有权、间隔、保存旗帜和输出存在,以便源持有组合。它检查了在一个带内超越候选人剪辑,在一个计算机内超越输出剪辑,在同一轨道上超越群体,以及不受管理的剪辑跨越一个群体。允许接近半开放间隔。一个可选的 Section anchor 必须单独解决并跨越 Take Group。可选的父母必须在同一组中解决问题,其祖先必须是阿西克利。对于检查固定轨道,所有保存的 Core Take Group 超级字符必须指定独特的终端计划/访问对,将组范围与实际选择的源部分交叉,并在同一组中指定一个 Comp 或指定零。只有所需的夫妇会影响所报告的事件。Core Visit Inspection 还检查所有 Core Take Group 的独特集体 ID、有效的所有者轨道和集体本地存储的活跃组合或明确零。生产音频播放存储诊断不效的Take Group频道和未解决的存储活跃的 Comp ID在音频访问或直播分辨率之前。获取的现场政策候选人必须分别参考当前的本地组合,并满足模式特定的重量规则。选择历史需要严格增加序列值,并可能保留已删除的 Comp ID。无论是直播政策还是历史都不会提供最终的访问选择。Audio Visit 检查还验证了所有存储的 Production Audio Take Group 超级,包括其集体本地 Audio Comp ID。另一个访问中的过度排序不会影响所需的音频滑板。Audio Take Group Section Anchors 必须独特地解决并交叉组。父母接收必须在同一音频接收组内解决,没有周期。候选人区域间隔在一个音频带内必须分开。在同一频道上,Audio Take Group 列必须分离,而未管理的区域必须在这些列之外,即使是混乱。Audio Visit 检查还检查了所有 Production Audio Take Group 的订购、完整的 Audio Comp 地图,包括不活跃的 Comps。源部分必须匹配所谓的带的音频区域,并匹配其间隔。一个完全沉默的 Comp 必须有空白的产量,没有过渡。过渡窗口必须严格包含不同来源候选人之间的联系,适合候选人和邻近的选择范围,并且不加入。只有 rendered output 允许 equalPower 或 customRendered 过渡。对于区域输出,每个过渡必须匹配一个确认的线性过渡,出发的过渡和入门的过渡等于过渡长度。每個宣告的窗口都需要相匹配的超層。计算候选人和输出区域,包括显示输出,必须匹配 Take Group,保持区域内的总节奏时间,并在声明的 audioSource frameCount 中选择一个积极的框架窗口。这些检查使用甲状数据。Audio Visit cropChecks (Python:crop_checks) 报告对区域模式计算输出的准确、不同或未解决。一个源选中包含的过渡免费输出与该候选人进行比较:适合使用准确的阶段和速度比例,原住民使用集成框位置和耗尽限制。不同报告与理想比较的差异,包括可能的分裂环节。 gainStatus(Python: gain_status)分别比较存储的候选人和输出收益Db. idealFrameRange(Python: ideal_frame_range)展示了理想的开始和结束作为准确的数字和名称线,当可计算时,如TypeScript中的名称字段和Python中的订单对。一个名称不同于 1 显示一个分裂的终点. fadeStatus (Python: fade_status) 报告准确或不同,当候选人的完整拉姆或平面范围可以由输出区域字段代表。该报告不授予旋转规则或证实 rendered output 或音频解码。每个受检查的核心MIDI Comp地图必须以经典顺序覆盖其组,无缺陷或过渡。每个源区都必须符合所谓的Take中提到的Clip。沉默的地区没有来源参考。可选的笔记链接必须与候选人和输出笔记在相关组和 Comp 分别,与独特的来源/输出对。可启用的输出笔记门与非零概率不应跨越明确的沉默。这些支票共享现有活动过渡预算。目前的 Clip Choice 只允许在已保存的 Clip 旗帜下启用选定的候选人中的 Clips。明确零排除所有会员。共享单组中的剪辑跟随选定的候选人。由非当前选项、未解决的Clip Choice依赖或多组会员关系影响的轨道在未支持的TrackIds(Python: unsupported_track_ids)中报告。Clip、Note、MIDI、Clip Choice 和 Core Take Group 扫描共享事件通行预算,与音频通行分开. midiEntryWarnings (Python:midi_entry_warnings) 报告未针对的控制变更、程序变更和 Pitch Bend 在适当的剪辑上,在当前连续源运行开始之前。每個警告都會識別以前的事件、執行入口 Tick 和作者渠道,或零,如果渠道被忽略。警告表明潜在未解决的外部 MIDI 状态. busId 和 busStatus (Python: bus_id 和 bus_status) 报告逻辑 Bus 参考和声明状态: 已解决, 未解释, 缺少, 或 双重. 有效频道(Python: effective_channel) 使用作者事件频道, 继承一个错过的频道在单频道模式, 并是零 如果事件和单频道跟踪不同意或没有可用的频道. midiEntryOrder (Python: midi_entry_order) 报告不针对 CC,程序变更和Pitch Bend存储在当前连续运行输入时。每个行都包含事件路由、适用的CC号、存储的MIDI值以及有效订单密钥(默认1)。在同一解决的公交车和频道上重复的密钥是连接密钥。缺少的巴士分辨率或频道是未解决的路径,单一关键在这个检查的子组内是独特的。midiEntryState (Python: midi_entry_state) 报告最高订单密钥的值,每个解决的巴士、频道和参数。每个控制器都有一个单独的参数。如果多人写到相同的参数共享最高的密钥,其状态是附密钥,其值为零。该报告仅限于支持的子组中的输入事件。在 midiEntryState 中,程序更改显示存储的程序号码。单独的 midiEntryPrograms (Python: midi_entry_programs) 报告每个支持的输入在解决路线上的 Program Change 和其最新先前 CC 0 和 CC 32 在同一路线上在输入 Tick 上。缺少的比特是零。同一关键的银行写作,同一银行比特的最新写作,或同一关键的计划变更产生双重命令。没有这样的冲突的缺席比特产生失踪的银行。物理港口地图、状态过渡、设备启动和MIDI传输仍在请求之外。
+
+参观播放报告中的每个行都包含玩Role和玩RoleSource(Python: play_role和 play_role_source)。源是访问部分、方向、轨道或零。Role override validation 使用当前 Visit 源间隔。本报告将现有笔记和MIDI事件留下无关。
+
+结果保留 `original`, `score`得分路径、文件会员路径、无形和必要的无形文档路径以及未解决的外部资产ID。使用原始 ZIP 截图,以保存未修改的档案。可选的模糊文件及其标题仍然留在原件中。所需的无形文件分开表面,以便召唤者可以阻止需要他们的语法的操作。外部资产从未被征收。外部 `warn` 被描述为未解决的; `fail` 描述者上升 `SDK.UNRESOLVED_RESOURCE`.
+
+ZIP 支持涵盖单磁盘 ZIP32 和有限的 ZIP64,存储和原料 Deflate, ASCII 或明确标志 UTF-8 NFC 会员名称,无百分比标志,可选目录输入,以及未签署或签署的数据描述器。ZIP64 支持包括固定终端记录和成员额外字段 0x0001 用于终端值。CRC 和尺寸必须符合目录。其他额外的字段,一个可扩展的 ZIP64 数据部门,非 ASCII 代码遗产和 Unicode 路径额外的字段,加密输入和多磁盘档案仍然在这个有限的阅读器之外。轻量级预定仅的API仍然需要一个大小的本地模型标题。Unicode 路径仅限于 Unicode 15.0.0 直播。Python SDK 还支持 Python 3.11 中的 Unicode 14 标准化数据库,并提供 Unicode 15 的组合类的附加功能。碰撞密钥是 NFD 路径的完整默认 Unicode 15.0.0 案例文件夹的 NFC。Manifest lookup 使用准确的解码路径,而本地名称必须匹配中央地址字节。不安全的路径、标题不一致、CRC错误和缺席或额外文件会员被拒绝。已验证的活跃伴侣版本和可用的 Score/Production 插件以及明确的资产链接。Manifest 阅读器检查关闭的根和描述物体,所需的字段,可选的字段类型,角色/版本和支持的组合的本地链接。它接受自愿的会员在对象评估的代数据和扩展。对于Generation Exchange 1.0/1.1、Efficient Exchange 1.0、Implementation Profile 1.0 和 Lite 1.0,它检查了所宣布的补充角色/版本以及准确的付费差异配对。这些支付负担在结果中仍然是模糊的。一般 JSON Schema 通过旧组合的验证,完整伴随/补充方案,音乐语法和完整依赖关闭仍然开放。
+
+`SDK.INVALID_MANIFEST` 覆盖被拒绝的描述形式和协议检查,包括SHA-256,长度,尾巴和强制性错误。 `SDK.INVALID_PACKAGE_HEADER` 它还覆盖了故障的中央/局部ZIP结构和CRC故障。 `SDK.UNSUPPORTED_FORMAT` 覆盖本阅读器之外的有效或未识别的物理变量和版本。
+
+<a id="local-diagnostics"></a>
+## 地方诊断
+
+`SdkError` 展示 `diagnostic.code` 和 `diagnostic.message` 在两条线上。消息包含有限的论点描述和错过资源内容。这些代码是本地SDK代码,而不是OSTF线条协议代码。
+
+| 代码 | 现有意义 |
+|---|---|
+| `SDK.INVALID_ARGUMENT` | 无效输入类型、无效/不可携带数或不可复制输入视图。 |
+| `SDK.RESOURCE_LIMIT` | 输入、输出、JSON 深度或数点长度超过检查限制。 |
+| `SDK.OUT_OF_BOUNDS` | 所要求的间隔在保留的完整输入之外。 |
+| `SDK.UNSUPPORTED_BUFFER` | TypeScript 源在支持的本地 ArrayBuffer 范围之外使用备份存储。 |
+| `SDK.CRYPTO_UNAVAILABLE` | 所选择的主机 SHA-256 API 不可用或未完成。 |
+
+Python 拒绝未支持的 Buffer 出口商 `SDK.INVALID_ARGUMENT`它从来不接受一般的记忆视图,然后假装保证共享记忆的原子性。这些强制性特定的输入差异不会改变接受相同的比特的身份。
+
+<a id="sdk-contract-coverage"></a>
+## SDK 合同覆盖
+
+表描述了在 TypeScript 和 Python 中可用的可观察的工作。行动团体在 [SCOPE.json](../../../../sdk/SCOPE.json) 区分部分支持与需要批准或执行路径的操作。适用于每个 API 的文档和版本限制。
+
+| 5.4 SDK 合同的概念操作 | 可用的路径或剩余的工作 |
+|---|---|
+| `openProject` | Core 和 OSTFP 读者保留原始字节,并检查已宣布的会员、支持的角色和联系。支持的版本组合和验证深度因输入点而异。 |
+| `describeCapabilities` | 宣布六个有限的 Lite、Expression、Portable DSP 和 Reproductibility 优惠。其他操作需要单独的能力证据。 |
+| `selectOffer` | 检查在一个报价中确定的要求。运行时间依赖、私人词典和世代报价解决仍然是主办责任。 |
+| `makeInventory` | 作者 关闭 `full-project` 或 `musical-snapshot` 相应的固定 5.4 OSTFP 的存储。 |
+| `readBlobRange` | 实施 Efficient Exchange 1.0.0 请求/回复路径,使用主机授权的不可变的完整泡沫。主机提供其访问政策和存储适配器。 |
+| `readFragment` | `resolveEfficientFragment` 返回本地选项和明确的错误,以便对一个包装的存储。直接依赖可以报告为链接核心资源。过渡关闭仍然不完整。 |
+| `makeProposal` | `makeEfficientProposal` 作者固定 1.0.0 提供包装,并检查两个关闭的截图的实际文档。发送者将两份已验证的存储单独交付,并将失踪的完整布局转移。 |
+| `stageProposal` | `checkEfficientProposalResources` 和 `EfficientTransactionStore.retain/refresh/accept` 重建和检查本地输入,报告错过的巴特,并保留主机决策。主机提供存储、能力和权威政策。 |
+| `queryTransaction` | 交易商店查询保留了准确的身份或消化状态。缺席或错误的记录产生 `SDK.STALE_ARTIFACT`是的终止可以作为终端状态保持。 |
+| `commitProposal` | `EfficientCommitHost.commit` 比较现有存储,并重复保存的收件。主持人提供权威和原子写到其项目的现场存储。 |
+| `discardProposal` | 主持人可以按被拒绝的方式结束一个准确的保留交易。应用和其他终端结果保留。布洛布的寿命属于主持人。 |
+| `expandLite` | 对所选 Lite/Core 版本的准确时间/默认/ID 扩展。 |
+| `collapseToLite` | 明确的项目和损失报告,数据超越Lite子组。 |
+| `interpretExpression` | 评估一个笔记速度地图在得分时钟。返回与评估项目相关的实施报告,包括贡献线条和未解决的冲突。 |
+| `renderPortableDsp` | 执行静态获益和全额延迟,从重新设置的序列 mono/stereo 图表,使用提供的 float64le 框架和图表的速度。 |
+| `submitGeneration` | Fixed Generation Exchange 1.1 提交检查和供应商检查点 APIs 承认,重新播放和取消工作,并发布候选人。主机提供验证的运输和发电机。 |
+| `recordObservation` | 作者为无条件固定 1.0.0 索赔与本地资源链接的原生测量比特保存和 JSON 等级观察。 |
+
+现有6.0要求将由决策草案和实施工作确定。继承的概念名称提供追踪性;它们不规则单一的阶级层格,也不要求每个语言同时执行每个功能。
+
+<a id="future-verification-supplied-here"></a>
+## 未来的验证在这里提供
+
+兩個固定已知反應比特 vectors 由連結分配。TypeScript 测试来源还涵盖视图外套、突变隔离,并拒绝共享支持。兩個測試來源都覆蓋了呼叫器的突變,JSON改變後有意義的比特差異,錯誤的限制,零長度終端範圍,資源超過和外限副本。
+
+在创建此启动器时,这些测试文件、示例、示例或构建指示中没有命令执行。他们不确定方案符合性、包装保存、终端互动性、音频行为或生产准备。在适用的开发任务执行时记录项目进展/证据文件中的实际未来的结果。
+
+<a id="lite-expansion"></a>
+## 稍微扩展
+
+`expandLite(value, maxEvents)` (TypeScript) 和 `expand_lite(value, max_events)` (Python) 验证并扩展一片 JSON 逻辑值的 Lite 1.0.0 到新鲜的 Core 5.4.0 对象。事件限制计算部分、发行集会活动和笔记。残疾值报告路径。使用 byte API 查看原始 JSON 编码和数码传说。
+
+`expandLiteBytes(source, maxByteLength, maxEvents)` 和 `expand_lite_bytes(source, max_byte_length, max_events)` 保留精确的Lite bytes `original` 并将扩展的逻辑文件返回 `core`是的重复使用限制 UTF-8 JSON 阅读器,包括双重关键检查,并拒绝数值传说,其十数值在旋转时会改变,包括节奏和笔记时间。宣布的Lite时间网单独检查。在需要核心比特时使用单独的转换输入点。
+
+`convertLiteToCore(source, maxInputBytes, maxOutputBytes, maxEvents)` 和 `convert_lite_to_core(source, max_input_bytes, max_output_bytes, max_events)` 返回原始和输出比特序列与其 SHA-256 和比特长度。TypeScript 是无同步的。输出 JSON 切割可以区分连接。身份描述了实际返回的比特。通过报告位置请求转换报告。
+
+`collapseToLite(value, maxEvents)` 和 `collapse_to_lite(value, max_events)` 接受一个单独的核心 5.4.0 逻辑值。它们只返回Canonical Lite 1.0.0,当重新扩展播放所有 JSON 数据,包括 ID 和序列命令时。使用单个比特转换输入点为艺术品身份或下面的 OSTFP输入点为包装的分数。
+
+`convertCoreToLite(source, maxInputBytes, maxOutputBytes, maxEvents)` 和 `convert_core_to_lite(source, max_input_bytes, max_output_bytes, max_events)` 返回原始核心比特、序列化 Lite 比特以及 SHA-256 和 byte 长度身份。核心数字必须在不改变十数值的情况下生存和序列化。TypeScript 是无同步的。
+
+严格的崩溃上升 `LiteCollapseError` 其结构性拒绝。它保留 `SDK.UNSUPPORTED_FORMAT` 和展览 `pointer` (RFC 6901源位置,根空) 和 `reason` (外部子组、源成员、缺席成员、序列长度或不同值)。现有领域描述了第一个问题。问题收集报告高达64个发现,并被挖掘表明,已发现额外的发现。早期转换故障可以阻止完整的比较。JSON 折叠、候选人验证和资源限制错误保持其现有 SDK 错误。
+
+对于一个候选人得分,首先将其设计到固定核心,然后将该项目的 URI 交付到严格的 Lite 转换器。项目中的一个子标题产生了一个 `unsupported-field` 找到了 `/song/subtitle` 在一份被拒绝的报告中它的源头标记识别了预定的 5.4.0 位元。投标结果分别保留编辑候选人。 [工作周围之旅](DEVELOPER_GUIDE.ja.md#lite-100から候補coreへ楽曲を渡す)
+
+`convertOstfpToLite(source, limits, wrapperProjectId, maxOutputBytes, maxEvents)` 和 `convert_ostfp_to_lite(source, limits, wrapper_project_id, max_output_bytes, max_events)` 严格崩溃一个确认的分数 - 仅是STFP与匹配的Manifest和分数标题。护照 `null` 以 TypeScript 或 `None` 在 Python 中,项目 ID 必须生存。转换器随后报告 `identity-change` 在 `manifest.json`'s `/projectId`是的提供匹配 ID 只有当呼叫者知道它是可分配的插件代数据时。拒绝者识别示范、分数或个人伴侣使用 `documentPath` / `document_path`是的源身份包含原始档案。
+
+所有三个 Lite 比特转换器都接受可选报告位置。护照 `{sourceUri, outputUri}` 作为最后一个TypeScript论点或 `locations=LiteConversionLocations(source_uri, output_uri)` 在Python。成功的结果包括 `report`, OSTF-Lite-Conversion-Report 1.0.0 实施报告。SDK 记录了 URI 线与实际身份相结合,而无需访问这些位置。在任何比特崩溃输入点的结构拒绝情况下,LiteCollapseError在提供源 URI 时会携带一个拒绝的报告。它识别了准确的来源,地图观察到失去输入的问题,并忽略了输出论文。
+
+OSTFP拒绝问题,每一个可以携带文件路径。该报告可以列出来自同一档案的 Manifest 和 Score 发现,现有顶级错误字段描述了第一个问题。一个失败Lite验证的候选人在源根中被报告,当更具体的源位置不适用时。一个分数与两个旋律轨道的报告 `multiple-tracks` 在 `/tracks`是的当严格重新扩展时,文本、句子、单位或调整序列的长度会改变,则发现使用 `lyrics-structure` 在那条路的指标上。
+
+在严格的崩溃期间,候选人检查提供速度、测量器、部分范围、板位置和标签以及时间、地点和速度的源位置。缺少的值位于其包含物体上。
+
+如果固定 OSTFP 存储与其分数标题不同的 Manifest 标题,则被拒绝的报告包括 `unsupported-field` 為 `manifest.json` 在 `/title`是的音乐损失使用真正的得分成员路径。写作部分记录 `notation-data` 在 `/notation`是的剪辑局部MIDI控制事件记录 `midi-expression` 在他们的 `midiEvents` 阿里。该报告确定了完整的输入档案,并忽略了输出论文。
+
+`projectCoreToLite(source, maxInputBytes, maxOutputBytes, maxEvents, omitSongFields, locations)` 和 `project_core_to_lite(source, max_input_bytes, max_output_bytes, max_events, omit_song_fields, locations)` 接受现有歌曲数据字段的明确无情选择:字幕、描述或语言。歌曲级别的语言序列与任何文档语言分开。每个被遗忘的字段都记录在所需的许可损失报告中。剩余的核心值必须通过严格的圆圈比较。结果保留了原始源字节。
+
+<a id="efficient-exchange-request-inspection"></a>
+## 有效的交换请求检查
+
+`projectOstfpMusicalSnapshot(source, limits)` 和 `project_ostfp_musical_snapshot(source, limits)` 返回不变的父母 `original`被检查的 `snapshot` OSTFP,以及被遗忘的会员路径。固定 5.4 投影将删除生成和可重复性记录、存储的交换信息、其链接以及专门与这些记录相关的资产。音乐强制性保留资产,即使历史使用相同的资产ID。SDK在返回之前检查结果包和所有音乐链接。已关闭、支持的历史免费输入保留其准确的 ZIP 字节。未拥有的资产、外部资产和额外的伴侣角色需要审查。Nonempty Manifest 或未知的音乐扩展需要在剪辑历史之前进行审查。
+
+`makeMusicalSnapshotInventory(source, limits, maxInventoryBytes, maxRecordBytes)` 和 `make_musical_snapshot_inventory(source, limits, max_inventory_bytes, max_record_bytes)` 将现有历史无固定 OSTFP 连接到本地交易主机。结果包括检查者 `project` 和验证的 `inventory`是的每个资产都必须有与分数相关的联系人或支持的生产、表达或 DSP 所有者。一个历史的父母,额外的伴侣或一个未拥有的资产需要一个单独的投影。在检查期间,收到一张声明出生、可再生或交换历史的截图记录被拒绝。
+
+`makeFullProjectInventory(source, limits, maxInventoryBytes, maxRecordBytes)` 和 `make_full_project_inventory(source, limits, max_inventory_bytes, max_record_bytes)` 返回 `project` 和 `inventory` 关闭的 Manifest 1.4.0 / Score 5.4.0 包。原始 OSTFP 可通过 `project.original`是的发行的 BoundInventory 巴特在 `inventory.original` 而嵌入的存储比特有自己的身份。这两个限制适用于内部存储和整个封锁记录,分别。每条路由其原始成员支持。可选的无形文件使用 `application/octet-stream`是的所需的不透明文件、外部资产声明和未解决的承诺阻止了这一操作。
+
+`readBlobRange(requestBytes, replyId, resolve, { maxBlobBytes, maxChunkBytes, maxMessageBytes })` 和 `read_blob_range(request_bytes, reply_id, resolve, *, max_blob_bytes, max_chunk_bytes, max_message_bytes)` 回归准确 `blobChunk` 回复巴特。主机呼叫回收了检查的请求,包括其原始包装和比特范围。将呼叫回归到确认的呼叫器和其允许的资源。返回不可变的 `ByteSequence` 一个全方位的许可,或 `null` / `None` 不提供或未经授权的内容。TypeScript 也接受了无同步的呼叫反馈。
+
+请求限制、全尺寸和编码回复大小在提交解决方案之前进行检查。被拒绝的观察 `SDK.UNRESOLVED_RESOURCE`超越的限制是 `SDK.RESOURCE_LIMIT`,和不符合所要求的完整身份的比特提供 `SDK.INVALID_STRUCTURE`是的一个单独匹配的<unk>子<unk>子不能授权或识别完整的泡沫。查看返回的消息与原始请求相反 `restoreEfficientBlobChunk` / `restore_efficient_blob_chunk`.
+
+`inspectEfficientInventoryRequest(source, maxByteLength)` 和 `inspect_efficient_inventory_request(source, max_byte_length)` 检查一个有限的有效转换 1.0.0 存储库请求并返回其保留的源字节、相关和项目 ID、可选存储库消耗和声明限制。扩展存储在原始比特中。其他操作不受本入门点支持。它不进行存储搜索、出版或运输活动。
+
+`inspectBoundInventory(source, maxRecordBytes, maxInventoryBytes)` 和 `inspect_bound_inventory(source, max_record_bytes, max_inventory_bytes)` 检查一个单独的有效交换限制记录。他们检查了Canonical Base64,长度,消化和可读的JSON等级,保存了原始记录和解码存储比特,并检查了声明的会员路径和描述身份。TypeScript 函数是无同步的。可选地图的准确会员路径到 ByteSequence 值允许当地可用性检查。相匹配的 Manifest 身份由 JSON 视图比较跟随。结果报告缺席、验证、身份错误或显而易见错误的成员。显明强端点和双重强密钥被检查;身份验证的本地文件也为原住民资源类型、ID和代数据提供各个强密证据。相匹配的声明并不意味着资产比特交付;会员可用性单独报告。
+
+`inspectEfficientInventoryResponse` 和 `inspect_efficient_inventory_response` 接受完整的存储回复包,包含相同的消息/解码比特限制和可选的本地成员。他们保留包装在原始和分开的解码库存在库存Bytes / inventory_bytes。答案显示其消息 ID 和可选的 inReplyTo 相互关系。
+
+`inspectEfficientBlobRequest` / `inspect_efficient_blob_request` 检查一个半开放的比特间隔,在呼叫者提供的消息和点击限制下。 `inspectEfficientBlobChunk` / `inspect_efficient_blob_chunk` 确认准确的要求范围和 blob 身份,可选回复关系,Canonical Base64 和 Chunk Digest。TypeScript chunk 检测器是无同步的。两者都保留了原始包装;切割检查还返回解码的比特。使用 assembleEfficientBlob / assemble_efficient_blob 将检查的碎片集成到全比特和切割计算限制之下。排除订单的零件和相同的包装被接受。缺陷、冲突、错误的身份和错误的最终消化被拒绝,而无需返回一部分泡沫。一个空白的泡沫仍然需要检查的空白泡沫。
+
+`makeEfficientBlobChunk` / `make_efficient_blob_chunk` 作者一个来自呼叫者提供的不可替代的完整封面和检查请求的回复。请求范围复制之前,必须匹配完整的 blob 身份。通话提供的点击和消息比特限制适用,答案记录了请求 ID 和实际范围消化。没有运输或缓存搜索进行。
+
+`inspectEfficientFragmentRequest` / `inspect_efficient_fragment_request` 检查信息和选择器计算限制,粘贴的存储身份,JSON Pointer 合成,选择目的和可选 EntityRef 结构。将检查的请求转移到当地选项的解决者。
+
+`resolveEfficientFragment` / `resolve_efficient_fragment` 返回有限的 UTF-8 碎片支付负载比特,从本地评分或伴侣 JSON 被检查的存储所识别。每個選擇器都會提供一個正確的價值或錯誤。实体和依赖性列表仍在等待;所要求的依赖性几乎不完整。
+
+`inspectEfficientFragmentResponse` / `inspect_efficient_fragment_response` 检查答案包的相互关系,准确的付负比特长度,存储和会员连接,并每选手单输入或错误。依赖性关闭如发送者的声明状态所报告。可在本地分辨率下,在其准确的收集位置上查找未拥有的 Core 5.4.0 Track 和 Section ID。
+
+`verifyEfficientFragmentValues` / `verify_efficient_fragment_values` 将答案输入与准确的本地文件进行比较,并报告每选项证据,包括未提供的文件和错误值。當地生產可以列出所選的核心資源物品的直接資產依賴性,並提供相匹配的存储強制證據。该机构继续报告所要求的依赖关闭为不完整。
+
+`reconstructEfficientBlobRecipe` / `reconstruct_efficient_blob_recipe` 采取独立的 BlobRecipe JSON 比特,输入/输出 比特和分区的限制,以及 SHA-256 密钥地图的不可变的本地泡沫。他们检查完整的复制源身份,字面部分身份,总长度和最终SHA-256之前返回准确重建的比特。TypeScript 是无同步的。没有提议,也没有提议。
+
+`inspectEfficientProposal` / `inspect_efficient_proposal` 保留一个提议包和其单独解码的 BoundProposal 比特。他们检查准确的提议长度,SHA-256和可读的值,匹配提供的截图与提议点,并检查食谱输出身份与结果存储在现有时。虚假可用性旗帜意味着相应的检查无法进行。入门点不证实变形范围、重建食谱、阶段或应用建议。
+
+建议的检查验证了改变描述器角色、旧/新消化要求、独特路径以及允许/保护的指标合成。当两份包装存储都可用时,会员会计会计会计会计会计会计会计会计会计会计会计会计会计会计会计会计会计会计会计会计会计会计会计会计。会员ChangesChecked / 会员_changes_checked 字段记录了此覆盖。可选之前/之后的本地文档地图允许实体 JSON 范围检查. documentScopes/document_scopes 报告不存在的输入。显而易见的强制性变更必须归因于申报文件或资产变更;产生的本地强制性变更的种族性验证仍在等待。
+
+`checkEfficientProposalResources` / `check_efficient_proposal_resources` 进行本地预测。提供明确保留的存储库,一张无可变的泡沫和OSTFP限制的哈希密钥地图。缺乏准确的身份产生等待资源。完整的输入在有限的内存 OSTFP 验证和文件范围检查中重新使用。當地檢查所通過的結果,僅是當地證據。失去的结果泡沫可以从精确保存的复制来源和字母重建。缺少的复制来源是根据准确的身份报告的;重建的输出在同一提议中不被重新使用为复制来源。主持人接受和持久的步行仍在等待。
+
+`EfficientTransactionStore` 保留一个单个主机选择的验证呼叫器和服务名称空间的有限内存记录。相同的直播返回保存的截图。 `refresh` 记录新的证据,并仅在当地截图变化时进行序列。當地完成使用等待主機;主機明確呼籲接受轉移到準備。终端截图保留了他们的身份,并对保留限制进行计算。该商店没有可持续的持久性,运输或承诺运营。
+
+`makeEfficientProposal(baseArchive, resultArchive, intentBytes, limits)` 和 `make_efficient_proposal(base_archive, result_archive, intent_bytes, limits, *, max_proposal_bytes, max_inventory_bytes, max_record_bytes, max_message_bytes)` 完成同一项目的固定 5.4 音乐截图。在 TypeScript 中,将四个 camelCase 限制添加到 ZIP 限制对象中。SDK 将 UTF-8 意图和解码的提议与提议限制。意图需要 `messageId`, `transactionId`, `idempotencyKey`提议 `id`, `origin`, `documents` 和 `assets`允许一个可选 `description`是的每個變化都會指定其正確的成員 `path` 和 `operation` (添加、删除或替换)文件变更也需要 `allowedPointers` 和 `protectedPointers`是的SDK从提供的截图中获取旧和新黑塞,并检查原来的存储和JSON变更。返回的检查包含不可变的提议包装 `original`,附带的提议比特和两者验证的存储。向收件人交付两份存储记录,或者重复使用相同的存储记录。该项目包含一个空白的食谱列表。按请求转移缺席的完整布局。主持人正在行事和承诺。 [示例意图](../../../../examples/sdk/score-proposal-intent.json)
+
+`inspectEfficientTransactionRequest` / `inspect_efficient_transaction_request` 检查状态请求并删除包装。使用 queryDigest / query_digest 查找正确的保留提案。只有主持人批准的分配人应引用商店过渡。 `makeEfficientProposalStatus` / `make_efficient_proposal_status` 以可选的回复关系进行序列化保存的电线状态。當地等待主機階段並不可序列,被拒絕的截圖需要線診斷代碼。
+
+`inspectEfficientProposalStatus` / `inspect_efficient_proposal_status` 保存和验证收到的状态包。 `advanceEfficientProposalStatus` / `advance_efficient_proposal_status` 比较两个检查的状态与同一交易和提案有关。他们保持更新的视图,忽略旧的反应和相同的传输,并拒绝在同一序列或从终端状态的过渡中发生冲突内容。
+
+在使用明确的托管名称空间时,EfficientTransactionStore 出口一个有限的检查点并通过匹配预期的名称空间来恢复它。恢复保留了准确的提议身份、身份密钥、状态序列和终端状态。早已准备的记录需要新鲜的预告片和接受,然后返回准备。主机负责原子存储检查点,并加载其最新可靠副本。
+
+`EfficientCommitHost` 是同步的内存参考主机,为一个项目和验证的名称空间。它比较解码的音乐截图会员和承诺之前,需要主机权威 / 依赖检查,并在记忆中发布完整的结果和可靠的接收。使用的状态是终端。此参考主机不提供可持续事故的收入。单独的承诺线API检查请求,并检查或审查收件,而无需申请任何提议。
+
+`inspectEfficientCommitRequest` / `inspect_efficient_commit_request` 保留承诺请求及其交易、提议和能力密钥。相应的承诺结果检查员和序列化人员需要预期的结果存储消化。所应用的食谱必须确定确切的结果;未知的食谱必须包含未知的结果诊断。接收的处理不会改变生活状态。
+
+EfficientCommitHost 检查点和恢复包将保留的交易、收件和活跃存储身份列入有限存储记录。恢复需要准确的活跃存储和预期的交易名称空间,并在两方向检查适用的收费覆盖。恢复返回一个明确的未知结果,缺席的密钥。坚持并在主机中原子上加载最新的可靠检查点;SDK不会将其写入磁盘。
+
+`saveEfficientCheckpoint` / `save_efficient_checkpoint` 根据名称空间和以前的存储修订,条件上发布一个联合检查点。以不确定的承认,他们重新阅读一次,并只接受一个新的修订与准确的提议比特。否则,他们报告未知,没有退休。具体的 SQLite 适配器作为可选的 Node 子路 `./storage/sqlite` 如Python `SqliteEfficientCheckpointStorage`.
+
+在 Node.js 22.x 行中,此可选适配器的默认引用需要 22.13.0 或更晚。 `node:sqlite` 允许。Python 适配器需要一个 Python 构建 `sqlite3`是的文件包运行时间目标和分销检查所执行的准确运行时间记录在 [SDK 范围](../../../../sdk/SCOPE.json). [Node.js SQLite 模块历史](https://nodejs.org/download/release/latest-jod/docs/api/sqlite.html)
+
+<a id="optional-ostf-tools-discovery-draft"></a>
+### 可选 OSTF 工具探测草案
+
+`draftVst3ToolDiscoveryId` / `DRAFT_VST3_TOOL_DISCOVERY_ID` 识别实验发现界面。 `negotiateDraftTool` / `negotiate_draft_tool` 接受解密能力声明,并以独特可用的操作 ID 返回最高的共享审查;或 `null` / `None` 如果两个交叉点是空的。适配器在接口发现后提供解码声明。原生VST3发现需要进一步实施。 [工具草案](../spec/6.0/OSTF_TOOLS_DRAFT.ja.md)
+
+TypeScript 的 `DraftVelocityHost` 这是一个单持在内存交易的参考。呼叫 `select(noteIds)`然后, `stage(selection, changes)` 与 `{noteId, before, after}` 价值。使用 `null` 以未确定的原始速度。呼叫 `commit(transaction)` 使用完整的包装, `discard(transaction)` 放弃它,或者 `undo()` 恢复最后的承诺。主持人拥有手套,拒绝钢铁修订。可持续存储、项目文件编写和本地插件集成需要主机适配器。
+
+C++ 草案标题声明 `IToolDiscovery` 和 `readToolDescription`是的主机在谈判前交付组件并验证返回的 JSON。C++ 测试将执行一个在过程中的组件模具。 [C++ 构建指示](cpp/README.md)
+
+`writeDraftCoreNoteVelocities(source, maxByteLength, {trackId, clipId}, selectedNoteIds, changes)` / `write_draft_core_note_velocities(source, max_byte_length, *, track_id, clip_id, selected_note_ids, changes)` 准备独立的核心 5.4.0、6.0.0-draft.1 或 6.0.0 候选人输出直接剪辑笔记。Python 接受 `DraftVelocityChange(note_id, before, after)`是的SDK 检查原始值,返回原始和编辑的比特序列并重新打开结果。主机提供所需的基地,并节省产量。TakeGroup 分辨率和包 pin 更新是单独的操作。
+
+候选人OSTFP的单个Clip编辑到TypeScript的终端论点 `{ candidate: true }`在Python上 `candidate=True` 我要指定。在候选人Reader中重新打开的 ZIP 返回。在多个剪辑中,将相同的候选人指定转移到一个保存API。Comp 输出存储也将同样的候选人指定。您只能更新所指定的Take Group和Comp所有的输出Clip的笔记。
+
+`writeOstfpNoteVelocities` / `write_ostfp_note_velocities` 接收 OSTFP 1.4 档案,其预期的完整身份, ZIP 限制和相同的直接剪辑选择和变更。包路径接受了本地资产和可选生产 0.7.0 的分数,配有设备免费的轨道、音频轨道、公交车和大师通道以及<unk>输出/发送路线。无效的路线参考或周期需要有理由的审查 `production-routing-invalid`是的它在现有时更新了Score hash、生产依赖和它的Manifest消化,并在返回其比特之前重新打开结果的ZIP。同样的范围接受频道和发送混合器自动化与无可争议的所有者,有效线条和有效点。自动化、免费文本制作笔记和明确空白的设备列表保持其字节。用途的生产资产 `other` 或 `audioSource` 保留,如果每个人都有一个明确的地方 `productionAsset` 由包装检查员验证。对于音频来源,作者检查未解码会员的申报样品字段。Track 或 Audio Track 频道的常规音频区域保持其 Tick 位置、源框窗口、fades 和 playback 设置。作者还保留了有限的模拟音频组,带有空白的 Comp 列表和零活跃选项的候选人。它检查候选人的所有权和间隔。它还保留了保存的区域模式组合,包括线性过渡与准确的来源比较。输出间隔必须准确地覆盖所有源选项,并让沉默被揭露。每个输出都必须符合其候选人的框架、利润和缺点。保存的 rendered-mode Comps 可以保留与有效的输出参考和单独连接候选人和 rendered 资产。这条路径保留了现有的音频,而不会再生它。存储的终端访问过渡将保留,当计划、访问和选择的计算解决时,访问将跨越组。一个零过度仍然是明确的沉默。直播选项政策和保存的选项历史记录在其结构、当前候选人参考、重量和日益增长的历史序列进行检查后保存。历史的 Comp ID 可以引用已删除的记录。Audio Take Group Section Anchors 必须独特地解决并交叉组。父母接收参考必须在没有循环的组内解决;起源和评级数据在结构和评级范围检查后保存。存储不会启动播放,也不会添加历史。音频收集集团验证报告 `rendered-output-reuses-source-asset` 当一个转让的 Comp 输出命名其组中的候选资产时。双重的过渡任务或不准确的框架、收益或折叠比较会阻止储蓄。音频收集集团验证报告 `transition-output-coverage` 当一个区域模式的转换计算器有漏洞或扩展到其源选项之外。一个源选项内的外部输出转换窗口仍然被检查为框架相应性、获利和损失。窗口覆盖的结果也被比较,当线路和声明扩展单独识别左或右候选人时。其他目的或缺陷的承诺需要审查。其他伴侣配置需要单独审查。
+
+當同伴評論阻止寫作時, `OstfpVelocityEditReviewError` 保留了 `SDK.UNSUPPORTED_FORMAT` 诊断和添加 `reviews` 以示命令。每篇文章都包含文件路径(`documentPath` / `document_path`)角色和审查原因。固定示例中的保留的折扣 05 添加 `dsp-retained-render` 旁边 `dsp-graph`是的封锁的写作不会产生编辑包。
+
+`inspectOstfpVelocityEditScope(source, limits)` / `inspect_ostfp_velocity_edit_scope(source, limits)` 进行有限、仅阅读的 OSTFP 1.4 检查。护照 `{ candidate: true }` 作为第三个 TypeScript 论点或 `candidate=True` 在Python中为候选人 OSTFP。它返回了准确的档案身份,宣言级别 `packageReviewRequired` / `package_review_required` 旗帜和同样的订购伴侣评论由作家使用。将身份转移到写作操作中。作者独立检查选项、原始速度值和当前档案比特。
+
+对于收集已提议编辑的主机,保守储蓄流是:
+
+```ts
+const scope = await inspectOstfpVelocityEditScope(openedBytes, limits);
+if (scope.packageReviewRequired || scope.reviews.length > 0) {
+  showReview(scope);
+} else {
+  const edited = await writeOstfpNoteVelocities(
+    currentBytes, scope.archiveIdentity, limits, target, selection, changes,
+  );
+  persistEditedArchive(edited);
+}
+```
+
+使用主持人的审查检查,当继续返回的档案处理后相应的变更 `currentBytes` 被阅读了。
+
+<a id="generation-exchange-11-project-artifacts"></a>
+### 世代交换 1.1 项目档案
+
+`inspectGenerationProjectArtifact(descriptor, source, limits)` / `inspect_generation_project_artifact(descriptor, source, limits)` 验证一个 ProjectArtifact 描述器,并在限制包检查之前检查完整的 OSTFP ZIP 原始身份。结果分别展示档案身份和包检查。URI是无效的。 `verifyGenerationRequestMember(artifact, path, sha256, byteLength)` / `verify_generation_request_member(artifact, path, sha256, byte_length)` 保留的会员在其独立准确检查后返回。使用形式错误 `SDK.INVALID_STRUCTURE`错误使用 `SDK.STALE_ARTIFACT`是的这些 API 涵盖档案和选定的会员身份。提交批准和候选人依赖关闭等待。
+
+`inspectGenerationSubmitBinding(message, maxMessageBytes, maxRequestBytes, projectSource, limits, requestPath)` 和 `inspect_generation_submit_binding` 在独立获得的请求项目中,检查解码的请求身份、内线请求 JSON 值和准确选择的会员。结果保留了原始消息和解码请求字节。完整的请求计划验证、伴侣选择和依赖关闭仍在等待。
+
+`inspectGenerationCandidateBinding` / `inspect_generation_candidate_binding` 与已验证的提交和预期工作身份相关联,检查结果档案和存储的候选人/请求,并返回原始出版物,结果档案检查,序列和两个存储的背景比特序列。序列进展、粘着的截图关闭和采用仍然是单独的操作。
+
+候选人强制性也展示 `baseContext` 和 `outputContext` (`base_context`, `output_context` 在Python)作为限制的OSTFP检查。它验证了无缝的分数和可选的生产线,拒绝了原生生/可再生性伴侣,并拒绝了未解决的已知音乐资源使用,外部资产和所需的模糊文件。输出选项、历史仅是模糊的数据和完整的过渡关闭仍需要验证。
+
+候选人强制性报告 `outputSelections` 和 `missingRequiredOutputIds` (`output_selections`, `missing_required_output_ids` 在Python。选择状态描述了全项目或纯粹的 JSON Pointer 选项的分辨率,在输出背景下。需要的身份证在没有候选人输出名称时特别缺少。覆盖和接受需要额外的检查。
+
+候选人强制性展览 `activeContextStatus` (`active_context_status` 在Python。比较涵盖得分、生产、表达和可携带DSP描述和直接逻辑资产联系;报告 `match`, `mismatch` 或 `unsupported`是的它不规定过渡关闭或可接受的采用。
+
+提交强制性解决了存储的请求、选择的能力/报价和基础背景以及曝光 `baseContext` 和 `activeContextStatus`是的候选人强制性也展示 `baseContextStatus`与 Submit 基础相比,音乐状态比较。Python 使用 Snake_case 名称。
+
+结果选择的证据包括 `coverageStatus` (`coverage_status` 在Python。 `corroborated` 覆盖一个完整的索赔与相匹配的粒子性,没有差距和平等解决的选择组,选择,宇宙和覆盖联盟。其他要求是 `unverified`是的这种证据并不代表音乐质量或接受。
+
+出口选择证据包括 `entities`是的Core Track 和 Section 无所有者的参考仅解决,当相应 ID 是独一无二的点数集合中。缺失/双重参考未解决;其他实体类型或所有者口号未支持。覆盖可以证实指标和支持实体的平等分解混合物。
+
+出口选择证据包括 `ranges`是的积极的源点间隔对已宣布的时间线持续时间进行检查。性能标签间隔必须符合所谓的“访问”在全球规定的计划时钟内。框域和点 anchors 不支持。
+
+源框范围支持连接RIFF/WAVE集成PCM音源资产,格式标签1、一个或两个频道和每个样品8/16/24/32位。SDK 将框架范围从切割尺寸中取出,并阻止调整,并检查生产声明。此操作不会解码或显示样品值。其他格式和点 anchors 仍然不支持。
+
+提交展览 `scopeAnchors` (`scope_anchors` 在Python中)与零长范围输入的证据。源标签、性能标签和支持的全集 PCM WAV 框架外套仅在可写入/持续目标上解决,与基础背景以及其协调范围内。最终框架边界作为一个点被支持。零长度候选人出口仍未解决。
+
+核心和生产实体注册表支持候选人输出选择证据。Nested Core 引用需要注册所有者;双重实体 ID 仍然未解决。生产参考使用存储的伴侣在同一背景下。模型、笔记和音频域仍然不受支持。
+
+候选人选择证据也解决了注册的模型、笔记和音频实体类型在其 1.0.0 边缘配置文件中。Notation 使用共享 ID 名称空间和可选的 notation 文件所有者。音频操作身份被分配到编辑计划。决议规定存在和所有者协议;过渡依赖和执行分开。
+
+提交和候选人展示 `resourceBindings` (`resource_bindings` 在 Python 中) 支持明确的 Generation 资源字段。每個發現都會提供其 JSON 指標和 ID,報告有關、無關或未解釋,並暴露有關的入口不可轉變的比特。结果涵盖了直接参考和他们的宣言强制性。
+
+资源连接包括限制参数、连续状态以及所选择的发动机的配置和环境。是的, `source` 字段识别每个指标的根,如 `request`, `candidate` 或 `companion`.
+
+候选人选择展出 `audioDependencies` (`audio_dependencies` 在Python中)通过注册的音频模型链接。发现识别源、领域、目标和分辨率状态,包括对操作的编辑计划 ID 的持有。旅行包括所选择的交易和注册的流源和资产链接。Snapshot lookup 是本地的,重复的分裂节点一次访问。证据链接和跨档案依赖仍然不完整。
+
+出口选择展示 `scoreDependencies` (`score_dependencies` 在 Python 中) 支持模型和笔记链接。每个输入都会识别源、字段、可选序列指数和标记的目标分辨率。一个重复的模型或笔记节点每输出一次经过。这些发现涵盖了由SDK实施的注册领域。
+
+得分依赖证据也跟随注册的纳米分数字段。字段名称包括地点,如 `grace.anchorEventId` 和 `harmony.coreRefs`.
+
+音频依赖的发现包括 `targetDomain` (`target_domain` 在Python。音频对象 `relatedEntities` 和 `musicalObjectId` 解决相同的产量背景。解决的模型和评分链接有助于评分依赖性发现。
+
+音频依赖证据还将声明源、雷德输入、雷德分数和发动机配置 SHA-256 英寸与 Manifest-bound 身份进行比较。结果可以携带预期的和实际的 SHA-256 值和回报 `digest-mismatch` 关于分歧。没有进行波形分析或重建测量。
+
+支持的分数和音频依赖的链接在两条方向上经过。参观的识别器和持有操作 ID 按输出保留在整个通道,因此跨档案周期结束,发现保持源边缘。
+
+`validateGenerationCandidate(binding)` / `validate_generation_candidate(binding)` 返回检查的候选人的本地诊断。其中包括缺乏所需的输出、背景投影问题、资源连接、输出选择和覆盖结果以及未解决的依赖。证据指数指向相应存储的发现。一个无诊断的结果被这些检查分开,并不提供任何收养。
+
+`inspectGenerationSubmission` / `inspect_generation_submission` 将提交回复与其审查的提交相关。 `inspectGenerationJobState` / `inspect_generation_job_state` 比较一个完整的状态与保留的当前截图,返回先进,固定或重演,并保存比特。候选人对象的纠正和历史序列冲突跟踪仍在等待。
+
+`correlateGenerationCandidate` / `correlate_generation_candidate` 比较检查的候选人与保留的就业状态。它返回列表或等待工作状态,并检测工作,准确的请求和出版冲突。同一候选人的提前交付可以为不可变的候选人值和结果档案检查提供。
+
+`inspectGenerationStatusReply` / `inspect_generation_status_reply` 与状态请求和工作状态回复相连,保存原始请求并收到一张照片。工作截图显示可选的验证进展;在同一阶段连续提供的记录必须保持单位和总,不能减少完成单位。
+
+`inspectGenerationCancellationReply` / `inspect_generation_cancellation_reply` 与取消和取消有关。它保留了请求和收到的截图,验证了请求,已经终端和被拒绝,并使用与工作状态相同的进展、固定和重演规则。
+
+`inspectGenerationJobHistory` / `inspect_generation_job_history` 验证连续订单中保留的截图,平等交货崩溃,检查阶段历史,并与提供的出版物相关联。该报告未提供出版证据的现有候选人身份证,并保留保存的原始包。
+
+`inspectGenerationCapabilities` / `inspect_generation_capabilities` 保留和相关发现包装。 `correlateGenerationOffer` / `correlate_generation_offer` 将广告的能力与冷冻提交进行比较,并检查所选择的报价的运行、模式和计算。过滤缺陷未确认。广告与招聘分开。
+
+`compareDraftVisitDurationLimit` / `compare_draft_visit_duration_limit` 显式选择草案中的十进制比较。传入 OSTF 5.4.0、6.0.0-draft.1 或候选 6.0.0 的 Score JSON 原始字节，以及所选 Offer 对象的 JSON 原始字节，其中包含 `maxDurationSeconds`是的比特天花板适用于两份文件。选择的半开放范围必须位于单个终端访问中。它的起点是在全程的 Performance Tick 轴上,并包括之前的访问的长度在常规顺序。当点数错过时 `timeline.duration`,最终的访问源序列定义比较窗口。申报的期限必须有效,并将源线连接。当一个访问选出多个部分时,比较使用作者 `sourceSectionIds` 订单,并在每个部分独立应用源节奏。结果是 `within-limit` 或 `incompatible`是的此 API 只评估寿命。发现、能力身份和提交信号使用上面的世代交换检查API。
+
+`compareCandidateSourceDurationLimit(scoreBytes, offerBytes, maxDocumentBytes, { startTick, durationTicks })` 和 `compare_candidate_source_duration_limit(score_bytes, offer_bytes, max_document_bytes, *, start_tick, duration_ticks)` 使用候选人 6.0.0 得分的源点轴。一个积极的长度半开放范围必须符合其明确的范围 `timeline.duration`是的BPM 在此范围内的变化分裂了准确的十数值。缺失的限制或缺乏有效的速度收益 `SDK.UNRESOLVED_RESOURCE`是的128 间隔和 2048 位数学界限也适用于 Source Tick 范围。
+
+`await compareCandidateFrameDurationLimit(archiveBytes, limits, offerBytes, maxDocumentBytes, { assetId, startFrame, frameCount })` 和 `compare_candidate_frame_duration_limit(archive_bytes, limits, offer_bytes, max_document_bytes, *, asset_id, start_frame, frame_count)` 使用候选人 OSTFP 2.0.0 生产资产的时钟。输入其文档地点ID和无空半开放范围。包阅读器检查了绑定和消化。RIFF/WAVE 阅读器对生产声明进行框架计算、频道和样品率检查。比较使用框数与源样品率的减少比例,以及字面十数限制。未解决的 ID、矛盾的 PCM 数据或超级终点结果 `SDK.UNRESOLVED_RESOURCE`是的未支持的音频编码结果 `SDK.UNSUPPORTED_FORMAT`是的包检查错误传播。
+
+```ts
+const status = compareDraftVisitDurationLimit(scoreBytes, offerBytes, 100_000, {
+  performancePlanId: "plan", visitId: "visit", startTick: 0, durationTicks: 960,
+});
+```
+
+```python
+status = compare_draft_visit_duration_limit(
+    score_bytes, offer_bytes, 100_000,
+    performance_plan_id="plan", visit_id="visit", start_tick=0, duration_ticks=960,
+)
+```
+
+其他分数格式或版本升级 `SDK.UNSUPPORTED_FORMAT`是的未解决的访问范围或缺乏开始速度上升 `SDK.UNRESOLVED_RESOURCE`是的缺席或不合格的限制 `SDK.INVALID_STRUCTURE`是的超越比特或间隔计算限制上升 `SDK.RESOURCE_LIMIT`,超越准确的算法限制上升 `SDK.NUMBER_RANGE`是的使用原始数字代币来保存其十数值。
+
+`inspectGenerationDiagnostic` / `inspect_generation_diagnostic` 阅读一代交换诊断通知。 `inspectGenerationClientJob` / `inspect_generation_client_job` 返回合并的历史和提供的诊断通知,同时保留原始字节。没有工作身份证的通知仍然不被隐藏在任何工作中,国家进展需要提供的截图。
+
+报价相关性包括 JSON Pointer 发现不符合条件类型、输出类型、大小性、准确的音频格式、编辑方法和功能版本以及限制类型。所需的成果成果 `incompatible`偏好保持独立可见。它检查了声明的功能,而不是发动机的满足。
+
+提供相应性回报 `resourceIds` (`resource_ids` 在 Python 中) 广告发动机配置和环境资源在冷冻提交中连接。发现拒绝缺乏参考描述。相互关系比较类型、媒体类型、消化和比特长度,允许不同的位置相同的身份。
+
+提供的结果区分不一致的未确认的声明。语言使用一个明确的案例不敏感标签匹配。长度比较支持现有全项目、单源标签、终端访问和连接完整的PCM WAV框架,有足够的时间证据。自定义的限制支持,留下一个名为功能不确认。
+
+`GenerationSubmissionLedger` 登记主持批准的提交承诺,以便进行验证申请。它通过原始请求返回本地接受、重新播放或争议的决定,并要求存档身份。其内存状态不应用于在国家损失后代表持久的名称空间。
+
+主持人Ledger展示 `checkpoint`, `restore`, `expire` 和 `markStateLost` (Python) `mark_state_lost`) )检查点比特包含名称空间、指纹、联盟、终止标记和国家损失旗帜。主机提供可持续的存储和恢复;仅此检查点不包含工作截图或候选比特。
+
+`saveGenerationProviderCheckpoint` / `save_generation_provider_checkpoint` 确认并发布一份包含列表和所有活跃工作证据的单一修订记录。 `restoreGenerationProviderCheckpoint` / `restore_generation_provider_checkpoint` 拒绝准确的源消息和ZIP,并拒绝缺少列出的出版物。更换还检查单调的历史,保留的身份,不可变的出版物和终止对准确的预期的持续审查。
+
+`commitGenerationProviderSubmit` / `commit_generation_provider_submit` 记录批准的提交对预期的存储修订,并仅在确认的写作后返回接受或重复包。拒绝带有无线反应,没有新的工作。冲突和未知的结果不会带来任何回应。缺席的修订是为一个明确的新存储名称空间。
+
+`commitGenerationProviderCandidate` / `commit_generation_provider_candidate` 承诺一个候选人和下一个执行工作状态在一个预期的审查。可以重新播放未变的提名人。新出版物仅在写作确认后返回电线比特。
+
+`respondGenerationProviderJob` / `respond_generation_provider_job` 处理状态请求和取消由主机验证的请求。它服务于保留状态,诊断先受试者,并在承认之前完成了第一个允许的取消请求。重复的请求保持其序列。
+
+`commitGenerationProviderJobState` / `commit_generation_provider_job_state` 确认和承诺一个可靠的工人的下一个完整的截图。它保留现有取消和候选人会员资格,拒绝无效增加和终端重写,并仅为确认的书面或同等重演展示原始工作状态。
+
+状态回复检查展览 `replyBinding` (`reply_binding` 在Python。提供的匹配回复 ID 提供 `message-id`· 错过的回复 ID 提供 `job-and-cursor` 工作后,请求消化和审查器。提供的不符合身份证被拒绝。
+
+`inspectOstfpMigrationSource` / `inspect_ostfp_migration_source` 保留准确的ZIP及其身份、物理会员路径、个人资料和资产声明以及移民阻碍器。它标签支持Manifest 1.4.0 / Score 5.4.0 会员约束证据,单独从申报的存储。此 API 不会产生目标格式的架构。
+
+`planNativeOstfpMigration` / `plan_native_ostfp_migration` 接受该检查报告,并返回草案1的可用性,原始档案,其历史身份,提出的目标版本和任何阻塞器。例如,基于例子10产生 `draft-companion-unsupported` 每份额外的宣言文件。可选性仅适用于草案编程器,并且不会产生转换的比特。
+
+`matchesMigrationHistoryMember` / `matches_migration_history_member` 比较一个有限的 `ByteSequence` 使用 SHA-256 和 byte 长度的预期身份。TypeScript 返回承诺。显而易见的结构、路径碰撞和历史参考需要单独的验证。
+
+`validateNativeOstfpHistory` / `validate_native_ostfp_history` 采取一项模糊的草案1宣言,ZIP成员名称与比特的有限地图,以及以前解决的活跃成员路径。它返回已验证的历史输入和可选的源代码。它检查备份名称, Unicode 碰撞密钥,准确的会员身份,并引用来源到一个 `project` 入口。呼叫者提供 ZIP 和活跃的 Manifest 验证。API 不打开嵌入式项目。
+
+`inspectNativeOstfpDraft` / `inspect_native_ostfp_draft` 将这些检查与有限的ZIP检查、草案核心数据检查以及继承的本地资产和强制性检查相结合。接受支持的生产 `0.8.0-draft.1`, 表达式和可携带 DSP `1.1.0-draft.1` 同伴。迁移更新 Score pin、任何 Production pin 和 Manifest 描述器。检查保留了准确的外部、分数和历史比特,并展示了历史报告。
+
+`migrateOstfpToNativeDraft` / `migrate_ostfp_to_native_draft` 接受原始 5.4 包比特和 OSTFP 限制。它检查可选性和评分歌曲参考,保留本地资产比特,保存原始ZIP的历史,并重新打开存储的ZIP32输出。它返回计划,准确的输出比特和身份,以及草案检查。使用計劃器獲得個別阻塞器及其位置,在申請移民之前。
+
+基线 DSP 示例 04 和 05 使用此 API 的可选作者示例文件,以 byte-for-byte 进行操作。Example 05 还保留了所选择的保存音频组合,并在转移后解决了相同的音频字节。
+
+基线表达例子03保留了作者提议和冲突报告。移民检查了《解释》、《地图》和《线条》的参考,同时留下了《评分》的音乐价值观和报告内容无关。
+
+`inspectDraftHistoryProject` / `inspect_draft_history_project` 接收一个检查的草案包,一个历史 ID 和独立的 ZIP 限制。对于一个历史性的 OSTFP 1.4.0 项目,它返回历史输入、基导移民源存储和生成音乐或播放性个人资料声明。获取文档比特和资产链接通过返回的历史检查,当可用时。此操作不重复请求,接受候选人,或重新提交证据。
+
+`authorDraftEvidence` / `author_draft_evidence` 采取草案 OSTFP 比特, ZIP 限制,一个新的 ID,类型和可选的项目历史 ID。返回 JSON 兼容的外部连接,包含当前包和分数身份,并在要求时单独的历史身份。A `reproducibility-claim` 开始与 `assertion: "unknown"`.
+
+`attachDraftPackageEvidence` / `attach_draft_package_evidence` 作为 OSTFP 成员添加一代背景或未知的可再生性声明,并重新打开结果。嵌入物体在删除两种证据描述后被对现行宣言进行检查。在添加内置证据之前设置其他活跃文件、资产和附件。
+
+`replaceDraftPackageTitleAndReissueEvidence` / `replace_draft_package_title_and_reissue_evidence` 只有改变《宣言》的标题和其所影响的内置证据。根据现有证据角色提供一个新的,独特的文件 ID。结果包括原始的ZIP,重新开放的输出ZIP,旧的证据比特和每个替代身份。
+
+`replaceDraftScoreTitleAndReissueEvidence` / `replace_draft_score_title_and_reissue_evidence` 代替编辑 `song.title`,更新支持的伴侣插槽和旅行影响证据。报告了回归路线。提供一个空 ID 地图,当包没有内置的证据。一个活跃的会议或持有证据的伴侣,需要单独的审查阻止操作。
+
+`setDraftScoreSubtitleAndReissueEvidence` / `set_draft_score_subtitle_and_reissue_evidence` 接受与标题编辑器相同的论点,具有字符串或零 / 无。一个字符串添加或取代子标题,而 null / None 将其删除。得分标题和子标题编辑保存一个音频模型,没有存储的传输器。对于包含存储的转换器的包,Manifest标题编辑器保留得分和生产字节,并使证据不完整。它也接受一个空 ID 地图,当没有嵌入的证据。
+
+点数标题或子标题编辑与合格的存储转换器,明确通过 `{ reissueAudioRenders: true }` 以 TypeScript 或 `reissue_audio_renders=True` 在Python。结果是 `renderHistoryId` 确定了预编制的准确草案 OSTFP。新列表记录链接到这个历史,并保持输出比特。使用 `inspectDraftHistorySnapshot(view, historyId, limits)` / `inspect_draft_history_snapshot(view, history_id, limits)` 以单独的 ZIP 限制打开它。
+
+`verifyDraftAudioRenderScoreEdit(view, renderId, historyLimits)` / `verify_draft_audio_render_score_edit(view, render_id, history_limits)` 验证已选择的 Score 数据重新发布,反对其预编辑的截图。它返回 render ID 和历史和输出 byte 身份。 `validateDraftAudioRenderScoreEdits(source, limits, historyLimits)` / `validate_draft_audio_render_score_edits(source, limits, history_limits)` 审查已宣布的回报,单一有限历史阅读和报告会员路径和JSON指标。这些APIs审查一个编辑步骤。
+
+`inspectDraftAudioRenderProvenance(view, renderId, limits)` / `inspect_draft_audio_render_provenance(view, render_id, limits)` 跟随所选择的序列,通过连续的分数编辑和转移。提供每日 ZIP 限制,加上集成 hop、存档-byte 和扩展-byte 限制。结果报告验证的漏洞,历史比特使用,以及一个状态 `baseline`, `unlinked` 或 `incomplete`是的一个不完整的结果包括失败的霍普指数,显示身份证和诊断位置。累积档案比特计算已接受的历史 ZIP,累积扩展的比特计算已开放的历史会员比特。已经开放的开始包在这些历史预算之外。
+
+`verifyDraftEvidence` / `verify_draft_evidence` 接收草案包比特,ZIP限制,接收的UTF-8证据比特和独立的证据比特限制。它返回收到的准确文件和包装中恢复的粘贴。一个不符合的包、分数、历史身份或声明无法验证。
+
+`authorDraftGenerationRequest` / `author_draft_generation_request` 接受草案包比特,准确的生成背景 JSON,文档限制,一个新的请求 ID,一个指示和一个核心跟踪与半开放的分数点击间隔。 `verifyDraftGenerationRequest` / `verify_draft_generation_request` 返回收到的准确请求比特和验证的约束。改变背景比特或时钟会导致验证失败。
+
+`authorDraftGenerationOutcome` / `author_draft_generation_outcome` 将验证的请求连接到一个单独的输出包和背景。 `verifyDraftGenerationOutcome` / `verify_draft_generation_outcome` 返回收到的结果比特和重定义的约束。APIs需要包/背景对和准确的请求比特。他们的验证范围是艺术身份。编辑范围验证和采用需要单独的操作。
+
+`verifyDraftGenerationNoteScope` / `verify_draft_generation_note_scope` 确认限制结果,然后检查分数差异。它报告在所要求的跟踪和点击间隔内添加、删除和更新简单的笔记。笔记的延伸 `[320,560)` 被拒绝的A `[0,480)` 请求。结果不会证实其他包成员的差异,也不会接受候选人。
+
+`verifyDraftGenerationPackageScope` / `verify_draft_generation_package_scope` 还检查包成员组,显现值,准确的伴侣消化回归,以及未改变的会员身份。它返回笔记的变化,重新启动路径,结果比特,以及准确的基础和候选人的身份,以便进行随后的条件接收操作。
+
+`initializeDraftAdoption` / `initialize_draft_adoption` 将检查的当前项目仅输入未使用的检查点名称空间。 `readDraftAdoption` / `read_draft_adoption` 返回现有 ZIP 和收件。 `adoptDraftGenerationCandidate` / `adopt_draft_generation_candidate` 采取稳定的采用身份证,与包范围验证器和有限的检查点商店相同的输入。它原始地发布ZIP和接收,重复相同的预先接收或报告。 `conflict` 或 `unknown`是的现有 SQLite 检查点适配器可以提供商店。
+
+ [采纳案例](../examples/sdk/draft-adoption.md) 使用 TypeScript 创建一个检查点,并使用发行的 ZIP 和 JSON 字节重复同样的 Python 采用。
+
+`authorDraftSessionSnapshot` / `author_draft_session_snapshot` 作者准备的修订零截图从一个OSTFP草案,一个权威参与者ID,一个最终的性能计划和一个选择的访问。 `verifyDraftSessionSnapshot` / `verify_draft_session_snapshot` 验证了 Score 和 Visit 连接,并保留收到的 snapshot 比特。验证结果包括访问Segments(Python: visit_segments),由 Visit ordinal 订购。每个行列出 Visit ID 以及所有源和性能的起点标签和分区时间,以经授权的源命令。Snapshot 和 Event Wire 字段不变。APIs不会开始播放或验证参与者。
+
+读取 `anchor` 选择的访问的起点。使用 `visitSegments` 或 `visit_segments` 在性能时钟中地图一个点,返回得分,包括在部分之间跳跃后。一部分覆盖了半开放间隔 `performanceStartTick` 通过 `performanceStartTick + durationTicks` (仅限 )对于部分内的一点点,添加其折扣 `performanceStartTick` 到 `sourceStartTick`.
+
+对于单独的分数比特,使用 `inspectScorePerformancePlanRoute(source, maxBytes, planId)` 或 `inspect_score_performance_plan_route(source, max_bytes, plan_id)`是的结果包括计划 ID、默认实现、访问开始、所有项目的部分和 `visitParts`是的兩個入門點都支持核心 5.4.0 和候選核心 6.0.0。每一部分列表按照其访问中所作的命令。一个角色过度只能取代时间 `playingRole` 同一轨道的方向,跨越一个访问源部分。查询保留了被遗忘和明确空白的替代列表。
+
+在确认 5.4 或候选人 OSTFP 检查时,请求 `inspectPerformancePlanRoute(planId)` 或 `inspect_performance_plan_route(plan_id)` 同样的报告对验证的分数成员。包含的包装仍然不变。召唤者不需要提供生产或准备会议。
+
+```ts
+const verified = await verifyDraftSessionSnapshot(packageBytes, zipLimits, snapshotBytes, 4096);
+const visit = verified.visitSegments.find(row => row.visitId === verified.anchor.visitId);
+for (const segment of visit?.segments ?? []) {
+  console.log(segment.sourceStartTick, segment.performanceStartTick, segment.durationTicks);
+}
+```
+
+```python
+verified = verify_draft_session_snapshot(package_bytes, zip_limits, snapshot_bytes, 4096)
+visit = next(row for row in verified.visit_segments if row["visitId"] == verified.anchor["visitId"])
+for segment in visit["segments"]:
+    print(segment["sourceStartTick"], segment["performanceStartTick"], segment["durationTicks"])
+```
+
+`attachDraftSessionSnapshot` / `attach_draft_session_snapshot` 添加一个准备好的Snapshot描述器和准确的Snapshot成员到一个OSTFP草案。提供新的文档 ID 和未使用的 ZIP 路径,如 `session/prepared.json`是的函数在重新打开后返回修订的 ZIP 并重新验证内置的截图。
+
+原生草案包阅读器检查了继承的生产、表达和DSP根和得分点板字段集。它还需要一个无休止的生产频道序列和文档ID为表达和DSP。
+
+原始草案核心阅读检查时间表字段集、部分点限制、节奏范围、测量值和附加比特组金额。包阅读器还检查生产频道并发送字段,并为轨道频道解决核心轨道连接。这些检查适用于通过共享核心阅读器的单独和包装设计分数。
+
+该草案核心阅读器还检查基本的轨道、剪辑和笔记字段、专门的字段/音频插槽选项、音频插槽参考和笔记MIDI列。消极的Clip-local笔记和MIDI事件起点保持在他们的绝对分数起点不负时。读者检查逻辑的MIDI巴士,语音和语音所有权,语音和曲线目标,以及语音,语音和语音声明。完整的 MIDI 消息验证和语音曲线评估仍然分开。
+
+该草案的读者还检查了 Notation 所有权和选择的交叉参考,以及 Interchange 源图和资源输入。包装保留的资源和模糊的碎片需要准确的核心资源连接。阅读不会捕捉引用的URI或评估源地点。
+
+地图或估计的交换目标和 Notation 配置目标由域、类型、 ID 和适用的所有者解决。单独检查将生产实体交给包装读者。评分事件列和准确的合理测量轴被检查,而无需播放或编辑评分。
+
+该草案读者还检查了 Notation 事件的范围和恩典 - 恩典周期,并解决了提议或确认的音乐模型关系终点。时钟所有权、PPQ、样品率、终端计划事件和严格增加的合理时间地图压缩被检查。被拒绝、坚定和冲突的关系保留了原始比特。检查不评估或超越时间地图。
+
+对于 OSTFP 5.4 使用验证OstfpAudioModel(源、限制)或验证_ostfp_audio_model(源、限制)。结果范围为ostfp-5.4 音频模型。附加有效的租赁源点可能伴随着所需的依赖关闭。使用 SDK.STALE_ARTIFACT 的 Pin 消化错误。某些原型检查限制,包括支持的配对外的德拉布,使用SDK.UNSUPPORTED_FORMAT。一个空白列表意味着实施的检查没有产生任何发现。看《 [OSTFP 音频模型](../examples/sdk/ostfp-audio-model.md).
+
+草案包阅读器检查音频模型来源、对象、波形、曲线、STFT面具和模糊的代表性子组。它将源 SHA-256 与连接的生产资产进行比较,并检查框架和频道范围。底部准确的音频资产仍然可用通过 `resolveResource`是的使用 validateDraftAudioModel(源、限制)或 validate_draft_audio_model(源、限制)以报告音频模型发现,使用生产成员路径和JSON指标。对于Core 6.0.0 在候选人 OSTFP 2.0.0 中,使用 `validateCandidateAudioModel(source, limits)` 或 `validate_candidate_audio_model(source, limits)`是的STFT 支付负载的发现指向代表团的 `assetId` 用面具或 `stft/windowAssetId` 一个窗口。验证器会收集独立的经纪、分解和编辑操作故障。一个不合格的源、分析、对象、代表或编辑操作的代理人检查依赖的代理人。验证器继续检查独立发送者。每个输入的 deferredRenders(Python中的deferred_renders)都识别了 deferred render,并在blockedBy(blocked_by)中进行了第一个阻止诊断。直播失败在诊断中出现。其他包检查错误会引起 SDK 错误。分析范围、假设选项、估计对象链接、标记相关实体和对象线性进行检查。音频操作在其所谓的编辑计划中解决。循环或缺失的对象、分析或编辑计划的先驱将取代依赖的传递器。超级会议链接保留历史身份,并明确地留下活跃计划输入声明。准备的计划支持获胜、地板转换、形成变换、逆转、时间战、替换、地板曲线、获胜曲线、光谱面具和发动机操作声明的验证。读者保留处理器声明和行动特定的要求,并检查保存的参数和发动机配置点。未支持的阅读要求仅在保留政策下被接受。它检查曲线源和单位,STFT紧张器尺寸,负载比特,同步界限和相应的数据传输点。读者验证了目标假设、瓦尔普轴承、替代样品率和保存源依赖。未解决的计划保留明确列出的缺失对象ID。未解决的计划的收购者需要没有区域转换自动化的混合普通产地。活跃保存的替代输出需要沉默的覆盖区域和完整的,连接的输出选择。德尔塔输出需要在申报样品网上匹配原始,单位输出收益,没有输出损失。Playback 和 Performance Visit 检查 回收 显示在请求的 Tick 上进行选择。信号摘要和全访问验证仍在等待。对现行分数、计划的音频输入依赖和生产区域进行审查。读者检查了本地引用的发动机配置的连接和声明的哈希。Render dataInputs 必须使用 render 引擎和其计划所提到的分析的配置。读者检查表示相同的经纪坐标,直接的母线和频道矩阵尺寸。要做到分析,必须把两种来源分开。解体检查涵盖解释和波形参考,样品率,选择频道矩阵,残留独特性,制造商重建证据和连接非线性过程资产。设计迁移支持基线音频模型文件,当原型检查通过时没有存储的传输器。它保留了音频模型代币、链接资产和准确的来源ZIP。存储的转换器需要默认审查。在 TypeScript 中输入 { reissueAudioRenders: true } 或 reissue_audio_renders=True 在 Python 中要求重新解除兼容的记录。新的登录记录将图表分数,仅存储输出声明,并在准确的历史ZIP中引用原始记录。使用 verifyDraftAudioRenderMigration(视图, renderId, historyLimits)或 verify_draft_audio_render_migration(视图, render_id, history_limits)来检查所选择的转移与准确的转移来源。验证员将移民产量和生产身份与检查的生产联系进行比较。它返回旧和新 render ID 以及历史和输出比特身份。使用 validateDraftAudioRenderMigrations(源、限制、历史限制)或 validate_draft_audio_render_migrations(源、限制、历史限制)来审查所有在一个通话中宣布的旅行。结果列出已验证的记录和诊断与会员路径和JSON指标。结构错误打开活跃的 OSTFP 会引起 SDK 错误。对解码PCM、代理处理、操作执行和播放的重建测量仍在等待。
+
+`evaluateDraftCoreTimeMap` / `evaluate_draft_core_time_map` 和 `evaluateDraftOstfpTimeMap` / `evaluate_draft_ostfp_time_map` 通过减少合理输入来评估明确选择的有效地图。他们返回源和目标时钟 ID 和一个准确的坐标作为一个 TypeScript `bigint` 双或Python `Fraction`是的两个终点都包括。地图和外线坐标被拒绝。通过包 API 评估包含音频时钟的地图。
+
+`verifyDraftSessionLifecycle` / `verify_draft_session_lifecycle` 验证准备的截图,随后是有限的启动,订购的访问变更和停止事件。它需要呼叫者认证的权威身份,确认准确的先驱比特,并使用每个位置的终端计划。一个访问更改可以针对任何后续访问,并使用其准确的启动轴,一个时钟 ID 和增加 UTC 轴。接受的事件比特的准确退款是无效的,包括停车后。重复使用不同比特返回的已接受 ID `SDK.IDEMPOTENCY_CONFLICT`是的结果包含衍生状态和每次接受的原始事件一次,以接受命令。数量和比特限制适用于所有提供的活动,包括退休活动。
+
+Snapshot 作者接受可选的 `participants` 玫瑰用一根<unk>的<unk>, `assignmentChanged` 取代一名被宣布参与者的完整 `assignedTrackIds` 在准备或玩状态。它没有位置或访问字段。生命周期的结果包括更新的草坪。准备的基线投影需要相同的初始<unk>,当草案截图声明一个时。
+
+`inspectNativeCoreDraft` / `inspect_native_core_draft` 检查图1核心甲数据和歌曲参考,并保留准确的输入比特。 `migrateCoreToNativeDraft` / `migrate_core_to_native_draft` 接收带有独立 5.4.0 核心与验证的歌曲参考和空白资源列表。结果包括准确的比特序列,其SHA-256和比特长度,以及重新开放的草案检查。例如,将一个单独的分数转换为一个模糊的分数。 `extensions` 值保留了这个值和其原始编码。
+
+`inspectCoreMigrationSource` / `inspect_core_migration_source` 保留单独的核心比特,识别所宣布的版本,并报告资源声明和阻塞器。支持的 5.4.0 输入获得 meta 数据检查和解密的歌曲参考验证。资源的位置被保留,而不会解决或抓住它们。
+
+<a id="saved-audio-model-selection-across-a-finite-visit"></a>
+### 通过终端访问保存的音频模型选择
+
+在 OSTFP 视图上,请拨打VisitAudioModel(planId、visitId、maxChecks、maxIntervals)或 validate_visit_audio_model(plan_id、visit_id、max_checks、max_intervals)。结果提供了检查的间隔计算和独家访问终端标签,如 TypeScript 中的名称字段,以及 Python 中的双重字段。检查使用访问区的边界,以及参与区域的开始和结束。 maxChecks 适用于边界比较和每个基础访问检查。间隔线限制点评估。參與者步驟滑點有助於間隔限制。一个活跃的投票者与参与者的滑路失败了选择检查。选择冲突引发了 AudioModelPlaybackError,一个 SDK.INVALID_STRUCTURE 错误与原因选择冲突、未解决计划或参与者转换自动化。它包括 renderId、editPlanId、 sourceTick 和 TypeScript 的间隔以及 Python 的相应 snake_case 字段。在Python中间隔是(plan_id、visit_id、start_tick、end_tick)。直接点检查报告相同的发现,没有间隔。检查覆盖了保存的选择和资源可用性。看《 [参观例子](../examples/sdk/ostfp-audio-model.md).
+
+<a id="standalone-draft-core-to-54"></a>
+### Standalone 草案 Core 到 5.4
+
+打电话项目DraftCoreToBaseline(源, maxByteLength)或 project_draft_core_to_baseline(源, max_byte_length)。输出是由现有前进移民检查所接受的有限核心 5.4 候选人,并且能够重复项目输入比特每比特。结果包括艺术品身份证和 5.4 输出的检查。不可重复的草案提起 SDK.UNSUPPORTED_FORMAT。
+
+<a id="draft-ostfp-to-54"></a>
+### 草案 OSTFP 到 5.4
+
+使用 projectDraftOstfpToBaseline(源、限制)或 project_draft_ostfp_to_baseline(源、限制)。支持的合作伙伴是生产、表达、移动 DSP 和经授权的 DSP 补充。资产保留准确的比特。结果包括原始和输出物品身份,基线检查和遗忘的历史ID(遗忘的历史ID)。可选的存储音频模型雷达器以新 ID、基线分数点和存储输出仅重新发布。该 org.ostf.render-baseline-projection 扩展器确定了准确的来源草案、生产成员、前 Render 和前 Score 消化。未知的扩展或未完成的计划的图表和Render 会提起 SDK.UNSUPPORTED_FORMAT。看《 [预测例子](../examples/sdk/draft-core-baseline-projection.md).
+
+使用 verifyBaselineAudioRenderProjection(baselineBytes,baselineLimits, renderId, draftBytes, draftLimits)或 verify_baseline_audio_render_projection(baseline_bytes, baseline_limits, render_id, draft_bytes, draft_limits)重新播放所选的Render投影。重演将所有基层成员身份与Manifest进行比较,无论ZIP成员顺序如何。结果包括ZIP身份证和Render ID。会员差异增加 SDK.STALE_ARTIFACT 与受影响的会员路径。对于候选人 OSTFP 来源,请将候选人转到真实(TypeScript)或 candidate_source=True(Python)到单个Render 验证器或集合验证器。对于嵌入的证据,也可以通过投影证据比特限制。
+
+使用 validateBaselineAudioRenderProjections(baselineBytes,baselineLimits, draftBytes, draftLimits)或 validate_baseline_audio_render_projections(baseline_bytes, baseline_limits, draft_bytes, draft_limits)来审查所有投标声明,以对一个提交的 ZIP 草案进行审查。结果包括验证记录和诊断。重复和成员比较是共享的。包不匹配阻止其登记记录的验证。
+
+使用 inspectDraftOstfpBaselineCompanions(源、限制)或 inspect_draft_ostfp_baseline_companions(源、限制)在投影前列出未支持的活跃伴侣角色。每个阻塞器都包含代码、角色、版本、会员路径和示范指标。一个空白的列表表表明,伴侣角色通过了这个检查。作者仍在检查其余的项目。
+
+使用 extractDraftOstfpBaselineBlockedCompanions(源、限制、 maxExtractedBytes)或 extract_draft_ostfp_baseline_blocked_companions(源、限制、 max_extracted_bytes)以保留与源 ZIP 身份和每个成员身份的封锁会员比特。收集的提取会员比特限制与ZIP限制分开。一个限制故障会增加 SDK.RESOURCE_LIMIT。结果代表了档案提取。
+
+使用作者BaselinePreparedSession(源、限制、截图、baselineScore、参与者、maxDocumentBytes)或 author_baseline_prepared_session(源、限制、截图、baseline_score、参与者、max_document_bytes)来制作一个单独的分配 0.7 准备截图。參與者記錄使用參與者ID,類型和授予TrackIds。包括草案权威,并使用从准确的预定得分的轨道 ID。结果保留输入身份和源 Visit anchor 与无位置输出分开。要在基线投影期间重新发布的截图,请在TypeScript中输入 { 准备 会议: { 参与者, maxDocumentBytes } } 或准备_session=BaselinePreparedSessionProjection(参与者, max_document_bytes) 在 Python中。这需要附件草案准备的会议。投影结果包括重新发布的会议和其源 anchor。
+
+`projectDraftSessionLifecycleToBaseline` / `project_draft_session_lifecycle_to_baseline` 接受草案包、限制、注明参与者截图、事件序列、准确预定得分、文档限制、认证权威、新会议ID和证据记录。供应 `{eventId, uncertaintyMs}` 開始和訪問的變化,以及 `{eventId, effectivePerformanceTick}` 任命和停止。每個被接受的事件都會獲得其原始比特和一個獨立的 0.7 紀錄。准确退休带来了一个输出事件。缺失的证据失败 `SDK.UNRESOLVED_RESOURCE`未知事件的证据是无效的。
+
+`inspectBaselineSessionStateEvent` / `inspect_baseline_session_state_event` 检查固定 0.7 状态事件包装和负载对准确的分数,可靠的权威截图,验证的权威身份证,以及主机的当前审查。时光检查支持 RFC 3339 日历时间,配备预订和常规秒。对于重演,主机可以在其接受事件日志中提供相同会议和事件 ID 下出现的原始事件比特。验证和 pin 检查后,返回相同的 JSON 值 `replayed: true`,未改变的当前审查和两次事件比特序列。不同 JSON 内容在接受 ID 返回下 `SDK.IDEMPOTENCY_CONFLICT`是的召唤者拥有国家申请和可持续存储。
+
+`verifyBaselineSessionStateHistory` / `verify_baseline_session_state_history` 采取准确的分数比特,一个可靠的位置无准备的截图,订购的接收事件,限制,一份文件比特封面,以及验证的权威身份证。它产生的生命周期状态,审查,最后已知的位置,跟踪任务。它返回原始截图、分数和每个事件的第一次接受比特,以接受顺序。相同的重演可以跟随停止。停止后的新状态事件、回归访问变更和时钟域变更被拒绝。该功能不适用于供应状态或外部存储的变化。
+
+`initializeBaselineSessionHistory`, `readBaselineSessionHistory`,和 `commitBaselineSessionStateEvent` (Python snake_case) 使用一个 `EfficientCheckpointStorage` 名称空间和明确的存储比特限制。启动捕获准确的分数和准备的截图比特。一个承诺检查保存的历史以及即将到来的事件,然后在其存储审查时条件地取代检查点。认同的 JSON 返回 `replayed` 没有写作。失去的比较和交换回归 `conflict`• 一个双重的写作结果回来 `unknown` 除非准确的阅读证明了成功。读者重新审查保存的记录,并将音乐状态审查与存储审查分开展示。
+
+破碎的框架、空白的记录、未知的检查点版本和复制接受的记录失败 `SDK.INVALID_STRUCTURE`是的一个存储的 Score 与 snapshot pin 不同意的检查点失败 `SDK.STALE_ARTIFACT`是的读者和承诺在写作之前都拒绝了这些检查点。
+
+操作后 `unknown`,重新打开相同的名称空间,并在报告承诺之前检查保存的历史。如果需要,请退回原始事件比特。确切接受的转换回报 `replayed` 并让检查点比特和存储修订都无关。不同事件或新加密的退款是单独输入,必须通过适当的事件和审查检查。召唤者提供已验证的参与者和时钟证据。产品特定的验证、手表同步和交付保证需要单独的证据。看 [分布式会议合规](../spec/6.0/CONFORMANCE_AND_VERSIONING.md#distributed-sessionのホスト境界と適合証拠).
+
+使用 verifyBaselinePreparedSessionProjection(baselineBytes,baselineLimits, draftBytes, draftLimits, preparedSession)或 verify_baseline_prepared_session_projection(baseline_bytes, baseline_limits, draft_bytes, draft_limits, prepared_session)以以独立供应的 roster 重新播放包。结果提供了源和预定会议身份,以及ZIP身份,预定得分身份和源访问 anchor。会员差异确定受影响的路径。
+
+使用作者BaselineProjectionProvenance(baselineBytes, baselineLimits, draftBytes, draftLimits, input) 或 author_baseline_projection_provenance 与相同的两个档案和名称报告 ID,草案 URI,基线 URI,比特限制和可选准备会议选项。外部报告包含预定的 Score pin 和准确的 ZIP 资源;重演差异增加 SDK.STALE_ARTIFACT。
+
+使用作者BaselineGenerationContext(源、限制、输入)或作者_baseline_generation_context(源、限制等)发行一个单独的 Generative Music 1.1 背景。指定文档 ID、背景 ID、Snapshot URI 和输出比特限制。接受的下套仅包含分数、制作、表达和可携带DSP音乐所有者,已解决的资源。结果保留了准确的截图和其身份。
+
+使用 attachBaselineGenerationContext(parentBytes, parentLimits, snapshotBytes, snapshotLimits, input) 或 attach_baseline_generation_context 与相同的两个档案和界限。除了背景作者输入之外,还提供文档会员路径、截图会员路径和 Manifest 资产 ID。SDK拒绝现有世代伴侣,并确认截图与写作前和重新打开后相匹配。
+
+使用 validateBaselineActiveGenerationContext(源、限制、SnapshotLimits)或 validate_baseline_active_generation_context(源、限制、Snapshot_limits)来检查现有 5.4 包。结果区分比赛,缺席和无效。未有效的结果包括文档路径和JSON指标。档案开启错误,父母会升级SDK错误。
+
+步行 OSTFP Validator 运行相同的检查 `generation-context` 经过Interchange检查,当Manifest宣布一代伴侣时。它将呼叫者的 ZIP 限制单独应用到粘贴的截图,并返回结果如: `memberPath`, `pointer`,和 `keyword` (SDK诊断代码)固定 5.4.0 示例 10 和 12 练习这个阶段。包装没有一代伴侣结束 `interchange` 如果没有先前阶段报告发现。
+
+未解決的父母宣言描述者與 `onMissing: "warn"` 在包装检查中保持可见。比较使用得分、制作、表达和DSP所有者的联系来建立音乐依赖。这些所有者需要内部比特。与 Generation Exchange 共享的截图检查需要缺席或空白 `externalAssets` 对所有声明的截图资源,包括没有活跃图形使用的资源的序列和内部连接。
+
+关于本地证据, `verifyDraftEvidence` / `verify_draft_evidence` 检查艺术品身份。请求和结果授权和验证,此外还需要内部资源分辨率在基础和输出包,分别。未解决的可选外部描述器在身份证明中被允许,并被拒绝 `SDK.UNRESOLVED_RESOURCE` 当同一包用于请求或结果时。
+
+在逆向投影时,提供 maxArchivedEvidenceBytes in TypeScript 或 max_archived_evidence_bytes in Python。设计生成和可再生性证据则被排除在 5.4 ZIP 中,并保留其原始比特和阻止器的代数据存档或存档。将同样的限制转移到外部投影来源,允许重复这种转变。
+
+选择并包装的 Render 投影验证器接受与作者相同的投影选项。准备会议投影验证员也接受证据档案比特限制,并与其明确的参与者彩票相结合。在添加新一代背景之前,请检查基线投影,因为附件会改变父母成员组。
+
+使用作者DraftGenerationCandidate(基础,限制,请求,提议得分,输入)或 author_draft_generation_candidate与相同的基文件,请求和提议得分。提供新鲜的输出背景和输出ID以及文档比特限制。结果包括候选人ZIP、背景和结果比特以及包范围验证。呼叫器提供得分编辑,可以将返回的对象转移到单独的采用API。
+
+与存储的音频模型转换器或保存的报告进行分数更改需要单独重新审查。支持的笔记更新包含包中的证据,在Python中输入TypeScript中的证据ID或Python中的证据_ids,将每个现有证据角色地图到一个新的文档 ID。结果保留了证据成员的路径,并将新主题绑在一起。对于支持的笔记更新,作者将准备好的会话与新分数身份重新联系起来,同时保留其权威、计划、访问和文档/审查身份证。包范围验证器重新创建相同的截图。候选人编辑报告 SDK.UNSUPPORTED_FORMAT 与受影响的会员路线,当重新提交是必要和不可用。通过,将候选人 ZIP 和背景作为输出文件和返回结果转移到现有检查点 API。
+
+使用 inspectDraftCandidateRenderDependencies(源、限制、提议Score)或 inspect_draft_candidate_render_dependencies在授权一个注明候选人之前。对于一个更改的分数,结果列表保存了分数 ID、点位置、预先输出资产身份和分数身份。原始档案在结果中仍然可用。
+
+使用 verifyDraftCandidateRenderReplacement(源、源、候选人、候选人、提议的Score、以前的RenderId、替代RenderId)或 verify_draft_candidate_render_replacement来检查一个独立提供的替代Render。两个档案必须打开,候选人必须包含准确改变的分数,而替代者必须保留一个单独的输出资产和比特的计划、输入点和覆盖范围。结果记录了比较物品的身份。
+
+使用 verifyDraftRenderReplacementPackageScope(基础、输出、限制、请求、结果、 maxDocumentBytes、前RenderId、替代RenderId)或 verify_draft_render_replacement_package_scope 进一步验证有限的笔记和 Render包。一个成功的结果包括替代强制性,笔记变化和准确的结果身份。验证器支持Expression and Portable DSP中的准确 Score and Production pin 更新,并在 rebound 中返回会员路径。同事报告的重新提交和采纳是该操作之外的。
+
+使用 adoptDraftRenderReplacementCandidate 或 adopt_draft_render_replacement_candidate 与常规候选人采用相同的检查点论点,加上以前和替代的 Render ID。收件中添加了 renderReplacement 和所选择的 ID。出版重新使用相同的条件检查点写作和退出规则。
+
+<a id="保存済みチャンクの再検査"></a>
+### 保存的查克重新检查
+
+TypeScript 的 restoreEfficientBlobChunk 和 Python 的 restore_efficient_blob_chunk 接收已保存的请求比特、回复比特、消息上限、查克上限,并返回已验证的查克。与现有要求和答案测试相同的诊断适用。如果需要完整的blob,将恢复的范围和新衣服范围集成并转移到API。
+
+<a id="core-54-資源行の構造診断"></a>
+### Core 5.4 资源线结构诊断
+
+validateCoreResourceStructure 和 validate_core_resource_structure 接收了 Core 的完整比特和比特上限。结果返回 core.original 的原始字符、diagnostics 的 JSON Pointer 和结构规则。如果诊断件数为零,则表明Core资源线的结构已经通过。要获得外部资产,并确定整个核心的合适性,需要另一个确认。
+
+<a id="ostfpのscore資源行の構造診断"></a>
+### OSTFP的Score资源线结构诊断
+
+validateOstfpCoreResourceStructure 和 validate_ostfp_core_resource_structure 接收OSTFP 的完整比特和 ZIP 测试上限。如果通过了包装测试,除了包括原始ZIP和Score的测试结果之外,Manifest的ScorePass、JSON Pointer和规则名称都将返回每项诊断。例如,在 music/main.ostf 的第一个资源行中写入 byteLength 时, /resources/0/byteLength 将添加 additionalProperties。
+
+<a id="ostfpのcoreとportable-dsp資源行の構造診断"></a>
+### OSTFP的核心和可携带DSP资源线的结构诊断
+
+validateOstfpResourceStructure 和 validate_ostfp_resource_structure 适用于固定 5.4.0 OSTFP 的Score、Portable DSP 1.0.0、Musical Expression 1.0.0、Reproducibility 1.0.0、Generative Music 1.1.0、Production Session 0.7.0,并返回包含原始档案的测试结果以及每个观看的会员路径、JSON Pointer 结构规则。固定例04 的 DSP 资源行中添加 name 的衍生例中,dsp.json 的 /resources/0/name 包含 additionalProperties。如果 ZIP 或 Manifest 连接的现有测试失败,则将返回错误。
+
+Reproducibility 的 decodedAudio 会检查必需信息和数字范围。Reproducibility 和 Generative Music 扩展器检查了每个项目的名称空间和版本数据。数据中的经销商独特的项目将保持在原始工作中。
+
+在 Production asset 行中,我们将 /assets 诊断为:根据固定版本的定义,对 audioSource 所需的样品和其他用途不允许的相同项目进行检查。
+
+<a id="ostfp-manifest-140-素材束縛の構造診断"></a>
+### OSTFP Manifest 1.4.0 资产 结构诊断
+
+validateOstfpManifestAssetStructure 和 validate_ostfp_manifest_asset_structure 以 ZIP 限制返回资产、承诺和外部资产的结构视图。结果包括原始 ZIP 和 manifest.json 的完整工作和诊断点。哈什 束縛解決 路径的意義限制在常規包裝檢查中確認。外部 URI 无法访问。
+
+<a id="ostfp-manifest-140の構造診断"></a>
+### OSTFP Manifest 1.4.0 的结构诊断
+
+validateOstfpManifestStructure 和 validate_ostfp_manifest_structure 将路径的基本结构、Score 和伴随文档的描述子、Score 版本相应的Production/Distributed 组合、资产和绑定的观点集成。返回元 ZIP 和manifest.json 的完整字符。同伴文件的作用和版本,Score版的使用条件,对象的同伴文件所需的束缚也被诊断。与包中的实体成员相遇,使用常规OSTFP测试。
+
+<a id="ostfpの段階別validator"></a>
+### OSTFP的步骤Validator
+
+validateOstfp 和 validate_ostfp 按 ZIP、Manifest、Members 和 Resources 的顺序进行测试。stage 显示到达的最后阶段,结构观测到诊断,测试中SDK错误返回错误。ZIP、Manifest 和包装测试结果可从原始、manifest 和 project 中查看。如果输入失败或论点不正确,则发送错误。如果您无法访问资源,则显示该API 处理的范围已完成。
+
+在 Validator 中添加 take-groups。Core Take Group 的现有测试将以最多 100,000 件进行,并返回Score 通道、指标和诊断代码。
+
+<a id="interchange元資料の参照"></a>
+### Interchange 原文 查看
+
+validateCoreInterchange 和 validate_core_interchange 会检查固定Core 5.4.0 的 Interchange 1.0.0 声明参考,并返回原始Core 和保留的资源 ID。URI 没有得到。步骤OSTFP Validator 确认在 interchange 阶段保留的 coreResource 连接。
+
+如果没有交换片段的束缚,步骤Validator错误包含资源ID和Score通道。即使未保留原文工作声明,也需要将作为碎片注册的资源绑定。
+
+Interchange 的 Mapped/estimated 转换方式包括类型和所有权的扫描。单一核心结果的 deferredTargets(Python 称为 deferred_targets)列出需要生产背景的指标。单个CLI将此报告为 requires-production-context。Stale Unresolved 存储记录。
+
+Interchange 测试路由器结构和数字坐标。OSTFP 将可获得的原件的字段长与现有有效的字段范围相匹配。没有评论或阅读MIDI事件的评论。
+
+在Interchange 中,SemanticSubset 表示的特性和损失和回应记录的一致性、损失记录的原件资料ID、存储输出资源ID和连接性进行检查。byteIdentical 的存储输出必须符合保存原始SHA-256。
+
+<a id="ostfp-interchange原本の抽出"></a>
+### OSTFP Interchange 原始提取
+
+extractOstfpInterchangeOriginal 和 extract_ostfp_interchange_original 接收OSTFP 的完整字母、ZIP 最高限度、源 ID 以及保留声明和附属性。结果包括原始工作,资源ID,媒体型,SHA-256和长度。输出由通话源管理。损失记录的 mapped·approximated 解决了现有模型转换点。
+
+extractOstfpMigrationEvidence 和 extract_ostfp_migration_evidence 返回固定 5.4.0 OSTFP 的转移计划和需要重新发布的Generation·Reproducibility 文件的路径、元工作、身份证。resources 列出声明的 URI、类型、识别人、依赖ID。每个 binding 包含已确认的资产 ID、通道和完整的字符,如果不被绑定,则将是 null。URI 没有得到。
+
+planOstfpGenerationReissue 和 plan_ostfp_generation_reissue 返回了转移前的Context ID、过去的活跃指定和连接的扫描图的识别和诊断。指定外部OSTFP和内部Snapshot的单独ZIP上限。过去的指定将作为历史回归。
+
+重新发布的准备请求和候选人将参见历史中的要求标准Context和候选人的标准和出口Context。斯纳普肖特的诊断也反映了相关要求和候选人。候选人的要求和背景应对,将被视为即将到来的记录。
+
+authorMigratedGenerationContext 和 author_migrated_generation_context 接收旧OSTFP、选择的历史内容、新ID,将受试的音乐幻灯片转移到试用版并返回外部内容。历史 ZIP 的完整字符将被列入转换结果中。独立指定外部文件的工作限制。
+
+inspectMigratedGenerationLineage 和 inspect_migrated_generation_lineage 可以区分旧OSTFP、试用OSTFP、新文档、过去候选人ID和标准/输出。检查外部Context的所有字符,然后从原来的SnapShot重新运行试用转移,并将识别符合并。结果包括过去和新识别的未来历史,与候选人招聘操作独立。
+
+authorMigratedGenerationRequest 和 author_migrated_generation_request 将与前候选人和新试用文档的历史相结合,然后在指定的Track、Tick 范围和指示中创建新的请求。未來的要求 ID 無法重新使用。结果包括要求的完整工作和识别,外部历史。
+
+DraftCandidateReportReissueError 是一种 SDK.UNSUPPORTED_FORMAT 在创建候选人时,返回需要重新发布的文档通道和报告或 renderAlternatives 相关字段。候选人和招聘结果不会产生。
+
+在创建候选人的archiveExpressionReports(Python是archive_expression_reports)中指定文档路径时,只有在Expression文档中可以确认同样的 authored-fixture 报告的试用转换的原始 ZIP,才能将旧的报告从现有候选人集中删除。检查结果将返回相关护照。保留旧的ZIP,不会产生新的报告。
+
+authorMigratedReproducibilitySubject 和 author_migrated_reproducibility_subject 将您所选择的旧 Reproducibility 文件与旧 ZIP 相结合,并创建新的 ID 的外部试用证据。此分類上一篇: Unknown旧观测将留在旧ZIP中,其他文件使用的资产将留在现有集合中。
+
+restoreDraftMigrationSource 和 restore_draft_migration_source 将固定的 5.4.0 转换器OSTFP 重新检查,以便在独立的 ZIP 顶限内返回完整的字符和标识符。不同于反转,反映编辑到试用包,恢复ZIP记录在历史记录时。
+
+restoreDraftHistorySnapshot 和 restore_draft_history_snapshot 指定了测试OSTFP 历史 ID,并返回了测试的测试历史 ZIP 和 ID。呼叫方可以指定外部和内部的ZIP上限。
+
+例如,`restoreDraftHistorySnapshot(currentBytes, limits, historyId, historyLimits)` 因此,您可以在您所选择的编辑之前获得OSTFP 2.0.0-draft.1 的完整字母。单核心的历史,宣言版本的历史为1.4.0,试用版宣布实际上包含标准版本的ZIP的历史 `SDK.UNSUPPORTED_FORMAT` 要是。
+
+内部的ZIP,档案的长度,会员部署后拜特的总数,会员数量分别。 `historyLimits` 和合并。如果每个值等于上限,则允许,如果一个值超过 `SDK.RESOURCE_LIMIT` 返回。外面的ZIP继续。 `limits` 應用它。
+<a id="implementation-profile-10-declarations"></a>
+### 实施资料 1.0 声明
+
+`validateReproducibilityGraph(bytes, maxBytes)` / `validate_reproducibility_graph(bytes, max_bytes)` 检查本地参考和依赖图在单独的复制性 1.0.0 报告中。例如,固定示例 09 可以通过此 API 进行检查,同时保持其作者固定和准确的原始字节。结果包括记录计算和解决的过程参考。呼叫者可以单独检查完整的资产比特或重新计算所选择的观察。
+
+`validateOstfp` / `validate_ostfp` 此检查也适用于资源结构验证后包装报告。对于未解决的第一次观察的索赔参考,结果确定了 `reproducibility-graph` 路线,报告的成员路线和 `/observations/0/claimId`是的图形范围的故障可以使用整个会员的空点指标。原始档案和开放项目仍然可用。
+
+将一个积极的第三个论点转移到单独的图形验证器,以收集这些许多发现。它设置 `truncated` 当它遇到另一个发现超越边界时。故障会释放第一个错误。JSON 故障,未支持的个人资料版本和错误的记录仍在扔掉。包装验证器收集到 32 个结果,并添加一个 `SDK.RESOURCE_LIMIT` 诊断,如果发现更多。
+
+示例1.4允许一个活跃的生殖性报告。该报告的资源周期发现使用与其他图表发现相同的包预算。严格的包阅读器在充电时拒绝循环资源图表。
+
+在成功的包验证后,TypeScript返回 `evidenceAvailability.unbound` 和 `truncated`Python 返回 `unbound_evidence` 和 `unbound_evidence_truncated`是的这些字段描述最多 32 个声明的可再生性资源,没有 Manifest 义务。CLI 发行 `evidenceAvailability` 当有输入时咨询输入保持成功的输出代码。验证器不会打开资源 URI。
+
+`inspectPackagedObservationAvailability(profileBytes, maxProfileBytes, claimId, evidenceIndex, project, memberPath, maxReportBytes, options?)` / `inspect_packaged_observation_availability` 报告 `bound` 或 `unbound` 每个选择的资源。它使用所命名的包成员的粘贴观察,并默认情况下跟踪资源依赖。只需直接检查使用 `{ includeDependencies: false }` 以 TypeScript 或 `include_dependencies=False` 在Python。过程和观测环境资源仍然保持入口。A `bound` 结果确定了解决的宣言强制性。
+
+`recomputePackagedObservation` / `recompute_packaged_observation` 采取相同的包和报告选择,加上每个资源和集成比特限制。它支持本地比特和JSON平等,以及支持的两个16位PCM比较。为PCM提供一个积极的比较框架限制。当一个选择的资源没有 Manifest 连接时,提供其完整的比特使用 `externalResources` 在 TypeScript 选项或 `external_resources` 作为Python的关键词。地图仅接受选定的,无链接的资源ID。包和外部字节共享两种限制,并对报告的保存身份进行检查。结果列出消耗的外部ID `externallySuppliedResourceIds`是的直接比较,设置 `includeDependencies: false` 或 `include_dependencies=False`.
+
+收集模式报告每个不合格依赖输入的位置,如: `/resources/0/dependencies/0` 和 `/processes/1/dependsOnProcessIds/0`是的有效的边缘仍在为周期进行检查。包含一个循环的每个密切连接的组件都会产生一个发现,最多有16个会员ID。周期结果与参考结果相同的预算。返回的过程行只涵盖本地检查成功的输入。一个不满的发现列表仍然表明一个无效的图表。
+
+`inspectImplementationProfile(source, maxByteLength)` / `inspect_implementation_profile(source, max_byte_length)` 返回准确的输入比特和当地索赔、报价和依赖的总结。它检查每个集合内独特的ID,本地链接,准确的家庭版本,有限的限制以及对特定观察的观察或外部报告参考的存在。证据按记录类型返回。完整的计划验证、证据论文解析和能力谈判在本API范围之外。
+
+每份报价都包括 `effectiveLimits`, `emptyLimitIntersections`,和 `requiredDependencies`是的数字界限使用最低声明的上限。样品率和音频频计算使用分类集交叉。一个被遗忘的尺寸在任何地方都缺席。列出的任何尺寸 `emptyLimitIntersections` 它没有合适的价值。依赖是报价本身的依赖,以及其提及的索赔的依赖,由ID分倍。其可用性值来自提供的文件。报价分析是约为一百万支票每输入。
+
+`inspectImplementationProfileEvidence(profileBytes, maxProfileBytes, claimId, evidenceIndex, reportBytes, maxReportBytes)` / `inspect_implementation_profile_evidence` 检查所选择的参考对呼叫提供的比特。可再生性 1.0 索赔收益 `claim-reference`· 观察成果 `observation-reference` 其声明基础、状态和链接的索赔身份证。外部报告成果 `artifact-only` 因为它的记录名称空间需要一个单独的读者。两个输入比特序列都保留。此 API 可验证 Artifact Byte 身份和本地记录分辨率。观察的状态仍然是一个报告声明。
+
+`verifyImplementationObservationBindings` / `verify_implementation_observation_bindings` 采取相同的证据选择,一个地图的资源ID到原始比特,并根据资源和集成比特限制。对于所提到的观察,如 `met` 或 `unmet`,检查直接主题、可选参考、索赔要求和观察证据资源,分复相同的ID。它检查了每个SHA-256和长度,并保留了比特。它还检查观察员,时间表的存在和环境参考。选择器评估、过渡依赖、测量计算和观察员信任在这个API范围之外。
+
+`recomputeImplementationObservationEquality` / `recompute_implementation_observation_equality` 相同的论点,独立评估。 `bytes-equal` 或 `json-value-equal`是的比特比较支持整个艺术品和比特范围。JSON 比较支持整体值、JSON 指标和本地 ID。它回来 `computedStatus` 单独从 `observedStatus`更多 `matchesReportedStatus`是的保留的结果比特索赔可以将提供的对象与其无二资源的完整身份进行比较。不支持的标准或双重选择器产生SDK错误。
+
+平等和PCM计算可以要求在比较工作者之前进行额外的证据验证。通过终端 TypeScript 选项对象,例如 `{ includeDependencies: true, includeObservationEnvironmentResources: true }`,或相应的Python关键词论点,例如 `include_dependencies=True, include_observation_environment_resources=True`是的过程资源选项可以独立选择。所有所选择的资源均共享相同的比特预算。
+
+结果是 `measurementConsistency` 检查观测的匹配尺寸分别从 `matchesReportedStatus`是的一个波莱恩测量可以产生 `match` 或 `mismatch` 其具体价值。其它结果是 `missing` (不符合地图) `invalid` (错误收集或错误单位或值类型),以及 `ambiguous` (多重相匹配的尺寸)相匹配的测量可以与矛盾的 ⁇ 状态相结合。
+
+`recomputeImplementationObservationPcm` / `recompute_implementation_observation_pcm` 采取强制性验证论点和一个积极的最大比较框数。提供完整的 RIFF/WAVE PCM 格式 1 位元与签署的 16 位元小型样品和设置 `decodedAudio.decoderDescription` 到出口的 `pcmWaveS16leDecoder` / `PCM_WAVE_S16LE_DECODER`是的该程序对每个完整的来源进行样品率、频道和框架声明的验证。使用完整的流,一个共享标准窗口或两个明确的音频框选项。比较的窗户必须在相同的样品率和频道数量上具有相同的尺寸。结果报告正常化 `computedValue`,比较框架,比较频道和样品率。他的 `measurementConsistency` 比较报告的值、单位和域,无论报告边界状态如何。
+
+共享的Stereo样本 `sdk/fixtures/pcm-observation-comparison.json` 两条框在48000Hz上比较。最大绝对错误为 0.5 和 RMS 错误约为 0.3535533905932738.最大错误宽容 0.5 个收益 `met`.
+
+相同的固定 `mixedPackage` 案例链接 `reference-a` 在包装中,并提供完整的WAVE比特 `reference-b` 通过外部资源地图。共享比特限制为104和框架限制为2允许最大错误计算。一个比特限制为103,一个框限制为1或一个变化的参考会产生SDK错误。
+
+ `mixedPackage.offsetRms` 案例比较主体框1与外部参考框0。一个框架的 RMS 错误为 0.375,相当于报告的测量。比较需要 1 个框架限制和 104 个字节限制,因为在选择框架之前,两个完整的 WAVE 文件都被验证。
+
+兩個有效的窗口與不同長度的收益 `SDK.UNSUPPORTED_FORMAT`是的超越验证流产的窗口 `SDK.UNRESOLVED_RESOURCE` 与报告关系错误指标。例如, `/claims/0/reference/selector/window` 确定第一个索赔的参考选择者。
+
+经过验证的PCM运营商也必须有相同的样品率和频道计算。一个48kHz的类固态主题与44.1kHz的类固态参考报告两率相匹配。48 kHz 单重参考报告频道错误。二、诊断使用 `SDK.UNSUPPORTED_FORMAT`.
+
+对不同率、频道计算或选定的框架计算的验证运营商,捕获 `PcmComparisonUnavailableError`一种子类的 `SdkError`是的它保留 `verifiedEvidence` (`verified_evidence` 在Python),其中包含原始比特和声明的观察状态。是的, `mismatch` 田野持有 `field`, `subject`,和 `reference`是的包 API 还列出外部 ID 在 `externallySuppliedResourceIds` (`externally_supplied_resource_ids`) )例外没有计算的比较状态或值。
+
+调用 `error.toAuditRecord()` 以 TypeScript 或 `error.to_audit_record()` 在Python中,您可以获得 JSON 兼容的本地记录。版本 1 保留报告身份、索赔和观察 ID、原始报告状态和基础、验证资源身份、外部资源 ID 和错误相匹配。它不包含内置的源比特或计算的测量,并将原始观察保持不变。
+
+`verifyPcmAuditRecord` / `verify_pcm_audit_record` 接收的审计,原始报告比特和报告比特限制,然后一个资源比特地图和个别和集成限制。它检查报告的身份和观察数据。列出的每个资源都必须符合审计身份和上传报告的声明。结果使用范围 `pcm-audit-listed-identities`是的审计的资源列表的错误和完整性在本检查之外。
+
+要准确的资源组检查,使用 `verifyPcmAuditScope` / `verify_pcm_audit_scope` 与对比审计,个人资料比特和限制,个人资料索赔ID和证据指数,然后原始报告和资源验证论点。可选版本1 `evidenceScope` 领域记录是否依赖,过程和观测环境资源被包含。验证人使用这些保存的旗帜,并拒绝冲突明确的选项。对于没有字段的旧记录,请通过原始选项,如: `includeDependencies: true` 对于包 API 的默认依赖范围。结果使用 `pcm-audit-selected-identities` 包括有效的 `evidenceScope`是的比较本身仍然在这个检查之外。
+
+`verifyPackagedPcmAuditOrigins(audit, project, memberPath, maxReportBytes)` / `verify_packaged_pcm_audit_origins` 检查报告身份和列出的资源声明符合包,并且记录的外部 ID 正是没有 Manifest 承诺的列出的资源。返回范围 `pcm-audit-package-origins` 每个列出的资源的强制性状态。如果审计内容 `packageIdentity`,它还检查了完整的档案的SHA-256和长度。包装的比较错误包括此 pin 默认情况下。要保存对同等重包的连接检查的审计,请忽略 `toAuditRecord({ includePackageIdentity: false })` 或 `to_audit_record(include_package_identity=False)`是的使用其他审计验证器来检查外部比特或选择范围的完整性。
+
+`verifyPackagedPcmAudit` / `verify_packaged_pcm_audit` 结合起源和选择范围检查。通过审计,个人资料比特和个人资料比特限制,个人资料索赔ID和证据指数,开放项目,报告会员路径和报告比特限制,然后为资源和集成比特限制。提供无限资源通过 `externalResources` 或 `external_resources`是的结果使用范围 `pcm-audit-package-evidence` 包括确认的身份、有效证据范围和起源细节。此操作使比较结果无计算。
+
+验证器 CLI 展示相同的检查 `--pcm-audit`是的放下 `--scope direct` 或单独选择的 `dependencies`, `process`,和 `environment` 在审计文件之前,明确指定范围。保存范围必须同意任何明确的选择。CLI 只从明确提供的本地文件论点中阅读外部比特。成功的 JSON 输出包含 SDK 结果 `auditVerification`.
+
+共享的PCM固定 `mixedPackage.auditScope` 但是,这三个旗帜都存在。它包括比较过程的参数资源,其依赖性,以及属于观测环境的配置资源。删除任何这些 ID 产生 `SDK.UNRESOLVED_RESOURCE` 检查保存范围。
+
+适用于 `identified-method` 或 `human-protocol`,在召唤强制性验证员时,根据其标准资源 ID 提供完整的方法或协议文件。返回的 `externalCriterion` 它携带了方法单位、比较和边界,或者是人类问题。一个人的协议需要一个 `human-decision` 基地。关于方法报告, `reportedMethodMeasurement` 只描述内部计算。例如,一个3点的报告值满足了3点以下的边界。 `greater-or-equal`是的此检查使用已报告的值,并使方法不透明。
+
+通过一个结局 `true` 以 TypeScript 或 `include_dependencies=True` 在Python中,检查可访问的资源依赖图表。结果的范围变成 `implementation-observation-transitive-bindings`是的它包括 `directResourceIds` 每一个约束的 `dependencies`是的例如,当主体和协议都依赖于一个保存状态时,在该 ID 下一次提供状态字节。验证者将其长度计算一次,对总限,并报告两种依赖性链接。
+
+如果声明或观察命名一个过程,验证人也会返回 `provenance` 序列与过程、环境和软件 ID、参考随机流、依赖过程 ID 和资源 ID。只有在另一个环境中可用的软件 ID 无法解决。这些行中的资源输入证实了本地声明的解决方案。完整的结果仍在 `bindings`.
+
+以 TypeScript, Pass `includeDependencies` 跟随的 `true` 為 `includeProcessResources`是的在Python,通过 `include_process_resources=True`是的返回的 `processResourceIds` 列出所包含的过程衍生ID `bindings`是的由参考过程所使用的种子必须在其声明资源ID下供应。如果两种选项都被启用,则种子和其他流程产生的资产也作为依赖通道的根源。共享资产计算一次相同的比特预算。使用 TypeScript 的第三个可选 boolean 独立选择观察环境,或者在 Python 中包含_observation_environment_resources=True。例如,没有过程的报告可以验证保存的环境配置和其依赖于TypeScript旗帜(真实、虚假、真实)。结果列出观察EnvironmentResourceIds。一个没有环境的人类决策有一个空白的列表。
+
+`checkImplementationOffer(source, maxByteLength, offerId, request)` / `check_implementation_offer` 接收一个报价 ID 和一个或多个请求 `{module, family, version, action}` 序列和可选 `limits`是的每个行必须符合该报价中的一个索赔。数字请求值需要计算;请求列出必须支持的每个值。结果报告 `unsupported`, `unavailable`, `unknown`或 `declared-match`,与此事先例的结论为集体状态。一个单纯的文本限制的要求,一个错过的要求限制,或一代需要解决的报价,产生了一个未知的发现。宣布的比赛不确定运行时间可用性、验证的证据或执行许可。
+
+```js
+const profile = inspectImplementationProfile(profileBytes, 16_384);
+const declaredOffer = profile.offers.find(offer => offer.id === "basic-reader-offer");
+```
+<a id="vst3-ostf-tools-descriptor-decoding"></a>
+### VST3 OSTF 工具描述器解码
+
+`parseDraftToolDescription(bytes)` / `parse_draft_tool_description(bytes)` 将从发现界面中获取的 UTF-8 位数解除,限量为 65,536 位。它检查 JSON 以及审查、操作、目标和要求功能字段。将返回的能力转移到 `negotiateDraftTool` / `negotiate_draft_tool` 与主机的能力,目标和可用的功能。
+
+`parseDraftVelocityChanges(bytes)` / `parse_draft_velocity_changes(bytes)` 解除一个有限的 JSON 序列,如 `[{"noteId":"n1","before":60,"after":72}]`是的将解码的变更转移到主机的步骤或保存路径以及其现有选择和审查信息。
+
+<a id="共通のツール提案要求"></a>
+### 共用工具要求
+
+`encodeDraftToolProposalRequest(host, tool, target, features, operation, inputBytes)` / `encode_draft_tool_proposal_request(...)` 将符合当前对象和可用的功能的操作转换为UTF-8 JSON要求。输入 JSON 由呼叫侧准备,并保持其工作。如果谈判不进行 `SDK.INVALID_ARGUMENT`如果包含包围的要求超过65,536个字节 `SDK.RESOURCE_LIMIT` 返回。
+
+`parseDraftToolProposalRequest(bytes)` / `parse_draft_tool_proposal_request(...)` 检查修改、操作ID、对象类型、输入的四个字段。操作独特的输入验证、权限验证、编辑确认,应处理使用前。生成的字符是C++。 `readToolProposal` 可以交给。[共通建议 转移测试规格](../spec/6.0/OSTF_TOOLS_DRAFT.ja.md#共通提案搬送の設計方針)
+
+<a id="note-split-editing"></a>
+### 分布编辑
+
+`parseDraftNoteSplits(bytes, selectedNotes)` / `parse_draft_note_splits(...)` 检查一项草案笔记分裂提案对主持人 `{noteId,startTick,endTick}` 间隔。它检查订单,不超越,限制和速度,并留下空白的冲击列表作为无关紧要。它返回主持人的审查和编辑处理的提议数据。 [共享例子](../../../../sdk/fixtures/tool-note-split-cases.json)
+
+`stageDraftNoteSplits(bytes, selectedNotes, expectedRevision, currentRevision, reservedIds, newNoteIds)` / `stage_draft_note_splits(...)` 检查审查,并分配笔记 ID。提供现有和持久的ID `reservedIds` 每次发作后,在一组中第一次发作后,只有一个新 ID。返回的计划保留了源代码在其第一次冲击时,并忽略了无-op 组。主持人仍然验证参考,并继续编辑。
+
+`writeDraftCoreNoteSplits(source, expectedIdentity, maxBytes, trackId, clipId, selectedIds, proposal, newNoteIds)` / `write_draft_core_note_splits(...)` prepares an edited standalone Core 5.4.0, 6.0.0-draft.1 or 6.0.0 candidate for the basic direct-Note subset. 编辑的单一核心 5.4.0, 6.0.0-draft.1 或 6.0.0 候选人为基本直接笔记子组。It derives the selected intervals from the pinned Score, checks new IDs against Score Notes, and updates the selected Note rows and any Harmony Scale targets that refer to them. 它将从所选择的分数中取出,检查新的 IDs against Score Notes,并更新所选择的分数行和任何与它们有关的 Harmony Scale 目标。Finite Performance Plans with valid source selectors and Track parts are retained; a Visit Part may replace an explicitly named playingRole Direction on the same Track if it intersects the Visit. 有有效的源选项和轨道部分的终端性能计划被保留; 如果它跨越访问,则可以取代一个明确命名的角色方向。Conflicting timed roles must be explicitly replaced。Valid pitchRange Directions are retained without transposing the selected notes; the writer checks interval overlap, pitch bounds and any declared instrument range. 有效的字符串指南保持,而不会转移所选的笔记; 作者检查过渡间隔,字符串界限和任何声明的工具范围。It also preserves improvisation Directions that use an explicit scale, the declared Song scale, or a recognized effective tonal Key throughout the direction interval. 它还保留了使用一个明确的尺寸,声明的歌曲尺寸,或在整个方向间隔中认可的有效的音频密钥。独家终端的关键变化不会影响合格性。Timed Harmony Scales are preserved if their references resolve and referenced scales do not overlap within the Direction. 时间和谐的尺寸保留,如果其参考分解,并且参考尺寸不超过方向。A Scale targeting a split Note retains the original target and gains each additional fragment ID immediately after it, in stroke order. 一个分裂笔记的目标保持原始目标,并在其之后立即获得每个额外的分裂ID。The Scale Timing is unchanged。It does not quantize pitches to that scale。每個發生的衝擊都繼承了明確的釋放速度,概率0或1,以及相對速度偏差。Omitted attributes stay omitted 被遗忘的属性。Fractional probability and any resulting velocity endpoint outside 1–127 are outside the supported scope. 失败的概率和任何结果速度终点在支持范围之外。The host still owns its revision guard and persistence。Companions and richer Note or Score references are outside this write path. 同行和丰富的笔记或分数参考是此写道之外。Core 5.4.0 的 Chord 会检查并保持单一的 ID、Tick 区域、标签、指定路径、半音间隔、基于声音。指 Chord 的 Scale 对象 ID 保持。Core 5.4.0 扩展指南检查并保持点的at 或 start 和 duration 区域,以及名称空间的参数。数据中的单独参考不被解释或转换,在单独的工具方面判断分配后应用。
+
+对于候选人 OSTFP,通过 `{ candidate: true }` 以 TypeScript 或 `candidate=True` 在Python。候选读者根据同一伴侣审查规则重新打开保存的ZIP。看《 [候选人分裂例子](../examples/sdk/candidate-note-split.md) 对于TypeScript和Python。
+
+`writeOstfpNoteSplits(source, expectedIdentity, limits, trackId, clipId, selectedIds, proposal, newNoteIds)` / `write_ostfp_note_splits(...)` 适用于 OSTFP 1.4 的相同子设置,使用原始档案身份。它新鲜化得分的消化,并保留当地资产。只有路由生产会议 0.7.0,它还更新了生产分数强制性和宣言文件消化。其他伴侣国家需要单独的审查。
+
+`resolveDraftVelocityScope(notes, startTick, endTick, defaultVelocity, selectedNoteIds?)` / `resolve_draft_velocity_scope(...)` 接收来自活跃采取的笔记,与 `id`绝对得分 `startTick` 可选的 `velocity`是的提供解决的半开放范围为一个字符,部分或采取。明确的选择缩短了范围,可能是空的。结果保留了缺乏的作者价值,如 `before: null` 和供应 `effectiveVelocity` 单独处理。
+
+`resolveDraftVelocityTargetRange(bytes, maxBytes, kind, id, bounds?)` / `resolve_draft_velocity_target_range(...)` 在 Core 5.4.0、6.0.0-draft.1 或候选 6.0.0 中，按 ID 将一个 Chord 或 Section 解析为 Score tick 范围。可选边界与该范围取交集（TypeScript 使用 `{startTick, endTick}`Python 使用一对。一个不合并的范围回来 `null` / `None`是的主持人单独提供活跃的接收。
+
+`resolveDraftVelocityOwnerSpans(startTick, endTick, spans)` / `resolve_draft_velocity_owner_spans(...)` 将主持人提供的所有权交叉与所需范围,并返回订购分配。例如,西班牙 `[0,480)` 以 A 和 `[480,960)` 在 Take B 收益 `[240,480)` 和 `[480,720)` 对于一个请求 `[240,720)`是的每個區域都包括 `trackId`, `clipId` 和 `takeId`是的请求内部的漏洞和漏洞被拒绝。
+
+`resolveDraftVelocityCompSpans(trackId, regions, startTick, endTick)` / `resolve_draft_velocity_comp_spans(...)` 主持人选择的 Core Comp 的地图 `compRegions` 这些财产的所有权。包含一个沉默区域的请求范围返回 `SDK.UNRESOLVED_RESOURCE`是的主机在呼叫此 API 之前选择并检查 Comp 及其源参考。
+
+`resolveDraftCoreVelocityCompSpans(source, maxBytes, maxChecks, groupId, compId, startTick, endTick)` / `resolve_draft_core_velocity_comp_spans(...)` 接受 Core 5.4.0 和继承的 Core 5.2.0 Take Group 布局。它在预测明确选择的 Comp 之前进行有限的 Take Group 验证。未解决的 Take/Clip 引用阻止一个范围被返回。对于Core 5.2.0来说,这是一个单纯阅读的 Comp搜索。Core 和 OSTFP 写 APIs 保留其文档支持的版本。
+
+`inspectDraftCoreCompNoteLinks(source, maxBytes, maxChecks, groupId, compId)` / `inspect_draft_core_comp_note_links(...)` 返回已选定的 Comp 的验证 `noteLinks` 顺序,跟踪,采取组和 Comp ID。链接明确识别 `sourceNoteId` 和 `outputNoteId` 夫妻。使用主机的所有者和审查检查,在排序变更之前。
+
+`resolveDraftCoreCompOutputNotes(source, maxBytes, maxChecks, groupId, compId, noteIds)` / `resolve_draft_core_comp_output_notes(...)` 发现明确选择的笔记在 Comp's `outputClipIds` 和返回Track,Clip,Note ID和作者速度(`before`) )它接受与 Comp 检查相同的核心版本,并将所选择的输出剪辑与任何链接源剪辑分开。
+
+`writeDraftCoreCompOutputVelocities(source, expectedIdentity, maxBytes, maxChecks, groupId, compId, selectedNoteIds, changes)` / `write_draft_core_comp_output_velocities(...)` 准备一个单独的核心 5.4.0 候选人,仅限于所选择的 Comp 的输出笔记。它保留了存储的活跃计算,输出允许旗帜,链接源笔记和所有其他得分比特。主持人承诺返回的候选人。
+
+`writeOstfpCompOutputVelocities(source, expectedIdentity, limits, maxChecks, groupId, compId, selectedNoteIds, changes)` / `write_ostfp_comp_output_velocities(...)` 使用原始 OSTFP 1.4 档案身份和相同的 Comp 选择合同。它适用于现有的速度伴侣评论,并更新了支持的路由 - 仅生产和宣言的分数点。
+
+`resolveDraftVelocityOwnerNotes(startTick, endTick, spans, owners, defaultVelocity)` / `resolve_draft_velocity_owner_notes(...)` 将每个分区与其匹配笔记来源相结合。每个源头都有 `trackId`, `clipId`, `takeId`, `notes` 可选的 `selectedNoteIds`是的结果保留了该所有权和间隔,并与分散的笔记。主机在编辑可写的剪辑时使用这些身份。
+
+`planDraftVelocityClipEdits(candidates, targets, proposals)` / `plan_draft_velocity_clip_edits(...)` 团体将提议分散到核心和OSTFP集合作家接受的编辑记录中。每个托管提供的目标地图,一个主人 `targetTrackId` 和 `targetClipId`是的每個提議都與所有者相結合 `change`是的注明 ID 必须与目的地共享。一个失去的目标,一个超越范围的笔记,一个钢值或一个重复的目的地笔记块的规划。
+
+ [采用的固定](../../../../sdk/fixtures/tool-adopted-velocity-cases.json) 模型一个分区与主机范围跨越一个带交换器在点480。第二张剪辑从480点开始,所以其本地笔记本在320点开始,转移到分辨率范围为800点。TypeScript 和 Python 工具测试使用此固定器连接范围分辨率、所有者选择、编辑规划和 OSTFP 重新打开。
+
+`writeDraftCoreVelocityBatch(source, expectedIdentity, maxBytes, edits)` / `write_draft_core_velocity_batch(...)` 编制一个单独的核心候选人,使用每个特定的Track/Clip所有者的一个编辑。每个编辑都提供其所选择的笔记 ID 和更改。一个失败的Clip编辑没有候选人。
+
+`writeOstfpVelocityBatch(source, expectedIdentity, limits, edits)` / `write_ostfp_velocity_batch(...)` 接受与 OSTFP 1.4 档案身份相同的编辑。候选人 OSTFP Pass `{ candidate: true }` 以 TypeScript 或 `candidate=True` 在Python。作者重新审查单片伴侣,检查每个编辑,并与选择的读者重新打开结果的ZIP。任何剪辑中的钢档案身份或钢值拒绝了完整的集合。
+
+对于 VST3 主机,C++ SDK `readVelocityProposal` 收取这些比特从 IID 草案中。在谈判操作后,提供一张像 `[{"noteId":"n1","before":60}]`. [Windows 固定和分配检查](cpp/README.md)
+
+`parseDraftScaleAdditions(bytes, startTick, endTick)` / `parse_draft_scale_additions(bytes, start_tick, end_tick)` 检查一个有限的,仅添加的 Scale 支付负载对一个主持的半开放的 Score 点数范围。主持人在承诺之前仍然检查当前的分数和修订。
+
+`stageDraftScaleAdditions(bytes, startTick, endTick, expectedRevision, currentRevision, existing)` / `stage_draft_scale_additions(...)` 接受目前的 Score 的完整列表(`id`, `start`, `duration`) )它拒绝对现有尺寸进行修订,对现有尺寸进行双重识别,以及过度加载的附件。操作返回已检查的补充,以便主机在其审查监护下进行。
+
+在创建确认候选人之前,拒绝现有Scale的空、缺、重复ID和错误时刻作为结构错误。
+
+ `DraftOstfpScaleHost` 建筑师接受相同的候选人选项。它使用一个格式,以便在整个交易历史上进行选择和排序,而 Undo 则恢复了准确的原始档案。
+
+对于一个6.0.0候选人,Scale背景读者和独立作家直接接受候选人核心。要坚持同样的提议在候选人OSTFP,通过 `{ candidate: true }` 到 `writeOstfpScaleAdditions` 或 `candidate=True` 到 `write_ostfp_scale_additions`.
+
+`writeDraftCoreScaleAdditions(source, expectedIdentity, maxBytes, startTick, endTick, proposal)` / `write_draft_core_scale_additions(...)` 检查所选择的分数的准确身份,并附加验证的附件到 `harmony.scales` 适用于独立 Core 5.4.0、6.0.0-draft.1 或候选 6.0.0 文档。返回原件、编辑后的字节和重新打开后的检查结果。宿主负责在保存前检查修订版本。
+
+`writeOstfpScaleAdditions(source, expectedIdentity, limits, startTick, endTick, proposal)` / `write_ostfp_scale_additions(...)` 使用整个 OSTFP 1.4 档案的身份。它添加了 Scales,更新了 Manifest Score 消化器,保留了本地资产比特,并重新打开结果。可选路由 - 仅生产 0.7.0 使用相同的狭窄伴随范围,速度节省。作者更新了其得分消化和相应的 Manifest 文档消化。其他同行、外部资产、显明的代数据和扩展范围不属于此范围。
+
+`inspectOstfpProductionHostExtension(source, limits, namespace, version)` / `inspect_ostfp_production_host_extension(...)` 阅读相匹配的生产 `hostExtensions` 付费。呼叫器提供应用所属的名称空间和版本,如: `org.example.host` 和 `1.0`是的结果包括分配的付费负载和生产成员和档案的准确比特。失落的比赛回归 `null` / `None`是的支付负载是应用属的数据。护照 `{ candidate: true }` 以 TypeScript 或 `candidate=True` 在Python检查候选人生产。候选读者确认继承的扩展包,并保留会员比特。
+
+`replaceCandidateProductionHostExtension(source, expectedIdentity, limits, namespace, version, payload)` 其 Python 等式 `replace_candidate_production_host_extension` 将 JSON 对象替换为现有,独特识别的候选人扩展。呼叫器提供准确的基档案身份和UTF-8 JSON 字节。作者只会改变数据和 Manifest Production 消化,然后重新打开包。 `addCandidateProductionHostExtension` / `add_candidate_production_host_extension` 添加一个新的名称空间/版本对,并拒绝复制。 `removeCandidateProductionHostExtension` / `remove_candidate_production_host_extension` 除去一个现有夫妇,而不承担付费负担。最后一件物品被删除时,留下一个空的序列。生产消化依赖、内置证据和存储的音频模型排放器需要单独审查。得分变化的写作和投影需要在付费负载时进行单独的审查。
+
+`transferReviewedProductionHostExtension` / `transfer_reviewed_production_host_extension` 接收固定 OSTFP 1.4 源、其审查身份、候选人目标、其审查身份、限制、名称空间、版本以及主持审查的 JSON 比特。兩個 ZIP 必須匹配他們的相應身份。消息来源必须宣布延长,候选人必须接受作为新入口。主持人确定了付费负载及其可行性。
+
+结果是 `inspectionScope` / `inspection_scope` 是 `package` 批准 OSTFP 1.4 和候选人路径。看《 [主持扩展编辑例子](../examples/sdk/candidate-production-host-extension.md)是的对于 OSTFP 1.1.0 与核心 5.1.0 和生产 0.4.0 它是 `legacy-production`是的此路径检查了有限的 ZIP 和 Score 和 Production 排泄物、版本和 Score 连接。完整的包验证和编辑/保存支持仍然分开。
+
+
+阅读“readDraftScaleContext” /“read_draft_scale_context”的和谐范围。Harmony 背景的阅读结果包括原始、PPQ、要求区和半开放间隔交叉的 Chord Scale。保持原始顺序和各个项目的所有字段。拒绝重复同类ID和不合法时刻,包括区域外。确认时的ID测试适用于整个Score。
+
+
+在 Production Session 0.7.0 中,无论是有效、无效或Bipass状态,在原始VST3的utility或instrument中,可保留无可携带DSP、专用自动化的设备列,每个ID都有单一的所有权频道,并且经过路线检查时可存储。按顺序、启用、交换、插件描述和指定的onUnavailable 保持。与 Score 编辑相关的工具不会重新运行或重新生成列表。如果有 stateAssetId,则将明确绑定的本地pluginState 保持在原始字符中。如果状态参考未解决,则报告 production-plugin-state-unresolved。SDK 不会加载插件,发现是在主机侧的 IID 查询中进行的。
+
+
+重新打开时保存的设备列按 channel.deviceIds 顺序获取。可以返回 enabled、bypass、plugin 描述器、onUnavailable 和状态资产的解决状态,并仅以原始资产获得已解决的本地资产。这是存储时间的值,自动化应用后的状态将单独评估。TypeScript 使用 project.inspectProductionDeviceChain(channelId),Python 使用 project.inspect_production_device_chain(channel_id)。
+
+
+velocity 提议的空序列表示没有变更。主持人不会写出或登记Undo,也不会继续修改号码。
+
+VST3 主持人提供 Scale 提议,C++ `readScaleProposal` 和 `IScaleProposal` 使用它。要求的 `readDraftScaleContext` 又是 `read_draft_scale_context` 通过获得的PPQ,区域,代码和规模。`encodeDraftScaleContext` 又是 `encode_draft_scale_context` 只将这些5个项目转换为UTF-8 JSON,拒绝超过65,536位元。返回的字段在主持人中进行,Score存储分开,与原始识别符和修改相匹配。 [VST3 协调程序](cpp/README.md)
+
+TypeScript 和 Python `DraftOstfpScaleHost` 这是一个单一OSTFP的内存参考实施。`select` 以和谐的背景为主,`stage` 要检查提议,准备保留候选人。`commit` 我将采用。`discard` 可取消保留候选人。`undo` 将恢复整个档案,并继续修改。在Python `select` 其结果。 `context` 在和谐的背景下,`commit` 是的 `undo` 其结果。 `archive` 这里有档案。永久存储的输入和恢复由呼叫方管理。
+
+
+<a id="portable-dspフォールバック置換の候補検査"></a>
+### Portable DSP 跟踪替代的候选人测试
+
+verifyDraftDspFallbackReplacement/verify_draft_dsp_fallback_replacement 接收原始OSTFP、原始SHA-256和长度、创建的候选OSTFP、阅读上限、替代ID。接收的候选人,仅更新了对象替代,相应的生产区域,新的本地声音和明确的束缚,相关的黑客。新旧资产的媒体类型、样品率、框架数量、频道数量和宣言长度相匹配。成功时,返回候选人工作和新资产的标识符。永久化前的竞争和保存由主持人管理。
+
+可使用 adoptDraftDspFallbackReplacement/adopt_draft_dsp_fallback_replacement。启动现有 Draft Adoption 检查点后,将与确认 ID 相同的原件和候选人交付。经过验证后,与存储的改造进行比较,并将项目和确认接收记录同时保存。返回时,同一接收记录将返回,使用相同的ID给不同的候选人则将返回 SDK.IDEMPOTENCY_CONFLICT。接收记录中的 dspFallbackReplacement.alternativeId 表示替代对象。生產採用的結果不存在於此操作中。
+
+<a id="ostfp-host-inventory"></a>
+## OSTFP 主持人存档
+
+`await inspectOstfpHostInventory(project)` / `inspect_ostfp_host_inventory(project)` 接收符合 5.4 的结果,本地草案或候选人包检查。该报告包括原始的ZIP身份,保存的Manifest和伴侣版本,资产描述器,以及与准确的会员路径和身份的本地联系。与比賽結合 `documentPath`, `resourceKind`,和 `resourceId` 一起。无线资源、未解决的外部资产ID和所需的虚假文件仍然可见。 `externalAssets` 列出存储的外部描述,包括 URI 和可选消化,并将默认列入空白列表。检查不向这些 URI 转移。缺少的外部描述器 `onMissing: fail` 在此 API 可以运行之前,由包检查拒绝。对于本地包与历史,该报告还包括 history.sourceHistoryId 和 history.entries。每个输入都包含保存的路径、类型、版本、SHA-256 和比特长度。存储库不会打开被纳入的ZIP。API 描述保存状态,并将主机支持决策和媒体解码给呼叫者。
+
+`inspectSuppliedOstfpExternalAsset(project, assetId, source, maxByteLength)` / `inspect_supplied_ostfp_external_asset(project, asset_id, source, max_byte_length)` 接受已由主持人在授权后获得的比特。它返回包身份、资产身份、捕获的比特和其身份。SHA-256 必须匹配或呼叫升高 `SDK.STALE_ARTIFACT`是的一个零 `declaredSha256` 这意味着马尼菲特没有提供任何消化来检查。包装内容、链接和未解决的 ID 保留其保存值。
+
+<a id="archive-baseline-generation-during-migration"></a>
+## 移民期间的基因基因
+
+传入 `{ archiveGenerationPath: "generation.json" }` 到 `planNativeOstfpMigration` 和 `migrateOstfpToNativeDraft`或过渡 `archive_generation_path="generation.json"` 与其Python等级相同路径必须在检查的宣言中选择一份世代文件。草案项目将ZIP作为历史的准确基线保持,并将所选择的声明、其承诺和仅归档文件的资产从活跃包中删除。共享的活跃资产保留。使用现有历史恢复 API 重新打开原始基线项目。
+
+<a id="author-a-request-from-an-archived-generation-candidate"></a>
+### 作者 由存档的世代候选人提出请求
+
+恢复从移民历史的原始包。迁移所选择的连接截图,以创建新鲜的背景,然后写下对该截图的请求。例如,在恢复的包中输出历史候选人:
+
+```ts
+const restored = await restoreDraftMigrationSource(archive, archiveLimits, baselineLimits);
+const source = restored.output.copyBytes();
+const fresh = await authorMigratedGenerationContext(source, baselineLimits, snapshotLimits, {
+  sourceContextId: historicalOutputContextId,
+  contextId: "fresh-output",
+  maxDocumentBytes: 4096,
+});
+const issued = await authorMigratedGenerationRequest(
+  source, baselineLimits, fresh.migration.output.copyBytes(), snapshotLimits,
+  fresh.context.copyBytes(), 4096,
+  { candidateId: historicalCandidateId, contextRole: "output", snapshotLimits },
+  { id: "fresh-request", trackId, startTick, durationTicks, instruction },
+);
+```
+
+提供一个轨道和范围从新迁移的Snapshot。SDK 返回新请求及其明确的历史线性。固定示例 12 检查验证了新的背景身份,并在 TypeScript 中重复使用历史请求 ID 被拒绝的检查。
+
+抽出固定基线并构建 TypeScript SDK 后,运行 [全日制历史候选人例子](../../../../examples/sdk/generation_from_history.mjs) 与 `node examples/sdk/generation_from_history.mjs`是的它检查恢复的档案和请求强制性,向候选人编写API提交一个定义式一笔编辑,并打印了文档身份和存档的表达报告路径。候选人仍然可供主持人明确的接受决定。
+
+可选的论点选择安装的 SDK 输入点。离线分销检查器使用这个论点来运行相同的例子,反对新安装的npm档案,并存储其输出。 `verification.json`.
+
+Direct Clip 速度表示,更改值拒绝当前文档编写的核心扩展 `SDK.UNSUPPORTED_FORMAT`是的错误指向扩展名称空间。同样的检查适用于包作家向直接剪辑作家分配时。对于当前的对象扩展,每一个参考单独解决到未受影响的笔记、剪辑或跟踪时都会支持写作。更改的笔记和它们包含的剪辑和跟踪引发相同的审查诊断,如未解决或未支持的参考。有限的核心 5.4 笔记分裂编辑器使用相同的检查,每个源笔记分裂,包括笔记,其 ID 被重新使用的第一个碎片。
+
+<a id="extract-baseline-companions-for-migration-review"></a>
+## 提取基线伴侣移民评论
+
+用途 `extractOstfpMigrationReviewCompanions(source, limits, maxExtractedBytes)` 或 `extract_ostfp_migration_review_companions(source, limits, max_extracted_bytes)` 通过基线迁移预标,包括未支持的补充剂,要求不透明的文件,以及标记为生产或伴侣评论的准确会员。 `vocal-references-unverified`是的结果包括原始的 ZIP 和其身份,每个阻塞器和成员的准确比特和身份,以及提取的会员总长度。抽取限制是独立于ZIP检查限制。超越的限制上升 `SDK.RESOURCE_LIMIT`是的证据重复的决定仍然通过现有证据API可用。移民规划者和作者接受archiveOptionalSupplementPath(TypeScript)或archive_optional_supplement_path(Python)以明确保留一个可选补充在准确的来源ZIP历史。所需的补充剂是不可用的。
+候选人OSTFP的公开读者 `inspectNativeOstfpCandidate` / `inspect_native_ostfp_candidate`是的。Core 6.0.0、Manifest 2.0.0 和候选版的Production、Expression、DSP 相匹配的随机补充,并将 ZIP、资产、历史与现有上限相匹配。输入 ZIP 和会员的原始工作可以从测试结果中查看。
+候选人转换 `migrateDraftOstfpToCandidate` / `migrate_draft_ostfp_to_candidate`是的。相应的草案OSTFP和ZIP接收,并返回原件、候选人输出力、两者识别器和候选人阅读器的测试结果。答案范围是生产、表达、DSP和随意补充的重新连接。保存Render `reissueAudioRenders: true` / `reissue_audio_renders=True` 因此,将旧 ZIP 保存到历史上,作为存储输出重新发行。
+保存Render的重新发行。 `verifyCandidateAudioRenderMigration` / `verify_candidate_audio_render_migration` 向候选人交付ZIP,外部上限,草案历史ID,内部上限。重新转换所选择的草案,并与候选人ZIP的整体SHA-256相匹配。包含重新包装和后编辑的输出,完全不一致。
+候选人OSTFP的Reader和转移API `OSTF-Prepared-Distributed-Session` 处理 0.1.0 的已准备的滑雪。在转移时,将计划、Visit、Score的文档ID和修改ID合并并到候选人Score的比特识别器中更新。
+候选人OSTFP的转移API提供了Generation和Reproducibility的嵌入证据 `OSTF-Package-Evidence` 以 0.1.0 重新签发。将原始草案 ZIP 保存在历史记录中，并将新证据绑定到已移除证据描述符的候选 Manifest。可复现性声明 `unknown` 要做。
+单一候选人Core的副主题 `setCandidateCoreSubtitle(source, expectedIdentity, subtitle, maxByteLength)` / `set_candidate_core_subtitle(source, expected_identity, subtitle, max_byte_length)` 可以添加或更换。`null` /`None` 指定已有的副标题的删除。处理前输入的SHA-256与长度相匹配。
+
+单一候选人Core的标题编辑 `replaceCandidateCoreTitle(source, expectedIdentity, title, maxByteLength)` / `replace_candidate_core_title(source, expected_identity, title, max_byte_length)`是的。明確檢查候選人Core的版本,如果與以前的SHA-256相匹配的長度 `/song/title` 只换了值。在同一名称中,返回旧工作,另一个重定向 `SDK.STALE_ARTIFACT` 我拒绝了。
+
+候选人OSTFP的Score标题更改 `replaceCandidateScoreTitle(source, limits, title)` / `replace_candidate_score_title(source, limits, title)` 使用。返回原始、重新保存的候选人ZIP、重新绑定的会员护照。更新SHA-256的分数和依赖文件,并保持资产历史的完整工作。此编辑对候选人,包括嵌入式证据、准备会议和保存Render,不符合。
+候选人OSTFP的旧ZIP恢复 `restoreCandidateMigrationSource(source, limits, historyLimits)` / `restore_candidate_migration_source(source, limits, history_limits)`是的。在独立的ZIP上限检查已宣布的转换元,并返回原来的ZIP的完整字符、识别器和历史ID。
+
+单一候选人Core 5.4 投影 `projectCandidateCoreToBaseline(source, maxByteLength)` / `project_candidate_core_to_baseline(source, max_byte_length)`是的。固定 5.4 的回应范围,如果通过草案可以重新转换为候选人,以便完全重复原件,则将返回 5.4 的输出和原件识别。CLI 是 `ostf-convert project-candidate-core CANDIDATE.ostf OUTPUT`。
+候选人OSTFP的副主题 `setCandidateScoreSubtitle(source, limits, subtitle)` / `set_candidate_score_subtitle(source, limits, subtitle)` 添加或更换。`null` /`None` 指定取消。曲名编辑相同依赖文件的重束和资产·历史保留条件适用。
+
+指定保存的同一曲名/副标题后,检查后返回原始ZIP。`rebound` 把它空了。缺少副标题的单一OSTF 或候选人OSTFP 指定删除 `SDK.UNSUPPORTED_FORMAT` 返回。
+
+单一OSTF 候选人OSTFP 既有现有有效的文档依赖的核心扩展,则要改变曲名、副标题的值。 `SDK.UNSUPPORTED_FORMAT` 我拒绝了。
+
+已嵌入证据、已准备的分布式会议、保存音频模型登机的候选人更改副标题,`SDK.UNSUPPORTED_FORMAT` 返回。在这种情况下,转换器不会创建存储站,并保持输入和现有连接。
+
+候选人OSTFP的全部 5.4 投票 `projectCandidateOstfpToBaseline(source, limits)` / `project_candidate_ostfp_to_baseline(source, limits)`是的。将与现有Score相匹配的Production、Expression、DSP转换为固定 5.4 版本,并将资产保持在完整的比特中。如果有对得分的资产参考,则应解决候选人OSTFP中的本地关联,并且Score 宣布的 SHA-256 也应遵守。从输出中丢失的历史ID和包含历史的候选人原件返回。嵌入的证据 `maxArchivedEvidenceBytes` / `max_archived_evidence_bytes` 如果指定,在上限内与 5.4 输出不同,将返回原始工作和识别信息。准备好会议。 `preparedSession` / `prepared_session` 如果指定参与者名单和文档上限,将投影为0.7。保存的Render 将从共享的草案历史中投影,如果候选人能够完全重复 ZIP。5.4 侧 Render ID 和 Score Pin 更新,保存音频保持在完整的字符串。
+
+计划 OSTFP 转移到 6.0 候选人解决了核心资源通过检查包的明确 Manifest 联系在验证得分时。Standalone Core 迁移仍需要一个自我包含的分数来实现此转换。
+
+
+<a id="保存済みaudio-compの選択"></a>
+### 已保存的Audio Comp的选择
+
+为OSTFP提名 `writeCandidateAudioCompSelection(source, expected, limits, groupId, compId)` 和 `write_candidate_audio_comp_selection(source, expected, limits, group_id, comp_id)` 更新了档案。 `ByteSequence` 然后返回。对象、版、依赖关系的限制 [保存规则](../spec/6.0/PACKAGE_READER_BOUNDARIES.md#候補ostfpの保存済みaudio-compを選択する) 参见。
+
+例如,保持已确认的候选人OSTFP `project` 从,团体 `group` 取消你的选择。直到保存结果之前,原始文件不会被更改。
+
+```ts
+const updated = await writeCandidateAudioCompSelection(
+  project.original.copyBytes(), await project.original.identify(), limits, "group", null,
+);
+```
+
+保存之前 `inspectCandidateAudioCompSelection(source, limits, groupId, compId)` 又是
+`inspect_candidate_audio_comp_selection(source, limits, group_id, comp_id)` 打电话,您可以获得原来的ZIP ID、生产路径、当前的Comp ID、受影响的Render参考。每個引用都包含 Render ID、Region ID 和 JSON Pointer。写作必须是空的Render参考列表,而Manifest和附件的个人评论的旗帜是虚假的。已收到的 ZIP ID 已写入 `expected` 可以交给。
+
+如果您将受影响的保存Render 取消使用,则在 TypeScript 中将第 6 条引用 `{ renderIds: ["saved-render"], historyId: "comp-review" }`在Python `retire_render_ids=("saved-render",), retirement_history_id="comp-review"` 要指定。对象应一次指定在测试中报告的所有Render ID。保持原始 ZIP 和音频资产。出力限制[退休程序](../spec/6.0/PACKAGE_READER_BOUNDARIES.md#影響を受ける保存renderの明示的な退役)参见。
+
+固定OSTFP 1.4.0/Core 5.4.0 `writeOstfpAudioCompSelection(source, expected, limits, groupId, compId)` 又是 `write_ostfp_audio_comp_selection(source, expected, limits, group_id, comp_id)` 使用它。返回值是同一版本的OSTFP。 `ByteSequence`是的。如果包含音频模型,则将 I/O 与固定版本 Validator 相匹配。保存 Render 影响的更改和 Render 退出不属于此 API 的适用范围。
+
+要在固定版本保存之前进行检查,`inspectOstfpAudioCompSelection(source, limits, groupId, compId)` 又是 `inspect_ostfp_audio_comp_selection(source, limits, group_id, comp_id)` 使用它。返回的Render参考和旧ZIP识别符符合固定版本的书面判断。就像候选版本一样,这项测试不会改变保存的包装。

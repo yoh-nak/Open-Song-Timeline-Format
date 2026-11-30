@@ -10,7 +10,7 @@
 
 先[安装 SDK](start.md)，再完成[读取四小节和弦谱](score.md#first-chart)的练习，准备输入文件和示例程序。将下面的两份资料也保存到 `ostf-lab` 并命名为 `API_REFERENCE.md` 和 `SCOPE.json`。
 
-[SDK 安装实习](start.md) · [API 参考](../../../sdk/API_REFERENCE.md) · [SDK 支持范围](../../../sdk/SCOPE.json)
+[SDK 安装实习](start.md) · [API 参考](../../read/zh/sdk/API_REFERENCE.md) · [SDK 支持范围](../../../sdk/SCOPE.json)
 
 <a name="codex"></a>
 
@@ -98,4 +98,4 @@ print(f"[{chord['start']},{chord['start'] + chord['duration']}) {chord['label']}
 
 这个读谱工具可以接入第三方 DAW 或插件的和弦视图。若还要处理演奏或音频，可继续选择对应功能的输入契约与试听示例。
 
-[选择功能实现图](start.md#choose) · [试听处理前后对比](workshop.md) · [DAW 与 VST3 开发手册（日语）](../../AI_DEVELOPMENT_GUIDE.ja.md)
+[选择功能实现图](start.md#choose) · [试听处理前后对比](workshop.md) · [DAW 与 VST3 开发手册（日语）](../../read/zh/docs/AI_DEVELOPMENT_GUIDE.ja.md)

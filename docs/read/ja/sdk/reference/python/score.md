@@ -1,0 +1,1046 @@
+<a id="python--read-scores-notes-timing-and-history"></a>
+# Python · 譜面・ノート・時間軸・編集履歴を調べる
+
+[![English](../../../../../images/nav/lang-en.svg)](../../../../en/sdk/reference/python/score.md) [![日本語](../../../../../images/nav/lang-ja.svg)](score.md) [![Español](../../../../../images/nav/lang-es.svg)](../../../../es/sdk/reference/python/score.md) [![简体中文](../../../../../images/nav/lang-zh.svg)](../../../../zh/sdk/reference/python/score.md)
+
+機械翻訳を含む閲覧用資料です。規範上の記述は原文を参照してください · [原文](../../../../../../sdk/reference/python/score.md)
+
+
+
+譜面・ノート・時間軸・編集履歴を調べる
+
+[この言語の索引](README.md)
+
+## add_core_subtitle
+
+[EN](../../../../en/sdk/reference/python/score.md#add_core_subtitle) · [ES](../../../../es/sdk/reference/python/score.md#add_core_subtitle) · [ZH](../../../../zh/sdk/reference/python/score.md#add_core_subtitle)
+
+**使う場面**　副題が未設定の譜面に副題を付けたい。
+
+**得られるもの**　副題を追加した譜面またはプロジェクトのバイト列を得られる。
+
+**関連する仕様分野**　[Core](../../../../../OVERVIEW.ja.md#core)
+
+楽曲の副題が未設定のとき、原語の副題を追加します。
+
+~~~python
+add_core_subtitle(source: bytes | bytearray, expected: ArtifactIdentity, subtitle: str, max_byte_length: int) -> ByteSequence
+~~~
+
+**呼び出し方** `add_core_subtitle(source, expected, subtitle, max_byte_length)`
+
+**戻り値** `ByteSequence`
+
+[宣言](../../../../../../sdk/python/src/ostf_sdk/_core.py#L274) · [操作の契約](../../API_REFERENCE.md#core-and-ostfp-inspection)
+
+## CoreInspection
+
+[EN](../../../../en/sdk/reference/python/score.md#coreinspection) · [ES](../../../../es/sdk/reference/python/score.md#coreinspection) · [ZH](../../../../zh/sdk/reference/python/score.md#coreinspection)
+
+**使う場面**　単体譜面の基本情報を表示し、読み込んだ原本も保持したい。
+
+**得られるもの**　対応するCoreの曲名・版・PPQと、変更前のバイト列を参照できる。
+
+**関連する仕様分野**　[Core](../../../../../OVERVIEW.ja.md#core)
+
+~~~python
+CoreInspection
+~~~
+
+**公開メンバー**
+
+- `original: ByteSequence`
+- `format: str`
+- `version: str`
+- `title: str`
+- `ppq: int`
+
+**この型を使う操作** [inspect_core](score.md#inspect_core) · [inspect_native_core_candidate](score.md#inspect_native_core_candidate) · [inspect_native_core_draft](score.md#inspect_native_core_draft) · [open_project](archive.md#open_project)
+
+[宣言](../../../../../../sdk/python/src/ostf_sdk/_core.py#L20) · [操作の契約](../../API_REFERENCE.md#open-a-score-or-project)
+
+## CoreInterchangeInspection
+
+[EN](../../../../en/sdk/reference/python/score.md#coreinterchangeinspection) · [ES](../../../../es/sdk/reference/python/score.md#coreinterchangeinspection) · [ZH](../../../../zh/sdk/reference/python/score.md#coreinterchangeinspection)
+
+**使う場面**　譜面に記録された外部形式の元資料と対象を確認したい。
+
+**得られるもの**　元資料の参照・ダイジェストと対象を検査し、必要な資源や保留対象を特定できる。
+
+**関連する仕様分野**　[Core](../../../../../OVERVIEW.ja.md#core)
+
+~~~python
+CoreInterchangeInspection
+~~~
+
+**公開メンバー**
+
+- `core: CoreInspection`
+- `required_resource_ids: tuple[str, ...]`
+- `deferred_targets: tuple[str, ...]`
+
+**この型を使う操作** [validate_core_interchange](score.md#validate_core_interchange)
+
+[宣言](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L17)
+
+## CoreMigrationSource
+
+[EN](../../../../en/sdk/reference/python/score.md#coremigrationsource) · [ES](../../../../es/sdk/reference/python/score.md#coremigrationsource) · [ZH](../../../../zh/sdk/reference/python/score.md#coremigrationsource)
+
+**使う場面**　旧版Scoreを移行する前に何が引っかかるか知りたい。
+
+**得られるもの**　原本、版、素材宣言、移行を妨げる項目を確認できる。
+
+**関連する仕様分野**　[Core](../../../../../OVERVIEW.ja.md#core)
+
+~~~python
+CoreMigrationSource
+~~~
+
+**公開メンバー**
+
+- `original: ByteSequence`
+- `identity: ArtifactIdentity`
+- `format: str`
+- `version: str`
+- `inventory_status: str`
+- `inspection: CoreInspection | None`
+- `song_reference_diagnostic: Diagnostic | None`
+- `resources: tuple[CoreMigrationResource, ...]`
+- `blockers: tuple[CoreMigrationBlocker, ...]`
+- `special_track_diagnostic: Diagnostic | None`
+
+**この型を使う操作** [inspect_core_migration_source](score.md#inspect_core_migration_source)
+
+[宣言](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L723)
+
+## CoreResourceStructureDiagnostic
+
+[EN](../../../../en/sdk/reference/python/score.md#coreresourcestructurediagnostic) · [ES](../../../../es/sdk/reference/python/score.md#coreresourcestructurediagnostic) · [ZH](../../../../zh/sdk/reference/python/score.md#coreresourcestructurediagnostic)
+
+**使う場面**　単体Scoreの資源宣言に問題がある箇所を利用者へ示したい。
+
+**得られるもの**　対象の資源行を検査し、構造の問題を診断位置からたどれる。
+
+**関連する仕様分野**　[Core](../../../../../OVERVIEW.ja.md#core)
+
+~~~python
+CoreResourceStructureDiagnostic
+~~~
+
+**公開メンバー**
+
+- `pointer: str`
+- `keyword: str`
+
+[宣言](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L231)
+
+## CoreResourceStructureInspection
+
+[EN](../../../../en/sdk/reference/python/score.md#coreresourcestructureinspection) · [ES](../../../../es/sdk/reference/python/score.md#coreresourcestructureinspection) · [ZH](../../../../zh/sdk/reference/python/score.md#coreresourcestructureinspection)
+
+**使う場面**　単体Scoreの資源宣言に問題がある箇所を利用者へ示したい。
+
+**得られるもの**　対象の資源行を検査し、構造の問題を診断位置からたどれる。
+
+**関連する仕様分野**　[Core](../../../../../OVERVIEW.ja.md#core)
+
+~~~python
+CoreResourceStructureInspection
+~~~
+
+**公開メンバー**
+
+- `core: CoreInspection`
+- `diagnostics: tuple[CoreResourceStructureDiagnostic, ...]`
+- `scope: str`
+
+**この型を使う操作** [validate_core_resource_structure](score.md#validate_core_resource_structure)
+
+[宣言](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L237)
+
+## CoreSongReferenceInspection
+
+[EN](../../../../en/sdk/reference/python/score.md#coresongreferenceinspection) · [ES](../../../../es/sdk/reference/python/score.md#coresongreferenceinspection) · [ZH](../../../../zh/sdk/reference/python/score.md#coresongreferenceinspection)
+
+**使う場面**　曲情報から指定した旋律トラックや歌詞文書を参照できるか確かめたい。
+
+**得られるもの**　検査対象のSong参照が解決するかを確認できる。
+
+**関連する仕様分野**　[Core](../../../../../OVERVIEW.ja.md#core)
+
+~~~python
+CoreSongReferenceInspection
+~~~
+
+**公開メンバー**
+
+- `core: CoreInspection`
+- `scope: str`
+
+**この型を使う操作** [validate_core_song_references](score.md#validate_core_song_references)
+
+[宣言](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L32)
+
+## CoreSpecialTrackReferenceInspection
+
+[EN](../../../../en/sdk/reference/python/score.md#corespecialtrackreferenceinspection) · [ES](../../../../es/sdk/reference/python/score.md#corespecialtrackreferenceinspection) · [ZH](../../../../zh/sdk/reference/python/score.md#corespecialtrackreferenceinspection)
+
+**使う場面**　専用トラックを開く前に、その参照先を確かめたい。
+
+**得られるもの**　専用トラックの参照を検査し、対応する声部や文書等を結び付けられるかを判断できる。
+
+**関連する仕様分野**　[Core](../../../../../OVERVIEW.ja.md#core)
+
+~~~python
+CoreSpecialTrackReferenceInspection
+~~~
+
+**公開メンバー**
+
+- `core: CoreInspection`
+- `scope: str`
+
+**この型を使う操作** [validate_core_special_track_references](score.md#validate_core_special_track_references)
+
+[宣言](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L92)
+
+## CoreSubtitleEditPreview
+
+[EN](../../../../en/sdk/reference/python/score.md#coresubtitleeditpreview) · [ES](../../../../es/sdk/reference/python/score.md#coresubtitleeditpreview) · [ZH](../../../../zh/sdk/reference/python/score.md#coresubtitleeditpreview)
+
+**使う場面**　既存の副題の変更を確定前に見たい。
+
+**得られるもの**　副題差し替えのプレビューで、原本と変更結果を比較できる。
+
+**関連する仕様分野**　[Core](../../../../../OVERVIEW.ja.md#core)
+
+~~~python
+CoreSubtitleEditPreview
+~~~
+
+**公開メンバー**
+
+- `original_identity: ArtifactIdentity`
+- `result_identity: ArtifactIdentity`
+- `previous_subtitle: str`
+- `next_subtitle: str`
+- `changed_pointers: tuple[Literal['/song/subtitle'], ...]`
+
+**この型を使う操作** [preview_core_subtitle_edit](score.md#preview_core_subtitle_edit)
+
+[宣言](../../../../../../sdk/python/src/ostf_sdk/_core.py#L212)
+
+## CoreSubtitlePresenceEditPreview
+
+[EN](../../../../en/sdk/reference/python/score.md#coresubtitlepresenceeditpreview) · [ES](../../../../es/sdk/reference/python/score.md#coresubtitlepresenceeditpreview) · [ZH](../../../../zh/sdk/reference/python/score.md#coresubtitlepresenceeditpreview)
+
+**使う場面**　副題の有無を変える際に変更を事前確認したい。
+
+**得られるもの**　副題フィールドの追加・削除の確認に使う変更前後の情報を扱える。
+
+**関連する仕様分野**　[Core](../../../../../OVERVIEW.ja.md#core)
+
+~~~python
+CoreSubtitlePresenceEditPreview
+~~~
+
+**公開メンバー**
+
+- `original_identity: ArtifactIdentity`
+- `result_identity: ArtifactIdentity`
+- `previous_subtitle: str | None`
+- `next_subtitle: str | None`
+- `changed_pointers: tuple[Literal['/song/subtitle'], ...]`
+
+**この型を使う操作** [preview_core_subtitle_addition](score.md#preview_core_subtitle_addition) · [preview_core_subtitle_removal](score.md#preview_core_subtitle_removal)
+
+[宣言](../../../../../../sdk/python/src/ostf_sdk/_core.py#L221)
+
+## CoreTakeGroupDiagnostic
+
+[EN](../../../../en/sdk/reference/python/score.md#coretakegroupdiagnostic) · [ES](../../../../es/sdk/reference/python/score.md#coretakegroupdiagnostic) · [ZH](../../../../zh/sdk/reference/python/score.md#coretakegroupdiagnostic)
+
+**使う場面**　テイク切替前に、保存された候補と採用Compが整合しているか確かめたい。
+
+**得られるもの**　テイクの参照・区間・選択を検査し、問題がある箇所を診断から特定できる。入力の版に合う関数を選ぶ。
+
+**関連する仕様分野**　[Core](../../../../../OVERVIEW.ja.md#core)
+
+~~~python
+CoreTakeGroupDiagnostic
+~~~
+
+**公開メンバー**
+
+- `code: Literal['invalid-id', 'duplicate-id', 'unresolved-track', 'unresolved-active-comp'] | TakeSelectionDiagnosticCode | TakeGroupReferenceCode | TakeIntervalCode | VisitOverrideCode | ClipChoiceDiagnosticCode`
+- `pointer: str`
+
+[宣言](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L1493)
+
+## CoreTakeGroupInspection
+
+[EN](../../../../en/sdk/reference/python/score.md#coretakegroupinspection) · [ES](../../../../es/sdk/reference/python/score.md#coretakegroupinspection) · [ZH](../../../../zh/sdk/reference/python/score.md#coretakegroupinspection)
+
+**使う場面**　テイク切替前に、保存された候補と採用Compが整合しているか確かめたい。
+
+**得られるもの**　テイクの参照・区間・選択を検査し、問題がある箇所を診断から特定できる。入力の版に合う関数を選ぶ。
+
+**関連する仕様分野**　[Core](../../../../../OVERVIEW.ja.md#core)
+
+~~~python
+CoreTakeGroupInspection
+~~~
+
+**公開メンバー**
+
+- `core: CoreInspection`
+- `diagnostics: tuple[CoreTakeGroupDiagnostic, ...]`
+- `scope: str`
+
+**この型を使う操作** [validate_candidate_core_take_groups](score.md#validate_candidate_core_take_groups) · [validate_core_take_groups](score.md#validate_core_take_groups)
+
+[宣言](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L1499)
+
+## CoreTitleEditPreview
+
+[EN](../../../../en/sdk/reference/python/score.md#coretitleeditpreview) · [ES](../../../../es/sdk/reference/python/score.md#coretitleeditpreview) · [ZH](../../../../zh/sdk/reference/python/score.md#coretitleeditpreview)
+
+**使う場面**　曲名変更を確定する前に、元データと変更後の影響を比較したい。
+
+**得られるもの**　変更前後の識別情報を照合できる。パッケージでは関連文書への影響も確認する。
+
+**関連する仕様分野**　[Core](../../../../../OVERVIEW.ja.md#core)
+
+~~~python
+CoreTitleEditPreview
+~~~
+
+**公開メンバー**
+
+- `original_identity: ArtifactIdentity`
+- `result_identity: ArtifactIdentity`
+- `previous_title: str`
+- `next_title: str`
+- `changed_pointers: tuple[Literal['/song/title'], ...]`
+
+**この型を使う操作** [preview_core_title_edit](score.md#preview_core_title_edit)
+
+[宣言](../../../../../../sdk/python/src/ostf_sdk/_core.py#L156)
+
+## CoreVisitNote
+
+[EN](../../../../en/sdk/reference/python/score.md#corevisitnote) · [ES](../../../../es/sdk/reference/python/score.md#corevisitnote) · [ZH](../../../../zh/sdk/reference/python/score.md#corevisitnote)
+
+**使う場面**　同じ元ノートの複数の演奏をピアノロール上で区別したい。
+
+**得られるもの**　Visit IDと演奏位置で各出現を区別し、noteから元クリップ・元ノートIDと編集前の区間をたどれる。
+
+**関連する仕様分野**　[Core](../../../../../OVERVIEW.ja.md#core)
+
+![2回目だけ伴奏が休む2トラックの演奏区間](../../../../../images/api/ja/visit-parts.svg)
+
+1回目はリズムの2音が候補に入ります。2回目はリズムのパートが休み、メロディーだけが残ります。
+
+著作記録が1つの最終訪問で発生する。ソースノートは完全なゲートを保持しています。
+
+~~~python
+CoreVisitNote
+~~~
+
+**公開メンバー**
+
+- `visit_id: str`
+- `note: CoreWindowNote`
+- `performance_start_tick: int`
+- `performance_end_tick: int`
+
+**この型を使う操作** [read_core_visit_note_window](score.md#read_core_visit_note_window)
+
+[宣言](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L1893) · [操作の契約](../../API_REFERENCE.md#read-a-finite-visit-note-window)
+
+## CoreVocalReferenceInspection
+
+[EN](../../../../en/sdk/reference/python/score.md#corevocalreferenceinspection) · [ES](../../../../es/sdk/reference/python/score.md#corevocalreferenceinspection) · [ZH](../../../../zh/sdk/reference/python/score.md#corevocalreferenceinspection)
+
+**使う場面**　歌詞・声部・ノートの対応を歌唱ソフトへ渡す前に点検したい。
+
+**得られるもの**　検査対象の歌唱参照が譜面内の対象と一致するかを確認できる。
+
+**関連する仕様分野**　[Core](../../../../../OVERVIEW.ja.md#core)
+
+~~~python
+CoreVocalReferenceInspection
+~~~
+
+**公開メンバー**
+
+- `core: CoreInspection`
+- `document_ids: tuple[str, ...]`
+- `voice_ids: tuple[str, ...]`
+- `scope: str`
+
+**この型を使う操作** [validate_core_vocal_references](score.md#validate_core_vocal_references)
+
+[宣言](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L72)
+
+## CoreWindowNote
+
+[EN](../../../../en/sdk/reference/python/score.md#corewindownote) · [ES](../../../../es/sdk/reference/python/score.md#corewindownote) · [ZH](../../../../zh/sdk/reference/python/score.md#corewindownote)
+
+**使う場面**　ピアノロールの選択範囲に鳴っている音を、保存済みのテイクから取り出したい。
+
+**得られるもの**　選択区間に重なる有効なノートの所属トラック・クリップ、音高または打楽器スロット、元の開始・終了tickを読める。選択前から伸びている音も含む。
+
+**関連する仕様分野**　[Core](../../../../../OVERVIEW.ja.md#core)
+
+~~~python
+CoreWindowNote
+~~~
+
+**公開メンバー**
+
+- `track_id: str`
+- `clip_id: str`
+- `id: str`
+- `start_tick: int`
+- `end_tick: int`
+- `pitch: int | None`
+- `sound_slot_id: str | None`
+- `velocity: int | None`
+- `probability: float`
+
+**この型を使う操作** [read_core_note_window](score.md#read_core_note_window)
+
+[宣言](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L1794) · [操作の契約](../../API_REFERENCE.md#read-a-finite-visit-note-window)
+
+## DraftTimeMapEvaluation
+
+[EN](../../../../en/sdk/reference/python/score.md#drafttimemapevaluation) · [ES](../../../../es/sdk/reference/python/score.md#drafttimemapevaluation) · [ZH](../../../../zh/sdk/reference/python/score.md#drafttimemapevaluation)
+
+**使う場面**　草案の譜面またはプロジェクトで、指定した位置を別の時間座標で表したい。
+
+**得られるもの**　保存された時間マップを評価して、対応する座標を得られる。入力が単体かパッケージかで入口を選ぶ。
+
+**関連する仕様分野**　[Core](../../../../../OVERVIEW.ja.md#core)
+
+~~~python
+DraftTimeMapEvaluation
+~~~
+
+**公開メンバー**
+
+- `map_id: str`
+- `from_clock_id: str`
+- `to_clock_id: str`
+- `coordinate: Fraction`
+
+**この型を使う操作** [evaluate_draft_core_time_map](score.md#evaluate_draft_core_time_map) · [evaluate_draft_ostfp_time_map](score.md#evaluate_draft_ostfp_time_map)
+
+[宣言](../../../../../../sdk/python/src/ostf_sdk/_native_time_map.py#L15)
+
+## evaluate_draft_core_time_map
+
+[EN](../../../../en/sdk/reference/python/score.md#evaluate_draft_core_time_map) · [ES](../../../../es/sdk/reference/python/score.md#evaluate_draft_core_time_map) · [ZH](../../../../zh/sdk/reference/python/score.md#evaluate_draft_core_time_map)
+
+**使う場面**　草案の譜面またはプロジェクトで、指定した位置を別の時間座標で表したい。
+
+**得られるもの**　保存された時間マップを評価して、対応する座標を得られる。入力が単体かパッケージかで入口を選ぶ。
+
+**関連する仕様分野**　[Core](../../../../../OVERVIEW.ja.md#core)
+
+Scoreの非オーディオマップを確認した独自のデザインを評価します。
+
+~~~python
+evaluate_draft_core_time_map(source: bytes | bytearray, max_byte_length: int, map_id: str, numerator: int, denominator: int) -> DraftTimeMapEvaluation
+~~~
+
+**呼び出し方** `evaluate_draft_core_time_map(source, max_byte_length, map_id, numerator, denominator)`
+
+**戻り値** `DraftTimeMapEvaluation`
+
+[宣言](../../../../../../sdk/python/src/ostf_sdk/_native_time_map.py#L63) · [操作の契約](../../API_REFERENCE.md#generation-exchange-11-project-artifacts)
+
+## evaluate_draft_ostfp_time_map
+
+[EN](../../../../en/sdk/reference/python/score.md#evaluate_draft_ostfp_time_map) · [ES](../../../../es/sdk/reference/python/score.md#evaluate_draft_ostfp_time_map) · [ZH](../../../../zh/sdk/reference/python/score.md#evaluate_draft_ostfp_time_map)
+
+**使う場面**　草案の譜面またはプロジェクトで、指定した位置を別の時間座標で表したい。
+
+**得られるもの**　保存された時間マップを評価して、対応する座標を得られる。入力が単体かパッケージかで入口を選ぶ。
+
+**関連する仕様分野**　[Core](../../../../../OVERVIEW.ja.md#core) · [OSTFP](../../../../../OVERVIEW.ja.md#project)
+
+パッケージの認証された生産所有権文脈を含む地図を評価します。
+
+~~~python
+evaluate_draft_ostfp_time_map(source: bytes | bytearray, limits: OstfpLimits, map_id: str, numerator: int, denominator: int) -> DraftTimeMapEvaluation
+~~~
+
+**呼び出し方** `evaluate_draft_ostfp_time_map(source, limits, map_id, numerator, denominator)`
+
+**戻り値** `DraftTimeMapEvaluation`
+
+[宣言](../../../../../../sdk/python/src/ostf_sdk/_native_time_map.py#L72) · [操作の契約](../../API_REFERENCE.md#generation-exchange-11-project-artifacts)
+
+## inspect_core
+
+[EN](../../../../en/sdk/reference/python/score.md#inspect_core) · [ES](../../../../es/sdk/reference/python/score.md#inspect_core) · [ZH](../../../../zh/sdk/reference/python/score.md#inspect_core)
+
+**使う場面**　単体譜面の基本情報を表示し、読み込んだ原本も保持したい。
+
+**得られるもの**　対応するCoreの曲名・版・PPQと、変更前のバイト列を参照できる。
+
+**関連する仕様分野**　[Core](../../../../../OVERVIEW.ja.md#core)
+
+コアメタデータをチェックし、正確なバイトを保存するか、SdkErrorをアップします。
+
+~~~python
+inspect_core(source: bytes | bytearray, max_byte_length: int) -> CoreInspection
+~~~
+
+**呼び出し方** `inspect_core(source, max_byte_length)`
+
+**戻り値** `CoreInspection`
+
+[宣言](../../../../../../sdk/python/src/ostf_sdk/_core.py#L28) · [操作の契約](../../API_REFERENCE.md#core-and-ostfp-inspection) · [実際の呼び出し](../../../../../../examples/sdk/preserve_core.py#L16)
+
+## inspect_core_migration_source
+
+[EN](../../../../en/sdk/reference/python/score.md#inspect_core_migration_source) · [ES](../../../../es/sdk/reference/python/score.md#inspect_core_migration_source) · [ZH](../../../../zh/sdk/reference/python/score.md#inspect_core_migration_source)
+
+**使う場面**　旧版Scoreを移行する前に何が引っかかるか知りたい。
+
+**得られるもの**　原本、版、素材宣言、移行を妨げる項目を確認できる。
+
+**関連する仕様分野**　[Core](../../../../../OVERVIEW.ja.md#core)
+
+独立したコアバイトを保存し、バージョン、リソース、およびサポートされた参照を検証します。
+
+~~~python
+inspect_core_migration_source(source: bytes | bytearray, max_byte_length: int) -> CoreMigrationSource
+~~~
+
+**呼び出し方** `inspect_core_migration_source(source, max_byte_length)`
+
+**戻り値** `CoreMigrationSource`
+
+[宣言](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L736) · [操作の契約](../../API_REFERENCE.md#candidate-midi-take-group-validation) · [実際の呼び出し](../../../../../../sdk/python/tests/test_bytes.py#L431)
+
+## inspect_native_core_candidate
+
+[EN](../../../../en/sdk/reference/python/score.md#inspect_native_core_candidate) · [ES](../../../../es/sdk/reference/python/score.md#inspect_native_core_candidate) · [ZH](../../../../zh/sdk/reference/python/score.md#inspect_native_core_candidate)
+
+**使う場面**　6.0.0の単体Scoreを版指定で読みたい。
+
+**得られるもの**　6.0.0のヘッダーと対応範囲を検査し、原本と基本情報を取り出せる。
+
+**関連する仕様分野**　[Core](../../../../../OVERVIEW.ja.md#core)
+
+候補者のコアメタデータと歌の参照を検証し、正確な入力バイトを保持します。
+
+~~~python
+inspect_native_core_candidate(source: bytes | bytearray, max_byte_length: int) -> CoreInspection
+~~~
+
+**呼び出し方** `inspect_native_core_candidate(source, max_byte_length)`
+
+**戻り値** `CoreInspection`
+
+[宣言](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L193) · [操作の契約](../../API_REFERENCE.md#standalone-core-migration-and-transaction-receipts) · [実際の呼び出し](../../../../../../sdk/python/tests/test_bytes.py#L2839)
+
+## inspect_native_core_draft
+
+[EN](../../../../en/sdk/reference/python/score.md#inspect_native_core_draft) · [ES](../../../../es/sdk/reference/python/score.md#inspect_native_core_draft) · [ZH](../../../../zh/sdk/reference/python/score.md#inspect_native_core_draft)
+
+**使う場面**　初期の実験版Coreを開きたい。
+
+**得られるもの**　草案の識別子に対応する読取経路で、原本と譜面概要を得られる。
+
+**関連する仕様分野**　[Core](../../../../../OVERVIEW.ja.md#core)
+
+プロジェクトのコアメタデータと歌参照をチェックし、正確な入力バイトを保持します。
+
+~~~python
+inspect_native_core_draft(source: bytes | bytearray, max_byte_length: int) -> CoreInspection
+~~~
+
+**呼び出し方** `inspect_native_core_draft(source, max_byte_length)`
+
+**戻り値** `CoreInspection`
+
+[宣言](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L188) · [操作の契約](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し](../../../../../../sdk/python/tests/test_bytes.py#L3092)
+
+## NativeHistoryEntry
+
+[EN](../../../../en/sdk/reference/python/score.md#nativehistoryentry) · [ES](../../../../es/sdk/reference/python/score.md#nativehistoryentry) · [ZH](../../../../zh/sdk/reference/python/score.md#nativehistoryentry)
+
+**使う場面**　パッケージに残された変更履歴を検査したい。
+
+**得られるもの**　履歴項目と保存された対象との対応を追い、不整合を見つけられる。
+
+**関連する仕様分野**　[OSTFP](../../../../../OVERVIEW.ja.md#project)
+
+~~~python
+NativeHistoryEntry
+~~~
+
+**公開メンバー**
+
+- `id: str`
+- `path: str`
+- `kind: str`
+- `format_version: str`
+- `sha256: str`
+- `byte_length: int`
+
+[宣言](../../../../../../sdk/python/src/ostf_sdk/_native_history.py#L17)
+
+## NativeHistoryValidation
+
+[EN](../../../../en/sdk/reference/python/score.md#nativehistoryvalidation) · [ES](../../../../es/sdk/reference/python/score.md#nativehistoryvalidation) · [ZH](../../../../zh/sdk/reference/python/score.md#nativehistoryvalidation)
+
+**使う場面**　パッケージに残された変更履歴を検査したい。
+
+**得られるもの**　履歴項目と保存された対象との対応を追い、不整合を見つけられる。
+
+**関連する仕様分野**　[OSTFP](../../../../../OVERVIEW.ja.md#project)
+
+~~~python
+NativeHistoryValidation
+~~~
+
+**公開メンバー**
+
+- `entries: tuple[NativeHistoryEntry, ...]`
+- `source_history_id: str | None`
+
+**この型を使う操作** [validate_native_ostfp_history](score.md#validate_native_ostfp_history)
+
+[宣言](../../../../../../sdk/python/src/ostf_sdk/_native_history.py#L27)
+
+## preview_core_subtitle_addition
+
+[EN](../../../../en/sdk/reference/python/score.md#preview_core_subtitle_addition) · [ES](../../../../es/sdk/reference/python/score.md#preview_core_subtitle_addition) · [ZH](../../../../zh/sdk/reference/python/score.md#preview_core_subtitle_addition)
+
+**使う場面**　副題を持たない曲に副題を追加する前に変更案を確認したい。
+
+**得られるもの**　追加操作のプレビューを得て、元の識別情報と照合できる。
+
+**関連する仕様分野**　[Core](../../../../../OVERVIEW.ja.md#core)
+
+欠けているサブタイトルの入力を予測する。
+
+~~~python
+preview_core_subtitle_addition(source: bytes | bytearray, subtitle: str, max_byte_length: int) -> CoreSubtitlePresenceEditPreview
+~~~
+
+**呼び出し方** `preview_core_subtitle_addition(source, subtitle, max_byte_length)`
+
+**戻り値** `CoreSubtitlePresenceEditPreview`
+
+[宣言](../../../../../../sdk/python/src/ostf_sdk/_core.py#L236) · [操作の契約](../../API_REFERENCE.md#core-and-ostfp-inspection)
+
+## preview_core_subtitle_edit
+
+[EN](../../../../en/sdk/reference/python/score.md#preview_core_subtitle_edit) · [ES](../../../../es/sdk/reference/python/score.md#preview_core_subtitle_edit) · [ZH](../../../../zh/sdk/reference/python/score.md#preview_core_subtitle_edit)
+
+**使う場面**　既存の副題の変更を確定前に見たい。
+
+**得られるもの**　副題差し替えのプレビューで、原本と変更結果を比較できる。
+
+**関連する仕様分野**　[Core](../../../../../OVERVIEW.ja.md#core)
+
+既存の独自のコアサブタイトルの置き換えを予測します。
+
+~~~python
+preview_core_subtitle_edit(source: bytes | bytearray, subtitle: str, max_byte_length: int) -> CoreSubtitleEditPreview
+~~~
+
+**呼び出し方** `preview_core_subtitle_edit(source, subtitle, max_byte_length)`
+
+**戻り値** `CoreSubtitleEditPreview`
+
+[宣言](../../../../../../sdk/python/src/ostf_sdk/_core.py#L229) · [操作の契約](../../API_REFERENCE.md#core-and-ostfp-inspection)
+
+## preview_core_subtitle_removal
+
+[EN](../../../../en/sdk/reference/python/score.md#preview_core_subtitle_removal) · [ES](../../../../es/sdk/reference/python/score.md#preview_core_subtitle_removal) · [ZH](../../../../zh/sdk/reference/python/score.md#preview_core_subtitle_removal)
+
+**使う場面**　副題の有無を変える際に変更を事前確認したい。
+
+**得られるもの**　副題フィールドの追加・削除の確認に使う変更前後の情報を扱える。
+
+**関連する仕様分野**　[Core](../../../../../OVERVIEW.ja.md#core)
+
+既存のサブタイトルの削除を予測します。
+
+~~~python
+preview_core_subtitle_removal(source: bytes | bytearray, max_byte_length: int) -> CoreSubtitlePresenceEditPreview
+~~~
+
+**呼び出し方** `preview_core_subtitle_removal(source, max_byte_length)`
+
+**戻り値** `CoreSubtitlePresenceEditPreview`
+
+[宣言](../../../../../../sdk/python/src/ostf_sdk/_core.py#L245) · [操作の契約](../../API_REFERENCE.md#core-and-ostfp-inspection)
+
+## preview_core_title_edit
+
+[EN](../../../../en/sdk/reference/python/score.md#preview_core_title_edit) · [ES](../../../../es/sdk/reference/python/score.md#preview_core_title_edit) · [ZH](../../../../zh/sdk/reference/python/score.md#preview_core_title_edit)
+
+**使う場面**　曲名変更を確定する前に、元データと変更後の影響を比較したい。
+
+**得られるもの**　変更前後の識別情報を照合できる。パッケージでは関連文書への影響も確認する。
+
+**関連する仕様分野**　[Core](../../../../../OVERVIEW.ja.md#core)
+
+タイトル編集が生成する正確な独立したコアバイトを予測します。
+
+~~~python
+preview_core_title_edit(source: bytes | bytearray, title: str, max_byte_length: int) -> CoreTitleEditPreview
+~~~
+
+**呼び出し方** `preview_core_title_edit(source, title, max_byte_length)`
+
+**戻り値** `CoreTitleEditPreview`
+
+[宣言](../../../../../../sdk/python/src/ostf_sdk/_core.py#L164) · [操作の契約](../../API_REFERENCE.md#core-and-ostfp-inspection)
+
+## read_core_note_window
+
+[EN](../../../../en/sdk/reference/python/score.md#read_core_note_window) · [ES](../../../../es/sdk/reference/python/score.md#read_core_note_window) · [ZH](../../../../zh/sdk/reference/python/score.md#read_core_note_window)
+
+**使う場面**　ピアノロールの選択範囲に鳴っている音を、保存済みのテイクから取り出したい。
+
+**得られるもの**　選択区間に重なる有効なノートの所属トラック・クリップ、音高または打楽器スロット、元の開始・終了tickを読める。選択前から伸びている音も含む。
+
+**関連する仕様分野**　[Core](../../../../../OVERVIEW.ja.md#core)
+
+![ピアノロールの選択範囲に重なるメロディーと打楽器](../../../../../images/api/ja/core-note-window.svg)
+
+色付きの360～600 tickが選択範囲です。360 tickより前に始まり、選択範囲にかかる音も、元の開始位置と長さで読み取れます。
+
+資格のある保存されたスコアノートをソース時計で、トラック/クリップ/ノートの順序で読む。
+
+~~~python
+read_core_note_window(source: bytes | bytearray, start_tick: int, end_tick: int, max_input_bytes: int, max_checks: int, track_id: str | None=None, clip_id: str | None=None) -> list[CoreWindowNote]
+~~~
+
+**呼び出し方** `read_core_note_window(source, start_tick, end_tick, max_input_bytes, max_checks, track_id, clip_id)`
+
+**戻り値** `list[CoreWindowNote]`
+
+[宣言](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L1806) · [操作の契約](../../API_REFERENCE.md#read-a-core-note-window) · [実際の呼び出し](../../../../../../examples/sdk/core-note-window/draw.py#L9)
+
+## read_core_visit_note_window
+
+[EN](../../../../en/sdk/reference/python/score.md#read_core_visit_note_window) · [ES](../../../../es/sdk/reference/python/score.md#read_core_visit_note_window) · [ZH](../../../../zh/sdk/reference/python/score.md#read_core_visit_note_window)
+
+**使う場面**　同じ小節を繰り返す曲で、2回目に選ばれたテイクの音を再生順に表示したい。
+
+**得られるもの**　演奏区間に重なるノートについて、Visit ID、元の譜面位置・音高または打楽器スロットと、トラック別の固定演奏・無音とカットを反映した演奏上の開始・終了tickを得られる。
+
+**関連する仕様分野**　[Core](../../../../../OVERVIEW.ja.md#core)
+
+![2回の演奏で採用されるテイクと発音区間](../../../../../images/api/ja/visit-notes.svg)
+
+譜面上の同じ位置で1回目はMIDI 67、2回目は別テイクの60が鳴ります。横軸は演奏順です。2回目の音はVisitの末尾で切れます。
+
+解決された最終計画で固定トラックのための半開いたパフォーマンスウィンドウを覆うゲートを見つける。
+
+~~~python
+read_core_visit_note_window(source: bytes | bytearray, plan_id: str, start_tick: int, end_tick: int, max_input_bytes: int, max_checks: int) -> list[CoreVisitNote]
+~~~
+
+**呼び出し方** `read_core_visit_note_window(source, plan_id, start_tick, end_tick, max_input_bytes, max_checks)`
+
+**戻り値** `list[CoreVisitNote]`
+
+[宣言](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L1901) · [操作の契約](../../API_REFERENCE.md#read-a-finite-visit-note-window) · [実際の呼び出し](../../../../../../examples/sdk/visit-note-window/read.py#L6)
+
+## remove_core_subtitle
+
+[EN](../../../../en/sdk/reference/python/score.md#remove_core_subtitle) · [ES](../../../../es/sdk/reference/python/score.md#remove_core_subtitle) · [ZH](../../../../zh/sdk/reference/python/score.md#remove_core_subtitle)
+
+**使う場面**　保存済みの副題を取り除きたい。
+
+**得られるもの**　副題のフィールドを削除した出力を得られる。
+
+**関連する仕様分野**　[Core](../../../../../OVERVIEW.ja.md#core)
+
+既存のオリジナル言語サブタイトルを削除します。
+
+~~~python
+remove_core_subtitle(source: bytes | bytearray, expected: ArtifactIdentity, max_byte_length: int) -> ByteSequence
+~~~
+
+**呼び出し方** `remove_core_subtitle(source, expected, max_byte_length)`
+
+**戻り値** `ByteSequence`
+
+[宣言](../../../../../../sdk/python/src/ostf_sdk/_core.py#L281) · [操作の契約](../../API_REFERENCE.md#core-and-ostfp-inspection)
+
+## replace_candidate_core_title
+
+[EN](../../../../en/sdk/reference/python/score.md#replace_candidate_core_title) · [ES](../../../../es/sdk/reference/python/score.md#replace_candidate_core_title) · [ZH](../../../../zh/sdk/reference/python/score.md#replace_candidate_core_title)
+
+**使う場面**　譜面の曲名を書き換えて保存したい。
+
+**得られるもの**　対応する形式・構成のScoreの曲名を変更した出力を得られる。パッケージの題名は別項目。
+
+**関連する仕様分野**　[Core](../../../../../OVERVIEW.ja.md#core)
+
+候補のコアレビューを生成し、/曲/タイトルのトークンだけが変更されました。
+
+~~~python
+replace_candidate_core_title(source: bytes | bytearray, expected: ArtifactIdentity, title: str, max_byte_length: int) -> ByteSequence
+~~~
+
+**呼び出し方** `replace_candidate_core_title(source, expected, title, max_byte_length)`
+
+**戻り値** `ByteSequence`
+
+[宣言](../../../../../../sdk/python/src/ostf_sdk/_core.py#L196) · [操作の契約](../../API_REFERENCE.md#extract-baseline-companions-for-migration-review)
+
+## replace_core_subtitle
+
+[EN](../../../../en/sdk/reference/python/score.md#replace_core_subtitle) · [ES](../../../../es/sdk/reference/python/score.md#replace_core_subtitle) · [ZH](../../../../zh/sdk/reference/python/score.md#replace_core_subtitle)
+
+**使う場面**　保存済みの副題を新しい表記に直したい。
+
+**得られるもの**　対象の副題を置き換えた出力を得られる。
+
+**関連する仕様分野**　[Core](../../../../../OVERVIEW.ja.md#core)
+
+既存のオリジナル言語のサブタイトルをスタンダードコアに置き換える。
+
+~~~python
+replace_core_subtitle(source: bytes | bytearray, expected: ArtifactIdentity, subtitle: str, max_byte_length: int) -> ByteSequence
+~~~
+
+**呼び出し方** `replace_core_subtitle(source, expected, subtitle, max_byte_length)`
+
+**戻り値** `ByteSequence`
+
+[宣言](../../../../../../sdk/python/src/ostf_sdk/_core.py#L267) · [操作の契約](../../API_REFERENCE.md#core-and-ostfp-inspection)
+
+## replace_core_title
+
+[EN](../../../../en/sdk/reference/python/score.md#replace_core_title) · [ES](../../../../es/sdk/reference/python/score.md#replace_core_title) · [ZH](../../../../zh/sdk/reference/python/score.md#replace_core_title)
+
+**使う場面**　譜面の曲名を書き換えて保存したい。
+
+**得られるもの**　対応する形式・構成のScoreの曲名を変更した出力を得られる。パッケージの題名は別項目。
+
+**関連する仕様分野**　[Core](../../../../../OVERVIEW.ja.md#core)
+
+単独のコア修正を生成し、 /song/title トークンだけが変更されました。
+
+~~~python
+replace_core_title(source: bytes | bytearray, expected: ArtifactIdentity, title: str, max_byte_length: int) -> ByteSequence
+~~~
+
+**呼び出し方** `replace_core_title(source, expected, title, max_byte_length)`
+
+**戻り値** `ByteSequence`
+
+[宣言](../../../../../../sdk/python/src/ostf_sdk/_core.py#L189) · [操作の契約](../../API_REFERENCE.md#core-and-ostfp-inspection)
+
+## set_candidate_core_subtitle
+
+[EN](../../../../en/sdk/reference/python/score.md#set_candidate_core_subtitle) · [ES](../../../../es/sdk/reference/python/score.md#set_candidate_core_subtitle) · [ZH](../../../../zh/sdk/reference/python/score.md#set_candidate_core_subtitle)
+
+**使う場面**　6.0の単体Scoreまたは対応するパッケージで副題を設定したい。
+
+**得られるもの**　対応する副題編集の結果を、元の入力と別の出力として取得できる。
+
+**関連する仕様分野**　[Core](../../../../../OVERVIEW.ja.md#core)
+
+独自の候補者コアのサブタイトルを設定するか、Noneで削除します。
+
+~~~python
+set_candidate_core_subtitle(source: bytes | bytearray, expected: ArtifactIdentity, subtitle: str | None, max_byte_length: int) -> ByteSequence
+~~~
+
+**呼び出し方** `set_candidate_core_subtitle(source, expected, subtitle, max_byte_length)`
+
+**戻り値** `ByteSequence`
+
+[宣言](../../../../../../sdk/python/src/ostf_sdk/_core.py#L203) · [操作の契約](../../API_REFERENCE.md#extract-baseline-companions-for-migration-review)
+
+## validate_candidate_core_take_groups
+
+[EN](../../../../en/sdk/reference/python/score.md#validate_candidate_core_take_groups) · [ES](../../../../es/sdk/reference/python/score.md#validate_candidate_core_take_groups) · [ZH](../../../../zh/sdk/reference/python/score.md#validate_candidate_core_take_groups)
+
+**使う場面**　テイク切替前に、保存された候補と採用Compが整合しているか確かめたい。
+
+**得られるもの**　テイクの参照・区間・選択を検査し、問題がある箇所を診断から特定できる。入力の版に合う関数を選ぶ。
+
+**関連する仕様分野**　[Core](../../../../../OVERVIEW.ja.md#core)
+
+候補のコアスコアで相続したTake GroupとClip Choiceセマンティックを有効にします。
+
+~~~python
+validate_candidate_core_take_groups(source: bytes | bytearray, max_byte_length: int, max_checks: int) -> CoreTakeGroupInspection
+~~~
+
+**呼び出し方** `validate_candidate_core_take_groups(source, max_byte_length, max_checks)`
+
+**戻り値** `CoreTakeGroupInspection`
+
+[宣言](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L1584) · [操作の契約](../../API_REFERENCE.md#candidate-midi-take-group-validation) · [実際の呼び出し](../../../../../../sdk/python/tests/test_bytes.py#L399)
+
+## validate_core_interchange
+
+[EN](../../../../en/sdk/reference/python/score.md#validate_core_interchange) · [ES](../../../../es/sdk/reference/python/score.md#validate_core_interchange) · [ZH](../../../../zh/sdk/reference/python/score.md#validate_core_interchange)
+
+**使う場面**　譜面に記録された外部形式の元資料と対象を確認したい。
+
+**得られるもの**　元資料の参照・ダイジェストと対象を検査し、必要な資源や保留対象を特定できる。
+
+**関連する仕様分野**　[Core](../../../../../OVERVIEW.ja.md#core)
+
+オープンソース URI なしで Interchange リファレンスと宣言された消化を有効にします。
+
+~~~python
+validate_core_interchange(source: bytes | bytearray, max_byte_length: int) -> CoreInterchangeInspection
+~~~
+
+**呼び出し方** `validate_core_interchange(source, max_byte_length)`
+
+**戻り値** `CoreInterchangeInspection`
+
+[宣言](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L23) · [操作の契約](../../API_REFERENCE.md#interchange元資料の参照) · [実際の呼び出し](../../../../../../sdk/python/tests/test_bytes.py#L574)
+
+## validate_core_resource_structure
+
+[EN](../../../../en/sdk/reference/python/score.md#validate_core_resource_structure) · [ES](../../../../es/sdk/reference/python/score.md#validate_core_resource_structure) · [ZH](../../../../zh/sdk/reference/python/score.md#validate_core_resource_structure)
+
+**使う場面**　単体Scoreの資源宣言に問題がある箇所を利用者へ示したい。
+
+**得られるもの**　対象の資源行を検査し、構造の問題を診断位置からたどれる。
+
+**関連する仕様分野**　[Core](../../../../../OVERVIEW.ja.md#core)
+
+コア 5.4 リソースラインの構造的な発見を報告します。
+
+~~~python
+validate_core_resource_structure(source: bytes | bytearray, max_byte_length: int) -> CoreResourceStructureInspection
+~~~
+
+**呼び出し方** `validate_core_resource_structure(source, max_byte_length)`
+
+**戻り値** `CoreResourceStructureInspection`
+
+[宣言](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L243) · [操作の契約](../../API_REFERENCE.md#core-54-資源行の構造診断) · [実際の呼び出し](../../../../../../sdk/python/tests/test_bytes.py#L466)
+
+## validate_core_song_references
+
+[EN](../../../../en/sdk/reference/python/score.md#validate_core_song_references) · [ES](../../../../es/sdk/reference/python/score.md#validate_core_song_references) · [ZH](../../../../zh/sdk/reference/python/score.md#validate_core_song_references)
+
+**使う場面**　曲情報から指定した旋律トラックや歌詞文書を参照できるか確かめたい。
+
+**得られるもの**　検査対象のSong参照が解決するかを確認できる。
+
+**関連する仕様分野**　[Core](../../../../../OVERVIEW.ja.md#core)
+
+Core song-to-melody and song-to-lyric-document references を有効にします。
+
+~~~python
+validate_core_song_references(source: bytes | bytearray, max_byte_length: int) -> CoreSongReferenceInspection
+~~~
+
+**呼び出し方** `validate_core_song_references(source, max_byte_length)`
+
+**戻り値** `CoreSongReferenceInspection`
+
+[宣言](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L63) · [操作の契約](../../API_REFERENCE.md#manifest-and-member-inspection-scoped-validation-and-projection) · [実際の呼び出し](../../../../../../examples/sdk/inspect_ostfp.py#L22)
+
+## validate_core_special_track_references
+
+[EN](../../../../en/sdk/reference/python/score.md#validate_core_special_track_references) · [ES](../../../../es/sdk/reference/python/score.md#validate_core_special_track_references) · [ZH](../../../../zh/sdk/reference/python/score.md#validate_core_special_track_references)
+
+**使う場面**　専用トラックを開く前に、その参照先を確かめたい。
+
+**得られるもの**　専用トラックの参照を検査し、対応する声部や文書等を結び付けられるかを判断できる。
+
+**関連する仕様分野**　[Core](../../../../../OVERVIEW.ja.md#core)
+
+地元の特殊トラックのターゲットを基礎コアで確認します。
+
+~~~python
+validate_core_special_track_references(source: bytes | bytearray, max_byte_length: int) -> CoreSpecialTrackReferenceInspection
+~~~
+
+**呼び出し方** `validate_core_special_track_references(source, max_byte_length)`
+
+**戻り値** `CoreSpecialTrackReferenceInspection`
+
+[宣言](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L97) · [操作の契約](../../API_REFERENCE.md#manifest-and-member-inspection-scoped-validation-and-projection) · [実際の呼び出し](../../../../../../sdk/python/tests/test_bytes.py#L2850)
+
+## validate_core_take_groups
+
+[EN](../../../../en/sdk/reference/python/score.md#validate_core_take_groups) · [ES](../../../../es/sdk/reference/python/score.md#validate_core_take_groups) · [ZH](../../../../zh/sdk/reference/python/score.md#validate_core_take_groups)
+
+**使う場面**　テイク切替前に、保存された候補と採用Compが整合しているか確かめたい。
+
+**得られるもの**　テイクの参照・区間・選択を検査し、問題がある箇所を診断から特定できる。入力の版に合う関数を選ぶ。
+
+**関連する仕様分野**　[Core](../../../../../OVERVIEW.ja.md#core)
+
+グループID、オーナー参照、ローカルコンパID、および OSTF 5.4 スコアで保存された選択を確認します。
+
+~~~python
+validate_core_take_groups(source: bytes | bytearray, max_byte_length: int, max_checks: int) -> CoreTakeGroupInspection
+~~~
+
+**呼び出し方** `validate_core_take_groups(source, max_byte_length, max_checks)`
+
+**戻り値** `CoreTakeGroupInspection`
+
+[宣言](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L1578) · [操作の契約](../../API_REFERENCE.md#manifest-and-member-inspection-scoped-validation-and-projection)
+
+## validate_core_vocal_references
+
+[EN](../../../../en/sdk/reference/python/score.md#validate_core_vocal_references) · [ES](../../../../es/sdk/reference/python/score.md#validate_core_vocal_references) · [ZH](../../../../zh/sdk/reference/python/score.md#validate_core_vocal_references)
+
+**使う場面**　歌詞・声部・ノートの対応を歌唱ソフトへ渡す前に点検したい。
+
+**得られるもの**　検査対象の歌唱参照が譜面内の対象と一致するかを確認できる。
+
+**関連する仕様分野**　[Core](../../../../../OVERVIEW.ja.md#core)
+
+コア・リリックと音声の参照を特別トラックから独立して確認する。
+
+~~~python
+validate_core_vocal_references(source: bytes | bytearray, max_byte_length: int) -> CoreVocalReferenceInspection
+~~~
+
+**呼び出し方** `validate_core_vocal_references(source, max_byte_length)`
+
+**戻り値** `CoreVocalReferenceInspection`
+
+[宣言](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L79) · [操作の契約](../../API_REFERENCE.md#manifest-and-member-inspection-scoped-validation-and-projection) · [実際の呼び出し](../../../../../../sdk/python/tests/test_bytes.py#L2827)
+
+## validate_native_ostfp_history
+
+[EN](../../../../en/sdk/reference/python/score.md#validate_native_ostfp_history) · [ES](../../../../es/sdk/reference/python/score.md#validate_native_ostfp_history) · [ZH](../../../../zh/sdk/reference/python/score.md#validate_native_ostfp_history)
+
+**使う場面**　パッケージに残された変更履歴を検査したい。
+
+**得られるもの**　履歴項目と保存された対象との対応を追い、不整合を見つけられる。
+
+**関連する仕様分野**　[OSTFP](../../../../../OVERVIEW.ja.md#project)
+
+歴史フィールドを制限されたメンバーと解決されたアクティブパスに対して確認します。
+
+~~~python
+validate_native_ostfp_history(manifest: object, members: Mapping[str, ByteSequence], active_paths: Sequence[str]) -> NativeHistoryValidation
+~~~
+
+**呼び出し方** `validate_native_ostfp_history(manifest, members, active_paths)`
+
+**戻り値** `NativeHistoryValidation`
+
+[宣言](../../../../../../sdk/python/src/ostf_sdk/_native_history.py#L42) · [操作の契約](../../API_REFERENCE.md#generation-exchange-11-project-artifacts)

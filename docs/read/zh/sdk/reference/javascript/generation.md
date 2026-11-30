@@ -1,0 +1,960 @@
+<a id="javascript--track-generation-inputs-candidates-and-adoption"></a>
+# JavaScript · 跟踪生成输入、候选与采用
+
+[![English](../../../../../images/nav/lang-en.svg)](../../../../en/sdk/reference/javascript/generation.md) [![日本語](../../../../../images/nav/lang-ja.svg)](../../../../ja/sdk/reference/javascript/generation.md) [![Español](../../../../../images/nav/lang-es.svg)](../../../../es/sdk/reference/javascript/generation.md) [![简体中文](../../../../../images/nav/lang-zh.svg)](generation.md)
+
+本阅读版含机器翻译，规范性措辞请以原文为准 · [原文](../../../../../../sdk/reference/javascript/generation.md)
+
+
+
+跟踪生成输入、候选与采用
+
+[当前编程语言索引](README.md)
+
+## adoptDraftDspFallbackReplacement
+
+[EN](../../../../en/sdk/reference/javascript/generation.md#adoptdraftdspfallbackreplacement) · [JA](../../../../ja/sdk/reference/javascript/generation.md#adoptdraftdspfallbackreplacement) · [ES](../../../../es/sdk/reference/javascript/generation.md#adoptdraftdspfallbackreplacement)
+
+**使用场景**　采纳使用 DSP 替代渲染的生成候选。
+
+**可以获得什么**　核对备用素材及其绑定，再继续受支持的采纳操作。
+
+**所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation) · [表达和DSP](../../../../../OVERVIEW.zh.md#sound)
+
+原子采用验证的移动 DSP 落后替代,并记录其收件。
+
+~~~js
+await adoptDraftDspFallbackReplacement(storage, namespace, maxBytes, adoptionId, source, expected, candidate, limits, alternativeId)
+~~~
+
+**返回值** `Promise<Readonly<{ state: "conflict"; }> | Readonly<{ state: "unknown"; }> | Readonly<{ state: "adopted"; receipt: AdoptionReceipt; replayed: true; }> | Readonly<...>>`
+
+[声明](../../../../../../sdk/typescript/src/native-adoption.ts#L91) · [操作约定](../../API_REFERENCE.md#portable-dspフォールバック置換の候補検査)
+
+## adoptDraftGenerationCandidate
+
+[EN](../../../../en/sdk/reference/javascript/generation.md#adoptdraftgenerationcandidate) · [JA](../../../../ja/sdk/reference/javascript/generation.md#adoptdraftgenerationcandidate) · [ES](../../../../es/sdk/reference/javascript/generation.md#adoptdraftgenerationcandidate)
+
+**使用场景**　将已检查的生成候选采纳到项目中。
+
+**可以获得什么**　核对采纳条件并取得采纳后的状态。仅需检查时使用验证操作。
+
+**所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation) · [OSTFP](../../../../../OVERVIEW.zh.md#project)
+
+~~~js
+await adoptDraftGenerationCandidate(storage, namespace, maxBytes, adoptionId, base, output, limits, request, outcome, maxDocumentBytes)
+~~~
+
+**返回值** `Promise<Readonly<{ state: "conflict"; }> | Readonly<{ state: "unknown"; }> | Readonly<{ state: "adopted"; receipt: AdoptionReceipt; replayed: true; }> | Readonly<...>>`
+
+[声明](../../../../../../sdk/typescript/src/native-adoption.ts#L60) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../examples/sdk/draft-adoption.mjs#L52)
+
+## adoptDraftRenderReplacementCandidate
+
+[EN](../../../../en/sdk/reference/javascript/generation.md#adoptdraftrenderreplacementcandidate) · [JA](../../../../ja/sdk/reference/javascript/generation.md#adoptdraftrenderreplacementcandidate) · [ES](../../../../es/sdk/reference/javascript/generation.md#adoptdraftrenderreplacementcandidate)
+
+**使用场景**　将旧渲染替换为已核实的候选。
+
+**可以获得什么**　取得受支持渲染替换的采纳状态。
+
+**所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation) · [制作](../../../../../OVERVIEW.zh.md#production)
+
+明确的采用与确认单轮替代的包。
+
+~~~js
+await adoptDraftRenderReplacementCandidate(storage, namespace, maxBytes, adoptionId, base, output, limits, request, outcome, maxDocumentBytes, previousRenderId, replacementRenderId)
+~~~
+
+**返回值** `Promise<Readonly<{ state: "conflict"; }> | Readonly<{ state: "unknown"; }> | Readonly<{ state: "adopted"; receipt: AdoptionReceipt; replayed: true; }> | Readonly<...>>`
+
+[声明](../../../../../../sdk/typescript/src/native-adoption.ts#L75) · [操作约定](../../API_REFERENCE.md#draft-ostfp-to-54) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L766)
+
+## attachBaselineGenerationContext
+
+[EN](../../../../en/sdk/reference/javascript/generation.md#attachbaselinegenerationcontext) · [JA](../../../../ja/sdk/reference/javascript/generation.md#attachbaselinegenerationcontext) · [ES](../../../../es/sdk/reference/javascript/generation.md#attachbaselinegenerationcontext)
+
+**使用场景**　将已创建的 5.4 生成 Context 随项目交付。
+
+**可以获得什么**　得到包含指定 Context 的包，供其他应用重新读取。
+
+**所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation) · [OSTFP](../../../../../OVERVIEW.zh.md#project)
+
+连接一个新创作的背景和一个独立的ZIP截图到一个 5.4 父母。
+
+~~~js
+await attachBaselineGenerationContext(parentSource, parentLimits, snapshotSource, snapshotLimits, input)
+~~~
+
+**返回值** `Promise<Readonly<{ original: ByteSequence; output: ByteSequence; outputIdentity: Readonly<ArtifactIdentity>; snapshotIdentity: Readonly<ArtifactIdentity>; inspection: OstfpInspection<...>; }>>`
+
+[声明](../../../../../../sdk/typescript/src/generation_exchange.ts#L287) · [操作约定](../../API_REFERENCE.md#draft-ostfp-to-54) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L3194)
+
+## authorBaselineGenerationContext
+
+[EN](../../../../en/sdk/reference/javascript/generation.md#authorbaselinegenerationcontext) · [JA](../../../../ja/sdk/reference/javascript/generation.md#authorbaselinegenerationcontext) · [ES](../../../../es/sdk/reference/javascript/generation.md#authorbaselinegenerationcontext)
+
+**使用场景**　向 5.4 生成服务明确本次输入的歌曲。
+
+**可以获得什么**　创建绑定到指定歌曲快照的 Context 文档。
+
+**所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation)
+
+创作新鲜的独特的生成音乐背景为一个封闭的 5.4 音乐截图。
+
+~~~js
+await authorBaselineGenerationContext(source, limits, input)
+~~~
+
+**返回值** `Promise<Readonly<{ output: ByteSequence; outputIdentity: Readonly<ArtifactIdentity>; snapshot: ByteSequence; snapshotIdentity: Readonly<ArtifactIdentity>; scoreIdentity: Readonly<...>; }>>`
+
+[声明](../../../../../../sdk/typescript/src/generation_exchange.ts#L259) · [操作约定](../../API_REFERENCE.md#draft-ostfp-to-54) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L3174)
+
+## authorDraftGenerationCandidate
+
+[EN](../../../../en/sdk/reference/javascript/generation.md#authordraftgenerationcandidate) · [JA](../../../../ja/sdk/reference/javascript/generation.md#authordraftgenerationcandidate) · [ES](../../../../es/sdk/reference/javascript/generation.md#authordraftgenerationcandidate)
+
+**使用场景**　将 AI 编曲作为候选方案交给对方比较或采纳。
+
+**可以获得什么**　创建或检查候选文档及相关资料。生成音符或音频由调用方负责。
+
+**所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation)
+
+包装一个提议的分数,并在返回候选人之前检查其笔记范围。
+
+~~~js
+await authorDraftGenerationCandidate(base, limits, request, proposedScore, input)
+~~~
+
+**返回值** `Promise<Readonly<{ candidate: ByteSequence; context: ByteSequence; outcome: ByteSequence; verification: Readonly<{ scope: "draft-package-difference"; changes: readonly Readonly<...>[]; ... 4 more ...; candidateIdentity: Readonly<...>; }>; }>>`
+
+[声明](../../../../../../sdk/typescript/src/native-generation.ts#L520) · [操作约定](../../API_REFERENCE.md#draft-ostfp-to-54) · [调用示例](../../../../../../examples/sdk/generation_from_history.mjs#L48)
+
+## authorDraftGenerationOutcome
+
+[EN](../../../../en/sdk/reference/javascript/generation.md#authordraftgenerationoutcome) · [JA](../../../../ja/sdk/reference/javascript/generation.md#authordraftgenerationoutcome) · [ES](../../../../es/sdk/reference/javascript/generation.md#authordraftgenerationoutcome)
+
+**使用场景**　记录生成请求返回了哪个候选结果。
+
+**可以获得什么**　创建 Outcome，或将其与传入的请求及候选资料核对。
+
+**所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation)
+
+将验证的请求与一个单独的输出项目和背景联系起来。
+
+~~~js
+await authorDraftGenerationOutcome(base, output, limits, request, maxDocumentBytes, id)
+~~~
+
+**返回值** `Promise<Readonly<{ profile: "OSTF-Draft-Generation-Outcome"; profileVersion: "0.1.0-draft.1"; id: string; request: Readonly<{ id: string; artifact: Readonly<ArtifactIdentity>; }>; baseContext: Readonly<...>; outputContext: Readonly<...>; }>>`
+
+[声明](../../../../../../sdk/typescript/src/native-generation.ts#L114) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../examples/sdk/draft-adoption.mjs#L42)
+
+## authorDraftGenerationRequest
+
+[EN](../../../../en/sdk/reference/javascript/generation.md#authordraftgenerationrequest) · [JA](../../../../ja/sdk/reference/javascript/generation.md#authordraftgenerationrequest) · [ES](../../../../es/sdk/reference/javascript/generation.md#authordraftgenerationrequest)
+
+**使用场景**　为一首歌创建生成请求，并在接收端核对来源。
+
+**可以获得什么**　可创建 Request，或核对请求与所提供 Context 和 ZIP 的对应关系。
+
+**所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation)
+
+将一个单一的轨道和点数点间隔连接到准确的背景比特。
+
+~~~js
+await authorDraftGenerationRequest(source, limits, context, maxDocumentBytes, input)
+~~~
+
+**返回值** `Promise<Readonly<{ profile: "OSTF-Draft-Generation-Request"; profileVersion: "0.1.0-draft.1"; id: string; baseContext: Readonly<{ id: string; artifact: Readonly<ArtifactIdentity>; }>; scope: Readonly<...>; instruction: string; }>>`
+
+[声明](../../../../../../sdk/typescript/src/native-generation.ts#L54) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../examples/sdk/draft-adoption.mjs#L40)
+
+## commitGenerationProviderCandidate
+
+[EN](../../../../en/sdk/reference/javascript/generation.md#commitgenerationprovidercandidate) · [JA](../../../../ja/sdk/reference/javascript/generation.md#commitgenerationprovidercandidate) · [ES](../../../../es/sdk/reference/javascript/generation.md#commitgenerationprovidercandidate)
+
+**使用场景**　将服务返回的生成候选记录到任务。
+
+**可以获得什么**　取得提交结果，并交付关联到请求的候选。
+
+**所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation)
+
+委托一个经过验证的候选人和其下一个正在运行的就业状态作为一个审查。
+
+~~~js
+await commitGenerationProviderCandidate(storage, storageKey, expectedRevision, serviceNamespace, requester, jobId, publication, resultProject, stateMessageId, maxBytes, maxMessageBytes, limits)
+~~~
+
+**返回值** `Promise<Readonly<{ state: "conflict"; }> | Readonly<{ state: "replayed"; revision: string; publication: ByteSequence; jobState: ByteSequence; }> | Readonly<...> | Readonly<...>>`
+
+[声明](../../../../../../sdk/typescript/src/generation_exchange.ts#L2185) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/typescript/tests/generation-exchange.test.mjs#L240)
+
+## commitGenerationProviderJobState
+
+[EN](../../../../en/sdk/reference/javascript/generation.md#commitgenerationproviderjobstate) · [JA](../../../../ja/sdk/reference/javascript/generation.md#commitgenerationproviderjobstate) · [ES](../../../../es/sdk/reference/javascript/generation.md#commitgenerationproviderjobstate)
+
+**使用场景**　在生成服务中提交进度或结束状态。
+
+**可以获得什么**　取得已提交的状态更新，以供后续查询。
+
+**所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation)
+
+提供可靠的工人更新。出版和取消旗帜使用其专门的操作。
+
+~~~js
+await commitGenerationProviderJobState(storage, storageKey, expectedRevision, serviceNamespace, requester, jobId, message, maxBytes, maxMessageBytes, limits)
+~~~
+
+**返回值** `Promise<Readonly<{ state: "conflict"; }> | Readonly<{ state: "unknown"; }> | Readonly<{ state: "replayed"; revision: string; jobState: ByteSequence; }> | Readonly<...>>`
+
+[声明](../../../../../../sdk/typescript/src/generation_exchange.ts#L2292) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/typescript/tests/generation-exchange.test.mjs#L306)
+
+## commitGenerationProviderSubmit
+
+[EN](../../../../en/sdk/reference/javascript/generation.md#commitgenerationprovidersubmit) · [JA](../../../../ja/sdk/reference/javascript/generation.md#commitgenerationprovidersubmit) · [ES](../../../../es/sdk/reference/javascript/generation.md#commitgenerationprovidersubmit)
+
+**使用场景**　记录生成服务已受理的请求。
+
+**可以获得什么**　取得已提交的受理结果，供之后查询任务。
+
+**所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation)
+
+提交批准的提交,在提交其接受或重复回复之前。
+
+~~~js
+await commitGenerationProviderSubmit(storage, storageKey, expectedRevision, serviceNamespace, requester, submit, requestPath, proposedJobId, responseMessageId, maxBytes, maxMessageBytes, limits)
+~~~
+
+**返回值** `Promise<Readonly<{ state: "conflict"; }> | Readonly<{ state: "unknown"; }> | Readonly<{ state: "rejected"; response: ByteSequence; }> | Readonly<{ ...; }>>`
+
+[声明](../../../../../../sdk/typescript/src/generation_exchange.ts#L2133) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/typescript/tests/generation-exchange.test.mjs#L201)
+
+## compareCandidateFrameDurationLimit
+
+[EN](../../../../en/sdk/reference/javascript/generation.md#comparecandidateframedurationlimit) · [JA](../../../../ja/sdk/reference/javascript/generation.md#comparecandidateframedurationlimit) · [ES](../../../../es/sdk/reference/javascript/generation.md#comparecandidateframedurationlimit)
+
+**使用场景**　检查一段演奏是否符合生成请求的时长限制。
+
+**可以获得什么**　可按受支持的时间轴，用帧、原谱区间或演奏 Visit 的长度核对限制。
+
+**所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation)
+
+将连接的 PCM 源的框架时钟中的范围与字面报价限制进行比较。
+
+~~~js
+await compareCandidateFrameDurationLimit(archive, limits, offer, maxDocumentBytes, selection)
+~~~
+
+**返回值** `Promise<"within-limit" | "incompatible">`
+
+[声明](../../../../../../sdk/typescript/src/generation_exchange.ts#L1417) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L99)
+
+## compareCandidateSourceDurationLimit
+
+[EN](../../../../en/sdk/reference/javascript/generation.md#comparecandidatesourcedurationlimit) · [JA](../../../../ja/sdk/reference/javascript/generation.md#comparecandidatesourcedurationlimit) · [ES](../../../../es/sdk/reference/javascript/generation.md#comparecandidatesourcedurationlimit)
+
+**使用场景**　检查一段演奏是否符合生成请求的时长限制。
+
+**可以获得什么**　可按受支持的时间轴，用帧、原谱区间或演奏 Visit 的长度核对限制。
+
+**所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation)
+
+比较一个候选人得分的源点范围与字面十数报价限制。
+
+~~~js
+compareCandidateSourceDurationLimit(score, offer, maxDocumentBytes, selection)
+~~~
+
+**返回值** `"within-limit" | "incompatible"`
+
+[声明](../../../../../../sdk/typescript/src/generation_exchange.ts#L1392) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L69)
+
+## compareDraftVisitDurationLimit
+
+[EN](../../../../en/sdk/reference/javascript/generation.md#comparedraftvisitdurationlimit) · [JA](../../../../ja/sdk/reference/javascript/generation.md#comparedraftvisitdurationlimit) · [ES](../../../../es/sdk/reference/javascript/generation.md#comparedraftvisitdurationlimit)
+
+**使用场景**　检查一段演奏是否符合生成请求的时长限制。
+
+**可以获得什么**　可按受支持的时间轴，用帧、原谱区间或演奏 Visit 的长度核对限制。
+
+**所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation)
+
+比较一个草案的最终访问范围与一个报价的字面十数期限。
+
+~~~js
+compareDraftVisitDurationLimit(score, offer, maxDocumentBytes, selection)
+~~~
+
+**返回值** `"within-limit" | "incompatible"`
+
+[声明](../../../../../../sdk/typescript/src/generation_exchange.ts#L1433) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L71)
+
+## correlateGenerationCandidate
+
+[EN](../../../../en/sdk/reference/javascript/generation.md#correlategenerationcandidate) · [JA](../../../../ja/sdk/reference/javascript/generation.md#correlategenerationcandidate) · [ES](../../../../es/sdk/reference/javascript/generation.md#correlategenerationcandidate)
+
+**使用场景**　核对候选编曲是否来自预期的任务。
+
+**可以获得什么**　读取候选标识，检查其与原请求及任务的对应关系。
+
+**所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation)
+
+反对保留的工作,而不发明失踪的照片。
+
+~~~js
+correlateGenerationCandidate(candidate, job, prior)
+~~~
+
+**返回值** `Readonly<{ status: "awaiting-job-state"; candidate: Readonly<{ outputSelections: readonly Readonly<{ coverageStatus: "corroborated" | "unverified"; audioDependencies: readonly (Readonly<{ sourceType: string; sourceId: string; ... 7 more ...; status: string; }> | Readonly<...>)[]; ... 8 more ...; completeRequired: bo...`
+
+[声明](../../../../../../sdk/typescript/src/generation_exchange.ts#L1888) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/typescript/tests/generation-exchange.test.mjs#L42)
+
+## correlateGenerationOffer
+
+[EN](../../../../en/sdk/reference/javascript/generation.md#correlategenerationoffer) · [JA](../../../../ja/sdk/reference/javascript/generation.md#correlategenerationoffer) · [ES](../../../../es/sdk/reference/javascript/generation.md#correlategenerationoffer)
+
+**使用场景**　检查服务提供的条件是否符合请求。
+
+**可以获得什么**　根据能力匹配结果选择请求接收方。
+
+**所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation)
+
+确认精确选择的能力,并提供一个对发现证据的报价。
+
+~~~js
+correlateGenerationOffer(discovery, submit)
+~~~
+
+**返回值** `Readonly<{ status: string; findings: readonly Readonly<{ pointer: string; required: boolean; status: "incompatible" | "unconfirmed"; }>[]; resourceIds: readonly string[]; capabilityId: unknown; offerId: unknown; }>`
+
+[声明](../../../../../../sdk/typescript/src/generation_exchange.ts#L1297) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/typescript/tests/generation-exchange.test.mjs#L33)
+
+## DraftCandidateReportReissueError
+
+[EN](../../../../en/sdk/reference/javascript/generation.md#draftcandidatereportreissueerror) · [JA](../../../../ja/sdk/reference/javascript/generation.md#draftcandidatereportreissueerror) · [ES](../../../../es/sdk/reference/javascript/generation.md#draftcandidatereportreissueerror)
+
+**使用场景**　查明为何无法为替换后的候选重新签发报告。
+
+**可以获得什么**　调用方可区分阻碍重新签发的错误。
+
+**所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation)
+
+~~~js
+DraftCandidateReportReissueError
+~~~
+
+**公开成员**
+
+- `instance.documentPath`
+- `instance.fields`
+- `new DraftCandidateReportReissueError(documentPath, fields)`
+
+[声明](../../../../../../sdk/typescript/src/native-generation.ts#L507) · [操作约定](../../API_REFERENCE.md#ostfp-interchange原本の抽出)
+
+## GenerationSubmissionLedger
+
+[EN](../../../../en/sdk/reference/javascript/generation.md#generationsubmissionledger) · [JA](../../../../ja/sdk/reference/javascript/generation.md#generationsubmissionledger) · [ES](../../../../es/sdk/reference/javascript/generation.md#generationsubmissionledger)
+
+**使用场景**　处理重复发送的生成请求。
+
+**可以获得什么**　根据受理历史及判定，将本次提交与先前提交关联起来。
+
+**所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation)
+
+在一个可持续的服务名称空间中获得权威批准的提交。
+
+~~~js
+GenerationSubmissionLedger
+~~~
+
+**公开成员**
+
+- `new GenerationSubmissionLedger(serviceNamespace)`
+- `instance.register(requester, submit, newJobId)` — 注册认证客户的生成请求,并确定是否重复接收或新工作。 登记已批准的提交。申请人身份由认证主机提供。
+- `instance.expire(jobId)` — 指定生產工作作為期限結束。
+- `instance.markStateLost()` — 收到工作存储状态失去的记录。
+- `instance.activeJobIds()` — 在接收簿中列出目前有效的职位ID。
+- `instance.verifyAdvancesFrom(previous)` — 从旧的图书馆到现有的图书馆的变化是否与历史相结合。
+- `instance.verifyRetainedJob(requester, submit, jobId)` — 保留的工作是否正确地与客户提交内容相连。
+- `instance.checkpoint(maxBytes)` — 将现有记录作为检查点提取并保存为重新打开。
+- `GenerationSubmissionLedger.restore(serviceNamespace, source, maxBytes)` — 在指定名称空间中阅读保存的检查点,然后重新启动跟踪。
+
+**使用的** [restoreGenerationProviderCheckpoint](generation.md#restoregenerationprovidercheckpoint) · [saveGenerationProviderCheckpoint](generation.md#savegenerationprovidercheckpoint)
+
+[声明](../../../../../../sdk/typescript/src/generation_exchange.ts#L1085) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts)
+
+## initializeDraftAdoption
+
+[EN](../../../../en/sdk/reference/javascript/generation.md#initializedraftadoption) · [JA](../../../../ja/sdk/reference/javascript/generation.md#initializedraftadoption) · [ES](../../../../es/sdk/reference/javascript/generation.md#initializedraftadoption)
+
+**使用场景**　从初始状态开始跟踪生成候选的采纳过程。
+
+**可以获得什么**　为采纳起点创建检查点，并可在之后读取已存状态。
+
+**所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation)
+
+~~~js
+await initializeDraftAdoption(storage, namespace, project, limits, maxBytes)
+~~~
+
+**返回值** `Promise<EfficientCheckpointWrite>`
+
+[声明](../../../../../../sdk/typescript/src/native-adoption.ts#L54) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../examples/sdk/draft-adoption.mjs#L50)
+
+## inspectCandidateGenerationInput
+
+[EN](../../../../en/sdk/reference/javascript/generation.md#inspectcandidategenerationinput) · [JA](../../../../ja/sdk/reference/javascript/generation.md#inspectcandidategenerationinput) · [ES](../../../../es/sdk/reference/javascript/generation.md#inspectcandidategenerationinput)
+
+**使用场景**　确定生成任务输入前，核对文档与歌曲。
+
+**可以获得什么**　检查指定版本的生成 Context 或输入绑定，识别被引用的歌曲。
+
+**所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation)
+
+检查活跃的候选人世代背景,并点击所审查的准确包。
+
+~~~js
+await inspectCandidateGenerationInput(source, limits, contextId, expectedArchive)
+~~~
+
+**返回值** `Promise<Readonly<{ scope: "candidate-generation-input"; project: OstfpInspection<"6.0.0">; contextId: string; contextPath: string; context: ByteSequence; archiveIdentity: Readonly<...>; contextIdentity: Readonly<...>; }>>`
+
+[声明](../../../../../../sdk/typescript/src/native-generation.ts#L27) · [操作约定](../../API_REFERENCE.md#inspect-an-active-generation-input)
+
+## inspectDraftCandidateRenderDependencies
+
+[EN](../../../../en/sdk/reference/javascript/generation.md#inspectdraftcandidaterenderdependencies) · [JA](../../../../ja/sdk/reference/javascript/generation.md#inspectdraftcandidaterenderdependencies) · [ES](../../../../es/sdk/reference/javascript/generation.md#inspectdraftcandidaterenderdependencies)
+
+**使用场景**　采纳生成的渲染前检查其依赖哪些素材和文档。
+
+**可以获得什么**　列出候选所引用的依赖，据此确定验证输入。
+
+**所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation) · [制作](../../../../../OVERVIEW.zh.md#production)
+
+检查员拯救了Render依赖于一个提议的分数,而没有包装一个候选人。
+
+~~~js
+await inspectDraftCandidateRenderDependencies(source, limits, proposedScore)
+~~~
+
+**返回值** `Promise<Readonly<{ scope: "draft-candidate-render-dependencies"; original: ByteSequence; originalIdentity: Readonly<ArtifactIdentity>; originalScoreIdentity: Readonly<...>; candidateScoreIdentity: Readonly<...>; dependencies: readonly CandidateRenderDependency[]; }>>`
+
+[声明](../../../../../../sdk/typescript/src/native-generation.ts#L358) · [操作约定](../../API_REFERENCE.md#draft-ostfp-to-54) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L2846)
+
+## inspectEditionGenerationContext
+
+[EN](../../../../en/sdk/reference/javascript/generation.md#inspecteditiongenerationcontext) · [JA](../../../../ja/sdk/reference/javascript/generation.md#inspecteditiongenerationcontext) · [ES](../../../../es/sdk/reference/javascript/generation.md#inspecteditiongenerationcontext)
+
+**使用场景**　确定生成任务输入前，核对文档与歌曲。
+
+**可以获得什么**　检查指定版本的生成 Context 或输入绑定，识别被引用的歌曲。
+
+**所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation)
+
+查看完整版《世代》文档所宣布的无历史音乐截图。
+
+~~~js
+await inspectEditionGenerationContext(project, snapshotLimits)
+~~~
+
+**返回值** `Promise<Readonly<{ scope: "edition-active-generation-context"; status: "absent"; diagnostics: readonly never[]; }> | Readonly<{ scope: "edition-active-generation-context"; status: "match"; documentPath: string; contextId: string; snapshotIdentity: Readonly<...>; diagnostics: readonly never[]; }> | Readonly<...>>`
+
+[声明](../../../../../../sdk/typescript/src/generation_exchange.ts#L343) · [操作约定](../../API_REFERENCE.md#inspect-the-active-generation-snapshot)
+
+## inspectGenerationCancellationReply
+
+[EN](../../../../en/sdk/reference/javascript/generation.md#inspectgenerationcancellationreply) · [JA](../../../../ja/sdk/reference/javascript/generation.md#inspectgenerationcancellationreply) · [ES](../../../../es/sdk/reference/javascript/generation.md#inspectgenerationcancellationreply)
+
+**使用场景**　响应生成任务的状态查询或取消请求。
+
+**可以获得什么**　服务生成回复，调用方可查看任务状态或取消处理结果。
+
+**所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation)
+
+与取消认证相连,而无需预测终端结果。
+
+~~~js
+inspectGenerationCancellationReply(cancelRequest, reply, maxMessageBytes, submit, previous)
+~~~
+
+**返回值** `Readonly<{ status: "stale"; current: Readonly<{ original: ByteSequence; jobId: string; requestId: string; requestSha256: string; sequence: number; state: string; cancellationRequested: boolean; candidateIds: readonly string[]; progress: Readonly<...> | null; }>; received: Readonly<...>; originalRequest: ByteSequence...`
+
+[声明](../../../../../../sdk/typescript/src/generation_exchange.ts#L1736) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/typescript/tests/generation-exchange.test.mjs#L106)
+
+## inspectGenerationCandidateBinding
+
+[EN](../../../../en/sdk/reference/javascript/generation.md#inspectgenerationcandidatebinding) · [JA](../../../../ja/sdk/reference/javascript/generation.md#inspectgenerationcandidatebinding) · [ES](../../../../es/sdk/reference/javascript/generation.md#inspectgenerationcandidatebinding)
+
+**使用场景**　核对候选编曲是否来自预期的任务。
+
+**可以获得什么**　读取候选标识，检查其与原请求及任务的对应关系。
+
+**所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation)
+
+与候选人通知相关联,并解决其存储的背景资源。
+
+~~~js
+await inspectGenerationCandidateBinding(message, maxMessageBytes, submit, expectedJobId, projectSource, limits)
+~~~
+
+**返回值** `Promise<Readonly<{ outputSelections: readonly Readonly<{ coverageStatus: "corroborated" | "unverified"; audioDependencies: readonly (Readonly<{ sourceType: string; sourceId: string; sourceOwnerId: string | undefined; field: string; ... 5 more ...; status: string; }> | Readonly<...>)[]; ... 8 more ...; completeRequir...`
+
+[声明](../../../../../../sdk/typescript/src/generation_exchange.ts#L1835) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/typescript/tests/generation-exchange.test.mjs#L37)
+
+## inspectGenerationCapabilities
+
+[EN](../../../../en/sdk/reference/javascript/generation.md#inspectgenerationcapabilities) · [JA](../../../../ja/sdk/reference/javascript/generation.md#inspectgenerationcapabilities) · [ES](../../../../es/sdk/reference/javascript/generation.md#inspectgenerationcapabilities)
+
+**使用场景**　选择可接收生成请求的服务。
+
+**可以获得什么**　读取服务商声明的功能和支持条件。
+
+**所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation)
+
+阅读一个明确的发现交换,并保持其准确的请求和答案。
+
+~~~js
+inspectGenerationCapabilities(request, reply, maxMessageBytes)
+~~~
+
+**返回值** `Readonly<{ originalRequest: ByteSequence; originalReply: ByteSequence; coverage: "complete" | "filtered"; capabilityIds: readonly string[]; }>`
+
+[声明](../../../../../../sdk/typescript/src/generation_exchange.ts#L1266) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/typescript/tests/generation-exchange.test.mjs#L32)
+
+## inspectGenerationClientJob
+
+[EN](../../../../en/sdk/reference/javascript/generation.md#inspectgenerationclientjob) · [JA](../../../../ja/sdk/reference/javascript/generation.md#inspectgenerationclientjob) · [ES](../../../../es/sdk/reference/javascript/generation.md#inspectgenerationclientjob)
+
+**使用场景**　从客户端或生成服务跟踪任务。
+
+**可以获得什么**　处理状态和回复时保持请求与任务的对应关系。
+
+**所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation)
+
+合并本地提供的工作证据,并在国家过渡路线之外保留诊断通知。
+
+~~~js
+inspectGenerationClientJob(submit, snapshots, publications, diagnosticMessages, maxDiagnosticBytes)
+~~~
+
+**返回值** `Readonly<{ history: Readonly<{ current: Readonly<{ original: ByteSequence; jobId: string; requestId: string; requestSha256: string; sequence: number; state: string; cancellationRequested: boolean; candidateIds: readonly string[]; progress: Readonly<...> | null; }>; snapshots: readonly Readonly<...>[]; candidates: re...`
+
+[声明](../../../../../../sdk/typescript/src/generation_exchange.ts#L2006) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/typescript/tests/generation-exchange.test.mjs#L45)
+
+## inspectGenerationDiagnostic
+
+[EN](../../../../en/sdk/reference/javascript/generation.md#inspectgenerationdiagnostic) · [JA](../../../../ja/sdk/reference/javascript/generation.md#inspectgenerationdiagnostic) · [ES](../../../../es/sdk/reference/javascript/generation.md#inspectgenerationdiagnostic)
+
+**使用场景**　向用户显示生成失败或候选问题。
+
+**可以获得什么**　读取通知或候选关联的诊断，与相应任务或候选一起展示。
+
+**所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation)
+
+阅读一个线路诊断,并将发送者实际提供的每个身份连接。
+
+~~~js
+inspectGenerationDiagnostic(message, maxMessageBytes, submit, expectedJobId, expectedReplyTo)
+~~~
+
+**返回值** `Readonly<{ original: ByteSequence; messageId: string; inReplyTo: string | undefined; jobId: string | undefined; requestSha256: string | undefined; diagnostics: readonly Readonly<{ code: string; severity: "info" | ... 1 more ... | "error"; message: string | undefined; requirementIds: readonly string[]; resourceIds: r...`
+
+[声明](../../../../../../sdk/typescript/src/generation_exchange.ts#L1970) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts)
+
+## inspectGenerationJobHistory
+
+[EN](../../../../en/sdk/reference/javascript/generation.md#inspectgenerationjobhistory) · [JA](../../../../ja/sdk/reference/javascript/generation.md#inspectgenerationjobhistory) · [ES](../../../../es/sdk/reference/javascript/generation.md#inspectgenerationjobhistory)
+
+**使用场景**　追踪生成任务的状态变更。
+
+**可以获得什么**　按记录查看状态转换、中途更新和最终结果。
+
+**所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation)
+
+验证可用的历史,而不合成缺失的序列。
+
+~~~js
+inspectGenerationJobHistory(submit, snapshots, publications)
+~~~
+
+**返回值** `Readonly<{ current: Readonly<{ original: ByteSequence; jobId: string; requestId: string; requestSha256: string; sequence: number; state: string; cancellationRequested: boolean; candidateIds: readonly string[]; progress: Readonly<...> | null; }>; snapshots: readonly Readonly<...>[]; candidates: readonly (Readonly<......`
+
+[声明](../../../../../../sdk/typescript/src/generation_exchange.ts#L1919) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/typescript/tests/generation-exchange.test.mjs#L117)
+
+## inspectGenerationJobState
+
+[EN](../../../../en/sdk/reference/javascript/generation.md#inspectgenerationjobstate) · [JA](../../../../ja/sdk/reference/javascript/generation.md#inspectgenerationjobstate) · [ES](../../../../es/sdk/reference/javascript/generation.md#inspectgenerationjobstate)
+
+**使用场景**　在耗时的生成任务中显示进度。
+
+**可以获得什么**　读取任务状态、进度与更新信息以供显示。
+
+**所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation)
+
+保持最高的职位状态,并区分钢材交付与重演。
+
+~~~js
+inspectGenerationJobState(message, maxMessageBytes, submit, previous)
+~~~
+
+**返回值** `Readonly<{ status: "stale"; current: Readonly<{ original: ByteSequence; jobId: string; requestId: string; requestSha256: string; sequence: number; state: string; cancellationRequested: boolean; candidateIds: readonly string[]; progress: Readonly<...> | null; }>; received: Readonly<...>; }> | Readonly<...> | Readonly...`
+
+[声明](../../../../../../sdk/typescript/src/generation_exchange.ts#L1688) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/typescript/tests/generation-exchange.test.mjs#L43)
+
+## inspectGenerationProjectArtifact
+
+[EN](../../../../en/sdk/reference/javascript/generation.md#inspectgenerationprojectartifact) · [JA](../../../../ja/sdk/reference/javascript/generation.md#inspectgenerationprojectartifact) · [ES](../../../../es/sdk/reference/javascript/generation.md#inspectgenerationprojectartifact)
+
+**使用场景**　检查生成交换引用的项目资料。
+
+**可以获得什么**　检查传入资料，以便与候选或请求中的引用比对。
+
+**所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation)
+
+从提交或候选人出版物检查项目Artifact描述器。
+
+~~~js
+await inspectGenerationProjectArtifact(descriptor, source, limits)
+~~~
+
+**返回值** `Promise<GenerationProjectArtifactInspection>`
+
+[声明](../../../../../../sdk/typescript/src/generation_exchange.ts#L29) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts)
+
+## inspectGenerationStatusReply
+
+[EN](../../../../en/sdk/reference/javascript/generation.md#inspectgenerationstatusreply) · [JA](../../../../ja/sdk/reference/javascript/generation.md#inspectgenerationstatusreply) · [ES](../../../../es/sdk/reference/javascript/generation.md#inspectgenerationstatusreply)
+
+**使用场景**　响应生成任务的状态查询或取消请求。
+
+**可以获得什么**　服务生成回复，调用方可查看任务状态或取消处理结果。
+
+**所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation)
+
+将查询答案与其实际请求和保留的完整截图相关联。
+
+~~~js
+inspectGenerationStatusReply(statusRequest, reply, maxMessageBytes, submit, previous)
+~~~
+
+**返回值** `Readonly<{ status: "stale"; current: Readonly<{ original: ByteSequence; jobId: string; requestId: string; requestSha256: string; sequence: number; state: string; cancellationRequested: boolean; candidateIds: readonly string[]; progress: Readonly<...> | null; }>; received: Readonly<...>; originalRequest: ByteSequence...`
+
+[声明](../../../../../../sdk/typescript/src/generation_exchange.ts#L1768) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/typescript/tests/generation-exchange.test.mjs#L97)
+
+## inspectGenerationSubmission
+
+[EN](../../../../en/sdk/reference/javascript/generation.md#inspectgenerationsubmission) · [JA](../../../../ja/sdk/reference/javascript/generation.md#inspectgenerationsubmission) · [ES](../../../../es/sdk/reference/javascript/generation.md#inspectgenerationsubmission)
+
+**使用场景**　检查已提交的生成请求引用了哪些内容。
+
+**可以获得什么**　追踪提交内容及请求标识，发现与其他请求混淆的情况。
+
+**所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation)
+
+与准确的提交相连,重新播放或拒绝提交。
+
+~~~js
+inspectGenerationSubmission(message, maxMessageBytes, submit)
+~~~
+
+**返回值** `Readonly<{ original: ByteSequence; disposition: "rejected"; job: null; }> | Readonly<{ original: ByteSequence; disposition: "replayed" | "accepted"; job: Readonly<...>; }>`
+
+[声明](../../../../../../sdk/typescript/src/generation_exchange.ts#L1654) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/typescript/tests/generation-exchange.test.mjs#L23)
+
+## inspectGenerationSubmitBinding
+
+[EN](../../../../en/sdk/reference/javascript/generation.md#inspectgenerationsubmitbinding) · [JA](../../../../ja/sdk/reference/javascript/generation.md#inspectgenerationsubmitbinding) · [ES](../../../../es/sdk/reference/javascript/generation.md#inspectgenerationsubmitbinding)
+
+**使用场景**　检查已提交的生成请求引用了哪些内容。
+
+**可以获得什么**　追踪提交内容及请求标识，发现与其他请求混淆的情况。
+
+**所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation)
+
+查看冷冻提交比特和独立获得的请求项目。
+
+~~~js
+await inspectGenerationSubmitBinding(message, maxMessageBytes, maxRequestBytes, projectSource, limits, requestPath)
+~~~
+
+**返回值** `Promise<Readonly<{ original: ByteSequence; requestBytes: ByteSequence; requestIdentity: Readonly<ArtifactIdentity>; project: GenerationProjectArtifactInspection; baseContext: OstfpInspection<...>; activeContextStatus: "unsupported" | ... 1 more ... | "mismatch"; scopeAnchors: readonly Readonly<...>[]; resourceBindin...`
+
+[声明](../../../../../../sdk/typescript/src/generation_exchange.ts#L65) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/typescript/tests/generation-exchange.test.mjs#L17)
+
+## projectOstfpMusicalSnapshot
+
+[EN](../../../../en/sdk/reference/javascript/generation.md#projectostfpmusicalsnapshot) · [JA](../../../../ja/sdk/reference/javascript/generation.md#projectostfpmusicalsnapshot) · [ES](../../../../es/sdk/reference/javascript/generation.md#projectostfpmusicalsnapshot)
+
+**使用场景**　把当前制作状态中的音乐数据交给 AI。
+
+**可以获得什么**　取得基于乐谱、有效演奏表情和 DSP 等的快照。若传输整个项目，请使用完整项目清单。
+
+**所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation) · [OSTFP](../../../../../OVERVIEW.zh.md#project)
+
+创建一个固定 5.4 OSTFP 到一个独立的历史自由分数和其音乐依赖。
+
+~~~js
+await projectOstfpMusicalSnapshot(source, limits)
+~~~
+
+**返回值** `Promise<Readonly<{ original: ByteSequence; snapshot: OstfpInspection<"5.4.0">; omittedMemberPaths: readonly string[]; }>>`
+
+[声明](../../../../../../sdk/typescript/src/musical-snapshot.ts#L28) · [操作约定](../../API_REFERENCE.md#efficient-exchange-request-inspection) · [调用示例](../../../../../../examples/sdk/musical_snapshot.mjs#L6)
+
+## readDraftAdoption
+
+[EN](../../../../en/sdk/reference/javascript/generation.md#readdraftadoption) · [JA](../../../../ja/sdk/reference/javascript/generation.md#readdraftadoption) · [ES](../../../../es/sdk/reference/javascript/generation.md#readdraftadoption)
+
+**使用场景**　从初始状态开始跟踪生成候选的采纳过程。
+
+**可以获得什么**　为采纳起点创建检查点，并可在之后读取已存状态。
+
+**所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation)
+
+~~~js
+await readDraftAdoption(storage, namespace, maxBytes)
+~~~
+
+**返回值** `Promise<{ revision: string; project: ByteSequence; receipts: AdoptionReceipt[]; } | undefined>`
+
+[声明](../../../../../../sdk/typescript/src/native-adoption.ts#L32) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../examples/sdk/draft-adoption.mjs#L59)
+
+## respondGenerationProviderJob
+
+[EN](../../../../en/sdk/reference/javascript/generation.md#respondgenerationproviderjob) · [JA](../../../../ja/sdk/reference/javascript/generation.md#respondgenerationproviderjob) · [ES](../../../../es/sdk/reference/javascript/generation.md#respondgenerationproviderjob)
+
+**使用场景**　响应生成任务的状态查询或取消请求。
+
+**可以获得什么**　服务生成回复，调用方可查看任务状态或取消处理结果。
+
+**所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation)
+
+回复工作控制请求,使用验证主机的请求范围。
+
+~~~js
+await respondGenerationProviderJob(storage, storageKey, expectedRevision, serviceNamespace, requester, message, responseMessageId, allowCancel, maxBytes, maxMessageBytes, limits)
+~~~
+
+**返回值** `Promise<Readonly<{ state: "conflict"; }> | Readonly<{ state: "unknown"; }> | Readonly<{ state: "replied"; revision: string; response: ByteSequence; }> | Readonly<...>>`
+
+[声明](../../../../../../sdk/typescript/src/generation_exchange.ts#L2231) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/typescript/tests/generation-exchange.test.mjs#L279)
+
+## restoreGenerationProviderCheckpoint
+
+[EN](../../../../en/sdk/reference/javascript/generation.md#restoregenerationprovidercheckpoint) · [JA](../../../../ja/sdk/reference/javascript/generation.md#restoregenerationprovidercheckpoint) · [ES](../../../../es/sdk/reference/javascript/generation.md#restoregenerationprovidercheckpoint)
+
+**使用场景**　生成服务中断后恢复受理状态和任务。
+
+**可以获得什么**　保存检查点，重启时恢复服务记录。
+
+**所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation)
+
+恢复并在联合供应商检查点重新获取原始消息和档案。
+
+~~~js
+await restoreGenerationProviderCheckpoint(serviceNamespace, source, maxBytes, maxMessageBytes, limits)
+~~~
+
+**返回值** `Promise<Readonly<{ ledger: GenerationSubmissionLedger; jobs: readonly Readonly<{ requester: string; requestPath: string; submit: Readonly<{ original: ByteSequence; requestBytes: ByteSequence; ... 5 more ...; resourceBindings: readonly (Readonly<...> | ... 1 more ... | Readonly<...>)[]; }>; history: Readonly<...>; }>...`
+
+[声明](../../../../../../sdk/typescript/src/generation_exchange.ts#L2040) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/typescript/tests/generation-exchange.test.mjs#L249)
+
+## saveGenerationProviderCheckpoint
+
+[EN](../../../../en/sdk/reference/javascript/generation.md#savegenerationprovidercheckpoint) · [JA](../../../../ja/sdk/reference/javascript/generation.md#savegenerationprovidercheckpoint) · [ES](../../../../es/sdk/reference/javascript/generation.md#savegenerationprovidercheckpoint)
+
+**使用场景**　生成服务中断后恢复受理状态和任务。
+
+**可以获得什么**　保存检查点，重启时恢复服务记录。
+
+**所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation)
+
+通过修订的存储,通过一个完整的供应商检查点进行验证和原始发布。
+
+~~~js
+await saveGenerationProviderCheckpoint(storage, storageKey, expectedRevision, ledger, jobs, maxBytes, maxMessageBytes, limits)
+~~~
+
+**返回值** `Promise<Readonly<{ state: "conflict"; }> | Readonly<{ state: "saved"; revision: string; reconciled: boolean; }> | Readonly<{ state: "unknown"; }>>`
+
+[声明](../../../../../../sdk/typescript/src/generation_exchange.ts#L2082) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/typescript/tests/generation-exchange.test.mjs#L172)
+
+## validateBaselineActiveGenerationContext
+
+[EN](../../../../en/sdk/reference/javascript/generation.md#validatebaselineactivegenerationcontext) · [JA](../../../../ja/sdk/reference/javascript/generation.md#validatebaselineactivegenerationcontext) · [ES](../../../../es/sdk/reference/javascript/generation.md#validatebaselineactivegenerationcontext)
+
+**使用场景**　核对项目中保存的生成 Context 是否仍对应当前歌曲。
+
+**可以获得什么**　查看有效 Context 的核对结果及问题位置。
+
+**所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation) · [OSTFP](../../../../../OVERVIEW.zh.md#project)
+
+验证所选择的活跃背景,而不需要交换请求。
+
+~~~js
+await validateBaselineActiveGenerationContext(source, limits, snapshotLimits)
+~~~
+
+**返回值** `Promise<Readonly<{ scope: "baseline-active-generation-context"; status: "absent"; diagnostics: readonly never[]; }> | Readonly<{ scope: "baseline-active-generation-context"; status: "match"; documentPath: string; contextId: string; snapshotIdentity: Readonly<...>; diagnostics: readonly never[]; }> | Readonly<...>>`
+
+[声明](../../../../../../sdk/typescript/src/generation_exchange.ts#L335) · [操作约定](../../API_REFERENCE.md#draft-ostfp-to-54) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L2351)
+
+## validateGenerationCandidate
+
+[EN](../../../../en/sdk/reference/javascript/generation.md#validategenerationcandidate) · [JA](../../../../ja/sdk/reference/javascript/generation.md#validategenerationcandidate) · [ES](../../../../es/sdk/reference/javascript/generation.md#validategenerationcandidate)
+
+**使用场景**　将 AI 编曲作为候选方案交给对方比较或采纳。
+
+**可以获得什么**　创建或检查候选文档及相关资料。生成音符或音频由调用方负责。
+
+**所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation)
+
+报告检查的候选人的本地诊断,同时保留其原始证据。
+
+~~~js
+validateGenerationCandidate(binding)
+~~~
+
+**返回值** `readonly GenerationCandidateDiagnostic[]`
+
+[声明](../../../../../../sdk/typescript/src/generation_exchange.ts#L1795) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/typescript/tests/generation-exchange.test.mjs#L41)
+
+## verifyDraftCandidateRenderReplacement
+
+[EN](../../../../en/sdk/reference/javascript/generation.md#verifydraftcandidaterenderreplacement) · [JA](../../../../ja/sdk/reference/javascript/generation.md#verifydraftcandidaterenderreplacement) · [ES](../../../../es/sdk/reference/javascript/generation.md#verifydraftcandidaterenderreplacement)
+
+**使用场景**　采纳渲染替换提案前检查其影响。
+
+**可以获得什么**　核对受支持的依赖和包差异，已保存的音频也是检查对象。
+
+**所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation) · [制作](../../../../../OVERVIEW.zh.md#production)
+
+检查独立交付的替代租赁承包,而不接受一个笔记单独的候选人。
+
+~~~js
+await verifyDraftCandidateRenderReplacement(source, sourceLimits, candidate, candidateLimits, proposedScore, previousRenderId, replacementRenderId)
+~~~
+
+**返回值** `Promise<Readonly<{ scope: "draft-replacement-render-binding"; previousRenderId: string; replacementRenderId: string; documentPath: string; scoreIdentity: Readonly<ArtifactIdentity>; ... 5 more ...; candidateIdentity: Readonly<...>; }>>`
+
+[声明](../../../../../../sdk/typescript/src/native-generation.ts#L386) · [操作约定](../../API_REFERENCE.md#draft-ostfp-to-54) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L2871)
+
+## verifyDraftGenerationNoteScope
+
+[EN](../../../../en/sdk/reference/javascript/generation.md#verifydraftgenerationnotescope) · [JA](../../../../ja/sdk/reference/javascript/generation.md#verifydraftgenerationnotescope) · [ES](../../../../es/sdk/reference/javascript/generation.md#verifydraftgenerationnotescope)
+
+**使用场景**　采纳局部编曲前核对改动是否限于允许范围。
+
+**可以获得什么**　检查音符范围或包差异，以判断是否采纳候选。
+
+**所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation)
+
+查看分数仅注意分数差异后将结果与准确的对象联系起来。
+
+~~~js
+await verifyDraftGenerationNoteScope(base, output, limits, request, outcome, maxDocumentBytes)
+~~~
+
+**返回值** `Promise<Readonly<{ scope: "score-note-difference"; changes: readonly Readonly<{ clipId: string; noteId: string; action: "add" | "remove" | "update"; }>[]; outcome: ByteSequence; }>>`
+
+[声明](../../../../../../sdk/typescript/src/native-generation.ts#L188) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L4495)
+
+## verifyDraftGenerationOutcome
+
+[EN](../../../../en/sdk/reference/javascript/generation.md#verifydraftgenerationoutcome) · [JA](../../../../ja/sdk/reference/javascript/generation.md#verifydraftgenerationoutcome) · [ES](../../../../es/sdk/reference/javascript/generation.md#verifydraftgenerationoutcome)
+
+**使用场景**　记录生成请求返回了哪个候选结果。
+
+**可以获得什么**　创建 Outcome，或将其与传入的请求及候选资料核对。
+
+**所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation)
+
+检查获得的结果,没有申请或接受候选人。
+
+~~~js
+await verifyDraftGenerationOutcome(base, output, limits, request, outcome, maxDocumentBytes)
+~~~
+
+**返回值** `Promise<Readonly<{ original: ByteSequence; binding: Readonly<{ profile: "OSTF-Draft-Generation-Outcome"; profileVersion: "0.1.0-draft.1"; id: string; request: Readonly<{ id: string; artifact: Readonly<ArtifactIdentity>; }>; baseContext: Readonly<...>; outputContext: Readonly<...>; }>; verifiedRequest: Readonly<...>;...`
+
+[声明](../../../../../../sdk/typescript/src/native-generation.ts#L148) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L4480)
+
+## verifyDraftGenerationPackageScope
+
+[EN](../../../../en/sdk/reference/javascript/generation.md#verifydraftgenerationpackagescope) · [JA](../../../../ja/sdk/reference/javascript/generation.md#verifydraftgenerationpackagescope) · [ES](../../../../es/sdk/reference/javascript/generation.md#verifydraftgenerationpackagescope)
+
+**使用场景**　采纳局部编曲前核对改动是否限于允许范围。
+
+**可以获得什么**　检查音符范围或包差异，以判断是否采纳候选。
+
+**所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation)
+
+检查限制包装德尔塔,包括准确的依赖性消化更新。
+
+~~~js
+await verifyDraftGenerationPackageScope(base, output, limits, request, outcome, maxDocumentBytes)
+~~~
+
+**返回值** `Promise<Readonly<{ scope: "draft-package-difference"; changes: readonly Readonly<{ clipId: string; noteId: string; action: "add" | "remove" | "update"; }>[]; rebound: readonly string[]; archivedExpressionReportPaths: readonly string[]; outcome: ByteSequence; baseIdentity: Readonly<...>; candidateIdentity: Readonly<....`
+
+[声明](../../../../../../sdk/typescript/src/native-generation.ts#L236) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L4081)
+
+## verifyDraftGenerationRequest
+
+[EN](../../../../en/sdk/reference/javascript/generation.md#verifydraftgenerationrequest) · [JA](../../../../ja/sdk/reference/javascript/generation.md#verifydraftgenerationrequest) · [ES](../../../../es/sdk/reference/javascript/generation.md#verifydraftgenerationrequest)
+
+**使用场景**　为一首歌创建生成请求，并在接收端核对来源。
+
+**可以获得什么**　可创建 Request，或核对请求与所提供 Context 和 ZIP 的对应关系。
+
+**所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation)
+
+检查与供应的背景和ZIP的外部发电请求。
+
+~~~js
+await verifyDraftGenerationRequest(source, limits, context, request, maxDocumentBytes)
+~~~
+
+**返回值** `Promise<Readonly<{ original: ByteSequence; binding: Readonly<{ profile: "OSTF-Draft-Generation-Request"; profileVersion: "0.1.0-draft.1"; id: string; baseContext: Readonly<{ id: string; artifact: Readonly<ArtifactIdentity>; }>; scope: Readonly<...>; instruction: string; }>; project: OstfpInspection<...>; }>>`
+
+[声明](../../../../../../sdk/typescript/src/native-generation.ts#L90) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../examples/sdk/generation_from_history.mjs#L43)
+
+## verifyDraftRenderReplacementPackageScope
+
+[EN](../../../../en/sdk/reference/javascript/generation.md#verifydraftrenderreplacementpackagescope) · [JA](../../../../ja/sdk/reference/javascript/generation.md#verifydraftrenderreplacementpackagescope) · [ES](../../../../es/sdk/reference/javascript/generation.md#verifydraftrenderreplacementpackagescope)
+
+**使用场景**　采纳渲染替换提案前检查其影响。
+
+**可以获得什么**　核对受支持的依赖和包差异，已保存的音频也是检查对象。
+
+**所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation) · [制作](../../../../../OVERVIEW.zh.md#production)
+
+检查一个单个替代 Render 包 Delta 和准确的链接生成结果。
+
+~~~js
+await verifyDraftRenderReplacementPackageScope(base, output, limits, request, outcome, maxDocumentBytes, previousRenderId, replacementRenderId)
+~~~
+
+**返回值** `Promise<Readonly<{ binding: Readonly<{ scope: "draft-replacement-render-binding"; previousRenderId: string; replacementRenderId: string; documentPath: string; scoreIdentity: Readonly<ArtifactIdentity>; ... 5 more ...; candidateIdentity: Readonly<...>; }>; scope: "draft-render-replacement-package-difference"; changes...`
+
+[声明](../../../../../../sdk/typescript/src/native-generation.ts#L424) · [操作约定](../../API_REFERENCE.md#draft-ostfp-to-54) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L2896)
+
+## verifyGenerationRequestMember
+
+[EN](../../../../en/sdk/reference/javascript/generation.md#verifygenerationrequestmember) · [JA](../../../../ja/sdk/reference/javascript/generation.md#verifygenerationrequestmember) · [ES](../../../../es/sdk/reference/javascript/generation.md#verifygenerationrequestmember)
+
+**使用场景**　核对另行收到的生成请求与包中所存的请求是否相同。
+
+**可以获得什么**　按明确指定的成员路径比对 Request 字节。
+
+**所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation)
+
+在呼叫者选择的包成员路径上进行准确的请求比特。
+
+~~~js
+await verifyGenerationRequestMember(artifact, path, requestSha256, requestByteLength)
+~~~
+
+**返回值** `Promise<ByteSequence>`
+
+[声明](../../../../../../sdk/typescript/src/generation_exchange.ts#L53) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts)

@@ -51,6 +51,12 @@ jobs:
             "$(python -c 'import sys; print(sys.executable, end="")')" "" "$RUNNER_TEMP/ostf-draft-schemas" \
             "$RUNNER_TEMP/ostf-tools/node_modules/ajv/dist/2020.js"
 
+      - name: Verify localized documentation
+        if: runner.os == 'Linux'
+        run: |
+          python tools/render_reader_editions.py check tools/reader_catalog
+          python tools/check_reader_editions.py
+
       - name: Verify recorded distribution evidence
         id: distribution-evidence
         run: |

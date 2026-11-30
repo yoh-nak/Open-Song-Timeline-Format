@@ -1,0 +1,764 @@
+<a id="開発引き継ぎ記録"></a>
+# Development and verification log
+
+[![English](../../../images/nav/lang-en.svg)](PROGRESS-005.md) [![日本語](../../../images/nav/lang-ja.svg)](../../ja/docs/PROGRESS-005.md) [![Español](../../../images/nav/lang-es.svg)](../../es/docs/PROGRESS-005.md) [![简体中文](../../../images/nav/lang-zh.svg)](../../zh/docs/PROGRESS-005.md)
+
+Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
+
+[All entries](PROGRESS.md) · 401–500
+
+<a id="2026-11-28--音声takeのsection束縛派生出自評価を保持"></a>
+## 2026-11-28 — Sound Take Section Binding, Derivate, Output, Retention
+
+Production Session 0.7.0 Voice Take Group's Section reference and keep the candidate parentTakeId, origin, and ratings in OSTFP 1.4 Common Score Save. Use the existing Section and derivative reference test to cross the area of Section and Group, and make sure that the candidate parents are present in the same Group and that the derivative does not circulate. The source is treated as stored information, and the ratings are tested by 0 to 1. Specifications, API and use examples have been updated.
+
+TypeScript builds and 58 and Python 47 have passed. After the velocity editing, it retained Production, including Section, derivative, origin, and rating, with each byte other than the Score Hash, and refused the self-circulation and out-of-range assessment of the unresolved Section/Mother Take. The rebuilding of the distribution and the return of Studio real products were not carried out.
+
+The next project combines Visit and play methods specified by the Core 5.4.0 Performance Plan with the existing input limit in the Note Splitter. Notes Splitter with Performance Plan is not completed.
+
+<a id="2026-11-28--音声compのライブ選択と履歴をscore編集後も保持"></a>
+## 2026-11-28 — Keep AudioComp's live selection and history after scores editing.
+
+Keep Production Session 0.7.0's live policy and selection history in the OSTFP 1.4 Common Score Save. Reuse the existing selection test to test mode, current referenced candidates, weight, repeat, and history sequence. Comp IDs that have been deleted in the past are kept in history. Storage does not carry out selection and does not add history. Standard draft, API and use examples have been updated.
+
+TypeScript builds and 58 and Python 47 have passed. For example, with weight-based choices, the same pickup input returns the same selection result before velocity editing and remains byts other than the history of Production, including the deleted Comp. Repeated and rejected no live candidates. The rebuilding of the distribution and the return to the Studio real products have not been carried out.
+
+As a subsequent project, we confirmed the existing audit points to check the Voice Take Group’s Section anchor solution and candidate parent ID. Section binding and the extent to which the candidate’s derivative and evaluation information can be retained.
+
+<a id="2026-11-28--ostfpの有限visit別音声comp選択をscore編集後も保持"></a>
+## 2026-11-28 — OSTFP's limited Visit separate Audio Comp option keeps after scores editing
+
+Processing stored visitSelections in Production Session 0.7.0 with OSTFP 1.4 Score Editing, which can keep the Performance Plan. Repeat the existing limited Visit diagnosis to test the solution, duplication, and crossings between the Plan, Visit and Comp. Sound Take Group keeps the stored employment status and Visit different designations and does not play assets or choices. Specifications, API and use examples have been updated.
+
+TypeScript builds and 58 and Python 47 have passed. Three Visits that play the same Score range, clear noise, group stored assets, and clear comp designations are distinguished after speedity editing and re-download, and render asset can be resolved with the same byte. References to non-existent Visit were refused at the time of storage. The current Note Splitter Core storage range does not include the Performance Plan. The distribution and the return of Studio real products are not carried out.
+
+As a subsequent project, we verified the existing SDK code to test the sequence of live selection mode and history. Set the range that you can retain live selection and history references during Score editing.
+
+<a id="2026-11-28--ostfpのレンダー済み音声compをscore編集後も保持"></a>
+## 2026-11-28 — Keep OSTFP’s rendered audio comp even after scores editing.
+
+Production Session 0.7.0 rendered mode Comp has been added to the common Score Saving Path in OSTFP 1.4. The output reference, layout and frame range, separation from the candidate asset, local bonding, recruitment and mut state are matched by existing testing. Maintain the render and candidate asset, output settings, recruitment status, transfer records and update the Score and Production Hash reference. No sound is reproduced during storage. Standard draft, API and use examples have been updated.
+
+TypeScript builds and 58 and Python 47 have passed. The re-read after note division confirmed that the re-read test results and both the WAV bytes of the candidate and render were consistent, and that the candidate asset would refuse to be re-used when saved. The audio history, sound equality, rebuilding of the distribution, and travel in Studio real products are not verified.
+
+As a subsequent project, the Voice Take Group’s Visit selection, live selection, and selection history are preserved and defined as different from Comp. Use the existing Visit diagnosis to determine the scale that you can maintain Visit ID and individual recruitment even after Score editing.
+
+<a id="2026-11-28--レンダー済みcompの候補素材再利用を診断"></a>
+## 2026-11-28 — Rendered Comp's candidate asset recycling diagnosis
+
+Under the 5.4.0 audio Comp materialization rules, both SDK validators report rendered-output-reuses-source-asset when a rendered Comp output in Production Session 0.7.0 directly reuses a candidate asset declaration from the same group. The diagnostic points to that output reference. The specification, API and examples were updated.
+
+TypeScript builds and 58 and Python 47 have passed. In the same asset ID indicating example, a diagnosis was made and it was confirmed that this diagnosis did not occur if the candidate and output were bound by a separate local WAV. Audio reproduction, reconstruction of the distribution, and re-working in Studio real products are not carried out.
+
+The next project will set the scope to maintain the candidate asset, the selection of the Comp, the record of transfer, and the rendered asset only at the time of storage. Use existing asset bonds and structural testing. The asset separation does not prove rendering history or sound equality. Rendered Comp with Score Editing is still not supported.
+
+<a id="2026-11-28--線形クロスフェード付き音声compの検証と保存"></a>
+## 2026-11-28 — Verification and storage of linear cross-feed audio comp
+
+Production Session 0.7.0's Regions Mode Comp, the migration output was responded from the direction of the feed to the candidate around. If the candidate is agreed within the declared extension range, the frame response, gene, migratory feed and the remaining former feed will be matched. The output competing by the allocation is unresolved and it is diagnosed that if the same side of the ex-feed movements are repeated, the reproduction cannot be confirmed.
+
+As a subsequent project, there was no excess of output range and linear transition that could accurately match the full output frame-gen feed to the common score storage route of OSTFP 1.4. Linear transfer records and sound asset keep the original bit. Standard draft, API and use examples have been updated.
+
+TypeScript builds and 58 and Python 47 have passed. If you change the one-sided genes of the crossfeed only - 3 dB, the difference is ⁇  and refuses to save. In the accurate response examples, the Tick 920 playback test results and the WAV byte were matched even after note division and re-read. Next, we will look at the realised render output and future treatment separately. Rendering, rebuilding of the distribution and the return of Studio real products have not been carried out.
+
+<a id="2026-11-28--クロスフェード外の音声comp出力を個別に照合"></a>
+## 2026-11-28 — Crossfeed Output Audio Comp is individually connected.
+
+Even in the Migration Production Session 0.7.0 Regions Mode Comp, both SDKs combine asset frame, gene and feed for one source choice and non-crossing output with Migration Window. The output and window are considered half-open intervals. The standard draft, API and range of responses have been updated.
+
+TypeScript builds and 58 and Python 47 have passed. When only the output between the third zone after the migration was converted to -3 dB, we ⁇  crop-gain-differs and confirmed that they did not report in the equal genes.
+
+In the next project, we will respond to the right candidate that is next to the exhaust output to the transfer window and test the asset frame and the transfer feed. Output frame support that crosses the moving window, storage of the moving comp, reconstruction of the distribution, and travel in the Studio real products are not carried out.
+
+<a id="2026-11-28--音声compの線形遷移を含む出力範囲を検証"></a>
+## 2026-11-28 — Verify the output range including linear transmission of Audio Comp.
+
+Production Session 0.7.0 Regions Method Comp Validator, in addition to the existing cross-feed window, duplicate and feed testing, assures that the combination between output areas will cover the source choice without excess. Repeat is counted only once. Report outputs to the lack or outside the source range as transition-output-coverage. The standard draft and API range have been updated.
+
+TypeScript builds and 58 and Python 47 have passed. In the 40 Tick’s declared crossfeed examples, it was confirmed that no new diagnosis was made to the full output range and that the crossfeed hand ⁇  a 1 Tick deficiency.
+
+As a subsequent project, the existing cutting test confirmed the point where the frame response to each candidate in the transfer and comp was unresolved. Before moving to save, each output extended in the migration window will be addressed to the former candidate, combining the asset frame and gene, and the migration feed. The storage of the transferred Comp, the reconstruction of the distribution, and the return to the Studio real products this time have not been carried out.
+
+<a id="2026-11-28--ostfpの複数区間compの出力と無音を保持"></a>
+## 2026-11-28 — Maintain the output and noise of OSTFP's multi-zone comp
+
+Production Session 0.7.0 Migration-free Regions Method Comp made it possible to deal with multiple source and no-sound areas with OSTFP 1.4 common score storage. The output is matched in Tick order and requires that the source area be covered without exaggeration. The existing frame support, gene, feed, selection and mute testing continue to apply. Projects, APIs and use examples have been updated.
+
+TypeScript builds and 58 and Python 47 have passed. After the Note Division, the comp stored playback test results were consistent, confirming that from the start of the Tick 920 no-sound zone the audio area would be empty and rejected output that only covered the source zone until the middle of the way. The rebuilding of the distribution and the return on the Studio real products were not carried out this time.
+
+As a subsequent project, the existing linear migration testing confirmed that the output duplication zone and both sides of the feud were matched. If the transfer is permitted, it is necessary to incorporate the declared duplicates into the excess assessment and maintain the frame-response verification of each output. Rendered output continues to work.
+
+<a id="2026-11-28--ostfpの単一区間compの出力と選択を保持"></a>
+## 2026-11-28 — Keep output and selection of OSTFP's single range comp
+
+Production Session 0.7.0's stored audio comp was added to the OSTFP 1.4's common score storage, without a single zone, region mode and migration. Comp area and output cover the entire group, and if you choose a candidate, one independent output and 0 in no-sound area. Use the existing cutting test to require that the candidate and output frame, gene, feed match, and that the choice and mute integrate. Standard draft, API and use examples have been updated.
+
+TypeScript builds and 58 and Python 47 have passed. After the note split, the selection Comp output and the candidate's reproductive test results matched, and the different output of the gene refused to save. Audio rendering, rebuilding of the distribution, and the return on the Studio real products this time have not been carried out.
+
+We have confirmed the existing comp test. Cutting test assesses the frame response for each output. To respond to multiple zones, in addition, check each source zone is covered without exaggeration with output groups and not put output between no-sound areas before storing. Multi-zone, migratory and rendered output are outside the scope of this conservation path.
+
+<a id="2026-11-28--ostfpの未採用音声take候補をscore編集後も保持"></a>
+## 2026-11-28 — OSTFP's unrequired voice Take candidates after scores editing
+
+Production Session 0.7.0 was empty with the Comp list, and activeCompId added zero sound Take Group to the OSTFP 1.4 common Score storage path. Re-use existing selection and interval audits and check the own channel, mut, semi-open range, multiplication between candidates and groups, and candidate IDs. Candidates with Section Binding, Visit Live Selection, Selection History, derivative or rating are not included in this range. Standard draft, API and use examples have been updated.
+
+TypeScript builds and 58 and Python 47 have passed. The recording area remains candidate in the re-read after the note division, and the reproduction test results match the previous editing. The group's 1 Tick found the candidate refused the diagnosis indicating the candidate reference. The rebuilding of the distribution and the return on the Studio real products were not carried out this time.
+
+As a subsequent project, the existing SDK realised Comp output to be solved apart from the candidate area and confirmed the points to test frame cutting and output repeat. Comp maintenance during storage extends after combining effective output references, cuts and selection tests. Comp output storage and retention render applicability is not supported.
+
+<a id="2026-11-28--ostfpの単独音声領域をscore編集後も保持"></a>
+## 2026-11-28 — Keep OSTFP's single audio area after scored editing.
+
+Production Session 0.7.0 adds the single audio area of Track or Audio Track to the Common Score Editing Path in OSTFP 1.4. Check the link to local asset, semi-open Tick zone, source frame range, feed, play mode and pitch policy. Keep the audio area and asset byts and update the hash reference for Score Production. Projects, manuals, APIs and use examples have been updated.
+
+TypeScript builds and 58 and Python 47 have passed. After the note division in both SDKs, we received the same reproductive test results in Tick 799, 800, 920 and 1040. The area requiring two frame for the asset of one frame was rejected. Audio rendering, rebuilding of the distribution, and the return on the Studio real products this time have not been carried out.
+
+In the subsequent project, it was confirmed that SDK classified the audio area of the subject to control as candidate·selected-comp·inactive-comp and Comp's frame cut out and test. To move on to save with Take/Comp, determine the scope to maintain the stored selection and reference integrity of the entire candidate. The validity of the retention render is assessed separately.
+
+<a id="2026-11-28--ostfpの未使用音声素材をscore編集後も保持"></a>
+## 2026-11-28 — Keep the unused audio asset of OSTFP even after scored editing.
+
+Production Session 0.7.0 has added unused audioSource to the OSTFP 1.4 Common Score Saving Pathway without devices or audio areas. Examine the sample declaration of a fixed scheme and solve a clear local Manifest bond with an existing asset bond. Treatment of declarations and storage bits, no audio decoding. Updated design, API, manual and asset examples.
+
+TypeScript builds and 58 and Python 47 have passed. Input with a 1 frame monoral WAV verified that the Note split score matched single editing, and that the same audio byte could be solved even after re-download and refused the declaration of sample rate 0. The rebuilding of the distribution and the return on the Studio real products were not carried out this time.
+
+As a subsequent project, we verified the fixed scheme audioRegions and the SDK's inspectPlayback. Normally the area refer to the Tick coordinates and frame range of the asset throughout the Score. When expanding the storage range, make sure that you choose the same area and play time before editing, and the areas under Take/Comp control and the storage render will continue to be separated. The audio area storage is not supported.
+
+<a id="2026-11-28--ostfpのproduction添付資料をscore編集後も保持"></a>
+## 2026-11-28 — Keep OSTFP’s Production attachments after scores editing.
+
+Production Session 0.7.0 `purpose: "other"` Asset was permitted by the common Score editing path of OSTFP 1.4 that is not play-based. Confirm the declaration field of Production and in the same document in Manifest 1.4. `productionAsset` Fix the bonds with an existing asset test. A separate use and an explicitly non-binded asset are distinguished by a pre-view. Update the hash reference for Score Production and keep the asset declaration, binding and byte. Projects, APIs, manuals and asset bonds have been updated.
+
+TypeScript builds and 58 and Python 47 have passed. Notes with attachments have confirmed the refusal of the same ZIP configuration, except for not division, adding scale, re-read speed storage, and binding. The rebuilding of the distribution and the return on the Studio real products were not carried out this time.
+
+The next project is fixed Production 0.7.0. `audioSource` It was confirmed that it required sample rate, frame number, channel number and media type after de-sign. The following is limited to unused audio asset, setting the declaration and local binding check range. The application of the sound area and retention render is assessed separately.
+
+<a id="2026-11-28--ostfpのミキサーオートメーション付きscore保存"></a>
+## 2026-11-28 — OSTFP mixer with automated score
+
+Production Session 0.7.0 has made it possible to maintain channel and send automation with OSTFP 1.4 shared score writing. Both SDKs verify the reference solution, value range and order by the authorisation field of the line, object and point and the existing evaluator. The objectives of the device are out of the target. As a subsequent project, the same Production's free description and an explicit empty list of devices were also added to the subject. No new schemes or transitions.
+
+TypeScript builds and 58 and Python 47 have passed. The common sample confirmed that the value of Tick 480 before re-read was consistent, that the 6dB-send was invalid, refused to specify the non-existing sand, and that it kept out of the Production's Score Hash. The rebuilding of the distribution and the rebuilding of the Studio real products have not been carried out this time.
+
+Next is the Asset Declaration of Production. The fixed scheme’s purpose distinguishes pluginState, renderedAudio, audioSource, and others. The first candidate to consider re-binding is not used to inherit the applicability of the render and the first candidate to consider re-binding is not referred to from the playback to the local other asset. It requires the Manifest bond and asset identity.
+
+<a id="2026-11-28--ostfpのscore編集でbusとセンドを保持"></a>
+## 2026-11-28 — Keep Bus and Sand in OSTFP's Score Editing
+
+Production Session 0.7.0 is in line with the existing scheme and the output and send rules for fixed 5.4.0 materials. Expand the common score editing pathway of OSTFP 1.4 and combines the Track Bus Masters with no device, track reference, send shape, output and send reference solution and non-circularity. Use common rebound for note division, adding scale, and speed storage. Production retains other byts than the Score Hash, while Manifest updates the Score and Production hash. Reference defects and cycles are ⁇  as production-routing-invalid in the pre-reference.
+
+TypeScript builds and 58 and Python 47 have passed. In the example of having a pre-feader sent from Track to Bus, they checked recharge and byte retention and rejected the bus's self-circulation and output points that do not exist. The distribution and real-life product shipping this time is not performed.
+
+The following project tested the automation of Production 0.7.0 and both SDK ratings. Channel/Send may be targeted to the IDs that are ⁇ ined, but DeviceControl and AudioRegion are outside this storage range. If the same Send ID is on multiple channels, the target will be scattered by the evaluator. When expanding the storage range, check the shape of the rail with the united owners and compare the ratings with the re-read candidates while ⁇ ining the Score Tick. Automated storage is not supported.
+
+<a id="2026-11-28--note-splitterの確率とベロシティ偏差"></a>
+## 2026-11-28 — Note Splitter Probability and velocity Disadvantages
+
+Core 5.4.0's Note dividing is the SDK's both overtaking the obvious probability 0 and 1 and relative velocity deviation. The abandonment is ⁇ ined. The proposal that the middle probability, no distortion of the original velocity, or any pronunciation will make the end point out of the range is rejected. OSTFP 1.4 also uses the same score writing. Updated the draft, API, manual, and return examples.
+
+As a subsequent project, we tested the fixed 5.4.0 Portable DSP § 13 and fixed case 05 . Since the source range of the retention render is the same but does not limit to represent the pronunciation after editing, the existing Companion rejection was clarified and back-to-back rejection of fixed case 03-05, in both SDKs. The following is to identify the storage range that does not depend on render, etc. from the reference Production.
+
+TypeScript builds and 58 and Python 47 have passed. The rebuilding of the distribution and the rebuilding of the Studio real products have not been carried out this time.
+
+<a id="2026-11-28--production-session付きostfpのnote-splitter保存"></a>
+## 2026-11-28 — Save the OSTFP Note Splitter with Production Session
+
+Core 5.4.0's Direct Note Division is also applied to OSTFP 1.4 with Production Session 0.7.0 only with Track Master Routing. Sharing existing Companion testing and re-binding on both SDKs, updating the Score Reference in Production and Score Production SHA-256 in Manifest. Dividing is the outstanding release velocity of the previous Note and keeps it missed. Projects, API materials, developer manuals and response range have been updated.
+
+There were 13 TypeScript builds and 11 Python builds passed. Re-read, asset byte maintenance, the same content other than the hash in Production, Studio host extension refusal to Production, release velocity 0 succession confirmed. This project does not carry out distribution verification and the return of Studio real products. The following is to define the possibility and velocity deviation in Note, and to deal with reference Production in a separate process.
+
+<a id="2026-11-28--ostfp-14のnote-splitter保存"></a>
+## 2026-11-28 — Save the OSTFP 1.4 Note Splitter
+
+Both SDKs have added a public API that applies single-core Note Division with OSTFP 1.4 without Companion. Close the original ZIP ID and update the Manifest’s Score Hash to maintain the local asset. There were 13 TypeScript builds and 11 Python builds passed. It confirmed that the after-division score matched the single Core storage results and refused to enter with the old ZIP ID and the Company document.
+
+In the offline distribution test, we isolated the npm distribution and Python wheel. Both SDKs re-download the split OSTFP and the full score byte matched. Next, we will consider the re-binding and heredity rules of the Note properties if routing dedicated Production. The actual product travel with the studio tools is not verified.
+
+<a id="2026-11-28--単体coreのnote-splitter保存候補"></a>
+## 2026-11-28 — One-core Note Splitter Save Candidate
+
+TypeScript and Python have added an API that generates single Core 5.4.0 storage candidates. Combined with the length of the original SHA-256 score and request the range of Notes to select the specified clip from the score. Set the old ID for the first pronunciation, the new ID tested for the additional pronunciation. Objects are non-dependent basic direct notes and will be treated as non-responsible if they accompany the disagreements of the objects Notes or Score's lyrics, harmony, Take Group, extension, etc.
+
+There were 13 TypeScript builds and 11 Python builds passed. Maintain the pitch of the previous Note, make sure that the byts outside the replacement point of the Select Note are consistent and reject the Note with velocity deviation. Next, connect this limited range to OSTFP 1.4 without Companion and check the journey between asset retention and distribution SDKs. Real product travel with Studio is not verified.
+
+<a id="2026-11-28--note-splitterの改訂照合とid割り当て"></a>
+## 2026-11-28 — Remove the Note Splitter ID.
+
+The TypeScript and Python SDK, in line with the modification of the proposal at the time of selection, added a confirmed candidate creation API that leaves the original Note ID to the first pronunciation. Additional pronunciation is assigned to the new ID booked by the host in the proposal order. Refuse conflict with existing and booked IDs or incompatibility of ID numbers. The list of empty pronunciation is excluded from the confirmed candidate. Updated specifications and API references.
+
+There have been 12 TypeScript builds and 10 Python builds passed. The maintenance of the former ID, the old modification, the collision with the existing and selected ID, the lack of ID was confirmed. Next, set the safely saved range of single clips and implement a saved pathway that can keep properties and references. Score's writing and the journey with real products are outside this scope of verification.
+
+<a id="2026-11-28--note-splitterの発音提案契約"></a>
+## 2026-11-28 — Note Splitter's Proposal Agreement
+
+The Studio. `NoteSplitPlan.h` and `SectionToolEdits.cpp` Reference and the combination between the produced pronunciation and the former Note area held by the host was described in the OSTF Tools draft. It added a public API to TypeScript and Python to test up to 65.536 bytes of JSON proposals. The order, repeat, the range of the previous Note, velocity, and select ID are checked and the empty pronunciation list is unchanged.
+
+There have been 12 TypeScript builds and 10 Python builds passed. In common examples accepted the gap between pronunciation and end consistency, refusing out-of-selection ID, duplicate zone, exceeding between the original zone, and out-of-range speed. The following is to fill up the modification link before storage, the new Note ID and the rules of maintenance of the existing reference. Production of pronunciation, score writing and travel of Studio products are outside this scope of verification.
+
+<a id="2026-11-28--非採用compの出力noteをostfpへ保存"></a>
+## 2026-11-28 — Save the Output Notes of Non-Recruitment Comp to OSTFP
+
+In both SDKs, the explicit Comp output Note editing is linked to the OSTFP 1.4 Company Review. Close the original ZIP ID and update the reference to the routing dedicated Production that complies with the Final Score from Manifest. Published in the OSTF Tools and API Reference.
+
+TypeScript builds and all 56 and Python all 45 have passed. Unemployed comp edited synthetic OSTFP reopened, single-save expectations were confirmed by full byte consistency with Score, production's specified hash update, old ZIP ID refusal. In the first test of TypeScript, the name replications of the test variables were corrected and all of them were run again. The next work is in the studio. `NoteSplitPlan.h` and `SectionToolEdits.cpp` I checked the Note Splitter limit. Next, the contract will continue to deliver the pronunciation after selection snapshots and division. The actual product editing is not verified.
+
+<a id="2026-11-28--非採用compの出力noteをcoreへ保存"></a>
+## 2026-11-28 — Save the output note of the non-employed Comp to Core
+
+Both SDKs have added a single Core 5.4.0 public API that applies velocity changes only to the Comp Output Notes specified by the host. Close the identificator of the previous Score and check the values before choice and change in the existing single-save track. The SDK API reference and the OSTF Tools draft have added contracts to save without changing the employment status.
+
+There were 11 TypeScript builds and 9 Python builds passed. In the synthetic case, the output notes of the non-adopted Comp were from 60 to 74, and the files byte other than the modified value was consistent. I refused to verify the value after re-download and if I passed the Recruitment Comp Note as an unrecruitment Comp edit subject. The following is to connect to the OSTFP 1.4 Company Review with Save. The re-editing process with the actual product is not verified.
+
+<a id="2026-11-28--明示指定したcompの出力note所有者"></a>
+## 2026-11-28 — Clearly specified Comp Output Notes Owner
+
+The Studio. `SectionToolEdits.cpp` Then you create a candidate from the project of the non-employed Comp and give the Comp ID during the editing. Both SDKs are specified for comp. `outputClipIds` In this section, you have solved the option Note and added an API that returns Track, Clip, Note ID and the original velocity. No source notes are returned, and the non-employed comp is also read with a clear ID. The draft and API reference have been updated.
+
+There were 11 TypeScript builds and 9 Python builds passed. In a synthetic case, we refused the error of SourceNote. The Core 5.2.0 exam for the study is `compA` The `n4` The `outA`not recruitment. `compB` The `n6` The `outB` Both SDKs were combined and the original value was 95. The following is in the saved version, which edits the non-employed Comp and verifies that the status of employment and source Note are retained. The re-editing process with the actual product is not verified.
+
+<a id="2026-11-28--compのソースnoteと出力noteの明示リンク"></a>
+## 2026-11-28 — Comp's Source Note and Output Note
+
+Both SDKs have been announced as Core 5.2.0/5.4.0 option Comp. `noteLinks` Added a public API to get it. With the existing top-limit Take Group testing, connect both ends of the link and keep the link declaration order. SDK does not automatically select the place to write using a link. Updated the OSTF Tools draft and API reference.
+
+There have been 11 TypeScript builds and 9 Python objects passed. The Studio. `03-midi-take-comp.ostf` The `compA` and `n1 → n4` and `n3 → n5`、`compB` The list was returned by both SDKs. Rejected the link to the output Note that does not exist in the synthetic case. Next is the studio. `SectionToolEdits.cpp` The pathway to project a non-employed Comp and create an editing candidate, and match the actual entry point. The real product is not verified.
+
+<a id="2026-11-28--studioのcore-52コンピング例を限定読み取り"></a>
+## 2026-11-28 — Studio Core 5.2 Computing Examples
+
+The Core 5.2.0 Comp reference solution reused the existing Take Group test with the upper limit. The Studio. `tests/fixtures/ostf52/03-midi-take-comp.ostf` Both SDKs have made it clear. `compA` The `[0,1920)`／`[1920,3840)` and`compB` The `[0,3840)` It was resolved in consensus. The latter verified different indications of the use comp during storage. The old version is limited to this reading path and the stored version has not changed.
+
+TypeScript builds and all 56 and Python all 45 have passed. Next, Comp’s output Note and source Note respond to the Studio’s editing preparation. Current Studio Storage. `globalTools` The actual production process is not verified.
+
+<a id="2026-11-28--coreのcomp選択と参照を検査して編集範囲を取得"></a>
+## 2026-11-28 — Check Core's Comp selection and references to obtain editing range.
+
+TypeScript and Python have added an API that returns the editing ownership range from the Core 5.4.0 Score byte and the Take Group Comp ID specified by the host. If you reuse the existing Take Group testing with the upper limit and include unresolved Take/Clip references, etc., you will refuse to create an editing range. The contract was published in the OSTF Tools and SDK API reference.
+
+There have been 11 TypeScript builds and 9 Python objects passed. The correct two comp source areas and the refusal to indicate a non-existing clip were confirmed in synthesized core. The Studio. `tests/fixtures/ostf52/03-midi-take-comp.ostf` Core is 5.2.0 and is not used for this 5.4.0 route verification. The following is to match the difference with the old example, and the current Studio saved Comp or `globalTools` Check out the results.
+
+<a id="2026-11-28--core-compの採用区間を編集所有者へ変換"></a>
+## 2026-11-28 — Convert Core Comp's Recruitment Area to Editor Owner
+
+Choose Score Comp and Core. `compRegions` In addition, the host added an API to both SDKs that converted the source area of the Comp chosen to the ownership area of Track, Clip and Take. We changed the common exam example to the Comp Region format and linked it to the route to Section range, candidate extract, editing plan, and Core/OSTFP re-read. The request for a no-sound zone is rejected as the editor is unresolved.
+
+There have been 11 TypeScript builds and 9 Python objects passed. The following is from the core that the real Studio saved, select Comp and Take-Clip references. This is a synthesis of this area, and the study product. `globalTools` The current preservation cases, including the preservation, have not been tested.
+
+<a id="2026-11-28--studio旧デモのproduction拡張読み取り"></a>
+## 2026-11-28 — Studio Old Demonstration Production Extension Read
+
+OSTFP 1.1.0/Core 5.1.0/Production 0.4.0 added a dedicated reading path to both SDKs. Check ZIP, Score Production’s hash and version, Score Reference for Production and Results `legacy-production` to distinguish. The entire verification and writing of the old form was out of this scope.
+
+The Studio. `examples/demo-songs/first-light-vector.ostfp` Both SDK ⁇  the same Production SHA-256 and Studio Host extension. for example. `globalTools` No, the number 1 of synthetic OSTFP 1.4 was recorded as a different result. 11 TypeScript builds and targeted, 9 Python targeted passed, and the Hach of Production refused. In the current form. `globalTools` Check Studio’s storage examples and actual computing information including.
+
+<a id="2026-11-28--studio保存例の版確認とホスト拡張の照合ツール"></a>
+## 2026-11-28 — Studio Storage Exam Version Confirmation and Host Extension Converter Tools
+
+I have studied 159 OSTFPs that read Manifest in the Studio work folder. Examples including the Studio Host Extension in OSTFP 1.4.0 and,`globalTools` There was no unusual example. For example, `examples/demo-songs/first-light-vector.ostfp` and `org.ostf.studio` Including the version 1.0 extension, it was OSTFP 1.1.0/Core 5.1.0.
+
+`tools/check_studio_host_extension.mjs` Added and tested the same file in TypeScript and Python to make it possible to match the full byte ID of Production, the number of tools. Synthesized OSTFP 1.4.0 coincides with the number 1, and the above Studio examples are both SDK. `SDK.UNSUPPORTED_FORMAT` became . The following is to get the preservation examples of the target format from the current Studio and verify host extension and comping. The real product is not verified.
+
+<a id="2026-11-28--ai開発ツール向けのdawostf-tools共通ガイド"></a>
+## 2026-11-28 — DAW and OSTF Tools for AI Development Tools
+
+Readme and SDK readme in both GitHub languages`docs/AI_DEVELOPMENT_GUIDE.ja.md` I made it to follow. The DAW consortium, the corresponding host, and the tool plugins have divided the start procedures and listed the requests and conformity confirmations that can be submitted to Codex and Claude Code. SDKs and samples are shared in the current repository. In the formal distribution stages, add a screen that has achieved the corresponding version, installed, read Core and OSTFP, and conducted VST3 verification. This time, we checked the link to the document and did not review the SDK operations and take pictures of the screen for distribution.
+
+<a id="2026-11-28--studio-productionホスト拡張の読み取り"></a>
+## 2026-11-28 — Studio Production Host Extension
+
+The previous time. `hostData` It was the variable name in the studio implementation. The field that is stored in OSTFP is Production. `hostExtensions` The studio is `org.ostf.studio` The edition. `1.0` to `data.globalTools` to store it. Both SDKs have been charged from the name space and version, adding a reading-specific API that returns the Production document and the ZIP’s original byte.
+
+There have been 11 TypeScript builds and 9 Python objects passed. in a synthesized studio format. `globalTools` Read and confirmed the rejection of Scale storage, including the original document and ZIP's full byte, different versions not detected and addiction uncertified extension. The following follows the examples and actual computing information that Studio itself saved. Reapplication of the plugin status and real product storage travel have not been verified.
+
+<a id="2026-11-28--ルーティング専用productionを伴うscale追加保存"></a>
+## 2026-11-28 — Additional Scale with routing dedicated Production
+
+In both SDKs, the verified Companion testing and re-binding applied to Scale storage. Track Master only routing dedicated Production 0.7.0 updates the score hash and Manifest production document hash and retains other Production byts and assets. The SDK API reference and the OSTF Tools draft have been updated.
+
+TypeScript builds and all 56 and Python all 45 have passed. Combined by the bits and hashs of synthetic Production, in fixed case 03-05, the rejection was confirmed by the non-subject Company. The next project, the studio. `src/ui/OstfpPreview.cpp` and `globalTools` The name of the production space. `hostData[].data` They confirmed that they were preserved and restored. The following is to verify the retention of this data with both SDKs. The real product storage is not verified.
+
+<a id="2026-11-28--採用takeの候補からostfp再読み込みまでの共通試験"></a>
+## 2026-11-28 — Common exam from the candidate to the OSTFP re-read.
+
+`sdk/fixtures/tool-adopted-velocity-cases.json` We added exam examples that modeled the studio’s own area. Through the Section range solution, the conversion of Tick 320 to Score Tick 800 in the clip, the selection of the Take, the preview owner directly to the clip and the first response to the writing, both SDKs check Core and OSTFP one-time storage. Also check out the option Notes and the assets in the package.
+
+TypeScript builds and all 56 and Python all 45 have passed. The following is to match Studio's real computing information with the test API and to examine the conditions that can re-bind routing dedicated Production with Scale storage. This common example is synthetic data, and the travel of Studio products and third-party DAW has not been verified.
+
+<a id="2026-11-28--採用takeの提案をclip一括編集に変換"></a>
+## 2026-11-28 — Convert the Take proposal to a clip editing.
+
+Both SDKs have added an API that displays the choice candidates and suggestions with owners to the direct clip writing point designated by the host. Summarize the same post changes into one clip editing, refusing to repeat the same post Notes, not a candidate Note, the original value disconnection, the lack of post and the same address Notes. The test requires the same Note ID before writing, and the existing Core/OSTFP single-save refers to the actual property and original value.
+
+There have been 11 TypeScript builds and 9 Python objects passed. The same Note ID of different Take was divided into different Clips and refused to go to the same Address Note if one side had missed the address and both were directed to the same address. The following is to use the examples of the Take Recruitment close to Studio and make a continued matching test from the candidate solution to the storage and re-download. The return to the actual product is not verified.
+
+<a id="2026-11-28--採用takeの所有区間と編集候補noteの照合"></a>
+## 2026-11-28 — Employment Take ownership areas and editing candidate notes.
+
+In both SDKs, the recruitment area was combined with a Note list matching the Track-Clip-Take group and added an API returning the editing candidate in the initial order. Get Note ID, Pronounce StartTick, Pre-Chang and Calculate Value with an existing Range Solution API and keep the Owner and Area in the Result. Specifications and procedures included in the API reference.
+
+There have been 11 TypeScript builds and 9 Python objects passed. It was confirmed that even if the same Note ID is in a separate Take, the original value would not be confused and refused to fail or repeat the list. The following is to verify the candidate and written direct clip response and connect from Studio's Employment Take to one-time saved candidate. The actual product editing is not verified.
+
+<a id="2026-11-28--採用takeをまたぐ編集範囲の分割"></a>
+## 2026-11-28 — Take to share the editing range.
+
+The Studio. `src/ui/SectionToolEdits.cpp` provided an example of switching between adopted ranges. Both SDKs now split the requested range into half-open intervals using the Track, Clip and Take ownership supplied by the host. Missing or overlapping ownership returns a diagnostic. Examples appear in the OSTF Tools draft and API reference.
+
+There have been 11 TypeScript builds and 9 Python objects passed. Divisions not dependent on the input order, both ends cut, switching Tick's Notes entered only the following areas, confirmed the diagnosis of failure and repeat. Next, create this input from Studio's Recruitment Take information and connect the note list for each area to the Clip owner of the API. The actual computing and storage of the product is not verified.
+
+<a id="2026-11-28--chordsectionのベロシティ編集範囲"></a>
+## 2026-11-28 — The speed of Chord Section.
+
+Fixed Core 5.4.0 `$defs/chord`、`$defs/section` and the studio. `src/ui/SectionToolEdits.cpp` I saw it. Both SDKs solved the Score Tick range from the Chord Section ID and added public API that crossed any edited range. The contract was listed in the OSTF Tools draft and SDK API reference.
+
+There were 10 TypeScript builds and 8 Python objects passed. The whole section, the crossover of the chord and host range, not included ends Notes extract, no crossover, duplicated IDs. In the subsequent research, Studio confirmed that the complex targets would be returned if the recruitment zone was overturned. The next range is to address the clear Take and Clip owners. The return to the actual product is not verified.
+
+<a id="2026-11-28--複数clipのostfpベロシティ保存"></a>
+## 2026-11-28 — Save multiple clips of OSTFP velocity
+
+Both SDKs have been added to OSTFP 1.4 single-saving API. Through the existing Companion review and the former ZIP link, check all Clip changes and then reflect the final Score ID in the Manifest. Keep the local asset and re-examine the preserved candidate. The OSTF Tools draft and API references are listed.
+
+TypeScript builds and all 54 and Python all 43 have passed. Two clips reopened changes and matched the original asset with the expected score full byte. The previous ZIP disconnected with the second clip's original value disconnected. The next work is in the studio. `src/ui/SectionToolEdits.cpp` I confirmed it. Chord is the ID and start/duration in the Score, and the Section corresponds to the Tick range of the Selected Section. Since multiple adoption Take areas may cross, range solution and adoption Take choice are verified separately. The return to the actual product is not verified.
+
+<a id="2026-11-28--複数clipのベロシティ編集候補"></a>
+## 2026-11-28 — Multi-clip speed editing candidates
+
+TypeScript and Python have added an API that combines the core full byte ID at the time of choice and adds multiple Track/Clip owners' direct Notes to one candidate. Each clip passes through the clear selection and original verification. Repeats or failures of the same owner are refused without returning the candidate. Updated the OSTF Tools draft and API reference.
+
+There have been nine TypeScript builds and seven Python objects passed. Editing two clips, re-testing in modified Score, and if the original value of the second clips is different, the same clips are duplicated. In Python’s first run, undefined return-value references were detected and modified by the typ note delay assessment. Next, connect to the OSTFP storage path and connect to the Studio’s Chord-Section area. The journey of Undo and Multi-Clip storage on the actual product is not verified.
+
+<a id="2026-11-28--studio向けベロシティ編集範囲の解決"></a>
+## 2026-11-28 — Solution of the speed editing range for Studio
+
+The Studio. `src/ui/TrackTools.cpp` Combined with the start-up pronunciation Tick and Take choices, from the semi-open Score Tick area and the explicit choice that host solved, the API to return the editing candidate was added to both SDKs. The unset value is kept in null, and the default value for calculation is specified in arguments. Updated specifications and API references.
+
+There have been eight TypeScript builds and six Python objects passed. Acceptance of the initial end, the exclusion of the final, the explicit choice of the empty, the refusal of the unknown ID of the other Take, the separation of the original value null and the calculation value 96. Chord Section’s area solution itself was the responsibility of the host. The following is to verify a summary of the proposals that go to multiple clips and to verify the area response from the Studio side. The re-editing of the actual product is not verified.
+
+<a id="2026-11-28--ostfp-14のscale追加保存"></a>
+## 2026-11-28 — Additional Scale of OSTFP 1.4
+
+Both SDKs added Scale to the original ZIP ID and public API to update the Manifest’s Score SHA-256 . We used the existing repackage and re-testing routes and retained local assets. The entries with the Companion document will be refused until the updating terms of dependency are drawn up. External asset and Manifest metadata extensions also apply existing Score editing limits.
+
+TypeScript builds and all 52 and Python all 41 have passed. Re-opened score and asset full byte, the rejection of the old ZIP ID and the rejection of entries with routing dedicated Production were confirmed. The next work is in the studio. `src/ui/TrackTools.cpp` The research and the pronunciation start Tick, edited Take, project and modification processing added to the development plan. Advance the standard value 96 for Studio calculations and the common API that keeps the original value unset. The real product is not verified.
+
+<a id="2026-11-28--利用先優先のapi順序とcoreへのscale保存"></a>
+## 2026-11-28 — Use priority API order and save Scale to Core
+
+The studio committee. `d6cb481` I investigated the work tree. Scale synchronization and Note, Chord, Section, Take separate velocity editing were preceded, and the global tool status within Note Division, Global Audio Scope, and OSTFP was recorded in the M6 Development Plan as an API candidate in implementation. The implementation and implementation processes are being carried out before.
+
+Added a single Core Scale Save API to TypeScript and Python. The previous score SHA-256 and the length.`harmony.scales` Keep the work out of the insert. In Python, the internal expression of JSON numbers is normalized into whole numbers and the adding Scale byte lines are combined in both SDKs. TypeScript builds and all 52 and Python all 41 have passed. Next is the scale storage of OSTFP, the speed target range used by Studio, and the tool status in implementation. Travel with Studio products is not verified.
+
+<a id="2026-11-28--scale追加提案の改訂競合検査"></a>
+## 2026-11-28 — Scale Additional Proposal Modification and Competition Testing
+
+TypeScript and Python have added a public API to test additional candidates using the hosts keeped modifications and the current Scale layout list. Refuse conflict with existing IDs and inter-region repeat, including additions. The relationship between the existing Scale does not change. The OSTF Tools draft and SDK API reference also listed confirmation of fixed time modifications.
+
+There were seven TypeScript builds and five Python objects passed. The contacting zone was accepted and rejected the unconformity of 1 tick, ID collision, and modification. The next is to implement the storage pathway to keep the core's original byte and the repair guard during storage. Application to Scale's real files and product travel through VST3 are not verified.
+
+<a id="2026-11-28--scale-editorの和声範囲と追加提案"></a>
+## 2026-11-28 — Scale Editor’s harmony range and additional suggestions
+
+Fixed Core 5.4.0 `schema/ostf-5.4.0.schema.json` The `$defs/scale` and `spelledPitchClass` I saw it. The test agreement that hosts will deliver between the written semi-open Tick area and the harmonious context between it is listed in the OSTF Tools draft. With the open API of TypeScript and Python, you will test the formats and range of additional series with only the required items of the standard Scale. Core's hereditary scheme has not changed.
+
+There were seven TypeScript builds and five Python objects passed. Accepted the Scale matching the end of the area and rejected a sequence, repeated ID that exceeds the range of 1 tick, which does not include the interval of 0 of the main sound. Next, the competition with current modifications and existing scales and references will be matched on the host side and implement a pathway to determine the additions. Replacement and deletion, individual targets, Scale proposals through VST3, the actual product editing processes are not implemented or not verified.
+
+<a id="2026-11-28--ベロシティ提案を取得するvst3試作abi"></a>
+## 2026-11-28 — Get the VST3 test ABI for the speed proposal
+
+The OSTF Tools draft added IID for the proposal, optional snapshots JSON, and host-owned output buffer rules. The C++ SDK `readVelocityProposal` And anonymously implemented Windows VST3. The minimum host gets two suggestions in the choice you expect, and another option. `kResultFalse` I confirmed it.
+
+We rebuilt anonymous modules and hosts with LLVM-MinGW. The offline distribution test was at end code 0 and both SDK were able to check the proposals obtained from the native VST3 and re-load the stored OSTF and OSTFP to each other to match the full bit of Score. Real product connectivity with Velocity Shaper, DAW’s Undo, Scale Editor’s proposal contracts and real product travel are left work.
+
+<a id="2026-11-28--ベロシティ提案の試作json契約"></a>
+## 2026-11-28 — Speed Proposal for JSON Contract
+
+In the OSTF Tools project, a change sequence of up to 65,536 bytes has noted ID, prior and after changes. Added public decoder to TypeScript and Python. Repeated Notes IDs and the Added Modification Information by the Tools are rejected, and the choices and modifications held by the Host are matched with the existing confirmation pathway. We have described the use of SDK API references.
+
+TypeScript builds and all 51 and Python 40 have passed. In an anonymous Windows VST3 offline distribution test, both SDKs were able to decode JSON proposals and re-download OSTF and OSTFP each other. The following is to verify the editing interface of VST3 that carries this data contract and the editing path in the corresponding Studio Building.
+
+<a id="2026-11-28--windows-vst3プローブのロード初期化診断"></a>
+## 2026-11-28 — Windows VST3 Prometheus Load and Initialization Diagnosis
+
+`sdk/cpp/tests/tools_vst3_loader_win.cpp` The charging, initialization and termination processing was replaced by a clear call. Traditionally, these processing could be ignored when the assertion was disabled. It distinguishes the failure of loads and lifecycles from the result of non-response plugins, which are listed in the OSTF Tools draft and C++ SDK README.
+
+With LLVM-MinGW and JUCE 9.0.5 VST3 header `NDEBUG` I made the building. Anonymous modules were successful with one compatible, usually one, and the non-existent modules returned Windows error 126 and end value 4. The existing Studio-made Scale Editor and Velocity Shaper can be loaded, but the common IID viewing continues. `tresult 1` I returned it. The following real product verification requires a Studio Building that publishes a common IID. The delivery of the editing proposals through VST3 was not verified.
+
+<a id="2026-11-28--配布sdk間のベロシティ編集往復"></a>
+## 2026-11-28 — Distributed speed between SDKs
+
+`tools/check_installed_sdk_clis.mjs` So, the installed Python SDK also delivered the same score, OSTFP 1.4 and test proposals and saved both formats. We opened output with TypeScript and Python to each other, and confirmed that the full byte of Score matched the expectations. During the OSTFP storage, both SDKs used the identification information of the pre-save list.
+
+The offline distribution verification that specified anonymous Windows VST3 flow was end code 0. Capacity negotiations and existing distribution CLI tests have also passed. The test range was added to the OSTF Tools draft and C++ SDK README. The following is to check the common IID response with the Studio-made tool. Proposals presented by the actual product, scale editing, and travel with third party DAW are not verified.
+
+<a id="2026-11-28--匿名vst3の操作交渉からホスト側保存まで"></a>
+## 2026-11-28 — From anonymous VST3 operating negotiations to host-side storage
+
+`tools/check_installed_sdk_clis.mjs` After negotiating capacity in anonymous Windows VST3 descriptions, we added a test to apply common velocity editing proposals from the TypeScript host. Save OSTF single and OSTFP 1.4 and reopened Score matched the full bit both expected. In OSTFP, the identification information of the preserved list was transferred to the preserved API. In the OSTF Tools and C++ SDK README, the hosts were to provide a test proposal.
+
+The offline distribution verification that specified anonymous flow has passed. Both SDKs verified capacity negotiations and existing CLIs, and the storage journey was carried out in a TypeScript installation environment. The routes, scale editing, and travel with the real product tools to submit proposals through VST3 are not verified. The following is to check the findings in the Studio Building that publishes a common IID.
+
+<a id="2026-11-28--インストール済みsdkでのvst3能力交渉"></a>
+## 2026-11-28 — VST3 capacity negotiations on installed SDK
+
+`tools/check_installed_sdk_clis.mjs` To that, the Windows Anonymous VST3 Prolove added a distribution test to transfer the description returned to both SDKs. npm distribution and wheel off-line reconstruct and isolate install, and both SDK modified 1 option note for speed operations agreement and,`edit-transaction` I confirmed the inappropriation if not. The existing distribution CLI test has also passed. The method of re-execution is described in C++ SDK README.
+
+The studio’s investigation did not confirm the publication of the common IID to the current source. The project was carried out within the OSTF repository. Next, prepare a building to publish the common IID on the Studio side and check operating negotiations and editing travel.
+
+<a id="2026-11-28--vst3能力記述子のsdk検証"></a>
+## 2026-11-28 — VST3 Capacity Descriptor SDK Verification
+
+TypeScript and Python have decoded the capability descriptors received in the discovery as UTF-8 JSON, adding a public API to test 65,536 byte upgrades, modifications and operations, objects and necessary features. The existing capacity can be tested and data transferred to negotiations. The contract was listed in the OSTF Tools draft and SDK API reference.
+
+There have been six TypeScript builds and four objects passed by Python 3.13.9. Windows's anonymous VST3 flow was able to verify the scripts with TypeScript and negotiate the speedity editing for modified 1 choice note. Common IID implementation, rebuilding and editing of real products are not confirmed. Next, check the same path in the studio-side corresponding building.
+
+<a id="2026-11-28--vst3プラグイン側の記述子応答"></a>
+## 2026-11-28 — VST3 Plugin Side Description Subject Response
+
+C++ to SDK `writeToolDescription` Add and return the capacity description from the interface obtained with a common IID, with the OSTF Tools draft `sdk/cpp/README.md` I have written it. Requirements of the required size, unwritten in case of lack of capacity, accurate copies of length, argument and size refusal were confirmed in the process test. The anonymous VST3 was reconstructed with the LLVM-MinGW and JUCE 9.0.5 co-packed header, and the Windows host identified one tool and one normal component.
+
+The following is to connect the common IID and described sub-response with the Studio made VST3 component of a different repository. This test is aimed at anonymous modules, and the rebuilding, operating negotiations, and editing of Studio products are not carried out.
+
+<a id="2026-11-28--vst3発見診断の段階別表示"></a>
+## 2026-11-28 — VST3 diagnosis of the phase.
+
+`sdk/cpp/include/ostf/tools_vst3_draft.hpp` And with Windows Prolove, IID scan, scan size, and copy can be distinguished. IID at the meeting. `kNoInterface` It is a normal non-response and if the same value returns during the description sub-requisite, it is an error to obtain. This is recorded in the OSTF Tools draft.
+
+LLVM-MinGW and JUCE 9.0.5 built C++ process test and Windows flow with VST3 header. The inprocess exam and anonymous real load exam passed. The existing Windows Scale Editor and Velocity Shaper are both described before subscription. `queryInterface` and `tresult 1` I returned it. The current source of the Studio has verified the IID for the existing ProjectScales in the Scale Editor. Next, prepare a path to publish the common IID to the VST3 adapter on the side of the Studio and verify operating negotiations and editing routes in the corresponding building.
+
+<a id="2026-11-28--windows版studioツールのiid照会"></a>
+## 2026-11-28 — Windows Studio Tools.
+
+`sdk/cpp/tests/tools_vst3_loader_win.cpp` Repaired and listed the audio class of the VST3 factory to allow us to view the common IID.`--fixture` Therefore, one tool for the test and one common component are required. The existing LLVM-MinGW and JUCE 9.0.5 of the Studio side were built with a VST3 header, and the test module passed.
+
+The local Windows Scale Editor and Velocity Shaper both were able to generate audio classes from the factory. It is a common IID processing for both of them. `tresult 1` I couldn’t get it back, and it was not found as a tool. Next, the Studio side component follows the path to publish the IID of the draft and verifies operating negotiations and editing routes in the corresponding building. The actual product is not verified.
+
+<a id="2026-11-28--deflate圧縮した履歴スナップショット"></a>
+## 2026-11-28 — Deflate Compressed History Snapshot
+
+`tools/check_native_draft_schemas.mjs` It added a history example of OSTFP 2.0.0-draft.1 that only deflates Scores in the Python standard library. Restored the full byte and ID of both SDKs compressed ZIPs, confirmed the acceptance of equal values and rejection of the entire ZIP, the total after-deployment, each upper limit of members, and the lack of one unit. The common verification that specified the generating schemes, Ajv 2020, and Python 3.13.9 was the end code 0. D6-103 describes how to count when compression.
+
+In the subsequent study, the studio found that there were Windows Scale Editor and Velocity Shaper VST3 bandages on the side. The current minimum host requires a fixed two-class configuration for the exam. List the class of the real product band to make it possible to view the common IID, then check the discovery and editing journey. Real product band loads and editing routes are not implemented.
+
+<a id="2026-11-28--試作履歴スナップショットのzip上限"></a>
+## 2026-11-28 — Test history of snapshots ZIP upper limit
+
+`tools/check_native_draft_schemas.mjs` We added limit tests for history snapshots in prototype OSTFP 2.0.0-draft.1. With the outer limits held constant, both SDKs could restore the inner ZIP when its actual total bytes, expanded bytes and member count were used as the limits. Lowering any one limit by one yielded `SDK.RESOURCE_LIMIT` became . The D6-103 and SDK API references described the boundary conditions.
+
+The common verification that specified the generating schemes, Ajv 2020, and Python 3.13.9 was end code 0. This ZIP history is a test example of stored, and the following applies the same conditions to history including compressed members. The real product DAW and Studio-made tools are not verified.
+
+<a id="2026-11-28--履歴スナップショット復元の拒否条件"></a>
+## 2026-11-28 — Rejection of the history of Snapshot Recovery Conditions
+
+`tools/check_native_draft_schemas.mjs` The two SDK joint verification, single core, OSTFP 1.4.0 and declared history, test version and declared history, actually standard version ZIP, snapshot recovery API `SDK.UNSUPPORTED_FORMAT` I confirmed that he refused. Supported test ZIPs can be restored with full bit, and the outdoors history can also be kept at the stage of opening the external package. Updated the D6-103 and SDK API reference.
+
+The common verification that specified the generating schemes, Ajv 2020, and Python 3.13.9 was end code 0. Next, the test snapshot recovery ZIP upper limit is matched by the limit value. Real product DAW and Studio-made tools have not been verified.
+
+<a id="2026-11-28--d6-103履歴復元の形式版対応表"></a>
+## 2026-11-28 — D6-103 History Recovery Format and Version Response Table
+
+`spec/6.0/DECISIONS.md` In fixed OSTFP 1.4.0 transition and OSTFP 2.0.0-draft.1 snapshot recovery path recorded.`tools/check_native_draft_schemas.mjs` To the same trial ZIP fully restored byte with both SDK snapshots API and added cases to refuse in the transitional original API. The common verification that specified the generating schemes, Ajv 2020, and Python 3.13.9 was the end code 0.
+
+The following is to verify the species differences and version differences rejection cases directly for Snapshot API. Real product DAW and Studio-made tools have not been verified.
+
+<a id="2026-11-28--sdk配布物の保存前照会とd6-103履歴照合"></a>
+## 2026-11-28 — SDK distribution storage pre-view and D6-103 history record
+
+`tools/check_sdk_distribution.mjs` In npm and wheel reconstructed and installed offline in the isolated environment. Node 24.19.0, TypeScript 5.9.3, Python 3.13.9 and setuptools 77.0.3 used. With both SDK’s public API, the same OSTFP 1.4 received the same SHA-256 length and empty review results. Validator, PCM audit, extract, transfer, Render audit, recovery and existing output protection also passed through the distribution CLI. The first time failed in the sequence of the existing build dependency read limit, and the next further test by Python upper limit arguments. Access was switched to approved execution, the upper limit was modified to the keyword argument and run again.
+
+`sdk/API_REFERENCE.md` And the studio coordination specifications listed the use of preservation examples and the revision confirmation when written by the host. The D6-103 was the external history identifier testing and the independent format, version and upper limit testing of the internal ZIP at the time of restoration. Next, fill out the corresponding version of each recovery route and the corresponding test response table. Real product DAW and Studio-made tools have not been verified.
+
+<a id="2026-11-28--ostfpベロシティ編集の保存前照会"></a>
+## 2026-11-28 — OSTFP velocity editing preservation
+
+`spec/6.0/OSTF_TOOLS_DRAFT.ja.md` and `sdk/API_REFERENCE.md` It has been added to the OSTFP 1.4 preservation. by TypeScript. `inspectOstfpVelocityEditScope` and Python. `inspect_ostfp_velocity_edit_scope` The storage and use the Common Company Decision to return archive identification information, the entire Manifest re-confirmation flag, and the reason for each document. When stored, the value prior to the target selection and change is checked again.
+
+TypeScript builds and all 50 and Python’s all 39 have passed. Combined the routing-specific synthetic examples and fixed 5.4.0 examples 03 to 05 reviews.`spec/6.0/STUDIO_INTEROPERABILITY.ja.md` We have added the host side procedure. The following is the public API verification from installed distribution and the D6-103 history documentation. Real product DAW and Studio-made tools have not been verified.
+
+<a id="2026-11-28--ostfpベロシティ編集を阻む文書の診断"></a>
+## 2026-11-28 — OSTFP velocity diagnoses document blocking editing
+
+Fixed 5.4.0 for example 03.04.05 and `docs/PACKAGE_AND_MIGRATION.md` See the Renderer Alternative Rules. The two SDKs are stored. `SDK.UNSUPPORTED_FORMAT` In addition, the documents, roles and reasons required to be confirmed were returned to the Manifest order. Expression for example 03, Audio Region for example 04, DSP for example 05, retaining render alternatives and supplementary documents were combined in a common vector.
+
+There were five builds in TypeScript 5.9.3 and three objects in Python 3.13.9. Supported routing dedicated Production is also confirmed to be stored as usual. The reconstruction of the distribution, re-rendering and re-rendering of the existing render, and verification of the actual product VST3 have not been carried out.
+
+The following is to consider whether the diagnosis can be obtained in a read-to-read special review before storing, so that the study can separate the description and confirmation operations.
+
+<a id="2026-11-28--ostfpベロシティ編集でルーティング専用productionを再束縛"></a>
+## 2026-11-28 — OSTFP velocity re-binding the routing dedicated Production in editing
+
+Fixed 5.4.0's Production 0.7.0's score reference was verified. On both SDK's OSTFP 1.4 editing routes, Track and Master only supported Production without device send or other Companion. After the change, it reflects SHA-256 in Production and updates SHA-256 in modified Production to Manifest. Asset keeps the same job.
+
+In both SDKs, the synthesis of the same configuration was confirmed to keep byts and assets other than the Score pin of Production. In fixed cases 03.04.05 the configuration with Expression, Portable DSP and Keep Renderer alternatives was rejected. Exam 04.05 re-examined the upper limit of the examination in accordance with a fixed case. TypeScript 5.9.3 builds and all 50 and Python 3.13.9 all 39 passed. The following is to clarify the possibility and necessary evidence of updating on Production’s running device and existing render, Expression and DSP.
+
+<a id="2026-11-28--トップreadmeを英語日本語で提供"></a>
+## 2026-11-28 — Top Reading in English and Japanese.
+
+Readme in English, Japanese version. `README.ja.md` and linked to each other. We placed the SVG button in the repository to the existing support and GitHub Issues at the beginning of both pages.
+
+<a id="2026-11-28--githubトップreadmeを規格開発の案内に更新"></a>
+## 2026-11-28 — Updates GitHub’s top README to the Standard Development Guide
+
+The OSTF 6.0 is under development and the parallel development of API and SDK is described in README. The current standard draft, SDK materials, and Studio co-ordinate materials have been prepared and the same support site for Buy Me a Coffee as the OSTF Studio and the OSTF Repository’s public Issues link.
+
+<a id="2026-11-28--companionのないostfp-14へ選択ベロシティを保存"></a>
+## 2026-11-28 — Save the selection speed to OSTFP 1.4 without Companion
+
+In both SDKs, we used the existing package editing routes and added an API to select OSTFP 1.4 without Companion to the Clip Note to write velocity changes. Combine the original ZIP ID, the target Note core value, and output score SHA-256 to keep the actual asset. Read the ZIP output and return it. If the original ZIP ID is old and if the re-binding conditions have an uncertain Companion.
+
+The package from common Core examples, edited Score expectations, Manifest’s Score pin, asset, and the old original rejection were confirmed in both SDKs. In fixed case 03 confirmed the rejection of Companion. TypeScript 5.9.3 builds and all 50 and Python 3.13.9 all 39 passed. Real product VST3, OSTFP 6.0 testing, distribution rebuilding has not been carried out.
+
+The following is to arrange the conditions in which Production, Expression, and Portable DSP changes of play affect dependent data, or to fix each case. The proof processing of the history of D6-103 is also ongoing.
+
+<a id="2026-11-28--単体coreベロシティ編集をpythonに実装"></a>
+## 2026-11-28 — Install Core velocity in Python.
+
+Python has also added a public API to update only the target tokens, matching the original value, velocity range and deviation of the selected clip note. It used common input and output in TypeScript and Python to confirm the full byte of 5.4.0 and 6.0 trials, the file storage and re-download of 5.4.0, and the re-application refusal on the old original values. Save the index list of unselected notes. Node 24.19.0 has passed four TypeScript objects and all 38 Python 3.13.9.
+
+In the preservation of OSTFP, the draft recorded the conditions for re-connecting dependency pin from Score to Active Document. The following is to see the existing package editing processing and verify confirmation and re-binding from compatible Companion configuration. TakeGroup, real product VST3, studio real machines and distribution materials have not been rebuilt this time.
+
+<a id="2026-11-28--選択ベロシティを単体coreに保存して読み戻す"></a>
+## 2026-11-28 — Save and read the speed in a single core.
+
+Using the Core example that does not use Studio-indicated metadata, it added a process to TypeScript to write the velocity of the clip note immediately. Track, clip notes and original values. The specified values are replaced by the token, the unidentified values are updated in the standard field insert, and other byts, including the index list of the unselected notes, are retained.
+
+TypeScript 5.9.3 builds and all 49 passed. Fixed 5.4.0 output was saved and read back into a temporary file, and test Core output was also compared. We refused the reapplication of the original value. Python support, real product VST3, third-party DAW real machine, TakeGroup and OSTFP storage, distribution rebuilding has not been carried out.
+
+The following is to arrange the path to generate the same Core editing results in Python and the conditions to match the dependency pin when the score changes in OSTFP. The history of D6-103 is also re-edited.
+
+<a id="2026-11-28--windowsの最小ホストで試験用vst3を実ロード"></a>
+## 2026-11-28 — Download VST3 for Test with Windows's Minimum Host
+
+Added a C++ test module and Windows loader that does not link to Studio. Clang 23.1.6 and JUCE 9.0.5 are packed with the Steinberg header, separate static links and open Windows modules from the loader. `GetPluginFactory` I called him. They generated two classes of factory and obtained a candidate declaration from one class that meets the common IID, excluding the normal class. He passed through the release of Androde.
+
+Test discoveries are confirmed by ABI, DAW's band search, playbus, editing through VST3, and Undo, the real product operations, the rebuilding of the distribution is not carried out. The following is to verify the editing confirmation and storage journey to the standard Core of a third party score with independent input. There is also evidence for the re-publishment of the D6-103 history.
+
+<a id="2026-11-28--ostf-toolsのvst3発見abiをcで試作"></a>
+## 2026-11-28 — OSTF Tools VST3 Discover ABI in C++
+
+`sdk/cpp/include/ostf/tools_vst3_draft.hpp` to try it,`FUnknown` In accordance with the calling terms, the discovery interface, the host side reading processing with a maximum limit has been implemented. The project also listed the upper limits of the UTF-8 capacity declaration, buffer ownership, size checking, and treatment in case of capacity deficiency.
+
+With Clang 23.1.6 and JUCE 9.0.5, the Steinberg header built and conducted the C++17 test without linking the Studio console. Successful copies, length unconformities, 65536 bytes exceeding, unresistant IIDs, reference releases were confirmed. The first dynamic link was run again with a static link because the DLL was missing when running. Real load of the VST3 modules, real product editing confirmation, distribution rebuilding has not been carried out.
+
+The following is to check the discovery between the test VST3 module and the minimum host, and then verify the editing and storage of third-party scores. There is also evidence for the re-publishment of the D6-103 history.
+
+<a id="2026-11-28--ostf-toolsの能力交渉を両sdkで照合"></a>
+## 2026-11-28 — The OSTF Tools capacity negotiations are combined with both SDKs.
+
+We added capacity negotiation and testing IID to Python’s public entrance. The TypeScript side changed the same operating ID to return once and updated the design and Studio coordination specifications. Maximum common revision, target range, host needs, duplicate operating ID and lack of common version were combined in six cases of JSON. TypeScript 5.9.3 has been formally built with three objects and one objects in Python 3.13.9. Native VST3, Python editing transactions, distribution rebuilding has not been carried out.
+
+Next is the C++ discovery ABI and third-party creation Score editing results. There is also evidence for the re-publishment of the D6-103 history.
+
+<a id="2026-11-28--studio向け連携仕様と対応状況を公開ブランチに収録"></a>
+## 2026-11-28 — Studio coordinates and responds to public brands.
+
+`spec/6.0/STUDIO_INTEROPERABILITY.ja.md` I added it. Fixed 5.4 and 6.0 testing identification, SDK version, operational implementation and verification range, and the Studio side compiled a formula that recorded the use commitment and actual results. The study integration policy can be seen. SDK implementation and Studio side sources have not changed.
+
+<a id="2026-11-28--ostf-toolsの選択ベロシティ編集を参照実装"></a>
+## 2026-11-28 — Select the OSTF Tools to edit speed.
+
+Fixed 5.4.0 `SDK_CONTRACT.md` See the proposals, confirmations and Core’s speed and speed deviation and add a memory host to TypeScript that deals with 1 Take. The host's choice of ownership, standard modification, original value, and the end point of deviation to be kept, check and retain, and repeat the modification at the time of confirmation. Returning the fixed batch in one end.
+
+It was built with TypeScript 5.9.3 and passed two capacity selection and editing objective tests. Unselected notes, separate hosts, competition, invalid endpoint, canceled and consumed handles were rejected. Native VST3, Python, Permanence, Scale Editing, and Real Product Travel are not verified.
+
+Next is the discovery of C++ and the implementation of the joint agreement between ABI and Python, and the third-party Score using the storage journey. There is also evidence for the re-publishment of the D6-103 history.
+
+<a id="2026-11-28--第三者dawとstudio製ツールの受け入れ条件"></a>
+## 2026-11-28 — Third party DAW and Studio-made tools acceptance conditions
+
+With the new OSTF and OSTFP created by third-party DAW, M6 added a test using the actual product’s Scale Editor and Velocity Shaper directly through the Studio console. It is not dependent on the origin of the song or Studio's unique metadata. The code defined the scale established in the Studio to read back, speed confirmation and reopening of the tool configuration of Undo, OSTFP. Real products and unknown native VST3 tests are not verified. This change is a specification and acceptance condition, and the operation is confirmed until the choice of the ability of the existing TypeScript Mock.
+
+<a id="2026-11-28--ostf-toolsの任意契約をm6へ追加"></a>
+## 2026-11-28 — Add any contract of OSTF Tools to M6
+
+on the studio side. `docs/OSTF_TOOLS.ja.md` to join them,`spec/6.0/OSTF_TOOLS_DRAFT.ja.md` The capacity negotiations, VST3 common IID testing, selective editing and play processing, host confirmation, and Underto, the production session preservation policy. Fixed 5.4.0 SDK contracts use the proposals and fixed boundaries. TypeScript reference implementation added trial IID and capacity selection, and verified the IID viewing, version, operation, subject, and required features selection, and the exclusion of non-resistant classes with the Studio non-dependent Mockhost. TypeScript builds and objective tests have passed.
+
+The following is to connect the editing transactions to a common contract and to gradually set up VST3’s C++ ABI header, real binary’s minimum host test, and Python’s response range. Discovered and verified in the Native VST3 Undo was not implemented, not verified. Proof arrangements for the D6-103 Generation Reproducibility re-publishment are left as a continued item.
+
+<a id="2026-11-28--履歴zipを明示的に開く際の形式版検査"></a>
+## 2026-11-28 — Examination of formats and versions when opening ZIP.
+
+In the transition results from example 03, the identifier stored non-ZIP, declared and internal versions of different ZIPs, and ZIPs declared as non-requested versions each. Both SDKs uploaded the external package and ⁇  the history ID missed in the 5.4 projection of active state. In the original repair, each. `SDK.INVALID_PACKAGE_HEADER`、`SDK.INVALID_MANIFEST`、`SDK.UNSUPPORTED_FORMAT` I returned it.
+
+We conducted a common test of Node 24.19.0, Python 3.13.9 and Ajv 8.17.1. There are no changes to SDK and distribution. The following is to respond to the conditions that the remaining work of D6-103 can re-publish the Generation Reproducibility, which has been evacuated into history, to the active state, with the available fixed examples.
+
+<a id="2026-11-28--履歴zipの独立した上限と原本復元投影を照合"></a>
+## 2026-11-28 — Independent upper limits of ZIP and original recovery and projections.
+
+In fixed 5.4.0 case 03 transition results only changed the title of Manifest and transferred the same OSTFP to both SDKs. The recovery result coincided with fixed case 03 and full byte. Projections to 5.4 retained the current title and removed history and transition references from output Manifest, reporting the subject history ID. Keeping the external top limit, lowering each top limit of the archive manager, developer and members of the ZIP history individually, both SDKs will be restored. `SDK.RESOURCE_LIMIT` and refused it.
+
+We conducted a common test of Node 24.19.0, Python 3.13.9 and Ajv 8.17.1. There are no changes to SDK and distribution. The following is to compare the operations that even the hash and length are the right history members, which require the verification of the form or version of the entrance.
+
+<a id="2026-11-28--d6-103の継承所有履歴投影の対応付け"></a>
+## 2026-11-28 — D6-103 inheritance, ownership, history and projecting.
+
+Fixed 5.4.0 `docs/PACKAGE_AND_MIGRATION.md`The prototype Manifest change inventory and the observed migration, projection and original restoration results were mapped to D6-103. Shared tests now cover a standalone Core history entry, incorrectly using its ID as a migration source, and a case-folded name collision between history and active members. Ajv 8.17.1 accepted all three structures. Both SDKs on Node 24.19.0 and Python 3.13.9 accepted the Core history and reported the last two as `SDK.INVALID_MANIFEST` and refused it. There are no changes in SDK and distribution.
+
+The following is to verify the independent upper limit when opening the ZIP in history and the test that does not confuse the original recovery and current state projections with a common input.
+
+<a id="2026-11-28--十進時間比較の対応版と正式採用条件"></a>
+## 2026-11-28 — 10 hours comparison and formal application conditions.
+
+The D6-104 and SDK references recorded compatibility with the compatible version, interpretation of numbers, and existing Generation Exchange 1.1. The public test API of both SDKs is fixed 5.4.0 and `6.0.0-draft.1` Score, different formats or uncertain official version of the letter line. `6.0.0` and `SDK.UNSUPPORTED_FORMAT` and refuse it. Add examples of testing at the time the official version identifiers are established.
+
+The two SDK's joint tests confirmed the acceptance of two corresponding versions and the refusal of different formats and non-responsive versions. It passed a common test with 45 builds of TypeScript, 36 Python and AJV 8.17.1. The rebuilding of the distribution is not carried out.
+
+Next to the D6-103 recruitment judgment, test Manifest's history and active document responsibilities, 5.4 project conditions, and verified evidence.
+
+<a id="2026-11-28--十進visit時間比較の公開試作api"></a>
+## 2026-11-28 — The time comparison of the public API.
+
+`compareDraftVisitDurationLimit` and `compare_draft_visit_duration_limit` Added to the public entrance of the package. Select the original score and selected Offer, the maximum byte limit for each document, and the limited Visit range. The D6-104 and SDK API references listed call examples and diagnoses. The existing fixed Generation Exchange 1.1 relations and time determinations are as usual.
+
+Node 24.19.0, TypeScript 5.9.3, Python 3.13.9 and Ajv 8.17.1 have passed a joint test of TypeScript buildings with 45 and Python 36. The same ten-degree limit input confirmed the test and existing match differences, and the document size upper limit of the public entrance and the upper limit field failure were also checked.
+
+With setuptools 77.0.3 Python wheel rebuilt npm distribution with fixed TypeScript and installed off-line into the isolated environment. The public decimal API of both distribution was 0.96 seconds, and the existing distribution CLI test was successful. Distribution information is local. `artifacts/sdk-distribution-wB0YGq/verification.json` is there.
+
+The following is to arrange the compatibility conditions that are inherited in the official version of the public trial's range and on the decimal comparison of D6-104.
+
+<a id="2026-11-28--厳密なvisit分割のテンポ境界と件数上限"></a>
+## 2026-11-28 — Strict Visit Division Rate Limit and Top Number Limit
+
+Following the fixed 5.4.0 interval switching time rate re-evaluation, six common entries were added to the Visit route for decimal time comparison. Multi-tempo real time 0.97 seconds and the upper limit straight below, the starting rate in the latter half zone is missing, the first tempo is set to start at the same time with the partial range, and both SDK's judgment for the limit between 128 and 129 areas was consistent. TypeScript has improved to explore the pace first applied to the selection range for two minutes.
+
+It passed a joint test, including TypeScript build and 45 tests, 36 Python tests and AJVs. Connections and rebuilding of the existing public Offer connections are not carried out.
+
+Next, we will prepare a contract that will clearly choose the decimal comparison in the trial SDK and implement a call pathway that can be distinguished from the existing fixed 1.1 API.
+
+<a id="2026-11-28--visitとテンポマップを十進時間比較に接続"></a>
+## 2026-11-28 — Connect Visit and Tempo maps to a decimal time comparison
+
+In both SDK internal trials, I performed a JSON test of Score once and made it possible to re-use the reading of the original number tokens. In accordance with the rules of fixed 5.4.0 limited Visit and Generation 1.1 half-open intervals, we selected the source range from the Performance Tick range within a single Visit, and implemented processing that is divided by each pace limit to a rigorous calculation.
+
+With the common input of both SDKs, Visit confirmed the total 1.21 seconds, upper straight below, partial range 0.605 seconds, and visit limit rejection of entry. A joint test, including the official build of TypeScript and AJV, was carried out. All different language tests, rebuilding of the distribution, and connection to the public Offer API have not been performed.
+
+The following is to verify the pace changes in Visit, the lack of starting pace, and the excess of intervals after division individually on this path.
+
+<a id="2026-11-28--複数テンポ区間の厳密な時間積算"></a>
+## 2026-11-28 — Multiple time intervals.
+
+Both SDK's D6-104 trials were expanded to the timing of the selected multi-tempo range. With a maximum of 128 districts, the agreed cumulative molecule and divider and final comparison crossover was limited to 2048 bits. In total input, the 1.21 second upper limit was just below the upper limit, exceeding the accumulated number top limit, and verified the exceeding of the range number. A joint test, including the official build of TypeScript and AJV, was carried out. The behavior and distribution of the Public Offer API has not changed, and all language tests have not been performed in this project.
+
+Next, we will summarize several JSON tests and consider the connection between the selected areas from the general Visit and tempo map processing.
+
+<a id="2026-11-28--単一テンポ区間の厳密な時間比較"></a>
+## 2026-11-28 — Strict time comparison of one rate.
+
+As a D6-104 trial, it added processing to the TypeScript and Python’s Generation Exchange to compare the real time between the selected single-tempo range from the original JSON number in total number ratio. More than 2048 bits. `SDK.NUMBER_RANGE` I return it. The existing public Offer comparisons continue to use traditional numerical interpretations.
+
+With six input based on fixed Generation 1.1 both SDK test results matched the independent decimal logical processing. The two SDK’s common rejection cases against excessive crossover have also passed. A common test, including TypeScript 5.9.3 builds and 45 builds, Python 3.13.9 36 builds, and Ajv 8.17.1 passed. The rebuilding of the distribution is not carried out.
+
+Next, we extend this method to the accumulation between multiple tempo zones and verify the accumulation limit and diagnosis.
+
+<a id="2026-11-28--元のjson数値を取得する十進比較基盤"></a>
+## 2026-11-28 — The original JSON number is based on the comparison.
+
+D6-104 is a decimal comparison of TypeScript. `json.ts` and Python. `_json.py` It added internal processing to convert specific numbers from the original JSON into total proportions. Go through the existing JSON test and check the scale top limit. The two SDK's common input performed six cases of small numbers, index listings, letters and missing passes, and excessive scales. We have performed a joint test with the TypeScript build. Connection and rebuilding of distributors to the Public Offer API has not been carried out.
+
+The following is to use this total number ratio to implement the test time limit comparison between a single zone and the diagnosis if the accumulation result exceeds the performance maximum.
+
+<a id="2026-11-28--offerの十進数比較と既存sdkの互換性を評価"></a>
+## 2026-11-28 — Comparison of Offer's Decimal Number and Compatibility of Existing SDKs
+
+The public Offer and independent decimal logical calculations were compared with six input based on fixed 5.4.0 Generation 1.1. Node 24.19.0, Python 3.13.9 and AJV 8.17.1 have been tested. The upper limit. `0.96` And, at 0.3 BPM, two cases of the maximum 200 seconds will become the maximum just with a rigorous ten-degree calculation, and in both current SDKs `incompatible` It became. The remaining four cases agreed.
+
+The D6-104 recorded the conditions for keeping the behavior of the existing 1.1 API and introducing strict comparisons on the test 6.0 side. There are no changes to SDK and distribution. Next is the processing to obtain the original JSON numeric tokens limited and the design of numeric execution upper limits and diagnosis.
+
+<a id="2026-11-28--分数bpmとoffer上限の数値境界を照合"></a>
+## 2026-11-28 — The score limit of the BPM and Offer.
+
+Fixed 5.4.0 `docs/COMPLETE_MANUAL.md` Time and Generation 1.1 `#/$defs/EngineOffer/properties/maxDurationSeconds` I saw it. In 187.5 BPM, the 750 Tick's 0.25 seconds with the next binary64 upper limit, and in 62.5 BPM, the 960 Tick's 24/25 seconds with the two binary64 upper limit, compared in public Offer review. Node 24.19.0 and Python 3.13.9 both SDKs matched five cases, and a common test, including Ajv 8.17.1, passed.
+
+The Ten Commandments. `0.96` The current SDK recorded cases that were lower than the mathematical second number of the same record in D6-104. SDK and distribution are not changed. The following is to compare the existing behavior and compatibility when taking the BPM and the upper decimal interpretation in the same input.
+
+<a id="2026-11-28--テンポが欠けたvisit区間のoffer判定を統一"></a>
+## 2026-11-28 — The time is missing, the offer of the Visit area is united.
+
+Fixed 5.4.0 `docs/COMPLETE_MANUAL.md` See the time change rate re-evaluation. Traditionally, when the known area first exceeds the upper limit, before checking the pace gap between the latter areas. `incompatible` I got it back. Both SDKs first match the start rate of all areas included in the selection range, and if they include unknown areas, not in connection order. `unconfirmed` I return it. There are no changes in form and public API.
+
+The two unknown intervals in the front and back of the tempo and the part range that starts with the same Tick as the first tempo indicated, were confirmed by both SDK’s public API. Node 24.19.0, TypeScript 5.9.3, Python 3.13.9 and Ajv 8.17.1 have passed TypeScript Build with 45 tests, 36 of Python, and common tests. The rebuilding of the distribution is not carried out.
+
+The following is the accuracy of the time limit, including the score tempo, and the number limit for both SDKs.
+
+<a id="2026-11-28--offerの実時間をvisit内の複数ソース区間で照合"></a>
+## 2026-11-28 — The real time of the offer is matched between multiple sources within Visit.
+
+Fixed 5.4.0 `docs/COMPLETE_MANUAL.md` See the Visit Connection and Range Rate Review and the Half-Open Interval in Generation 1.1. We linked the source order and the opposite two areas, and added examples including pace changes to the public Submit Offer. In both SDKs Node 24.19.0 and Python 3.13.9, if the total 1.375 seconds and the partial range of 0.75 seconds are equal to the upper limit, no time limit is indicated and the total upper limit is lowered to 1.3749 seconds. `incompatible` It became. A joint test, including the test core structure, was passed in Ajv 8.17.1. There are no changes in SDK and distribution.
+
+The following is to verify the judgment if the pace cannot be solved at the front of the source area, by fixed standards and public Offer.
+
+<a id="2026-11-28--generation-exchangeの半開区間とvisit境界の検証"></a>
+## 2026-11-28 — Generation Exchange half-open interval and Visit limit verification
+
+Fixed 5.4.0 `schema/ostf-generative-music-1.1.schema.json#/$defs/PerformanceTickRange` See the half-open interval. Three boundaries have been added to the joint entry of Public Submit and Offer. In both SDKs in Node 24.19.0 and Python 3.13.9, the range that touches the Visit end and the range that starts from the beginning of the following Visit is less than 1 Tick for time limit. `incompatible` It became. Visit to the border. `unconfirmed` I ⁇  it. A common test, including Ajv 8.17.1, was passed. There are no changes to SDK and distribution.
+
+The following is the range that includes multiple segments and pace shifts within Visit, matching the real-time accumulation and the limit of the Offer.
+
+<a id="2026-11-28--d6-104の継承条項と両sdkのvisit検査を整理"></a>
+## 2026-11-28 — D6-104 Hereditary Conditions and both SDK Visit Examination
+
+Fixed 5.4.0 Core Limited Visit, Document Resource Binding, and Generation Exchange 1.1 anchors supported the inheritance, verified behavior and residual work of D6-104. Both SDKs transferred the limited Visit sequence check to a common verification code, making it available from the preparation of the trial session, fixed 0.7 event location checking, and Generation Exchange range solution. The structure of the file and public API has not changed.
+
+TypeScript 5.9.3 builds, TypeScript 45 and Python 36 passed. In the joint tests of Node 24.19.0, Python 3.13.9 and Ajv 8.17.1, the public Submit's sequence number resolved and the failure unsolved. The distribution is not rebuilt after this change.
+
+The following is when the non-zero Performance Tick range in Generation Exchange fits the Visit limit and compares the fixed standard and SDK judgment if it crosses the limit.
+
+<a id="2026-11-28--visit順序修正後のオフライン配布検査"></a>
+## 2026-11-28 — Offline distribution check after visit order modification
+
+`tools/check_sdk_distribution.mjs` It was run in Node 24.19.0, TypeScript 5.9.3, Python 3.13.9 and setuptools 77.0.3 npm archives and Python wheel rebuilt and installed offline in the isolated environment. In both CLI validator, PCM audit, extract, transfer, Render audit, restoration, and existing output non-writing were confirmed. The local. `artifacts/sdk-distribution-UzNTIV/verification.json` Identification of the distribution.
+
+The following is to address the time and reference adoption judgment of D6-104 and to meet the succession conditions from fixed 5.4.0 and the scope completed by implementation and verification.
+
+<a id="2026-11-28--generation-exchangeの公開submit検査でvisitの欠番を照合"></a>
+## 2026-11-28 — Generation Exchange Submit Tests Identify Visit Failures
+
+Based on fixed 5.4.0 cases 10 and 11, we created a score snapshot, Request and parent OSTFP with two Visit shots and re-calculated the identification information of the changed byts. The same ZIP and Submit were transferred to the public API of TypeScript and Python. Number of sequence. `[1, 0]` When the number 0 of the Visit is inserted anker. `resolved`and If you change only Visit to sequence 2, the same anchor will be both SDKs. `unresolved` I ⁇  it. Node 24.19.0, Python 3.13.9 and AJV 8.17.1 have been tested. There is no change in the SDK and no reconstruction of the distribution.
+
+Next, build the npm and Python wheel, including Visit order modifications, and reload the CLI testing installed in a isolated environment.
+
+<a id="2026-11-28--visit序数をcore移行とgeneration-exchangeで照合"></a>
+## 2026-11-28 — The number of visits is transferred to Core and Generation Exchange.
+
+In accordance with the regulations of continuous Visit sequence of fixed 5.4.0 Core, both SDK’s Generation Exchange resolved the Performance Tick range to refuse more than a Visit sequence in the Plan. This will only use the sequence number in line with the existing failure and repeated testing.
+
+The 5.4 Core in a common input with different sequence and sequence ranges, both SDK transition to 6.0 trial and projection to 5.4 were performed. Maintain sequence and sequence numbers and fully restore the 5.4 byte of the projector. It has passed a joint test, including the official build of TypeScript and 45 of them, 36 of Python and AJV. A dedicated refusal case and rebuilding of the distribution to the Generation Exchange range testing has not been carried out.
+
+Next, through the Open API of Generation Exchange, both SDKs agree that the range will not be solved with a failure in the sequence number.
+
+<a id="2026-11-28--セッションのvisit順序を固定coreと整合"></a>
+## 2026-11-28 — Integrate the session’s Visit order with fixed Core.
+
+Fixed 5.4.0 `#/$defs/performanceVisit` and `docs/COMPLETE_MANUAL.md` See the sequence and order rules. Both SDK testing sessions were prepared and fixed 0.7 event location testing was used in sequence.`ordinal` Refused the absence, repeat and out of the range and modified to calculate the position in order. No new testing has been added to the general download of the package.
+
+TypeScript has been formally built and 45 tests have passed. Three rejection numbers added later also passed through the TypeScript objective test. Python has passed 36 cases, including rejection. The two-way existing session tests replaced the sequence and ⁇ ined the expectations of the traditional coordinates. Additional example Visit also added a sequence number, and a common test passed, including a re-publishing test of a fixed 0.7 event by AJV. The rebuilding of the distribution is not carried out.
+
+The following is to match the other Performance Tick calculation routes and the conditions to keep sequence in the transition between generations.
+
+<a id="2026-11-28--同じ資源idを持つcoreとexpressionの束縛を照合"></a>
+## 2026-11-28 — Connect the bonds of Core and Expression with the same resource ID.
+
+Fixed 5.4.0 `docs/PACKAGE_AND_MIGRATION.md` The document has been referred to by the resource bond. He declared the same resource ID to Core and Expression and set up a test OSTFP with separate assets. Both SDKs returned the full bit of each asset. When the core pass sets a binding type for Expression, AJV 8.17.1 accepts the Manifest structure and Node 24.19.0 and Python 3.13.9 SDK both. `SDK.INVALID_MANIFEST` and refused it. There are no changes to SDK and distribution.
+
+The following is the common entry that has been revealed in the previous Visit. `ordinal` For the lack of fixed core scheme, test session preparation, old version download and verification boundaries.
+
+<a id="2026-11-28--共有素材と束縛の重複を照合"></a>
+## 2026-11-28 — Sharing assets and binding duplicates.
+
+Fixed 5.4.0 `docs/PACKAGE_AND_MIGRATION.md` Along with that, the common input was added if the same asset was solved from different Expression resource IDs and the same bond was recorded twice. Both SDKs in Node 24.19.0 and Python 3.13.9 return the full byte of the shared asset from both IDs and duplicate it. `SDK.INVALID_MANIFEST` and refused it. The test included Ajv 8.17.1 passed. There is no change in SDK.
+
+The following is to verify the binding scope when the same resource ID is used in another document or different roles.
+
+<a id="2026-11-28--expression資源の媒体型と長さを照合"></a>
+## 2026-11-28 — The media type and length of the expression resources.
+
+Fixed 5.4.0 Expression 1.0.0 Scheme `#/$defs/Resource` I used the example 03. From the transition results of example 03, the correct resource bonds, the media types on the document side alone different bonds, and the length of the document side alone made different bonds. Ajv 8.17.1 accepted the structure of three Expression documents. Both SDKs in Node 24.19.0 and Python 3.13.9 return the full byte of the asset with the right binding, with the remaining two returning. `SDK.INVALID_MANIFEST` and refused it. There are no changes in SDK and distribution.
+
+The following is if we refer to the same asset from multiple resources and the duplication of bonds to the same resource.
+
+<a id="2026-11-28--core資源束縛の解決とsha-256照合"></a>
+## 2026-11-28 — Core Resource Binding Solutions and SHA-256 Combination
+
+Fixed 5.4.0 Core `#/$defs/resource` We have compared the asset rules. Core’s URI and ZIP’s asset passes are different in common ZIP, with both SDK solution API returning the same full byte. If you change only the SHA-256 core, both SDKs will `SDK.INVALID_MANIFEST` I returned it. It was verified in Node 24.19.0, Python 3.13.9 and Ajv 8.17.1. SDK is not changed.
+
+When generating Core passes to AJV, it is necessary to visit the conventional test. `ordinal` I realized that there was no. I have modified the input for testing and passed the structural test. The coverage of the Visit obligatory items on the SDK side is verified separately.
+
+As the fixed core resource forms have no medium type and length, then the Expression resource with both items verifies the value of the document side and the asset match.

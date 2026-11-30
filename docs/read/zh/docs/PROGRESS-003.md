@@ -1,0 +1,710 @@
+<a id="開発引き継ぎ記録"></a>
+# 开发与验证记录
+
+[![English](../../../images/nav/lang-en.svg)](../../en/docs/PROGRESS-003.md) [![日本語](../../../images/nav/lang-ja.svg)](../../ja/docs/PROGRESS-003.md) [![Español](../../../images/nav/lang-es.svg)](../../es/docs/PROGRESS-003.md) [![简体中文](../../../images/nav/lang-zh.svg)](PROGRESS-003.md)
+
+本阅读版含机器翻译，规范性措辞请以原文为准 · [原文](../../../PROGRESS.md)
+
+[全部记录](PROGRESS.md) · 201–300
+
+<a id="2026-11-27--interchangeの型付き変換先"></a>
+## 2026-11-27 — 交换的模型转换。
+
+固定版 COMPLETE_MANUAL.md 的域登记和Interchange 第 3 节、Common 1.0 EntityRef 相结合。将地图和估计的转换点连接到现有类型分离栏,并检查核心的所有权条件和现有对象。在 stale unresolved 中,未解决转换点保持记录。单核心的Production/Audio参考返回未确定的指标,OSTFP 使用被绑定的Production实体解决。
+
+TypeScript 源测试成功了 38 次。确认正常的核心转换先,错误的所有权ID,钢铁,生产背景无单一检查,并在包内拒绝。Python 没有时间。Python 和分布未被验证。接下来,检查固定Interchange的路由器配置和元位范围,而无需执行选项。
+
+<a id="2026-11-27--interchange断片の保持とダイジェスト診断"></a>
+## 2026-11-27 — 交换碎片的保留和诊断
+
+固定版 COMPLETE_MANUAL.md 的 Interchange 段落 2 至 4 和 ostf-interchange-1.0.schema.json 的 Fragment 相匹配。兩個SDK的階段OSTFP Validator 報告資源 ID 和 Score Pass 關於缺乏連結。即使未宣布保留原件,独立宣言的不透明碎片的班特也需要束缚。stale状态的碎片保留,原件工作被忽视,碎片束缚缺乏,Manifest正确地检查了碎片内的宣言黑暗是否不同。
+
+TypeScript 源测试成功了 38 次。Python 没有时间。Python、正式构建和所有符合标准未被验证。接下来,将 Interchange Binding 的模型转换点和扫描点视为固定 5.4.0 以区分存储和不解决的结果。
+
+<a id="2026-11-27--固定540-interchangeの資源参照"></a>
+## 2026-11-27 — 固定 5.4.0 Interchange 的资源参见
+
+已查看固定版 COMPLETE_MANUAL.md 的Interchange 源和分区的描述以及 schema/ostf-interchange-1.0.schema.json。兩個SDK的單一核心將原資料記錄、宣言黑客和親参考相結合,並返回需要保留的資源ID。在 OSTFP Validator 的交换阶段中,使用现有 Manifest 测试确认的 coreResource 连接来解决保留对象的实际工作。单一模式不加载URI,检查声明。
+
+TypeScript 源测试成功了 38 次。单一声明,无束缚拒绝,无束缚的同一班,确认到达Node的Core CLI的交换。Python 没有时间。Python 运行,正式构建,所有标准验证未进行。下面是固定 5.4.0 的直径不一致和Fragment 保持的例子,并遵守模型转换的规则。
+
+<a id="2026-11-27--take-group検査のvalidator接続"></a>
+## 2026-11-27 — Take Group 测试的 Validator 连接
+
+单核心的CLI和固定 5.4.0 OSTFP的步骤验证器连接了现有Take Group测试。如果没有资源结构的可见性,则在Core中检查Take Group的识别、参考、选择、范围和Clip Choice的最高值为100000个。在 OSTFP 中,返回真正的Score护照。对于 Production 的 Audio Take Group 测试,请参见现有专用 API。以模型引用为中心的Core Resolve Bar 是用于试用版,固定 5.4.0 路线的流量范围与标准分开。
+
+TypeScript 源测试成功完成了 38 次,并确认了未解决的 track 的 Score 通道和显示器。Node 源 CLI 以固定例子 02 和 04 到达take-groups。Python 没有时间。Python 和分布未被验证。接下来,我们将参阅固定版本的Interchange资源参考。
+
+<a id="2026-11-27--単体core-validator-cli"></a>
+## 2026-11-27 — 单一 Core Validator CLI
+
+兩個SDK的ostf-validate --core 連接固定Core 5.4.0 的資源結構和Song 引用診斷。使用现有 reportVersion 1 和终止代码。单个结构中的 memberPath 是 null。如果参考未能解决,还会返回先收到的资源。OSTFP 模式通常以一个文件论点运行。
+
+在 Node 24.19.0 的源 CLI 确认了固定案例02,未宣布的资源字段和未解决的歌曲参考组合,错误 JSON,缺点论点,OSTFP 固定案例04.Python 没有时间。Python 验证和分配构建未完成。接下来,将Core 的现有Take Group测试与模型参考测试连接到CLI包诊断。
+
+<a id="2026-11-27--ostfp-validator-cli"></a>
+## 2026-11-27 — OSTFP 验证器 CLI
+
+在 SDK 中添加了ostf-validate。将固定 5.4.0 OSTFP 的步骤 SDK 结果安排为 reportVersion 1 的 JSON。终端代码0 没有诊断,1 是检测或包装检查错误,2 是论点、输入错误。默认上限为输入16 MiB、扩展64 MiB、1000会员,在阅读时也适用输入上限。
+
+在 Node 24.19.0 中运行源CLI,确认固定案例04、假的ZIP、不存在的文件的JSON和终端代码、帮助和论点缺乏。Python 没有时间。Python 运行,分配的安装,正式构建未执行。接下来,提供单一的Core 5.4.0诊断,以相同的输出形式。
+
+<a id="2026-11-27--ostfpの段階別validator"></a>
+## 2026-11-27 — OSTFP的步骤Validator
+
+固定 5.4.0 的 Manifest 1.4.0/Score 5.4.0 将 ZIP、Manifest 结构、实属、绑架和资源线的各个测试连接到 SDK 的公共入口。ZIP 一次阅读并保留已获得的旧ZIP Manifest。返回最初看到或获得错误的阶段,并未成功处理后续未进行的测试。现有个别诊断API也使用共享处理。
+
+TypeScript 源测试成功了 38 次。虚假的ZIP,Manifest结构违规,Score数字不一致,资源线违规逐步确认。Python 没有时间。Python 运行、正式构建和所有标准的兼容性验证未进行。接下来,添加CLI以机械可读格式获得不同阶段的结果。
+
+<a id="2026-11-27--manifestの同伴文書と束縛の条件診断"></a>
+## 2026-11-27 — Manifest的伴侣文件和束缚条件诊断
+
+固定 5.4.0 schema/ostf-package-manifest-1.4.schema.json 的路径和文档的 allOf 结合,并为 SDK 的结构诊断添加了角色、种族、版本、Score 版本的使用条件和伴随文件所需的束缚。标准设定上限的同伴文件的重复确定后第二件。5.4 在Manifest上排列了Generation 1.0.0,并确认了集体诊断的例子,在没有DSP文档的情况下宣布了DSP绑架。
+
+TypeScript 源测试成功了 38 次。Python 没有时间。Python 运行,正式构建,所有 JSON Schema 验证未完成。接下来,将Manifest结构、会员参考和资源线检查报告的包与Validator连接。
+
+<a id="2026-11-27--manifestのルートと文書記述子の構造診断"></a>
+## 2026-11-27 — Manifest的路线和文档描述器的结构诊断
+
+基于固定 5.4.0 schema/ostf-package-manifest-1.4.schema.json,添加了API,将路径、分数、伴随文件和资产和绑定的视图集成到两个SDK。将 Score 和 Production/Distributed 的组合结合起来。与传统的资产专用API共享 Manifest 版本选择和 ZIP 阅读。返回原始ZIP和Manifest,参考解决方案以正常的包装测试处理。
+
+TypeScript 源测试成功了 38 次。空的标题、不同类型的甲状数据、缺少黑客的描述和与目标Score不匹配的Production版本与其他资产的观点相结合。Python 没有时间。Python 运行,正式构建,所有程序验证未完成。接下来,将添加到伴侣文件的family·role·version条款和附属文件的条件的诊断。
+
+<a id="2026-11-27--manifestの素材束縛の構造診断"></a>
+## 2026-11-27 — Manifest 资产 连接结构的诊断
+
+固定 5.4.0 schema/ostf-package-manifest-1.4.schema.json 与 asset,binding,externalAsset 的共享定义,并添加了诊断API 到两个 SDK。将 ZIP 与上限进行测试,并在 manifest.json 中将 Manifest 1.4.0 的资产和连接结构视图集成到显示器中。参照先未解决的输入也可以获得所见和前ZIP·Manifest。除了结构诊断之外,通常在API中与参考和黑客相结合。
+
+TypeScript 的 38 個來源測試成功。确认了正常的描述和附加密钥、虚假值和必需品缺陷的描述的诊断。Python、正式构建和所有方案的验证未完成。接下来,将结构诊断扩展到Manifest的路线和Score·伴随文件描述。
+
+<a id="2026-11-27--productionの素材行の構造診断"></a>
+## 2026-11-27 — 生产的资产线结构诊断
+
+固定 5.4.0 schema/ostf-production-session-0.7.schema.json 沿 $defs.asset,id,sha256 扩展了 OSTFP 资源 Validator 为 SDK 两者。在 Production 0.7.0 的 Asset 行中,诊断必需品、音源专用品、全数范围和额外的字段。在固定例04的衍生例中,通过文档通道和JSON Pointer报告了音源线的额外字段和非音源频道项目的混合,以便解决现有资产束缚。
+
+TypeScript 的 38 個來源測試成功。没有 Python 运行时间,没有 Python 运行、型测试、正式构建和所有架构验证。接下来,Manifest 自己对资产·束縛描述的结构诊断。
+
+<a id="2026-11-27--入れ子の資源構造診断"></a>
+## 2026-11-27 — 入子资源结构诊断
+
+两个 SDK 已按 5.4.0 的 schema/ostf-reproducibility-1.0.schema.json 中的 $defs.DecodedAudio 及 schema/ostf-common-1.0.schema.json 中的 $defs.Extensions 扩展。对 decodedAudio 检查必需信息、上下限、通道值与采样约定。对 extensions 检查命名空间和各项的 version、data，并保留 data 中的任意字段。固定示例 09、10 的派生用例验证越界、必需字段、命名空间、诊断指针及原始 ZIP 保留。
+
+TypeScript 的 38 個來源測試成功。没有 Python 运行时间,没有 Python 运行、型测试、正式构建和所有架构验证。接下来,将Production 0.7的资产描述与固定方案相结合,并将其添加到诊断中。
+
+<a id="2026-11-27--reproducibilityとgenerative-musicの資源構造診断"></a>
+## 2026-11-27 — Reproducibility 和 Generative Music 的资源结构诊断
+
+固定 5.4.0 schema/ostf-reproducibility-1.0.schema.json 和 schema/ostf-generative-music-1.1.schema.json 的 $defs.Resource 相匹配。两SDK的OSTFP资源诊断添加了种族允许字段和种类,空白描述,重生可靠性依赖ID序列,一代的snapshot-项目媒体类型的限制。固定案例09和10以及未宣言字段和空白描述等衍生案例,与诊断和元ZIP保持相匹配。decodedAudio 和 extensions 被测试到对象类型,内部字段在下一个工作中添加。
+
+TypeScript 源测试已成功 38 次。没有 Python 运行时间,没有 Python 运行、型测试、正式构建和所有架构验证。
+
+<a id="2026-11-27--musical-expressionの資源構造診断"></a>
+## 2026-11-27 — 音乐表达的资源结构诊断
+
+固定 5.4.0 schema/ostf-musical-expression-1.0.schema.json 的 $defs.Resource 相结合,并将 OSTFP 资源结构 Validator 扩展到 Music Expression 1.0.0。DSP 与列表值不同,所以使用种族别的资源品种。固定案例03和附加未宣布名称和类型违规描述到地图资源线的衍生案例,确认了诊断和前ZIP保持。
+
+TypeScript 在 node --experimental-transform-types tools/check_typescript_sdk_source.mjs 中取得了36次成功。没有 Python 运行时间,没有 Python 运行、型测试、正式构建和所有架构验证。接下来,我们将对Reproducibility和Generative Music的固定资源线进行比较。
+
+<a id="2026-11-27--portable-dspの資源構造診断"></a>
+## 2026-11-27 — Portable DSP 的资源结构诊断
+
+核对了 5.4.0 的 schema/ostf-portable-dsp-1.0.schema.json 中的 $defs.Resource 与 Common 1.0 的 Id、Sha256，并在 TypeScript 和 Python 中加入 OSTFP 资源结构诊断 API，覆盖 Score 和 Portable DSP 1.0.0。使用固定示例 04 及其派生用例进行检查，后者的 DSP 资源行含多余的 name 和类型错误的 description。更新 ZIP 与描述符摘要后，核对了成员路径、诊断指针及原始 ZIP 的保留情况。
+
+node --experimental-transform-types tools/check_typescript_sdk_source.mjs 有 35 個成功的項目。没有 Python 运行时间,没有 Python 测试、正式构建和所有程序验证。接下来,根据Musical Expression 1.0.0 的资源定义添加到对象中。
+
+<a id="2026-11-27--ostfpのscore資源行診断"></a>
+## 2026-11-27 — OSTFP的Score资源线诊断
+
+基于固定Manifest 1.4.0 的 docs/PACKAGE_AND_MIGRATION.md 第 1 至 3 节和固定Core 5.4.0 的 schema/ostf-5.4.0.schema.json 的 $defs.resource,并添加了 API 适用于 OSTFP 的 Score 成员的资源行Validator。诊断包括Manifest指定的实行路径、JSON Pointer和规则名称。保持原始ZIP和Score的完整工作结果。如果正常的包装测试失败,则会像往常一样出现错误。
+
+node --experimental-transform-types tools/check_typescript_sdk_source.mjs 有 34 個成功的項目。没有 Python 运行时间,没有 Python 测试、正式构建和所有程序验证。接下来,将伴侣文件的资源行计划结合起来,并将诊断扩展到每个版本和族间。
+
+<a id="2026-11-27--core資源行の構造validator"></a>
+## 2026-11-27 — 核心资源线结构Validator
+
+固定 5.4.0 schema/ostf-5.4.0.schema.json 的 $defs.resource、id 和sha256 反映在 TypeScript/Python 的专用 Validator 中。检查未知的字段、必需字段、类型、列表值和格式,并返回 JSON Pointer 和规则名称。以前的工作保持在核心测试结果,继续现有有限阅读行为。两种语言都添加了正常行、额外的字段、滑动的指标、缺席和完整的字段保持的回归例。
+
+node --experimental-transform-types tools/check_typescript_sdk_source.mjs 有 33 個成功的項目。Python 没有运行时间,Python 运行,正式构建,所有程序验证未进行。接下来,在OSTFP的Validator中添加Score的会员护照并收集相同的观点。
+
+<a id="2026-11-27--manifestの文書単位の素材束縛"></a>
+## 2026-11-27 — Manifest的文件单元的资产束缚
+
+固定 5.4.0 的 docs/PACKAGE_AND_MIGRATION.md 第 3 节 和 schema/ostf-5.4.0.schema.json 的 $defs.resource 参见。在固定案例04的衍生例中,Core和DSP宣布与相同资源ID不同的URI,并将其绑在同一资产的两个SDK测试中添加。拒绝重复相同的密钥和与其他资产的不一致。TypeScript 的 32 個來源測試和帳簿的参考確認成功。Python、正式构建和架构验证尚未进行。
+
+在创建衍生例子时,发现未包含在关闭的核心资源计划中的byteLength 和 mediaType 可以接受限制包装测试,并将其排除在原例中。接下来,在Validator中保持旧工作后报告此结构差异。
+
+<a id="2026-11-27--manifestの従属ダイジェスト更新"></a>
+## 2026-11-27 — 宣言的忠诚迪士斯特更新
+
+固定 5.4.0 的 docs/PACKAGE_AND_MIGRATION.md 第 1 至 3 节 符合符合性记录的 Manifest 1.4.0。修正了在 TypeScript 的OSTFP 编辑准备中缺少的日程表的初步化。在固定案例04中,确认 example.json 被报告为需要评论,并在明确排除该文件的验证衍生包中,将Score、Production、DSP、Manifest 链、出力 ZIP 长、资产 比特的保留与预见和结果相结合。Python 也采用了相同的测试。
+
+node --experimental-transform-types tools/check_typescript_sdk_source.mjs 有 31 個成功的項目。在 node tools/check_conformance_inventory.mjs 中查看 19 个家庭的参考。Python 没有时间。Python 测试、正式构建和计划验证未进行。接下来,根据第3节,我们将探讨共享相同资产比特的多份文件的束缚和模糊和不一致的联系。
+
+<a id="2026-11-27--efficient-exchange-の保存済みチャンク復元"></a>
+## 2026-11-27 — 恢复 Efficient Exchange 的存储支票
+
+按照固定 5.4.0 的 docs/EFFICIENT_EXCHANGE.md 第 6 节,在 TypeScript 和 Python 中发布了保存的 blobRequest 和 blobChunk 的完整字段重新检查的 API。范围和哈什的合并将重新利用现有测试。一般案例拒绝对不同要求的回应,经过重新审查正确答案后,根据缺陷范围确定整体。应用程序的存储时间和存储程序在API参考和SDK指南中列出。
+
+node --experimental-transform-types tools/check_typescript_sdk_source.mjs 的 30 个成功。Python 运行时间无法使用,Python 测试和正式构建计划验证未进行。在恢复测试中使用了复制的字体。通过磁盘进行测试和重新启动过程的实验将是未来对象。接下来,将Manifest的参考和束缚有关的继承规则以节单位合并,并确认如果转换参考元的继承日志更新。
+
+<a id="2026-11-27--54規範の適合性台帳とチャンク転送の再開"></a>
+## 2026-11-27 — 5.4 符合规则的登记簿和查克转让重新启动
+
+在 registry/conformance-inventory.json 中,有 19 个家庭记录了固定 5.4.0 标准文件、现有 SDK 测试的位置以及将来具体化的证据。Efficient Exchange 1.0.0 符合固定版本 docs/EFFICIENT_EXCHANGE.md 第 6 节。sdk/fixtures/efficient-blob-cases.json 和 SDK 的两个字符操作测试,仅在测试的初端和终端范围内拒绝,并添加了在中间范围到达后重新使用现有范围的情况。
+
+在 node tools/check_conformance_inventory.mjs 中,确认了固定ZIP和19个参考。node --experimental-transform-types tools/check_typescript_sdk_source.mjs 有 30 个成功的工具。Python 运行时间不适用,Python 测试、正式构建和计划验证未进行。接下来,将保留的请求和答案的完整工作在另一个会议上重新审查的案例,并将继承的参考规则的节点单位进行调整。6.0的正式规则和SDK的公开范围已确定。
+
+<a id="2026-11-27--m5の54逆投影の共通成果物照合"></a>
+## 2026-11-27 — M5 5.4 逆投影的共用成果
+
+- 共通的interop数据添加了固定例03至05的5.4逆投影ZIP的完整字符识别器和旧ZIP保存的历史ID。与原 5.4 资产的比率相匹配,在两个 SDK 的测试中也比较。如果替代Render的候选人被逆向 5.4 的标识符和重新发布的Render ID 也固定了。
+- 在 Node v24.19.0 中,有 30 個通過。固定案例的资产保留和重新发行Render的前候选人ZIP的合并确认。每个ZIP的测试限制为2000万个字符,100个成员。Python、型测试、AJV 未完成。
+- 接下来,从对象有限的验证进行发布审查,并明确符合未确定的标准项目的适当性确认。正式发布的准备仍在继续。
+
+<a id="2026-11-27--m5の試作移行採用の共通成果物"></a>
+## 2026-11-27 — M5的试验转移和采购的共同成果
+
+- sdk/fixtures/draft-interop-cases.json 添加了固定 5.4 例 03 至 05 的原始 ZIP 和转换结果的完整字符识别器。相同的成果在两SDK中相匹配。添加了两个小型试用ZIP,包括单笔记更新、单delta输出交换和全位固定要求、结果和背景。
+- 在 Node v24.19.0 中,有 30 個通過。保留前ZIP的历史,转移ZIP的标识符,替代Render的招聘接收记录,重新测试,与旧标准的竞争和保存工作一致。固定音频是每个框的试用作用PCM,而不是音频验证输入。Python 的同一测试、类型测试和AJV 未进行。
+- 接下来,将对 5.4 的逆投影结果的共识扩展,并在发布审计中添加了对照上限和未验证条件。正式发布的准备仍在继续。
+
+<a id="2026-11-27--正式版準備の検証範囲とソーステストの再現"></a>
+## 2026-11-27 — 正式版本准备的验证范围和源测试重复
+
+- 公开政策和现状,标准、TypeScript、Python、兼容性、Studio 集成,并记录未完成的条件在公开政策中。手工交付的TypeScript的源解决设置,在存储库内进行验证命令。
+- 在 Node v24.19.0 中,有 29 個通過。固定TypeScript编辑器、Python、AJV 2020 无法在此环境中使用,并且构建其他语言和所有方案的兼容性未被验证。正式释放的判决尚未到达。
+- 接下来,我们将安排原始转移和替代Render采用的共同验证数据,并在运行时间可用的环境中进行类型测试、Python和AJV。
+
+<a id="2026-11-27--m5の代替render付き候補の明示採用"></a>
+## 2026-11-27 — M5的替代Render与候选人明确招聘
+
+- 在两SDK中,添加了明确采用合并的单一Render交换候选人的API。共享现有检查点更新,并将新旧的Render ID列入接收记录中。如果以前的ZIP与当前的ZIP不同,则将返回竞争。
+- 在 Node v24.19.0 中,有 29 個通過。在 SQLite 中保存了招聘和接收记录,并确保同一ID的重新审查、旧候选人竞赛、范围之外的候选人保存状态不会发生变化。Python 未进行测试。
+- 接下来,将符合官方版本的条件和试用文件和SDK的实施范围,并实施高优先级兼容性缺陷。正式发布的准备仍在继续。
+
+<a id="2026-11-27--m5の代替renderでのexpressiondsp再束縛照合"></a>
+## 2026-11-27 — M5的替代Render中的Expression、DSP重新连接
+
+- 在SDK中,对于候选人Expression、Portable DSP,包括替代Render,重演更新后Score和Production的Pin变更。在照合中,将重复的文件的完整工作标识与实际候选人进行比较,报告和替代日历的文件将交给不同的项目。
+- 在 Node v24.19.0 中,有 29 個通過。确认了包括两份文件在内的候选人的正确重新绑定和拒绝无关的Expression ID更改。Python 和音频验证没有进行。
+- 接下来,将与现有接收记录和对旧的竞争判断连接一个明确采用替代Render候选人API。正式发布的准备仍在继续。
+
+<a id="2026-11-27--m5の代替renderのパッケージ差分照合"></a>
+## 2026-11-27 — M5的替代Render包装差异
+
+- 兩個 SDK 將生成要求和結果的完整字符、範圍內的 Notes 更新、單一 Render 交換相同。将新输出资产、源、连接添加一个,旧资产和现有成员保持。Production 和 Manifest 允许有限的参考更新。
+- 在 Node v24.19.0 中,有 29 個通過。独立供应的新delta输出,并确认拒绝编辑无关的Production.notes的候选人正确重新绑定。Python 和音频验证没有进行。
+- 接下来,我们将添加对Expression和DSP影响的黑客更新,并考虑与明确采用的连接条件。正式发布的准备仍在继续。
+
+<a id="2026-11-27--m5の供給済み代替renderの束縛照合"></a>
+## 2026-11-27 — M5 供應的替代 Render 連結照
+
+- 兩個SDK分開供應的試用OSTFP的替代Render照相API添加。新Score的完整字符,同一生产路径,计划、输入点、目标区域、现有和不重的Render ID、另一个输出资产和字符。适用于每个 ZIP 不同的上限,并返回参考新旧成果的标识符。
+- 在 Node v24.19.0 中,有 29 個通過。确认拒绝重新使用新的delta 输出、错误的分数和旧的输出资产。Python 和音频验证没有进行。
+- 接下来,我们将制定Render交换可以改变整个包装的程度,并将历史和所有影响限制相结合。正式发布的准备仍在继续。
+
+<a id="2026-11-27--m5のnote候補の保存render依存検査"></a>
+## 2026-11-27 — M5的Note候选人保存Render依赖测试
+
+- 兩個 SDK 都添加了一個 API 提前列出保存 Render 的舊 pin 將不適用於改變項目Score。返回 Render ID、Production 的位置、新旧的Score 的黑客、旧的输出资产的标识符,并保留原来的ZIP。候选人Writer使用相同的测试,拒绝以对象的Render名称对不起的重新绑定。
+- 在 Node v24.19.0 中,有 29 個通過。确认了相同的分数,笔记变更,旧的delta输出资产的完整字符识别器,候选人Writer拒绝。Python、型测试和音频验证未进行。
+- 接下来,我们将考虑对新Score的Render和出力资产明确提供的合同,并与资产所有者确定合约条件。正式发布的准备仍在继续。
+
+<a id="2026-11-27--m5のnote候補における同梱証拠の再発行"></a>
+## 2026-11-27 — M5的Note候选人同包证书重新发行
+
+- 在两SDK中,Note 更新候选人的生成和重复性证据将以明确指定的新 ID 重新发布。保持文件的角色和路径,并在更改后针对Manifest射影。候选人会拒绝重复使用原始ID、添加或删除笔记的重新发布、对象射影不一致。
+- 在 Node v24.19.0 中,有 29 個通過。两份文件的重新发布,新的ID的必备性,重复性无知,变更后Score的pin,独立合并确认。Python 和类型测试未进行。
+- 接下来,我们将检查与保存Audio Model Render一起的候选人的历史和重复使用条件。正式发布的准备仍在继续。
+
+<a id="2026-11-27--m5のnote候補におけるpreparedセッション再束縛"></a>
+## 2026-11-27 — M5的Note候选人预备会议重新绑架
+
+- 兩個SDK的候選人Writer和範圍測試,使準備會議可以重新連結到Note改變後的Score。保持会议ID、授权人、计划、Visit、Score文件、修改ID和Visit位置。在 Writer 和 Validator 中使用相同的重新绑架处理。
+- 在 Node v24.19.0 中,有 29 個通過。新Score的正确工作标识符和单独开放,但原始和授权者确认不同候选人的拒绝。Python 和类型测试未进行。
+- 接下来,将同包的试验证件重新发行新ID的条件,并制定改变后对象的独立合并。正式发布的准备仍在继续。
+
+<a id="2026-11-27--m5の作成済み候補と採用の接続"></a>
+## 2026-11-27 — M5 已创建的候选人和招聘连接
+
+- 兩個SDK的候選人會發現試驗證據、會議、保存Render報告,並且明確拒絕與文書通道相同。添加了现有招聘合同创建的候选人,使用Context和Outcome的例子。
+- 在 Node v24.19.0 中,有 29 個通過。与 Production、Expression、DSP 的候选人采用SQLite,同一ID的重新审查,基于旧的不同ID的拒绝,保存字符一致,同包证据的拒绝确认。Python 的兼容性测试和类型测试未进行。
+- 接下来,将不符合依赖证据一类处理,并确定保持候选人和招聘的写入范围的重新发布条件。正式发布的准备仍在继续。
+
+<a id="2026-11-27--m5のnote変更候補の作成と再束縛"></a>
+## 2026-11-27 — M5的笔记变更候选人创建和重新绑定
+
+- 通过SDK,可以从现有生成要求和变案Score创建试用OSTFP候选人。首先处理生产,并重新绑定参考得分和生产的Expression DSP。资产和其他成员的工作保持。发行 Context 和 Outcome 并只返回已通过现有写入范围测试的候选人。
+- 在 Node v24.19.0 中,有 29 個通過。与 Production、Expression、DSP 一起重新绑定候选人,并通过另一个考试呼吁确认了候选人的完整工作身份。Python 和类型测试未进行。
+- 接下来,将创建的候选人与招聘合同联系起来,确认原项目是否旧或依赖证据无法投影的拒绝。正式发布的准备仍在继续。
+
+<a id="2026-11-27--m5の生成候補のnote境界と素材束縛検査"></a>
+## 2026-11-27 — M5的生成候选人笔记界限和资产绑定测试
+
+- 共通确认数据中添加了笔记区和Production之间的重新连接。开始和终端相匹配的笔记变更和正确的Score pin更新接受,否认如果其中一个被删除1 Tick。Production 拒绝本文的无关的变更,以及替换资产的相关黑客的候选人。
+- 在 Node v24.19.0 中,有 29 個通過。使用 Python 的相同数据的测试未进行。类型检查也没有进行。SDK的判决程序这一次没有改变。
+- 接下来,我们将通过SDK确认包括Expression和Portable DSP在内的候选人的重新绑定,并继续确保可测试的候选人产生的路径。正式发布的准备仍在继续。
+
+<a id="2026-11-27--m5の生成要求の境界と成果物鮮度"></a>
+## 2026-11-27 — M5的生產需求界限與成果新鮮度
+
+- 在两SDK中添加了共同的JSON确认数据。安全整数上限直前1 Tick的要求,终端超越,空区间,非完整数、虚假值的Tick,要求终端空白导致结果的亮度不一致。TypeScript 要求将 Reader 与 Python 相结合,并将无数 Tick 在线上分类为结构错误。
+- 在 Node v24.19.0 中,有 29 個通過。Python 的共同验证已创建并未运行。类型检查也没有进行。
+- 接下来,将相同的共同确认扩展到Note的区域界限和同包文件和资产的重新绑定。正式发布的准备仍在继续。
+
+<a id="2026-11-27--m5の外部証拠生成要求結果のスキーマ整合"></a>
+## 2026-11-27 — M5的外部证据、生成要求、结果计划整合
+
+- 试验的外部证据、生成要求、结果共通了ID和成果的束缚形式。生成要求的指示和TrackId限制在两个SDK一样不包含孤立的字符串的字符列。添加了 SDK 发行文件和拒绝例子到 Schema 验证工具。
+- 从固定文件中产生了17个图表,并在Node中确认了Unicode界限和验证工具的图表。TypeScript 已通过 29 次测试。支持平面绘画和孤立萨洛门的处理确认。AJV、Python 和类型测试未进行。
+- 接下来,将生产要求的写入范围和成果的清晰度与两SDK的共同确认数据相匹配。正式发布的准备仍在继续。
+
+<a id="2026-11-27--m5の試作idバイト識別子の境界"></a>
+## 2026-11-27 — M5的试用ID、工作识别器的界限
+
+- 在 Manifest、历史、会议和证据的试验计划中,分享了ID、SHA-256、Bit Manager的定义。资产尺寸允许零,历史和证据的完整工作标识符要求正长度。试用Manifest和历史通道反映了Reader的空部分、点部分和禁止字母的限制。
+- 從固定 5.4 資料中生成 17 個計劃,並在 Node 中檢查了路線界限和尺寸定義的参照。TypeScript 测试通过了 29 个字符,确认了 128 个字符和 129 个字符的 ID 处理。AJV、Python 和类型测试未进行。
+- 接下来,我们将通过试用外部证据和生成结果的例子来检查图表和阅读器的一致性。正式发布的准备仍在继续。
+
+<a id="2026-11-27--m5の試作証拠subjectスキーマの整合"></a>
+## 2026-11-27 — M5的试验证据subject 计划的整合
+
+- 试用包装证据的对象应用试用Manifest结构,并添加了条件,以排除文件描述,包括试用证据本身。Reader 繼續與從真正的 Manifest 獲得的射影相一致。添加了 SDK 创建的证据和会议和拒绝例子。
+- 从固定输入中产生了17个图表,确认了参考和自我参考拒绝条件。在 Node v24.19.0 中,有 29 個通過。确认,读者拒绝了包括自己的描述的证据和非零修正的准备状态。AJV、Python 和类型测试未进行。
+- 接下来,将文件ID和工作识别器的边界与Manifest、会议和证据相匹配。正式发布的准备仍在继续。
+
+<a id="2026-11-27--m5の試作manifestスキーマとreaderの整合"></a>
+## 2026-11-27 — M5 试用Manifest 和 Reader 的集成
+
+- 基于固定 5.4.0 的 Manifest 计划的试用版,仅限于 Reader 认可的四种资产束缚。每个活跃的六个角色有1个。要求 Production、Expression、DSP 的资产相关文件。標準 5.4 計劃沒有改變。
+- 从固定输入中产生了17个计划,并在Node中确认了4种束缚、6种单数限制、3种所有权文件条件。TypeScript 的源测试已通过 29 次。由于 AJV 2020 不存在于环境中,现有验证工具中添加的拒绝案例在 AJV 中未执行。Python 和类型测试也没有进行。
+- 接下来,使用试验会议和证据文件的原例和反例,继续符合生成方案和读者条件。正式发布的准备仍在继续。
+
+<a id="2026-11-27--m5の証拠保全付き逆投影の照合と生成再発行"></a>
+## 2026-11-27 — M5的证据保留与逆投影的合并和生成重新发行
+
+- 兩個SDK的Render 個別、一連合和準備會議,讓證據保留上限指定。Render 附件中,可以使用独立指定的参与者表。
+- 在 Node v24.19.0 中,有 29 個通過。保留的双重合并、旧证据的完整字符保留、新Generative Music 1.1文档的合并与activeContext的一致性。Python 和类型测试未进行。
+- 接下来,将6.0试用包的图表和阅读器合并,并在正式版本中扩大合适范围。正式发布的准备仍在继续。
+
+<a id="2026-11-27--m5の試作証拠を保全する54逆投影"></a>
+## 2026-11-27 — M5的试验证据保留 5.4 逆投影
+
+- 兩個SDK 顯示的位限內的試用生產和重演性證據,可轉移到保留用途的結果,以便將其重新投影到 5.4 。保留元ZIP,每个证据的字符,标识符和元Manifest位置在结果。如果没有保留,则拒绝。5.4 的外部出身史也可按同一指定匹配。
+- 在 Node v24.19.0 中,有 29 個通過。两份文件的保留,从出力ZIP中排除,与准备会议的结合,1位因缺乏而拒绝,外部历史的重复确认。Python 和类型测试未进行。
+- 接下来,我们还将与Render和准备会议的独立合并API交付保留指标,并将5.4的生成背景重新发布结合起来。正式发布的准备仍在继续。
+
+<a id="2026-11-27--m5の既存54生成コンテキストの独立検査"></a>
+## 2026-11-27 — M5的现有 5.4 生成背景的独立测试
+
+- 将 ActiveContext Validator 添加到两个 SDK。解决 Context 和 Snapshot-project 资源,在单独的顶端打开 ZIP 并将父母的 Score、Production、Expression、DSP 与 Asset 连接进行比较。返回 JSON Pointer 文件通道和问题参考诊断。
+- 在 Node v24.19.0 中,有 29 個通過。一致、没有生成文档、无限资源、旧的Score pin、不存在的activeContextId 已验证。Python 和类型测试未进行。
+- 接下来,将通过一个转换路径安全地处理试验证据的明确保留和新 5.4 证据的发行。正式发布的准备仍在继续。
+
+<a id="2026-11-27--m5の54生成コンテキストの同梱"></a>
+## 2026-11-27 — M5的 5.4 生成背景相同包装
+
+- 兩個SDK都加入了 5.4 親OSTFP 的獨立音樂滑板 ZIP 和新增的Generative Music 1.1 文档的路徑。将父母和Snapshot的音乐文件和资产连接,并将文件、资产和generationResource连接添加到Manifest。重新阅读后,解决束缚,重新调整音乐状态。
+- 在 Node v24.19.0 中,有 29 個通過。Snapshot ZIP和Production的完整工作,旧音乐状态,通道冲突,现有制作文件的拒绝确认。Python、型号测试和所有图表验证都没有进行。
+- 接下来,添加一个独立的activeContext Validator 针对现有 5.4 OSTFP。正式发布的准备仍在继续。
+
+<a id="2026-11-27--m5の54生成コンテキストの新規発行"></a>
+## 2026-11-27 — M5 5.4 生成背景的新发布
+
+- 按照固定 5.4.0 的Generative Music 1.1 发行外部背景,以 ZIP 音乐状态为未经历史的两个 SDK。分辨分数、任何生产、完整的ZIP。对象是Score、Production、Expression、Portable DSP的封闭范围,拒绝无限制的资源和不属于资产。
+- 在 Node v24.19.0 中,有 29 個通過。确认了识别,完整的ZIP保持,固定例10的生成历史拒绝,输出最高限度。Python、型测试和所有架构兼容性尚未进行。
+- 接下来,将独立的SnapshotZIP与父母OSTFP连接的明确同包路线实施,并在Reader中调整音乐状态。正式发布的准备仍在继续。
+
+<a id="2026-11-27--m5の54逆投影の外部来歴文書"></a>
+## 2026-11-27 — M5 5.4 逆投影的外部历史文件
+
+- 按照固定 5.4.0 的 Reproducibility 1.0,在两SDK 中重复反射并将所有会员结合起来后,将原始 ZIP 和 5.4 ZIP 的 ID 和依赖关系,以及 5.4 Score 的 PIN 记录到外部文档中。透露URI,不发出执行、观察或重复性声明。
+- 在 Node v24.19.0 中,有 29 個通過。文件的版本,Score和ZIP的识别符号,参与者表的不一致性,输出最高限度确认。Python、型测试和所有架构兼容性尚未进行。
+- 接下来,按照Generative Music 1.1的Context和snapshot-project,实现了新的生成背景发布,而不会承担旧要求或候选人。正式发布的准备仍在继续。
+
+<a id="2026-11-27--m5の54準備済みセッションの独立照合"></a>
+## 2026-11-27 — M5 5.4 已准备的座位的独立照明
+
+- 在两个SDK中,呼叫方指定的原始试用ZIP和参与者表重新执行反射,并将5.4 ZIP的所有成员与Manifest相匹配。结果将返回 ZIP、两次会议文件、5.4 Score ID 和旧Visit 的起点位置。
+- 在 Node v24.19.0 中,有 29 個通過。负责Track的不同参与者表拒绝,并确认了准备1个会议和保存2个Render的混合包。Python、型测试和所有图表验证都没有进行。
+- 接下来,请参见固定 5.4 的Generative Music 1.1 和 Reproducibility 1.0,并安排发布新证据的条件,以便在投影后状态。正式发布的准备仍在继续。
+
+<a id="2026-11-27--m5のdistributed-07の54-ostfp同梱"></a>
+## 2026-11-27 — M5 分布 0.7 的 5.4 OSTFP 同行包装
+
+- 兩個SDK的逆投準備的會議的明顯重新發行添加。使用指定的参与者,将新版本的文件存储在旧文件的同一路径上。更新 Manifest 家庭、版本和 SHA-256 并在 5.4 Reader 中重新审查投影后的分数和束缚。前 ZIP 和 Visit 开始位置保持在结果中。
+- 在 Node v24.19.0 中,有 29 個通過。确认了 Manifest 宣言、文档黑客、Reader 重新阅读、没有明确输入的拒绝以及试验证据阻碍的原因。Python、型测试和所有图表验证都没有进行。
+- 接下来,使用原始ZIP和指定参与者表,独立合并准备的SnapShot的逆拍。Render 和 會議的包裝也適用。正式发布的准备仍在继续。
+
+<a id="2026-11-27--m5のdistributed-07-prepared再発行"></a>
+## 2026-11-27 — M5 分布 0.7 准备重新发布
+
+- 固定 5.4.0 schema/ostf-distributed-session-0.7.schema.json 的 snapshot、participant、position 查看并添加了两个 SDK 的独立预备的 snapshot 创建。呼叫方指定参与者和负责Track。试验权限者和有限计划,投影后Score的完整工作。时钟信息不会产生,Visit 开始信息和原始 ZIP 文件识别器将保留在 API 结果中。
+- 在 Node v24.19.0 中,有 29 個通過。已确认发行文件的项目、Visit位置、Score byte不一致、缺权人和未知的Track拒绝。Python、型号测试和所有图表验证都没有进行。
+- 接下来,将明确重新发布的文件纳入 5.4 OSTFP 的逆投影中,并检查Manifest 连接和重新阅读。正式发布的准备仍在继续。
+
+<a id="2026-11-27--m5の変換不能な同梱文書の保全"></a>
+## 2026-11-27 — M5 不可转换的同包文件保留
+
+- 兩個 SDK 都添加了無法轉換為 5.4 的同包文件的抽出 API。返回原始ZIP和文件的每个完整的字符识别,文件字符,阻碍原因。除此之外,还适用于提取文件的总工作限制。
+- 在 Node v24.19.0 中,有 29 個通過。3 文件的顺序和完整的字符,标识符,副本的独立性,最高限度仅超过1字符,确认没有相关文件的情况。Python 和类型测试未进行。
+- 接下来是固定分布式 0.7 图表,并确认从准备状态的旧版本的扫描截图明确重新发布的手表和参与者的输入。正式发布的准备仍在继续。
+
+<a id="2026-11-27--m5の54同梱文書の事前検査"></a>
+## 2026-11-27 — M5 5.4 同包文件的预检查
+
+- 在两SDK中,对试验的分布式会议、生成证据和可再生性证据,将角色、版本、会员通道、Manifest上位置的转换阻碍原因总结并返回。逆投影作家也使用相同的诊断。
+- 在 Node v24.19.0 中,有 29 個通過。三种文件在同一输入的诊断和Writer拒绝,未对文档的输入确认。Python 和类型测试未进行。
+- 接下来,将实施以元ZIP成员的身份标记保存的提取结果,将无法重新发行到活跃旧版文件。正式发布的准备仍在继续。
+
+<a id="2026-11-27--m5のrender逆投影の一括照合"></a>
+## 2026-11-27 — M5的Render 逆投影
+
+- 兩個SDK,使用一個原型試用ZIP檢查有投影歷史的多種Render。收集每個歷史的診斷,包裝的逆投影和成員相遇最多一次。如果整个包装中有差异,则不认同。
+- 在 Node v24.19.0 中,我们检查了多个Render 和 PCM 相替的案例,并将 Production Manifest 的黑客集成在一起。5.4 Audio Model Validator 已发现未被检测的替代品。Python 和音频验证没有进行。
+- 接下来,安排可以将试验证书和会议转换为5.4的条件,并在无法转换的情况下以文档单元返回理由。正式发布的准备仍在继续。
+
+<a id="2026-11-27--m5のrender逆投影の独立照合"></a>
+## 2026-11-27 — M5的Render逆投影独立视图
+
+- 兩個SDK都加入了指定的Render的相容API。首先检查原来的试用ZIP的SHA-256和长度,然后重新执行反射。5.4 方不依赖 ZIP 的存储顺序,并将所有会员和Manifest 的完整工作标识符合并。如果有差异,将返回第一条不一致的路径。
+- Node v24.19.0 的 29 個轉型通過。正確的根據,另一個元ZIP,會員排序,投影後Manifest改變確認。Python、型测试和音频验证未进行。
+- 接下来,将扩展到多个Render的合并诊断,并确认在Manifest中更新了黑客的资产交换。正式发布的准备仍在继续。
+
+<a id="2026-11-27--m5の保存renderの54逆投影"></a>
+## 2026-11-27 — M5 保存 Render 的 5.4 逆投影
+
+- 固定 5.4.0 COMPLETE_MANUAL §9 AUDIO-RENDER-01 跟随,将准备保存的 Render 重新连接到 5.4 Score。设置新的 ID 和 stored-output-only,并将资产保持在完整的位数。接收史以精确的试用ZIP识别和Render参见表达。已知的旧历史留在前ZIP,未知的Render扩展被拒绝。
+- Node v24.19.0 的 29 個轉型通過。Score 编辑的 Render 逆投影, 5.4 Score 的 pin, 资产的完整字段, 5.4 Audio Model Validator 的结果确认。Python 和音频验证没有进行。
+- 接下来,使用从呼叫侧交付的试用ZIP,独立连接投影的Render的到来历史和资产束缚。正式发布的准备仍在继续。
+
+<a id="2026-11-27--m5の試作ostfp-54への逆投影"></a>
+## 2026-11-27 — M5的试用OSTFP 5.4的逆投影
+
+- 兩個 SDK 加入了從目前的試用OSTFP 生產 5.4 包的處理。更新 Production、Expression、Portable DSP 版本和Score 连接,并更新所需的 Production 黑客和 Manifest 文档黑客。Asset 设置插件将保持完整的工作。历史的ID将返回结果,旧档案将保持。
+- Node v24.19.0 的 29 個轉型通過。证实了资产的保留,文件之间的重新绑定,历史例外,试验产生的证据拒绝。Python、型测试和所有方案的兼容性尚未验证。
+- 接下来,将保存Audio Model Render的旧版本连接和历史的表达,并实施可适应的Render的逆投影。正式发布的准备仍在继续。
+
+<a id="2026-11-27--m5の単体core-54への逆投影"></a>
+## 2026-11-27 — M5 单一 Core 5.4 的逆向投影
+
+- 将单个试点Score的逆投图添加到两个SDK。5.4 候选人通过现有顺序转向,如果试用输入的完整工作可以重复,就出发。返回输入和输出标识符,保持未知的扩展代币。5.4 旧原件的完整恢复和OSTFP的逆投是另一个项目。
+- Node v24.19.0 的 29 個轉型通過。延伸和保持空白,确认了两项成果的标识符,无法重复的版本图克的拒绝。Python、型测试、所有图表和所有配置文件的兼容性尚未验证。
+- 释放判决保留。STATUS.json 的正式标准定义和方案发布未完成,M5 的OSTFP 逆投影和M6 的Studio 整合和语言部署也剩下工作。接下来,将实施包括Production、Expression、Portable DSP在内的有限OSTFP的现状旧版本连接可重组的条件。
+
+<a id="2026-11-27--m5のvisitミュートオートメーション"></a>
+## 2026-11-27 — M5的VisitMut自动化
+
+- 固定 5.4.0 COMPLETE_MANUAL §9.1 AUDIO-PLAY-01 跟随,在两个 SDK 中,在参与区域的突变点进行测试。在通常的区域中,存储时的图可以以Step值上写,Comp输出选择按Visit进行。如果有有效的Render参加区域的路由列车,将以区间报告。
+- Node v24.19.0 的 29 個轉型通過。在保存时,确认穆特的输出只有 [1, 2) 有效,并在所有区域之间保持穆特的情况。Python、型测试和音频验证未进行。
+- 接下来,将正式发布条件与每个档案的实施和验证成果相匹配,并将转换为旧版本和兼容性确认的剩余工作进行。
+
+<a id="2026-11-27--m5のvisit区間診断と未解決計画"></a>
+## 2026-11-27 — M5的Visit区诊断与未解决计划
+
+- 根据固定 5.4.0 COMPLETE_MANUAL §9.1 AUDIO-PLAY-01 将包括 Render ID、Edit Plan ID、旧Score Tick 和失败的Visit 相对半开放间隔在内的例外添加到两款 SDK 的试用版。保持未选择的Comp存储未解决计划的输出,并在Visit中选择时确定播放条件。
+- Node v24.19.0 的 29 個轉型通過。替代输出和原音重复的区域 [1, 2) 以及在同一区域中选择未解决计划的输出的情况确认。Python、型测试和音频验证未进行。
+- 接下来是参与区的mute automation 关于Visit,AUDIO-PLAY-01禁止的启用和可检查的非选区处理。正式发布的准备仍在继续。
+
+<a id="2026-11-27--m5のperformance-visit区間検査"></a>
+## 2026-11-27 — M5的性能访问区间测试
+
+- 固定 5.4.0 COMPLETE_MANUAL §9.1 AUDIO-PLAY-01 附加了有限Visit 保存的 6.0 试用OSTFP 的 Render 选择测试。区域边界与参与区的开始和结束分开。參與區域的mute automation 包含的案例不符合,應適用比較數和測試區域之間的最高限度。
+- Node v24.19.0 的 29 個轉型通過。访问开始时成立,后续的Comp输出开始时重复原件的案例和区域上限拒绝。Python 和音频验证没有进行。
+- 接下来,将失败的Visit相对区与Render ID进行诊断,并检查未解决的计划是否在Visit交换中有效。正式发布的准备仍在继续。
+
+<a id="2026-11-27--m5の54-audio-model-validator"></a>
+## 2026-11-27 — M5 5.4 音频模型验证器
+
+- 基于固定 5.4.0 COMPLETE_MANUAL §4·§9 ,两SDK 添加了 ostfp-5.4-audio-model 的测试范围。Render 的必需依赖源和附加 pin 相匹配,并报告未能在试验中处理的delta 的配置。
+- Node v24.19.0 已有 29 件转型。正确的 5.4 Render,附加力,资产和Score的旧 pin,并在兼容范围之外的delta配置进行了测试。Python、型测试、完整的架构兼容性和音频验证未进行。
+- 下面是处理在有限的Performance Visit内保存Render的选择变化的界限。正式发布的准备仍在继续。
+
+<a id="2026-11-27--m5のrender証拠の複数段階照合"></a>
+## 2026-11-27 — M5的Render证据的多步概述
+
+- 固定 5.4.0 `docs/COMPLETE_MANUAL.md` §9 AUDIO-RENDER-01 和试用保存 Render 重新发行合同,并添加了 API 逐步结合历史的两SDK。除了单个ZIP的上限,将上限应用于段数、历史ZIP的总位数、分布量的总位数。在各个阶段重新利用现有证据检查,并只打开直前的历史。5.4 到达,到达没有源链接的记录,区分接口中断。
+- 通过 TypeScript 将 2 次 Score 编辑和 5.4 转移的 3 个阶段结合起来,确认了段数、ZIP 总和扩展量总的限制以及在途中改变的开放阶段的诊断。Node v24.19.0 已有 29 件转型。Python、型测试、图表兼容性和音频验证未进行。
+- 接下来,我们将使用 5.4 Audio Model Validator 进行相同的意义测试,并将固定版本的规格和试用独特的限制区分为诊断。正式发布的准备仍在继续。
+
+<a id="2026-11-27--m5のscoreメタデータ編集後のrender証拠照合"></a>
+## 2026-11-27 — M5的Score 数据编辑后 Render 证据
+
+- 固定 5.4.0 `docs/COMPLETE_MANUAL.md` §9 AUDIO-RENDER-01 和试用 Render 重新发行合同,并添加了两个 SDK 单独合并 API 和单一 Validator。在编辑前的试用OSTFP在独立的顶部内打开,并重新配置与Writer同样的处理允许的Score的1个字段和Production。比较完整的工作标识符、Production asset 连接、保存的历史。Validator 将返回目标文件和 JSON Pointer。
+- TypeScript 确认了标题和副标题的正常合并、超越历史上最高限度、Score 的第二个字段更改、旧的 Render ID 更换。Node v24.19.0 已有 29 件转型。Python 的运行、类型测试、方案兼容性和音频验证未进行。
+- 接下来,我们将报告Render的证据,包括多个Score编辑和从5.4的转移,以整体上限,并在哪个阶段中断了测试。正式发布的准备仍在继续。
+
+<a id="2026-11-27--m5のscoreメタデータ編集と保存render再発行"></a>
+## 2026-11-27 — M5的Score 数据编辑和保存Render 重新发布
+
+- 固定 5.4.0 `docs/COMPLETE_MANUAL.md` §9 AUDIO-RENDER-01 和试验史合同,两SDK 试验Score 标题和副标题编辑添加了明确的Render 重新发布。在编辑之前,将整个OSTFP的试用保存为新的历史记录成员,并保持现有 5.4 转换历史。如果保存Render属于准备计划,不需要其他Render扩展的确认,则新ID和Score pin,`stored-output-only`编辑前记录的参考。保留旧参考和原资产的负担,并重新检查输出ZIP。
+- 兩個 SDK 都添加了一個 API,以獨立的上限開啟試用版歷史幻灯片。通过 TypeScript 编辑现有 5.4 转换证据的包名称、未经历史的试用包副标题、新旧的 Score Pin、旧的 ZIP 和 Asset 兼容性以及历史上超越的顶限。Node v24.19.0 已有 29 件转型。Python、型测试、图表兼容性和音频验证未进行。
+- 接下来的 `org.ostf.render-score-edit` 添加API和Validator诊断来验证证的证据,并检查Score允许的1字段,生产,资产,编辑前Render的匹配。正式发布的准备仍在继续。
+
+<a id="2026-11-27--m5のaudio-model付きostfpのメタデータ編集"></a>
+## 2026-11-27 — M5 音频模型 OSTFP 的代码编辑
+
+- 固定 5.4.0 `docs/COMPLETE_MANUAL.md` §9 根据 AUDIO-RENDER-01 和试验的证据和历史协议,在 SDK 的试验评分编辑中,保持没有保存的 Render 的音频模型,同时保持标题、副标题和参考 SHA-256 更新。副标题可以明确添加、更换或删除。保持资产、音频模型、原始ZIP和历史记录,并重新阅读。如果有保存Render,可以确认Score编辑,并在不同的路径中更改Manifest标题。如果没有证据,可以接受空的ID指定。
+- TypeScript 确认了 Audio Model 的 Score 标题和副标题的添加、空字符的替换、删除、Production、acet、历史保存、证据的重新发布。保留Render的Manifest标题更改后,转移证据也经过,Score编辑被拒绝。Node v24.19.0 已有 29 件转型。Python、型测试、图表兼容性和音频验证未进行。
+- 接下来,保存Render的Score meta数据变更,将现行试用OSTFP保持历史,并在明确重新发布时限于设计和实施响应范围。正式发布的准备仍在继续。
+
+<a id="2026-11-27--m5の解析編集計画の置換系譜"></a>
+## 2026-11-27 — M5的分析和编辑计划的替代系统
+
+- 固定 5.4.0 `docs/COMPLETE_MANUAL.md` §2 AUDIO-ID-02 和 Audio Model 1.0.0 的分析和编辑计划,两者都符合 SDK `supersedesAnalysisIds` 和 `supersedesPlanIds` 对象、重复、循环相结合。如果以前的记录被取消,后续计划或保存Render将保留并返回原来的诊断。旧的SnapShot的参考表明历史的连续性,而不是自动增加新计划的音频资产 pin。试用方案继承了现有 5.4 结构。
+- TypeScript 分析和规划,确认了每个循环、缺少的先驱、循环后代、独立的 Render 的旧Score pin、从 5.4 到正常的序列的保持转移。Node v24.19.0 已有 29 件转型。Python、型测试和架构兼容性尚未实施。
+- 接下来,我们将考虑包括Audio Model在内的试用OSTFP的明确Score meta数据编辑,并实施保存Render、历史证据和Production的Pin的范围。正式发布的准备仍在继续。
+
+<a id="2026-11-27--m5のaudio-model-object関連と系譜"></a>
+## 2026-11-27 — M5的音频模型对象相关与序列
+
+- 固定 5.4.0 `docs/COMPLETE_MANUAL.md` §2 AUDIO-ID-01、AUDIO-ID-02 和 §5、Audio Model 1.0.0 的 Object 和 EntityRef 相符,两 SDK 的试用阅读和转换 `relatedEntities`、`parentObjectIds`、`supersedesObjectIds` 处理它。以相同的Score和Production组解决模型参考,而Audio操作ID将符合所有权计划。父母交换关系相结合的循环进行检查,并将不有效的祖先诊断依赖的保存Render传达。试用计划的3个领域限制被取消。
+- TypeScript 确认了 Core Note、Production Asset、在计划中具有相同 ID 的操作参考、从 5.4 转移、所有计划不一致、父母和替代的混合循环和祖先缺陷。Node v24.19.0 的模型转换中,有 29 个通过,并产生了 17 个试用程序。Python、型测试和架构兼容性尚未实施。
+- 接下来,分析和编辑计划的替代序列和循环进行检查,并报告依赖于Render测试的先前记录的状态。正式发布的准备仍在继续。
+
+<a id="2026-11-27--m5の保留renderと原因の報告"></a>
+## 2026-11-27 — M5的保留Render和原因报告
+
+- 固定 5.4.0 `docs/COMPLETE_MANUAL.md` §3 AUDIO-SRC-01 和 §9 AUDIO-RENDER-01 遵循,在 SDK 的 Validator 结果中添加了 Render ID 保留,在 Production 中位置,因果诊断。参考缺失的父母来源的序列元素在个别位置报告,循环和其子孙共享源系的诊断。傳播已知的依賴錯誤,Render本身檢查中發現的錯誤將以正常診斷為回報。
+- 通过 TypeScript 确认了无效的来源和其孩子、对象、代表、循环和其孩子以及缺失的父母的案例。五個保留的Render指示了原因診斷,而獨立的Render的舊Score pin仍然是正常診斷。Node v24.19.0 已有 29 件转型。Python、型测试、图表兼容性和音频处理未进行。
+- 接下来,在试用阅读和转移中处理不符合的Audio Model Object的模型相关、父母和替代关系,并连接到保留Render的依赖跟踪。正式发布的准备仍在继续。
+
+<a id="2026-11-27--m5の保存render依存単位の検査"></a>
+## 2026-11-27 — M5的保存Render依赖单位检查
+
+- 固定 5.4.0 `docs/COMPLETE_MANUAL.md` 按照 § 3–4, § 8–9 AUDIO-RENDER-01 进行测试,通过 SDK 的试验Validator 以 ID 单元跟踪无效的源序列、分析、对象、代表和计划。保持因果诊断,抑制从已被证明无效依赖产生的参考缺陷的重复报告。另一个计划所属的保存Render的检查将继续进行。通常的阅读停止在第一個錯誤。
+- TypeScript 报告了资产识别不一致、对象和波形范围的过度,并在保存受影响的三个存储Render时发现了独立的Render的旧Score pin。Node v24.19.0 已有 29 件转型。Python、型测试和架构兼容性尚未实施。
+- 接下来,记录在Validator结果中保留的Render ID和第一个无效依赖,以确保您能够达到原始诊断。Audio Model 的全域测试和正式发布的准备仍在继续。
+
+<a id="2026-11-27--m5のaudio-model独立診断"></a>
+## 2026-11-27 — M5的Audio Model独立诊断
+
+- 固定 5.4.0 `docs/COMPLETE_MANUAL.md` 根据 §4 的分析 Proxy, §7 AUDIO-DEC-01 和 §8 AUDIO-EDIT-01 和 AUDIO-WARP-01,在 SDK 中的 Proxy 转换,分解的重组证据,编辑操作的参考和安卡。Validator 将继续对每个分解、分解和操作进行独立的测试。如果包含不有效的传输或编辑操作,则不会进行依赖的存储Render的检查。正常的阅读通常停止在第一错误。
+- TypeScript 将同一 OSTFP 的 Proxy 行、分解的比较框架数、基因操作的三个组合和报告,并确认阻止后续的 Render 诊断。华普的输出安卡也确认了诊断位置。Node v24.19.0 已有 29 件转型。Python、型测试、图表兼容性和音频处理未进行。
+- 接下来,以依赖单位处理错误的源、对象、代表,以确保有效的分支保存Render测试可以继续进行。正式发布的准备仍在继续。
+
+<a id="2026-11-27--m5のネイティブaudio-model診断"></a>
+## 2026-11-27 — M5的原始音频模型诊断
+
+- 固定 5.4.0 音频模型 1.0.0`docs/COMPLETE_MANUAL.md` 按照 §3 的资产框架范围和 §9 AUDIO-RENDER-01 和 AUDIO-PLAY-01 进行,两SDK 的测试OSTFP 的音频模型测试中,生产成员的路径和JSON Pointer。SHA-256、源范围、保存Render的Score pin、Acet pin 选项中的字段位置,其它音频模型诊断指的是父母对象。Validator 共享原始阅读和测试,并返回首次发现的 Audio Model 错误。
+- TypeScript 确认了资产的缺陷,SHA-256 不一致,波形范围超越,旧的Render的Score pin,delta的存储选项违规位置。Node v24.19.0 已有 29 件转型。Python、型测试、图表兼容性和音频处理未进行。
+- 接下来,将分析分裂、非破坏编辑操作的诊断位置分化,并扩展可以报告独立多个问题的范围。正式发布的准备仍在继续。
+
+<a id="2026-11-27--m5の保存render移行validator"></a>
+## 2026-11-27 — M5 保存 Render 转换Validator
+
+- 固定 5.4.0 `docs/COMPLETE_MANUAL.md` 第9条 和AUDIO-RENDER-01 `spec/6.0/NATIVE_MIGRATION_DRAFT.md` 根据证据合同,两SDK的Validator保存Render转换添加了单一条款。列出明确的历史参考,旧OSTFP 只读一次在另一个上限上,并将分数、生产和资产束缚相匹配。您可以使用 JSON Pointer 和 JSON Pointer。例如,错误历史的Render 指的是其参考字段,历史的上限超越是Manifest的历史输入。
+- TypeScript 验证了正常的合并、参考先错误、历史上最高限度、Production 更改、资产绑定缺陷。Node v24.19.0 已有 29 件转型。Python、型测试、图表兼容性和音频验证未进行。
+- 接下来,将文档通道和JSON Pointer添加到原始OSTFP的音频模型本体的检查中,以便在Validator中跟踪其他资产不一致或范围违规。正式发布的准备仍在继续。
+
+<a id="2026-11-27--m5の保存render移行証拠の照合"></a>
+## 2026-11-27 — M5 保存 Render 转移证据
+
+- 固定 5.4.0 `docs/COMPLETE_MANUAL.md` §9 AUDIO-RENDER-01 和考验史、Render 扩展规则,并添加了转移证据检查。在指定的上限上打开旧OSTFP,并将从原创重新配置的Score·Production与现行文件的完整字符识别器相匹配。将已验证的 Production Asset 连接与原件相匹配,并返回旧的 Render ID、历史和输出识别。在转移处理和重组中,使用相同的托克编辑,并将扩展的JSON标签添加到两个SDK。
+- TypeScript 已确认正常的粘贴、历史上最高限度、历史 ID 错误、Manifest 更新的 Production 更改拒绝。Node v24.19.0 已有 29 件转型。Python 、语言间的合并、类型测试、方案兼容性、音频验证未进行。
+- 接下来将保存Render的测试结果集成到Validator,并将文件通道和JSON Pointer插入旧文档、现有分数和依赖资产的诊断。正式发布的准备仍在继续。
+
+<a id="2026-11-27--m5の保存renderの明示的な移行"></a>
+## 2026-11-27 — M5的保存Render的明显转移
+
+- 固定 5.4.0 `docs/COMPLETE_MANUAL.md` §9 AUDIO-RENDER-01、Audio Model 1.0.0 的 Render Extensions 和试用史规则,并添加了两个 SDK 明确指定的保存 Render 重新发布。将原始Score pin、计划、资产和区域与试验测试相结合,仅限于符合范围的ready计划。转换为新ID和Score pin。`stored-output-only` 持有它,`org.ostf.render-migration` 记录原创历史、Production Pass、Render ID、Score Pin。保持原始完整的ZIP和音频资产,SDK不会产生新的音频。现有Render扩展和未解决的计划将被确认。
+- TypeScript 确认了明确指定、ID 冲突避免、旧 ZIP 打开的证据合并、音频字符一致、旧 PIN 拒绝。Node v24.19.0 已有 29 件转型。Python、型测试、图表兼容性和音频重新验证未进行。
+- 接下来,添加了第三方可以验证历史参考的SDK路线。将参考来源和转移地点的记录和资产结合起来,区分变更和历史错误。正式发布的准备仍在继续。
+
+<a id="2026-11-27--m5のaudio-model移行とvisitのcomp切替"></a>
+## 2026-11-27 — M5的音频模型转换和Visit的Comp转换
+
+- 固定 5.4.0 `docs/COMPLETE_MANUAL.md` 第9条 AUDIO-RENDER-01、Audio 模型 1.0.0、`spec/6.0/NATIVE_MIGRATION_DRAFT.md` 按照历史规则,添加了没有Render存储的音频模型到两个SDK的自动转换。在转移之前,原始的资产 束縛/Audio Model 按试用阅读规则进行检查,转移后也按相同规则开放。保持音频模型的 JSON 托克、资产和旧OSTFP 的完整字符。具有独立Score SHA-256的Render 仍然被确认。
+- TypeScript 确认了分解和非线性处理资产的转移,原来的OSTFP 和音频的完整比特一致,与 Render 的转移保留。Visit 的 Comp 指定中,更换已有效,如果其他频道的旧区域仍然存在,则拒绝。Node v24.19.0 已有 29 件转型。Python、型测试和架构兼容性尚未实施。
+- 下面是关于保存Render的转移,从历史上参见旧Score相关的证据,处理转移前的新Render记录明确发布的条件。正式发布的准备仍在继续。
+
+<a id="2026-11-27--m5の差分renderと再生位置の検査"></a>
+## 2026-11-27 — M5的差异Render和重生位置测试
+
+- 固定 5.4.0 `docs/COMPLETE_MANUAL.md` 9.1 AUDIO-PLAY-01、Audio Model 1.0.0 的Render 和 Production Session 0.7.0 的audioRegion 跟随,在 SDK 中的 Delta 的原始和输出区域以频道、开端、Tick 长度相匹配。native 配置、范围、样品率频道数量、输出 0 dB 费德无,如果选择差异输出,则选择原子。被宣布的网格进行检查,信号的位置未被确定。
+- 在正常播放位置和性能计划访问的指定位置,使用相同的生产选项检查delta和replacement的参与区域。TypeScript 确认了两条路径的 delta 接收和原始穆特、基因和配置不一致的拒绝。Node v24.19.0 已有 29 件转型。Python、类型测试、图表兼容性、音频加载和Visit全域验证未进行。
+- 接下来,添加了Visit的Comp转换中差异和替代依赖崩溃的例子,并实施了从5.4转换中保持原来的Render证据的政策,包括Audio Model。正式发布的准备仍在继续。
+
+<a id="2026-11-27--m5の不透明表現未解決計画と保存時の再生選択"></a>
+## 2026-11-27 — M5的不透明表达、未解决的计划和保存时重新选择
+
+- 固定 5.4.0 `docs/COMPLETE_MANUAL.md` 参见 AUDIO-REP-01、§8、§9 AUDIO-PLAY-01 和 Audio Model 1.0.0 的 Representation、EditPlan、Render。在 SDK 和试用程序中保持opaque 资产、发动机信息和未解决的计划。未解决的列表中缺少的对象将保留原来的ID。已知的资产 pin 合并,未解决计划的存储Render 要求转换的常规区域出发,以避免由控制和转换自动化启动。
+- 使用现有Production存储选项,拒绝当您选择的替代输出状态时同时选择旧区域或当对象有转换自动化时。Visit 單位可播放、delta、實際播放、音效演奏將是未來的對象。
+- TypeScript 确认了opaque 资产的完整字节保持、更换和原音的同时选择拒绝、未解决计划保存 Render 的非活跃时接收和活跃时拒绝。Node v24.19.0 的模型转换中,有 29 个通过,并产生了 17 个试用程序。Python、型测试和架构兼容性尚未实施。
+- 接下来,检查存储的delta列表的区域频道样本网和性能计划访问中的选项。Audio Model 5.4 的自动转换和正式发布尚未完成。
+
+<a id="2026-11-27--m5のエンジン操作と能力宣言の検査"></a>
+## 2026-11-27 — M5的发动机操作和能力声明测试
+
+- 固定 5.4.0 `docs/COMPLETE_MANUAL.md` §8–10、`schema/ostf-audio-model-1.0.schema.json` 根据Engine、Operation、ProcessorDeclaration和共享方案的CapabilityRequirement,在SDK中检查发动机操作、功能、版本、操作、资产域、设置和参数的Manifest连接。操作中的两个资产保存到Render `dataInputs` 包括在其中。在试用阅读器中,符合阅读要求的功能版本,未知的阅读要求在预订时保存。render 要求或处理器的自我声明无法估计是否可执行。
+- 通过 TypeScript 单独的 render 要求下载计划,缺少资产,缺少 Render 点,拒绝未知的阅读要求,拒绝重复资产域名,并接受预备指定。Node v24.19.0 的模型转换中,有 29 个通过,并产生了 17 个试用程序。Python、模型测试、方案兼容性、发动机运行和替代播放未进行。
+- 接下来,保存opaque Representation和未解决的EditPlan,然后进行可选的保存Render和播放条件的检查。Audio Model 5.4 的自动转换,正式发布准备尚未完成。
+
+<a id="2026-11-27--m5の音源分解と再構成証拠の検査"></a>
+## 2026-11-27 — M5的音源分解和重组证据的检查
+
+- 固定 5.4.0 `docs/COMPLETE_MANUAL.md` §7 AUDIO-DEC-01 和 `schema/ostf-audio-model-1.0.schema.json` 根据Decomposition、Component、ReconstructionEvidence,在两个SDK进行分析和假设,组合波形对象和样品率,选择渠道相应的行列,剩余的统一性,比较框架数量,非线形处理资产的Manifest连接。试用方案允许分解。
+- TypeScript 试用OSTFP 加载属于未选择的假设的分解和线形和非线形记录,拒绝了多余差异、行尺寸不一致、比较框数不一致、非线形处理资产的缺陷。Node v24.19.0 转型中,已有 29 个文件通过了 2 个文件,并产生了 17 个试用程序。Python、型测试、方案兼容性和PCM重组的实验测试尚未进行。
+- 下面是发动机操作和强制处理能力的声明,以及储存列车的额外依赖。5.4 音频模型自动转换和正式发布准备尚未完成。
+
+<a id="2026-11-27--m5の曲線stftマスクと編集操作の参照検査"></a>
+## 2026-11-27 — M5曲线、STFT面具和编辑操作的参考检查
+
+- 固定 5.4.0 `docs/COMPLETE_MANUAL.md` §6.1 AUDIO-CURVE-01、§6.2、§8 AUDIO-EDIT-01、§9 和 `schema/ostf-audio-model-1.0.schema.json` 沿着Curve Stft 代表性,在两个SDK检查曲线单位和原框,STFT的转换尺寸,面具的实际工作长度和值范围,窗户资产。pitch-curve、gain-curve、spectral-mask 的对象与单位和范围相结合,并在保存Render中寻求面具和窗口资产的 pin。
+- TypeScript 试用OSTFP 确认曲线的终端 null 和面具的阅读,单元不一致,空白无包转换,超过 1 个因素,Render 的资产 pin 缺乏拒绝。Node v24.19.0 转型中,已有 29 个文件通过了 2 个文件,并产生了 17 个试用程序。Python 的运行、类型测试、方案兼容性和音频处理未进行。
+- 接下来,将Decomposition的余额、资产、频道行和重组的证据结合起来。发动机操作,分解信号验证, 5.4 音频模型自动转换,正式发布准备留下。
+
+<a id="2026-11-27--m5の非破壊編集計画の操作検査"></a>
+## 2026-11-27 — M5的非破坏编辑计划操作检查
+
+- 固定 5.4.0 `docs/COMPLETE_MANUAL.md` §8 AUDIO-EDIT-01、AUDIO-WARP-01、§9 和 `schema/ostf-audio-model-1.0.schema.json` 按照WarpAnchor的操作,SDK和试用程序处理Gain、Pitch-Shift、Formant-Shift、Reverse、Time-Warp、Remplace的声明。计划中的ID,对象和假设,原框坐标,单一时钟安卡,替换波形样品率,保存Render的输入点。
+- TypeScript 的试用OSTFP 包含 gain、time-warp、replace 的计划下载,拒绝替代资产的 pin 缺乏、假设未指定、对同一对象的 reverse 和 time-warp 结合、单一性侵犯。Node v24.19.0 转型中,已有 29 个文件通过了 2 个文件,并产生了 17 个试用程序。Python 的运行、类型测试和架构兼容性尚未进行。
+- 接下来,除了波形的代表和,pitch-curve,gain-curve,spectral-mask的单位、坐标、依赖。操作的运行,播放选项的测试, 5.4 音频模型自动转移,正式发布准备未完成。
+
+<a id="2026-11-27--m5の解析プロキシと保存renderの依存検査"></a>
+## 2026-11-27 — M5的分析进程和保存Render依赖测试
+
+- 固定 5.4.0 `docs/COMPLETE_MANUAL.md` 第4条、第9条和 `schema/ostf-audio-model-1.0.schema.json` 跟随AnalysisProxy,在两个SDK检查资产的序列,预定合理数量,框架位置,频道行。试验的判断是转换器是直接的父母,最后一个进化框的图像在转换器的半开放间隔内。将两个资产保存到Render的输入pin中。从斯基玛 `proxyMaps` 取消了空调限制。
+- TypeScript 中的 `bytes.test.mjs` 21 件已通过 Node v24.19.0 型转换。接受了正面半框差的声明,拒绝转换到原音的终端,非约定分数,行不一致,输入pin的缺席。试用程序制作了17件。Python 的运行、类型测试、方案兼容性以及信号转换结果未进行验证。
+- 接下来,请参见固定 5.4.0 的操作定义,并将第一个非破坏编辑操作添加到试用阅读路径中。编辑处理运行, 5.4 音频模型自动转移,正式发布准备未完成。
+
+<a id="2026-11-27--m5の保存renderとエンジン設定の束縛"></a>
+## 2026-11-27 — M5的保存Render和发动机设置连接
+
+- 固定 5.4.0 `docs/COMPLETE_MANUAL.md` §9 AUDIO-RENDER-01 和 `schema/ostf-audio-model-1.0.schema.json` 跟随 Engine DataBinding,在 SDK 分析和排序设置资产的 Manifest 连接和宣布设置 SHA-256 检查。计划参考的分析和レンダー自己的设置资产 `dataInputs` 要求,并允许在试用方案中设置资产。
+- 5.4.0 的 `examples/05-dsp-fallback.ostfp` 基于WAV,另一个WAV,I/O区,设置JSON的试用OSTFP组成。TypeScript 已确认存储的 Render 接收、输出字节恢复、输入和设置的 PIN 缺陷以及旧设置 SHA-256 的拒绝。以 Node v24.19.0 的格式转换 `bytes.test.mjs` 21件通过,并产生了17个试用方案。类型测试、Python 和 Schema 兼容性尚未执行。
+- 接下来的 `AnalysisProxy` 与转换坐标和 I/O 依赖相匹配。编辑操作和播放选项的验证,从 5.4 自动转换音频模型,正式发布准备尚未完成。
+
+<a id="2026-11-27--m5のaudio-model解析と保存レンダーの参照検査"></a>
+## 2026-11-27 — M5的音频模型分析和保存列表的参考测试
+
+- 固定 5.4.0 `schema/ostf-audio-model-1.0.schema.json` 在 分析, 催眠, EditPlan, Render 和 `COMPLETE_MANUAL.md` 按照音频模型节,添加了TypeScript和Python分析输入区,假设组的选择,估计对象的分析和假设的响应测试。
+- 在试用方案和SDK,操作限于空的准备计划的范围。存储的预频代替转换器包含现行Score SHA-256、计划分析使用的资产的分数、另一个输出资产和Production的输入和输出区域参考。检查输出区域是否在存储输出范围内。
+- Node v24.19.0 的型转换和源直接下载,已通过了 29 个现有 2 个文件计。在虚构中,分析和计划的下载,拒绝双选,确认了旧ScorePin的拒绝。斯基玛组装有17个输出。TypeScript 类型测试、Python 运行、图表符合性验证、完整的 Render 接收路径操作验证未进行。
+- 接下来,我们将列出包括真实资产和生产区在内的存储Render的接受和拒绝的例子,并将其转向预测、配置依赖和编辑操作。雷达,播放判断, 5.4 音频模型的自动转移,正式发布准备尚未完成。
+
+<a id="2026-11-27--m5のaudio-model素材とフレーム範囲検査"></a>
+## 2026-11-27 — M5的音频模型资产和框架范围测试
+
+- Audio Model 1.0.0 参见源、源范围、对象和代表性,并在 SDK 中测试OSTFP 的音频资产连接、SHA-256、框频道范围、源的序列、波形参考。添加了Audio Model的试用范围。分析、编辑计划、Render 和 5.4 的自动转换不适用。
+- 在 Node 24.19.0 的源运行中,已有 29 个输入。使用固定例05的真实WAV,确认了最终1框和前字符,无关资产,不同SHA-256,框超越拒绝。创建了17个计划和许可证。Python 运行、TypeScript 正式测试、Ajv 完整验证、音频编码未进行。
+- 接下来,我们将检查分析、催眠和保存Render的参考。
+
+<a id="2026-11-27--m5のtime-map補間"></a>
+## 2026-11-27 — M5的Time Map
+
+- 基于Musical Model 1.0的线性补贴合同,并在SDK上添加了单个Score和试用OSTFP的选择时间地图评估的API。在安卡范围内返回已约有合理的数字,不进行整数圆或外插。使用OSTFP的所有权关系测试来评估音频时钟。
+- 在 Node 24.19.0 的源运行中,已有 28 个输入。`1/3` 和 `1/2` 中点 `5/12`两界,同一分数的单一、包装评估一致、无范围、旧地图、未约分输入拒绝。Python 运行,TypeScript 正式测试,Ajv 完整验证未进行。
+- 接下来,检查音频模型的音频资产,部分和存储结果的证据。
+
+<a id="2026-11-27--m5のmusical-model時間宣言検査"></a>
+## 2026-11-27 — M5的音乐模型时间宣言测试
+
+- 参见Musical Model 1.0的Clock、TimeMap、Occurrence和Common 1.0的Rational。在两SDK,PPQ,手表的所有者,音频手表的真实资产声明,有限计划的Visit,现有合理数和两个轴的统一性进行检查。不要把时间放在外面。
+- 在 Node 24.19.0 的源运行中,已有 28 个输入。案例的原始工作保持,PPQ不一致,未定义Visit,逆转安卡和未约分拒绝确认。Python 运行、TypeScript 正式测试、Ajv 完整验证和实时投影未进行。
+- 接下来,只在指定的有效时间地图区域内添加一个API,以进行准确的补充。
+
+<a id="2026-11-27--m5の楽譜イベント範囲とmodel-relation検査"></a>
+## 2026-11-27 — M5的乐观事件范围和模型关系测试
+
+- 请参见 Notation 1.0 的 Event Grace 和 Musical Model 1.0 的 Relation,并在 SDK 中检查适当数量的 Bar 范围、装饰音频安卡的循环顺序、建议和确认的 Relation 的模型参考。旧关系等保持旧工作。
+- 在 Node 24.19.0 的源运行中,已有 28 个输入。`11/3 + 1/3` 已确认,在字符串结束时出现的例子,超越,循环安卡,不存在的时间地图参见,旧的关系保持字符。Python 运行,TypeScript 正式测试,Ajv 完整验证未进行。
+- 接下来,我们将继续对Musical Model的Clock、Time Map和Occurrence进行测试。
+
+<a id="2026-11-27--m5の型付き参照とnotationアンカー検査"></a>
+## 2026-11-27 — M5的模型参考和Notation anchor测试
+
+- Common 1.0 的EntityRef 和 Musical Model 的解决方案表、Notation 1.0 的Anchor 和 Interchange 的兼容状态。在两SDK中,将Notation的Layout和Interchange的有效反应点与型号、ID、所有者相结合,并检查Notation的符号、Span导航的安卡。
+- 在 Node 24.19.0 的源运行中,已有 28 个输入。Core Note 的 Clip 所有者,在范围内的 Bar 端和 范围外的 Anker 以及 旧地图的 比特保留。Python 运行和 TypeScript 正式测试,Ajv 完整验证未进行。
+- 接下来,我们将检查Notation事件本身的合理数量范围和Musical Model Relation的参考范围。
+
+<a id="2026-11-27--m5のnotationとinterchange参照検査"></a>
+## 2026-11-27 — M5 的 Notation 和 Interchange 参考测试
+
+- 参见标准版Notation Interchange 1.0.0的结构和所有权和资产保留规则,并添加了与Part和Staff、Voice、Measure、Event相关的SDK,一些Core、Model参见,Interchange的原始文件和存储零件的SHA-256和绑定测试。
+- 在 Node 24.19.0 的源运行中,已有 28 个输入。例如,乐队的所有权不一致,Interchange宣言黑客不一致,保留资产的无关拒绝,确认了正确的资产的完整工作。Python 运行,TypeScript 正式测试,Ajv 完整验证未进行。
+- 接下来,我们将继续使用Core的所有权关系共享EntityRef解决方案,并对Notation anchor Interchange的地图先进行测试。
+
+<a id="2026-11-27--m5のmidi時刻歌唱参照特殊track検査"></a>
+## 2026-11-27 — M5的MIDI时钟、歌曲参见、特殊Track测试
+
+- 核心 5.4.0 `midiEvent` 和歌曲事件的定义,5.4 `SPECIAL_TRACKS.md` 看《宣言规则》。在SDK中,检查MIDI事件的类型和绝对Tick、phoneme的附属文件、曲线和演奏方式的Note参见、lyrics、Vocal、Chorus宣言参见。
+- 在 Node 24.19.0 的源运行中,已有 27 个输入。在负面剪辑中,MIDI 关闭和特殊跟踪,包括编辑的原始字节保持,Score 开始之前的事件,不存在的 phoneme 曲线参见,并确认了Chorus 拒绝成为会员的 lyrics 声明。Python 运行,TypeScript 正式测试,Ajv 完整验证未进行。
+- 接下来,我们将检查Notation和Interchange的资产与音乐元素的联系。
+
+<a id="2026-11-27--m5のmidi歌詞voice参照検査"></a>
+## 2026-11-27 — M5的MIDI、lyrics、Voice参考测试
+
+- 核心 5.4.0 `trackMidi`、`midiBus`、`lyricAlignment`、`vocalPerformance` 并参见旧手册的Voice所有权规则。在 SDK 中,检查逻辑巴士、文本、句子、单元、语音和跟踪、Alignment 和VocalPerformance 的明确备忘录参考。不要把固定触发器解释为歌唱笔记。
+- 在 Node 24.19.0 的源运行中,已有 27 个输入。相关是正确的作例的原字保持,未宣布的巴士,不存在的lyrics句子,固定引发的Alignment,不存在的VocalPerformance的Note拒绝确认。Python 运行,TypeScript 正式测试,Ajv 完整验证未进行。
+- 接下来,检查MIDI事件的时间,phoneme和曲线的对象,特殊Track的参考。
+
+<a id="2026-11-27--m5のtrackclipnote検査"></a>
+## 2026-11-27 — M5的Track、Clip、Note 测试
+
+- 核心 5.4.0 `track`、`clip`、`note`、`soundSlot` 参见,并检查两个SDK的试用阅读的基本字段,注目的排除,Sound Slot参考,MIDI值和Offset。剪辑中的负笔记的开始值保持在Score绝对位置不负的情况下。
+- 在 Node 24.19.0 的源运行中,已有 27 个输入。混合Track的固定驱动器和 percussion,负的Clip内外套的完整字符保持,Score开始前笔记,超范围点击,对象的双重指定,超范围速度变化,未定义Sound Slot的拒绝确认。Python 运行和 TypeScript 正式测试,Ajv 完整验证未进行。
+- 接下来,检查MIDI、语音和lyrics的参考。游戏数据将与以前的工作相同。
+
+<a id="2026-11-27--m5の時間軸とproductionチャンネル検査"></a>
+## 2026-11-27 — M5的时间轴和生产频道测试
+
+- 原始 Core 5.4.0 `timeline`、`tempo`、`meter`、`section`生產率 0.7 `channel`、`send` 并参见Track的规则。两SDK的试用阅读器添加了时间和数字范围,拍集组总数,频道和发送的形状,以及对Score Track的单一参考进行测试的过程。
+- 在 Node 24.19.0 的源运行中,已有 27 个输入。固定案例03至05包括现有路线和空速序列、速度0、异常拍数组、超限基因、不存在的跟踪、发送必需品缺乏拒绝。Python 运行,TypeScript 正式测试,Ajv 完整验证未进行。
+- 接下来,继续在Track、Clip、Note的结构检查,保持特殊Track和故意的Offset。
+
+<a id="2026-11-27--m5のコンパニオン構造と試作リーダーの整合"></a>
+## 2026-11-27 — M5的合作伙伴结构与试验领导的整合
+
+- 从 5.4.0 的Production 0.7,Expression 1.0,DSP 1.0 结构,试用阅读器的路径与Score pin相结合。在 SDK 中,检查必需的许可字段、Production 的最低频道数量、Expression/DSP 文件ID。5.4 专属领导的现行路径保持传统。
+- 固定例03至05的路线项目与原始方案相匹配。在 Node 24.19.0 的源执行中,27 件已通过,直到诊断点确认的重执行中,19 件工作合同已通过。空频道,文件ID缺乏,Score pin的未知字段被拒绝,Manifest 黑客更新输入。Python 运行,TypeScript 正式测试,Ajv 完全验证未完成。
+- 接下来,我们将通过固定例子确认Production和Core的结构验证。在 Ajv 可用的环境中,还运行现有完整验证脚本。
+
+<a id="2026-11-27--m5の試作スキーマと固定例の照合"></a>
+## 2026-11-27 — M5的试用方案与固定例子相匹配
+
+- 在 Production、Expression 和 DSP 的试用方案中,SDK 拒绝的扩展、报告和保存的列表条件反映了。固定案例03至05的转移输出在Draft 2020-12中进行验证 `tools/check_native_draft_schemas.mjs` 添加了。
+- 在 Node 24.19.0 中,创建了16个图表和标准版许可证,并直接符合固定例03至05的转换输出版本、角色和对象个人资料条件。Ajv 8.17.1 暂时引入,可访问 npm 记录 `EACCES` 因此,没有全面的计划验证。SDK的分配依赖没有改变。Python 运行和 TypeScript 正式测试也没有进行。
+- 接下来,在可用的Ajv中进行全面验证,并以固定例子同时确定试用读者和继承方案的具体差异。
+
+<a id="2026-11-27--m5の試作スキーマ組み立てと継承照合"></a>
+## 2026-11-27 — M5的试用架构组装和继承照
+
+- 5.4.0 Core、Manifest 1.4、Production 0.7 和Expression DSP 1.0 的架构标准,从固定黑客输入组成试用架构 `tools/build_native_draft_schemas.mjs` 添加了。核心定义全部继承,试用Manifest的角色和版本限制由试用记录产生的。其结构和SDK的残余范围记录在遗产表中。
+- 在 Node 24.19.0 中,在临时目录中创建17个图表和标准版许可证,本地参考先,核心 `$defs` 和必須項目,檢查了Manifest的歷史依賴與角色組合數量。通过 Draft 2020-12 验证器进行实数据验证、Python 运行、TypeScript 正式测试未进行。
+- 接下来,将试用 I/O 与 Draft 2020-12 验证器相结合,以解决结构与 SDK 的不一致性。
+
+<a id="2026-11-27--m5のscore題名編集と依存文書の更新"></a>
+## 2026-11-27 — M5的Score标题编辑和依赖文件更新
+
+- 兩個SDK的Score。 `song.title` 只取代,并添加了API,以重新发行证据,然后更新Manifest的生产,表达,DSP参考和DSP。如果会话、报告列表等需要重新确认,则拒绝输入。
+- 在 Node 24.19.0 的源运行中,已有 27 个输入。三个合作伙伴的Score pin和依赖的Production pin,重新发布文件的参考先,前ZIP一致,如果有活跃的会议,确认拒绝。Python 运行和 TypeScript 正式测试未进行。
+- 接下来,将从 5.4 的继承表与标准、计划和SDK 的实施相匹配,并继续实施不足于发布的合同。
+
+<a id="2026-11-27--m5のmanifest題名編集と証拠文書の再発行"></a>
+## 2026-11-27 — M5的Manifest标题编辑和证据文件重新发布
+
+- 兩個SDK的Manifest `title` 更改并添加了API,以重新发布新的ID和新对象Manifest的每个存储证书。将旧ZIP和旧文件分开,重新检查新ZIP。得分、历史和分布式会议文件保持。
+- 在 Node 24.19.0 的源运行中,已有 27 个输入。标题和证据ID的更新,旧文件和Score、历史和会议的原班,现有ID和缺乏ID的拒绝确认。Python 运行,TypeScript 正式测试未进行。
+- 下面是Score的有限编辑,将依赖的活跃文件的日程更新和证据文件的重新发布结合起来。
+
+<a id="2026-11-27--m5の生成再現性文書のパッケージ内束縛"></a>
+## 2026-11-27 — M5的生成和重复性文件包内连接
+
+- 定义了与Manifest的价值相关的试验文件,除了自己和同系统的文档描述。兩個 SDK 與背景生成 `unknown` 重复性主张的存储和重新检查。添加和更新 Schema 和 SDK API 参考。
+- 在 Node 24.19.0 的源运行中,已有 27 个输入。添加了两份文件到包,包括分布式会议,并确认了之前添加的文件的字符维持,除了他们的描述,在Manifest变更后不一致。Python 运行和 TypeScript 正式测试未进行。
+- 接下来,定义对象编辑时的明确重新发布,并检查原文和包装的保留。
+
+<a id="2026-11-27--m5のdistributed-sessionのパッケージ内束縛"></a>
+## 2026-11-27 — M5 分布式會議包內連結
+
+- 宣言的 `distributedSession` 兩個 SDK 的 API 已實施,並添加一個準備好的 snapshots。ZIP 重新下载,还检查了Score、Limit Plan、Visit 和初始状态。保持现有Score、历史、资产和其他文件的原始工作。
+- 在 Node 24.19.0 的源运行中,已有 27 个输入。存储后重新阅读、Snapshot Score 历史的拜特维持、重复角色、通道大字母小字符冲突拒绝。Python 运行,TypeScript 正式测试未进行。
+- 接下来,避免自我引用,将活跃的生成和再生性文件绑在包装上。
+
+<a id="2026-11-27--m5のdistributed-session-visit切替"></a>
+## 2026-11-27 — M5 分布式會議訪問轉換
+
+- 分布式 會議 0.7 `visitChanged` 并参见位置规则,并添加了两个SDK的计划转换到下一个Visit,与同一小时增加的UTC时间,即时前文档的完整比特合。对整个事件和个别文件实施工作限制。
+- 在 Node 24.19.0 的源运行中,已有 27 个输入。Visit 交换后的状态和选择 确认了Visit,目标不一致,时钟变化,逆行时间的拒绝。Python 运行和 TypeScript 正式测试未进行。时钟同期和真实重生未被验证。
+- 下面是如何将验证的snapshot作为包内的活跃分散会议,并将原来的事件保持在历史上。

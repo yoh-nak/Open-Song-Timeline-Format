@@ -10,7 +10,7 @@ Ayuda al intérprete a encontrar el compás que quiere ensayar. Crea un lector q
 
 [Instala el SDK](start.md) y [lee la partitura de cuatro compases](score.md#first-chart) para preparar la entrada y el programa de ejemplo. Guarda también las dos referencias siguientes en `ostf-lab` como `API_REFERENCE.md` y `SCOPE.json`.
 
-[Instalar el SDK](start.md) · [Referencia de la API](../../../sdk/API_REFERENCE.md) · [Alcance del SDK](../../../sdk/SCOPE.json)
+[Instalar el SDK](start.md) · [Referencia de la API](../../read/es/sdk/API_REFERENCE.md) · [Alcance del SDK](../../../sdk/SCOPE.json)
 
 <a name="codex"></a>
 
@@ -98,4 +98,4 @@ print(f"[{chord['start']},{chord['start'] + chord['duration']}) {chord['label']}
 
 Este lector puede alimentar el visor de acordes de un DAW o complemento de terceros. Para incorporar interpretación o audio, consulta la operación y el ejemplo sonoro correspondientes.
 
-[Elegir una implementación ilustrada](start.md#choose) · [Escuchar las comparaciones](workshop.md) · [Guía para DAW y VST3 (japonés)](../../AI_DEVELOPMENT_GUIDE.ja.md)
+[Elegir una implementación ilustrada](start.md#choose) · [Escuchar las comparaciones](workshop.md) · [Guía para DAW y VST3 (japonés)](../../read/es/docs/AI_DEVELOPMENT_GUIDE.ja.md)

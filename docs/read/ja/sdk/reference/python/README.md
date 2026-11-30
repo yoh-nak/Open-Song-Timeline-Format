@@ -1,0 +1,1232 @@
+# Python API
+
+[![English](../../../../../images/nav/lang-en.svg)](../../../../en/sdk/reference/python/README.md) [![日本語](../../../../../images/nav/lang-ja.svg)](README.md) [![Español](../../../../../images/nav/lang-es.svg)](../../../../es/sdk/reference/python/README.md) [![简体中文](../../../../../images/nav/lang-zh.svg)](../../../../zh/sdk/reference/python/README.md)
+
+機械翻訳を含む閲覧用資料です。規範上の記述は原文を参照してください · [原文](../../../../../../sdk/reference/python/README.md)
+
+
+
+[SDK言語一覧](../../../../../../sdk/reference/README.ja.md)
+
+関数・型・定数から宣言と使用例に進めます。
+
+[OSTFの全体図](../../../../../OVERVIEW.ja.md) · [仕様分野から探す](#by-area)
+
+<a id="トラックを選んで読む--select-a-track"></a>
+## トラックを選んで読む
+
+~~~python
+from pathlib import Path
+from ostf_sdk import read_core_note_window
+
+score = Path("examples/sdk/core-note-window/selection.ostf").read_bytes()
+notes = read_core_note_window(score, 360, 600, 65536, 2000, track_id="rhythm")
+print([(n.id, n.sound_slot_id) for n in notes])  # [('pickup', None), ('hit', 'brush')]
+~~~
+
+音高付きノートは `pitch`、打楽器のスロットは `sound_slot_id` を読みます。[区間検索](score.md#read_core_note_window) · [入力譜面](../../../../../../examples/sdk/core-note-window/selection.ostf)
+
+<a id="目的から探す--by-task"></a>
+## 目的から探す
+
+| したいこと | 最初に呼ぶAPI |
+|---|---|
+| ピアノロールの選択範囲に鳴っている音を、保存済みのテイクから取り出したい | [read_core_note_window](score.md#read_core_note_window) |
+| 同じ小節を繰り返す曲で、2回目に選ばれたテイクの音を再生順に表示したい | [read_core_visit_note_window](score.md#read_core_visit_note_window) |
+| 小さなLite譜面で、表示中の小節に重なる旋律だけを読みたい | [read_lite_note_window](migrate.md#read_lite_note_window) |
+| 単体の.ostf譜面で、長い1音を刻んで途中に休符を入れたい | [write_draft_core_note_splits](tools.md#write_draft_core_note_splits) |
+| 単体の.ostf譜面で、選択した音だけアクセントを強めたり弱めたりしたい | [write_draft_core_note_velocities](tools.md#write_draft_core_note_velocities) |
+| 保存した直列ゲイン・ディレイを、自分でデコードした音声にかけたい | [render_portable_dsp_serial](audio.md#render_portable_dsp_serial) |
+| あるtickで表情カーブが指している値を読みたい | [sample_expression_source_lane](audio.md#sample_expression_source_lane) |
+| 小節数やコード名で書いたLite曲を通常の譜面として扱いたい | [expand_lite](migrate.md#expand_lite) |
+| リピートやジャンプのある曲で、どの小節をどんな順番で通るか確認したい。 | [inspect_score_performance_plan_route](sessions.md#inspect_score_performance_plan_route) |
+| 利用者が選んだ.ostfまたは.ostfpを編集画面に開きたい | [open_project](archive.md#open_project) |
+| AIへ現在の制作状態から楽曲部分を渡したい。 | [project_ostfp_musical_snapshot](generation.md#project_ostfp_musical_snapshot) |
+| 部分アレンジが許可した範囲だけを変更したか採用前に確認したい。 | [verify_draft_generation_note_scope](generation.md#verify_draft_generation_note_scope) |
+
+<a id="分野別の全項目--all-entries-by-topic"></a>
+### 分野別の全項目
+
+- [ツールを発見し、編集を提案する](tools.md) (38)
+- [差分を交換してトランザクションを保存する](exchange.md) (54)
+- [セッションの参加・同期・再開を扱う](sessions.md) (14)
+- [生成の入力・候補・採用を追う](generation.md) (83)
+- [演奏表現と信号処理を扱う](audio.md) (5)
+- [対応能力・根拠・再現性を確かめる](evidence.md) (21)
+- [Liteの譜面を読み、版や形式を変換する](migrate.md) (91)
+- [プロジェクトを開き、宣言・素材・参照をたどる](archive.md) (123)
+- [譜面・ノート・時間軸・編集履歴を調べる](score.md) (44)
+- [原本のバイト・版・診断を扱う](bytes.md) (6)
+
+<a id="by-area"></a>
+## 仕様分野から探す
+
+APIが扱う文書や相互運用契約で探せます。変換など複数の対象に関わる項目はそれぞれに掲載します。
+
+### Lite
+
+[全体図での位置](../../../../../OVERVIEW.ja.md#lite)
+
+- [collapse_to_lite](migrate.md#collapse_to_lite)
+- [convert_core_to_lite](migrate.md#convert_core_to_lite)
+- [convert_lite_to_core](migrate.md#convert_lite_to_core)
+- [convert_ostfp_to_lite](migrate.md#convert_ostfp_to_lite)
+- [expand_lite](migrate.md#expand_lite)
+- [expand_lite_bytes](migrate.md#expand_lite_bytes)
+- [LiteCollapseError](migrate.md#litecollapseerror)
+- [LiteCollapseIssue](migrate.md#litecollapseissue)
+- [LiteCollapseReason](migrate.md#litecollapsereason)
+- [LiteConversionLocations](migrate.md#liteconversionlocations)
+- [LiteCoreConversion](migrate.md#litecoreconversion)
+- [LiteExpansion](migrate.md#liteexpansion)
+- [LiteOmittedSongField](migrate.md#liteomittedsongfield)
+- [LiteWindowNote](migrate.md#litewindownote)
+- [project_core_to_lite](migrate.md#project_core_to_lite)
+- [read_lite_note_window](migrate.md#read_lite_note_window)
+
+### Core
+
+[全体図での位置](../../../../../OVERVIEW.ja.md#core)
+
+- [add_core_subtitle](score.md#add_core_subtitle)
+- [add_ostfp_score_subtitle](archive.md#add_ostfp_score_subtitle)
+- [collapse_to_lite](migrate.md#collapse_to_lite)
+- [convert_core_to_lite](migrate.md#convert_core_to_lite)
+- [convert_lite_to_core](migrate.md#convert_lite_to_core)
+- [CoreInspection](score.md#coreinspection)
+- [CoreInterchangeInspection](score.md#coreinterchangeinspection)
+- [CoreMigrationSource](score.md#coremigrationsource)
+- [CoreResourceStructureDiagnostic](score.md#coreresourcestructurediagnostic)
+- [CoreResourceStructureInspection](score.md#coreresourcestructureinspection)
+- [CoreSongReferenceInspection](score.md#coresongreferenceinspection)
+- [CoreSpecialTrackReferenceInspection](score.md#corespecialtrackreferenceinspection)
+- [CoreSubtitleEditPreview](score.md#coresubtitleeditpreview)
+- [CoreSubtitlePresenceEditPreview](score.md#coresubtitlepresenceeditpreview)
+- [CoreTakeGroupDiagnostic](score.md#coretakegroupdiagnostic)
+- [CoreTakeGroupInspection](score.md#coretakegroupinspection)
+- [CoreTitleEditPreview](score.md#coretitleeditpreview)
+- [CoreVisitNote](score.md#corevisitnote)
+- [CoreVocalReferenceInspection](score.md#corevocalreferenceinspection)
+- [CoreWindowNote](score.md#corewindownote)
+- [DraftClipVelocityEdit](tools.md#draftclipvelocityedit)
+- [DraftCoreBaselineProjection](migrate.md#draftcorebaselineprojection)
+- [DraftCoreNoteSplitOutput](tools.md#draftcorenotesplitoutput)
+- [DraftCoreVelocityOutput](tools.md#draftcorevelocityoutput)
+- [DraftScaleContext](tools.md#draftscalecontext)
+- [DraftTimeMapEvaluation](score.md#drafttimemapevaluation)
+- [DraftVelocityChange](tools.md#draftvelocitychange)
+- [encode_draft_scale_context](tools.md#encode_draft_scale_context)
+- [evaluate_draft_core_time_map](score.md#evaluate_draft_core_time_map)
+- [evaluate_draft_ostfp_time_map](score.md#evaluate_draft_ostfp_time_map)
+- [expand_lite](migrate.md#expand_lite)
+- [expand_lite_bytes](migrate.md#expand_lite_bytes)
+- [inspect_core](score.md#inspect_core)
+- [inspect_core_migration_source](score.md#inspect_core_migration_source)
+- [inspect_draft_core_comp_note_links](tools.md#inspect_draft_core_comp_note_links)
+- [inspect_native_core_candidate](score.md#inspect_native_core_candidate)
+- [inspect_native_core_draft](score.md#inspect_native_core_draft)
+- [inspect_ostfp_velocity_edit_scope](archive.md#inspect_ostfp_velocity_edit_scope)
+- [inspect_score_performance_plan_route](sessions.md#inspect_score_performance_plan_route)
+- [interpret_expression_velocity](audio.md#interpret_expression_velocity)
+- [LiteConversionLocations](migrate.md#liteconversionlocations)
+- [LiteCoreConversion](migrate.md#litecoreconversion)
+- [LiteExpansion](migrate.md#liteexpansion)
+- [LiteOmittedSongField](migrate.md#liteomittedsongfield)
+- [migrate_core_to_native_draft](migrate.md#migrate_core_to_native_draft)
+- [migrate_draft_core_to_candidate](migrate.md#migrate_draft_core_to_candidate)
+- [NativeCoreMigration](migrate.md#nativecoremigration)
+- [open_project](archive.md#open_project)
+- [OstfpCoreResourceStructureDiagnostic](archive.md#ostfpcoreresourcestructurediagnostic)
+- [OstfpCoreResourceStructureInspection](archive.md#ostfpcoreresourcestructureinspection)
+- [OstfpFixedVisitEvents](archive.md#ostfpfixedvisitevents)
+- [OstfpFixedVisitGate](archive.md#ostfpfixedvisitgate)
+- [OstfpFixedVisitMidiEvent](archive.md#ostfpfixedvisitmidievent)
+- [OstfpMidiEntryOrder](archive.md#ostfpmidientryorder)
+- [OstfpMidiEntryProgram](archive.md#ostfpmidientryprogram)
+- [OstfpMidiEntryState](archive.md#ostfpmidientrystate)
+- [OstfpMidiEntryWarning](archive.md#ostfpmidientrywarning)
+- [OstfpScoreSubtitleEditPreview](archive.md#ostfpscoresubtitleeditpreview)
+- [OstfpScoreSubtitlePresenceEditPreview](archive.md#ostfpscoresubtitlepresenceeditpreview)
+- [OstfpScoreTitleEditPreview](archive.md#ostfpscoretitleeditpreview)
+- [OstfpScoreTitleImpact](archive.md#ostfpscoretitleimpact)
+- [OstfpVelocityEditReview](archive.md#ostfpvelocityeditreview)
+- [OstfpVelocityEditReviewError](archive.md#ostfpvelocityeditreviewerror)
+- [OstfpVelocityEditScope](archive.md#ostfpvelocityeditscope)
+- [OstfpVisitPlaybackInspection](archive.md#ostfpvisitplaybackinspection)
+- [OstfpVisitScoreTrackInspection](archive.md#ostfpvisitscoretrackinspection)
+- [package_score](archive.md#package_score)
+- [parse_draft_note_splits](tools.md#parse_draft_note_splits)
+- [parse_draft_scale_additions](tools.md#parse_draft_scale_additions)
+- [parse_draft_velocity_changes](tools.md#parse_draft_velocity_changes)
+- [plan_draft_velocity_clip_edits](tools.md#plan_draft_velocity_clip_edits)
+- [preview_core_subtitle_addition](score.md#preview_core_subtitle_addition)
+- [preview_core_subtitle_edit](score.md#preview_core_subtitle_edit)
+- [preview_core_subtitle_removal](score.md#preview_core_subtitle_removal)
+- [preview_core_title_edit](score.md#preview_core_title_edit)
+- [preview_ostfp_score_subtitle_addition](archive.md#preview_ostfp_score_subtitle_addition)
+- [preview_ostfp_score_subtitle_edit](archive.md#preview_ostfp_score_subtitle_edit)
+- [preview_ostfp_score_subtitle_removal](archive.md#preview_ostfp_score_subtitle_removal)
+- [preview_ostfp_score_title_edit](archive.md#preview_ostfp_score_title_edit)
+- [project_candidate_core_to_baseline](migrate.md#project_candidate_core_to_baseline)
+- [project_core_to_lite](migrate.md#project_core_to_lite)
+- [project_draft_core_to_baseline](migrate.md#project_draft_core_to_baseline)
+- [project_ostfp_to_score](migrate.md#project_ostfp_to_score)
+- [read_core_note_window](score.md#read_core_note_window)
+- [read_core_visit_note_window](score.md#read_core_visit_note_window)
+- [read_draft_scale_context](tools.md#read_draft_scale_context)
+- [remove_core_subtitle](score.md#remove_core_subtitle)
+- [remove_ostfp_score_subtitle](archive.md#remove_ostfp_score_subtitle)
+- [replace_candidate_core_title](score.md#replace_candidate_core_title)
+- [replace_candidate_score_title](archive.md#replace_candidate_score_title)
+- [replace_core_subtitle](score.md#replace_core_subtitle)
+- [replace_core_title](score.md#replace_core_title)
+- [replace_draft_score_title_and_reissue_evidence](archive.md#replace_draft_score_title_and_reissue_evidence)
+- [replace_minimal_ostfp_score_title](archive.md#replace_minimal_ostfp_score_title)
+- [replace_ostfp_score_subtitle](archive.md#replace_ostfp_score_subtitle)
+- [replace_ostfp_score_title](archive.md#replace_ostfp_score_title)
+- [resolve_draft_core_comp_output_notes](tools.md#resolve_draft_core_comp_output_notes)
+- [resolve_draft_core_velocity_comp_spans](tools.md#resolve_draft_core_velocity_comp_spans)
+- [resolve_draft_velocity_comp_spans](tools.md#resolve_draft_velocity_comp_spans)
+- [resolve_draft_velocity_owner_notes](tools.md#resolve_draft_velocity_owner_notes)
+- [resolve_draft_velocity_owner_spans](tools.md#resolve_draft_velocity_owner_spans)
+- [resolve_draft_velocity_scope](tools.md#resolve_draft_velocity_scope)
+- [resolve_draft_velocity_target_range](tools.md#resolve_draft_velocity_target_range)
+- [ScoreProjection](migrate.md#scoreprojection)
+- [set_candidate_core_subtitle](score.md#set_candidate_core_subtitle)
+- [set_candidate_score_subtitle](archive.md#set_candidate_score_subtitle)
+- [set_draft_score_subtitle_and_reissue_evidence](archive.md#set_draft_score_subtitle_and_reissue_evidence)
+- [stage_draft_note_splits](tools.md#stage_draft_note_splits)
+- [stage_draft_scale_additions](tools.md#stage_draft_scale_additions)
+- [validate_candidate_core_take_groups](score.md#validate_candidate_core_take_groups)
+- [validate_core_interchange](score.md#validate_core_interchange)
+- [validate_core_resource_structure](score.md#validate_core_resource_structure)
+- [validate_core_song_references](score.md#validate_core_song_references)
+- [validate_core_special_track_references](score.md#validate_core_special_track_references)
+- [validate_core_take_groups](score.md#validate_core_take_groups)
+- [validate_core_vocal_references](score.md#validate_core_vocal_references)
+- [validate_ostfp_core_resource_structure](archive.md#validate_ostfp_core_resource_structure)
+- [write_draft_core_comp_output_velocities](tools.md#write_draft_core_comp_output_velocities)
+- [write_draft_core_note_splits](tools.md#write_draft_core_note_splits)
+- [write_draft_core_note_velocities](tools.md#write_draft_core_note_velocities)
+- [write_draft_core_scale_additions](tools.md#write_draft_core_scale_additions)
+- [write_draft_core_velocity_batch](tools.md#write_draft_core_velocity_batch)
+- [write_ostfp_comp_output_velocities](archive.md#write_ostfp_comp_output_velocities)
+- [write_ostfp_note_splits](archive.md#write_ostfp_note_splits)
+- [write_ostfp_note_velocities](archive.md#write_ostfp_note_velocities)
+- [write_ostfp_scale_additions](archive.md#write_ostfp_scale_additions)
+- [write_ostfp_velocity_batch](archive.md#write_ostfp_velocity_batch)
+
+### OSTFP
+
+[全体図での位置](../../../../../OVERVIEW.ja.md#project)
+
+- [add_candidate_production_host_extension](archive.md#add_candidate_production_host_extension)
+- [add_ostfp_score_subtitle](archive.md#add_ostfp_score_subtitle)
+- [adopt_draft_generation_candidate](generation.md#adopt_draft_generation_candidate)
+- [append_candidate_history_snapshot](migrate.md#append_candidate_history_snapshot)
+- [append_candidate_history_snapshot_and_reissue_evidence](archive.md#append_candidate_history_snapshot_and_reissue_evidence)
+- [attach_baseline_generation_context](generation.md#attach_baseline_generation_context)
+- [attach_draft_package_evidence](archive.md#attach_draft_package_evidence)
+- [author_baseline_projection_provenance](migrate.md#author_baseline_projection_provenance)
+- [author_migrated_generation_context](migrate.md#author_migrated_generation_context)
+- [author_migrated_generation_request](migrate.md#author_migrated_generation_request)
+- [BaselineActiveGenerationContextDiagnostic](generation.md#baselineactivegenerationcontextdiagnostic)
+- [BaselineActiveGenerationContextValidation](generation.md#baselineactivegenerationcontextvalidation)
+- [BaselineAudioRenderProjectionValidation](migrate.md#baselineaudiorenderprojectionvalidation)
+- [BaselineAudioRenderProjectionVerification](migrate.md#baselineaudiorenderprojectionverification)
+- [BaselineGenerationContextAttachment](generation.md#baselinegenerationcontextattachment)
+- [BaselineProjectionProvenance](migrate.md#baselineprojectionprovenance)
+- [BoundInventoryInspection](exchange.md#boundinventoryinspection)
+- [CandidateAudioRenderMigrationVerification](migrate.md#candidateaudiorendermigrationverification)
+- [CandidateOstfpMigration](migrate.md#candidateostfpmigration)
+- [convert_ostfp_to_lite](migrate.md#convert_ostfp_to_lite)
+- [DraftAudioRenderMigrationDiagnostic](migrate.md#draftaudiorendermigrationdiagnostic)
+- [DraftAudioRenderMigrationValidation](migrate.md#draftaudiorendermigrationvalidation)
+- [DraftAudioRenderMigrationVerification](migrate.md#draftaudiorendermigrationverification)
+- [DraftAudioRenderProvenanceDiagnostic](migrate.md#draftaudiorenderprovenancediagnostic)
+- [DraftAudioRenderProvenanceHop](migrate.md#draftaudiorenderprovenancehop)
+- [DraftAudioRenderProvenanceInspection](migrate.md#draftaudiorenderprovenanceinspection)
+- [DraftAudioRenderProvenanceLimits](migrate.md#draftaudiorenderprovenancelimits)
+- [DraftHistoryProjectInspection](migrate.md#drafthistoryprojectinspection)
+- [DraftHistorySnapshotInspection](migrate.md#drafthistorysnapshotinspection)
+- [DraftOstfpBaselineCompanionBlocker](migrate.md#draftostfpbaselinecompanionblocker)
+- [DraftOstfpBaselineCompanionInspection](migrate.md#draftostfpbaselinecompanioninspection)
+- [DraftOstfpBaselineProjection](migrate.md#draftostfpbaselineprojection)
+- [DraftOstfpBlockedCompanion](migrate.md#draftostfpblockedcompanion)
+- [DraftOstfpBlockedCompanionExtraction](migrate.md#draftostfpblockedcompanionextraction)
+- [DraftOstfpScaleHost](tools.md#draftostfpscalehost)
+- [DraftOstfpScaleSelection](tools.md#draftostfpscaleselection)
+- [DraftOstfpScaleSnapshot](tools.md#draftostfpscalesnapshot)
+- [evaluate_draft_ostfp_time_map](score.md#evaluate_draft_ostfp_time_map)
+- [extract_draft_ostfp_baseline_blocked_companions](migrate.md#extract_draft_ostfp_baseline_blocked_companions)
+- [extract_ostfp_interchange_original](archive.md#extract_ostfp_interchange_original)
+- [extract_ostfp_migration_evidence](migrate.md#extract_ostfp_migration_evidence)
+- [extract_ostfp_migration_review_companions](migrate.md#extract_ostfp_migration_review_companions)
+- [FullProjectInventory](exchange.md#fullprojectinventory)
+- [HistoricalGenerationCandidate](migrate.md#historicalgenerationcandidate)
+- [HistoricalGenerationContext](migrate.md#historicalgenerationcontext)
+- [HistoricalGenerationRequest](migrate.md#historicalgenerationrequest)
+- [inspect_bound_inventory](exchange.md#inspect_bound_inventory)
+- [inspect_draft_audio_render_provenance](migrate.md#inspect_draft_audio_render_provenance)
+- [inspect_draft_history_project](migrate.md#inspect_draft_history_project)
+- [inspect_draft_history_snapshot](migrate.md#inspect_draft_history_snapshot)
+- [inspect_draft_ostfp_baseline_companions](migrate.md#inspect_draft_ostfp_baseline_companions)
+- [inspect_edition_ostfp](archive.md#inspect_edition_ostfp)
+- [inspect_migrated_generation_lineage](migrate.md#inspect_migrated_generation_lineage)
+- [inspect_native_ostfp_candidate](archive.md#inspect_native_ostfp_candidate)
+- [inspect_native_ostfp_draft](archive.md#inspect_native_ostfp_draft)
+- [inspect_ostfp](archive.md#inspect_ostfp)
+- [inspect_ostfp_host_inventory](archive.md#inspect_ostfp_host_inventory)
+- [inspect_ostfp_migration_source](archive.md#inspect_ostfp_migration_source)
+- [inspect_ostfp_prefix](archive.md#inspect_ostfp_prefix)
+- [inspect_ostfp_production_host_extension](archive.md#inspect_ostfp_production_host_extension)
+- [inspect_ostfp_velocity_edit_scope](archive.md#inspect_ostfp_velocity_edit_scope)
+- [inspect_supplied_ostfp_external_asset](archive.md#inspect_supplied_ostfp_external_asset)
+- [InventoryBindingEvidence](exchange.md#inventorybindingevidence)
+- [make_full_project_inventory](exchange.md#make_full_project_inventory)
+- [make_musical_snapshot_inventory](exchange.md#make_musical_snapshot_inventory)
+- [matches_migration_history_member](migrate.md#matches_migration_history_member)
+- [migrate_draft_ostfp_to_candidate](migrate.md#migrate_draft_ostfp_to_candidate)
+- [migrate_ostfp_to_native_draft](migrate.md#migrate_ostfp_to_native_draft)
+- [MigratedGenerationContext](migrate.md#migratedgenerationcontext)
+- [MigratedGenerationRequest](migrate.md#migratedgenerationrequest)
+- [MusicalSnapshotProjection](generation.md#musicalsnapshotprojection)
+- [NativeHistoryEntry](score.md#nativehistoryentry)
+- [NativeHistoryValidation](score.md#nativehistoryvalidation)
+- [NativeOstfpMigration](migrate.md#nativeostfpmigration)
+- [NativeOstfpMigrationPlan](migrate.md#nativeostfpmigrationplan)
+- [open_project](archive.md#open_project)
+- [OstfpCoreResourceStructureDiagnostic](archive.md#ostfpcoreresourcestructurediagnostic)
+- [OstfpCoreResourceStructureInspection](archive.md#ostfpcoreresourcestructureinspection)
+- [OstfpDocumentBytes](archive.md#ostfpdocumentbytes)
+- [OstfpFixedVisitEvents](archive.md#ostfpfixedvisitevents)
+- [OstfpFixedVisitGate](archive.md#ostfpfixedvisitgate)
+- [OstfpFixedVisitMidiEvent](archive.md#ostfpfixedvisitmidievent)
+- [OstfpGenerationReissuePlan](migrate.md#ostfpgenerationreissueplan)
+- [OstfpInspection](archive.md#ostfpinspection)
+- [OstfpInterchangeOriginal](archive.md#ostfpinterchangeoriginal)
+- [OstfpLimits](archive.md#ostfplimits)
+- [OstfpManifestAssetStructureInspection](archive.md#ostfpmanifestassetstructureinspection)
+- [OstfpManifestStructureInspection](archive.md#ostfpmanifeststructureinspection)
+- [OstfpMidiEntryOrder](archive.md#ostfpmidientryorder)
+- [OstfpMidiEntryProgram](archive.md#ostfpmidientryprogram)
+- [OstfpMidiEntryState](archive.md#ostfpmidientrystate)
+- [OstfpMidiEntryWarning](archive.md#ostfpmidientrywarning)
+- [OstfpMigrationEvidence](migrate.md#ostfpmigrationevidence)
+- [OstfpMigrationEvidenceBinding](migrate.md#ostfpmigrationevidencebinding)
+- [OstfpMigrationEvidenceExtraction](migrate.md#ostfpmigrationevidenceextraction)
+- [OstfpMigrationEvidenceResource](migrate.md#ostfpmigrationevidenceresource)
+- [OstfpMigrationSource](archive.md#ostfpmigrationsource)
+- [OstfpPrefixInspection](archive.md#ostfpprefixinspection)
+- [OstfpProductionHostExtension](archive.md#ostfpproductionhostextension)
+- [OstfpResourceMetadataIssue](archive.md#ostfpresourcemetadataissue)
+- [OstfpResourceStructureInspection](archive.md#ostfpresourcestructureinspection)
+- [OstfpResourceUseInspection](archive.md#ostfpresourceuseinspection)
+- [OstfpScoreSubtitleEditPreview](archive.md#ostfpscoresubtitleeditpreview)
+- [OstfpScoreSubtitlePresenceEditPreview](archive.md#ostfpscoresubtitlepresenceeditpreview)
+- [OstfpScoreTitleEditPreview](archive.md#ostfpscoretitleeditpreview)
+- [OstfpScoreTitleImpact](archive.md#ostfpscoretitleimpact)
+- [OstfpValidationReport](archive.md#ostfpvalidationreport)
+- [OstfpVelocityEditReview](archive.md#ostfpvelocityeditreview)
+- [OstfpVelocityEditReviewError](archive.md#ostfpvelocityeditreviewerror)
+- [OstfpVelocityEditScope](archive.md#ostfpvelocityeditscope)
+- [OstfpVisitPlaybackInspection](archive.md#ostfpvisitplaybackinspection)
+- [OstfpVisitScoreTrackInspection](archive.md#ostfpvisitscoretrackinspection)
+- [package_score](archive.md#package_score)
+- [plan_native_ostfp_migration](migrate.md#plan_native_ostfp_migration)
+- [plan_ostfp_generation_reissue](migrate.md#plan_ostfp_generation_reissue)
+- [preview_ostfp_score_subtitle_addition](archive.md#preview_ostfp_score_subtitle_addition)
+- [preview_ostfp_score_subtitle_edit](archive.md#preview_ostfp_score_subtitle_edit)
+- [preview_ostfp_score_subtitle_removal](archive.md#preview_ostfp_score_subtitle_removal)
+- [preview_ostfp_score_title_edit](archive.md#preview_ostfp_score_title_edit)
+- [project_candidate_ostfp_to_baseline](migrate.md#project_candidate_ostfp_to_baseline)
+- [project_draft_ostfp_to_baseline](migrate.md#project_draft_ostfp_to_baseline)
+- [project_ostfp_musical_snapshot](generation.md#project_ostfp_musical_snapshot)
+- [project_ostfp_to_score](migrate.md#project_ostfp_to_score)
+- [ProjectTransferInventory](exchange.md#projecttransferinventory)
+- [read_ostfp_document_bytes](archive.md#read_ostfp_document_bytes)
+- [recompute_packaged_observation](evidence.md#recompute_packaged_observation)
+- [record_packaged_equality_observation](evidence.md#record_packaged_equality_observation)
+- [remove_candidate_production_host_extension](archive.md#remove_candidate_production_host_extension)
+- [remove_ostfp_score_subtitle](archive.md#remove_ostfp_score_subtitle)
+- [replace_candidate_package_title_and_reissue_evidence](archive.md#replace_candidate_package_title_and_reissue_evidence)
+- [replace_candidate_production_host_extension](archive.md#replace_candidate_production_host_extension)
+- [replace_draft_package_title_and_reissue_evidence](archive.md#replace_draft_package_title_and_reissue_evidence)
+- [replace_draft_score_title_and_reissue_evidence](archive.md#replace_draft_score_title_and_reissue_evidence)
+- [replace_minimal_ostfp_score_title](archive.md#replace_minimal_ostfp_score_title)
+- [replace_ostfp_score_subtitle](archive.md#replace_ostfp_score_subtitle)
+- [replace_ostfp_score_title](archive.md#replace_ostfp_score_title)
+- [restore_candidate_history_snapshot](migrate.md#restore_candidate_history_snapshot)
+- [restore_candidate_migration_source](migrate.md#restore_candidate_migration_source)
+- [restore_draft_history_snapshot](migrate.md#restore_draft_history_snapshot)
+- [restore_draft_migration_source](migrate.md#restore_draft_migration_source)
+- [RestoredDraftMigrationSource](migrate.md#restoreddraftmigrationsource)
+- [ScoreProjection](migrate.md#scoreprojection)
+- [set_draft_score_subtitle_and_reissue_evidence](archive.md#set_draft_score_subtitle_and_reissue_evidence)
+- [transfer_reviewed_production_host_extension](archive.md#transfer_reviewed_production_host_extension)
+- [UnboundOstfpResource](archive.md#unboundostfpresource)
+- [validate_baseline_active_generation_context](generation.md#validate_baseline_active_generation_context)
+- [validate_baseline_audio_render_projections](migrate.md#validate_baseline_audio_render_projections)
+- [validate_draft_audio_render_migrations](migrate.md#validate_draft_audio_render_migrations)
+- [validate_draft_audio_render_score_edits](migrate.md#validate_draft_audio_render_score_edits)
+- [validate_native_ostfp_history](score.md#validate_native_ostfp_history)
+- [validate_ostfp](archive.md#validate_ostfp)
+- [validate_ostfp_core_resource_structure](archive.md#validate_ostfp_core_resource_structure)
+- [validate_ostfp_manifest_asset_structure](archive.md#validate_ostfp_manifest_asset_structure)
+- [validate_ostfp_manifest_structure](archive.md#validate_ostfp_manifest_structure)
+- [validate_ostfp_resource_structure](archive.md#validate_ostfp_resource_structure)
+- [verify_baseline_audio_render_projection](migrate.md#verify_baseline_audio_render_projection)
+- [verify_candidate_audio_render_migration](migrate.md#verify_candidate_audio_render_migration)
+- [verify_draft_audio_render_migration](migrate.md#verify_draft_audio_render_migration)
+- [verify_draft_audio_render_score_edit](migrate.md#verify_draft_audio_render_score_edit)
+- [verify_packaged_pcm_audit](evidence.md#verify_packaged_pcm_audit)
+- [verify_packaged_pcm_audit_origins](evidence.md#verify_packaged_pcm_audit_origins)
+- [write_ostfp_comp_output_velocities](archive.md#write_ostfp_comp_output_velocities)
+- [write_ostfp_note_splits](archive.md#write_ostfp_note_splits)
+- [write_ostfp_note_velocities](archive.md#write_ostfp_note_velocities)
+- [write_ostfp_scale_additions](archive.md#write_ostfp_scale_additions)
+- [write_ostfp_velocity_batch](archive.md#write_ostfp_velocity_batch)
+
+### Production
+
+[全体図での位置](../../../../../OVERVIEW.ja.md#production)
+
+- [add_candidate_production_host_extension](archive.md#add_candidate_production_host_extension)
+- [adopt_draft_render_replacement_candidate](generation.md#adopt_draft_render_replacement_candidate)
+- [AudioModelPlaybackError](archive.md#audiomodelplaybackerror)
+- [BaselineAudioRenderProjectionValidation](migrate.md#baselineaudiorenderprojectionvalidation)
+- [BaselineAudioRenderProjectionVerification](migrate.md#baselineaudiorenderprojectionverification)
+- [CandidateAudioCompRenderReference](archive.md#candidateaudiocomprenderreference)
+- [CandidateAudioCompSelectionInspection](archive.md#candidateaudiocompselectioninspection)
+- [CandidateAudioRenderMigrationVerification](migrate.md#candidateaudiorendermigrationverification)
+- [CandidateRenderDependency](generation.md#candidaterenderdependency)
+- [DraftAudioModelDeferredRender](archive.md#draftaudiomodeldeferredrender)
+- [DraftAudioModelDiagnostic](archive.md#draftaudiomodeldiagnostic)
+- [DraftAudioModelValidation](archive.md#draftaudiomodelvalidation)
+- [DraftAudioRenderMigrationDiagnostic](migrate.md#draftaudiorendermigrationdiagnostic)
+- [DraftAudioRenderMigrationValidation](migrate.md#draftaudiorendermigrationvalidation)
+- [DraftAudioRenderMigrationVerification](migrate.md#draftaudiorendermigrationverification)
+- [DraftAudioRenderProvenanceDiagnostic](migrate.md#draftaudiorenderprovenancediagnostic)
+- [DraftAudioRenderProvenanceHop](migrate.md#draftaudiorenderprovenancehop)
+- [DraftAudioRenderProvenanceInspection](migrate.md#draftaudiorenderprovenanceinspection)
+- [DraftAudioRenderProvenanceLimits](migrate.md#draftaudiorenderprovenancelimits)
+- [DraftCandidateRenderDependencies](generation.md#draftcandidaterenderdependencies)
+- [DraftCandidateRenderReplacementVerification](generation.md#draftcandidaterenderreplacementverification)
+- [DraftDspFallbackReplacement](audio.md#draftdspfallbackreplacement)
+- [inspect_candidate_audio_comp_selection](archive.md#inspect_candidate_audio_comp_selection)
+- [inspect_draft_audio_render_provenance](migrate.md#inspect_draft_audio_render_provenance)
+- [inspect_draft_candidate_render_dependencies](generation.md#inspect_draft_candidate_render_dependencies)
+- [inspect_ostfp_audio_comp_selection](archive.md#inspect_ostfp_audio_comp_selection)
+- [inspect_ostfp_production_host_extension](archive.md#inspect_ostfp_production_host_extension)
+- [OstfpAudioCropCheck](archive.md#ostfpaudiocropcheck)
+- [OstfpAudioSelectionDiagnostic](archive.md#ostfpaudioselectiondiagnostic)
+- [OstfpAudioTakeGroupValidation](archive.md#ostfpaudiotakegroupvalidation)
+- [OstfpAudioVisitGroup](archive.md#ostfpaudiovisitgroup)
+- [OstfpAudioVisitInspection](archive.md#ostfpaudiovisitinspection)
+- [OstfpAudioVisitSegment](archive.md#ostfpaudiovisitsegment)
+- [OstfpAudioVisitSlice](archive.md#ostfpaudiovisitslice)
+- [OstfpAutomationValue](archive.md#ostfpautomationvalue)
+- [OstfpFitPhase](archive.md#ostfpfitphase)
+- [OstfpFrameFraction](archive.md#ostfpframefraction)
+- [OstfpLiveAudioInspection](archive.md#ostfpliveaudioinspection)
+- [OstfpNativePhase](archive.md#ostfpnativephase)
+- [OstfpNativeStateInspection](archive.md#ostfpnativestateinspection)
+- [OstfpPlaybackAtInspection](archive.md#ostfpplaybackatinspection)
+- [OstfpPlaybackAtRegion](archive.md#ostfpplaybackatregion)
+- [OstfpPlaybackDeviceState](archive.md#ostfpplaybackdevicestate)
+- [OstfpPlaybackInspection](archive.md#ostfpplaybackinspection)
+- [OstfpPlaybackNativeState](archive.md#ostfpplaybacknativestate)
+- [OstfpPlaybackRegionInspection](archive.md#ostfpplaybackregioninspection)
+- [OstfpPlaybackRouteAt](archive.md#ostfpplaybackrouteat)
+- [OstfpPlaybackRoutingAt](archive.md#ostfpplaybackroutingat)
+- [OstfpPortableDeviceInspection](archive.md#ostfpportabledeviceinspection)
+- [OstfpPortableRoutingInspection](archive.md#ostfpportableroutinginspection)
+- [OstfpProductionDeviceSlot](archive.md#ostfpproductiondeviceslot)
+- [OstfpProductionHostExtension](archive.md#ostfpproductionhostextension)
+- [OstfpProductionRoute](archive.md#ostfpproductionroute)
+- [OstfpProductionRoutingInspection](archive.md#ostfpproductionroutinginspection)
+- [OstfpProductionRoutingIssue](archive.md#ostfpproductionroutingissue)
+- [OstfpRenderAlternativeInspection](archive.md#ostfprenderalternativeinspection)
+- [OstfpResourceMetadataIssue](archive.md#ostfpresourcemetadataissue)
+- [OstfpResourceUseInspection](archive.md#ostfpresourceuseinspection)
+- [OstfpSidechainInspection](archive.md#ostfpsidechaininspection)
+- [OstfpSoloInspection](archive.md#ostfpsoloinspection)
+- [OstfpStoredRenderersInspection](archive.md#ostfpstoredrenderersinspection)
+- [remove_candidate_production_host_extension](archive.md#remove_candidate_production_host_extension)
+- [replace_candidate_production_host_extension](archive.md#replace_candidate_production_host_extension)
+- [transfer_reviewed_production_host_extension](archive.md#transfer_reviewed_production_host_extension)
+- [validate_baseline_audio_render_projections](migrate.md#validate_baseline_audio_render_projections)
+- [validate_candidate_audio_model](archive.md#validate_candidate_audio_model)
+- [validate_candidate_audio_take_groups](archive.md#validate_candidate_audio_take_groups)
+- [validate_draft_audio_model](archive.md#validate_draft_audio_model)
+- [validate_draft_audio_render_migrations](migrate.md#validate_draft_audio_render_migrations)
+- [validate_draft_audio_render_score_edits](migrate.md#validate_draft_audio_render_score_edits)
+- [validate_ostfp_audio_model](archive.md#validate_ostfp_audio_model)
+- [validate_ostfp_audio_take_groups](archive.md#validate_ostfp_audio_take_groups)
+- [verify_baseline_audio_render_projection](migrate.md#verify_baseline_audio_render_projection)
+- [verify_candidate_audio_render_migration](migrate.md#verify_candidate_audio_render_migration)
+- [verify_draft_audio_render_migration](migrate.md#verify_draft_audio_render_migration)
+- [verify_draft_audio_render_score_edit](migrate.md#verify_draft_audio_render_score_edit)
+- [verify_draft_candidate_render_replacement](generation.md#verify_draft_candidate_render_replacement)
+- [verify_draft_dsp_fallback_replacement](audio.md#verify_draft_dsp_fallback_replacement)
+- [verify_draft_render_replacement_package_scope](generation.md#verify_draft_render_replacement_package_scope)
+- [write_candidate_audio_comp_selection](archive.md#write_candidate_audio_comp_selection)
+- [write_ostfp_audio_comp_selection](archive.md#write_ostfp_audio_comp_selection)
+
+<a id="expression--dsp"></a>
+### 表現&DSP
+
+[全体図での位置](../../../../../OVERVIEW.ja.md#sound)
+
+- [adopt_draft_dsp_fallback_replacement](generation.md#adopt_draft_dsp_fallback_replacement)
+- [DraftDspFallbackReplacement](audio.md#draftdspfallbackreplacement)
+- [interpret_expression_velocity](audio.md#interpret_expression_velocity)
+- [OstfpPortableDeviceInspection](archive.md#ostfpportabledeviceinspection)
+- [OstfpPortableRoutingInspection](archive.md#ostfpportableroutinginspection)
+- [render_portable_dsp_serial](audio.md#render_portable_dsp_serial)
+- [sample_expression_source_lane](audio.md#sample_expression_source_lane)
+- [verify_draft_dsp_fallback_replacement](audio.md#verify_draft_dsp_fallback_replacement)
+
+<a id="distributed-session"></a>
+### 配布セッション
+
+[全体図での位置](../../../../../OVERVIEW.ja.md#session)
+
+- [attach_draft_session_snapshot](sessions.md#attach_draft_session_snapshot)
+- [author_baseline_prepared_session](sessions.md#author_baseline_prepared_session)
+- [author_draft_session_snapshot](sessions.md#author_draft_session_snapshot)
+- [BaselinePreparedSession](sessions.md#baselinepreparedsession)
+- [BaselinePreparedSessionProjection](migrate.md#baselinepreparedsessionprojection)
+- [BaselinePreparedSessionProjectionVerification](migrate.md#baselinepreparedsessionprojectionverification)
+- [commit_baseline_session_state_event](sessions.md#commit_baseline_session_state_event)
+- [DraftSessionSnapshotVerification](sessions.md#draftsessionsnapshotverification)
+- [initialize_baseline_session_history](sessions.md#initialize_baseline_session_history)
+- [inspect_baseline_session_state_event](sessions.md#inspect_baseline_session_state_event)
+- [project_draft_session_lifecycle_to_baseline](sessions.md#project_draft_session_lifecycle_to_baseline)
+- [read_baseline_session_history](sessions.md#read_baseline_session_history)
+- [verify_baseline_prepared_session_projection](migrate.md#verify_baseline_prepared_session_projection)
+- [verify_baseline_session_state_history](sessions.md#verify_baseline_session_state_history)
+- [verify_draft_session_lifecycle](sessions.md#verify_draft_session_lifecycle)
+- [verify_draft_session_snapshot](sessions.md#verify_draft_session_snapshot)
+
+<a id="efficient-exchange"></a>
+### 効率的な交換
+
+[全体図での位置](../../../../../OVERVIEW.ja.md#exchange)
+
+- [advance_efficient_proposal_status](exchange.md#advance_efficient_proposal_status)
+- [assemble_efficient_blob](exchange.md#assemble_efficient_blob)
+- [BoundInventoryInspection](exchange.md#boundinventoryinspection)
+- [check_efficient_proposal_resources](exchange.md#check_efficient_proposal_resources)
+- [EfficientBlobChunk](exchange.md#efficientblobchunk)
+- [EfficientBlobRequest](exchange.md#efficientblobrequest)
+- [EfficientCheckpointRecord](exchange.md#efficientcheckpointrecord)
+- [EfficientCheckpointStorage](exchange.md#efficientcheckpointstorage)
+- [EfficientCheckpointWrite](exchange.md#efficientcheckpointwrite)
+- [EfficientCommitHost](exchange.md#efficientcommithost)
+- [EfficientCommitReceipt](exchange.md#efficientcommitreceipt)
+- [EfficientCommitRequest](exchange.md#efficientcommitrequest)
+- [EfficientCommitResult](exchange.md#efficientcommitresult)
+- [EfficientFragmentRequest](exchange.md#efficientfragmentrequest)
+- [EfficientFragmentResponse](exchange.md#efficientfragmentresponse)
+- [EfficientInventoryRequest](exchange.md#efficientinventoryrequest)
+- [EfficientProposalInspection](exchange.md#efficientproposalinspection)
+- [EfficientProposalResources](exchange.md#efficientproposalresources)
+- [EfficientProposalStatus](exchange.md#efficientproposalstatus)
+- [EfficientStatusDiagnostic](exchange.md#efficientstatusdiagnostic)
+- [EfficientTransactionRequest](exchange.md#efficienttransactionrequest)
+- [EfficientTransactionSnapshot](exchange.md#efficienttransactionsnapshot)
+- [EfficientTransactionStore](exchange.md#efficienttransactionstore)
+- [FragmentSelector](exchange.md#fragmentselector)
+- [FullProjectInventory](exchange.md#fullprojectinventory)
+- [inspect_bound_inventory](exchange.md#inspect_bound_inventory)
+- [inspect_efficient_blob_chunk](exchange.md#inspect_efficient_blob_chunk)
+- [inspect_efficient_blob_request](exchange.md#inspect_efficient_blob_request)
+- [inspect_efficient_commit_request](exchange.md#inspect_efficient_commit_request)
+- [inspect_efficient_commit_result](exchange.md#inspect_efficient_commit_result)
+- [inspect_efficient_fragment_request](exchange.md#inspect_efficient_fragment_request)
+- [inspect_efficient_fragment_response](exchange.md#inspect_efficient_fragment_response)
+- [inspect_efficient_inventory_request](exchange.md#inspect_efficient_inventory_request)
+- [inspect_efficient_inventory_response](exchange.md#inspect_efficient_inventory_response)
+- [inspect_efficient_proposal](exchange.md#inspect_efficient_proposal)
+- [inspect_efficient_proposal_status](exchange.md#inspect_efficient_proposal_status)
+- [inspect_efficient_transaction_request](exchange.md#inspect_efficient_transaction_request)
+- [InventoryBindingEvidence](exchange.md#inventorybindingevidence)
+- [InventoryMember](exchange.md#inventorymember)
+- [InventoryMemberAvailability](exchange.md#inventorymemberavailability)
+- [make_efficient_blob_chunk](exchange.md#make_efficient_blob_chunk)
+- [make_efficient_commit_result](exchange.md#make_efficient_commit_result)
+- [make_efficient_proposal](exchange.md#make_efficient_proposal)
+- [make_efficient_proposal_status](exchange.md#make_efficient_proposal_status)
+- [make_full_project_inventory](exchange.md#make_full_project_inventory)
+- [make_musical_snapshot_inventory](exchange.md#make_musical_snapshot_inventory)
+- [ProjectTransferInventory](exchange.md#projecttransferinventory)
+- [read_blob_range](exchange.md#read_blob_range)
+- [reconstruct_efficient_blob_recipe](exchange.md#reconstruct_efficient_blob_recipe)
+- [resolve_efficient_fragment](exchange.md#resolve_efficient_fragment)
+- [restore_efficient_blob_chunk](exchange.md#restore_efficient_blob_chunk)
+- [save_efficient_checkpoint](exchange.md#save_efficient_checkpoint)
+- [SqliteEfficientCheckpointStorage](exchange.md#sqliteefficientcheckpointstorage)
+- [verify_efficient_fragment_values](exchange.md#verify_efficient_fragment_values)
+
+### Generation
+
+[全体図での位置](../../../../../OVERVIEW.ja.md#generation)
+
+- [adopt_draft_dsp_fallback_replacement](generation.md#adopt_draft_dsp_fallback_replacement)
+- [adopt_draft_generation_candidate](generation.md#adopt_draft_generation_candidate)
+- [adopt_draft_render_replacement_candidate](generation.md#adopt_draft_render_replacement_candidate)
+- [attach_baseline_generation_context](generation.md#attach_baseline_generation_context)
+- [author_baseline_generation_context](generation.md#author_baseline_generation_context)
+- [author_draft_generation_candidate](generation.md#author_draft_generation_candidate)
+- [author_draft_generation_outcome](generation.md#author_draft_generation_outcome)
+- [author_draft_generation_request](generation.md#author_draft_generation_request)
+- [author_migrated_generation_context](migrate.md#author_migrated_generation_context)
+- [author_migrated_generation_request](migrate.md#author_migrated_generation_request)
+- [BaselineActiveGenerationContextDiagnostic](generation.md#baselineactivegenerationcontextdiagnostic)
+- [BaselineActiveGenerationContextValidation](generation.md#baselineactivegenerationcontextvalidation)
+- [BaselineGenerationContext](generation.md#baselinegenerationcontext)
+- [BaselineGenerationContextAttachment](generation.md#baselinegenerationcontextattachment)
+- [CandidateGenerationInput](generation.md#candidategenerationinput)
+- [CandidateRenderDependency](generation.md#candidaterenderdependency)
+- [commit_generation_provider_candidate](generation.md#commit_generation_provider_candidate)
+- [commit_generation_provider_job_state](generation.md#commit_generation_provider_job_state)
+- [commit_generation_provider_submit](generation.md#commit_generation_provider_submit)
+- [compare_candidate_frame_duration_limit](generation.md#compare_candidate_frame_duration_limit)
+- [compare_candidate_source_duration_limit](generation.md#compare_candidate_source_duration_limit)
+- [compare_draft_visit_duration_limit](generation.md#compare_draft_visit_duration_limit)
+- [correlate_generation_candidate](generation.md#correlate_generation_candidate)
+- [correlate_generation_offer](generation.md#correlate_generation_offer)
+- [DraftAdoptionCheckpoint](generation.md#draftadoptioncheckpoint)
+- [DraftCandidateRenderDependencies](generation.md#draftcandidaterenderdependencies)
+- [DraftCandidateRenderReplacementVerification](generation.md#draftcandidaterenderreplacementverification)
+- [DraftCandidateReportReissueError](generation.md#draftcandidatereportreissueerror)
+- [DraftGenerationArtifacts](generation.md#draftgenerationartifacts)
+- [DraftGenerationCandidate](generation.md#draftgenerationcandidate)
+- [DraftGenerationOutcomeVerification](generation.md#draftgenerationoutcomeverification)
+- [DraftGenerationRequestVerification](generation.md#draftgenerationrequestverification)
+- [GenerationCancellationReply](generation.md#generationcancellationreply)
+- [GenerationCandidateBinding](generation.md#generationcandidatebinding)
+- [GenerationCandidateCorrelation](generation.md#generationcandidatecorrelation)
+- [GenerationCandidateDiagnostic](generation.md#generationcandidatediagnostic)
+- [GenerationCapabilities](generation.md#generationcapabilities)
+- [GenerationClientJob](generation.md#generationclientjob)
+- [GenerationDiagnosticNotice](generation.md#generationdiagnosticnotice)
+- [GenerationJobHistory](generation.md#generationjobhistory)
+- [GenerationJobProgress](generation.md#generationjobprogress)
+- [GenerationJobSnapshot](generation.md#generationjobsnapshot)
+- [GenerationJobUpdate](generation.md#generationjobupdate)
+- [GenerationOfferCorrelation](generation.md#generationoffercorrelation)
+- [GenerationProjectArtifactInspection](generation.md#generationprojectartifactinspection)
+- [GenerationProviderCandidateResult](generation.md#generationprovidercandidateresult)
+- [GenerationProviderCheckpoint](generation.md#generationprovidercheckpoint)
+- [GenerationProviderJob](generation.md#generationproviderjob)
+- [GenerationProviderJobStateResult](generation.md#generationproviderjobstateresult)
+- [GenerationProviderSubmitResult](generation.md#generationprovidersubmitresult)
+- [GenerationStatusReply](generation.md#generationstatusreply)
+- [GenerationSubmission](generation.md#generationsubmission)
+- [GenerationSubmissionDecision](generation.md#generationsubmissiondecision)
+- [GenerationSubmissionLedger](generation.md#generationsubmissionledger)
+- [GenerationSubmitBinding](generation.md#generationsubmitbinding)
+- [HistoricalGenerationCandidate](migrate.md#historicalgenerationcandidate)
+- [HistoricalGenerationContext](migrate.md#historicalgenerationcontext)
+- [HistoricalGenerationRequest](migrate.md#historicalgenerationrequest)
+- [initialize_draft_adoption](generation.md#initialize_draft_adoption)
+- [inspect_candidate_generation_input](generation.md#inspect_candidate_generation_input)
+- [inspect_draft_candidate_render_dependencies](generation.md#inspect_draft_candidate_render_dependencies)
+- [inspect_edition_generation_context](generation.md#inspect_edition_generation_context)
+- [inspect_generation_cancellation_reply](generation.md#inspect_generation_cancellation_reply)
+- [inspect_generation_candidate_binding](generation.md#inspect_generation_candidate_binding)
+- [inspect_generation_capabilities](generation.md#inspect_generation_capabilities)
+- [inspect_generation_client_job](generation.md#inspect_generation_client_job)
+- [inspect_generation_diagnostic](generation.md#inspect_generation_diagnostic)
+- [inspect_generation_job_history](generation.md#inspect_generation_job_history)
+- [inspect_generation_job_state](generation.md#inspect_generation_job_state)
+- [inspect_generation_project_artifact](generation.md#inspect_generation_project_artifact)
+- [inspect_generation_status_reply](generation.md#inspect_generation_status_reply)
+- [inspect_generation_submission](generation.md#inspect_generation_submission)
+- [inspect_generation_submit_binding](generation.md#inspect_generation_submit_binding)
+- [inspect_migrated_generation_lineage](migrate.md#inspect_migrated_generation_lineage)
+- [MigratedGenerationContext](migrate.md#migratedgenerationcontext)
+- [MigratedGenerationRequest](migrate.md#migratedgenerationrequest)
+- [MusicalSnapshotProjection](generation.md#musicalsnapshotprojection)
+- [OstfpGenerationReissuePlan](migrate.md#ostfpgenerationreissueplan)
+- [plan_ostfp_generation_reissue](migrate.md#plan_ostfp_generation_reissue)
+- [project_ostfp_musical_snapshot](generation.md#project_ostfp_musical_snapshot)
+- [read_draft_adoption](generation.md#read_draft_adoption)
+- [respond_generation_provider_job](generation.md#respond_generation_provider_job)
+- [restore_generation_provider_checkpoint](generation.md#restore_generation_provider_checkpoint)
+- [save_generation_provider_checkpoint](generation.md#save_generation_provider_checkpoint)
+- [validate_baseline_active_generation_context](generation.md#validate_baseline_active_generation_context)
+- [validate_generation_candidate](generation.md#validate_generation_candidate)
+- [verify_draft_candidate_render_replacement](generation.md#verify_draft_candidate_render_replacement)
+- [verify_draft_generation_note_scope](generation.md#verify_draft_generation_note_scope)
+- [verify_draft_generation_outcome](generation.md#verify_draft_generation_outcome)
+- [verify_draft_generation_package_scope](generation.md#verify_draft_generation_package_scope)
+- [verify_draft_generation_request](generation.md#verify_draft_generation_request)
+- [verify_draft_render_replacement_package_scope](generation.md#verify_draft_render_replacement_package_scope)
+- [verify_generation_request_member](generation.md#verify_generation_request_member)
+
+<a id="ostf-tools"></a>
+### OSTFツール
+
+[全体図での位置](../../../../../OVERVIEW.ja.md#tools)
+
+- [DRAFT_VST3_TOOL_DISCOVERY_ID](tools.md#draft_vst3_tool_discovery_id)
+- [DraftOstfpScaleHost](tools.md#draftostfpscalehost)
+- [DraftOstfpScaleSelection](tools.md#draftostfpscaleselection)
+- [DraftOstfpScaleSnapshot](tools.md#draftostfpscalesnapshot)
+- [DraftScaleContext](tools.md#draftscalecontext)
+- [DraftVelocityChange](tools.md#draftvelocitychange)
+- [encode_draft_scale_context](tools.md#encode_draft_scale_context)
+- [encode_draft_tool_proposal_request](tools.md#encode_draft_tool_proposal_request)
+- [negotiate_draft_tool](tools.md#negotiate_draft_tool)
+- [parse_draft_note_splits](tools.md#parse_draft_note_splits)
+- [parse_draft_scale_additions](tools.md#parse_draft_scale_additions)
+- [parse_draft_tool_description](tools.md#parse_draft_tool_description)
+- [parse_draft_tool_proposal_request](tools.md#parse_draft_tool_proposal_request)
+- [parse_draft_velocity_changes](tools.md#parse_draft_velocity_changes)
+- [read_draft_scale_context](tools.md#read_draft_scale_context)
+- [stage_draft_note_splits](tools.md#stage_draft_note_splits)
+- [stage_draft_scale_additions](tools.md#stage_draft_scale_additions)
+- [ToolAgreement](tools.md#toolagreement)
+- [ToolCapabilities](tools.md#toolcapabilities)
+- [ToolOperation](tools.md#tooloperation)
+- [ToolProposalRequest](tools.md#toolproposalrequest)
+
+<a id="profiles--evidence"></a>
+### 能力宣言と検証記録
+
+[全体図での位置](../../../../../OVERVIEW.ja.md#assurance)
+
+- [attach_draft_package_evidence](archive.md#attach_draft_package_evidence)
+- [author_baseline_projection_provenance](migrate.md#author_baseline_projection_provenance)
+- [author_draft_evidence](evidence.md#author_draft_evidence)
+- [author_migrated_reproducibility_subject](migrate.md#author_migrated_reproducibility_subject)
+- [BaselineProjectionProvenance](migrate.md#baselineprojectionprovenance)
+- [check_implementation_offer](evidence.md#check_implementation_offer)
+- [describe_capabilities](evidence.md#describe_capabilities)
+- [DraftEvidenceVerification](evidence.md#draftevidenceverification)
+- [extract_ostfp_migration_evidence](migrate.md#extract_ostfp_migration_evidence)
+- [inspect_implementation_profile](evidence.md#inspect_implementation_profile)
+- [inspect_implementation_profile_evidence](evidence.md#inspect_implementation_profile_evidence)
+- [inspect_packaged_observation_availability](evidence.md#inspect_packaged_observation_availability)
+- [MigratedReproducibilitySubject](migrate.md#migratedreproducibilitysubject)
+- [OstfpMigrationEvidence](migrate.md#ostfpmigrationevidence)
+- [OstfpMigrationEvidenceBinding](migrate.md#ostfpmigrationevidencebinding)
+- [OstfpMigrationEvidenceExtraction](migrate.md#ostfpmigrationevidenceextraction)
+- [OstfpMigrationEvidenceResource](migrate.md#ostfpmigrationevidenceresource)
+- [PCM_WAVE_S16LE_DECODER](evidence.md#pcm_wave_s16le_decoder)
+- [PcmComparisonUnavailableError](evidence.md#pcmcomparisonunavailableerror)
+- [recompute_implementation_observation_equality](evidence.md#recompute_implementation_observation_equality)
+- [recompute_implementation_observation_pcm](evidence.md#recompute_implementation_observation_pcm)
+- [recompute_packaged_observation](evidence.md#recompute_packaged_observation)
+- [record_packaged_equality_observation](evidence.md#record_packaged_equality_observation)
+- [replace_candidate_package_title_and_reissue_evidence](archive.md#replace_candidate_package_title_and_reissue_evidence)
+- [replace_draft_package_title_and_reissue_evidence](archive.md#replace_draft_package_title_and_reissue_evidence)
+- [replace_draft_score_title_and_reissue_evidence](archive.md#replace_draft_score_title_and_reissue_evidence)
+- [select_offer](evidence.md#select_offer)
+- [set_draft_score_subtitle_and_reissue_evidence](archive.md#set_draft_score_subtitle_and_reissue_evidence)
+- [validate_reproducibility_graph](evidence.md#validate_reproducibility_graph)
+- [verify_draft_evidence](evidence.md#verify_draft_evidence)
+- [verify_implementation_observation_bindings](evidence.md#verify_implementation_observation_bindings)
+- [verify_packaged_pcm_audit](evidence.md#verify_packaged_pcm_audit)
+- [verify_packaged_pcm_audit_origins](evidence.md#verify_packaged_pcm_audit_origins)
+- [verify_pcm_audit_record](evidence.md#verify_pcm_audit_record)
+- [verify_pcm_audit_scope](evidence.md#verify_pcm_audit_scope)
+
+<a id="sdk-utilities"></a>
+### SDK共通機能
+
+[全体図での位置](../../../../../OVERVIEW.ja.md#sdk)
+
+- [ArtifactIdentity](bytes.md#artifactidentity)
+- [ByteSequence](bytes.md#bytesequence)
+- [Diagnostic](bytes.md#diagnostic)
+- [identify_bytes](bytes.md#identify_bytes)
+- [SDK_VERSION](bytes.md#sdk_version)
+- [SdkError](bytes.md#sdkerror)
+
+
+<a id="公開名一覧--az"></a>
+## 公開名一覧
+
+- [add_candidate_production_host_extension](archive.md#add_candidate_production_host_extension) — 既存の制作セッションにホストの拡張設定を新規保存したい。
+- [add_core_subtitle](score.md#add_core_subtitle) — 副題が未設定の譜面に副題を付けたい。
+- [add_ostfp_score_subtitle](archive.md#add_ostfp_score_subtitle) — 副題が未設定の譜面に副題を付けたい。
+- [adopt_draft_dsp_fallback_replacement](generation.md#adopt_draft_dsp_fallback_replacement) — DSPの代替レンダーを用いる生成候補を採用したい。
+- [adopt_draft_generation_candidate](generation.md#adopt_draft_generation_candidate) — 確認した生成候補をプロジェクトに採用したい。
+- [adopt_draft_render_replacement_candidate](generation.md#adopt_draft_render_replacement_candidate) — 古いレンダーを検査済み候補に差し替えたい。
+- [advance_efficient_proposal_status](exchange.md#advance_efficient_proposal_status) — 提案がどの段階にあるかを記録し、相手に伝えたい。
+- [append_candidate_history_snapshot](migrate.md#append_candidate_history_snapshot) — 現在のプロジェクトに戻れるチェックポイントを残したい。
+- [append_candidate_history_snapshot_and_reissue_evidence](archive.md#append_candidate_history_snapshot_and_reissue_evidence) — 現在のプロジェクトに戻れるチェックポイントを残したい。
+- [ArtifactIdentity](bytes.md#artifactidentity) — 別の保存時点や転送先のデータが元のバイト列と同じか照合したい
+- [assemble_efficient_blob](exchange.md#assemble_efficient_blob) — 分割転送した素材を受信側で復元したい。
+- [attach_baseline_generation_context](generation.md#attach_baseline_generation_context) — 作成した5.4生成Contextをプロジェクトと一緒に渡したい。
+- [attach_draft_package_evidence](archive.md#attach_draft_package_evidence) — どの資料についての根拠かを記録し、プロジェクトと一緒に渡したい。
+- [attach_draft_session_snapshot](sessions.md#attach_draft_session_snapshot) — 複数の演奏者が同じ資料で始められるようにしたい。
+- [AudioModelPlaybackError](archive.md#audiomodelplaybackerror) — 非破壊編集を再現する前に、保存されたAudio Modelとレンダー参照を点検したい。
+- [author_baseline_generation_context](generation.md#author_baseline_generation_context) — 5.4の生成サービスに、今回の入力曲を明示したい。
+- [author_baseline_prepared_session](sessions.md#author_baseline_prepared_session) — 5.4の参加者に共通の譜面でセッションを準備したい。
+- [author_baseline_projection_provenance](migrate.md#author_baseline_projection_provenance) — 5.4へ投影した資料の由来を第三者に示したい。
+- [author_draft_evidence](evidence.md#author_draft_evidence) — どの資料についての根拠かを記録し、プロジェクトと一緒に渡したい。
+- [author_draft_generation_candidate](generation.md#author_draft_generation_candidate) — AIが出した編曲案を、比較や採用のための候補として渡したい。
+- [author_draft_generation_outcome](generation.md#author_draft_generation_outcome) — 生成依頼の結果としてどの候補が返ったか記録したい。
+- [author_draft_generation_request](generation.md#author_draft_generation_request) — ある曲への生成依頼を作り、受信側で元の曲を照合したい。
+- [author_draft_session_snapshot](sessions.md#author_draft_session_snapshot) — 複数の演奏者が同じ資料で始められるようにしたい。
+- [author_migrated_generation_context](migrate.md#author_migrated_generation_context) — 移行した曲を新しい生成依頼の入力にしたい。
+- [author_migrated_generation_request](migrate.md#author_migrated_generation_request) — 移行後のContextに対応する生成依頼を発行したい。
+- [author_migrated_reproducibility_subject](migrate.md#author_migrated_reproducibility_subject) — ファイルの版が変わったあと、再現性の記録を正しく引き継ぎたい。
+- [BaselineActiveGenerationContextDiagnostic](generation.md#baselineactivegenerationcontextdiagnostic) — プロジェクトに保存された生成Contextが今の曲に対応するか確認したい。
+- [BaselineActiveGenerationContextValidation](generation.md#baselineactivegenerationcontextvalidation) — プロジェクトに保存された生成Contextが今の曲に対応するか確認したい。
+- [BaselineAudioRenderProjectionValidation](migrate.md#baselineaudiorenderprojectionvalidation) — 5.4に投影したレンダーを再現して照合したい。
+- [BaselineAudioRenderProjectionVerification](migrate.md#baselineaudiorenderprojectionverification) — 5.4に投影したレンダーを再現して照合したい。
+- [BaselineGenerationContext](generation.md#baselinegenerationcontext) — 5.4の生成サービスに、今回の入力曲を明示したい。
+- [BaselineGenerationContextAttachment](generation.md#baselinegenerationcontextattachment) — 作成した5.4生成Contextをプロジェクトと一緒に渡したい。
+- [BaselinePreparedSession](sessions.md#baselinepreparedsession) — 5.4の参加者に共通の譜面でセッションを準備したい。
+- [BaselinePreparedSessionProjection](migrate.md#baselinepreparedsessionprojection) — 5.4対応ホストに移したセッションを別の参加者が追試できるようにしたい。
+- [BaselinePreparedSessionProjectionVerification](migrate.md#baselinepreparedsessionprojectionverification) — 5.4対応ホストに移したセッションを別の参加者が追試できるようにしたい。
+- [BaselineProjectionProvenance](migrate.md#baselineprojectionprovenance) — 5.4へ投影した資料の由来を第三者に示したい。
+- [BoundInventoryInspection](exchange.md#boundinventoryinspection) — 受信した目録が手元の実ファイルに対応するかを調べたい。
+- [ByteSequence](bytes.md#bytesequence) — 編集で入力バッファーが変わっても、読込時の原本を再利用したい
+- [CandidateAudioCompRenderReference](archive.md#candidateaudiocomprenderreference) — 別の歌テイクを採用する前に、今の選択に依存するレンダーを調べたい。
+- [CandidateAudioCompSelectionInspection](archive.md#candidateaudiocompselectioninspection) — 別の歌テイクを採用する前に、今の選択に依存するレンダーを調べたい。
+- [CandidateAudioRenderMigrationVerification](migrate.md#candidateaudiorendermigrationverification) — 候補形式に移行したレンダーの根拠を確認したい。
+- [CandidateGenerationInput](generation.md#candidategenerationinput) — 生成器に渡す入力を確定する前に、対象の文書や曲との対応を調べたい。
+- [CandidateOstfpMigration](migrate.md#candidateostfpmigration) — 草案形式の譜面やパッケージを後続の候補形式へ移したい。
+- [CandidateRenderDependency](generation.md#candidaterenderdependency) — 生成したレンダーの採用前に、どの素材や文書に依存するか調べたい。
+- [check_efficient_proposal_resources](exchange.md#check_efficient_proposal_resources) — 変更を採用する前に必要な素材がそろっているか知りたい。
+- [check_implementation_offer](evidence.md#check_implementation_offer) — 必要な操作と条件に合う実装を選びたい。
+- [collapse_to_lite](migrate.md#collapse_to_lite) — 通常の譜面を小さなLiteファイルにして共有したい。
+- [commit_baseline_session_state_event](sessions.md#commit_baseline_session_state_event) — セッションの状態変更を記録し、再開時に読み直したい。
+- [commit_generation_provider_candidate](generation.md#commit_generation_provider_candidate) — サービスから返す生成候補をジョブに記録したい。
+- [commit_generation_provider_job_state](generation.md#commit_generation_provider_job_state) — 生成サービスで進捗や終了状態を確定したい。
+- [commit_generation_provider_submit](generation.md#commit_generation_provider_submit) — 生成サービス側で受け付けた依頼を記録したい。
+- [compare_candidate_frame_duration_limit](generation.md#compare_candidate_frame_duration_limit) — 長さ制限のある生成依頼に演奏区間が収まるか調べたい。
+- [compare_candidate_source_duration_limit](generation.md#compare_candidate_source_duration_limit) — 長さ制限のある生成依頼に演奏区間が収まるか調べたい。
+- [compare_draft_visit_duration_limit](generation.md#compare_draft_visit_duration_limit) — 長さ制限のある生成依頼に演奏区間が収まるか調べたい。
+- [convert_core_to_lite](migrate.md#convert_core_to_lite) — 通常の譜面を小さなLiteファイルにして共有したい。
+- [convert_lite_to_core](migrate.md#convert_lite_to_core) — Liteの曲をCoreファイルとして他のDAWへ渡したい。
+- [convert_ostfp_to_lite](migrate.md#convert_ostfp_to_lite) — パッケージの譜面をLiteで渡せるか調べたい。
+- [CoreInspection](score.md#coreinspection) — 単体譜面の基本情報を表示し、読み込んだ原本も保持したい。
+- [CoreInterchangeInspection](score.md#coreinterchangeinspection) — 譜面に記録された外部形式の元資料と対象を確認したい。
+- [CoreMigrationSource](score.md#coremigrationsource) — 旧版Scoreを移行する前に何が引っかかるか知りたい。
+- [CoreResourceStructureDiagnostic](score.md#coreresourcestructurediagnostic) — 単体Scoreの資源宣言に問題がある箇所を利用者へ示したい。
+- [CoreResourceStructureInspection](score.md#coreresourcestructureinspection) — 単体Scoreの資源宣言に問題がある箇所を利用者へ示したい。
+- [CoreSongReferenceInspection](score.md#coresongreferenceinspection) — 曲情報から指定した旋律トラックや歌詞文書を参照できるか確かめたい。
+- [CoreSpecialTrackReferenceInspection](score.md#corespecialtrackreferenceinspection) — 専用トラックを開く前に、その参照先を確かめたい。
+- [CoreSubtitleEditPreview](score.md#coresubtitleeditpreview) — 既存の副題の変更を確定前に見たい。
+- [CoreSubtitlePresenceEditPreview](score.md#coresubtitlepresenceeditpreview) — 副題の有無を変える際に変更を事前確認したい。
+- [CoreTakeGroupDiagnostic](score.md#coretakegroupdiagnostic) — テイク切替前に、保存された候補と採用Compが整合しているか確かめたい。
+- [CoreTakeGroupInspection](score.md#coretakegroupinspection) — テイク切替前に、保存された候補と採用Compが整合しているか確かめたい。
+- [CoreTitleEditPreview](score.md#coretitleeditpreview) — 曲名変更を確定する前に、元データと変更後の影響を比較したい。
+- [CoreVisitNote](score.md#corevisitnote) — 同じ元ノートの複数の演奏をピアノロール上で区別したい
+- [CoreVocalReferenceInspection](score.md#corevocalreferenceinspection) — 歌詞・声部・ノートの対応を歌唱ソフトへ渡す前に点検したい。
+- [CoreWindowNote](score.md#corewindownote) — ピアノロールの選択範囲に鳴っている音を、保存済みのテイクから取り出したい
+- [correlate_generation_candidate](generation.md#correlate_generation_candidate) — 受け取った編曲候補が、依頼していたジョブから来たものか知りたい。
+- [correlate_generation_offer](generation.md#correlate_generation_offer) — あるサービスの提示条件が依頼内容と対応するか確かめたい。
+- [describe_capabilities](evidence.md#describe_capabilities) — SDKがどの音楽編集・交換操作に対応しているかアプリの起動時に調べたい。
+- [Diagnostic](bytes.md#diagnostic) — 読み込みに失敗したとき、上限超過・不正な入力などの原因に応じて処理を変えたい。
+- [DRAFT_VST3_TOOL_DISCOVERY_ID](tools.md#draft_vst3_tool_discovery_id) — プラグイン名に頼らず、OSTFツールに対応しているかを発見したい。
+- [DraftAdoptionCheckpoint](generation.md#draftadoptioncheckpoint) — 生成候補の採用を、元の状態から追跡したい。
+- [DraftAudioModelDeferredRender](archive.md#draftaudiomodeldeferredrender) — 非破壊編集を再現する前に、保存されたAudio Modelとレンダー参照を点検したい。
+- [DraftAudioModelDiagnostic](archive.md#draftaudiomodeldiagnostic) — 非破壊編集を再現する前に、保存されたAudio Modelとレンダー参照を点検したい。
+- [DraftAudioModelValidation](archive.md#draftaudiomodelvalidation) — 非破壊編集を再現する前に、保存されたAudio Modelとレンダー参照を点検したい。
+- [DraftAudioRenderMigrationDiagnostic](migrate.md#draftaudiorendermigrationdiagnostic) — 5.4から移行したレンダーが現在の素材と正しく結び付くか確かめたい。
+- [DraftAudioRenderMigrationValidation](migrate.md#draftaudiorendermigrationvalidation) — 5.4から移行したレンダーが現在の素材と正しく結び付くか確かめたい。
+- [DraftAudioRenderMigrationVerification](migrate.md#draftaudiorendermigrationverification) — 5.4から移行したレンダーが現在の素材と正しく結び付くか確かめたい。
+- [DraftAudioRenderProvenanceDiagnostic](migrate.md#draftaudiorenderprovenancediagnostic) — 移行を重ねた音声レンダーがどの過去資料に由来するか追いたい。
+- [DraftAudioRenderProvenanceHop](migrate.md#draftaudiorenderprovenancehop) — 移行を重ねた音声レンダーがどの過去資料に由来するか追いたい。
+- [DraftAudioRenderProvenanceInspection](migrate.md#draftaudiorenderprovenanceinspection) — 移行を重ねた音声レンダーがどの過去資料に由来するか追いたい。
+- [DraftAudioRenderProvenanceLimits](migrate.md#draftaudiorenderprovenancelimits) — 移行を重ねた音声レンダーがどの過去資料に由来するか追いたい。
+- [DraftCandidateRenderDependencies](generation.md#draftcandidaterenderdependencies) — 生成したレンダーの採用前に、どの素材や文書に依存するか調べたい。
+- [DraftCandidateRenderReplacementVerification](generation.md#draftcandidaterenderreplacementverification) — 提案されたレンダー差し替えの影響を採用前に点検したい。
+- [DraftCandidateReportReissueError](generation.md#draftcandidatereportreissueerror) — 差し替えた候補のレポートを再発行できない原因を調べたい。
+- [DraftClipVelocityEdit](tools.md#draftclipvelocityedit) — 複数クリップにまたがる強弱の変更をまとめて適用したい。
+- [DraftCoreBaselineProjection](migrate.md#draftcorebaselineprojection) — 古いDAWに渡すために対応する6.0譜面を5.4へ戻したい。
+- [DraftCoreNoteSplitOutput](tools.md#draftcorenotesplitoutput) — ノート分割を保存する前に、元の単体譜面と編集後の譜面を比較したい。
+- [DraftCoreVelocityOutput](tools.md#draftcorevelocityoutput) — 強弱を変えた単体譜面を保存する前に変更結果を確認したい。
+- [DraftDspFallbackReplacement](audio.md#draftdspfallbackreplacement) — 古くなったDSPの代替音声を置き換える案を事前点検したい。
+- [DraftEvidenceVerification](evidence.md#draftevidenceverification) — 外部から渡された根拠が指定の資料と対応するか確かめたい。
+- [DraftGenerationArtifacts](generation.md#draftgenerationartifacts) — AIが出した編曲案を、比較や採用のための候補として渡したい。
+- [DraftGenerationCandidate](generation.md#draftgenerationcandidate) — AIが出した編曲案を、比較や採用のための候補として渡したい。
+- [DraftGenerationOutcomeVerification](generation.md#draftgenerationoutcomeverification) — 生成依頼の結果としてどの候補が返ったか記録したい。
+- [DraftGenerationRequestVerification](generation.md#draftgenerationrequestverification) — ある曲への生成依頼を作り、受信側で元の曲を照合したい。
+- [DraftHistoryProjectInspection](migrate.md#drafthistoryprojectinspection) — プロジェクト履歴に入っている5.4資料を開きたい。
+- [DraftHistorySnapshotInspection](migrate.md#drafthistorysnapshotinspection) — 編集直前の草案プロジェクトを履歴から開きたい。
+- [DraftOstfpBaselineCompanionBlocker](migrate.md#draftostfpbaselinecompanionblocker) — 5.4に戻す前に、一緒に移せる付随文書を確認したい。
+- [DraftOstfpBaselineCompanionInspection](migrate.md#draftostfpbaselinecompanioninspection) — 5.4に戻す前に、一緒に移せる付随文書を確認したい。
+- [DraftOstfpBaselineProjection](migrate.md#draftostfpbaselineprojection) — 対応する制作プロジェクトを5.4アプリで開ける形にしたい。
+- [DraftOstfpBlockedCompanion](migrate.md#draftostfpblockedcompanion) — 5.4に戻せない付随文書も元の状態で保管したい。
+- [DraftOstfpBlockedCompanionExtraction](migrate.md#draftostfpblockedcompanionextraction) — 5.4に戻せない付随文書も元の状態で保管したい。
+- [DraftOstfpScaleHost](tools.md#draftostfpscalehost) — 選択範囲のスケール編集をホストの確定・Undoに結び付けたい。
+- [DraftOstfpScaleSelection](tools.md#draftostfpscaleselection) — 選択範囲のスケール編集をホストの確定・Undoに結び付けたい。
+- [DraftOstfpScaleSnapshot](tools.md#draftostfpscalesnapshot) — 選択範囲のスケール編集をホストの確定・Undoに結び付けたい。
+- [DraftScaleContext](tools.md#draftscalecontext) — 選択した小節のコードとスケールをツールへ渡したい。
+- [DraftSessionSnapshotVerification](sessions.md#draftsessionsnapshotverification) — 演奏開始前にスナップショットが今回のプロジェクトを指しているか点検したい。
+- [DraftTimeMapEvaluation](score.md#drafttimemapevaluation) — 草案の譜面またはプロジェクトで、指定した位置を別の時間座標で表したい。
+- [DraftVelocityChange](tools.md#draftvelocitychange) — ツールの強弱案がどのノートを変えるか確認したい。
+- [EfficientBlobChunk](exchange.md#efficientblobchunk) — 分割して届いた素材の断片を点検したい。
+- [EfficientBlobRequest](exchange.md#efficientblobrequest) — 大きな素材のどのバイト範囲を相手が要求しているか知りたい。
+- [EfficientCheckpointRecord](exchange.md#efficientcheckpointrecord) — 編集を中断してもトランザクションを再開できるようにしたい。
+- [EfficientCheckpointStorage](exchange.md#efficientcheckpointstorage) — 編集を中断してもトランザクションを再開できるようにしたい。
+- [EfficientCheckpointWrite](exchange.md#efficientcheckpointwrite) — 編集を中断してもトランザクションを再開できるようにしたい。
+- [EfficientCommitHost](exchange.md#efficientcommithost) — 複数の編集要求に対しホスト側で進捗と確定を管理したい。
+- [EfficientCommitReceipt](exchange.md#efficientcommitreceipt) — 編集の確定要求に対する結果を呼び出し側に返したい。
+- [EfficientCommitRequest](exchange.md#efficientcommitrequest) — 編集案を確定するよう要求されたホストで内容を点検したい。
+- [EfficientCommitResult](exchange.md#efficientcommitresult) — 編集の確定要求に対する結果を呼び出し側に返したい。
+- [EfficientFragmentRequest](exchange.md#efficientfragmentrequest) — 譜面から相手が指定した部分だけを返したい。
+- [EfficientFragmentResponse](exchange.md#efficientfragmentresponse) — 受け取った断片を使う前に応答内容や値の対応を点検したい。
+- [EfficientInventoryRequest](exchange.md#efficientinventoryrequest) — 共同制作の相手がどの目録を求めているか読みたい。
+- [EfficientProposalInspection](exchange.md#efficientproposalinspection) — 曲への変更案を共同制作者と交換したい。
+- [EfficientProposalResources](exchange.md#efficientproposalresources) — 変更を採用する前に必要な素材がそろっているか知りたい。
+- [EfficientProposalStatus](exchange.md#efficientproposalstatus) — 提案がどの段階にあるかを記録し、相手に伝えたい。
+- [EfficientStatusDiagnostic](exchange.md#efficientstatusdiagnostic) — 提案がどの段階にあるかを記録し、相手に伝えたい。
+- [EfficientTransactionRequest](exchange.md#efficienttransactionrequest) — 以前の編集トランザクションの状態を照会したい。
+- [EfficientTransactionSnapshot](exchange.md#efficienttransactionsnapshot) — 以前の編集トランザクションの状態を照会したい。
+- [EfficientTransactionStore](exchange.md#efficienttransactionstore) — 複数の編集要求に対しホスト側で進捗と確定を管理したい。
+- [encode_draft_scale_context](tools.md#encode_draft_scale_context) — 選択した小節のコードとスケールをツールへ渡したい。
+- [encode_draft_tool_proposal_request](tools.md#encode_draft_tool_proposal_request) — 異なるツールへ同じ契約で編集案を依頼したい。
+- [evaluate_draft_core_time_map](score.md#evaluate_draft_core_time_map) — 草案の譜面またはプロジェクトで、指定した位置を別の時間座標で表したい。
+- [evaluate_draft_ostfp_time_map](score.md#evaluate_draft_ostfp_time_map) — 草案の譜面またはプロジェクトで、指定した位置を別の時間座標で表したい。
+- [expand_lite](migrate.md#expand_lite) — 小節数やコード名で書いたLite曲を通常の譜面として扱いたい
+- [expand_lite_bytes](migrate.md#expand_lite_bytes) — 小節数やコード名で書いたLite曲を通常の譜面として扱いたい
+- [extract_draft_ostfp_baseline_blocked_companions](migrate.md#extract_draft_ostfp_baseline_blocked_companions) — 5.4に戻せない付随文書も元の状態で保管したい。
+- [extract_ostfp_interchange_original](archive.md#extract_ostfp_interchange_original) — 取り込み時に保存した外部形式の原本を取り出したい。
+- [extract_ostfp_migration_evidence](migrate.md#extract_ostfp_migration_evidence) — 移行に伴い再発行すべき既存の根拠資料を特定したい。
+- [extract_ostfp_migration_review_companions](migrate.md#extract_ostfp_migration_review_companions) — 移行後に人のレビューが必要な付随資料を保管したい。
+- [FragmentSelector](exchange.md#fragmentselector) — 譜面から相手が指定した部分だけを返したい。
+- [FullProjectInventory](exchange.md#fullprojectinventory) — 転送前に、プロジェクトの受け渡しに必要なファイルを列挙したい。
+- [GenerationCancellationReply](generation.md#generationcancellationreply) — 生成ジョブの状態照会や中止要求に対応したい。
+- [GenerationCandidateBinding](generation.md#generationcandidatebinding) — 受け取った編曲候補が、依頼していたジョブから来たものか知りたい。
+- [GenerationCandidateCorrelation](generation.md#generationcandidatecorrelation) — 受け取った編曲候補が、依頼していたジョブから来たものか知りたい。
+- [GenerationCandidateDiagnostic](generation.md#generationcandidatediagnostic) — 生成の失敗や候補の問題を画面に表示したい。
+- [GenerationCapabilities](generation.md#generationcapabilities) — どの生成サービスへ依頼を送れるか判断したい。
+- [GenerationClientJob](generation.md#generationclientjob) — クライアントまたは生成サービスでジョブを追跡したい。
+- [GenerationDiagnosticNotice](generation.md#generationdiagnosticnotice) — 生成の失敗や候補の問題を画面に表示したい。
+- [GenerationJobHistory](generation.md#generationjobhistory) — ジョブでいつどの状態に移ったかを調べたい。
+- [GenerationJobProgress](generation.md#generationjobprogress) — 長い生成処理の進み具合を利用者に表示したい。
+- [GenerationJobSnapshot](generation.md#generationjobsnapshot) — 長い生成処理の進み具合を利用者に表示したい。
+- [GenerationJobUpdate](generation.md#generationjobupdate) — 長い生成処理の進み具合を利用者に表示したい。
+- [GenerationOfferCorrelation](generation.md#generationoffercorrelation) — あるサービスの提示条件が依頼内容と対応するか確かめたい。
+- [GenerationProjectArtifactInspection](generation.md#generationprojectartifactinspection) — 生成交換で参照されたプロジェクト資料を確認したい。
+- [GenerationProviderCandidateResult](generation.md#generationprovidercandidateresult) — サービスから返す生成候補をジョブに記録したい。
+- [GenerationProviderCheckpoint](generation.md#generationprovidercheckpoint) — 生成サービスの停止後に受付状態やジョブを引き継ぎたい。
+- [GenerationProviderJob](generation.md#generationproviderjob) — クライアントまたは生成サービスでジョブを追跡したい。
+- [GenerationProviderJobStateResult](generation.md#generationproviderjobstateresult) — 生成サービスで進捗や終了状態を確定したい。
+- [GenerationProviderSubmitResult](generation.md#generationprovidersubmitresult) — 生成サービス側で受け付けた依頼を記録したい。
+- [GenerationStatusReply](generation.md#generationstatusreply) — 生成ジョブの状態照会や中止要求に対応したい。
+- [GenerationSubmission](generation.md#generationsubmission) — 送信済みの生成依頼が何を参照しているか確認したい。
+- [GenerationSubmissionDecision](generation.md#generationsubmissiondecision) — 同じ生成依頼が再送された場合に受付の扱いを決めたい。
+- [GenerationSubmissionLedger](generation.md#generationsubmissionledger) — 同じ生成依頼が再送された場合に受付の扱いを決めたい。
+- [GenerationSubmitBinding](generation.md#generationsubmitbinding) — 送信済みの生成依頼が何を参照しているか確認したい。
+- [HistoricalGenerationCandidate](migrate.md#historicalgenerationcandidate) — 過去のどの依頼・候補から今の生成Contextが派生したか知りたい。
+- [HistoricalGenerationContext](migrate.md#historicalgenerationcontext) — 過去のどの依頼・候補から今の生成Contextが派生したか知りたい。
+- [HistoricalGenerationRequest](migrate.md#historicalgenerationrequest) — 過去のどの依頼・候補から今の生成Contextが派生したか知りたい。
+- [identify_bytes](bytes.md#identify_bytes) — 別の保存時点や転送先のデータが元のバイト列と同じか照合したい
+- [initialize_baseline_session_history](sessions.md#initialize_baseline_session_history) — セッションの状態変更を記録し、再開時に読み直したい。
+- [initialize_draft_adoption](generation.md#initialize_draft_adoption) — 生成候補の採用を、元の状態から追跡したい。
+- [inspect_baseline_session_state_event](sessions.md#inspect_baseline_session_state_event) — 参加者から届いた状態変更を受理できるか判断したい。
+- [inspect_bound_inventory](exchange.md#inspect_bound_inventory) — 受信した目録が手元の実ファイルに対応するかを調べたい。
+- [inspect_candidate_audio_comp_selection](archive.md#inspect_candidate_audio_comp_selection) — 別の歌テイクを採用する前に、今の選択に依存するレンダーを調べたい。
+- [inspect_candidate_generation_input](generation.md#inspect_candidate_generation_input) — 生成器に渡す入力を確定する前に、対象の文書や曲との対応を調べたい。
+- [inspect_core](score.md#inspect_core) — 単体譜面の基本情報を表示し、読み込んだ原本も保持したい。
+- [inspect_core_migration_source](score.md#inspect_core_migration_source) — 旧版Scoreを移行する前に何が引っかかるか知りたい。
+- [inspect_draft_audio_render_provenance](migrate.md#inspect_draft_audio_render_provenance) — 移行を重ねた音声レンダーがどの過去資料に由来するか追いたい。
+- [inspect_draft_candidate_render_dependencies](generation.md#inspect_draft_candidate_render_dependencies) — 生成したレンダーの採用前に、どの素材や文書に依存するか調べたい。
+- [inspect_draft_core_comp_note_links](tools.md#inspect_draft_core_comp_note_links) — Compのどの出力ノートが元テイクのノートに由来するか追いたい。
+- [inspect_draft_history_project](migrate.md#inspect_draft_history_project) — プロジェクト履歴に入っている5.4資料を開きたい。
+- [inspect_draft_history_snapshot](migrate.md#inspect_draft_history_snapshot) — 編集直前の草案プロジェクトを履歴から開きたい。
+- [inspect_draft_ostfp_baseline_companions](migrate.md#inspect_draft_ostfp_baseline_companions) — 5.4に戻す前に、一緒に移せる付随文書を確認したい。
+- [inspect_edition_generation_context](generation.md#inspect_edition_generation_context) — 生成器に渡す入力を確定する前に、対象の文書や曲との対応を調べたい。
+- [inspect_edition_ostfp](archive.md#inspect_edition_ostfp) — 正式版の6.0プロジェクトを、関連文書を含めて開きたい。
+- [inspect_efficient_blob_chunk](exchange.md#inspect_efficient_blob_chunk) — 分割して届いた素材の断片を点検したい。
+- [inspect_efficient_blob_request](exchange.md#inspect_efficient_blob_request) — 大きな素材のどのバイト範囲を相手が要求しているか知りたい。
+- [inspect_efficient_commit_request](exchange.md#inspect_efficient_commit_request) — 編集案を確定するよう要求されたホストで内容を点検したい。
+- [inspect_efficient_commit_result](exchange.md#inspect_efficient_commit_result) — 編集の確定要求に対する結果を呼び出し側に返したい。
+- [inspect_efficient_fragment_request](exchange.md#inspect_efficient_fragment_request) — 譜面から相手が指定した部分だけを返したい。
+- [inspect_efficient_fragment_response](exchange.md#inspect_efficient_fragment_response) — 受け取った断片を使う前に応答内容や値の対応を点検したい。
+- [inspect_efficient_inventory_request](exchange.md#inspect_efficient_inventory_request) — 共同制作の相手がどの目録を求めているか読みたい。
+- [inspect_efficient_inventory_response](exchange.md#inspect_efficient_inventory_response) — プロジェクトの目録を受け取った側で対象を確認したい。
+- [inspect_efficient_proposal](exchange.md#inspect_efficient_proposal) — 曲への変更案を共同制作者と交換したい。
+- [inspect_efficient_proposal_status](exchange.md#inspect_efficient_proposal_status) — 提案がどの段階にあるかを記録し、相手に伝えたい。
+- [inspect_efficient_transaction_request](exchange.md#inspect_efficient_transaction_request) — 以前の編集トランザクションの状態を照会したい。
+- [inspect_generation_cancellation_reply](generation.md#inspect_generation_cancellation_reply) — 生成ジョブの状態照会や中止要求に対応したい。
+- [inspect_generation_candidate_binding](generation.md#inspect_generation_candidate_binding) — 受け取った編曲候補が、依頼していたジョブから来たものか知りたい。
+- [inspect_generation_capabilities](generation.md#inspect_generation_capabilities) — どの生成サービスへ依頼を送れるか判断したい。
+- [inspect_generation_client_job](generation.md#inspect_generation_client_job) — クライアントまたは生成サービスでジョブを追跡したい。
+- [inspect_generation_diagnostic](generation.md#inspect_generation_diagnostic) — 生成の失敗や候補の問題を画面に表示したい。
+- [inspect_generation_job_history](generation.md#inspect_generation_job_history) — ジョブでいつどの状態に移ったかを調べたい。
+- [inspect_generation_job_state](generation.md#inspect_generation_job_state) — 長い生成処理の進み具合を利用者に表示したい。
+- [inspect_generation_project_artifact](generation.md#inspect_generation_project_artifact) — 生成交換で参照されたプロジェクト資料を確認したい。
+- [inspect_generation_status_reply](generation.md#inspect_generation_status_reply) — 生成ジョブの状態照会や中止要求に対応したい。
+- [inspect_generation_submission](generation.md#inspect_generation_submission) — 送信済みの生成依頼が何を参照しているか確認したい。
+- [inspect_generation_submit_binding](generation.md#inspect_generation_submit_binding) — 送信済みの生成依頼が何を参照しているか確認したい。
+- [inspect_implementation_profile](evidence.md#inspect_implementation_profile) — 他のアプリがどの機能に対応すると宣言しているか知りたい。
+- [inspect_implementation_profile_evidence](evidence.md#inspect_implementation_profile_evidence) — 対応宣言を支える根拠の構造や参照を確認したい。
+- [inspect_migrated_generation_lineage](migrate.md#inspect_migrated_generation_lineage) — 過去のどの依頼・候補から今の生成Contextが派生したか知りたい。
+- [inspect_native_core_candidate](score.md#inspect_native_core_candidate) — 6.0.0の単体Scoreを版指定で読みたい
+- [inspect_native_core_draft](score.md#inspect_native_core_draft) — 初期の実験版Coreを開きたい。
+- [inspect_native_ostfp_candidate](archive.md#inspect_native_ostfp_candidate) — 特定の候補版・初期草案のプロジェクトを版指定で読みたい。
+- [inspect_native_ostfp_draft](archive.md#inspect_native_ostfp_draft) — 特定の候補版・初期草案のプロジェクトを版指定で読みたい。
+- [inspect_ostfp](archive.md#inspect_ostfp) — プロジェクト内の譜面と素材をたどりたい。
+- [inspect_ostfp_audio_comp_selection](archive.md#inspect_ostfp_audio_comp_selection) — 別の歌テイクを採用する前に、今の選択に依存するレンダーを調べたい。
+- [inspect_ostfp_host_inventory](archive.md#inspect_ostfp_host_inventory) — 読み込む前に、ホストが扱う必要のある文書や素材を棚卸ししたい。
+- [inspect_ostfp_migration_source](archive.md#inspect_ostfp_migration_source) — 旧版プロジェクトを移行してよいか事前に調べたい。
+- [inspect_ostfp_prefix](archive.md#inspect_ostfp_prefix) — ファイル種別を調べる初期段階でOSTFPの先頭配置を識別したい。
+- [inspect_ostfp_production_host_extension](archive.md#inspect_ostfp_production_host_extension) — 制作セッションのホスト拡張を扱えるアダプターへ渡したい。
+- [inspect_ostfp_velocity_edit_scope](archive.md#inspect_ostfp_velocity_edit_scope) — パッケージでノートの強さを変える前に、関連文書のレビュー要否を判断したい。
+- [inspect_packaged_observation_availability](evidence.md#inspect_packaged_observation_availability) — 再現性の観測に使われた素材がそろっているか確認したい。
+- [inspect_score_performance_plan_route](sessions.md#inspect_score_performance_plan_route) — リピートやジャンプのある曲で、どの小節をどんな順番で通るか確認したい。
+- [inspect_supplied_ostfp_external_asset](archive.md#inspect_supplied_ostfp_external_asset) — 別途入手した音素材がプロジェクトの求めるファイルか確認したい。
+- [interpret_expression_velocity](audio.md#interpret_expression_velocity) — 譜面に書かれた強さと表情指定を合わせて、ノートの発音の強さを決めたい
+- [InventoryBindingEvidence](exchange.md#inventorybindingevidence) — 受信した目録が手元の実ファイルに対応するかを調べたい。
+- [InventoryMember](exchange.md#inventorymember) — 転送リストの各素材について何を用意するか決めたい。
+- [InventoryMemberAvailability](exchange.md#inventorymemberavailability) — 転送リストの各素材について何を用意するか決めたい。
+- [LiteCollapseError](migrate.md#litecollapseerror) — Liteに変換できなかった譜面の箇所を作者に知らせたい。
+- [LiteCollapseIssue](migrate.md#litecollapseissue) — Liteに変換できなかった譜面の箇所を作者に知らせたい。
+- [LiteCollapseReason](migrate.md#litecollapsereason) — Liteに変換できなかった譜面の箇所を作者に知らせたい。
+- [LiteConversionLocations](migrate.md#liteconversionlocations) — Liteの曲をCoreファイルとして他のDAWへ渡したい。
+- [LiteCoreConversion](migrate.md#litecoreconversion) — Liteの曲をCoreファイルとして他のDAWへ渡したい。
+- [LiteExpansion](migrate.md#liteexpansion) — 小節数やコード名で書いたLite曲を通常の譜面として扱いたい
+- [LiteOmittedSongField](migrate.md#liteomittedsongfield) — 曲情報の一部を省略してLiteで交換したい。
+- [LiteWindowNote](migrate.md#litewindownote) — 小さなLite譜面で、表示中の小節に重なる旋律だけを読みたい
+- [make_efficient_blob_chunk](exchange.md#make_efficient_blob_chunk) — 大きな素材の必要箇所だけを送信したい。
+- [make_efficient_commit_result](exchange.md#make_efficient_commit_result) — 編集の確定要求に対する結果を呼び出し側に返したい。
+- [make_efficient_proposal](exchange.md#make_efficient_proposal) — 曲への変更案を共同制作者と交換したい。
+- [make_efficient_proposal_status](exchange.md#make_efficient_proposal_status) — 提案がどの段階にあるかを記録し、相手に伝えたい。
+- [make_full_project_inventory](exchange.md#make_full_project_inventory) — 転送前に、プロジェクトの受け渡しに必要なファイルを列挙したい。
+- [make_musical_snapshot_inventory](exchange.md#make_musical_snapshot_inventory) — 生成や共同作業へ渡す楽曲スナップショットの構成を共有したい。
+- [matches_migration_history_member](migrate.md#matches_migration_history_member) — 取り出した履歴ファイルが記録どおりの原本か確かめたい。
+- [migrate_core_to_native_draft](migrate.md#migrate_core_to_native_draft) — 5.4の単体譜面を6.0草案の対応形式へ移したい。
+- [migrate_draft_core_to_candidate](migrate.md#migrate_draft_core_to_candidate) — 草案形式の譜面やパッケージを後続の候補形式へ移したい。
+- [migrate_draft_ostfp_to_candidate](migrate.md#migrate_draft_ostfp_to_candidate) — 草案形式の譜面やパッケージを後続の候補形式へ移したい。
+- [migrate_ostfp_to_native_draft](migrate.md#migrate_ostfp_to_native_draft) — 5.4プロジェクトから草案形式のパッケージを作りたい。
+- [MigratedGenerationContext](migrate.md#migratedgenerationcontext) — 移行した曲を新しい生成依頼の入力にしたい。
+- [MigratedGenerationRequest](migrate.md#migratedgenerationrequest) — 移行後のContextに対応する生成依頼を発行したい。
+- [MigratedReproducibilitySubject](migrate.md#migratedreproducibilitysubject) — ファイルの版が変わったあと、再現性の記録を正しく引き継ぎたい。
+- [MusicalSnapshotProjection](generation.md#musicalsnapshotprojection) — AIへ現在の制作状態から楽曲部分を渡したい。
+- [NativeCoreMigration](migrate.md#nativecoremigration) — 5.4の単体譜面を6.0草案の対応形式へ移したい。
+- [NativeHistoryEntry](score.md#nativehistoryentry) — パッケージに残された変更履歴を検査したい。
+- [NativeHistoryValidation](score.md#nativehistoryvalidation) — パッケージに残された変更履歴を検査したい。
+- [NativeOstfpMigration](migrate.md#nativeostfpmigration) — 5.4プロジェクトから草案形式のパッケージを作りたい。
+- [NativeOstfpMigrationPlan](migrate.md#nativeostfpmigrationplan) — 移行を始める前に、5.4プロジェクトが対象条件を満たすか調べたい。
+- [negotiate_draft_tool](tools.md#negotiate_draft_tool) — 自作ホストで、選択範囲の編集に対応するツールだけを提示したい。
+- [open_project](archive.md#open_project) — 利用者が選んだ.ostfまたは.ostfpを編集画面に開きたい
+- [OstfpAudioCropCheck](archive.md#ostfpaudiocropcheck) — 採用したテイクの切り出し位置・ゲイン・フェードにずれがないか点検したい。
+- [OstfpAudioSelectionDiagnostic](archive.md#ostfpaudioselectiondiagnostic) — 採用したテイクの切り出し位置・ゲイン・フェードにずれがないか点検したい。
+- [OstfpAudioTakeGroupValidation](archive.md#ostfpaudiotakegroupvalidation) — テイクグループやCompの参照ミスを再生前に検出したい。
+- [OstfpAudioVisitGroup](archive.md#ostfpaudiovisitgroup) — 繰り返しやジャンプを含む演奏で、どのテイクのどの部分を鳴らすか知りたい。
+- [OstfpAudioVisitInspection](archive.md#ostfpaudiovisitinspection) — 繰り返しやジャンプを含む演奏で、どのテイクのどの部分を鳴らすか知りたい。
+- [OstfpAudioVisitSegment](archive.md#ostfpaudiovisitsegment) — 繰り返しやジャンプを含む演奏で、どのテイクのどの部分を鳴らすか知りたい。
+- [OstfpAudioVisitSlice](archive.md#ostfpaudiovisitslice) — 繰り返しやジャンプを含む演奏で、どのテイクのどの部分を鳴らすか知りたい。
+- [OstfpAutomationValue](archive.md#ostfpautomationvalue) — 再生カーソルの位置でどのパラメーター値を使うか表示したい。
+- [OstfpCoreResourceStructureDiagnostic](archive.md#ostfpcoreresourcestructurediagnostic) — 内包Scoreの資源宣言で不正な行を見つけたい。
+- [OstfpCoreResourceStructureInspection](archive.md#ostfpcoreresourcestructureinspection) — 内包Scoreの資源宣言で不正な行を見つけたい。
+- [OstfpDocumentBytes](archive.md#ostfpdocumentbytes) — パッケージから特定のScoreや付属文書を原本のまま取り出したい。
+- [OstfpFitPhase](archive.md#ostfpfitphase) — 音声リージョンの途中から再生するとき、元素材のどこを読むか計算したい。
+- [OstfpFixedVisitEvents](archive.md#ostfpfixedvisitevents) — 有限Visitの境界をまたぐMIDIノートやイベントを再生予定に載せたい。
+- [OstfpFixedVisitGate](archive.md#ostfpfixedvisitgate) — 有限Visitの境界をまたぐMIDIノートやイベントを再生予定に載せたい。
+- [OstfpFixedVisitMidiEvent](archive.md#ostfpfixedvisitmidievent) — 有限Visitの境界をまたぐMIDIノートやイベントを再生予定に載せたい。
+- [OstfpFrameFraction](archive.md#ostfpframefraction) — 音声リージョンの途中から再生するとき、元素材のどこを読むか計算したい。
+- [OstfpGenerationReissuePlan](migrate.md#ostfpgenerationreissueplan) — 古い生成依頼やContextを移行先に結び直す準備をしたい。
+- [OstfpInspection](archive.md#ostfpinspection) — プロジェクト内の譜面と素材をたどりたい。
+- [OstfpInterchangeOriginal](archive.md#ostfpinterchangeoriginal) — 取り込み時に保存した外部形式の原本を取り出したい。
+- [OstfpLimits](archive.md#ostfplimits) — 大きすぎるプロジェクトを開く際のメモリ使用を制限したい。
+- [OstfpLiveAudioInspection](archive.md#ostfpliveaudioinspection) — 演奏時に手動指定や起動順などの条件でテイクを選びたい。
+- [OstfpManifestAssetStructureInspection](archive.md#ostfpmanifestassetstructureinspection) — 素材一覧と資源束縛を読み込む前に記述ミスを確認したい。
+- [OstfpManifestStructureInspection](archive.md#ostfpmanifeststructureinspection) — Manifest自体の記述を検査したい。
+- [OstfpMidiEntryOrder](archive.md#ostfpmidientryorder) — 曲の途中へジャンプしても、MIDI音色やコントローラーの開始状態を説明したい。
+- [OstfpMidiEntryProgram](archive.md#ostfpmidientryprogram) — 曲の途中へジャンプしても、MIDI音色やコントローラーの開始状態を説明したい。
+- [OstfpMidiEntryState](archive.md#ostfpmidientrystate) — 曲の途中へジャンプしても、MIDI音色やコントローラーの開始状態を説明したい。
+- [OstfpMidiEntryWarning](archive.md#ostfpmidientrywarning) — 曲の途中へジャンプしても、MIDI音色やコントローラーの開始状態を説明したい。
+- [OstfpMigrationEvidence](migrate.md#ostfpmigrationevidence) — 移行に伴い再発行すべき既存の根拠資料を特定したい。
+- [OstfpMigrationEvidenceBinding](migrate.md#ostfpmigrationevidencebinding) — 移行に伴い再発行すべき既存の根拠資料を特定したい。
+- [OstfpMigrationEvidenceExtraction](migrate.md#ostfpmigrationevidenceextraction) — 移行に伴い再発行すべき既存の根拠資料を特定したい。
+- [OstfpMigrationEvidenceResource](migrate.md#ostfpmigrationevidenceresource) — 移行に伴い再発行すべき既存の根拠資料を特定したい。
+- [OstfpMigrationSource](archive.md#ostfpmigrationsource) — 旧版プロジェクトを移行してよいか事前に調べたい。
+- [OstfpNativePhase](archive.md#ostfpnativephase) — 音声リージョンの途中から再生するとき、元素材のどこを読むか計算したい。
+- [OstfpNativeStateInspection](archive.md#ostfpnativestateinspection) — 保存済みのプラグイン状態を復元するのに必要な素材を探したい。
+- [OstfpPlaybackAtInspection](archive.md#ostfpplaybackatinspection) — 特定のtickで鳴る候補のリージョンとミュート状態を画面に表示したい。
+- [OstfpPlaybackAtRegion](archive.md#ostfpplaybackatregion) — 特定のtickで鳴る候補のリージョンとミュート状態を画面に表示したい。
+- [OstfpPlaybackDeviceState](archive.md#ostfpplaybackdevicestate) — ミキサーのエフェクト列を保存時の順番と状態で表示したい。
+- [OstfpPlaybackInspection](archive.md#ostfpplaybackinspection) — 開いた曲が各リージョンでどの音声素材を使う予定か一覧にしたい。
+- [OstfpPlaybackNativeState](archive.md#ostfpplaybacknativestate) — 保存済みのプラグイン状態を復元するのに必要な素材を探したい。
+- [OstfpPlaybackRegionInspection](archive.md#ostfpplaybackregioninspection) — 開いた曲が各リージョンでどの音声素材を使う予定か一覧にしたい。
+- [OstfpPlaybackRouteAt](archive.md#ostfpplaybackrouteat) — チャンネルの音がどの経路を通ってマスターへ届くか調べたい。
+- [OstfpPlaybackRoutingAt](archive.md#ostfpplaybackroutingat) — チャンネルの音がどの経路を通ってマスターへ届くか調べたい。
+- [OstfpPortableDeviceInspection](archive.md#ostfpportabledeviceinspection) — デバイスをPortable DSPで実現するのに必要なグラフと接続を調べたい。
+- [OstfpPortableRoutingInspection](archive.md#ostfpportableroutinginspection) — デバイスをPortable DSPで実現するのに必要なグラフと接続を調べたい。
+- [OstfpPrefixInspection](archive.md#ostfpprefixinspection) — ファイル種別を調べる初期段階でOSTFPの先頭配置を識別したい。
+- [OstfpProductionDeviceSlot](archive.md#ostfpproductiondeviceslot) — ミキサーのエフェクト列を保存時の順番と状態で表示したい。
+- [OstfpProductionHostExtension](archive.md#ostfpproductionhostextension) — 制作セッションのホスト拡張を扱えるアダプターへ渡したい。
+- [OstfpProductionRoute](archive.md#ostfpproductionroute) — チャンネルの音がどの経路を通ってマスターへ届くか調べたい。
+- [OstfpProductionRoutingInspection](archive.md#ostfpproductionroutinginspection) — チャンネルの音がどの経路を通ってマスターへ届くか調べたい。
+- [OstfpProductionRoutingIssue](archive.md#ostfpproductionroutingissue) — チャンネルの音がどの経路を通ってマスターへ届くか調べたい。
+- [OstfpRenderAlternativeInspection](archive.md#ostfprenderalternativeinspection) — プラグインを使えない環境で、保存された代替レンダーを探したい。
+- [OstfpResourceMetadataIssue](archive.md#ostfpresourcemetadataissue) — グラフや付属文書から指した素材が使えない理由を調べたい。
+- [OstfpResourceStructureInspection](archive.md#ostfpresourcestructureinspection) — 譜面やDSP文書の資源行をまとめて点検したい。
+- [OstfpResourceUseInspection](archive.md#ostfpresourceuseinspection) — グラフや付属文書から指した素材が使えない理由を調べたい。
+- [OstfpScoreSubtitleEditPreview](archive.md#ostfpscoresubtitleeditpreview) — 既存の副題の変更を確定前に見たい。
+- [OstfpScoreSubtitlePresenceEditPreview](archive.md#ostfpscoresubtitlepresenceeditpreview) — 副題の有無を変える際に変更を事前確認したい。
+- [OstfpScoreTitleEditPreview](archive.md#ostfpscoretitleeditpreview) — 曲名変更を確定する前に、元データと変更後の影響を比較したい。
+- [OstfpScoreTitleImpact](archive.md#ostfpscoretitleimpact) — 曲名変更を確定する前に、元データと変更後の影響を比較したい。
+- [OstfpSidechainInspection](archive.md#ostfpsidechaininspection) — ソロ再生やサイドチェーンで実際に残る信号経路を確認したい。
+- [OstfpSoloInspection](archive.md#ostfpsoloinspection) — ソロ再生やサイドチェーンで実際に残る信号経路を確認したい。
+- [OstfpStoredRenderersInspection](archive.md#ostfpstoredrenderersinspection) — プラグインを使えない環境で、保存された代替レンダーを探したい。
+- [OstfpValidationReport](archive.md#ostfpvalidationreport) — プロジェクトを開けない理由を段階別に利用者に示したい。
+- [OstfpVelocityEditReview](archive.md#ostfpvelocityeditreview) — パッケージでノートの強さを変える前に、関連文書のレビュー要否を判断したい。
+- [OstfpVelocityEditReviewError](archive.md#ostfpvelocityeditreviewerror) — パッケージでノートの強さを変える前に、関連文書のレビュー要否を判断したい。
+- [OstfpVelocityEditScope](archive.md#ostfpvelocityeditscope) — パッケージでノートの強さを変える前に、関連文書のレビュー要否を判断したい。
+- [OstfpVisitPlaybackInspection](archive.md#ostfpvisitplaybackinspection) — 同じ小節を再演したときのトラックごとの発音条件を知りたい。
+- [OstfpVisitScoreTrackInspection](archive.md#ostfpvisitscoretrackinspection) — 同じ小節を再演したときのトラックごとの発音条件を知りたい。
+- [package_score](archive.md#package_score) — 手元の単体譜面をプロジェクト形式で渡したい。
+- [parse_draft_note_splits](tools.md#parse_draft_note_splits) — 長い1音を複数の打点に変える提案を受け取りたい。
+- [parse_draft_scale_additions](tools.md#parse_draft_scale_additions) — 受け取ったスケール案が、選択小節のどこに配置されるか確認したい。
+- [parse_draft_tool_description](tools.md#parse_draft_tool_description) — プラグイン名に頼らず、OSTFツールに対応しているかを発見したい。
+- [parse_draft_tool_proposal_request](tools.md#parse_draft_tool_proposal_request) — 異なるツールへ同じ契約で編集案を依頼したい。
+- [parse_draft_velocity_changes](tools.md#parse_draft_velocity_changes) — ツールの強弱案がどのノートを変えるか確認したい。
+- [PCM_WAVE_S16LE_DECODER](evidence.md#pcm_wave_s16le_decoder) — 符号付き16ビットWAVEの観測を音声サンプルで照合したい。
+- [PcmComparisonUnavailableError](evidence.md#pcmcomparisonunavailableerror) — 符号付き16ビットWAVEの観測を音声サンプルで照合したい。
+- [plan_draft_velocity_clip_edits](tools.md#plan_draft_velocity_clip_edits) — 複数クリップにまたがる強弱の変更をまとめて適用したい。
+- [plan_native_ostfp_migration](migrate.md#plan_native_ostfp_migration) — 移行を始める前に、5.4プロジェクトが対象条件を満たすか調べたい。
+- [plan_ostfp_generation_reissue](migrate.md#plan_ostfp_generation_reissue) — 古い生成依頼やContextを移行先に結び直す準備をしたい。
+- [preview_core_subtitle_addition](score.md#preview_core_subtitle_addition) — 副題を持たない曲に副題を追加する前に変更案を確認したい。
+- [preview_core_subtitle_edit](score.md#preview_core_subtitle_edit) — 既存の副題の変更を確定前に見たい。
+- [preview_core_subtitle_removal](score.md#preview_core_subtitle_removal) — 副題の有無を変える際に変更を事前確認したい。
+- [preview_core_title_edit](score.md#preview_core_title_edit) — 曲名変更を確定する前に、元データと変更後の影響を比較したい。
+- [preview_ostfp_score_subtitle_addition](archive.md#preview_ostfp_score_subtitle_addition) — 副題を持たない曲に副題を追加する前に変更案を確認したい。
+- [preview_ostfp_score_subtitle_edit](archive.md#preview_ostfp_score_subtitle_edit) — 既存の副題の変更を確定前に見たい。
+- [preview_ostfp_score_subtitle_removal](archive.md#preview_ostfp_score_subtitle_removal) — 副題の有無を変える際に変更を事前確認したい。
+- [preview_ostfp_score_title_edit](archive.md#preview_ostfp_score_title_edit) — 曲名変更を確定する前に、元データと変更後の影響を比較したい。
+- [project_candidate_core_to_baseline](migrate.md#project_candidate_core_to_baseline) — 古いDAWに渡すために対応する6.0譜面を5.4へ戻したい。
+- [project_candidate_ostfp_to_baseline](migrate.md#project_candidate_ostfp_to_baseline) — 対応する制作プロジェクトを5.4アプリで開ける形にしたい。
+- [project_core_to_lite](migrate.md#project_core_to_lite) — 曲情報の一部を省略してLiteで交換したい。
+- [project_draft_core_to_baseline](migrate.md#project_draft_core_to_baseline) — 古いDAWに渡すために対応する6.0譜面を5.4へ戻したい。
+- [project_draft_ostfp_to_baseline](migrate.md#project_draft_ostfp_to_baseline) — 対応する制作プロジェクトを5.4アプリで開ける形にしたい。
+- [project_draft_session_lifecycle_to_baseline](sessions.md#project_draft_session_lifecycle_to_baseline) — 5.4対応ホストに移したセッションを別の参加者が追試できるようにしたい。
+- [project_ostfp_musical_snapshot](generation.md#project_ostfp_musical_snapshot) — AIへ現在の制作状態から楽曲部分を渡したい。
+- [project_ostfp_to_score](migrate.md#project_ostfp_to_score) — 素材を含むプロジェクトから譜面だけを別アプリへ渡したい。
+- [ProjectTransferInventory](exchange.md#projecttransferinventory) — 生成や共同作業へ渡す楽曲スナップショットの構成を共有したい。
+- [read_baseline_session_history](sessions.md#read_baseline_session_history) — セッションの状態変更を記録し、再開時に読み直したい。
+- [read_blob_range](exchange.md#read_blob_range) — 大きな素材の必要箇所だけを送信したい。
+- [read_core_note_window](score.md#read_core_note_window) — ピアノロールの選択範囲に鳴っている音を、保存済みのテイクから取り出したい
+- [read_core_visit_note_window](score.md#read_core_visit_note_window) — 同じ小節を繰り返す曲で、2回目に選ばれたテイクの音を再生順に表示したい
+- [read_draft_adoption](generation.md#read_draft_adoption) — 生成候補の採用を、元の状態から追跡したい。
+- [read_draft_scale_context](tools.md#read_draft_scale_context) — 選択した小節のコードとスケールをツールへ渡したい。
+- [read_lite_note_window](migrate.md#read_lite_note_window) — 小さなLite譜面で、表示中の小節に重なる旋律だけを読みたい
+- [read_ostfp_document_bytes](archive.md#read_ostfp_document_bytes) — パッケージから特定のScoreや付属文書を原本のまま取り出したい。
+- [recompute_implementation_observation_equality](evidence.md#recompute_implementation_observation_equality) — 再現性レポートの一致判定を実データで追試したい。
+- [recompute_implementation_observation_pcm](evidence.md#recompute_implementation_observation_pcm) — 符号付き16ビットWAVEの観測を音声サンプルで照合したい。
+- [recompute_packaged_observation](evidence.md#recompute_packaged_observation) — パッケージ内の観測結果を、指定した根拠資料を使って追試したい。
+- [reconstruct_efficient_blob_recipe](exchange.md#reconstruct_efficient_blob_recipe) — 分割転送した素材を受信側で復元したい。
+- [record_packaged_equality_observation](evidence.md#record_packaged_equality_observation) — ローカル素材の一致を検証し、今回の観測として記録したい。
+- [remove_candidate_production_host_extension](archive.md#remove_candidate_production_host_extension) — プロジェクトから指定したホスト拡張だけを外したい。
+- [remove_core_subtitle](score.md#remove_core_subtitle) — 保存済みの副題を取り除きたい。
+- [remove_ostfp_score_subtitle](archive.md#remove_ostfp_score_subtitle) — 保存済みの副題を取り除きたい。
+- [render_portable_dsp_serial](audio.md#render_portable_dsp_serial) — 保存した直列ゲイン・ディレイを、自分でデコードした音声にかけたい
+- [replace_candidate_core_title](score.md#replace_candidate_core_title) — 譜面の曲名を書き換えて保存したい。
+- [replace_candidate_package_title_and_reissue_evidence](archive.md#replace_candidate_package_title_and_reissue_evidence) — プロジェクト名を変えた後も検証資料が更新後のManifestを指すようにしたい。
+- [replace_candidate_production_host_extension](archive.md#replace_candidate_production_host_extension) — レビューしたホスト拡張の設定をプロジェクトに反映したい。
+- [replace_candidate_score_title](archive.md#replace_candidate_score_title) — 譜面の曲名を書き換えて保存したい。
+- [replace_core_subtitle](score.md#replace_core_subtitle) — 保存済みの副題を新しい表記に直したい。
+- [replace_core_title](score.md#replace_core_title) — 譜面の曲名を書き換えて保存したい。
+- [replace_draft_package_title_and_reissue_evidence](archive.md#replace_draft_package_title_and_reissue_evidence) — プロジェクト名を変えた後も検証資料が更新後のManifestを指すようにしたい。
+- [replace_draft_score_title_and_reissue_evidence](archive.md#replace_draft_score_title_and_reissue_evidence) — 草案プロジェクトで譜面の題名や副題を変更し、依存文書も整合させたい。
+- [replace_minimal_ostfp_score_title](archive.md#replace_minimal_ostfp_score_title) — 譜面の曲名を書き換えて保存したい。
+- [replace_ostfp_score_subtitle](archive.md#replace_ostfp_score_subtitle) — 保存済みの副題を新しい表記に直したい。
+- [replace_ostfp_score_title](archive.md#replace_ostfp_score_title) — 譜面の曲名を書き換えて保存したい。
+- [resolve_draft_core_comp_output_notes](tools.md#resolve_draft_core_comp_output_notes) — Compのどの出力ノートが元テイクのノートに由来するか追いたい。
+- [resolve_draft_core_velocity_comp_spans](tools.md#resolve_draft_core_velocity_comp_spans) — テイクが切り替わる選択範囲で、どの区間がどのテイクか知りたい。
+- [resolve_draft_velocity_comp_spans](tools.md#resolve_draft_velocity_comp_spans) — テイクが切り替わる選択範囲で、どの区間がどのテイクか知りたい。
+- [resolve_draft_velocity_owner_notes](tools.md#resolve_draft_velocity_owner_notes) — 選択範囲をテイクやトラックの所有者ごとに分けて編集したい。
+- [resolve_draft_velocity_owner_spans](tools.md#resolve_draft_velocity_owner_spans) — 選択範囲をテイクやトラックの所有者ごとに分けて編集したい。
+- [resolve_draft_velocity_scope](tools.md#resolve_draft_velocity_scope) — トラック・テイク・選択範囲の指定から編集可能なノートを決めたい。
+- [resolve_draft_velocity_target_range](tools.md#resolve_draft_velocity_target_range) — トラック・テイク・選択範囲の指定から編集可能なノートを決めたい。
+- [resolve_efficient_fragment](exchange.md#resolve_efficient_fragment) — 断片要求に対し、手元の資料から該当部分を探したい。
+- [respond_generation_provider_job](generation.md#respond_generation_provider_job) — 生成ジョブの状態照会や中止要求に対応したい。
+- [restore_candidate_history_snapshot](migrate.md#restore_candidate_history_snapshot) — 過去の編集時点のプロジェクトを取り出したい。
+- [restore_candidate_migration_source](migrate.md#restore_candidate_migration_source) — 変換結果から移行前の5.4プロジェクトを回収したい。
+- [restore_draft_history_snapshot](migrate.md#restore_draft_history_snapshot) — 過去の編集時点のプロジェクトを取り出したい。
+- [restore_draft_migration_source](migrate.md#restore_draft_migration_source) — 変換結果から移行前の5.4プロジェクトを回収したい。
+- [restore_efficient_blob_chunk](exchange.md#restore_efficient_blob_chunk) — 転送されたチャンクの内容をバイト列として利用したい。
+- [restore_generation_provider_checkpoint](generation.md#restore_generation_provider_checkpoint) — 生成サービスの停止後に受付状態やジョブを引き継ぎたい。
+- [RestoredDraftMigrationSource](migrate.md#restoreddraftmigrationsource) — 変換結果から移行前の5.4プロジェクトを回収したい。
+- [sample_expression_source_lane](audio.md#sample_expression_source_lane) — あるtickで表情カーブが指している値を読みたい
+- [save_efficient_checkpoint](exchange.md#save_efficient_checkpoint) — 編集を中断してもトランザクションを再開できるようにしたい。
+- [save_generation_provider_checkpoint](generation.md#save_generation_provider_checkpoint) — 生成サービスの停止後に受付状態やジョブを引き継ぎたい。
+- [ScoreProjection](migrate.md#scoreprojection) — 素材を含むプロジェクトから譜面だけを別アプリへ渡したい。
+- [SDK_VERSION](bytes.md#sdk_version) — 配布パッケージを正しく導入できたか確認したい。
+- [SdkError](bytes.md#sdkerror) — 読み込みに失敗したとき、上限超過・不正な入力などの原因に応じて処理を変えたい。
+- [select_offer](evidence.md#select_offer) — 必要な操作と条件に合う実装を選びたい。
+- [set_candidate_core_subtitle](score.md#set_candidate_core_subtitle) — 6.0の単体Scoreまたは対応するパッケージで副題を設定したい。
+- [set_candidate_score_subtitle](archive.md#set_candidate_score_subtitle) — 6.0の単体Scoreまたは対応するパッケージで副題を設定したい。
+- [set_draft_score_subtitle_and_reissue_evidence](archive.md#set_draft_score_subtitle_and_reissue_evidence) — 草案プロジェクトで譜面の題名や副題を変更し、依存文書も整合させたい。
+- [SqliteEfficientCheckpointStorage](exchange.md#sqliteefficientcheckpointstorage) — 編集を中断してもトランザクションを再開できるようにしたい。
+- [stage_draft_note_splits](tools.md#stage_draft_note_splits) — ノートの分割案にIDを割り当て、確定前に競合を確認したい。
+- [stage_draft_scale_additions](tools.md#stage_draft_scale_additions) — 既存スケールや別の編集と衝突しないことを確認してから追加したい。
+- [ToolAgreement](tools.md#toolagreement) — 自作ホストで、選択範囲の編集に対応するツールだけを提示したい。
+- [ToolCapabilities](tools.md#toolcapabilities) — 自作ホストで、選択範囲の編集に対応するツールだけを提示したい。
+- [ToolOperation](tools.md#tooloperation) — 自作ホストで、選択範囲の編集に対応するツールだけを提示したい。
+- [ToolProposalRequest](tools.md#toolproposalrequest) — 異なるツールへ同じ契約で編集案を依頼したい。
+- [transfer_reviewed_production_host_extension](archive.md#transfer_reviewed_production_host_extension) — レビューしたホスト拡張の設定をプロジェクトに反映したい。
+- [UnboundOstfpResource](archive.md#unboundostfpresource) — 文書中の資源IDが、パッケージ内のどの素材を指すか点検したい。
+- [validate_baseline_active_generation_context](generation.md#validate_baseline_active_generation_context) — プロジェクトに保存された生成Contextが今の曲に対応するか確認したい。
+- [validate_baseline_audio_render_projections](migrate.md#validate_baseline_audio_render_projections) — 5.4に投影したレンダーを再現して照合したい。
+- [validate_candidate_audio_model](archive.md#validate_candidate_audio_model) — 非破壊編集を再現する前に、保存されたAudio Modelとレンダー参照を点検したい。
+- [validate_candidate_audio_take_groups](archive.md#validate_candidate_audio_take_groups) — テイクグループやCompの参照ミスを再生前に検出したい。
+- [validate_candidate_core_take_groups](score.md#validate_candidate_core_take_groups) — テイク切替前に、保存された候補と採用Compが整合しているか確かめたい。
+- [validate_core_interchange](score.md#validate_core_interchange) — 譜面に記録された外部形式の元資料と対象を確認したい。
+- [validate_core_resource_structure](score.md#validate_core_resource_structure) — 単体Scoreの資源宣言に問題がある箇所を利用者へ示したい。
+- [validate_core_song_references](score.md#validate_core_song_references) — 曲情報から指定した旋律トラックや歌詞文書を参照できるか確かめたい。
+- [validate_core_special_track_references](score.md#validate_core_special_track_references) — 専用トラックを開く前に、その参照先を確かめたい。
+- [validate_core_take_groups](score.md#validate_core_take_groups) — テイク切替前に、保存された候補と採用Compが整合しているか確かめたい。
+- [validate_core_vocal_references](score.md#validate_core_vocal_references) — 歌詞・声部・ノートの対応を歌唱ソフトへ渡す前に点検したい。
+- [validate_draft_audio_model](archive.md#validate_draft_audio_model) — 非破壊編集を再現する前に、保存されたAudio Modelとレンダー参照を点検したい。
+- [validate_draft_audio_render_migrations](migrate.md#validate_draft_audio_render_migrations) — 5.4から移行したレンダーが現在の素材と正しく結び付くか確かめたい。
+- [validate_draft_audio_render_score_edits](migrate.md#validate_draft_audio_render_score_edits) — 譜面メタデータ編集後に再発行したレンダー記録を確認したい。
+- [validate_generation_candidate](generation.md#validate_generation_candidate) — AIが出した編曲案を、比較や採用のための候補として渡したい。
+- [validate_native_ostfp_history](score.md#validate_native_ostfp_history) — パッケージに残された変更履歴を検査したい。
+- [validate_ostfp](archive.md#validate_ostfp) — プロジェクトを開けない理由を段階別に利用者に示したい。
+- [validate_ostfp_audio_model](archive.md#validate_ostfp_audio_model) — 非破壊編集を再現する前に、保存されたAudio Modelとレンダー参照を点検したい。
+- [validate_ostfp_audio_take_groups](archive.md#validate_ostfp_audio_take_groups) — テイクグループやCompの参照ミスを再生前に検出したい。
+- [validate_ostfp_core_resource_structure](archive.md#validate_ostfp_core_resource_structure) — 内包Scoreの資源宣言で不正な行を見つけたい。
+- [validate_ostfp_manifest_asset_structure](archive.md#validate_ostfp_manifest_asset_structure) — 素材一覧と資源束縛を読み込む前に記述ミスを確認したい。
+- [validate_ostfp_manifest_structure](archive.md#validate_ostfp_manifest_structure) — Manifest自体の記述を検査したい。
+- [validate_ostfp_resource_structure](archive.md#validate_ostfp_resource_structure) — 譜面やDSP文書の資源行をまとめて点検したい。
+- [validate_reproducibility_graph](evidence.md#validate_reproducibility_graph) — 対応宣言を支える根拠の構造や参照を確認したい。
+- [verify_baseline_audio_render_projection](migrate.md#verify_baseline_audio_render_projection) — 5.4に投影したレンダーを再現して照合したい。
+- [verify_baseline_prepared_session_projection](migrate.md#verify_baseline_prepared_session_projection) — 5.4対応ホストに移したセッションを別の参加者が追試できるようにしたい。
+- [verify_baseline_session_state_history](sessions.md#verify_baseline_session_state_history) — セッション開始・停止の記録から現在の状態を検証したい。
+- [verify_candidate_audio_render_migration](migrate.md#verify_candidate_audio_render_migration) — 候補形式に移行したレンダーの根拠を確認したい。
+- [verify_draft_audio_render_migration](migrate.md#verify_draft_audio_render_migration) — 5.4から移行したレンダーが現在の素材と正しく結び付くか確かめたい。
+- [verify_draft_audio_render_score_edit](migrate.md#verify_draft_audio_render_score_edit) — 譜面メタデータ編集後に再発行したレンダー記録を確認したい。
+- [verify_draft_candidate_render_replacement](generation.md#verify_draft_candidate_render_replacement) — 提案されたレンダー差し替えの影響を採用前に点検したい。
+- [verify_draft_dsp_fallback_replacement](audio.md#verify_draft_dsp_fallback_replacement) — 古くなったDSPの代替音声を置き換える案を事前点検したい。
+- [verify_draft_evidence](evidence.md#verify_draft_evidence) — 外部から渡された根拠が指定の資料と対応するか確かめたい。
+- [verify_draft_generation_note_scope](generation.md#verify_draft_generation_note_scope) — 部分アレンジが許可した範囲だけを変更したか採用前に確認したい。
+- [verify_draft_generation_outcome](generation.md#verify_draft_generation_outcome) — 生成依頼の結果としてどの候補が返ったか記録したい。
+- [verify_draft_generation_package_scope](generation.md#verify_draft_generation_package_scope) — 部分アレンジが許可した範囲だけを変更したか採用前に確認したい。
+- [verify_draft_generation_request](generation.md#verify_draft_generation_request) — ある曲への生成依頼を作り、受信側で元の曲を照合したい。
+- [verify_draft_render_replacement_package_scope](generation.md#verify_draft_render_replacement_package_scope) — 提案されたレンダー差し替えの影響を採用前に点検したい。
+- [verify_draft_session_lifecycle](sessions.md#verify_draft_session_lifecycle) — セッション開始・停止の記録から現在の状態を検証したい。
+- [verify_draft_session_snapshot](sessions.md#verify_draft_session_snapshot) — 演奏開始前にスナップショットが今回のプロジェクトを指しているか点検したい。
+- [verify_efficient_fragment_values](exchange.md#verify_efficient_fragment_values) — 受け取った断片を使う前に応答内容や値の対応を点検したい。
+- [verify_generation_request_member](generation.md#verify_generation_request_member) — 別途受け取った生成依頼が、パッケージ内に保存された依頼と同じか確かめたい。
+- [verify_implementation_observation_bindings](evidence.md#verify_implementation_observation_bindings) — 再現性の観測に使われた素材がそろっているか確認したい。
+- [verify_packaged_pcm_audit](evidence.md#verify_packaged_pcm_audit) — プロジェクトと一緒に渡されたPCM監査を点検したい。
+- [verify_packaged_pcm_audit_origins](evidence.md#verify_packaged_pcm_audit_origins) — プロジェクトと一緒に渡されたPCM監査を点検したい。
+- [verify_pcm_audit_record](evidence.md#verify_pcm_audit_record) — 音声比較の監査記録が今回の対象や比較条件に対応するか確かめたい。
+- [verify_pcm_audit_scope](evidence.md#verify_pcm_audit_scope) — 音声比較の監査記録が今回の対象や比較条件に対応するか確かめたい。
+- [write_candidate_audio_comp_selection](archive.md#write_candidate_audio_comp_selection) — 編集済みの候補テイクから、次に開いたときに選ばれるAudio Compを切り替えたい。
+- [write_draft_core_comp_output_velocities](tools.md#write_draft_core_comp_output_velocities) — テイク編集で採用したCompの出力ノートに強弱を付けたい。
+- [write_draft_core_note_splits](tools.md#write_draft_core_note_splits) — 単体の.ostf譜面で、長い1音を刻んで途中に休符を入れたい
+- [write_draft_core_note_velocities](tools.md#write_draft_core_note_velocities) — 単体の.ostf譜面で、選択した音だけアクセントを強めたり弱めたりしたい
+- [write_draft_core_scale_additions](tools.md#write_draft_core_scale_additions) — 合意したスケールを楽曲に保存し、ツールがない環境でも読みたい。
+- [write_draft_core_velocity_batch](tools.md#write_draft_core_velocity_batch) — 複数クリップにまたがる強弱の変更をまとめて適用したい。
+- [write_ostfp_audio_comp_selection](archive.md#write_ostfp_audio_comp_selection) — 編集済みの候補テイクから、次に開いたときに選ばれるAudio Compを切り替えたい。
+- [write_ostfp_comp_output_velocities](archive.md#write_ostfp_comp_output_velocities) — テイク編集で採用したCompの出力ノートに強弱を付けたい。
+- [write_ostfp_note_splits](archive.md#write_ostfp_note_splits) — 素材を含む.ostfpプロジェクトのノートを分割して保存したい。
+- [write_ostfp_note_velocities](archive.md#write_ostfp_note_velocities) — .ostfpプロジェクトに含まれるノートの強弱を調整して保存したい。
+- [write_ostfp_scale_additions](archive.md#write_ostfp_scale_additions) — 合意したスケールを楽曲に保存し、ツールがない環境でも読みたい。
+- [write_ostfp_velocity_batch](archive.md#write_ostfp_velocity_batch) — 複数クリップにまたがる強弱の変更をまとめて適用したい。

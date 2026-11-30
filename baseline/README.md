@@ -1,5 +1,7 @@
 # 固定した継承元
 
+[![English](../docs/images/nav/lang-en.svg)](../docs/read/en/baseline/README.md) [![日本語](../docs/images/nav/lang-ja.svg)](../docs/read/ja/baseline/README.md) [![Español](../docs/images/nav/lang-es.svg)](../docs/read/es/baseline/README.md) [![简体中文](../docs/images/nav/lang-zh.svg)](../docs/read/zh/baseline/README.md)
+
 `OSTF_5.4.0_GitHub_Release.zip` は、この会話で作成・保存された正式版用配布物の元のバイトです。内容を6.0へ書き換えていません。
 
 - 元の版：5.4.0

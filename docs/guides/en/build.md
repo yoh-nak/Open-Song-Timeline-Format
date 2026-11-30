@@ -10,7 +10,7 @@ Help a player find the bar to rehearse. Build a reader that shows the start and 
 
 [Install the SDK](start.md), then [read the four-bar chart](score.md#first-chart) to prepare the input and example program. Save the two references below in `ostf-lab` as `API_REFERENCE.md` and `SCOPE.json`.
 
-[SDK installation exercise](start.md) · [API reference](../../../sdk/API_REFERENCE.md) · [SDK scope](../../../sdk/SCOPE.json)
+[SDK installation exercise](start.md) · [API reference](../../read/en/sdk/API_REFERENCE.md) · [SDK scope](../../../sdk/SCOPE.json)
 
 <a name="codex"></a>
 
@@ -98,4 +98,4 @@ print(f"[{chord['start']},{chord['start'] + chord['duration']}) {chord['label']}
 
 This reader can supply a chord display in a third-party DAW or plug-in. To add a performance or audio feature, choose its data contract and listening example next.
 
-[Choose an illustrated implementation](start.md#choose) · [Listen to the A/B examples](workshop.md) · [DAW and VST3 development guide (Japanese)](../../AI_DEVELOPMENT_GUIDE.ja.md)
+[Choose an illustrated implementation](start.md#choose) · [Listen to the A/B examples](workshop.md) · [DAW and VST3 development guide (Japanese)](../../read/en/docs/AI_DEVELOPMENT_GUIDE.ja.md)

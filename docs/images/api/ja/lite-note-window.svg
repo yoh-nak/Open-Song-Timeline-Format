@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 770 282" role="img" aria-labelledby="title desc" xml:lang="ja">
+<title id="title">2小節をまたぐLiteのノート</title>
+<desc id="desc">5つの音のうち、音高60・67・64が3600〜4319 tickに重なる。</desc>
+<rect width="770" height="282" rx="12" fill="#102837" />
+<g font-family="sans-serif" fill="#f1f5f9" font-size="16">
+<text x="18" y="30">MIDI</text><text x="525" y="30">譜面のtick · PPQ 960</text>
+<rect x="308.0" y="47" width="240.0" height="182" fill="#284957" />
+<path d="M68.0 47 v182" stroke="#8199a5" stroke-dasharray="4 4" />
+<text x="68.0" y="253" text-anchor="middle">2880</text>
+<path d="M308.0 47 v182" stroke="#8199a5" stroke-dasharray="4 4" />
+<text x="308.0" y="253" text-anchor="middle">3600</text>
+<path d="M388.0 47 v182" stroke="#8199a5" stroke-dasharray="4 4" />
+<text x="388.0" y="253" text-anchor="middle">3840</text>
+<path d="M548.0 47 v182" stroke="#8199a5" stroke-dasharray="4 4" />
+<text x="548.0" y="253" text-anchor="middle">4320</text>
+<path d="M708.0 47 v182" stroke="#8199a5" stroke-dasharray="4 4" />
+<text x="708.0" y="253" text-anchor="middle">4800</text>
+<text x="17" y="168">60</text>
+<rect x="228.0" y="154" width="160.0" height="16" fill="#79e1b4" />
+<text x="17" y="208">55</text>
+<rect x="68.0" y="194" width="240.0" height="16" fill="#a1aab4" />
+<text x="17" y="72">72</text>
+<rect x="548.0" y="58" width="160.0" height="16" fill="#a1aab4" />
+<text x="17" y="112">67</text>
+<rect x="388.0" y="98" width="106.66666666666669" height="16" fill="#79e1b4" />
+<text x="17" y="136">64</text>
+<rect x="388.0" y="122" width="320.0" height="16" fill="#79e1b4" />
+</g></svg>

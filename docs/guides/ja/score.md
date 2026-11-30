@@ -44,7 +44,7 @@ python -m pip install --no-index ./ostf_sdk_development-0.5.0-py3-none-any.whl
 
 2小節の旋律から、小節線をまたぐ範囲を選びます。下図の緑はMIDIピッチ60、67、64です。55は選択開始と同時に終わり、72は選択終了と同時に始まるため、どちらも範囲外です。リポジトリのルートで次の例を実行すると、両言語ともこの3音を入力順に返します。音の開始・終了は曲頭からのTickで、選択前に始まった音も元の長さで取得できます。
 
-![選択範囲3600〜4320 Tickに重なる3音を緑で表示。端に接するだけの2音は灰色。](../../images/workshop/lite-note-window.svg)
+![選択範囲3600〜4320 Tickに重なる3音を緑で表示。端に接するだけの2音は灰色。](../../images/api/ja/lite-note-window.svg)
 
 ```js
 import { readFileSync } from 'node:fs';
@@ -62,7 +62,7 @@ notes = read_lite_note_window(data, 3600, 4320, 65536, 128)
 print([n.pitch for n in notes])
 ```
 
-[Lite JSON](../../../examples/sdk/note-window/phrase.ostfl.json) · [SVG / Python](../../../examples/sdk/note-window/draw.py) · [API](../../../sdk/API_REFERENCE.md#read-a-lite-note-window)
+[Lite JSON](../../../examples/sdk/note-window/phrase.ostfl.json) · [SVG / Python](../../../examples/sdk/note-window/draw.py) · [API](../../read/ja/sdk/API_REFERENCE.md#read-a-lite-note-window)
 
 <a name="first-chart"></a>
 
@@ -98,7 +98,7 @@ node chart.mjs four-bars.ostfl.json
 
 リハーサル前に4小節だけ送りたいときは、曲名、拍子、小節数、コードをLiteに書けば、相手は小節ごとのコードを表示できます。
 
-![4小節のAm・F・C・Gが、Coreの0、3840、7680、11520 Tickに並ぶ。](../../images/workflows/lite.svg)
+![4小節のAm・F・C・Gが、Coreの0、3840、7680、11520 Tickに並ぶ。](../../images/workflows/ja/lite.svg)
 
 *4小節のAm・F・C・Gが、Coreの0、3840、7680、11520 Tickに並ぶ。*
 
@@ -137,7 +137,7 @@ print([(c["start"], c["label"]) for c in core["harmony"]["chords"]])
 11520  G
 ```
 
-[four-bars.ostfl.json](../../../examples/sdk/four-bars.ostfl.json) · [lite-expansion.md](../../../examples/sdk/lite-expansion.md)
+[four-bars.ostfl.json](../../../examples/sdk/four-bars.ostfl.json) · [lite-expansion.md](../../read/ja/examples/sdk/lite-expansion.md)
 
 ### Lite変換だけを組み込む
 
@@ -162,7 +162,7 @@ SDK 0.5.0では `lite 1.0.0 ['lite.expand', 'lite.collapse']` と表示します
 
 同じAmでも、ギターと鍵盤では自然な押さえ方が違います。コードの意味・小節位置を渡すと、各アプリが自分の楽器向けの演奏を組み立てられます。
 
-![左のコード列を共有し、右の音の積み方は演奏側が選ぶ。](../../images/workflows/harmony.svg)
+![左のコード列を共有し、右の音の積み方は演奏側が選ぶ。](../../images/workflows/ja/harmony.svg)
 
 *左のコード列を共有し、右の音の積み方は演奏側が選ぶ。*
 
@@ -180,7 +180,7 @@ SDK 0.5.0では `lite 1.0.0 ['lite.expand', 'lite.collapse']` と表示します
 
 サンプルでは2小節目から「あ・い・う」を歌います。発音エディターは、各母音に対応する音符とIPAの音素を読み込めます。
 
-![歌詞単位u1と音符n1をIDで結ぶ。音符の時刻はクリップ開始位置からの相対値。](../../images/workflows/handoff.svg)
+![歌詞単位u1と音符n1をIDで結ぶ。音符の時刻はクリップ開始位置からの相対値。](../../images/workflows/ja/handoff.svg)
 
 *歌詞単位u1と音符n1をIDで結ぶ。音符の時刻はクリップ開始位置からの相対値。*
 
@@ -226,17 +226,17 @@ for link in lyrics["alignments"]:
 
 ## 関連資料
 
-[![API 索引](../../images/nav/api-ja.svg)](../../../sdk/API_REFERENCE.md) [![ダウンロード](../../images/nav/download-ja.svg)](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v0.5.0)
+[![API 索引](../../images/nav/api-ja.svg)](../../read/ja/sdk/API_REFERENCE.md) [![ダウンロード](../../images/nav/download-ja.svg)](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v0.5.0)
 
-[OSTF 6.0.0](../../../spec/6.0/SPECIFICATION.md) · [SDK 0.5.0](../../../sdk/SCOPE.json)
+[OSTF 6.0.0](../../read/ja/spec/6.0/SPECIFICATION.md) · [SDK 0.5.0](../../../sdk/SCOPE.json)
 
 ## Coreの選択範囲を読む
 
 Core 6.0.0の2トラックから360以上600未満の区間を選ぶ。採用中のCompのノートは240から720まで続き、ドラムの2音も返る。
 
-![元のノートの長さと選択範囲](../../images/workshop/core-note-window.svg)
+![元のノートの長さと選択範囲](../../images/api/ja/core-note-window.svg)
 
-[JavaScript](../../../examples/sdk/core-note-window/read.mjs) · [Python](../../../examples/sdk/core-note-window/read.py) · [API](../../../sdk/reference/README.md)
+[JavaScript](../../../examples/sdk/core-note-window/read.mjs) · [Python](../../../examples/sdk/core-note-window/read.py) · [API](../../../sdk/reference/README.ja.md)
 
 <a id="visit-note-window"></a>
 
@@ -244,9 +244,9 @@ Core 6.0.0の2トラックから360以上600未満の区間を選ぶ。採用中
 
 元譜の240 tickから始まるメロディーを2回弾きます。1回目は保存済みCompのMIDI 67を240〜720 tickで発音します。480 tickで隣のSectionに入っても音は続きます。2回目はVisitで指定した別CompのMIDI 60。演奏位置960 tickで始まり、Visit末尾の1200 tickで切れます。
 
-![2回のVisitで採用する音高と演奏区間](../../../sdk/reference/music/visit-notes.svg)
+![2回のVisitで採用する音高と演奏区間](../../images/api/ja/visit-notes.svg)
 
-[JavaScript](../../../examples/sdk/visit-note-window/read.mjs) · [Python](../../../examples/sdk/visit-note-window/read.py) · [Core](../../../examples/sdk/visit-note-window/repeat.ostf) · [API](../../../sdk/API_REFERENCE.md#read-a-finite-visit-note-window)
+[JavaScript](../../../examples/sdk/visit-note-window/read.mjs) · [Python](../../../examples/sdk/visit-note-window/read.py) · [Core](../../../examples/sdk/visit-note-window/repeat.ostf) · [API](../../read/ja/sdk/API_REFERENCE.md#read-a-finite-visit-note-window)
 
 <a id="visit-parts"></a>
 
@@ -254,11 +254,11 @@ Core 6.0.0の2トラックから360以上600未満の区間を選ぶ。採用中
 
 1回目はメロディー1音とリズム2音が候補です。2回目のVisitに `{"trackId":"rhythm","realization":"silent"}` を置くと、伴奏が休み、別テイクのメロディーだけが960〜1200 tickに残ります。薄い色の打音は確率0.5の候補です。
 
-![2回目にリズムの音がなく、メロディーの位置が保たれる演奏順の図](../../../sdk/reference/music/visit-parts.svg)
+![2回目にリズムの音がなく、メロディーの位置が保たれる演奏順の図](../../images/api/ja/visit-parts.svg)
 
 ~~~sh
 node examples/sdk/visit-note-window/read.mjs examples/sdk/visit-note-window/rest-on-repeat.ostf
 python examples/sdk/visit-note-window/read.py examples/sdk/visit-note-window/rest-on-repeat.ostf
 ~~~
 
-[Score](../../../examples/sdk/visit-note-window/rest-on-repeat.ostf) · [API](../../../sdk/API_REFERENCE.md#read-a-finite-visit-note-window)
+[Score](../../../examples/sdk/visit-note-window/rest-on-repeat.ostf) · [API](../../read/ja/sdk/API_REFERENCE.md#read-a-finite-visit-note-window)

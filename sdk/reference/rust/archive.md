@@ -1,5 +1,7 @@
 # Rust · preview · Open packages and resolve resources
 
+[![English](../../../docs/images/nav/lang-en.svg)](../../../docs/read/en/sdk/reference/rust/archive.md) [![日本語](../../../docs/images/nav/lang-ja.svg)](../../../docs/read/ja/sdk/reference/rust/archive.md) [![Español](../../../docs/images/nav/lang-es.svg)](../../../docs/read/es/sdk/reference/rust/archive.md) [![简体中文](../../../docs/images/nav/lang-zh.svg)](../../../docs/read/zh/sdk/reference/rust/archive.md)
+
 プロジェクトを開き、宣言・素材・参照をたどる。
 
 [言語別索引 / Index](README.md)

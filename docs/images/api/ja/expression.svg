@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 740 236" role="img" aria-labelledby="title desc" font-family="sans-serif" fill="#183346" xml:lang="ja"><title id="title">表情カーブからベロシティを提案する</title><desc id="desc">旋律に沿ってenergyが上昇する。61440 tickは範囲外。</desc><rect width="740" height="236" rx="12" fill="#f4f8f7" /><text x="22" y="32" font-size="22" text-anchor="start">表情カーブからベロシティを提案する</text>
+<text x="22" y="60" font-size="15" text-anchor="start">旋律の表情レーン · 正規化したenergy</text>
+<rect x="70" y="163" width="616" height="1" fill="#8c9fa3" />
+<text x="70" y="187" font-size="14" text-anchor="middle">0</text>
+<circle cx="70" cy="146.5" r="4" fill="#177b70" />
+<text x="70" y="136.5" font-size="14" text-anchor="middle">0.25</text>
+<text x="224" y="187" font-size="14" text-anchor="middle">15360</text>
+<circle cx="224" cy="121" r="4" fill="#177b70" />
+<text x="224" y="111.0" font-size="14" text-anchor="middle">0.5</text>
+<text x="378" y="187" font-size="14" text-anchor="middle">30720</text>
+<circle cx="378" cy="95.5" r="4" fill="#177b70" />
+<text x="378" y="85.5" font-size="14" text-anchor="middle">0.75</text>
+<text x="532" y="187" font-size="14" text-anchor="middle">46080</text>
+<circle cx="532" cy="87.85" r="4" fill="#177b70" />
+<text x="532" y="77.85000000000001" font-size="14" text-anchor="middle">0.825</text>
+<text x="686" y="187" font-size="14" text-anchor="middle">61440</text>
+<rect x="686" y="80" width="1" height="84" fill="#8c9fa3" />
+<text x="686" y="77" font-size="13" text-anchor="middle">範囲外</text>
+<polyline points="70,146.5 224,121 378,95.5 532,87.85" fill="none" stroke="#177b70" stroke-width="2" />
+<text x="22" y="222" font-size="15" text-anchor="start">0 tickのenergyは0.25。提案値は60、譜面に保存されたベロシティは80。</text>
+</svg>

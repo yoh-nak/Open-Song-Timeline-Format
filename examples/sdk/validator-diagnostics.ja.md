@@ -1,5 +1,7 @@
 # ValidatorでOSTFとOSTFPの診断を読む
 
+[![English](../../docs/images/nav/lang-en.svg)](../../docs/read/en/examples/sdk/validator-diagnostics.ja.md) [![日本語](../../docs/images/nav/lang-ja.svg)](../../docs/read/ja/examples/sdk/validator-diagnostics.ja.md) [![Español](../../docs/images/nav/lang-es.svg)](../../docs/read/es/examples/sdk/validator-diagnostics.ja.md) [![简体中文](../../docs/images/nav/lang-zh.svg)](../../docs/read/zh/examples/sdk/validator-diagnostics.ja.md)
+
 固定5.4と6.0候補を扱う開発版SDKをインストールした環境で実行します。npm版とPython版は同じコマンド名で起動できます。両方を検証する場合は、それぞれのインストール環境で同じ入力を使います。
 
 ```sh

@@ -1,5 +1,7 @@
 # AI開発ツールでOSTF対応DAW・OSTF Toolsを作る
 
+[![English](images/nav/lang-en.svg)](read/en/docs/AI_DEVELOPMENT_GUIDE.ja.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/AI_DEVELOPMENT_GUIDE.ja.md) [![Español](images/nav/lang-es.svg)](read/es/docs/AI_DEVELOPMENT_GUIDE.ja.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/AI_DEVELOPMENT_GUIDE.ja.md)
+
 CodexやClaude Codeなどと一緒に開発するための入口です。DAWとツールの開発例は同じOSTFリポジトリの仕様、SDK、サンプル、適合テストを参照します。OSTF Toolsのホスト向け・プラグイン向けのコードも、このリポジトリのSDKで管理します。
 
 **OSTF 6.0.0／SDK 0.1.0** はGitHub Releasesから導入できます。まず4小節の譜面を開き、使うAPIと出力を確かめてください。 [画像付きインストール手順](guides/ja/start.md) · [Codex・Claude Codeの実習](guides/ja/build.md)

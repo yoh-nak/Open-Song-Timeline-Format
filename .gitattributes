@@ -16,3 +16,9 @@ examples/sdk/workshop/**/*.ostf text eol=lf
 
 # SHA256SUMS.txt describes the delivered source ZIP's bytes.
 # Recompute it when producing a new archive after edits or line-ending changes.
+
+# Reader images are regenerated and compared byte-for-byte on all platforms.
+docs/images/ostf-overview-*.svg text eol=lf
+docs/images/api/**/*.svg text eol=lf
+docs/images/workflows/*/*.svg text eol=lf
+docs/images/workshop/*/*.svg text eol=lf

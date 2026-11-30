@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="581" viewBox="0 0 880 581" role="img" aria-labelledby="title desc" xml:lang="zh">
+  <title id="title">OSTF 全景图</title>
+  <desc id="desc">Lite 传递和弦谱，Core 传递乐谱，OSTFP 封装乐谱与素材。制作与协作可以采用相应的可选文档和约定。</desc>
+  <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#355567" stroke-width="1.6" /></marker></defs>
+  <style>text{font-family:system-ui,'Yu Gothic',Meiryo,sans-serif;fill:#153547}.band{font-size:19px;font-weight:700}.card{font-size:19px;font-weight:650}.sub{font-size:15px}.small{font-size:14px;fill:#254b5e}.edge{fill:none;stroke:#355567;stroke-width:2;marker-end:url(#arrow)}</style>
+  <rect width="880" height="581" rx="12" fill="#f5f9f9" />
+  <text x="22" y="36" class="band">交换乐曲文档</text>
+  <rect x="22" y="54" width="224" height="88" rx="9" fill="#f7e7be" />
+  <text x="38" y="80" class="card">OSTF Lite</text>
+  <text x="38" y="104" class="sub">和弦进行与短旋律</text>
+  <text x="38" y="126" class="small">.ostfl.json</text>
+  <rect x="326" y="54" width="224" height="88" rx="9" fill="#cce8dc" />
+  <text x="342" y="80" class="card">OSTF Core</text>
+  <text x="342" y="104" class="sub">音符、歌词、演奏顺序</text>
+  <text x="342" y="126" class="small">.ostf</text>
+  <rect x="630" y="54" width="228" height="88" rx="9" fill="#d6e6f6" />
+  <text x="646" y="80" class="card">OSTFP</text>
+  <text x="646" y="104" class="sub">乐谱、附属文档、素材</text>
+  <text x="646" y="126" class="small">.ostfp  ·  ZIP + Manifest</text>
+  <path d="M248 98 H321" class="edge" />
+  <path d="M553 98 H625" class="edge" />
+  <text x="286" y="85" text-anchor="middle" class="small">展开</text>
+  <text x="591" y="85" text-anchor="middle" class="small">封装</text>
+  <text x="22" y="169" class="small">Lite 1.0 展开为 Core 5.4.0；需要 Core 6.0.0 时再显式迁移。</text>
+  <path d="M22 189 H858" stroke="#c4d4d9" />
+  <text x="22" y="219" class="band">可选的制作文档</text>
+  <rect x="22" y="235" width="398" height="88" rx="9" fill="#e2edf4" />
+  <text x="38" y="261" class="card">Production Session</text>
+  <text x="38" y="285" class="sub">录制片段、混音与路由</text>
+  <text x="38" y="307" class="small">Audio Model 将素材与编辑计划关联</text>
+  <rect x="436" y="235" width="422" height="88" rx="9" fill="#e5e2f4" />
+  <text x="452" y="261" class="card">Musical Expression  ·  Portable DSP</text>
+  <text x="452" y="285" class="sub">演奏表情曲线与信号处理图</text>
+  <text x="452" y="307" class="small">由兼容的宿主或引擎解释并处理</text>
+  <path d="M22 341 H858" stroke="#c4d4d9" />
+  <text x="22" y="373" class="band">应用之间的互操作约定</text>
+  <rect x="22" y="389" width="263" height="88" rx="9" fill="#d4e9e8" />
+  <text x="38" y="415" class="card">OSTF Tools · 草案</text>
+  <text x="38" y="439" class="sub">宿主 ↔ 编辑工具</text>
+  <text x="38" y="461" class="small">发现工具、协商能力、提议编辑</text>
+  <rect x="300" y="389" width="281" height="88" rx="9" fill="#d4e9e8" />
+  <text x="316" y="415" class="card">Session  ·  Exchange</text>
+  <text x="316" y="439" class="sub">参与者 ↔ 协作宿主</text>
+  <text x="316" y="461" class="small">同步、素材区段与提交结果</text>
+  <rect x="596" y="389" width="262" height="88" rx="9" fill="#d4e9e8" />
+  <text x="612" y="415" class="card">Generation</text>
+  <text x="612" y="439" class="sub">请求方 ↔ 生成引擎</text>
+  <text x="612" y="461" class="small">区分输入、候选与采用</text>
+  <rect x="22" y="501" width="836" height="59" rx="8" fill="#213f51" />
+  <text x="40" y="526" font-size="18" font-weight="650" style="fill:#fff">OSTF SDK</text>
+  <text x="163" y="526" font-size="15" style="fill:#fff">按应用所需的操作选择 API</text>
+  <text x="40" y="548" font-size="14" style="fill:#dcf0f2">Implementation Profile 声明支持的操作，Reproducibility 记录运行时的观测结果。</text>
+</svg>

@@ -1,5 +1,7 @@
 # TypeScript · Read Lite and convert formats
 
+[![English](../../../docs/images/nav/lang-en.svg)](../../../docs/read/en/sdk/reference/typescript/migrate.md) [![日本語](../../../docs/images/nav/lang-ja.svg)](../../../docs/read/ja/sdk/reference/typescript/migrate.md) [![Español](../../../docs/images/nav/lang-es.svg)](../../../docs/read/es/sdk/reference/typescript/migrate.md) [![简体中文](../../../docs/images/nav/lang-zh.svg)](../../../docs/read/zh/sdk/reference/typescript/migrate.md)
+
 Liteの譜面を読み、版や形式を変換する。
 
 [言語別索引 / Index](README.md)

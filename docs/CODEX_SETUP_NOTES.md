@@ -1,5 +1,7 @@
 # Codex setup notes and sources
 
+[![English](images/nav/lang-en.svg)](read/en/docs/CODEX_SETUP_NOTES.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/CODEX_SETUP_NOTES.md) [![Español](images/nav/lang-es.svg)](read/es/docs/CODEX_SETUP_NOTES.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/CODEX_SETUP_NOTES.md)
+
 This repository uses a root `AGENTS.md` for durable project guidance and explicit task prompts for first work and resumption. Detailed decisions remain in version-controlled specification and development documents. It does not install an agent, select a model, configure credentials, enable a plugin, alter a sandbox or grant external permissions.
 
 Open the local folder containing `AGENTS.md` and use `prompts/START_CODEX.ja.txt`. No exact desktop button label is prescribed because surfaces differ. The folder itself contains all baseline music-format sources needed for the initial work; SDK build dependencies are separate and are not bundled.

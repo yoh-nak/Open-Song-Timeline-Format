@@ -1,5 +1,7 @@
 # Efficient Exchange 1.0.0の在庫要求を検査する例
 
+[![English](../../docs/images/nav/lang-en.svg)](../../docs/read/en/examples/sdk/efficient-inventory-request.md) [![日本語](../../docs/images/nav/lang-ja.svg)](../../docs/read/ja/examples/sdk/efficient-inventory-request.md) [![Español](../../docs/images/nav/lang-es.svg)](../../docs/read/es/examples/sdk/efficient-inventory-request.md) [![简体中文](../../docs/images/nav/lang-zh.svg)](../../docs/read/zh/examples/sdk/efficient-inventory-request.md)
+
 次のJSONをUTF-8で符号化し、inspectEfficientInventoryRequest または inspect_efficient_inventory_request に渡す。
 
 ```json

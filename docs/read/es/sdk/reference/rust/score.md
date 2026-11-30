@@ -1,0 +1,414 @@
+<a id="rust--preview--read-scores-notes-timing-and-history"></a>
+# Rust · preliminar · Consultar partituras, notas, tiempos e historial
+
+[![English](../../../../../images/nav/lang-en.svg)](../../../../en/sdk/reference/rust/score.md) [![日本語](../../../../../images/nav/lang-ja.svg)](../../../../ja/sdk/reference/rust/score.md) [![Español](../../../../../images/nav/lang-es.svg)](score.md) [![简体中文](../../../../../images/nav/lang-zh.svg)](../../../../zh/sdk/reference/rust/score.md)
+
+Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../../../../sdk/reference/rust/score.md)
+
+
+
+Consultar partituras, notas, tiempos e historial
+
+[Índice del lenguaje](README.md)
+
+## inspect_score_overview
+
+[EN](../../../../en/sdk/reference/rust/score.md#inspect_score_overview) · [JA](../../../../ja/sdk/reference/rust/score.md#inspect_score_overview) · [ZH](../../../../zh/sdk/reference/rust/score.md#inspect_score_overview)
+
+**Cuándo usarla**　Muestra la estructura de una canción y las notas de sus pistas en Rust.
+
+**Qué se obtiene**　Construye la vista con el título, PPQ, tempo, compás, secciones, pistas y clips.
+
+**Área de OSTF**　[Core](../../../../../OVERVIEW.es.md#core)
+
+Lea una proyección de puntuación limitada para mostrar. Se conservan los bits originales suministrados.
+
+~~~rust
+pub fn inspect_score_overview(score: &ByteSequence) -> Result<ScoreOverview, ByteError>
+~~~
+
+**Devuelve** `Result<ScoreOverview, ByteError>`
+
+[Declaración](../../../../../../sdk/rust/src/score.rs#L274)
+
+## inspect_score_performance_plan_route
+
+[EN](../../../../en/sdk/reference/rust/score.md#inspect_score_performance_plan_route) · [JA](../../../../ja/sdk/reference/rust/score.md#inspect_score_performance_plan_route) · [ZH](../../../../zh/sdk/reference/rust/score.md#inspect_score_performance_plan_route)
+
+**Cuándo usarla**　Consulta el orden de los compases en una canción con repeticiones o saltos.
+
+**Qué se obtiene**　Relaciona las posiciones de la partitura con el orden de ejecución mediante las Visits y los intervalos del plan finito guardado.
+
+**Área de OSTF**　[Core](../../../../../OVERVIEW.es.md#core)
+
+Inspectar un plan finito desde los bajos exactos de standalone 5.4 o candidato 6.0. Esto verifica la hora, el pedido y las referencias de seguimiento sin aplicar el reproducción.
+
+~~~rust
+pub fn inspect_score_performance_plan_route(score: &ByteSequence, plan_id: &str) -> Result<ScorePerformancePlanRoute, ByteError>
+~~~
+
+**Devuelve** `Result<ScorePerformancePlanRoute, ByteError>`
+
+[Declaración](../../../../../../sdk/rust/src/score.rs#L27) · [Contrato de la operación](../../API_REFERENCE.md#generation-exchange-11-project-artifacts)
+
+## ScoreClipOverview
+
+[EN](../../../../en/sdk/reference/rust/score.md#scoreclipoverview) · [JA](../../../../ja/sdk/reference/rust/score.md#scoreclipoverview) · [ZH](../../../../zh/sdk/reference/rust/score.md#scoreclipoverview)
+
+**Cuándo usarla**　Coloca un clip en la vista de arreglo y muestra sus notas.
+
+**Qué se obtiene**　Lee el ID del clip, su inicio, duración y notas.
+
+**Área de OSTF**　[Core](../../../../../OVERVIEW.es.md#core)
+
+~~~rust
+pub struct ScoreClipOverview
+~~~
+
+**Miembros públicos**
+
+- `id: String`
+- `name: Option<String>`
+- `enabled: bool`
+- `start_tick: u64`
+- `duration_ticks: u64`
+- `note_count: usize`
+- `notes: Vec<ScoreNoteOverview>`
+
+[Declaración](../../../../../../sdk/rust/src/score.rs#L244)
+
+## ScoreKeyChangeOverview
+
+[EN](../../../../en/sdk/reference/rust/score.md#scorekeychangeoverview) · [JA](../../../../ja/sdk/reference/rust/score.md#scorekeychangeoverview) · [ZH](../../../../zh/sdk/reference/rust/score.md#scorekeychangeoverview)
+
+**Cuándo usarla**　Muestra modulaciones de la canción en la línea temporal.
+
+**Qué se obtiene**　Consulta la posición de cada cambio y la tonalidad que entra en vigor.
+
+**Área de OSTF**　[Core](../../../../../OVERVIEW.es.md#core)
+
+~~~rust
+pub struct ScoreKeyChangeOverview
+~~~
+
+**Miembros públicos**
+
+- `id: String`
+- `at_tick: u64`
+- `key: ScoreKeyOverview`
+- `label: Option<String>`
+
+[Declaración](../../../../../../sdk/rust/src/score.rs#L192)
+
+## ScoreKeyOverview
+
+[EN](../../../../en/sdk/reference/rust/score.md#scorekeyoverview) · [JA](../../../../ja/sdk/reference/rust/score.md#scorekeyoverview) · [ZH](../../../../zh/sdk/reference/rust/score.md#scorekeyoverview)
+
+**Cuándo usarla**　Averigua cómo está definida la tonalidad de una canción.
+
+**Qué se obtiene**　Distingue los estados declarados y usa la tónica y el modo cuando estén indicados.
+
+**Área de OSTF**　[Core](../../../../../OVERVIEW.es.md#core)
+
+~~~rust
+pub struct ScoreKeyOverview
+~~~
+
+**Miembros públicos**
+
+- `state: ScoreKeyState`
+- `label: Option<String>`
+
+[Declaración](../../../../../../sdk/rust/src/score.rs#L186)
+
+## ScoreKeyState
+
+[EN](../../../../en/sdk/reference/rust/score.md#scorekeystate) · [JA](../../../../ja/sdk/reference/rust/score.md#scorekeystate) · [ZH](../../../../zh/sdk/reference/rust/score.md#scorekeystate)
+
+**Cuándo usarla**　Averigua cómo está definida la tonalidad de una canción.
+
+**Qué se obtiene**　Distingue los estados declarados y usa la tónica y el modo cuando estén indicados.
+
+**Área de OSTF**　[Core](../../../../../OVERVIEW.es.md#core)
+
+~~~rust
+pub enum ScoreKeyState
+~~~
+
+**Miembros públicos**
+
+- `Tonal { step: char, alter: i8, mode: String }`
+- `Atonal`
+- `Unspecified`
+
+[Declaración](../../../../../../sdk/rust/src/score.rs#L179)
+
+## ScoreMeterOverview
+
+[EN](../../../../en/sdk/reference/rust/score.md#scoremeteroverview) · [JA](../../../../ja/sdk/reference/rust/score.md#scoremeteroverview) · [ZH](../../../../zh/sdk/reference/rust/score.md#scoremeteroverview)
+
+**Cuándo usarla**　Dibuja guías de pulsos y compases donde cambia el compás.
+
+**Qué se obtiene**　Lee la posición de aplicación y el numerador y denominador del compás.
+
+**Área de OSTF**　[Core](../../../../../OVERVIEW.es.md#core)
+
+~~~rust
+pub struct ScoreMeterOverview
+~~~
+
+**Miembros públicos**
+
+- `at_tick: u64`
+- `numerator: u8`
+- `denominator: u8`
+- `beat_groups: Option<Vec<u8>>`
+
+[Declaración](../../../../../../sdk/rust/src/score.rs#L220)
+
+## ScoreNoteOverview
+
+[EN](../../../../en/sdk/reference/rust/score.md#scorenoteoverview) · [JA](../../../../ja/sdk/reference/rust/score.md#scorenoteoverview) · [ZH](../../../../zh/sdk/reference/rust/score.md#scorenoteoverview)
+
+**Cuándo usarla**　Dibuja notas con altura y golpes de percusión en carriles distintos.
+
+**Qué se obtiene**　Lee la posición, la duración y el destino de cada nota como altura o ranura de sonido.
+
+**Área de OSTF**　[Core](../../../../../OVERVIEW.es.md#core)
+
+~~~rust
+pub struct ScoreNoteOverview
+~~~
+
+**Miembros públicos**
+
+- `id: String`
+- `relative_start_tick: i64`
+- `start_tick: u64`
+- `duration_ticks: u64`
+- `target: ScoreNoteTarget`
+- `velocity: Option<u8>`
+- `enabled: bool`
+
+[Declaración](../../../../../../sdk/rust/src/score.rs#L261)
+
+## ScoreNoteTarget
+
+[EN](../../../../en/sdk/reference/rust/score.md#scorenotetarget) · [JA](../../../../ja/sdk/reference/rust/score.md#scorenotetarget) · [ZH](../../../../zh/sdk/reference/rust/score.md#scorenotetarget)
+
+**Cuándo usarla**　Dibuja notas con altura y golpes de percusión en carriles distintos.
+
+**Qué se obtiene**　Lee la posición, la duración y el destino de cada nota como altura o ranura de sonido.
+
+**Área de OSTF**　[Core](../../../../../OVERVIEW.es.md#core)
+
+~~~rust
+pub enum ScoreNoteTarget
+~~~
+
+**Miembros públicos**
+
+- `Pitch(u8)`
+- `SoundSlot(String)`
+
+[Declaración](../../../../../../sdk/rust/src/score.rs#L255)
+
+## ScoreOverview
+
+[EN](../../../../en/sdk/reference/rust/score.md#scoreoverview) · [JA](../../../../ja/sdk/reference/rust/score.md#scoreoverview) · [ZH](../../../../zh/sdk/reference/rust/score.md#scoreoverview)
+
+**Cuándo usarla**　Muestra la estructura de una canción y las notas de sus pistas en Rust.
+
+**Qué se obtiene**　Construye la vista con el título, PPQ, tempo, compás, secciones, pistas y clips.
+
+**Área de OSTF**　[Core](../../../../../OVERVIEW.es.md#core)
+
+~~~rust
+pub struct ScoreOverview
+~~~
+
+**Miembros públicos**
+
+- `version: String`
+- `title: String`
+- `primary_melody_track_id: Option<String>`
+- `melody_track_ids: Option<Vec<String>>`
+- `primary_lyric_document_id: Option<String>`
+- `special_tracks: Vec<ScoreSpecialTrackOverview>`
+- `ppq: u32`
+- `tempos: Vec<ScoreTempoOverview>`
+- `meters: Vec<ScoreMeterOverview>`
+- `sections: Vec<ScoreSectionOverview>`
+- `initial_key: Option<ScoreKeyOverview>`
+- `key_changes: Vec<ScoreKeyChangeOverview>`
+- `duration_ticks: Option<u64>`
+- `bar_origin_tick: Option<u64>`
+- `tracks: Vec<ScoreTrackOverview>`
+
+**Usado por** [inspect_score_overview](score.md#inspect_score_overview)
+
+[Declaración](../../../../../../sdk/rust/src/score.rs#L160)
+
+## ScorePerformancePlanRoute
+
+[EN](../../../../en/sdk/reference/rust/score.md#scoreperformanceplanroute) · [JA](../../../../ja/sdk/reference/rust/score.md#scoreperformanceplanroute) · [ZH](../../../../zh/sdk/reference/rust/score.md#scoreperformanceplanroute)
+
+**Cuándo usarla**　Consulta el orden de los compases en una canción con repeticiones o saltos.
+
+**Qué se obtiene**　Relaciona las posiciones de la partitura con el orden de ejecución mediante las Visits y los intervalos del plan finito guardado.
+
+**Área de OSTF**　[Core](../../../../../OVERVIEW.es.md#core)
+
+El itinerario horario de un plan de puntuación final ordenado, sin una anchura de sesión.
+
+~~~rust
+pub struct ScorePerformancePlanRoute
+~~~
+
+**Miembros públicos**
+
+- `plan_id: String`
+- `default_realization: String`
+- `visits: Vec<OstfpPreparedVisit>`
+- `visit_segments: Vec<Vec<OstfpPreparedSegment>>`
+- `visit_parts: Vec<Vec<ScoreVisitPart>>`
+
+**Usado por** [inspect_score_performance_plan_route](score.md#inspect_score_performance_plan_route)
+
+[Declaración](../../../../../../sdk/rust/src/score.rs#L8)
+
+## ScoreSectionOverview
+
+[EN](../../../../en/sdk/reference/rust/score.md#scoresectionoverview) · [JA](../../../../ja/sdk/reference/rust/score.md#scoresectionoverview) · [ZH](../../../../zh/sdk/reference/rust/score.md#scoresectionoverview)
+
+**Cuándo usarla**　Muestra secciones como la introducción o el estribillo en la línea temporal.
+
+**Qué se obtiene**　Usa el ID, el nombre, el inicio y la duración para situar la etiqueta y el intervalo.
+
+**Área de OSTF**　[Core](../../../../../OVERVIEW.es.md#core)
+
+~~~rust
+pub struct ScoreSectionOverview
+~~~
+
+**Miembros públicos**
+
+- `id: String`
+- `name: String`
+- `start_tick: u64`
+- `duration_ticks: u64`
+- `role: Option<String>`
+
+[Declaración](../../../../../../sdk/rust/src/score.rs#L228)
+
+## ScoreSpecialTrackOverview
+
+[EN](../../../../en/sdk/reference/rust/score.md#scorespecialtrackoverview) · [JA](../../../../ja/sdk/reference/rust/score.md#scorespecialtrackoverview) · [ZH](../../../../zh/sdk/reference/rust/score.md#scorespecialtrackoverview)
+
+**Cuándo usarla**　Distingue las pistas de letra o voz de las pistas de notas ordinarias.
+
+**Qué se obtiene**　Identifica el tipo de pista especializada y el documento, voz o pista a los que apunta.
+
+**Área de OSTF**　[Core](../../../../../OVERVIEW.es.md#core)
+
+~~~rust
+pub struct ScoreSpecialTrackOverview
+~~~
+
+**Miembros públicos**
+
+- `id: String`
+- `name: String`
+- `target: ScoreSpecialTrackTarget`
+
+[Declaración](../../../../../../sdk/rust/src/score.rs#L200)
+
+## ScoreSpecialTrackTarget
+
+[EN](../../../../en/sdk/reference/rust/score.md#scorespecialtracktarget) · [JA](../../../../ja/sdk/reference/rust/score.md#scorespecialtracktarget) · [ZH](../../../../zh/sdk/reference/rust/score.md#scorespecialtracktarget)
+
+**Cuándo usarla**　Distingue las pistas de letra o voz de las pistas de notas ordinarias.
+
+**Qué se obtiene**　Identifica el tipo de pista especializada y el documento, voz o pista a los que apunta.
+
+**Área de OSTF**　[Core](../../../../../OVERVIEW.es.md#core)
+
+~~~rust
+pub enum ScoreSpecialTrackTarget
+~~~
+
+**Miembros públicos**
+
+- `Lyrics { document_id: String, voice_ids: Option<Vec<String>> }`
+- `Vocal { voice_id: String, track_id: String, document_id: String }`
+- `Chorus { member_track_ids: Vec<String> }`
+
+[Declaración](../../../../../../sdk/rust/src/score.rs#L207)
+
+## ScoreTempoOverview
+
+[EN](../../../../en/sdk/reference/rust/score.md#scoretempooverview) · [JA](../../../../ja/sdk/reference/rust/score.md#scoretempooverview) · [ZH](../../../../zh/sdk/reference/rust/score.md#scoretempooverview)
+
+**Cuándo usarla**　Sitúa los cambios de tempo en la pista de tempo.
+
+**Qué se obtiene**　Lee el tick de inicio y los BPM vigentes desde ese punto.
+
+**Área de OSTF**　[Core](../../../../../OVERVIEW.es.md#core)
+
+~~~rust
+pub struct ScoreTempoOverview
+~~~
+
+**Miembros públicos**
+
+- `at_tick: u64`
+- `bpm: f64`
+
+[Declaración](../../../../../../sdk/rust/src/score.rs#L214)
+
+## ScoreTrackOverview
+
+[EN](../../../../en/sdk/reference/rust/score.md#scoretrackoverview) · [JA](../../../../ja/sdk/reference/rust/score.md#scoretrackoverview) · [ZH](../../../../zh/sdk/reference/rust/score.md#scoretrackoverview)
+
+**Cuándo usarla**　Localiza los clips de una parte desde la lista de pistas.
+
+**Qué se obtiene**　Consulta juntos el ID, el nombre y los clips de la pista.
+
+**Área de OSTF**　[Core](../../../../../OVERVIEW.es.md#core)
+
+~~~rust
+pub struct ScoreTrackOverview
+~~~
+
+**Miembros públicos**
+
+- `id: String`
+- `name: String`
+- `clips: Vec<ScoreClipOverview>`
+
+[Declaración](../../../../../../sdk/rust/src/score.rs#L237)
+
+## ScoreVisitPart
+
+[EN](../../../../en/sdk/reference/rust/score.md#scorevisitpart) · [JA](../../../../ja/sdk/reference/rust/score.md#scorevisitpart) · [ZH](../../../../zh/sdk/reference/rust/score.md#scorevisitpart)
+
+**Cuándo usarla**　Examina una parte cuyas indicaciones cambian en la segunda pasada.
+
+**Qué se obtiene**　Consulta la pista, método de ejecución, función declarada e indicaciones sustituidas en esa Visit.
+
+**Área de OSTF**　[Core](../../../../../OVERVIEW.es.md#core)
+
+Una realización autorizada de la pista y un papel opcional para una visita final.
+
+~~~rust
+pub struct ScoreVisitPart
+~~~
+
+**Miembros públicos**
+
+- `track_id: String`
+- `realization: String`
+- `role: Option<String>`
+- `replaces_direction_ids: Option<Vec<String>>`
+
+[Declaración](../../../../../../sdk/rust/src/score.rs#L18)

@@ -1,0 +1,2131 @@
+<a id="python--read-lite-and-convert-formats"></a>
+# Python · Leer Lite y convertir formatos
+
+[![English](../../../../../images/nav/lang-en.svg)](../../../../en/sdk/reference/python/migrate.md) [![日本語](../../../../../images/nav/lang-ja.svg)](../../../../ja/sdk/reference/python/migrate.md) [![Español](../../../../../images/nav/lang-es.svg)](migrate.md) [![简体中文](../../../../../images/nav/lang-zh.svg)](../../../../zh/sdk/reference/python/migrate.md)
+
+Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../../../../sdk/reference/python/migrate.md)
+
+
+
+Leer Lite y convertir formatos
+
+[Índice del lenguaje](README.md)
+
+## append_candidate_history_snapshot
+
+[EN](../../../../en/sdk/reference/python/migrate.md#append_candidate_history_snapshot) · [JA](../../../../ja/sdk/reference/python/migrate.md#append_candidate_history_snapshot) · [ZH](../../../../zh/sdk/reference/python/migrate.md#append_candidate_history_snapshot)
+
+**Cuándo usarla**　Guarda un punto de control para recuperar el proyecto actual.
+
+**Qué se obtiene**　Guarda el ZIP de entrada como historial con nombre. Las operaciones que reemiten pruebas actualizan también los materiales correspondientes.
+
+**Área de OSTF**　[OSTFP](../../../../../OVERVIEW.es.md#project)
+
+Añadir el candidato de entrada ZIP como un punto de verificación nombrado.
+
+~~~python
+append_candidate_history_snapshot(source: bytes | bytearray, limits: OstfpLimits, history_id: str, path: str) -> RestoredDraftMigrationSource
+~~~
+
+**Llamada** `append_candidate_history_snapshot(source, limits, history_id, path)`
+
+**Devuelve** `RestoredDraftMigrationSource`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L484) · [Contrato de la operación](../../API_REFERENCE.md#candidate-ostfp-history-snapshot)
+
+## author_baseline_projection_provenance
+
+[EN](../../../../en/sdk/reference/python/migrate.md#author_baseline_projection_provenance) · [JA](../../../../ja/sdk/reference/python/migrate.md#author_baseline_projection_provenance) · [ZH](../../../../zh/sdk/reference/python/migrate.md#author_baseline_projection_provenance)
+
+**Cuándo usarla**　Muestra a terceros la procedencia de una proyección a 5.4.
+
+**Qué se obtiene**　Reproduce la proyección y crea un informe externo que la vincule con los bytes originales.
+
+**Área de OSTF**　[OSTFP](../../../../../OVERVIEW.es.md#project) · [Perfiles y evidencias](../../../../../OVERVIEW.es.md#assurance)
+
+Escribe un informe de origen exacto de 5.4 bits externo después de reproducir la proyección.
+
+~~~python
+author_baseline_projection_provenance(baseline_source: bytes | bytearray, baseline_limits: OstfpLimits, draft_source: bytes | bytearray, draft_limits: OstfpLimits, *, identifier: str, draft_uri: str, baseline_uri: str, max_document_bytes: int, prepared_session: BaselinePreparedSessionProjection | None=None, max_archived_evidence_bytes: int | None=None) -> BaselineProjectionProvenance
+~~~
+
+**Llamada** `author_baseline_projection_provenance(baseline_source, baseline_limits, draft_source, draft_limits, identifier=identifier, draft_uri=draft_uri, baseline_uri=baseline_uri, max_document_bytes=max_document_bytes, prepared_session=prepared_session, max_archived_evidence_bytes=max_archived_evidence_bytes)`
+
+**Devuelve** `BaselineProjectionProvenance`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L1717) · [Contrato de la operación](../../API_REFERENCE.md#draft-ostfp-to-54)
+
+## author_migrated_generation_context
+
+[EN](../../../../en/sdk/reference/python/migrate.md#author_migrated_generation_context) · [JA](../../../../ja/sdk/reference/python/migrate.md#author_migrated_generation_context) · [ZH](../../../../zh/sdk/reference/python/migrate.md#author_migrated_generation_context)
+
+**Cuándo usarla**　Usa una canción migrada como entrada de una nueva solicitud de generación.
+
+**Qué se obtiene**　Crea un nuevo Context cotejado con la instantánea anterior.
+
+**Área de OSTF**　[OSTFP](../../../../../OVERVIEW.es.md#project) · [Generación](../../../../../OVERVIEW.es.md#generation)
+
+Migra una snapshot musical histórica verificada y escribe un nuevo proyecto externo Contexto.
+
+~~~python
+author_migrated_generation_context(source: bytes | bytearray, limits: OstfpLimits, snapshot_limits: OstfpLimits, *, source_context_id: str, context_id: str, max_document_bytes: int) -> MigratedGenerationContext
+~~~
+
+**Llamada** `author_migrated_generation_context(source, limits, snapshot_limits, source_context_id=source_context_id, context_id=context_id, max_document_bytes=max_document_bytes)`
+
+**Devuelve** `MigratedGenerationContext`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L263) · [Contrato de la operación](../../API_REFERENCE.md#ostfp-interchange原本の抽出) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L1132)
+
+## author_migrated_generation_request
+
+[EN](../../../../en/sdk/reference/python/migrate.md#author_migrated_generation_request) · [JA](../../../../ja/sdk/reference/python/migrate.md#author_migrated_generation_request) · [ZH](../../../../zh/sdk/reference/python/migrate.md#author_migrated_generation_request)
+
+**Cuándo usarla**　Emite una solicitud de generación para el Context migrado.
+
+**Qué se obtiene**　Conserva por separado la nueva Request y su relación con la solicitud anterior.
+
+**Área de OSTF**　[OSTFP](../../../../../OVERVIEW.es.md#project) · [Generación](../../../../../OVERVIEW.es.md#generation)
+
+Escribe una nueva solicitud del Contexto migrado verificado y devuelve la línea separadamente.
+
+~~~python
+author_migrated_generation_request(source: bytes | bytearray, limits: OstfpLimits, draft: bytes | bytearray, draft_limits: OstfpLimits, context: bytes | bytearray, max_document_bytes: int, *, candidate_id: str, context_role: str, snapshot_limits: OstfpLimits, identifier: str, track_id: str, start_tick: int, duration_ticks: int, instruction: str) -> MigratedGenerationRequest
+~~~
+
+**Llamada** `author_migrated_generation_request(source, limits, draft, draft_limits, context, max_document_bytes, candidate_id=candidate_id, context_role=context_role, snapshot_limits=snapshot_limits, identifier=identifier, track_id=track_id, start_tick=start_tick, duration_ticks=duration_ticks, instruction=instruction)`
+
+**Devuelve** `MigratedGenerationRequest`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L352) · [Contrato de la operación](../../API_REFERENCE.md#ostfp-interchange原本の抽出) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L1166)
+
+## author_migrated_reproducibility_subject
+
+[EN](../../../../en/sdk/reference/python/migrate.md#author_migrated_reproducibility_subject) · [JA](../../../../ja/sdk/reference/python/migrate.md#author_migrated_reproducibility_subject) · [ZH](../../../../zh/sdk/reference/python/migrate.md#author_migrated_reproducibility_subject)
+
+**Cuándo usarla**　Conserva el historial de reproducibilidad al cambiar la versión de un archivo.
+
+**Qué se obtiene**　Conserva la observación previa en el historial y emite para el nuevo destino una declaración pendiente de verificación.
+
+**Área de OSTF**　[Perfiles y evidencias](../../../../../OVERVIEW.es.md#assurance)
+
+Conserva las observaciones básicas en la historia y autor una afirmación desconocida para el sujeto migrado.
+
+~~~python
+author_migrated_reproducibility_subject(source: bytes | bytearray, limits: OstfpLimits, *, document_path: str, claim_id: str, max_document_bytes: int) -> MigratedReproducibilitySubject
+~~~
+
+**Llamada** `author_migrated_reproducibility_subject(source, limits, document_path=document_path, claim_id=claim_id, max_document_bytes=max_document_bytes)`
+
+**Devuelve** `MigratedReproducibilitySubject`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L1280) · [Contrato de la operación](../../API_REFERENCE.md#ostfp-interchange原本の抽出) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L1018)
+
+## BaselineAudioRenderProjectionValidation
+
+[EN](../../../../en/sdk/reference/python/migrate.md#baselineaudiorenderprojectionvalidation) · [JA](../../../../ja/sdk/reference/python/migrate.md#baselineaudiorenderprojectionvalidation) · [ZH](../../../../zh/sdk/reference/python/migrate.md#baselineaudiorenderprojectionvalidation)
+
+**Cuándo usarla**　Reproduce y comprueba la proyección de un render a 5.4.
+
+**Qué se obtiene**　Repite la proyección y coteja documentos y referencias de un render o del conjunto.
+
+**Área de OSTF**　[Producción](../../../../../OVERVIEW.es.md#production) · [OSTFP](../../../../../OVERVIEW.es.md#project)
+
+~~~python
+BaselineAudioRenderProjectionValidation
+~~~
+
+**Miembros públicos**
+
+- `verified: tuple[BaselineAudioRenderProjectionVerification, ...]`
+- `diagnostics: tuple[DraftAudioRenderMigrationDiagnostic, ...]`
+- `scope: str`
+
+**Usado por** [validate_baseline_audio_render_projections](migrate.md#validate_baseline_audio_render_projections)
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L1595)
+
+## BaselineAudioRenderProjectionVerification
+
+[EN](../../../../en/sdk/reference/python/migrate.md#baselineaudiorenderprojectionverification) · [JA](../../../../ja/sdk/reference/python/migrate.md#baselineaudiorenderprojectionverification) · [ZH](../../../../zh/sdk/reference/python/migrate.md#baselineaudiorenderprojectionverification)
+
+**Cuándo usarla**　Reproduce y comprueba la proyección de un render a 5.4.
+
+**Qué se obtiene**　Repite la proyección y coteja documentos y referencias de un render o del conjunto.
+
+**Área de OSTF**　[Producción](../../../../../OVERVIEW.es.md#production) · [OSTFP](../../../../../OVERVIEW.es.md#project)
+
+~~~python
+BaselineAudioRenderProjectionVerification
+~~~
+
+**Miembros públicos**
+
+- `render_id: str`
+- `source_render_id: str`
+- `draft_identity: ArtifactIdentity`
+- `baseline_identity: ArtifactIdentity`
+- `production_path: str`
+
+**Usado por** [verify_baseline_audio_render_projection](migrate.md#verify_baseline_audio_render_projection)
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L1586)
+
+## BaselinePreparedSessionProjection
+
+[EN](../../../../en/sdk/reference/python/migrate.md#baselinepreparedsessionprojection) · [JA](../../../../ja/sdk/reference/python/migrate.md#baselinepreparedsessionprojection) · [ZH](../../../../zh/sdk/reference/python/migrate.md#baselinepreparedsessionprojection)
+
+**Cuándo usarla**　Permite que otro participante verifique una sesión proyectada para un anfitrión 5.4.
+
+**Qué se obtiene**　Reemite el historial de estados en la versión 0.7. Para verificar la proyección, aporta la lista de participantes por separado.
+
+**Área de OSTF**　[Sesión distribuida](../../../../../OVERVIEW.es.md#session)
+
+~~~python
+BaselinePreparedSessionProjection
+~~~
+
+**Miembros públicos**
+
+- `participants: Sequence[dict[str, object]]`
+- `max_document_bytes: int`
+
+**Usado por** [author_baseline_projection_provenance](migrate.md#author_baseline_projection_provenance) · [project_candidate_ostfp_to_baseline](migrate.md#project_candidate_ostfp_to_baseline) · [project_draft_ostfp_to_baseline](migrate.md#project_draft_ostfp_to_baseline) · [validate_baseline_audio_render_projections](migrate.md#validate_baseline_audio_render_projections) · [verify_baseline_audio_render_projection](migrate.md#verify_baseline_audio_render_projection)
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L1445) · [Contrato de la operación](../../API_REFERENCE.md#draft-ostfp-to-54)
+
+## BaselinePreparedSessionProjectionVerification
+
+[EN](../../../../en/sdk/reference/python/migrate.md#baselinepreparedsessionprojectionverification) · [JA](../../../../ja/sdk/reference/python/migrate.md#baselinepreparedsessionprojectionverification) · [ZH](../../../../zh/sdk/reference/python/migrate.md#baselinepreparedsessionprojectionverification)
+
+**Cuándo usarla**　Permite que otro participante verifique una sesión proyectada para un anfitrión 5.4.
+
+**Qué se obtiene**　Reemite el historial de estados en la versión 0.7. Para verificar la proyección, aporta la lista de participantes por separado.
+
+**Área de OSTF**　[Sesión distribuida](../../../../../OVERVIEW.es.md#session)
+
+~~~python
+BaselinePreparedSessionProjectionVerification
+~~~
+
+**Miembros públicos**
+
+- `baseline_identity: ArtifactIdentity`
+- `draft_identity: ArtifactIdentity`
+- `session_identity: ArtifactIdentity`
+- `source_session_identity: ArtifactIdentity`
+- `score_identity: ArtifactIdentity`
+- `anchor: dict[str, object]`
+
+**Usado por** [verify_baseline_prepared_session_projection](migrate.md#verify_baseline_prepared_session_projection)
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L1684)
+
+## BaselineProjectionProvenance
+
+[EN](../../../../en/sdk/reference/python/migrate.md#baselineprojectionprovenance) · [JA](../../../../ja/sdk/reference/python/migrate.md#baselineprojectionprovenance) · [ZH](../../../../zh/sdk/reference/python/migrate.md#baselineprojectionprovenance)
+
+**Cuándo usarla**　Muestra a terceros la procedencia de una proyección a 5.4.
+
+**Qué se obtiene**　Reproduce la proyección y crea un informe externo que la vincule con los bytes originales.
+
+**Área de OSTF**　[OSTFP](../../../../../OVERVIEW.es.md#project) · [Perfiles y evidencias](../../../../../OVERVIEW.es.md#assurance)
+
+~~~python
+BaselineProjectionProvenance
+~~~
+
+**Miembros públicos**
+
+- `report: ByteSequence`
+- `report_identity: ArtifactIdentity`
+- `draft_identity: ArtifactIdentity`
+- `baseline_identity: ArtifactIdentity`
+- `score_identity: ArtifactIdentity`
+
+**Usado por** [author_baseline_projection_provenance](migrate.md#author_baseline_projection_provenance)
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L1709)
+
+## CandidateAudioRenderMigrationVerification
+
+[EN](../../../../en/sdk/reference/python/migrate.md#candidateaudiorendermigrationverification) · [JA](../../../../ja/sdk/reference/python/migrate.md#candidateaudiorendermigrationverification) · [ZH](../../../../zh/sdk/reference/python/migrate.md#candidateaudiorendermigrationverification)
+
+**Cuándo usarla**　Verifica la procedencia de un render migrado a un formato candidato.
+
+**Qué se obtiene**　Repite la migración desde los materiales históricos del borrador y compara el ZIP de destino byte a byte.
+
+**Área de OSTF**　[Producción](../../../../../OVERVIEW.es.md#production) · [OSTFP](../../../../../OVERVIEW.es.md#project)
+
+~~~python
+CandidateAudioRenderMigrationVerification
+~~~
+
+**Miembros públicos**
+
+- `source_history_id: str`
+- `source_identity: ArtifactIdentity`
+- `output_identity: ArtifactIdentity`
+
+**Usado por** [verify_candidate_audio_render_migration](migrate.md#verify_candidate_audio_render_migration)
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L1247)
+
+## CandidateOstfpMigration
+
+[EN](../../../../en/sdk/reference/python/migrate.md#candidateostfpmigration) · [JA](../../../../ja/sdk/reference/python/migrate.md#candidateostfpmigration) · [ZH](../../../../zh/sdk/reference/python/migrate.md#candidateostfpmigration)
+
+**Cuándo usarla**　Migra una partitura o paquete de borrador al formato candidato posterior.
+
+**Qué se obtiene**　Obtén la salida candidata para el subconjunto compatible. Los miembros del paquete ajenos al cambio conservan sus bytes originales.
+
+**Área de OSTF**　[OSTFP](../../../../../OVERVIEW.es.md#project)
+
+~~~python
+CandidateOstfpMigration
+~~~
+
+**Miembros públicos**
+
+- `original: ByteSequence`
+- `original_identity: ArtifactIdentity`
+- `output: ByteSequence`
+- `output_identity: ArtifactIdentity`
+- `inspection: OstfpInspection`
+
+**Usado por** [migrate_draft_ostfp_to_candidate](migrate.md#migrate_draft_ostfp_to_candidate)
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L1125)
+
+## collapse_to_lite
+
+[EN](../../../../en/sdk/reference/python/migrate.md#collapse_to_lite) · [JA](../../../../ja/sdk/reference/python/migrate.md#collapse_to_lite) · [ZH](../../../../zh/sdk/reference/python/migrate.md#collapse_to_lite)
+
+**Cuándo usarla**　Comparte una partitura normal como archivo Lite más pequeño.
+
+**Qué se obtiene**　Obtén Lite cuando la expansión pueda recuperar el contenido lógico original. Elige la entrada para un valor Core o para los bytes del archivo.
+
+**Área de OSTF**　[Lite](../../../../../OVERVIEW.es.md#lite) · [Core](../../../../../OVERVIEW.es.md#core)
+
+Colapsar un valor JSON de base solo si la reexpansión lo reproduce completamente.
+
+~~~python
+collapse_to_lite(value: object, max_events: int) -> dict[str, object]
+~~~
+
+**Llamada** `collapse_to_lite(value, max_events)`
+
+**Devuelve** `dict[str, object]`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_lite.py#L459) · [Contrato de la operación](../../API_REFERENCE.md#lite-expansion)
+
+## convert_core_to_lite
+
+[EN](../../../../en/sdk/reference/python/migrate.md#convert_core_to_lite) · [JA](../../../../ja/sdk/reference/python/migrate.md#convert_core_to_lite) · [ZH](../../../../zh/sdk/reference/python/migrate.md#convert_core_to_lite)
+
+**Cuándo usarla**　Comparte una partitura normal como archivo Lite más pequeño.
+
+**Qué se obtiene**　Obtén Lite cuando la expansión pueda recuperar el contenido lógico original. Elige la entrada para un valor Core o para los bytes del archivo.
+
+**Área de OSTF**　[Lite](../../../../../OVERVIEW.es.md#lite) · [Core](../../../../../OVERVIEW.es.md#core)
+
+Convertir los bajos de núcleo independientes en Lite después de la validación lógica de la ruta redonda exacta.
+
+~~~python
+convert_core_to_lite(source: bytes | bytearray, max_input_bytes: int, max_output_bytes: int, max_events: int, *, locations: LiteConversionLocations | None=None) -> LiteCoreConversion
+~~~
+
+**Llamada** `convert_core_to_lite(source, max_input_bytes, max_output_bytes, max_events, locations=locations)`
+
+**Devuelve** `LiteCoreConversion`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_lite.py#L53) · [Contrato de la operación](../../API_REFERENCE.md#lite-expansion) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L3212)
+
+## convert_lite_to_core
+
+[EN](../../../../en/sdk/reference/python/migrate.md#convert_lite_to_core) · [JA](../../../../ja/sdk/reference/python/migrate.md#convert_lite_to_core) · [ZH](../../../../zh/sdk/reference/python/migrate.md#convert_lite_to_core)
+
+**Cuándo usarla**　Envía una canción Lite a otro DAW como archivo Core.
+
+**Qué se obtiene**　Identifica el origen y el resultado y guarda los bytes de Core.
+
+**Área de OSTF**　[Lite](../../../../../OVERVIEW.es.md#lite) · [Core](../../../../../OVERVIEW.es.md#core)
+
+Serializar una expansión Lite y identificar ambos artefactos exactos.
+
+~~~python
+convert_lite_to_core(source: bytes | bytearray, max_input_bytes: int, max_output_bytes: int, max_events: int, *, locations: LiteConversionLocations | None=None) -> LiteCoreConversion
+~~~
+
+**Llamada** `convert_lite_to_core(source, max_input_bytes, max_output_bytes, max_events, locations=locations)`
+
+**Devuelve** `LiteCoreConversion`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_lite.py#L42) · [Contrato de la operación](../../API_REFERENCE.md#lite-expansion) · [Ejemplo de uso](../../../../../../examples/sdk/workshop/arrange.py#L27)
+
+## convert_ostfp_to_lite
+
+[EN](../../../../en/sdk/reference/python/migrate.md#convert_ostfp_to_lite) · [JA](../../../../ja/sdk/reference/python/migrate.md#convert_ostfp_to_lite) · [ZH](../../../../zh/sdk/reference/python/migrate.md#convert_ostfp_to_lite)
+
+**Cuándo usarla**　Comprueba si una partitura empaquetada se puede intercambiar como Lite.
+
+**Qué se obtiene**　Prueba la conversión indicando cómo tratar la envoltura y conserva la identidad del proyecto original.
+
+**Área de OSTF**　[Lite](../../../../../OVERVIEW.es.md#lite) · [OSTFP](../../../../../OVERVIEW.es.md#project)
+
+Pasar a nadie para conservar la identidad del proyecto, o identificar explícitamente un rasgador dispensable.
+
+~~~python
+convert_ostfp_to_lite(source: bytes | bytearray, limits: OstfpLimits, wrapper_project_id: str | None, max_output_bytes: int, max_events: int, *, locations: LiteConversionLocations | None=None) -> LiteCoreConversion
+~~~
+
+**Llamada** `convert_ostfp_to_lite(source, limits, wrapper_project_id, max_output_bytes, max_events, locations=locations)`
+
+**Devuelve** `LiteCoreConversion`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_lite.py#L111) · [Contrato de la operación](../../API_REFERENCE.md#lite-expansion) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L3309)
+
+## DraftAudioRenderMigrationDiagnostic
+
+[EN](../../../../en/sdk/reference/python/migrate.md#draftaudiorendermigrationdiagnostic) · [JA](../../../../ja/sdk/reference/python/migrate.md#draftaudiorendermigrationdiagnostic) · [ZH](../../../../zh/sdk/reference/python/migrate.md#draftaudiorendermigrationdiagnostic)
+
+**Cuándo usarla**　Comprueba que los renders migrados desde 5.4 siguen apuntando a los recursos correctos.
+
+**Qué se obtiene**　Inspecciona el conjunto o coteja un render con el proyecto de origen para localizar discrepancias.
+
+**Área de OSTF**　[Producción](../../../../../OVERVIEW.es.md#production) · [OSTFP](../../../../../OVERVIEW.es.md#project)
+
+~~~python
+DraftAudioRenderMigrationDiagnostic
+~~~
+
+**Miembros públicos**
+
+- `code: str`
+- `message: str`
+- `document_path: str`
+- `pointer: str`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L565)
+
+## DraftAudioRenderMigrationValidation
+
+[EN](../../../../en/sdk/reference/python/migrate.md#draftaudiorendermigrationvalidation) · [JA](../../../../ja/sdk/reference/python/migrate.md#draftaudiorendermigrationvalidation) · [ZH](../../../../zh/sdk/reference/python/migrate.md#draftaudiorendermigrationvalidation)
+
+**Cuándo usarla**　Comprueba que los renders migrados desde 5.4 siguen apuntando a los recursos correctos.
+
+**Qué se obtiene**　Inspecciona el conjunto o coteja un render con el proyecto de origen para localizar discrepancias.
+
+**Área de OSTF**　[Producción](../../../../../OVERVIEW.es.md#production) · [OSTFP](../../../../../OVERVIEW.es.md#project)
+
+~~~python
+DraftAudioRenderMigrationValidation
+~~~
+
+**Miembros públicos**
+
+- `verified: tuple[DraftAudioRenderMigrationVerification, ...]`
+- `diagnostics: tuple[DraftAudioRenderMigrationDiagnostic, ...]`
+- `scope: str`
+
+**Usado por** [validate_draft_audio_render_migrations](migrate.md#validate_draft_audio_render_migrations) · [validate_draft_audio_render_score_edits](migrate.md#validate_draft_audio_render_score_edits)
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L573)
+
+## DraftAudioRenderMigrationVerification
+
+[EN](../../../../en/sdk/reference/python/migrate.md#draftaudiorendermigrationverification) · [JA](../../../../ja/sdk/reference/python/migrate.md#draftaudiorendermigrationverification) · [ZH](../../../../zh/sdk/reference/python/migrate.md#draftaudiorendermigrationverification)
+
+**Cuándo usarla**　Comprueba que los renders migrados desde 5.4 siguen apuntando a los recursos correctos.
+
+**Qué se obtiene**　Inspecciona el conjunto o coteja un render con el proyecto de origen para localizar discrepancias.
+
+**Área de OSTF**　[Producción](../../../../../OVERVIEW.es.md#production) · [OSTFP](../../../../../OVERVIEW.es.md#project)
+
+~~~python
+DraftAudioRenderMigrationVerification
+~~~
+
+**Miembros públicos**
+
+- `render_id: str`
+- `original_render_id: str`
+- `source_history_id: str`
+- `production_path: str`
+- `history_identity: ArtifactIdentity`
+- `output_identity: ArtifactIdentity`
+
+**Usado por** [verify_draft_audio_render_migration](migrate.md#verify_draft_audio_render_migration) · [verify_draft_audio_render_score_edit](migrate.md#verify_draft_audio_render_score_edit)
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L533)
+
+## DraftAudioRenderProvenanceDiagnostic
+
+[EN](../../../../en/sdk/reference/python/migrate.md#draftaudiorenderprovenancediagnostic) · [JA](../../../../ja/sdk/reference/python/migrate.md#draftaudiorenderprovenancediagnostic) · [ZH](../../../../zh/sdk/reference/python/migrate.md#draftaudiorenderprovenancediagnostic)
+
+**Cuándo usarla**　Rastrea el origen de un render de audio a través de varias migraciones.
+
+**Qué se obtiene**　Sigue la procedencia hasta el límite indicado y consulta las etapas verificadas y sus diagnósticos.
+
+**Área de OSTF**　[Producción](../../../../../OVERVIEW.es.md#production) · [OSTFP](../../../../../OVERVIEW.es.md#project)
+
+~~~python
+DraftAudioRenderProvenanceDiagnostic
+~~~
+
+**Miembros públicos**
+
+- `hop_index: int`
+- `render_id: str`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L813)
+
+## DraftAudioRenderProvenanceHop
+
+[EN](../../../../en/sdk/reference/python/migrate.md#draftaudiorenderprovenancehop) · [JA](../../../../ja/sdk/reference/python/migrate.md#draftaudiorenderprovenancehop) · [ZH](../../../../zh/sdk/reference/python/migrate.md#draftaudiorenderprovenancehop)
+
+**Cuándo usarla**　Rastrea el origen de un render de audio a través de varias migraciones.
+
+**Qué se obtiene**　Sigue la procedencia hasta el límite indicado y consulta las etapas verificadas y sus diagnósticos.
+
+**Área de OSTF**　[Producción](../../../../../OVERVIEW.es.md#production) · [OSTFP](../../../../../OVERVIEW.es.md#project)
+
+~~~python
+DraftAudioRenderProvenanceHop
+~~~
+
+**Miembros públicos**
+
+- `kind: str`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L808)
+
+## DraftAudioRenderProvenanceInspection
+
+[EN](../../../../en/sdk/reference/python/migrate.md#draftaudiorenderprovenanceinspection) · [JA](../../../../ja/sdk/reference/python/migrate.md#draftaudiorenderprovenanceinspection) · [ZH](../../../../zh/sdk/reference/python/migrate.md#draftaudiorenderprovenanceinspection)
+
+**Cuándo usarla**　Rastrea el origen de un render de audio a través de varias migraciones.
+
+**Qué se obtiene**　Sigue la procedencia hasta el límite indicado y consulta las etapas verificadas y sus diagnósticos.
+
+**Área de OSTF**　[Producción](../../../../../OVERVIEW.es.md#production) · [OSTFP](../../../../../OVERVIEW.es.md#project)
+
+~~~python
+DraftAudioRenderProvenanceInspection
+~~~
+
+**Miembros públicos**
+
+- `status: str`
+- `hops: tuple[DraftAudioRenderProvenanceHop, ...]`
+- `render_id: str`
+- `history_archive_bytes: int`
+- `history_expanded_bytes: int`
+- `diagnostic: DraftAudioRenderProvenanceDiagnostic | None`
+
+**Usado por** [inspect_draft_audio_render_provenance](migrate.md#inspect_draft_audio_render_provenance)
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L819)
+
+## DraftAudioRenderProvenanceLimits
+
+[EN](../../../../en/sdk/reference/python/migrate.md#draftaudiorenderprovenancelimits) · [JA](../../../../ja/sdk/reference/python/migrate.md#draftaudiorenderprovenancelimits) · [ZH](../../../../zh/sdk/reference/python/migrate.md#draftaudiorenderprovenancelimits)
+
+**Cuándo usarla**　Rastrea el origen de un render de audio a través de varias migraciones.
+
+**Qué se obtiene**　Sigue la procedencia hasta el límite indicado y consulta las etapas verificadas y sus diagnósticos.
+
+**Área de OSTF**　[Producción](../../../../../OVERVIEW.es.md#production) · [OSTFP](../../../../../OVERVIEW.es.md#project)
+
+~~~python
+DraftAudioRenderProvenanceLimits
+~~~
+
+**Miembros públicos**
+
+- `history_limits: OstfpLimits`
+- `max_hops: int`
+- `max_total_archive_bytes: int`
+- `max_total_expanded_bytes: int`
+
+**Usado por** [inspect_draft_audio_render_provenance](migrate.md#inspect_draft_audio_render_provenance)
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L800)
+
+## DraftCoreBaselineProjection
+
+[EN](../../../../en/sdk/reference/python/migrate.md#draftcorebaselineprojection) · [JA](../../../../ja/sdk/reference/python/migrate.md#draftcorebaselineprojection) · [ZH](../../../../zh/sdk/reference/python/migrate.md#draftcorebaselineprojection)
+
+**Cuándo usarla**　Envía una partitura 6.0 compatible a un DAW que lee 5.4.
+
+**Qué se obtiene**　Obtén la proyección a Core 5.4 para los casos que permiten recuperar la partitura original al migrarla de nuevo.
+
+**Área de OSTF**　[Core](../../../../../OVERVIEW.es.md#core)
+
+~~~python
+DraftCoreBaselineProjection
+~~~
+
+**Miembros públicos**
+
+- `original: ByteSequence`
+- `original_identity: ArtifactIdentity`
+- `output: ByteSequence`
+- `output_identity: ArtifactIdentity`
+- `inspection: CoreInspection`
+
+**Usado por** [project_candidate_core_to_baseline](migrate.md#project_candidate_core_to_baseline) · [project_draft_core_to_baseline](migrate.md#project_draft_core_to_baseline)
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L959)
+
+## DraftHistoryProjectInspection
+
+[EN](../../../../en/sdk/reference/python/migrate.md#drafthistoryprojectinspection) · [JA](../../../../ja/sdk/reference/python/migrate.md#drafthistoryprojectinspection) · [ZH](../../../../zh/sdk/reference/python/migrate.md#drafthistoryprojectinspection)
+
+**Cuándo usarla**　Examina un paquete 5.4 guardado en el historial del proyecto.
+
+**Qué se obtiene**　Lee el ZIP histórico con un límite de tamaño independiente.
+
+**Área de OSTF**　[OSTFP](../../../../../OVERVIEW.es.md#project)
+
+~~~python
+DraftHistoryProjectInspection
+~~~
+
+**Miembros públicos**
+
+- `entry: NativeHistoryEntry`
+- `project: OstfpMigrationSource`
+- `evidence_profiles: tuple[MigrationProfileDeclaration, ...]`
+
+**Usado por** [inspect_draft_history_project](migrate.md#inspect_draft_history_project)
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L410)
+
+## DraftHistorySnapshotInspection
+
+[EN](../../../../en/sdk/reference/python/migrate.md#drafthistorysnapshotinspection) · [JA](../../../../ja/sdk/reference/python/migrate.md#drafthistorysnapshotinspection) · [ZH](../../../../zh/sdk/reference/python/migrate.md#drafthistorysnapshotinspection)
+
+**Cuándo usarla**　Abre desde el historial un proyecto de borrador justo antes de una edición.
+
+**Qué se obtiene**　Selecciona y examina la instantánea deseada.
+
+**Área de OSTF**　[OSTFP](../../../../../OVERVIEW.es.md#project)
+
+~~~python
+DraftHistorySnapshotInspection
+~~~
+
+**Miembros públicos**
+
+- `entry: NativeHistoryEntry`
+- `project: OstfpInspection`
+
+**Usado por** [inspect_draft_history_snapshot](migrate.md#inspect_draft_history_snapshot)
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L461)
+
+## DraftOstfpBaselineCompanionBlocker
+
+[EN](../../../../en/sdk/reference/python/migrate.md#draftostfpbaselinecompanionblocker) · [JA](../../../../ja/sdk/reference/python/migrate.md#draftostfpbaselinecompanionblocker) · [ZH](../../../../zh/sdk/reference/python/migrate.md#draftostfpbaselinecompanionblocker)
+
+**Cuándo usarla**　Comprueba qué documentos auxiliares se pueden proyectar a 5.4.
+
+**Qué se obtiene**　Identifica los documentos que impiden la proyección y sus motivos.
+
+**Área de OSTF**　[OSTFP](../../../../../OVERVIEW.es.md#project)
+
+~~~python
+DraftOstfpBaselineCompanionBlocker
+~~~
+
+**Miembros públicos**
+
+- `code: str`
+- `path: str`
+- `role: str`
+- `version: str`
+- `document_path: str`
+- `pointer: str`
+
+**Usado por** [extract_draft_ostfp_baseline_blocked_companions](migrate.md#extract_draft_ostfp_baseline_blocked_companions)
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L1333)
+
+## DraftOstfpBaselineCompanionInspection
+
+[EN](../../../../en/sdk/reference/python/migrate.md#draftostfpbaselinecompanioninspection) · [JA](../../../../ja/sdk/reference/python/migrate.md#draftostfpbaselinecompanioninspection) · [ZH](../../../../zh/sdk/reference/python/migrate.md#draftostfpbaselinecompanioninspection)
+
+**Cuándo usarla**　Comprueba qué documentos auxiliares se pueden proyectar a 5.4.
+
+**Qué se obtiene**　Identifica los documentos que impiden la proyección y sus motivos.
+
+**Área de OSTF**　[OSTFP](../../../../../OVERVIEW.es.md#project)
+
+~~~python
+DraftOstfpBaselineCompanionInspection
+~~~
+
+**Miembros públicos**
+
+- `original: ByteSequence`
+- `original_identity: ArtifactIdentity`
+- `blockers: tuple[DraftOstfpBaselineCompanionBlocker, ...]`
+- `scope: str`
+
+**Usado por** [inspect_draft_ostfp_baseline_companions](migrate.md#inspect_draft_ostfp_baseline_companions)
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L1343)
+
+## DraftOstfpBaselineProjection
+
+[EN](../../../../en/sdk/reference/python/migrate.md#draftostfpbaselineprojection) · [JA](../../../../ja/sdk/reference/python/migrate.md#draftostfpbaselineprojection) · [ZH](../../../../zh/sdk/reference/python/migrate.md#draftostfpbaselineprojection)
+
+**Cuándo usarla**　Abre un proyecto de producción compatible en una aplicación 5.4.
+
+**Qué se obtiene**　Crea un paquete 5.4 con las referencias activas vinculadas de nuevo.
+
+**Área de OSTF**　[OSTFP](../../../../../OVERVIEW.es.md#project)
+
+~~~python
+DraftOstfpBaselineProjection
+~~~
+
+**Miembros públicos**
+
+- `original: ByteSequence`
+- `original_identity: ArtifactIdentity`
+- `output: ByteSequence`
+- `output_identity: ArtifactIdentity`
+- `inspection: OstfpInspection`
+- `omitted_history_ids: tuple[str, ...]`
+- `prepared_session: BaselinePreparedSession | None`
+- `archived_evidence: tuple['DraftOstfpBlockedCompanion', ...]`
+
+**Usado por** [project_candidate_ostfp_to_baseline](migrate.md#project_candidate_ostfp_to_baseline) · [project_draft_ostfp_to_baseline](migrate.md#project_draft_ostfp_to_baseline)
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L1321)
+
+## DraftOstfpBlockedCompanion
+
+[EN](../../../../en/sdk/reference/python/migrate.md#draftostfpblockedcompanion) · [JA](../../../../ja/sdk/reference/python/migrate.md#draftostfpblockedcompanion) · [ZH](../../../../zh/sdk/reference/python/migrate.md#draftostfpblockedcompanion)
+
+**Cuándo usarla**　Conserva los documentos auxiliares que no admite la proyección a 5.4.
+
+**Qué se obtiene**　Extrae esos miembros junto con la identidad del ZIP original.
+
+**Área de OSTF**　[OSTFP](../../../../../OVERVIEW.es.md#project)
+
+~~~python
+DraftOstfpBlockedCompanion
+~~~
+
+**Miembros públicos**
+
+- `blocker: _CompanionBlocker`
+- `bytes: ByteSequence`
+- `identity: ArtifactIdentity`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L1385)
+
+## DraftOstfpBlockedCompanionExtraction
+
+[EN](../../../../en/sdk/reference/python/migrate.md#draftostfpblockedcompanionextraction) · [JA](../../../../ja/sdk/reference/python/migrate.md#draftostfpblockedcompanionextraction) · [ZH](../../../../zh/sdk/reference/python/migrate.md#draftostfpblockedcompanionextraction)
+
+**Cuándo usarla**　Conserva los documentos auxiliares que no admite la proyección a 5.4.
+
+**Qué se obtiene**　Extrae esos miembros junto con la identidad del ZIP original.
+
+**Área de OSTF**　[OSTFP](../../../../../OVERVIEW.es.md#project)
+
+~~~python
+DraftOstfpBlockedCompanionExtraction
+~~~
+
+**Miembros públicos**
+
+- `original: ByteSequence`
+- `original_identity: ArtifactIdentity`
+- `entries: tuple[DraftOstfpBlockedCompanion[_CompanionBlocker], ...]`
+- `extracted_bytes: int`
+- `scope: str`
+
+**Usado por** [extract_draft_ostfp_baseline_blocked_companions](migrate.md#extract_draft_ostfp_baseline_blocked_companions) · [extract_ostfp_migration_review_companions](migrate.md#extract_ostfp_migration_review_companions)
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L1392)
+
+## expand_lite
+
+[EN](../../../../en/sdk/reference/python/migrate.md#expand_lite) · [JA](../../../../ja/sdk/reference/python/migrate.md#expand_lite) · [ZH](../../../../zh/sdk/reference/python/migrate.md#expand_lite)
+
+**Cuándo usarla**　Usa como partitura una canción Lite escrita con compases y acordes.
+
+**Qué se obtiene**　Obtén una partitura Core con compases y acordes en intervalos de ticks. La operación sobre bytes conserva el archivo Lite original.
+
+**Área de OSTF**　[Lite](../../../../../OVERVIEW.es.md#lite) · [Core](../../../../../OVERVIEW.es.md#core)
+
+![4 bar de progresión de chord en el marcador de la puntuación](../../../../../images/api/es/chord-chart.svg)
+
+Al expandir cuatro compases Lite a Core, Am, F, C y G ocupan un compás de 3840 ticks cada uno. Usa el inicio y la duración para colocar cada nombre sobre la partitura.
+
+Expandir un valor lógico JSON bajo un límite de evento de salida seleccionado por el llamador.
+
+~~~python
+expand_lite(value: object, max_events: int) -> dict[str, object]
+~~~
+
+**Llamada** `expand_lite(value, max_events)`
+
+**Devuelve** `dict[str, object]`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_lite.py#L321) · [Contrato de la operación](../../API_REFERENCE.md#lite-expansion)
+
+## expand_lite_bytes
+
+[EN](../../../../en/sdk/reference/python/migrate.md#expand_lite_bytes) · [JA](../../../../ja/sdk/reference/python/migrate.md#expand_lite_bytes) · [ZH](../../../../zh/sdk/reference/python/migrate.md#expand_lite_bytes)
+
+**Cuándo usarla**　Usa como partitura una canción Lite escrita con compases y acordes.
+
+**Qué se obtiene**　Obtén una partitura Core con compases y acordes en intervalos de ticks. La operación sobre bytes conserva el archivo Lite original.
+
+**Área de OSTF**　[Lite](../../../../../OVERVIEW.es.md#lite) · [Core](../../../../../OVERVIEW.es.md#core)
+
+Expandir los bajos limitados Lite UTF-8 mientras se mantiene el artefato original exacto.
+
+~~~python
+expand_lite_bytes(source: bytes | bytearray, max_byte_length: int, max_events: int) -> LiteExpansion
+~~~
+
+**Llamada** `expand_lite_bytes(source, max_byte_length, max_events)`
+
+**Devuelve** `LiteExpansion`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_lite.py#L21) · [Contrato de la operación](../../API_REFERENCE.md#lite-expansion) · [Ejemplo de uso](../../../../../../examples/sdk/first-chart/chart.py#L11)
+
+## extract_draft_ostfp_baseline_blocked_companions
+
+[EN](../../../../en/sdk/reference/python/migrate.md#extract_draft_ostfp_baseline_blocked_companions) · [JA](../../../../ja/sdk/reference/python/migrate.md#extract_draft_ostfp_baseline_blocked_companions) · [ZH](../../../../zh/sdk/reference/python/migrate.md#extract_draft_ostfp_baseline_blocked_companions)
+
+**Cuándo usarla**　Conserva los documentos auxiliares que no admite la proyección a 5.4.
+
+**Qué se obtiene**　Extrae esos miembros junto con la identidad del ZIP original.
+
+**Área de OSTF**　[OSTFP](../../../../../OVERVIEW.es.md#project)
+
+Conserva los bytes de compañeros bloqueados junto con su identidad ZIP exacta.
+
+~~~python
+extract_draft_ostfp_baseline_blocked_companions(source: bytes | bytearray, limits: OstfpLimits, max_extracted_bytes: int) -> DraftOstfpBlockedCompanionExtraction[DraftOstfpBaselineCompanionBlocker]
+~~~
+
+**Llamada** `extract_draft_ostfp_baseline_blocked_companions(source, limits, max_extracted_bytes)`
+
+**Devuelve** `DraftOstfpBlockedCompanionExtraction[DraftOstfpBaselineCompanionBlocker]`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L1400) · [Contrato de la operación](../../API_REFERENCE.md#draft-ostfp-to-54)
+
+## extract_ostfp_migration_evidence
+
+[EN](../../../../en/sdk/reference/python/migrate.md#extract_ostfp_migration_evidence) · [JA](../../../../ja/sdk/reference/python/migrate.md#extract_ostfp_migration_evidence) · [ZH](../../../../zh/sdk/reference/python/migrate.md#extract_ostfp_migration_evidence)
+
+**Cuándo usarla**　Identifica qué pruebas hay que reemitir después de migrar.
+
+**Qué se obtiene**　Coteja los materiales de origen, las referencias y los recursos para extraer las pruebas registradas en 5.4.
+
+**Área de OSTF**　[OSTFP](../../../../../OVERVIEW.es.md#project) · [Perfiles y evidencias](../../../../../OVERVIEW.es.md#assurance)
+
+Lea los miembros de la base de evidencia exactas que requieren una revisión explícita para el proyecto de migración.
+
+~~~python
+extract_ostfp_migration_evidence(source: bytes | bytearray, limits: OstfpLimits) -> OstfpMigrationEvidenceExtraction
+~~~
+
+**Llamada** `extract_ostfp_migration_evidence(source, limits)`
+
+**Devuelve** `OstfpMigrationEvidenceExtraction`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L107) · [Contrato de la operación](../../API_REFERENCE.md#ostfp-interchange原本の抽出) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L996)
+
+## extract_ostfp_migration_review_companions
+
+[EN](../../../../en/sdk/reference/python/migrate.md#extract_ostfp_migration_review_companions) · [JA](../../../../ja/sdk/reference/python/migrate.md#extract_ostfp_migration_review_companions) · [ZH](../../../../zh/sdk/reference/python/migrate.md#extract_ostfp_migration_review_companions)
+
+**Cuándo usarla**　Conserva los documentos auxiliares que requieren revisión humana tras la migración.
+
+**Qué se obtiene**　Extrae los bytes originales de los miembros 5.4 correspondientes antes de volver a vincular las referencias.
+
+**Área de OSTF**　[OSTFP](../../../../../OVERVIEW.es.md#project)
+
+Extraer los miembros de la línea de base exacta que necesitan revisar antes de diseñar un rebinding.
+
+~~~python
+extract_ostfp_migration_review_companions(source: bytes | bytearray, limits: OstfpLimits, max_extracted_bytes: int) -> DraftOstfpBlockedCompanionExtraction[MigrationBlocker]
+~~~
+
+**Llamada** `extract_ostfp_migration_review_companions(source, limits, max_extracted_bytes)`
+
+**Devuelve** `DraftOstfpBlockedCompanionExtraction[MigrationBlocker]`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L1410) · [Contrato de la operación](../../API_REFERENCE.md#extract-baseline-companions-for-migration-review) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L2902)
+
+## HistoricalGenerationCandidate
+
+[EN](../../../../en/sdk/reference/python/migrate.md#historicalgenerationcandidate) · [JA](../../../../ja/sdk/reference/python/migrate.md#historicalgenerationcandidate) · [ZH](../../../../zh/sdk/reference/python/migrate.md#historicalgenerationcandidate)
+
+**Cuándo usarla**　Rastrea la solicitud y el candidato que dieron origen al Context de generación.
+
+**Qué se obtiene**　Relaciona el candidato anterior elegido con las pruebas del nuevo Context.
+
+**Área de OSTF**　[OSTFP](../../../../../OVERVIEW.es.md#project) · [Generación](../../../../../OVERVIEW.es.md#generation)
+
+~~~python
+HistoricalGenerationCandidate
+~~~
+
+**Miembros públicos**
+
+- `document_path: str`
+- `candidate_id: str`
+- `request_id: str | None`
+- `base: HistoricalGenerationContext | None`
+- `output: HistoricalGenerationContext | None`
+- `diagnostic: Diagnostic | None`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L156)
+
+## HistoricalGenerationContext
+
+[EN](../../../../en/sdk/reference/python/migrate.md#historicalgenerationcontext) · [JA](../../../../ja/sdk/reference/python/migrate.md#historicalgenerationcontext) · [ZH](../../../../zh/sdk/reference/python/migrate.md#historicalgenerationcontext)
+
+**Cuándo usarla**　Rastrea la solicitud y el candidato que dieron origen al Context de generación.
+
+**Qué se obtiene**　Relaciona el candidato anterior elegido con las pruebas del nuevo Context.
+
+**Área de OSTF**　[OSTFP](../../../../../OVERVIEW.es.md#project) · [Generación](../../../../../OVERVIEW.es.md#generation)
+
+~~~python
+HistoricalGenerationContext
+~~~
+
+**Miembros públicos**
+
+- `document_path: str`
+- `context_id: str`
+- `was_active: bool`
+- `project_resource_id: str`
+- `snapshot_identity: ArtifactIdentity | None`
+- `diagnostic: Diagnostic | None`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L138)
+
+## HistoricalGenerationRequest
+
+[EN](../../../../en/sdk/reference/python/migrate.md#historicalgenerationrequest) · [JA](../../../../ja/sdk/reference/python/migrate.md#historicalgenerationrequest) · [ZH](../../../../zh/sdk/reference/python/migrate.md#historicalgenerationrequest)
+
+**Cuándo usarla**　Rastrea la solicitud y el candidato que dieron origen al Context de generación.
+
+**Qué se obtiene**　Relaciona el candidato anterior elegido con las pruebas del nuevo Context.
+
+**Área de OSTF**　[OSTFP](../../../../../OVERVIEW.es.md#project) · [Generación](../../../../../OVERVIEW.es.md#generation)
+
+~~~python
+HistoricalGenerationRequest
+~~~
+
+**Miembros públicos**
+
+- `document_path: str`
+- `request_id: str`
+- `base: HistoricalGenerationContext | None`
+- `diagnostic: Diagnostic | None`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L148)
+
+## inspect_draft_audio_render_provenance
+
+[EN](../../../../en/sdk/reference/python/migrate.md#inspect_draft_audio_render_provenance) · [JA](../../../../ja/sdk/reference/python/migrate.md#inspect_draft_audio_render_provenance) · [ZH](../../../../zh/sdk/reference/python/migrate.md#inspect_draft_audio_render_provenance)
+
+**Cuándo usarla**　Rastrea el origen de un render de audio a través de varias migraciones.
+
+**Qué se obtiene**　Sigue la procedencia hasta el límite indicado y consulta las etapas verificadas y sus diagnósticos.
+
+**Área de OSTF**　[Producción](../../../../../OVERVIEW.es.md#production) · [OSTFP](../../../../../OVERVIEW.es.md#project)
+
+Siga la cadena declarada de uno render bajo los límites de la historia independiente y cumulativa.
+
+~~~python
+inspect_draft_audio_render_provenance(draft: OstfpInspection, render_id: str, limits: DraftAudioRenderProvenanceLimits) -> DraftAudioRenderProvenanceInspection
+~~~
+
+**Llamada** `inspect_draft_audio_render_provenance(draft, render_id, limits)`
+
+**Devuelve** `DraftAudioRenderProvenanceInspection`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L828) · [Contrato de la operación](../../API_REFERENCE.md#generation-exchange-11-project-artifacts)
+
+## inspect_draft_history_project
+
+[EN](../../../../en/sdk/reference/python/migrate.md#inspect_draft_history_project) · [JA](../../../../ja/sdk/reference/python/migrate.md#inspect_draft_history_project) · [ZH](../../../../zh/sdk/reference/python/migrate.md#inspect_draft_history_project)
+
+**Cuándo usarla**　Examina un paquete 5.4 guardado en el historial del proyecto.
+
+**Qué se obtiene**　Lee el ZIP histórico con un límite de tamaño independiente.
+
+**Área de OSTF**　[OSTFP](../../../../../OVERVIEW.es.md#project)
+
+Explicitamente se abre un proyecto de base histórico bajo los límites independientes de ZIP.
+
+~~~python
+inspect_draft_history_project(draft: OstfpInspection, history_id: str, limits: OstfpLimits) -> DraftHistoryProjectInspection
+~~~
+
+**Llamada** `inspect_draft_history_project(draft, history_id, limits)`
+
+**Devuelve** `DraftHistoryProjectInspection`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L416) · [Contrato de la operación](../../API_REFERENCE.md#generation-exchange-11-project-artifacts)
+
+## inspect_draft_history_snapshot
+
+[EN](../../../../en/sdk/reference/python/migrate.md#inspect_draft_history_snapshot) · [JA](../../../../ja/sdk/reference/python/migrate.md#inspect_draft_history_snapshot) · [ZH](../../../../zh/sdk/reference/python/migrate.md#inspect_draft_history_snapshot)
+
+**Cuándo usarla**　Abre desde el historial un proyecto de borrador justo antes de una edición.
+
+**Qué se obtiene**　Selecciona y examina la instantánea deseada.
+
+**Área de OSTF**　[OSTFP](../../../../../OVERVIEW.es.md#project)
+
+Explicitamente abrir un proyecto de proyecto registrado pre-edit bajo los límites independientes de ZIP.
+
+~~~python
+inspect_draft_history_snapshot(draft: OstfpInspection, history_id: str, limits: OstfpLimits) -> DraftHistorySnapshotInspection
+~~~
+
+**Llamada** `inspect_draft_history_snapshot(draft, history_id, limits)`
+
+**Devuelve** `DraftHistorySnapshotInspection`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L466) · [Contrato de la operación](../../API_REFERENCE.md#generation-exchange-11-project-artifacts)
+
+## inspect_draft_ostfp_baseline_companions
+
+[EN](../../../../en/sdk/reference/python/migrate.md#inspect_draft_ostfp_baseline_companions) · [JA](../../../../ja/sdk/reference/python/migrate.md#inspect_draft_ostfp_baseline_companions) · [ZH](../../../../zh/sdk/reference/python/migrate.md#inspect_draft_ostfp_baseline_companions)
+
+**Cuándo usarla**　Comprueba qué documentos auxiliares se pueden proyectar a 5.4.
+
+**Qué se obtiene**　Identifica los documentos que impiden la proyección y sus motivos.
+
+**Área de OSTF**　[OSTFP](../../../../../OVERVIEW.es.md#project)
+
+Inspecciona la compatibilidad del compañero sin construir un paquete de base.
+
+~~~python
+inspect_draft_ostfp_baseline_companions(source: bytes | bytearray, limits: OstfpLimits) -> DraftOstfpBaselineCompanionInspection
+~~~
+
+**Llamada** `inspect_draft_ostfp_baseline_companions(source, limits)`
+
+**Devuelve** `DraftOstfpBaselineCompanionInspection`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L1374) · [Contrato de la operación](../../API_REFERENCE.md#draft-ostfp-to-54)
+
+## inspect_migrated_generation_lineage
+
+[EN](../../../../en/sdk/reference/python/migrate.md#inspect_migrated_generation_lineage) · [JA](../../../../ja/sdk/reference/python/migrate.md#inspect_migrated_generation_lineage) · [ZH](../../../../zh/sdk/reference/python/migrate.md#inspect_migrated_generation_lineage)
+
+**Cuándo usarla**　Rastrea la solicitud y el candidato que dieron origen al Context de generación.
+
+**Qué se obtiene**　Relaciona el candidato anterior elegido con las pruebas del nuevo Context.
+
+**Área de OSTF**　[OSTFP](../../../../../OVERVIEW.es.md#project) · [Generación](../../../../../OVERVIEW.es.md#generation)
+
+Asociar un nuevo proyecto de evidencia de contexto con un candidato histórico explicitamente seleccionado.
+
+~~~python
+inspect_migrated_generation_lineage(source: bytes | bytearray, limits: OstfpLimits, draft: bytes | bytearray, draft_limits: OstfpLimits, context: bytes | bytearray, max_context_bytes: int, *, candidate_id: str, context_role: str, snapshot_limits: OstfpLimits) -> dict[str, object]
+~~~
+
+**Llamada** `inspect_migrated_generation_lineage(source, limits, draft, draft_limits, context, max_context_bytes, candidate_id=candidate_id, context_role=context_role, snapshot_limits=snapshot_limits)`
+
+**Devuelve** `dict[str, object]`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L289) · [Contrato de la operación](../../API_REFERENCE.md#ostfp-interchange原本の抽出) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L1144)
+
+## LiteCollapseError
+
+[EN](../../../../en/sdk/reference/python/migrate.md#litecollapseerror) · [JA](../../../../ja/sdk/reference/python/migrate.md#litecollapseerror) · [ZH](../../../../zh/sdk/reference/python/migrate.md#litecollapseerror)
+
+**Cuándo usarla**　Explica qué partes de una partitura no se pueden enviar como Lite.
+
+**Qué se obtiene**　Consulta los elementos no representables y los motivos para decidir si conviene enviar la partitura Core.
+
+**Área de OSTF**　[Lite](../../../../../OVERVIEW.es.md#lite)
+
+~~~python
+LiteCollapseError
+~~~
+
+**Miembros públicos**
+
+- `__init__(self, pointer: str, reason: LiteCollapseReason, document_path: str | None=None, issues: tuple[LiteCollapseIssue, ...] | None=None, truncated: bool=False) -> None`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_lite.py#L438) · [Contrato de la operación](../../API_REFERENCE.md#lite-expansion)
+
+## LiteCollapseIssue
+
+[EN](../../../../en/sdk/reference/python/migrate.md#litecollapseissue) · [JA](../../../../ja/sdk/reference/python/migrate.md#litecollapseissue) · [ZH](../../../../zh/sdk/reference/python/migrate.md#litecollapseissue)
+
+**Cuándo usarla**　Explica qué partes de una partitura no se pueden enviar como Lite.
+
+**Qué se obtiene**　Consulta los elementos no representables y los motivos para decidir si conviene enviar la partitura Core.
+
+**Área de OSTF**　[Lite](../../../../../OVERVIEW.es.md#lite)
+
+~~~python
+LiteCollapseIssue
+~~~
+
+**Miembros públicos**
+
+- `pointer: str`
+- `reason: LiteCollapseReason`
+- `document_path: str | None`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_lite.py#L429)
+
+## LiteCollapseReason
+
+[EN](../../../../en/sdk/reference/python/migrate.md#litecollapsereason) · [JA](../../../../ja/sdk/reference/python/migrate.md#litecollapsereason) · [ZH](../../../../zh/sdk/reference/python/migrate.md#litecollapsereason)
+
+**Cuándo usarla**　Explica qué partes de una partitura no se pueden enviar como Lite.
+
+**Qué se obtiene**　Consulta los elementos no representables y los motivos para decidir si conviene enviar la partitura Core.
+
+**Área de OSTF**　[Lite](../../../../../OVERVIEW.es.md#lite)
+
+~~~python
+LiteCollapseReason = Literal['outside-subset', 'source-member', 'missing-member', 'array-length', 'different-value']
+~~~
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_lite.py#L425)
+
+## LiteConversionLocations
+
+[EN](../../../../en/sdk/reference/python/migrate.md#liteconversionlocations) · [JA](../../../../ja/sdk/reference/python/migrate.md#liteconversionlocations) · [ZH](../../../../zh/sdk/reference/python/migrate.md#liteconversionlocations)
+
+**Cuándo usarla**　Envía una canción Lite a otro DAW como archivo Core.
+
+**Qué se obtiene**　Identifica el origen y el resultado y guarda los bytes de Core.
+
+**Área de OSTF**　[Lite](../../../../../OVERVIEW.es.md#lite) · [Core](../../../../../OVERVIEW.es.md#core)
+
+~~~python
+LiteConversionLocations
+~~~
+
+**Miembros públicos**
+
+- `source_uri: str`
+- `output_uri: str`
+
+**Usado por** [convert_core_to_lite](migrate.md#convert_core_to_lite) · [convert_lite_to_core](migrate.md#convert_lite_to_core) · [convert_ostfp_to_lite](migrate.md#convert_ostfp_to_lite) · [project_core_to_lite](migrate.md#project_core_to_lite)
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_lite.py#L28) · [Contrato de la operación](../../API_REFERENCE.md#lite-expansion)
+
+## LiteCoreConversion
+
+[EN](../../../../en/sdk/reference/python/migrate.md#litecoreconversion) · [JA](../../../../ja/sdk/reference/python/migrate.md#litecoreconversion) · [ZH](../../../../zh/sdk/reference/python/migrate.md#litecoreconversion)
+
+**Cuándo usarla**　Envía una canción Lite a otro DAW como archivo Core.
+
+**Qué se obtiene**　Identifica el origen y el resultado y guarda los bytes de Core.
+
+**Área de OSTF**　[Lite](../../../../../OVERVIEW.es.md#lite) · [Core](../../../../../OVERVIEW.es.md#core)
+
+~~~python
+LiteCoreConversion
+~~~
+
+**Miembros públicos**
+
+- `original: ByteSequence`
+- `output: ByteSequence`
+- `source_identity: ArtifactIdentity`
+- `output_identity: ArtifactIdentity`
+- `report: dict[str, object] | None`
+
+**Usado por** [convert_core_to_lite](migrate.md#convert_core_to_lite) · [convert_lite_to_core](migrate.md#convert_lite_to_core) · [convert_ostfp_to_lite](migrate.md#convert_ostfp_to_lite) · [project_core_to_lite](migrate.md#project_core_to_lite)
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_lite.py#L34)
+
+## LiteExpansion
+
+[EN](../../../../en/sdk/reference/python/migrate.md#liteexpansion) · [JA](../../../../ja/sdk/reference/python/migrate.md#liteexpansion) · [ZH](../../../../zh/sdk/reference/python/migrate.md#liteexpansion)
+
+**Cuándo usarla**　Usa como partitura una canción Lite escrita con compases y acordes.
+
+**Qué se obtiene**　Obtén una partitura Core con compases y acordes en intervalos de ticks. La operación sobre bytes conserva el archivo Lite original.
+
+**Área de OSTF**　[Lite](../../../../../OVERVIEW.es.md#lite) · [Core](../../../../../OVERVIEW.es.md#core)
+
+~~~python
+LiteExpansion
+~~~
+
+**Miembros públicos**
+
+- `original: ByteSequence`
+- `core: dict[str, object]`
+
+**Usado por** [expand_lite_bytes](migrate.md#expand_lite_bytes)
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_lite.py#L16)
+
+## LiteOmittedSongField
+
+[EN](../../../../en/sdk/reference/python/migrate.md#liteomittedsongfield) · [JA](../../../../ja/sdk/reference/python/migrate.md#liteomittedsongfield) · [ZH](../../../../zh/sdk/reference/python/migrate.md#liteomittedsongfield)
+
+**Cuándo usarla**　Permite omitir ciertos datos de la canción al intercambiarla en Lite.
+
+**Qué se obtiene**　Proyecta con las omisiones de Song permitidas expresamente. Usa la conversión estricta si el viaje de ida y vuelta debe conservar todo.
+
+**Área de OSTF**　[Lite](../../../../../OVERVIEW.es.md#lite) · [Core](../../../../../OVERVIEW.es.md#core)
+
+~~~python
+LiteOmittedSongField = Literal['subtitle', 'description', 'languages']
+~~~
+
+**Usado por** [project_core_to_lite](migrate.md#project_core_to_lite)
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_lite.py#L65)
+
+## LiteWindowNote
+
+[EN](../../../../en/sdk/reference/python/migrate.md#litewindownote) · [JA](../../../../ja/sdk/reference/python/migrate.md#litewindownote) · [ZH](../../../../zh/sdk/reference/python/migrate.md#litewindownote)
+
+**Cuándo usarla**　Lee solo las notas melódicas que se solapan con los compases visibles de una partitura Lite.
+
+**Qué se obtiene**　Obtén los ticks inicial y final a 960 PPQ, la altura y la velocidad MIDI si se indicó.
+
+**Área de OSTF**　[Lite](../../../../../OVERVIEW.es.md#lite)
+
+~~~python
+LiteWindowNote
+~~~
+
+**Miembros públicos**
+
+- `id: str`
+- `clip_id: str`
+- `start_tick: int`
+- `end_tick: int`
+- `pitch: int`
+- `velocity: int | None`
+
+**Usado por** [read_lite_note_window](migrate.md#read_lite_note_window)
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_lite_note_window.py#L8)
+
+## matches_migration_history_member
+
+[EN](../../../../en/sdk/reference/python/migrate.md#matches_migration_history_member) · [JA](../../../../ja/sdk/reference/python/migrate.md#matches_migration_history_member) · [ZH](../../../../zh/sdk/reference/python/migrate.md#matches_migration_history_member)
+
+**Cuándo usarla**　Verifica que un archivo del historial sea el original registrado.
+
+**Qué se obtiene**　Compara la identidad declarada con los bytes reales.
+
+**Área de OSTF**　[OSTFP](../../../../../OVERVIEW.es.md#project)
+
+Compare a un miembro de la historia ya vinculado con su declaración exacta de identidad.
+
+~~~python
+matches_migration_history_member(member: ByteSequence, expected: ArtifactIdentity) -> bool
+~~~
+
+**Llamada** `matches_migration_history_member(member, expected)`
+
+**Devuelve** `bool`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L403) · [Contrato de la operación](../../API_REFERENCE.md#generation-exchange-11-project-artifacts)
+
+## migrate_core_to_native_draft
+
+[EN](../../../../en/sdk/reference/python/migrate.md#migrate_core_to_native_draft) · [JA](../../../../ja/sdk/reference/python/migrate.md#migrate_core_to_native_draft) · [ZH](../../../../zh/sdk/reference/python/migrate.md#migrate_core_to_native_draft)
+
+**Cuándo usarla**　Migra una partitura 5.4 suelta a un formato de borrador 6.0 compatible.
+
+**Qué se obtiene**　Identifica y conserva tanto el Core migrado como el material 5.4 original.
+
+**Área de OSTF**　[Core](../../../../../OVERVIEW.es.md#core)
+
+Migra un 5.4 Cuerpo y devolver ambos artefactos exactos.
+
+~~~python
+migrate_core_to_native_draft(source: bytes | bytearray, max_byte_length: int) -> NativeCoreMigration
+~~~
+
+**Llamada** `migrate_core_to_native_draft(source, max_byte_length)`
+
+**Devuelve** `NativeCoreMigration`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L916) · [Contrato de la operación](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Ejemplo de uso](../../../../../../examples/sdk/workshop/arrange.py#L28)
+
+## migrate_draft_core_to_candidate
+
+[EN](../../../../en/sdk/reference/python/migrate.md#migrate_draft_core_to_candidate) · [JA](../../../../ja/sdk/reference/python/migrate.md#migrate_draft_core_to_candidate) · [ZH](../../../../zh/sdk/reference/python/migrate.md#migrate_draft_core_to_candidate)
+
+**Cuándo usarla**　Migra una partitura o paquete de borrador al formato candidato posterior.
+
+**Qué se obtiene**　Obtén la salida candidata para el subconjunto compatible. Los miembros del paquete ajenos al cambio conservan sus bytes originales.
+
+**Área de OSTF**　[Core](../../../../../OVERVIEW.es.md#core)
+
+Convertir un diseño único de Cuerpo en el subset verificado compatible con la base.
+
+~~~python
+migrate_draft_core_to_candidate(source: bytes | bytearray, max_byte_length: int) -> NativeCoreMigration
+~~~
+
+**Llamada** `migrate_draft_core_to_candidate(source, max_byte_length)`
+
+**Devuelve** `NativeCoreMigration`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L944) · [Contrato de la operación](../../API_REFERENCE.md#standalone-core-migration-and-transaction-receipts) · [Ejemplo de uso](../../../../../../examples/sdk/workshop/arrange.py#L29)
+
+## migrate_draft_ostfp_to_candidate
+
+[EN](../../../../en/sdk/reference/python/migrate.md#migrate_draft_ostfp_to_candidate) · [JA](../../../../ja/sdk/reference/python/migrate.md#migrate_draft_ostfp_to_candidate) · [ZH](../../../../zh/sdk/reference/python/migrate.md#migrate_draft_ostfp_to_candidate)
+
+**Cuándo usarla**　Migra una partitura o paquete de borrador al formato candidato posterior.
+
+**Qué se obtiene**　Obtén la salida candidata para el subconjunto compatible. Los miembros del paquete ajenos al cambio conservan sus bytes originales.
+
+**Área de OSTF**　[OSTFP](../../../../../OVERVIEW.es.md#project)
+
+Convertir un proyecto de OSTFP, manteniendo su ZIP original y los bytes de miembro inalterados.
+
+~~~python
+migrate_draft_ostfp_to_candidate(source: bytes | bytearray, limits: OstfpLimits, *, reissue_audio_renders: bool=False) -> CandidateOstfpMigration
+~~~
+
+**Llamada** `migrate_draft_ostfp_to_candidate(source, limits, reissue_audio_renders=reissue_audio_renders)`
+
+**Devuelve** `CandidateOstfpMigration`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L1133) · [Contrato de la operación](../../API_REFERENCE.md#extract-baseline-companions-for-migration-review) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L92)
+
+## migrate_ostfp_to_native_draft
+
+[EN](../../../../en/sdk/reference/python/migrate.md#migrate_ostfp_to_native_draft) · [JA](../../../../ja/sdk/reference/python/migrate.md#migrate_ostfp_to_native_draft) · [ZH](../../../../zh/sdk/reference/python/migrate.md#migrate_ostfp_to_native_draft)
+
+**Cuándo usarla**　Crea un paquete de borrador a partir de un proyecto 5.4.
+
+**Qué se obtiene**　Obtén el ZIP migrado para una versión compatible y rastrea su origen.
+
+**Área de OSTF**　[OSTFP](../../../../../OVERVIEW.es.md#project)
+
+Escriba y reabre el proyecto de migración 1 de un paquete de base elegible.
+
+~~~python
+migrate_ostfp_to_native_draft(source: bytes | bytearray, limits: OstfpLimits, *, reissue_audio_renders: bool=False, archive_reproducibility_path: str | None=None, archive_generation_path: str | None=None, archive_optional_supplement_path: str | None=None) -> NativeOstfpMigration
+~~~
+
+**Llamada** `migrate_ostfp_to_native_draft(source, limits, reissue_audio_renders=reissue_audio_renders, archive_reproducibility_path=archive_reproducibility_path, archive_generation_path=archive_generation_path, archive_optional_supplement_path=archive_optional_supplement_path)`
+
+**Devuelve** `NativeOstfpMigration`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L1041) · [Contrato de la operación](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L91)
+
+## MigratedGenerationContext
+
+[EN](../../../../en/sdk/reference/python/migrate.md#migratedgenerationcontext) · [JA](../../../../ja/sdk/reference/python/migrate.md#migratedgenerationcontext) · [ZH](../../../../zh/sdk/reference/python/migrate.md#migratedgenerationcontext)
+
+**Cuándo usarla**　Usa una canción migrada como entrada de una nueva solicitud de generación.
+
+**Qué se obtiene**　Crea un nuevo Context cotejado con la instantánea anterior.
+
+**Área de OSTF**　[OSTFP](../../../../../OVERVIEW.es.md#project) · [Generación](../../../../../OVERVIEW.es.md#generation)
+
+~~~python
+MigratedGenerationContext
+~~~
+
+**Miembros públicos**
+
+- `historical: HistoricalGenerationContext`
+- `migration: 'NativeOstfpMigration'`
+- `context: ByteSequence`
+- `context_identity: ArtifactIdentity`
+
+**Usado por** [author_migrated_generation_context](migrate.md#author_migrated_generation_context)
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L256)
+
+## MigratedGenerationRequest
+
+[EN](../../../../en/sdk/reference/python/migrate.md#migratedgenerationrequest) · [JA](../../../../ja/sdk/reference/python/migrate.md#migratedgenerationrequest) · [ZH](../../../../zh/sdk/reference/python/migrate.md#migratedgenerationrequest)
+
+**Cuándo usarla**　Emite una solicitud de generación para el Context migrado.
+
+**Qué se obtiene**　Conserva por separado la nueva Request y su relación con la solicitud anterior.
+
+**Área de OSTF**　[OSTFP](../../../../../OVERVIEW.es.md#project) · [Generación](../../../../../OVERVIEW.es.md#generation)
+
+~~~python
+MigratedGenerationRequest
+~~~
+
+**Miembros públicos**
+
+- `lineage: dict[str, object]`
+- `binding: dict[str, object]`
+- `request: ByteSequence`
+- `request_identity: ArtifactIdentity`
+
+**Usado por** [author_migrated_generation_request](migrate.md#author_migrated_generation_request)
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L345)
+
+## MigratedReproducibilitySubject
+
+[EN](../../../../en/sdk/reference/python/migrate.md#migratedreproducibilitysubject) · [JA](../../../../ja/sdk/reference/python/migrate.md#migratedreproducibilitysubject) · [ZH](../../../../zh/sdk/reference/python/migrate.md#migratedreproducibilitysubject)
+
+**Cuándo usarla**　Conserva el historial de reproducibilidad al cambiar la versión de un archivo.
+
+**Qué se obtiene**　Conserva la observación previa en el historial y emite para el nuevo destino una declaración pendiente de verificación.
+
+**Área de OSTF**　[Perfiles y evidencias](../../../../../OVERVIEW.es.md#assurance)
+
+~~~python
+MigratedReproducibilitySubject
+~~~
+
+**Miembros públicos**
+
+- `migration: NativeOstfpMigration`
+- `evidence: ByteSequence`
+- `evidence_identity: ArtifactIdentity`
+- `historical_document_identity: ArtifactIdentity`
+
+**Usado por** [author_migrated_reproducibility_subject](migrate.md#author_migrated_reproducibility_subject)
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L1273)
+
+## NativeCoreMigration
+
+[EN](../../../../en/sdk/reference/python/migrate.md#nativecoremigration) · [JA](../../../../ja/sdk/reference/python/migrate.md#nativecoremigration) · [ZH](../../../../zh/sdk/reference/python/migrate.md#nativecoremigration)
+
+**Cuándo usarla**　Migra una partitura 5.4 suelta a un formato de borrador 6.0 compatible.
+
+**Qué se obtiene**　Identifica y conserva tanto el Core migrado como el material 5.4 original.
+
+**Área de OSTF**　[Core](../../../../../OVERVIEW.es.md#core)
+
+~~~python
+NativeCoreMigration
+~~~
+
+**Miembros públicos**
+
+- `original: ByteSequence`
+- `original_identity: ArtifactIdentity`
+- `output: ByteSequence`
+- `output_identity: ArtifactIdentity`
+- `inspection: CoreInspection`
+
+**Usado por** [migrate_core_to_native_draft](migrate.md#migrate_core_to_native_draft) · [migrate_draft_core_to_candidate](migrate.md#migrate_draft_core_to_candidate)
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L908)
+
+## NativeOstfpMigration
+
+[EN](../../../../en/sdk/reference/python/migrate.md#nativeostfpmigration) · [JA](../../../../ja/sdk/reference/python/migrate.md#nativeostfpmigration) · [ZH](../../../../zh/sdk/reference/python/migrate.md#nativeostfpmigration)
+
+**Cuándo usarla**　Crea un paquete de borrador a partir de un proyecto 5.4.
+
+**Qué se obtiene**　Obtén el ZIP migrado para una versión compatible y rastrea su origen.
+
+**Área de OSTF**　[OSTFP](../../../../../OVERVIEW.es.md#project)
+
+~~~python
+NativeOstfpMigration
+~~~
+
+**Miembros públicos**
+
+- `plan: NativeOstfpMigrationPlan`
+- `output: ByteSequence`
+- `output_identity: ArtifactIdentity`
+- `inspection: OstfpInspection`
+
+**Usado por** [migrate_ostfp_to_native_draft](migrate.md#migrate_ostfp_to_native_draft)
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L1001)
+
+## NativeOstfpMigrationPlan
+
+[EN](../../../../en/sdk/reference/python/migrate.md#nativeostfpmigrationplan) · [JA](../../../../ja/sdk/reference/python/migrate.md#nativeostfpmigrationplan) · [ZH](../../../../zh/sdk/reference/python/migrate.md#nativeostfpmigrationplan)
+
+**Cuándo usarla**　Comprueba si un proyecto 5.4 cumple las condiciones de migración.
+
+**Qué se obtiene**　Evalúa la aptitud y el alcance conservando el ZIP original.
+
+**Área de OSTF**　[OSTFP](../../../../../OVERVIEW.es.md#project)
+
+~~~python
+NativeOstfpMigrationPlan
+~~~
+
+**Miembros públicos**
+
+- `original: ByteSequence`
+- `history_identity: ArtifactIdentity`
+- `eligible: bool`
+- `blockers: tuple[MigrationBlocker, ...]`
+- `reissue_audio_renders: bool`
+- `archive_reproducibility_path: str | None`
+- `archive_generation_path: str | None`
+- `archive_optional_supplement_path: str | None`
+- `target_score_version: str`
+- `target_package_version: str`
+
+**Usado por** [plan_native_ostfp_migration](migrate.md#plan_native_ostfp_migration)
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L39)
+
+## OstfpGenerationReissuePlan
+
+[EN](../../../../en/sdk/reference/python/migrate.md#ostfpgenerationreissueplan) · [JA](../../../../ja/sdk/reference/python/migrate.md#ostfpgenerationreissueplan) · [ZH](../../../../zh/sdk/reference/python/migrate.md#ostfpgenerationreissueplan)
+
+**Cuándo usarla**　Prepara la revinculación de solicitudes o documentos Context anteriores tras la migración.
+
+**Qué se obtiene**　Consulta el historial de solicitudes y sus materiales para elegir qué reemitir.
+
+**Área de OSTF**　[OSTFP](../../../../../OVERVIEW.es.md#project) · [Generación](../../../../../OVERVIEW.es.md#generation)
+
+~~~python
+OstfpGenerationReissuePlan
+~~~
+
+**Miembros públicos**
+
+- `plan: NativeOstfpMigrationPlan`
+- `contexts: tuple[HistoricalGenerationContext, ...]`
+- `requests: tuple[HistoricalGenerationRequest, ...]`
+- `candidates: tuple[HistoricalGenerationCandidate, ...]`
+
+**Usado por** [plan_ostfp_generation_reissue](migrate.md#plan_ostfp_generation_reissue)
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L166)
+
+## OstfpMigrationEvidence
+
+[EN](../../../../en/sdk/reference/python/migrate.md#ostfpmigrationevidence) · [JA](../../../../ja/sdk/reference/python/migrate.md#ostfpmigrationevidence) · [ZH](../../../../zh/sdk/reference/python/migrate.md#ostfpmigrationevidence)
+
+**Cuándo usarla**　Identifica qué pruebas hay que reemitir después de migrar.
+
+**Qué se obtiene**　Coteja los materiales de origen, las referencias y los recursos para extraer las pruebas registradas en 5.4.
+
+**Área de OSTF**　[OSTFP](../../../../../OVERVIEW.es.md#project) · [Perfiles y evidencias](../../../../../OVERVIEW.es.md#assurance)
+
+~~~python
+OstfpMigrationEvidence
+~~~
+
+**Miembros públicos**
+
+- `path: str`
+- `original: ByteSequence`
+- `identity: ArtifactIdentity`
+- `resources: tuple[OstfpMigrationEvidenceResource, ...]`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L94)
+
+## OstfpMigrationEvidenceBinding
+
+[EN](../../../../en/sdk/reference/python/migrate.md#ostfpmigrationevidencebinding) · [JA](../../../../ja/sdk/reference/python/migrate.md#ostfpmigrationevidencebinding) · [ZH](../../../../zh/sdk/reference/python/migrate.md#ostfpmigrationevidencebinding)
+
+**Cuándo usarla**　Identifica qué pruebas hay que reemitir después de migrar.
+
+**Qué se obtiene**　Coteja los materiales de origen, las referencias y los recursos para extraer las pruebas registradas en 5.4.
+
+**Área de OSTF**　[OSTFP](../../../../../OVERVIEW.es.md#project) · [Perfiles y evidencias](../../../../../OVERVIEW.es.md#assurance)
+
+~~~python
+OstfpMigrationEvidenceBinding
+~~~
+
+**Miembros públicos**
+
+- `asset_id: str`
+- `asset_path: str`
+- `original: ByteSequence`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L75)
+
+## OstfpMigrationEvidenceExtraction
+
+[EN](../../../../en/sdk/reference/python/migrate.md#ostfpmigrationevidenceextraction) · [JA](../../../../ja/sdk/reference/python/migrate.md#ostfpmigrationevidenceextraction) · [ZH](../../../../zh/sdk/reference/python/migrate.md#ostfpmigrationevidenceextraction)
+
+**Cuándo usarla**　Identifica qué pruebas hay que reemitir después de migrar.
+
+**Qué se obtiene**　Coteja los materiales de origen, las referencias y los recursos para extraer las pruebas registradas en 5.4.
+
+**Área de OSTF**　[OSTFP](../../../../../OVERVIEW.es.md#project) · [Perfiles y evidencias](../../../../../OVERVIEW.es.md#assurance)
+
+~~~python
+OstfpMigrationEvidenceExtraction
+~~~
+
+**Miembros públicos**
+
+- `plan: NativeOstfpMigrationPlan`
+- `evidence: tuple[OstfpMigrationEvidence, ...]`
+
+**Usado por** [extract_ostfp_migration_evidence](migrate.md#extract_ostfp_migration_evidence)
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L102)
+
+## OstfpMigrationEvidenceResource
+
+[EN](../../../../en/sdk/reference/python/migrate.md#ostfpmigrationevidenceresource) · [JA](../../../../ja/sdk/reference/python/migrate.md#ostfpmigrationevidenceresource) · [ZH](../../../../zh/sdk/reference/python/migrate.md#ostfpmigrationevidenceresource)
+
+**Cuándo usarla**　Identifica qué pruebas hay que reemitir después de migrar.
+
+**Qué se obtiene**　Coteja los materiales de origen, las referencias y los recursos para extraer las pruebas registradas en 5.4.
+
+**Área de OSTF**　[OSTFP](../../../../../OVERVIEW.es.md#project) · [Perfiles y evidencias](../../../../../OVERVIEW.es.md#assurance)
+
+~~~python
+OstfpMigrationEvidenceResource
+~~~
+
+**Miembros públicos**
+
+- `resource_id: str`
+- `resource_kind: str`
+- `kind: str`
+- `uri: str`
+- `identity: ArtifactIdentity`
+- `media_type: str`
+- `dependencies: tuple[str, ...]`
+- `binding: OstfpMigrationEvidenceBinding | None`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L82)
+
+## plan_native_ostfp_migration
+
+[EN](../../../../en/sdk/reference/python/migrate.md#plan_native_ostfp_migration) · [JA](../../../../ja/sdk/reference/python/migrate.md#plan_native_ostfp_migration) · [ZH](../../../../zh/sdk/reference/python/migrate.md#plan_native_ostfp_migration)
+
+**Cuándo usarla**　Comprueba si un proyecto 5.4 cumple las condiciones de migración.
+
+**Qué se obtiene**　Evalúa la aptitud y el alcance conservando el ZIP original.
+
+**Área de OSTF**　[OSTFP](../../../../../OVERVIEW.es.md#project)
+
+Determina la elegibilidad del prototipo de paquete sin escribirlo o reincorporarlo.
+
+~~~python
+plan_native_ostfp_migration(source: OstfpMigrationSource, *, reissue_audio_renders: bool=False, archive_reproducibility_path: str | None=None, archive_generation_path: str | None=None, archive_optional_supplement_path: str | None=None) -> NativeOstfpMigrationPlan
+~~~
+
+**Llamada** `plan_native_ostfp_migration(source, reissue_audio_renders=reissue_audio_renders, archive_reproducibility_path=archive_reproducibility_path, archive_generation_path=archive_generation_path, archive_optional_supplement_path=archive_optional_supplement_path)`
+
+**Devuelve** `NativeOstfpMigrationPlan`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L52) · [Contrato de la operación](../../API_REFERENCE.md#candidate-midi-take-group-validation) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L440)
+
+## plan_ostfp_generation_reissue
+
+[EN](../../../../en/sdk/reference/python/migrate.md#plan_ostfp_generation_reissue) · [JA](../../../../ja/sdk/reference/python/migrate.md#plan_ostfp_generation_reissue) · [ZH](../../../../zh/sdk/reference/python/migrate.md#plan_ostfp_generation_reissue)
+
+**Cuándo usarla**　Prepara la revinculación de solicitudes o documentos Context anteriores tras la migración.
+
+**Qué se obtiene**　Consulta el historial de solicitudes y sus materiales para elegir qué reemitir.
+
+**Área de OSTF**　[OSTFP](../../../../../OVERVIEW.es.md#project) · [Generación](../../../../../OVERVIEW.es.md#generation)
+
+Inspectar los contextos históricos de la generación antes de que cualquier proyecto de evidencia sea reeditado.
+
+~~~python
+plan_ostfp_generation_reissue(source: bytes | bytearray, limits: OstfpLimits, snapshot_limits: OstfpLimits) -> OstfpGenerationReissuePlan
+~~~
+
+**Llamada** `plan_ostfp_generation_reissue(source, limits, snapshot_limits)`
+
+**Devuelve** `OstfpGenerationReissuePlan`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L191) · [Contrato de la operación](../../API_REFERENCE.md#ostfp-interchange原本の抽出) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L1016)
+
+## project_candidate_core_to_baseline
+
+[EN](../../../../en/sdk/reference/python/migrate.md#project_candidate_core_to_baseline) · [JA](../../../../ja/sdk/reference/python/migrate.md#project_candidate_core_to_baseline) · [ZH](../../../../zh/sdk/reference/python/migrate.md#project_candidate_core_to_baseline)
+
+**Cuándo usarla**　Envía una partitura 6.0 compatible a un DAW que lee 5.4.
+
+**Qué se obtiene**　Obtén la proyección a Core 5.4 para los casos que permiten recuperar la partitura original al migrarla de nuevo.
+
+**Área de OSTF**　[Core](../../../../../OVERVIEW.es.md#core)
+
+Proyecto de un candidato Core a 5.4 cuando la versión-sólo reproducir reproduce los bytes exactos del candidato.
+
+~~~python
+project_candidate_core_to_baseline(source: bytes | bytearray, max_byte_length: int) -> DraftCoreBaselineProjection
+~~~
+
+**Llamada** `project_candidate_core_to_baseline(source, max_byte_length)`
+
+**Devuelve** `DraftCoreBaselineProjection`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L983) · [Contrato de la operación](../../API_REFERENCE.md#extract-baseline-companions-for-migration-review) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L420)
+
+## project_candidate_ostfp_to_baseline
+
+[EN](../../../../en/sdk/reference/python/migrate.md#project_candidate_ostfp_to_baseline) · [JA](../../../../ja/sdk/reference/python/migrate.md#project_candidate_ostfp_to_baseline) · [ZH](../../../../zh/sdk/reference/python/migrate.md#project_candidate_ostfp_to_baseline)
+
+**Cuándo usarla**　Abre un proyecto de producción compatible en una aplicación 5.4.
+
+**Qué se obtiene**　Crea un paquete 5.4 con las referencias activas vinculadas de nuevo.
+
+**Área de OSTF**　[OSTFP](../../../../../OVERVIEW.es.md#project)
+
+Proyecto de un paquete de candidatos con compañeros activos apoyados en fijo 5.4.
+
+~~~python
+project_candidate_ostfp_to_baseline(source: bytes | bytearray, limits: OstfpLimits, *, prepared_session: BaselinePreparedSessionProjection | None=None, max_archived_evidence_bytes: int | None=None) -> DraftOstfpBaselineProjection
+~~~
+
+**Llamada** `project_candidate_ostfp_to_baseline(source, limits, prepared_session=prepared_session, max_archived_evidence_bytes=max_archived_evidence_bytes)`
+
+**Devuelve** `DraftOstfpBaselineProjection`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L1457) · [Contrato de la operación](../../API_REFERENCE.md#extract-baseline-companions-for-migration-review) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_tool_negotiation.py#L1677)
+
+## project_core_to_lite
+
+[EN](../../../../en/sdk/reference/python/migrate.md#project_core_to_lite) · [JA](../../../../ja/sdk/reference/python/migrate.md#project_core_to_lite) · [ZH](../../../../zh/sdk/reference/python/migrate.md#project_core_to_lite)
+
+**Cuándo usarla**　Permite omitir ciertos datos de la canción al intercambiarla en Lite.
+
+**Qué se obtiene**　Proyecta con las omisiones de Song permitidas expresamente. Usa la conversión estricta si el viaje de ida y vuelta debe conservar todo.
+
+**Área de OSTF**　[Lite](../../../../../OVERVIEW.es.md#lite) · [Core](../../../../../OVERVIEW.es.md#core)
+
+Proyecto independiente Core to Lite con omisiones de metadatos de canciones expresamente autorizadas.
+
+~~~python
+project_core_to_lite(source: bytes | bytearray, max_input_bytes: int, max_output_bytes: int, max_events: int, omit_song_fields: list[LiteOmittedSongField] | tuple[LiteOmittedSongField, ...], locations: LiteConversionLocations) -> LiteCoreConversion
+~~~
+
+**Llamada** `project_core_to_lite(source, max_input_bytes, max_output_bytes, max_events, omit_song_fields, locations)`
+
+**Devuelve** `LiteCoreConversion`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_lite.py#L68) · [Contrato de la operación](../../API_REFERENCE.md#lite-expansion) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L3373)
+
+## project_draft_core_to_baseline
+
+[EN](../../../../en/sdk/reference/python/migrate.md#project_draft_core_to_baseline) · [JA](../../../../ja/sdk/reference/python/migrate.md#project_draft_core_to_baseline) · [ZH](../../../../zh/sdk/reference/python/migrate.md#project_draft_core_to_baseline)
+
+**Cuándo usarla**　Envía una partitura 6.0 compatible a un DAW que lee 5.4.
+
+**Qué se obtiene**　Obtén la proyección a Core 5.4 para los casos que permiten recuperar la partitura original al migrarla de nuevo.
+
+**Área de OSTF**　[Core](../../../../../OVERVIEW.es.md#core)
+
+Proyecto de diseño independiente Cuerpo cuando la migración de base reproduce la entrada exacta.
+
+~~~python
+project_draft_core_to_baseline(source: bytes | bytearray, max_byte_length: int) -> DraftCoreBaselineProjection
+~~~
+
+**Llamada** `project_draft_core_to_baseline(source, max_byte_length)`
+
+**Devuelve** `DraftCoreBaselineProjection`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L967) · [Contrato de la operación](../../API_REFERENCE.md#standalone-draft-core-to-54) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L991)
+
+## project_draft_ostfp_to_baseline
+
+[EN](../../../../en/sdk/reference/python/migrate.md#project_draft_ostfp_to_baseline) · [JA](../../../../ja/sdk/reference/python/migrate.md#project_draft_ostfp_to_baseline) · [ZH](../../../../zh/sdk/reference/python/migrate.md#project_draft_ostfp_to_baseline)
+
+**Cuándo usarla**　Abre un proyecto de producción compatible en una aplicación 5.4.
+
+**Qué se obtiene**　Crea un paquete 5.4 con las referencias activas vinculadas de nuevo.
+
+**Área de OSTF**　[OSTFP](../../../../../OVERVIEW.es.md#project)
+
+Proyecto miembros activos en un recién vinculado 5.4 OSTFP.
+
+~~~python
+project_draft_ostfp_to_baseline(source: bytes | bytearray, limits: OstfpLimits, *, prepared_session: BaselinePreparedSessionProjection | None=None, max_archived_evidence_bytes: int | None=None) -> DraftOstfpBaselineProjection
+~~~
+
+**Llamada** `project_draft_ostfp_to_baseline(source, limits, prepared_session=prepared_session, max_archived_evidence_bytes=max_archived_evidence_bytes)`
+
+**Devuelve** `DraftOstfpBaselineProjection`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L1450) · [Contrato de la operación](../../API_REFERENCE.md#draft-ostfp-to-54) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L1290)
+
+## project_ostfp_to_score
+
+[EN](../../../../en/sdk/reference/python/migrate.md#project_ostfp_to_score) · [JA](../../../../ja/sdk/reference/python/migrate.md#project_ostfp_to_score) · [ZH](../../../../zh/sdk/reference/python/migrate.md#project_ostfp_to_score)
+
+**Cuándo usarla**　Envía a otra aplicación solo la partitura del proyecto.
+
+**Qué se obtiene**　Extrae la partitura actual y conserva por separado el OSTFP original.
+
+**Área de OSTF**　[Core](../../../../../OVERVIEW.es.md#core) · [OSTFP](../../../../../OVERVIEW.es.md#project)
+
+Diseña el Punto existente y conserve el paquete original por separado.
+
+~~~python
+project_ostfp_to_score(package_view: OstfpInspection) -> ScoreProjection
+~~~
+
+**Llamada** `project_ostfp_to_score(package_view)`
+
+**Devuelve** `ScoreProjection`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L1307) · [Contrato de la operación](../../API_REFERENCE.md#manifest-and-member-inspection-scoped-validation-and-projection) · [Ejemplo de uso](../../../../../../examples/sdk/inspect_ostfp.py#L25)
+
+## read_lite_note_window
+
+[EN](../../../../en/sdk/reference/python/migrate.md#read_lite_note_window) · [JA](../../../../ja/sdk/reference/python/migrate.md#read_lite_note_window) · [ZH](../../../../zh/sdk/reference/python/migrate.md#read_lite_note_window)
+
+**Cuándo usarla**　Lee solo las notas melódicas que se solapan con los compases visibles de una partitura Lite.
+
+**Qué se obtiene**　Obtén los ticks inicial y final a 960 PPQ, la altura y la velocidad MIDI si se indicó.
+
+**Área de OSTF**　[Lite](../../../../../OVERVIEW.es.md#lite)
+
+![La nota de la melodía y el rango elegido en el score Lite.](../../../../../images/api/es/lite-note-window.svg)
+
+Las barras indican cuándo suena cada nota. La selección cruza una barra de compás. Para cada nota que se solapa puedes leer el inicio y la duración originales.
+
+Leer las puertas de nota completa que intersectan [start_tick, end_tick) en las coordenadas de la canción 960-PPQ.
+
+~~~python
+read_lite_note_window(source: bytes | bytearray, start_tick: int, end_tick: int, max_input_bytes: int, max_events: int) -> list[LiteWindowNote]
+~~~
+
+**Llamada** `read_lite_note_window(source, start_tick, end_tick, max_input_bytes, max_events)`
+
+**Devuelve** `list[LiteWindowNote]`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_lite_note_window.py#L17) · [Contrato de la operación](../../API_REFERENCE.md#read-a-lite-note-window) · [Ejemplo de uso](../../../../../../examples/sdk/note-window/draw.py#L9)
+
+## restore_candidate_history_snapshot
+
+[EN](../../../../en/sdk/reference/python/migrate.md#restore_candidate_history_snapshot) · [JA](../../../../ja/sdk/reference/python/migrate.md#restore_candidate_history_snapshot) · [ZH](../../../../zh/sdk/reference/python/migrate.md#restore_candidate_history_snapshot)
+
+**Cuándo usarla**　Recupera el proyecto en un punto anterior de edición.
+
+**Qué se obtiene**　Lee los bytes originales del ZIP del miembro de historial elegido.
+
+**Área de OSTF**　[OSTFP](../../../../../OVERVIEW.es.md#project)
+
+Restablecer los bytes exactos de un miembro de la historia del proyecto seleccionado.
+
+~~~python
+restore_candidate_history_snapshot(source: bytes | bytearray, limits: OstfpLimits, history_id: str, history_limits: OstfpLimits) -> RestoredDraftMigrationSource
+~~~
+
+**Llamada** `restore_candidate_history_snapshot(source, limits, history_id, history_limits)`
+
+**Devuelve** `RestoredDraftMigrationSource`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L507) · [Contrato de la operación](../../API_REFERENCE.md#candidate-ostfp-history-snapshot)
+
+## restore_candidate_migration_source
+
+[EN](../../../../en/sdk/reference/python/migrate.md#restore_candidate_migration_source) · [JA](../../../../ja/sdk/reference/python/migrate.md#restore_candidate_migration_source) · [ZH](../../../../zh/sdk/reference/python/migrate.md#restore_candidate_migration_source)
+
+**Cuándo usarla**　Recupera el proyecto 5.4 original a partir del resultado de la migración.
+
+**Qué se obtiene**　Extrae la fuente conservada durante la migración para restaurar el archivo original.
+
+**Área de OSTF**　[OSTFP](../../../../../OVERVIEW.es.md#project)
+
+Devolver la fuente de migración básica exacta de un paquete de candidatos.
+
+~~~python
+restore_candidate_migration_source(source: bytes | bytearray, limits: OstfpLimits, history_limits: OstfpLimits) -> RestoredDraftMigrationSource
+~~~
+
+**Llamada** `restore_candidate_migration_source(source, limits, history_limits)`
+
+**Devuelve** `RestoredDraftMigrationSource`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L443) · [Contrato de la operación](../../API_REFERENCE.md#extract-baseline-companions-for-migration-review) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L2931)
+
+## restore_draft_history_snapshot
+
+[EN](../../../../en/sdk/reference/python/migrate.md#restore_draft_history_snapshot) · [JA](../../../../ja/sdk/reference/python/migrate.md#restore_draft_history_snapshot) · [ZH](../../../../zh/sdk/reference/python/migrate.md#restore_draft_history_snapshot)
+
+**Cuándo usarla**　Recupera el proyecto en un punto anterior de edición.
+
+**Qué se obtiene**　Lee los bytes originales del ZIP del miembro de historial elegido.
+
+**Área de OSTF**　[OSTFP](../../../../../OVERVIEW.es.md#project)
+
+Devolver a un miembro de la historia del proyecto seleccionado sin reproducirlo o aplicarlo.
+
+~~~python
+restore_draft_history_snapshot(source: bytes | bytearray, limits: OstfpLimits, history_id: str, history_limits: OstfpLimits) -> RestoredDraftMigrationSource
+~~~
+
+**Llamada** `restore_draft_history_snapshot(source, limits, history_id, history_limits)`
+
+**Devuelve** `RestoredDraftMigrationSource`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L474) · [Contrato de la operación](../../API_REFERENCE.md#ostfp-interchange原本の抽出)
+
+## restore_draft_migration_source
+
+[EN](../../../../en/sdk/reference/python/migrate.md#restore_draft_migration_source) · [JA](../../../../ja/sdk/reference/python/migrate.md#restore_draft_migration_source) · [ZH](../../../../zh/sdk/reference/python/migrate.md#restore_draft_migration_source)
+
+**Cuándo usarla**　Recupera el proyecto 5.4 original a partir del resultado de la migración.
+
+**Qué se obtiene**　Extrae la fuente conservada durante la migración para restaurar el archivo original.
+
+**Área de OSTF**　[OSTFP](../../../../../OVERVIEW.es.md#project)
+
+Devolver la fuente de migración básica exacta, independientemente vinculada y reinspeccionada.
+
+~~~python
+restore_draft_migration_source(source: bytes | bytearray, limits: OstfpLimits, history_limits: OstfpLimits) -> RestoredDraftMigrationSource
+~~~
+
+**Llamada** `restore_draft_migration_source(source, limits, history_limits)`
+
+**Devuelve** `RestoredDraftMigrationSource`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L436) · [Contrato de la operación](../../API_REFERENCE.md#ostfp-interchange原本の抽出) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L1031)
+
+## RestoredDraftMigrationSource
+
+[EN](../../../../en/sdk/reference/python/migrate.md#restoreddraftmigrationsource) · [JA](../../../../ja/sdk/reference/python/migrate.md#restoreddraftmigrationsource) · [ZH](../../../../zh/sdk/reference/python/migrate.md#restoreddraftmigrationsource)
+
+**Cuándo usarla**　Recupera el proyecto 5.4 original a partir del resultado de la migración.
+
+**Qué se obtiene**　Extrae la fuente conservada durante la migración para restaurar el archivo original.
+
+**Área de OSTF**　[OSTFP](../../../../../OVERVIEW.es.md#project)
+
+~~~python
+RestoredDraftMigrationSource
+~~~
+
+**Miembros públicos**
+
+- `original: ByteSequence`
+- `history_id: str`
+- `output: ByteSequence`
+- `output_identity: ArtifactIdentity`
+
+**Usado por** [append_candidate_history_snapshot](migrate.md#append_candidate_history_snapshot) · [restore_candidate_history_snapshot](migrate.md#restore_candidate_history_snapshot) · [restore_candidate_migration_source](migrate.md#restore_candidate_migration_source) · [restore_draft_history_snapshot](migrate.md#restore_draft_history_snapshot) · [restore_draft_migration_source](migrate.md#restore_draft_migration_source)
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L429)
+
+## ScoreProjection
+
+[EN](../../../../en/sdk/reference/python/migrate.md#scoreprojection) · [JA](../../../../ja/sdk/reference/python/migrate.md#scoreprojection) · [ZH](../../../../zh/sdk/reference/python/migrate.md#scoreprojection)
+
+**Cuándo usarla**　Envía a otra aplicación solo la partitura del proyecto.
+
+**Qué se obtiene**　Extrae la partitura actual y conserva por separado el OSTFP original.
+
+**Área de OSTF**　[Core](../../../../../OVERVIEW.es.md#core) · [OSTFP](../../../../../OVERVIEW.es.md#project)
+
+~~~python
+ScoreProjection
+~~~
+
+**Miembros públicos**
+
+- `original_package: ByteSequence`
+- `output: ByteSequence`
+- `omitted_member_paths: tuple[str, ...]`
+- `unresolved_external_asset_ids: tuple[str, ...]`
+- `direction: str`
+
+**Usado por** [project_ostfp_to_score](migrate.md#project_ostfp_to_score)
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L1299)
+
+## validate_baseline_audio_render_projections
+
+[EN](../../../../en/sdk/reference/python/migrate.md#validate_baseline_audio_render_projections) · [JA](../../../../ja/sdk/reference/python/migrate.md#validate_baseline_audio_render_projections) · [ZH](../../../../zh/sdk/reference/python/migrate.md#validate_baseline_audio_render_projections)
+
+**Cuándo usarla**　Reproduce y comprueba la proyección de un render a 5.4.
+
+**Qué se obtiene**　Repite la proyección y coteja documentos y referencias de un render o del conjunto.
+
+**Área de OSTF**　[Producción](../../../../../OVERVIEW.es.md#production) · [OSTFP](../../../../../OVERVIEW.es.md#project)
+
+La auditoría declaró proyecciones de Render con una reproducción del proyecto suministrado.
+
+~~~python
+validate_baseline_audio_render_projections(baseline_source: bytes | bytearray, baseline_limits: OstfpLimits, draft_source: bytes | bytearray, draft_limits: OstfpLimits, *, prepared_session: BaselinePreparedSessionProjection | None=None, max_archived_evidence_bytes: int | None=None, candidate_source: bool=False) -> BaselineAudioRenderProjectionValidation
+~~~
+
+**Llamada** `validate_baseline_audio_render_projections(baseline_source, baseline_limits, draft_source, draft_limits, prepared_session=prepared_session, max_archived_evidence_bytes=max_archived_evidence_bytes, candidate_source=candidate_source)`
+
+**Devuelve** `BaselineAudioRenderProjectionValidation`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L1615) · [Contrato de la operación](../../API_REFERENCE.md#draft-ostfp-to-54)
+
+## validate_draft_audio_render_migrations
+
+[EN](../../../../en/sdk/reference/python/migrate.md#validate_draft_audio_render_migrations) · [JA](../../../../ja/sdk/reference/python/migrate.md#validate_draft_audio_render_migrations) · [ZH](../../../../zh/sdk/reference/python/migrate.md#validate_draft_audio_render_migrations)
+
+**Cuándo usarla**　Comprueba que los renders migrados desde 5.4 siguen apuntando a los recursos correctos.
+
+**Qué se obtiene**　Inspecciona el conjunto o coteja un render con el proyecto de origen para localizar discrepancias.
+
+**Área de OSTF**　[Producción](../../../../../OVERVIEW.es.md#production) · [OSTFP](../../../../../OVERVIEW.es.md#project)
+
+Revisión de todas las declaraciones de rendir las reclamaciones de migración con una lectura limitada de la historia de fuente.
+
+~~~python
+validate_draft_audio_render_migrations(source: bytes | bytearray, limits: OstfpLimits, history_limits: OstfpLimits) -> DraftAudioRenderMigrationValidation
+~~~
+
+**Llamada** `validate_draft_audio_render_migrations(source, limits, history_limits)`
+
+**Devuelve** `DraftAudioRenderMigrationValidation`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L754) · [Contrato de la operación](../../API_REFERENCE.md#generation-exchange-11-project-artifacts)
+
+## validate_draft_audio_render_score_edits
+
+[EN](../../../../en/sdk/reference/python/migrate.md#validate_draft_audio_render_score_edits) · [JA](../../../../ja/sdk/reference/python/migrate.md#validate_draft_audio_render_score_edits) · [ZH](../../../../zh/sdk/reference/python/migrate.md#validate_draft_audio_render_score_edits)
+
+**Cuándo usarla**　Comprueba los registros de render reemitidos tras editar metadatos de la partitura.
+
+**Qué se obtiene**　Verifica el vínculo con la instantánea anterior a la edición para un destino o para todo el conjunto.
+
+**Área de OSTF**　[Producción](../../../../../OVERVIEW.es.md#production) · [OSTFP](../../../../../OVERVIEW.es.md#project)
+
+Los metadatos de los resultados de la auditoría declarados proporcionan respuestas con una lectura limitada de la historia pre-editada.
+
+~~~python
+validate_draft_audio_render_score_edits(source: bytes | bytearray, limits: OstfpLimits, history_limits: OstfpLimits) -> DraftAudioRenderMigrationValidation
+~~~
+
+**Llamada** `validate_draft_audio_render_score_edits(source, limits, history_limits)`
+
+**Devuelve** `DraftAudioRenderMigrationValidation`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L762) · [Contrato de la operación](../../API_REFERENCE.md#generation-exchange-11-project-artifacts)
+
+## verify_baseline_audio_render_projection
+
+[EN](../../../../en/sdk/reference/python/migrate.md#verify_baseline_audio_render_projection) · [JA](../../../../ja/sdk/reference/python/migrate.md#verify_baseline_audio_render_projection) · [ZH](../../../../zh/sdk/reference/python/migrate.md#verify_baseline_audio_render_projection)
+
+**Cuándo usarla**　Reproduce y comprueba la proyección de un render a 5.4.
+
+**Qué se obtiene**　Repite la proyección y coteja documentos y referencias de un render o del conjunto.
+
+**Área de OSTF**　[Producción](../../../../../OVERVIEW.es.md#production) · [OSTFP](../../../../../OVERVIEW.es.md#project)
+
+Verifique un Render de base seleccionado y todos los miembros reproducidos por proyección.
+
+~~~python
+verify_baseline_audio_render_projection(baseline_source: bytes | bytearray, baseline_limits: OstfpLimits, render_id: str, draft_source: bytes | bytearray, draft_limits: OstfpLimits, *, prepared_session: BaselinePreparedSessionProjection | None=None, max_archived_evidence_bytes: int | None=None, candidate_source: bool=False) -> BaselineAudioRenderProjectionVerification
+~~~
+
+**Llamada** `verify_baseline_audio_render_projection(baseline_source, baseline_limits, render_id, draft_source, draft_limits, prepared_session=prepared_session, max_archived_evidence_bytes=max_archived_evidence_bytes, candidate_source=candidate_source)`
+
+**Devuelve** `BaselineAudioRenderProjectionVerification`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L1601) · [Contrato de la operación](../../API_REFERENCE.md#draft-ostfp-to-54) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L1307)
+
+## verify_baseline_prepared_session_projection
+
+[EN](../../../../en/sdk/reference/python/migrate.md#verify_baseline_prepared_session_projection) · [JA](../../../../ja/sdk/reference/python/migrate.md#verify_baseline_prepared_session_projection) · [ZH](../../../../zh/sdk/reference/python/migrate.md#verify_baseline_prepared_session_projection)
+
+**Cuándo usarla**　Permite que otro participante verifique una sesión proyectada para un anfitrión 5.4.
+
+**Qué se obtiene**　Reemite el historial de estados en la versión 0.7. Para verificar la proyección, aporta la lista de participantes por separado.
+
+**Área de OSTF**　[Sesión distribuida](../../../../../OVERVIEW.es.md#session)
+
+Reproducir una sesión preparada de base utilizando un roster participante suministrado independientemente.
+
+~~~python
+verify_baseline_prepared_session_projection(baseline_source: bytes | bytearray, baseline_limits: OstfpLimits, draft_source: bytes | bytearray, draft_limits: OstfpLimits, prepared_session: BaselinePreparedSessionProjection, *, max_archived_evidence_bytes: int | None=None) -> BaselinePreparedSessionProjectionVerification
+~~~
+
+**Llamada** `verify_baseline_prepared_session_projection(baseline_source, baseline_limits, draft_source, draft_limits, prepared_session, max_archived_evidence_bytes=max_archived_evidence_bytes)`
+
+**Devuelve** `BaselinePreparedSessionProjectionVerification`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L1693) · [Contrato de la operación](../../API_REFERENCE.md#draft-ostfp-to-54)
+
+## verify_candidate_audio_render_migration
+
+[EN](../../../../en/sdk/reference/python/migrate.md#verify_candidate_audio_render_migration) · [JA](../../../../ja/sdk/reference/python/migrate.md#verify_candidate_audio_render_migration) · [ZH](../../../../zh/sdk/reference/python/migrate.md#verify_candidate_audio_render_migration)
+
+**Cuándo usarla**　Verifica la procedencia de un render migrado a un formato candidato.
+
+**Qué se obtiene**　Repite la migración desde los materiales históricos del borrador y compara el ZIP de destino byte a byte.
+
+**Área de OSTF**　[Producción](../../../../../OVERVIEW.es.md#production) · [OSTFP](../../../../../OVERVIEW.es.md#project)
+
+Verificar los bajos ZIP exactos del candidato al reproducir un proyecto de archivo seleccionado de la migración de Render.
+
+~~~python
+verify_candidate_audio_render_migration(source: bytes | bytearray, limits: OstfpLimits, history_id: str, history_limits: OstfpLimits) -> CandidateAudioRenderMigrationVerification
+~~~
+
+**Llamada** `verify_candidate_audio_render_migration(source, limits, history_id, history_limits)`
+
+**Devuelve** `CandidateAudioRenderMigrationVerification`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L1253) · [Contrato de la operación](../../API_REFERENCE.md#extract-baseline-companions-for-migration-review)
+
+## verify_draft_audio_render_migration
+
+[EN](../../../../en/sdk/reference/python/migrate.md#verify_draft_audio_render_migration) · [JA](../../../../ja/sdk/reference/python/migrate.md#verify_draft_audio_render_migration) · [ZH](../../../../zh/sdk/reference/python/migrate.md#verify_draft_audio_render_migration)
+
+**Cuándo usarla**　Comprueba que los renders migrados desde 5.4 siguen apuntando a los recursos correctos.
+
+**Qué se obtiene**　Inspecciona el conjunto o coteja un render con el proyecto de origen para localizar discrepancias.
+
+**Área de OSTF**　[Producción](../../../../../OVERVIEW.es.md#production) · [OSTFP](../../../../../OVERVIEW.es.md#project)
+
+Verifique una reentrada contra el proyecto histórico exacto y los vínculos activos verificados.
+
+~~~python
+verify_draft_audio_render_migration(draft: OstfpInspection, render_id: str, history_limits: OstfpLimits) -> DraftAudioRenderMigrationVerification
+~~~
+
+**Llamada** `verify_draft_audio_render_migration(draft, render_id, history_limits)`
+
+**Devuelve** `DraftAudioRenderMigrationVerification`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L724) · [Contrato de la operación](../../API_REFERENCE.md#generation-exchange-11-project-artifacts)
+
+## verify_draft_audio_render_score_edit
+
+[EN](../../../../en/sdk/reference/python/migrate.md#verify_draft_audio_render_score_edit) · [JA](../../../../ja/sdk/reference/python/migrate.md#verify_draft_audio_render_score_edit) · [ZH](../../../../zh/sdk/reference/python/migrate.md#verify_draft_audio_render_score_edit)
+
+**Cuándo usarla**　Comprueba los registros de render reemitidos tras editar metadatos de la partitura.
+
+**Qué se obtiene**　Verifica el vínculo con la instantánea anterior a la edición para un destino o para todo el conjunto.
+
+**Área de OSTF**　[Producción](../../../../../OVERVIEW.es.md#production) · [OSTFP](../../../../../OVERVIEW.es.md#project)
+
+Verifique un metadatos de puntuación que renden respuestas contra su snapshot limitado pre-edit.
+
+~~~python
+verify_draft_audio_render_score_edit(draft: OstfpInspection, render_id: str, history_limits: OstfpLimits) -> DraftAudioRenderMigrationVerification
+~~~
+
+**Llamada** `verify_draft_audio_render_score_edit(draft, render_id, history_limits)`
+
+**Devuelve** `DraftAudioRenderMigrationVerification`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L732) · [Contrato de la operación](../../API_REFERENCE.md#generation-exchange-11-project-artifacts)

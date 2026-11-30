@@ -1,0 +1,873 @@
+<a id="python--discover-tools-and-propose-edits"></a>
+# Python · Descubrir herramientas y proponer ediciones
+
+[![English](../../../../../images/nav/lang-en.svg)](../../../../en/sdk/reference/python/tools.md) [![日本語](../../../../../images/nav/lang-ja.svg)](../../../../ja/sdk/reference/python/tools.md) [![Español](../../../../../images/nav/lang-es.svg)](tools.md) [![简体中文](../../../../../images/nav/lang-zh.svg)](../../../../zh/sdk/reference/python/tools.md)
+
+Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../../../../sdk/reference/python/tools.md)
+
+
+
+Descubrir herramientas y proponer ediciones
+
+[Índice del lenguaje](README.md)
+
+## DRAFT_VST3_TOOL_DISCOVERY_ID
+
+[EN](../../../../en/sdk/reference/python/tools.md#draft_vst3_tool_discovery_id) · [JA](../../../../ja/sdk/reference/python/tools.md#draft_vst3_tool_discovery_id) · [ZH](../../../../zh/sdk/reference/python/tools.md#draft_vst3_tool_discovery_id)
+
+**Cuándo usarla**　Descubre una herramienta OSTF mediante su identificador público de interfaz.
+
+**Qué se obtiene**　Intercambia el descriptor de capacidades, comprueba su tamaño y contenido y consulta las operaciones que declara el complemento.
+
+**Área de OSTF**　[herramientas OSTF](../../../../../OVERVIEW.es.md#tools)
+
+~~~python
+DRAFT_VST3_TOOL_DISCOVERY_ID = '20fda269-4a56-44e5-9749-5ef691965433'
+~~~
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_tool_negotiation.py#L10) · [Contrato de la operación](../../API_REFERENCE.md#optional-ostf-tools-discovery-draft)
+
+## DraftClipVelocityEdit
+
+[EN](../../../../en/sdk/reference/python/tools.md#draftclipvelocityedit) · [JA](../../../../ja/sdk/reference/python/tools.md#draftclipvelocityedit) · [ZH](../../../../zh/sdk/reference/python/tools.md#draftclipvelocityedit)
+
+**Cuándo usarla**　Aplica cambios de velocidad MIDI en varios clips a la vez.
+
+**Qué se obtiene**　Asocia cada clip y nota con su propietario y reúne los cambios por clip en una sola escritura.
+
+**Área de OSTF**　[Core](../../../../../OVERVIEW.es.md#core)
+
+~~~python
+DraftClipVelocityEdit
+~~~
+
+**Miembros públicos**
+
+- `track_id: str`
+- `clip_id: str`
+- `selected_note_ids: Sequence[str]`
+- `changes: Sequence[DraftVelocityChange]`
+
+**Usado por** [plan_draft_velocity_clip_edits](tools.md#plan_draft_velocity_clip_edits) · [write_draft_core_velocity_batch](tools.md#write_draft_core_velocity_batch) · [write_ostfp_velocity_batch](archive.md#write_ostfp_velocity_batch)
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_tool_velocity.py#L22)
+
+## DraftCoreNoteSplitOutput
+
+[EN](../../../../en/sdk/reference/python/tools.md#draftcorenotesplitoutput) · [JA](../../../../ja/sdk/reference/python/tools.md#draftcorenotesplitoutput) · [ZH](../../../../zh/sdk/reference/python/tools.md#draftcorenotesplitoutput)
+
+**Cuándo usarla**　Compara una partitura suelta antes y después de dividir una nota.
+
+**Qué se obtiene**　Examina el original, el resultado dividido y los datos de su relectura.
+
+**Área de OSTF**　[Core](../../../../../OVERVIEW.es.md#core)
+
+~~~python
+DraftCoreNoteSplitOutput
+~~~
+
+**Miembros públicos**
+
+- `original: ByteSequence`
+- `output: ByteSequence`
+- `inspection: CoreInspection`
+
+**Usado por** [write_draft_core_note_splits](tools.md#write_draft_core_note_splits)
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_tool_note_split.py#L14)
+
+## DraftCoreVelocityOutput
+
+[EN](../../../../en/sdk/reference/python/tools.md#draftcorevelocityoutput) · [JA](../../../../ja/sdk/reference/python/tools.md#draftcorevelocityoutput) · [ZH](../../../../zh/sdk/reference/python/tools.md#draftcorevelocityoutput)
+
+**Cuándo usarla**　Revisa una edición de velocidad MIDI antes de guardar una partitura suelta.
+
+**Qué se obtiene**　Compara los bytes originales y actualizados y examina la partitura releída.
+
+**Área de OSTF**　[Core](../../../../../OVERVIEW.es.md#core)
+
+~~~python
+DraftCoreVelocityOutput
+~~~
+
+**Miembros públicos**
+
+- `original: ByteSequence`
+- `output: ByteSequence`
+- `inspection: CoreInspection`
+
+**Usado por** [write_draft_core_comp_output_velocities](tools.md#write_draft_core_comp_output_velocities) · [write_draft_core_note_velocities](tools.md#write_draft_core_note_velocities) · [write_draft_core_velocity_batch](tools.md#write_draft_core_velocity_batch)
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_tool_velocity.py#L50)
+
+## DraftOstfpScaleHost
+
+[EN](../../../../en/sdk/reference/python/tools.md#draftostfpscalehost) · [JA](../../../../ja/sdk/reference/python/tools.md#draftostfpscalehost) · [ZH](../../../../zh/sdk/reference/python/tools.md#draftostfpscalehost)
+
+**Cuándo usarla**　Integra las ediciones de escala de la selección con la confirmación y el deshacer del anfitrión.
+
+**Qué se obtiene**　Conserva la revisión de la selección y el estado del proyecto para distinguir una propuesta de una edición guardada.
+
+**Área de OSTF**　[herramientas OSTF](../../../../../OVERVIEW.es.md#tools) · [OSTFP](../../../../../OVERVIEW.es.md#project)
+
+El estado de edición del propio proyecto. El cliente posee un almacenamiento duradero.
+
+~~~python
+DraftOstfpScaleHost
+~~~
+
+**Miembros públicos**
+
+- `__init__(self, source: bytes, limits: OstfpLimits, *, candidate: bool=False)`
+- `snapshot(self) -> DraftOstfpScaleSnapshot` — En la pantalla de edición se muestra el estado y la modificación que el anfitrión mantiene actualmente.
+- `select(self, start_tick: int, end_tick: int) -> DraftOstfpScaleSelection` — Selecciona el objeto de operación y obtenga la elección vinculada al estado del momento.
+- `stage(self, selection: DraftOstfpScaleSelection, proposal: bytes) -> _Transaction` — Examinar las propuestas para la elección y crear transacciones de edición antes de la confirmación.
+- `commit(self, transaction: object) -> DraftOstfpScaleSnapshot` — La redacción que se está preparando se adaptará a la situación actual y obtendrá los resultados.
+- `discard(self, transaction: object) -> bool` — Descargar la edición previa.
+- `undo(self) -> DraftOstfpScaleSnapshot` — Se cancelan las ediciones antes de la confirmación y se recuperan después.
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_tool_scale_host.py#L29) · [Contrato de la operación](../../API_REFERENCE.md#note-split-editing)
+
+## DraftOstfpScaleSelection
+
+[EN](../../../../en/sdk/reference/python/tools.md#draftostfpscaleselection) · [JA](../../../../ja/sdk/reference/python/tools.md#draftostfpscaleselection) · [ZH](../../../../zh/sdk/reference/python/tools.md#draftostfpscaleselection)
+
+**Cuándo usarla**　Integra las ediciones de escala de la selección con la confirmación y el deshacer del anfitrión.
+
+**Qué se obtiene**　Conserva la revisión de la selección y el estado del proyecto para distinguir una propuesta de una edición guardada.
+
+**Área de OSTF**　[herramientas OSTF](../../../../../OVERVIEW.es.md#tools) · [OSTFP](../../../../../OVERVIEW.es.md#project)
+
+~~~python
+DraftOstfpScaleSelection
+~~~
+
+**Miembros públicos**
+
+- `revision: int`
+- `context: DraftScaleContext`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_tool_scale_host.py#L20)
+
+## DraftOstfpScaleSnapshot
+
+[EN](../../../../en/sdk/reference/python/tools.md#draftostfpscalesnapshot) · [JA](../../../../ja/sdk/reference/python/tools.md#draftostfpscalesnapshot) · [ZH](../../../../zh/sdk/reference/python/tools.md#draftostfpscalesnapshot)
+
+**Cuándo usarla**　Integra las ediciones de escala de la selección con la confirmación y el deshacer del anfitrión.
+
+**Qué se obtiene**　Conserva la revisión de la selección y el estado del proyecto para distinguir una propuesta de una edición guardada.
+
+**Área de OSTF**　[herramientas OSTF](../../../../../OVERVIEW.es.md#tools) · [OSTFP](../../../../../OVERVIEW.es.md#project)
+
+~~~python
+DraftOstfpScaleSnapshot
+~~~
+
+**Miembros públicos**
+
+- `revision: int`
+- `archive: ByteSequence`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_tool_scale_host.py#L14)
+
+## DraftScaleContext
+
+[EN](../../../../en/sdk/reference/python/tools.md#draftscalecontext) · [JA](../../../../ja/sdk/reference/python/tools.md#draftscalecontext) · [ZH](../../../../zh/sdk/reference/python/tools.md#draftscalecontext)
+
+**Cuándo usarla**　Envía a una herramienta los acordes y escalas de los compases seleccionados.
+
+**Qué se obtiene**　Lee los eventos armónicos que se solapan conservando sus intervalos y orden, y codifica ese contexto para solicitar una propuesta.
+
+**Área de OSTF**　[Core](../../../../../OVERVIEW.es.md#core) · [herramientas OSTF](../../../../../OVERVIEW.es.md#tools)
+
+~~~python
+DraftScaleContext
+~~~
+
+**Miembros públicos**
+
+- `original: ByteSequence`
+- `ppq: int`
+- `start_tick: int`
+- `end_tick: int`
+- `chords: tuple[dict, ...]`
+- `scales: tuple[dict, ...]`
+
+**Usado por** [encode_draft_scale_context](tools.md#encode_draft_scale_context) · [read_draft_scale_context](tools.md#read_draft_scale_context)
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_tool_scale.py#L20)
+
+## DraftVelocityChange
+
+[EN](../../../../en/sdk/reference/python/tools.md#draftvelocitychange) · [JA](../../../../ja/sdk/reference/python/tools.md#draftvelocitychange) · [ZH](../../../../zh/sdk/reference/python/tools.md#draftvelocitychange)
+
+**Cuándo usarla**　Comprueba qué notas cambiaría una propuesta de velocidad MIDI.
+
+**Qué se obtiene**　Asocia cada nota con la velocidad propuesta y comprueba su selección y pertenencia.
+
+**Área de OSTF**　[Core](../../../../../OVERVIEW.es.md#core) · [herramientas OSTF](../../../../../OVERVIEW.es.md#tools)
+
+~~~python
+DraftVelocityChange
+~~~
+
+**Miembros públicos**
+
+- `note_id: str`
+- `before: int | None`
+- `after: int`
+
+**Usado por** [parse_draft_velocity_changes](tools.md#parse_draft_velocity_changes) · [write_draft_core_comp_output_velocities](tools.md#write_draft_core_comp_output_velocities) · [write_draft_core_note_velocities](tools.md#write_draft_core_note_velocities) · [write_ostfp_comp_output_velocities](archive.md#write_ostfp_comp_output_velocities) · [write_ostfp_note_velocities](archive.md#write_ostfp_note_velocities)
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_tool_velocity.py#L15) · [Contrato de la operación](../../API_REFERENCE.md#optional-ostf-tools-discovery-draft)
+
+## encode_draft_scale_context
+
+[EN](../../../../en/sdk/reference/python/tools.md#encode_draft_scale_context) · [JA](../../../../ja/sdk/reference/python/tools.md#encode_draft_scale_context) · [ZH](../../../../zh/sdk/reference/python/tools.md#encode_draft_scale_context)
+
+**Cuándo usarla**　Envía a una herramienta los acordes y escalas de los compases seleccionados.
+
+**Qué se obtiene**　Lee los eventos armónicos que se solapan conservando sus intervalos y orden, y codifica ese contexto para solicitar una propuesta.
+
+**Área de OSTF**　[Core](../../../../../OVERVIEW.es.md#core) · [herramientas OSTF](../../../../../OVERVIEW.es.md#tools)
+
+Sólo codifica los campos de solicitud de revisión pública 1 para IScaleProposal.
+
+~~~python
+encode_draft_scale_context(context: DraftScaleContext) -> bytes
+~~~
+
+**Llamada** `encode_draft_scale_context(context)`
+
+**Devuelve** `bytes`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_tool_scale.py#L59) · [Contrato de la operación](../../API_REFERENCE.md#note-split-editing) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_tool_negotiation.py#L470)
+
+## encode_draft_tool_proposal_request
+
+[EN](../../../../en/sdk/reference/python/tools.md#encode_draft_tool_proposal_request) · [JA](../../../../ja/sdk/reference/python/tools.md#encode_draft_tool_proposal_request) · [ZH](../../../../zh/sdk/reference/python/tools.md#encode_draft_tool_proposal_request)
+
+**Cuándo usarla**　Solicita propuestas de edición a herramientas distintas con el mismo contrato.
+
+**Qué se obtiene**　Envía la operación y el destino acordados a una herramienta compatible. El anfitrión confirma la propuesta que acepta.
+
+**Área de OSTF**　[herramientas OSTF](../../../../../OVERVIEW.es.md#tools)
+
+Encode una operación acordada con los bajos de entrada JSON originales del llamador.
+
+~~~python
+encode_draft_tool_proposal_request(host: ToolCapabilities, tool: ToolCapabilities, target: str, features: Collection[str], operation: str, input_json: bytes) -> bytes
+~~~
+
+**Llamada** `encode_draft_tool_proposal_request(host, tool, target, features, operation, input_json)`
+
+**Devuelve** `bytes`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_tool_negotiation.py#L50) · [Contrato de la operación](../../API_REFERENCE.md#共通のツール提案要求) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_tool_negotiation.py#L51)
+
+## inspect_draft_core_comp_note_links
+
+[EN](../../../../en/sdk/reference/python/tools.md#inspect_draft_core_comp_note_links) · [JA](../../../../ja/sdk/reference/python/tools.md#inspect_draft_core_comp_note_links) · [ZH](../../../../zh/sdk/reference/python/tools.md#inspect_draft_core_comp_note_links)
+
+**Cuándo usarla**　Rastrea una nota del montaje hasta la toma original.
+
+**Qué se obtiene**　Usa la correspondencia entre toma y salida para identificar la nota que debes editar.
+
+**Área de OSTF**　[Core](../../../../../OVERVIEW.es.md#core)
+
+Lea los enlaces declarados de fuente a salida de Comps seleccionados en orden.
+
+~~~python
+inspect_draft_core_comp_note_links(source: bytes, max_byte_length: int, max_checks: int, group_id: str, comp_id: str) -> dict
+~~~
+
+**Llamada** `inspect_draft_core_comp_note_links(source, max_byte_length, max_checks, group_id, comp_id)`
+
+**Devuelve** `dict`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_tool_velocity.py#L73) · [Contrato de la operación](../../API_REFERENCE.md#note-split-editing) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_tool_negotiation.py#L312)
+
+## negotiate_draft_tool
+
+[EN](../../../../en/sdk/reference/python/tools.md#negotiate_draft_tool) · [JA](../../../../ja/sdk/reference/python/tools.md#negotiate_draft_tool) · [ZH](../../../../zh/sdk/reference/python/tools.md#negotiate_draft_tool)
+
+**Cuándo usarla**　Muestra solo las herramientas que pueden editar la selección actual.
+
+**Qué se obtiene**　Busca las coincidencias entre versiones, operaciones y destinos del anfitrión y de la herramienta.
+
+**Área de OSTF**　[herramientas OSTF](../../../../../OVERVIEW.es.md#tools)
+
+Seleccione la revisión compartida más alta y las operaciones elegibles en el orden de declaración.
+
+~~~python
+negotiate_draft_tool(host: ToolCapabilities, tool: ToolCapabilities, target: str, features: Collection[str]) -> ToolAgreement | None
+~~~
+
+**Llamada** `negotiate_draft_tool(host, tool, target, features)`
+
+**Devuelve** `ToolAgreement | None`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_tool_negotiation.py#L87) · [Contrato de la operación](../../API_REFERENCE.md#optional-ostf-tools-discovery-draft) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_tool_negotiation.py#L499)
+
+## parse_draft_note_splits
+
+[EN](../../../../en/sdk/reference/python/tools.md#parse_draft_note_splits) · [JA](../../../../ja/sdk/reference/python/tools.md#parse_draft_note_splits) · [ZH](../../../../zh/sdk/reference/python/tools.md#parse_draft_note_splits)
+
+**Cuándo usarla**　Recibe una propuesta para dividir una nota sostenida en varios ataques.
+
+**Qué se obtiene**　Lee el inicio, el final y la velocidad MIDI de cada fragmento de la nota original.
+
+**Área de OSTF**　[Core](../../../../../OVERVIEW.es.md#core) · [herramientas OSTF](../../../../../OVERVIEW.es.md#tools)
+
+Verifique los ataques propuestos contra los intervalos de nota seleccionados por el alojamiento.
+
+~~~python
+parse_draft_note_splits(source: bytes, selected_notes: Sequence[Mapping[str, object]]) -> tuple[dict, ...]
+~~~
+
+**Llamada** `parse_draft_note_splits(source, selected_notes)`
+
+**Devuelve** `tuple[dict, ...]`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_tool_note_split.py#L455) · [Contrato de la operación](../../API_REFERENCE.md#note-split-editing) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_tool_negotiation.py#L124)
+
+## parse_draft_scale_additions
+
+[EN](../../../../en/sdk/reference/python/tools.md#parse_draft_scale_additions) · [JA](../../../../ja/sdk/reference/python/tools.md#parse_draft_scale_additions) · [ZH](../../../../zh/sdk/reference/python/tools.md#parse_draft_scale_additions)
+
+**Cuándo usarla**　Comprueba dónde se colocaría una escala propuesta en los compases seleccionados.
+
+**Qué se obtiene**　Compara el ID, el inicio y la duración con las escalas existentes.
+
+**Área de OSTF**　[Core](../../../../../OVERVIEW.es.md#core) · [herramientas OSTF](../../../../../OVERVIEW.es.md#tools)
+
+Validar una carga adicional limitada antes de que el alojamiento de host.
+
+~~~python
+parse_draft_scale_additions(source: bytes, start_tick: int, end_tick: int) -> tuple[dict, ...]
+~~~
+
+**Llamada** `parse_draft_scale_additions(source, start_tick, end_tick)`
+
+**Devuelve** `tuple[dict, ...]`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_tool_scale.py#L138) · [Contrato de la operación](../../API_REFERENCE.md#note-split-editing) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_tool_negotiation.py#L440)
+
+## parse_draft_tool_description
+
+[EN](../../../../en/sdk/reference/python/tools.md#parse_draft_tool_description) · [JA](../../../../ja/sdk/reference/python/tools.md#parse_draft_tool_description) · [ZH](../../../../zh/sdk/reference/python/tools.md#parse_draft_tool_description)
+
+**Cuándo usarla**　Descubre una herramienta OSTF mediante su identificador público de interfaz.
+
+**Qué se obtiene**　Intercambia el descriptor de capacidades, comprueba su tamaño y contenido y consulta las operaciones que declara el complemento.
+
+**Área de OSTF**　[herramientas OSTF](../../../../../OVERVIEW.es.md#tools)
+
+Descifrar el descriptor limitado UTF-8 antes de intentar negociar.
+
+~~~python
+parse_draft_tool_description(source: bytes) -> ToolCapabilities
+~~~
+
+**Llamada** `parse_draft_tool_description(source)`
+
+**Devuelve** `ToolCapabilities`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_tool_negotiation.py#L65) · [Contrato de la operación](../../API_REFERENCE.md#vst3-ostf-tools-descriptor-decoding) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_tool_negotiation.py#L494)
+
+## parse_draft_tool_proposal_request
+
+[EN](../../../../en/sdk/reference/python/tools.md#parse_draft_tool_proposal_request) · [JA](../../../../ja/sdk/reference/python/tools.md#parse_draft_tool_proposal_request) · [ZH](../../../../zh/sdk/reference/python/tools.md#parse_draft_tool_proposal_request)
+
+**Cuándo usarla**　Solicita propuestas de edición a herramientas distintas con el mismo contrato.
+
+**Qué se obtiene**　Envía la operación y el destino acordados a una herramienta compatible. El anfitrión confirma la propuesta que acepta.
+
+**Área de OSTF**　[herramientas OSTF](../../../../../OVERVIEW.es.md#tools)
+
+Validar el envase de solicitud común. Los adaptadores de operación validan la entrada.
+
+~~~python
+parse_draft_tool_proposal_request(source: bytes) -> ToolProposalRequest
+~~~
+
+**Llamada** `parse_draft_tool_proposal_request(source)`
+
+**Devuelve** `ToolProposalRequest`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_tool_negotiation.py#L36) · [Contrato de la operación](../../API_REFERENCE.md#共通のツール提案要求) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_tool_negotiation.py#L54)
+
+## parse_draft_velocity_changes
+
+[EN](../../../../en/sdk/reference/python/tools.md#parse_draft_velocity_changes) · [JA](../../../../ja/sdk/reference/python/tools.md#parse_draft_velocity_changes) · [ZH](../../../../zh/sdk/reference/python/tools.md#parse_draft_velocity_changes)
+
+**Cuándo usarla**　Comprueba qué notas cambiaría una propuesta de velocidad MIDI.
+
+**Qué se obtiene**　Asocia cada nota con la velocidad propuesta y comprueba su selección y pertenencia.
+
+**Área de OSTF**　[Core](../../../../../OVERVIEW.es.md#core) · [herramientas OSTF](../../../../../OVERVIEW.es.md#tools)
+
+Sólo los cambios propuestos. La selección y la identidad del proyecto pertenecen al anfitrión.
+
+~~~python
+parse_draft_velocity_changes(source: bytes) -> tuple[DraftVelocityChange, ...]
+~~~
+
+**Llamada** `parse_draft_velocity_changes(source)`
+
+**Devuelve** `tuple[DraftVelocityChange, ...]`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_tool_velocity.py#L317) · [Contrato de la operación](../../API_REFERENCE.md#vst3-ostf-tools-descriptor-decoding) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_tool_negotiation.py#L518)
+
+## plan_draft_velocity_clip_edits
+
+[EN](../../../../en/sdk/reference/python/tools.md#plan_draft_velocity_clip_edits) · [JA](../../../../ja/sdk/reference/python/tools.md#plan_draft_velocity_clip_edits) · [ZH](../../../../zh/sdk/reference/python/tools.md#plan_draft_velocity_clip_edits)
+
+**Cuándo usarla**　Aplica cambios de velocidad MIDI en varios clips a la vez.
+
+**Qué se obtiene**　Asocia cada clip y nota con su propietario y reúne los cambios por clip en una sola escritura.
+
+**Área de OSTF**　[Core](../../../../../OVERVIEW.es.md#core)
+
+Binde a los candidatos de acogida validados a destinos de puntuación directos explícitos.
+
+~~~python
+plan_draft_velocity_clip_edits(candidates: Sequence[Mapping[str, object]], targets: Sequence[Mapping[str, object]], proposals: Sequence[Mapping[str, object]]) -> tuple[DraftClipVelocityEdit, ...]
+~~~
+
+**Llamada** `plan_draft_velocity_clip_edits(candidates, targets, proposals)`
+
+**Devuelve** `tuple[DraftClipVelocityEdit, ...]`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_tool_velocity.py#L207) · [Contrato de la operación](../../API_REFERENCE.md#note-split-editing) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_tool_negotiation.py#L162)
+
+## read_draft_scale_context
+
+[EN](../../../../en/sdk/reference/python/tools.md#read_draft_scale_context) · [JA](../../../../ja/sdk/reference/python/tools.md#read_draft_scale_context) · [ZH](../../../../zh/sdk/reference/python/tools.md#read_draft_scale_context)
+
+**Cuándo usarla**　Envía a una herramienta los acordes y escalas de los compases seleccionados.
+
+**Qué se obtiene**　Lee los eventos armónicos que se solapan conservando sus intervalos y orden, y codifica ese contexto para solicitar una propuesta.
+
+**Área de OSTF**　[Core](../../../../../OVERVIEW.es.md#core) · [herramientas OSTF](../../../../../OVERVIEW.es.md#tools)
+
+Lea los placementos de armonía central interseccionados en su orden autorizado.
+
+~~~python
+read_draft_scale_context(source: bytes, max_byte_length: int, start_tick: int, end_tick: int) -> DraftScaleContext
+~~~
+
+**Llamada** `read_draft_scale_context(source, max_byte_length, start_tick, end_tick)`
+
+**Devuelve** `DraftScaleContext`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_tool_scale.py#L29) · [Contrato de la operación](../../API_REFERENCE.md#note-split-editing) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_tool_negotiation.py#L468)
+
+## resolve_draft_core_comp_output_notes
+
+[EN](../../../../en/sdk/reference/python/tools.md#resolve_draft_core_comp_output_notes) · [JA](../../../../ja/sdk/reference/python/tools.md#resolve_draft_core_comp_output_notes) · [ZH](../../../../zh/sdk/reference/python/tools.md#resolve_draft_core_comp_output_notes)
+
+**Cuándo usarla**　Rastrea una nota del montaje hasta la toma original.
+
+**Qué se obtiene**　Usa la correspondencia entre toma y salida para identificar la nota que debes editar.
+
+**Área de OSTF**　[Core](../../../../../OVERVIEW.es.md#core)
+
+Localizar notas explicitamente seleccionadas en los Clips de salida autorizados de la Comp seleccionada.
+
+~~~python
+resolve_draft_core_comp_output_notes(source: bytes, max_byte_length: int, max_checks: int, group_id: str, comp_id: str, note_ids: Sequence[str]) -> tuple[dict, ...]
+~~~
+
+**Llamada** `resolve_draft_core_comp_output_notes(source, max_byte_length, max_checks, group_id, comp_id, note_ids)`
+
+**Devuelve** `tuple[dict, ...]`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_tool_velocity.py#L83) · [Contrato de la operación](../../API_REFERENCE.md#note-split-editing) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_tool_negotiation.py#L262)
+
+## resolve_draft_core_velocity_comp_spans
+
+[EN](../../../../en/sdk/reference/python/tools.md#resolve_draft_core_velocity_comp_spans) · [JA](../../../../ja/sdk/reference/python/tools.md#resolve_draft_core_velocity_comp_spans) · [ZH](../../../../zh/sdk/reference/python/tools.md#resolve_draft_core_velocity_comp_spans)
+
+**Cuándo usarla**　Edita velocidades MIDI en una selección que cambia de toma.
+
+**Qué se obtiene**　Asocia cada intervalo del montaje con su toma para delimitar la edición.
+
+**Área de OSTF**　[Core](../../../../../OVERVIEW.es.md#core)
+
+Validar los grupos de toma de núcleo antes de ver un Comp seleccionado por el anfitrión.
+
+~~~python
+resolve_draft_core_velocity_comp_spans(source: bytes, max_byte_length: int, max_checks: int, group_id: str, comp_id: str, start_tick: int, end_tick: int) -> tuple[dict, ...]
+~~~
+
+**Llamada** `resolve_draft_core_velocity_comp_spans(source, max_byte_length, max_checks, group_id, comp_id, start_tick, end_tick)`
+
+**Devuelve** `tuple[dict, ...]`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_tool_velocity.py#L64) · [Contrato de la operación](../../API_REFERENCE.md#note-split-editing) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_tool_negotiation.py#L229)
+
+## resolve_draft_velocity_comp_spans
+
+[EN](../../../../en/sdk/reference/python/tools.md#resolve_draft_velocity_comp_spans) · [JA](../../../../ja/sdk/reference/python/tools.md#resolve_draft_velocity_comp_spans) · [ZH](../../../../zh/sdk/reference/python/tools.md#resolve_draft_velocity_comp_spans)
+
+**Cuándo usarla**　Edita velocidades MIDI en una selección que cambia de toma.
+
+**Qué se obtiene**　Asocia cada intervalo del montaje con su toma para delimitar la edición.
+
+**Área de OSTF**　[Core](../../../../../OVERVIEW.es.md#core)
+
+Proyecto de la lista de regiones seleccionadas por el alojamiento de Core Comp a espanas de propiedad editables.
+
+~~~python
+resolve_draft_velocity_comp_spans(track_id: str, regions: Sequence[Mapping[str, object]], start_tick: int, end_tick: int) -> tuple[dict, ...]
+~~~
+
+**Llamada** `resolve_draft_velocity_comp_spans(track_id, regions, start_tick, end_tick)`
+
+**Devuelve** `tuple[dict, ...]`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_tool_velocity.py#L150) · [Contrato de la operación](../../API_REFERENCE.md#note-split-editing) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_tool_negotiation.py#L215)
+
+## resolve_draft_velocity_owner_notes
+
+[EN](../../../../en/sdk/reference/python/tools.md#resolve_draft_velocity_owner_notes) · [JA](../../../../ja/sdk/reference/python/tools.md#resolve_draft_velocity_owner_notes) · [ZH](../../../../zh/sdk/reference/python/tools.md#resolve_draft_velocity_owner_notes)
+
+**Cuándo usarla**　Separa una selección por la toma o pista propietaria.
+
+**Qué se obtiene**　Obtén las notas y los intervalos de cada propietario antes de editar.
+
+**Área de OSTF**　[Core](../../../../../OVERVIEW.es.md#core)
+
+Resolver los candidatos de nota para cada intervalo de propiedad adoptado.
+
+~~~python
+resolve_draft_velocity_owner_notes(start_tick: int, end_tick: int, spans: Sequence[Mapping[str, object]], owners: Sequence[Mapping[str, object]], default_velocity: int) -> tuple[dict, ...]
+~~~
+
+**Llamada** `resolve_draft_velocity_owner_notes(start_tick, end_tick, spans, owners, default_velocity)`
+
+**Devuelve** `tuple[dict, ...]`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_tool_velocity.py#L240) · [Contrato de la operación](../../API_REFERENCE.md#note-split-editing) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_tool_negotiation.py#L155)
+
+## resolve_draft_velocity_owner_spans
+
+[EN](../../../../en/sdk/reference/python/tools.md#resolve_draft_velocity_owner_spans) · [JA](../../../../ja/sdk/reference/python/tools.md#resolve_draft_velocity_owner_spans) · [ZH](../../../../zh/sdk/reference/python/tools.md#resolve_draft_velocity_owner_spans)
+
+**Cuándo usarla**　Separa una selección por la toma o pista propietaria.
+
+**Qué se obtiene**　Obtén las notas y los intervalos de cada propietario antes de editar.
+
+**Área de OSTF**　[Core](../../../../../OVERVIEW.es.md#core)
+
+Partición de un rango de edición utilizando la propiedad adoptada de Take/Clip del anfitrión.
+
+~~~python
+resolve_draft_velocity_owner_spans(start_tick: int, end_tick: int, spans: Sequence[Mapping[str, object]]) -> tuple[dict, ...]
+~~~
+
+**Llamada** `resolve_draft_velocity_owner_spans(start_tick, end_tick, spans)`
+
+**Devuelve** `tuple[dict, ...]`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_tool_velocity.py#L173) · [Contrato de la operación](../../API_REFERENCE.md#note-split-editing) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_tool_negotiation.py#L148)
+
+## resolve_draft_velocity_scope
+
+[EN](../../../../en/sdk/reference/python/tools.md#resolve_draft_velocity_scope) · [JA](../../../../ja/sdk/reference/python/tools.md#resolve_draft_velocity_scope) · [ZH](../../../../zh/sdk/reference/python/tools.md#resolve_draft_velocity_scope)
+
+**Cuándo usarla**　Determina qué notas se pueden editar en una pista, toma o selección.
+
+**Qué se obtiene**　Identifica el intervalo en ticks y las notas a las que se aplicará la propuesta de velocidad MIDI.
+
+**Área de OSTF**　[Core](../../../../../OVERVIEW.es.md#core)
+
+Resuelve un rango suministrado por host en el Active Take mientras conserva las velocidades perdidas.
+
+~~~python
+resolve_draft_velocity_scope(notes: Sequence[Mapping[str, object]], start_tick: int, end_tick: int, default_velocity: int, selected_note_ids: Sequence[str] | None=None) -> tuple[dict, ...]
+~~~
+
+**Llamada** `resolve_draft_velocity_scope(notes, start_tick, end_tick, default_velocity, selected_note_ids)`
+
+**Devuelve** `tuple[dict, ...]`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_tool_velocity.py#L291) · [Contrato de la operación](../../API_REFERENCE.md#note-split-editing) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_tool_negotiation.py#L151)
+
+## resolve_draft_velocity_target_range
+
+[EN](../../../../en/sdk/reference/python/tools.md#resolve_draft_velocity_target_range) · [JA](../../../../ja/sdk/reference/python/tools.md#resolve_draft_velocity_target_range) · [ZH](../../../../zh/sdk/reference/python/tools.md#resolve_draft_velocity_target_range)
+
+**Cuándo usarla**　Determina qué notas se pueden editar en una pista, toma o selección.
+
+**Qué se obtiene**　Identifica el intervalo en ticks y las notas a las que se aplicará la propuesta de velocidad MIDI.
+
+**Área de OSTF**　[Core](../../../../../OVERVIEW.es.md#core)
+
+Resolve un Córdoba Core o Sección por ID en los tics de puntuación.
+
+~~~python
+resolve_draft_velocity_target_range(source: bytes, max_byte_length: int, kind: str, identifier: str, bounds: tuple[int, int] | None=None) -> dict[str, int] | None
+~~~
+
+**Llamada** `resolve_draft_velocity_target_range(source, max_byte_length, kind, identifier, bounds)`
+
+**Devuelve** `dict[str, int] | None`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_tool_velocity.py#L260) · [Contrato de la operación](../../API_REFERENCE.md#note-split-editing) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_tool_negotiation.py#L184)
+
+## stage_draft_note_splits
+
+[EN](../../../../en/sdk/reference/python/tools.md#stage_draft_note_splits) · [JA](../../../../ja/sdk/reference/python/tools.md#stage_draft_note_splits) · [ZH](../../../../zh/sdk/reference/python/tools.md#stage_draft_note_splits)
+
+**Cuándo usarla**　Asigna ID a las partes de una nota y comprueba conflictos antes de confirmar.
+
+**Qué se obtiene**　Obtén un plan que conserva el ID original en la primera nota y asigna ID nuevos a las restantes.
+
+**Área de OSTF**　[Core](../../../../../OVERVIEW.es.md#core) · [herramientas OSTF](../../../../../OVERVIEW.es.md#tools)
+
+Asignar los IDs proporcionados por el anfitrión a una propuesta en la misma revisión del proyecto.
+
+~~~python
+stage_draft_note_splits(source: bytes, selected_notes: Sequence[Mapping[str, object]], expected_revision: int, current_revision: int, reserved_ids: Sequence[str], new_note_ids: Sequence[str]) -> tuple[dict, ...]
+~~~
+
+**Llamada** `stage_draft_note_splits(source, selected_notes, expected_revision, current_revision, reserved_ids, new_note_ids)`
+
+**Devuelve** `tuple[dict, ...]`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_tool_note_split.py#L426) · [Contrato de la operación](../../API_REFERENCE.md#note-split-editing) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_tool_negotiation.py#L125)
+
+## stage_draft_scale_additions
+
+[EN](../../../../en/sdk/reference/python/tools.md#stage_draft_scale_additions) · [JA](../../../../ja/sdk/reference/python/tools.md#stage_draft_scale_additions) · [ZH](../../../../zh/sdk/reference/python/tools.md#stage_draft_scale_additions)
+
+**Cuándo usarla**　Comprueba si hay conflictos con escalas o ediciones antes de insertar una escala.
+
+**Qué se obtiene**　Entrega al anfitrión una propuesta comprobada en cuanto a revisión, ID y solapamiento de intervalos.
+
+**Área de OSTF**　[Core](../../../../../OVERVIEW.es.md#core) · [herramientas OSTF](../../../../../OVERVIEW.es.md#tools)
+
+Adiciones de etapa contra la revisión actual del anfitrión y los placementos de escala existentes.
+
+~~~python
+stage_draft_scale_additions(source: bytes, start_tick: int, end_tick: int, expected_revision: int, current_revision: int, existing: Sequence[Mapping[str, object]]) -> tuple[dict, ...]
+~~~
+
+**Llamada** `stage_draft_scale_additions(source, start_tick, end_tick, expected_revision, current_revision, existing)`
+
+**Devuelve** `tuple[dict, ...]`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_tool_scale.py#L97) · [Contrato de la operación](../../API_REFERENCE.md#note-split-editing) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_tool_negotiation.py#L447)
+
+## ToolAgreement
+
+[EN](../../../../en/sdk/reference/python/tools.md#toolagreement) · [JA](../../../../ja/sdk/reference/python/tools.md#toolagreement) · [ZH](../../../../zh/sdk/reference/python/tools.md#toolagreement)
+
+**Cuándo usarla**　Muestra solo las herramientas que pueden editar la selección actual.
+
+**Qué se obtiene**　Busca las coincidencias entre versiones, operaciones y destinos del anfitrión y de la herramienta.
+
+**Área de OSTF**　[herramientas OSTF](../../../../../OVERVIEW.es.md#tools)
+
+~~~python
+ToolAgreement
+~~~
+
+**Miembros públicos**
+
+- `revision: int`
+- `operations: list[str]`
+
+**Usado por** [negotiate_draft_tool](tools.md#negotiate_draft_tool)
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_tool_negotiation.py#L24)
+
+## ToolCapabilities
+
+[EN](../../../../en/sdk/reference/python/tools.md#toolcapabilities) · [JA](../../../../ja/sdk/reference/python/tools.md#toolcapabilities) · [ZH](../../../../zh/sdk/reference/python/tools.md#toolcapabilities)
+
+**Cuándo usarla**　Muestra solo las herramientas que pueden editar la selección actual.
+
+**Qué se obtiene**　Busca las coincidencias entre versiones, operaciones y destinos del anfitrión y de la herramienta.
+
+**Área de OSTF**　[herramientas OSTF](../../../../../OVERVIEW.es.md#tools)
+
+~~~python
+ToolCapabilities
+~~~
+
+**Miembros públicos**
+
+- `revisions: Sequence[int]`
+- `operations: Sequence[ToolOperation]`
+
+**Usado por** [encode_draft_tool_proposal_request](tools.md#encode_draft_tool_proposal_request) · [negotiate_draft_tool](tools.md#negotiate_draft_tool) · [parse_draft_tool_description](tools.md#parse_draft_tool_description)
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_tool_negotiation.py#L19)
+
+## ToolOperation
+
+[EN](../../../../en/sdk/reference/python/tools.md#tooloperation) · [JA](../../../../ja/sdk/reference/python/tools.md#tooloperation) · [ZH](../../../../zh/sdk/reference/python/tools.md#tooloperation)
+
+**Cuándo usarla**　Muestra solo las herramientas que pueden editar la selección actual.
+
+**Qué se obtiene**　Busca las coincidencias entre versiones, operaciones y destinos del anfitrión y de la herramienta.
+
+**Área de OSTF**　[herramientas OSTF](../../../../../OVERVIEW.es.md#tools)
+
+~~~python
+ToolOperation
+~~~
+
+**Miembros públicos**
+
+- `operation: str`
+- `target: str`
+- `requiredHostFeatures: Sequence[str]`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_tool_negotiation.py#L13)
+
+## ToolProposalRequest
+
+[EN](../../../../en/sdk/reference/python/tools.md#toolproposalrequest) · [JA](../../../../ja/sdk/reference/python/tools.md#toolproposalrequest) · [ZH](../../../../zh/sdk/reference/python/tools.md#toolproposalrequest)
+
+**Cuándo usarla**　Solicita propuestas de edición a herramientas distintas con el mismo contrato.
+
+**Qué se obtiene**　Envía la operación y el destino acordados a una herramienta compatible. El anfitrión confirma la propuesta que acepta.
+
+**Área de OSTF**　[herramientas OSTF](../../../../../OVERVIEW.es.md#tools)
+
+~~~python
+ToolProposalRequest
+~~~
+
+**Miembros públicos**
+
+- `revision: int`
+- `operation: str`
+- `target: str`
+- `input: object`
+
+**Usado por** [parse_draft_tool_proposal_request](tools.md#parse_draft_tool_proposal_request)
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_tool_negotiation.py#L29)
+
+## write_draft_core_comp_output_velocities
+
+[EN](../../../../en/sdk/reference/python/tools.md#write_draft_core_comp_output_velocities) · [JA](../../../../ja/sdk/reference/python/tools.md#write_draft_core_comp_output_velocities) · [ZH](../../../../zh/sdk/reference/python/tools.md#write_draft_core_comp_output_velocities)
+
+**Cuándo usarla**　Ajusta las velocidades de las notas de salida de un montaje aceptado.
+
+**Qué se obtiene**　Obtén una partitura o paquete con las velocidades de salida correspondientes actualizadas.
+
+**Área de OSTF**　[Core](../../../../../OVERVIEW.es.md#core)
+
+Prepare una velocidad-sólo editar a las fuentes autorizadas explicitamente seleccionadas de Comp.
+
+~~~python
+write_draft_core_comp_output_velocities(source: bytes, expected: ArtifactIdentity, max_byte_length: int, max_checks: int, group_id: str, comp_id: str, selected_note_ids: Sequence[str], changes: Sequence[DraftVelocityChange]) -> DraftCoreVelocityOutput
+~~~
+
+**Llamada** `write_draft_core_comp_output_velocities(source, expected, max_byte_length, max_checks, group_id, comp_id, selected_note_ids, changes)`
+
+**Devuelve** `DraftCoreVelocityOutput`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_tool_velocity.py#L110) · [Contrato de la operación](../../API_REFERENCE.md#note-split-editing) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_tool_negotiation.py#L240)
+
+## write_draft_core_note_splits
+
+[EN](../../../../en/sdk/reference/python/tools.md#write_draft_core_note_splits) · [JA](../../../../ja/sdk/reference/python/tools.md#write_draft_core_note_splits) · [ZH](../../../../zh/sdk/reference/python/tools.md#write_draft_core_note_splits)
+
+**Cuándo usarla**　Divide una nota sostenida de una partitura .ostf y deja huecos para silencios.
+
+**Qué se obtiene**　Obtén Core con la nota del clip dividida. Define el inicio, el fin y la velocidad de cada ataque.
+
+**Área de OSTF**　[Core](../../../../../OVERVIEW.es.md#core)
+
+![El piano roll divide el sonido de pitch 60 en dos sonidos de la misma altura.](../../../../../images/api/es/note-split.svg)
+
+En este Core independiente, la nota sostenida de los ticks 800 a 1040 se divide en dos de la misma altura, de 800 a 900 y de 920 a 1040. Entre las dos quedan 20 ticks de silencio.
+
+Prepare un edit para dirigir Notas en una base o nativa de puntuación de núcleo.
+
+~~~python
+write_draft_core_note_splits(source: bytes, expected: ArtifactIdentity, max_byte_length: int, track_id: str, clip_id: str, selected_ids: Sequence[str], proposal: bytes, new_note_ids: Sequence[str]) -> DraftCoreNoteSplitOutput
+~~~
+
+**Llamada** `write_draft_core_note_splits(source, expected, max_byte_length, track_id, clip_id, selected_ids, proposal, new_note_ids)`
+
+**Devuelve** `DraftCoreNoteSplitOutput`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_tool_note_split.py#L20) · [Contrato de la operación](../../API_REFERENCE.md#note-split-editing) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_tool_negotiation.py#L77)
+
+## write_draft_core_note_velocities
+
+[EN](../../../../en/sdk/reference/python/tools.md#write_draft_core_note_velocities) · [JA](../../../../ja/sdk/reference/python/tools.md#write_draft_core_note_velocities) · [ZH](../../../../zh/sdk/reference/python/tools.md#write_draft_core_note_velocities)
+
+**Cuándo usarla**　Ajusta los acentos de las notas seleccionadas en una partitura .ostf suelta.
+
+**Qué se obtiene**　Obtén Core con las velocidades modificadas en las notas que pertenecen directamente al clip. Se conservan altura, inicio y duración.
+
+**Área de OSTF**　[Core](../../../../../OVERVIEW.es.md#core)
+
+![Comparar las velocidades de 3 sonidos. Sólo los dos sonidos que elegimos cambian.](../../../../../images/api/es/velocity.svg)
+
+En este Core independiente, la velocidad de la primera nota pasa de 60 a 70. La segunda no tenía velocidad guardada y recibe 50. La nota fuera de la selección conserva 55.
+
+Prepara la salida de núcleo independiente para las notas seleccionadas directamente propiedad de un clip.
+
+~~~python
+write_draft_core_note_velocities(source: bytes | bytearray, max_byte_length: int, *, track_id: str, clip_id: str, selected_note_ids: Sequence[str], changes: Sequence[DraftVelocityChange]) -> DraftCoreVelocityOutput
+~~~
+
+**Llamada** `write_draft_core_note_velocities(source, max_byte_length, track_id=track_id, clip_id=clip_id, selected_note_ids=selected_note_ids, changes=changes)`
+
+**Devuelve** `DraftCoreVelocityOutput`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_tool_velocity.py#L336) · [Contrato de la operación](../../API_REFERENCE.md#optional-ostf-tools-discovery-draft) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_tool_negotiation.py#L528)
+
+## write_draft_core_scale_additions
+
+[EN](../../../../en/sdk/reference/python/tools.md#write_draft_core_scale_additions) · [JA](../../../../ja/sdk/reference/python/tools.md#write_draft_core_scale_additions) · [ZH](../../../../zh/sdk/reference/python/tools.md#write_draft_core_scale_additions)
+
+**Cuándo usarla**　Guarda la escala acordada para que otra aplicación la lea sin la herramienta.
+
+**Qué se obtiene**　Obtén la partitura o paquete compatible con la escala añadida en el intervalo seleccionado.
+
+**Área de OSTF**　[Core](../../../../../OVERVIEW.es.md#core)
+
+Construye un puntuación independiente con sólo la línea de escala seleccionada extendida.
+
+~~~python
+write_draft_core_scale_additions(source: bytes, expected_identity: ArtifactIdentity, max_byte_length: int, start_tick: int, end_tick: int, proposal: bytes) -> DraftCoreScaleOutput
+~~~
+
+**Llamada** `write_draft_core_scale_additions(source, expected_identity, max_byte_length, start_tick, end_tick, proposal)`
+
+**Devuelve** `DraftCoreScaleOutput`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_tool_scale.py#L70) · [Contrato de la operación](../../API_REFERENCE.md#note-split-editing) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_tool_negotiation.py#L482)
+
+## write_draft_core_velocity_batch
+
+[EN](../../../../en/sdk/reference/python/tools.md#write_draft_core_velocity_batch) · [JA](../../../../ja/sdk/reference/python/tools.md#write_draft_core_velocity_batch) · [ZH](../../../../zh/sdk/reference/python/tools.md#write_draft_core_velocity_batch)
+
+**Cuándo usarla**　Aplica cambios de velocidad MIDI en varios clips a la vez.
+
+**Qué se obtiene**　Asocia cada clip y nota con su propietario y reúne los cambios por clip en una sola escritura.
+
+**Área de OSTF**　[Core](../../../../../OVERVIEW.es.md#core)
+
+Prepara un candidato para los propietarios directos distintivos de Clip en un punteado.
+
+~~~python
+write_draft_core_velocity_batch(source: bytes | bytearray, expected: ArtifactIdentity, max_byte_length: int, edits: Sequence[DraftClipVelocityEdit]) -> DraftCoreVelocityOutput
+~~~
+
+**Llamada** `write_draft_core_velocity_batch(source, expected, max_byte_length, edits)`
+
+**Devuelve** `DraftCoreVelocityOutput`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_tool_velocity.py#L29) · [Contrato de la operación](../../API_REFERENCE.md#note-split-editing) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_tool_negotiation.py#L345)

@@ -1,5 +1,7 @@
 # OSTF試作版の候補採用サンプル
 
+[![English](../../docs/images/nav/lang-en.svg)](../../docs/read/en/examples/sdk/draft-adoption.md) [![日本語](../../docs/images/nav/lang-ja.svg)](../../docs/read/ja/examples/sdk/draft-adoption.md) [![Español](../../docs/images/nav/lang-es.svg)](../../docs/read/es/examples/sdk/draft-adoption.md) [![简体中文](../../docs/images/nav/lang-zh.svg)](../../docs/read/zh/examples/sdk/draft-adoption.md)
+
 SDKをビルドしてから、リポジトリのルートで実行します。Node.jsのサンプルは、新しいディレクトリに試作OSTFPのペア、コンテキスト、要求、結果文書とSQLiteデータベースを生成します。
 
 ```text

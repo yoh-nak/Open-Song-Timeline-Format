@@ -1,5 +1,7 @@
 # TypeScript · Inspect and resume sessions
 
+[![English](../../../docs/images/nav/lang-en.svg)](../../../docs/read/en/sdk/reference/typescript/sessions.md) [![日本語](../../../docs/images/nav/lang-ja.svg)](../../../docs/read/ja/sdk/reference/typescript/sessions.md) [![Español](../../../docs/images/nav/lang-es.svg)](../../../docs/read/es/sdk/reference/typescript/sessions.md) [![简体中文](../../../docs/images/nav/lang-zh.svg)](../../../docs/read/zh/sdk/reference/typescript/sessions.md)
+
 セッションの参加・同期・再開を扱う。
 
 [言語別索引 / Index](README.md)

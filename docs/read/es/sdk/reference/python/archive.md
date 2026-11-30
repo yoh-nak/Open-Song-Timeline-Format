@@ -1,0 +1,2889 @@
+<a id="python--open-packages-and-resolve-resources"></a>
+# Python · Abrir proyectos y resolver recursos
+
+[![English](../../../../../images/nav/lang-en.svg)](../../../../en/sdk/reference/python/archive.md) [![日本語](../../../../../images/nav/lang-ja.svg)](../../../../ja/sdk/reference/python/archive.md) [![Español](../../../../../images/nav/lang-es.svg)](archive.md) [![简体中文](../../../../../images/nav/lang-zh.svg)](../../../../zh/sdk/reference/python/archive.md)
+
+Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../../../../sdk/reference/python/archive.md)
+
+
+
+Abrir proyectos y resolver recursos
+
+[Índice del lenguaje](README.md)
+
+## add_candidate_production_host_extension
+
+[EN](../../../../en/sdk/reference/python/archive.md#add_candidate_production_host_extension) · [JA](../../../../ja/sdk/reference/python/archive.md#add_candidate_production_host_extension) · [ZH](../../../../zh/sdk/reference/python/archive.md#add_candidate_production_host_extension)
+
+**Cuándo usarla**　Guarda una nueva extensión del anfitrión en una sesión de producción existente.
+
+**Qué se obtiene**　Obtén el paquete con la extensión añadida al documento Production compatible.
+
+**Área de OSTF**　[OSTFP](../../../../../OVERVIEW.es.md#project) · [Producción](../../../../../OVERVIEW.es.md#production)
+
+Añadir una nueva extensión de alojamiento a un miembro de Producción candidato existente.
+
+~~~python
+add_candidate_production_host_extension(source: bytes | bytearray, expected: ArtifactIdentity, limits: OstfpLimits, namespace: str, version: str, payload: bytes) -> ByteSequence
+~~~
+
+**Llamada** `add_candidate_production_host_extension(source, expected, limits, namespace, version, payload)`
+
+**Devuelve** `ByteSequence`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_package.py#L6081) · [Contrato de la operación](../../API_REFERENCE.md#note-split-editing) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_tool_negotiation.py#L1697)
+
+## add_ostfp_score_subtitle
+
+[EN](../../../../en/sdk/reference/python/archive.md#add_ostfp_score_subtitle) · [JA](../../../../ja/sdk/reference/python/archive.md#add_ostfp_score_subtitle) · [ZH](../../../../zh/sdk/reference/python/archive.md#add_ostfp_score_subtitle)
+
+**Cuándo usarla**　Añade un subtítulo a una partitura que aún no lo tiene.
+
+**Qué se obtiene**　Obtén los bytes de la partitura o del proyecto con el subtítulo añadido.
+
+**Área de OSTF**　[Core](../../../../../OVERVIEW.es.md#core) · [OSTFP](../../../../../OVERVIEW.es.md#project)
+
+Añadir un subtitulo de puntuación perdido y reincorporar a compañeros de OSTFP apoyados.
+
+~~~python
+add_ostfp_score_subtitle(source: bytes | bytearray, expected: ArtifactIdentity, subtitle: str, limits: OstfpLimits) -> ByteSequence
+~~~
+
+**Llamada** `add_ostfp_score_subtitle(source, expected, subtitle, limits)`
+
+**Devuelve** `ByteSequence`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_package.py#L5632) · [Contrato de la operación](../../API_REFERENCE.md#core-and-ostfp-inspection)
+
+## append_candidate_history_snapshot_and_reissue_evidence
+
+[EN](../../../../en/sdk/reference/python/archive.md#append_candidate_history_snapshot_and_reissue_evidence) · [JA](../../../../ja/sdk/reference/python/archive.md#append_candidate_history_snapshot_and_reissue_evidence) · [ZH](../../../../zh/sdk/reference/python/archive.md#append_candidate_history_snapshot_and_reissue_evidence)
+
+**Cuándo usarla**　Guarda un punto de control para recuperar el proyecto actual.
+
+**Qué se obtiene**　Guarda el ZIP de entrada como historial con nombre. Las operaciones que reemiten pruebas actualizan también los materiales correspondientes.
+
+**Área de OSTF**　[OSTFP](../../../../../OVERVIEW.es.md#project)
+
+Añadir un punto de verificación del candidato y revisar explícitamente la evidencia afectada.
+
+~~~python
+append_candidate_history_snapshot_and_reissue_evidence(source: bytes | bytearray, limits: OstfpLimits, history_id: str, path: str, new_ids: Mapping[str, str], max_document_bytes: int)
+~~~
+
+**Llamada** `append_candidate_history_snapshot_and_reissue_evidence(source, limits, history_id, path, new_ids, max_document_bytes)`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_package.py#L3448) · [Contrato de la operación](../../API_REFERENCE.md#candidate-ostfp-history-snapshot)
+
+## attach_draft_package_evidence
+
+[EN](../../../../en/sdk/reference/python/archive.md#attach_draft_package_evidence) · [JA](../../../../ja/sdk/reference/python/archive.md#attach_draft_package_evidence) · [ZH](../../../../zh/sdk/reference/python/archive.md#attach_draft_package_evidence)
+
+**Cuándo usarla**　Adjunta pruebas al proyecto e identifica el material al que se refieren.
+
+**Qué se obtiene**　Vincula la evidencia a su fuente e indica su función al añadirla al paquete.
+
+**Área de OSTF**　[Perfiles y evidencias](../../../../../OVERVIEW.es.md#assurance) · [OSTFP](../../../../../OVERVIEW.es.md#project)
+
+Añadir un documento de evidencia activo vinculado al proyectado Manifiesto.
+
+~~~python
+attach_draft_package_evidence(source: bytes | bytearray, limits: OstfpLimits, role: Literal['generation', 'reproducibility'], identifier: str, path: str, max_document_bytes: int) -> ByteSequence
+~~~
+
+**Llamada** `attach_draft_package_evidence(source, limits, role, identifier, path, max_document_bytes)`
+
+**Devuelve** `ByteSequence`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_package.py#L3415) · [Contrato de la operación](../../API_REFERENCE.md#generation-exchange-11-project-artifacts)
+
+## AudioModelPlaybackError
+
+[EN](../../../../en/sdk/reference/python/archive.md#audiomodelplaybackerror) · [JA](../../../../ja/sdk/reference/python/archive.md#audiomodelplaybackerror) · [ZH](../../../../zh/sdk/reference/python/archive.md#audiomodelplaybackerror)
+
+**Cuándo usarla**　Comprueba el Audio Model guardado y sus referencias de renderizado antes de reproducir las ediciones no destructivas.
+
+**Qué se obtiene**　Identifica el alcance comprobado, la ubicación de los problemas y los renders pendientes. La inspección no genera audio.
+
+**Área de OSTF**　[Producción](../../../../../OVERVIEW.es.md#production)
+
+~~~python
+AudioModelPlaybackError
+~~~
+
+**Miembros públicos**
+
+- `__init__(self, reason: Literal['selection-conflict', 'unresolved-plan', 'participant-mute-automation'], render_id: str, edit_plan_id: str, source_tick: int, interval: tuple[str, str, int, int] | None=None)`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_package.py#L5430) · [Contrato de la operación](../../API_REFERENCE.md#saved-audio-model-selection-across-a-finite-visit)
+
+## CandidateAudioCompRenderReference
+
+[EN](../../../../en/sdk/reference/python/archive.md#candidateaudiocomprenderreference) · [JA](../../../../ja/sdk/reference/python/archive.md#candidateaudiocomprenderreference) · [ZH](../../../../zh/sdk/reference/python/archive.md#candidateaudiocomprenderreference)
+
+**Cuándo usarla**　Identifica qué renders dependen de la toma vocal seleccionada.
+
+**Qué se obtiene**　Obtén el ID del montaje guardado y las referencias de render que requieren revisión.
+
+**Área de OSTF**　[Producción](../../../../../OVERVIEW.es.md#production)
+
+~~~python
+CandidateAudioCompRenderReference
+~~~
+
+**Miembros públicos**
+
+- `render_id: str`
+- `region_id: str`
+- `pointer: str`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_package.py#L5982)
+
+## CandidateAudioCompSelectionInspection
+
+[EN](../../../../en/sdk/reference/python/archive.md#candidateaudiocompselectioninspection) · [JA](../../../../ja/sdk/reference/python/archive.md#candidateaudiocompselectioninspection) · [ZH](../../../../zh/sdk/reference/python/archive.md#candidateaudiocompselectioninspection)
+
+**Cuándo usarla**　Identifica qué renders dependen de la toma vocal seleccionada.
+
+**Qué se obtiene**　Obtén el ID del montaje guardado y las referencias de render que requieren revisión.
+
+**Área de OSTF**　[Producción](../../../../../OVERVIEW.es.md#production)
+
+~~~python
+CandidateAudioCompSelectionInspection
+~~~
+
+**Miembros públicos**
+
+- `archive_identity: ArtifactIdentity`
+- `document_path: str`
+- `existing_comp_id: str | None`
+- `requires_review: bool`
+- `render_references: tuple[CandidateAudioCompRenderReference, ...]`
+
+**Usado por** [inspect_candidate_audio_comp_selection](archive.md#inspect_candidate_audio_comp_selection) · [inspect_ostfp_audio_comp_selection](archive.md#inspect_ostfp_audio_comp_selection)
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_package.py#L5989)
+
+## DraftAudioModelDeferredRender
+
+[EN](../../../../en/sdk/reference/python/archive.md#draftaudiomodeldeferredrender) · [JA](../../../../ja/sdk/reference/python/archive.md#draftaudiomodeldeferredrender) · [ZH](../../../../zh/sdk/reference/python/archive.md#draftaudiomodeldeferredrender)
+
+**Cuándo usarla**　Comprueba el Audio Model guardado y sus referencias de renderizado antes de reproducir las ediciones no destructivas.
+
+**Qué se obtiene**　Identifica el alcance comprobado, la ubicación de los problemas y los renders pendientes. La inspección no genera audio.
+
+**Área de OSTF**　[Producción](../../../../../OVERVIEW.es.md#production)
+
+~~~python
+DraftAudioModelDeferredRender
+~~~
+
+**Miembros públicos**
+
+- `render_id: str`
+- `document_path: str`
+- `pointer: str`
+- `blocked_by: DraftAudioModelDiagnostic`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_package.py#L3353)
+
+## DraftAudioModelDiagnostic
+
+[EN](../../../../en/sdk/reference/python/archive.md#draftaudiomodeldiagnostic) · [JA](../../../../ja/sdk/reference/python/archive.md#draftaudiomodeldiagnostic) · [ZH](../../../../zh/sdk/reference/python/archive.md#draftaudiomodeldiagnostic)
+
+**Cuándo usarla**　Comprueba el Audio Model guardado y sus referencias de renderizado antes de reproducir las ediciones no destructivas.
+
+**Qué se obtiene**　Identifica el alcance comprobado, la ubicación de los problemas y los renders pendientes. La inspección no genera audio.
+
+**Área de OSTF**　[Producción](../../../../../OVERVIEW.es.md#production)
+
+~~~python
+DraftAudioModelDiagnostic
+~~~
+
+**Miembros públicos**
+
+- `code: str`
+- `message: str`
+- `document_path: str`
+- `pointer: str`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_package.py#L3345)
+
+## DraftAudioModelValidation
+
+[EN](../../../../en/sdk/reference/python/archive.md#draftaudiomodelvalidation) · [JA](../../../../ja/sdk/reference/python/archive.md#draftaudiomodelvalidation) · [ZH](../../../../zh/sdk/reference/python/archive.md#draftaudiomodelvalidation)
+
+**Cuándo usarla**　Comprueba el Audio Model guardado y sus referencias de renderizado antes de reproducir las ediciones no destructivas.
+
+**Qué se obtiene**　Identifica el alcance comprobado, la ubicación de los problemas y los renders pendientes. La inspección no genera audio.
+
+**Área de OSTF**　[Producción](../../../../../OVERVIEW.es.md#production)
+
+~~~python
+DraftAudioModelValidation
+~~~
+
+**Miembros públicos**
+
+- `diagnostics: tuple[DraftAudioModelDiagnostic, ...]`
+- `deferred_renders: tuple[DraftAudioModelDeferredRender, ...]`
+- `scope: str`
+
+**Usado por** [validate_candidate_audio_model](archive.md#validate_candidate_audio_model) · [validate_draft_audio_model](archive.md#validate_draft_audio_model) · [validate_ostfp_audio_model](archive.md#validate_ostfp_audio_model)
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_package.py#L3361)
+
+## extract_ostfp_interchange_original
+
+[EN](../../../../en/sdk/reference/python/archive.md#extract_ostfp_interchange_original) · [JA](../../../../ja/sdk/reference/python/archive.md#extract_ostfp_interchange_original) · [ZH](../../../../zh/sdk/reference/python/archive.md#extract_ostfp_interchange_original)
+
+**Cuándo usarla**　Recupera el archivo externo original conservado al importar.
+
+**Qué se obtiene**　Obtén los bytes y la identidad de la fuente elegida en su formato original.
+
+**Área de OSTF**　[OSTFP](../../../../../OVERVIEW.es.md#project)
+
+Extraer uno explicitamente conservado Interchange original sin transformar sus bytes.
+
+~~~python
+extract_ostfp_interchange_original(source: bytes | bytearray, limits: OstfpLimits, source_id: str) -> OstfpInterchangeOriginal
+~~~
+
+**Llamada** `extract_ostfp_interchange_original(source, limits, source_id)`
+
+**Devuelve** `OstfpInterchangeOriginal`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_package.py#L3110) · [Contrato de la operación](../../API_REFERENCE.md#ostfp-interchange原本の抽出) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L593)
+
+## inspect_candidate_audio_comp_selection
+
+[EN](../../../../en/sdk/reference/python/archive.md#inspect_candidate_audio_comp_selection) · [JA](../../../../ja/sdk/reference/python/archive.md#inspect_candidate_audio_comp_selection) · [ZH](../../../../zh/sdk/reference/python/archive.md#inspect_candidate_audio_comp_selection)
+
+**Cuándo usarla**　Identifica qué renders dependen de la toma vocal seleccionada.
+
+**Qué se obtiene**　Obtén el ID del montaje guardado y las referencias de render que requieren revisión.
+
+**Área de OSTF**　[Producción](../../../../../OVERVIEW.es.md#production)
+
+Inspectar las referencias de Render salvas antes de cambiar la selección de Audio Comp por defecto.
+
+~~~python
+inspect_candidate_audio_comp_selection(source: bytes | bytearray, limits: OstfpLimits, group_id: str, comp_id: str | None) -> CandidateAudioCompSelectionInspection
+~~~
+
+**Llamada** `inspect_candidate_audio_comp_selection(source, limits, group_id, comp_id)`
+
+**Devuelve** `CandidateAudioCompSelectionInspection`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_package.py#L5997) · [Contrato de la operación](../../API_REFERENCE.md#保存済みaudio-compの選択) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_tool_negotiation.py#L1174)
+
+## inspect_edition_ostfp
+
+[EN](../../../../en/sdk/reference/python/archive.md#inspect_edition_ostfp) · [JA](../../../../ja/sdk/reference/python/archive.md#inspect_edition_ostfp) · [ZH](../../../../zh/sdk/reference/python/archive.md#inspect_edition_ostfp)
+
+**Cuándo usarla**　Abre un proyecto del formato publicado 6.0 con sus documentos asociados.
+
+**Qué se obtiene**　Accede al proyecto tras comprobar el Manifest 2.0.0 y sus vínculos con los documentos compatibles.
+
+**Área de OSTF**　[OSTFP](../../../../../OVERVIEW.es.md#project)
+
+Inspectar OSTFP 2.0.0 con los perfiles de edición completa o compacta apoyados.
+
+~~~python
+inspect_edition_ostfp(source: bytes | bytearray, limits: OstfpLimits) -> OstfpInspection
+~~~
+
+**Llamada** `inspect_edition_ostfp(source, limits)`
+
+**Devuelve** `OstfpInspection`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_package.py#L3684) · [Contrato de la operación](../../API_REFERENCE.md#inspect-the-active-generation-snapshot)
+
+## inspect_native_ostfp_candidate
+
+[EN](../../../../en/sdk/reference/python/archive.md#inspect_native_ostfp_candidate) · [JA](../../../../ja/sdk/reference/python/archive.md#inspect_native_ostfp_candidate) · [ZH](../../../../zh/sdk/reference/python/archive.md#inspect_native_ostfp_candidate)
+
+**Cuándo usarla**　Abre un proyecto de una versión candidata o de borrador concreta.
+
+**Qué se obtiene**　Examina el contenido compatible y accede al paquete original y sus documentos.
+
+**Área de OSTF**　[OSTFP](../../../../../OVERVIEW.es.md#project)
+
+Abre el paquete de candidatos M5 dentro del contrato de compañero despojado.
+
+~~~python
+inspect_native_ostfp_candidate(source: bytes | bytearray, limits: OstfpLimits) -> OstfpInspection
+~~~
+
+**Llamada** `inspect_native_ostfp_candidate(source, limits)`
+
+**Devuelve** `OstfpInspection`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_package.py#L3678) · [Contrato de la operación](../../API_REFERENCE.md#extract-baseline-companions-for-migration-review) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L124)
+
+## inspect_native_ostfp_draft
+
+[EN](../../../../en/sdk/reference/python/archive.md#inspect_native_ostfp_draft) · [JA](../../../../ja/sdk/reference/python/archive.md#inspect_native_ostfp_draft) · [ZH](../../../../zh/sdk/reference/python/archive.md#inspect_native_ostfp_draft)
+
+**Cuándo usarla**　Abre un proyecto de una versión candidata o de borrador concreta.
+
+**Qué se obtiene**　Examina el contenido compatible y accede al paquete original y sus documentos.
+
+**Área de OSTF**　[OSTFP](../../../../../OVERVIEW.es.md#project)
+
+Abre un paquete de proyecto 1 y conserva los bajetas exatos de la historia y el exterior.
+
+~~~python
+inspect_native_ostfp_draft(source: bytes | bytearray, limits: OstfpLimits) -> OstfpInspection
+~~~
+
+**Llamada** `inspect_native_ostfp_draft(source, limits)`
+
+**Devuelve** `OstfpInspection`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_package.py#L3338) · [Contrato de la operación](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L1203)
+
+## inspect_ostfp
+
+[EN](../../../../en/sdk/reference/python/archive.md#inspect_ostfp) · [JA](../../../../ja/sdk/reference/python/archive.md#inspect_ostfp) · [ZH](../../../../zh/sdk/reference/python/archive.md#inspect_ostfp)
+
+**Cuándo usarla**　Explora la partitura y los recursos de un proyecto.
+
+**Qué se obtiene**　Abre el proyecto con la operación de su versión para examinar partitura, miembros y referencias conservando los bytes originales.
+
+**Área de OSTF**　[OSTFP](../../../../../OVERVIEW.es.md#project)
+
+Inspectar un paquete limitado Manifest 1.4.0 / Score 5.4.0 sin acceso al sistema de archivos.
+
+~~~python
+inspect_ostfp(source: bytes | bytearray, limits: OstfpLimits) -> OstfpInspection
+~~~
+
+**Llamada** `inspect_ostfp(source, limits)`
+
+**Devuelve** `OstfpInspection`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_package.py#L3044) · [Contrato de la operación](../../API_REFERENCE.md#read-a-retained-dsp-alternative) · [Ejemplo de uso](../../../../../../examples/sdk/inspect_ostfp.py#L20)
+
+## inspect_ostfp_audio_comp_selection
+
+[EN](../../../../en/sdk/reference/python/archive.md#inspect_ostfp_audio_comp_selection) · [JA](../../../../ja/sdk/reference/python/archive.md#inspect_ostfp_audio_comp_selection) · [ZH](../../../../zh/sdk/reference/python/archive.md#inspect_ostfp_audio_comp_selection)
+
+**Cuándo usarla**　Identifica qué renders dependen de la toma vocal seleccionada.
+
+**Qué se obtiene**　Obtén el ID del montaje guardado y las referencias de render que requieren revisión.
+
+**Área de OSTF**　[Producción](../../../../../OVERVIEW.es.md#production)
+
+Inspeccione una selección de OSTFP 1.4.0 Audio Comp fijo antes de salvarlo.
+
+~~~python
+inspect_ostfp_audio_comp_selection(source: bytes | bytearray, limits: OstfpLimits, group_id: str, comp_id: str | None) -> CandidateAudioCompSelectionInspection
+~~~
+
+**Llamada** `inspect_ostfp_audio_comp_selection(source, limits, group_id, comp_id)`
+
+**Devuelve** `CandidateAudioCompSelectionInspection`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_package.py#L6006) · [Contrato de la operación](../../API_REFERENCE.md#保存済みaudio-compの選択) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_tool_negotiation.py#L996)
+
+## inspect_ostfp_host_inventory
+
+[EN](../../../../en/sdk/reference/python/archive.md#inspect_ostfp_host_inventory) · [JA](../../../../ja/sdk/reference/python/archive.md#inspect_ostfp_host_inventory) · [ZH](../../../../zh/sdk/reference/python/archive.md#inspect_ostfp_host_inventory)
+
+**Cuándo usarla**　Enumera los documentos y recursos que debe manejar el anfitrión antes de cargar el proyecto.
+
+**Qué se obtiene**　Enumera el contenido del paquete. El anfitrión obtiene los recursos externos.
+
+**Área de OSTF**　[OSTFP](../../../../../OVERVIEW.es.md#project)
+
+Devolver un inventario host sin descargar o reescribir el contenido del proyecto.
+
+~~~python
+inspect_ostfp_host_inventory(project: OstfpInspection) -> dict[str, object]
+~~~
+
+**Llamada** `inspect_ostfp_host_inventory(project)`
+
+**Devuelve** `dict[str, object]`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_ostfp_host_inventory.py#L8) · [Contrato de la operación](../../API_REFERENCE.md#ostfp-host-inventory) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L885)
+
+## inspect_ostfp_migration_source
+
+[EN](../../../../en/sdk/reference/python/archive.md#inspect_ostfp_migration_source) · [JA](../../../../ja/sdk/reference/python/archive.md#inspect_ostfp_migration_source) · [ZH](../../../../zh/sdk/reference/python/archive.md#inspect_ostfp_migration_source)
+
+**Cuándo usarla**　Evalúa un proyecto antiguo antes de migrarlo.
+
+**Qué se obtiene**　Examina el original, las versiones de partitura y paquete, los documentos, los recursos y los impedimentos.
+
+**Área de OSTF**　[OSTFP](../../../../../OVERVIEW.es.md#project)
+
+Inspecciona la entrada de migración sin cambiar los bajos o versiones del paquete original.
+
+~~~python
+inspect_ostfp_migration_source(source: bytes | bytearray, limits: OstfpLimits) -> OstfpMigrationSource
+~~~
+
+**Llamada** `inspect_ostfp_migration_source(source, limits)`
+
+**Devuelve** `OstfpMigrationSource`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_package.py#L4400) · [Contrato de la operación](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L440)
+
+## inspect_ostfp_prefix
+
+[EN](../../../../en/sdk/reference/python/archive.md#inspect_ostfp_prefix) · [JA](../../../../ja/sdk/reference/python/archive.md#inspect_ostfp_prefix) · [ZH](../../../../zh/sdk/reference/python/archive.md#inspect_ostfp_prefix)
+
+**Cuándo usarla**　Reconoce las primeras entradas de OSTFP al detectar el tipo de archivo.
+
+**Qué se obtiene**　Consulta el resultado para mimetype y Manifest. La verificación de todos los miembros se realiza después.
+
+**Área de OSTF**　[OSTFP](../../../../../OVERVIEW.es.md#project)
+
+Reconocer los dos primeros registros locales y conservar los bytes suministrados.
+
+~~~python
+inspect_ostfp_prefix(source: bytes | bytearray, max_byte_length: int) -> OstfpPrefixInspection
+~~~
+
+**Llamada** `inspect_ostfp_prefix(source, max_byte_length)`
+
+**Devuelve** `OstfpPrefixInspection`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_ostfp.py#L18) · [Contrato de la operación](../../API_REFERENCE.md#core-and-ostfp-inspection)
+
+## inspect_ostfp_production_host_extension
+
+[EN](../../../../en/sdk/reference/python/archive.md#inspect_ostfp_production_host_extension) · [JA](../../../../ja/sdk/reference/python/archive.md#inspect_ostfp_production_host_extension) · [ZH](../../../../zh/sdk/reference/python/archive.md#inspect_ostfp_production_host_extension)
+
+**Cuándo usarla**　Entrega los datos de una extensión del anfitrión a un adaptador compatible.
+
+**Qué se obtiene**　Identifica los datos de la extensión y su documento. El adaptador interpreta el formato interno.
+
+**Área de OSTF**　[OSTFP](../../../../../OVERVIEW.es.md#project) · [Producción](../../../../../OVERVIEW.es.md#production)
+
+Lea una extensión de producción opaca y conserve los bajos de fuente.
+
+~~~python
+inspect_ostfp_production_host_extension(source: bytes | bytearray, limits: OstfpLimits, namespace: str, version: str, *, candidate: bool=False) -> OstfpProductionHostExtension | None
+~~~
+
+**Llamada** `inspect_ostfp_production_host_extension(source, limits, namespace, version, candidate=candidate)`
+
+**Devuelve** `OstfpProductionHostExtension | None`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_package.py#L5819) · [Contrato de la operación](../../API_REFERENCE.md#note-split-editing) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_tool_negotiation.py#L1635)
+
+## inspect_ostfp_velocity_edit_scope
+
+[EN](../../../../en/sdk/reference/python/archive.md#inspect_ostfp_velocity_edit_scope) · [JA](../../../../ja/sdk/reference/python/archive.md#inspect_ostfp_velocity_edit_scope) · [ZH](../../../../zh/sdk/reference/python/archive.md#inspect_ostfp_velocity_edit_scope)
+
+**Cuándo usarla**　Identifica los documentos dependientes antes de editar la velocidad MIDI en un paquete.
+
+**Qué se obtiene**　Obtén la identidad del paquete y los documentos que requieren revisión, junto con el motivo.
+
+**Área de OSTF**　[OSTFP](../../../../../OVERVIEW.es.md#project) · [Core](../../../../../OVERVIEW.es.md#core)
+
+Inspectar el paquete y los requisitos de revisión del compañero antes de proponer una edición de velocidad.
+
+~~~python
+inspect_ostfp_velocity_edit_scope(source: bytes | bytearray, limits: OstfpLimits, *, candidate: bool=False) -> OstfpVelocityEditScope
+~~~
+
+**Llamada** `inspect_ostfp_velocity_edit_scope(source, limits, candidate=candidate)`
+
+**Devuelve** `OstfpVelocityEditScope`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_package.py#L5797) · [Contrato de la operación](../../API_REFERENCE.md#optional-ostf-tools-discovery-draft) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_tool_negotiation.py#L1428)
+
+## inspect_supplied_ostfp_external_asset
+
+[EN](../../../../en/sdk/reference/python/archive.md#inspect_supplied_ostfp_external_asset) · [JA](../../../../ja/sdk/reference/python/archive.md#inspect_supplied_ostfp_external_asset) · [ZH](../../../../zh/sdk/reference/python/archive.md#inspect_supplied_ostfp_external_asset)
+
+**Cuándo usarla**　Verifica si un recurso de audio obtenido por separado es el que pide el proyecto.
+
+**Qué se obtiene**　Compara los bytes ya obtenidos por el anfitrión con la declaración. La aplicación controla la descarga.
+
+**Área de OSTF**　[OSTFP](../../../../../OVERVIEW.es.md#project)
+
+Bytes de verificación suministrados por un anfitrión después de la autorización, sin capturar el URI.
+
+~~~python
+inspect_supplied_ostfp_external_asset(project: OstfpInspection, asset_id: str, source: bytes | bytearray, max_byte_length: int) -> dict[str, object]
+~~~
+
+**Llamada** `inspect_supplied_ostfp_external_asset(project, asset_id, source, max_byte_length)`
+
+**Devuelve** `dict[str, object]`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_ostfp_host_inventory.py#L46) · [Contrato de la operación](../../API_REFERENCE.md#ostfp-host-inventory)
+
+## open_project
+
+[EN](../../../../en/sdk/reference/python/archive.md#open_project) · [JA](../../../../ja/sdk/reference/python/archive.md#open_project) · [ZH](../../../../zh/sdk/reference/python/archive.md#open_project)
+
+**Cuándo usarla**　Abre en el editor el archivo .ostf o .ostfp elegido por el usuario.
+
+**Qué se obtiene**　Detecta el formato y la versión en los bytes. Accede a la partitura suelta o usa el identificador del paquete para consultar la partitura y los recursos internos.
+
+**Área de OSTF**　[Core](../../../../../OVERVIEW.es.md#core) · [OSTFP](../../../../../OVERVIEW.es.md#project)
+
+Abre un puntuación independiente o un OSTFP por sus bytes y edición declarada.
+
+~~~python
+open_project(source: bytes | bytearray, limits: OstfpLimits) -> CoreInspection | OstfpInspection
+~~~
+
+**Llamada** `open_project(source, limits)`
+
+**Devuelve** `CoreInspection | OstfpInspection`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_package.py#L3075) · [Contrato de la operación](../../API_REFERENCE.md#edition-companion-resources) · [Ejemplo de uso](../../../../../../examples/sdk/workshop/arrange.py#L77)
+
+## OstfpAudioCropCheck
+
+[EN](../../../../en/sdk/reference/python/archive.md#ostfpaudiocropcheck) · [JA](../../../../ja/sdk/reference/python/archive.md#ostfpaudiocropcheck) · [ZH](../../../../zh/sdk/reference/python/archive.md#ostfpaudiocropcheck)
+
+**Cuándo usarla**　Verifica el recorte, la ganancia y los fundidos de una toma del montaje.
+
+**Qué se obtiene**　Compara las regiones candidatas y de salida con sus ID, el resultado del cotejo y los intervalos de frames esperados.
+
+**Área de OSTF**　[Producción](../../../../../OVERVIEW.es.md#production)
+
+~~~python
+OstfpAudioCropCheck
+~~~
+
+**Miembros públicos**
+
+- `group_id: str`
+- `comp_id: str`
+- `output_region_id: str`
+- `candidate_region_id: str | None`
+- `status: Literal['exact', 'differs', 'unresolved']`
+- `gain_status: Literal['exact', 'differs', 'unresolved']`
+- `ideal_frame_range: tuple[OstfpFrameFraction, OstfpFrameFraction] | None`
+- `fade_status: Literal['exact', 'differs', 'unrepresentable', 'unresolved']`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_package.py#L305)
+
+## OstfpAudioSelectionDiagnostic
+
+[EN](../../../../en/sdk/reference/python/archive.md#ostfpaudioselectiondiagnostic) · [JA](../../../../ja/sdk/reference/python/archive.md#ostfpaudioselectiondiagnostic) · [ZH](../../../../zh/sdk/reference/python/archive.md#ostfpaudioselectiondiagnostic)
+
+**Cuándo usarla**　Verifica el recorte, la ganancia y los fundidos de una toma del montaje.
+
+**Qué se obtiene**　Compara las regiones candidatas y de salida con sus ID, el resultado del cotejo y los intervalos de frames esperados.
+
+**Área de OSTF**　[Producción](../../../../../OVERVIEW.es.md#production)
+
+~~~python
+OstfpAudioSelectionDiagnostic
+~~~
+
+**Miembros públicos**
+
+- `code: Literal['missing-region', 'conflicting-region', 'invalid-take-group-channel', 'missing-active-comp', 'managed-region-automation', 'duplicate-visit-override', 'unresolved-finite-visit', 'invalid-visit-source', 'visit-override-outside-group', 'unresolved-visit-comp'] | TakeSelectionDiagnosticCode | TakeGroupReferenceCode | TakeIntervalCode | _AudioTransitionCode | _AudioMemberCode | _AudioCropDiagnosticCode`
+- `document_path: str`
+- `pointer: str`
+- `subject_id: str`
+- `crop_check: 'OstfpAudioCropCheck | None'`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_package.py#L197)
+
+## OstfpAudioTakeGroupValidation
+
+[EN](../../../../en/sdk/reference/python/archive.md#ostfpaudiotakegroupvalidation) · [JA](../../../../ja/sdk/reference/python/archive.md#ostfpaudiotakegroupvalidation) · [ZH](../../../../zh/sdk/reference/python/archive.md#ostfpaudiotakegroupvalidation)
+
+**Cuándo usarla**　Detecta referencias rotas a grupos de tomas o montajes antes de reproducir.
+
+**Qué se obtiene**　Localiza problemas de pertenencia y selección en un documento Production compatible.
+
+**Área de OSTF**　[Producción](../../../../../OVERVIEW.es.md#production)
+
+~~~python
+OstfpAudioTakeGroupValidation
+~~~
+
+**Miembros públicos**
+
+- `production_present: bool`
+- `diagnostics: tuple[OstfpAudioSelectionDiagnostic, ...]`
+- `scope: Literal['ostfp-audio-take-group-selection']`
+
+**Usado por** [validate_candidate_audio_take_groups](archive.md#validate_candidate_audio_take_groups) · [validate_ostfp_audio_take_groups](archive.md#validate_ostfp_audio_take_groups)
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_package.py#L4301)
+
+## OstfpAudioVisitGroup
+
+[EN](../../../../en/sdk/reference/python/archive.md#ostfpaudiovisitgroup) · [JA](../../../../ja/sdk/reference/python/archive.md#ostfpaudiovisitgroup) · [ZH](../../../../zh/sdk/reference/python/archive.md#ostfpaudiovisitgroup)
+
+**Cuándo usarla**　Averigua qué toma y pasaje suenan durante repeticiones o saltos.
+
+**Qué se obtiene**　Asocia cada Visit con su intervalo en la partitura y sigue el montaje elegido y los tramos de los recursos usados.
+
+**Área de OSTF**　[Producción](../../../../../OVERVIEW.es.md#production)
+
+~~~python
+OstfpAudioVisitGroup
+~~~
+
+**Miembros públicos**
+
+- `group_id: str`
+- `comp_id: str | None`
+- `source: Literal['saved', 'visit']`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_package.py#L249)
+
+## OstfpAudioVisitInspection
+
+[EN](../../../../en/sdk/reference/python/archive.md#ostfpaudiovisitinspection) · [JA](../../../../ja/sdk/reference/python/archive.md#ostfpaudiovisitinspection) · [ZH](../../../../zh/sdk/reference/python/archive.md#ostfpaudiovisitinspection)
+
+**Cuándo usarla**　Averigua qué toma y pasaje suenan durante repeticiones o saltos.
+
+**Qué se obtiene**　Asocia cada Visit con su intervalo en la partitura y sigue el montaje elegido y los tramos de los recursos usados.
+
+**Área de OSTF**　[Producción](../../../../../OVERVIEW.es.md#production)
+
+~~~python
+OstfpAudioVisitInspection
+~~~
+
+**Miembros públicos**
+
+- `groups: tuple[OstfpAudioVisitGroup, ...]`
+- `segments: tuple[OstfpAudioVisitSegment, ...]`
+- `slices: tuple[OstfpAudioVisitSlice, ...]`
+- `crop_checks: tuple[OstfpAudioCropCheck, ...]`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_package.py#L317)
+
+## OstfpAudioVisitSegment
+
+[EN](../../../../en/sdk/reference/python/archive.md#ostfpaudiovisitsegment) · [JA](../../../../ja/sdk/reference/python/archive.md#ostfpaudiovisitsegment) · [ZH](../../../../zh/sdk/reference/python/archive.md#ostfpaudiovisitsegment)
+
+**Cuándo usarla**　Averigua qué toma y pasaje suenan durante repeticiones o saltos.
+
+**Qué se obtiene**　Asocia cada Visit con su intervalo en la partitura y sigue el montaje elegido y los tramos de los recursos usados.
+
+**Área de OSTF**　[Producción](../../../../../OVERVIEW.es.md#production)
+
+~~~python
+OstfpAudioVisitSegment
+~~~
+
+**Miembros públicos**
+
+- `source_start_tick: int`
+- `source_end_tick: int`
+- `visit_start_tick: int`
+- `visit_end_tick: int`
+- `entry: Literal['visit-entry', 'continuous', 'hard-cut']`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_package.py#L256)
+
+## OstfpAudioVisitSlice
+
+[EN](../../../../en/sdk/reference/python/archive.md#ostfpaudiovisitslice) · [JA](../../../../ja/sdk/reference/python/archive.md#ostfpaudiovisitslice) · [ZH](../../../../zh/sdk/reference/python/archive.md#ostfpaudiovisitslice)
+
+**Cuándo usarla**　Averigua qué toma y pasaje suenan durante repeticiones o saltos.
+
+**Qué se obtiene**　Asocia cada Visit con su intervalo en la partitura y sigue el montaje elegido y los tramos de los recursos usados.
+
+**Área de OSTF**　[Producción](../../../../../OVERVIEW.es.md#production)
+
+~~~python
+OstfpAudioVisitSlice
+~~~
+
+**Miembros públicos**
+
+- `region_id: str`
+- `asset_id: str`
+- `segment_index: int`
+- `start_tick: int`
+- `end_tick: int`
+- `visit_start_tick: int`
+- `visit_end_tick: int`
+- `region_start_offset_ticks: int`
+- `region_end_offset_ticks: int`
+- `region_duration_ticks: int`
+- `phase: OstfpNativePhase | OstfpFitPhase`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_package.py#L290)
+
+## OstfpAutomationValue
+
+[EN](../../../../en/sdk/reference/python/archive.md#ostfpautomationvalue) · [JA](../../../../ja/sdk/reference/python/archive.md#ostfpautomationvalue) · [ZH](../../../../zh/sdk/reference/python/archive.md#ostfpautomationvalue)
+
+**Cuándo usarla**　Muestra qué valor de parámetro se aplica en la posición del cursor.
+
+**Qué se obtiene**　Relaciona el carril y el destino de control con el origen del valor y el resultado evaluado.
+
+**Área de OSTF**　[Producción](../../../../../OVERVIEW.es.md#production)
+
+~~~python
+OstfpAutomationValue
+~~~
+
+**Miembros públicos**
+
+- `lane_id: str`
+- `target_kind: str`
+- `target_id: str`
+- `parameter: str`
+- `source: _AutomationSource`
+- `value: float | bool | None`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_package.py#L341)
+
+## OstfpCoreResourceStructureDiagnostic
+
+[EN](../../../../en/sdk/reference/python/archive.md#ostfpcoreresourcestructurediagnostic) · [JA](../../../../ja/sdk/reference/python/archive.md#ostfpcoreresourcestructurediagnostic) · [ZH](../../../../zh/sdk/reference/python/archive.md#ostfpcoreresourcestructurediagnostic)
+
+**Cuándo usarla**　Encuentra declaraciones de recursos inválidas en una partitura incluida.
+
+**Qué se obtiene**　Usa el miembro y la ubicación del diagnóstico para encontrar la declaración que debes corregir.
+
+**Área de OSTF**　[Core](../../../../../OVERVIEW.es.md#core) · [OSTFP](../../../../../OVERVIEW.es.md#project)
+
+~~~python
+OstfpCoreResourceStructureDiagnostic
+~~~
+
+**Miembros públicos**
+
+- `member_path: str`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_package.py#L3131)
+
+## OstfpCoreResourceStructureInspection
+
+[EN](../../../../en/sdk/reference/python/archive.md#ostfpcoreresourcestructureinspection) · [JA](../../../../ja/sdk/reference/python/archive.md#ostfpcoreresourcestructureinspection) · [ZH](../../../../zh/sdk/reference/python/archive.md#ostfpcoreresourcestructureinspection)
+
+**Cuándo usarla**　Encuentra declaraciones de recursos inválidas en una partitura incluida.
+
+**Qué se obtiene**　Usa el miembro y la ubicación del diagnóstico para encontrar la declaración que debes corregir.
+
+**Área de OSTF**　[Core](../../../../../OVERVIEW.es.md#core) · [OSTFP](../../../../../OVERVIEW.es.md#project)
+
+~~~python
+OstfpCoreResourceStructureInspection
+~~~
+
+**Miembros públicos**
+
+- `project: OstfpInspection`
+- `diagnostics: tuple[OstfpCoreResourceStructureDiagnostic, ...]`
+- `scope: str`
+
+**Usado por** [validate_ostfp_core_resource_structure](archive.md#validate_ostfp_core_resource_structure)
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_package.py#L3186)
+
+## OstfpDocumentBytes
+
+[EN](../../../../en/sdk/reference/python/archive.md#ostfpdocumentbytes) · [JA](../../../../ja/sdk/reference/python/archive.md#ostfpdocumentbytes) · [ZH](../../../../zh/sdk/reference/python/archive.md#ostfpdocumentbytes)
+
+**Cuándo usarla**　Extrae una partitura o documento auxiliar tal como se guardó.
+
+**Qué se obtiene**　Obtén sus bytes tras cotejar la ruta y la huella declaradas.
+
+**Área de OSTF**　[OSTFP](../../../../../OVERVIEW.es.md#project)
+
+~~~python
+OstfpDocumentBytes
+~~~
+
+**Miembros públicos**
+
+- `original: ByteSequence`
+- `package_version: str`
+- `score_version: str`
+- `declaration: MigrationProfileDeclaration`
+- `member: ByteSequence`
+- `scope: str`
+
+**Usado por** [read_ostfp_document_bytes](archive.md#read_ostfp_document_bytes)
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_package.py#L4365)
+
+## OstfpFitPhase
+
+[EN](../../../../en/sdk/reference/python/archive.md#ostfpfitphase) · [JA](../../../../ja/sdk/reference/python/archive.md#ostfpfitphase) · [ZH](../../../../zh/sdk/reference/python/archive.md#ostfpfitphase)
+
+**Cuándo usarla**　Localiza el punto de lectura al empezar a reproducir dentro de una región de audio.
+
+**Qué se obtiene**　Consulta las fases inicial y final y las fracciones de frame para decidir el redondeo y cómo tratar el final del recurso.
+
+**Área de OSTF**　[Producción](../../../../../OVERVIEW.es.md#production)
+
+~~~python
+OstfpFitPhase
+~~~
+
+**Miembros públicos**
+
+- `denominator: str`
+- `start_numerator: str`
+- `end_numerator: str`
+- `mode: Literal['fit']`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_package.py#L282)
+
+## OstfpFixedVisitEvents
+
+[EN](../../../../en/sdk/reference/python/archive.md#ostfpfixedvisitevents) · [JA](../../../../ja/sdk/reference/python/archive.md#ostfpfixedvisitevents) · [ZH](../../../../zh/sdk/reference/python/archive.md#ostfpfixedvisitevents)
+
+**Cuándo usarla**　Programa notas y eventos MIDI que cruzan límites de Visits finitas.
+
+**Qué se obtiene**　Relaciona el inicio y fin de notas y los eventos discretos de la Visit con las pistas, clips y notas originales.
+
+**Área de OSTF**　[Core](../../../../../OVERVIEW.es.md#core) · [OSTFP](../../../../../OVERVIEW.es.md#project)
+
+~~~python
+OstfpFixedVisitEvents
+~~~
+
+**Miembros públicos**
+
+- `gates: tuple[OstfpFixedVisitGate, ...]`
+- `midi_events: tuple[OstfpFixedVisitMidiEvent, ...]`
+- `unsupported_track_ids: tuple[str, ...]`
+- `midi_entry_warnings: tuple[OstfpMidiEntryWarning, ...]`
+- `midi_entry_order: tuple[OstfpMidiEntryOrder, ...]`
+- `midi_entry_state: tuple[OstfpMidiEntryState, ...]`
+- `midi_entry_programs: tuple[OstfpMidiEntryProgram, ...]`
+- `clip_choice_dependency_diagnostics: tuple[CoreTakeGroupDiagnostic, ...]`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_package.py#L496)
+
+## OstfpFixedVisitGate
+
+[EN](../../../../en/sdk/reference/python/archive.md#ostfpfixedvisitgate) · [JA](../../../../ja/sdk/reference/python/archive.md#ostfpfixedvisitgate) · [ZH](../../../../zh/sdk/reference/python/archive.md#ostfpfixedvisitgate)
+
+**Cuándo usarla**　Programa notas y eventos MIDI que cruzan límites de Visits finitas.
+
+**Qué se obtiene**　Relaciona el inicio y fin de notas y los eventos discretos de la Visit con las pistas, clips y notas originales.
+
+**Área de OSTF**　[Core](../../../../../OVERVIEW.es.md#core) · [OSTFP](../../../../../OVERVIEW.es.md#project)
+
+~~~python
+OstfpFixedVisitGate
+~~~
+
+**Miembros públicos**
+
+- `track_id: str`
+- `clip_id: str`
+- `note_id: str`
+- `source_attack_tick: int`
+- `source_release_tick: int`
+- `onset: bool`
+- `cut: bool`
+- `conditional: bool`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_package.py#L433)
+
+## OstfpFixedVisitMidiEvent
+
+[EN](../../../../en/sdk/reference/python/archive.md#ostfpfixedvisitmidievent) · [JA](../../../../ja/sdk/reference/python/archive.md#ostfpfixedvisitmidievent) · [ZH](../../../../zh/sdk/reference/python/archive.md#ostfpfixedvisitmidievent)
+
+**Cuándo usarla**　Programa notas y eventos MIDI que cruzan límites de Visits finitas.
+
+**Qué se obtiene**　Relaciona el inicio y fin de notas y los eventos discretos de la Visit con las pistas, clips y notas originales.
+
+**Área de OSTF**　[Core](../../../../../OVERVIEW.es.md#core) · [OSTFP](../../../../../OVERVIEW.es.md#project)
+
+~~~python
+OstfpFixedVisitMidiEvent
+~~~
+
+**Miembros públicos**
+
+- `track_id: str`
+- `clip_id: str`
+- `event_id: str`
+- `target_note_id: str | None`
+- `status: Literal['untargeted', 'target-not-active', 'conditional-target', 'target-active']`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_package.py#L445)
+
+## OstfpFrameFraction
+
+[EN](../../../../en/sdk/reference/python/archive.md#ostfpframefraction) · [JA](../../../../ja/sdk/reference/python/archive.md#ostfpframefraction) · [ZH](../../../../zh/sdk/reference/python/archive.md#ostfpframefraction)
+
+**Cuándo usarla**　Localiza el punto de lectura al empezar a reproducir dentro de una región de audio.
+
+**Qué se obtiene**　Consulta las fases inicial y final y las fracciones de frame para decidir el redondeo y cómo tratar el final del recurso.
+
+**Área de OSTF**　[Producción](../../../../../OVERVIEW.es.md#production)
+
+~~~python
+OstfpFrameFraction
+~~~
+
+**Miembros públicos**
+
+- `numerator: str`
+- `denominator: str`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_package.py#L265)
+
+## OstfpInspection
+
+[EN](../../../../en/sdk/reference/python/archive.md#ostfpinspection) · [JA](../../../../ja/sdk/reference/python/archive.md#ostfpinspection) · [ZH](../../../../zh/sdk/reference/python/archive.md#ostfpinspection)
+
+**Cuándo usarla**　Explora la partitura y los recursos de un proyecto.
+
+**Qué se obtiene**　Abre el proyecto con la operación de su versión para examinar partitura, miembros y referencias conservando los bytes originales.
+
+**Área de OSTF**　[OSTFP](../../../../../OVERVIEW.es.md#project)
+
+~~~python
+OstfpInspection
+~~~
+
+**Miembros públicos**
+
+- `stored_renderers: OstfpStoredRenderersInspection | None`
+- `playback: OstfpPlaybackInspection | None`
+- `production_routing: OstfpProductionRoutingInspection | None`
+- `portable_device_dependencies: tuple[OstfpPortableDeviceInspection, ...]`
+- `original: ByteSequence`
+- `score: CoreInspection`
+- `score_path: str`
+- `member_paths: tuple[str, ...]`
+- `opaque_document_paths: tuple[str, ...]`
+- `required_opaque_document_paths: tuple[str, ...]`
+- `unresolved_external_asset_ids: tuple[str, ...]`
+- `unbound_resources: tuple[UnboundOstfpResource, ...]`
+- `resource_uses: tuple[OstfpResourceUseInspection, ...]`
+- `dsp_graph_ids: tuple[str, ...]`
+- `scope: str`
+- `history: NativeHistoryValidation | None`
+- `inspect_prepared_session_route(self) -> dict[str, object] | None` — Verificar las condiciones de inicio y los caminos de juego almacenados en la sesión preparada. Devolver el ancho de snapshot verificado y finalizar la ruta de puntuación, si está presente.
+- `inspect_performance_plan_route(self, plan_id: str) -> dict[str, object]` — Siga un plan de juego limitado y vea cuáles son las zonas de la puntuación que se jugarán en qué orden. Inspecciona la ruta final del miembro de los resultados verificados.
+- `inspect_production_device_chain(self, channel_id: str) -> tuple[OstfpProductionDeviceSlot, ...]` — Obtener el espacio de la herramienta del canal y el estado almacenado en orden de configuración. Lea los slots salvos y el estado local opaco en orden de canal.
+- `inspect_audio_visit_override_diagnostics(self, max_checks: int, include_saved_selection: bool=False) -> tuple[OstfpAudioSelectionDiagnostic, ...]` — Visit muestra el problema de elección de voz que surge con otra especificación de take junto con el objeto.
+- `validate_visit_audio_model(self, plan_id: str, visit_id: str, max_checks: int, max_intervals: int) -> tuple[int, int]` — Verificar el modelo de voz dentro de Visit y obtener el número de zonas confirmadas y el final de Visit. Devolver el número de intervalos verificados y exclusivo Visit end Tick.
+- `inspect_visit_playback(self, plan_id: str, visit_id: str, visit_tick: int, max_checks: int) -> OstfpVisitPlaybackInspection` — Consulte las opciones de la localización de la carcasa en Visit y el estado de Production. Combinar una decisión de visita final con el estado de producción en un Tick relativo a la visita.
+- `inspect_playback_at(self, source_tick: int) -> OstfpPlaybackAtInspection` — Con el marcador indicado en la puntuación, verás los materiales y la preparación necesarios para la reproducción. Reporta los requisitos de reproducción limitados en una fuente original Tick.
+- `inspect_production_automation(self, source_tick: int) -> tuple[OstfpAutomationValue, ...]` — En el marcador indicado sobre la puntuación, se evalúa el valor de la línea automática almacenada. Evaluar las líneas de automatización autorizadas en una fuente original Tick.
+- `inspect_live_audio_comp(self, group_id: str, *, manual_comp_id: object=_ABSENT, launch_index: object=_ABSENT, unit_draw: object=_ABSENT) -> OstfpLiveAudioInspection` — Verificar el Comp seleccionado en condiciones de inicio en vivo y mantener las opciones almacenadas. Inspeccionar un lanzamiento gratuito sin actualizar el transporte o la selección salgada.
+- `inspect_audio_visit(self, plan_id: str, visit_id: str, max_checks: int) -> OstfpAudioVisitInspection` — En esta visita de reproducción repetida, veremos cuáles son las zonas sonoras de la compa que utilizamos. Inspectar las flechas de fuente finite-Visit sin mutar la selección salvada.
+- `read_member(self, path: str) -> ByteSequence` — Lea los archivos dentro del paquete en el paso especificado.
+- `resolve_resource(self, document_path: str, resource_kind: str, resource_id: str) -> ByteSequence` — Identificar y utilizar los activos que se refieren a los documentos.
+
+**Usado por** [inspect_draft_audio_render_provenance](migrate.md#inspect_draft_audio_render_provenance) · [inspect_draft_history_project](migrate.md#inspect_draft_history_project) · [inspect_draft_history_snapshot](migrate.md#inspect_draft_history_snapshot) · [inspect_edition_generation_context](generation.md#inspect_edition_generation_context) · [inspect_edition_ostfp](archive.md#inspect_edition_ostfp)
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_package.py#L530) · [Contrato de la operación](../../API_REFERENCE.md#open-a-score-or-project)
+
+## OstfpInterchangeOriginal
+
+[EN](../../../../en/sdk/reference/python/archive.md#ostfpinterchangeoriginal) · [JA](../../../../ja/sdk/reference/python/archive.md#ostfpinterchangeoriginal) · [ZH](../../../../zh/sdk/reference/python/archive.md#ostfpinterchangeoriginal)
+
+**Cuándo usarla**　Recupera el archivo externo original conservado al importar.
+
+**Qué se obtiene**　Obtén los bytes y la identidad de la fuente elegida en su formato original.
+
+**Área de OSTF**　[OSTFP](../../../../../OVERVIEW.es.md#project)
+
+~~~python
+OstfpInterchangeOriginal
+~~~
+
+**Miembros públicos**
+
+- `source_id: str`
+- `resource_id: str`
+- `media_type: str`
+- `output: ByteSequence`
+- `identity: ArtifactIdentity`
+
+**Usado por** [extract_ostfp_interchange_original](archive.md#extract_ostfp_interchange_original)
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_package.py#L3102)
+
+## OstfpLimits
+
+[EN](../../../../en/sdk/reference/python/archive.md#ostfplimits) · [JA](../../../../ja/sdk/reference/python/archive.md#ostfplimits) · [ZH](../../../../zh/sdk/reference/python/archive.md#ostfplimits)
+
+**Cuándo usarla**　Limita el consumo de memoria al abrir un proyecto grande.
+
+**Qué se obtiene**　Fija límites adecuados para el tamaño del archivo, número de miembros y volumen descomprimido.
+
+**Área de OSTF**　[OSTFP](../../../../../OVERVIEW.es.md#project)
+
+~~~python
+OstfpLimits
+~~~
+
+**Miembros públicos**
+
+- `max_archive_bytes: int`
+- `max_members: int`
+- `max_expanded_bytes: int`
+
+**Usado por** [add_candidate_production_host_extension](archive.md#add_candidate_production_host_extension) · [add_ostfp_score_subtitle](archive.md#add_ostfp_score_subtitle) · [adopt_draft_dsp_fallback_replacement](generation.md#adopt_draft_dsp_fallback_replacement) · [adopt_draft_generation_candidate](generation.md#adopt_draft_generation_candidate) · [adopt_draft_render_replacement_candidate](generation.md#adopt_draft_render_replacement_candidate)
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_zip.py#L12) · [Contrato de la operación](../../API_REFERENCE.md#manifest-and-member-inspection-scoped-validation-and-projection)
+
+## OstfpLiveAudioInspection
+
+[EN](../../../../en/sdk/reference/python/archive.md#ostfpliveaudioinspection) · [JA](../../../../ja/sdk/reference/python/archive.md#ostfpliveaudioinspection) · [ZH](../../../../zh/sdk/reference/python/archive.md#ostfpliveaudioinspection)
+
+**Cuándo usarla**　Elige una toma durante la ejecución según la selección manual o el orden de activación.
+
+**Qué se obtiene**　Indica las condiciones de selección en vivo y consulta el montaje, la región elegida y los motivos de cualquier alternativa.
+
+**Área de OSTF**　[Producción](../../../../../OVERVIEW.es.md#production)
+
+~~~python
+OstfpLiveAudioInspection
+~~~
+
+**Miembros públicos**
+
+- `group_id: str`
+- `comp_id: str | None`
+- `source: _LiveAudioSource`
+- `fallback_reason: _LiveAudioFallback | None`
+- `region_ids: tuple[str, ...]`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_package.py#L329)
+
+## OstfpManifestAssetStructureInspection
+
+[EN](../../../../en/sdk/reference/python/archive.md#ostfpmanifestassetstructureinspection) · [JA](../../../../ja/sdk/reference/python/archive.md#ostfpmanifestassetstructureinspection) · [ZH](../../../../zh/sdk/reference/python/archive.md#ostfpmanifestassetstructureinspection)
+
+**Cuándo usarla**　Detecta errores en listas de recursos y vínculos antes de cargarlos.
+
+**Qué se obtiene**　Localiza errores estructurales en las entradas de recursos y vínculos del Manifest.
+
+**Área de OSTF**　[OSTFP](../../../../../OVERVIEW.es.md#project)
+
+~~~python
+OstfpManifestAssetStructureInspection
+~~~
+
+**Miembros públicos**
+
+- `original: ByteSequence`
+- `manifest: ByteSequence`
+- `diagnostics: tuple[OstfpCoreResourceStructureDiagnostic, ...]`
+- `scope: str`
+
+**Usado por** [validate_ostfp_manifest_asset_structure](archive.md#validate_ostfp_manifest_asset_structure)
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_package.py#L3136)
+
+## OstfpManifestStructureInspection
+
+[EN](../../../../en/sdk/reference/python/archive.md#ostfpmanifeststructureinspection) · [JA](../../../../ja/sdk/reference/python/archive.md#ostfpmanifeststructureinspection) · [ZH](../../../../zh/sdk/reference/python/archive.md#ostfpmanifeststructureinspection)
+
+**Cuándo usarla**　Valida el documento Manifest por separado.
+
+**Qué se obtiene**　Localiza problemas estructurales del Manifest por separado de la validación del paquete.
+
+**Área de OSTF**　[OSTFP](../../../../../OVERVIEW.es.md#project)
+
+~~~python
+OstfpManifestStructureInspection
+~~~
+
+**Miembros públicos**
+
+- `original: ByteSequence`
+- `manifest: ByteSequence`
+- `diagnostics: tuple[OstfpCoreResourceStructureDiagnostic, ...]`
+- `scope: str`
+
+**Usado por** [validate_ostfp_manifest_structure](archive.md#validate_ostfp_manifest_structure)
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_package.py#L3154)
+
+## OstfpMidiEntryOrder
+
+[EN](../../../../en/sdk/reference/python/archive.md#ostfpmidientryorder) · [JA](../../../../ja/sdk/reference/python/archive.md#ostfpmidientryorder) · [ZH](../../../../zh/sdk/reference/python/archive.md#ostfpmidientryorder)
+
+**Cuándo usarla**　Determina el estado MIDI al saltar a un punto de la canción.
+
+**Qué se obtiene**　Consulta el orden de eventos, banco, programa, valores heredados e incertidumbres en el punto de entrada.
+
+**Área de OSTF**　[Core](../../../../../OVERVIEW.es.md#core) · [OSTFP](../../../../../OVERVIEW.es.md#project)
+
+~~~python
+OstfpMidiEntryOrder
+~~~
+
+**Miembros públicos**
+
+- `event: OstfpMidiEntryWarning`
+- `controller: int | None`
+- `order: int`
+- `order_status: Literal['unique-key', 'tied-key', 'unresolved-route']`
+- `value: int | None`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_package.py#L468)
+
+## OstfpMidiEntryProgram
+
+[EN](../../../../en/sdk/reference/python/archive.md#ostfpmidientryprogram) · [JA](../../../../ja/sdk/reference/python/archive.md#ostfpmidientryprogram) · [ZH](../../../../zh/sdk/reference/python/archive.md#ostfpmidientryprogram)
+
+**Cuándo usarla**　Determina el estado MIDI al saltar a un punto de la canción.
+
+**Qué se obtiene**　Consulta el orden de eventos, banco, programa, valores heredados e incertidumbres en el punto de entrada.
+
+**Área de OSTF**　[Core](../../../../../OVERVIEW.es.md#core) · [OSTFP](../../../../../OVERVIEW.es.md#project)
+
+~~~python
+OstfpMidiEntryProgram
+~~~
+
+**Miembros públicos**
+
+- `program: OstfpMidiEntryOrder`
+- `bank_msb: int | None`
+- `bank_lsb: int | None`
+- `status: Literal['explicit', 'missing-bank', 'ambiguous-order']`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_package.py#L488)
+
+## OstfpMidiEntryState
+
+[EN](../../../../en/sdk/reference/python/archive.md#ostfpmidientrystate) · [JA](../../../../ja/sdk/reference/python/archive.md#ostfpmidientrystate) · [ZH](../../../../zh/sdk/reference/python/archive.md#ostfpmidientrystate)
+
+**Cuándo usarla**　Determina el estado MIDI al saltar a un punto de la canción.
+
+**Qué se obtiene**　Consulta el orden de eventos, banco, programa, valores heredados e incertidumbres en el punto de entrada.
+
+**Área de OSTF**　[Core](../../../../../OVERVIEW.es.md#core) · [OSTFP](../../../../../OVERVIEW.es.md#project)
+
+~~~python
+OstfpMidiEntryState
+~~~
+
+**Miembros públicos**
+
+- `bus_id: str`
+- `channel: int`
+- `event_type: Literal['controlChange', 'programChange', 'pitchBend']`
+- `controller: int | None`
+- `source_entry_tick: int`
+- `value: int | None`
+- `status: Literal['explicit', 'tied-key']`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_package.py#L477)
+
+## OstfpMidiEntryWarning
+
+[EN](../../../../en/sdk/reference/python/archive.md#ostfpmidientrywarning) · [JA](../../../../ja/sdk/reference/python/archive.md#ostfpmidientrywarning) · [ZH](../../../../zh/sdk/reference/python/archive.md#ostfpmidientrywarning)
+
+**Cuándo usarla**　Determina el estado MIDI al saltar a un punto de la canción.
+
+**Qué se obtiene**　Consulta el orden de eventos, banco, programa, valores heredados e incertidumbres en el punto de entrada.
+
+**Área de OSTF**　[Core](../../../../../OVERVIEW.es.md#core) · [OSTFP](../../../../../OVERVIEW.es.md#project)
+
+~~~python
+OstfpMidiEntryWarning
+~~~
+
+**Miembros públicos**
+
+- `track_id: str`
+- `clip_id: str`
+- `event_id: str`
+- `event_type: Literal['controlChange', 'programChange', 'pitchBend']`
+- `channel: int | None`
+- `source_event_tick: int`
+- `source_entry_tick: int`
+- `bus_id: str | None`
+- `bus_status: Literal['resolved', 'undeclared', 'missing', 'ambiguous']`
+- `effective_channel: int | None`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_package.py#L454)
+
+## OstfpMigrationSource
+
+[EN](../../../../en/sdk/reference/python/archive.md#ostfpmigrationsource) · [JA](../../../../ja/sdk/reference/python/archive.md#ostfpmigrationsource) · [ZH](../../../../zh/sdk/reference/python/archive.md#ostfpmigrationsource)
+
+**Cuándo usarla**　Evalúa un proyecto antiguo antes de migrarlo.
+
+**Qué se obtiene**　Examina el original, las versiones de partitura y paquete, los documentos, los recursos y los impedimentos.
+
+**Área de OSTF**　[OSTFP](../../../../../OVERVIEW.es.md#project)
+
+~~~python
+OstfpMigrationSource
+~~~
+
+**Miembros públicos**
+
+- `original: ByteSequence`
+- `archive_identity: ArtifactIdentity`
+- `package_version: str`
+- `score_version: str`
+- `member_paths: tuple[str, ...]`
+- `profiles: tuple[MigrationProfileDeclaration, ...]`
+- `assets: tuple[MigrationAssetDeclaration, ...]`
+- `inventory_status: str`
+- `package_diagnostic: Diagnostic | None`
+- `inspection: OstfpInspection | None`
+- `blockers: tuple[MigrationBlocker, ...]`
+- `special_track_diagnostic: Diagnostic | None`
+
+**Usado por** [inspect_ostfp_migration_source](archive.md#inspect_ostfp_migration_source) · [plan_native_ostfp_migration](migrate.md#plan_native_ostfp_migration)
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_package.py#L4333)
+
+## OstfpNativePhase
+
+[EN](../../../../en/sdk/reference/python/archive.md#ostfpnativephase) · [JA](../../../../ja/sdk/reference/python/archive.md#ostfpnativephase) · [ZH](../../../../zh/sdk/reference/python/archive.md#ostfpnativephase)
+
+**Cuándo usarla**　Localiza el punto de lectura al empezar a reproducir dentro de una región de audio.
+
+**Qué se obtiene**　Consulta las fases inicial y final y las fracciones de frame para decidir el redondeo y cómo tratar el final del recurso.
+
+**Área de OSTF**　[Producción](../../../../../OVERVIEW.es.md#production)
+
+~~~python
+OstfpNativePhase
+~~~
+
+**Miembros públicos**
+
+- `source_start_frame: int`
+- `source_frame_count: int`
+- `status: Literal['integrated', 'missing-sample-rate', 'invalid-tempo-map', 'missing-tempo', 'precision-limit']`
+- `start: OstfpFrameFraction | None`
+- `end: OstfpFrameFraction | None`
+- `exhaustion: Literal['exhausted-at-entry', 'reaches-window-end', 'within-window'] | None`
+- `mode: Literal['native']`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_package.py#L271)
+
+## OstfpNativeStateInspection
+
+[EN](../../../../en/sdk/reference/python/archive.md#ostfpnativestateinspection) · [JA](../../../../ja/sdk/reference/python/archive.md#ostfpnativestateinspection) · [ZH](../../../../zh/sdk/reference/python/archive.md#ostfpnativestateinspection)
+
+**Cuándo usarla**　Busca el recurso necesario para restaurar el estado guardado de un complemento.
+
+**Qué se obtiene**　Relaciona el recurso de estado con el dispositivo y comprueba su disponibilidad antes de entregarlo al anfitrión.
+
+**Área de OSTF**　[Producción](../../../../../OVERVIEW.es.md#production)
+
+~~~python
+OstfpNativeStateInspection
+~~~
+
+**Miembros públicos**
+
+- `device_id: str`
+- `asset_id: str`
+- `required_by_saved_selection: bool`
+- `status: _StoredAssetStatus | Literal['missing-plugin']`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_package.py#L221)
+
+## OstfpPlaybackAtInspection
+
+[EN](../../../../en/sdk/reference/python/archive.md#ostfpplaybackatinspection) · [JA](../../../../ja/sdk/reference/python/archive.md#ostfpplaybackatinspection) · [ZH](../../../../zh/sdk/reference/python/archive.md#ostfpplaybackatinspection)
+
+**Cuándo usarla**　Muestra las regiones candidatas y el estado de silencio en un tick concreto.
+
+**Qué se obtiene**　Sigue la selección y las rutas para determinar qué regiones y canales pueden sonar.
+
+**Área de OSTF**　[Producción](../../../../../OVERVIEW.es.md#production)
+
+~~~python
+OstfpPlaybackAtInspection
+~~~
+
+**Miembros públicos**
+
+- `routing: OstfpPlaybackRoutingAt`
+- `source_tick: int`
+- `regions: tuple[OstfpPlaybackAtRegion, ...]`
+- `device_states: tuple[OstfpPlaybackDeviceState, ...]`
+- `portable_devices: tuple[OstfpPortableDeviceInspection, ...]`
+- `native_state_requirements: tuple[OstfpPlaybackNativeState, ...]`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_package.py#L405)
+
+## OstfpPlaybackAtRegion
+
+[EN](../../../../en/sdk/reference/python/archive.md#ostfpplaybackatregion) · [JA](../../../../ja/sdk/reference/python/archive.md#ostfpplaybackatregion) · [ZH](../../../../zh/sdk/reference/python/archive.md#ostfpplaybackatregion)
+
+**Cuándo usarla**　Muestra las regiones candidatas y el estado de silencio en un tick concreto.
+
+**Qué se obtiene**　Sigue la selección y las rutas para determinar qué regiones y canales pueden sonar.
+
+**Área de OSTF**　[Producción](../../../../../OVERVIEW.es.md#production)
+
+~~~python
+OstfpPlaybackAtRegion
+~~~
+
+**Miembros públicos**
+
+- `id: str`
+- `channel_id: str`
+- `asset_id: str`
+- `selection: _AudioRegionSelection`
+- `region_muted: bool`
+- `channel_muted: bool | None`
+- `status: _AudioRegionStatus`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_package.py#L351)
+
+## OstfpPlaybackDeviceState
+
+[EN](../../../../en/sdk/reference/python/archive.md#ostfpplaybackdevicestate) · [JA](../../../../ja/sdk/reference/python/archive.md#ostfpplaybackdevicestate) · [ZH](../../../../zh/sdk/reference/python/archive.md#ostfpplaybackdevicestate)
+
+**Cuándo usarla**　Muestra el orden y el estado guardados de los efectos de la mesa de mezclas.
+
+**Qué se obtiene**　Consulta los dispositivos activos o en bypass y el complemento y estado declarados para cada ranura.
+
+**Área de OSTF**　[Producción](../../../../../OVERVIEW.es.md#production)
+
+~~~python
+OstfpPlaybackDeviceState
+~~~
+
+**Miembros públicos**
+
+- `device_id: str`
+- `enabled: bool`
+- `bypass: bool`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_package.py#L362)
+
+## OstfpPlaybackInspection
+
+[EN](../../../../en/sdk/reference/python/archive.md#ostfpplaybackinspection) · [JA](../../../../ja/sdk/reference/python/archive.md#ostfpplaybackinspection) · [ZH](../../../../zh/sdk/reference/python/archive.md#ostfpplaybackinspection)
+
+**Cuándo usarla**　Enumera el recurso de audio seleccionado para cada región de la canción.
+
+**Qué se obtiene**　Usa las selecciones guardadas y los problemas detectados para identificar regiones reproducibles.
+
+**Área de OSTF**　[Producción](../../../../../OVERVIEW.es.md#production)
+
+~~~python
+OstfpPlaybackInspection
+~~~
+
+**Miembros públicos**
+
+- `regions: tuple[OstfpPlaybackRegionInspection, ...]`
+- `selection_issues: tuple[str, ...]`
+- `selection_diagnostics: tuple[OstfpAudioSelectionDiagnostic, ...]`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_package.py#L211)
+
+## OstfpPlaybackNativeState
+
+[EN](../../../../en/sdk/reference/python/archive.md#ostfpplaybacknativestate) · [JA](../../../../ja/sdk/reference/python/archive.md#ostfpplaybacknativestate) · [ZH](../../../../zh/sdk/reference/python/archive.md#ostfpplaybacknativestate)
+
+**Cuándo usarla**　Busca el recurso necesario para restaurar el estado guardado de un complemento.
+
+**Qué se obtiene**　Relaciona el recurso de estado con el dispositivo y comprueba su disponibilidad antes de entregarlo al anfitrión.
+
+**Área de OSTF**　[Producción](../../../../../OVERVIEW.es.md#production)
+
+~~~python
+OstfpPlaybackNativeState
+~~~
+
+**Miembros públicos**
+
+- `device_id: str`
+- `asset_id: str`
+- `status: _StoredAssetStatus | Literal['missing-plugin']`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_package.py#L369)
+
+## OstfpPlaybackRegionInspection
+
+[EN](../../../../en/sdk/reference/python/archive.md#ostfpplaybackregioninspection) · [JA](../../../../ja/sdk/reference/python/archive.md#ostfpplaybackregioninspection) · [ZH](../../../../zh/sdk/reference/python/archive.md#ostfpplaybackregioninspection)
+
+**Cuándo usarla**　Enumera el recurso de audio seleccionado para cada región de la canción.
+
+**Qué se obtiene**　Usa las selecciones guardadas y los problemas detectados para identificar regiones reproducibles.
+
+**Área de OSTF**　[Producción](../../../../../OVERVIEW.es.md#production)
+
+~~~python
+OstfpPlaybackRegionInspection
+~~~
+
+**Miembros públicos**
+
+- `id: str`
+- `channel_id: str`
+- `source_asset_id: str`
+- `selection: _AudioRegionSelection`
+- `status: _AudioRegionStatus`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_package.py#L170)
+
+## OstfpPlaybackRouteAt
+
+[EN](../../../../en/sdk/reference/python/archive.md#ostfpplaybackrouteat) · [JA](../../../../ja/sdk/reference/python/archive.md#ostfpplaybackrouteat) · [ZH](../../../../zh/sdk/reference/python/archive.md#ostfpplaybackrouteat)
+
+**Cuándo usarla**　Sigue la ruta de audio de un canal hasta la salida principal.
+
+**Qué se obtiene**　Sigue las conexiones de entrada y salida para localizar rutas ausentes y otros problemas detectados.
+
+**Área de OSTF**　[Producción](../../../../../OVERVIEW.es.md#production)
+
+~~~python
+OstfpPlaybackRouteAt
+~~~
+
+**Miembros públicos**
+
+- `kind: Literal['output', 'send', 'sidechain']`
+- `source_channel_id: str`
+- `target_channel_id: str`
+- `enabled: bool`
+- `id: str | None`
+- `gate: _PlaybackRouteGate`
+- `tap_point: Literal['preFader', 'postFader'] | None`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_package.py#L379)
+
+## OstfpPlaybackRoutingAt
+
+[EN](../../../../en/sdk/reference/python/archive.md#ostfpplaybackroutingat) · [JA](../../../../ja/sdk/reference/python/archive.md#ostfpplaybackroutingat) · [ZH](../../../../zh/sdk/reference/python/archive.md#ostfpplaybackroutingat)
+
+**Cuándo usarla**　Sigue la ruta de audio de un canal hasta la salida principal.
+
+**Qué se obtiene**　Sigue las conexiones de entrada y salida para localizar rutas ausentes y otros problemas detectados.
+
+**Área de OSTF**　[Producción](../../../../../OVERVIEW.es.md#production)
+
+~~~python
+OstfpPlaybackRoutingAt
+~~~
+
+**Miembros públicos**
+
+- `edges: tuple[OstfpPlaybackRouteAt, ...]`
+- `master_path_channel_ids: tuple[str, ...] | None`
+- `solo: OstfpSoloInspection | None`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_package.py#L398)
+
+## OstfpPortableDeviceInspection
+
+[EN](../../../../en/sdk/reference/python/archive.md#ostfpportabledeviceinspection) · [JA](../../../../ja/sdk/reference/python/archive.md#ostfpportabledeviceinspection) · [ZH](../../../../zh/sdk/reference/python/archive.md#ostfpportabledeviceinspection)
+
+**Cuándo usarla**　Examina el grafo y las conexiones necesarios para ejecutar un dispositivo con Portable DSP.
+
+**Qué se obtiene**　Identifica nodos de salida, recursos referenciados y cadenas laterales necesarias para preparar la ejecución.
+
+**Área de OSTF**　[Producción](../../../../../OVERVIEW.es.md#production) · [Expresión y DSP](../../../../../OVERVIEW.es.md#sound)
+
+~~~python
+OstfpPortableDeviceInspection
+~~~
+
+**Miembros públicos**
+
+- `routing: OstfpPortableRoutingInspection | None`
+- `device_id: str`
+- `enabled: bool`
+- `bypass: bool`
+- `graph_id: str | None`
+- `status: Literal['disabled', 'missing-graph', 'role-mismatch', 'missing-production-pin', 'invalid-connections', 'instantaneous-cycle', 'mapped']`
+- `output_node_ids: tuple[str, ...]`
+- `resource_uses: tuple[OstfpResourceUseInspection, ...]`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_package.py#L129)
+
+## OstfpPortableRoutingInspection
+
+[EN](../../../../en/sdk/reference/python/archive.md#ostfpportableroutinginspection) · [JA](../../../../ja/sdk/reference/python/archive.md#ostfpportableroutinginspection) · [ZH](../../../../zh/sdk/reference/python/archive.md#ostfpportableroutinginspection)
+
+**Cuándo usarla**　Examina el grafo y las conexiones necesarios para ejecutar un dispositivo con Portable DSP.
+
+**Qué se obtiene**　Identifica nodos de salida, recursos referenciados y cadenas laterales necesarias para preparar la ejecución.
+
+**Área de OSTF**　[Producción](../../../../../OVERVIEW.es.md#production) · [Expresión y DSP](../../../../../OVERVIEW.es.md#sound)
+
+~~~python
+OstfpPortableRoutingInspection
+~~~
+
+**Miembros públicos**
+
+- `channel_id: str | None`
+- `slot_status: Literal['missing-slot', 'ambiguous-slot', 'slot-width-mismatch', 'mapped']`
+- `sidechains: tuple[OstfpSidechainInspection, ...]`
+- `missing_required_sidechain_port_ids: tuple[str, ...]`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_package.py#L121)
+
+## OstfpPrefixInspection
+
+[EN](../../../../en/sdk/reference/python/archive.md#ostfpprefixinspection) · [JA](../../../../ja/sdk/reference/python/archive.md#ostfpprefixinspection) · [ZH](../../../../zh/sdk/reference/python/archive.md#ostfpprefixinspection)
+
+**Cuándo usarla**　Reconoce las primeras entradas de OSTFP al detectar el tipo de archivo.
+
+**Qué se obtiene**　Consulta el resultado para mimetype y Manifest. La verificación de todos los miembros se realiza después.
+
+**Área de OSTF**　[OSTFP](../../../../../OVERVIEW.es.md#project)
+
+~~~python
+OstfpPrefixInspection
+~~~
+
+**Miembros públicos**
+
+- `original: ByteSequence`
+- `scope: str`
+
+**Usado por** [inspect_ostfp_prefix](archive.md#inspect_ostfp_prefix)
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_ostfp.py#L13)
+
+## OstfpProductionDeviceSlot
+
+[EN](../../../../en/sdk/reference/python/archive.md#ostfpproductiondeviceslot) · [JA](../../../../ja/sdk/reference/python/archive.md#ostfpproductiondeviceslot) · [ZH](../../../../zh/sdk/reference/python/archive.md#ostfpproductiondeviceslot)
+
+**Cuándo usarla**　Muestra el orden y el estado guardados de los efectos de la mesa de mezclas.
+
+**Qué se obtiene**　Consulta los dispositivos activos o en bypass y el complemento y estado declarados para cada ranura.
+
+**Área de OSTF**　[Producción](../../../../../OVERVIEW.es.md#production)
+
+~~~python
+OstfpProductionDeviceSlot
+~~~
+
+**Miembros públicos**
+
+- `device_id: str`
+- `role: str`
+- `enabled: bool`
+- `bypass: bool`
+- `on_unavailable: Literal['reportAndPreserve', 'preserveAndBypass', 'preserveAndSilence'] | None`
+- `plugin: Mapping[str, object] | None`
+- `state: OstfpNativeStateInspection | None`
+- `state_bytes: ByteSequence | None`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_package.py#L518)
+
+## OstfpProductionHostExtension
+
+[EN](../../../../en/sdk/reference/python/archive.md#ostfpproductionhostextension) · [JA](../../../../ja/sdk/reference/python/archive.md#ostfpproductionhostextension) · [ZH](../../../../zh/sdk/reference/python/archive.md#ostfpproductionhostextension)
+
+**Cuándo usarla**　Entrega los datos de una extensión del anfitrión a un adaptador compatible.
+
+**Qué se obtiene**　Identifica los datos de la extensión y su documento. El adaptador interpreta el formato interno.
+
+**Área de OSTF**　[OSTFP](../../../../../OVERVIEW.es.md#project) · [Producción](../../../../../OVERVIEW.es.md#production)
+
+~~~python
+OstfpProductionHostExtension
+~~~
+
+**Miembros públicos**
+
+- `document_path: str`
+- `production: ByteSequence`
+- `original: ByteSequence`
+- `data: object`
+- `inspection_scope: str`
+
+**Usado por** [inspect_ostfp_production_host_extension](archive.md#inspect_ostfp_production_host_extension)
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_package.py#L5811)
+
+## OstfpProductionRoute
+
+[EN](../../../../en/sdk/reference/python/archive.md#ostfpproductionroute) · [JA](../../../../ja/sdk/reference/python/archive.md#ostfpproductionroute) · [ZH](../../../../zh/sdk/reference/python/archive.md#ostfpproductionroute)
+
+**Cuándo usarla**　Sigue la ruta de audio de un canal hasta la salida principal.
+
+**Qué se obtiene**　Sigue las conexiones de entrada y salida para localizar rutas ausentes y otros problemas detectados.
+
+**Área de OSTF**　[Producción](../../../../../OVERVIEW.es.md#production)
+
+~~~python
+OstfpProductionRoute
+~~~
+
+**Miembros públicos**
+
+- `kind: Literal['output', 'send', 'sidechain']`
+- `source_channel_id: str`
+- `target_channel_id: str`
+- `enabled: bool`
+- `id: str | None`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_package.py#L141)
+
+## OstfpProductionRoutingInspection
+
+[EN](../../../../en/sdk/reference/python/archive.md#ostfpproductionroutinginspection) · [JA](../../../../ja/sdk/reference/python/archive.md#ostfpproductionroutinginspection) · [ZH](../../../../zh/sdk/reference/python/archive.md#ostfpproductionroutinginspection)
+
+**Cuándo usarla**　Sigue la ruta de audio de un canal hasta la salida principal.
+
+**Qué se obtiene**　Sigue las conexiones de entrada y salida para localizar rutas ausentes y otros problemas detectados.
+
+**Área de OSTF**　[Producción](../../../../../OVERVIEW.es.md#production)
+
+~~~python
+OstfpProductionRoutingInspection
+~~~
+
+**Miembros públicos**
+
+- `edges: tuple[OstfpProductionRoute, ...]`
+- `issues: tuple[OstfpProductionRoutingIssue, ...]`
+- `cycle_status: Literal['detected', 'indeterminate', 'not-detected']`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_package.py#L156)
+
+## OstfpProductionRoutingIssue
+
+[EN](../../../../en/sdk/reference/python/archive.md#ostfpproductionroutingissue) · [JA](../../../../ja/sdk/reference/python/archive.md#ostfpproductionroutingissue) · [ZH](../../../../zh/sdk/reference/python/archive.md#ostfpproductionroutingissue)
+
+**Cuándo usarla**　Sigue la ruta de audio de un canal hasta la salida principal.
+
+**Qué se obtiene**　Sigue las conexiones de entrada y salida para localizar rutas ausentes y otros problemas detectados.
+
+**Área de OSTF**　[Producción](../../../../../OVERVIEW.es.md#production)
+
+~~~python
+OstfpProductionRoutingIssue
+~~~
+
+**Miembros públicos**
+
+- `path: str`
+- `code: str`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_package.py#L150)
+
+## OstfpRenderAlternativeInspection
+
+[EN](../../../../en/sdk/reference/python/archive.md#ostfprenderalternativeinspection) · [JA](../../../../ja/sdk/reference/python/archive.md#ostfprenderalternativeinspection) · [ZH](../../../../zh/sdk/reference/python/archive.md#ostfprenderalternativeinspection)
+
+**Cuándo usarla**　Busca audio de respaldo cuando un complemento no esté disponible.
+
+**Qué se obtiene**　Identifica el dispositivo o región asociados al recurso y consulta su disponibilidad.
+
+**Área de OSTF**　[Producción](../../../../../OVERVIEW.es.md#production)
+
+~~~python
+OstfpRenderAlternativeInspection
+~~~
+
+**Miembros públicos**
+
+- `id: str`
+- `device_id: str`
+- `graph_id: str`
+- `asset_id: str`
+- `asset_status: _StoredAssetStatus`
+- `region_ids: tuple[str, ...]`
+- `saved_region_ids: tuple[str, ...]`
+- `issues: tuple[str, ...]`
+- `relationship: Literal['unassessed', 'approximation'] | None`
+- `basis: Literal['author-declaration', 'authored-fixture'] | None`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_package.py#L229)
+
+## OstfpResourceMetadataIssue
+
+[EN](../../../../en/sdk/reference/python/archive.md#ostfpresourcemetadataissue) · [JA](../../../../ja/sdk/reference/python/archive.md#ostfpresourcemetadataissue) · [ZH](../../../../zh/sdk/reference/python/archive.md#ostfpresourcemetadataissue)
+
+**Cuándo usarla**　Averigua por qué no se puede usar un recurso referenciado por un grafo o documento auxiliar.
+
+**Qué se obtiene**　Sigue el origen, el destino, el estado de resolución y los problemas de metadatos.
+
+**Área de OSTF**　[OSTFP](../../../../../OVERVIEW.es.md#project) · [Producción](../../../../../OVERVIEW.es.md#production)
+
+~~~python
+OstfpResourceMetadataIssue = Literal['coefficient-byte-length', 'sample-rate', 'audio-channels', 'source-frame-range', 'sample-loop-range']
+~~~
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_package.py#L90)
+
+## OstfpResourceStructureInspection
+
+[EN](../../../../en/sdk/reference/python/archive.md#ostfpresourcestructureinspection) · [JA](../../../../ja/sdk/reference/python/archive.md#ostfpresourcestructureinspection) · [ZH](../../../../zh/sdk/reference/python/archive.md#ostfpresourcestructureinspection)
+
+**Cuándo usarla**　Examina las entradas de recursos de partituras y documentos DSP en conjunto.
+
+**Qué se obtiene**　Obtén los problemas estructurales agrupados por documento compatible.
+
+**Área de OSTF**　[OSTFP](../../../../../OVERVIEW.es.md#project)
+
+~~~python
+OstfpResourceStructureInspection
+~~~
+
+**Miembros públicos**
+
+- `project: OstfpInspection`
+- `diagnostics: tuple[OstfpCoreResourceStructureDiagnostic, ...]`
+- `scope: str`
+
+**Usado por** [validate_ostfp_resource_structure](archive.md#validate_ostfp_resource_structure)
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_package.py#L3204)
+
+## OstfpResourceUseInspection
+
+[EN](../../../../en/sdk/reference/python/archive.md#ostfpresourceuseinspection) · [JA](../../../../ja/sdk/reference/python/archive.md#ostfpresourceuseinspection) · [ZH](../../../../zh/sdk/reference/python/archive.md#ostfpresourceuseinspection)
+
+**Cuándo usarla**　Averigua por qué no se puede usar un recurso referenciado por un grafo o documento auxiliar.
+
+**Qué se obtiene**　Sigue el origen, el destino, el estado de resolución y los problemas de metadatos.
+
+**Área de OSTF**　[OSTFP](../../../../../OVERVIEW.es.md#project) · [Producción](../../../../../OVERVIEW.es.md#production)
+
+~~~python
+OstfpResourceUseInspection
+~~~
+
+**Miembros públicos**
+
+- `dsp_graph_id: str | None`
+- `metadata_issues: tuple[OstfpResourceMetadataIssue, ...]`
+- `document_path: str`
+- `source_pointer: str`
+- `target_document_path: str | None`
+- `resource_kind: str`
+- `resource_id: str`
+- `status: Literal['bound', 'unbound', 'undeclared', 'wrong-kind', 'missing-production', 'missing-production-pin']`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_package.py#L94)
+
+## OstfpScoreSubtitleEditPreview
+
+[EN](../../../../en/sdk/reference/python/archive.md#ostfpscoresubtitleeditpreview) · [JA](../../../../ja/sdk/reference/python/archive.md#ostfpscoresubtitleeditpreview) · [ZH](../../../../zh/sdk/reference/python/archive.md#ostfpscoresubtitleeditpreview)
+
+**Cuándo usarla**　Revisa la sustitución de un subtítulo existente.
+
+**Qué se obtiene**　Compara el original con la vista previa del nuevo subtítulo.
+
+**Área de OSTF**　[Core](../../../../../OVERVIEW.es.md#core) · [OSTFP](../../../../../OVERVIEW.es.md#project)
+
+Previsión para un Subtitle de puntuación.
+
+~~~python
+OstfpScoreSubtitleEditPreview
+~~~
+
+**Usado por** [preview_ostfp_score_subtitle_edit](archive.md#preview_ostfp_score_subtitle_edit)
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_package.py#L4499)
+
+## OstfpScoreSubtitlePresenceEditPreview
+
+[EN](../../../../en/sdk/reference/python/archive.md#ostfpscoresubtitlepresenceeditpreview) · [JA](../../../../ja/sdk/reference/python/archive.md#ostfpscoresubtitlepresenceeditpreview) · [ZH](../../../../zh/sdk/reference/python/archive.md#ostfpscoresubtitlepresenceeditpreview)
+
+**Cuándo usarla**　Revisa cómo quedaría la partitura al añadir o quitar el subtítulo.
+
+**Qué se obtiene**　Compara el campo antes y después del cambio propuesto.
+
+**Área de OSTF**　[Core](../../../../../OVERVIEW.es.md#core) · [OSTFP](../../../../../OVERVIEW.es.md#project)
+
+Previsión para añadir o eliminar el subtitulo de los resultados.
+
+~~~python
+OstfpScoreSubtitlePresenceEditPreview
+~~~
+
+**Usado por** [preview_ostfp_score_subtitle_addition](archive.md#preview_ostfp_score_subtitle_addition) · [preview_ostfp_score_subtitle_removal](archive.md#preview_ostfp_score_subtitle_removal)
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_package.py#L4504)
+
+## OstfpScoreTitleEditPreview
+
+[EN](../../../../en/sdk/reference/python/archive.md#ostfpscoretitleeditpreview) · [JA](../../../../ja/sdk/reference/python/archive.md#ostfpscoretitleeditpreview) · [ZH](../../../../zh/sdk/reference/python/archive.md#ostfpscoretitleeditpreview)
+
+**Cuándo usarla**　Revisa un cambio de título antes de confirmarlo.
+
+**Qué se obtiene**　Compara los identificadores antes y después del cambio. En un paquete, comprueba también el efecto sobre los documentos relacionados.
+
+**Área de OSTF**　[Core](../../../../../OVERVIEW.es.md#core) · [OSTFP](../../../../../OVERVIEW.es.md#project)
+
+Previsión para una sustitución de título de puntuación.
+
+~~~python
+OstfpScoreTitleEditPreview
+~~~
+
+**Usado por** [preview_ostfp_score_title_edit](archive.md#preview_ostfp_score_title_edit)
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_package.py#L4494)
+
+## OstfpScoreTitleImpact
+
+[EN](../../../../en/sdk/reference/python/archive.md#ostfpscoretitleimpact) · [JA](../../../../ja/sdk/reference/python/archive.md#ostfpscoretitleimpact) · [ZH](../../../../zh/sdk/reference/python/archive.md#ostfpscoretitleimpact)
+
+**Cuándo usarla**　Revisa un cambio de título antes de confirmarlo.
+
+**Qué se obtiene**　Compara los identificadores antes y después del cambio. En un paquete, comprueba también el efecto sobre los documentos relacionados.
+
+**Área de OSTF**　[Core](../../../../../OVERVIEW.es.md#core) · [OSTFP](../../../../../OVERVIEW.es.md#project)
+
+~~~python
+OstfpScoreTitleImpact
+~~~
+
+**Miembros públicos**
+
+- `document_path: str`
+- `pointer: str`
+- `target_path: str`
+- `kind: Literal['score-digest', 'companion-digest', 'production-digest']`
+- `current_sha256: str`
+- `resulting_sha256: str | None`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_package.py#L4470)
+
+## OstfpSidechainInspection
+
+[EN](../../../../en/sdk/reference/python/archive.md#ostfpsidechaininspection) · [JA](../../../../ja/sdk/reference/python/archive.md#ostfpsidechaininspection) · [ZH](../../../../zh/sdk/reference/python/archive.md#ostfpsidechaininspection)
+
+**Cuándo usarla**　Comprueba qué rutas de señal siguen activas con solo o cadena lateral.
+
+**Qué se obtiene**　Examina los canales fuente seleccionados, las conexiones de cadena lateral y su estado de activación.
+
+**Área de OSTF**　[Producción](../../../../../OVERVIEW.es.md#production)
+
+~~~python
+OstfpSidechainInspection
+~~~
+
+**Miembros públicos**
+
+- `id: str`
+- `source_channel_id: str`
+- `target_port_id: str`
+- `enabled: bool`
+- `status: _SidechainStatus`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_package.py#L112)
+
+## OstfpSoloInspection
+
+[EN](../../../../en/sdk/reference/python/archive.md#ostfpsoloinspection) · [JA](../../../../ja/sdk/reference/python/archive.md#ostfpsoloinspection) · [ZH](../../../../zh/sdk/reference/python/archive.md#ostfpsoloinspection)
+
+**Cuándo usarla**　Comprueba qué rutas de señal siguen activas con solo o cadena lateral.
+
+**Qué se obtiene**　Examina los canales fuente seleccionados, las conexiones de cadena lateral y su estado de activación.
+
+**Área de OSTF**　[Producción](../../../../../OVERVIEW.es.md#production)
+
+~~~python
+OstfpSoloInspection
+~~~
+
+**Miembros públicos**
+
+- `active: bool`
+- `selected_source_channel_ids: tuple[str, ...]`
+- `source_channel_ids_with_master_path: tuple[str, ...]`
+- `eligible_sidechain_ids: tuple[str, ...]`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_package.py#L390)
+
+## OstfpStoredRenderersInspection
+
+[EN](../../../../en/sdk/reference/python/archive.md#ostfpstoredrenderersinspection) · [JA](../../../../ja/sdk/reference/python/archive.md#ostfpstoredrenderersinspection) · [ZH](../../../../zh/sdk/reference/python/archive.md#ostfpstoredrenderersinspection)
+
+**Cuándo usarla**　Busca audio de respaldo cuando un complemento no esté disponible.
+
+**Qué se obtiene**　Identifica el dispositivo o región asociados al recurso y consulta su disponibilidad.
+
+**Área de OSTF**　[Producción](../../../../../OVERVIEW.es.md#production)
+
+~~~python
+OstfpStoredRenderersInspection
+~~~
+
+**Miembros públicos**
+
+- `native_states: tuple[OstfpNativeStateInspection, ...]`
+- `alternatives: tuple[OstfpRenderAlternativeInspection, ...]`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_package.py#L243)
+
+## OstfpValidationReport
+
+[EN](../../../../en/sdk/reference/python/archive.md#ostfpvalidationreport) · [JA](../../../../ja/sdk/reference/python/archive.md#ostfpvalidationreport) · [ZH](../../../../zh/sdk/reference/python/archive.md#ostfpvalidationreport)
+
+**Cuándo usarla**　Explica en qué paso falló la apertura de un proyecto.
+
+**Qué se obtiene**　Consulta los diagnósticos para saber hasta dónde llegó la inspección del ZIP, Manifest y referencias.
+
+**Área de OSTF**　[OSTFP](../../../../../OVERVIEW.es.md#project)
+
+~~~python
+OstfpValidationReport
+~~~
+
+**Miembros públicos**
+
+- `stage: Literal['zip', 'manifest', 'members', 'resources', 'reproducibility-graph', 'take-groups', 'special-tracks', 'core-vocal-references', 'interchange', 'generation-context']`
+- `original: ByteSequence`
+- `manifest: ByteSequence | None`
+- `project: OstfpInspection | None`
+- `diagnostics: tuple[OstfpCoreResourceStructureDiagnostic, ...]`
+- `error: Diagnostic | None`
+- `unbound_evidence: tuple[UnboundOstfpResource, ...]`
+- `unbound_evidence_truncated: bool`
+
+**Usado por** [validate_ostfp](archive.md#validate_ostfp)
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_package.py#L3233)
+
+## OstfpVelocityEditReview
+
+[EN](../../../../en/sdk/reference/python/archive.md#ostfpvelocityeditreview) · [JA](../../../../ja/sdk/reference/python/archive.md#ostfpvelocityeditreview) · [ZH](../../../../zh/sdk/reference/python/archive.md#ostfpvelocityeditreview)
+
+**Cuándo usarla**　Identifica los documentos dependientes antes de editar la velocidad MIDI en un paquete.
+
+**Qué se obtiene**　Obtén la identidad del paquete y los documentos que requieren revisión, junto con el motivo.
+
+**Área de OSTF**　[OSTFP](../../../../../OVERVIEW.es.md#project) · [Core](../../../../../OVERVIEW.es.md#core)
+
+~~~python
+OstfpVelocityEditReview
+~~~
+
+**Miembros públicos**
+
+- `document_path: str`
+- `role: str`
+- `reasons: tuple[str, ...]`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_package.py#L5778)
+
+## OstfpVelocityEditReviewError
+
+[EN](../../../../en/sdk/reference/python/archive.md#ostfpvelocityeditreviewerror) · [JA](../../../../ja/sdk/reference/python/archive.md#ostfpvelocityeditreviewerror) · [ZH](../../../../zh/sdk/reference/python/archive.md#ostfpvelocityeditreviewerror)
+
+**Cuándo usarla**　Identifica los documentos dependientes antes de editar la velocidad MIDI en un paquete.
+
+**Qué se obtiene**　Obtén la identidad del paquete y los documentos que requieren revisión, junto con el motivo.
+
+**Área de OSTF**　[OSTFP](../../../../../OVERVIEW.es.md#project) · [Core](../../../../../OVERVIEW.es.md#core)
+
+~~~python
+OstfpVelocityEditReviewError
+~~~
+
+**Miembros públicos**
+
+- `__init__(self, reviews: tuple[OstfpVelocityEditReview, ...])`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_package.py#L5784) · [Contrato de la operación](../../API_REFERENCE.md#optional-ostf-tools-discovery-draft)
+
+## OstfpVelocityEditScope
+
+[EN](../../../../en/sdk/reference/python/archive.md#ostfpvelocityeditscope) · [JA](../../../../ja/sdk/reference/python/archive.md#ostfpvelocityeditscope) · [ZH](../../../../zh/sdk/reference/python/archive.md#ostfpvelocityeditscope)
+
+**Cuándo usarla**　Identifica los documentos dependientes antes de editar la velocidad MIDI en un paquete.
+
+**Qué se obtiene**　Obtén la identidad del paquete y los documentos que requieren revisión, junto con el motivo.
+
+**Área de OSTF**　[OSTFP](../../../../../OVERVIEW.es.md#project) · [Core](../../../../../OVERVIEW.es.md#core)
+
+~~~python
+OstfpVelocityEditScope
+~~~
+
+**Miembros públicos**
+
+- `archive_identity: ArtifactIdentity`
+- `package_review_required: bool`
+- `reviews: tuple[OstfpVelocityEditReview, ...]`
+
+**Usado por** [inspect_ostfp_velocity_edit_scope](archive.md#inspect_ostfp_velocity_edit_scope)
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_package.py#L5791)
+
+## OstfpVisitPlaybackInspection
+
+[EN](../../../../en/sdk/reference/python/archive.md#ostfpvisitplaybackinspection) · [JA](../../../../ja/sdk/reference/python/archive.md#ostfpvisitplaybackinspection) · [ZH](../../../../zh/sdk/reference/python/archive.md#ostfpvisitplaybackinspection)
+
+**Cuándo usarla**　Determina si cada pista suena al repetirse un compás.
+
+**Qué se obtiene**　Examina la realización de la Visit, el estado de solo y la ruta a la salida principal en esa pasada.
+
+**Área de OSTF**　[Core](../../../../../OVERVIEW.es.md#core) · [OSTFP](../../../../../OVERVIEW.es.md#project)
+
+~~~python
+OstfpVisitPlaybackInspection
+~~~
+
+**Miembros públicos**
+
+- `fixed_events: OstfpFixedVisitEvents`
+- `score_tracks: tuple[OstfpVisitScoreTrackInspection, ...]`
+- `visit_tick: int`
+- `segment_index: int`
+- `visit: OstfpAudioVisitInspection`
+- `playback: OstfpPlaybackAtInspection`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_package.py#L508)
+
+## OstfpVisitScoreTrackInspection
+
+[EN](../../../../en/sdk/reference/python/archive.md#ostfpvisitscoretrackinspection) · [JA](../../../../ja/sdk/reference/python/archive.md#ostfpvisitscoretrackinspection) · [ZH](../../../../zh/sdk/reference/python/archive.md#ostfpvisitscoretrackinspection)
+
+**Cuándo usarla**　Determina si cada pista suena al repetirse un compás.
+
+**Qué se obtiene**　Examina la realización de la Visit, el estado de solo y la ruta a la salida principal en esa pasada.
+
+**Área de OSTF**　[Core](../../../../../OVERVIEW.es.md#core) · [OSTFP](../../../../../OVERVIEW.es.md#project)
+
+~~~python
+OstfpVisitScoreTrackInspection
+~~~
+
+**Miembros públicos**
+
+- `track_id: str`
+- `channel_id: str | None`
+- `enabled: bool`
+- `realization: _VisitRealization`
+- `realization_source: Literal['part', 'plan-default']`
+- `status: _VisitTrackStatus`
+- `solo_selected: bool | None`
+- `master_path: bool | None`
+- `playing_role: str | None`
+- `playing_role_source: Literal['visit-part', 'direction', 'track'] | None`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_package.py#L419)
+
+## package_score
+
+[EN](../../../../en/sdk/reference/python/archive.md#package_score) · [JA](../../../../ja/sdk/reference/python/archive.md#package_score) · [ZH](../../../../zh/sdk/reference/python/archive.md#package_score)
+
+**Cuándo usarla**　Entrega una partitura suelta en formato de proyecto.
+
+**Qué se obtiene**　Obtén un OSTFP releído que conserva la partitura original e incorpora un Manifest.
+
+**Área de OSTF**　[Core](../../../../../OVERVIEW.es.md#core) · [OSTFP](../../../../../OVERVIEW.es.md#project)
+
+Crea y reabre un OSTFP solo sin reserializar su puntuación.
+
+~~~python
+package_score(source: bytes | bytearray, limits: OstfpLimits, project_id: str, title: str) -> OstfpInspection
+~~~
+
+**Llamada** `package_score(source, limits, project_id, title)`
+
+**Devuelve** `OstfpInspection`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_package.py#L3051) · [Contrato de la operación](../../API_REFERENCE.md#open-a-score-or-project) · [Ejemplo de uso](../../../../../../examples/sdk/workshop/arrange.py#L78)
+
+## preview_ostfp_score_subtitle_addition
+
+[EN](../../../../en/sdk/reference/python/archive.md#preview_ostfp_score_subtitle_addition) · [JA](../../../../ja/sdk/reference/python/archive.md#preview_ostfp_score_subtitle_addition) · [ZH](../../../../zh/sdk/reference/python/archive.md#preview_ostfp_score_subtitle_addition)
+
+**Cuándo usarla**　Revisa la adición de un subtítulo a una canción que no lo tiene.
+
+**Qué se obtiene**　Obtén una vista previa que puedes contrastar con la identidad del original.
+
+**Área de OSTF**　[Core](../../../../../OVERVIEW.es.md#core) · [OSTFP](../../../../../OVERVIEW.es.md#project)
+
+Preview el impacto del paquete de la inserción de un subtitulo de puntuación ausente.
+
+~~~python
+preview_ostfp_score_subtitle_addition(source: bytes | bytearray, subtitle: str, limits: OstfpLimits) -> OstfpScoreSubtitlePresenceEditPreview
+~~~
+
+**Llamada** `preview_ostfp_score_subtitle_addition(source, subtitle, limits)`
+
+**Devuelve** `OstfpScoreSubtitlePresenceEditPreview`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_package.py#L5538) · [Contrato de la operación](../../API_REFERENCE.md#core-and-ostfp-inspection)
+
+## preview_ostfp_score_subtitle_edit
+
+[EN](../../../../en/sdk/reference/python/archive.md#preview_ostfp_score_subtitle_edit) · [JA](../../../../ja/sdk/reference/python/archive.md#preview_ostfp_score_subtitle_edit) · [ZH](../../../../zh/sdk/reference/python/archive.md#preview_ostfp_score_subtitle_edit)
+
+**Cuándo usarla**　Revisa la sustitución de un subtítulo existente.
+
+**Qué se obtiene**　Compara el original con la vista previa del nuevo subtítulo.
+
+**Área de OSTF**　[Core](../../../../../OVERVIEW.es.md#core) · [OSTFP](../../../../../OVERVIEW.es.md#project)
+
+El inventario digestiona los vínculos afectados por la sustitución de un subtitulo de puntuación existente.
+
+~~~python
+preview_ostfp_score_subtitle_edit(source: bytes | bytearray, subtitle: str, limits: OstfpLimits) -> OstfpScoreSubtitleEditPreview
+~~~
+
+**Llamada** `preview_ostfp_score_subtitle_edit(source, subtitle, limits)`
+
+**Devuelve** `OstfpScoreSubtitleEditPreview`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_package.py#L5527) · [Contrato de la operación](../../API_REFERENCE.md#core-and-ostfp-inspection)
+
+## preview_ostfp_score_subtitle_removal
+
+[EN](../../../../en/sdk/reference/python/archive.md#preview_ostfp_score_subtitle_removal) · [JA](../../../../ja/sdk/reference/python/archive.md#preview_ostfp_score_subtitle_removal) · [ZH](../../../../zh/sdk/reference/python/archive.md#preview_ostfp_score_subtitle_removal)
+
+**Cuándo usarla**　Revisa cómo quedaría la partitura al añadir o quitar el subtítulo.
+
+**Qué se obtiene**　Compara el campo antes y después del cambio propuesto.
+
+**Área de OSTF**　[Core](../../../../../OVERVIEW.es.md#core) · [OSTFP](../../../../../OVERVIEW.es.md#project)
+
+Preview el impacto del paquete de la eliminación de un subtitulo de puntuación existente.
+
+~~~python
+preview_ostfp_score_subtitle_removal(source: bytes | bytearray, limits: OstfpLimits) -> OstfpScoreSubtitlePresenceEditPreview
+~~~
+
+**Llamada** `preview_ostfp_score_subtitle_removal(source, limits)`
+
+**Devuelve** `OstfpScoreSubtitlePresenceEditPreview`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_package.py#L5549) · [Contrato de la operación](../../API_REFERENCE.md#core-and-ostfp-inspection)
+
+## preview_ostfp_score_title_edit
+
+[EN](../../../../en/sdk/reference/python/archive.md#preview_ostfp_score_title_edit) · [JA](../../../../ja/sdk/reference/python/archive.md#preview_ostfp_score_title_edit) · [ZH](../../../../zh/sdk/reference/python/archive.md#preview_ostfp_score_title_edit)
+
+**Cuándo usarla**　Revisa un cambio de título antes de confirmarlo.
+
+**Qué se obtiene**　Compara los identificadores antes y después del cambio. En un paquete, comprueba también el efecto sobre los documentos relacionados.
+
+**Área de OSTF**　[Core](../../../../../OVERVIEW.es.md#core) · [OSTFP](../../../../../OVERVIEW.es.md#project)
+
+Inventario de los vínculos digestivos nativos verificados afectados por un título de puntuación.
+
+~~~python
+preview_ostfp_score_title_edit(source: bytes | bytearray, title: str, limits: OstfpLimits) -> OstfpScoreTitleEditPreview
+~~~
+
+**Llamada** `preview_ostfp_score_title_edit(source, title, limits)`
+
+**Devuelve** `OstfpScoreTitleEditPreview`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_package.py#L5516) · [Contrato de la operación](../../API_REFERENCE.md#core-and-ostfp-inspection) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L727)
+
+## read_ostfp_document_bytes
+
+[EN](../../../../en/sdk/reference/python/archive.md#read_ostfp_document_bytes) · [JA](../../../../ja/sdk/reference/python/archive.md#read_ostfp_document_bytes) · [ZH](../../../../zh/sdk/reference/python/archive.md#read_ostfp_document_bytes)
+
+**Cuándo usarla**　Extrae una partitura o documento auxiliar tal como se guardó.
+
+**Qué se obtiene**　Obtén sus bytes tras cotejar la ruta y la huella declaradas.
+
+**Área de OSTF**　[OSTFP](../../../../../OVERVIEW.es.md#project)
+
+Lea uno de los resultados o compañeros únicamente declarados por su camino y digestión exactos almacenados.
+
+~~~python
+read_ostfp_document_bytes(source: bytes | bytearray, limits: OstfpLimits, path: str) -> OstfpDocumentBytes
+~~~
+
+**Llamada** `read_ostfp_document_bytes(source, limits, path)`
+
+**Devuelve** `OstfpDocumentBytes`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_package.py#L4374) · [Contrato de la operación](../../API_REFERENCE.md#read-a-declared-ostfp-document)
+
+## remove_candidate_production_host_extension
+
+[EN](../../../../en/sdk/reference/python/archive.md#remove_candidate_production_host_extension) · [JA](../../../../ja/sdk/reference/python/archive.md#remove_candidate_production_host_extension) · [ZH](../../../../zh/sdk/reference/python/archive.md#remove_candidate_production_host_extension)
+
+**Cuándo usarla**　Elimina del proyecto una extensión concreta del anfitrión.
+
+**Qué se obtiene**　Obtén el paquete sin la extensión identificada de forma inequívoca.
+
+**Área de OSTF**　[OSTFP](../../../../../OVERVIEW.es.md#project) · [Producción](../../../../../OVERVIEW.es.md#production)
+
+Remover una extensión de host únicamente identificada de la Producción candidato.
+
+~~~python
+remove_candidate_production_host_extension(source: bytes | bytearray, expected: ArtifactIdentity, limits: OstfpLimits, namespace: str, version: str) -> ByteSequence
+~~~
+
+**Llamada** `remove_candidate_production_host_extension(source, expected, limits, namespace, version)`
+
+**Devuelve** `ByteSequence`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_package.py#L6107) · [Contrato de la operación](../../API_REFERENCE.md#note-split-editing) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_tool_negotiation.py#L1706)
+
+## remove_ostfp_score_subtitle
+
+[EN](../../../../en/sdk/reference/python/archive.md#remove_ostfp_score_subtitle) · [JA](../../../../ja/sdk/reference/python/archive.md#remove_ostfp_score_subtitle) · [ZH](../../../../zh/sdk/reference/python/archive.md#remove_ostfp_score_subtitle)
+
+**Cuándo usarla**　Elimina un subtítulo guardado.
+
+**Qué se obtiene**　Obtén el resultado sin el campo de subtítulo.
+
+**Área de OSTF**　[Core](../../../../../OVERVIEW.es.md#core) · [OSTFP](../../../../../OVERVIEW.es.md#project)
+
+Remove un subtitulo de puntuación existente y reúne a compañeros de OSTFP apoyados.
+
+~~~python
+remove_ostfp_score_subtitle(source: bytes | bytearray, expected: ArtifactIdentity, limits: OstfpLimits) -> ByteSequence
+~~~
+
+**Llamada** `remove_ostfp_score_subtitle(source, expected, limits)`
+
+**Devuelve** `ByteSequence`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_package.py#L5640) · [Contrato de la operación](../../API_REFERENCE.md#core-and-ostfp-inspection)
+
+## replace_candidate_package_title_and_reissue_evidence
+
+[EN](../../../../en/sdk/reference/python/archive.md#replace_candidate_package_title_and_reissue_evidence) · [JA](../../../../ja/sdk/reference/python/archive.md#replace_candidate_package_title_and_reissue_evidence) · [ZH](../../../../zh/sdk/reference/python/archive.md#replace_candidate_package_title_and_reissue_evidence)
+
+**Cuándo usarla**　Mantén las pruebas vinculadas al Manifest actual después de renombrar un proyecto.
+
+**Qué se obtiene**　Obtén el paquete renombrado con los vínculos de las pruebas afectadas actualizados.
+
+**Área de OSTF**　[OSTFP](../../../../../OVERVIEW.es.md#project) · [Perfiles y evidencias](../../../../../OVERVIEW.es.md#assurance)
+
+Redigir el título del candidato Manifiesto y reescribir explícitamente las pruebas incorporadas.
+
+~~~python
+replace_candidate_package_title_and_reissue_evidence(source: bytes | bytearray, limits: OstfpLimits, title: str, new_ids: Mapping[str, str], max_document_bytes: int)
+~~~
+
+**Llamada** `replace_candidate_package_title_and_reissue_evidence(source, limits, title, new_ids, max_document_bytes)`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_package.py#L3460) · [Contrato de la operación](../../API_REFERENCE.md#candidate-ostfp-manifest-title-and-evidence)
+
+## replace_candidate_production_host_extension
+
+[EN](../../../../en/sdk/reference/python/archive.md#replace_candidate_production_host_extension) · [JA](../../../../ja/sdk/reference/python/archive.md#replace_candidate_production_host_extension) · [ZH](../../../../zh/sdk/reference/python/archive.md#replace_candidate_production_host_extension)
+
+**Cuándo usarla**　Aplica al proyecto la configuración revisada de una extensión del anfitrión.
+
+**Qué se obtiene**　Obtén un paquete con los datos de la extensión actualizados. El anfitrión los interpreta y determina su compatibilidad.
+
+**Área de OSTF**　[OSTFP](../../../../../OVERVIEW.es.md#project) · [Producción](../../../../../OVERVIEW.es.md#production)
+
+Reemplazar una carga opaca existente en el candidato OSTFP sin reincorporar el Punto.
+
+~~~python
+replace_candidate_production_host_extension(source: bytes | bytearray, expected: ArtifactIdentity, limits: OstfpLimits, namespace: str, version: str, payload: bytes) -> ByteSequence
+~~~
+
+**Llamada** `replace_candidate_production_host_extension(source, expected, limits, namespace, version, payload)`
+
+**Devuelve** `ByteSequence`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_package.py#L6073) · [Contrato de la operación](../../API_REFERENCE.md#note-split-editing) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_tool_negotiation.py#L1711)
+
+## replace_candidate_score_title
+
+[EN](../../../../en/sdk/reference/python/archive.md#replace_candidate_score_title) · [JA](../../../../ja/sdk/reference/python/archive.md#replace_candidate_score_title) · [ZH](../../../../zh/sdk/reference/python/archive.md#replace_candidate_score_title)
+
+**Cuándo usarla**　Cambia el título de la canción en la partitura.
+
+**Qué se obtiene**　Obtén la partitura actualizada en un formato compatible. El paquete OSTFP tiene un título independiente.
+
+**Área de OSTF**　[Core](../../../../../OVERVIEW.es.md#core)
+
+Redigir el título de la puntuación en un candidato OSTFP dentro del contrato de reescritura de metadatos descifrados.
+
+~~~python
+replace_candidate_score_title(source: bytes | bytearray, limits: OstfpLimits, title: str)
+~~~
+
+**Llamada** `replace_candidate_score_title(source, limits, title)`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_package.py#L3531) · [Contrato de la operación](../../API_REFERENCE.md#extract-baseline-companions-for-migration-review) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L2943)
+
+## replace_draft_package_title_and_reissue_evidence
+
+[EN](../../../../en/sdk/reference/python/archive.md#replace_draft_package_title_and_reissue_evidence) · [JA](../../../../ja/sdk/reference/python/archive.md#replace_draft_package_title_and_reissue_evidence) · [ZH](../../../../zh/sdk/reference/python/archive.md#replace_draft_package_title_and_reissue_evidence)
+
+**Cuándo usarla**　Mantén las pruebas vinculadas al Manifest actual después de renombrar un proyecto.
+
+**Qué se obtiene**　Obtén el paquete renombrado con los vínculos de las pruebas afectadas actualizados.
+
+**Área de OSTF**　[OSTFP](../../../../../OVERVIEW.es.md#project) · [Perfiles y evidencias](../../../../../OVERVIEW.es.md#assurance)
+
+Redigir el título del Manifiesto y reescrever explícitamente cada evidencia vinculante incorporada.
+
+~~~python
+replace_draft_package_title_and_reissue_evidence(source: bytes | bytearray, limits: OstfpLimits, title: str, new_ids: Mapping[str, str], max_document_bytes: int) -> dict[str, object]
+~~~
+
+**Llamada** `replace_draft_package_title_and_reissue_evidence(source, limits, title, new_ids, max_document_bytes)`
+
+**Devuelve** `dict[str, object]`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_package.py#L3441) · [Contrato de la operación](../../API_REFERENCE.md#generation-exchange-11-project-artifacts)
+
+## replace_draft_score_title_and_reissue_evidence
+
+[EN](../../../../en/sdk/reference/python/archive.md#replace_draft_score_title_and_reissue_evidence) · [JA](../../../../ja/sdk/reference/python/archive.md#replace_draft_score_title_and_reissue_evidence) · [ZH](../../../../zh/sdk/reference/python/archive.md#replace_draft_score_title_and_reissue_evidence)
+
+**Cuándo usarla**　Cambia el título o subtítulo de una partitura de borrador y mantén coherentes los documentos dependientes.
+
+**Qué se obtiene**　Aplica las ediciones de metadatos compatibles y reemite las pruebas. Las opciones de edición determinan el tratamiento de los renders asociados.
+
+**Área de OSTF**　[Core](../../../../../OVERVIEW.es.md#core) · [OSTFP](../../../../../OVERVIEW.es.md#project) · [Perfiles y evidencias](../../../../../OVERVIEW.es.md#assurance)
+
+Redigir el título de la puntuación, reprimir a los compañeros permitidos y reescribir las pruebas.
+
+~~~python
+replace_draft_score_title_and_reissue_evidence(source: bytes | bytearray, limits: OstfpLimits, title: str, new_ids: Mapping[str, str], max_document_bytes: int, *, reissue_audio_renders: bool=False) -> dict[str, object]
+~~~
+
+**Llamada** `replace_draft_score_title_and_reissue_evidence(source, limits, title, new_ids, max_document_bytes, reissue_audio_renders=reissue_audio_renders)`
+
+**Devuelve** `dict[str, object]`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_package.py#L3470) · [Contrato de la operación](../../API_REFERENCE.md#generation-exchange-11-project-artifacts)
+
+## replace_minimal_ostfp_score_title
+
+[EN](../../../../en/sdk/reference/python/archive.md#replace_minimal_ostfp_score_title) · [JA](../../../../ja/sdk/reference/python/archive.md#replace_minimal_ostfp_score_title) · [ZH](../../../../zh/sdk/reference/python/archive.md#replace_minimal_ostfp_score_title)
+
+**Cuándo usarla**　Cambia el título de la canción en la partitura.
+
+**Qué se obtiene**　Obtén la partitura actualizada en un formato compatible. El paquete OSTFP tiene un título independiente.
+
+**Área de OSTF**　[Core](../../../../../OVERVIEW.es.md#core) · [OSTFP](../../../../../OVERVIEW.es.md#project)
+
+Produce un nuevo OSTFP mínimo con un título de puntuación cambiado y que se ajusta a la digestión del Manifiesto.
+
+~~~python
+replace_minimal_ostfp_score_title(source: bytes | bytearray, expected: ArtifactIdentity, title: str, limits: OstfpLimits) -> ByteSequence
+~~~
+
+**Llamada** `replace_minimal_ostfp_score_title(source, expected, title, limits)`
+
+**Devuelve** `ByteSequence`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_package.py#L5610) · [Contrato de la operación](../../API_REFERENCE.md#core-and-ostfp-inspection)
+
+## replace_ostfp_score_subtitle
+
+[EN](../../../../en/sdk/reference/python/archive.md#replace_ostfp_score_subtitle) · [JA](../../../../ja/sdk/reference/python/archive.md#replace_ostfp_score_subtitle) · [ZH](../../../../zh/sdk/reference/python/archive.md#replace_ostfp_score_subtitle)
+
+**Cuándo usarla**　Corrige el texto de un subtítulo existente.
+
+**Qué se obtiene**　Obtén el resultado con el subtítulo sustituido.
+
+**Área de OSTF**　[Core](../../../../../OVERVIEW.es.md#core) · [OSTFP](../../../../../OVERVIEW.es.md#project)
+
+Reemplaza un subtitulo de puntuación existente y reúne a compañeros de OSTFP apoyados.
+
+~~~python
+replace_ostfp_score_subtitle(source: bytes | bytearray, expected: ArtifactIdentity, subtitle: str, limits: OstfpLimits) -> ByteSequence
+~~~
+
+**Llamada** `replace_ostfp_score_subtitle(source, expected, subtitle, limits)`
+
+**Devuelve** `ByteSequence`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_package.py#L5624) · [Contrato de la operación](../../API_REFERENCE.md#core-and-ostfp-inspection)
+
+## replace_ostfp_score_title
+
+[EN](../../../../en/sdk/reference/python/archive.md#replace_ostfp_score_title) · [JA](../../../../ja/sdk/reference/python/archive.md#replace_ostfp_score_title) · [ZH](../../../../zh/sdk/reference/python/archive.md#replace_ostfp_score_title)
+
+**Cuándo usarla**　Cambia el título de la canción en la partitura.
+
+**Qué se obtiene**　Obtén la partitura actualizada en un formato compatible. El paquete OSTFP tiene un título independiente.
+
+**Área de OSTF**　[Core](../../../../../OVERVIEW.es.md#core) · [OSTFP](../../../../../OVERVIEW.es.md#project)
+
+Substituir un título de puntuación en OSTFP mientras se mantienen todos los activos y obligaciones locales declarados.
+
+~~~python
+replace_ostfp_score_title(source: bytes | bytearray, expected: ArtifactIdentity, title: str, limits: OstfpLimits) -> ByteSequence
+~~~
+
+**Llamada** `replace_ostfp_score_title(source, expected, title, limits)`
+
+**Devuelve** `ByteSequence`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_package.py#L5617) · [Contrato de la operación](../../API_REFERENCE.md#core-and-ostfp-inspection) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L739)
+
+## set_candidate_score_subtitle
+
+[EN](../../../../en/sdk/reference/python/archive.md#set_candidate_score_subtitle) · [JA](../../../../ja/sdk/reference/python/archive.md#set_candidate_score_subtitle) · [ZH](../../../../zh/sdk/reference/python/archive.md#set_candidate_score_subtitle)
+
+**Cuándo usarla**　Establece un subtítulo en una partitura 6.0 suelta o un paquete compatible.
+
+**Qué se obtiene**　Obtén el resultado editado por separado de la entrada original.
+
+**Área de OSTF**　[Core](../../../../../OVERVIEW.es.md#core)
+
+Configure un subtitulo de la calificación del candidato, o elimine el subtitulo proporcionando None.
+
+~~~python
+set_candidate_score_subtitle(source: bytes | bytearray, limits: OstfpLimits, subtitle: str | None)
+~~~
+
+**Llamada** `set_candidate_score_subtitle(source, limits, subtitle)`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_package.py#L3537) · [Contrato de la operación](../../API_REFERENCE.md#extract-baseline-companions-for-migration-review)
+
+## set_draft_score_subtitle_and_reissue_evidence
+
+[EN](../../../../en/sdk/reference/python/archive.md#set_draft_score_subtitle_and_reissue_evidence) · [JA](../../../../ja/sdk/reference/python/archive.md#set_draft_score_subtitle_and_reissue_evidence) · [ZH](../../../../zh/sdk/reference/python/archive.md#set_draft_score_subtitle_and_reissue_evidence)
+
+**Cuándo usarla**　Cambia el título o subtítulo de una partitura de borrador y mantén coherentes los documentos dependientes.
+
+**Qué se obtiene**　Aplica las ediciones de metadatos compatibles y reemite las pruebas. Las opciones de edición determinan el tratamiento de los renders asociados.
+
+**Área de OSTF**　[Core](../../../../../OVERVIEW.es.md#core) · [OSTFP](../../../../../OVERVIEW.es.md#project) · [Perfiles y evidencias](../../../../../OVERVIEW.es.md#assurance)
+
+Configure un proyecto de subtitulo Score, o eliminarlo al suministrar No.
+
+~~~python
+set_draft_score_subtitle_and_reissue_evidence(source: bytes | bytearray, limits: OstfpLimits, subtitle: str | None, new_ids: Mapping[str, str], max_document_bytes: int, *, reissue_audio_renders: bool=False) -> dict[str, object]
+~~~
+
+**Llamada** `set_draft_score_subtitle_and_reissue_evidence(source, limits, subtitle, new_ids, max_document_bytes, reissue_audio_renders=reissue_audio_renders)`
+
+**Devuelve** `dict[str, object]`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_package.py#L3479) · [Contrato de la operación](../../API_REFERENCE.md#generation-exchange-11-project-artifacts)
+
+## transfer_reviewed_production_host_extension
+
+[EN](../../../../en/sdk/reference/python/archive.md#transfer_reviewed_production_host_extension) · [JA](../../../../ja/sdk/reference/python/archive.md#transfer_reviewed_production_host_extension) · [ZH](../../../../zh/sdk/reference/python/archive.md#transfer_reviewed_production_host_extension)
+
+**Cuándo usarla**　Aplica al proyecto la configuración revisada de una extensión del anfitrión.
+
+**Qué se obtiene**　Obtén un paquete con los datos de la extensión actualizados. El anfitrión los interpreta y determina su compatibilidad.
+
+**Área de OSTF**　[OSTFP](../../../../../OVERVIEW.es.md#project) · [Producción](../../../../../OVERVIEW.es.md#production)
+
+Aplique una carga de pago revisada por el anfitrión desde una fuente de OSTFP 1.4 fija a un candidato.
+
+~~~python
+transfer_reviewed_production_host_extension(source: bytes | bytearray, expected_source: ArtifactIdentity, target: bytes | bytearray, expected_target: ArtifactIdentity, limits: OstfpLimits, namespace: str, version: str, reviewed_payload: bytes) -> ByteSequence
+~~~
+
+**Llamada** `transfer_reviewed_production_host_extension(source, expected_source, target, expected_target, limits, namespace, version, reviewed_payload)`
+
+**Devuelve** `ByteSequence`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_package.py#L6089) · [Contrato de la operación](../../API_REFERENCE.md#note-split-editing) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_tool_negotiation.py#L1685)
+
+## UnboundOstfpResource
+
+[EN](../../../../en/sdk/reference/python/archive.md#unboundostfpresource) · [JA](../../../../ja/sdk/reference/python/archive.md#unboundostfpresource) · [ZH](../../../../zh/sdk/reference/python/archive.md#unboundostfpresource)
+
+**Cuándo usarla**　Localiza el recurso del paquete al que apunta un ID en un documento.
+
+**Qué se obtiene**　Sigue los vínculos por documento, tipo e ID para detectar recursos sin resolver.
+
+**Área de OSTF**　[OSTFP](../../../../../OVERVIEW.es.md#project)
+
+~~~python
+UnboundOstfpResource
+~~~
+
+**Miembros públicos**
+
+- `document_path: str`
+- `resource_kind: str`
+- `resource_id: str`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_package.py#L82)
+
+## validate_candidate_audio_model
+
+[EN](../../../../en/sdk/reference/python/archive.md#validate_candidate_audio_model) · [JA](../../../../ja/sdk/reference/python/archive.md#validate_candidate_audio_model) · [ZH](../../../../zh/sdk/reference/python/archive.md#validate_candidate_audio_model)
+
+**Cuándo usarla**　Comprueba el Audio Model guardado y sus referencias de renderizado antes de reproducir las ediciones no destructivas.
+
+**Qué se obtiene**　Identifica el alcance comprobado, la ubicación de los problemas y los renders pendientes. La inspección no genera audio.
+
+**Área de OSTF**　[Producción](../../../../../OVERVIEW.es.md#production)
+
+Reporta los hallazgos del modelo de audio en un paquete OSTFP candidato.
+
+~~~python
+validate_candidate_audio_model(source: bytes | bytearray, limits: OstfpLimits) -> DraftAudioModelValidation
+~~~
+
+**Llamada** `validate_candidate_audio_model(source, limits)`
+
+**Devuelve** `DraftAudioModelValidation`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_package.py#L3384) · [Contrato de la operación](../../API_REFERENCE.md#generation-exchange-11-project-artifacts)
+
+## validate_candidate_audio_take_groups
+
+[EN](../../../../en/sdk/reference/python/archive.md#validate_candidate_audio_take_groups) · [JA](../../../../ja/sdk/reference/python/archive.md#validate_candidate_audio_take_groups) · [ZH](../../../../zh/sdk/reference/python/archive.md#validate_candidate_audio_take_groups)
+
+**Cuándo usarla**　Detecta referencias rotas a grupos de tomas o montajes antes de reproducir.
+
+**Qué se obtiene**　Localiza problemas de pertenencia y selección en un documento Production compatible.
+
+**Área de OSTF**　[Producción](../../../../../OVERVIEW.es.md#production)
+
+El informe salvó los diagnósticos de selección de Production Audio Take Group para un paquete OSTFP candidato.
+
+~~~python
+validate_candidate_audio_take_groups(source: bytes | bytearray, limits: OstfpLimits, max_checks: int=100000) -> OstfpAudioTakeGroupValidation
+~~~
+
+**Llamada** `validate_candidate_audio_take_groups(source, limits, max_checks)`
+
+**Devuelve** `OstfpAudioTakeGroupValidation`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_package.py#L4455) · [Contrato de la operación](../../API_REFERENCE.md#manifest-and-member-inspection-scoped-validation-and-projection) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_tool_negotiation.py#L1047)
+
+## validate_draft_audio_model
+
+[EN](../../../../en/sdk/reference/python/archive.md#validate_draft_audio_model) · [JA](../../../../ja/sdk/reference/python/archive.md#validate_draft_audio_model) · [ZH](../../../../zh/sdk/reference/python/archive.md#validate_draft_audio_model)
+
+**Cuándo usarla**　Comprueba el Audio Model guardado y sus referencias de renderizado antes de reproducir las ediciones no destructivas.
+
+**Qué se obtiene**　Identifica el alcance comprobado, la ubicación de los problemas y los renders pendientes. La inspección no genera audio.
+
+**Área de OSTF**　[Producción](../../../../../OVERVIEW.es.md#production)
+
+Reporta los hallazgos del modelo de audio del lector de paquetes nativos.
+
+~~~python
+validate_draft_audio_model(source: bytes | bytearray, limits: OstfpLimits) -> DraftAudioModelValidation
+~~~
+
+**Llamada** `validate_draft_audio_model(source, limits)`
+
+**Devuelve** `DraftAudioModelValidation`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_package.py#L3379) · [Contrato de la operación](../../API_REFERENCE.md#generation-exchange-11-project-artifacts)
+
+## validate_ostfp
+
+[EN](../../../../en/sdk/reference/python/archive.md#validate_ostfp) · [JA](../../../../ja/sdk/reference/python/archive.md#validate_ostfp) · [ZH](../../../../zh/sdk/reference/python/archive.md#validate_ostfp)
+
+**Cuándo usarla**　Explica en qué paso falló la apertura de un proyecto.
+
+**Qué se obtiene**　Consulta los diagnósticos para saber hasta dónde llegó la inspección del ZIP, Manifest y referencias.
+
+**Área de OSTF**　[OSTFP](../../../../../OVERVIEW.es.md#project)
+
+Ejecutar los controles de paquete de base limitados, manteniendo los bytes capturados cuando una etapa fallan.
+
+~~~python
+validate_ostfp(source: bytes | bytearray, limits: OstfpLimits) -> OstfpValidationReport
+~~~
+
+**Llamada** `validate_ostfp(source, limits)`
+
+**Devuelve** `OstfpValidationReport`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_package.py#L3244) · [Contrato de la operación](../../API_REFERENCE.md#ostfpの段階別validator) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L535)
+
+## validate_ostfp_audio_model
+
+[EN](../../../../en/sdk/reference/python/archive.md#validate_ostfp_audio_model) · [JA](../../../../ja/sdk/reference/python/archive.md#validate_ostfp_audio_model) · [ZH](../../../../zh/sdk/reference/python/archive.md#validate_ostfp_audio_model)
+
+**Cuándo usarla**　Comprueba el Audio Model guardado y sus referencias de renderizado antes de reproducir las ediciones no destructivas.
+
+**Qué se obtiene**　Identifica el alcance comprobado, la ubicación de los problemas y los renders pendientes. La inspección no genera audio.
+
+**Área de OSTF**　[Producción](../../../../../OVERVIEW.es.md#production)
+
+El informe apoyó los hallazgos de Audio Model para OSTFP 5.4.
+
+~~~python
+validate_ostfp_audio_model(source: bytes | bytearray, limits: OstfpLimits) -> DraftAudioModelValidation
+~~~
+
+**Llamada** `validate_ostfp_audio_model(source, limits)`
+
+**Devuelve** `DraftAudioModelValidation`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_package.py#L3389) · [Contrato de la operación](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_tool_negotiation.py#L995)
+
+## validate_ostfp_audio_take_groups
+
+[EN](../../../../en/sdk/reference/python/archive.md#validate_ostfp_audio_take_groups) · [JA](../../../../ja/sdk/reference/python/archive.md#validate_ostfp_audio_take_groups) · [ZH](../../../../zh/sdk/reference/python/archive.md#validate_ostfp_audio_take_groups)
+
+**Cuándo usarla**　Detecta referencias rotas a grupos de tomas o montajes antes de reproducir.
+
+**Qué se obtiene**　Localiza problemas de pertenencia y selección en un documento Production compatible.
+
+**Área de OSTF**　[Producción](../../../../../OVERVIEW.es.md#production)
+
+El informe salvó los diagnósticos de selección de Production Audio Take Group para un paquete OSTFP.
+
+~~~python
+validate_ostfp_audio_take_groups(source: bytes | bytearray, limits: OstfpLimits, max_checks: int=100000) -> OstfpAudioTakeGroupValidation
+~~~
+
+**Llamada** `validate_ostfp_audio_take_groups(source, limits, max_checks)`
+
+**Devuelve** `OstfpAudioTakeGroupValidation`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_package.py#L4448) · [Contrato de la operación](../../API_REFERENCE.md#manifest-and-member-inspection-scoped-validation-and-projection) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_tool_negotiation.py#L936)
+
+## validate_ostfp_core_resource_structure
+
+[EN](../../../../en/sdk/reference/python/archive.md#validate_ostfp_core_resource_structure) · [JA](../../../../ja/sdk/reference/python/archive.md#validate_ostfp_core_resource_structure) · [ZH](../../../../zh/sdk/reference/python/archive.md#validate_ostfp_core_resource_structure)
+
+**Cuándo usarla**　Encuentra declaraciones de recursos inválidas en una partitura incluida.
+
+**Qué se obtiene**　Usa el miembro y la ubicación del diagnóstico para encontrar la declaración que debes corregir.
+
+**Área de OSTF**　[Core](../../../../../OVERVIEW.es.md#core) · [OSTFP](../../../../../OVERVIEW.es.md#project)
+
+Reporta los hallazgos de la estructura de los recursos en el verdadero camino de miembro del Manifest Score.
+
+~~~python
+validate_ostfp_core_resource_structure(source: bytes | bytearray, limits: OstfpLimits) -> OstfpCoreResourceStructureInspection
+~~~
+
+**Llamada** `validate_ostfp_core_resource_structure(source, limits)`
+
+**Devuelve** `OstfpCoreResourceStructureInspection`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_package.py#L3192) · [Contrato de la operación](../../API_REFERENCE.md#ostfpのscore資源行の構造診断) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L493)
+
+## validate_ostfp_manifest_asset_structure
+
+[EN](../../../../en/sdk/reference/python/archive.md#validate_ostfp_manifest_asset_structure) · [JA](../../../../ja/sdk/reference/python/archive.md#validate_ostfp_manifest_asset_structure) · [ZH](../../../../zh/sdk/reference/python/archive.md#validate_ostfp_manifest_asset_structure)
+
+**Cuándo usarla**　Detecta errores en listas de recursos y vínculos antes de cargarlos.
+
+**Qué se obtiene**　Localiza errores estructurales en las entradas de recursos y vínculos del Manifest.
+
+**Área de OSTF**　[OSTFP](../../../../../OVERVIEW.es.md#project)
+
+Manifiesto de los activos y la estructura vinculante sin resolver las declaraciones.
+
+~~~python
+validate_ostfp_manifest_asset_structure(source: bytes | bytearray, limits: OstfpLimits) -> OstfpManifestAssetStructureInspection
+~~~
+
+**Llamada** `validate_ostfp_manifest_asset_structure(source, limits)`
+
+**Devuelve** `OstfpManifestAssetStructureInspection`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_package.py#L3143) · [Contrato de la operación](../../API_REFERENCE.md#ostfp-manifest-140-素材束縛の構造診断) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L498)
+
+## validate_ostfp_manifest_structure
+
+[EN](../../../../en/sdk/reference/python/archive.md#validate_ostfp_manifest_structure) · [JA](../../../../ja/sdk/reference/python/archive.md#validate_ostfp_manifest_structure) · [ZH](../../../../zh/sdk/reference/python/archive.md#validate_ostfp_manifest_structure)
+
+**Cuándo usarla**　Valida el documento Manifest por separado.
+
+**Qué se obtiene**　Localiza problemas estructurales del Manifest por separado de la validación del paquete.
+
+**Área de OSTF**　[OSTFP](../../../../../OVERVIEW.es.md#project)
+
+Report limitado Manifest 1.4.0 estructura antes de miembro o resolución de recursos.
+
+~~~python
+validate_ostfp_manifest_structure(source: bytes | bytearray, limits: OstfpLimits) -> OstfpManifestStructureInspection
+~~~
+
+**Llamada** `validate_ostfp_manifest_structure(source, limits)`
+
+**Devuelve** `OstfpManifestStructureInspection`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_package.py#L3161) · [Contrato de la operación](../../API_REFERENCE.md#ostfp-manifest-140の構造診断) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L499)
+
+## validate_ostfp_resource_structure
+
+[EN](../../../../en/sdk/reference/python/archive.md#validate_ostfp_resource_structure) · [JA](../../../../ja/sdk/reference/python/archive.md#validate_ostfp_resource_structure) · [ZH](../../../../zh/sdk/reference/python/archive.md#validate_ostfp_resource_structure)
+
+**Cuándo usarla**　Examina las entradas de recursos de partituras y documentos DSP en conjunto.
+
+**Qué se obtiene**　Obtén los problemas estructurales agrupados por documento compatible.
+
+**Área de OSTF**　[OSTFP](../../../../../OVERVIEW.es.md#project)
+
+Reporta el puntuación de base y los resultados de la estructura de los recursos de compañeros apoyados.
+
+~~~python
+validate_ostfp_resource_structure(source: bytes | bytearray, limits: OstfpLimits) -> OstfpResourceStructureInspection
+~~~
+
+**Llamada** `validate_ostfp_resource_structure(source, limits)`
+
+**Devuelve** `OstfpResourceStructureInspection`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_package.py#L3210) · [Contrato de la operación](../../API_REFERENCE.md#ostfpのcoreとportable-dsp資源行の構造診断) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L769)
+
+## write_candidate_audio_comp_selection
+
+[EN](../../../../en/sdk/reference/python/archive.md#write_candidate_audio_comp_selection) · [JA](../../../../ja/sdk/reference/python/archive.md#write_candidate_audio_comp_selection) · [ZH](../../../../zh/sdk/reference/python/archive.md#write_candidate_audio_comp_selection)
+
+**Cuándo usarla**　Cambia el montaje de audio que estará seleccionado al reabrir el proyecto.
+
+**Qué se obtiene**　Obtén el paquete con la selección actualizada. El motor de reproducción se encarga de ensamblar el audio.
+
+**Área de OSTF**　[Producción](../../../../../OVERVIEW.es.md#production)
+
+Cambiar la selección salvada entre los Comps de audio existentes en un candidato OSTFP.
+
+~~~python
+write_candidate_audio_comp_selection(source: bytes | bytearray, expected: ArtifactIdentity, limits: OstfpLimits, group_id: str, comp_id: str | None, *, retire_render_ids: tuple[str, ...]=(), retirement_history_id: str | None=None) -> ByteSequence
+~~~
+
+**Llamada** `write_candidate_audio_comp_selection(source, expected, limits, group_id, comp_id, retire_render_ids=retire_render_ids, retirement_history_id=retirement_history_id)`
+
+**Devuelve** `ByteSequence`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_package.py#L5865) · [Contrato de la operación](../../API_REFERENCE.md#保存済みaudio-compの選択) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_tool_negotiation.py#L1087)
+
+## write_ostfp_audio_comp_selection
+
+[EN](../../../../en/sdk/reference/python/archive.md#write_ostfp_audio_comp_selection) · [JA](../../../../ja/sdk/reference/python/archive.md#write_ostfp_audio_comp_selection) · [ZH](../../../../zh/sdk/reference/python/archive.md#write_ostfp_audio_comp_selection)
+
+**Cuándo usarla**　Cambia el montaje de audio que estará seleccionado al reabrir el proyecto.
+
+**Qué se obtiene**　Obtén el paquete con la selección actualizada. El motor de reproducción se encarga de ensamblar el audio.
+
+**Área de OSTF**　[Producción](../../../../../OVERVIEW.es.md#production)
+
+Cambiar la selección salvada mientras se mantiene OSTFP 1.4.0 y Core 5.4.0.
+
+~~~python
+write_ostfp_audio_comp_selection(source: bytes | bytearray, expected: ArtifactIdentity, limits: OstfpLimits, group_id: str, comp_id: str | None) -> ByteSequence
+~~~
+
+**Llamada** `write_ostfp_audio_comp_selection(source, expected, limits, group_id, comp_id)`
+
+**Devuelve** `ByteSequence`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_package.py#L5874) · [Contrato de la operación](../../API_REFERENCE.md#保存済みaudio-compの選択) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_tool_negotiation.py#L944)
+
+## write_ostfp_comp_output_velocities
+
+[EN](../../../../en/sdk/reference/python/archive.md#write_ostfp_comp_output_velocities) · [JA](../../../../ja/sdk/reference/python/archive.md#write_ostfp_comp_output_velocities) · [ZH](../../../../zh/sdk/reference/python/archive.md#write_ostfp_comp_output_velocities)
+
+**Cuándo usarla**　Ajusta las velocidades de las notas de salida de un montaje aceptado.
+
+**Qué se obtiene**　Obtén una partitura o paquete con las velocidades de salida correspondientes actualizadas.
+
+**Área de OSTF**　[OSTFP](../../../../../OVERVIEW.es.md#project) · [Core](../../../../../OVERVIEW.es.md#core)
+
+Prepare un editar de velocidad de OSTFP restringido a las notas de salida del llamado Comp.
+
+~~~python
+write_ostfp_comp_output_velocities(source: bytes | bytearray, expected: ArtifactIdentity, limits: OstfpLimits, max_checks: int, group_id: str, comp_id: str, selected_note_ids: Sequence[str], changes: Sequence[DraftVelocityChange], *, candidate: bool=False) -> ByteSequence
+~~~
+
+**Llamada** `write_ostfp_comp_output_velocities(source, expected, limits, max_checks, group_id, comp_id, selected_note_ids, changes, candidate=candidate)`
+
+**Devuelve** `ByteSequence`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_package.py#L5684) · [Contrato de la operación](../../API_REFERENCE.md#note-split-editing) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_tool_negotiation.py#L285)
+
+## write_ostfp_note_splits
+
+[EN](../../../../en/sdk/reference/python/archive.md#write_ostfp_note_splits) · [JA](../../../../ja/sdk/reference/python/archive.md#write_ostfp_note_splits) · [ZH](../../../../zh/sdk/reference/python/archive.md#write_ostfp_note_splits)
+
+**Cuándo usarla**　Guarda divisiones de notas en un proyecto OSTFP que contiene recursos.
+
+**Qué se obtiene**　Comprueba la identidad y la estructura compatible del ZIP y obtén un ZIP con las notas divididas y sus vínculos actualizados.
+
+**Área de OSTF**　[OSTFP](../../../../../OVERVIEW.es.md#project) · [Core](../../../../../OVERVIEW.es.md#core)
+
+![El piano roll divide el sonido de pitch 60 en dos sonidos de la misma altura.](../../../../../images/api/es/note-split.svg)
+
+En este Core independiente, la nota sostenida de los ticks 800 a 1040 se divide en dos de la misma altura, de 800 a 900 y de 920 a 1040. Entre las dos quedan 20 ticks de silencio.
+
+Prepara un reparto de notas en un paquete OSTFP 1.4 con rotación opcional-sólo Producción.
+
+~~~python
+write_ostfp_note_splits(source: bytes | bytearray, expected: ArtifactIdentity, limits: OstfpLimits, track_id: str, clip_id: str, selected_ids: Sequence[str], proposal: bytes, new_note_ids: Sequence[str], *, candidate: bool=False) -> ByteSequence
+~~~
+
+**Llamada** `write_ostfp_note_splits(source, expected, limits, track_id, clip_id, selected_ids, proposal, new_note_ids, candidate=candidate)`
+
+**Devuelve** `ByteSequence`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_package.py#L5717) · [Contrato de la operación](../../API_REFERENCE.md#note-split-editing) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_tool_negotiation.py#L607)
+
+## write_ostfp_note_velocities
+
+[EN](../../../../en/sdk/reference/python/archive.md#write_ostfp_note_velocities) · [JA](../../../../ja/sdk/reference/python/archive.md#write_ostfp_note_velocities) · [ZH](../../../../zh/sdk/reference/python/archive.md#write_ostfp_note_velocities)
+
+**Cuándo usarla**　Guarda cambios de velocidad MIDI en un proyecto OSTFP.
+
+**Qué se obtiene**　Obtén un ZIP con las velocidades elegidas y los vínculos afectados actualizados para una disposición de paquete compatible.
+
+**Área de OSTF**　[OSTFP](../../../../../OVERVIEW.es.md#project) · [Core](../../../../../OVERVIEW.es.md#core)
+
+![Comparar las velocidades de 3 sonidos. Sólo los dos sonidos que elegimos cambian.](../../../../../images/api/es/velocity.svg)
+
+En este Core independiente, la velocidad de la primera nota pasa de 60 a 70. La segunda no tenía velocidad guardada y recibe 50. La nota fuera de la selección conserva 55.
+
+Escribe los cambios de velocidad de nota de puntuación directa con la rotación opcional-sólo Producción.
+
+~~~python
+write_ostfp_note_velocities(source: bytes | bytearray, expected: ArtifactIdentity, limits: OstfpLimits, *, track_id: str, clip_id: str, selected_note_ids: list[str], changes: list[DraftVelocityChange], candidate: bool=False) -> ByteSequence
+~~~
+
+**Llamada** `write_ostfp_note_velocities(source, expected, limits, track_id=track_id, clip_id=clip_id, selected_note_ids=selected_note_ids, changes=changes, candidate=candidate)`
+
+**Devuelve** `ByteSequence`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_package.py#L5653) · [Contrato de la operación](../../API_REFERENCE.md#optional-ostf-tools-discovery-draft) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_tool_negotiation.py#L668)
+
+## write_ostfp_scale_additions
+
+[EN](../../../../en/sdk/reference/python/archive.md#write_ostfp_scale_additions) · [JA](../../../../ja/sdk/reference/python/archive.md#write_ostfp_scale_additions) · [ZH](../../../../zh/sdk/reference/python/archive.md#write_ostfp_scale_additions)
+
+**Cuándo usarla**　Guarda la escala acordada para que otra aplicación la lea sin la herramienta.
+
+**Qué se obtiene**　Obtén la partitura o paquete compatible con la escala añadida en el intervalo seleccionado.
+
+**Área de OSTF**　[OSTFP](../../../../../OVERVIEW.es.md#project) · [Core](../../../../../OVERVIEW.es.md#core)
+
+Añadir Escalas a un puntuación OSTFP 1.4 con rotación opcional-sólo Producción.
+
+~~~python
+write_ostfp_scale_additions(source: bytes | bytearray, expected: ArtifactIdentity, limits: OstfpLimits, start_tick: int, end_tick: int, proposal: bytes, *, candidate: bool=False) -> ByteSequence
+~~~
+
+**Llamada** `write_ostfp_scale_additions(source, expected, limits, start_tick, end_tick, proposal, candidate=candidate)`
+
+**Devuelve** `ByteSequence`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_package.py#L5702) · [Contrato de la operación](../../API_REFERENCE.md#note-split-editing) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_tool_negotiation.py#L657)
+
+## write_ostfp_velocity_batch
+
+[EN](../../../../en/sdk/reference/python/archive.md#write_ostfp_velocity_batch) · [JA](../../../../ja/sdk/reference/python/archive.md#write_ostfp_velocity_batch) · [ZH](../../../../zh/sdk/reference/python/archive.md#write_ostfp_velocity_batch)
+
+**Cuándo usarla**　Aplica cambios de velocidad MIDI en varios clips a la vez.
+
+**Qué se obtiene**　Asocia cada clip y nota con su propietario y reúne los cambios por clip en una sola escritura.
+
+**Área de OSTF**　[OSTFP](../../../../../OVERVIEW.es.md#project) · [Core](../../../../../OVERVIEW.es.md#core)
+
+Prepara una base o salida de candidato OSTFP para múltiples editoriales directas de clip.
+
+~~~python
+write_ostfp_velocity_batch(source: bytes | bytearray, expected: ArtifactIdentity, limits: OstfpLimits, edits: Sequence[DraftClipVelocityEdit], *, candidate: bool=False) -> ByteSequence
+~~~
+
+**Llamada** `write_ostfp_velocity_batch(source, expected, limits, edits, candidate=candidate)`
+
+**Devuelve** `ByteSequence`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_package.py#L5669) · [Contrato de la operación](../../API_REFERENCE.md#note-split-editing) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_tool_negotiation.py#L368)

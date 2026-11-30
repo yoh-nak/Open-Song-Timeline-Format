@@ -1,5 +1,7 @@
 # OSTF SDK API reference
 
+[![English](../docs/images/nav/lang-en.svg)](../docs/read/en/sdk/API_REFERENCE.md) [![日本語](../docs/images/nav/lang-ja.svg)](../docs/read/ja/sdk/API_REFERENCE.md) [![Español](../docs/images/nav/lang-es.svg)](../docs/read/es/sdk/API_REFERENCE.md) [![简体中文](../docs/images/nav/lang-zh.svg)](../docs/read/zh/sdk/API_REFERENCE.md)
+
 [全体図と仕様分野別API索引 / Ecosystem map and API areas](../docs/OVERVIEW.md)
 
 ## Read a finite Visit note window

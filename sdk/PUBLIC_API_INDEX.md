@@ -1,5 +1,7 @@
 # OSTF SDK public API index
 
+[![English](../docs/images/nav/lang-en.svg)](../docs/read/en/sdk/PUBLIC_API_INDEX.md) [![日本語](../docs/images/nav/lang-ja.svg)](../docs/read/ja/sdk/PUBLIC_API_INDEX.md) [![Español](../docs/images/nav/lang-es.svg)](../docs/read/es/sdk/PUBLIC_API_INDEX.md) [![简体中文](../docs/images/nav/lang-zh.svg)](../docs/read/zh/sdk/PUBLIC_API_INDEX.md)
+
 [Illustrated reference by programming language](reference/README.md) · Start with a musical task or select a name to read when to use it, what it gives you, and its declaration. The TypeScript index includes type-only exports. The Python index covers the names in `ostf_sdk.__all__`. [Operation semantics, limitations and examples](API_REFERENCE.md)
 
 ## TypeScript / JavaScript

@@ -1,5 +1,7 @@
 # Lite 1.0.0 展開例
 
+[![English](../../docs/images/nav/lang-en.svg)](../../docs/read/en/examples/sdk/lite-expansion.md) [![日本語](../../docs/images/nav/lang-ja.svg)](../../docs/read/ja/examples/sdk/lite-expansion.md) [![Español](../../docs/images/nav/lang-es.svg)](../../docs/read/es/examples/sdk/lite-expansion.md) [![简体中文](../../docs/images/nav/lang-zh.svg)](../../docs/read/zh/examples/sdk/lite-expansion.md)
+
 `expandLite(value, 16)` または `expand_lite(value, 16)` に次のJSONの論理値を渡す。
 
 ```json

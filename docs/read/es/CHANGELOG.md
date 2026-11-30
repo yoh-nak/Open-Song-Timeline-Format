@@ -1,0 +1,61 @@
+<a id="changelog"></a>
+# Historial de cambios
+
+[![English](../../images/nav/lang-en.svg)](../en/CHANGELOG.md) [![日本語](../../images/nav/lang-ja.svg)](../ja/CHANGELOG.md) [![Español](../../images/nav/lang-es.svg)](CHANGELOG.md) [![简体中文](../../images/nav/lang-zh.svg)](../zh/CHANGELOG.md)
+
+Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../CHANGELOG.md)
+
+
+
+## SDK 0.5.0
+
+La consulta de ventana de rendimiento existente en TypeScript/JavaScript y Python ahora sigue las partes de visita fixas y silenciosas por pista. Los llamadores anteriores mantienen los mismos seis parámetros y el tipo de resultado. Los llamadores que tratan un default silencioso como no apoyados pueden ahora recibir una lista vacía exitosa. Utilice el `core-visit-part-note-window` Ofrece la detección de este comportamiento. El conjunto de símbolos públicos es inalterado. [Liberación de notas](docs/releases/SDK-0.5.0.md)
+
+## SDK 0.4.0
+
+Novedades `readCoreVisitNoteWindow` / `read_core_visit_note_window` Y el `CoreVisitNote` Tipo de resultado. Leer las barras repetidas y las notas de Comp materializadas específicas de Visit sobre el reloj de rendimiento. Las APIs existentes de fuente Core y Lite mantienen su comportamiento original. Los inmigrantes no necesitan migración. No se ha eliminado ni renombrado ninguna API pública. OSTF sigue siendo 6.0.0. [Liberación de notas](docs/releases/SDK-0.4.0.md)
+
+## SDK 0.3.0
+
+Añadió selección limitada de notas de fuente-tick a través de las pistas de Core 6.0.0 y Comps materializados activos en JavaScript/TypeScript y Python. Añadió las referencias de API públicas ilustradas para todas las cinco vistas lingüísticas, con un alcance de preview nativo. [Liberación de notas](docs/releases/SDK-0.3.0.md)
+
+<a id="sdk-020--2026-11-30-japan"></a>
+## SDK 0.2.0 · 2026-11-30 (Japón)
+
+- Leer standalone Lite 1.0.0 melodía notas sobreplata un intervalo de canción-tick con `readLiteNoteWindow` o `read_lite_note_window`. El ejemplo y el diagrama de piano-roll utilizan la misma entrada de dos bares.
+- OSTF 6.0.0 y todos los esquemas de intercambio conservan sus versiones publicadas. [SDK Noticias de Liberación](docs/releases/SDK-0.2.0.md)
+
+<a id="ostf-600-and-sdk-010--2026-11-30-japan"></a>
+## OSTF 6.0.0 y SDK 0.1.0 · 2026-11-30 (Japón)
+
+- Core 6.0.0 es un par con OSTFP Manifest 2.0.0. La edición incluye la versión escrita 5.4.0, documentos de 19 familias y define nueve combinaciones de compañeros activos en seis roles. El catálogo offline contiene 18 esquemas y una referencia de campo.
+- Los paquetes TypeScript y Python abren puntuaciones y proyectos independientes, mantienen bajos originales, resuelven activos declarados, crean proyectos de puntuación única y implementan editorias limitadas, validación y migración. Los perfiles de referencia y implementación de operaciones identifican el alcance apoyado. C++ y Rust tienen vínculos de preview separados.
+- Generative Music 1.2.0 tiene como objetivo una snapshot musical sin historia. Reproducibilidad 1.1.0 y Sesión Distribuida 0.8 conservan el informe heredado, la autoridad y las estructuras de eventos para los nuevos datos 6.0. Las observaciones y eventos más antiguos conservan sus sujetos originales.
+- Los archivos de fuentes incluyen una base pinada, comisión de fuentes, edición y versión independiente de SDK, lista de miembros y checksums. El archivo npm y la rueda de Python están disponibles desde el lanzamiento de GitHub. C++ y Rust como previstas de fuente.
+
+[Descarga la liberación](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/ostf-v6.0.0) · [Liberación de notas](docs/releases/OSTF-6.0.0-SDK-0.1.0.md)
+
+[Specification](spec/6.0/SPECIFICATION.md) · [Operaciones de SDK apoyadas](sdk/API_REFERENCE.md) · [Migración y pérdida](spec/6.0/COMPATIBILITY_AND_MIGRATION.md)
+
+<a id="development-history"></a>
+## Historia del desarrollo
+
+- Prepare y hash-match el árbol de referencia local OSTF 5.4.0.
+- Añade metadatos de Core 5.4.0 limitados/inspección de bit original, inspección local-prefix de OSTFP y ejemplos de conservación de Core en ambos SDKs.
+- Diseñar los límites de validación y conversión resultantes y registrar las lacunas de implementación M1.
+
+- Añade el inventario de OSTFP Manifest 1.4.0 limitado, los bajos de miembro verificados por checksum y la resolución vinculante local en ambos SDKs.
+- Añadir la validación de referencia de canción y la proyección solo de puntuación con una lista de omisión de miembro.
+<a id="starter-010--2026-11-26"></a>
+## Paquete inicial 0.1.0 — 2026-11-26
+
+- Conservar el archivo de publicación exacto de OSTF 5.4.0 y registrar sus identidades de fuente/membro.
+- Establecer un proyecto de OSTF 6.0 alcance, herencia, arquitectura, migración y decisiones de versión.
+- Añade instrucciones concisas del proyecto Codex, promptos de inicio/resumen japoneses y un plan de implementación gradual.
+- Añade una versión independiente de la plataforma de desarrollo de TypeScript/Python para la identidad y diagnósticos de byte limitados.
+- Mapa de todas las 17 operaciones SDK conceptuales para el trabajo de implementación en etapa con un alcance explícito no apoyado.
+- Define la integración gradual de OSTF Studio, el mantenimiento de la documentación y el informe separado de especificaciones/reporte de liberación de SDK.
+- Ofrece una herramienta de extracción de base local y una herramienta de envasado de archivo de fuente.
+- No grabar ninguna instalación de SDK, construcción, verificación de impresión, validación del esquema, pruebas, rendimiento, ejecución de la IA o publicación remota durante la preparación.
+
+Esta entrada describe un starter de desarrollo, no una versión completa de OSTF 6.0.

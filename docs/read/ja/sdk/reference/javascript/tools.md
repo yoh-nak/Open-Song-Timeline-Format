@@ -1,0 +1,592 @@
+<a id="javascript--discover-tools-and-propose-edits"></a>
+# JavaScript · ツールを発見し、編集を提案する
+
+[![English](../../../../../images/nav/lang-en.svg)](../../../../en/sdk/reference/javascript/tools.md) [![日本語](../../../../../images/nav/lang-ja.svg)](tools.md) [![Español](../../../../../images/nav/lang-es.svg)](../../../../es/sdk/reference/javascript/tools.md) [![简体中文](../../../../../images/nav/lang-zh.svg)](../../../../zh/sdk/reference/javascript/tools.md)
+
+機械翻訳を含む閲覧用資料です。規範上の記述は原文を参照してください · [原文](../../../../../../sdk/reference/javascript/tools.md)
+
+
+
+ツールを発見し、編集を提案する
+
+[この言語の索引](README.md)
+
+## DraftOstfpScaleHost
+
+[EN](../../../../en/sdk/reference/javascript/tools.md#draftostfpscalehost) · [ES](../../../../es/sdk/reference/javascript/tools.md#draftostfpscalehost) · [ZH](../../../../zh/sdk/reference/javascript/tools.md#draftostfpscalehost)
+
+**使う場面**　選択範囲のスケール編集をホストの確定・Undoに結び付けたい。
+
+**得られるもの**　選択時の改訂とプロジェクトの状態を保持し、提案と保存済み編集を区別して扱える。
+
+**関連する仕様分野**　[OSTFツール](../../../../../OVERVIEW.ja.md#tools) · [OSTFP](../../../../../OVERVIEW.ja.md#project)
+
+メモリホスト 1 OSTFP ドキュメントオーナーは持続可能な保管を所有しています。
+
+~~~js
+DraftOstfpScaleHost
+~~~
+
+**公開メンバー**
+
+- `new DraftOstfpScaleHost(source, limits, options)`
+- `instance.snapshot()` — 編集画面に、ホストが現在保持している状態と改訂を表示する。
+- `instance.select(startTick, endTick)` — 操作対象を選び、その時点の状態に結び付いた選択を取得する。
+- `instance.stage(selection, proposal)` — 選択に対する提案を検査し、確定前の編集トランザクションを作る。
+- `instance.commit(transaction)` — 用意した編集を現在の状態と照合して確定し、その結果を得る。
+- `instance.discard(transaction)` — 確定前の編集案を取り下げる。
+- `instance.undo()` — 確定した直前の編集を取り消して復元後の状態を得る。
+
+[宣言](../../../../../../sdk/typescript/src/tool-scale-host.ts#L10) · [操作の契約](../../API_REFERENCE.md#note-split-editing)
+
+## DraftVelocityHost
+
+[EN](../../../../en/sdk/reference/javascript/tools.md#draftvelocityhost) · [ES](../../../../es/sdk/reference/javascript/tools.md#draftvelocityhost) · [ZH](../../../../zh/sdk/reference/javascript/tools.md#draftvelocityhost)
+
+**使う場面**　ホスト側で強弱変更のプレビュー、確定、取り消しを管理したい。
+
+**得られるもの**　プロジェクトと改訂に結び付いた編集案を保持し、選択からUndoまでを扱える。
+
+**関連する仕様分野**　[OSTFツール](../../../../../OVERVIEW.ja.md#tools)
+
+In-memory host は 1 つのプロジェクト インスタンスと 1 つの編集可能な Take の参照です。
+
+~~~js
+DraftVelocityHost
+~~~
+
+**公開メンバー**
+
+- `new DraftVelocityHost(take)`
+- `instance.snapshot()` — 編集画面に、ホストが現在保持している状態と改訂を表示する。
+- `instance.select(noteIds)` — 操作対象を選び、その時点の状態に結び付いた選択を取得する。
+- `instance.stage(selection, changes)` — 選択に対する提案を検査し、確定前の編集トランザクションを作る。
+- `instance.commit(transaction)` — 用意した編集を現在の状態と照合して確定し、その結果を得る。
+- `instance.discard(transaction)` — 確定前の編集案を取り下げる。
+- `instance.undo()` — 確定した直前の編集を取り消して復元後の状態を得る。
+
+[宣言](../../../../../../sdk/typescript/src/tool-velocity-host.ts#L368) · [操作の契約](../../API_REFERENCE.md#optional-ostf-tools-discovery-draft)
+
+## draftVst3ToolDiscoveryId
+
+[EN](../../../../en/sdk/reference/javascript/tools.md#draftvst3tooldiscoveryid) · [ES](../../../../es/sdk/reference/javascript/tools.md#draftvst3tooldiscoveryid) · [ZH](../../../../zh/sdk/reference/javascript/tools.md#draftvst3tooldiscoveryid)
+
+**使う場面**　プラグイン名に頼らず、OSTFツールに対応しているかを発見したい。
+
+**得られるもの**　公開IDで能力記述を取得・提供し、そのサイズと内容を検査する段階で使う。対応操作は取得した宣言で判断する。
+
+**関連する仕様分野**　[OSTFツール](../../../../../OVERVIEW.ja.md#tools)
+
+~~~js
+draftVst3ToolDiscoveryId: "20fda269-4a56-44e5-9749-5ef691965433"
+~~~
+
+[宣言](../../../../../../sdk/typescript/src/tool-negotiation.ts#L4) · [操作の契約](../../API_REFERENCE.md#optional-ostf-tools-discovery-draft)
+
+## encodeDraftScaleContext
+
+[EN](../../../../en/sdk/reference/javascript/tools.md#encodedraftscalecontext) · [ES](../../../../es/sdk/reference/javascript/tools.md#encodedraftscalecontext) · [ZH](../../../../zh/sdk/reference/javascript/tools.md#encodedraftscalecontext)
+
+**使う場面**　選択した小節のコードとスケールをツールへ渡したい。
+
+**得られるもの**　区間と交差する和声イベントを元の範囲・順序で読み、その文脈を提案要求用に符号化できる。
+
+**関連する仕様分野**　[Core](../../../../../OVERVIEW.ja.md#core) · [OSTFツール](../../../../../OVERVIEW.ja.md#tools)
+
+IScaleProposal のための公開修正 1 リクエストフィールドのみを入力します。
+
+~~~js
+encodeDraftScaleContext(context)
+~~~
+
+**戻り値** `Uint8Array`
+
+[宣言](../../../../../../sdk/typescript/src/tool-scale.ts#L53) · [操作の契約](../../API_REFERENCE.md#note-split-editing) · [実際の呼び出し](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L155)
+
+## encodeDraftToolProposalRequest
+
+[EN](../../../../en/sdk/reference/javascript/tools.md#encodedrafttoolproposalrequest) · [ES](../../../../es/sdk/reference/javascript/tools.md#encodedrafttoolproposalrequest) · [ZH](../../../../zh/sdk/reference/javascript/tools.md#encodedrafttoolproposalrequest)
+
+**使う場面**　異なるツールへ同じ契約で編集案を依頼したい。
+
+**得られるもの**　合意した操作と対象を要求にまとめ、対応するツールから提案を受け取れる。確定はホストの処理。
+
+**関連する仕様分野**　[OSTFツール](../../../../../OVERVIEW.ja.md#tools)
+
+通話者のオリジナルの JSON 入力バイトで合意された操作を暗号化します。
+
+~~~js
+encodeDraftToolProposalRequest(host, tool, target, features, operation, input)
+~~~
+
+**戻り値** `Uint8Array`
+
+[宣言](../../../../../../sdk/typescript/src/tool-negotiation.ts#L38) · [操作の契約](../../API_REFERENCE.md#共通のツール提案要求)
+
+## inspectDraftCoreCompNoteLinks
+
+[EN](../../../../en/sdk/reference/javascript/tools.md#inspectdraftcorecompnotelinks) · [ES](../../../../es/sdk/reference/javascript/tools.md#inspectdraftcorecompnotelinks) · [ZH](../../../../zh/sdk/reference/javascript/tools.md#inspectdraftcorecompnotelinks)
+
+**使う場面**　Compのどの出力ノートが元テイクのノートに由来するか追いたい。
+
+**得られるもの**　テイクと出力ノートの対応をたどり、編集すべき出力側の対象を特定できる。
+
+**関連する仕様分野**　[Core](../../../../../OVERVIEW.ja.md#core)
+
+選択した Comp の宣言されたソースから出力へのノートリンクを順序で読む。
+
+~~~js
+inspectDraftCoreCompNoteLinks(source, maxBytes, maxChecks, groupId, compId)
+~~~
+
+**戻り値** `Readonly<{ trackId: string; groupId: string; compId: string; noteLinks: readonly Readonly<{ sourceNoteId: string; outputNoteId: string; }>[]; }>`
+
+[宣言](../../../../../../sdk/typescript/src/tool-velocity-host.ts#L83) · [操作の契約](../../API_REFERENCE.md#note-split-editing) · [実際の呼び出し](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L466)
+
+## negotiateDraftTool
+
+[EN](../../../../en/sdk/reference/javascript/tools.md#negotiatedrafttool) · [ES](../../../../es/sdk/reference/javascript/tools.md#negotiatedrafttool) · [ZH](../../../../zh/sdk/reference/javascript/tools.md#negotiatedrafttool)
+
+**使う場面**　自作ホストで、選択範囲の編集に対応するツールだけを提示したい。
+
+**得られるもの**　ホストとツールで合意できる版・操作・対象を確認し、使える組み合わせを選べる。
+
+**関連する仕様分野**　[OSTFツール](../../../../../OVERVIEW.ja.md#tools)
+
+現在のホストターゲットの共有契約と取引を選択します。
+
+~~~js
+negotiateDraftTool(host, tool, target, features)
+~~~
+
+**戻り値** `Readonly<{ revision: number; operations: readonly string[]; }> | null`
+
+[宣言](../../../../../../sdk/typescript/src/tool-negotiation.ts#L80) · [操作の契約](../../API_REFERENCE.md#optional-ostf-tools-discovery-draft) · [実際の呼び出し](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L176)
+
+## parseDraftNoteSplits
+
+[EN](../../../../en/sdk/reference/javascript/tools.md#parsedraftnotesplits) · [ES](../../../../es/sdk/reference/javascript/tools.md#parsedraftnotesplits) · [ZH](../../../../zh/sdk/reference/javascript/tools.md#parsedraftnotesplits)
+
+**使う場面**　長い1音を複数の打点に変える提案を受け取りたい。
+
+**得られるもの**　元ノートに対応する分割片の開始・終了と強さを読み取れる。
+
+**関連する仕様分野**　[Core](../../../../../OVERVIEW.ja.md#core) · [OSTFツール](../../../../../OVERVIEW.ja.md#tools)
+
+ホストの選択されたノートインターバルのスナップショットに対して提案された衝撃をチェックします。
+
+~~~js
+parseDraftNoteSplits(source, selectedNotes)
+~~~
+
+**戻り値** `readonly DraftNoteSplit[]`
+
+[宣言](../../../../../../sdk/typescript/src/tool-note-split.ts#L440) · [操作の契約](../../API_REFERENCE.md#note-split-editing) · [実際の呼び出し](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L106)
+
+## parseDraftScaleAdditions
+
+[EN](../../../../en/sdk/reference/javascript/tools.md#parsedraftscaleadditions) · [ES](../../../../es/sdk/reference/javascript/tools.md#parsedraftscaleadditions) · [ZH](../../../../zh/sdk/reference/javascript/tools.md#parsedraftscaleadditions)
+
+**使う場面**　受け取ったスケール案が、選択小節のどこに配置されるか確認したい。
+
+**得られるもの**　追加するスケールのID、開始位置・長さを扱い、既存の配置と比較できる。
+
+**関連する仕様分野**　[Core](../../../../../OVERVIEW.ja.md#core) · [OSTFツール](../../../../../OVERVIEW.ja.md#tools)
+
+ホスト所有の半オープンスコアチック範囲のためのデコード追加。
+
+~~~js
+parseDraftScaleAdditions(source, startTick, endTick)
+~~~
+
+**戻り値** `readonly DraftScaleAddition[]`
+
+[宣言](../../../../../../sdk/typescript/src/tool-scale.ts#L133) · [操作の契約](../../API_REFERENCE.md#note-split-editing) · [実際の呼び出し](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L131)
+
+## parseDraftToolDescription
+
+[EN](../../../../en/sdk/reference/javascript/tools.md#parsedrafttooldescription) · [ES](../../../../es/sdk/reference/javascript/tools.md#parsedrafttooldescription) · [ZH](../../../../zh/sdk/reference/javascript/tools.md#parsedrafttooldescription)
+
+**使う場面**　プラグイン名に頼らず、OSTFツールに対応しているかを発見したい。
+
+**得られるもの**　公開IDで能力記述を取得・提供し、そのサイズと内容を検査する段階で使う。対応操作は取得した宣言で判断する。
+
+**関連する仕様分野**　[OSTFツール](../../../../../OVERVIEW.ja.md#tools)
+
+交渉を試みる前に、 UTF-8 の制限された説明器を解読します。
+
+~~~js
+parseDraftToolDescription(source)
+~~~
+
+**戻り値** `ToolCapabilities`
+
+[宣言](../../../../../../sdk/typescript/src/tool-negotiation.ts#L58) · [操作の契約](../../API_REFERENCE.md#vst3-ostf-tools-descriptor-decoding) · [実際の呼び出し](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L174)
+
+## parseDraftToolProposalRequest
+
+[EN](../../../../en/sdk/reference/javascript/tools.md#parsedrafttoolproposalrequest) · [ES](../../../../es/sdk/reference/javascript/tools.md#parsedrafttoolproposalrequest) · [ZH](../../../../zh/sdk/reference/javascript/tools.md#parsedrafttoolproposalrequest)
+
+**使う場面**　異なるツールへ同じ契約で編集案を依頼したい。
+
+**得られるもの**　合意した操作と対象を要求にまとめ、対応するツールから提案を受け取れる。確定はホストの処理。
+
+**関連する仕様分野**　[OSTFツール](../../../../../OVERVIEW.ja.md#tools)
+
+一般的な要請のみを有効にします。操作アダプターは入力を有効にします。
+
+~~~js
+parseDraftToolProposalRequest(source)
+~~~
+
+**戻り値** `ToolProposalRequest`
+
+[宣言](../../../../../../sdk/typescript/src/tool-negotiation.ts#L25) · [操作の契約](../../API_REFERENCE.md#共通のツール提案要求)
+
+## parseDraftVelocityChanges
+
+[EN](../../../../en/sdk/reference/javascript/tools.md#parsedraftvelocitychanges) · [ES](../../../../es/sdk/reference/javascript/tools.md#parsedraftvelocitychanges) · [ZH](../../../../zh/sdk/reference/javascript/tools.md#parsedraftvelocitychanges)
+
+**使う場面**　ツールの強弱案がどのノートを変えるか確認したい。
+
+**得られるもの**　対象ノートと変更する強さの対応を読み、選択範囲・所有者の確認に使える。
+
+**関連する仕様分野**　[Core](../../../../../OVERVIEW.ja.md#core) · [OSTFツール](../../../../../OVERVIEW.ja.md#tools)
+
+提案された変更のみを削除します。選択とプロジェクトアイデンティティはホストに属します。
+
+~~~js
+parseDraftVelocityChanges(source)
+~~~
+
+**戻り値** `readonly DraftVelocityChange[]`
+
+[宣言](../../../../../../sdk/typescript/src/tool-velocity-host.ts#L349) · [操作の契約](../../API_REFERENCE.md#vst3-ostf-tools-descriptor-decoding) · [実際の呼び出し](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L293)
+
+## planDraftVelocityClipEdits
+
+[EN](../../../../en/sdk/reference/javascript/tools.md#plandraftvelocityclipedits) · [ES](../../../../es/sdk/reference/javascript/tools.md#plandraftvelocityclipedits) · [ZH](../../../../zh/sdk/reference/javascript/tools.md#plandraftvelocityclipedits)
+
+**使う場面**　複数クリップにまたがる強弱の変更をまとめて適用したい。
+
+**得られるもの**　所有者と対象クリップ・ノートの対応を確認し、クリップ単位の編集を一括書込に使える。
+
+**関連する仕様分野**　[Core](../../../../../OVERVIEW.ja.md#core)
+
+ホスト所有の有効な候補者を明確に直接スコア目的地に結びつける。
+
+~~~js
+planDraftVelocityClipEdits(candidates, targets, proposals)
+~~~
+
+**戻り値** `readonly DraftClipVelocityEdit[]`
+
+[宣言](../../../../../../sdk/typescript/src/tool-velocity-host.ts#L197) · [操作の契約](../../API_REFERENCE.md#note-split-editing) · [実際の呼び出し](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L244)
+
+## readDraftScaleContext
+
+[EN](../../../../en/sdk/reference/javascript/tools.md#readdraftscalecontext) · [ES](../../../../es/sdk/reference/javascript/tools.md#readdraftscalecontext) · [ZH](../../../../zh/sdk/reference/javascript/tools.md#readdraftscalecontext)
+
+**使う場面**　選択した小節のコードとスケールをツールへ渡したい。
+
+**得られるもの**　区間と交差する和声イベントを元の範囲・順序で読み、その文脈を提案要求用に符号化できる。
+
+**関連する仕様分野**　[Core](../../../../../OVERVIEW.ja.md#core) · [OSTFツール](../../../../../OVERVIEW.ja.md#tools)
+
+彼らの著名な順序でコア・ハーモニーの交差点を読む。
+
+~~~js
+readDraftScaleContext(source, maxByteLength, startTick, endTick)
+~~~
+
+**戻り値** `{ original: ByteSequence; ppq: number; startTick: number; endTick: number; chords: (Record<string, unknown> & DraftScalePlacement)[]; scales: (Record<string, unknown> & DraftScalePlacement)[]; }`
+
+[宣言](../../../../../../sdk/typescript/src/tool-scale.ts#L20) · [操作の契約](../../API_REFERENCE.md#note-split-editing) · [実際の呼び出し](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L153)
+
+## resolveDraftCoreCompOutputNotes
+
+[EN](../../../../en/sdk/reference/javascript/tools.md#resolvedraftcorecompoutputnotes) · [ES](../../../../es/sdk/reference/javascript/tools.md#resolvedraftcorecompoutputnotes) · [ZH](../../../../zh/sdk/reference/javascript/tools.md#resolvedraftcorecompoutputnotes)
+
+**使う場面**　Compのどの出力ノートが元テイクのノートに由来するか追いたい。
+
+**得られるもの**　テイクと出力ノートの対応をたどり、編集すべき出力側の対象を特定できる。
+
+**関連する仕様分野**　[Core](../../../../../OVERVIEW.ja.md#core)
+
+明示的に選択されたノートを、選択した Comp の著作出力クリップに置く。
+
+~~~js
+resolveDraftCoreCompOutputNotes(source, maxBytes, maxChecks, groupId, compId, noteIds)
+~~~
+
+**戻り値** `readonly Readonly<{ before: number | null; trackId: string; clipId: string; noteId: string; }>[]`
+
+[宣言](../../../../../../sdk/typescript/src/tool-velocity-host.ts#L92) · [操作の契約](../../API_REFERENCE.md#note-split-editing) · [実際の呼び出し](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L425)
+
+## resolveDraftCoreVelocityCompSpans
+
+[EN](../../../../en/sdk/reference/javascript/tools.md#resolvedraftcorevelocitycompspans) · [ES](../../../../es/sdk/reference/javascript/tools.md#resolvedraftcorevelocitycompspans) · [ZH](../../../../zh/sdk/reference/javascript/tools.md#resolvedraftcorevelocitycompspans)
+
+**使う場面**　テイクが切り替わる選択範囲で、どの区間がどのテイクか知りたい。
+
+**得られるもの**　Compの区間と所有テイクを対応付け、強弱の編集範囲を決められる。
+
+**関連する仕様分野**　[Core](../../../../../OVERVIEW.ja.md#core)
+
+ホストによって選択された Comp を見る前に Core Take Group を有効にします。
+
+~~~js
+resolveDraftCoreVelocityCompSpans(source, maxBytes, maxChecks, groupId, compId, startTick, endTick)
+~~~
+
+**戻り値** `readonly DraftVelocityOwnerSpan[]`
+
+[宣言](../../../../../../sdk/typescript/src/tool-velocity-host.ts#L74) · [操作の契約](../../API_REFERENCE.md#note-split-editing) · [実際の呼び出し](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L395)
+
+## resolveDraftVelocityCompSpans
+
+[EN](../../../../en/sdk/reference/javascript/tools.md#resolvedraftvelocitycompspans) · [ES](../../../../es/sdk/reference/javascript/tools.md#resolvedraftvelocitycompspans) · [ZH](../../../../zh/sdk/reference/javascript/tools.md#resolvedraftvelocitycompspans)
+
+**使う場面**　テイクが切り替わる選択範囲で、どの区間がどのテイクか知りたい。
+
+**得られるもの**　Compの区間と所有テイクを対応付け、強弱の編集範囲を決められる。
+
+**関連する仕様分野**　[Core](../../../../../OVERVIEW.ja.md#core)
+
+ホストによって選択された Core Comp 地域リストを編集可能な所有権スペースにプロジェクトします。
+
+~~~js
+resolveDraftVelocityCompSpans(trackId, regions, startTick, endTick)
+~~~
+
+**戻り値** `readonly DraftVelocityOwnerSpan[]`
+
+[宣言](../../../../../../sdk/typescript/src/tool-velocity-host.ts#L159) · [操作の契約](../../API_REFERENCE.md#note-split-editing) · [実際の呼び出し](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L381)
+
+## resolveDraftVelocityOwnerNotes
+
+[EN](../../../../en/sdk/reference/javascript/tools.md#resolvedraftvelocityownernotes) · [ES](../../../../es/sdk/reference/javascript/tools.md#resolvedraftvelocityownernotes) · [ZH](../../../../zh/sdk/reference/javascript/tools.md#resolvedraftvelocityownernotes)
+
+**使う場面**　選択範囲をテイクやトラックの所有者ごとに分けて編集したい。
+
+**得られるもの**　所有者別の対象ノートや時間区間を得て、別パートへの誤適用を避けられる。
+
+**関連する仕様分野**　[Core](../../../../../OVERVIEW.ja.md#core)
+
+各採択された所有権の間隔にノート候補者を解決する。
+
+~~~js
+resolveDraftVelocityOwnerNotes(startTick, endTick, spans, owners, defaultVelocity)
+~~~
+
+**戻り値** `readonly Readonly<{ notes: readonly Readonly<{ noteId: string; startTick: number; before: number | null; effectiveVelocity: number; }>[]; startTick: number; endTick: number; trackId: string; clipId: string; takeId: string; }>[]`
+
+[宣言](../../../../../../sdk/typescript/src/tool-velocity-host.ts#L236) · [操作の契約](../../API_REFERENCE.md#note-split-editing) · [実際の呼び出し](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L238)
+
+## resolveDraftVelocityOwnerSpans
+
+[EN](../../../../en/sdk/reference/javascript/tools.md#resolvedraftvelocityownerspans) · [ES](../../../../es/sdk/reference/javascript/tools.md#resolvedraftvelocityownerspans) · [ZH](../../../../zh/sdk/reference/javascript/tools.md#resolvedraftvelocityownerspans)
+
+**使う場面**　選択範囲をテイクやトラックの所有者ごとに分けて編集したい。
+
+**得られるもの**　所有者別の対象ノートや時間区間を得て、別パートへの誤適用を避けられる。
+
+**関連する仕様分野**　[Core](../../../../../OVERVIEW.ja.md#core)
+
+編集範囲を分割するには、ホストの採用されたTake/Clip所有権を使用します。
+
+~~~js
+resolveDraftVelocityOwnerSpans(startTick, endTick, spans)
+~~~
+
+**戻り値** `readonly DraftVelocityOwnerSpan[]`
+
+[宣言](../../../../../../sdk/typescript/src/tool-velocity-host.ts#L251) · [操作の契約](../../API_REFERENCE.md#note-split-editing) · [実際の呼び出し](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L232)
+
+## resolveDraftVelocityScope
+
+[EN](../../../../en/sdk/reference/javascript/tools.md#resolvedraftvelocityscope) · [ES](../../../../es/sdk/reference/javascript/tools.md#resolvedraftvelocityscope) · [ZH](../../../../zh/sdk/reference/javascript/tools.md#resolvedraftvelocityscope)
+
+**使う場面**　トラック・テイク・選択範囲の指定から編集可能なノートを決めたい。
+
+**得られるもの**　指定対象のtick範囲やノートを特定し、強弱変更の提案対象を絞れる。
+
+**関連する仕様分野**　[Core](../../../../../OVERVIEW.ja.md#core)
+
+ホストで供給される範囲をアクティブタックで解決し、欠けているスピードを現実化しない。
+
+~~~js
+resolveDraftVelocityScope(notes, startTick, endTick, defaultVelocity, selectedNoteIds)
+~~~
+
+**戻り値** `readonly Readonly<{ noteId: string; startTick: number; before: number | null; effectiveVelocity: number; }>[]`
+
+[宣言](../../../../../../sdk/typescript/src/tool-velocity-host.ts#L312) · [操作の契約](../../API_REFERENCE.md#note-split-editing) · [実際の呼び出し](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L200)
+
+## resolveDraftVelocityTargetRange
+
+[EN](../../../../en/sdk/reference/javascript/tools.md#resolvedraftvelocitytargetrange) · [ES](../../../../es/sdk/reference/javascript/tools.md#resolvedraftvelocitytargetrange) · [ZH](../../../../zh/sdk/reference/javascript/tools.md#resolvedraftvelocitytargetrange)
+
+**使う場面**　トラック・テイク・選択範囲の指定から編集可能なノートを決めたい。
+
+**得られるもの**　指定対象のtick範囲やノートを特定し、強弱変更の提案対象を絞れる。
+
+**関連する仕様分野**　[Core](../../../../../OVERVIEW.ja.md#core)
+
+スコア ティックで ID によって Core Chord または Section を解決します。
+
+~~~js
+resolveDraftVelocityTargetRange(source, maxByteLength, kind, id, bounds)
+~~~
+
+**戻り値** `Readonly<{ startTick: number; endTick: number; }> | null`
+
+[宣言](../../../../../../sdk/typescript/src/tool-velocity-host.ts#L279) · [操作の契約](../../API_REFERENCE.md#note-split-editing) · [実際の呼び出し](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L215)
+
+## stageDraftNoteSplits
+
+[EN](../../../../en/sdk/reference/javascript/tools.md#stagedraftnotesplits) · [ES](../../../../es/sdk/reference/javascript/tools.md#stagedraftnotesplits) · [ZH](../../../../zh/sdk/reference/javascript/tools.md#stagedraftnotesplits)
+
+**使う場面**　ノートの分割案にIDを割り当て、確定前に競合を確認したい。
+
+**得られるもの**　元のIDを最初の音に残し、追加の音に新しいIDを持たせた編集計画を得られる。
+
+**関連する仕様分野**　[Core](../../../../../OVERVIEW.ja.md#core) · [OSTFツール](../../../../../OVERVIEW.ja.md#tools)
+
+同じプロジェクトレビューで提案にホストが提供するIDを割り当てる。
+
+~~~js
+stageDraftNoteSplits(source, selectedNotes, expectedRevision, currentRevision, reservedIds, newNoteIds)
+~~~
+
+**戻り値** `readonly Readonly<{ sourceNoteId: string; notes: readonly Readonly<{ noteId: string; startTick: number; endTick: number; velocity: number; }>[]; }>[]`
+
+[宣言](../../../../../../sdk/typescript/src/tool-note-split.ts#L409) · [操作の契約](../../API_REFERENCE.md#note-split-editing) · [実際の呼び出し](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L107)
+
+## stageDraftScaleAdditions
+
+[EN](../../../../en/sdk/reference/javascript/tools.md#stagedraftscaleadditions) · [ES](../../../../es/sdk/reference/javascript/tools.md#stagedraftscaleadditions) · [ZH](../../../../zh/sdk/reference/javascript/tools.md#stagedraftscaleadditions)
+
+**使う場面**　既存スケールや別の編集と衝突しないことを確認してから追加したい。
+
+**得られるもの**　改訂、ID、区間の重なりを確認した追加案をホストの確定処理に渡せる。
+
+**関連する仕様分野**　[Core](../../../../../OVERVIEW.ja.md#core) · [OSTFツール](../../../../../OVERVIEW.ja.md#tools)
+
+ホストの現在の修正と既存のスケールの配置に対するステージ追加。
+
+~~~js
+stageDraftScaleAdditions(source, startTick, endTick, expectedRevision, currentRevision, existing)
+~~~
+
+**戻り値** `readonly DraftScaleAddition[]`
+
+[宣言](../../../../../../sdk/typescript/src/tool-scale.ts#L87) · [操作の契約](../../API_REFERENCE.md#note-split-editing) · [実際の呼び出し](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L136)
+
+## writeDraftCoreCompOutputVelocities
+
+[EN](../../../../en/sdk/reference/javascript/tools.md#writedraftcorecompoutputvelocities) · [ES](../../../../es/sdk/reference/javascript/tools.md#writedraftcorecompoutputvelocities) · [ZH](../../../../zh/sdk/reference/javascript/tools.md#writedraftcorecompoutputvelocities)
+
+**使う場面**　テイク編集で採用したCompの出力ノートに強弱を付けたい。
+
+**得られるもの**　対応する出力ノートのベロシティを変更した譜面・パッケージを得られる。
+
+**関連する仕様分野**　[Core](../../../../../OVERVIEW.ja.md#core)
+
+スピード編集のみを、明示的に選択された Comp の著作出力に準備します。
+
+~~~js
+await writeDraftCoreCompOutputVelocities(source, expected, maxBytes, maxChecks, groupId, compId, selectedNoteIds, changes)
+~~~
+
+**戻り値** `Promise<Readonly<{ original: ByteSequence; output: ByteSequence; inspection: CoreInspection<"6.0.0" | "5.4.0" | "6.0.0-draft.1">; }>>`
+
+[宣言](../../../../../../sdk/typescript/src/tool-velocity-host.ts#L114) · [操作の契約](../../API_REFERENCE.md#note-split-editing) · [実際の呼び出し](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L412)
+
+## writeDraftCoreNoteSplits
+
+[EN](../../../../en/sdk/reference/javascript/tools.md#writedraftcorenotesplits) · [ES](../../../../es/sdk/reference/javascript/tools.md#writedraftcorenotesplits) · [ZH](../../../../zh/sdk/reference/javascript/tools.md#writedraftcorenotesplits)
+
+**使う場面**　単体の.ostf譜面で、長い1音を刻んで途中に休符を入れたい。
+
+**得られるもの**　指定したクリップ内のノートを分割したCoreを取得できる。打点ごとに開始・終了・強さを指定する。
+
+**関連する仕様分野**　[Core](../../../../../OVERVIEW.ja.md#core)
+
+![音高60の持続音を同じ高さの2音に分割したピアノロール](../../../../../images/api/ja/note-split.svg)
+
+単体Coreで800～1040 tickの音を、同じ高さの800～900 tickと920～1040 tickの2音に分けます。間の20 tickは休符です。
+
+編集を準備して、基本的な単一のコア 5.4 スコアでノートをリダイレクトします。
+
+~~~js
+await writeDraftCoreNoteSplits(source, expected, maxBytes, trackId, clipId, selectedIds, proposal, newNoteIds)
+~~~
+
+**戻り値** `Promise<Readonly<{ original: ByteSequence; output: ByteSequence; inspection: CoreInspection<"6.0.0" | "5.4.0" | "6.0.0-draft.1">; }>>`
+
+[宣言](../../../../../../sdk/typescript/src/tool-note-split.ts#L19) · [操作の契約](../../API_REFERENCE.md#note-split-editing) · [実際の呼び出し](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L65)
+
+## writeDraftCoreNoteVelocities
+
+[EN](../../../../en/sdk/reference/javascript/tools.md#writedraftcorenotevelocities) · [ES](../../../../es/sdk/reference/javascript/tools.md#writedraftcorenotevelocities) · [ZH](../../../../zh/sdk/reference/javascript/tools.md#writedraftcorenotevelocities)
+
+**使う場面**　単体の.ostf譜面で、選択した音だけアクセントを強めたり弱めたりしたい。
+
+**得られるもの**　指定クリップに直接属するノートのベロシティを変更したCoreを得る。音高、開始位置、長さを保って強弱を編集できる。
+
+**関連する仕様分野**　[Core](../../../../../OVERVIEW.ja.md#core)
+
+![3音のベロシティの比較。選択した2音だけが変わる](../../../../../images/api/ja/velocity.svg)
+
+単体Coreで1音目のベロシティを60から70に変え、未指定だった2音目には50を設定します。選択外の音は55のままです。
+
+明示的に選択された直接クリップノートのための独立したコア編集を準備します。
+
+~~~js
+writeDraftCoreNoteVelocities(source, maxByteLength, target, selectedNoteIds, changes)
+~~~
+
+**戻り値** `Readonly<{ original: ByteSequence; output: ByteSequence; inspection: CoreInspection<"6.0.0" | "5.4.0" | "6.0.0-draft.1">; }>`
+
+[宣言](../../../../../../sdk/typescript/src/tool-velocity-host.ts#L446) · [操作の契約](../../API_REFERENCE.md#optional-ostf-tools-discovery-draft) · [実際の呼び出し](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L317)
+
+## writeDraftCoreScaleAdditions
+
+[EN](../../../../en/sdk/reference/javascript/tools.md#writedraftcorescaleadditions) · [ES](../../../../es/sdk/reference/javascript/tools.md#writedraftcorescaleadditions) · [ZH](../../../../zh/sdk/reference/javascript/tools.md#writedraftcorescaleadditions)
+
+**使う場面**　合意したスケールを楽曲に保存し、ツールがない環境でも読みたい。
+
+**得られるもの**　選択した区間のスケールを追加した譜面または対応パッケージを得られる。
+
+**関連する仕様分野**　[Core](../../../../../OVERVIEW.ja.md#core)
+
+単独スコアを構築し、選択したスケール範囲のみが拡張されます。
+
+~~~js
+await writeDraftCoreScaleAdditions(source, expectedIdentity, maxByteLength, startTick, endTick, proposal)
+~~~
+
+**戻り値** `Promise<Readonly<{ original: ByteSequence; output: ByteSequence; inspection: CoreInspection<"6.0.0" | "5.4.0" | "6.0.0-draft.1">; }>>`
+
+[宣言](../../../../../../sdk/typescript/src/tool-scale.ts#L61) · [操作の契約](../../API_REFERENCE.md#note-split-editing) · [実際の呼び出し](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L164)
+
+## writeDraftCoreVelocityBatch
+
+[EN](../../../../en/sdk/reference/javascript/tools.md#writedraftcorevelocitybatch) · [ES](../../../../es/sdk/reference/javascript/tools.md#writedraftcorevelocitybatch) · [ZH](../../../../zh/sdk/reference/javascript/tools.md#writedraftcorevelocitybatch)
+
+**使う場面**　複数クリップにまたがる強弱の変更をまとめて適用したい。
+
+**得られるもの**　所有者と対象クリップ・ノートの対応を確認し、クリップ単位の編集を一括書込に使える。
+
+**関連する仕様分野**　[Core](../../../../../OVERVIEW.ja.md#core)
+
+1 つの候補者を特定の直接のクリップ所有者にピンクされたスコアで準備します。
+
+~~~js
+await writeDraftCoreVelocityBatch(source, expected, maxByteLength, edits)
+~~~
+
+**戻り値** `Promise<Readonly<{ original: ByteSequence; output: ByteSequence; inspection: CoreInspection<"6.0.0" | "5.4.0" | "6.0.0-draft.1">; }>>`
+
+[宣言](../../../../../../sdk/typescript/src/tool-velocity-host.ts#L33) · [操作の契約](../../API_REFERENCE.md#note-split-editing) · [実際の呼び出し](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L489)

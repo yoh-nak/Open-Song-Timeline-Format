@@ -29,7 +29,7 @@
 
 乐手掉线后，可以找回大家正在演奏的曲目和位置。
 
-![A、B 跟随有权限的主机 H，按相同顺序重放事件。](../../images/workflows/session.svg)
+![A、B 跟随有权限的主机 H，按相同顺序重放事件。](../../images/workflows/zh/session.svg)
 
 *A、B 跟随有权限的主机 H，按相同顺序重放事件。*
 
@@ -70,7 +70,7 @@ print(state["sessionId"], state["sessionStatus"], state["authorityParticipantId"
 
 贝斯手和编曲者可以试听同一小节的两种方案，并保留已经确认的版本。
 
-![两个贝斯修改都基于 S0；采纳一个后，当前状态更新为 S1。](../../images/workflows/coedit.svg)
+![两个贝斯修改都基于 S0；采纳一个后，当前状态更新为 S1。](../../images/workflows/zh/coedit.svg)
 
 *两个贝斯修改都基于 S0；采纳一个后，当前状态更新为 S1。*
 
@@ -80,7 +80,7 @@ print(state["sessionId"], state["sessionStatus"], state["authorityParticipantId"
 
 [试听原版和合作编曲版](workshop.md#song)
 
-[efficient-inventory-request.md](../../../examples/sdk/efficient-inventory-request.md) · [SDK Contract](../../../sdk/API_REFERENCE.md#sdk-contract-coverage)
+[efficient-inventory-request.md](../../read/zh/examples/sdk/efficient-inventory-request.md) · [SDK Contract](../../read/zh/sdk/API_REFERENCE.md#sdk-contract-coverage)
 
 <a name="cloud"></a>
 
@@ -88,7 +88,7 @@ print(state["sessionId"], state["sessionStatus"], state["authorityParticipantId"
 
 浏览器可以先显示歌曲结构，用户试听时再下载所选录音。
 
-![一个 8 KiB 音频资源已缓存一半，读取后 4096 字节再校验整体。](../../images/workflows/cloud.svg)
+![一个 8 KiB 音频资源已缓存一半，读取后 4096 字节再校验整体。](../../images/workflows/zh/cloud.svg)
 
 *一个 8 KiB 音频资源已缓存一半，读取后 4096 字节再校验整体。*
 
@@ -98,7 +98,7 @@ print(state["sessionId"], state["sessionStatus"], state["authorityParticipantId"
 
 [分两次取回选中的工程](workshop.md#exchange)
 
-[efficient-blob-cases.json](../../../sdk/fixtures/efficient-blob-cases.json) · [efficient-inventory-request.md](../../../examples/sdk/efficient-inventory-request.md)
+[efficient-blob-cases.json](../../../sdk/fixtures/efficient-blob-cases.json) · [efficient-inventory-request.md](../../read/zh/examples/sdk/efficient-inventory-request.md)
 
 <a name="adlib"></a>
 
@@ -106,7 +106,7 @@ print(state["sessionId"], state["sessionStatus"], state["authorityParticipantId"
 
 每次循环都可以试听不同的应答句，再决定要保留哪一次。
 
-![生成器为第四小节的 G 和弦提出一句填充旋律。](../../images/workflows/adlib.svg)
+![生成器为第四小节的 G 和弦提出一句填充旋律。](../../images/workflows/zh/adlib.svg)
 
 *生成器为第四小节的 G 和弦提出一句填充旋律。*
 
@@ -145,7 +145,7 @@ print(preview)
 
 末音恰好在第 15360 tick 结束，不会跨入下一小节。在输入文件的副本中把最后的 G 改为 F，这个只支持 G 的示例会返回空列表。
 
-[four-bars.ostfl.json](../../../examples/sdk/four-bars.ostfl.json) · [draft-note-candidate-adoption.md](../../../examples/sdk/draft-note-candidate-adoption.md)
+[four-bars.ostfl.json](../../../examples/sdk/four-bars.ostfl.json) · [draft-note-candidate-adoption.md](../../read/zh/examples/sdk/draft-note-candidate-adoption.md)
 
 <a name="arrange"></a>
 
@@ -153,7 +153,7 @@ print(preview)
 
 用户可以只说“让后半段更有律动”，同时保护人声旋律和歌词。
 
-![选区内的一音改为两音，选区外的音符保持原样。](../../images/workflows/arrange.svg)
+![选区内的一音改为两音，选区外的音符保持原样。](../../images/workflows/zh/arrange.svg)
 
 *选区内的一音改为两音，选区外的音符保持原样。*
 
@@ -163,7 +163,7 @@ print(preview)
 
 [对比只改第四小节的两个版本](workshop.md#song)
 
-[generation_from_history.mjs](../../../examples/sdk/generation_from_history.mjs) · [draft-note-candidate-adoption.md](../../../examples/sdk/draft-note-candidate-adoption.md)
+[generation_from_history.mjs](../../../examples/sdk/generation_from_history.mjs) · [draft-note-candidate-adoption.md](../../read/zh/examples/sdk/draft-note-candidate-adoption.md)
 
 <a name="compose"></a>
 
@@ -171,7 +171,7 @@ print(preview)
 
 用户可以只描述“黎明时安静的钢琴曲”。提供这种体验的应用需要支持整曲创作的生成引擎。
 
-![一段 6/8 拍、72 BPM 的钢琴构想形成带段落和旋律的候选曲。](../../images/workflows/compose.svg)
+![一段 6/8 拍、72 BPM 的钢琴构想形成带段落和旋律的候选曲。](../../images/workflows/zh/compose.svg)
 
 *一段 6/8 拍、72 BPM 的钢琴构想形成带段落和旋律的候选曲。*
 
@@ -185,6 +185,6 @@ print(preview)
 
 ## 参考资料
 
-[![API 索引](../../images/nav/api-zh.svg)](../../../sdk/API_REFERENCE.md) [![下载](../../images/nav/download-zh.svg)](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v0.5.0)
+[![API 索引](../../images/nav/api-zh.svg)](../../read/zh/sdk/API_REFERENCE.md) [![下载](../../images/nav/download-zh.svg)](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v0.5.0)
 
-[OSTF 6.0.0](../../../spec/6.0/SPECIFICATION.md) · [SDK 0.5.0](../../../sdk/SCOPE.json)
+[OSTF 6.0.0](../../read/zh/spec/6.0/SPECIFICATION.md) · [SDK 0.5.0](../../../sdk/SCOPE.json)

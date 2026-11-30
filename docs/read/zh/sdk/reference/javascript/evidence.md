@@ -1,0 +1,411 @@
+<a id="javascript--check-capabilities-and-reproducibility"></a>
+# JavaScript · 检查能力与可复现性
+
+[![English](../../../../../images/nav/lang-en.svg)](../../../../en/sdk/reference/javascript/evidence.md) [![日本語](../../../../../images/nav/lang-ja.svg)](../../../../ja/sdk/reference/javascript/evidence.md) [![Español](../../../../../images/nav/lang-es.svg)](../../../../es/sdk/reference/javascript/evidence.md) [![简体中文](../../../../../images/nav/lang-zh.svg)](evidence.md)
+
+本阅读版含机器翻译，规范性措辞请以原文为准 · [原文](../../../../../../sdk/reference/javascript/evidence.md)
+
+
+
+检查能力与可复现性
+
+[当前编程语言索引](README.md)
+
+## authorDraftEvidence
+
+[EN](../../../../en/sdk/reference/javascript/evidence.md#authordraftevidence) · [JA](../../../../ja/sdk/reference/javascript/evidence.md#authordraftevidence) · [ES](../../../../es/sdk/reference/javascript/evidence.md#authordraftevidence)
+
+**使用场景**　把证据随项目交付，并注明它对应哪份资料。
+
+**可以获得什么**　将证据绑定到指定资料，加入包时声明其角色。
+
+**所属规范领域**　[能力声明与验证记录](../../../../../OVERVIEW.zh.md#assurance)
+
+作者一个强制性的精确的草案,没有执行请求或做一个观察。
+
+~~~js
+await authorDraftEvidence(source, limits, input)
+~~~
+
+**返回值** `Promise<Readonly<{ historicalSource?: Readonly<{ id: string; artifact: ArtifactIdentity; }>; assertion?: "unknown"; profile: "OSTF-Draft-Evidence"; profileVersion: "0.1.0-draft.1"; kind: "generation-context" | "reproducibility-claim"; id: string; subject: Readonly<...>; }>>`
+
+[声明](../../../../../../sdk/typescript/src/native-evidence.ts#L14) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../examples/sdk/draft-adoption.mjs#L31)
+
+## checkImplementationOffer
+
+[EN](../../../../en/sdk/reference/javascript/evidence.md#checkimplementationoffer) · [JA](../../../../ja/sdk/reference/javascript/evidence.md#checkimplementationoffer) · [ES](../../../../es/sdk/reference/javascript/evidence.md#checkimplementationoffer)
+
+**使用场景**　为所需操作及条件选择合适的实现。
+
+**可以获得什么**　对指定能力声明逐项匹配，或按声明顺序选取第一个满足全部要求的选项。
+
+**所属规范领域**　[能力声明与验证记录](../../../../../OVERVIEW.zh.md#assurance)
+
+比较一个明确命名的报价。
+
+~~~js
+checkImplementationOffer(source, maxByteLength, offerId, request)
+~~~
+
+**返回值** `Readonly<{ scope: "implementation-offer-conditions"; original: ByteSequence; offer: Readonly<{ effectiveLimits: Readonly<Record<string, number | readonly number[]>>; emptyLimitIntersections: readonly string[]; ... 4 more ...; requiredDependencies: readonly Readonly<...>[]; }>; status: "unavailable" | ... 2 more ... ...`
+
+[声明](../../../../../../sdk/typescript/src/implementation-profile.ts#L1262) · [操作约定](../../API_REFERENCE.md#selecting-a-declared-offer) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L1116)
+
+## describeCapabilities
+
+[EN](../../../../en/sdk/reference/javascript/evidence.md#describecapabilities) · [JA](../../../../ja/sdk/reference/javascript/evidence.md#describecapabilities) · [ES](../../../../es/sdk/reference/javascript/evidence.md#describecapabilities)
+
+**使用场景**　应用启动时查询 SDK 支持哪些音乐编辑或交换操作。
+
+**可以获得什么**　以 UTF-8 取得当前语言实现声明的操作及适用条件。
+
+**所属规范领域**　[能力声明与验证记录](../../../../../OVERVIEW.zh.md#assurance)
+
+返回新鲜的 UTF-8 截图,这条绑定的有限操作优惠。
+
+~~~js
+describeCapabilities()
+~~~
+
+**返回值** `Uint8Array`
+
+[声明](../../../../../../sdk/typescript/src/implementation-profile.ts#L16) · [操作约定](../../API_REFERENCE.md#describe-this-implementation) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L1110)
+
+## inspectImplementationProfile
+
+[EN](../../../../en/sdk/reference/javascript/evidence.md#inspectimplementationprofile) · [JA](../../../../ja/sdk/reference/javascript/evidence.md#inspectimplementationprofile) · [ES](../../../../es/sdk/reference/javascript/evidence.md#inspectimplementationprofile)
+
+**使用场景**　查询其他应用声明支持的功能。
+
+**可以获得什么**　读取实现配置文件及本地引用，了解可能可用的能力。
+
+**所属规范领域**　[能力声明与验证记录](../../../../../OVERVIEW.zh.md#assurance)
+
+检查声明参考,并保留准确的比特,而不解决证据文件。
+
+~~~js
+inspectImplementationProfile(source, maxByteLength)
+~~~
+
+**返回值** `Readonly<{ scope: "implementation-profile-declarations"; original: ByteSequence; profileId: string; implementationId: string; implementationVersion: string; claims: readonly Readonly<{ id: string; ... 11 more ...; limits: Readonly<...>; }>[]; offers: readonly Readonly<...>[]; dependencies: readonly Readonly<...>[]; }>`
+
+[声明](../../../../../../sdk/typescript/src/implementation-profile.ts#L173) · [操作约定](../../API_REFERENCE.md#implementation-profile-10-declarations) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L1111)
+
+## inspectImplementationProfileEvidence
+
+[EN](../../../../en/sdk/reference/javascript/evidence.md#inspectimplementationprofileevidence) · [JA](../../../../ja/sdk/reference/javascript/evidence.md#inspectimplementationprofileevidence) · [ES](../../../../es/sdk/reference/javascript/evidence.md#inspectimplementationprofileevidence)
+
+**使用场景**　检查支持能力声明的证据结构和引用。
+
+**可以获得什么**　图检查处理文档内部关系；检查实现配置文件的证据时，需提供相应外部资料。
+
+**所属规范领域**　[能力声明与验证记录](../../../../../OVERVIEW.zh.md#assurance)
+
+检查提供的证据,并解决仅支持的本地报告记录类型。
+
+~~~js
+await inspectImplementationProfileEvidence(source, maxProfileBytes, claimId, evidenceIndex, reportSource, maxReportBytes)
+~~~
+
+**返回值** `Promise<Readonly<{ status: "artifact-only"; original: ByteSequence; report: ByteSequence; reportIdentity: Readonly<ArtifactIdentity>; reference: Readonly<...>; }> | Readonly<...> | Readonly<...>>`
+
+[声明](../../../../../../sdk/typescript/src/implementation-profile.ts#L248) · [操作约定](../../API_REFERENCE.md#implementation-profile-10-declarations) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L1346)
+
+## inspectPackagedObservationAvailability
+
+[EN](../../../../en/sdk/reference/javascript/evidence.md#inspectpackagedobservationavailability) · [JA](../../../../ja/sdk/reference/javascript/evidence.md#inspectpackagedobservationavailability) · [ES](../../../../es/sdk/reference/javascript/evidence.md#inspectpackagedobservationavailability)
+
+**使用场景**　确认可复现性观测使用的素材是否齐备。
+
+**可以获得什么**　核对观测引用与资料，并查看包内可取得哪些素材。
+
+**所属规范领域**　[能力声明与验证记录](../../../../../OVERVIEW.zh.md#assurance)
+
+只检查所选观察的显明资源链接。
+
+~~~js
+await inspectPackagedObservationAvailability(source, maxProfileBytes, claimId, evidenceIndex, project, memberPath, maxReportBytes, evidence)
+~~~
+
+**返回值** `Promise<Readonly<{ scope: "packaged-observation-availability"; memberPath: string; criterionKind: unknown; resources: readonly (Readonly<{ resourceId: string; status: "bound"; }> | Readonly<{ resourceId: string; status: "unbound"; }>)[]; ... 16 more ...; reference: Readonly<...>; }>>`
+
+[声明](../../../../../../sdk/typescript/src/implementation-profile.ts#L336) · [操作约定](../../API_REFERENCE.md#implementation-profile-10-declarations) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L1399)
+
+## PcmComparisonUnavailableError
+
+[EN](../../../../en/sdk/reference/javascript/evidence.md#pcmcomparisonunavailableerror) · [JA](../../../../ja/sdk/reference/javascript/evidence.md#pcmcomparisonunavailableerror) · [ES](../../../../es/sdk/reference/javascript/evidence.md#pcmcomparisonunavailableerror)
+
+**使用场景**　使用有符号 16 位 WAVE 的采样值核对观测结果。
+
+**可以获得什么**　由兼容解码器重算 PCM 比较指标，无法比较的条件会以错误说明。
+
+**所属规范领域**　[能力声明与验证记录](../../../../../OVERVIEW.zh.md#assurance)
+
+比较错误后证据和两位PCM运营商都被验证。
+
+~~~js
+PcmComparisonUnavailableError
+~~~
+
+**公开成员**
+
+- `new PcmComparisonUnavailableError(message, verifiedEvidence, mismatch, externallySuppliedResourceIds, packageIdentity)`
+- `instance.toAuditRecord({ includePackageIdentity = true })` — 将无法进行音频比较的条件留在审计记录中。 描述本地检查,而不包含原始报告或资源字节。
+
+[声明](../../../../../../sdk/typescript/src/implementation-profile.ts#L922) · [操作约定](../../API_REFERENCE.md#implementation-profile-10-declarations)
+
+## pcmWaveS16leDecoder
+
+[EN](../../../../en/sdk/reference/javascript/evidence.md#pcmwaves16ledecoder) · [JA](../../../../ja/sdk/reference/javascript/evidence.md#pcmwaves16ledecoder) · [ES](../../../../es/sdk/reference/javascript/evidence.md#pcmwaves16ledecoder)
+
+**使用场景**　使用有符号 16 位 WAVE 的采样值核对观测结果。
+
+**可以获得什么**　由兼容解码器重算 PCM 比较指标，无法比较的条件会以错误说明。
+
+**所属规范领域**　[能力声明与验证记录](../../../../../OVERVIEW.zh.md#assurance)
+
+~~~js
+pcmWaveS16leDecoder: "ostf-sdk-riff-wave-s16le-v1"
+~~~
+
+[声明](../../../../../../sdk/typescript/src/implementation-profile.ts#L908) · [操作约定](../../API_REFERENCE.md#implementation-profile-10-declarations)
+
+## recomputeImplementationObservationEquality
+
+[EN](../../../../en/sdk/reference/javascript/evidence.md#recomputeimplementationobservationequality) · [JA](../../../../ja/sdk/reference/javascript/evidence.md#recomputeimplementationobservationequality) · [ES](../../../../es/sdk/reference/javascript/evidence.md#recomputeimplementationobservationequality)
+
+**使用场景**　用实际数据复核可复现性报告的匹配结论。
+
+**可以获得什么**　使用已核实的引用评估指定匹配条件。
+
+**所属规范领域**　[能力声明与验证记录](../../../../../OVERVIEW.zh.md#assurance)
+
+重定向原住民平等标准,超过已验证的资源链接。
+
+~~~js
+await recomputeImplementationObservationEquality(source, maxProfileBytes, claimId, evidenceIndex, reportSource, maxReportBytes, suppliedResources, maxResourceBytes, maxTotalResourceBytes, evidence)
+~~~
+
+**返回值** `Promise<Readonly<{ scope: "implementation-observation-equality"; criterion: "bytes-equal" | "json-value-equal"; equal: boolean; computedStatus: "met" | "unmet"; matchesReportedStatus: boolean; ... 18 more ...; reference: Readonly<...>; }>>`
+
+[声明](../../../../../../sdk/typescript/src/implementation-profile.ts#L797) · [操作约定](../../API_REFERENCE.md#implementation-profile-10-declarations) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L1439)
+
+## recomputeImplementationObservationPcm
+
+[EN](../../../../en/sdk/reference/javascript/evidence.md#recomputeimplementationobservationpcm) · [JA](../../../../ja/sdk/reference/javascript/evidence.md#recomputeimplementationobservationpcm) · [ES](../../../../es/sdk/reference/javascript/evidence.md#recomputeimplementationobservationpcm)
+
+**使用场景**　使用有符号 16 位 WAVE 的采样值核对观测结果。
+
+**可以获得什么**　由兼容解码器重算 PCM 比较指标，无法比较的条件会以错误说明。
+
+**所属规范领域**　[能力声明与验证记录](../../../../../OVERVIEW.zh.md#assurance)
+
+重新计算原来的 PCM 指标,以便明确确认签署的 16 位 WAVE 解码器。
+
+~~~js
+await recomputeImplementationObservationPcm(source, maxProfileBytes, claimId, evidenceIndex, reportSource, maxReportBytes, suppliedResources, maxResourceBytes, maxTotalResourceBytes, maxComparedFrames, evidence)
+~~~
+
+**返回值** `Promise<Readonly<{ scope: "implementation-observation-pcm"; criterion: "pcm-max-absolute-error" | "pcm-root-mean-square-error"; computedValue: number; unit: "normalized-linear-amplitude"; ... 23 more ...; reference: Readonly<...>; }>>`
+
+[声明](../../../../../../sdk/typescript/src/implementation-profile.ts#L1137) · [操作约定](../../API_REFERENCE.md#implementation-profile-10-declarations) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L1527)
+
+## recomputePackagedObservation
+
+[EN](../../../../en/sdk/reference/javascript/evidence.md#recomputepackagedobservation) · [JA](../../../../ja/sdk/reference/javascript/evidence.md#recomputepackagedobservation) · [ES](../../../../es/sdk/reference/javascript/evidence.md#recomputepackagedobservation)
+
+**使用场景**　使用指定证据重新验证包内观测。
+
+**可以获得什么**　根据包内引用和明确传入的外部资料取得重算结果。
+
+**所属规范领域**　[能力声明与验证记录](../../../../../OVERVIEW.zh.md#assurance) · [OSTFP](../../../../../OVERVIEW.zh.md#project)
+
+重复使用包装粘贴和明确提供的外部证据进行本地比较。
+
+~~~js
+await recomputePackagedObservation(source, maxProfileBytes, claimId, evidenceIndex, project, memberPath, maxReportBytes, maxResourceBytes, maxTotalResourceBytes, maxComparedFrames, evidence)
+~~~
+
+**返回值** `Promise<Readonly<{ externallySuppliedResourceIds: readonly string[]; scope: "implementation-observation-equality"; criterion: "bytes-equal" | "json-value-equal"; equal: boolean; computedStatus: "met" | "unmet"; ... 19 more ...; reference: Readonly<...>; } | { ...; }>>`
+
+[声明](../../../../../../sdk/typescript/src/implementation-profile.ts#L734) · [操作约定](../../API_REFERENCE.md#implementation-profile-10-declarations) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L1409)
+
+## recordPackagedEqualityObservation
+
+[EN](../../../../en/sdk/reference/javascript/evidence.md#recordpackagedequalityobservation) · [JA](../../../../ja/sdk/reference/javascript/evidence.md#recordpackagedequalityobservation) · [ES](../../../../es/sdk/reference/javascript/evidence.md#recordpackagedequalityobservation)
+
+**使用场景**　验证本地素材是否一致，并记录本次观测。
+
+**可以获得什么**　在固定版本支持的条件下执行比较并记录结果。
+
+**所属规范领域**　[能力声明与验证记录](../../../../../OVERVIEW.zh.md#assurance) · [OSTFP](../../../../../OVERVIEW.zh.md#project)
+
+执行一个无条件的固定生殖性平等要求,反对其本地宣言的承诺。
+
+~~~js
+await recordPackagedEqualityObservation(project, claimId, actor, maxTotalResourceBytes)
+~~~
+
+**返回值** `Promise<{ archiveIdentity: Readonly<ArtifactIdentity>; reportSha256: string; path: string; environment: { id: string; software: { id: string; name: string; version: "0.5.0"; }[]; platform: { ...; }; limitations: never[]; }; observation: { ...; }; }>`
+
+[声明](../../../../../../sdk/typescript/src/implementation-profile.ts#L833) · [操作约定](../../API_REFERENCE.md#record-a-packaged-equality-observation) · [调用示例](../../../../../../examples/sdk/observe_equality.mjs#L6)
+
+## selectOffer
+
+[EN](../../../../en/sdk/reference/javascript/evidence.md#selectoffer) · [JA](../../../../ja/sdk/reference/javascript/evidence.md#selectoffer) · [ES](../../../../es/sdk/reference/javascript/evidence.md#selectoffer)
+
+**使用场景**　为所需操作及条件选择合适的实现。
+
+**可以获得什么**　对指定能力声明逐项匹配，或按声明顺序选取第一个满足全部要求的选项。
+
+**所属规范领域**　[能力声明与验证记录](../../../../../OVERVIEW.zh.md#assurance)
+
+在文件顺序中选择第一个完全匹配的声明。
+
+~~~js
+selectOffer(source, maxByteLength, request)
+~~~
+
+**返回值** `Readonly<{ scope: "implementation-offer-selection"; original: ByteSequence; selectedOfferId: string | null; assessments: readonly Readonly<{ offerId: string; status: "unavailable" | "unknown" | "unsupported" | "declared-match"; findings: readonly Readonly<...>[]; }>[]; }>`
+
+[声明](../../../../../../sdk/typescript/src/implementation-profile.ts#L1271) · [操作约定](../../API_REFERENCE.md#selecting-a-declared-offer) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L1143)
+
+## validateReproducibilityGraph
+
+[EN](../../../../en/sdk/reference/javascript/evidence.md#validatereproducibilitygraph) · [JA](../../../../ja/sdk/reference/javascript/evidence.md#validatereproducibilitygraph) · [ES](../../../../es/sdk/reference/javascript/evidence.md#validatereproducibilitygraph)
+
+**使用场景**　检查支持能力声明的证据结构和引用。
+
+**可以获得什么**　图检查处理文档内部关系；检查实现配置文件的证据时，需提供相应外部资料。
+
+**所属规范领域**　[能力声明与验证记录](../../../../../OVERVIEW.zh.md#assurance)
+
+验证文档地点声明,而不选择或执行观察。
+
+~~~js
+validateReproducibilityGraph(source, maxBytes, maxFindings)
+~~~
+
+**返回值** `Readonly<{ original: ByteSequence; provenance: readonly Readonly<{ processId: string; environmentId: string; softwareId: string; streamIds: readonly string[]; dependencies: string[]; resourceIds: readonly string[]; }>[] | undefined; ... 5 more ...; truncated: false; }>`
+
+[声明](../../../../../../sdk/typescript/src/implementation-profile.ts#L489) · [操作约定](../../API_REFERENCE.md#implementation-profile-10-declarations) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L1240)
+
+## verifyDraftEvidence
+
+[EN](../../../../en/sdk/reference/javascript/evidence.md#verifydraftevidence) · [JA](../../../../ja/sdk/reference/javascript/evidence.md#verifydraftevidence) · [ES](../../../../es/sdk/reference/javascript/evidence.md#verifydraftevidence)
+
+**使用场景**　核实外部证据是否指向指定资料。
+
+**可以获得什么**　通过比对资料标识确认该证据所指的对象。
+
+**所属规范领域**　[能力声明与验证记录](../../../../../OVERVIEW.zh.md#assurance)
+
+检查一个有限的外部 JSON 强制性对其声称的准确草案包。
+
+~~~js
+await verifyDraftEvidence(source, limits, evidence, maxEvidenceBytes)
+~~~
+
+**返回值** `Promise<Readonly<{ original: ByteSequence; binding: Readonly<{ historicalSource?: Readonly<{ id: string; artifact: ArtifactIdentity; }>; assertion?: "unknown"; profile: "OSTF-Draft-Evidence"; profileVersion: "0.1.0-draft.1"; kind: "generation-context" | "reproducibility-claim"; id: string; subject: Readonly<...>; }>...`
+
+[声明](../../../../../../sdk/typescript/src/native-evidence.ts#L44) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L560)
+
+## verifyImplementationObservationBindings
+
+[EN](../../../../en/sdk/reference/javascript/evidence.md#verifyimplementationobservationbindings) · [JA](../../../../ja/sdk/reference/javascript/evidence.md#verifyimplementationobservationbindings) · [ES](../../../../es/sdk/reference/javascript/evidence.md#verifyimplementationobservationbindings)
+
+**使用场景**　确认可复现性观测使用的素材是否齐备。
+
+**可以获得什么**　核对观测引用与资料，并查看包内可取得哪些素材。
+
+**所属规范领域**　[能力声明与验证记录](../../../../../OVERVIEW.zh.md#assurance)
+
+检查一个观察的直接对象链接报告为满足或不满足。
+
+~~~js
+await verifyImplementationObservationBindings(source, maxProfileBytes, claimId, evidenceIndex, reportSource, maxReportBytes, suppliedResources, maxResourceBytes, maxTotalResourceBytes, includeDependencies, includeProcessResources, includeObservationEnvironmentResources)
+~~~
+
+**返回值** `Promise<Readonly<{ bindings: readonly Readonly<{ dependencies?: readonly string[]; resourceId: string; original: ByteSequence; identity: Readonly<ArtifactIdentity>; }>[]; ... 17 more ...; reference: Readonly<...>; }>>`
+
+[声明](../../../../../../sdk/typescript/src/implementation-profile.ts#L294) · [操作约定](../../API_REFERENCE.md#implementation-profile-10-declarations) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L1372)
+
+## verifyPackagedPcmAudit
+
+[EN](../../../../en/sdk/reference/javascript/evidence.md#verifypackagedpcmaudit) · [JA](../../../../ja/sdk/reference/javascript/evidence.md#verifypackagedpcmaudit) · [ES](../../../../es/sdk/reference/javascript/evidence.md#verifypackagedpcmaudit)
+
+**使用场景**　检查随项目交付的 PCM 审核记录。
+
+**可以获得什么**　对照目标包核实审核记录及其来源。
+
+**所属规范领域**　[能力声明与验证记录](../../../../../OVERVIEW.zh.md#assurance) · [OSTFP](../../../../../OVERVIEW.zh.md#project)
+
+查看存档点、起源和选择的证据比特,而不会破坏比较。
+
+~~~js
+await verifyPackagedPcmAudit(audit, source, maxProfileBytes, claimId, evidenceIndex, project, memberPath, maxReportBytes, maxResourceBytes, maxTotalResourceBytes, evidence)
+~~~
+
+**返回值** `Promise<Readonly<{ scope: "pcm-audit-package-evidence"; origins: Readonly<{ resources: readonly Readonly<{ resourceId: string; status: "bound" | "unbound"; }>[]; packageIdentity?: Readonly<ArtifactIdentity>; ... 4 more ...; claimId: string; }>; ... 4 more ...; verifiedResources: readonly Readonly<...>[]; }>>`
+
+[声明](../../../../../../sdk/typescript/src/implementation-profile.ts#L1072) · [操作约定](../../API_REFERENCE.md#implementation-profile-10-declarations) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L1740)
+
+## verifyPackagedPcmAuditOrigins
+
+[EN](../../../../en/sdk/reference/javascript/evidence.md#verifypackagedpcmauditorigins) · [JA](../../../../ja/sdk/reference/javascript/evidence.md#verifypackagedpcmauditorigins) · [ES](../../../../es/sdk/reference/javascript/evidence.md#verifypackagedpcmauditorigins)
+
+**使用场景**　检查随项目交付的 PCM 审核记录。
+
+**可以获得什么**　对照目标包核实审核记录及其来源。
+
+**所属规范领域**　[能力声明与验证记录](../../../../../OVERVIEW.zh.md#assurance) · [OSTFP](../../../../../OVERVIEW.zh.md#project)
+
+取消存储的包 / 列出的资源的外部分类。
+
+~~~js
+await verifyPackagedPcmAuditOrigins(audit, project, memberPath, maxReportBytes)
+~~~
+
+**返回值** `Promise<Readonly<{ resources: readonly Readonly<{ resourceId: string; status: "bound" | "unbound"; }>[]; packageIdentity?: Readonly<ArtifactIdentity>; scope: "pcm-audit-package-origins"; memberPath: string; reportIdentity: Readonly<...>; observationId: string; claimId: string; }>>`
+
+[声明](../../../../../../sdk/typescript/src/implementation-profile.ts#L1035) · [操作约定](../../API_REFERENCE.md#implementation-profile-10-declarations) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L1734)
+
+## verifyPcmAuditRecord
+
+[EN](../../../../en/sdk/reference/javascript/evidence.md#verifypcmauditrecord) · [JA](../../../../ja/sdk/reference/javascript/evidence.md#verifypcmauditrecord) · [ES](../../../../es/sdk/reference/javascript/evidence.md#verifypcmauditrecord)
+
+**使用场景**　核对音频比较审核的目标和条件。
+
+**可以获得什么**　可按记录或目标范围核对；编辑采样需使用专门的音频操作。
+
+**所属规范领域**　[能力声明与验证记录](../../../../../OVERVIEW.zh.md#assurance)
+
+记录报告及其在第1版本地审计中明确列出的资源。
+
+~~~js
+await verifyPcmAuditRecord(audit, reportSource, maxReportBytes, suppliedResources, maxResourceBytes, maxTotalResourceBytes)
+~~~
+
+**返回值** `Promise<Readonly<{ scope: "pcm-audit-listed-identities"; reportIdentity: Readonly<ArtifactIdentity>; observationId: string; claimId: string; verifiedResources: readonly Readonly<{ ...; }>[]; }>>`
+
+[声明](../../../../../../sdk/typescript/src/implementation-profile.ts#L1007) · [操作约定](../../API_REFERENCE.md#implementation-profile-10-declarations) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L1666)
+
+## verifyPcmAuditScope
+
+[EN](../../../../en/sdk/reference/javascript/evidence.md#verifypcmauditscope) · [JA](../../../../ja/sdk/reference/javascript/evidence.md#verifypcmauditscope) · [ES](../../../../es/sdk/reference/javascript/evidence.md#verifypcmauditscope)
+
+**使用场景**　核对音频比较审核的目标和条件。
+
+**可以获得什么**　可按记录或目标范围核对；编辑采样需使用专门的音频操作。
+
+**所属规范领域**　[能力声明与验证记录](../../../../../OVERVIEW.zh.md#assurance)
+
+撤回呼叫者所选择的观察范围所要求的所有证据。
+
+~~~js
+await verifyPcmAuditScope(audit, source, maxProfileBytes, claimId, evidenceIndex, reportSource, maxReportBytes, suppliedResources, maxResourceBytes, maxTotalResourceBytes, evidence)
+~~~
+
+**返回值** `Promise<Readonly<{ scope: "pcm-audit-selected-identities"; evidenceScope: Readonly<{ includeDependencies: boolean; includeProcessResources: boolean; includeObservationEnvironmentResources: boolean; }>; reportIdentity: Readonly<...>; observationId: string; claimId: string; verifiedResources: readonly Readonly<...>[];...`
+
+[声明](../../../../../../sdk/typescript/src/implementation-profile.ts#L1090) · [操作约定](../../API_REFERENCE.md#implementation-profile-10-declarations) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L1669)

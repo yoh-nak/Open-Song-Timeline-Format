@@ -1,0 +1,592 @@
+<a id="javascript--discover-tools-and-propose-edits"></a>
+# JavaScript · 发现工具并提出编辑建议
+
+[![English](../../../../../images/nav/lang-en.svg)](../../../../en/sdk/reference/javascript/tools.md) [![日本語](../../../../../images/nav/lang-ja.svg)](../../../../ja/sdk/reference/javascript/tools.md) [![Español](../../../../../images/nav/lang-es.svg)](../../../../es/sdk/reference/javascript/tools.md) [![简体中文](../../../../../images/nav/lang-zh.svg)](tools.md)
+
+本阅读版含机器翻译，规范性措辞请以原文为准 · [原文](../../../../../../sdk/reference/javascript/tools.md)
+
+
+
+发现工具并提出编辑建议
+
+[当前编程语言索引](README.md)
+
+## DraftOstfpScaleHost
+
+[EN](../../../../en/sdk/reference/javascript/tools.md#draftostfpscalehost) · [JA](../../../../ja/sdk/reference/javascript/tools.md#draftostfpscalehost) · [ES](../../../../es/sdk/reference/javascript/tools.md#draftostfpscalehost)
+
+**使用场景**　把选区音阶编辑接入宿主的提交和撤销。
+
+**可以获得什么**　保留选择时的修订号及项目状态，区分建议与已保存的编辑。
+
+**所属规范领域**　[OSTF 工具](../../../../../OVERVIEW.zh.md#tools) · [OSTFP](../../../../../OVERVIEW.zh.md#project)
+
+在记忆中的主机为一个OSTFP文件。客人拥有可持续的存储。
+
+~~~js
+DraftOstfpScaleHost
+~~~
+
+**公开成员**
+
+- `new DraftOstfpScaleHost(source, limits, options)`
+- `instance.snapshot()` — 编辑屏幕显示主持人目前保持的状态和修改。
+- `instance.select(startTick, endTick)` — 选择操作对象,并获得与当时状态相关的选项。
+- `instance.stage(selection, proposal)` — 审查对选择的建议,并在确认之前创建编辑交易。
+- `instance.commit(transaction)` — 准备的编辑与现状相匹配,确定并获得结果。
+- `instance.discard(transaction)` — 取消已确定的编辑草案。
+- `instance.undo()` — 已确定的直前编辑取消并获得恢复后状态。
+
+[声明](../../../../../../sdk/typescript/src/tool-scale-host.ts#L10) · [操作约定](../../API_REFERENCE.md#note-split-editing)
+
+## DraftVelocityHost
+
+[EN](../../../../en/sdk/reference/javascript/tools.md#draftvelocityhost) · [JA](../../../../ja/sdk/reference/javascript/tools.md#draftvelocityhost) · [ES](../../../../es/sdk/reference/javascript/tools.md#draftvelocityhost)
+
+**使用场景**　在宿主中管理力度编辑的预览、提交与撤销。
+
+**可以获得什么**　让提案绑定到相应项目及修订号，覆盖从选择到撤销的流程。
+
+**所属规范领域**　[OSTF 工具](../../../../../OVERVIEW.zh.md#tools)
+
+在内存托管参考为一个项目例子和一个可编辑的Take。
+
+~~~js
+DraftVelocityHost
+~~~
+
+**公开成员**
+
+- `new DraftVelocityHost(take)`
+- `instance.snapshot()` — 编辑屏幕显示主持人目前保持的状态和修改。
+- `instance.select(noteIds)` — 选择操作对象,并获得与当时状态相关的选项。
+- `instance.stage(selection, changes)` — 审查对选择的建议,并在确认之前创建编辑交易。
+- `instance.commit(transaction)` — 准备的编辑与现状相匹配,确定并获得结果。
+- `instance.discard(transaction)` — 取消已确定的编辑草案。
+- `instance.undo()` — 已确定的直前编辑取消并获得恢复后状态。
+
+[声明](../../../../../../sdk/typescript/src/tool-velocity-host.ts#L368) · [操作约定](../../API_REFERENCE.md#optional-ostf-tools-discovery-draft)
+
+## draftVst3ToolDiscoveryId
+
+[EN](../../../../en/sdk/reference/javascript/tools.md#draftvst3tooldiscoveryid) · [JA](../../../../ja/sdk/reference/javascript/tools.md#draftvst3tooldiscoveryid) · [ES](../../../../es/sdk/reference/javascript/tools.md#draftvst3tooldiscoveryid)
+
+**使用场景**　通过公共接口 ID 发现支持 OSTF 的工具。
+
+**可以获得什么**　获取或提供能力描述，核对其大小和内容，按插件声明判断支持哪些操作。
+
+**所属规范领域**　[OSTF 工具](../../../../../OVERVIEW.zh.md#tools)
+
+~~~js
+draftVst3ToolDiscoveryId: "20fda269-4a56-44e5-9749-5ef691965433"
+~~~
+
+[声明](../../../../../../sdk/typescript/src/tool-negotiation.ts#L4) · [操作约定](../../API_REFERENCE.md#optional-ostf-tools-discovery-draft)
+
+## encodeDraftScaleContext
+
+[EN](../../../../en/sdk/reference/javascript/tools.md#encodedraftscalecontext) · [JA](../../../../ja/sdk/reference/javascript/tools.md#encodedraftscalecontext) · [ES](../../../../es/sdk/reference/javascript/tools.md#encodedraftscalecontext)
+
+**使用场景**　把选中小节的和弦与音阶交给工具。
+
+**可以获得什么**　按原有范围和顺序读取相交的和声事件，然后将上下文编码到提案请求。
+
+**所属规范领域**　[Core](../../../../../OVERVIEW.zh.md#core) · [OSTF 工具](../../../../../OVERVIEW.zh.md#tools)
+
+只输入 IScaleProposal 的公共审查 1 请求字段。
+
+~~~js
+encodeDraftScaleContext(context)
+~~~
+
+**返回值** `Uint8Array`
+
+[声明](../../../../../../sdk/typescript/src/tool-scale.ts#L53) · [操作约定](../../API_REFERENCE.md#note-split-editing) · [调用示例](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L155)
+
+## encodeDraftToolProposalRequest
+
+[EN](../../../../en/sdk/reference/javascript/tools.md#encodedrafttoolproposalrequest) · [JA](../../../../ja/sdk/reference/javascript/tools.md#encodedrafttoolproposalrequest) · [ES](../../../../es/sdk/reference/javascript/tools.md#encodedrafttoolproposalrequest)
+
+**使用场景**　使用同一约定向不同工具请求编辑提案。
+
+**可以获得什么**　将协商的操作和目标发给兼容工具，由宿主提交其接受的提案。
+
+**所属规范领域**　[OSTF 工具](../../../../../OVERVIEW.zh.md#tools)
+
+与呼叫者的原始 JSON 输入比特编码合并的操作。
+
+~~~js
+encodeDraftToolProposalRequest(host, tool, target, features, operation, input)
+~~~
+
+**返回值** `Uint8Array`
+
+[声明](../../../../../../sdk/typescript/src/tool-negotiation.ts#L38) · [操作约定](../../API_REFERENCE.md#共通のツール提案要求)
+
+## inspectDraftCoreCompNoteLinks
+
+[EN](../../../../en/sdk/reference/javascript/tools.md#inspectdraftcorecompnotelinks) · [JA](../../../../ja/sdk/reference/javascript/tools.md#inspectdraftcorecompnotelinks) · [ES](../../../../es/sdk/reference/javascript/tools.md#inspectdraftcorecompnotelinks)
+
+**使用场景**　追踪 comp 输出音符来自哪条原始 take。
+
+**可以获得什么**　根据 take 与输出音符的对应关系找出需编辑的输出音符。
+
+**所属规范领域**　[Core](../../../../../OVERVIEW.zh.md#core)
+
+阅读所选的 Comp 的声明源到输出笔记链接顺序。
+
+~~~js
+inspectDraftCoreCompNoteLinks(source, maxBytes, maxChecks, groupId, compId)
+~~~
+
+**返回值** `Readonly<{ trackId: string; groupId: string; compId: string; noteLinks: readonly Readonly<{ sourceNoteId: string; outputNoteId: string; }>[]; }>`
+
+[声明](../../../../../../sdk/typescript/src/tool-velocity-host.ts#L83) · [操作约定](../../API_REFERENCE.md#note-split-editing) · [调用示例](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L466)
+
+## negotiateDraftTool
+
+[EN](../../../../en/sdk/reference/javascript/tools.md#negotiatedrafttool) · [JA](../../../../ja/sdk/reference/javascript/tools.md#negotiatedrafttool) · [ES](../../../../es/sdk/reference/javascript/tools.md#negotiatedrafttool)
+
+**使用场景**　在宿主中只显示能编辑当前选区的工具。
+
+**可以获得什么**　核对宿主与工具共同支持的版本、操作和目标，选出可用组合。
+
+**所属规范领域**　[OSTF 工具](../../../../../OVERVIEW.zh.md#tools)
+
+选择当前主机目标的共享合同和操作。
+
+~~~js
+negotiateDraftTool(host, tool, target, features)
+~~~
+
+**返回值** `Readonly<{ revision: number; operations: readonly string[]; }> | null`
+
+[声明](../../../../../../sdk/typescript/src/tool-negotiation.ts#L80) · [操作约定](../../API_REFERENCE.md#optional-ostf-tools-discovery-draft) · [调用示例](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L176)
+
+## parseDraftNoteSplits
+
+[EN](../../../../en/sdk/reference/javascript/tools.md#parsedraftnotesplits) · [JA](../../../../ja/sdk/reference/javascript/tools.md#parsedraftnotesplits) · [ES](../../../../es/sdk/reference/javascript/tools.md#parsedraftnotesplits)
+
+**使用场景**　接收将长音拆成多次起音的提案。
+
+**可以获得什么**　读取每个分段相对原音符的起点、终点与力度。
+
+**所属规范领域**　[Core](../../../../../OVERVIEW.zh.md#core) · [OSTF 工具](../../../../../OVERVIEW.zh.md#tools)
+
+检查主机对所选择的笔记间隔的截图。
+
+~~~js
+parseDraftNoteSplits(source, selectedNotes)
+~~~
+
+**返回值** `readonly DraftNoteSplit[]`
+
+[声明](../../../../../../sdk/typescript/src/tool-note-split.ts#L440) · [操作约定](../../API_REFERENCE.md#note-split-editing) · [调用示例](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L106)
+
+## parseDraftScaleAdditions
+
+[EN](../../../../en/sdk/reference/javascript/tools.md#parsedraftscaleadditions) · [JA](../../../../ja/sdk/reference/javascript/tools.md#parsedraftscaleadditions) · [ES](../../../../es/sdk/reference/javascript/tools.md#parsedraftscaleadditions)
+
+**使用场景**　核对建议的音阶将放在所选小节的什么位置。
+
+**可以获得什么**　将建议音阶的 ID、起点与时长同现有布局对照。
+
+**所属规范领域**　[Core](../../../../../OVERVIEW.zh.md#core) · [OSTF 工具](../../../../../OVERVIEW.zh.md#tools)
+
+Decode additions for a host-owned half-open score tick range. 为主持人提供半开放点数点数范围。
+
+~~~js
+parseDraftScaleAdditions(source, startTick, endTick)
+~~~
+
+**返回值** `readonly DraftScaleAddition[]`
+
+[声明](../../../../../../sdk/typescript/src/tool-scale.ts#L133) · [操作约定](../../API_REFERENCE.md#note-split-editing) · [调用示例](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L131)
+
+## parseDraftToolDescription
+
+[EN](../../../../en/sdk/reference/javascript/tools.md#parsedrafttooldescription) · [JA](../../../../ja/sdk/reference/javascript/tools.md#parsedrafttooldescription) · [ES](../../../../es/sdk/reference/javascript/tools.md#parsedrafttooldescription)
+
+**使用场景**　通过公共接口 ID 发现支持 OSTF 的工具。
+
+**可以获得什么**　获取或提供能力描述，核对其大小和内容，按插件声明判断支持哪些操作。
+
+**所属规范领域**　[OSTF 工具](../../../../../OVERVIEW.zh.md#tools)
+
+在尝试谈判之前,将限制 UTF-8 描述器解密。
+
+~~~js
+parseDraftToolDescription(source)
+~~~
+
+**返回值** `ToolCapabilities`
+
+[声明](../../../../../../sdk/typescript/src/tool-negotiation.ts#L58) · [操作约定](../../API_REFERENCE.md#vst3-ostf-tools-descriptor-decoding) · [调用示例](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L174)
+
+## parseDraftToolProposalRequest
+
+[EN](../../../../en/sdk/reference/javascript/tools.md#parsedrafttoolproposalrequest) · [JA](../../../../ja/sdk/reference/javascript/tools.md#parsedrafttoolproposalrequest) · [ES](../../../../es/sdk/reference/javascript/tools.md#parsedrafttoolproposalrequest)
+
+**使用场景**　使用同一约定向不同工具请求编辑提案。
+
+**可以获得什么**　将协商的操作和目标发给兼容工具，由宿主提交其接受的提案。
+
+**所属规范领域**　[OSTF 工具](../../../../../OVERVIEW.zh.md#tools)
+
+只可验证常见请求包。操作适配器验证输入。
+
+~~~js
+parseDraftToolProposalRequest(source)
+~~~
+
+**返回值** `ToolProposalRequest`
+
+[声明](../../../../../../sdk/typescript/src/tool-negotiation.ts#L25) · [操作约定](../../API_REFERENCE.md#共通のツール提案要求)
+
+## parseDraftVelocityChanges
+
+[EN](../../../../en/sdk/reference/javascript/tools.md#parsedraftvelocitychanges) · [JA](../../../../ja/sdk/reference/javascript/tools.md#parsedraftvelocitychanges) · [ES](../../../../es/sdk/reference/javascript/tools.md#parsedraftvelocitychanges)
+
+**使用场景**　查看工具的力度提案将改变哪些音符。
+
+**可以获得什么**　对照每个目标音符与建议力度，核实其选区和归属。
+
+**所属规范领域**　[Core](../../../../../OVERVIEW.zh.md#core) · [OSTF 工具](../../../../../OVERVIEW.zh.md#tools)
+
+仅限于提议的变更。选择和项目身份属于主持人。
+
+~~~js
+parseDraftVelocityChanges(source)
+~~~
+
+**返回值** `readonly DraftVelocityChange[]`
+
+[声明](../../../../../../sdk/typescript/src/tool-velocity-host.ts#L349) · [操作约定](../../API_REFERENCE.md#vst3-ostf-tools-descriptor-decoding) · [调用示例](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L293)
+
+## planDraftVelocityClipEdits
+
+[EN](../../../../en/sdk/reference/javascript/tools.md#plandraftvelocityclipedits) · [JA](../../../../ja/sdk/reference/javascript/tools.md#plandraftvelocityclipedits) · [ES](../../../../es/sdk/reference/javascript/tools.md#plandraftvelocityclipedits)
+
+**使用场景**　一次修改多个片段中的音符力度。
+
+**可以获得什么**　核对片段、音符及其归属，再按片段汇总为一次批量写入。
+
+**所属规范领域**　[Core](../../../../../OVERVIEW.zh.md#core)
+
+将合格的托管候选人与明确的直接得分目的地联系起来。
+
+~~~js
+planDraftVelocityClipEdits(candidates, targets, proposals)
+~~~
+
+**返回值** `readonly DraftClipVelocityEdit[]`
+
+[声明](../../../../../../sdk/typescript/src/tool-velocity-host.ts#L197) · [操作约定](../../API_REFERENCE.md#note-split-editing) · [调用示例](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L244)
+
+## readDraftScaleContext
+
+[EN](../../../../en/sdk/reference/javascript/tools.md#readdraftscalecontext) · [JA](../../../../ja/sdk/reference/javascript/tools.md#readdraftscalecontext) · [ES](../../../../es/sdk/reference/javascript/tools.md#readdraftscalecontext)
+
+**使用场景**　把选中小节的和弦与音阶交给工具。
+
+**可以获得什么**　按原有范围和顺序读取相交的和声事件，然后将上下文编码到提案请求。
+
+**所属规范领域**　[Core](../../../../../OVERVIEW.zh.md#core) · [OSTF 工具](../../../../../OVERVIEW.zh.md#tools)
+
+阅读在其作者顺序中交叉的核心和谐配置。
+
+~~~js
+readDraftScaleContext(source, maxByteLength, startTick, endTick)
+~~~
+
+**返回值** `{ original: ByteSequence; ppq: number; startTick: number; endTick: number; chords: (Record<string, unknown> & DraftScalePlacement)[]; scales: (Record<string, unknown> & DraftScalePlacement)[]; }`
+
+[声明](../../../../../../sdk/typescript/src/tool-scale.ts#L20) · [操作约定](../../API_REFERENCE.md#note-split-editing) · [调用示例](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L153)
+
+## resolveDraftCoreCompOutputNotes
+
+[EN](../../../../en/sdk/reference/javascript/tools.md#resolvedraftcorecompoutputnotes) · [JA](../../../../ja/sdk/reference/javascript/tools.md#resolvedraftcorecompoutputnotes) · [ES](../../../../es/sdk/reference/javascript/tools.md#resolvedraftcorecompoutputnotes)
+
+**使用场景**　追踪 comp 输出音符来自哪条原始 take。
+
+**可以获得什么**　根据 take 与输出音符的对应关系找出需编辑的输出音符。
+
+**所属规范领域**　[Core](../../../../../OVERVIEW.zh.md#core)
+
+在所选的 Comp 的作者输出剪辑中明确选择的笔记。
+
+~~~js
+resolveDraftCoreCompOutputNotes(source, maxBytes, maxChecks, groupId, compId, noteIds)
+~~~
+
+**返回值** `readonly Readonly<{ before: number | null; trackId: string; clipId: string; noteId: string; }>[]`
+
+[声明](../../../../../../sdk/typescript/src/tool-velocity-host.ts#L92) · [操作约定](../../API_REFERENCE.md#note-split-editing) · [调用示例](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L425)
+
+## resolveDraftCoreVelocityCompSpans
+
+[EN](../../../../en/sdk/reference/javascript/tools.md#resolvedraftcorevelocitycompspans) · [JA](../../../../ja/sdk/reference/javascript/tools.md#resolvedraftcorevelocitycompspans) · [ES](../../../../es/sdk/reference/javascript/tools.md#resolvedraftcorevelocitycompspans)
+
+**使用场景**　编辑中途切换 take 的选区内的音符力度。
+
+**可以获得什么**　将 comp 的每段区间与所属 take 对应，确定力度编辑范围。
+
+**所属规范领域**　[Core](../../../../../OVERVIEW.zh.md#core)
+
+在查看主机选择的 Comp 之前,验证 Core Take Groups。
+
+~~~js
+resolveDraftCoreVelocityCompSpans(source, maxBytes, maxChecks, groupId, compId, startTick, endTick)
+~~~
+
+**返回值** `readonly DraftVelocityOwnerSpan[]`
+
+[声明](../../../../../../sdk/typescript/src/tool-velocity-host.ts#L74) · [操作约定](../../API_REFERENCE.md#note-split-editing) · [调用示例](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L395)
+
+## resolveDraftVelocityCompSpans
+
+[EN](../../../../en/sdk/reference/javascript/tools.md#resolvedraftvelocitycompspans) · [JA](../../../../ja/sdk/reference/javascript/tools.md#resolvedraftvelocitycompspans) · [ES](../../../../es/sdk/reference/javascript/tools.md#resolvedraftvelocitycompspans)
+
+**使用场景**　编辑中途切换 take 的选区内的音符力度。
+
+**可以获得什么**　将 comp 的每段区间与所属 take 对应，确定力度编辑范围。
+
+**所属规范领域**　[Core](../../../../../OVERVIEW.zh.md#core)
+
+将主机所选择的 Core Comp 区域列表设计到可编辑的所有权范围。
+
+~~~js
+resolveDraftVelocityCompSpans(trackId, regions, startTick, endTick)
+~~~
+
+**返回值** `readonly DraftVelocityOwnerSpan[]`
+
+[声明](../../../../../../sdk/typescript/src/tool-velocity-host.ts#L159) · [操作约定](../../API_REFERENCE.md#note-split-editing) · [调用示例](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L381)
+
+## resolveDraftVelocityOwnerNotes
+
+[EN](../../../../en/sdk/reference/javascript/tools.md#resolvedraftvelocityownernotes) · [JA](../../../../ja/sdk/reference/javascript/tools.md#resolvedraftvelocityownernotes) · [ES](../../../../es/sdk/reference/javascript/tools.md#resolvedraftvelocityownernotes)
+
+**使用场景**　按所属 take 或轨道拆分待编辑选区。
+
+**可以获得什么**　取得各所有者对应的音符和时间区间，避免误改其他声部。
+
+**所属规范领域**　[Core](../../../../../OVERVIEW.zh.md#core)
+
+解决每个采用所有权间隔的备忘录候选人。
+
+~~~js
+resolveDraftVelocityOwnerNotes(startTick, endTick, spans, owners, defaultVelocity)
+~~~
+
+**返回值** `readonly Readonly<{ notes: readonly Readonly<{ noteId: string; startTick: number; before: number | null; effectiveVelocity: number; }>[]; startTick: number; endTick: number; trackId: string; clipId: string; takeId: string; }>[]`
+
+[声明](../../../../../../sdk/typescript/src/tool-velocity-host.ts#L236) · [操作约定](../../API_REFERENCE.md#note-split-editing) · [调用示例](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L238)
+
+## resolveDraftVelocityOwnerSpans
+
+[EN](../../../../en/sdk/reference/javascript/tools.md#resolvedraftvelocityownerspans) · [JA](../../../../ja/sdk/reference/javascript/tools.md#resolvedraftvelocityownerspans) · [ES](../../../../es/sdk/reference/javascript/tools.md#resolvedraftvelocityownerspans)
+
+**使用场景**　按所属 take 或轨道拆分待编辑选区。
+
+**可以获得什么**　取得各所有者对应的音符和时间区间，避免误改其他声部。
+
+**所属规范领域**　[Core](../../../../../OVERVIEW.zh.md#core)
+
+使用主持人采用的 Take/Clip 所有权分配一个编辑范围。
+
+~~~js
+resolveDraftVelocityOwnerSpans(startTick, endTick, spans)
+~~~
+
+**返回值** `readonly DraftVelocityOwnerSpan[]`
+
+[声明](../../../../../../sdk/typescript/src/tool-velocity-host.ts#L251) · [操作约定](../../API_REFERENCE.md#note-split-editing) · [调用示例](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L232)
+
+## resolveDraftVelocityScope
+
+[EN](../../../../en/sdk/reference/javascript/tools.md#resolvedraftvelocityscope) · [JA](../../../../ja/sdk/reference/javascript/tools.md#resolvedraftvelocityscope) · [ES](../../../../es/sdk/reference/javascript/tools.md#resolvedraftvelocityscope)
+
+**使用场景**　按轨道、take 或选区确定可编辑的音符。
+
+**可以获得什么**　定位目标 tick 区间与音符，限定力度提案的作用范围。
+
+**所属规范领域**　[Core](../../../../../OVERVIEW.zh.md#core)
+
+在活跃带中解决主机提供的范围,而无需实现缺失的速度。
+
+~~~js
+resolveDraftVelocityScope(notes, startTick, endTick, defaultVelocity, selectedNoteIds)
+~~~
+
+**返回值** `readonly Readonly<{ noteId: string; startTick: number; before: number | null; effectiveVelocity: number; }>[]`
+
+[声明](../../../../../../sdk/typescript/src/tool-velocity-host.ts#L312) · [操作约定](../../API_REFERENCE.md#note-split-editing) · [调用示例](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L200)
+
+## resolveDraftVelocityTargetRange
+
+[EN](../../../../en/sdk/reference/javascript/tools.md#resolvedraftvelocitytargetrange) · [JA](../../../../ja/sdk/reference/javascript/tools.md#resolvedraftvelocitytargetrange) · [ES](../../../../es/sdk/reference/javascript/tools.md#resolvedraftvelocitytargetrange)
+
+**使用场景**　按轨道、take 或选区确定可编辑的音符。
+
+**可以获得什么**　定位目标 tick 区间与音符，限定力度提案的作用范围。
+
+**所属规范领域**　[Core](../../../../../OVERVIEW.zh.md#core)
+
+解决一个核心字符或部分 ID 在分数字符中。
+
+~~~js
+resolveDraftVelocityTargetRange(source, maxByteLength, kind, id, bounds)
+~~~
+
+**返回值** `Readonly<{ startTick: number; endTick: number; }> | null`
+
+[声明](../../../../../../sdk/typescript/src/tool-velocity-host.ts#L279) · [操作约定](../../API_REFERENCE.md#note-split-editing) · [调用示例](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L215)
+
+## stageDraftNoteSplits
+
+[EN](../../../../en/sdk/reference/javascript/tools.md#stagedraftnotesplits) · [JA](../../../../ja/sdk/reference/javascript/tools.md#stagedraftnotesplits) · [ES](../../../../es/sdk/reference/javascript/tools.md#stagedraftnotesplits)
+
+**使用场景**　给分割音符分配 ID，提交前检查冲突。
+
+**可以获得什么**　取得在首个音符保留原 ID、为新增音符分配新 ID 的编辑计划。
+
+**所属规范领域**　[Core](../../../../../OVERVIEW.zh.md#core) · [OSTF 工具](../../../../../OVERVIEW.zh.md#tools)
+
+在同一项目审查中将托管提供的ID分配给一个提议。
+
+~~~js
+stageDraftNoteSplits(source, selectedNotes, expectedRevision, currentRevision, reservedIds, newNoteIds)
+~~~
+
+**返回值** `readonly Readonly<{ sourceNoteId: string; notes: readonly Readonly<{ noteId: string; startTick: number; endTick: number; velocity: number; }>[]; }>[]`
+
+[声明](../../../../../../sdk/typescript/src/tool-note-split.ts#L409) · [操作约定](../../API_REFERENCE.md#note-split-editing) · [调用示例](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L107)
+
+## stageDraftScaleAdditions
+
+[EN](../../../../en/sdk/reference/javascript/tools.md#stagedraftscaleadditions) · [JA](../../../../ja/sdk/reference/javascript/tools.md#stagedraftscaleadditions) · [ES](../../../../es/sdk/reference/javascript/tools.md#stagedraftscaleadditions)
+
+**使用场景**　添加音阶前检查与现有音阶或其他编辑的冲突。
+
+**可以获得什么**　将核对过修订号、ID 和区间重叠的添加提案交给宿主提交。
+
+**所属规范领域**　[Core](../../../../../OVERVIEW.zh.md#core) · [OSTF 工具](../../../../../OVERVIEW.zh.md#tools)
+
+阶段补充对主机的当前审查和现有规模投注。
+
+~~~js
+stageDraftScaleAdditions(source, startTick, endTick, expectedRevision, currentRevision, existing)
+~~~
+
+**返回值** `readonly DraftScaleAddition[]`
+
+[声明](../../../../../../sdk/typescript/src/tool-scale.ts#L87) · [操作约定](../../API_REFERENCE.md#note-split-editing) · [调用示例](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L136)
+
+## writeDraftCoreCompOutputVelocities
+
+[EN](../../../../en/sdk/reference/javascript/tools.md#writedraftcorecompoutputvelocities) · [JA](../../../../ja/sdk/reference/javascript/tools.md#writedraftcorecompoutputvelocities) · [ES](../../../../es/sdk/reference/javascript/tools.md#writedraftcorecompoutputvelocities)
+
+**使用场景**　修改已采纳 comp 输出音符的力度。
+
+**可以获得什么**　取得已更新相应输出音符力度的乐谱或项目包。
+
+**所属规范领域**　[Core](../../../../../OVERVIEW.zh.md#core)
+
+准备一个速度编辑,仅适用于明确选择的 Comp 的作者输出。
+
+~~~js
+await writeDraftCoreCompOutputVelocities(source, expected, maxBytes, maxChecks, groupId, compId, selectedNoteIds, changes)
+~~~
+
+**返回值** `Promise<Readonly<{ original: ByteSequence; output: ByteSequence; inspection: CoreInspection<"6.0.0" | "5.4.0" | "6.0.0-draft.1">; }>>`
+
+[声明](../../../../../../sdk/typescript/src/tool-velocity-host.ts#L114) · [操作约定](../../API_REFERENCE.md#note-split-editing) · [调用示例](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L412)
+
+## writeDraftCoreNoteSplits
+
+[EN](../../../../en/sdk/reference/javascript/tools.md#writedraftcorenotesplits) · [JA](../../../../ja/sdk/reference/javascript/tools.md#writedraftcorenotesplits) · [ES](../../../../es/sdk/reference/javascript/tools.md#writedraftcorenotesplits)
+
+**使用场景**　在独立 .ostf 乐谱中细分长音，并可在中间留出休止。
+
+**可以获得什么**　得到已拆分指定片段内音符的 Core。可为各次起音指定起止位置和力度。
+
+**所属规范领域**　[Core](../../../../../OVERVIEW.zh.md#core)
+
+![将Pitch 60的持久声音分为相同高度的2个声音。](../../../../../images/api/zh/note-split.svg)
+
+在此独立 Core 示例中，原本在 800～1040 tick 持续发声的音符拆为两个同音高音符，分别占 800～900 和 920～1040 tick。中间的 20 tick 为休止。
+
+准备一个编辑,以将笔记导向一个基本独立的核心 5.4 分数。
+
+~~~js
+await writeDraftCoreNoteSplits(source, expected, maxBytes, trackId, clipId, selectedIds, proposal, newNoteIds)
+~~~
+
+**返回值** `Promise<Readonly<{ original: ByteSequence; output: ByteSequence; inspection: CoreInspection<"6.0.0" | "5.4.0" | "6.0.0-draft.1">; }>>`
+
+[声明](../../../../../../sdk/typescript/src/tool-note-split.ts#L19) · [操作约定](../../API_REFERENCE.md#note-split-editing) · [调用示例](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L65)
+
+## writeDraftCoreNoteVelocities
+
+[EN](../../../../en/sdk/reference/javascript/tools.md#writedraftcorenotevelocities) · [JA](../../../../ja/sdk/reference/javascript/tools.md#writedraftcorenotevelocities) · [ES](../../../../es/sdk/reference/javascript/tools.md#writedraftcorenotevelocities)
+
+**使用场景**　在独立 .ostf 乐谱中加强或减弱选中音符的力度。
+
+**可以获得什么**　得到更新了指定片段直属音符力度的 Core，音高、起点和时长均保留。
+
+**所属规范领域**　[Core](../../../../../OVERVIEW.zh.md#core)
+
+![3 音速的比较。只有兩個選擇的聲音會改變。](../../../../../images/api/zh/velocity.svg)
+
+在这个独立 Core 编辑示例中，第一个音符的力度从 60 改为 70。第二个原本未设置力度，现设为 50。选区外音符的力度保持为 55。
+
+准备一个单独的核心编辑,以便明确选择的直接剪辑笔记。
+
+~~~js
+writeDraftCoreNoteVelocities(source, maxByteLength, target, selectedNoteIds, changes)
+~~~
+
+**返回值** `Readonly<{ original: ByteSequence; output: ByteSequence; inspection: CoreInspection<"6.0.0" | "5.4.0" | "6.0.0-draft.1">; }>`
+
+[声明](../../../../../../sdk/typescript/src/tool-velocity-host.ts#L446) · [操作约定](../../API_REFERENCE.md#optional-ostf-tools-discovery-draft) · [调用示例](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L317)
+
+## writeDraftCoreScaleAdditions
+
+[EN](../../../../en/sdk/reference/javascript/tools.md#writedraftcorescaleadditions) · [JA](../../../../ja/sdk/reference/javascript/tools.md#writedraftcorescaleadditions) · [ES](../../../../es/sdk/reference/javascript/tools.md#writedraftcorescaleadditions)
+
+**使用场景**　把已协商的音阶写入歌曲，使其他应用能直接读取。
+
+**可以获得什么**　得到已在选中区间添加音阶的乐谱或受支持的项目包。
+
+**所属规范领域**　[Core](../../../../../OVERVIEW.zh.md#core)
+
+创建一个单独的分数,只有选择的尺寸范围扩展。
+
+~~~js
+await writeDraftCoreScaleAdditions(source, expectedIdentity, maxByteLength, startTick, endTick, proposal)
+~~~
+
+**返回值** `Promise<Readonly<{ original: ByteSequence; output: ByteSequence; inspection: CoreInspection<"6.0.0" | "5.4.0" | "6.0.0-draft.1">; }>>`
+
+[声明](../../../../../../sdk/typescript/src/tool-scale.ts#L61) · [操作约定](../../API_REFERENCE.md#note-split-editing) · [调用示例](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L164)
+
+## writeDraftCoreVelocityBatch
+
+[EN](../../../../en/sdk/reference/javascript/tools.md#writedraftcorevelocitybatch) · [JA](../../../../ja/sdk/reference/javascript/tools.md#writedraftcorevelocitybatch) · [ES](../../../../es/sdk/reference/javascript/tools.md#writedraftcorevelocitybatch)
+
+**使用场景**　一次修改多个片段中的音符力度。
+
+**可以获得什么**　核对片段、音符及其归属，再按片段汇总为一次批量写入。
+
+**所属规范领域**　[Core](../../../../../OVERVIEW.zh.md#core)
+
+准备一个候选人,以分开的直接剪辑所有者在一个被打破的分数。
+
+~~~js
+await writeDraftCoreVelocityBatch(source, expected, maxByteLength, edits)
+~~~
+
+**返回值** `Promise<Readonly<{ original: ByteSequence; output: ByteSequence; inspection: CoreInspection<"6.0.0" | "5.4.0" | "6.0.0-draft.1">; }>>`
+
+[声明](../../../../../../sdk/typescript/src/tool-velocity-host.ts#L33) · [操作约定](../../API_REFERENCE.md#note-split-editing) · [调用示例](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L489)

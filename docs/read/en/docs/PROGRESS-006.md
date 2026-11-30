@@ -1,0 +1,698 @@
+<a id="開発引き継ぎ記録"></a>
+# Development and verification log
+
+[![English](../../../images/nav/lang-en.svg)](PROGRESS-006.md) [![日本語](../../../images/nav/lang-ja.svg)](../../ja/docs/PROGRESS-006.md) [![Español](../../../images/nav/lang-es.svg)](../../es/docs/PROGRESS-006.md) [![简体中文](../../../images/nav/lang-zh.svg)](../../zh/docs/PROGRESS-006.md)
+
+Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
+
+[All entries](PROGRESS.md) · 501–600
+
+<a id="2026-11-28--候補renderの履歴検証cli"></a>
+## 2026-11-28 — Certificate of CLI Render History.
+
+to both converters. `verify-candidate-render` I added it. Save Render and both proof entries were re-published from CLI to candidate version and confirmed that the replay results from the candidate ZIP and history in both CLI were consistent. Edited Manifest was rejected by both CLI in STALE_ARTIFACT. This time the CLI exam. The next work will also be carried out by CLI to distribute the conversion and history verification of the candidate with a save Render.
+
+<a id="2026-11-28--候補ostfpへの変換を両配布cliに追加"></a>
+## 2026-11-28 — Add conversions to OSTFP to both distribution CLI
+
+`ostf-convert migrate-candidate` I added it. Isolated installed npm and wheel fixed case 04 derived draft converted, reporting, output bits, and non-script of existing output. Save Render options have been published to CLI, but this distribution test does not include input with Save Render. The local record. `artifacts/sdk-distribution-Oj3eSi/verification.json`and The next project will make it possible to control the history of the candidate Render from CLI.
+
+<a id="2026-11-28--隔離配布版の候補validatorを検証"></a>
+## 2026-11-28 — Verify the candidate Validator for the isolated distribution version
+
+In installed npm, it generated a candidate OSTFP from fixed case 04 and confirmed that the version and length of SHA-256 from distributed npm and wheel CLI returned with the same report. Refusal of passing fixed 5.4 to the candidate mode and acceptance in the normal mode was also confirmed. The local record. `artifacts/sdk-distribution-W5jJ4K/verification.json`and This time, the CLI and OSTF Tools have been tested for distribution, and the Schema test has not been re-execution. The next project will make it possible to operate the conversion of the candidate package from the distribution CLI.
+
+<a id="2026-11-28--両validator-cliから候補ostfpを検査"></a>
+## 2026-11-28 — Verify both Validator CLI candidate OSTFP
+
+`--candidate` Add and return the edition and archive Score ID from the candidate Reader results in JSON format. The two CLI reports agreed with the candidates for the reception case 04. Fixed 5.4 cases were rejected on the candidate route and confirmed to be accepted on the existing CLI route. The next project will add the candidate test installed to the CLI distribution test.
+
+<a id="2026-11-28--studio受入用の候補ostfpを生成"></a>
+## 2026-11-28 — Create STOPP for Studio Admission
+
+Isolated installed npm from Portable DSP Example 04 candidate written and generated `expected.json` The length of SHA-256 was confirmed to match the actual file. Studio `7e1dbd8` The Preview receipt gap is 1.0.0 to 1.2.0. Candidate 2.0.0 product receipt has not been made. The next project is the implementation and reception of the product pathway that deals with the candidate form.
+
+<a id="2026-11-28--配布検証に候補スキーマの識別情報を固定"></a>
+## 2026-11-28 — Identification of the candidate scheme for distribution verification.
+
+The isolated distribution test was performed again and it was confirmed that the length of the candidate band 16 file and SHA-256 matched before the test. The local. `artifacts/sdk-distribution-4tQCc9/verification.json` From npm, wheel, draft 19 files, candidate 16 files re-connected. The case that changed the candidate Core of the test copy to the same length was rejected by SHA-256 incoherence. The following project combines the official distribution structure and proof of product receipt.
+
+<a id="2026-11-28--配布版sdkで候補ostfpの適合試験"></a>
+## 2026-11-28 — Distributed version SDK with candidate OSTFP matching exam
+
+`check_sdk_distribution.mjs` The candidate test is integrated and new npm and wheel are installed offline in the isolated environment. The candidate carried out 15 schemes, fixed case 03-05, candidate asset binding, insert evidence, prepared session, and passed the proposal suitability and existing CLI and OSTF Tools exam. The local record. `artifacts/sdk-distribution-Lw4uSX/verification.json`and The following project will also fix the identification information of the candidate scheme and the distribution verification record.
+
+<a id="2026-11-28--埋込証拠の改変拒否と保存renderとの併用"></a>
+## 2026-11-28 — Refusal to modify the insert evidence and combination with Render
+
+Both SDKs rejected the candidate ZIP that changed the subject of the Generation evidence and updated the SHA-256 description. In the transition of the draft project combined with two evidence and preservation Render, the former ZIP was retained in one history and the candidate ZIP SHA-256 in both SDKs agreed. The re-learning of the history has also passed. The following project will also apply to the candidate's matching exam distributing SDK.
+
+<a id="2026-11-28--generationreproducibilityの埋込証拠を候補へ再発行"></a>
+## 2026-11-28 — Generation Reproducibility Certificate Re-Publish to the Candidate
+
+The candidate series OSTF-Package-Evidence 0.1.0 was added to the book, candidate scheme and both SDKs. In the draft with both evidence, the former ZIP's full-bit retention, the two evidence indicates the shade of the same candidate Manifest, Reproducibility is unknown, and both SDK's candidate ZIP's SHA-256 consistency was confirmed. We tested 15 schemes. The next project is to verify the case combined with modified candidate evidence and preserved Render.
+
+<a id="2026-11-28--準備済みdistributed-sessionを候補ostfpへ移行"></a>
+## 2026-11-28 — Prepared Distributed Session to Candidate OSTFP
+
+The candidate series was hosted as OSTF-Prepared-Distributed-Session 0.1.0 and implemented the transition and recharge of ready-made snapshots with both SDKs. The language difference resulting from the redirecting of JSON’s numerical tokens has been changed to the editing range of the version tokens. The candidate 14 schemes, reference to the candidate score, confirmed the same candidate ZIP SHA-256 . The next project is to respond to the embedded evidence of Generation and Reproducibility.
+
+<a id="2026-11-28--保存renderの候補zipを草案履歴から検証"></a>
+## 2026-11-28 — Save Render candidate ZIP from the draft history checked
+
+The design history selected in both SDKs was opened at the independent ZIP upper limit and re-edited to add an API that matchs the entire ZIP identifiers of the candidate. The two SDK's reproduction consistency, typescrypt exceeds the history limit and the refusal to modify the Manifest. The next project will comply with the contract of uncertain candidate version of active documents.
+
+<a id="2026-11-28--保存renderを候補ostfpへ明示的に再発行"></a>
+## 2026-11-28 — Save Render to candidate OSTFP explicitly re-publish
+
+Added a redistribution of the Save Render to both SDKs. The original design keeps ZIP, audio byte, existing history and connects new Render and candidate score. In the same draft entry, both SDK candidates ZIP SHA-256 matched, combining the full bit of history and sound in the TypeScript test. The next project is to verify the re-publishment from the candidate Reader history.
+
+<a id="2026-11-28--候補ostfpの移行対象と拒否ケースを検証"></a>
+## 2026-11-28 — Candidate of the OSTFP transition subject and rejection case checked
+
+Fixed case 03.04.05 was converted from both SDKs to candidate versions through the draft and the candidate ZIP’s SHA-256 consistency and asset history were confirmed. The ZIP proposal with active Generation evidence was rejected in both SDKs. The refusal to enter, including Save Render, was confirmed by the existing Audio Model test in TypeScript. The next project will create the preservation Render's candidate transfer rules and verification.
+
+<a id="2026-11-28--両sdkで草案ostfpを候補版に変換"></a>
+## 2026-11-28 — In both SDKs, the OSTFP project is converted into a candidate version.
+
+Fixed case 04 was transferred to the draft and confirmed that both SDK candidate conversions returned the same ZIP ID. Re-read the candidate ZIP and retain the full bit of the original, asset and existing history and matched the updated Manifest and Score structure. The next project will expand the rejection of unresponsible roles and preservation Render and the verification subject of candidate conversion.
+
+<a id="2026-11-28--両sdkで候補ostfpの読み込み"></a>
+## 2026-11-28 — Read the OSTFP candidate in both SDKs.
+
+The candidate added public Reader to both SDKs that deals with Manifest 2.0.0 and Core 6.0.0. Re-use the existing ZIP, resource binding and history testing and reject active roles that are not determined by the candidate. Rebuild TypeScript, read the same asset candidate ZIP in both SDKs and verified the asset and original retention. The submission to the candidate is the next project.
+
+<a id="2026-11-28--両sdkの単体core候補変換"></a>
+## 2026-11-28 — Conversion of both SDK single core candidates
+
+Public API and candidate Core Test API that convert the design version Core to candidate 6.0.0 were added. Use the existing 5.4 projection and re-transition full byte connection to keep it outside of the input version tokens. TypeScript build and candidate scheme matching examples, Python's public API confirmed the original retention, output byte, and candidate re-download. The next project is the OSTFP's partner, asset and history holding candidate conversion.
+
+<a id="2026-11-28--候補ostfpのexpression素材束縛を検査"></a>
+## 2026-11-28 — Expression asset binding test for OSTFP candidates
+
+The candidate added the Expression asset to ZIP, followed the document pass ID and asset ID, matching the real job length and SHA-256 . The same length asset changed, the existing resource ID, and the bond to other documents refused. The 13 candidate schemes were produced and tested again. This is an example within the test tool, and the candidate transition of both SDKs has not been implemented. The next project will implement a common transition procedure on the SDK side to re-bind input.
+
+<a id="2026-11-28--候補ostfpのzip実バイトと参照を照合"></a>
+## 2026-11-28 — Candidate OSTFP ZIP real job and reference.
+
+Played the 13 schemes of candidates and added a trip by ZIP parts of TypeScript to the matching test. Score and three documents SHA-256 were verified in real byte, the correct ZIP document hash was an old example and the document hash was updated and the Score Production reference rejected the old example. The public SDK and asset transfer of the candidate is not verified. The next project combines the bond and transition path of asset packages.
+
+<a id="2026-11-28--候補コンパニオンの文書本体を検査"></a>
+## 2026-11-28 — Examination of the candidate's documentation.
+
+The candidate document for Production, Expression and DSP was added to the conformity test. Calculating SHA-256 from the JSON byte of the candidate Score and Production, accepting the documents and the Manifest set examples, confirmed that the three documents respectively refused to payload the fixed edition and draft edition and designate the Score. The hashing in ZIP and the candidate version by both SDKs have not been verified. The next project will store these examples in the actual OSTFP and add the test at the time of modification.
+
+<a id="2026-11-28--候補coreとmanifestの受理拒否例"></a>
+## 2026-11-28 — Rejection and acceptance of Core and Manifest.
+
+The candidate created 13 new schemes and compiled them with a replayable test tool. Candidate Cor and Manifest accepted, the designation of the edition of the old edition and draft, the repeat of the roles, and the rejection of the unidentified role of the candidate. This time, the schema’s structural testing did not perform SDK and ZIP meaning verification. The next project will test the matching of the score and document hash after changes with ZIP with asset-company.
+
+<a id="2026-11-28--m5再束縛対象の候補スキーマを生成"></a>
+## 2026-11-28 — M5 re-binding target candidate scheme generated
+
+Create the tool. `--candidate-rebind` I added it. The candidate compiled the 13 schemes offline in Ajv and confirmed the Manifest’s Core designation, three roles and an arbitrary add-on version. The usual draft 18 schemes were also re-generated and passed the book review. SDK operations are not running again this time. The next project will test the positive suitcase of the candidate package and the pin update during the transition.
+
+<a id="2026-11-28--再束縛するコンパニオンの版候補"></a>
+## 2026-11-28 — Re-connecting candidates for the company.
+
+Production 0.8.0, Expression 1.1.0, and DSP 1.1.0 were recorded as M5 candidates, matching 5.4 version, draft series, and the order of binding to update. 18 schemes were re-generated and 6 roles included book review passed. This time the SDK has not been re-executed. The next project reflects the established structural differences in the production of the candidate scheme.
+
+<a id="2026-11-28--coreとmanifestの正式版候補の版結合"></a>
+## 2026-11-28 — Core and Manifest's Official Edition Candidate
+
+D6-101 and the transition registry registered Core 6.0.0, OSTFP Manifest 2.0.0, and Manifest's Score indicated 6.0.0. In the book review, we tested the conformity with the standard goals, a series of drafts, and the Manifest's Score designation. I/O changes and re-execution of the SDK are outside this range. The next project combines the variation of each candidate and the compatibility differences and reflects the implementation of the candidate transformation.
+
+<a id="2026-11-28--m5で正式版候補に引き継ぐ移行試験"></a>
+## 2026-11-28 — The M5 transition test to the official candidate.
+
+In the development plan, the transition from fixed 5.4, the original restoration after editing and current state projections, the disconnection of the version and role, the transition from the draft to the official version candidate, were combined. We have confirmed the case for the existing distribution SDK exam. This time, the standard documents have been updated and differential tests have been carried out, and SDK has not been implemented again. The next project will be adapted to the changes set and each written version.
+
+<a id="2026-11-28--配布sdkの適合試験を草案ワイヤ版と照合"></a>
+## 2026-11-28 — Distribution SDK matching exam with draft wire version.
+
+On-line rebuild and installed the npm and wheel, and conducted both distribution CLI, editing, and design compatibility tests. The verification report. `testedDraftWireVersions` He joined the draft list. The test copy refused to change only the Manifest’s Score version to 5.4.0, and the old format reports were still verified. The next project is to match the employment situation of M5 and the transition case required for the official version of the candidate. Real product receipt verification remains separate.
+
+<a id="2026-11-28--配布目録にワイヤ版の組み合わせを記録"></a>
+## 2026-11-28 — Record the combination of wire versions in the distribution directory.
+
+The draft directory included a combination of Core, OSTFP, and Manifest’s Score versions, and any additions. The formal edition of the candidate complies with the scheme and both SDK conditions listed in the distribution document. In the new temporary directory, we generated 18 schemes and verified 6 roles, 19 files and 65 references audits and directory output. The re-execution of the SDK is not included in this verification. The next project will be linked to the wire version of the distribution SDK’s corresponding test results.
+
+<a id="2026-11-28--公式リポジトリ名に対応する公開スキーマid候補"></a>
+## 2026-11-28 — Public schema ID candidate to meet the official repository name
+
+The public schema’s edition of the name space candidate was recorded in the transfer register. The draft directory will issue the candidate ID and test the collision with the fixed 5.4 ID that is inherited. At Ajv, the candidate was registered without a network connection and compiled 18 schemes in line with the traditional correct and negative judgments.
+
+We conducted the audit of the bill and the approval of the AJV and both SDK. The URL is not verified. The next project will match the combination of the wire version that will be the candidate for the adoption and the compatibility of the formal distribution band.
+
+<a id="2026-11-28--正式リリース条件を成果物ごとに照合"></a>
+## 2026-11-28 — Official release conditions for each result.
+
+The public policy table has been updated from the initial start date. Fixed 5.4 documents, 6.0 draft, both SDKs, compatible transitions, Studio and third-party hosts, and all items of distribution, the confirmed scope and the conditions to remain in the official version. The stored npm, wheel, directory and schema 19 files were verified by identification sub-test. This time the SDK has not been re-executed.
+
+The next project will specificate the conditions required for public identification and M5 adoption terms. The receipt by the product building is independently traced.
+
+<a id="2026-11-28--保存済み配布検査の成果物を再照合"></a>
+## 2026-11-28 — Repeat the results of the distributed test.
+
+`tools/verify_sdk_distribution_artifacts.mjs` I added it. The isolated distribution directory combines the npm, wheel, design scheme catalogue and all the files recorded in the catalogue with SHA-256 longitude. The previous project. `sdk-distribution-DrIJIV` In 19 files checked and modified the core scheme to the same length with another test copy, Hash refused in disconnection.
+
+This time we tested the identity of the results. The following project will respond to the version of the verified distribution and specification draft to the list of conditions required for the official version.
+
+<a id="2026-11-28--配布検査で同じスキーマの目録を保存"></a>
+## 2026-11-28 — Save the same scheme directory in the distribution test.
+
+`check_sdk_distribution.mjs` Copy the scheme into the inspection directory, and perform the SDK inspection of the catalogue of its copies. Generated directory SHA-256 and length is the same as the npm and wheel identifier. `verification.json` to record it. The identifiers of the 19 files recorded in the original directory copy catalogue matched and solved 65 references between the files.
+
+Distributed CLI, OSTF Tools, AJV and both SDK compatibility tests were successful. The identificator of the catalogue and verification JSON also confirmed consistency. Go out of Git control. `artifacts/sdk-distribution-DrIJIV/`and The next project will use this verification record to match the scope of verification and remaining conditions for each result required for release.
+
+<a id="2026-11-28--配布版converterで移行操作を検証"></a>
+## 2026-11-28 — Check the transfer operations with the distributed version Converter.
+
+The npm and wheel were rebuilt off-line and installed in the isolation, and transition review document extract and Generation history transition conducted both in the distribution SDK. Full consistency of the original document, non-up of the existing output, fixed example 12 confirmed the original ZIP recovery. The existing distribution CLI, the OSTF Tools test, and the AJV and both SDK’s design compliance test were also passed.
+
+`artifacts/sdk-distribution-6qxHAS/` Identification of the distribution and test results. `verification.json`Independent inspection of the same test scheme. `schema-audit.json` He saved it. The next project will incorporate the simultaneous output of the schema directory into the distribution test and will meet the remaining conditions of the official version for each result.
+
+<a id="2026-11-28--generation履歴移行を両converter-cliへ接続"></a>
+## 2026-11-28 — Connect the Generation History Transition to both Converter CLI
+
+`plan-migration` and `migrate-draft` to `--archive-generation PATH` I added it. In fixed case 12, the reservations without explicit designation, the planning and transition of the designated time, and the repeated refusal of the same designation were confirmed. Except for the active Generation documents after transition, both CLI `restore-source` The former ZIP was completely consistent.
+
+The Ajv and both SDK's draft conformity test and CLI test were conducted. The next process is to rebuild the local distribution and re-execute the added CLI operations from the distribution.
+
+<a id="2026-11-28--converter-cliから移行レビュー文書を抽出"></a>
+## 2026-11-28 — Extract the Converter CLI transition review document
+
+TypeScript to Python Converter. `extract-migration-review` I added it. Only the original documents of the specified membership pass are written in a new file and the diagnosis and the identity of the former ZIP documents are returned in JSON. In the common trials, both CLI reports, output bits, refusal of out-of-the-country passes, and non-signature of existing output were confirmed.
+
+Ajv and both SDK's design compliance and CLI testing were carried out. The next project is to re-execute the local distribution test including new extract and to connect CLI to the Generation's history transfer option.
+
+<a id="2026-11-28--移行前の確認対象を元バイトのまま抽出"></a>
+## 2026-11-28 — Check the object before the transfer.
+
+Added an extract API of the former partner that requires a limited re-binding review to both SDKs. In addition to the original ZIP's full bit and ID, the target pass, diagnosis, document full bit and ID returns. In the unknown extension case of Production, Expression and DSP, it was tested to be fully consistent with the target document and refuse the extraction top limit with the indication that is below one byte.
+
+TypeScript Build, AJV and both SDK have conducted a design compliance test. The next project will make the extract of review materials available from the CLI for development.
+
+<a id="2026-11-28--空の拡張欄を含むexpressiondspの往復移行"></a>
+## 2026-11-28 — Expression and DSP with empty extensions.
+
+Expression and Portable DSP document routes, DSP graphs `extensions` If the empty object was, both SDK and the draft scheme would be accepted. Fixed cases 03 and 05 derivative examples were transmitted to the draft and returned to 5.4 to match the work of the subject document. Unknown expansions that are not empty will continue to be preserved during pre-examination.
+
+We have conducted a design compliance check for both TypeScript Build and AJV SDK. Next, in case of unknown extension exists, the response range of routes that can be stored and extracted without re-binding is matched.
+
+<a id="2026-11-28--固定版コンパニオンの未知拡張と移行診断を検証"></a>
+## 2026-11-28 — Verify the unknown expansion and transitional diagnosis of a fixed version of the partner
+
+From fixed example 03.05, we created packages adding unknown extensions to Production 0.7.0, Express 1.0.0 and Portable DSP 1.0.0 each. The fixed edition scheme and Reader accepted the document, and the transition pre-examination of the draft showed the target pass. The two SDKs retained the full bit of documents, including the original ZIP and extension, and confirmed that they would also refuse real transitions.
+
+The Ajv and both SDK’s draft conformity check was carried out. The next project will consider the conditions that may allow retention or re-binding if it is possible to solve the dependency of the specified extension.
+
+<a id="2026-11-28--草案コンパニオンの継承元と移行方式を版台帳へ記録"></a>
+## 2026-11-28 — Proposal of the Company's Heritage and Transition Method to the Publishing Book
+
+All six active roles are set up in a fixed 5.4 series, version and scheme, and the transition method of the draft is listed. Production, Expression, and DSP were limited rebounded, Distributed prepared snapshots for new creations, Generation and Reproducibility recorded history and new evidence creations. The official edition number is not confirmed.
+
+They generated a draft band and reviewed fixed version series and schemes, 6 roles, 19 files and 65 files. This change is covered by the logs and verification tools, and SDK operations are not running again. The following project will match the retention and reading of valid 5.4 documents that are denied by limited re-binding.
+
+<a id="2026-11-28--全6役割でコンパニオン本体の版を検証"></a>
+## 2026-11-28 — Check all 6 roles in the company's original version.
+
+From the valid workcase of each role, only the version of the document console was changed and the document hash was updated while keeping the version of the Manifest. I checked to refuse with Ajv and both SDKs. In the Reader of incorporated evidence of productivity and reproductivity, the differences between series and versions of the console are structural diagnosis and distinguishes the subject of the corresponding evidence from the diagnosis of the case that is old.
+
+TypeScript Build, AJV and both SDK design compatibility test, all 58 TypeScript and all 47 Python were conducted. The next project will match the scope of documents and SDKs that correspond to the formal version link.
+
+<a id="2026-11-28--固定版草案未発行版の版結合を検証"></a>
+## 2026-11-28 — Verify the fixed version, draft and unpublished version.
+
+From the same minimum score, we created seven ZIPs using the correct combination of fixed and draft versions, a mixture of Manifest and Score descriptions, a mixture of descriptions and members entities, and unpublished versions. Both SDK’s fixed edition Reader and Projects Reader accepted only the corresponding case, retained the original ZIP and rejected the remainder as a disconformity of the version.
+
+The Ajv and both SDK’s proposal conformity test was conducted. This test is intended to distinguish the version and the compatibility of the official version or public identification is not confirmed. Next, the formal candidates will individually arrange the conditions for each partner to inherit the meaning of a fixed version.
+
+<a id="2026-11-28--スキーマ識別子の切替をオフラインで検証"></a>
+## 2026-11-28 — Check the shift of the schema ID offline.
+
+6.0 Proposal scheme copies have been assigned a absolute ID for verification. Reference to a separate file from the draft to verified ID or fixed 5.4 existing ID was solved and the hereditary scheme was registered without any changes. I compiled 18 files with Ajv and verified that the existing original and non-existent structural tests matched the original band.
+
+The Ajv and both SDK have conducted a project compliance test. ID switching is subject to AJV’s structural testing and wire version changes have not been verified. The following is to match the version connections and name spaces for each series that will be published with the compatibility conditions with fixed 5.4.
+
+<a id="2026-11-28--草案スキーマの参照先を配布目録で検査"></a>
+## 2026-11-28 — Check out the scheme in the distribution list.
+
+Generators and directory audits used the same reference solution process. From the generated band, you will enter the reference source, reference line and reference first files in the list and match the same file with the JSON Pointer of different files. There were 65 references to other files, and the case replaced the Manifest history reference with no pointers was rejected in the review.
+
+The production and audit of the band has succeeded. This project does not add SDK execution verification. The following reference candidate to the public identificator will be transferred using this directory.
+
+<a id="2026-11-28--草案の役割とスキーマファイル名を台帳で照合"></a>
+## 2026-11-28 — The role of the draft and the skema file name in the book.
+
+All six roles were recorded in the transfer registry and referred to from the build review and conformity test. In the draft directory, rolls, series, version, and file names are entered. Distributed Session snapshots and events are separate files, and Generation and Reproducibility refer to a common evidence scheme.
+
+The generated 18 schemes and license 19 files were fully compatible with the previous band, and the bookbook check and AJV and both SDK design compliance check were successful. The public schema ID is not determined. The following project will confirm the identification and references to be updated from the draft list when promoting to an official candidate.
+
+<a id="2026-11-28--草案manifestの重複役割を読込時に診断"></a>
+## 2026-11-28 — Diagnosis of the Repeated Role of the Manifest Projects
+
+TypeScript and Python designs, the OSTFP Reader will review the multiplication of the Manifest active role before interpreting the content of the partner. The two members with different IDs and passes for all the six roles were announced and confirmed that both SDK returned the same diagnosis including the role name. Fixed 5.4 readings rules are as usual.
+
+TypeScript Build and AJV SDK’s design compatibility testing was successful. The next project will match the integrity of the company name and file name, which remains the candidate for the public version.
+
+<a id="2026-11-28--草案manifestの全6役割を版系列件数で照合"></a>
+## 2026-11-28 — All 6 roles of the Manifest are listed in edition, series and numbers.
+
+The experimental registry compiled all six role descriptions, accepted the correct combination structure in AJV and confirmed that they refused different versions, series and duplicate roles. I read the complete ZIP, including different versions, in both SDKs and also confirmed to return the Manifest diagnosis with all the roles.
+
+Proposal schema and SDK conformity check was carried out. This test is aimed at the combination of descriptions and versions, and the test version ID continues to be used. The next project will verify the same role duplication with the same reality in both SDKs.
+
+<a id="2026-11-28--配布sdkでostf-tools編集試験を実行"></a>
+## 2026-11-28 — Examination of OSTF Tools with SDK.
+
+The local distribution test has been added to the project to conduct a common OSTF Tools test on the npm and wheel installed on the isolation. The subsequent clip addiction conflict caused by a single editing rejection, core extension maintenance, production rebinding distributed from SDK tested. 13 TypeScript and 11 Python were successful. The distribution procedure was added to the SDK Guide.
+
+The next project is the host reception of OSTF Tools’ products and the uncertain items towards the formalization of the draft scheme.
+
+<a id="2026-11-28--一括ベロシティ編集の拡張依存衝突を検証"></a>
+## 2026-11-28 — External velocity editing expansion dependency conflict verification
+
+Of the two clips, we added 5.4 exams that depend on valid extensions only to edit the post-clip notes. The first clip editing alone succeeded, and the single processing rejected the expansion point with both SDK’s Core and OSTFP API. OSTFP re-coded the input byte and confirmed that the score and local asset are fully consistent.
+
+13 TypeScript tools and 11 Python tools test were successful. The target is the SDK candidate creation and the product host file replacement is not verified. The following is the distribution SDK to match the same editing diagnosis and reflect the release review.
+
+<a id="2026-11-28--comp出力の編集でcore拡張の依存を検証"></a>
+## 2026-11-28 — Comp output editing verifies dependence on core extension.
+
+Core 5.4 clearly selected Comp output velocity change pathway, the output Note-based extensions require review and the Note Link indicates that the ex-Take Note only dependent extensions will be kept in byte units. The standard draft and SDK response range have been updated.
+
+13 tools tested for TypeScript and 11 tools tested for Python were successful. This expansion comp exam is aimed at single core. The following is an editing in which the output goes to multiple clips, and make sure that the result does not return when there is a collision of dependence on some.
+
+<a id="2026-11-28--拡張保持とproduction再束縛を同時に検証"></a>
+## 2026-11-28 — Extension maintenance and production re-binding at the same time verification
+
+In the Manifest 1.4.0 OSTFP, which includes Core 5.4.0 extension, the Production Session 0.7.0 routing, mixer automation, and asset binding combined. After the note division re-read, we tested the complete consistency of Score and Production’s hash, single editing with the same Score, Production byte outside of Score hash, and binding asset.
+
+13 tools tested for TypeScript and 11 tools tested for Python were successful. The examination is subject to limited division and preservation, and reproduction is not carried out. The following is to compare editing to the employed Comp and other ID change operations’ dependence confirmation.
+
+<a id="2026-11-28--拡張付きostfpのnote分割と再読込を検証"></a>
+## 2026-11-28 — Check out the extended OSTFP Note Division and Re-read.
+
+In fixed Core 5.4.0 and Manifest 1.4.0 instances, OSTFP with extension dependency on the divided Note was rejected with target pointing. OSTFP, which is dependent on an extension to a separate Note, is read after storage, the single editing and score byte match, and the same asset is fully matched. The draft standards and the scope of verification have been updated.
+
+13 tools tested for TypeScript and 11 tools tested for Python were successful. The test package does not include the Production document. The next project is a combination of extension and simultaneously re-binding Production, and the combination of other ID change routes.
+
+<a id="2026-11-28--core拡張の依存確認をnote分割へ適用"></a>
+## 2026-11-28 — Apply Core Extension Dependency Confirmation to Note Division
+
+Both SDKs use the same dependency confirmation directly to change and divide the velocity of the Note. Even if you leave the original Note ID on the first piece with a fixed 5.4 division, the valid extension that depends on the original Note requires review. The extension that depends on the other Note retained the original byte, including empty and number-telling. We have updated the standard draft and API reference.
+
+13 TypeScript builds and tools tests and 11 Python tools tests were successful. Cases that directly verify the division of extended OSTFPs and apply to other ID changes beyond the division remain.
+
+<a id="2026-11-28--局所参照を持つcore拡張とベロシティ編集を照合"></a>
+## 2026-11-28 — Connect Core Extension and velocity Editing with Local Reference
+
+With both SDK's direct Clip editing, local references of the current extension are solved by type ID. Changed Notes and related Clip Track references require review and unrelated Notes extensions that can be resolved unintentionally retained the original byte. We also confirmed the refusal of unresolved reference. Other reference types that cannot determine the scope of impact were subject to review.
+
+TypeScript builds and one target, 11 Python tools tested successfully. Updated the standard draft and API reference. The following is to make sure that the same reference protection can be applied in an editing that changes IDs and membership, such as Notes Division.
+
+<a id="2026-11-28--文書全体に依存するcore拡張の編集前確認"></a>
+## 2026-11-28 — Confirmed prior to editing the core extension that depends on the entire document
+
+With both SDK's direct Clip velocity Writer, the current valid document dependency extension refuses to change the value of the Score and returns the target JSON Pointer. In the input of fixed 5.4 and 6.0 draft, we tested the refusal and confirmed existing cases of ⁇ ining uncertified extensions without dependency. The standard draft and SDK reference have been updated.
+
+TypeScript builds and all 58 and Python all 47 have been run. The next `scope: objects` Use local references to distinguish influential editing from independent editing.
+
+<a id="2026-11-28--限定編集を挟んだ未知core拡張の保持を検証"></a>
+## 2026-11-28 — Check to keep unknown core extension with limited editing
+
+The state. `unverified`The dependency range. `none` In common examples of unknown extensions, 5.4 Core moved to Trial Core and edited the velocity of the Note option and returned to 5.4. Completely matched with the expected score, and the scope, index lists, and emptiness in the extension were ⁇ ined. The standard draft describes this scope of verification.
+
+One TypeScript target and 11 Python tools test were successful. For the unknown extension that declares current dependence, the conditions that can maintain the state before after editing are verified separately.
+
+<a id="2026-11-28--固定54からの継承と60草案の境界を照合"></a>
+## 2026-11-28 — Fixed 5.4 inheritance and 6.0 draft limit.
+
+In the 19 series of Compatibility Register, we recorded the differences in the series referring to hereditary schemes, trial differences, history and evidence trials, and fixed versions. In the audit, we examine the missing series and references to the draft text. The scam bandage document describes the meaning of the difference.
+
+`check_conformance_inventory.mjs` We checked 19 series, 89 standard members, and 19 file bundles. There is no SDK operation test in this project. The following is the individual adoption judgment, which meets the readers and the conditions of editing that can maintain existing extension and results.
+
+<a id="2026-11-28--草案スキーマ配布物の版とバイト識別を監査"></a>
+## 2026-11-28 — Proposal Schema Distribution Version and Job Identification Audit
+
+The audit tool made it possible to extract the file ID of the generated directory. Copy fixed schemes and licenses in line with the original job and check that the draft does not declare public ID. The 18 schemes and licenses successfully and the license change test entries were refused. The use of the standard proposal. The next project will clarify the boundaries of the chapters to be inherited and replaced before the official identifier is determined.
+
+<a id="2026-11-28--ローカル配布npmでgeneration履歴サンプルを検証"></a>
+## 2026-11-28 — Verify the Generation history sample in local distribution npm
+
+`check_sdk_distribution.mjs` Run the existing sample from the newly packaged and installed npm entries and check 1 changes and Expression report pass. Save output to JSON of the distribution test. Compared with the implementation results of the development tree and agreed, including the demands and candidate identifier.
+
+The local npm and Python wheel built off-line and the installed CLI and design scheme conformity test was successful. In normal running, the setuptools metadata in the existing Python environment was unable to access, so the packaging test was re-tested with permitted running. The next project is the residual condition of the formal schema and the range of receipt of Studio real products.
+
+<a id="2026-11-28--generation履歴から候補を作る実行例を追加"></a>
+## 2026-11-28 — Add examples to create candidates from Generation History.
+
+`examples/sdk/generation_from_history.mjs` In fixed 5.4 case 12 fully restore from history and create a new Context and requests, check the manual 1 note change as a candidate. The objects to be verified in advance, the identity matching, and the explicit history of the old Express report can be referred from the API reference.
+
+Run in the node and confirmed to issue a change note, history-save Express document pass, request and candidate ID. Examples will be addressed to the creation and verification of the candidate. The next work is to verify that the same case can be executed from the distributed SDK and the remaining compatibility conditions of 6.0.
+
+<a id="2026-11-28--generation履歴から新しい要求を発行する経路を検証"></a>
+## 2026-11-28 — Check the path to issue new requests from Generation History
+
+Fixed examples 12 have been saved in history and then restored, and new demands have been created for the results that have moved the existing candidate output Context. In both SDKs, the full consistency of the former ZIP, the candidate’s history and the subject identification of new demands were tested. The draft standards and the API reference procedures were listed.
+
+All 58 TypeScript and all 47 Python were successful. No new production processing or re-editing of results is carried out. The appointment and appointment of the existing examination candidates was also successful. Next, make this journey possible as an independent SDK use example.
+
+<a id="2026-11-28--固定54のgenerationを保持して草案へ移行"></a>
+## 2026-11-28 — Keep the fixed 5.4 Generation and move to the draft.
+
+TypeScript and Python’s transition API have added an option to clear the Manifest’s Generation Document Pass and save it into history. Share existing reproductive storage routes and maintain shared assets with active documents. We have listed a fixed example of the standard draft and API reference.
+
+With the TypeScript build and AJV and both SDK's design compliance check, fixed case 10 and 12 were moved to complete the original ZIP, and the existing pathway of example 09 was also confirmed. The re-release of active evidence and receipt of Studio products are not verified. The following is to verify the re-publishment and objective conformity of the Generation requests for the storage package.
+
+<a id="2026-11-28--固定54の再現性生成例で移行境界を検証"></a>
+## 2026-11-28 — Fixed 5.4 Repeatability and Production Examples to Verify the Transition Frontier
+
+Fixed cases 09/10/12 were added to both SDK’s transition pre-test. In the normal transition, we ⁇  the pass of the target document and confirmed that the original ZIP was fully retained. Example 09 was transferred with a clear history storage and confirmed that the active document had no old Reproducibility left, and that the original ZIP could be fully restored. The standard draft and the SDK response table described use examples.
+
+`tools/check_native_draft_schemas.mjs` It was performed by both SDKs. The active re-release of Generation evidence and receipt of Studio products have not been verified. The following is the Conversion Conditions of Generation Proof to be matched with the Proposal Proof Form and existing Generation Candidate API.
+
+<a id="2026-11-28--studio向けostfp受入用データを生成"></a>
+## 2026-11-28 — Create STOPP receipt data for the Studio
+
+The stored version of the Studio’s download function, the conditions for external asset, and the upper size limits were listed in the co-ordinate guide in conjunction with SDK. From fixed example 05 to original, 6.0 draft and 5.4 projections, 3 files and expected values are added. Production’s resource ID pulls the bond of the alternative asset and matchs the length of the ZIP asset with SHA-256
+
+Execute the generating example and re-loading three files from Python to verify that the TypeScript list and stored alternative Regions match. The reception and reproduction of the studio is not performed. The following is the recording of the product’s download results in the Studio’s target building, and the standard side adds non-verified compatibility/transition item correspondence data.
+
+<a id="2026-11-28--ホスト向け一覧に外部素材の宣言を追加"></a>
+## 2026-11-28 — Add an external asset declaration to the host list
+
+Fixed Manifest 1.4.0 external asset declaration was made available with both TypeScript and Python SDK list API. The URI is treated as information for reading. Unresolved external IDs and unlinked resources in the document are returned individually. Updated the reading limits of the draft and the procedure for the Studio.
+
+TypeScript builds, all 58 and Python all 47 have succeeded. Fixed 5.4 derived test confirmed an external declaration of warning and an unbinded list of DSP resources. The download and reproduction of the Studio product is not verified. The next project will create the Studio side's download limit and the SDK-acceptable stored version corresponding table, and link it to the product side receipt test using a fixed example.
+
+<a id="2026-11-28--studio向けのostfp版素材束縛一覧"></a>
+## 2026-11-28 — OSTFP for Studio Asset
+
+TypeScript and Python have been added to the tested OSTFP, the original ZIP ID, the stored version of the Manifest Score and accompanying documents, and the API that obtains asset binding. Binding keys are a set of document passes, resource types, and resource IDs, which can identify each item of unbinding, external unsolved and mandatory untransparency. Use the existing expressions of Manifest. Examples of use were listed in the studio coordination documents.
+
+with TypeScript Building. `check_native_draft_schemas.mjs` It succeeded. Projects ZIP to Manifest 1.4.0 tested with both SDKs, output lists matched and the new sound of Production and the old sound of DSP were solved in the correct asset each. The following project is a list of examples, including non-binded and external references, and the verification of the Manifest 1.4.0 acceptance conditions on the Studio side. The download and reproduction of the Studio product is not verified.
+
+<a id="2026-11-28--フォールバック置換の54投影とstudio読込条件を照合"></a>
+## 2026-11-28 — Followback replacement 5.4 projections and Studio download conditions.
+
+Both SDKs replaced the test OSTFP to 5.4 and confirmed Manifest 1.4.0, Production 0.7.0, and Portable DSP 1.0.0. Even after re-read, the original source was mutated, the new retention sound was responsible for the target area, and the old sound was able to obtain the same byte as evidence. Python also re-downloaded the ZIP projected by TypeScript.
+
+check_native_draft_schemas.mjs succeeded in both AJV and SDKs, and matched the compatibility book. The referred Studio src/ui/OstfpPreview.cpp is accepted until Manifest 1.2.0. This 1.4.0 real product downloads are not verified, and the Studio's receipt pathway needs to be addressed. The next project will arrange the version and reference conditions of compatibility for Studio, and the non-verified compatibility range of the SDK side will also be eliminated parallelly.
+
+
+<a id="2026-11-28--インストール済み配布sdkでフォールバック確定を検証"></a>
+## 2026-11-28 — Installed Distributed SDK to verify the backback confirmation.
+
+The distribution test was created to allow the test scheme and AJV to be specified. Install the npm wheel to the isolation point, load the TypeScript console and SQLite adapter from the npm, and Python revealed the installation point in the isolation mode. Followback confirmed parallel re-transmission, competition with different IDs, the refusal of different candidates with the same IDs, the complete consistency of the saved ZIPs confirmed in both distribution SDKs.
+
+With Node 24.19.0, TypeScript 5.9.3, Python 3.13.9, setuptools 77.0.3 local distribution and CLI, Windows test VST3 and test scheme tests were successful. The identification and test results of the distribution were recorded in artifacts/sdk-distribution-2lQONY/verification.json outside Git control. The next project combines 5.4 compatible projections and play options in the existing Studio file download path. The re-establishment of the studio was not performed.
+
+
+<a id="2026-11-28--portable-dspフォールバック置換を原子的に確定"></a>
+## 2026-11-28 — Portable DSP Foldback Replacement Is Atomically Confirmed
+
+Both SDKs have been connected to the existing Draft Adoption storage. Fixed Portable DSP §13 verifies the derivative candidate and saves the candidate ZIP and confirmed record together after the original identificator and storage prior modification. The same ID and parallel requests of the same candidate only save one and return the same record to the other. If you refuse to use the same ID in a different candidate, and if you send the old original with a different ID, you will return the competition.
+
+TypeScript builds and all 58, Python 47 and both SDK check_native_draft_schemas.mjs were successful. SQLite confirmed the full consistency of the ZIP candidate and 1 receipt record. The next project is to reconstruct the distribution of the backback replacement and the pathway to read and read back the play options stored by the host in Studio. The sound function of the machine is not verified.
+
+
+<a id="2026-11-28--portable-dspフォールバック置換の差分検証api"></a>
+## 2026-11-28 — Portable DSP Foldback Replacement Difference Verification API
+
+Both SDKs implemented the original ID and created candidate’s matching API. The single alternative ID corresponds to the Production area, the same voice-shaped new local asset is bound with, and the candidate will only replace the related hash. Score and other members are kept in byte units and refuse to change the reference to existing assets or documents. The API returns the verified candidate, and the permanentization is responsible for the calling party.
+
+TypeScript Build, check_native_draft_schemas.mjs both SDK tests and compatibility logs were successful. The candidate derived from the Standard Example 05 and distinguished the correct replacement, the old original, and the unrelated Production note changes. The next project is the confirmation and re-send test to re-connect the modification on the storage side. The sound activity on the machine is not verified.
+
+
+<a id="2026-11-28--portable-dspフォールバックの素材差し替えを検証"></a>
+## 2026-11-28 — Check the asset replacement of Portable DSP.
+
+Based on fixed Portable DSP §13 and example05, the new holding sound was bound to the Production Area and the DSP Alternative Declaration. In both SDKs of the trial, the original source mut, the new asset chosen playback plan, the proof binding to the old asset, and the complete restoration of the transitor ZIP. The old Production Hash and the area asset disagreement was rejected. The new sound is test byte change and the sound rendering is not performed.
+
+check_native_draft_schemas.mjs succeeded in AJV and TypeScript and Python, as well as the compatibility logs. There is no scheme change. The next project is a clear follow-back replacement transaction, setting out the conditions that refuse the old original or irrelevant changes. This time the range is the re-loading of the candidate package and dedicated confirmation API is not implemented.
+
+
+<a id="2026-11-28--レンダー置換でexpressionとdspの共有証拠を保持"></a>
+## 2026-11-28 — Keep the shared proof of Express and DSP in render replacement
+
+The draft-interop-cases.json's Audio Model delta render replaced the expression and portable DSP proof asset that shared the old output. In the use pathways of TypeScript and Python, the play plan referred to the original input and the new output, and both Companion confirmed that it continued to refer to the original of the old output. The candidate who would change the proof binding to a new output was rejected by both SDKs and ⁇ ined the saved project. There is no sound rendering.
+
+check_native_draft_schemas.mjs succeeded in both AJV and SDKs, and the 19 family booklets were joined. There is no scheme change. The next project will make sure that, in addition to the replacement of the Audio Model, the Portable DSP selected follicle render itself is replaced and referred.
+
+
+<a id="2026-11-28--候補採用と旧expression報告の履歴化で共有素材を保持"></a>
+## 2026-11-28 — Keep shared assets in the recruitment and historization of the former Express report.
+
+For the fixed case 03 shared asset derivative case, a generating candidate was created to change the first Note pitch after the trial transfer. The author created the old Expression report and re-readed the project saved from both SDK's SQLite recruitment routes. The current Expression referred to the SHA-256 of the adopted Score and was able to obtain the original bit of the shared asset from Core and Expression. The transitional ZIP, including the old reports, has been completely restored from history.
+
+check_native_draft_schemas.mjs succeeded in both AJV and SDKs, and the 19 family compatibility book was also matched. There is no scheme change. The next task is to keep the share asset and choice when replacing the DSP render. Distribution material reconstruction and the return of Studio real products have not been carried out.
+
+
+<a id="2026-11-28--expression参照更新時の共有素材を検証"></a>
+## 2026-11-28 — Expression reference check the shared asset during update
+
+Based on fixed 5.4.0 case 03, Core and the effective Express added cases that binding the same Manifest asset each. In the 6.0 trial transition and projection to 5.4, Express indicated the current Score SHA-256 and confirmed that it ⁇ ins the bits of the shared asset and the binding of both documents. From the history, the transitional OSTFP has been fully restored. There are no changes in schemes or storage formats.
+
+check_native_draft_schemas.mjs succeeded in both AJV, TypeScript and Python SDKs, and passed through the matching booklet. The next project will verify the route to historize the old Expression reports in the candidate recruitment, or the route to replace the valid DSP render. Distribution material reconstruction and the return of Studio real products have not been carried out.
+
+
+<a id="2026-11-28--共有素材を保持したscore編集移行復元"></a>
+## 2026-11-28 — Share asset with Score editing, transferring and restore
+
+Fixed Package and Migration §3 shared asset rules were verified in the example that Core and Production refer to the same local asset from a different document memo declaration. Updated the score and production hash chain with Scale add-on and ⁇ ined all byts other than asset, double bonding, and production hash reference. The rejection of the use of other kinds of resources was refused. The transition to the test version and the projection to 5.4 solved both bonds, and history recovery matched in edited transitor ZIP and byte units.
+
+13 TypeScript-related tests and 47 Python-related tests were successful. Recorded the subject and test files in the correspondence book. The following process is to verify whether active Express or DSP re-publishing operations can maintain the asset ownership range. The rebuilding of the distribution and the real-time rebuilding of the Studio Scale Editor has not been carried out.
+
+
+<a id="2026-11-28--固定基準資料と60試作の版結合を照合"></a>
+## 2026-11-28 — Fixed standard data and test version 6.0.
+
+To the verification of the conformity book, 5.4.0 implementation original 89 longs and SHA-256 and the subject 19 family listed standard linear indications were added. When you specify the generating scheme, you will check the transition contract book for the Core version, the Score version fixed from OSTFP, and six types of active Companion and any add-on documents. The official identity has not changed.
+
+He successfully played 18 schemes and tested the link and running the existing check_native_draft_schemas.mjs in TypeScript and Python. The derivative cases, except draft safix from the expression scheme generated, were rejected. The next project is the compatibility test to edit one-sided fixed Manifest shared asset as referred to from multiple documents. The official version of the Compliance Declaration and the public adapter of the Studio-made Scale Editor are left work.
+
+
+<a id="2026-11-28--配布sdk再構築とstudio-scale-editor製品受け入れ検査"></a>
+## 2026-11-28 — Distributed SDK rebuilding and Studio Scale Editor product acceptance testing
+
+The npm wheel, including the Scale Requirements Encoder, built off-line with a fixed dependence, independent Windows Test VST3 Scale Journey, Studio-made Velocity Shaper’s proposal confirmed, both SDK’s inter-loading and distribution CLI re-checked.
+
+Tools/check_installed_sdk_clis.mjs added the OSTF_STUDIO_SCALE_MODULE. Get the proposals with public IID from the specified VST3 and match the single Core and OSTFP Score, and ZIP after the end of the same proposal. If I entered the VST3 exam, I finished. Studio's piano-dynamics-windows co-packed Scale Editor (SHA-256 7b8ec62d1fa4c33a37a960eec51c20bdd582129e300d09a76493974c33a3dfc6) returned kResultFalse during the public IID review in the test, so product conformity was not confirmed. The next project is re-check in the product building including public adapters and re-check in the Studio console.
+
+
+<a id="2026-11-28--公開scale要求のsdkエンコードとstudio接続箇所"></a>
+## 2026-11-28 — Open Scale Requirements SDK Encoding and Studio Connectivity Points
+
+Added an encoder for public scale requests to TypeScript and Python. It only sends PPQ, half-open intervals, codes and scales, and the original or modifications are kept to the host. Reject requests over 65,536 bytes in UTF-8. Studio’s ScaleEditor.cpp’s VST3 checkpoint and the existing ProjectWriter pathways were verified and the public adapter’s connection and acceptance conditions were recorded in the official repository.
+
+There were 13 TypeScript build-related tests and 47 Python-related tests successful. The SDK generated demands were passed to Windows test VST3 and the Scale proposal was actually obtained. The distribution test has been updated to call a new API, but the distribution rebuilding in this change has not been carried out. The next project is the public adapter and real binary journey from the Studio side.
+
+
+<a id="2026-11-28--pythonのscale参照ホストと配布sdk間の照合"></a>
+## 2026-11-28 — Python’s Scale Reference Host and Distributed SDK
+
+Added DraftOstfpScaleHost to Python SDK. Combined with the original and modified, create a preservation candidate for OSTFP and protect the state transfer by lock. Refuse the choice of other hosts and competed assurance, responding to the candidate’s destruction and Undo to the former archive. There is no change in the scheme for Core/OSTFP.
+
+Python’s 47 tools/check_sdk_distribution.mjs were successful. With the same VST3 proposal by the independent Windows host, it was confirmed that the score byte after the confirmation of the distributed version of Python and TypeScript coincided and that the original ZIP was restored in Undo. The Studio’s ScaleEditor.cpp has implemented a Studio dedicated IID and the public IScaleProposal connection cannot be verified. The next project is the studio-made adapter and real product travel verification.
+
+
+<a id="2026-11-28--vst3-scale提案のostfp確定とundo"></a>
+## 2026-11-28 — VST3 Scale Proposal for OSTFP Confirmation and Under
+
+Added the TypeScript DraftOstfpScaleHost. Read the selection context from OSTFP 1.4 and create a candidate archive with an existing Score storage. Confirm the modification and restore the entire original archive in Undo. Refuse the choice of other hosts, make sure to compete, consumed transactions, and the choice that has become older after Undo. There is no change in file format.
+
+Tools/check_sdk_distribution.mjs is successful. Independent Windows Host's VST3 response was transferred to the distributed version of TypeScript SDK, confirming that the single Core and re-download OSTFP's Score byte matched, and that the ZIP original after Undo is fully matched. Python’s reference host added, Studio-made Scale Editor adapter and the journey to the real product is left work.
+
+
+<a id="2026-11-28--scale-editor用vst3提案iidの草案と実バイナリ試験"></a>
+## 2026-11-28 — VST3 Proposal for Scale Editor IID Design and Real Binary Test
+
+In the common discovery’s edit-scale, I added the trial IScaleProposal and C++ readScaleProposal. The host’s PPQ, half-open interval, Chord Scale and two-stage buffer contracts were defined in the draft as well as the treatment of additional proposals. There are no changes to the existing Velocity ABI and Core schemes. SDK API references and implementation procedures have been updated.
+
+Windows test binary is rebuilt. The host passed the requests including the G code placed to VST3, scored and saved the proposals received in the distributed version of TypeScript SDK, and read the code from Core 5.4.0 and the new Scale. Tools/check_sdk_distribution.mjs' offline construction and both distribution CLI testing were successful. The next work is to verify the Studio Scale Editor adapter and the OSTFP save and Underdo of the Native Scale proposal.
+
+
+<a id="2026-11-28--studio製velocity-shaperの非ゼロ編集をostfpで検証"></a>
+## 2026-11-28 — Verify the non-zero editing of Studio-made Velocity Shaper with OSTFP
+
+The same previous Studio made Windows VST3 (SHA-256 28098708a8c9a3a3cf45a6579e6b5de5f30c7128f177bbb3bb1dc69cced7ab73) used. The product-indicated JUCE status, which specified Selection offset +10 for testing, was obtained from the clear bond of OSTFP 1.4 and applied in an independent host. The 60 to 70 proposals returned by public IID were saved in the distributed version of TypeScript SDK and re-readed and retained the out-of-the-art notes and original notes, state asset.
+
+Tools/check_sdk_distribution.mjs' offline npm wheel construction, product binary additional testing, existing anonymous VST3 both SDK travel and distribution CLI testing succeeded. The product’s editing confirmation was verified through the TypeScript pathway. Re-download in the Studio console and public IID support for Underdo, Scale Editor is the next project.
+
+
+<a id="2026-11-28--studio製velocity-shaperの公開iidと変更なし提案を検証"></a>
+## 2026-11-28 — Studio-made Velocity Shaper's Public ID and No Changed Proposals Verified
+
+Studio’s piano-dynamics-windows distributed Velocity Shaper (SHA-256 28098708a8c9a3a3cf45a6579e6b5de5f30c7128f177bbb3bb1dc69cced7ab73) was discovered in the independent Windows host. The public proposal IID returned the empty sequence at the default, and both traditional SDKs were rejected. I added to the draft a contract not to issue Undo or Storage, so that the air series could be read without changes.
+
+We reconstructed the C++ test host and confirmed the real VST3 response to both SDKs. There were 13 TypeScript build-related tests and 47 Python-related tests. The verified Scale Editor returned kResultFalse in the IID list. In non-zero settings, Velocity editing is confirmed, Scale Editor is found, and travel with Studio is not verified. The next project is to apply and verify the actual Velocity settings.
+
+
+<a id="2026-11-28--ostfpから試験vst3のコンポーネント状態を復元"></a>
+## 2026-11-28 — Restore the test VST3 component status from OSTFP
+
+Windows test hosts reopened OSTFP 1.4 Production Session 0.7.0 to obtain a saved class ID and clearly bound state asset. Initialized the same class and passed the status to IComponent::setState with IBStream dedicated to reading. In the test tool, the proposals for the same choice changed from 70 to 66, and the inappropriate state was rejected. The standard draft and the C++ procedure are updated and the package format has not changed.
+
+The test modules and hosts were reconstructed in C++17 and the outline npm wheel construction, mutual re-read and distribution CLI testing by tools/check_sdk_distribution.mjs was successful. The next project is in line with the Studio-made adapter and the official version of the remaining conditions. The controller status, the actual product status recovery and reproduction are not verified.
+
+
+<a id="2026-11-28--保存済みvst3クラスidで試験ホストを再接続"></a>
+## 2026-11-28 — Save the VST3 Class ID to re-connect the test host
+
+Windows test hosts extract class IDs from the VST3 factory in GUID field order. In the Core 5.4.0/OSTFP 1.4 distribution test, the obtained values were saved in the PluginId of Production Session 0.7.0 and only the class that matched after reopen. Recovered the capabilities and suggestions of the test tools, confirmed the distinction between the usual classes, the refusal of unknown IDs, and the big-letter small letters of the 16th edition. The existing any plugin ID listings and standard schemes have been ⁇ ined.
+
+Windows test modules and hosts were reconstructed with a fixed compiler, and the outline npm wheel building, mutual re-read and distribution CLI testing of tools/check_sdk_distribution.mjs was successful. I tried again with approved execution because the compiler was not able to run from the normal environment. The next project is the application status test to the actual component. The original product is not verified.
+
+
+<a id="2026-11-28--windows-vst3の提案を配布sdkで保存相互再読込"></a>
+## 2026-11-28 — Windows VST3 Proposals Distributed in SDK Save and Re-Read
+
+Windows's independent host found the test VST3 binary IID and tested the returned Velocity proposal on the installed npm wheel. After storing Core 5.4.0/OSTFP 1.4, it was confirmed that the opponent SDK could read the same Score. The OSTFP packed the utility and instrument of Production Session 0.7.0, local state asset, and the order, policy and original byte were also re-readed.
+
+Tools/check_sdk_distribution.mjs’ offline building, installation and distribution CLI testing was successful. The old loaders did not accept the test argument, so they used the existing probe implemented the proposal. Fixed Python dependency was typically not read in the sandbox, so verified in permitted running. Stored status and slot IDs are test data. The next project will verify the stored plug-in ID and real class compatibility and state application. The original product is not verified.
+
+
+<a id="2026-11-28--同一trackのvst3音源とツールをscore編集後も保持"></a>
+## 2026-11-28 — Keep the same track VST3 sound source and tool after scored editing.
+
+Production Session 0.7.0 used the existing Device.role and Channel.deviceIds to add the native VST3 instrument to the limited Score storage. The re-readed API returns onUnavailable and the unidentified is null/None. Updated standards draft, API, response tables and use examples. There is no scheme change.
+
+There were 13 TypeScript build-related tests and 47 Python-related tests successful. The tool for Scale and Velocity, then the background sound source, was placed in one Track, and after Scale confirmed, the order and local status asset and follow-back designations were read back. The next project is the restoration and additional dependence of the host during execution. Real product recovery and state restoration are not verified.
+
+
+<a id="2026-11-28--有効なネイティブvst3-utilityを含むscore保存"></a>
+## 2026-11-28 — Score storage with valid native VST3 utility
+
+According to the Device definition in Production Session 0.7.0, the stored VST3 utility is valid and non-bipass, allowing limited Score editing that is dependent only on the routes unintentionally bound and local asset. Keep onUnavailable existing 3 values and stored flag, order, and state asset. Portable DSP, device automation, and uncertified render dependence are left to the existing verification subject. The scheme has not changed.
+
+TypeScript builds and all 58 and Python’s 47 have succeeded. Non-Bipass Scale Slots and Bipassed Velocity Slots Mixed, Local Status Byte, and specified Followback Policy have been verified after saving. The next project is the combination of the composition that includes the native sound source on the same Track. The actual operation in the plugin is not verified.
+
+
+<a id="2026-11-28--ホスト向けに保存済みデバイス列の読取apiを追加"></a>
+## 2026-11-28 — Add API to read the stored device column for hosts
+
+Production Session 0.7.0 uses channel.deviceIds to return both SDKs to the channel’s device column and stored flag, descriptions, and local status solutions results. The order does not depend on the order of the device declaration. Updated standards draft, API, response tables and use examples.
+
+There were 13 TypeScript build-related tests and 47 Python-related tests successful. Declaration order and the opposite slot order, binding state job, unbinding diagnosis confirmed by re-read. Score storage with real host status application and valid device column has not been verified. The next project will verify the dependence on the effective tool line.
+
+
+<a id="2026-11-28--バイパス済みvst3ツールの状態素材を保持"></a>
+## 2026-11-28 — Keep the status asset of the VST3 tool bypassed
+
+Production Session 0.7.0 uses stateAssetId and OSTFP 1.4 productionAsset bonds. If the existing testing can solve the local pluginState bonds, both SDKs will keep the status byte even after Score editing. If not solved, report production-plugin-state-unresolved and refuse to save. The standard draft and SDK documents were updated and the standard scheme was ⁇ ined.
+
+There were 13 TypeScript build-related tests and 47 Python-related tests successful. The non-text state byte was read back with the same binding after scale editing and confirmed the diagnosis if the binding was removed. The next project is to verify the dependence of the effective tool line and the restoration conditions in the real host. The status application to the plugin is not verified.
+
+
+<a id="2026-11-28--score編集後にバイパス済みvst3ツール構成を保持"></a>
+## 2026-11-28 — Keep the VST3 Tool Configuration Bypassed After Score Editing
+
+Use the Production Session 0.7.0 Device, Plugin, and Channel.deviceIds to keep VST3 utility without a status asset bypassed with limited Score editing. The TypeScript test host connected the capabilities from the IID to the same journey. I checked the order and settings of 2 slots in both SDKs, and the score after update. The scheme has not changed.
+
+There were 13 TypeScript build-related tests and 47 Python-related tests successful. The next project is the maintenance conditions of the state asset and the return verification of the actual product. Real plugins running and state asset storage of the configuration has not been verified.
+
+
+<a id="2026-11-28--scale-editorのostfp往復試験"></a>
+## 2026-11-28 — Scale Editor’s OSTFP Travel Test
+
+In a non-Studio-dependent SDK test, hosts read the Core 5.4.0 code created from OSTFP 1.4 and proposed Scale using the root. Stage with a modified link and read back the code and the original of the new Scale, asset after saving. It was also confirmed that re-save with the old archive ID would be refused. The OSTF Tools project has recorded the scope of the test.
+
+13 related TypeScript tests and 47 Python tests were successful. The next project connects the discovery and storage of the tool composition to this journey. Interoperability of the Studio product is not verified.
+
+
+<a id="2026-11-28--scale-editorの和声文脈を読むapi"></a>
+## 2026-11-28 — Read the Scale Editor’s Harmony Context
+
+Based on the core 5.4.0 Harmony.chords and Harmony.scales and OSTF Tools draft, both SDKs extract the harmony that crosses the edited half-open interval. Keep the original song’s time and order, harmony items, PPQ, and original. OSTFP is available from existing score readings. The standard draft and response tables, API references have been updated.
+
+13 tests related to TypeScript build and 47 Python trials were successful. Except for the code that corresponds to the boundary, the acquisition of the code that follows from before the start of the range, the original retention, the re-ID refusal, and the re-loading after writing a new Scale in single Core was confirmed. The next project connects independent hosts from reading to editing confirmation and re-read. The original product is not verified.
+
+
+<a id="2026-11-28--scale-editorの確定候補で既存scale-idを検査"></a>
+## 2026-11-28 — Check the existing Scale ID with the scale editor’s confirmed candidate.
+
+Additional storage routes for single Core and OSTFP for Studio and the confirmed candidate API used by hosts. Reject existing Scale ID failure, emptiness and duplication as a structural error in both SDKs. In Python, the existing intervals are also integrated into SDK diagnosis. The scheme for the harmony.scales in Core 5.4.0 has not been changed.
+
+There were 13 TypeScript build-related tests and 47 Python-related tests successful. The next project combines the harmony context to the Scale Editor with the existing reading API. Travel verification on the Studio product is not performed.
+
+
+<a id="2026-11-28--note-splitterで拡張directionを保持"></a>
+## 2026-11-28 — Keep the extension direction in Note Splitter.
+
+See the fixed schemes of Core 5.4.0 in vendorPointDirection,vendorRangeDirection,vendorDirectionParameters and COMPLETE_MANUAL.md §98, §110–111. In both SDKs, check the time and name space parameters and keep their own data even after division. The significance of the unique reference within Score and the action during playback are outside the subject of verification.
+
+13 types of TypeScript builds and tool-negotiation, and 47 Python builds have succeeded. I checked the content of the point and area Direction on OSTFP journey. The verification and reconstruction of the real product of Studio is not carried out. The release conditions have begun. STATUS.json has not confirmed the original format and formal scheme, and the formal compatibility of SDK has not been confirmed. The next project will match the storage API for Studio and the verification range required in the journey of real products.
+
+
+<a id="2026-11-28--note-splitterでchordを指すharmony-scaleを保持"></a>
+## 2026-11-28 — Keep the Harmony Scale in Note Splitter.
+
+Test the harmony.chords in Core 5.4.0 and solve Scale's Chord objects in a single way. Book the ID of Chord and Scale with the new Note Piece ID. With the editing and re-read of OSTFP, the oncod base, extended pitch, repeated voice sound, and undefined velocity were ⁇ ined. Scale refuses to indicate a Chord that does not exist. Standard draft, API references, SDK correspondence tables and uses have been updated.
+
+TypeScript was successful with npm run build and npm test (58), and Python -m unittest discover -s sdk/python/tests (47). The rebuilding of the distribution and the return of Studio real products were not carried out. The next project is in line with the extension Direction contract and preservation conditions.
+
+
+<a id="2026-11-28--分割したnoteにharmony-scale対象を引き継ぐ"></a>
+## 2026-11-28 — We’re going to take over the Harmony Scale objects.
+
+If Core 5.4.0’s Scale directly indicates the divided Note, keep the target token of the former ID and add a new piece ID to the pronunciation order immediately after that. Scale area and other objects are ⁇ ined. The objective adds within the job limit and the candidates on the way are not published externally. Standard draft, API and use examples have been updated.
+
+TypeScript builds and 58 and Python 47 have passed. Both SDKs confirmed that the n2.split is added to the scale indicating n2 and that the entire byte of the previous Score will be ⁇ ined if not divided. The rebuilding of the distribution and the return of Studio real products were not carried out.
+
+As a subsequent project, Chord was confirmed to appear on both the harmonious and scale objects with time. Score, including Chord, verifies the conditions that you can maintain the bond using a stable Chord ID. Extension Directions will also remain.
+
+<a id="2026-11-28--note-splitterで時刻付きharmony-scale参照を保持"></a>
+## 2026-11-28 — Keep the Harmony Scale reference with time in Note Splitter.
+
+The core 5.4.0 improvisation works with HarmonyScales. Both SDKs test Scale’s audio layer, area and ID to solve existing bonds to Section Track, Clip Notes. In the intersection between Direction and each Scale, reference is rejected if it repeats each other. The direct bond to the divided Note refuses to maintain unresolved editing meaning, and other Scale declarations and references do not change. Specifications, API and use examples have been updated.
+
+TypeScript builds and 58 and Python 47 have passed. The OSTFP's Score Division and Re-Read kept the time-based scale and clip bonds and confirmed that they refused to replicate one Tick and direct bonds to the Division Objective Note. Distribution material reconstruction and Studio real product shipping were not carried out.
+
+As a subsequent project, we verified that notes can also be specified for Scale objects. The rules to transfer the subject bond to the Note ID after division are set in line with the treatment of the former ID and the new ID. Harmony and Extension Directions, including Chord, are not supported this time.
+
+<a id="2026-11-28--note-splitterでsong音階と有効なkey参照を保持"></a>
+## 2026-11-28 — Note Splitter keeps the sound floor and key reference.
+
+Keep SongScale and Effective KeyScale in Core 5.4.0 improvisation. The first examines the specified Song sound level, and the latter matchs the key changes within the half-open interval that are valid at the beginning. Both SDKs do not change the meaning of the existing Note Key and Sound Declaration, and do not guess the unknown sound. Specifications, API and use examples have been updated.
+
+TypeScript builds and 58 and Python 47 have passed. The OSTFP’s division and re-coding supported the direction using key changes within the Song floor and the area. Clearly, the Song rejected the lack of sound and the unknown mode within the zone, and ended by Tick confirmed that any disharmonization was not included in the zone judgment. Distribution material reconstruction and Studio real product shipping were not carried out.
+
+In the following project, we will verify the object bond to the scale range, repeat, and note clips with the time reference by HarmonyScales. Treatment of the Harmony Scale, directly bound to the divided Note, requires a separate judgment. The extension direction is not supported.
+
+<a id="2026-11-28--note-splitterでexplicitscaleのimprovisationを保持"></a>
+## 2026-11-28 — Keep explicitScale improvisation in Note Splitter.
+
+Keep the explicitScale of improvisation in Core 5.4.0 editing object Track. Test the non-replication of the main sound, strict/preferred, semi-open Tick range, non-replication of the same type of Direction, including zero. The pitch of the previous note does not change. Specification draft, API and use examples have been updated.
+
+TypeScript builds and 58 and Python 47 have passed. After the split and re-read of OSTFP 1.4, the direction and pitch were consistent, refusing to repeat the gap and the gap. The rebuilding and distribution of real products in Studio has not been carried out.
+
+I have confirmed the fixed 5.4.0 document as the next project. Effective KeyScale uses valid Key and Key changes, while SongScale requires a clear Song sound layer. HarmonyScales uses the referred Scale time, and there is no priority in the sequence of the reference. The response to these reference types of storage and extension Directions is not completed.
+
+<a id="2026-11-28--note-splitterでpitchrange-directionを保持"></a>
+## 2026-11-28 — Keep the pitchRange Direction in Note Splitter.
+
+Keep the pitchRange in the editing target Track of Core 5.4.0. In both SDKs, check the semi-open Tick zone, the non-replication of the same type zone, the 0-127 upper limit order, and the inclusion to the specified instrument audio area. Speaking and generating audio field specifications are kept in the original text and do not change the original pitch with a specific Note division. Specifications, API and use examples have been updated.
+
+TypeScript builds and 58 and Python 47 have passed. After the re-loading of OSTFP 1.4, the Note pitch, which was divided with Direction, was ⁇ ined and refused to turn the upper bottom. The rebuilding of the distribution and the return to the Studio real products have not been carried out.
+
+In the following project, we will divide the pitch vocabulary of improvisation into explicitScale that is directly within the Direction and the way we refer to the key song Harmony. Improvisation and extension Directions in Track are not supported this time.
+
+<a id="2026-11-28--note-splitterでvisit-partのplayingrole置換を保持"></a>
+## 2026-11-28 — Keep the playingRole replacement for Visit Part in Note Splitter
+
+Core 5.4.0 is a single clip direct note division that deals with the edited Track’s playingRole Direction and the limited Visit Part’s replacesDirectionIds. The replacement points belong to the same Track and are limited to the playingRole that crosses the Visit’s source area. The competing role requires a clear replacement. The original Directorate Visit Part is not changed. Specifications, API and use examples have been updated.
+
+TypeScript builds and 58 and Python 47 have passed. It confirmed that OSTFP 1.4 is divided and re-coded to keep the Direction and Visit designations, and refuses to replace competing roles and designate unknown IDs. The rebuilding of the distribution, the return to the Studio real product, this time was not implemented.
+
+As a follow-up, the standard Direction that is placed on the editing Track, confirmed the definitions of improvisation and pitchRange that are not yet permitted. Verify the relationship between the division of the note and the pitch vocabulary and audio domain limitations, and determine the range that other types of Directions can be retained.
+
+<a id="2026-11-28--note-splitterで有限performance-planを保持"></a>
+## 2026-11-28 — Keep the Limit Performance Plan in Note Splitter.
+
+It made it possible to maintain a limited Performance Plan with the Direct Note Division of Core 5.4.0. In both SDKs, check the Plan and Visit ID, sequence number, source area and section reference, track of part and how to play. The direction replacement of the part is a different project. The diagnosis of Limited Visit reused the existing order and source range testing. Standard draft, API and use examples have been updated.
+
+TypeScript builds and 58 and Python 47 have passed. After the split save and re-download of OSTFP 1.4, the Plan was consistent, and the results of the voice-free, stored selection and Visit-indicated selection were ⁇ ined in three Visits. The number rejected the plan to repeat. The rebuilding of the distribution and the rebuilding of the Studio real products were not carried out this time.
+
+In the next project, we will explore the direction reference that is replaced by the Visit Part of Core 5.4.0 and determine the own track and range testing to maintain the meaning of the role-defined after division.

@@ -1,0 +1,22 @@
+<a id="開発引き継ぎ記録"></a>
+# 開発・検証の引き継ぎ記録
+
+[![English](../../../images/nav/lang-en.svg)](../../en/docs/PROGRESS.md) [![日本語](../../../images/nav/lang-ja.svg)](PROGRESS.md) [![Español](../../../images/nav/lang-es.svg)](../../es/docs/PROGRESS.md) [![简体中文](../../../images/nav/lang-zh.svg)](../../zh/docs/PROGRESS.md)
+
+機械翻訳を含む閲覧用資料です。規範上の記述は原文を参照してください · [原文](../../../PROGRESS.md)
+
+| 記録番号（最古が1） | 記録日 | このページの最初の見出し |
+|---|---|---|
+| [1201–1263](PROGRESS-013.md) | 2026-11-30 | 2026-11-30　GitHub 資料の多言語化 |
+| [1101–1200](PROGRESS-012.md) | — | MIDIテイクの参照切れを移行前に報告 |
+| [1001–1100](PROGRESS-011.md) | — | 保存Renderの再発行と未知拡張のレビューを区別 |
+| [901–1000](PROGRESS-010.md) | — | C++ Direction概要でvocalFreedomの設定と候補を取得 |
+| [801–900](PROGRESS-009.md) | 2026-11-29 | 固定5.4.0のValidatorでも歌唱参照を検査 |
+| [701–800](PROGRESS-008.md) | 2026-11-29 | 2026-11-29 — Rust SDKのExpression・Generation・Reproducibility素材参照 |
+| [601–700](PROGRESS-007.md) | 2026-11-28 – 2026-11-29 | 2026-11-29 — 候補Production付きOSTFPの限定ベロシティ保存を検証 |
+| [501–600](PROGRESS-006.md) | 2026-11-28 | 2026-11-28 — 候補Renderの履歴検証CLI |
+| [401–500](PROGRESS-005.md) | 2026-11-28 | 2026-11-28 — 音声TakeのSection束縛・派生・出自・評価を保持 |
+| [301–400](PROGRESS-004.md) | 2026-11-27 – 2026-11-28 | 2026-11-28 — 試作OSTFPの素材の完全性と参照先を照合 |
+| [201–300](PROGRESS-003.md) | 2026-11-27 | 2026-11-27 — Interchangeの型付き変換先 |
+| [101–200](PROGRESS-002.md) | 2026-11-27 | 2026-11-27 — M5のDistributed Session開始・停止検証 |
+| [1–100](PROGRESS-001.md) | 2026-11-26 – 2026-11-27 | 2026-11-27 — M3のLite変換の数値検査とUTF-8出力の統一 |
