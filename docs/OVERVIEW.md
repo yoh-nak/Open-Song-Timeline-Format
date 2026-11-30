@@ -293,6 +293,8 @@ OSTF 5.4 introduced Lite and 6.0 retains it. Core is the longstanding .ostf form
 
 Core 5.3, 5.4 and 6.0 all have this resource field. For standalone migration, the Python SDK reports 5.3 as an unsupported source and blocks a 5.4 conversion with unverified external resources. The original score and its media folder remain available.
 
+Checking the WAV and migrating the score are separate operations. For standalone Core 5.4 with a recording, the existing score-only migration reports `standalone-resource-unverified` at `/resources/0` even after the host has matched the WAV. That migration takes only the score bytes. The original score and its folder can still be opened together. A score with no resource declarations can take the supported migration route.
+
 <details>
 <summary>For reader and writer developers: file identifiers and migration</summary>
 

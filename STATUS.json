@@ -1,4 +1,20 @@
 {
+  "standaloneMigrationMedia": {
+    "branch": "develop",
+    "base": "3c6445e9da03143c8cea9a1ae4888589807fc9fe",
+    "state": "existing-migration-boundary-verified",
+    "formats": [
+      "OSTF Core 5.4.0",
+      "6.0.0-draft.1"
+    ],
+    "verified": "Both installed bindings retain the original bytes and report the resource pointer on the existing score-only migration path for pinned and unpinned WAVs; the resource-free baseline reaches the draft. Independently checking the resource does not mutate the migration state.",
+    "tests": [
+      "tools/check_core_supplied_resource.mjs",
+      "tools/check_core_supplied_resource.py"
+    ],
+    "next": "Evaluate an explicit bounded host-supplied resource map for standalone Core 5.4 to 6.0. Keep the existing score-only entry point and untouched extra fields. Reuse package migration checks and test missing, unpinned, stale, duplicate, excess and unrelated resources.",
+    "release": "No remote SDK 0.7.0 tag at the latest check; main remains at 424ae04079db5be92cd8473c80e972fffd5b4cc4."
+  },
   "suppliedCoreResource": {
     "branch": "develop",
     "base": "833dfd8eb3c7d11f80e50ffee27609716b738cb8",
@@ -28,7 +44,9 @@
       "translatedFigures": 114,
       "manuals": 600,
       "destinations": 1261
-    }
+    },
+    "verifiedSource": "3c6445e9da03143c8cea9a1ae4888589807fc9fe",
+    "ci": "https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46404326145"
   },
   "standaloneRecording": {
     "branch": "develop",

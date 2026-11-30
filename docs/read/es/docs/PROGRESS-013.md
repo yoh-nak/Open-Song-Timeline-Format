@@ -5,7 +5,14 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 1201–1280
+[Todos los registros](PROGRESS.md) · 1201–1281
+
+<a id="録音を参照する単体coreの移行条件"></a>
+## Migración de Core con audio externo
+
+Ambas bibliotecas instaladas informaron de un recurso sin verificar al migrar solo el archivo Core 5.4, con hash o sin él. La comprobación independiente del WAV conservó el original. El ejemplo sin recursos siguió la ruta existente. El próximo paso es permitir que el anfitrión aporte los archivos al migrar y detectar ausencias o cambios antes de la conversión.
+
+`develop @ 3c6445e9da03143c8cea9a1ae4888589807fc9fe` · [Core](../../../OVERVIEW.es.md#edition-and-file-versions) · [CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46404326145)
 
 <a id="単体coreの素材をidで照合する"></a>
 ## Cotejar un recurso de Core por ID

@@ -7,7 +7,7 @@ Machine-assisted reader translation · consult the original for normative wordin
 
 | Entries (oldest = 1) | Dates | First heading on this page |
 |---|---|---|
-| [1201–1280](PROGRESS-013.md) | 2026-11-30 | Look up a standalone Core resource by ID |
+| [1201–1281](PROGRESS-013.md) | 2026-11-30 | Standalone migration with external media |
 | [1101–1200](PROGRESS-012.md) | — | Report the MIDI take reference failing before moving |
 | [1001–1100](PROGRESS-011.md) | — | Distinguish Render re-publishing and unknown extensions reviews |
 | [901–1000](PROGRESS-010.md) | — | C++ Direction Summary to get the vocalFreedom settings and candidates |

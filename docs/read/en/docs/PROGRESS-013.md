@@ -5,7 +5,14 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 1201–1280
+[All entries](PROGRESS.md) · 1201–1281
+
+<a id="録音を参照する単体coreの移行条件"></a>
+## Standalone migration with external media
+
+Both installed SDKs reported one unresolved resource in the existing 5.4 score-only migration, for both a pinned WAV and a resource without a pin. The separate resource check succeeded and kept the original score bytes. The resource-free baseline took the existing migration route. The next scope is explicit caller-supplied media for migration, with missing or changed files diagnosed before conversion.
+
+`develop @ 3c6445e9da03143c8cea9a1ae4888589807fc9fe` · [Core](../../../OVERVIEW.md#edition-and-file-versions) · [CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46404326145)
 
 <a id="単体coreの素材をidで照合する"></a>
 ## Look up a standalone Core resource by ID

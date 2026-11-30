@@ -6706,5 +6706,17 @@
     "ja": "開発版の両SDKに、単体Coreの素材IDと受け取った全バイトを照合するAPIを追加した。2つの版でID重複、ハッシュ省略、別テイク、上限を含む各50ケースが合格した。両版の公式スキーマでも25組の素材リストを照合した。導入済みサンプルはDaybreakの元テイクに一致し、TypeScriptのstrict型検査も通過した。先行の曲名編集コミットはCI全5ジョブが合格した。",
     "es": "El SDK de desarrollo coteja los bytes recibidos con un recurso de Core por ID. Cada biblioteca pasó 50 casos de dos ediciones con ID duplicados, hash ausente, otra toma y límites de tamaño. Los dos esquemas publicados coincidieron en las 25 listas de recursos. Los ejemplos instalados verificaron el WAV de Daybreak y compiló el consumidor TypeScript en modo estricto. La edición de título pasó las cinco tareas de CI.",
     "zh": "开发版 SDK 可按资源 ID 核对所供完整字节。每种绑定通过两个版本共 50 个用例，覆盖重复 ID、缺少哈希、替代录音和字节上限。两个正式模式对 25 组资源列表结构的判定一致。安装后的示例验证了 Daybreak 原始录音，严格模式 TypeScript 调用方编译通过。上一曲名编辑提交的五项 CI 作业均已通过。"
+  },
+  "録音を参照する単体Coreの移行条件": {
+    "en": "Standalone migration with external media",
+    "ja": "録音を参照する単体Coreの移行条件",
+    "es": "Migración de Core con audio externo",
+    "zh": "含外部录音的独立 Core 迁移条件"
+  },
+  "5.4のスコア単体移行を導入済みの両SDKで確認した。ハッシュ付きとハッシュなしのWAVのどちらでも、素材宣言があれば移行は未検証の参照を報告した。別操作の素材照合は成功し、スコアの元バイトは保持された。素材を持たない基準例は既存の経路で移行できた。次の対象は、移行時に素材を明示的に渡し、欠落や変更を変換前に診断する経路。": {
+    "en": "Both installed SDKs reported one unresolved resource in the existing 5.4 score-only migration, for both a pinned WAV and a resource without a pin. The separate resource check succeeded and kept the original score bytes. The resource-free baseline took the existing migration route. The next scope is explicit caller-supplied media for migration, with missing or changed files diagnosed before conversion.",
+    "ja": "5.4のスコア単体移行を導入済みの両SDKで確認した。ハッシュ付きとハッシュなしのWAVのどちらでも、素材宣言があれば移行は未検証の参照を報告した。別操作の素材照合は成功し、スコアの元バイトは保持された。素材を持たない基準例は既存の経路で移行できた。次の対象は、移行時に素材を明示的に渡し、欠落や変更を変換前に診断する経路。",
+    "es": "Ambas bibliotecas instaladas informaron de un recurso sin verificar al migrar solo el archivo Core 5.4, con hash o sin él. La comprobación independiente del WAV conservó el original. El ejemplo sin recursos siguió la ruta existente. El próximo paso es permitir que el anfitrión aporte los archivos al migrar y detectar ausencias o cambios antes de la conversión.",
+    "zh": "两个已安装的 SDK 在仅迁移 Core 5.4 时，不论 WAV 是否声明哈希，都会报告一个未验证的资源。独立的素材检查成功并保留原始 Core 字节。无资源的基准样例可按现有路径迁移。下一步拟支持迁移时显式提供素材，并在转换前诊断缺失或变动。"
   }
 }

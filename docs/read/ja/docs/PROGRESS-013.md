@@ -5,7 +5,13 @@
 
 機械翻訳を含む閲覧用資料です。規範上の記述は原文を参照してください · [原文](../../../PROGRESS.md)
 
-[記録一覧](PROGRESS.md) · 1201–1280
+[記録一覧](PROGRESS.md) · 1201–1281
+
+## 録音を参照する単体Coreの移行条件
+
+5.4のスコア単体移行を導入済みの両SDKで確認した。ハッシュ付きとハッシュなしのWAVのどちらでも、素材宣言があれば移行は未検証の参照を報告した。別操作の素材照合は成功し、スコアの元バイトは保持された。素材を持たない基準例は既存の経路で移行できた。次の対象は、移行時に素材を明示的に渡し、欠落や変更を変換前に診断する経路。
+
+`develop @ 3c6445e9da03143c8cea9a1ae4888589807fc9fe` · [Core](../../../OVERVIEW.ja.md#edition-and-file-versions) · [CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46404326145)
 
 ## 単体Coreの素材をIDで照合する
 

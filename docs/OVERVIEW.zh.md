@@ -293,6 +293,8 @@ OSTF 5.4 加入了 Lite，6.0 继续沿用。Core 是原有的 .ostf 格式，5.
 
 Core 5.3、5.4 和 6.0 都有这个引用字段。 在迁移独立 Core 文件时，Python SDK 会提示不支持以 5.3 为源版本；对于 5.4，若外部素材未经验证，也会停止转换。原文件和素材文件夹仍可使用。
 
+核对 WAV 与迁移 Core 是两项独立操作。若独立 Core 5.4 声明了录音，即使宿主已经核对 WAV，只接收 Core 字节的迁移 API 仍会在 `/resources/0` 报告 `standalone-resource-unverified`。原文件与音频文件夹仍可一起打开。没有资源声明的文件可按已支持的路径迁移。
+
 <details>
 <summary>供读写程序开发者查阅：文件标识和迁移步骤</summary>
 

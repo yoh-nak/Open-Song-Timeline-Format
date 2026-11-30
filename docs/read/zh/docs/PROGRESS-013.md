@@ -5,7 +5,14 @@
 
 本阅读版含机器翻译，规范性措辞请以原文为准 · [原文](../../../PROGRESS.md)
 
-[全部记录](PROGRESS.md) · 1201–1280
+[全部记录](PROGRESS.md) · 1201–1281
+
+<a id="録音を参照する単体coreの移行条件"></a>
+## 含外部录音的独立 Core 迁移条件
+
+两个已安装的 SDK 在仅迁移 Core 5.4 时，不论 WAV 是否声明哈希，都会报告一个未验证的资源。独立的素材检查成功并保留原始 Core 字节。无资源的基准样例可按现有路径迁移。下一步拟支持迁移时显式提供素材，并在转换前诊断缺失或变动。
+
+`develop @ 3c6445e9da03143c8cea9a1ae4888589807fc9fe` · [Core](../../../OVERVIEW.zh.md#edition-and-file-versions) · [CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46404326145)
 
 <a id="単体coreの素材をidで照合する"></a>
 ## 按 ID 核对独立 Core 资源
