@@ -38,6 +38,9 @@ if(OSTF_CPP_BUILD_PACKAGE_READER OR OSTF_CPP_BUILD_READ_ONLY_EXAMPLE)
 endif()
 
 if(OSTF_CPP_BUILD_READ_ONLY_EXAMPLE)
+    add_executable(selection_frames ../../examples/sdk/selection_frames.cpp)
+    target_link_libraries(selection_frames PRIVATE ostf::package)
+
     add_executable(check_recording ../../examples/sdk/check_recording.cpp)
     target_include_directories(check_recording SYSTEM PRIVATE "${OSTF_CPP_JSONCONS_INCLUDE_DIR}")
     target_link_libraries(check_recording PRIVATE ostf::package)

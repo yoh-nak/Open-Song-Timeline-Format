@@ -32,7 +32,7 @@ pub fn elapsed_sample_frames( score: &ByteSequence, start_tick: u64, end_tick: u
 
 **Returns** `Result<SampleFrameFraction, ByteError>`
 
-[Declaration](../../../../../../sdk/rust/src/score_frames.rs#L68) · [Operation contract](../../API_REFERENCE.md#place-a-selection-on-the-audio-sample-grid) · [Usage example](../../../../../../sdk/rust/examples/selection_time.rs#L26)
+[Declaration](../../../../../../sdk/rust/src/score_frames.rs#L68) · [Operation contract](../../API_REFERENCE.md#match-an-audio-boundary-to-the-tempo-saved-in-the-score) · [Usage example](../../../../../../sdk/rust/examples/selection_time.rs#L26)
 
 ## elapsed_score_seconds
 

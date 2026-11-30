@@ -4,6 +4,12 @@
 
 [全体図と仕様分野別API索引 / Ecosystem map and API areas](../docs/OVERVIEW.md)
 
+## Match an audio boundary to the tempo saved in the score
+
+When aligning a waveform with the saved score, pass the original Core bytes to ostfElapsedSourceSampleFrames. At 480 ticks per quarter note, 120.1 BPM and 44,100 Hz, the first tick lasts exactly 55125/1201 sample frames. Rust returns the same fraction from elapsed_sample_frames. If your C++ editor has already changed the tempo in memory, use ostfElapsedSampleFrames on that overview to measure the edited value.
+
+For Core 5.4.0 or 6.0.0, supply startTick (inclusive), endTick (exclusive) and sampleRateHz (1–768000). A valid empty interval yields 0/1. The C++ preview checks the entire tempo map, which starts at tick zero. A selected decimal coefficient must fit in 128 unsigned bits and its normalized power of ten must be within −38 to 38. Each reduced segment and running total must fit in two unsigned 64-bit integers. Limits produce SDK.RESOURCE_LIMIT.
+
 ## Place a selection on the audio sample grid
 
 At 44,100 Hz the first beat in this file spans 42,336 frames and the second spans 21,168. Together they occupy 63,504 frames. Selecting only the first tick yields 441/10 frames (44.1). A host can keep the fraction until it needs an integer boundary for a waveform or buffer.

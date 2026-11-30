@@ -9,6 +9,13 @@
 
 [全体図と仕様分野別API索引](../../../OVERVIEW.ja.md)
 
+<a id="match-an-audio-boundary-to-the-tempo-saved-in-the-score"></a>
+## スコアに保存したテンポでオーディオの境界を求める
+
+波形を保存済みのスコアに合わせるときは、Coreの元のバイト列を ostfElapsedSourceSampleFrames に渡します。四分音符が480 tick、120.1 BPM、44,100 Hzなら、最初の1 tickは正確に55125/1201フレームです。Rustの elapsed_sample_frames でも同じ分数になります。C++エディターでテンポを編集中なら、編集後の概要を ostfElapsedSampleFrames に渡すと、画面上のテンポで計算できます。
+
+Core 5.4.0または6.0.0で、開始位置 startTick（含む）、終了位置 endTick（含まない）、サンプルレート sampleRateHz（1～768000 Hz）を指定します。有効な空区間は0/1です。C++プレビューはtick 0から始まるテンポマップ全体を検査します。選択区間の十進テンポは、正規化した係数が符号なし128ビット、10の指数が−38～38の範囲に収まる必要があります。各区間と累計の既約分数は分子・分母がそれぞれ符号なし64ビットです。演算範囲を超えると SDK.RESOURCE_LIMIT になります。
+
 <a id="place-a-selection-on-the-audio-sample-grid"></a>
 ## 選択区間の長さをオーディオのフレーム数で読む
 

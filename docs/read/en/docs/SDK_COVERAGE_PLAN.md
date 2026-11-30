@@ -25,6 +25,10 @@ Standalone Core 5.4.0 and 6.0.0 resource identification is available in the C++ 
 
 The development builds of the JavaScript and Python SDKs render static tanh saturation in Portable DSP 1.0.0 and 1.1.0. Eleven reference cases cover both editions, including the transfer curve, separate stereo channels, dry/wet mixing and partial frames. Automation and oversampling remain outside this operation. [PCM](../../../guides/en/audio.md#soft-saturation) · [JSON](../../../../sdk/fixtures/serial-tanh.json)
 
+## Match an audio boundary to the tempo saved in the score
+
+When aligning a waveform with the saved score, pass the original Core bytes to ostfElapsedSourceSampleFrames. At 480 ticks per quarter note, 120.1 BPM and 44,100 Hz, the first tick lasts exactly 55125/1201 sample frames. Rust returns the same fraction from elapsed_sample_frames. If your C++ editor has already changed the tempo in memory, use ostfElapsedSampleFrames on that overview to measure the edited value.
+
 ## Place a selection on the audio sample grid
 
 At 44,100 Hz the first beat in this file spans 42,336 frames and the second spans 21,168. Together they occupy 63,504 frames. Selecting only the first tick yields 441/10 frames (44.1). A host can keep the fraction until it needs an integer boundary for a waveform or buffer.

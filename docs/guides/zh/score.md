@@ -214,6 +214,14 @@ cargo run --offline --manifest-path sdk/rust/Cargo.toml --example selection_time
 441/10 frames
 ```
 
+将波形与保存的作品对齐时，把 Core 原始字节传给 ostfElapsedSourceSampleFrames。每四分音符 480 tick、速度 120.1 BPM、采样率 44,100 Hz 时，第一个 tick 恰好持续 55125/1201 个采样帧。Rust 的 elapsed_sample_frames 得到相同分数。如果 C++ 编辑器已在内存中修改速度，请用 ostfElapsedSampleFrames 计算编辑后的值。
+
+```sh
+selection_frames examples/sdk/decimal-clocks.candidate.ostf 0 1 44100
+```
+
+[selection_frames.cpp](../../../examples/sdk/selection_frames.cpp)
+
 
 <a name="harmony"></a>
 

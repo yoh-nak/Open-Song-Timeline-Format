@@ -5,7 +5,14 @@
 
 本阅读版含机器翻译，规范性措辞请以原文为准 · [原文](../../../PROGRESS.md)
 
-[全部记录](PROGRESS.md) · 1301–1311
+[全部记录](PROGRESS.md) · 1301–1312
+
+<a id="スコアに保存したテンポでオーディオの境界を求める"></a>
+## 按保存的速度计算音频边界
+
+在 Windows 上，C++ 和 Rust 示例分别通过 65 项检查，包括与原始十进制数独立算出的分数对比及拒绝无效输入。两个 C++ 示例共用文件读取代码后，录音素材识别示例的 54 项检查也全部通过。
+
+`develop` · `e4a6a75c3bdd380332c337fc57b7b6444ac57fe6` · [selection_frames.cpp](../../../../examples/sdk/selection_frames.cpp) · [check_native_sample_frames.py](../../../../tools/check_native_sample_frames.py)
 
 <a id="オーディオの選択境界で端数フレームを保持する"></a>
 ## 在音频选区边界保留帧的小数部分

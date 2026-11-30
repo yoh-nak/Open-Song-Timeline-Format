@@ -27,6 +27,13 @@ c++ -std=c++17 -I sdk/cpp/include -isystem "$VST3_SDK_ROOT" \
 
 Plug-in 适配器,显示 `IToolDiscovery` 来自音频组件的 `queryInterface` 使用 `discovery_iid` 和组件的参考所有权公约。实施 `getToolDescription` 返回 `writeToolDescription(stableJson, buffer, capacity, size)`是的提供稳定的 UTF-8 JSON 为实际实施的插件操作。助理服务于比特,并执行布弗合同。主持人单独谈判所宣布的行动。
 
+<a id="match-an-audio-boundary-to-the-tempo-saved-in-the-score"></a>
+## 按保存的速度计算音频边界
+
+将波形与保存的作品对齐时，把 Core 原始字节传给 ostfElapsedSourceSampleFrames。每四分音符 480 tick、速度 120.1 BPM、采样率 44,100 Hz 时，第一个 tick 恰好持续 55125/1201 个采样帧。Rust 的 elapsed_sample_frames 得到相同分数。如果 C++ 编辑器已在内存中修改速度，请用 ostfElapsedSampleFrames 计算编辑后的值。
+
+对于 Core 5.4.0 或 6.0.0，指定起点 startTick（含）、终点 endTick（不含）和采样率 sampleRateHz（1–768000 Hz）。有效空区间返回 0/1。C++ 预览版检查从 tick 0 开始的整个速度表。选区内各速度的规范化十进制系数须能用 128 位无符号整数表示，十进制指数须介于 −38 和 38 之间。各段及累加结果的既约分子、分母各须能用 64 位无符号整数表示。超限时返回 SDK.RESOURCE_LIMIT。
+
 <a id="identify-a-recording-chosen-by-the-user"></a>
 ## 核对用户选定的录音
 

@@ -5,7 +5,14 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 1301–1311
+[All entries](PROGRESS.md) · 1301–1312
+
+<a id="スコアに保存したテンポでオーディオの境界を求める"></a>
+## Match an audio boundary to the tempo saved in the score
+
+On Windows the C++ and Rust examples each passed 65 checks against fractions calculated from the original decimals, including invalid inputs. All 54 checks for identifying a supplied recording also passed after the C++ examples began sharing their file reader.
+
+`develop` · `e4a6a75c3bdd380332c337fc57b7b6444ac57fe6` · [selection_frames.cpp](../../../../examples/sdk/selection_frames.cpp) · [check_native_sample_frames.py](../../../../tools/check_native_sample_frames.py)
 
 <a id="オーディオの選択境界で端数フレームを保持する"></a>
 ## Keep fractional frames at an audio selection boundary

@@ -43,7 +43,7 @@ int main() {
 ### 按主题列出所有条目
 
 - [发现工具并提出编辑建议](tools.md) (18)
-- [打开工程并解析资源](archive.md) (70)
+- [打开工程并解析资源](archive.md) (71)
 - [保留原始字节并查看诊断](bytes.md) (3)
 
 <a id="by-area"></a>
@@ -65,6 +65,7 @@ int main() {
 - [ostfEffectiveKeyScale](archive.md#ostfeffectivekeyscale-1)
 - [ostfElapsedSampleFrames](archive.md#ostfelapsedsampleframes)
 - [ostfElapsedScoreSeconds](archive.md#ostfelapsedscoreseconds)
+- [ostfElapsedSourceSampleFrames](archive.md#ostfelapsedsourcesampleframes)
 - [OstfHarmonySpan](archive.md#ostfharmonyspan)
 - [OstfHarmonyTarget](archive.md#ostfharmonytarget)
 - [OstfImprovisationOverview](archive.md#ostfimprovisationoverview)
@@ -212,6 +213,7 @@ int main() {
 - [ostfEffectiveKeyScale](archive.md#ostfeffectivekeyscale-1) — 根据光标处的调性在键盘上标示提示音。
 - [ostfElapsedSampleFrames](archive.md#ostfelapsedsampleframes) — 将乐谱区间换算为缓冲区长度。
 - [ostfElapsedScoreSeconds](archive.md#ostfelapsedscoreseconds) — 显示所选乐段的演奏时长。
+- [ostfElapsedSourceSampleFrames](archive.md#ostfelapsedsourcesampleframes) — 将乐谱区间换算为缓冲区长度。
 - [OstfHarmonySpan](archive.md#ostfharmonyspan) — 按谱面时长绘制和弦或音阶。
 - [OstfHarmonyTarget](archive.md#ostfharmonytarget) — 确定音阶适用于哪个和弦或轨道。
 - [OstfImprovisationOverview](archive.md#ostfimprovisationoverview) — 为即兴乐句选择可用音高。

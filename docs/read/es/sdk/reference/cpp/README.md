@@ -43,7 +43,7 @@ int main() {
 ### Todas las entradas por tema
 
 - [Descubrir herramientas y proponer ediciones](tools.md) (18)
-- [Abrir proyectos y resolver recursos](archive.md) (70)
+- [Abrir proyectos y resolver recursos](archive.md) (71)
 - [Conservar los bytes originales y consultar diagnósticos](bytes.md) (3)
 
 <a id="by-area"></a>
@@ -65,6 +65,7 @@ Se puede encontrar en los documentos y contratos de interconexión tratados por 
 - [ostfEffectiveKeyScale](archive.md#ostfeffectivekeyscale-1)
 - [ostfElapsedSampleFrames](archive.md#ostfelapsedsampleframes)
 - [ostfElapsedScoreSeconds](archive.md#ostfelapsedscoreseconds)
+- [ostfElapsedSourceSampleFrames](archive.md#ostfelapsedsourcesampleframes)
 - [OstfHarmonySpan](archive.md#ostfharmonyspan)
 - [OstfHarmonyTarget](archive.md#ostfharmonytarget)
 - [OstfImprovisationOverview](archive.md#ostfimprovisationoverview)
@@ -212,6 +213,7 @@ Se puede encontrar en los documentos y contratos de interconexión tratados por 
 - [ostfEffectiveKeyScale](archive.md#ostfeffectivekeyscale-1) — Muestra en el teclado notas guía según la tonalidad vigente en el cursor.
 - [ostfElapsedSampleFrames](archive.md#ostfelapsedsampleframes) — Convertir un intervalo de partitura a la longitud de un búfer.
 - [ostfElapsedScoreSeconds](archive.md#ostfelapsedscoreseconds) — Mostrar la duración de un pasaje seleccionado.
+- [ostfElapsedSourceSampleFrames](archive.md#ostfelapsedsourcesampleframes) — Convertir un intervalo de partitura a la longitud de un búfer.
 - [OstfHarmonySpan](archive.md#ostfharmonyspan) — Dibujar un acorde o escala durante su intervalo escrito.
 - [OstfHarmonyTarget](archive.md#ostfharmonytarget) — Averiguar a qué acorde o pista se aplica una escala.
 - [OstfImprovisationOverview](archive.md#ostfimprovisationoverview) — Elegir las alturas que puede usar una frase improvisada.

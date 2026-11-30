@@ -43,7 +43,7 @@ int main() {
 ### 分野別の全項目
 
 - [ツールを発見し、編集を提案する](tools.md) (18)
-- [プロジェクトを開き、宣言・素材・参照をたどる](archive.md) (70)
+- [プロジェクトを開き、宣言・素材・参照をたどる](archive.md) (71)
 - [原本のバイト・版・診断を扱う](bytes.md) (3)
 
 <a id="by-area"></a>
@@ -65,6 +65,7 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 - [ostfEffectiveKeyScale](archive.md#ostfeffectivekeyscale-1)
 - [ostfElapsedSampleFrames](archive.md#ostfelapsedsampleframes)
 - [ostfElapsedScoreSeconds](archive.md#ostfelapsedscoreseconds)
+- [ostfElapsedSourceSampleFrames](archive.md#ostfelapsedsourcesampleframes)
 - [OstfHarmonySpan](archive.md#ostfharmonyspan)
 - [OstfHarmonyTarget](archive.md#ostfharmonytarget)
 - [OstfImprovisationOverview](archive.md#ostfimprovisationoverview)
@@ -212,6 +213,7 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 - [ostfEffectiveKeyScale](archive.md#ostfeffectivekeyscale-1) — 転調を含む曲で、カーソル位置の調に基づくガイド音を鍵盤に表示したい。
 - [ostfElapsedSampleFrames](archive.md#ostfelapsedsampleframes) — 譜面の区間を音声バッファーの長さに換算したい
 - [ostfElapsedScoreSeconds](archive.md#ostfelapsedscoreseconds) — 選択した小節が再生時間にして何秒か、タイムラインに表示したい
+- [ostfElapsedSourceSampleFrames](archive.md#ostfelapsedsourcesampleframes) — 譜面の区間を音声バッファーの長さに換算したい
 - [OstfHarmonySpan](archive.md#ostfharmonyspan) — コード譜にコード名やスケールを有効な長さで表示したい
 - [OstfHarmonyTarget](archive.md#ostfharmonytarget) — 同じ時刻にあるコードやトラックのうち、どれにスケール指定がかかるか知りたい
 - [OstfImprovisationOverview](archive.md#ostfimprovisationoverview) — アドリブ候補を作る前に、そのパートで使ってよい音を知りたい

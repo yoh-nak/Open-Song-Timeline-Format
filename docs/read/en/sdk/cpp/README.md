@@ -26,6 +26,12 @@ The host validates and negotiates the decoded JSON separately. The native fixtur
 
 For a plug-in adapter, expose `IToolDiscovery` from the audio component's `queryInterface` using `discovery_iid` and the component's reference-ownership convention. Implement `getToolDescription` by returning `writeToolDescription(stableJson, buffer, capacity, size)`. Supply stable UTF-8 JSON for the operations the plug-in actually implements. The helper serves the bytes and enforces the buffer contract. The host negotiates the declared operations separately.
 
+## Match an audio boundary to the tempo saved in the score
+
+When aligning a waveform with the saved score, pass the original Core bytes to ostfElapsedSourceSampleFrames. At 480 ticks per quarter note, 120.1 BPM and 44,100 Hz, the first tick lasts exactly 55125/1201 sample frames. Rust returns the same fraction from elapsed_sample_frames. If your C++ editor has already changed the tempo in memory, use ostfElapsedSampleFrames on that overview to measure the edited value.
+
+For Core 5.4.0 or 6.0.0, supply startTick (inclusive), endTick (exclusive) and sampleRateHz (1–768000). A valid empty interval yields 0/1. The C++ preview checks the entire tempo map, which starts at tick zero. A selected decimal coefficient must fit in 128 unsigned bits and its normalized power of ten must be within −38 to 38. Each reduced segment and running total must fit in two unsigned 64-bit integers. Limits produce SDK.RESOURCE_LIMIT.
+
 ## Identify a recording chosen by the user
 
 In a C++ DAW, let the musician choose a recording to reconnect to a standalone score. Daybreak and its alternate recording have the same size. The saved SHA-256 identifies the original take. The SDK accepts two bounded byte snapshots and a resource ID, so the DAW keeps control of which file is opened.

@@ -206,7 +206,15 @@ cargo run --offline --manifest-path sdk/rust/Cargo.toml --example selection_time
 
 At 44,100 Hz the first beat in this file spans 42,336 frames and the second spans 21,168. Together they occupy 63,504 frames. Selecting only the first tick yields 441/10 frames (44.1). A host can keep the fraction until it needs an integer boundary for a waveform or buffer.
 
+```
+
+When aligning a waveform with the saved score, pass the original Core bytes to ostfElapsedSourceSampleFrames. At 480 ticks per quarter note, 120.1 BPM and 44,100 Hz, the first tick lasts exactly 55125/1201 sample frames. Rust returns the same fraction from elapsed_sample_frames. If your C++ editor has already changed the tempo in memory, use ostfElapsedSampleFrames on that overview to measure the edited value.
+
 ```sh
+selection_frames examples/sdk/decimal-clocks.candidate.ostf 0 1 44100
+```
+
+[selection_frames.cpp](../../../examples/sdk/selection_frames.cpp)sh
 cargo run --offline --manifest-path sdk/rust/Cargo.toml --example selection_time -- examples/sdk/decimal-clocks.candidate.ostf 0 1 44100
 ```
 

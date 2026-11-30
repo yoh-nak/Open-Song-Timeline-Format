@@ -69,7 +69,7 @@ OstfpManifestProjection decodeOstfpManifestJson(const ByteSequence& manifest)
 
 **返回值** `OstfpManifestProjection`
 
-[声明](../../../../../../sdk/cpp/include/ostf/ostfp_manifest_json.hpp#L282) · [调用示例](../../../../../../sdk/cpp/tests/ostfp_manifest_json_win.cpp#L86)
+[声明](../../../../../../sdk/cpp/include/ostf/ostfp_manifest_json.hpp#L286) · [调用示例](../../../../../../sdk/cpp/tests/ostfp_manifest_json_win.cpp#L86)
 
 ## identifyOstfpDeclaredVersions
 
@@ -169,7 +169,7 @@ std::optional<OstfpPreparedSessionRoute> inspectCandidatePreparedSessionRoute( c
 
 **返回值** `std::optional<OstfpPreparedSessionRoute>`
 
-[声明](../../../../../../sdk/cpp/include/ostf/ostfp_manifest_json.hpp#L270) · [调用示例](../../../../../../examples/sdk/inspect_ostfp_read_only.cpp#L325)
+[声明](../../../../../../sdk/cpp/include/ostf/ostfp_manifest_json.hpp#L274) · [调用示例](../../../../../../examples/sdk/inspect_ostfp_read_only.cpp#L325)
 
 ## inspectOstfpPrefix
 
@@ -333,7 +333,7 @@ SuppliedCoreResource inspectSuppliedCoreResource(const ByteSequence& score, std:
 
 **返回值** `SuppliedCoreResource`
 
-[声明](../../../../../../sdk/cpp/include/ostf/ostfp_manifest_json.hpp#L309) · [操作约定](../../API_REFERENCE.md#check-a-supplied-core-resource-by-id) · [调用示例](../../../../../../examples/sdk/check_recording.cpp#L39)
+[声明](../../../../../../sdk/cpp/include/ostf/ostfp_manifest_json.hpp#L313) · [操作约定](../../API_REFERENCE.md#check-a-supplied-core-resource-by-id) · [调用示例](../../../../../../examples/sdk/check_recording.cpp#L14)
 
 ## OstfChordVoicing
 
@@ -465,7 +465,7 @@ std::optional<OstfEffectiveKeyScale> ostfEffectiveKeyScale(const OstfScoreOvervi
 
 **所属规范领域**　[Core](../../../../../OVERVIEW.zh.md#core)
 
-返回精密样品框作为减少的准确分裂,受 uint64 的算法限制。
+使用概要中以双精度浮点数保存的 BPM 值，返回精确的采样帧分数。
 
 ~~~cpp
 OstfSampleFrameFraction ostfElapsedSampleFrames(const OstfScoreOverview& score, std::uint64_t startTick, std::uint64_t endTick, std::uint32_t sampleRateHz)
@@ -473,7 +473,7 @@ OstfSampleFrameFraction ostfElapsedSampleFrames(const OstfScoreOverview& score, 
 
 **返回值** `OstfSampleFrameFraction`
 
-[声明](../../../../../../sdk/cpp/include/ostf/ostfp_manifest_json.hpp#L261) · [调用示例](../../../../../../sdk/cpp/tests/ostfp_manifest_json_win.cpp#L22)
+[声明](../../../../../../sdk/cpp/include/ostf/ostfp_manifest_json.hpp#L261) · [操作约定](../../API_REFERENCE.md#match-an-audio-boundary-to-the-tempo-saved-in-the-score) · [调用示例](../../../../../../sdk/cpp/tests/ostfp_manifest_json_win.cpp#L22)
 
 ## ostfElapsedScoreSeconds
 
@@ -498,6 +498,30 @@ double ostfElapsedScoreSeconds(const OstfScoreOverview& score, std::uint64_t sta
 **返回值** `double`
 
 [声明](../../../../../../sdk/cpp/include/ostf/ostfp_manifest_json.hpp#L253) · [调用示例](../../../../../../sdk/cpp/tests/ostfp_manifest_json_win.cpp#L154)
+
+## ostfElapsedSourceSampleFrames
+
+[EN](../../../../en/sdk/reference/cpp/archive.md#ostfelapsedsourcesampleframes) · [JA](../../../../ja/sdk/reference/cpp/archive.md#ostfelapsedsourcesampleframes) · [ES](../../../../es/sdk/reference/cpp/archive.md#ostfelapsedsourcesampleframes)
+
+**使用场景**　将乐谱区间换算为音频缓冲区长度。
+
+**可以获得什么**　以既约分数取得指定采样率下的经过帧数，由宿主决定舍入方式。
+
+**所属规范领域**　[Core](../../../../../OVERVIEW.zh.md#core)
+
+![44.1 kHz 下两拍的音频帧数](../../../../../images/workflows/zh/selection-time.svg)
+
+在 44,100 Hz 下，此文件的第一拍占 42,336 帧，第二拍占 21,168 帧，共计 63,504 帧。仅选择第一个 tick 得到 441/10 帧（44.1 帧）。宿主可以保留分数，直到需要确定波形或缓冲区的整数边界。
+
+按指定采样率和 Core 原文件中的十进制速度计算所选 tick 区间的长度，含起点、不含终点。
+
+~~~cpp
+OstfSampleFrameFraction ostfElapsedSourceSampleFrames(const ByteSequence& score, std::uint64_t startTick, std::uint64_t endTick, std::uint32_t sampleRateHz)
+~~~
+
+**返回值** `OstfSampleFrameFraction`
+
+[声明](../../../../../../sdk/cpp/include/ostf/ostfp_manifest_json.hpp#L265) · [操作约定](../../API_REFERENCE.md#match-an-audio-boundary-to-the-tempo-saved-in-the-score) · [调用示例](../../../../../../examples/sdk/selection_frames.cpp#L15)
 
 ## OstfHarmonySpan
 
@@ -869,7 +893,7 @@ struct OstfpPreparedSessionRoute final
 
 **使用的** [inspectCandidatePreparedSessionRoute](archive.md#inspectcandidatepreparedsessionroute)
 
-[声明](../../../../../../sdk/cpp/include/ostf/ostfp_manifest_json.hpp#L264)
+[声明](../../../../../../sdk/cpp/include/ostf/ostfp_manifest_json.hpp#L268)
 
 ## OstfpReadOnlyInspection
 
@@ -1098,7 +1122,7 @@ struct OstfSampleFrameFraction final
 - `std::uint64_t numerator`
 - `std::uint64_t denominator`
 
-**使用的** [ostfElapsedSampleFrames](archive.md#ostfelapsedsampleframes)
+**使用的** [ostfElapsedSampleFrames](archive.md#ostfelapsedsampleframes) · [ostfElapsedSourceSampleFrames](archive.md#ostfelapsedsourcesampleframes)
 
 [声明](../../../../../../sdk/cpp/include/ostf/ostfp_manifest_json.hpp#L255)
 
@@ -1433,7 +1457,7 @@ OstfpReadOnlyScore prepareOstfpReadOnlyScore(const OstfpStoredZipInspection& arc
 
 **返回值** `OstfpReadOnlyScore`
 
-[声明](../../../../../../sdk/cpp/include/ostf/ostfp_manifest_json.hpp#L278) · [调用示例](../../../../../../sdk/cpp/tests/ostfp_manifest_json_win.cpp#L88)
+[声明](../../../../../../sdk/cpp/include/ostf/ostfp_manifest_json.hpp#L282) · [调用示例](../../../../../../sdk/cpp/tests/ostfp_manifest_json_win.cpp#L88)
 
 ## readOstfpBoundResource
 
@@ -1453,7 +1477,7 @@ ByteSequence readOstfpBoundResource(const OstfpStoredZipInspection& archive, std
 
 **返回值** `ByteSequence`
 
-[声明](../../../../../../sdk/cpp/include/ostf/ostfp_manifest_json.hpp#L289) · [调用示例](../../../../../../sdk/cpp/tests/ostfp_manifest_json_win.cpp#L307)
+[声明](../../../../../../sdk/cpp/include/ostf/ostfp_manifest_json.hpp#L293) · [调用示例](../../../../../../sdk/cpp/tests/ostfp_manifest_json_win.cpp#L307)
 
 ## readOstfpDeclaredResource
 
@@ -1473,7 +1497,7 @@ ByteSequence readOstfpDeclaredResource(const OstfpStoredZipInspection& archive, 
 
 **返回值** `ByteSequence`
 
-[声明](../../../../../../sdk/cpp/include/ostf/ostfp_manifest_json.hpp#L294) · [调用示例](../../../../../../examples/sdk/inspect_ostfp_read_only.cpp#L311)
+[声明](../../../../../../sdk/cpp/include/ostf/ostfp_manifest_json.hpp#L298) · [调用示例](../../../../../../examples/sdk/inspect_ostfp_read_only.cpp#L311)
 
 ## readOstfpEmbeddedAsset
 
@@ -1493,7 +1517,7 @@ ByteSequence readOstfpEmbeddedAsset(const OstfpStoredZipInspection& archive, std
 
 **返回值** `ByteSequence`
 
-[声明](../../../../../../sdk/cpp/include/ostf/ostfp_manifest_json.hpp#L285) · [调用示例](../../../../../../sdk/cpp/tests/ostfp_manifest_json_win.cpp#L35)
+[声明](../../../../../../sdk/cpp/include/ostf/ostfp_manifest_json.hpp#L289) · [调用示例](../../../../../../sdk/cpp/tests/ostfp_manifest_json_win.cpp#L35)
 
 ## ReadOstfpRange
 
@@ -1562,7 +1586,7 @@ struct SuppliedCoreResource final
 
 **使用的** [inspectSuppliedCoreResource](archive.md#inspectsuppliedcoreresource)
 
-[声明](../../../../../../sdk/cpp/include/ostf/ostfp_manifest_json.hpp#L299)
+[声明](../../../../../../sdk/cpp/include/ostf/ostfp_manifest_json.hpp#L303)
 
 ## verifyCandidateCompanionScorePins
 
@@ -1582,7 +1606,7 @@ void verifyCandidateCompanionScorePins(const OstfpStoredZipInspection& archive, 
 
 **返回值** `void`
 
-[声明](../../../../../../sdk/cpp/include/ostf/ostfp_manifest_json.hpp#L274) · [调用示例](../../../../../../examples/sdk/inspect_ostfp_read_only.cpp#L323)
+[声明](../../../../../../sdk/cpp/include/ostf/ostfp_manifest_json.hpp#L278) · [调用示例](../../../../../../examples/sdk/inspect_ostfp_read_only.cpp#L323)
 
 ## verifyOstfpManifestMembers
 

@@ -9,6 +9,13 @@ Traducción de consulta asistida por máquina · para los requisitos normativos,
 
 [Mapa de Ecosistemas y áreas de API](../../../OVERVIEW.es.md)
 
+<a id="match-an-audio-boundary-to-the-tempo-saved-in-the-score"></a>
+## Situar un límite de audio con el tempo guardado
+
+Para alinear la onda con la versión guardada, pasa los bytes originales de Core a ostfElapsedSourceSampleFrames. A 480 ticks por negra, 120,1 BPM y 44 100 Hz, el primer tick dura exactamente 55125/1201 fotogramas de audio. En Rust, elapsed_sample_frames da la misma fracción. Si el editor C++ ya cambió el tempo en memoria, usa ostfElapsedSampleFrames con ese resumen para medir el valor editado.
+
+En Core 5.4.0 o 6.0.0, indica startTick (incluido), endTick (excluido) y sampleRateHz (1–768000 Hz). Un intervalo vacío válido da 0/1. La versión preliminar de C++ comprueba todo el mapa de tempo, que comienza en el tick cero. El coeficiente decimal normalizado de cada tempo seleccionado debe caber en 128 bits sin signo y su exponente decimal debe estar entre −38 y 38. El numerador y el denominador reducidos de cada segmento y de la suma deben caber en 64 bits sin signo. Superar esos límites produce SDK.RESOURCE_LIMIT.
+
 <a id="place-a-selection-on-the-audio-sample-grid"></a>
 ## Medir una selección en tramas de audio
 

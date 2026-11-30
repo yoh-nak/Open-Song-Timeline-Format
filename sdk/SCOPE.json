@@ -276,7 +276,7 @@
   "cppPreview": {
     "path": "cpp",
     "status": "partial-source-and-interop-verification",
-    "operations": ["bounded-byte-capture", "bounded-local-range-copy", "candidate OSTFP stored ZIP inspection", "OpenSSL SHA-256 member verification", "standalone Core 5.4.0 and 6.0.0 resource identity from host-supplied bytes", "stored and Deflate candidate OSTFP read-only Score overview", "stale Manifest Score SHA-256 rejection for a ZIP-valid package", "verified prepared session Visit route, anchor and part settings", "primary melody Track and lyric document reference resolution", "Special Tracks 1.0 declaration overview and scoped Lyrics, Vocal and Chorus reference checks"],
+    "operations": ["bounded-byte-capture", "bounded-local-range-copy", "candidate OSTFP stored ZIP inspection", "OpenSSL SHA-256 member verification", "standalone Core 5.4.0 and 6.0.0 resource identity from host-supplied bytes", "sample-frame selection duration from original Core decimal tempo tokens", "stored and Deflate candidate OSTFP read-only Score overview", "stale Manifest Score SHA-256 rejection for a ZIP-valid package", "verified prepared session Visit route, anchor and part settings", "primary melody Track and lyric document reference resolution", "Special Tracks 1.0 declaration overview and scoped Lyrics, Vocal and Chorus reference checks"],
     "macosInterop": {
       "platform": "macOS 15 arm64",
       "compilerLanguageMode": "C++17",

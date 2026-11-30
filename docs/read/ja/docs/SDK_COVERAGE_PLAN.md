@@ -25,6 +25,11 @@ C++とRustの開発プレビューでは単体Core 5.4.0と6.0.0の素材を照�
 
 JavaScript・Python SDKの開発版ではPortable DSP 1.0.0と1.1.0の固定設定tanhサチュレーションに対応した。両文書版で基準11ケースを検証し、入出力曲線、左右独立処理、ドライ・ウェット混合、途中終了時の完了フレームを確認した。オートメーションとオーバーサンプリングはこの操作の対象外。 [PCM](../../../guides/ja/audio.md#soft-saturation) · [JSON](../../../../sdk/fixtures/serial-tanh.json)
 
+<a id="match-an-audio-boundary-to-the-tempo-saved-in-the-score"></a>
+## スコアに保存したテンポでオーディオの境界を求める
+
+波形を保存済みのスコアに合わせるときは、Coreの元のバイト列を ostfElapsedSourceSampleFrames に渡します。四分音符が480 tick、120.1 BPM、44,100 Hzなら、最初の1 tickは正確に55125/1201フレームです。Rustの elapsed_sample_frames でも同じ分数になります。C++エディターでテンポを編集中なら、編集後の概要を ostfElapsedSampleFrames に渡すと、画面上のテンポで計算できます。
+
 <a id="place-a-selection-on-the-audio-sample-grid"></a>
 ## 選択区間の長さをオーディオのフレーム数で読む
 

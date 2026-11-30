@@ -1,6 +1,7 @@
 #include "ostf/ostfp_manifest_json.hpp"
 
 #include <jsoncons/json.hpp>
+#include "score_decimal_clock.hpp"
 #include <algorithm>
 #include <cmath>
 #include <initializer_list>
@@ -108,18 +109,18 @@ void decodeBindings(const Json& root, OstfpManifestProjection& manifest) {
     }
 }
 
-Json parseDocument(const ByteSequence& document) {
+Json parseDocument(const ByteSequence& document, bool losslessNumbers = false) {
     const auto bytes = document.copyBytes();
     const std::string source(bytes.begin(), bytes.end());
-    const auto options = jsoncons::json_options{}.allow_comments(false).max_nesting_depth(64);
+    const auto options = jsoncons::json_options{}.allow_comments(false).max_nesting_depth(64).lossless_number(losslessNumbers);
     rejectDuplicateKeys(source, options);
     return Json::parse(source, options);
 }
 
 template<class Read>
-auto readManifestJson(const ByteSequence& bytes, Read read) {
+auto readManifestJson(const ByteSequence& bytes, Read read, bool losslessNumbers = false) {
     try {
-        return read(parseDocument(bytes));
+        return read(parseDocument(bytes, losslessNumbers));
     } catch (const jsoncons::ser_error& error) {
         if (error.code() == jsoncons::json_errc::max_nesting_depth_exceeded) throw ByteError("SDK.RESOURCE_LIMIT");
         invalid();
@@ -1414,6 +1415,44 @@ OstfSampleFrameFraction ostfElapsedSampleFrames(const OstfScoreOverview& score,
         result = {numerator, multiply(result.denominator / shared, multiply(segment.denominator / shared, cancel))};
     });
     return result;
+}
+
+OstfSampleFrameFraction ostfElapsedSourceSampleFrames(const ByteSequence& score,
+    std::uint64_t startTick, std::uint64_t endTick, std::uint32_t sampleRateHz) {
+    if (startTick > endTick || endTick > static_cast<std::uint64_t>(maxScoreTick) ||
+        sampleRateHz == 0 || sampleRateHz > 768000) throw ByteError("SDK.INVALID_ARGUMENT");
+    try {
+        return readManifestJson(score, [&](const Json& root) {
+            const auto version = text(root, "version");
+            if (text(root, "format") != "OSTF" || (version != "5.4.0" && version != "6.0.0"))
+                throw ByteError("SDK.UNSUPPORTED_FORMAT");
+            const auto ppq = clock_detail::count(required(root, "ppq"), 960000);
+            const auto& changes = required(required(root, "timeline"), "tempoChanges");
+            if (ppq == 0 || !changes.is_array() || changes.empty()) invalid();
+
+            std::uint64_t at = 0;
+            std::optional<clock_detail::Decimal> active;
+            OstfSampleFrameFraction total{0, 1};
+            const auto includeUntil = [&](std::uint64_t nextTick) {
+                const auto first = std::max(at, startTick);
+                const auto last = std::min(nextTick, endTick);
+                if (first < last)
+                    total = clock_detail::add(total, clock_detail::segment(last - first, ppq, sampleRateHz, *active));
+            };
+            for (const auto& row : changes.array_range()) {
+                const auto next = clock_detail::count(required(row, "at"), maxScoreTick);
+                if (active ? next <= at : next != 0) invalid();
+                if (active) includeUntil(next);
+                active = clock_detail::tempo(required(row, "bpm"));
+                at = next;
+            }
+            includeUntil(endTick);
+            return total;
+        }, true);
+    } catch (const ByteError& error) {
+        if (std::string_view(error.code()) == "SDK.INVALID_MANIFEST") throw ByteError("SDK.INVALID_STRUCTURE");
+        throw;
+    }
 }
 
 OstfpReadOnlyScore prepareOstfpReadOnlyScore(const OstfpStoredZipInspection& archive,

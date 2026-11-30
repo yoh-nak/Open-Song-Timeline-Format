@@ -5,7 +5,14 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 1301–1311
+[Todos los registros](PROGRESS.md) · 1301–1312
+
+<a id="スコアに保存したテンポでオーディオの境界を求める"></a>
+## Situar un límite de audio con el tempo guardado
+
+En Windows, los ejemplos de C++ y Rust superaron cada uno 65 pruebas, incluida la comparación con fracciones calculadas a partir de los decimales originales y el rechazo de entradas no válidas. El ejemplo C++ de identificación de grabaciones también superó sus 54 pruebas tras compartir el lector de archivos.
+
+`develop` · `e4a6a75c3bdd380332c337fc57b7b6444ac57fe6` · [selection_frames.cpp](../../../../examples/sdk/selection_frames.cpp) · [check_native_sample_frames.py](../../../../tools/check_native_sample_frames.py)
 
 <a id="オーディオの選択境界で端数フレームを保持する"></a>
 ## Conservar las fracciones de trama al seleccionar audio

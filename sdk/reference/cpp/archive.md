@@ -58,7 +58,7 @@ OstfpManifestProjection decodeOstfpManifestJson(const ByteSequence& manifest)
 
 **戻り値 / Returns** `OstfpManifestProjection`
 
-[宣言 / Source](../../../sdk/cpp/include/ostf/ostfp_manifest_json.hpp#L282) · [実際の呼び出し / Example](../../../sdk/cpp/tests/ostfp_manifest_json_win.cpp#L86)
+[宣言 / Source](../../../sdk/cpp/include/ostf/ostfp_manifest_json.hpp#L286) · [実際の呼び出し / Example](../../../sdk/cpp/tests/ostfp_manifest_json_win.cpp#L86)
 
 ## identifyOstfpDeclaredVersions
 
@@ -148,7 +148,7 @@ std::optional<OstfpPreparedSessionRoute> inspectCandidatePreparedSessionRoute( c
 
 **戻り値 / Returns** `std::optional<OstfpPreparedSessionRoute>`
 
-[宣言 / Source](../../../sdk/cpp/include/ostf/ostfp_manifest_json.hpp#L270) · [実際の呼び出し / Example](../../../examples/sdk/inspect_ostfp_read_only.cpp#L325)
+[宣言 / Source](../../../sdk/cpp/include/ostf/ostfp_manifest_json.hpp#L274) · [実際の呼び出し / Example](../../../examples/sdk/inspect_ostfp_read_only.cpp#L325)
 
 ## inspectOstfpPrefix
 
@@ -296,7 +296,7 @@ SuppliedCoreResource inspectSuppliedCoreResource(const ByteSequence& score, std:
 
 **戻り値 / Returns** `SuppliedCoreResource`
 
-[宣言 / Source](../../../sdk/cpp/include/ostf/ostfp_manifest_json.hpp#L309) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#check-a-supplied-core-resource-by-id) · [実際の呼び出し / Example](../../../examples/sdk/check_recording.cpp#L39)
+[宣言 / Source](../../../sdk/cpp/include/ostf/ostfp_manifest_json.hpp#L313) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#check-a-supplied-core-resource-by-id) · [実際の呼び出し / Example](../../../examples/sdk/check_recording.cpp#L14)
 
 ## OstfChordVoicing
 
@@ -416,7 +416,7 @@ std::optional<OstfEffectiveKeyScale> ostfEffectiveKeyScale(const OstfScoreOvervi
 
 **仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
 
-Return elapsed sample frames as a reduced exact fraction, subject to uint64 arithmetic limits.
+Return the exact frame fraction for the BPM values already stored as double in the overview.
 
 ~~~cpp
 OstfSampleFrameFraction ostfElapsedSampleFrames(const OstfScoreOverview& score, std::uint64_t startTick, std::uint64_t endTick, std::uint32_t sampleRateHz)
@@ -424,7 +424,7 @@ OstfSampleFrameFraction ostfElapsedSampleFrames(const OstfScoreOverview& score, 
 
 **戻り値 / Returns** `OstfSampleFrameFraction`
 
-[宣言 / Source](../../../sdk/cpp/include/ostf/ostfp_manifest_json.hpp#L261) · [実際の呼び出し / Example](../../../sdk/cpp/tests/ostfp_manifest_json_win.cpp#L22)
+[宣言 / Source](../../../sdk/cpp/include/ostf/ostfp_manifest_json.hpp#L261) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#match-an-audio-boundary-to-the-tempo-saved-in-the-score) · [実際の呼び出し / Example](../../../sdk/cpp/tests/ostfp_manifest_json_win.cpp#L22)
 
 ## ostfElapsedScoreSeconds
 
@@ -447,6 +447,28 @@ double ostfElapsedScoreSeconds(const OstfScoreOverview& score, std::uint64_t sta
 **戻り値 / Returns** `double`
 
 [宣言 / Source](../../../sdk/cpp/include/ostf/ostfp_manifest_json.hpp#L253) · [実際の呼び出し / Example](../../../sdk/cpp/tests/ostfp_manifest_json_win.cpp#L154)
+
+## ostfElapsedSourceSampleFrames
+
+**使う場面 / When to use**　譜面の区間を音声バッファーの長さに換算したい。
+
+**得られるもの / Outcome**　指定サンプルレートでの経過フレーム数を既約分数で扱える。端数の丸め方をホストで決められる。
+
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
+
+![Two beats in frames at 44.1 kHz](../../../docs/images/workflows/selection-time.svg)
+
+At 44,100 Hz the first beat in this file spans 42,336 frames and the second spans 21,168. Together they occupy 63,504 frames. Selecting only the first tick yields 441/10 frames (44.1). A host can keep the fraction until it needs an integer boundary for a waveform or buffer.
+
+Measure a half-open source tick selection from the original Core decimal tempos at the given sample rate.
+
+~~~cpp
+OstfSampleFrameFraction ostfElapsedSourceSampleFrames(const ByteSequence& score, std::uint64_t startTick, std::uint64_t endTick, std::uint32_t sampleRateHz)
+~~~
+
+**戻り値 / Returns** `OstfSampleFrameFraction`
+
+[宣言 / Source](../../../sdk/cpp/include/ostf/ostfp_manifest_json.hpp#L265) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#match-an-audio-boundary-to-the-tempo-saved-in-the-score) · [実際の呼び出し / Example](../../../examples/sdk/selection_frames.cpp#L15)
 
 ## OstfHarmonySpan
 
@@ -788,7 +810,7 @@ struct OstfpPreparedSessionRoute final
 
 **この型を使う操作 / Used by** [inspectCandidatePreparedSessionRoute](archive.md#inspectcandidatepreparedsessionroute)
 
-[宣言 / Source](../../../sdk/cpp/include/ostf/ostfp_manifest_json.hpp#L264)
+[宣言 / Source](../../../sdk/cpp/include/ostf/ostfp_manifest_json.hpp#L268)
 
 ## OstfpReadOnlyInspection
 
@@ -997,7 +1019,7 @@ struct OstfSampleFrameFraction final
 - `std::uint64_t numerator`
 - `std::uint64_t denominator`
 
-**この型を使う操作 / Used by** [ostfElapsedSampleFrames](archive.md#ostfelapsedsampleframes)
+**この型を使う操作 / Used by** [ostfElapsedSampleFrames](archive.md#ostfelapsedsampleframes) · [ostfElapsedSourceSampleFrames](archive.md#ostfelapsedsourcesampleframes)
 
 [宣言 / Source](../../../sdk/cpp/include/ostf/ostfp_manifest_json.hpp#L255)
 
@@ -1304,7 +1326,7 @@ OstfpReadOnlyScore prepareOstfpReadOnlyScore(const OstfpStoredZipInspection& arc
 
 **戻り値 / Returns** `OstfpReadOnlyScore`
 
-[宣言 / Source](../../../sdk/cpp/include/ostf/ostfp_manifest_json.hpp#L278) · [実際の呼び出し / Example](../../../sdk/cpp/tests/ostfp_manifest_json_win.cpp#L88)
+[宣言 / Source](../../../sdk/cpp/include/ostf/ostfp_manifest_json.hpp#L282) · [実際の呼び出し / Example](../../../sdk/cpp/tests/ostfp_manifest_json_win.cpp#L88)
 
 ## readOstfpBoundResource
 
@@ -1322,7 +1344,7 @@ ByteSequence readOstfpBoundResource(const OstfpStoredZipInspection& archive, std
 
 **戻り値 / Returns** `ByteSequence`
 
-[宣言 / Source](../../../sdk/cpp/include/ostf/ostfp_manifest_json.hpp#L289) · [実際の呼び出し / Example](../../../sdk/cpp/tests/ostfp_manifest_json_win.cpp#L307)
+[宣言 / Source](../../../sdk/cpp/include/ostf/ostfp_manifest_json.hpp#L293) · [実際の呼び出し / Example](../../../sdk/cpp/tests/ostfp_manifest_json_win.cpp#L307)
 
 ## readOstfpDeclaredResource
 
@@ -1340,7 +1362,7 @@ ByteSequence readOstfpDeclaredResource(const OstfpStoredZipInspection& archive, 
 
 **戻り値 / Returns** `ByteSequence`
 
-[宣言 / Source](../../../sdk/cpp/include/ostf/ostfp_manifest_json.hpp#L294) · [実際の呼び出し / Example](../../../examples/sdk/inspect_ostfp_read_only.cpp#L311)
+[宣言 / Source](../../../sdk/cpp/include/ostf/ostfp_manifest_json.hpp#L298) · [実際の呼び出し / Example](../../../examples/sdk/inspect_ostfp_read_only.cpp#L311)
 
 ## readOstfpEmbeddedAsset
 
@@ -1358,7 +1380,7 @@ ByteSequence readOstfpEmbeddedAsset(const OstfpStoredZipInspection& archive, std
 
 **戻り値 / Returns** `ByteSequence`
 
-[宣言 / Source](../../../sdk/cpp/include/ostf/ostfp_manifest_json.hpp#L285) · [実際の呼び出し / Example](../../../sdk/cpp/tests/ostfp_manifest_json_win.cpp#L35)
+[宣言 / Source](../../../sdk/cpp/include/ostf/ostfp_manifest_json.hpp#L289) · [実際の呼び出し / Example](../../../sdk/cpp/tests/ostfp_manifest_json_win.cpp#L35)
 
 ## ReadOstfpRange
 
@@ -1421,7 +1443,7 @@ struct SuppliedCoreResource final
 
 **この型を使う操作 / Used by** [inspectSuppliedCoreResource](archive.md#inspectsuppliedcoreresource)
 
-[宣言 / Source](../../../sdk/cpp/include/ostf/ostfp_manifest_json.hpp#L299)
+[宣言 / Source](../../../sdk/cpp/include/ostf/ostfp_manifest_json.hpp#L303)
 
 ## verifyCandidateCompanionScorePins
 
@@ -1439,7 +1461,7 @@ void verifyCandidateCompanionScorePins(const OstfpStoredZipInspection& archive, 
 
 **戻り値 / Returns** `void`
 
-[宣言 / Source](../../../sdk/cpp/include/ostf/ostfp_manifest_json.hpp#L274) · [実際の呼び出し / Example](../../../examples/sdk/inspect_ostfp_read_only.cpp#L323)
+[宣言 / Source](../../../sdk/cpp/include/ostf/ostfp_manifest_json.hpp#L278) · [実際の呼び出し / Example](../../../examples/sdk/inspect_ostfp_read_only.cpp#L323)
 
 ## verifyOstfpManifestMembers
 

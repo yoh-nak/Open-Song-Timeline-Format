@@ -7,6 +7,11 @@
 
 
 
+<a id="スコアに保存したテンポでオーディオの境界を求める"></a>
+## 按保存的速度计算音频边界
+
+将波形与保存的作品对齐时，把 Core 原始字节传给 ostfElapsedSourceSampleFrames。每四分音符 480 tick、速度 120.1 BPM、采样率 44,100 Hz 时，第一个 tick 恰好持续 55125/1201 个采样帧。Rust 的 elapsed_sample_frames 得到相同分数。如果 C++ 编辑器已在内存中修改速度，请用 ostfElapsedSampleFrames 计算编辑后的值。
+
 <a id="選択区間の長さをオーディオのフレーム数で読む"></a>
 ## 以音频帧数衡量选区
 

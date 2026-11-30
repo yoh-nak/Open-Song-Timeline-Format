@@ -206,8 +206,7 @@ jobs:
           cargo +1.85.1 test --offline --manifest-path sdk/rust/Cargo.toml
           cargo +1.85.1 build --offline --manifest-path sdk/rust/Cargo.toml --example song_summary --example check_recording --example selection_time
           test "$(sdk/rust/target/debug/examples/selection_time examples/sdk/decimal-clocks.candidate.ostf 0 1920)" = "1.440000 s"
-          test "$(sdk/rust/target/debug/examples/selection_time examples/sdk/decimal-clocks.candidate.ostf 0 1 44100)" = "441/10 frames"
-          test "$(sdk/rust/target/debug/examples/selection_time examples/sdk/decimal-clocks.candidate.ostf 0 1920 44100)" = "63504/1 frames"
+          python3 tools/check_native_sample_frames.py sdk/rust/target/debug/examples/selection_time
           python3 tools/check_native_core_resource.py sdk/rust/target/debug/examples/check_recording
           python3 tools/check_native_score_summary.py sdk/rust/target/debug/examples/song_summary
           OSTF_TEST_SDK_CANDIDATE="$RUNNER_TEMP/ostf-candidate.ostfp" \
@@ -261,6 +260,7 @@ jobs:
             -DOSTF_CPP_JSONCONS_INCLUDE_DIR="$RUNNER_TEMP/jsoncons/include"
           cmake --build "$RUNNER_TEMP/ostf-cpp-build" --parallel 2
           python3 tools/check_native_core_resource.py "$RUNNER_TEMP/ostf-cpp-build/check_recording"
+          python3 tools/check_native_sample_frames.py "$RUNNER_TEMP/ostf-cpp-build/selection_frames"
           python3 - "$RUNNER_TEMP" <<'PY'
           import hashlib
           import json

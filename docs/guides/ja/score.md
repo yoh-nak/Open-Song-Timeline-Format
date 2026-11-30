@@ -214,6 +214,14 @@ cargo run --offline --manifest-path sdk/rust/Cargo.toml --example selection_time
 441/10 frames
 ```
 
+波形を保存済みのスコアに合わせるときは、Coreの元のバイト列を ostfElapsedSourceSampleFrames に渡します。四分音符が480 tick、120.1 BPM、44,100 Hzなら、最初の1 tickは正確に55125/1201フレームです。Rustの elapsed_sample_frames でも同じ分数になります。C++エディターでテンポを編集中なら、編集後の概要を ostfElapsedSampleFrames に渡すと、画面上のテンポで計算できます。
+
+```sh
+selection_frames examples/sdk/decimal-clocks.candidate.ostf 0 1 44100
+```
+
+[selection_frames.cpp](../../../examples/sdk/selection_frames.cpp)
+
 
 <a name="harmony"></a>
 

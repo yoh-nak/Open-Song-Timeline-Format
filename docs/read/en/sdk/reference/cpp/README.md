@@ -42,7 +42,7 @@ int main() {
 ### All entries by topic
 
 - [Discover tools and propose edits](tools.md) (18)
-- [Open packages and resolve resources](archive.md) (70)
+- [Open packages and resolve resources](archive.md) (71)
 - [Retain bytes and inspect diagnostics](bytes.md) (3)
 
 ## By area
@@ -63,6 +63,7 @@ You can find in the documents and interoperability contracts that the API deals 
 - [ostfEffectiveKeyScale](archive.md#ostfeffectivekeyscale-1)
 - [ostfElapsedSampleFrames](archive.md#ostfelapsedsampleframes)
 - [ostfElapsedScoreSeconds](archive.md#ostfelapsedscoreseconds)
+- [ostfElapsedSourceSampleFrames](archive.md#ostfelapsedsourcesampleframes)
 - [OstfHarmonySpan](archive.md#ostfharmonyspan)
 - [OstfHarmonyTarget](archive.md#ostfharmonytarget)
 - [OstfImprovisationOverview](archive.md#ostfimprovisationoverview)
@@ -207,6 +208,7 @@ You can find in the documents and interoperability contracts that the API deals 
 - [ostfEffectiveKeyScale](archive.md#ostfeffectivekeyscale-1) — Display guide notes on a keyboard using the key at the cursor.
 - [ostfElapsedSampleFrames](archive.md#ostfelapsedsampleframes) — Convert a score interval to a buffer length.
 - [ostfElapsedScoreSeconds](archive.md#ostfelapsedscoreseconds) — Show a selected passage’s playing time.
+- [ostfElapsedSourceSampleFrames](archive.md#ostfelapsedsourcesampleframes) — Convert a score interval to a buffer length.
 - [OstfHarmonySpan](archive.md#ostfharmonyspan) — Draw a chord or scale over its authored duration.
 - [OstfHarmonyTarget](archive.md#ostfharmonytarget) — Find the chord or track to which a scale applies.
 - [OstfImprovisationOverview](archive.md#ostfimprovisationoverview) — Choose which pitches an improvised phrase may use.

@@ -1,4 +1,27 @@
 {
+  "cppSourceSampleFrames": {
+    "branch": "develop",
+    "baseCommit": "e4a6a75c3bdd380332c337fc57b7b6444ac57fe6",
+    "scope": "C++ preview, original Core 5.4.0 and 6.0.0 tempo clock at a caller-selected sample rate. No file-format change.",
+    "api": "ostfElapsedSourceSampleFrames",
+    "source": "sdk/cpp/src/score_decimal_clock.hpp",
+    "example": "examples/sdk/selection_frames.cpp",
+    "verified": {
+      "host": "Windows",
+      "cppFrameChecks": 65,
+      "rustFrameChecks": 65,
+      "cppSuppliedResourceChecks": 54,
+      "oneTick480Ppq120point1BpmAt44100Hz": "55125/1201",
+      "oneTick960Ppq62point5BpmAt44100Hz": "441/10"
+    },
+    "scopeLimits": [
+      "source ticks",
+      "checked bounded rational calculation",
+      "host chooses eventual integer rounding"
+    ],
+    "next": "Check develop CI for native-candidate on Ubuntu and macOS. Run python tools/check_native_sample_frames.py with each built executable to repeat the shared cases.",
+    "publication": "develop only"
+  },
   "rustSampleFrameDuration": {
     "branch": "develop",
     "parent": "ffef765b4659ed8ebb192a5fec094bb333142174",

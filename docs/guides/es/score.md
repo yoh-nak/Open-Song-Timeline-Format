@@ -214,6 +214,14 @@ cargo run --offline --manifest-path sdk/rust/Cargo.toml --example selection_time
 441/10 frames
 ```
 
+Para alinear la onda con la versión guardada, pasa los bytes originales de Core a ostfElapsedSourceSampleFrames. A 480 ticks por negra, 120,1 BPM y 44 100 Hz, el primer tick dura exactamente 55125/1201 fotogramas de audio. En Rust, elapsed_sample_frames da la misma fracción. Si el editor C++ ya cambió el tempo en memoria, usa ostfElapsedSampleFrames con ese resumen para medir el valor editado.
+
+```sh
+selection_frames examples/sdk/decimal-clocks.candidate.ostf 0 1 44100
+```
+
+[selection_frames.cpp](../../../examples/sdk/selection_frames.cpp)
+
 
 <a name="harmony"></a>
 

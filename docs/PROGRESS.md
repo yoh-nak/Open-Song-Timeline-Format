@@ -2,6 +2,12 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## スコアに保存したテンポでオーディオの境界を求める
+
+Windows上で、元の十進数から独立に計算した分数との比較と不正入力の拒否を含む65件に、C++とRustの使用例がそれぞれ合格した。ファイル読み込みを共通化したC++の録音素材の照合例も54件すべて合格した。
+
+`develop` · `e4a6a75c3bdd380332c337fc57b7b6444ac57fe6` · [selection_frames.cpp](../examples/sdk/selection_frames.cpp) · [check_native_sample_frames.py](../tools/check_native_sample_frames.py)
+
 ## オーディオの選択境界で端数フレームを保持する
 
 Rustで原本の十進テンポを読み、44100 Hzで最初の1 tickが441/10フレーム、2拍全体が63504/1フレームになることを確認した。Windowsのライブラリ試験は22件合格し、外部フィクスチャ用の10件をスキップした。実行例はC++用の参照ベクトル112件と、独立に分数計算した72件に一致した。

@@ -68,7 +68,7 @@ OstfpManifestProjection decodeOstfpManifestJson(const ByteSequence& manifest)
 
 **Returns** `OstfpManifestProjection`
 
-[Declaration](../../../../../../sdk/cpp/include/ostf/ostfp_manifest_json.hpp#L282) · [Usage example](../../../../../../sdk/cpp/tests/ostfp_manifest_json_win.cpp#L86)
+[Declaration](../../../../../../sdk/cpp/include/ostf/ostfp_manifest_json.hpp#L286) · [Usage example](../../../../../../sdk/cpp/tests/ostfp_manifest_json_win.cpp#L86)
 
 ## identifyOstfpDeclaredVersions
 
@@ -168,7 +168,7 @@ std::optional<OstfpPreparedSessionRoute> inspectCandidatePreparedSessionRoute( c
 
 **Returns** `std::optional<OstfpPreparedSessionRoute>`
 
-[Declaration](../../../../../../sdk/cpp/include/ostf/ostfp_manifest_json.hpp#L270) · [Usage example](../../../../../../examples/sdk/inspect_ostfp_read_only.cpp#L325)
+[Declaration](../../../../../../sdk/cpp/include/ostf/ostfp_manifest_json.hpp#L274) · [Usage example](../../../../../../examples/sdk/inspect_ostfp_read_only.cpp#L325)
 
 ## inspectOstfpPrefix
 
@@ -332,7 +332,7 @@ SuppliedCoreResource inspectSuppliedCoreResource(const ByteSequence& score, std:
 
 **Returns** `SuppliedCoreResource`
 
-[Declaration](../../../../../../sdk/cpp/include/ostf/ostfp_manifest_json.hpp#L309) · [Operation contract](../../API_REFERENCE.md#check-a-supplied-core-resource-by-id) · [Usage example](../../../../../../examples/sdk/check_recording.cpp#L39)
+[Declaration](../../../../../../sdk/cpp/include/ostf/ostfp_manifest_json.hpp#L313) · [Operation contract](../../API_REFERENCE.md#check-a-supplied-core-resource-by-id) · [Usage example](../../../../../../examples/sdk/check_recording.cpp#L14)
 
 ## OstfChordVoicing
 
@@ -464,7 +464,7 @@ std::optional<OstfEffectiveKeyScale> ostfEffectiveKeyScale(const OstfScoreOvervi
 
 **Relevant part of OSTF**　[Core](../../../../../OVERVIEW.md#core)
 
-Return elapsed sample frames as a reduced exact fraction, subject to uint64 arithmetic limits.
+Return the exact frame fraction for the BPM values already stored as double in the overview.
 
 ~~~cpp
 OstfSampleFrameFraction ostfElapsedSampleFrames(const OstfScoreOverview& score, std::uint64_t startTick, std::uint64_t endTick, std::uint32_t sampleRateHz)
@@ -472,7 +472,7 @@ OstfSampleFrameFraction ostfElapsedSampleFrames(const OstfScoreOverview& score, 
 
 **Returns** `OstfSampleFrameFraction`
 
-[Declaration](../../../../../../sdk/cpp/include/ostf/ostfp_manifest_json.hpp#L261) · [Usage example](../../../../../../sdk/cpp/tests/ostfp_manifest_json_win.cpp#L22)
+[Declaration](../../../../../../sdk/cpp/include/ostf/ostfp_manifest_json.hpp#L261) · [Operation contract](../../API_REFERENCE.md#match-an-audio-boundary-to-the-tempo-saved-in-the-score) · [Usage example](../../../../../../sdk/cpp/tests/ostfp_manifest_json_win.cpp#L22)
 
 ## ostfElapsedScoreSeconds
 
@@ -497,6 +497,30 @@ double ostfElapsedScoreSeconds(const OstfScoreOverview& score, std::uint64_t sta
 **Returns** `double`
 
 [Declaration](../../../../../../sdk/cpp/include/ostf/ostfp_manifest_json.hpp#L253) · [Usage example](../../../../../../sdk/cpp/tests/ostfp_manifest_json_win.cpp#L154)
+
+## ostfElapsedSourceSampleFrames
+
+[JA](../../../../ja/sdk/reference/cpp/archive.md#ostfelapsedsourcesampleframes) · [ES](../../../../es/sdk/reference/cpp/archive.md#ostfelapsedsourcesampleframes) · [ZH](../../../../zh/sdk/reference/cpp/archive.md#ostfelapsedsourcesampleframes)
+
+**When to use**　Convert a score interval into an audio-buffer duration.
+
+**What you get**　Get elapsed frames at the specified sample rate as a reduced fraction. The host chooses rounding.
+
+**Relevant part of OSTF**　[Core](../../../../../OVERVIEW.md#core)
+
+![Two beats in frames at 44.1 kHz](../../../../../images/workflows/selection-time.svg)
+
+At 44,100 Hz the first beat in this file spans 42,336 frames and the second spans 21,168. Together they occupy 63,504 frames. Selecting only the first tick yields 441/10 frames (44.1). A host can keep the fraction until it needs an integer boundary for a waveform or buffer.
+
+Measure a half-open source tick selection from the original Core decimal tempos at the given sample rate.
+
+~~~cpp
+OstfSampleFrameFraction ostfElapsedSourceSampleFrames(const ByteSequence& score, std::uint64_t startTick, std::uint64_t endTick, std::uint32_t sampleRateHz)
+~~~
+
+**Returns** `OstfSampleFrameFraction`
+
+[Declaration](../../../../../../sdk/cpp/include/ostf/ostfp_manifest_json.hpp#L265) · [Operation contract](../../API_REFERENCE.md#match-an-audio-boundary-to-the-tempo-saved-in-the-score) · [Usage example](../../../../../../examples/sdk/selection_frames.cpp#L15)
 
 ## OstfHarmonySpan
 
@@ -868,7 +892,7 @@ struct OstfpPreparedSessionRoute final
 
 **Used by** [inspectCandidatePreparedSessionRoute](archive.md#inspectcandidatepreparedsessionroute)
 
-[Declaration](../../../../../../sdk/cpp/include/ostf/ostfp_manifest_json.hpp#L264)
+[Declaration](../../../../../../sdk/cpp/include/ostf/ostfp_manifest_json.hpp#L268)
 
 ## OstfpReadOnlyInspection
 
@@ -1097,7 +1121,7 @@ struct OstfSampleFrameFraction final
 - `std::uint64_t numerator`
 - `std::uint64_t denominator`
 
-**Used by** [ostfElapsedSampleFrames](archive.md#ostfelapsedsampleframes)
+**Used by** [ostfElapsedSampleFrames](archive.md#ostfelapsedsampleframes) · [ostfElapsedSourceSampleFrames](archive.md#ostfelapsedsourcesampleframes)
 
 [Declaration](../../../../../../sdk/cpp/include/ostf/ostfp_manifest_json.hpp#L255)
 
@@ -1432,7 +1456,7 @@ OstfpReadOnlyScore prepareOstfpReadOnlyScore(const OstfpStoredZipInspection& arc
 
 **Returns** `OstfpReadOnlyScore`
 
-[Declaration](../../../../../../sdk/cpp/include/ostf/ostfp_manifest_json.hpp#L278) · [Usage example](../../../../../../sdk/cpp/tests/ostfp_manifest_json_win.cpp#L88)
+[Declaration](../../../../../../sdk/cpp/include/ostf/ostfp_manifest_json.hpp#L282) · [Usage example](../../../../../../sdk/cpp/tests/ostfp_manifest_json_win.cpp#L88)
 
 ## readOstfpBoundResource
 
@@ -1452,7 +1476,7 @@ ByteSequence readOstfpBoundResource(const OstfpStoredZipInspection& archive, std
 
 **Returns** `ByteSequence`
 
-[Declaration](../../../../../../sdk/cpp/include/ostf/ostfp_manifest_json.hpp#L289) · [Usage example](../../../../../../sdk/cpp/tests/ostfp_manifest_json_win.cpp#L307)
+[Declaration](../../../../../../sdk/cpp/include/ostf/ostfp_manifest_json.hpp#L293) · [Usage example](../../../../../../sdk/cpp/tests/ostfp_manifest_json_win.cpp#L307)
 
 ## readOstfpDeclaredResource
 
@@ -1472,7 +1496,7 @@ ByteSequence readOstfpDeclaredResource(const OstfpStoredZipInspection& archive, 
 
 **Returns** `ByteSequence`
 
-[Declaration](../../../../../../sdk/cpp/include/ostf/ostfp_manifest_json.hpp#L294) · [Usage example](../../../../../../examples/sdk/inspect_ostfp_read_only.cpp#L311)
+[Declaration](../../../../../../sdk/cpp/include/ostf/ostfp_manifest_json.hpp#L298) · [Usage example](../../../../../../examples/sdk/inspect_ostfp_read_only.cpp#L311)
 
 ## readOstfpEmbeddedAsset
 
@@ -1492,7 +1516,7 @@ ByteSequence readOstfpEmbeddedAsset(const OstfpStoredZipInspection& archive, std
 
 **Returns** `ByteSequence`
 
-[Declaration](../../../../../../sdk/cpp/include/ostf/ostfp_manifest_json.hpp#L285) · [Usage example](../../../../../../sdk/cpp/tests/ostfp_manifest_json_win.cpp#L35)
+[Declaration](../../../../../../sdk/cpp/include/ostf/ostfp_manifest_json.hpp#L289) · [Usage example](../../../../../../sdk/cpp/tests/ostfp_manifest_json_win.cpp#L35)
 
 ## ReadOstfpRange
 
@@ -1561,7 +1585,7 @@ struct SuppliedCoreResource final
 
 **Used by** [inspectSuppliedCoreResource](archive.md#inspectsuppliedcoreresource)
 
-[Declaration](../../../../../../sdk/cpp/include/ostf/ostfp_manifest_json.hpp#L299)
+[Declaration](../../../../../../sdk/cpp/include/ostf/ostfp_manifest_json.hpp#L303)
 
 ## verifyCandidateCompanionScorePins
 
@@ -1581,7 +1605,7 @@ void verifyCandidateCompanionScorePins(const OstfpStoredZipInspection& archive, 
 
 **Returns** `void`
 
-[Declaration](../../../../../../sdk/cpp/include/ostf/ostfp_manifest_json.hpp#L274) · [Usage example](../../../../../../examples/sdk/inspect_ostfp_read_only.cpp#L323)
+[Declaration](../../../../../../sdk/cpp/include/ostf/ostfp_manifest_json.hpp#L278) · [Usage example](../../../../../../examples/sdk/inspect_ostfp_read_only.cpp#L323)
 
 ## verifyOstfpManifestMembers
 

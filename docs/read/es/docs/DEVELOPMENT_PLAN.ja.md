@@ -7,6 +7,11 @@ Traducción de consulta asistida por máquina · para los requisitos normativos,
 
 
 
+<a id="スコアに保存したテンポでオーディオの境界を求める"></a>
+## Situar un límite de audio con el tempo guardado
+
+Para alinear la onda con la versión guardada, pasa los bytes originales de Core a ostfElapsedSourceSampleFrames. A 480 ticks por negra, 120,1 BPM y 44 100 Hz, el primer tick dura exactamente 55125/1201 fotogramas de audio. En Rust, elapsed_sample_frames da la misma fracción. Si el editor C++ ya cambió el tempo en memoria, usa ostfElapsedSampleFrames con ese resumen para medir el valor editado.
+
 <a id="選択区間の長さをオーディオのフレーム数で読む"></a>
 ## Medir una selección en tramas de audio
 
