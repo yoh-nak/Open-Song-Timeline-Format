@@ -8,7 +8,7 @@
 
 ## 准备项目
 
-先完成安装实习，确认在 `ostf-lab` 中能输出四行和弦。把以下两份资料也保存到该目录，命名为 `API_REFERENCE.md` 和 `SCOPE.json`。这样助手就能就地查看实际 API 及支持范围。
+先[安装 SDK](start.md)，再完成[读取四小节和弦谱](score.md#first-chart)的练习，准备输入文件和示例程序。将下面的两份资料也保存到 `ostf-lab` 并命名为 `API_REFERENCE.md` 和 `SCOPE.json`。
 
 [SDK 安装实习](start.md) · [API 参考](../../../sdk/API_REFERENCE.md) · [SDK 支持范围](../../../sdk/SCOPE.json)
 

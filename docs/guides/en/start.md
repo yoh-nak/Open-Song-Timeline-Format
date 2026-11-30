@@ -1,18 +1,18 @@
-# Install the SDK and read your first four bars
+# Install the OSTF SDK
 
 [![English](../../images/nav/lang-en.svg)](../en/start.md) [![日本語](../../images/nav/lang-ja.svg)](../ja/start.md) [![Español](../../images/nav/lang-es.svg)](../es/start.md) [![简体中文](../../images/nav/lang-zh.svg)](../zh/start.md)
 
-Build a chord reader that shows when Am, F, C and G begin. One language package and a small Lite chart are enough to try it before connecting a DAW or a sound engine.
+Choose Node.js (JavaScript or TypeScript) or Python, install SDK 0.1.0, then check the version of the installed package.
 
-[Choose a download](#download) · [Node.js](#node) · [Python](#python) · [Choose a feature](#choose) · [Build with Codex or Claude Code](build.md)
+[Choose a package](#download) · [Node.js](#node) · [Python](#python) · [Choose a feature](#choose) · [Build with Codex or Claude Code](build.md)
 
 <a name="download"></a>
 
-## Put the package and the chart in one folder
+## Download the SDK package
 
-![From GitHub Release Assets, choose the Node.js tarball or the Python wheel and place it beside the chart.](../../images/onboarding/assets-en.svg)
+![The .tgz for Node.js and the .whl for Python. Choose the package for your runtime.](../../images/onboarding/assets-en.svg)
 
-Create an empty folder called `ostf-lab` and open a terminal there. Under **Assets** on the OSTF 6.0.0 release page, save the package for your language, still packed. Save `four-bars.ostfl.json` and either `chart.mjs` or `chart.py` in the same folder. Use **Download raw file** on GitHub file pages to get their contents.
+Open the folder for your application, or create an empty folder such as `ostf-lab` to try the SDK. Download the package for your language from the table below into that folder and open a terminal there. Leave the archive packed.
 
 | Runtime | File to download from Assets |
 | --- | --- |
@@ -21,13 +21,13 @@ Create an empty folder called `ostf-lab` and open a terminal there. Under **Asse
 
 If you need a runtime, install the one for your chosen language. On Windows, if `py` is unavailable and `python --version` is 3.11 or later, use `python -m venv .venv` for the first Python command. [Node.js](https://nodejs.org/en/download) · [Python](https://www.python.org/downloads/)
 
-[Release assets](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/ostf-v6.0.0) · [Four-bar Lite chart](../../../examples/sdk/four-bars.ostfl.json) · [JavaScript example](../../../examples/sdk/first-chart/chart.mjs) · [Python example](../../../examples/sdk/first-chart/chart.py)
+[Release assets](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/ostf-v6.0.0)
 
 To check the download, compare its hash with the matching filename in the release’s [SHA256SUMS.txt](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/download/ostf-v6.0.0/SHA256SUMS.txt). Use `Get-FileHash FILENAME` on Windows, `shasum -a 256 FILENAME` on macOS or `sha256sum FILENAME` on Linux.
 
 <a name="node"></a>
 
-## Read the chart with Node.js (JavaScript or TypeScript package)
+## Node.js (JavaScript and TypeScript)
 
 Check that `node --version` is 22 or later. Run these commands in the new folder. If your application already has a `package.json`, start on the second line. On Windows, use `npm.cmd` if PowerShell cannot launch `npm`.
 
@@ -35,12 +35,11 @@ Check that `node --version` is 22 or later. Run these commands in the new folder
 npm init -y
 npm install --offline ./ostf-sdk-development-0.1.0.tgz
 node --input-type=module -e "import {SDK_VERSION} from 'ostf-sdk-development'; console.log(SDK_VERSION)"
-node chart.mjs four-bars.ostfl.json
 ```
 
 <a name="python"></a>
 
-## Read the chart with Python
+## Python
 
 Use Python 3.11 or later. Create a virtual environment in your folder and use its interpreter for both installation and execution. These commands work without activating the environment.
 
@@ -50,7 +49,6 @@ Use Python 3.11 or later. Create a virtual environment in your folder and use it
 py -3 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install --no-index ./ostf_sdk_development-0.1.0-py3-none-any.whl
 .\.venv\Scripts\python.exe -c "from ostf_sdk import SDK_VERSION; print(SDK_VERSION)"
-.\.venv\Scripts\python.exe chart.py four-bars.ostfl.json
 ```
 
 **macOS / Linux**
@@ -59,28 +57,20 @@ py -3 -m venv .venv
 python3 -m venv .venv
 .venv/bin/python -m pip install --no-index ./ostf_sdk_development-0.1.0-py3-none-any.whl
 .venv/bin/python -c "from ostf_sdk import SDK_VERSION; print(SDK_VERSION)"
-.venv/bin/python chart.py four-bars.ostfl.json
 ```
 
-## Check the output
+## Confirm the installation
 
-![Recorded results from fresh package installations. Both report SDK version 0.1.0 and place the last G at tick 11520.](../../images/onboarding/install-output.svg)
+![Recorded package installs and SDK version checks for Node.js and Python, both showing 0.1.0.](../../images/onboarding/install-output.svg)
 
-The version command prints `0.1.0`. The example then prints the four lines below. The left column is the tick measured from the beginning of the song. Both examples expand Lite to Core 5.4.0 and read only the chord starts and labels.
+The last command imports the SDK. When it prints `0.1.0`, installation is complete.
 
-```text
-0 Am
-3840 F
-7680 C
-11520 G
-```
-
-[Build with Codex or Claude Code](build.md) · [Listen to the A/B examples](workshop.md)
+[Optional exercise: read a four-bar chord chart](score.md#first-chart)
 
 ### If a step fails
 
-- **File not found.** Check the current directory, the full archive name and the example filenames. If a file contains a GitHub HTML page, download the raw chart or script.
-- **Import fails.** Run the `.mjs` in the folder containing the local Node installation. Run `chart.py` using the same `.venv` interpreter that installed the wheel.
+- **File not found.** Check the package filename and the path in your install command.
+- **Import fails.** Run the Node.js version check in the folder where you installed the package. For Python, use the same `.venv` interpreter that installed the wheel.
 
 <a name="choose"></a>
 

@@ -1,10 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="784" height="252" viewBox="0 0 784 252" role="img" aria-labelledby="title desc">
-<title id="title">言語に合わせて配布物を選ぶ</title><desc id="desc">GitHub ReleasesのAssetsから、Node.js用のtgzかPython用のwheelを一つ選び、コード譜と一緒に置く手順図。</desc>
-<rect x="0" y="0" width="784" height="252" rx="12" fill="#132936"/>
-<text x="24" y="36" fill="#f1f4f7" font-family="Segoe UI, Meiryo, Arial, sans-serif" font-size="22" font-weight="650">言語に合わせて配布物を選ぶ</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="784" height="191" viewBox="0 0 784 191" role="img" aria-labelledby="title desc">
+<title id="title">使う言語のSDKを選ぶ</title><desc id="desc">Node.js用の.tgzとPython用の.whlのファイル名。使う言語に合わせて一方を選ぶ。</desc>
+<rect x="0" y="0" width="784" height="191" rx="12" fill="#132936"/>
+<text x="24" y="36" fill="#f1f4f7" font-family="Segoe UI, Meiryo, Arial, sans-serif" font-size="22" font-weight="650">使う言語のSDKを選ぶ</text>
 <rect x="545" y="15" width="214" height="30" rx="15" fill="#2b4655"/>
 <text x="561" y="35" fill="#bdcdd6" font-family="Segoe UI, Meiryo, Arial, sans-serif" font-size="16" font-weight="500">GitHub Releases · 6.0.0</text>
-<text x="25" y="76" fill="#bdcdd6" font-family="Segoe UI, Meiryo, Arial, sans-serif" font-size="15" font-weight="500">開発するアプリ</text>
+<text x="25" y="76" fill="#bdcdd6" font-family="Segoe UI, Meiryo, Arial, sans-serif" font-size="15" font-weight="500">使う環境</text>
 <text x="214" y="76" fill="#bdcdd6" font-family="Segoe UI, Meiryo, Arial, sans-serif" font-size="15" font-weight="500">Assets から保存</text>
 <rect x="24" y="86" width="736" height="42" rx="6" fill="#203b49"/>
 <rect x="24" y="134" width="736" height="42" rx="6" fill="#203b49"/>
@@ -14,9 +14,4 @@
 <path d="M164 155h26m-6 -5 6 5-6 5" fill="none" stroke="#bdcdd6" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
 <text x="214" y="113" fill="#f1f4f7" font-family="Consolas, Menlo, monospace" font-size="17" font-weight="500">ostf-sdk-development-0.1.0.tgz</text>
 <text x="214" y="162" fill="#f1f4f7" font-family="Consolas, Menlo, monospace" font-size="17" font-weight="500">ostf_sdk_development-0.1.0-py3-none-any.whl</text>
-<g transform="translate(27 196)"><path d="M0 0h13l7 7v21H0z M13 0v8h7 M4 15h12 M4 20h8" fill="none" stroke="#82e2d2" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></g>
-<text x="60" y="208" fill="#bdcdd6" font-family="Segoe UI, Meiryo, Arial, sans-serif" font-size="14" font-weight="500">学習フォルダー</text>
-<text x="60" y="230" fill="#8de3d2" font-family="Consolas, Menlo, monospace" font-size="18" font-weight="550">ostf-lab/</text>
-<text x="215" y="207" fill="#bdcdd6" font-family="Segoe UI, Meiryo, Arial, sans-serif" font-size="14" font-weight="500">譜面と同じ場所へ</text>
-<text x="215" y="230" fill="#f1f4f7" font-family="Consolas, Menlo, monospace" font-size="16" font-weight="500">four-bars.ostfl.json    +    chart.mjs / chart.py</text>
 </svg>

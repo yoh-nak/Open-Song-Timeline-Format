@@ -38,6 +38,34 @@ python -m pip install --no-index ./ostf_sdk_development-0.1.0-py3-none-any.whl
 
 例は作業コピーのルートで実行します。JavaScriptの例は `.mjs` として保存します。各章の `ostf-validate` コマンドはPython版の導入後に使用できます。
 
+<a name="first-chart"></a>
+
+### 任意の実習：4小節のコード譜を読む
+
+SDKの導入後に、Node.jsまたはPythonでコード進行を読み取る例です。`ostf-lab` に、下のリンクから4小節のコード譜と使う言語のサンプルプログラムを保存します。GitHubでは各ファイルの **Download raw file** を選んでください。
+
+[4小節のLite譜](../../../examples/sdk/four-bars.ostfl.json) · [JavaScriptの見本](../../../examples/sdk/first-chart/chart.mjs) · [Pythonの見本](../../../examples/sdk/first-chart/chart.py)
+
+**Node.js**
+
+```sh
+node chart.mjs four-bars.ostfl.json
+```
+
+**Python · Windows**
+
+```powershell
+.\.venv\Scripts\python.exe chart.py four-bars.ostfl.json
+```
+
+**Python · macOS / Linux**
+
+```sh
+.venv/bin/python chart.py four-bars.ostfl.json
+```
+
+実行すると、最後の行に `11520 G` と表示されます。コード譜を別の場所に置いた場合は、コマンドの `four-bars.ostfl.json` をそのファイルへのパスに置き換えてください。
+
 <a name="lite"></a>
 
 ## コード譜だけを配る

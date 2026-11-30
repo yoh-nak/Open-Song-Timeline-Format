@@ -38,6 +38,34 @@ python -m pip install --no-index ./ostf_sdk_development-0.1.0-py3-none-any.whl
 
 Run examples from the checkout root. Save JavaScript examples as a Node.js ES module (`.mjs`). The Python installation provides the `ostf-validate` command used in these guides.
 
+<a name="first-chart"></a>
+
+### Optional exercise: read a four-bar chord chart
+
+After installing the SDK, try reading a chord progression. Save the chart and the reader for your chosen language in `ostf-lab` using the links below. On GitHub file pages, choose **Download raw file**.
+
+[Four-bar Lite chart](../../../examples/sdk/four-bars.ostfl.json) · [JavaScript example](../../../examples/sdk/first-chart/chart.mjs) · [Python example](../../../examples/sdk/first-chart/chart.py)
+
+**Node.js**
+
+```sh
+node chart.mjs four-bars.ostfl.json
+```
+
+**Python · Windows**
+
+```powershell
+.\.venv\Scripts\python.exe chart.py four-bars.ostfl.json
+```
+
+**Python · macOS / Linux**
+
+```sh
+.venv/bin/python chart.py four-bars.ostfl.json
+```
+
+The last row should be `11520 G`. If the chart is elsewhere, replace `four-bars.ostfl.json` with the path to that file.
+
 <a name="lite"></a>
 
 ## Pass around a four-bar chord chart

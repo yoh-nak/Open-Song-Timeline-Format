@@ -8,7 +8,7 @@ Ayuda al intérprete a encontrar el compás que quiere ensayar. Crea un lector q
 
 ## Prepara el proyecto
 
-Completa la instalación y comprueba que desde `ostf-lab` obtienes las cuatro filas. Guarda las dos referencias siguientes en esa carpeta como `API_REFERENCE.md` y `SCOPE.json`. Así el asistente puede consultar la API instalada y las operaciones admitidas.
+[Instala el SDK](start.md) y [lee la partitura de cuatro compases](score.md#first-chart) para preparar la entrada y el programa de ejemplo. Guarda también las dos referencias siguientes en `ostf-lab` como `API_REFERENCE.md` y `SCOPE.json`.
 
 [Instalar el SDK](start.md) · [Referencia de la API](../../../sdk/API_REFERENCE.md) · [Alcance del SDK](../../../sdk/SCOPE.json)
 

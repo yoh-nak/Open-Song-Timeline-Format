@@ -38,6 +38,34 @@ python -m pip install --no-index ./ostf_sdk_development-0.1.0-py3-none-any.whl
 
 在工作副本的根目录运行示例。将 JavaScript 示例保存为 Node.js ES 模块（`.mjs`）。安装 Python 版即可使用本指南中的 `ostf-validate` 命令。
 
+<a name="first-chart"></a>
+
+### 选做练习：读取四小节和弦谱
+
+安装后可以尝试读取和弦进行。通过以下链接将和弦谱及所选语言的示例程序保存到 `ostf-lab`。在 GitHub 文件页面选择 **Download raw file**。
+
+[四小节 Lite 谱](../../../examples/sdk/four-bars.ostfl.json) · [JavaScript 示例](../../../examples/sdk/first-chart/chart.mjs) · [Python 示例](../../../examples/sdk/first-chart/chart.py)
+
+**Node.js**
+
+```sh
+node chart.mjs four-bars.ostfl.json
+```
+
+**Python · Windows**
+
+```powershell
+.\.venv\Scripts\python.exe chart.py four-bars.ostfl.json
+```
+
+**Python · macOS / Linux**
+
+```sh
+.venv/bin/python chart.py four-bars.ostfl.json
+```
+
+最后一行应为 `11520 G`。若和弦谱位于其他目录，请将 `four-bars.ostfl.json` 换成对应文件的路径。
+
 <a name="lite"></a>
 
 ## 只传一张四小节和弦谱

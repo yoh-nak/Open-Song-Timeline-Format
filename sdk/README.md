@@ -4,7 +4,7 @@
 
 ## 目的別の図解
 
-[SDKをインストールして最初の譜面を開く](../docs/guides/ja/start.md) · [Codex・Claude Codeで開発する](../docs/guides/ja/build.md)
+[SDKをインストールしてバージョンを確認する](../docs/guides/ja/start.md) · [Codex・Claude Codeで開発する](../docs/guides/ja/build.md)
 
 [楽譜・歌声データ](../docs/guides/ja/score.md) · [分散セッション・共同制作・AI](../docs/guides/ja/sessions.md) · [単機能の音声処理](../docs/guides/ja/audio.md)。各ページの国旗ボタンで同じ章の翻訳を開けます。
 

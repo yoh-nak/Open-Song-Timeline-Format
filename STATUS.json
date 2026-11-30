@@ -57,6 +57,8 @@
         "Codex CLI workflow",
         "Claude Code workflow"
       ],
+      "installationCompletion": "Import SDK_VERSION after installing the selected 0.1.0 package. The installation check needs no music file or sample script.",
+      "optionalChartExercise": "docs/guides/ja/score.md#first-chart",
       "sharedTranscriptFigure": "install-output.svg",
       "featureRoutesPerLanguage": 15,
       "testedWith": [

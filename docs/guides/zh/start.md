@@ -1,18 +1,18 @@
-# 安装 SDK，读出第一份四小节和弦谱
+# 安装 OSTF SDK
 
 [![English](../../images/nav/lang-en.svg)](../en/start.md) [![日本語](../../images/nav/lang-ja.svg)](../ja/start.md) [![Español](../../images/nav/lang-es.svg)](../es/start.md) [![简体中文](../../images/nav/lang-zh.svg)](../zh/start.md)
 
-先做一个小工具，显示 Am、F、C、G 在何时进入。只需选择一种语言的 SDK 和一份 Lite 谱例，就可以在接入 DAW 或音源前试用。
+选择 Node.js（JavaScript 或 TypeScript）或 Python，安装 SDK 0.1.0，然后核对已安装的版本。
 
-[选择下载文件](#download) · [Node.js](#node) · [Python](#python) · [按用途选功能](#choose) · [使用 Codex 或 Claude Code 开发](build.md)
+[选择安装包](#download) · [Node.js](#node) · [Python](#python) · [按用途选功能](#choose) · [使用 Codex 或 Claude Code 开发](build.md)
 
 <a name="download"></a>
 
-## 把安装包和曲谱放入同一文件夹
+## 下载 SDK 安装包
 
-![从 GitHub Releases 的 Assets 选择 Node.js 压缩包或 Python wheel，与和弦谱放入同一目录。](../../images/onboarding/assets-zh.svg)
+![Node.js 对应 .tgz，Python 对应 .whl，按运行环境选择一个安装包。](../../images/onboarding/assets-zh.svg)
 
-新建空文件夹 `ostf-lab`，在其中打开终端。在 OSTF 6.0.0 发布页的 **Assets** 中选择对应语言的安装包，保留压缩格式。将 `four-bars.ostfl.json` 以及所选语言的 `chart.mjs` 或 `chart.py` 保存到同一目录。在 GitHub 文件页可用 **Download raw file** 下载原文件。
+打开应用的项目目录。首次试用时，可以新建一个空目录，例如 `ostf-lab`。从下表下载对应语言的安装包，保存到该目录并在其中打开终端。保留安装包的压缩格式。
 
 | 运行环境 | 在 Assets 中选择的文件 |
 | --- | --- |
@@ -21,13 +21,13 @@
 
 若尚未安装运行环境，请从对应语言的官方下载页获取。在 Windows 中若找不到 `py`，但 `python --version` 为 3.11 或更高版本，第一条 Python 命令可用 `python -m venv .venv`。 [Node.js](https://nodejs.org/en/download) · [Python](https://www.python.org/downloads/)
 
-[发布文件](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/ostf-v6.0.0) · [四小节 Lite 谱](../../../examples/sdk/four-bars.ostfl.json) · [JavaScript 示例](../../../examples/sdk/first-chart/chart.mjs) · [Python 示例](../../../examples/sdk/first-chart/chart.py)
+[发布文件](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/ostf-v6.0.0)
 
 如需校验下载文件，将其哈希与同一版本 [SHA256SUMS.txt](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/download/ostf-v6.0.0/SHA256SUMS.txt) 中同名文件的记录比较。Windows 使用 `Get-FileHash 文件名`，macOS 使用 `shasum -a 256 文件名`，Linux 使用 `sha256sum 文件名`。
 
 <a name="node"></a>
 
-## 用 Node.js 读谱（JavaScript 与 TypeScript 共用一个包）
+## Node.js（JavaScript 和 TypeScript）
 
 运行 `node --version` 确认版本至少为 22。在新文件夹中执行以下命令；已有 `package.json` 的应用从第二行开始。如果 PowerShell 无法启动 `npm`，可使用 `npm.cmd`。
 
@@ -35,12 +35,11 @@
 npm init -y
 npm install --offline ./ostf-sdk-development-0.1.0.tgz
 node --input-type=module -e "import {SDK_VERSION} from 'ostf-sdk-development'; console.log(SDK_VERSION)"
-node chart.mjs four-bars.ostfl.json
 ```
 
 <a name="python"></a>
 
-## 用 Python 读谱
+## Python
 
 使用 Python 3.11 或更高版本。在工作目录创建虚拟环境，并使用该环境的解释器安装和运行。以下命令无需激活虚拟环境。
 
@@ -50,7 +49,6 @@ node chart.mjs four-bars.ostfl.json
 py -3 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install --no-index ./ostf_sdk_development-0.1.0-py3-none-any.whl
 .\.venv\Scripts\python.exe -c "from ostf_sdk import SDK_VERSION; print(SDK_VERSION)"
-.\.venv\Scripts\python.exe chart.py four-bars.ostfl.json
 ```
 
 **macOS / Linux**
@@ -59,28 +57,20 @@ py -3 -m venv .venv
 python3 -m venv .venv
 .venv/bin/python -m pip install --no-index ./ostf_sdk_development-0.1.0-py3-none-any.whl
 .venv/bin/python -c "from ostf_sdk import SDK_VERSION; print(SDK_VERSION)"
-.venv/bin/python chart.py four-bars.ostfl.json
 ```
 
-## 核对输出
+## 确认安装成功
 
-![两次全新安装的实测输出。SDK 版本均为 0.1.0，最后一个 G 和弦位于第 11520 Tick。](../../images/onboarding/install-output.svg)
+![Node.js 和 Python 安装包的安装记录，两个 SDK 的版本检查均显示 0.1.0。](../../images/onboarding/install-output.svg)
 
-版本命令应输出 `0.1.0`，示例程序应输出以下四行。左列表示从乐曲开头算起的 Tick。两个示例都把 Lite 展开为 Core 5.4.0，仅读取和弦的起点与标签。
+最后一条命令会导入 SDK。如果输出 `0.1.0`，即表示安装完成。
 
-```text
-0 Am
-3840 F
-7680 C
-11520 G
-```
-
-[使用 Codex 或 Claude Code 开发](build.md) · [试听处理前后对比](workshop.md)
+[选做练习：读取四小节和弦谱](score.md#first-chart)
 
 ### 遇到问题时
 
-- **找不到文件。** 检查当前目录、安装包全名以及谱例和代码的扩展名。如果文件内容是 HTML，请重新下载 Raw 原文件。
-- **无法导入包。** 在安装 Node 包的目录运行 `.mjs`；运行 `chart.py` 时使用安装 wheel 的同一个 `.venv` 解释器。
+- **找不到文件。** 核对下载包的文件名与安装命令中的路径。
+- **无法导入包。** 在安装 Node.js 包的目录执行版本检查；对于 Python，使用安装 wheel 时的同一个 `.venv` 解释器。
 
 <a name="choose"></a>
 

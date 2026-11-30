@@ -1,18 +1,18 @@
-# SDKを入れて、最初の4小節を読む
+# OSTF SDKをインストールする
 
 [![English](../../images/nav/lang-en.svg)](../en/start.md) [![日本語](../../images/nav/lang-ja.svg)](../ja/start.md) [![Español](../../images/nav/lang-es.svg)](../es/start.md) [![简体中文](../../images/nav/lang-zh.svg)](../zh/start.md)
 
-ゴールは、Am・F・C・G がいつ鳴るかを自分のアプリで表示することです。必要なのは一方のSDKと小さなLite譜だけです。音源やDAWを用意する前に試せます。
+Node.js（JavaScript／TypeScript）またはPythonを選び、SDK 0.1.0をインストールします。最後に、インストールしたSDKのバージョンを確認します。
 
-[配布物を選ぶ](#download) · [Node.js](#node) · [Python](#python) · [目的別に選ぶ](#choose) · [Codex・Claude Codeで開発](build.md)
+[パッケージを選ぶ](#download) · [Node.js](#node) · [Python](#python) · [目的別に選ぶ](#choose) · [Codex・Claude Codeで開発](build.md)
 
 <a name="download"></a>
 
-## 配布ファイルと譜面を同じフォルダーに置く
+## SDKパッケージをダウンロードする
 
-![GitHub ReleasesのAssetsから、Node.js用のtgzかPython用のwheelを一つ選び、コード譜と一緒に置く手順図。](../../images/onboarding/assets-ja.svg)
+![Node.js用の.tgzとPython用の.whlのファイル名。使う言語に合わせて一方を選ぶ。](../../images/onboarding/assets-ja.svg)
 
-新しい作業フォルダー `ostf-lab` を作り、そこでターミナルを開きます。OSTF 6.0.0のリリースページで **Assets** を開き、下表のうち使う言語のファイルを展開せずに保存してください。同じ場所に `four-bars.ostfl.json` と、選んだ言語の `chart.mjs` または `chart.py` を保存します。GitHubのファイル画面からは **Download raw file** で取得できます。
+SDKを使うアプリのフォルダーを開きます。初めて試す場合は、空のフォルダー（例：`ostf-lab`）を作成してください。下の表から使う言語のパッケージをそのフォルダーにダウンロードし、そこでターミナルを開きます。パッケージは展開せずに使います。
 
 | 使う環境 | Assetsで選ぶファイル |
 | --- | --- |
@@ -21,13 +21,13 @@
 
 ランタイムが未導入なら、選んだ言語の公式配布先から用意してください。Windowsで `py` が見つからず `python --version` が3.11以上なら、最初の行は `python -m venv .venv` でも実行できます。 [Node.js](https://nodejs.org/en/download) · [Python](https://www.python.org/downloads/)
 
-[リリース配布物](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/ostf-v6.0.0) · [4小節のLite譜](../../../examples/sdk/four-bars.ostfl.json) · [JavaScriptの見本](../../../examples/sdk/first-chart/chart.mjs) · [Pythonの見本](../../../examples/sdk/first-chart/chart.py)
+[リリース配布物](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/ostf-v6.0.0)
 
 同じリリースの [SHA256SUMS.txt](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/download/ostf-v6.0.0/SHA256SUMS.txt) でダウンロードを照合できます。Windowsでは `Get-FileHash ファイル名`、macOSでは `shasum -a 256 ファイル名`、Linuxでは `sha256sum ファイル名` の結果を、同じ名前の行と比べてください。
 
 <a name="node"></a>
 
-## Node.jsで読む（JavaScript・TypeScript共通パッケージ）
+## Node.js（JavaScript／TypeScript）
 
 `node --version` で22以上を確認します。次は新しいフォルダーで実行する例です。すでに `package.json` があるアプリでは2行目から進めます。PowerShellで `npm` を起動できない環境では `npm.cmd` を使えます。
 
@@ -35,12 +35,11 @@
 npm init -y
 npm install --offline ./ostf-sdk-development-0.1.0.tgz
 node --input-type=module -e "import {SDK_VERSION} from 'ostf-sdk-development'; console.log(SDK_VERSION)"
-node chart.mjs four-bars.ostfl.json
 ```
 
 <a name="python"></a>
 
-## Pythonで読む
+## Python
 
 Python 3.11以上を使用します。作業フォルダーに仮想環境を作り、そのPythonを指定してインストールと実行を行います。環境をアクティブにする操作は省けます。
 
@@ -50,7 +49,6 @@ Python 3.11以上を使用します。作業フォルダーに仮想環境を作
 py -3 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install --no-index ./ostf_sdk_development-0.1.0-py3-none-any.whl
 .\.venv\Scripts\python.exe -c "from ostf_sdk import SDK_VERSION; print(SDK_VERSION)"
-.\.venv\Scripts\python.exe chart.py four-bars.ostfl.json
 ```
 
 **macOS / Linux**
@@ -59,28 +57,20 @@ py -3 -m venv .venv
 python3 -m venv .venv
 .venv/bin/python -m pip install --no-index ./ostf_sdk_development-0.1.0-py3-none-any.whl
 .venv/bin/python -c "from ostf_sdk import SDK_VERSION; print(SDK_VERSION)"
-.venv/bin/python chart.py four-bars.ostfl.json
 ```
 
-## 出力を確かめる
+## インストールの完了を確認する
 
-![配布版を新規導入して得た出力の抜粋。SDK版は0.1.0、両言語で最後のGが11520 Tickにある。](../../images/onboarding/install-output.svg)
+![Node.jsとPythonで配布パッケージを導入し、SDKのバージョン0.1.0を確認した実行例。](../../images/onboarding/install-output.svg)
 
-版の確認で `0.1.0`、見本のプログラムで次の4行が出れば、インストールからLite譜の読み込みまで通っています。左列は曲の先頭からのTickです。両方の見本はLiteをCore 5.4.0へ展開し、和声の開始位置とラベルだけを読みます。
+最後のコマンドでSDKを読み込み、`0.1.0` と表示されればインストールは完了です。
 
-```text
-0 Am
-3840 F
-7680 C
-11520 G
-```
-
-[Codex・Claude Codeで開発](build.md) · [処理前後を聴く](workshop.md)
+[任意の実習：4小節のコード譜を読む](score.md#first-chart)
 
 ### うまくいかないときは
 
-- **ファイルが見つからない**　ターミナルを開いた場所に配布物、譜面、見本があり、拡張子まで表と一致するか確認します。HTMLが保存されていたら、譜面やコードをRawで取り直します。
-- **importが失敗する**　Nodeはインストールしたフォルダーで `.mjs` を実行します。Pythonはインストール時と同じ `.venv` の実行ファイルで `chart.py` を開きます。
+- **ファイルが見つからない**　ダウンロードしたパッケージの名前と、インストールコマンドで指定したパスを確認してください。
+- **SDKを読み込めない**　Node.jsはパッケージをインストールしたフォルダーで、Pythonはインストールに使った `.venv` のPythonでバージョン確認コマンドを実行してください。
 
 <a name="choose"></a>
 

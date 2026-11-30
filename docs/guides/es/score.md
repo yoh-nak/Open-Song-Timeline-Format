@@ -38,6 +38,34 @@ python -m pip install --no-index ./ostf_sdk_development-0.1.0-py3-none-any.whl
 
 Ejecuta los ejemplos desde la raíz del repositorio. Guarda los ejemplos de JavaScript como módulos ES de Node.js (`.mjs`). La instalación de Python proporciona el comando `ostf-validate` de estas guías.
 
+<a name="first-chart"></a>
+
+### Ejercicio opcional: leer cuatro compases de acordes
+
+Después de instalar el SDK, prueba a leer una progresión. Guarda en `ostf-lab` la partitura y el programa de tu lenguaje desde los enlaces siguientes. En las páginas de archivos de GitHub, elige **Download raw file**.
+
+[Partitura Lite](../../../examples/sdk/four-bars.ostfl.json) · [Ejemplo JavaScript](../../../examples/sdk/first-chart/chart.mjs) · [Ejemplo Python](../../../examples/sdk/first-chart/chart.py)
+
+**Node.js**
+
+```sh
+node chart.mjs four-bars.ostfl.json
+```
+
+**Python · Windows**
+
+```powershell
+.\.venv\Scripts\python.exe chart.py four-bars.ostfl.json
+```
+
+**Python · macOS / Linux**
+
+```sh
+.venv/bin/python chart.py four-bars.ostfl.json
+```
+
+La última fila debe ser `11520 G`. Si guardaste la partitura en otra carpeta, sustituye `four-bars.ostfl.json` por la ruta del archivo.
+
 <a name="lite"></a>
 
 ## Compartir cuatro compases de acordes

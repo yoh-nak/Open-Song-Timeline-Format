@@ -8,7 +8,7 @@ Help a player find the bar to rehearse. Build a reader that shows the start and 
 
 ## Prepare your project
 
-Finish the installation exercise and check that `ostf-lab` prints four chord rows. Save the two references below in that folder as `API_REFERENCE.md` and `SCOPE.json`. The assistant can now inspect the actual APIs and supported operations locally.
+[Install the SDK](start.md), then [read the four-bar chart](score.md#first-chart) to prepare the input and example program. Save the two references below in `ostf-lab` as `API_REFERENCE.md` and `SCOPE.json`.
 
 [SDK installation exercise](start.md) · [API reference](../../../sdk/API_REFERENCE.md) · [SDK scope](../../../sdk/SCOPE.json)
 

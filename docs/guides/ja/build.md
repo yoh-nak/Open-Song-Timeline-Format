@@ -8,7 +8,7 @@
 
 ## 始める前に
 
-先にインストール実習を済ませ、`ostf-lab` で4行のコード進行が出ることを確認します。次の2つの資料も同じフォルダーに `API_REFERENCE.md`、`SCOPE.json` の名前で保存します。アシスタントが手元で実際のAPIと対応範囲を読めます。
+[SDKをインストール](start.md)してから、[4小節のコード譜を読む実習](score.md#first-chart)で入力ファイルと見本のプログラムを用意します。次の2つの資料も `ostf-lab` に `API_REFERENCE.md`、`SCOPE.json` の名前で保存してください。
 
 [インストール実習](start.md) · [APIリファレンス](../../../sdk/API_REFERENCE.md) · [SDKの対応範囲](../../../sdk/SCOPE.json)
 
