@@ -6,7 +6,9 @@
 
 ## add_candidate_production_host_extension
 
-![add_candidate_production_host_extension · function](../figures/python/api-add_candidate_production_host_extension.svg)
+**使う場面 / When to use**　既存の制作セッションにホストの拡張設定を新規保存したい。
+
+**得られるもの / Outcome**　対応するProduction文書に拡張を追加したパッケージを得られる。
 
 Append a new host extension to an existing candidate Production member.
 
@@ -22,7 +24,9 @@ add_candidate_production_host_extension(source: bytes | bytearray, expected: Art
 
 ## add_ostfp_score_subtitle
 
-![add_ostfp_score_subtitle · function](../figures/python/api-add_ostfp_score_subtitle.svg)
+**使う場面 / When to use**　副題が未設定の譜面に副題を付けたい。
+
+**得られるもの / Outcome**　副題を追加した譜面またはプロジェクトのバイト列を得られる。
 
 Add a missing Score subtitle and rebind supported OSTFP companions.
 
@@ -38,7 +42,9 @@ add_ostfp_score_subtitle(source: bytes | bytearray, expected: ArtifactIdentity, 
 
 ## append_candidate_history_snapshot_and_reissue_evidence
 
-![append_candidate_history_snapshot_and_reissue_evidence · function](../figures/python/api-append_candidate_history_snapshot_and_reissue_evidence.svg)
+**使う場面 / When to use**　現在のプロジェクトに戻れるチェックポイントを残したい。
+
+**得られるもの / Outcome**　入力ZIPを名前付き履歴として保存できる。根拠再発行を伴う操作では対応する資料も更新する。
 
 Append a candidate checkpoint and explicitly reissue the affected evidence.
 
@@ -52,7 +58,9 @@ append_candidate_history_snapshot_and_reissue_evidence(source: bytes | bytearray
 
 ## attach_draft_package_evidence
 
-![attach_draft_package_evidence · function](../figures/python/api-attach_draft_package_evidence.svg)
+**使う場面 / When to use**　どの資料についての根拠かを記録し、プロジェクトと一緒に渡したい。
+
+**得られるもの / Outcome**　指定した資料への束縛を作成できる。添付する場合は対象の役割を指定し、パッケージへ加える。
 
 Append one active evidence document bound to the projected Manifest.
 
@@ -68,7 +76,9 @@ attach_draft_package_evidence(source: bytes | bytearray, limits: OstfpLimits, ro
 
 ## AudioModelPlaybackError
 
-![AudioModelPlaybackError · class](../figures/python/api-AudioModelPlaybackError.svg)
+**使う場面 / When to use**　非破壊編集を再現する前に、保存されたAudio Modelとレンダー参照を点検したい。
+
+**得られるもの / Outcome**　検査できた範囲、診断位置、確認を保留したレンダーなどを識別できる。検査だけで新しい波形は生成されない。
 
 ~~~python
 AudioModelPlaybackError
@@ -82,7 +92,9 @@ AudioModelPlaybackError
 
 ## CandidateAudioCompRenderReference
 
-![CandidateAudioCompRenderReference · class](../figures/python/api-CandidateAudioCompRenderReference.svg)
+**使う場面 / When to use**　別の歌テイクを採用する前に、今の選択に依存するレンダーを調べたい。
+
+**得られるもの / Outcome**　保存済みCompのIDと、変更に際してレビューが必要なレンダー参照を追える。
 
 ~~~python
 CandidateAudioCompRenderReference
@@ -98,7 +110,9 @@ CandidateAudioCompRenderReference
 
 ## CandidateAudioCompSelectionInspection
 
-![CandidateAudioCompSelectionInspection · class](../figures/python/api-CandidateAudioCompSelectionInspection.svg)
+**使う場面 / When to use**　別の歌テイクを採用する前に、今の選択に依存するレンダーを調べたい。
+
+**得られるもの / Outcome**　保存済みCompのIDと、変更に際してレビューが必要なレンダー参照を追える。
 
 ~~~python
 CandidateAudioCompSelectionInspection
@@ -118,7 +132,9 @@ CandidateAudioCompSelectionInspection
 
 ## DraftAudioModelDeferredRender
 
-![DraftAudioModelDeferredRender · class](../figures/python/api-DraftAudioModelDeferredRender.svg)
+**使う場面 / When to use**　非破壊編集を再現する前に、保存されたAudio Modelとレンダー参照を点検したい。
+
+**得られるもの / Outcome**　検査できた範囲、診断位置、確認を保留したレンダーなどを識別できる。検査だけで新しい波形は生成されない。
 
 ~~~python
 DraftAudioModelDeferredRender
@@ -135,7 +151,9 @@ DraftAudioModelDeferredRender
 
 ## DraftAudioModelDiagnostic
 
-![DraftAudioModelDiagnostic · class](../figures/python/api-DraftAudioModelDiagnostic.svg)
+**使う場面 / When to use**　非破壊編集を再現する前に、保存されたAudio Modelとレンダー参照を点検したい。
+
+**得られるもの / Outcome**　検査できた範囲、診断位置、確認を保留したレンダーなどを識別できる。検査だけで新しい波形は生成されない。
 
 ~~~python
 DraftAudioModelDiagnostic
@@ -152,7 +170,9 @@ DraftAudioModelDiagnostic
 
 ## DraftAudioModelValidation
 
-![DraftAudioModelValidation · class](../figures/python/api-DraftAudioModelValidation.svg)
+**使う場面 / When to use**　非破壊編集を再現する前に、保存されたAudio Modelとレンダー参照を点検したい。
+
+**得られるもの / Outcome**　検査できた範囲、診断位置、確認を保留したレンダーなどを識別できる。検査だけで新しい波形は生成されない。
 
 ~~~python
 DraftAudioModelValidation
@@ -170,7 +190,9 @@ DraftAudioModelValidation
 
 ## extract_ostfp_interchange_original
 
-![extract_ostfp_interchange_original · function](../figures/python/api-extract_ostfp_interchange_original.svg)
+**使う場面 / When to use**　取り込み時に保存した外部形式の原本を取り出したい。
+
+**得られるもの / Outcome**　指定した元資料のバイト列と識別情報を取得できる。元資料の媒体形式を維持する。
 
 Extract one explicitly retained Interchange original without transforming its bytes.
 
@@ -186,11 +208,11 @@ extract_ostfp_interchange_original(source: bytes | bytearray, limits: OstfpLimit
 
 ## inspect_candidate_audio_comp_selection
 
-![inspect_candidate_audio_comp_selection · function](../figures/python/api-inspect_candidate_audio_comp_selection.svg)
+**使う場面 / When to use**　別の歌テイクを採用する前に、今の選択に依存するレンダーを調べたい。
+
+**得られるもの / Outcome**　保存済みCompのIDと、変更に際してレビューが必要なレンダー参照を追える。
 
 Inspect saved Render references before changing the default Audio Comp selection.
-
-**用途**　candidate audio comp selection — 保存状態を調べ、対象の情報を取り出す。
 
 ~~~python
 inspect_candidate_audio_comp_selection(source: bytes | bytearray, limits: OstfpLimits, group_id: str, comp_id: str | None) -> CandidateAudioCompSelectionInspection
@@ -204,11 +226,11 @@ inspect_candidate_audio_comp_selection(source: bytes | bytearray, limits: OstfpL
 
 ## inspect_edition_ostfp
 
-![inspect_edition_ostfp · function](../figures/python/api-inspect_edition_ostfp.svg)
+**使う場面 / When to use**　正式版の6.0プロジェクトを、関連文書を含めて開きたい。
+
+**得られるもの / Outcome**　Manifest 2.0.0と対応する各文書の結び付きを検査したプロジェクトを参照できる。
 
 Inspect OSTFP 2.0.0 with the supported full or compact edition profiles.
-
-**用途**　edition ostfp — 保存状態を調べ、対象の情報を取り出す。
 
 ~~~python
 inspect_edition_ostfp(source: bytes | bytearray, limits: OstfpLimits) -> OstfpInspection
@@ -222,11 +244,11 @@ inspect_edition_ostfp(source: bytes | bytearray, limits: OstfpLimits) -> OstfpIn
 
 ## inspect_native_ostfp_candidate
 
-![inspect_native_ostfp_candidate · function](../figures/python/api-inspect_native_ostfp_candidate.svg)
+**使う場面 / When to use**　特定の候補版・初期草案のプロジェクトを版指定で読みたい。
+
+**得られるもの / Outcome**　該当する草案の対応範囲で保存内容を検査し、パッケージ原本と内包文書にアクセスできる。
 
 Open the M5 candidate package within the scoped companion contract.
-
-**用途**　native ostfp candidate — 保存状態を調べ、対象の情報を取り出す。
 
 ~~~python
 inspect_native_ostfp_candidate(source: bytes | bytearray, limits: OstfpLimits) -> OstfpInspection
@@ -240,11 +262,11 @@ inspect_native_ostfp_candidate(source: bytes | bytearray, limits: OstfpLimits) -
 
 ## inspect_native_ostfp_draft
 
-![inspect_native_ostfp_draft · function](../figures/python/api-inspect_native_ostfp_draft.svg)
+**使う場面 / When to use**　特定の候補版・初期草案のプロジェクトを版指定で読みたい。
+
+**得られるもの / Outcome**　該当する草案の対応範囲で保存内容を検査し、パッケージ原本と内包文書にアクセスできる。
 
 Open a draft-1 package and retain exact outer and history member bytes.
-
-**用途**　native ostfp draft — 保存状態を調べ、対象の情報を取り出す。
 
 ~~~python
 inspect_native_ostfp_draft(source: bytes | bytearray, limits: OstfpLimits) -> OstfpInspection
@@ -258,11 +280,11 @@ inspect_native_ostfp_draft(source: bytes | bytearray, limits: OstfpLimits) -> Os
 
 ## inspect_ostfp
 
-![inspect_ostfp · function](../figures/python/api-inspect_ostfp.svg)
+**使う場面 / When to use**　プロジェクト内の譜面と素材をたどりたい。
+
+**得られるもの / Outcome**　原本を保持したまま、内包Score、メンバー、資源参照を調べられる。版に応じた入口でハンドルを取得する。
 
 Inspect a bounded Manifest 1.4.0 / Score 5.4.0 package without filesystem access.
-
-**用途**　ostfp — 保存状態を調べ、対象の情報を取り出す。
 
 ~~~python
 inspect_ostfp(source: bytes | bytearray, limits: OstfpLimits) -> OstfpInspection
@@ -276,11 +298,11 @@ inspect_ostfp(source: bytes | bytearray, limits: OstfpLimits) -> OstfpInspection
 
 ## inspect_ostfp_audio_comp_selection
 
-![inspect_ostfp_audio_comp_selection · function](../figures/python/api-inspect_ostfp_audio_comp_selection.svg)
+**使う場面 / When to use**　別の歌テイクを採用する前に、今の選択に依存するレンダーを調べたい。
+
+**得られるもの / Outcome**　保存済みCompのIDと、変更に際してレビューが必要なレンダー参照を追える。
 
 Inspect a fixed OSTFP 1.4.0 Audio Comp selection before saving it.
-
-**用途**　ostfp audio comp selection — 保存状態を調べ、対象の情報を取り出す。
 
 ~~~python
 inspect_ostfp_audio_comp_selection(source: bytes | bytearray, limits: OstfpLimits, group_id: str, comp_id: str | None) -> CandidateAudioCompSelectionInspection
@@ -294,11 +316,11 @@ inspect_ostfp_audio_comp_selection(source: bytes | bytearray, limits: OstfpLimit
 
 ## inspect_ostfp_host_inventory
 
-![inspect_ostfp_host_inventory · function](../figures/python/api-inspect_ostfp_host_inventory.svg)
+**使う場面 / When to use**　読み込む前に、ホストが扱う必要のある文書や素材を棚卸ししたい。
+
+**得られるもの / Outcome**　受け取ったプロジェクトの収録内容を列挙できる。外部素材の取得はホストが行う。
 
 Return a host inventory without downloading or rewriting project content.
-
-**用途**　ostfp host inventory — 保存状態を調べ、対象の情報を取り出す。
 
 ~~~python
 inspect_ostfp_host_inventory(project: OstfpInspection) -> dict[str, object]
@@ -312,11 +334,11 @@ inspect_ostfp_host_inventory(project: OstfpInspection) -> dict[str, object]
 
 ## inspect_ostfp_migration_source
 
-![inspect_ostfp_migration_source · function](../figures/python/api-inspect_ostfp_migration_source.svg)
+**使う場面 / When to use**　旧版プロジェクトを移行してよいか事前に調べたい。
+
+**得られるもの / Outcome**　譜面とパッケージの版、文書・素材の一覧、移行を妨げる項目と原本を確認できる。
 
 Inspect migration input without changing any original package bytes or version.
-
-**用途**　ostfp migration source — 保存状態を調べ、対象の情報を取り出す。
 
 ~~~python
 inspect_ostfp_migration_source(source: bytes | bytearray, limits: OstfpLimits) -> OstfpMigrationSource
@@ -330,11 +352,11 @@ inspect_ostfp_migration_source(source: bytes | bytearray, limits: OstfpLimits) -
 
 ## inspect_ostfp_prefix
 
-![inspect_ostfp_prefix · function](../figures/python/api-inspect_ostfp_prefix.svg)
+**使う場面 / When to use**　ファイル種別を調べる初期段階でOSTFPの先頭配置を識別したい。
+
+**得られるもの / Outcome**　先頭のmimetypeとManifestに関する認識結果を得る。全メンバーの整合性検査は後段で行う。
 
 Recognize the first two local records and retain the supplied bytes.
-
-**用途**　ostfp prefix — 保存状態を調べ、対象の情報を取り出す。
 
 ~~~python
 inspect_ostfp_prefix(source: bytes | bytearray, max_byte_length: int) -> OstfpPrefixInspection
@@ -348,11 +370,11 @@ inspect_ostfp_prefix(source: bytes | bytearray, max_byte_length: int) -> OstfpPr
 
 ## inspect_ostfp_production_host_extension
 
-![inspect_ostfp_production_host_extension · function](../figures/python/api-inspect_ostfp_production_host_extension.svg)
+**使う場面 / When to use**　制作セッションのホスト拡張を扱えるアダプターへ渡したい。
+
+**得られるもの / Outcome**　対象拡張のデータと所属文書を特定し、汎用SDKで内部形式を解釈せずに引き渡せる。
 
 Read one opaque Production host extension and retain the source bytes.
-
-**用途**　ostfp production host extension — 保存状態を調べ、対象の情報を取り出す。
 
 ~~~python
 inspect_ostfp_production_host_extension(source: bytes | bytearray, limits: OstfpLimits, namespace: str, version: str, *, candidate: bool=False) -> OstfpProductionHostExtension | None
@@ -366,11 +388,11 @@ inspect_ostfp_production_host_extension(source: bytes | bytearray, limits: Ostfp
 
 ## inspect_ostfp_velocity_edit_scope
 
-![inspect_ostfp_velocity_edit_scope · function](../figures/python/api-inspect_ostfp_velocity_edit_scope.svg)
+**使う場面 / When to use**　パッケージでノートの強さを変える前に、関連文書のレビュー要否を判断したい。
+
+**得られるもの / Outcome**　対象のパッケージ識別情報と、どの文書をなぜ確認する必要があるかを調べられる。
 
 Inspect package and companion review requirements before proposing a velocity edit.
-
-**用途**　ostfp velocity edit scope — 保存状態を調べ、対象の情報を取り出す。
 
 ~~~python
 inspect_ostfp_velocity_edit_scope(source: bytes | bytearray, limits: OstfpLimits, *, candidate: bool=False) -> OstfpVelocityEditScope
@@ -384,11 +406,11 @@ inspect_ostfp_velocity_edit_scope(source: bytes | bytearray, limits: OstfpLimits
 
 ## inspect_supplied_ostfp_external_asset
 
-![inspect_supplied_ostfp_external_asset · function](../figures/python/api-inspect_supplied_ostfp_external_asset.svg)
+**使う場面 / When to use**　別途入手した音素材がプロジェクトの求めるファイルか確認したい。
+
+**得られるもの / Outcome**　ホストが取得済みのバイト列を宣言と照合できる。取得元へのアクセスは呼び出し側で制御する。
 
 Check bytes supplied by a host after authorization, without fetching the URI.
-
-**用途**　supplied ostfp external asset — 保存状態を調べ、対象の情報を取り出す。
 
 ~~~python
 inspect_supplied_ostfp_external_asset(project: OstfpInspection, asset_id: str, source: bytes | bytearray, max_byte_length: int) -> dict[str, object]
@@ -402,11 +424,11 @@ inspect_supplied_ostfp_external_asset(project: OstfpInspection, asset_id: str, s
 
 ## open_project
 
-![open_project · function](../figures/python/api-open_project.svg)
+**使う場面 / When to use**　利用者が選んだ.ostfまたは.ostfpを編集画面に開きたい。
+
+**得られるもの / Outcome**　バイト列から版と形式を判別して、単体ならScore、パッケージなら内包Scoreと素材を参照できるハンドルを返す。
 
 Open a standalone Score or an OSTFP by its bytes and declared edition.
-
-**用途**　project — 入力を開いて読み取り用の結果を得る。
 
 ~~~python
 open_project(source: bytes | bytearray, limits: OstfpLimits) -> CoreInspection | OstfpInspection
@@ -420,7 +442,9 @@ open_project(source: bytes | bytearray, limits: OstfpLimits) -> CoreInspection |
 
 ## OstfpAudioCropCheck
 
-![OstfpAudioCropCheck · class](../figures/python/api-OstfpAudioCropCheck.svg)
+**使う場面 / When to use**　採用したテイクの切り出し位置・ゲイン・フェードにずれがないか点検したい。
+
+**得られるもの / Outcome**　候補リージョンと出力リージョンの比較状態、対象IDや理想のフレーム範囲を手掛かりに原因を調べられる。
 
 ~~~python
 OstfpAudioCropCheck
@@ -441,7 +465,9 @@ OstfpAudioCropCheck
 
 ## OstfpAudioSelectionDiagnostic
 
-![OstfpAudioSelectionDiagnostic · class](../figures/python/api-OstfpAudioSelectionDiagnostic.svg)
+**使う場面 / When to use**　採用したテイクの切り出し位置・ゲイン・フェードにずれがないか点検したい。
+
+**得られるもの / Outcome**　候補リージョンと出力リージョンの比較状態、対象IDや理想のフレーム範囲を手掛かりに原因を調べられる。
 
 ~~~python
 OstfpAudioSelectionDiagnostic
@@ -459,7 +485,9 @@ OstfpAudioSelectionDiagnostic
 
 ## OstfpAudioTakeGroupValidation
 
-![OstfpAudioTakeGroupValidation · class](../figures/python/api-OstfpAudioTakeGroupValidation.svg)
+**使う場面 / When to use**　テイクグループやCompの参照ミスを再生前に検出したい。
+
+**得られるもの / Outcome**　対応するProductionのテイク構成について、所属や選択の問題箇所を調べられる。
 
 ~~~python
 OstfpAudioTakeGroupValidation
@@ -477,7 +505,9 @@ OstfpAudioTakeGroupValidation
 
 ## OstfpAudioVisitGroup
 
-![OstfpAudioVisitGroup · class](../figures/python/api-OstfpAudioVisitGroup.svg)
+**使う場面 / When to use**　繰り返しやジャンプを含む演奏で、どのテイクのどの部分を鳴らすか知りたい。
+
+**得られるもの / Outcome**　Visitの区間と元の譜面位置を対応付け、選択されたCompや素材の使用範囲をたどれる。
 
 ~~~python
 OstfpAudioVisitGroup
@@ -493,7 +523,9 @@ OstfpAudioVisitGroup
 
 ## OstfpAudioVisitInspection
 
-![OstfpAudioVisitInspection · class](../figures/python/api-OstfpAudioVisitInspection.svg)
+**使う場面 / When to use**　繰り返しやジャンプを含む演奏で、どのテイクのどの部分を鳴らすか知りたい。
+
+**得られるもの / Outcome**　Visitの区間と元の譜面位置を対応付け、選択されたCompや素材の使用範囲をたどれる。
 
 ~~~python
 OstfpAudioVisitInspection
@@ -510,7 +542,9 @@ OstfpAudioVisitInspection
 
 ## OstfpAudioVisitSegment
 
-![OstfpAudioVisitSegment · class](../figures/python/api-OstfpAudioVisitSegment.svg)
+**使う場面 / When to use**　繰り返しやジャンプを含む演奏で、どのテイクのどの部分を鳴らすか知りたい。
+
+**得られるもの / Outcome**　Visitの区間と元の譜面位置を対応付け、選択されたCompや素材の使用範囲をたどれる。
 
 ~~~python
 OstfpAudioVisitSegment
@@ -528,7 +562,9 @@ OstfpAudioVisitSegment
 
 ## OstfpAudioVisitSlice
 
-![OstfpAudioVisitSlice · class](../figures/python/api-OstfpAudioVisitSlice.svg)
+**使う場面 / When to use**　繰り返しやジャンプを含む演奏で、どのテイクのどの部分を鳴らすか知りたい。
+
+**得られるもの / Outcome**　Visitの区間と元の譜面位置を対応付け、選択されたCompや素材の使用範囲をたどれる。
 
 ~~~python
 OstfpAudioVisitSlice
@@ -552,7 +588,9 @@ OstfpAudioVisitSlice
 
 ## OstfpAutomationValue
 
-![OstfpAutomationValue · class](../figures/python/api-OstfpAutomationValue.svg)
+**使う場面 / When to use**　再生カーソルの位置でどのパラメーター値を使うか表示したい。
+
+**得られるもの / Outcome**　レーン、制御先、値の出典と評価値を対応付けて扱える。
 
 ~~~python
 OstfpAutomationValue
@@ -571,7 +609,9 @@ OstfpAutomationValue
 
 ## OstfpCoreResourceStructureDiagnostic
 
-![OstfpCoreResourceStructureDiagnostic · class](../figures/python/api-OstfpCoreResourceStructureDiagnostic.svg)
+**使う場面 / When to use**　内包Scoreの資源宣言で不正な行を見つけたい。
+
+**得られるもの / Outcome**　対象のメンバーと診断の位置から、直すべき宣言をたどれる。
 
 ~~~python
 OstfpCoreResourceStructureDiagnostic
@@ -585,7 +625,9 @@ OstfpCoreResourceStructureDiagnostic
 
 ## OstfpCoreResourceStructureInspection
 
-![OstfpCoreResourceStructureInspection · class](../figures/python/api-OstfpCoreResourceStructureInspection.svg)
+**使う場面 / When to use**　内包Scoreの資源宣言で不正な行を見つけたい。
+
+**得られるもの / Outcome**　対象のメンバーと診断の位置から、直すべき宣言をたどれる。
 
 ~~~python
 OstfpCoreResourceStructureInspection
@@ -603,7 +645,9 @@ OstfpCoreResourceStructureInspection
 
 ## OstfpDocumentBytes
 
-![OstfpDocumentBytes · class](../figures/python/api-OstfpDocumentBytes.svg)
+**使う場面 / When to use**　パッケージから特定のScoreや付属文書を原本のまま取り出したい。
+
+**得られるもの / Outcome**　宣言パスとダイジェストを照合した対象文書のバイト列を使える。
 
 ~~~python
 OstfpDocumentBytes
@@ -624,7 +668,9 @@ OstfpDocumentBytes
 
 ## OstfpFitPhase
 
-![OstfpFitPhase · class](../figures/python/api-OstfpFitPhase.svg)
+**使う場面 / When to use**　音声リージョンの途中から再生するとき、元素材のどこを読むか計算したい。
+
+**得られるもの / Outcome**　開始・終了の位相やフレーム端数を保持し、境界の丸めや素材の終端処理を決められる。
 
 ~~~python
 OstfpFitPhase
@@ -641,7 +687,9 @@ OstfpFitPhase
 
 ## OstfpFixedVisitEvents
 
-![OstfpFixedVisitEvents · class](../figures/python/api-OstfpFixedVisitEvents.svg)
+**使う場面 / When to use**　有限Visitの境界をまたぐMIDIノートやイベントを再生予定に載せたい。
+
+**得られるもの / Outcome**　Visit内の発音・消音や離散イベントを元のトラック・クリップ・ノートに対応付けて扱える。
 
 ~~~python
 OstfpFixedVisitEvents
@@ -662,7 +710,9 @@ OstfpFixedVisitEvents
 
 ## OstfpFixedVisitGate
 
-![OstfpFixedVisitGate · class](../figures/python/api-OstfpFixedVisitGate.svg)
+**使う場面 / When to use**　有限Visitの境界をまたぐMIDIノートやイベントを再生予定に載せたい。
+
+**得られるもの / Outcome**　Visit内の発音・消音や離散イベントを元のトラック・クリップ・ノートに対応付けて扱える。
 
 ~~~python
 OstfpFixedVisitGate
@@ -683,7 +733,9 @@ OstfpFixedVisitGate
 
 ## OstfpFixedVisitMidiEvent
 
-![OstfpFixedVisitMidiEvent · class](../figures/python/api-OstfpFixedVisitMidiEvent.svg)
+**使う場面 / When to use**　有限Visitの境界をまたぐMIDIノートやイベントを再生予定に載せたい。
+
+**得られるもの / Outcome**　Visit内の発音・消音や離散イベントを元のトラック・クリップ・ノートに対応付けて扱える。
 
 ~~~python
 OstfpFixedVisitMidiEvent
@@ -701,7 +753,9 @@ OstfpFixedVisitMidiEvent
 
 ## OstfpFrameFraction
 
-![OstfpFrameFraction · class](../figures/python/api-OstfpFrameFraction.svg)
+**使う場面 / When to use**　音声リージョンの途中から再生するとき、元素材のどこを読むか計算したい。
+
+**得られるもの / Outcome**　開始・終了の位相やフレーム端数を保持し、境界の丸めや素材の終端処理を決められる。
 
 ~~~python
 OstfpFrameFraction
@@ -716,7 +770,9 @@ OstfpFrameFraction
 
 ## OstfpInspection
 
-![OstfpInspection · class](../figures/python/api-OstfpInspection.svg)
+**使う場面 / When to use**　プロジェクト内の譜面と素材をたどりたい。
+
+**得られるもの / Outcome**　原本を保持したまま、内包Score、メンバー、資源参照を調べられる。版に応じた入口でハンドルを取得する。
 
 ~~~python
 OstfpInspection
@@ -740,35 +796,18 @@ OstfpInspection
 - `dsp_graph_ids: tuple[str, ...]`
 - `scope: str`
 - `history: NativeHistoryValidation | None`
-- `inspect_prepared_session_route(self) -> dict[str, object] | None` — Return the verified snapshot anchor and finite Score route, if present.
-- `inspect_performance_plan_route(self, plan_id: str) -> dict[str, object]` — Inspect the finite route of the verified Score member.
-- `inspect_production_device_chain(self, channel_id: str) -> tuple[OstfpProductionDeviceSlot, ...]` — Read saved slots and opaque local state in channel order.
-- `inspect_audio_visit_override_diagnostics(self, max_checks: int, include_saved_selection: bool=False) -> tuple[OstfpAudioSelectionDiagnostic, ...]`
-- `validate_visit_audio_model(self, plan_id: str, visit_id: str, max_checks: int, max_intervals: int) -> tuple[int, int]` — Return the checked interval count and exclusive Visit end Tick.
-- `inspect_visit_playback(self, plan_id: str, visit_id: str, visit_tick: int, max_checks: int) -> OstfpVisitPlaybackInspection` — Combine a finite Visit decision with Production state at one Visit-relative Tick.
-- `inspect_playback_at(self, source_tick: int) -> OstfpPlaybackAtInspection` — Report bounded playback prerequisites at one original source Tick.
-- `inspect_production_automation(self, source_tick: int) -> tuple[OstfpAutomationValue, ...]` — Evaluate the authored automation lanes at one original source Tick.
-- `inspect_live_audio_comp(self, group_id: str, *, manual_comp_id: object=_ABSENT, launch_index: object=_ABSENT, unit_draw: object=_ABSENT) -> OstfpLiveAudioInspection` — Inspect a free launch without updating transport or saved selection.
-- `inspect_audio_visit(self, plan_id: str, visit_id: str, max_checks: int) -> OstfpAudioVisitInspection` — Inspect finite-Visit source slices without mutating saved selection.
-- `read_member(self, path: str) -> ByteSequence`
-- `resolve_resource(self, document_path: str, resource_kind: str, resource_id: str) -> ByteSequence`
-
-<details><summary>メソッドの入出力を見る / Method diagrams</summary>
-
-![OstfpInspection.inspect_prepared_session_route](../figures/python/api-OstfpInspection.inspect_prepared_session_route.svg)
-![OstfpInspection.inspect_performance_plan_route](../figures/python/api-OstfpInspection.inspect_performance_plan_route.svg)
-![OstfpInspection.inspect_production_device_chain](../figures/python/api-OstfpInspection.inspect_production_device_chain.svg)
-![OstfpInspection.inspect_audio_visit_override_diagnostics](../figures/python/api-OstfpInspection.inspect_audio_visit_override_diagnostics.svg)
-![OstfpInspection.validate_visit_audio_model](../figures/python/api-OstfpInspection.validate_visit_audio_model.svg)
-![OstfpInspection.inspect_visit_playback](../figures/python/api-OstfpInspection.inspect_visit_playback.svg)
-![OstfpInspection.inspect_playback_at](../figures/python/api-OstfpInspection.inspect_playback_at.svg)
-![OstfpInspection.inspect_production_automation](../figures/python/api-OstfpInspection.inspect_production_automation.svg)
-![OstfpInspection.inspect_live_audio_comp](../figures/python/api-OstfpInspection.inspect_live_audio_comp.svg)
-![OstfpInspection.inspect_audio_visit](../figures/python/api-OstfpInspection.inspect_audio_visit.svg)
-![OstfpInspection.read_member](../figures/python/api-OstfpInspection.read_member.svg)
-![OstfpInspection.resolve_resource](../figures/python/api-OstfpInspection.resolve_resource.svg)
-
-</details>
+- `inspect_prepared_session_route(self) -> dict[str, object] | None` — 準備済みセッションに保存された開始条件や演奏経路を確認する。 Return the verified snapshot anchor and finite Score route, if present.
+- `inspect_performance_plan_route(self, plan_id: str) -> dict[str, object]` — 有限の演奏プランをたどり、譜面のどの区間がどの順番で演奏されるか調べる。 Inspect the finite route of the verified Score member.
+- `inspect_production_device_chain(self, channel_id: str) -> tuple[OstfpProductionDeviceSlot, ...]` — チャンネルの機器スロットと保存された状態を配置順に取得する。 Read saved slots and opaque local state in channel order.
+- `inspect_audio_visit_override_diagnostics(self, max_checks: int, include_saved_selection: bool=False) -> tuple[OstfpAudioSelectionDiagnostic, ...]` — Visit別のテイク指定で生じる音声選択の問題を、対象と一緒に表示する。
+- `validate_visit_audio_model(self, plan_id: str, visit_id: str, max_checks: int, max_intervals: int) -> tuple[int, int]` — Visit内で音声モデルを点検し、確認した区間数とVisitの終端を得る。 Return the checked interval count and exclusive Visit end Tick.
+- `inspect_visit_playback(self, plan_id: str, visit_id: str, visit_tick: int, max_checks: int) -> OstfpVisitPlaybackInspection` — Visit内のカーソル位置における選択とProductionの状態を合わせて調べる。 Combine a finite Visit decision with Production state at one Visit-relative Tick.
+- `inspect_playback_at(self, source_tick: int) -> OstfpPlaybackAtInspection` — 譜面上の指定tickで再生に必要な資料と準備状態を調べる。 Report bounded playback prerequisites at one original source Tick.
+- `inspect_production_automation(self, source_tick: int) -> tuple[OstfpAutomationValue, ...]` — 譜面上の指定tickで、保存されたオートメーションレーンの値を評価する。 Evaluate the authored automation lanes at one original source Tick.
+- `inspect_live_audio_comp(self, group_id: str, *, manual_comp_id: object=_ABSENT, launch_index: object=_ABSENT, unit_draw: object=_ABSENT) -> OstfpLiveAudioInspection` — ライブ起動条件で選ばれるCompを調べ、保存済みの選択を保持する。 Inspect a free launch without updating transport or saved selection.
+- `inspect_audio_visit(self, plan_id: str, visit_id: str, max_checks: int) -> OstfpAudioVisitInspection` — 反復演奏の今回のVisitで、どのCompのどの音声区間を使うか調べる。 Inspect finite-Visit source slices without mutating saved selection.
+- `read_member(self, path: str) -> ByteSequence` — パッケージ内のファイルを指定パスで読み出す。
+- `resolve_resource(self, document_path: str, resource_kind: str, resource_id: str) -> ByteSequence` — 文書が参照する素材を特定して利用する。
 
 **この型を使う操作 / Used by** [inspect_draft_audio_render_provenance](migrate.md#inspect_draft_audio_render_provenance) · [inspect_draft_history_project](migrate.md#inspect_draft_history_project) · [inspect_draft_history_snapshot](migrate.md#inspect_draft_history_snapshot) · [inspect_edition_generation_context](generation.md#inspect_edition_generation_context) · [inspect_edition_ostfp](archive.md#inspect_edition_ostfp)
 
@@ -776,7 +815,9 @@ OstfpInspection
 
 ## OstfpInterchangeOriginal
 
-![OstfpInterchangeOriginal · class](../figures/python/api-OstfpInterchangeOriginal.svg)
+**使う場面 / When to use**　取り込み時に保存した外部形式の原本を取り出したい。
+
+**得られるもの / Outcome**　指定した元資料のバイト列と識別情報を取得できる。元資料の媒体形式を維持する。
 
 ~~~python
 OstfpInterchangeOriginal
@@ -796,7 +837,9 @@ OstfpInterchangeOriginal
 
 ## OstfpLimits
 
-![OstfpLimits · class](../figures/python/api-OstfpLimits.svg)
+**使う場面 / When to use**　大きすぎるプロジェクトを開く際のメモリ使用を制限したい。
+
+**得られるもの / Outcome**　アーカイブのサイズ、メンバー数、展開量などに、呼び出し側で扱える上限を指定する。
 
 ~~~python
 OstfpLimits
@@ -814,7 +857,9 @@ OstfpLimits
 
 ## OstfpLiveAudioInspection
 
-![OstfpLiveAudioInspection · class](../figures/python/api-OstfpLiveAudioInspection.svg)
+**使う場面 / When to use**　演奏時に手動指定や起動順などの条件でテイクを選びたい。
+
+**得られるもの / Outcome**　ライブ選択の条件を与え、使われるCompやリージョン、代替選択の理由を調べられる。
 
 ~~~python
 OstfpLiveAudioInspection
@@ -832,7 +877,9 @@ OstfpLiveAudioInspection
 
 ## OstfpManifestAssetStructureInspection
 
-![OstfpManifestAssetStructureInspection · class](../figures/python/api-OstfpManifestAssetStructureInspection.svg)
+**使う場面 / When to use**　素材一覧と資源束縛を読み込む前に記述ミスを確認したい。
+
+**得られるもの / Outcome**　Manifestの素材行・束縛行を構造診断し、修正対象を絞れる。
 
 ~~~python
 OstfpManifestAssetStructureInspection
@@ -851,7 +898,9 @@ OstfpManifestAssetStructureInspection
 
 ## OstfpManifestStructureInspection
 
-![OstfpManifestStructureInspection · class](../figures/python/api-OstfpManifestStructureInspection.svg)
+**使う場面 / When to use**　Manifest自体の記述を検査したい。
+
+**得られるもの / Outcome**　Manifestの構造上の問題を、パッケージ全体の検査と分けて特定できる。
 
 ~~~python
 OstfpManifestStructureInspection
@@ -870,7 +919,9 @@ OstfpManifestStructureInspection
 
 ## OstfpMidiEntryOrder
 
-![OstfpMidiEntryOrder · class](../figures/python/api-OstfpMidiEntryOrder.svg)
+**使う場面 / When to use**　曲の途中へジャンプしても、MIDI音色やコントローラーの開始状態を説明したい。
+
+**得られるもの / Outcome**　進入点でのイベント順、バンク・プログラム、引き継ぐ値や不確定な点を調べられる。
 
 ~~~python
 OstfpMidiEntryOrder
@@ -888,7 +939,9 @@ OstfpMidiEntryOrder
 
 ## OstfpMidiEntryProgram
 
-![OstfpMidiEntryProgram · class](../figures/python/api-OstfpMidiEntryProgram.svg)
+**使う場面 / When to use**　曲の途中へジャンプしても、MIDI音色やコントローラーの開始状態を説明したい。
+
+**得られるもの / Outcome**　進入点でのイベント順、バンク・プログラム、引き継ぐ値や不確定な点を調べられる。
 
 ~~~python
 OstfpMidiEntryProgram
@@ -905,7 +958,9 @@ OstfpMidiEntryProgram
 
 ## OstfpMidiEntryState
 
-![OstfpMidiEntryState · class](../figures/python/api-OstfpMidiEntryState.svg)
+**使う場面 / When to use**　曲の途中へジャンプしても、MIDI音色やコントローラーの開始状態を説明したい。
+
+**得られるもの / Outcome**　進入点でのイベント順、バンク・プログラム、引き継ぐ値や不確定な点を調べられる。
 
 ~~~python
 OstfpMidiEntryState
@@ -925,7 +980,9 @@ OstfpMidiEntryState
 
 ## OstfpMidiEntryWarning
 
-![OstfpMidiEntryWarning · class](../figures/python/api-OstfpMidiEntryWarning.svg)
+**使う場面 / When to use**　曲の途中へジャンプしても、MIDI音色やコントローラーの開始状態を説明したい。
+
+**得られるもの / Outcome**　進入点でのイベント順、バンク・プログラム、引き継ぐ値や不確定な点を調べられる。
 
 ~~~python
 OstfpMidiEntryWarning
@@ -948,7 +1005,9 @@ OstfpMidiEntryWarning
 
 ## OstfpMigrationSource
 
-![OstfpMigrationSource · class](../figures/python/api-OstfpMigrationSource.svg)
+**使う場面 / When to use**　旧版プロジェクトを移行してよいか事前に調べたい。
+
+**得られるもの / Outcome**　譜面とパッケージの版、文書・素材の一覧、移行を妨げる項目と原本を確認できる。
 
 ~~~python
 OstfpMigrationSource
@@ -975,7 +1034,9 @@ OstfpMigrationSource
 
 ## OstfpNativePhase
 
-![OstfpNativePhase · class](../figures/python/api-OstfpNativePhase.svg)
+**使う場面 / When to use**　音声リージョンの途中から再生するとき、元素材のどこを読むか計算したい。
+
+**得られるもの / Outcome**　開始・終了の位相やフレーム端数を保持し、境界の丸めや素材の終端処理を決められる。
 
 ~~~python
 OstfpNativePhase
@@ -995,7 +1056,9 @@ OstfpNativePhase
 
 ## OstfpNativeStateInspection
 
-![OstfpNativeStateInspection · class](../figures/python/api-OstfpNativeStateInspection.svg)
+**使う場面 / When to use**　保存済みのプラグイン状態を復元するのに必要な素材を探したい。
+
+**得られるもの / Outcome**　デバイスと状態素材との対応・利用状況を確認し、適切なホストに引き渡せる。
 
 ~~~python
 OstfpNativeStateInspection
@@ -1012,7 +1075,9 @@ OstfpNativeStateInspection
 
 ## OstfpPlaybackAtInspection
 
-![OstfpPlaybackAtInspection · class](../figures/python/api-OstfpPlaybackAtInspection.svg)
+**使う場面 / When to use**　特定のtickで鳴る候補のリージョンとミュート状態を画面に表示したい。
+
+**得られるもの / Outcome**　その時点の選択とルーティングを追い、リージョンやチャンネルが再生対象になるか判断できる。
 
 ~~~python
 OstfpPlaybackAtInspection
@@ -1031,7 +1096,9 @@ OstfpPlaybackAtInspection
 
 ## OstfpPlaybackAtRegion
 
-![OstfpPlaybackAtRegion · class](../figures/python/api-OstfpPlaybackAtRegion.svg)
+**使う場面 / When to use**　特定のtickで鳴る候補のリージョンとミュート状態を画面に表示したい。
+
+**得られるもの / Outcome**　その時点の選択とルーティングを追い、リージョンやチャンネルが再生対象になるか判断できる。
 
 ~~~python
 OstfpPlaybackAtRegion
@@ -1051,7 +1118,9 @@ OstfpPlaybackAtRegion
 
 ## OstfpPlaybackDeviceState
 
-![OstfpPlaybackDeviceState · class](../figures/python/api-OstfpPlaybackDeviceState.svg)
+**使う場面 / When to use**　ミキサーのエフェクト列を保存時の順番と状態で表示したい。
+
+**得られるもの / Outcome**　各デバイスの有効・バイパス状態をたどれる。スロット情報には指定されたプラグインや保存状態も含まれる。
 
 ~~~python
 OstfpPlaybackDeviceState
@@ -1067,7 +1136,9 @@ OstfpPlaybackDeviceState
 
 ## OstfpPlaybackInspection
 
-![OstfpPlaybackInspection · class](../figures/python/api-OstfpPlaybackInspection.svg)
+**使う場面 / When to use**　開いた曲が各リージョンでどの音声素材を使う予定か一覧にしたい。
+
+**得られるもの / Outcome**　保存された素材の選択と問題箇所から、再生に使えるリージョンを絞れる。
 
 ~~~python
 OstfpPlaybackInspection
@@ -1083,7 +1154,9 @@ OstfpPlaybackInspection
 
 ## OstfpPlaybackNativeState
 
-![OstfpPlaybackNativeState · class](../figures/python/api-OstfpPlaybackNativeState.svg)
+**使う場面 / When to use**　保存済みのプラグイン状態を復元するのに必要な素材を探したい。
+
+**得られるもの / Outcome**　デバイスと状態素材との対応・利用状況を確認し、適切なホストに引き渡せる。
 
 ~~~python
 OstfpPlaybackNativeState
@@ -1099,7 +1172,9 @@ OstfpPlaybackNativeState
 
 ## OstfpPlaybackRegionInspection
 
-![OstfpPlaybackRegionInspection · class](../figures/python/api-OstfpPlaybackRegionInspection.svg)
+**使う場面 / When to use**　開いた曲が各リージョンでどの音声素材を使う予定か一覧にしたい。
+
+**得られるもの / Outcome**　保存された素材の選択と問題箇所から、再生に使えるリージョンを絞れる。
 
 ~~~python
 OstfpPlaybackRegionInspection
@@ -1117,7 +1192,9 @@ OstfpPlaybackRegionInspection
 
 ## OstfpPlaybackRouteAt
 
-![OstfpPlaybackRouteAt · class](../figures/python/api-OstfpPlaybackRouteAt.svg)
+**使う場面 / When to use**　チャンネルの音がどの経路を通ってマスターへ届くか調べたい。
+
+**得られるもの / Outcome**　入出力チャンネルと接続状態をたどり、経路の欠落や検査対象の問題を確認できる。
 
 ~~~python
 OstfpPlaybackRouteAt
@@ -1137,7 +1214,9 @@ OstfpPlaybackRouteAt
 
 ## OstfpPlaybackRoutingAt
 
-![OstfpPlaybackRoutingAt · class](../figures/python/api-OstfpPlaybackRoutingAt.svg)
+**使う場面 / When to use**　チャンネルの音がどの経路を通ってマスターへ届くか調べたい。
+
+**得られるもの / Outcome**　入出力チャンネルと接続状態をたどり、経路の欠落や検査対象の問題を確認できる。
 
 ~~~python
 OstfpPlaybackRoutingAt
@@ -1153,7 +1232,9 @@ OstfpPlaybackRoutingAt
 
 ## OstfpPortableDeviceInspection
 
-![OstfpPortableDeviceInspection · class](../figures/python/api-OstfpPortableDeviceInspection.svg)
+**使う場面 / When to use**　デバイスをPortable DSPで実現するのに必要なグラフと接続を調べたい。
+
+**得られるもの / Outcome**　出力ノードや資源参照、必要なサイドチェーンなど、実行を準備するための情報を確認できる。
 
 ~~~python
 OstfpPortableDeviceInspection
@@ -1174,7 +1255,9 @@ OstfpPortableDeviceInspection
 
 ## OstfpPortableRoutingInspection
 
-![OstfpPortableRoutingInspection · class](../figures/python/api-OstfpPortableRoutingInspection.svg)
+**使う場面 / When to use**　デバイスをPortable DSPで実現するのに必要なグラフと接続を調べたい。
+
+**得られるもの / Outcome**　出力ノードや資源参照、必要なサイドチェーンなど、実行を準備するための情報を確認できる。
 
 ~~~python
 OstfpPortableRoutingInspection
@@ -1191,7 +1274,9 @@ OstfpPortableRoutingInspection
 
 ## OstfpPrefixInspection
 
-![OstfpPrefixInspection · class](../figures/python/api-OstfpPrefixInspection.svg)
+**使う場面 / When to use**　ファイル種別を調べる初期段階でOSTFPの先頭配置を識別したい。
+
+**得られるもの / Outcome**　先頭のmimetypeとManifestに関する認識結果を得る。全メンバーの整合性検査は後段で行う。
 
 ~~~python
 OstfpPrefixInspection
@@ -1208,7 +1293,9 @@ OstfpPrefixInspection
 
 ## OstfpProductionDeviceSlot
 
-![OstfpProductionDeviceSlot · class](../figures/python/api-OstfpProductionDeviceSlot.svg)
+**使う場面 / When to use**　ミキサーのエフェクト列を保存時の順番と状態で表示したい。
+
+**得られるもの / Outcome**　各デバイスの有効・バイパス状態をたどれる。スロット情報には指定されたプラグインや保存状態も含まれる。
 
 ~~~python
 OstfpProductionDeviceSlot
@@ -1229,7 +1316,9 @@ OstfpProductionDeviceSlot
 
 ## OstfpProductionHostExtension
 
-![OstfpProductionHostExtension · class](../figures/python/api-OstfpProductionHostExtension.svg)
+**使う場面 / When to use**　制作セッションのホスト拡張を扱えるアダプターへ渡したい。
+
+**得られるもの / Outcome**　対象拡張のデータと所属文書を特定し、汎用SDKで内部形式を解釈せずに引き渡せる。
 
 ~~~python
 OstfpProductionHostExtension
@@ -1249,7 +1338,9 @@ OstfpProductionHostExtension
 
 ## OstfpProductionRoute
 
-![OstfpProductionRoute · class](../figures/python/api-OstfpProductionRoute.svg)
+**使う場面 / When to use**　チャンネルの音がどの経路を通ってマスターへ届くか調べたい。
+
+**得られるもの / Outcome**　入出力チャンネルと接続状態をたどり、経路の欠落や検査対象の問題を確認できる。
 
 ~~~python
 OstfpProductionRoute
@@ -1267,7 +1358,9 @@ OstfpProductionRoute
 
 ## OstfpProductionRoutingInspection
 
-![OstfpProductionRoutingInspection · class](../figures/python/api-OstfpProductionRoutingInspection.svg)
+**使う場面 / When to use**　チャンネルの音がどの経路を通ってマスターへ届くか調べたい。
+
+**得られるもの / Outcome**　入出力チャンネルと接続状態をたどり、経路の欠落や検査対象の問題を確認できる。
 
 ~~~python
 OstfpProductionRoutingInspection
@@ -1283,7 +1376,9 @@ OstfpProductionRoutingInspection
 
 ## OstfpProductionRoutingIssue
 
-![OstfpProductionRoutingIssue · class](../figures/python/api-OstfpProductionRoutingIssue.svg)
+**使う場面 / When to use**　チャンネルの音がどの経路を通ってマスターへ届くか調べたい。
+
+**得られるもの / Outcome**　入出力チャンネルと接続状態をたどり、経路の欠落や検査対象の問題を確認できる。
 
 ~~~python
 OstfpProductionRoutingIssue
@@ -1298,7 +1393,9 @@ OstfpProductionRoutingIssue
 
 ## OstfpRenderAlternativeInspection
 
-![OstfpRenderAlternativeInspection · class](../figures/python/api-OstfpRenderAlternativeInspection.svg)
+**使う場面 / When to use**　プラグインを使えない環境で、保存された代替レンダーを探したい。
+
+**得られるもの / Outcome**　どのデバイス・リージョンに使う素材か、宣言された関係と利用状態を調べられる。
 
 ~~~python
 OstfpRenderAlternativeInspection
@@ -1321,7 +1418,9 @@ OstfpRenderAlternativeInspection
 
 ## OstfpResourceMetadataIssue
 
-![OstfpResourceMetadataIssue · value](../figures/python/api-OstfpResourceMetadataIssue.svg)
+**使う場面 / When to use**　グラフや付属文書から指した素材が使えない理由を調べたい。
+
+**得られるもの / Outcome**　参照元と対象資源、その解決状態やメタデータ上の問題箇所をたどれる。
 
 ~~~python
 OstfpResourceMetadataIssue = Literal['coefficient-byte-length', 'sample-rate', 'audio-channels', 'source-frame-range', 'sample-loop-range']
@@ -1331,7 +1430,9 @@ OstfpResourceMetadataIssue = Literal['coefficient-byte-length', 'sample-rate', '
 
 ## OstfpResourceStructureInspection
 
-![OstfpResourceStructureInspection · class](../figures/python/api-OstfpResourceStructureInspection.svg)
+**使う場面 / When to use**　譜面やDSP文書の資源行をまとめて点検したい。
+
+**得られるもの / Outcome**　対応する文書の資源構造について、文書ごとの問題箇所を取得できる。
 
 ~~~python
 OstfpResourceStructureInspection
@@ -1349,7 +1450,9 @@ OstfpResourceStructureInspection
 
 ## OstfpResourceUseInspection
 
-![OstfpResourceUseInspection · class](../figures/python/api-OstfpResourceUseInspection.svg)
+**使う場面 / When to use**　グラフや付属文書から指した素材が使えない理由を調べたい。
+
+**得られるもの / Outcome**　参照元と対象資源、その解決状態やメタデータ上の問題箇所をたどれる。
 
 ~~~python
 OstfpResourceUseInspection
@@ -1370,7 +1473,9 @@ OstfpResourceUseInspection
 
 ## OstfpScoreSubtitleEditPreview
 
-![OstfpScoreSubtitleEditPreview · class](../figures/python/api-OstfpScoreSubtitleEditPreview.svg)
+**使う場面 / When to use**　既存の副題の変更を確定前に見たい。
+
+**得られるもの / Outcome**　副題差し替えのプレビューで、原本と変更結果を比較できる。
 
 Preview for a Score subtitle replacement.
 
@@ -1384,7 +1489,9 @@ OstfpScoreSubtitleEditPreview
 
 ## OstfpScoreSubtitlePresenceEditPreview
 
-![OstfpScoreSubtitlePresenceEditPreview · class](../figures/python/api-OstfpScoreSubtitlePresenceEditPreview.svg)
+**使う場面 / When to use**　副題の有無を変える際に変更を事前確認したい。
+
+**得られるもの / Outcome**　副題フィールドの追加・削除の確認に使う変更前後の情報を扱える。
 
 Preview for adding or removing the Score subtitle.
 
@@ -1398,7 +1505,9 @@ OstfpScoreSubtitlePresenceEditPreview
 
 ## OstfpScoreTitleEditPreview
 
-![OstfpScoreTitleEditPreview · class](../figures/python/api-OstfpScoreTitleEditPreview.svg)
+**使う場面 / When to use**　曲名変更を確定する前に、元データと変更後の影響を比較したい。
+
+**得られるもの / Outcome**　変更前後の識別情報を照合できる。パッケージでは関連文書への影響も確認する。
 
 Preview for a Score title replacement.
 
@@ -1412,7 +1521,9 @@ OstfpScoreTitleEditPreview
 
 ## OstfpScoreTitleImpact
 
-![OstfpScoreTitleImpact · class](../figures/python/api-OstfpScoreTitleImpact.svg)
+**使う場面 / When to use**　曲名変更を確定する前に、元データと変更後の影響を比較したい。
+
+**得られるもの / Outcome**　変更前後の識別情報を照合できる。パッケージでは関連文書への影響も確認する。
 
 ~~~python
 OstfpScoreTitleImpact
@@ -1431,7 +1542,9 @@ OstfpScoreTitleImpact
 
 ## OstfpSidechainInspection
 
-![OstfpSidechainInspection · class](../figures/python/api-OstfpSidechainInspection.svg)
+**使う場面 / When to use**　ソロ再生やサイドチェーンで実際に残る信号経路を確認したい。
+
+**得られるもの / Outcome**　選択された音源チャンネルやサイドチェーンの接続・有効状態を調べられる。
 
 ~~~python
 OstfpSidechainInspection
@@ -1449,7 +1562,9 @@ OstfpSidechainInspection
 
 ## OstfpSoloInspection
 
-![OstfpSoloInspection · class](../figures/python/api-OstfpSoloInspection.svg)
+**使う場面 / When to use**　ソロ再生やサイドチェーンで実際に残る信号経路を確認したい。
+
+**得られるもの / Outcome**　選択された音源チャンネルやサイドチェーンの接続・有効状態を調べられる。
 
 ~~~python
 OstfpSoloInspection
@@ -1466,7 +1581,9 @@ OstfpSoloInspection
 
 ## OstfpStoredRenderersInspection
 
-![OstfpStoredRenderersInspection · class](../figures/python/api-OstfpStoredRenderersInspection.svg)
+**使う場面 / When to use**　プラグインを使えない環境で、保存された代替レンダーを探したい。
+
+**得られるもの / Outcome**　どのデバイス・リージョンに使う素材か、宣言された関係と利用状態を調べられる。
 
 ~~~python
 OstfpStoredRenderersInspection
@@ -1481,7 +1598,9 @@ OstfpStoredRenderersInspection
 
 ## OstfpValidationReport
 
-![OstfpValidationReport · class](../figures/python/api-OstfpValidationReport.svg)
+**使う場面 / When to use**　プロジェクトを開けない理由を段階別に利用者に示したい。
+
+**得られるもの / Outcome**　ZIP、Manifest、参照などのどこまで読めたか、診断とともに判断できる。
 
 ~~~python
 OstfpValidationReport
@@ -1504,7 +1623,9 @@ OstfpValidationReport
 
 ## OstfpVelocityEditReview
 
-![OstfpVelocityEditReview · class](../figures/python/api-OstfpVelocityEditReview.svg)
+**使う場面 / When to use**　パッケージでノートの強さを変える前に、関連文書のレビュー要否を判断したい。
+
+**得られるもの / Outcome**　対象のパッケージ識別情報と、どの文書をなぜ確認する必要があるかを調べられる。
 
 ~~~python
 OstfpVelocityEditReview
@@ -1520,7 +1641,9 @@ OstfpVelocityEditReview
 
 ## OstfpVelocityEditReviewError
 
-![OstfpVelocityEditReviewError · class](../figures/python/api-OstfpVelocityEditReviewError.svg)
+**使う場面 / When to use**　パッケージでノートの強さを変える前に、関連文書のレビュー要否を判断したい。
+
+**得られるもの / Outcome**　対象のパッケージ識別情報と、どの文書をなぜ確認する必要があるかを調べられる。
 
 ~~~python
 OstfpVelocityEditReviewError
@@ -1534,7 +1657,9 @@ OstfpVelocityEditReviewError
 
 ## OstfpVelocityEditScope
 
-![OstfpVelocityEditScope · class](../figures/python/api-OstfpVelocityEditScope.svg)
+**使う場面 / When to use**　パッケージでノートの強さを変える前に、関連文書のレビュー要否を判断したい。
+
+**得られるもの / Outcome**　対象のパッケージ識別情報と、どの文書をなぜ確認する必要があるかを調べられる。
 
 ~~~python
 OstfpVelocityEditScope
@@ -1552,7 +1677,9 @@ OstfpVelocityEditScope
 
 ## OstfpVisitPlaybackInspection
 
-![OstfpVisitPlaybackInspection · class](../figures/python/api-OstfpVisitPlaybackInspection.svg)
+**使う場面 / When to use**　同じ小節を再演したときのトラックごとの発音条件を知りたい。
+
+**得られるもの / Outcome**　Visitでの実現方法、ソロ、マスターへの経路などを照合し、その通過での扱いを判断できる。
 
 ~~~python
 OstfpVisitPlaybackInspection
@@ -1571,7 +1698,9 @@ OstfpVisitPlaybackInspection
 
 ## OstfpVisitScoreTrackInspection
 
-![OstfpVisitScoreTrackInspection · class](../figures/python/api-OstfpVisitScoreTrackInspection.svg)
+**使う場面 / When to use**　同じ小節を再演したときのトラックごとの発音条件を知りたい。
+
+**得られるもの / Outcome**　Visitでの実現方法、ソロ、マスターへの経路などを照合し、その通過での扱いを判断できる。
 
 ~~~python
 OstfpVisitScoreTrackInspection
@@ -1594,7 +1723,9 @@ OstfpVisitScoreTrackInspection
 
 ## package_score
 
-![package_score · function](../figures/python/api-package_score.svg)
+**使う場面 / When to use**　手元の単体譜面をプロジェクト形式で渡したい。
+
+**得られるもの / Outcome**　譜面の原本をそのまま収め、Manifestを作って読み直したOSTFPが得られる。
 
 Create and reopen a score-only OSTFP without reserializing its Score.
 
@@ -1610,7 +1741,9 @@ package_score(source: bytes | bytearray, limits: OstfpLimits, project_id: str, t
 
 ## preview_ostfp_score_subtitle_addition
 
-![preview_ostfp_score_subtitle_addition · function](../figures/python/api-preview_ostfp_score_subtitle_addition.svg)
+**使う場面 / When to use**　副題を持たない曲に副題を追加する前に変更案を確認したい。
+
+**得られるもの / Outcome**　追加操作のプレビューを得て、元の識別情報と照合できる。
 
 Preview the package impact of inserting a missing Score subtitle.
 
@@ -1626,7 +1759,9 @@ preview_ostfp_score_subtitle_addition(source: bytes | bytearray, subtitle: str, 
 
 ## preview_ostfp_score_subtitle_edit
 
-![preview_ostfp_score_subtitle_edit · function](../figures/python/api-preview_ostfp_score_subtitle_edit.svg)
+**使う場面 / When to use**　既存の副題の変更を確定前に見たい。
+
+**得られるもの / Outcome**　副題差し替えのプレビューで、原本と変更結果を比較できる。
 
 Inventory digest bindings affected by replacement of an existing Score subtitle.
 
@@ -1642,7 +1777,9 @@ preview_ostfp_score_subtitle_edit(source: bytes | bytearray, subtitle: str, limi
 
 ## preview_ostfp_score_subtitle_removal
 
-![preview_ostfp_score_subtitle_removal · function](../figures/python/api-preview_ostfp_score_subtitle_removal.svg)
+**使う場面 / When to use**　副題の有無を変える際に変更を事前確認したい。
+
+**得られるもの / Outcome**　副題フィールドの追加・削除の確認に使う変更前後の情報を扱える。
 
 Preview the package impact of deleting an existing Score subtitle.
 
@@ -1658,7 +1795,9 @@ preview_ostfp_score_subtitle_removal(source: bytes | bytearray, limits: OstfpLim
 
 ## preview_ostfp_score_title_edit
 
-![preview_ostfp_score_title_edit · function](../figures/python/api-preview_ostfp_score_title_edit.svg)
+**使う場面 / When to use**　曲名変更を確定する前に、元データと変更後の影響を比較したい。
+
+**得られるもの / Outcome**　変更前後の識別情報を照合できる。パッケージでは関連文書への影響も確認する。
 
 Inventory the verified native digest bindings affected by a Score title edit.
 
@@ -1674,11 +1813,11 @@ preview_ostfp_score_title_edit(source: bytes | bytearray, title: str, limits: Os
 
 ## read_ostfp_document_bytes
 
-![read_ostfp_document_bytes · function](../figures/python/api-read_ostfp_document_bytes.svg)
+**使う場面 / When to use**　パッケージから特定のScoreや付属文書を原本のまま取り出したい。
+
+**得られるもの / Outcome**　宣言パスとダイジェストを照合した対象文書のバイト列を使える。
 
 Read one uniquely declared Score or companion by its exact stored path and digest.
-
-**用途**　ostfp document bytes — 指定した入力から保存済みの情報を読み取る。
 
 ~~~python
 read_ostfp_document_bytes(source: bytes | bytearray, limits: OstfpLimits, path: str) -> OstfpDocumentBytes
@@ -1692,7 +1831,9 @@ read_ostfp_document_bytes(source: bytes | bytearray, limits: OstfpLimits, path: 
 
 ## remove_candidate_production_host_extension
 
-![remove_candidate_production_host_extension · function](../figures/python/api-remove_candidate_production_host_extension.svg)
+**使う場面 / When to use**　プロジェクトから指定したホスト拡張だけを外したい。
+
+**得られるもの / Outcome**　一意に特定した拡張を取り除いたパッケージを得られる。
 
 Remove a uniquely identified host extension from candidate Production.
 
@@ -1708,7 +1849,9 @@ remove_candidate_production_host_extension(source: bytes | bytearray, expected: 
 
 ## remove_ostfp_score_subtitle
 
-![remove_ostfp_score_subtitle · function](../figures/python/api-remove_ostfp_score_subtitle.svg)
+**使う場面 / When to use**　保存済みの副題を取り除きたい。
+
+**得られるもの / Outcome**　副題のフィールドを削除した出力を得られる。
 
 Remove an existing Score subtitle and rebind supported OSTFP companions.
 
@@ -1724,7 +1867,9 @@ remove_ostfp_score_subtitle(source: bytes | bytearray, expected: ArtifactIdentit
 
 ## replace_candidate_package_title_and_reissue_evidence
 
-![replace_candidate_package_title_and_reissue_evidence · function](../figures/python/api-replace_candidate_package_title_and_reissue_evidence.svg)
+**使う場面 / When to use**　プロジェクト名を変えた後も検証資料が更新後のManifestを指すようにしたい。
+
+**得られるもの / Outcome**　パッケージの題名と影響を受ける証拠の結合を更新した出力を得られる。
 
 Edit the candidate Manifest title and explicitly reissue embedded evidence.
 
@@ -1738,7 +1883,9 @@ replace_candidate_package_title_and_reissue_evidence(source: bytes | bytearray, 
 
 ## replace_candidate_production_host_extension
 
-![replace_candidate_production_host_extension · function](../figures/python/api-replace_candidate_production_host_extension.svg)
+**使う場面 / When to use**　レビューしたホスト拡張の設定をプロジェクトに反映したい。
+
+**得られるもの / Outcome**　対象の拡張ペイロードを更新したパッケージを得られる。意味の解釈や互換性の判断はホスト側で行う。
 
 Replace one existing opaque payload in candidate OSTFP without rebinding Score.
 
@@ -1754,7 +1901,9 @@ replace_candidate_production_host_extension(source: bytes | bytearray, expected:
 
 ## replace_candidate_score_title
 
-![replace_candidate_score_title · function](../figures/python/api-replace_candidate_score_title.svg)
+**使う場面 / When to use**　譜面の曲名を書き換えて保存したい。
+
+**得られるもの / Outcome**　対応する形式・構成のScoreの曲名を変更した出力を得られる。パッケージの題名は別項目。
 
 Edit the Score title in a candidate OSTFP within the scoped metadata rewrite contract.
 
@@ -1768,7 +1917,9 @@ replace_candidate_score_title(source: bytes | bytearray, limits: OstfpLimits, ti
 
 ## replace_draft_package_title_and_reissue_evidence
 
-![replace_draft_package_title_and_reissue_evidence · function](../figures/python/api-replace_draft_package_title_and_reissue_evidence.svg)
+**使う場面 / When to use**　プロジェクト名を変えた後も検証資料が更新後のManifestを指すようにしたい。
+
+**得られるもの / Outcome**　パッケージの題名と影響を受ける証拠の結合を更新した出力を得られる。
 
 Edit the Manifest title and explicitly reissue every embedded evidence binding.
 
@@ -1784,7 +1935,9 @@ replace_draft_package_title_and_reissue_evidence(source: bytes | bytearray, limi
 
 ## replace_draft_score_title_and_reissue_evidence
 
-![replace_draft_score_title_and_reissue_evidence · function](../figures/python/api-replace_draft_score_title_and_reissue_evidence.svg)
+**使う場面 / When to use**　草案プロジェクトで譜面の題名や副題を変更し、依存文書も整合させたい。
+
+**得られるもの / Outcome**　対応するメタデータ編集と証拠の再発行を行える。付随するレンダーの扱いは編集オプションで指定する。
 
 Edit the Score title, rebind allowed companions and reissue evidence.
 
@@ -1800,7 +1953,9 @@ replace_draft_score_title_and_reissue_evidence(source: bytes | bytearray, limits
 
 ## replace_minimal_ostfp_score_title
 
-![replace_minimal_ostfp_score_title · function](../figures/python/api-replace_minimal_ostfp_score_title.svg)
+**使う場面 / When to use**　譜面の曲名を書き換えて保存したい。
+
+**得られるもの / Outcome**　対応する形式・構成のScoreの曲名を変更した出力を得られる。パッケージの題名は別項目。
 
 Produce a new minimal OSTFP with a changed Score title and matching Manifest digest.
 
@@ -1816,7 +1971,9 @@ replace_minimal_ostfp_score_title(source: bytes | bytearray, expected: ArtifactI
 
 ## replace_ostfp_score_subtitle
 
-![replace_ostfp_score_subtitle · function](../figures/python/api-replace_ostfp_score_subtitle.svg)
+**使う場面 / When to use**　保存済みの副題を新しい表記に直したい。
+
+**得られるもの / Outcome**　対象の副題を置き換えた出力を得られる。
 
 Replace an existing Score subtitle and rebind supported OSTFP companions.
 
@@ -1832,7 +1989,9 @@ replace_ostfp_score_subtitle(source: bytes | bytearray, expected: ArtifactIdenti
 
 ## replace_ostfp_score_title
 
-![replace_ostfp_score_title · function](../figures/python/api-replace_ostfp_score_title.svg)
+**使う場面 / When to use**　譜面の曲名を書き換えて保存したい。
+
+**得られるもの / Outcome**　対応する形式・構成のScoreの曲名を変更した出力を得られる。パッケージの題名は別項目。
 
 Replace a Score title in OSTFP while retaining all declared local assets and bindings.
 
@@ -1848,7 +2007,9 @@ replace_ostfp_score_title(source: bytes | bytearray, expected: ArtifactIdentity,
 
 ## set_candidate_score_subtitle
 
-![set_candidate_score_subtitle · function](../figures/python/api-set_candidate_score_subtitle.svg)
+**使う場面 / When to use**　6.0の単体Scoreまたは対応するパッケージで副題を設定したい。
+
+**得られるもの / Outcome**　対応する副題編集の結果を、元の入力と別の出力として取得できる。
 
 Set a candidate Score subtitle, or remove it by supplying None.
 
@@ -1862,7 +2023,9 @@ set_candidate_score_subtitle(source: bytes | bytearray, limits: OstfpLimits, sub
 
 ## set_draft_score_subtitle_and_reissue_evidence
 
-![set_draft_score_subtitle_and_reissue_evidence · function](../figures/python/api-set_draft_score_subtitle_and_reissue_evidence.svg)
+**使う場面 / When to use**　草案プロジェクトで譜面の題名や副題を変更し、依存文書も整合させたい。
+
+**得られるもの / Outcome**　対応するメタデータ編集と証拠の再発行を行える。付随するレンダーの扱いは編集オプションで指定する。
 
 Set a draft Score subtitle, or remove it by supplying None.
 
@@ -1878,7 +2041,9 @@ set_draft_score_subtitle_and_reissue_evidence(source: bytes | bytearray, limits:
 
 ## transfer_reviewed_production_host_extension
 
-![transfer_reviewed_production_host_extension · function](../figures/python/api-transfer_reviewed_production_host_extension.svg)
+**使う場面 / When to use**　レビューしたホスト拡張の設定をプロジェクトに反映したい。
+
+**得られるもの / Outcome**　対象の拡張ペイロードを更新したパッケージを得られる。意味の解釈や互換性の判断はホスト側で行う。
 
 Apply a host-reviewed payload from a fixed OSTFP 1.4 source to a candidate.
 
@@ -1894,7 +2059,9 @@ transfer_reviewed_production_host_extension(source: bytes | bytearray, expected_
 
 ## UnboundOstfpResource
 
-![UnboundOstfpResource · class](../figures/python/api-UnboundOstfpResource.svg)
+**使う場面 / When to use**　文書中の資源IDが、パッケージ内のどの素材を指すか点検したい。
+
+**得られるもの / Outcome**　所属文書と資源の種類・IDを手掛かりに束縛をたどり、未解決の資源を特定できる。
 
 ~~~python
 UnboundOstfpResource
@@ -1910,11 +2077,11 @@ UnboundOstfpResource
 
 ## validate_candidate_audio_model
 
-![validate_candidate_audio_model · function](../figures/python/api-validate_candidate_audio_model.svg)
+**使う場面 / When to use**　非破壊編集を再現する前に、保存されたAudio Modelとレンダー参照を点検したい。
+
+**得られるもの / Outcome**　検査できた範囲、診断位置、確認を保留したレンダーなどを識別できる。検査だけで新しい波形は生成されない。
 
 Report Audio Model findings in a candidate OSTFP package.
-
-**用途**　candidate audio model — 対象範囲を検査し、診断を得る。
 
 ~~~python
 validate_candidate_audio_model(source: bytes | bytearray, limits: OstfpLimits) -> DraftAudioModelValidation
@@ -1928,11 +2095,11 @@ validate_candidate_audio_model(source: bytes | bytearray, limits: OstfpLimits) -
 
 ## validate_candidate_audio_take_groups
 
-![validate_candidate_audio_take_groups · function](../figures/python/api-validate_candidate_audio_take_groups.svg)
+**使う場面 / When to use**　テイクグループやCompの参照ミスを再生前に検出したい。
+
+**得られるもの / Outcome**　対応するProductionのテイク構成について、所属や選択の問題箇所を調べられる。
 
 Report saved Production Audio Take Group selection diagnostics for a candidate OSTFP package.
-
-**用途**　candidate audio take groups — 対象範囲を検査し、診断を得る。
 
 ~~~python
 validate_candidate_audio_take_groups(source: bytes | bytearray, limits: OstfpLimits, max_checks: int=100000) -> OstfpAudioTakeGroupValidation
@@ -1946,11 +2113,11 @@ validate_candidate_audio_take_groups(source: bytes | bytearray, limits: OstfpLim
 
 ## validate_draft_audio_model
 
-![validate_draft_audio_model · function](../figures/python/api-validate_draft_audio_model.svg)
+**使う場面 / When to use**　非破壊編集を再現する前に、保存されたAudio Modelとレンダー参照を点検したい。
+
+**得られるもの / Outcome**　検査できた範囲、診断位置、確認を保留したレンダーなどを識別できる。検査だけで新しい波形は生成されない。
 
 Report Audio Model findings from the native package reader.
-
-**用途**　draft audio model — 対象範囲を検査し、診断を得る。
 
 ~~~python
 validate_draft_audio_model(source: bytes | bytearray, limits: OstfpLimits) -> DraftAudioModelValidation
@@ -1964,11 +2131,11 @@ validate_draft_audio_model(source: bytes | bytearray, limits: OstfpLimits) -> Dr
 
 ## validate_ostfp
 
-![validate_ostfp · function](../figures/python/api-validate_ostfp.svg)
+**使う場面 / When to use**　プロジェクトを開けない理由を段階別に利用者に示したい。
+
+**得られるもの / Outcome**　ZIP、Manifest、参照などのどこまで読めたか、診断とともに判断できる。
 
 Run bounded baseline package checks, retaining captured bytes when a stage fails.
-
-**用途**　ostfp — 対象範囲を検査し、診断を得る。
 
 ~~~python
 validate_ostfp(source: bytes | bytearray, limits: OstfpLimits) -> OstfpValidationReport
@@ -1982,11 +2149,11 @@ validate_ostfp(source: bytes | bytearray, limits: OstfpLimits) -> OstfpValidatio
 
 ## validate_ostfp_audio_model
 
-![validate_ostfp_audio_model · function](../figures/python/api-validate_ostfp_audio_model.svg)
+**使う場面 / When to use**　非破壊編集を再現する前に、保存されたAudio Modelとレンダー参照を点検したい。
+
+**得られるもの / Outcome**　検査できた範囲、診断位置、確認を保留したレンダーなどを識別できる。検査だけで新しい波形は生成されない。
 
 Report supported Audio Model findings for OSTFP 5.4.
-
-**用途**　ostfp audio model — 対象範囲を検査し、診断を得る。
 
 ~~~python
 validate_ostfp_audio_model(source: bytes | bytearray, limits: OstfpLimits) -> DraftAudioModelValidation
@@ -2000,11 +2167,11 @@ validate_ostfp_audio_model(source: bytes | bytearray, limits: OstfpLimits) -> Dr
 
 ## validate_ostfp_audio_take_groups
 
-![validate_ostfp_audio_take_groups · function](../figures/python/api-validate_ostfp_audio_take_groups.svg)
+**使う場面 / When to use**　テイクグループやCompの参照ミスを再生前に検出したい。
+
+**得られるもの / Outcome**　対応するProductionのテイク構成について、所属や選択の問題箇所を調べられる。
 
 Report saved Production Audio Take Group selection diagnostics for an OSTFP package.
-
-**用途**　ostfp audio take groups — 対象範囲を検査し、診断を得る。
 
 ~~~python
 validate_ostfp_audio_take_groups(source: bytes | bytearray, limits: OstfpLimits, max_checks: int=100000) -> OstfpAudioTakeGroupValidation
@@ -2018,11 +2185,11 @@ validate_ostfp_audio_take_groups(source: bytes | bytearray, limits: OstfpLimits,
 
 ## validate_ostfp_core_resource_structure
 
-![validate_ostfp_core_resource_structure · function](../figures/python/api-validate_ostfp_core_resource_structure.svg)
+**使う場面 / When to use**　内包Scoreの資源宣言で不正な行を見つけたい。
+
+**得られるもの / Outcome**　対象のメンバーと診断の位置から、直すべき宣言をたどれる。
 
 Report resource structure findings at the actual Manifest Score member path.
-
-**用途**　ostfp core resource structure — 対象範囲を検査し、診断を得る。
 
 ~~~python
 validate_ostfp_core_resource_structure(source: bytes | bytearray, limits: OstfpLimits) -> OstfpCoreResourceStructureInspection
@@ -2036,11 +2203,11 @@ validate_ostfp_core_resource_structure(source: bytes | bytearray, limits: OstfpL
 
 ## validate_ostfp_manifest_asset_structure
 
-![validate_ostfp_manifest_asset_structure · function](../figures/python/api-validate_ostfp_manifest_asset_structure.svg)
+**使う場面 / When to use**　素材一覧と資源束縛を読み込む前に記述ミスを確認したい。
+
+**得られるもの / Outcome**　Manifestの素材行・束縛行を構造診断し、修正対象を絞れる。
 
 Report Manifest asset and binding structure without resolving the declarations.
-
-**用途**　ostfp manifest asset structure — 対象範囲を検査し、診断を得る。
 
 ~~~python
 validate_ostfp_manifest_asset_structure(source: bytes | bytearray, limits: OstfpLimits) -> OstfpManifestAssetStructureInspection
@@ -2054,11 +2221,11 @@ validate_ostfp_manifest_asset_structure(source: bytes | bytearray, limits: Ostfp
 
 ## validate_ostfp_manifest_structure
 
-![validate_ostfp_manifest_structure · function](../figures/python/api-validate_ostfp_manifest_structure.svg)
+**使う場面 / When to use**　Manifest自体の記述を検査したい。
+
+**得られるもの / Outcome**　Manifestの構造上の問題を、パッケージ全体の検査と分けて特定できる。
 
 Report bounded Manifest 1.4.0 structure before member or resource resolution.
-
-**用途**　ostfp manifest structure — 対象範囲を検査し、診断を得る。
 
 ~~~python
 validate_ostfp_manifest_structure(source: bytes | bytearray, limits: OstfpLimits) -> OstfpManifestStructureInspection
@@ -2072,11 +2239,11 @@ validate_ostfp_manifest_structure(source: bytes | bytearray, limits: OstfpLimits
 
 ## validate_ostfp_resource_structure
 
-![validate_ostfp_resource_structure · function](../figures/python/api-validate_ostfp_resource_structure.svg)
+**使う場面 / When to use**　譜面やDSP文書の資源行をまとめて点検したい。
+
+**得られるもの / Outcome**　対応する文書の資源構造について、文書ごとの問題箇所を取得できる。
 
 Report baseline Score and supported companion resource structure findings.
-
-**用途**　ostfp resource structure — 対象範囲を検査し、診断を得る。
 
 ~~~python
 validate_ostfp_resource_structure(source: bytes | bytearray, limits: OstfpLimits) -> OstfpResourceStructureInspection
@@ -2090,11 +2257,11 @@ validate_ostfp_resource_structure(source: bytes | bytearray, limits: OstfpLimits
 
 ## write_candidate_audio_comp_selection
 
-![write_candidate_audio_comp_selection · function](../figures/python/api-write_candidate_audio_comp_selection.svg)
+**使う場面 / When to use**　編集済みの候補テイクから、次に開いたときに選ばれるAudio Compを切り替えたい。
+
+**得られるもの / Outcome**　保存時の選択を更新したパッケージを得られる。切替後の音声の合成は再生側で行う。
 
 Change the saved selection among existing Audio Comps in a candidate OSTFP.
-
-**用途**　candidate audio comp selection — 指定範囲の編集結果を書き出す。
 
 ~~~python
 write_candidate_audio_comp_selection(source: bytes | bytearray, expected: ArtifactIdentity, limits: OstfpLimits, group_id: str, comp_id: str | None, *, retire_render_ids: tuple[str, ...]=(), retirement_history_id: str | None=None) -> ByteSequence
@@ -2108,11 +2275,11 @@ write_candidate_audio_comp_selection(source: bytes | bytearray, expected: Artifa
 
 ## write_ostfp_audio_comp_selection
 
-![write_ostfp_audio_comp_selection · function](../figures/python/api-write_ostfp_audio_comp_selection.svg)
+**使う場面 / When to use**　編集済みの候補テイクから、次に開いたときに選ばれるAudio Compを切り替えたい。
+
+**得られるもの / Outcome**　保存時の選択を更新したパッケージを得られる。切替後の音声の合成は再生側で行う。
 
 Change the saved selection while retaining OSTFP 1.4.0 and Core 5.4.0.
-
-**用途**　ostfp audio comp selection — 指定範囲の編集結果を書き出す。
 
 ~~~python
 write_ostfp_audio_comp_selection(source: bytes | bytearray, expected: ArtifactIdentity, limits: OstfpLimits, group_id: str, comp_id: str | None) -> ByteSequence
@@ -2126,11 +2293,11 @@ write_ostfp_audio_comp_selection(source: bytes | bytearray, expected: ArtifactId
 
 ## write_ostfp_comp_output_velocities
 
-![write_ostfp_comp_output_velocities · function](../figures/python/api-write_ostfp_comp_output_velocities.svg)
+**使う場面 / When to use**　テイク編集で採用したCompの出力ノートに強弱を付けたい。
+
+**得られるもの / Outcome**　対応する出力ノートのベロシティを変更した譜面・パッケージを得られる。
 
 Prepare an OSTFP velocity edit restricted to the named Comp's output Notes.
-
-**用途**　ostfp comp output velocities — 指定範囲の編集結果を書き出す。
 
 ~~~python
 write_ostfp_comp_output_velocities(source: bytes | bytearray, expected: ArtifactIdentity, limits: OstfpLimits, max_checks: int, group_id: str, comp_id: str, selected_note_ids: Sequence[str], changes: Sequence[DraftVelocityChange], *, candidate: bool=False) -> ByteSequence
@@ -2144,11 +2311,15 @@ write_ostfp_comp_output_velocities(source: bytes | bytearray, expected: Artifact
 
 ## write_ostfp_note_splits
 
-![write_ostfp_note_splits · function](../figures/python/api-write_ostfp_note_splits.svg)
+**使う場面 / When to use**　素材を含む.ostfpプロジェクトのノートを分割して保存したい。
+
+**得られるもの / Outcome**　対象クリップのノート分割と関連する束縛を反映したZIPを得られる。入力ZIPの識別情報と対応する構成を確認して使う。
+
+![音高60の持続音を同じ高さの2音に分割したピアノロール](../music/note-split.svg)
+
+800〜1040 tickの1音が、800〜900と920〜1040の2音になります。間の20 tickは休符です。図は単体Coreへの書き込み例です。 One held note becomes two notes at the same pitch with a 20-tick rest.
 
 Prepare a Note split in an OSTFP 1.4 package with optional routing-only Production.
-
-**用途**　ostfp note splits — 指定範囲の編集結果を書き出す。
 
 ~~~python
 write_ostfp_note_splits(source: bytes | bytearray, expected: ArtifactIdentity, limits: OstfpLimits, track_id: str, clip_id: str, selected_ids: Sequence[str], proposal: bytes, new_note_ids: Sequence[str], *, candidate: bool=False) -> ByteSequence
@@ -2162,11 +2333,15 @@ write_ostfp_note_splits(source: bytes | bytearray, expected: ArtifactIdentity, l
 
 ## write_ostfp_note_velocities
 
-![write_ostfp_note_velocities · function](../figures/python/api-write_ostfp_note_velocities.svg)
+**使う場面 / When to use**　.ostfpプロジェクトに含まれるノートの強弱を調整して保存したい。
+
+**得られるもの / Outcome**　選択したノートのベロシティと関連する束縛を更新したZIPを得る。対応するパッケージ構成で使う。
+
+![3音のベロシティの比較。選択した2音だけが変わる](../music/velocity.svg)
+
+1音目は60から70へ、強さが未指定の2音目には50を設定。選択外の音は55のままです。図は単体Coreへの書き込み例です。 Only the selected velocities change, including one previously unset value.
 
 Write direct Score Note velocity changes with optional routing-only Production.
-
-**用途**　ostfp note velocities — 指定範囲の編集結果を書き出す。
 
 ~~~python
 write_ostfp_note_velocities(source: bytes | bytearray, expected: ArtifactIdentity, limits: OstfpLimits, *, track_id: str, clip_id: str, selected_note_ids: list[str], changes: list[DraftVelocityChange], candidate: bool=False) -> ByteSequence
@@ -2180,11 +2355,11 @@ write_ostfp_note_velocities(source: bytes | bytearray, expected: ArtifactIdentit
 
 ## write_ostfp_scale_additions
 
-![write_ostfp_scale_additions · function](../figures/python/api-write_ostfp_scale_additions.svg)
+**使う場面 / When to use**　合意したスケールを楽曲に保存し、ツールがない環境でも読みたい。
+
+**得られるもの / Outcome**　選択した区間のスケールを追加した譜面または対応パッケージを得られる。
 
 Add Scales to an OSTFP 1.4 Score with optional routing-only Production.
-
-**用途**　ostfp scale additions — 指定範囲の編集結果を書き出す。
 
 ~~~python
 write_ostfp_scale_additions(source: bytes | bytearray, expected: ArtifactIdentity, limits: OstfpLimits, start_tick: int, end_tick: int, proposal: bytes, *, candidate: bool=False) -> ByteSequence
@@ -2198,11 +2373,11 @@ write_ostfp_scale_additions(source: bytes | bytearray, expected: ArtifactIdentit
 
 ## write_ostfp_velocity_batch
 
-![write_ostfp_velocity_batch · function](../figures/python/api-write_ostfp_velocity_batch.svg)
+**使う場面 / When to use**　複数クリップにまたがる強弱の変更をまとめて適用したい。
+
+**得られるもの / Outcome**　所有者と対象クリップ・ノートの対応を確認し、クリップ単位の編集を一括書込に使える。
 
 Prepare one baseline or candidate OSTFP output for multiple direct Clip edits.
-
-**用途**　ostfp velocity batch — 指定範囲の編集結果を書き出す。
 
 ~~~python
 write_ostfp_velocity_batch(source: bytes | bytearray, expected: ArtifactIdentity, limits: OstfpLimits, edits: Sequence[DraftClipVelocityEdit], *, candidate: bool=False) -> ByteSequence

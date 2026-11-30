@@ -1,0 +1,63 @@
+snapshot | 編集画面に、ホストが現在保持している状態と改訂を表示する。
+select | 操作対象を選び、その時点の状態に結び付いた選択を取得する。
+stage | 選択に対する提案を検査し、確定前の編集トランザクションを作る。
+commit | 用意した編集を現在の状態と照合して確定し、その結果を得る。
+discard | 確定前の編集案を取り下げる。
+undo | 確定した直前の編集を取り消して復元後の状態を得る。
+getNoteSplitProposal | 選択したノートをどの打点に分割するか、プラグインの提案を取得する。
+getVelocityProposal | 選択したノートの強弱について、プラグインが提案した変更を取得する。
+getScaleProposal | 和声区間に対してプラグインが提案したスケール追加を取得する。
+getToolDescription | ツールが公開した機能と対応版をホストで読み、表示する操作を決める。
+getProposal | 合意した操作について編集案を受け取り、ホストの検査に渡す。
+inspectAudioVisit | 反復演奏の今回のVisitで、どのCompのどの音声区間を使うか調べる。
+inspectVisitPlayback | Visit内のカーソル位置における選択とProductionの状態を合わせて調べる。
+inspectAudioVisitOverrideDiagnostics | Visit別のテイク指定で生じる音声選択の問題を、対象と一緒に表示する。
+inspectLiveAudioComp | ライブ起動条件で選ばれるCompを調べ、保存済みの選択を保持する。
+inspectPlaybackAt | 譜面上の指定tickで再生に必要な資料と準備状態を調べる。
+inspectProductionAutomation | 譜面上の指定tickで、保存されたオートメーションレーンの値を評価する。
+inspectProductionDeviceChain | チャンネルの機器スロットと保存された状態を配置順に取得する。
+validateVisitAudioModel | Visit内で音声モデルを点検し、確認した区間数とVisitの終端を得る。
+inspectPerformancePlanRoute scorePerformancePlanRoute | 有限の演奏プランをたどり、譜面のどの区間がどの順番で演奏されるか調べる。
+inspectPreparedSessionRoute candidatePreparedRoute candidatePreparedRouteDetails | 準備済みセッションに保存された開始条件や演奏経路を確認する。
+scoreOverview | パッケージの譜面からタイムラインやトラックの概要を表示する。
+score | 検査したプロジェクトから譜面を参照する。
+readMember | パッケージ内のファイルを指定パスで読み出す。
+readVerifiedMember | 検査条件に従い、対象のZIPメンバーのデータを読み出す。
+resolveResource boundResource | 文書が参照する素材を特定して利用する。
+embeddedAsset | パッケージに同梱された素材を取り出す。
+declaredResource | 宣言された素材の参照情報を調べる。
+reproducibilityResources | 再現性の確認に使う資料をプロジェクト内で探す。
+verifyAllResourceDeclarations | プロジェクトが宣言した素材の対応を一括で照合する。
+verifyCandidateCompanionScorePins | 付随文書が参照している譜面とパッケージのScoreが一致するか確認する。
+verifyCandidatePackageEvidence | パッケージに付いた根拠と対象資料の対応を点検する。
+identify | 同一の原本かを後で照合できるように、長さとハッシュを取得する。
+capture | 入力のバイトを上限内で取得し、以後の編集とは独立した原本を保持する。
+copyBytes asBytes | 保持した内容をシリアライズや比較に使うバイト列として参照する。所有権は宣言に従う。
+snapshotRange copyRange | 原本の指定範囲を取り出し、素材の部分読み出しや転送に使う。
+byteLength | 素材や原本のバイト数を調べて、読み出す範囲を決める。
+asDict | バイトの識別情報を、他の資料と照合しやすい辞書に変換する。
+members | ZIP内のメンバーを列挙し、取り出すファイルを選ぶ。
+original | 検査に使ったZIPそのもののバイトを再利用する。
+path | メンバーが格納されたパッケージ内のパスを調べる。
+code | 処理に失敗した理由を、アプリから判別できるエラーコードで取得する。
+toAuditRecord | 音声比較を実行できなかった条件を監査記録に残す。
+checkpoint | 現在の記録をチェックポイントとして取り出し、再開用に保存する。
+restore | 保存したチェックポイントを指定の名前空間で読み、追跡を再開する。
+current | 差分を確定する基準となる、ホストの現在の目録を取得する。
+recover | 以前の確定要求の受領記録を照会し、返信が届かなかった場合の状態を確認する。
+retain | 提案と事前点検結果を保管し、以後の照会に使う状態を得る。
+query queryDigest | 提案またはそのダイジェストに対応するトランザクションの現在の状態を調べる。
+refresh | 事前点検をやり直した結果でトランザクションの状態を更新する。
+accept | ホストが権限と編集範囲を確認した提案を受理する。
+end | トランザクションに終了状態とその理由を記録する。
+applyAccepted | 受理済みの提案をホスト側の同期処理で反映する。
+snapshots | 保持中のトランザクションの状態を一覧にする。
+read | 指定の名前空間に保存されたチェックポイントを読み込む。
+replace | 現在のリビジョンを照合してからチェックポイントを丸ごと書き換える。
+close | 利用が終わったSQLite保存先との接続を閉じる。
+register | 認証済み依頼者の生成依頼を登録し、重複受付か新しいジョブかを判定する。
+expire | 指定した生成ジョブを期限切れとして扱う。
+markStateLost | ジョブの保存状態を失ったことを受付台帳に記録する。
+activeJobIds | 受付台帳から現在有効なジョブのIDを列挙する。
+verifyAdvancesFrom | 古い台帳から現在の台帳への変化が履歴と整合するか検証する。
+verifyRetainedJob | 保存したジョブが依頼者と提出内容に正しく結び付くか確かめる。

@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 740 236" role="img" aria-labelledby="title desc" font-family="sans-serif" fill="#183346"><title id="title">A tempo change alters the duration of a beat</title><desc id="desc">The first 480 ticks take half a second and the next 480 take a full second.</desc><rect width="740" height="236" rx="12" fill="#f4f8f7"/><text x="22" y="32" font-size="22" text-anchor="start">A tempo change alters the duration of a beat</text>
+<text x="22" y="63" font-size="15" text-anchor="start">480 ticks per quarter note   ·   Two equal beats on the score</text>
+<text x="22" y="105" font-size="15" text-anchor="start">Score ticks</text>
+<text x="22" y="170" font-size="15" text-anchor="start">Elapsed time</text>
+<rect x="155" y="82" width="268" height="36" fill="#cee8e2"/>
+<text x="290.0" y="106" font-size="17" text-anchor="middle">120 BPM</text>
+<rect x="425" y="82" width="268" height="36" fill="#d5e5f3"/>
+<text x="560.0" y="106" font-size="17" text-anchor="middle">60 BPM</text>
+<text x="155" y="135" font-size="13" text-anchor="middle">0</text>
+<text x="425" y="135" font-size="13" text-anchor="middle">480</text>
+<text x="695" y="135" font-size="13" text-anchor="middle">960</text>
+<rect x="155" y="147" width="178" height="36" fill="#cee8e2"/>
+<text x="245.0" y="171" font-size="17" text-anchor="middle">0.5 s</text>
+<rect x="335" y="147" width="358" height="36" fill="#d5e5f3"/>
+<text x="515.0" y="171" font-size="17" text-anchor="middle">1.0 s</text>
+<text x="155" y="200" font-size="13" text-anchor="middle">0 s</text>
+<text x="335" y="200" font-size="13" text-anchor="middle">0.5 s</text>
+<text x="695" y="200" font-size="13" text-anchor="middle">1.5 s</text>
+</svg>

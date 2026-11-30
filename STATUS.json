@@ -1,4 +1,26 @@
 {
+  "maintainedApiReference": {
+    "forSdkVersion": "0.3.0",
+    "guide": "sdk/reference/README.md",
+    "scope": "Use cases and outcomes for all indexed entries. Shared musical illustrations accompany selected operations.",
+    "languages": [
+      "TypeScript",
+      "JavaScript",
+      "Python",
+      "C++ preview",
+      "Rust preview"
+    ],
+    "publicEntries": 1256,
+    "pages": 42,
+    "distinctMusicalFigures": 8,
+    "verification": [
+      "compared generated guides with the declarations",
+      "checked local links, reference anchors and SVG destinations",
+      "replayed note splits, velocity edits, Lite chords, expression sampling and a serial DSP render for the illustrations",
+      "inspected rendered figures"
+    ],
+    "releaseArtifacts": "unchanged"
+  },
   "sdk030": {
     "version": "0.3.0", "specification": "6.0.0", "state": "published-github-releases",
     "sourceCommit": "34e9873cfacbd09ce21e701a5977a63fda7b70a5", "ciRun": "https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46335619232",

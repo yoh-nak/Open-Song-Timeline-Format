@@ -6,7 +6,9 @@
 
 ## DraftClipVelocityEdit
 
-![DraftClipVelocityEdit · interface](../figures/typescript/api-DraftClipVelocityEdit.svg)
+**使う場面 / When to use**　複数クリップにまたがる強弱の変更をまとめて適用したい。
+
+**得られるもの / Outcome**　所有者と対象クリップ・ノートの対応を確認し、クリップ単位の編集を一括書込に使える。
 
 ~~~typescript
 DraftClipVelocityEdit
@@ -25,7 +27,9 @@ DraftClipVelocityEdit
 
 ## DraftNoteSplit
 
-![DraftNoteSplit · interface](../figures/typescript/api-DraftNoteSplit.svg)
+**使う場面 / When to use**　長い1音を複数の打点に変える提案を受け取りたい。
+
+**得られるもの / Outcome**　元ノートに対応する分割片の開始・終了と強さを読み取れる。
 
 ~~~typescript
 DraftNoteSplit
@@ -42,7 +46,9 @@ DraftNoteSplit
 
 ## DraftOstfpScaleHost
 
-![DraftOstfpScaleHost · class](../figures/typescript/api-DraftOstfpScaleHost.svg)
+**使う場面 / When to use**　選択範囲のスケール編集をホストの確定・Undoに結び付けたい。
+
+**得られるもの / Outcome**　選択時の改訂とプロジェクトの状態を保持し、提案と保存済み編集を区別して扱える。
 
 In-memory host for one OSTFP document. The caller owns durable storage.
 
@@ -53,30 +59,20 @@ DraftOstfpScaleHost
 **公開メンバー / Members**
 
 - `constructor(source: Uint8Array, limits: OstfpLimits, options: { readonly candidate?: boolean } = {}): DraftOstfpScaleHost`
-- `snapshot(): { revision: number; archive: ByteSequence; }`
-- `select(startTick: number, endTick: number): Promise<ScaleSelection>`
-- `stage(selection: ScaleSelection, proposal: Uint8Array): Promise<object>`
-- `commit(transaction: object): { revision: number; archive: ByteSequence; }`
-- `discard(transaction: object): boolean`
-- `undo(): { revision: number; archive: ByteSequence; }`
-
-<details><summary>メソッドの入出力を見る / Method diagrams</summary>
-
-![DraftOstfpScaleHost.constructor](../figures/typescript/api-DraftOstfpScaleHost.constructor.svg)
-![DraftOstfpScaleHost.snapshot](../figures/typescript/api-DraftOstfpScaleHost.snapshot.svg)
-![DraftOstfpScaleHost.select](../figures/typescript/api-DraftOstfpScaleHost.select.svg)
-![DraftOstfpScaleHost.stage](../figures/typescript/api-DraftOstfpScaleHost.stage.svg)
-![DraftOstfpScaleHost.commit](../figures/typescript/api-DraftOstfpScaleHost.commit.svg)
-![DraftOstfpScaleHost.discard](../figures/typescript/api-DraftOstfpScaleHost.discard.svg)
-![DraftOstfpScaleHost.undo](../figures/typescript/api-DraftOstfpScaleHost.undo.svg)
-
-</details>
+- `snapshot(): { revision: number; archive: ByteSequence; }` — 編集画面に、ホストが現在保持している状態と改訂を表示する。
+- `select(startTick: number, endTick: number): Promise<ScaleSelection>` — 操作対象を選び、その時点の状態に結び付いた選択を取得する。
+- `stage(selection: ScaleSelection, proposal: Uint8Array): Promise<object>` — 選択に対する提案を検査し、確定前の編集トランザクションを作る。
+- `commit(transaction: object): { revision: number; archive: ByteSequence; }` — 用意した編集を現在の状態と照合して確定し、その結果を得る。
+- `discard(transaction: object): boolean` — 確定前の編集案を取り下げる。
+- `undo(): { revision: number; archive: ByteSequence; }` — 確定した直前の編集を取り消して復元後の状態を得る。
 
 [宣言 / Source](../../../sdk/typescript/src/tool-scale-host.ts#L10) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#note-split-editing)
 
 ## DraftOwnedVelocityChange
 
-![DraftOwnedVelocityChange · interface](../figures/typescript/api-DraftOwnedVelocityChange.svg)
+**使う場面 / When to use**　ツールの強弱案がどのノートを変えるか確認したい。
+
+**得られるもの / Outcome**　対象ノートと変更する強さの対応を読み、選択範囲・所有者の確認に使える。
 
 ~~~typescript
 DraftOwnedVelocityChange
@@ -92,7 +88,9 @@ DraftOwnedVelocityChange
 
 ## DraftScaleAddition
 
-![DraftScaleAddition · interface](../figures/typescript/api-DraftScaleAddition.svg)
+**使う場面 / When to use**　受け取ったスケール案が、選択小節のどこに配置されるか確認したい。
+
+**得られるもの / Outcome**　追加するスケールのID、開始位置・長さを扱い、既存の配置と比較できる。
 
 ~~~typescript
 DraftScaleAddition
@@ -112,7 +110,9 @@ DraftScaleAddition
 
 ## DraftScalePlacement
 
-![DraftScalePlacement · interface](../figures/typescript/api-DraftScalePlacement.svg)
+**使う場面 / When to use**　受け取ったスケール案が、選択小節のどこに配置されるか確認したい。
+
+**得られるもの / Outcome**　追加するスケールのID、開始位置・長さを扱い、既存の配置と比較できる。
 
 ~~~typescript
 DraftScalePlacement
@@ -130,7 +130,9 @@ DraftScalePlacement
 
 ## DraftSplitNote
 
-![DraftSplitNote · interface](../figures/typescript/api-DraftSplitNote.svg)
+**使う場面 / When to use**　長い1音を複数の打点に変える提案を受け取りたい。
+
+**得られるもの / Outcome**　元ノートに対応する分割片の開始・終了と強さを読み取れる。
 
 ~~~typescript
 DraftSplitNote
@@ -148,7 +150,9 @@ DraftSplitNote
 
 ## DraftToolTake
 
-![DraftToolTake · interface](../figures/typescript/api-DraftToolTake.svg)
+**使う場面 / When to use**　テイクが切り替わる選択範囲で、どの区間がどのテイクか知りたい。
+
+**得られるもの / Outcome**　Compの区間と所有テイクを対応付け、強弱の編集範囲を決められる。
 
 ~~~typescript
 DraftToolTake
@@ -167,7 +171,9 @@ DraftToolTake
 
 ## DraftVelocityChange
 
-![DraftVelocityChange · interface](../figures/typescript/api-DraftVelocityChange.svg)
+**使う場面 / When to use**　ツールの強弱案がどのノートを変えるか確認したい。
+
+**得られるもの / Outcome**　対象ノートと変更する強さの対応を読み、選択範囲・所有者の確認に使える。
 
 ~~~typescript
 DraftVelocityChange
@@ -185,7 +191,9 @@ DraftVelocityChange
 
 ## DraftVelocityCompRegion
 
-![DraftVelocityCompRegion · type](../figures/typescript/api-DraftVelocityCompRegion.svg)
+**使う場面 / When to use**　テイクが切り替わる選択範囲で、どの区間がどのテイクか知りたい。
+
+**得られるもの / Outcome**　Compの区間と所有テイクを対応付け、強弱の編集範囲を決められる。
 
 ~~~typescript
 type DraftVelocityCompRegion = | { readonly kind: "source"; readonly startTick: number; readonly durationTicks: number; readonly takeId: string; readonly clipId: string } | { readonly kind: "silence"; readonly startTick: number; readonly durationTicks: number }
@@ -197,7 +205,9 @@ type DraftVelocityCompRegion = | { readonly kind: "source"; readonly startTick: 
 
 ## DraftVelocityHost
 
-![DraftVelocityHost · class](../figures/typescript/api-DraftVelocityHost.svg)
+**使う場面 / When to use**　ホスト側で強弱変更のプレビュー、確定、取り消しを管理したい。
+
+**得られるもの / Outcome**　プロジェクトと改訂に結び付いた編集案を保持し、選択からUndoまでを扱える。
 
 In-memory host reference for one project instance and one editable Take.
 
@@ -208,30 +218,20 @@ DraftVelocityHost
 **公開メンバー / Members**
 
 - `constructor(take: DraftToolTake): DraftVelocityHost`
-- `snapshot(): { revision: number; take: DraftToolTake; }`
-- `select(noteIds: readonly string[]): Selection`
-- `stage(selection: Selection, changes: readonly DraftVelocityChange[]): object`
-- `commit(transaction: object): { revision: number; take: DraftToolTake; }`
-- `discard(transaction: object): boolean`
-- `undo(): { revision: number; take: DraftToolTake; }`
-
-<details><summary>メソッドの入出力を見る / Method diagrams</summary>
-
-![DraftVelocityHost.constructor](../figures/typescript/api-DraftVelocityHost.constructor.svg)
-![DraftVelocityHost.snapshot](../figures/typescript/api-DraftVelocityHost.snapshot.svg)
-![DraftVelocityHost.select](../figures/typescript/api-DraftVelocityHost.select.svg)
-![DraftVelocityHost.stage](../figures/typescript/api-DraftVelocityHost.stage.svg)
-![DraftVelocityHost.commit](../figures/typescript/api-DraftVelocityHost.commit.svg)
-![DraftVelocityHost.discard](../figures/typescript/api-DraftVelocityHost.discard.svg)
-![DraftVelocityHost.undo](../figures/typescript/api-DraftVelocityHost.undo.svg)
-
-</details>
+- `snapshot(): { revision: number; take: DraftToolTake; }` — 編集画面に、ホストが現在保持している状態と改訂を表示する。
+- `select(noteIds: readonly string[]): Selection` — 操作対象を選び、その時点の状態に結び付いた選択を取得する。
+- `stage(selection: Selection, changes: readonly DraftVelocityChange[]): object` — 選択に対する提案を検査し、確定前の編集トランザクションを作る。
+- `commit(transaction: object): { revision: number; take: DraftToolTake; }` — 用意した編集を現在の状態と照合して確定し、その結果を得る。
+- `discard(transaction: object): boolean` — 確定前の編集案を取り下げる。
+- `undo(): { revision: number; take: DraftToolTake; }` — 確定した直前の編集を取り消して復元後の状態を得る。
 
 [宣言 / Source](../../../sdk/typescript/src/tool-velocity-host.ts#L368) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#optional-ostf-tools-discovery-draft)
 
 ## DraftVelocityOwnerNotes
 
-![DraftVelocityOwnerNotes · interface](../figures/typescript/api-DraftVelocityOwnerNotes.svg)
+**使う場面 / When to use**　選択範囲をテイクやトラックの所有者ごとに分けて編集したい。
+
+**得られるもの / Outcome**　所有者別の対象ノートや時間区間を得て、別パートへの誤適用を避けられる。
 
 ~~~typescript
 DraftVelocityOwnerNotes
@@ -248,7 +248,9 @@ DraftVelocityOwnerNotes
 
 ## DraftVelocityOwnerSpan
 
-![DraftVelocityOwnerSpan · interface](../figures/typescript/api-DraftVelocityOwnerSpan.svg)
+**使う場面 / When to use**　選択範囲をテイクやトラックの所有者ごとに分けて編集したい。
+
+**得られるもの / Outcome**　所有者別の対象ノートや時間区間を得て、別パートへの誤適用を避けられる。
 
 ~~~typescript
 DraftVelocityOwnerSpan
@@ -268,7 +270,9 @@ DraftVelocityOwnerSpan
 
 ## DraftVelocityScopeNote
 
-![DraftVelocityScopeNote · interface](../figures/typescript/api-DraftVelocityScopeNote.svg)
+**使う場面 / When to use**　トラック・テイク・選択範囲の指定から編集可能なノートを決めたい。
+
+**得られるもの / Outcome**　指定対象のtick範囲やノートを特定し、強弱変更の提案対象を絞れる。
 
 ~~~typescript
 DraftVelocityScopeNote
@@ -286,7 +290,9 @@ DraftVelocityScopeNote
 
 ## DraftVelocityWriteTarget
 
-![DraftVelocityWriteTarget · interface](../figures/typescript/api-DraftVelocityWriteTarget.svg)
+**使う場面 / When to use**　複数クリップにまたがる強弱の変更をまとめて適用したい。
+
+**得られるもの / Outcome**　所有者と対象クリップ・ノートの対応を確認し、クリップ単位の編集を一括書込に使える。
 
 ~~~typescript
 DraftVelocityWriteTarget
@@ -303,7 +309,9 @@ DraftVelocityWriteTarget
 
 ## draftVst3ToolDiscoveryId
 
-![draftVst3ToolDiscoveryId · value](../figures/typescript/api-draftVst3ToolDiscoveryId.svg)
+**使う場面 / When to use**　プラグイン名に頼らず、OSTFツールに対応しているかを発見したい。
+
+**得られるもの / Outcome**　公開IDで能力記述を取得・提供し、そのサイズと内容を検査する段階で使う。対応操作は取得した宣言で判断する。
 
 ~~~typescript
 draftVst3ToolDiscoveryId: "20fda269-4a56-44e5-9749-5ef691965433"
@@ -313,7 +321,9 @@ draftVst3ToolDiscoveryId: "20fda269-4a56-44e5-9749-5ef691965433"
 
 ## encodeDraftScaleContext
 
-![encodeDraftScaleContext · function](../figures/typescript/api-encodeDraftScaleContext.svg)
+**使う場面 / When to use**　選択した小節のコードとスケールをツールへ渡したい。
+
+**得られるもの / Outcome**　区間と交差する和声イベントを元の範囲・順序で読み、その文脈を提案要求用に符号化できる。
 
 Encode only the public revision 1 request fields for IScaleProposal.
 
@@ -329,7 +339,9 @@ encodeDraftScaleContext(context: ReturnType<typeof readDraftScaleContext>): Uint
 
 ## encodeDraftToolProposalRequest
 
-![encodeDraftToolProposalRequest · function](../figures/typescript/api-encodeDraftToolProposalRequest.svg)
+**使う場面 / When to use**　異なるツールへ同じ契約で編集案を依頼したい。
+
+**得られるもの / Outcome**　合意した操作と対象を要求にまとめ、対応するツールから提案を受け取れる。確定はホストの処理。
 
 Encode an agreed operation with the caller's original JSON input bytes.
 
@@ -345,11 +357,11 @@ encodeDraftToolProposalRequest(host: ToolCapabilities, tool: ToolCapabilities, t
 
 ## inspectDraftCoreCompNoteLinks
 
-![inspectDraftCoreCompNoteLinks · function](../figures/typescript/api-inspectDraftCoreCompNoteLinks.svg)
+**使う場面 / When to use**　Compのどの出力ノートが元テイクのノートに由来するか追いたい。
+
+**得られるもの / Outcome**　テイクと出力ノートの対応をたどり、編集すべき出力側の対象を特定できる。
 
 Read the selected Comp's declared source-to-output Note links in order.
-
-**用途**　Draft Core Comp Note Links — 保存状態を調べ、対象の情報を取り出す。
 
 ~~~typescript
 inspectDraftCoreCompNoteLinks(source: Uint8Array, maxBytes: number, maxChecks: number, groupId: string, compId: string): Readonly<{ trackId: string; groupId: string; compId: string; noteLinks: readonly Readonly<{ sourceNoteId: string; outputNoteId: string; }>[]; }>
@@ -363,7 +375,9 @@ inspectDraftCoreCompNoteLinks(source: Uint8Array, maxBytes: number, maxChecks: n
 
 ## negotiateDraftTool
 
-![negotiateDraftTool · function](../figures/typescript/api-negotiateDraftTool.svg)
+**使う場面 / When to use**　自作ホストで、選択範囲の編集に対応するツールだけを提示したい。
+
+**得られるもの / Outcome**　ホストとツールで合意できる版・操作・対象を確認し、使える組み合わせを選べる。
 
 Select the shared contract and operations for the current host target.
 
@@ -379,7 +393,9 @@ negotiateDraftTool(host: ToolCapabilities, tool: ToolCapabilities, target: strin
 
 ## parseDraftNoteSplits
 
-![parseDraftNoteSplits · function](../figures/typescript/api-parseDraftNoteSplits.svg)
+**使う場面 / When to use**　長い1音を複数の打点に変える提案を受け取りたい。
+
+**得られるもの / Outcome**　元ノートに対応する分割片の開始・終了と強さを読み取れる。
 
 Check proposed strokes against the host's snapshot of selected Note intervals.
 
@@ -395,7 +411,9 @@ parseDraftNoteSplits(source: Uint8Array, selectedNotes: readonly DraftSplitNote[
 
 ## parseDraftScaleAdditions
 
-![parseDraftScaleAdditions · function](../figures/typescript/api-parseDraftScaleAdditions.svg)
+**使う場面 / When to use**　受け取ったスケール案が、選択小節のどこに配置されるか確認したい。
+
+**得られるもの / Outcome**　追加するスケールのID、開始位置・長さを扱い、既存の配置と比較できる。
 
 Decode additions for a host-owned half-open score tick range.
 
@@ -411,7 +429,9 @@ parseDraftScaleAdditions(source: Uint8Array, startTick: number, endTick: number)
 
 ## parseDraftToolDescription
 
-![parseDraftToolDescription · function](../figures/typescript/api-parseDraftToolDescription.svg)
+**使う場面 / When to use**　プラグイン名に頼らず、OSTFツールに対応しているかを発見したい。
+
+**得られるもの / Outcome**　公開IDで能力記述を取得・提供し、そのサイズと内容を検査する段階で使う。対応操作は取得した宣言で判断する。
 
 Decode the bounded UTF-8 descriptor before attempting negotiation.
 
@@ -427,7 +447,9 @@ parseDraftToolDescription(source: Uint8Array): ToolCapabilities
 
 ## parseDraftToolProposalRequest
 
-![parseDraftToolProposalRequest · function](../figures/typescript/api-parseDraftToolProposalRequest.svg)
+**使う場面 / When to use**　異なるツールへ同じ契約で編集案を依頼したい。
+
+**得られるもの / Outcome**　合意した操作と対象を要求にまとめ、対応するツールから提案を受け取れる。確定はホストの処理。
 
 Validate only the common request envelope. Operation adapters validate input.
 
@@ -443,7 +465,9 @@ parseDraftToolProposalRequest(source: Uint8Array): ToolProposalRequest
 
 ## parseDraftVelocityChanges
 
-![parseDraftVelocityChanges · function](../figures/typescript/api-parseDraftVelocityChanges.svg)
+**使う場面 / When to use**　ツールの強弱案がどのノートを変えるか確認したい。
+
+**得られるもの / Outcome**　対象ノートと変更する強さの対応を読み、選択範囲・所有者の確認に使える。
 
 Decode only the proposed changes. Selection and project identity belong to the host.
 
@@ -459,7 +483,9 @@ parseDraftVelocityChanges(source: Uint8Array): readonly DraftVelocityChange[]
 
 ## planDraftVelocityClipEdits
 
-![planDraftVelocityClipEdits · function](../figures/typescript/api-planDraftVelocityClipEdits.svg)
+**使う場面 / When to use**　複数クリップにまたがる強弱の変更をまとめて適用したい。
+
+**得られるもの / Outcome**　所有者と対象クリップ・ノートの対応を確認し、クリップ単位の編集を一括書込に使える。
 
 Bind validated host-owned candidates to explicit direct Score destinations.
 
@@ -475,11 +501,11 @@ planDraftVelocityClipEdits(candidates: ReturnType<typeof resolveDraftVelocityOwn
 
 ## readDraftScaleContext
 
-![readDraftScaleContext · function](../figures/typescript/api-readDraftScaleContext.svg)
+**使う場面 / When to use**　選択した小節のコードとスケールをツールへ渡したい。
+
+**得られるもの / Outcome**　区間と交差する和声イベントを元の範囲・順序で読み、その文脈を提案要求用に符号化できる。
 
 Read intersecting Core harmony placements in their authored order.
-
-**用途**　Draft Scale Context — 指定した入力から保存済みの情報を読み取る。
 
 ~~~typescript
 readDraftScaleContext(source: Uint8Array, maxByteLength: number, startTick: number, endTick: number): { original: ByteSequence; ppq: number; startTick: number; endTick: number; chords: (Record<string, unknown> & DraftScalePlacement)[]; scales: (Record<string, unknown> & DraftScalePlacement)[]; }
@@ -493,11 +519,11 @@ readDraftScaleContext(source: Uint8Array, maxByteLength: number, startTick: numb
 
 ## resolveDraftCoreCompOutputNotes
 
-![resolveDraftCoreCompOutputNotes · function](../figures/typescript/api-resolveDraftCoreCompOutputNotes.svg)
+**使う場面 / When to use**　Compのどの出力ノートが元テイクのノートに由来するか追いたい。
+
+**得られるもの / Outcome**　テイクと出力ノートの対応をたどり、編集すべき出力側の対象を特定できる。
 
 Locate explicitly selected Notes in the chosen Comp's authored output Clips.
-
-**用途**　Draft Core Comp Output Notes — 参照先を特定する。
 
 ~~~typescript
 resolveDraftCoreCompOutputNotes(source: Uint8Array, maxBytes: number, maxChecks: number, groupId: string, compId: string, noteIds: readonly string[]): readonly Readonly<{ before: number | null; trackId: string; clipId: string; noteId: string; }>[]
@@ -511,11 +537,11 @@ resolveDraftCoreCompOutputNotes(source: Uint8Array, maxBytes: number, maxChecks:
 
 ## resolveDraftCoreVelocityCompSpans
 
-![resolveDraftCoreVelocityCompSpans · function](../figures/typescript/api-resolveDraftCoreVelocityCompSpans.svg)
+**使う場面 / When to use**　テイクが切り替わる選択範囲で、どの区間がどのテイクか知りたい。
+
+**得られるもの / Outcome**　Compの区間と所有テイクを対応付け、強弱の編集範囲を決められる。
 
 Validate Core Take Groups before looking up a host-selected Comp.
-
-**用途**　Draft Core Velocity Comp Spans — 参照先を特定する。
 
 ~~~typescript
 resolveDraftCoreVelocityCompSpans(source: Uint8Array, maxBytes: number, maxChecks: number, groupId: string, compId: string, startTick: number, endTick: number): readonly DraftVelocityOwnerSpan[]
@@ -529,11 +555,11 @@ resolveDraftCoreVelocityCompSpans(source: Uint8Array, maxBytes: number, maxCheck
 
 ## resolveDraftVelocityCompSpans
 
-![resolveDraftVelocityCompSpans · function](../figures/typescript/api-resolveDraftVelocityCompSpans.svg)
+**使う場面 / When to use**　テイクが切り替わる選択範囲で、どの区間がどのテイクか知りたい。
+
+**得られるもの / Outcome**　Compの区間と所有テイクを対応付け、強弱の編集範囲を決められる。
 
 Project the host-selected Core Comp region list to editable ownership spans.
-
-**用途**　Draft Velocity Comp Spans — 参照先を特定する。
 
 ~~~typescript
 resolveDraftVelocityCompSpans(trackId: string, regions: readonly DraftVelocityCompRegion[], startTick: number, endTick: number): readonly DraftVelocityOwnerSpan[]
@@ -547,11 +573,11 @@ resolveDraftVelocityCompSpans(trackId: string, regions: readonly DraftVelocityCo
 
 ## resolveDraftVelocityOwnerNotes
 
-![resolveDraftVelocityOwnerNotes · function](../figures/typescript/api-resolveDraftVelocityOwnerNotes.svg)
+**使う場面 / When to use**　選択範囲をテイクやトラックの所有者ごとに分けて編集したい。
+
+**得られるもの / Outcome**　所有者別の対象ノートや時間区間を得て、別パートへの誤適用を避けられる。
 
 Resolve Note candidates for each adopted ownership interval.
-
-**用途**　Draft Velocity Owner Notes — 参照先を特定する。
 
 ~~~typescript
 resolveDraftVelocityOwnerNotes(startTick: number, endTick: number, spans: readonly DraftVelocityOwnerSpan[], owners: readonly DraftVelocityOwnerNotes[], defaultVelocity: number): readonly Readonly<{ notes: readonly Readonly<{ noteId: string; startTick: number; before: number | null; effectiveVelocity: number; }>[]; startTick: number; endTick: number; trackId: string; clipId: string; takeId: string; }>[]
@@ -565,11 +591,11 @@ resolveDraftVelocityOwnerNotes(startTick: number, endTick: number, spans: readon
 
 ## resolveDraftVelocityOwnerSpans
 
-![resolveDraftVelocityOwnerSpans · function](../figures/typescript/api-resolveDraftVelocityOwnerSpans.svg)
+**使う場面 / When to use**　選択範囲をテイクやトラックの所有者ごとに分けて編集したい。
+
+**得られるもの / Outcome**　所有者別の対象ノートや時間区間を得て、別パートへの誤適用を避けられる。
 
 Partition an edit range using the host's adopted Take/Clip ownership.
-
-**用途**　Draft Velocity Owner Spans — 参照先を特定する。
 
 ~~~typescript
 resolveDraftVelocityOwnerSpans(startTick: number, endTick: number, spans: readonly DraftVelocityOwnerSpan[]): readonly DraftVelocityOwnerSpan[]
@@ -583,11 +609,11 @@ resolveDraftVelocityOwnerSpans(startTick: number, endTick: number, spans: readon
 
 ## resolveDraftVelocityScope
 
-![resolveDraftVelocityScope · function](../figures/typescript/api-resolveDraftVelocityScope.svg)
+**使う場面 / When to use**　トラック・テイク・選択範囲の指定から編集可能なノートを決めたい。
+
+**得られるもの / Outcome**　指定対象のtick範囲やノートを特定し、強弱変更の提案対象を絞れる。
 
 Resolve a host-supplied range in the active Take without materializing missing velocities.
-
-**用途**　Draft Velocity Scope — 参照先を特定する。
 
 ~~~typescript
 resolveDraftVelocityScope(notes: readonly DraftVelocityScopeNote[], startTick: number, endTick: number, defaultVelocity: number, selectedNoteIds?: readonly string[]): readonly Readonly<{ noteId: string; startTick: number; before: number | null; effectiveVelocity: number; }>[]
@@ -601,11 +627,11 @@ resolveDraftVelocityScope(notes: readonly DraftVelocityScopeNote[], startTick: n
 
 ## resolveDraftVelocityTargetRange
 
-![resolveDraftVelocityTargetRange · function](../figures/typescript/api-resolveDraftVelocityTargetRange.svg)
+**使う場面 / When to use**　トラック・テイク・選択範囲の指定から編集可能なノートを決めたい。
+
+**得られるもの / Outcome**　指定対象のtick範囲やノートを特定し、強弱変更の提案対象を絞れる。
 
 Resolve a Core Chord or Section by ID in Score ticks.
-
-**用途**　Draft Velocity Target Range — 参照先を特定する。
 
 ~~~typescript
 resolveDraftVelocityTargetRange(source: Uint8Array, maxByteLength: number, kind: "chord" | "section", id: string, bounds?: { readonly startTick: number; readonly endTick: number }): Readonly<{ startTick: number; endTick: number; }> | null
@@ -619,11 +645,11 @@ resolveDraftVelocityTargetRange(source: Uint8Array, maxByteLength: number, kind:
 
 ## stageDraftNoteSplits
 
-![stageDraftNoteSplits · function](../figures/typescript/api-stageDraftNoteSplits.svg)
+**使う場面 / When to use**　ノートの分割案にIDを割り当て、確定前に競合を確認したい。
+
+**得られるもの / Outcome**　元のIDを最初の音に残し、追加の音に新しいIDを持たせた編集計画を得られる。
 
 Assign host-provided IDs to a proposal at the same project revision.
-
-**用途**　Draft Note Splits — 編集候補を準備する。
 
 ~~~typescript
 stageDraftNoteSplits(source: Uint8Array, selectedNotes: readonly DraftSplitNote[], expectedRevision: number, currentRevision: number, reservedIds: readonly string[], newNoteIds: readonly string[]): readonly Readonly<{ sourceNoteId: string; notes: readonly Readonly<{ noteId: string; startTick: number; endTick: number; velocity: number; }>[]; }>[]
@@ -637,11 +663,11 @@ stageDraftNoteSplits(source: Uint8Array, selectedNotes: readonly DraftSplitNote[
 
 ## stageDraftScaleAdditions
 
-![stageDraftScaleAdditions · function](../figures/typescript/api-stageDraftScaleAdditions.svg)
+**使う場面 / When to use**　既存スケールや別の編集と衝突しないことを確認してから追加したい。
+
+**得られるもの / Outcome**　改訂、ID、区間の重なりを確認した追加案をホストの確定処理に渡せる。
 
 Stage additions against the host's current revision and existing Scale placements.
-
-**用途**　Draft Scale Additions — 編集候補を準備する。
 
 ~~~typescript
 stageDraftScaleAdditions(source: Uint8Array, startTick: number, endTick: number, expectedRevision: number, currentRevision: number, existing: readonly DraftScalePlacement[]): readonly DraftScaleAddition[]
@@ -655,7 +681,9 @@ stageDraftScaleAdditions(source: Uint8Array, startTick: number, endTick: number,
 
 ## ToolCapabilities
 
-![ToolCapabilities · interface](../figures/typescript/api-ToolCapabilities.svg)
+**使う場面 / When to use**　自作ホストで、選択範囲の編集に対応するツールだけを提示したい。
+
+**得られるもの / Outcome**　ホストとツールで合意できる版・操作・対象を確認し、使える組み合わせを選べる。
 
 ~~~typescript
 ToolCapabilities
@@ -672,7 +700,9 @@ ToolCapabilities
 
 ## ToolOperation
 
-![ToolOperation · interface](../figures/typescript/api-ToolOperation.svg)
+**使う場面 / When to use**　自作ホストで、選択範囲の編集に対応するツールだけを提示したい。
+
+**得られるもの / Outcome**　ホストとツールで合意できる版・操作・対象を確認し、使える組み合わせを選べる。
 
 ~~~typescript
 ToolOperation
@@ -688,7 +718,9 @@ ToolOperation
 
 ## ToolProposalRequest
 
-![ToolProposalRequest · interface](../figures/typescript/api-ToolProposalRequest.svg)
+**使う場面 / When to use**　異なるツールへ同じ契約で編集案を依頼したい。
+
+**得られるもの / Outcome**　合意した操作と対象を要求にまとめ、対応するツールから提案を受け取れる。確定はホストの処理。
 
 ~~~typescript
 ToolProposalRequest
@@ -707,11 +739,11 @@ ToolProposalRequest
 
 ## writeDraftCoreCompOutputVelocities
 
-![writeDraftCoreCompOutputVelocities · function](../figures/typescript/api-writeDraftCoreCompOutputVelocities.svg)
+**使う場面 / When to use**　テイク編集で採用したCompの出力ノートに強弱を付けたい。
+
+**得られるもの / Outcome**　対応する出力ノートのベロシティを変更した譜面・パッケージを得られる。
 
 Prepare a velocity-only edit to the explicitly selected Comp's authored outputs.
-
-**用途**　Draft Core Comp Output Velocities — 指定範囲の編集結果を書き出す。
 
 ~~~typescript
 writeDraftCoreCompOutputVelocities(source: Uint8Array, expected: ArtifactIdentity, maxBytes: number, maxChecks: number, groupId: string, compId: string, selectedNoteIds: readonly string[], changes: readonly DraftVelocityChange[]): Promise<Readonly<{ original: ByteSequence; output: ByteSequence; inspection: CoreInspection<"6.0.0" | "5.4.0" | "6.0.0-draft.1">; }>>
@@ -725,11 +757,15 @@ writeDraftCoreCompOutputVelocities(source: Uint8Array, expected: ArtifactIdentit
 
 ## writeDraftCoreNoteSplits
 
-![writeDraftCoreNoteSplits · function](../figures/typescript/api-writeDraftCoreNoteSplits.svg)
+**使う場面 / When to use**　単体の.ostf譜面で、長い1音を刻んで途中に休符を入れたい。
+
+**得られるもの / Outcome**　指定したクリップ内のノートを分割したCoreを取得できる。打点ごとに開始・終了・強さを指定する。
+
+![音高60の持続音を同じ高さの2音に分割したピアノロール](../music/note-split.svg)
+
+800〜1040 tickの1音が、800〜900と920〜1040の2音になります。間の20 tickは休符です。図は単体Coreへの書き込み例です。 One held note becomes two notes at the same pitch with a 20-tick rest.
 
 Prepare an edit to direct Notes in a basic standalone Core 5.4 Score.
-
-**用途**　Draft Core Note Splits — 指定範囲の編集結果を書き出す。
 
 ~~~typescript
 writeDraftCoreNoteSplits(source: Uint8Array, expected: ArtifactIdentity, maxBytes: number, trackId: string, clipId: string, selectedIds: readonly string[], proposal: Uint8Array, newNoteIds: readonly string[]): Promise<Readonly<{ original: ByteSequence; output: ByteSequence; inspection: CoreInspection<"6.0.0" | "5.4.0" | "6.0.0-draft.1">; }>>
@@ -743,11 +779,15 @@ writeDraftCoreNoteSplits(source: Uint8Array, expected: ArtifactIdentity, maxByte
 
 ## writeDraftCoreNoteVelocities
 
-![writeDraftCoreNoteVelocities · function](../figures/typescript/api-writeDraftCoreNoteVelocities.svg)
+**使う場面 / When to use**　単体の.ostf譜面で、選択した音だけアクセントを強めたり弱めたりしたい。
+
+**得られるもの / Outcome**　指定クリップに直接属するノートのベロシティを変更したCoreを得る。音高、開始位置、長さを保って強弱を編集できる。
+
+![3音のベロシティの比較。選択した2音だけが変わる](../music/velocity.svg)
+
+1音目は60から70へ、強さが未指定の2音目には50を設定。選択外の音は55のままです。図は単体Coreへの書き込み例です。 Only the selected velocities change, including one previously unset value.
 
 Prepare a standalone Core edit for explicitly selected direct Clip notes.
-
-**用途**　Draft Core Note Velocities — 指定範囲の編集結果を書き出す。
 
 ~~~typescript
 writeDraftCoreNoteVelocities(source: Uint8Array, maxByteLength: number, target: Pick<DraftToolTake, "trackId" | "clipId">, selectedNoteIds: readonly string[], changes: readonly DraftVelocityChange[]): Readonly<{ original: ByteSequence; output: ByteSequence; inspection: CoreInspection<"6.0.0" | "5.4.0" | "6.0.0-draft.1">; }>
@@ -761,11 +801,11 @@ writeDraftCoreNoteVelocities(source: Uint8Array, maxByteLength: number, target: 
 
 ## writeDraftCoreScaleAdditions
 
-![writeDraftCoreScaleAdditions · function](../figures/typescript/api-writeDraftCoreScaleAdditions.svg)
+**使う場面 / When to use**　合意したスケールを楽曲に保存し、ツールがない環境でも読みたい。
+
+**得られるもの / Outcome**　選択した区間のスケールを追加した譜面または対応パッケージを得られる。
 
 Build a standalone Score with only the selected Scale array extended.
-
-**用途**　Draft Core Scale Additions — 指定範囲の編集結果を書き出す。
 
 ~~~typescript
 writeDraftCoreScaleAdditions(source: Uint8Array, expectedIdentity: ArtifactIdentity, maxByteLength: number, startTick: number, endTick: number, proposal: Uint8Array): Promise<Readonly<{ original: ByteSequence; output: ByteSequence; inspection: CoreInspection<"6.0.0" | "5.4.0" | "6.0.0-draft.1">; }>>
@@ -779,11 +819,11 @@ writeDraftCoreScaleAdditions(source: Uint8Array, expectedIdentity: ArtifactIdent
 
 ## writeDraftCoreVelocityBatch
 
-![writeDraftCoreVelocityBatch · function](../figures/typescript/api-writeDraftCoreVelocityBatch.svg)
+**使う場面 / When to use**　複数クリップにまたがる強弱の変更をまとめて適用したい。
+
+**得られるもの / Outcome**　所有者と対象クリップ・ノートの対応を確認し、クリップ単位の編集を一括書込に使える。
 
 Prepare one candidate for distinct direct Clip owners on a pinned Score.
-
-**用途**　Draft Core Velocity Batch — 指定範囲の編集結果を書き出す。
 
 ~~~typescript
 writeDraftCoreVelocityBatch(source: Uint8Array, expected: ArtifactIdentity, maxByteLength: number, edits: readonly DraftClipVelocityEdit[]): Promise<Readonly<{ original: ByteSequence; output: ByteSequence; inspection: CoreInspection<"6.0.0" | "5.4.0" | "6.0.0-draft.1">; }>>

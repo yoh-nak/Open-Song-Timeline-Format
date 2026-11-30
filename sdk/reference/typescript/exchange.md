@@ -6,7 +6,9 @@
 
 ## advanceEfficientProposalStatus
 
-![advanceEfficientProposalStatus · function](../figures/typescript/api-advanceEfficientProposalStatus.svg)
+**使う場面 / When to use**　提案がどの段階にあるかを記録し、相手に伝えたい。
+
+**得られるもの / Outcome**　初期状態の作成、状態遷移、受信状態の確認をそれぞれの操作で扱える。診断は状態の問題を説明する。
 
 Retain the latest consistent status of the exact same transaction and proposal.
 
@@ -22,7 +24,9 @@ advanceEfficientProposalStatus(previous: ReturnType<typeof inspectEfficientPropo
 
 ## assembleEfficientBlob
 
-![assembleEfficientBlob · function](../figures/typescript/api-assembleEfficientBlob.svg)
+**使う場面 / When to use**　分割転送した素材を受信側で復元したい。
+
+**得られるもの / Outcome**　断片の集合または再構成レシピから、検査した素材のバイト列を得られる。
 
 Assemble inspected pieces only after exact coverage and whole-blob verification.
 
@@ -38,7 +42,9 @@ assembleEfficientBlob(blob: Readonly<{ sha256: string; byteLength: number }>, ch
 
 ## checkEfficientProposalResources
 
-![checkEfficientProposalResources · function](../figures/typescript/api-checkEfficientProposalResources.svg)
+**使う場面 / When to use**　変更を採用する前に必要な素材がそろっているか知りたい。
+
+**得られるもの / Outcome**　提案に必要なリソースを照合し、取得すべき項目を特定できる。
 
 Check local proposal resources and validate exact native members without publishing or staging state.
 
@@ -54,7 +60,9 @@ checkEfficientProposalResources(source: Uint8Array, maxMessageBytes: number, max
 
 ## EfficientCheckpointRecord
 
-![EfficientCheckpointRecord · interface](../figures/typescript/api-EfficientCheckpointRecord.svg)
+**使う場面 / When to use**　編集を中断してもトランザクションを再開できるようにしたい。
+
+**得られるもの / Outcome**　チェックポイントの記録・書き込み・保管先を扱える。SQLiteを使う場合は対応する保存実装を選ぶ。
 
 ~~~typescript
 EfficientCheckpointRecord
@@ -69,7 +77,9 @@ EfficientCheckpointRecord
 
 ## EfficientCheckpointStorage
 
-![EfficientCheckpointStorage · interface](../figures/typescript/api-EfficientCheckpointStorage.svg)
+**使う場面 / When to use**　編集を中断してもトランザクションを再開できるようにしたい。
+
+**得られるもの / Outcome**　チェックポイントの記録・書き込み・保管先を扱える。SQLiteを使う場合は対応する保存実装を選ぶ。
 
 ~~~typescript
 EfficientCheckpointStorage
@@ -77,15 +87,8 @@ EfficientCheckpointStorage
 
 **公開メンバー / Members**
 
-- `read(namespace: string): Promise<EfficientCheckpointRecord | undefined>`
-- `replace(namespace: string, expectedRevision: string | undefined, bytes: ByteSequence): Promise<{ readonly state: "saved"; readonly revision: string } | { readonly state: "conflict" }>` — Atomically compare the revision and durably replace the full checkpoint.
-
-<details><summary>メソッドの入出力を見る / Method diagrams</summary>
-
-![EfficientCheckpointStorage.read](../figures/typescript/api-EfficientCheckpointStorage.read.svg)
-![EfficientCheckpointStorage.replace](../figures/typescript/api-EfficientCheckpointStorage.replace.svg)
-
-</details>
+- `read(namespace: string): Promise<EfficientCheckpointRecord | undefined>` — 指定の名前空間に保存されたチェックポイントを読み込む。
+- `replace(namespace: string, expectedRevision: string | undefined, bytes: ByteSequence): Promise<{ readonly state: "saved"; readonly revision: string } | { readonly state: "conflict" }>` — 現在のリビジョンを照合してからチェックポイントを丸ごと書き換える。 Atomically compare the revision and durably replace the full checkpoint.
 
 **この型を使う操作 / Used by** [adoptDraftDspFallbackReplacement](generation.md#adoptdraftdspfallbackreplacement) · [adoptDraftGenerationCandidate](generation.md#adoptdraftgenerationcandidate) · [adoptDraftRenderReplacementCandidate](generation.md#adoptdraftrenderreplacementcandidate) · [commitBaselineSessionStateEvent](sessions.md#commitbaselinesessionstateevent) · [commitGenerationProviderCandidate](generation.md#commitgenerationprovidercandidate)
 
@@ -93,7 +96,9 @@ EfficientCheckpointStorage
 
 ## EfficientCheckpointWrite
 
-![EfficientCheckpointWrite · type](../figures/typescript/api-EfficientCheckpointWrite.svg)
+**使う場面 / When to use**　編集を中断してもトランザクションを再開できるようにしたい。
+
+**得られるもの / Outcome**　チェックポイントの記録・書き込み・保管先を扱える。SQLiteを使う場合は対応する保存実装を選ぶ。
 
 ~~~typescript
 type EfficientCheckpointWrite = | Readonly<{ state: "saved"; revision: string; reconciled: boolean }> | Readonly<{ state: "conflict" }> | Readonly<{ state: "unknown" }>
@@ -105,7 +110,9 @@ type EfficientCheckpointWrite = | Readonly<{ state: "saved"; revision: string; r
 
 ## EfficientCommitHost
 
-![EfficientCommitHost · class](../figures/typescript/api-EfficientCommitHost.svg)
+**使う場面 / When to use**　複数の編集要求に対しホスト側で進捗と確定を管理したい。
+
+**得られるもの / Outcome**　トランザクションと確定結果を保持して、再送された要求を扱える。
 
 In-memory reference host for one project and one authenticated caller/service scope.
 
@@ -116,28 +123,19 @@ EfficientCommitHost
 **公開メンバー / Members**
 
 - `constructor(initial: Inventory, readonly maxReceipts: number): EfficientCommitHost`
-- `current(): Inventory`
-- `recover(transactionId: string, proposalSha256: string, commitKey: string): Readonly<{ transactionId: string; proposalSha256: string; commitKey: string; outcome: "applied" | "not-applied"; resultInventorySha256?: string; diagnostic?: "access-denied" | "stale-base" | "already-terminal"; }> | Readonly<...>` — A missing receipt has an unknown outcome and does not authorize a retry with a new key.
-- `checkpoint(transactions: EfficientTransactionStore, maxBytes: number): ByteSequence`
-- `static restore(source: Uint8Array, maxBytes: number, maxReceipts: number, maxTransactions: number, namespace: string, active: Inventory): Readonly<{ host: EfficientCommitHost; transactions: EfficientTransactionStore; }>`
-- `commit(transactions: EfficientTransactionStore, proposal: Proposal, commitKey: string, hostCheck: (current: Inventory, result: Inventory) => boolean): EfficientCommitReceipt` — The synchronous host check must re-evaluate authority and current dependencies.
-
-<details><summary>メソッドの入出力を見る / Method diagrams</summary>
-
-![EfficientCommitHost.constructor](../figures/typescript/api-EfficientCommitHost.constructor.svg)
-![EfficientCommitHost.current](../figures/typescript/api-EfficientCommitHost.current.svg)
-![EfficientCommitHost.recover](../figures/typescript/api-EfficientCommitHost.recover.svg)
-![EfficientCommitHost.checkpoint](../figures/typescript/api-EfficientCommitHost.checkpoint.svg)
-![EfficientCommitHost.restore](../figures/typescript/api-EfficientCommitHost.restore.svg)
-![EfficientCommitHost.commit](../figures/typescript/api-EfficientCommitHost.commit.svg)
-
-</details>
+- `current(): Inventory` — 差分を確定する基準となる、ホストの現在の目録を取得する。
+- `recover(transactionId: string, proposalSha256: string, commitKey: string): Readonly<{ transactionId: string; proposalSha256: string; commitKey: string; outcome: "applied" | "not-applied"; resultInventorySha256?: string; diagnostic?: "access-denied" | "stale-base" | "already-terminal"; }> | Readonly<...>` — 以前の確定要求の受領記録を照会し、返信が届かなかった場合の状態を確認する。 A missing receipt has an unknown outcome and does not authorize a retry with a new key.
+- `checkpoint(transactions: EfficientTransactionStore, maxBytes: number): ByteSequence` — 現在の記録をチェックポイントとして取り出し、再開用に保存する。
+- `static restore(source: Uint8Array, maxBytes: number, maxReceipts: number, maxTransactions: number, namespace: string, active: Inventory): Readonly<{ host: EfficientCommitHost; transactions: EfficientTransactionStore; }>` — 保存したチェックポイントを指定の名前空間で読み、追跡を再開する。
+- `commit(transactions: EfficientTransactionStore, proposal: Proposal, commitKey: string, hostCheck: (current: Inventory, result: Inventory) => boolean): EfficientCommitReceipt` — 用意した編集を現在の状態と照合して確定し、その結果を得る。 The synchronous host check must re-evaluate authority and current dependencies.
 
 [宣言 / Source](../../../sdk/typescript/src/efficient_commit.ts#L46) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#sdk-contract-coverage)
 
 ## EfficientCommitReceipt
 
-![EfficientCommitReceipt · type](../figures/typescript/api-EfficientCommitReceipt.svg)
+**使う場面 / When to use**　編集の確定要求に対する結果を呼び出し側に返したい。
+
+**得られるもの / Outcome**　応答の作成と読み取りにより、確定の結果や受領記録を共有できる。
 
 ~~~typescript
 type EfficientCommitReceipt = Readonly<{ transactionId: string; proposalSha256: string; commitKey: string; outcome: "applied" | "not-applied"; resultInventorySha256?: string; diagnostic?: "access-denied" | "stale-base" | "already-terminal"; }>
@@ -147,7 +145,9 @@ type EfficientCommitReceipt = Readonly<{ transactionId: string; proposalSha256: 
 
 ## EfficientInventoryRequest
 
-![EfficientInventoryRequest · interface](../figures/typescript/api-EfficientInventoryRequest.svg)
+**使う場面 / When to use**　共同制作の相手がどの目録を求めているか読みたい。
+
+**得られるもの / Outcome**　受信した目録要求の内容を確認して応答の作成に使える。
 
 ~~~typescript
 EfficientInventoryRequest
@@ -168,7 +168,9 @@ EfficientInventoryRequest
 
 ## EfficientTransactionSnapshot
 
-![EfficientTransactionSnapshot · interface](../figures/typescript/api-EfficientTransactionSnapshot.svg)
+**使う場面 / When to use**　以前の編集トランザクションの状態を照会したい。
+
+**得られるもの / Outcome**　要求と状態スナップショットを使い、指定トランザクションの状況を呼び出し側に返せる。
 
 ~~~typescript
 EfficientTransactionSnapshot
@@ -189,7 +191,9 @@ EfficientTransactionSnapshot
 
 ## EfficientTransactionStore
 
-![EfficientTransactionStore · class](../figures/typescript/api-EfficientTransactionStore.svg)
+**使う場面 / When to use**　複数の編集要求に対しホスト側で進捗と確定を管理したい。
+
+**得られるもの / Outcome**　トランザクションと確定結果を保持して、再送された要求を扱える。
 
 Local retention for one authenticated caller/service namespace supplied by the host.
 
@@ -200,42 +204,26 @@ EfficientTransactionStore
 **公開メンバー / Members**
 
 - `constructor(readonly maxTransactions: number, readonly namespace?: string): EfficientTransactionStore`
-- `retain(proposal: Proposal, preflight: Preflight): EfficientTransactionSnapshot`
-- `query(transactionId: string, proposal: Readonly<ArtifactIdentity>): EfficientTransactionSnapshot`
-- `queryDigest(transactionId: string, proposalSha256: string): EfficientTransactionSnapshot`
-- `refresh(transactionId: string, preflight: Preflight): EfficientTransactionSnapshot`
-- `accept(transactionId: string, proposal: Readonly<ArtifactIdentity>): EfficientTransactionSnapshot` — Called by the host only after its own scope, semantic and authority checks.
-- `end(transactionId: string, proposal: Readonly<ArtifactIdentity>, phase: "rejected" | "discarded" | "expired", reason: string): EfficientTransactionSnapshot`
-- `applyAccepted(transactionId: string, proposal: Readonly<ArtifactIdentity>, publish: () => void): boolean` — Host boundary: publish a prepared in-memory result while the retained transaction is still ready.
-- `snapshots(): readonly EfficientTransactionSnapshot[]`
-- `checkpoint(maxBytes: number): ByteSequence` — Export a storage checkpoint for this host-assigned namespace.
-- `static restore(source: Uint8Array, maxBytes: number, maxTransactions: number, namespace: string): EfficientTransactionStore` — Restore all records or fail without returning a partial store.
-
-<details><summary>メソッドの入出力を見る / Method diagrams</summary>
-
-![EfficientTransactionStore.constructor](../figures/typescript/api-EfficientTransactionStore.constructor.svg)
-![EfficientTransactionStore.retain](../figures/typescript/api-EfficientTransactionStore.retain.svg)
-![EfficientTransactionStore.query](../figures/typescript/api-EfficientTransactionStore.query.svg)
-![EfficientTransactionStore.queryDigest](../figures/typescript/api-EfficientTransactionStore.queryDigest.svg)
-![EfficientTransactionStore.refresh](../figures/typescript/api-EfficientTransactionStore.refresh.svg)
-![EfficientTransactionStore.accept](../figures/typescript/api-EfficientTransactionStore.accept.svg)
-![EfficientTransactionStore.end](../figures/typescript/api-EfficientTransactionStore.end.svg)
-![EfficientTransactionStore.applyAccepted](../figures/typescript/api-EfficientTransactionStore.applyAccepted.svg)
-![EfficientTransactionStore.snapshots](../figures/typescript/api-EfficientTransactionStore.snapshots.svg)
-![EfficientTransactionStore.checkpoint](../figures/typescript/api-EfficientTransactionStore.checkpoint.svg)
-![EfficientTransactionStore.restore](../figures/typescript/api-EfficientTransactionStore.restore.svg)
-
-</details>
+- `retain(proposal: Proposal, preflight: Preflight): EfficientTransactionSnapshot` — 提案と事前点検結果を保管し、以後の照会に使う状態を得る。
+- `query(transactionId: string, proposal: Readonly<ArtifactIdentity>): EfficientTransactionSnapshot` — 提案またはそのダイジェストに対応するトランザクションの現在の状態を調べる。
+- `queryDigest(transactionId: string, proposalSha256: string): EfficientTransactionSnapshot` — 提案またはそのダイジェストに対応するトランザクションの現在の状態を調べる。
+- `refresh(transactionId: string, preflight: Preflight): EfficientTransactionSnapshot` — 事前点検をやり直した結果でトランザクションの状態を更新する。
+- `accept(transactionId: string, proposal: Readonly<ArtifactIdentity>): EfficientTransactionSnapshot` — ホストが権限と編集範囲を確認した提案を受理する。 Called by the host only after its own scope, semantic and authority checks.
+- `end(transactionId: string, proposal: Readonly<ArtifactIdentity>, phase: "rejected" | "discarded" | "expired", reason: string): EfficientTransactionSnapshot` — トランザクションに終了状態とその理由を記録する。
+- `applyAccepted(transactionId: string, proposal: Readonly<ArtifactIdentity>, publish: () => void): boolean` — 受理済みの提案をホスト側の同期処理で反映する。 Host boundary: publish a prepared in-memory result while the retained transaction is still ready.
+- `snapshots(): readonly EfficientTransactionSnapshot[]` — 保持中のトランザクションの状態を一覧にする。
+- `checkpoint(maxBytes: number): ByteSequence` — 現在の記録をチェックポイントとして取り出し、再開用に保存する。 Export a storage checkpoint for this host-assigned namespace.
+- `static restore(source: Uint8Array, maxBytes: number, maxTransactions: number, namespace: string): EfficientTransactionStore` — 保存したチェックポイントを指定の名前空間で読み、追跡を再開する。 Restore all records or fail without returning a partial store.
 
 [宣言 / Source](../../../sdk/typescript/src/efficient_transactions.ts#L31) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#sdk-contract-coverage)
 
 ## inspectBoundInventory
 
-![inspectBoundInventory · function](../figures/typescript/api-inspectBoundInventory.svg)
+**使う場面 / When to use**　受信した目録が手元の実ファイルに対応するかを調べたい。
+
+**得られるもの / Outcome**　目録と指定した資料の対応を点検して、確認できた範囲を扱える。
 
 Verify a BoundInventory record and inspect its declared file closure.
-
-**用途**　Bound Inventory — 保存状態を調べ、対象の情報を取り出す。
 
 ~~~typescript
 inspectBoundInventory(source: Uint8Array, maxRecordBytes: number, maxInventoryBytes: number, localMembers?: ReadonlyMap<string, ByteSequence>): Promise<Readonly<{ original: ByteSequence; inventoryBytes: ByteSequence; inventoryIdentity: Readonly<ArtifactIdentity>; projectId: string; kind: "full-project" | "musical-snapshot"; members: readonly Readonly<...>[]; availability: readonly Readonly<...>[]; bindingEvidence: readonly Readonly<...>[]; }>>
@@ -249,11 +237,11 @@ inspectBoundInventory(source: Uint8Array, maxRecordBytes: number, maxInventoryBy
 
 ## inspectEfficientBlobChunk
 
-![inspectEfficientBlobChunk · function](../figures/typescript/api-inspectEfficientBlobChunk.svg)
+**使う場面 / When to use**　分割して届いた素材の断片を点検したい。
+
+**得られるもの / Outcome**　チャンクの位置・識別情報を読んで、対象素材のどの部分に当たるか確認できる。
 
 Inspect a response against an already inspected request.
-
-**用途**　Efficient Blob Chunk — 保存状態を調べ、対象の情報を取り出す。
 
 ~~~typescript
 inspectEfficientBlobChunk(source: Uint8Array, maxMessageBytes: number, request: ReturnType<typeof inspectEfficientBlobRequest>): Promise<Readonly<{ chunkSha256: string; chunk: ByteSequence; blob: Readonly<{ sha256: string; byteLength: number; }>; offset: number; byteLength: number; original: ByteSequence; messageId: string; inReplyTo: string | undefined; }>>
@@ -267,11 +255,11 @@ inspectEfficientBlobChunk(source: Uint8Array, maxMessageBytes: number, request: 
 
 ## inspectEfficientBlobRequest
 
-![inspectEfficientBlobRequest · function](../figures/typescript/api-inspectEfficientBlobRequest.svg)
+**使う場面 / When to use**　大きな素材のどのバイト範囲を相手が要求しているか知りたい。
+
+**得られるもの / Outcome**　Blob要求に基づき、送信対象の範囲を決められる。
 
 Inspect a bounded half-open request without obtaining any bytes.
-
-**用途**　Efficient Blob Request — 保存状態を調べ、対象の情報を取り出す。
 
 ~~~typescript
 inspectEfficientBlobRequest(source: Uint8Array, maxMessageBytes: number, maxChunkBytes: number): Readonly<{ blob: Readonly<{ sha256: string; byteLength: number; }>; offset: number; byteLength: number; original: ByteSequence; messageId: string; inReplyTo: string | undefined; }>
@@ -285,11 +273,11 @@ inspectEfficientBlobRequest(source: Uint8Array, maxMessageBytes: number, maxChun
 
 ## inspectEfficientCommitRequest
 
-![inspectEfficientCommitRequest · function](../figures/typescript/api-inspectEfficientCommitRequest.svg)
+**使う場面 / When to use**　編集案を確定するよう要求されたホストで内容を点検したい。
+
+**得られるもの / Outcome**　コミット要求の対象と条件を読み、現在の状態と照合する準備ができる。
 
 Inspect a commit request without applying it.
-
-**用途**　Efficient Commit Request — 保存状態を調べ、対象の情報を取り出す。
 
 ~~~typescript
 inspectEfficientCommitRequest(source: Uint8Array, maxMessageBytes: number): Readonly<{ transactionId: string; proposalSha256: string; idempotencyKey: string; original: ByteSequence; messageId: string; inReplyTo: string | undefined; }>
@@ -303,11 +291,11 @@ inspectEfficientCommitRequest(source: Uint8Array, maxMessageBytes: number): Read
 
 ## inspectEfficientCommitResult
 
-![inspectEfficientCommitResult · function](../figures/typescript/api-inspectEfficientCommitResult.svg)
+**使う場面 / When to use**　編集の確定要求に対する結果を呼び出し側に返したい。
+
+**得られるもの / Outcome**　応答の作成と読み取りにより、確定の結果や受領記録を共有できる。
 
 Correlate a receipt with the requested transaction, proposal and exact proposed result.
-
-**用途**　Efficient Commit Result — 保存状態を調べ、対象の情報を取り出す。
 
 ~~~typescript
 inspectEfficientCommitResult(source: Uint8Array, maxMessageBytes: number, request: ReturnType<typeof inspectEfficientCommitRequest>, expectedResultSha256: string): Readonly<{ resultInventorySha256?: string; outcome: "unknown" | "applied" | "not-applied"; diagnostics: readonly Readonly<{ pointer?: string; path?: string; code: string; message: string; }>[]; transactionId: string; ... 4 more ...; inReplyTo: string | undefined; }>
@@ -321,11 +309,11 @@ inspectEfficientCommitResult(source: Uint8Array, maxMessageBytes: number, reques
 
 ## inspectEfficientFragmentRequest
 
-![inspectEfficientFragmentRequest · function](../figures/typescript/api-inspectEfficientFragmentRequest.svg)
+**使う場面 / When to use**　譜面から相手が指定した部分だけを返したい。
+
+**得られるもの / Outcome**　断片を選ぶ条件と要求の対象を把握できる。
 
 Inspect selector syntax and bounds without resolving documents or entities.
-
-**用途**　Efficient Fragment Request — 保存状態を調べ、対象の情報を取り出す。
 
 ~~~typescript
 inspectEfficientFragmentRequest(source: Uint8Array, maxMessageBytes: number, maxSelectors: number): Readonly<{ original: ByteSequence; messageId: string; inReplyTo: string | undefined; inventory: Readonly<{ sha256: string; byteLength: number; }>; maxBytes: number; includeDeclaredDependencies: boolean; selectors: readonly Readonly<...>[]; }>
@@ -339,11 +327,11 @@ inspectEfficientFragmentRequest(source: Uint8Array, maxMessageBytes: number, max
 
 ## inspectEfficientFragmentResponse
 
-![inspectEfficientFragmentResponse · function](../figures/typescript/api-inspectEfficientFragmentResponse.svg)
+**使う場面 / When to use**　受け取った断片を使う前に応答内容や値の対応を点検したい。
+
+**得られるもの / Outcome**　断片の応答を読める。値の照合には検証関数に比較元を渡す。
 
 Inspect response coverage and inventory bindings, retaining the original envelope.
-
-**用途**　Efficient Fragment Response — 保存状態を調べ、対象の情報を取り出す。
 
 ~~~typescript
 inspectEfficientFragmentResponse(source: Uint8Array, maxMessageBytes: number, request: ReturnType<typeof inspectEfficientFragmentRequest>, inventory: Awaited<ReturnType<typeof inspectBoundInventory>>): Readonly<{ original: ByteSequence; messageId: string; inReplyTo: string | undefined; entryCount: number; omissionCount: number; selectionComplete: boolean; reportedDependencyClosure: unknown; }>
@@ -357,11 +345,11 @@ inspectEfficientFragmentResponse(source: Uint8Array, maxMessageBytes: number, re
 
 ## inspectEfficientInventoryRequest
 
-![inspectEfficientInventoryRequest · function](../figures/typescript/api-inspectEfficientInventoryRequest.svg)
+**使う場面 / When to use**　共同制作の相手がどの目録を求めているか読みたい。
+
+**得られるもの / Outcome**　受信した目録要求の内容を確認して応答の作成に使える。
 
 Inspect a bounded inventory request and keep the original request bytes.
-
-**用途**　Efficient Inventory Request — 保存状態を調べ、対象の情報を取り出す。
 
 ~~~typescript
 inspectEfficientInventoryRequest(source: Uint8Array, maxByteLength: number): EfficientInventoryRequest
@@ -375,11 +363,11 @@ inspectEfficientInventoryRequest(source: Uint8Array, maxByteLength: number): Eff
 
 ## inspectEfficientInventoryResponse
 
-![inspectEfficientInventoryResponse · function](../figures/typescript/api-inspectEfficientInventoryResponse.svg)
+**使う場面 / When to use**　プロジェクトの目録を受け取った側で対象を確認したい。
+
+**得られるもの / Outcome**　応答に宣言された転送対象を取得し、素材の取得に進める。
 
 Inspect an inventory publication while retaining the complete envelope bytes.
-
-**用途**　Efficient Inventory Response — 保存状態を調べ、対象の情報を取り出す。
 
 ~~~typescript
 inspectEfficientInventoryResponse(source: Uint8Array, maxMessageBytes: number, maxInventoryBytes: number, localMembers?: ReadonlyMap<string, ByteSequence>): Promise<Readonly<{ inReplyTo?: string; messageId: string; original: ByteSequence; inventoryBytes: ByteSequence; inventoryIdentity: Readonly<ArtifactIdentity>; ... 4 more ...; bindingEvidence: readonly Readonly<...>[]; }>>
@@ -393,11 +381,11 @@ inspectEfficientInventoryResponse(source: Uint8Array, maxMessageBytes: number, m
 
 ## inspectEfficientProposal
 
-![inspectEfficientProposal · function](../figures/typescript/api-inspectEfficientProposal.svg)
+**使う場面 / When to use**　曲への変更案を共同制作者と交換したい。
+
+**得られるもの / Outcome**　送信時には提案を作成し、受信時には提案の対象と内容を調べられる。採用にはホストの確定処理を使う。
 
 Inspect a propose message without staging or applying its proposal.
-
-**用途**　Efficient Proposal — 保存状態を調べ、対象の情報を取り出す。
 
 ~~~typescript
 inspectEfficientProposal(source: Uint8Array, maxMessageBytes: number, maxProposalBytes: number, maxInventoryBytes: number, retainedInventories: readonly Awaited<ReturnType<typeof inspectBoundInventory>>[] = [], localDocuments?: Readonly<{ before: ReadonlyMap<string, ByteSequence>; after: ReadonlyMap<string, ByteSequence> }>): Promise<Readonly<{ original: ByteSequence; messageId: string; inReplyTo: string | undefined; transactionId: string; idempotencyKey: string; proposalId: string; proposalBytes: ByteSequence; ... 7 more ...; resultInventory: Readonly<...> | undefined; }>>
@@ -411,11 +399,11 @@ inspectEfficientProposal(source: Uint8Array, maxMessageBytes: number, maxProposa
 
 ## inspectEfficientProposalStatus
 
-![inspectEfficientProposalStatus · function](../figures/typescript/api-inspectEfficientProposalStatus.svg)
+**使う場面 / When to use**　提案がどの段階にあるかを記録し、相手に伝えたい。
+
+**得られるもの / Outcome**　初期状態の作成、状態遷移、受信状態の確認をそれぞれの操作で扱える。診断は状態の問題を説明する。
 
 Inspect one wire status without changing the caller's retained view.
-
-**用途**　Efficient Proposal Status — 保存状態を調べ、対象の情報を取り出す。
 
 ~~~typescript
 inspectEfficientProposalStatus(source: Uint8Array, maxMessageBytes: number): Readonly<{ original: ByteSequence; messageId: string; inReplyTo: string | undefined; transactionId: string; proposalSha256: string; sequence: number; state: "rejected" | "waiting-resources" | "ready" | "discarded" | "expired" | "applied"; missingBlobs: readonly Readonly<...>[]; diagnostics: readonly Readonly<...>[];...
@@ -429,11 +417,11 @@ inspectEfficientProposalStatus(source: Uint8Array, maxMessageBytes: number): Rea
 
 ## inspectEfficientTransactionRequest
 
-![inspectEfficientTransactionRequest · function](../figures/typescript/api-inspectEfficientTransactionRequest.svg)
+**使う場面 / When to use**　以前の編集トランザクションの状態を照会したい。
+
+**得られるもの / Outcome**　要求と状態スナップショットを使い、指定トランザクションの状況を呼び出し側に返せる。
 
 Inspect a read or discard request without changing the transaction store.
-
-**用途**　Efficient Transaction Request — 保存状態を調べ、対象の情報を取り出す。
 
 ~~~typescript
 inspectEfficientTransactionRequest(source: Uint8Array, maxMessageBytes: number, operation: "statusRequest" | "discard"): Readonly<{ original: ByteSequence; operation: "statusRequest" | "discard"; messageId: string; inReplyTo: string | undefined; transactionId: string; proposalSha256: string; }>
@@ -447,7 +435,9 @@ inspectEfficientTransactionRequest(source: Uint8Array, maxMessageBytes: number, 
 
 ## InventoryMemberAvailability
 
-![InventoryMemberAvailability · type](../figures/typescript/api-InventoryMemberAvailability.svg)
+**使う場面 / When to use**　転送リストの各素材について何を用意するか決めたい。
+
+**得られるもの / Outcome**　メンバーの識別情報や利用状況を追い、取得が必要なものを選べる。
 
 Verify a standalone BoundInventory record and inspect its declared file closure.
 
@@ -459,11 +449,11 @@ type InventoryMemberAvailability = "missing" | "verified" | "identity-mismatch" 
 
 ## makeEfficientBlobChunk
 
-![makeEfficientBlobChunk · function](../figures/typescript/api-makeEfficientBlobChunk.svg)
+**使う場面 / When to use**　大きな素材の必要箇所だけを送信したい。
+
+**得られるもの / Outcome**　指定範囲のバイトを読み出せる。交換用のチャンクを作るときはチャンク作成操作を使う。
 
 Author a local blobChunk response from an exact, caller-supplied blob.
-
-**用途**　Efficient Blob Chunk — 指定した要素から交換用の値を組み立てる。
 
 ~~~typescript
 makeEfficientBlobChunk(request: ReturnType<typeof inspectEfficientBlobRequest>, original: ByteSequence, messageId: string, maxChunkBytes: number, maxMessageBytes: number): Promise<ByteSequence>
@@ -477,11 +467,11 @@ makeEfficientBlobChunk(request: ReturnType<typeof inspectEfficientBlobRequest>, 
 
 ## makeEfficientCommitResult
 
-![makeEfficientCommitResult · function](../figures/typescript/api-makeEfficientCommitResult.svg)
+**使う場面 / When to use**　編集の確定要求に対する結果を呼び出し側に返したい。
+
+**得られるもの / Outcome**　応答の作成と読み取りにより、確定の結果や受領記録を共有できる。
 
 Serialize and validate an explicitly supplied outcome; does not apply the request.
-
-**用途**　Efficient Commit Result — 指定した要素から交換用の値を組み立てる。
 
 ~~~typescript
 makeEfficientCommitResult(request: ReturnType<typeof inspectEfficientCommitRequest>, messageId: string, maxMessageBytes: number, expectedResultSha256: string, receipt: Readonly<{ outcome: "applied" | "not-applied" | "unknown"; resultInventorySha256?: string; diagnostics: readonly Readonly<{ code: string; message: string; path?: string; pointer?: string }>[]; }>): ByteSequence
@@ -495,11 +485,11 @@ makeEfficientCommitResult(request: ReturnType<typeof inspectEfficientCommitReque
 
 ## makeEfficientProposal
 
-![makeEfficientProposal · function](../figures/typescript/api-makeEfficientProposal.svg)
+**使う場面 / When to use**　曲への変更案を共同制作者と交換したい。
+
+**得られるもの / Outcome**　送信時には提案を作成し、受信時には提案の対象と内容を調べられる。採用にはホストの確定処理を使う。
 
 Bind declared write scopes to two complete fixed 5.4 musical snapshots.
-
-**用途**　Efficient Proposal — 指定した要素から交換用の値を組み立てる。
 
 ~~~typescript
 makeEfficientProposal(baseSource: Uint8Array, resultSource: Uint8Array, intent: Uint8Array, limits: OstfpLimits & { maxProposalBytes: number; maxInventoryBytes: number; maxRecordBytes: number; maxMessageBytes: number; }): Promise<Readonly<{ original: ByteSequence; messageId: string; inReplyTo: string | undefined; transactionId: string; idempotencyKey: string; proposalId: string; proposalBytes: ByteSequence; ... 7 more ...; resultInventory: Readonly<...> | undefined; }>>
@@ -513,11 +503,11 @@ makeEfficientProposal(baseSource: Uint8Array, resultSource: Uint8Array, intent: 
 
 ## makeEfficientProposalStatus
 
-![makeEfficientProposalStatus · function](../figures/typescript/api-makeEfficientProposalStatus.svg)
+**使う場面 / When to use**　提案がどの段階にあるかを記録し、相手に伝えたい。
+
+**得られるもの / Outcome**　初期状態の作成、状態遷移、受信状態の確認をそれぞれの操作で扱える。診断は状態の問題を説明する。
 
 Serialize a retained wire state; host-pending evidence cannot be sent as a ProposalStatus.
-
-**用途**　Efficient Proposal Status — 指定した要素から交換用の値を組み立てる。
 
 ~~~typescript
 makeEfficientProposalStatus(snapshot: EfficientTransactionSnapshot, messageId: string, maxMessageBytes: number, inReplyTo?: string, diagnosticCode?: string): ByteSequence
@@ -531,11 +521,11 @@ makeEfficientProposalStatus(snapshot: EfficientTransactionSnapshot, messageId: s
 
 ## makeFullProjectInventory
 
-![makeFullProjectInventory · function](../figures/typescript/api-makeFullProjectInventory.svg)
+**使う場面 / When to use**　転送前に、プロジェクトの受け渡しに必要なファイルを列挙したい。
+
+**得られるもの / Outcome**　パッケージ全体を対象とする目録を組み立て、受信側と所有状況を比較できる。
 
 Author a closed full-project Efficient Exchange inventory for a fixed 5.4 OSTFP.
-
-**用途**　Full Project Inventory — 指定した要素から交換用の値を組み立てる。
 
 ~~~typescript
 makeFullProjectInventory(source: Uint8Array, limits: OstfpLimits, maxInventoryBytes: number, maxRecordBytes: number): Promise<Readonly<{ project: OstfpInspection<"5.4.0">; inventory: Readonly<{ original: ByteSequence; inventoryBytes: ByteSequence; inventoryIdentity: Readonly<ArtifactIdentity>; ... 4 more ...; bindingEvidence: readonly Readonly<...>[]; }>; }>>
@@ -549,11 +539,11 @@ makeFullProjectInventory(source: Uint8Array, limits: OstfpLimits, maxInventoryBy
 
 ## makeMusicalSnapshotInventory
 
-![makeMusicalSnapshotInventory · function](../figures/typescript/api-makeMusicalSnapshotInventory.svg)
+**使う場面 / When to use**　生成や共同作業へ渡す楽曲スナップショットの構成を共有したい。
+
+**得られるもの / Outcome**　対象を示す転送用目録を用意できる。楽曲スナップショットとプロジェクト全体の扱いを区別する。
 
 Bind an already history-free 5.4 snapshot for an Efficient Exchange transaction.
-
-**用途**　Musical Snapshot Inventory — 指定した要素から交換用の値を組み立てる。
 
 ~~~typescript
 makeMusicalSnapshotInventory(source: Uint8Array, limits: OstfpLimits, maxInventoryBytes: number, maxRecordBytes: number): Promise<Readonly<{ project: OstfpInspection<"5.4.0">; inventory: Readonly<{ original: ByteSequence; inventoryBytes: ByteSequence; inventoryIdentity: Readonly<ArtifactIdentity>; ... 4 more ...; bindingEvidence: readonly Readonly<...>[]; }>; }>>
@@ -567,11 +557,11 @@ makeMusicalSnapshotInventory(source: Uint8Array, limits: OstfpLimits, maxInvento
 
 ## readBlobRange
 
-![readBlobRange · function](../figures/typescript/api-readBlobRange.svg)
+**使う場面 / When to use**　大きな素材の必要箇所だけを送信したい。
+
+**得られるもの / Outcome**　指定範囲のバイトを読み出せる。交換用のチャンクを作るときはチャンク作成操作を使う。
 
 Serve one Efficient Exchange range through the host's authorized resolver.
-
-**用途**　Blob Range — 指定した入力から保存済みの情報を読み取る。
 
 ~~~typescript
 readBlobRange(source: Uint8Array, messageId: string, resolve: (request: ReturnType<typeof inspectEfficientBlobRequest>) => ByteSequence | null | Promise<ByteSequence | null>, limits: { readonly maxBlobBytes: number; readonly maxChunkBytes: number; readonly maxMessageBytes: number }): Promise<ByteSequence>
@@ -585,7 +575,9 @@ readBlobRange(source: Uint8Array, messageId: string, resolve: (request: ReturnTy
 
 ## reconstructEfficientBlobRecipe
 
-![reconstructEfficientBlobRecipe · function](../figures/typescript/api-reconstructEfficientBlobRecipe.svg)
+**使う場面 / When to use**　分割転送した素材を受信側で復元したい。
+
+**得られるもの / Outcome**　断片の集合または再構成レシピから、検査した素材のバイト列を得られる。
 
 Reconstruct exact output bytes from a standalone BlobRecipe and explicitly supplied immutable sources.
 
@@ -601,11 +593,11 @@ reconstructEfficientBlobRecipe(source: Uint8Array, maxRecipeBytes: number, maxOu
 
 ## resolveEfficientFragment
 
-![resolveEfficientFragment · function](../figures/typescript/api-resolveEfficientFragment.svg)
+**使う場面 / When to use**　断片要求に対し、手元の資料から該当部分を探したい。
+
+**得られるもの / Outcome**　セレクターで参照された部分を解決し、応答を用意する材料にできる。
 
 Build bounded fragment payload bytes from explicitly supplied, identity-checked local documents.
-
-**用途**　Efficient Fragment — 参照先を特定する。
 
 ~~~typescript
 resolveEfficientFragment(request: ReturnType<typeof inspectEfficientFragmentRequest>, inventory: Awaited<ReturnType<typeof inspectBoundInventory>>, localDocuments: ReadonlyMap<string, ByteSequence>, maxPayloadBytes: number): Promise<ByteSequence>
@@ -619,7 +611,9 @@ resolveEfficientFragment(request: ReturnType<typeof inspectEfficientFragmentRequ
 
 ## restoreEfficientBlobChunk
 
-![restoreEfficientBlobChunk · function](../figures/typescript/api-restoreEfficientBlobChunk.svg)
+**使う場面 / When to use**　転送されたチャンクの内容をバイト列として利用したい。
+
+**得られるもの / Outcome**　受け取った断片からデータを取り出して再構成に回せる。
 
 Restore a retained chunk by checking its original request and reply again.
 
@@ -635,7 +629,9 @@ restoreEfficientBlobChunk(requestBytes: Uint8Array, replyBytes: Uint8Array, maxM
 
 ## saveEfficientCheckpoint
 
-![saveEfficientCheckpoint · function](../figures/typescript/api-saveEfficientCheckpoint.svg)
+**使う場面 / When to use**　編集を中断してもトランザクションを再開できるようにしたい。
+
+**得られるもの / Outcome**　チェックポイントの記録・書き込み・保管先を扱える。SQLiteを使う場合は対応する保存実装を選ぶ。
 
 Never resubmits a write after an uncertain transport/storage failure.
 
@@ -651,7 +647,9 @@ saveEfficientCheckpoint(storage: EfficientCheckpointStorage, namespace: string, 
 
 ## SqliteEfficientCheckpointStorage
 
-![SqliteEfficientCheckpointStorage · class](../figures/typescript/api-SqliteEfficientCheckpointStorage.svg)
+**使う場面 / When to use**　編集を中断してもトランザクションを再開できるようにしたい。
+
+**得られるもの / Outcome**　チェックポイントの記録・書き込み・保管先を扱える。SQLiteを使う場合は対応する保存実装を選ぶ。
 
 ~~~typescript
 SqliteEfficientCheckpointStorage
@@ -660,28 +658,19 @@ SqliteEfficientCheckpointStorage
 **公開メンバー / Members**
 
 - `constructor(path, maxBytes)`
-- `close()`
-- `read(namespace)`
-- `replace(namespace, expectedRevision, data)`
-
-<details><summary>メソッドの入出力を見る / Method diagrams</summary>
-
-![SqliteEfficientCheckpointStorage.constructor](../figures/typescript/api-SqliteEfficientCheckpointStorage.constructor.svg)
-![SqliteEfficientCheckpointStorage.close](../figures/typescript/api-SqliteEfficientCheckpointStorage.close.svg)
-![SqliteEfficientCheckpointStorage.read](../figures/typescript/api-SqliteEfficientCheckpointStorage.read.svg)
-![SqliteEfficientCheckpointStorage.replace](../figures/typescript/api-SqliteEfficientCheckpointStorage.replace.svg)
-
-</details>
+- `close()` — 利用が終わったSQLite保存先との接続を閉じる。
+- `read(namespace)` — 指定の名前空間に保存されたチェックポイントを読み込む。
+- `replace(namespace, expectedRevision, data)` — 現在のリビジョンを照合してからチェックポイントを丸ごと書き換える。
 
 [宣言 / Source](../../../sdk/typescript/storage/sqlite.mjs#L4) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#efficient-exchange-request-inspection)
 
 ## verifyEfficientFragmentValues
 
-![verifyEfficientFragmentValues · function](../figures/typescript/api-verifyEfficientFragmentValues.svg)
+**使う場面 / When to use**　受け取った断片を使う前に応答内容や値の対応を点検したい。
+
+**得られるもの / Outcome**　断片の応答を読める。値の照合には検証関数に比較元を渡す。
 
 Compare each returned value with its exact local document when that document is supplied.
-
-**用途**　Efficient Fragment Values — 参照・識別情報・条件の一致を確認する。
 
 ~~~typescript
 verifyEfficientFragmentValues(source: Uint8Array, maxMessageBytes: number, request: ReturnType<typeof inspectEfficientFragmentRequest>, inventory: Awaited<ReturnType<typeof inspectBoundInventory>>, localDocuments: ReadonlyMap<string, ByteSequence>): Promise<Readonly<{ valueEvidence: readonly Readonly<{ selectorId: string; status: string; }>[]; original: ByteSequence; messageId: string; inReplyTo: string | undefined; entryCount: number; omissionCount: number; selectionComplete: boolean; reportedDependencyClosure: unknown; }>>

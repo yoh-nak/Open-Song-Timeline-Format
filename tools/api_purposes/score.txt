@@ -1,0 +1,53 @@
+ostfElapsedScoreSeconds | 選択した小節が再生時間にして何秒か、タイムラインに表示したい | 譜面のPPQと区間内のテンポ変更を使い、開始tickから終了tickの手前までに経過する秒数を返す。480 PPQで前半1拍が120 BPM、後半1拍が60 BPMなら、2拍の長さは1.5秒。
+ostfElapsedSampleFrames OstfSampleFrameFraction | 譜面の区間を音声バッファーの長さに換算したい | 指定サンプルレートでの経過フレーム数を既約分数で扱える。端数の丸め方をホストで決められる。
+OstfHarmonySpan | コード譜にコード名やスケールを有効な長さで表示したい | [inspectOstfScoreOverview](#inspectostfscoreoverview) で得た譜面概要の `chords` または `scales` の1区間。開始tickと長さで横幅を決め、保存されているラベル・構成音・対象を表示できる。
+OstfHarmonyTarget | 同じ時刻にあるコードやトラックのうち、どれにスケール指定がかかるか知りたい | [OstfHarmonySpan](#ostfharmonyspan) の `targets` に含まれる、対象の種類とIDの組。たとえばtypeがchordなら、同じIDのコード区間にスケールを関連付けて表示する。
+OstfImprovisationOverview | アドリブ候補を作る前に、そのパートで使ってよい音を知りたい | [inspectOstfScoreOverview](#inspectostfscoreoverview) が返すトラックの演奏指示から、即興で使う音の出典と厳守・推奨の別を読める。スケールIDや明示された主音・音程は音選びの材料になり、フレーズの生成は呼び出し側が行う。
+OstfChordVoicing | 同じコード名でも、実際に指定された音の積み方を鍵盤に表示したい | MIDI音高列と、指定された場合は各音のベロシティを取り出せる。
+OstfEffectiveKeyScale | 転調を含む曲で、カーソル位置の調に基づくガイド音を鍵盤に表示したい | その位置で一意に解決できた調の主音と音程列を使える。調が不明または解釈対象外なら関数は空を返す。
+OstfSpelledPitchClass | 鍵盤上で同じ音高になる異名同音を、コード譜で正しく書き分けたい | 音名と変化量を保持するので、たとえばC♯とD♭の表記を区別できる。
+OstfSongScaleOverview | 曲全体に指定されたスケールを確認したい | ID、主音と音程列、指定されていれば表示名を読める。
+OstfPitchRangeDirectionOverview | フレーズを作るときに、そのパートの指定音域に収めたい | 指定された最低音・最高音と制約の種類を取得できる。
+OstfPhrasingOverview | メロディー候補を作る前にフレーズのまとまり方を読みたい | 長さ、発音の密度、輪郭やモチーフなど、作者が指定した条件を確認できる。
+OstfVocalFreedomOverview | 歌い回しを変えるとき、どの声部で歌詞や旋律を変えてよいか判断したい | 声部IDと歌詞・旋律に関する方針、候補フレーズ集合など、保存された許容条件を読める。
+OstfVendorDirectionOverview | 製作者独自の演奏指示を、その形式を知る拡張に渡したい | 名前空間・名前・任意の版で指示を識別できる。
+OstfDirectionOverview | 特定のトラックに書かれた演奏指示を時系列で表示したい | 指示の位置・種類と、音域、フレージング、即興など該当する詳細を読める。
+inspectOstfScoreOverview OstfScoreOverview | C++ホストで譜面を開き、タイムラインとコード譜の初期画面を作りたい | 曲名、PPQ、トラック、ノート、テンポに加え、保存されたコード・スケール・演奏計画を読み取り専用で参照できる。
+inspect_score_overview ScoreOverview | Rustで譜面を開き、曲の構成と各トラックのノートを一覧にしたい | 曲名・PPQ、テンポ、拍子、区間、トラックやクリップの概要から表示を組み立てられる。
+OstfClipOverview ScoreClipOverview | アレンジ画面にクリップを配置し、中のノートを一覧にしたい | クリップの識別子、開始位置、長さと格納ノートを参照できる。
+OstfNoteOverview ScoreNoteOverview ScoreNoteTarget | ピアノロールと打楽器レーンに保存済みのノートを描き分けたい | ノートの位置・長さと発音先を読める。音高付きの音と、サウンドスロットを指定した音を区別できる。
+OstfTempoOverview ScoreTempoOverview | テンポトラックに速度の切替点を置きたい | 変更が始まるtickと、その位置からのBPMを読める。
+OstfMeterOverview ScoreMeterOverview | 拍子変更に合わせて拍や小節のガイドを描きたい | 適用位置と拍子の分子・分母を知ることができる。
+OstfSectionOverview ScoreSectionOverview | イントロやサビなどの区間をタイムラインに表示したい | セクションのID・名前・開始位置・長さで、見出しとその範囲を決められる。
+OstfKeyOverview ScoreKeyOverview ScoreKeyState | 曲の調の情報が確定しているかを確認したい | 明示された状態を区別して、与えられている主音やモードを使える。
+OstfKeyChangeOverview ScoreKeyChangeOverview | 途中の転調をタイムラインに表示したい | 変更位置とそこで有効になる調を追える。
+OstfTrackOverview ScoreTrackOverview | トラック一覧から特定パートのクリップをたどりたい | トラックのID・名前と所属クリップをまとめて参照できる。
+OstfSpecialTrackOverview ScoreSpecialTrackOverview ScoreSpecialTrackTarget | 歌詞・声部などへの専用トラックを通常の音符トラックと区別したい | 専用トラックの種類と、対応する文書・声部・トラックの参照先を特定できる。
+OstfTimelineOverview | 曲の時間軸を画面に組み立てたい | テンポと拍子の変化、セクション、調の変更を同じScoreのtickで配置できる。
+OstfPerformancePlanOverview inspectScorePerformancePlanRoute ScorePerformancePlanRoute | リピートやジャンプのある曲で、どの小節をどんな順番で通るか確認したい | 有限の演奏計画に保存されたVisitと区間の順序から、譜面上の位置と演奏順を対応付けられる。
+OstfVisitOverview OstfpPreparedVisit | 同じ小節を2回通るときに、今回の通過を識別したい | VisitのIDを手掛かりに、演奏順のどの通過を扱っているか判断できる。
+OstfVisitSegmentOverview OstfpPreparedSegment | ジャンプの前後で演奏カーソルを元の譜面に対応付けたい | 区間の譜面上の開始、演奏上の開始、長さを使って位置を換算できる。
+OstfVisitPartOverview ScoreVisitPart | 繰り返しの2回目だけ違う演奏指示を使うパートを確認したい | そのVisitで対象となるトラックと演奏方法、指定された役割や置き換える指示が分かる。
+readCoreNoteWindow CoreWindowNote | ピアノロールの選択範囲に鳴っている音を、保存済みのテイクから取り出したい | 選択区間に重なる有効なノートの所属トラック・クリップ、音高または打楽器スロット、元の開始・終了tickを読める。選択前から伸びている音も含む。
+readLiteNoteWindow LiteWindowNote | 小さなLite譜面で、表示中の小節に重なる旋律だけを読みたい | 960 PPQで展開したノートの元の開始・終了、音高、指定されたベロシティを取得できる。
+inspectCore CoreInspection | 単体譜面の基本情報を表示し、読み込んだ原本も保持したい | 対応するCoreの曲名・版・PPQと、変更前のバイト列を参照できる。
+inspectNativeCoreCandidate | 6.0.0の単体Scoreを版指定で読みたい | 6.0.0のヘッダーと対応範囲を検査し、原本と基本情報を取り出せる。
+inspectNativeCoreDraft | 初期の実験版Coreを開きたい | 草案の識別子に対応する読取経路で、原本と譜面概要を得られる。
+inspectCoreMigrationSource CoreMigrationSource | 旧版Scoreを移行する前に何が引っかかるか知りたい | 原本、版、素材宣言、移行を妨げる項目を確認できる。
+validateCoreInterchange CoreInterchangeInspection | 譜面に記録された外部形式の元資料と対象を確認したい | 元資料の参照・ダイジェストと対象を検査し、必要な資源や保留対象を特定できる。
+validateCoreSongReferences CoreSongReferenceInspection | 曲情報から指定した旋律トラックや歌詞文書を参照できるか確かめたい | 検査対象のSong参照が解決するかを確認できる。
+validateCoreSpecialTrackReferences CoreSpecialTrackReferenceInspection | 専用トラックを開く前に、その参照先を確かめたい | 専用トラックの参照を検査し、対応する声部や文書等を結び付けられるかを判断できる。
+validateCoreVocalReferences CoreVocalReferenceInspection | 歌詞・声部・ノートの対応を歌唱ソフトへ渡す前に点検したい | 検査対象の歌唱参照が譜面内の対象と一致するかを確認できる。
+validateCoreResourceStructure CoreResourceStructureInspection CoreResourceStructureDiagnostic | 単体Scoreの資源宣言に問題がある箇所を利用者へ示したい | 対象の資源行を検査し、構造の問題を診断位置からたどれる。
+validateCoreTakeGroups validateCandidateCoreTakeGroups CoreTakeGroupInspection CoreTakeGroupDiagnostic | テイク切替前に、保存された候補と採用Compが整合しているか確かめたい | テイクの参照・区間・選択を検査し、問題がある箇所を診断から特定できる。入力の版に合う関数を選ぶ。
+evaluateDraftCoreTimeMap evaluateDraftOstfpTimeMap DraftTimeMapEvaluation DraftTimeCoordinate | 草案の譜面またはプロジェクトで、指定した位置を別の時間座標で表したい | 保存された時間マップを評価して、対応する座標を得られる。入力が単体かパッケージかで入口を選ぶ。
+validateNativeOstfpHistory NativeHistoryEntry NativeHistoryValidation | パッケージに残された変更履歴を検査したい | 履歴項目と保存された対象との対応を追い、不整合を見つけられる。
+previewCoreTitleEdit CoreTitleEditPreview previewOstfpScoreTitleEdit OstfpScoreTitleEditPreview OstfpScoreTitleImpact | 曲名変更を確定する前に、元データと変更後の影響を比較したい | 変更前後の識別情報を照合できる。パッケージでは関連文書への影響も確認する。
+previewCoreSubtitleAddition previewOstfpScoreSubtitleAddition | 副題を持たない曲に副題を追加する前に変更案を確認したい | 追加操作のプレビューを得て、元の識別情報と照合できる。
+previewCoreSubtitleEdit previewOstfpScoreSubtitleEdit CoreSubtitleEditPreview OstfpScoreSubtitleEditPreview | 既存の副題の変更を確定前に見たい | 副題差し替えのプレビューで、原本と変更結果を比較できる。
+previewCoreSubtitleRemoval previewOstfpScoreSubtitleRemoval CoreSubtitlePresenceEditPreview OstfpScoreSubtitlePresenceEditPreview | 副題の有無を変える際に変更を事前確認したい | 副題フィールドの追加・削除の確認に使う変更前後の情報を扱える。
+replaceCoreTitle replaceCandidateCoreTitle replaceOstfpScoreTitle replaceMinimalOstfpScoreTitle replaceCandidateScoreTitle | 譜面の曲名を書き換えて保存したい | 対応する形式・構成のScoreの曲名を変更した出力を得られる。パッケージの題名は別項目。
+addCoreSubtitle addOstfpScoreSubtitle | 副題が未設定の譜面に副題を付けたい | 副題を追加した譜面またはプロジェクトのバイト列を得られる。
+replaceCoreSubtitle replaceOstfpScoreSubtitle | 保存済みの副題を新しい表記に直したい | 対象の副題を置き換えた出力を得られる。
+removeCoreSubtitle removeOstfpScoreSubtitle | 保存済みの副題を取り除きたい | 副題のフィールドを削除した出力を得られる。
+setCandidateCoreSubtitle setCandidateScoreSubtitle | 6.0の単体Scoreまたは対応するパッケージで副題を設定したい | 対応する副題編集の結果を、元の入力と別の出力として取得できる。

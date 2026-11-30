@@ -6,7 +6,9 @@
 
 ## DraftDspFallbackReplacement
 
-![DraftDspFallbackReplacement · class](../figures/python/api-DraftDspFallbackReplacement.svg)
+**使う場面 / When to use**　古くなったDSPの代替音声を置き換える案を事前点検したい。
+
+**得られるもの / Outcome**　既存の代替と置換候補の対応を検査し、採用を判断する根拠を得られる。
 
 ~~~python
 DraftDspFallbackReplacement
@@ -27,7 +29,13 @@ DraftDspFallbackReplacement
 
 ## interpret_expression_velocity
 
-![interpret_expression_velocity · function](../figures/python/api-interpret_expression_velocity.svg)
+**使う場面 / When to use**　譜面に書かれた強さと表情指定を合わせて、ノートの発音の強さを決めたい。
+
+**得られるもの / Outcome**　対応するExpressionの条件でベロシティを評価できる。元ノートの値を編集する場合は別の書込操作を使う。
+
+![メロディーのenergyレーンの上昇と、最初の音に対するベロシティ提案](../music/expression.svg)
+
+横軸は譜面上のtick、点はenergyの評価値です。最初の0.25をこの曲の規則で変換するとベロシティ案は60。譜面に保存された値は80です。 The sampled energy drives a velocity proposal while the original note keeps its saved velocity.
 
 Evaluate one source-clock note velocity mapping after the host checks bound constraints.
 
@@ -43,11 +51,15 @@ interpret_expression_velocity(project: OstfpInspection, interpretation_id: str, 
 
 ## render_portable_dsp_serial
 
-![render_portable_dsp_serial · function](../figures/python/api-render_portable_dsp_serial.svg)
+**使う場面 / When to use**　保存した直列ゲイン・ディレイを、自分でデコードした音声にかけたい。
+
+**得られるもの / Outcome**　サンプルレート・チャンネル数を合わせた浮動小数点PCMから、処理後のPCMと補正・テール長を得られる。部分出力の場合は完了フレーム数も確認する。
+
+![直列ゲインとディレイを通した左チャンネルの入力・出力サンプル](../music/serial-delay.svg)
+
+横軸はフレーム番号。入力の +1 と +0.25 が2フレーム後に −2 と −0.5 になります。図はテールを含む生のレンダー出力です。 The raw output inverts and doubles the input two frames later, including the tail.
 
 Render raw interleaved float64le frames and retain complete frames on a numerical failure.
-
-**用途**　portable dsp serial — 指定した入力と処理条件から出力を計算する。
 
 ~~~python
 render_portable_dsp_serial(project, graph_id, input_f64le, options)
@@ -59,11 +71,15 @@ render_portable_dsp_serial(project, graph_id, input_f64le, options)
 
 ## sample_expression_source_lane
 
-![sample_expression_source_lane · function](../figures/python/api-sample_expression_source_lane.svg)
+**使う場面 / When to use**　あるtickで表情カーブが指している値を読みたい。
+
+**得られるもの / Outcome**　対応するレーンを保存された補間規則で評価し、演奏先へ適用する前の値を得られる。
+
+![メロディーのenergyレーンの上昇と、最初の音に対するベロシティ提案](../music/expression.svg)
+
+横軸は譜面上のtick、点はenergyの評価値です。最初の0.25をこの曲の規則で変換するとベロシティ案は60。譜面に保存された値は80です。 The sampled energy drives a velocity proposal while the original note keeps its saved velocity.
 
 Sample a bound lane before destination selection or interpretation.
-
-**用途**　expression source lane — 指定した位置で値を求める。
 
 ~~~python
 sample_expression_source_lane(project: OstfpInspection, lane_id: str, at_tick: int, max_points: int) -> dict
@@ -77,11 +93,11 @@ sample_expression_source_lane(project: OstfpInspection, lane_id: str, at_tick: i
 
 ## verify_draft_dsp_fallback_replacement
 
-![verify_draft_dsp_fallback_replacement · function](../figures/python/api-verify_draft_dsp_fallback_replacement.svg)
+**使う場面 / When to use**　古くなったDSPの代替音声を置き換える案を事前点検したい。
+
+**得られるもの / Outcome**　既存の代替と置換候補の対応を検査し、採用を判断する根拠を得られる。
 
 Validate one authored replacement and return the captured candidate for host commit.
-
-**用途**　draft dsp fallback replacement — 参照・識別情報・条件の一致を確認する。
 
 ~~~python
 verify_draft_dsp_fallback_replacement(source: bytes, expected: ArtifactIdentity, candidate: bytes, limits: OstfpLimits, alternative_id: str) -> DraftDspFallbackReplacement

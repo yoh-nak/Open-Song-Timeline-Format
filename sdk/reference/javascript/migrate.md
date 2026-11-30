@@ -6,7 +6,9 @@ Liteの譜面を読み、版や形式を変換する。
 
 ## appendCandidateHistorySnapshot
 
-![appendCandidateHistorySnapshot · function](../figures/typescript/api-appendCandidateHistorySnapshot.svg)
+**使う場面 / When to use**　現在のプロジェクトに戻れるチェックポイントを残したい。
+
+**得られるもの / Outcome**　入力ZIPを名前付き履歴として保存できる。根拠再発行を伴う操作では対応する資料も更新する。
 
 Append the input candidate ZIP itself as a named checkpoint.
 
@@ -20,7 +22,9 @@ await appendCandidateHistorySnapshot(source, limits, historyId, path)
 
 ## authorBaselineProjectionProvenance
 
-![authorBaselineProjectionProvenance · function](../figures/typescript/api-authorBaselineProjectionProvenance.svg)
+**使う場面 / When to use**　5.4へ投影した資料の由来を第三者に示したい。
+
+**得られるもの / Outcome**　投影を再現した上で、元のバイトとの対応を記録した外部レポートを作成できる。
 
 Author an external 5.4 exact-byte provenance report after replaying the projection.
 
@@ -34,7 +38,9 @@ await authorBaselineProjectionProvenance(baselineSource, baselineLimits, draftSo
 
 ## authorMigratedGenerationContext
 
-![authorMigratedGenerationContext · function](../figures/typescript/api-authorMigratedGenerationContext.svg)
+**使う場面 / When to use**　移行した曲を新しい生成依頼の入力にしたい。
+
+**得られるもの / Outcome**　過去のスナップショットと照合された新しいContextを作成できる。
 
 Migrate a verified historical musical snapshot and author a new external draft Context.
 
@@ -48,7 +54,9 @@ await authorMigratedGenerationContext(source, limits, snapshotLimits, input)
 
 ## authorMigratedGenerationRequest
 
-![authorMigratedGenerationRequest · function](../figures/typescript/api-authorMigratedGenerationRequest.svg)
+**使う場面 / When to use**　移行後のContextに対応する生成依頼を発行したい。
+
+**得られるもの / Outcome**　新しいRequestと以前の依頼への系譜を区別して保持できる。
 
 Author a new request from the verified migrated Context and return lineage separately.
 
@@ -62,7 +70,9 @@ await authorMigratedGenerationRequest(source, limits, draft, draftLimits, contex
 
 ## authorMigratedReproducibilitySubject
 
-![authorMigratedReproducibilitySubject · function](../figures/typescript/api-authorMigratedReproducibilitySubject.svg)
+**使う場面 / When to use**　ファイルの版が変わったあと、再現性の記録を正しく引き継ぎたい。
+
+**得られるもの / Outcome**　古い観測を履歴に保持し、新しい対象の主張を未確認の状態で発行できる。
 
 Preserve baseline observations in history and author an unknown assertion for the migrated subject.
 
@@ -76,11 +86,11 @@ await authorMigratedReproducibilitySubject(source, limits, input)
 
 ## collapseToLite
 
-![collapseToLite · function](../figures/typescript/api-collapseToLite.svg)
+**使う場面 / When to use**　通常の譜面を小さなLiteファイルにして共有したい。
+
+**得られるもの / Outcome**　再展開で元の論理内容に戻せる譜面からLiteを得る。Coreの値とファイルのバイト列にはそれぞれの入口を使う。
 
 Collapse a standalone Core JSON value only if re-expansion reproduces it completely.
-
-**用途**　To Lite — 対応範囲を確認して簡略表現にまとめる。
 
 ~~~js
 collapseToLite(value, maxEvents)
@@ -92,7 +102,9 @@ collapseToLite(value, maxEvents)
 
 ## convertCoreToLite
 
-![convertCoreToLite · function](../figures/typescript/api-convertCoreToLite.svg)
+**使う場面 / When to use**　通常の譜面を小さなLiteファイルにして共有したい。
+
+**得られるもの / Outcome**　再展開で元の論理内容に戻せる譜面からLiteを得る。Coreの値とファイルのバイト列にはそれぞれの入口を使う。
 
 Convert standalone Core bytes to Lite only after exact logical round-trip validation.
 
@@ -106,7 +118,9 @@ await convertCoreToLite(source, maxInputBytes, maxOutputBytes, maxEvents, locati
 
 ## convertLiteToCore
 
-![convertLiteToCore · function](../figures/typescript/api-convertLiteToCore.svg)
+**使う場面 / When to use**　Liteの曲をCoreファイルとして他のDAWへ渡したい。
+
+**得られるもの / Outcome**　変換元と変換結果を識別し、Coreの出力バイトを保存できる。
 
 Serialize a Lite expansion and identify both exact artifacts.
 
@@ -120,7 +134,9 @@ await convertLiteToCore(source, maxInputBytes, maxOutputBytes, maxEvents, locati
 
 ## convertOstfpToLite
 
-![convertOstfpToLite · function](../figures/typescript/api-convertOstfpToLite.svg)
+**使う場面 / When to use**　パッケージの譜面をLiteで渡せるか調べたい。
+
+**得られるもの / Outcome**　ラッパーの扱いを明示して変換を試し、元プロジェクトの識別情報を保持できる。
 
 Pass null to retain the project identity, or explicitly identify a dispensable wrapper.
 
@@ -134,11 +150,15 @@ await convertOstfpToLite(source, limits, wrapperProjectId, maxOutputBytes, maxEv
 
 ## expandLite
 
-![expandLite · function](../figures/typescript/api-expandLite.svg)
+**使う場面 / When to use**　小節数やコード名で書いたLite曲を通常の譜面として扱いたい。
+
+**得られるもの / Outcome**　小節とコードがtick上の区間に展開されたCoreを得られる。バイト入力用の操作は元のLiteも保持する。
+
+![4小節のコード進行を譜面上のtickに配置したコード譜](../music/chord-chart.svg)
+
+Liteの4小節をCoreに展開した例です。Am・F・C・Gが各3840 tick続きます。区間の開始と長さを使ってコード名を表示できます。 Each chord in this Lite song occupies one bar of the expanded score.
 
 Expand a JSON logical value to fresh Core 5.4.0 under a caller-selected output event limit.
-
-**用途**　Lite — 簡略表現を展開する。
 
 ~~~js
 expandLite(value, maxEvents)
@@ -150,11 +170,11 @@ expandLite(value, maxEvents)
 
 ## expandLiteBytes
 
-![expandLiteBytes · function](../figures/typescript/api-expandLiteBytes.svg)
+**使う場面 / When to use**　小節数やコード名で書いたLite曲を通常の譜面として扱いたい。
+
+**得られるもの / Outcome**　小節とコードがtick上の区間に展開されたCoreを得られる。バイト入力用の操作は元のLiteも保持する。
 
 Expand bounded Lite UTF-8 bytes while retaining the exact original artifact.
-
-**用途**　Lite Bytes — 簡略表現を展開する。
 
 ~~~js
 expandLiteBytes(source, maxByteLength, maxEvents)
@@ -166,7 +186,9 @@ expandLiteBytes(source, maxByteLength, maxEvents)
 
 ## extractDraftOstfpBaselineBlockedCompanions
 
-![extractDraftOstfpBaselineBlockedCompanions · function](../figures/typescript/api-extractDraftOstfpBaselineBlockedCompanions.svg)
+**使う場面 / When to use**　5.4に戻せない付随文書も元の状態で保管したい。
+
+**得られるもの / Outcome**　投影できなかったメンバーを元ZIPの識別情報と一緒に取り出せる。
 
 Preserve blocked companion bytes alongside their exact source ZIP identity.
 
@@ -180,7 +202,9 @@ await extractDraftOstfpBaselineBlockedCompanions(source, limits, maxExtractedByt
 
 ## extractOstfpMigrationEvidence
 
-![extractOstfpMigrationEvidence · function](../figures/typescript/api-extractOstfpMigrationEvidence.svg)
+**使う場面 / When to use**　移行に伴い再発行すべき既存の根拠資料を特定したい。
+
+**得られるもの / Outcome**　元の資料・参照・素材の対応を調べ、5.4で記録された根拠を取り出せる。
 
 Read exact baseline evidence members requiring explicit reissue for draft migration.
 
@@ -194,7 +218,9 @@ await extractOstfpMigrationEvidence(source, limits)
 
 ## extractOstfpMigrationReviewCompanions
 
-![extractOstfpMigrationReviewCompanions · function](../figures/typescript/api-extractOstfpMigrationReviewCompanions.svg)
+**使う場面 / When to use**　移行後に人のレビューが必要な付随資料を保管したい。
+
+**得られるもの / Outcome**　参照を結び直す前に、該当する5.4メンバーを元のバイトで取り出せる。
 
 Extract exact baseline members that need review before draft rebinding.
 
@@ -208,11 +234,11 @@ await extractOstfpMigrationReviewCompanions(source, limits, maxExtractedBytes)
 
 ## inspectDraftAudioRenderProvenance
 
-![inspectDraftAudioRenderProvenance · function](../figures/typescript/api-inspectDraftAudioRenderProvenance.svg)
+**使う場面 / When to use**　移行を重ねた音声レンダーがどの過去資料に由来するか追いたい。
+
+**得られるもの / Outcome**　指定した履歴探索の上限内で由来をたどり、確認できた段階や診断を得られる。
 
 Follow one render's declared chain under independent and cumulative history limits.
-
-**用途**　Draft Audio Render Provenance — 保存状態を調べ、対象の情報を取り出す。
 
 ~~~js
 await inspectDraftAudioRenderProvenance(draft, renderId, limits)
@@ -224,11 +250,11 @@ await inspectDraftAudioRenderProvenance(draft, renderId, limits)
 
 ## inspectDraftHistoryProject
 
-![inspectDraftHistoryProject · function](../figures/typescript/api-inspectDraftHistoryProject.svg)
+**使う場面 / When to use**　プロジェクト履歴に入っている5.4資料を開きたい。
+
+**得られるもの / Outcome**　履歴のZIPについて独立したサイズ上限を指定し、内容を調べられる。
 
 Explicitly open one historical baseline project under independent ZIP limits.
-
-**用途**　Draft History Project — 保存状態を調べ、対象の情報を取り出す。
 
 ~~~js
 await inspectDraftHistoryProject(draft, historyId, limits)
@@ -240,11 +266,11 @@ await inspectDraftHistoryProject(draft, historyId, limits)
 
 ## inspectDraftHistorySnapshot
 
-![inspectDraftHistorySnapshot · function](../figures/typescript/api-inspectDraftHistorySnapshot.svg)
+**使う場面 / When to use**　編集直前の草案プロジェクトを履歴から開きたい。
+
+**得られるもの / Outcome**　対象のスナップショットを指定して、内容を検査できる。
 
 Explicitly open one recorded pre-edit draft project under independent ZIP limits.
-
-**用途**　Draft History Snapshot — 保存状態を調べ、対象の情報を取り出す。
 
 ~~~js
 await inspectDraftHistorySnapshot(draft, historyId, limits)
@@ -256,11 +282,11 @@ await inspectDraftHistorySnapshot(draft, historyId, limits)
 
 ## inspectDraftOstfpBaselineCompanions
 
-![inspectDraftOstfpBaselineCompanions · function](../figures/typescript/api-inspectDraftOstfpBaselineCompanions.svg)
+**使う場面 / When to use**　5.4に戻す前に、一緒に移せる付随文書を確認したい。
+
+**得られるもの / Outcome**　互換性を点検し、投影を妨げる文書とその理由を確認できる。
 
 Inspect companion compatibility without constructing a baseline package.
-
-**用途**　Draft Ostfp Baseline Companions — 保存状態を調べ、対象の情報を取り出す。
 
 ~~~js
 await inspectDraftOstfpBaselineCompanions(source, limits)
@@ -272,11 +298,11 @@ await inspectDraftOstfpBaselineCompanions(source, limits)
 
 ## inspectMigratedGenerationLineage
 
-![inspectMigratedGenerationLineage · function](../figures/typescript/api-inspectMigratedGenerationLineage.svg)
+**使う場面 / When to use**　過去のどの依頼・候補から今の生成Contextが派生したか知りたい。
+
+**得られるもの / Outcome**　選択した過去の候補と新しいContextの根拠を関連付けて追跡できる。
 
 Associate fresh draft Context evidence with one explicitly selected historical candidate.
-
-**用途**　Migrated Generation Lineage — 保存状態を調べ、対象の情報を取り出す。
 
 ~~~js
 await inspectMigratedGenerationLineage(source, limits, draft, draftLimits, context, maxContextBytes, selection)
@@ -288,7 +314,9 @@ await inspectMigratedGenerationLineage(source, limits, draft, draftLimits, conte
 
 ## LiteCollapseError
 
-![LiteCollapseError · class](../figures/typescript/api-LiteCollapseError.svg)
+**使う場面 / When to use**　Liteに変換できなかった譜面の箇所を作者に知らせたい。
+
+**得られるもの / Outcome**　表現できない要素と理由をたどり、Coreのまま渡すか判断できる。
 
 ~~~js
 LiteCollapseError
@@ -300,17 +328,13 @@ LiteCollapseError
 - `instance.report`
 - `new LiteCollapseError(pointer, reason, documentPath, issues, truncated)`
 
-<details><summary>メソッドの入出力を見る / Method diagrams</summary>
-
-![LiteCollapseError.constructor](../figures/typescript/api-LiteCollapseError.constructor.svg)
-
-</details>
-
 [宣言 / Source](../../../sdk/typescript/src/lite.ts#L442) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#lite-expansion)
 
 ## matchesMigrationHistoryMember
 
-![matchesMigrationHistoryMember · function](../figures/typescript/api-matchesMigrationHistoryMember.svg)
+**使う場面 / When to use**　取り出した履歴ファイルが記録どおりの原本か確かめたい。
+
+**得られるもの / Outcome**　宣言された識別情報と実際のバイト列との一致を判定できる。
 
 Compare an already bounded history member to its declared exact identity.
 
@@ -324,11 +348,11 @@ await matchesMigrationHistoryMember(member, expected)
 
 ## migrateCoreToNativeDraft
 
-![migrateCoreToNativeDraft · function](../figures/typescript/api-migrateCoreToNativeDraft.svg)
+**使う場面 / When to use**　5.4の単体譜面を6.0草案の対応形式へ移したい。
+
+**得られるもの / Outcome**　移行後のCoreと元の5.4資料を識別して保管できる。
 
 Migrate standalone 5.4 Core and return both exact artifacts.
-
-**用途**　Core To Native Draft — 対応する版へデータを移行する。
 
 ~~~js
 await migrateCoreToNativeDraft(source, maxByteLength)
@@ -340,11 +364,11 @@ await migrateCoreToNativeDraft(source, maxByteLength)
 
 ## migrateDraftCoreToCandidate
 
-![migrateDraftCoreToCandidate · function](../figures/typescript/api-migrateDraftCoreToCandidate.svg)
+**使う場面 / When to use**　草案形式の譜面やパッケージを後続の候補形式へ移したい。
+
+**得られるもの / Outcome**　対応する範囲で候補形式の出力を得られる。パッケージでは変更対象外のメンバーのバイトを保持する。
 
 Convert a standalone draft Core in the verified baseline-compatible subset.
-
-**用途**　Draft Core To Candidate — 対応する版へデータを移行する。
 
 ~~~js
 await migrateDraftCoreToCandidate(source, maxByteLength)
@@ -356,11 +380,11 @@ await migrateDraftCoreToCandidate(source, maxByteLength)
 
 ## migrateDraftOstfpToCandidate
 
-![migrateDraftOstfpToCandidate · function](../figures/typescript/api-migrateDraftOstfpToCandidate.svg)
+**使う場面 / When to use**　草案形式の譜面やパッケージを後続の候補形式へ移したい。
+
+**得られるもの / Outcome**　対応する範囲で候補形式の出力を得られる。パッケージでは変更対象外のメンバーのバイトを保持する。
 
 Convert a scoped draft OSTFP, retaining its original ZIP and unchanged member bytes.
-
-**用途**　Draft Ostfp To Candidate — 対応する版へデータを移行する。
 
 ~~~js
 await migrateDraftOstfpToCandidate(source, limits, options)
@@ -372,11 +396,11 @@ await migrateDraftOstfpToCandidate(source, limits, options)
 
 ## migrateOstfpToNativeDraft
 
-![migrateOstfpToNativeDraft · function](../figures/typescript/api-migrateOstfpToNativeDraft.svg)
+**使う場面 / When to use**　5.4プロジェクトから草案形式のパッケージを作りたい。
+
+**得られるもの / Outcome**　対応する版へ移行したZIPを得て、後から移行元をたどれる。
 
 Write and re-open the draft-1 migration of an eligible baseline package.
-
-**用途**　Ostfp To Native Draft — 対応する版へデータを移行する。
 
 ~~~js
 await migrateOstfpToNativeDraft(source, limits, options)
@@ -388,7 +412,9 @@ await migrateOstfpToNativeDraft(source, limits, options)
 
 ## planNativeOstfpMigration
 
-![planNativeOstfpMigration · function](../figures/typescript/api-planNativeOstfpMigration.svg)
+**使う場面 / When to use**　移行を始める前に、5.4プロジェクトが対象条件を満たすか調べたい。
+
+**得られるもの / Outcome**　元のZIPを変更せずに適格性や対応範囲を確認できる。
 
 Determine eligibility for the package prototype without writing or rebinding it.
 
@@ -402,7 +428,9 @@ planNativeOstfpMigration(source, options)
 
 ## planOstfpGenerationReissue
 
-![planOstfpGenerationReissue · function](../figures/typescript/api-planOstfpGenerationReissue.svg)
+**使う場面 / When to use**　古い生成依頼やContextを移行先に結び直す準備をしたい。
+
+**得られるもの / Outcome**　依頼履歴と対応する資料を確認し、再発行の対象を選べる。
 
 Inspect historical Generation contexts before any draft evidence is reissued.
 
@@ -416,11 +444,11 @@ await planOstfpGenerationReissue(source, limits, snapshotLimits)
 
 ## projectCandidateCoreToBaseline
 
-![projectCandidateCoreToBaseline · function](../figures/typescript/api-projectCandidateCoreToBaseline.svg)
+**使う場面 / When to use**　古いDAWに渡すために対応する6.0譜面を5.4へ戻したい。
+
+**得られるもの / Outcome**　再移行で元の譜面を再現できる範囲で、5.4 Coreの投影結果を得られる。
 
 Project a candidate Core to 5.4 when version-only replay reproduces the exact candidate bytes.
-
-**用途**　Candidate Core To Baseline — 目的に必要なデータを取り出す。
 
 ~~~js
 await projectCandidateCoreToBaseline(source, maxByteLength)
@@ -432,11 +460,11 @@ await projectCandidateCoreToBaseline(source, maxByteLength)
 
 ## projectCandidateOstfpToBaseline
 
-![projectCandidateOstfpToBaseline · function](../figures/typescript/api-projectCandidateOstfpToBaseline.svg)
+**使う場面 / When to use**　対応する制作プロジェクトを5.4アプリで開ける形にしたい。
+
+**得られるもの / Outcome**　有効なメンバーの参照を結び直した5.4パッケージを作成できる。
 
 Project a candidate package with supported active companions into fixed 5.4.
-
-**用途**　Candidate Ostfp To Baseline — 目的に必要なデータを取り出す。
 
 ~~~js
 await projectCandidateOstfpToBaseline(source, limits, options)
@@ -448,11 +476,11 @@ await projectCandidateOstfpToBaseline(source, limits, options)
 
 ## projectCoreToLite
 
-![projectCoreToLite · function](../figures/typescript/api-projectCoreToLite.svg)
+**使う場面 / When to use**　曲情報の一部を省略してLiteで交換したい。
+
+**得られるもの / Outcome**　明示的に許可したSong項目の省略を伴う投影を扱える。省略を許可しない往復には厳密な変換を選ぶ。
 
 Project standalone Core to Lite with explicitly authorized Song metadata omissions.
-
-**用途**　Core To Lite — 目的に必要なデータを取り出す。
 
 ~~~js
 await projectCoreToLite(source, maxInputBytes, maxOutputBytes, maxEvents, omitSongFields, locations)
@@ -464,11 +492,11 @@ await projectCoreToLite(source, maxInputBytes, maxOutputBytes, maxEvents, omitSo
 
 ## projectDraftCoreToBaseline
 
-![projectDraftCoreToBaseline · function](../figures/typescript/api-projectDraftCoreToBaseline.svg)
+**使う場面 / When to use**　古いDAWに渡すために対応する6.0譜面を5.4へ戻したい。
+
+**得られるもの / Outcome**　再移行で元の譜面を再現できる範囲で、5.4 Coreの投影結果を得られる。
 
 Project standalone draft Core when the baseline migration reproduces the exact input.
-
-**用途**　Draft Core To Baseline — 目的に必要なデータを取り出す。
 
 ~~~js
 await projectDraftCoreToBaseline(source, maxByteLength)
@@ -480,11 +508,11 @@ await projectDraftCoreToBaseline(source, maxByteLength)
 
 ## projectDraftOstfpToBaseline
 
-![projectDraftOstfpToBaseline · function](../figures/typescript/api-projectDraftOstfpToBaseline.svg)
+**使う場面 / When to use**　対応する制作プロジェクトを5.4アプリで開ける形にしたい。
+
+**得られるもの / Outcome**　有効なメンバーの参照を結び直した5.4パッケージを作成できる。
 
 Project current active draft members into a 5.4 package with newly bound companions.
-
-**用途**　Draft Ostfp To Baseline — 目的に必要なデータを取り出す。
 
 ~~~js
 await projectDraftOstfpToBaseline(source, limits, options)
@@ -496,11 +524,11 @@ await projectDraftOstfpToBaseline(source, limits, options)
 
 ## projectOstfpToScore
 
-![projectOstfpToScore · function](../figures/typescript/api-projectOstfpToScore.svg)
+**使う場面 / When to use**　素材を含むプロジェクトから譜面だけを別アプリへ渡したい。
+
+**得られるもの / Outcome**　現在のScoreを取り出し、元のOSTFPを別に保持できる。
 
 Explicitly project a package to its existing Score; retain the package separately.
-
-**用途**　Ostfp To Score — 目的に必要なデータを取り出す。
 
 ~~~js
 projectOstfpToScore(packageView)
@@ -512,11 +540,15 @@ projectOstfpToScore(packageView)
 
 ## readLiteNoteWindow
 
-![readLiteNoteWindow · function](../figures/typescript/api-readLiteNoteWindow.svg)
+**使う場面 / When to use**　小さなLite譜面で、表示中の小節に重なる旋律だけを読みたい。
+
+**得られるもの / Outcome**　960 PPQで展開したノートの元の開始・終了、音高、指定されたベロシティを取得できる。
+
+![Lite譜面で選択した範囲と、境界をまたぐメロディーのノート](../../../docs/images/workshop/lite-note-window.svg)
+
+横棒がノートの発音区間です。選択範囲と重なる音を探し、元の長さを読み取れます。 The window crosses a bar line and includes overlapping notes.
 
 Read full note gates intersecting [startTick, endTick) in 960-PPQ song coordinates.
-
-**用途**　Lite Note Window — 指定した入力から保存済みの情報を読み取る。
 
 ~~~js
 readLiteNoteWindow(source, startTick, endTick, maxInputBytes, maxEvents)
@@ -528,7 +560,9 @@ readLiteNoteWindow(source, startTick, endTick, maxInputBytes, maxEvents)
 
 ## restoreCandidateHistorySnapshot
 
-![restoreCandidateHistorySnapshot · function](../figures/typescript/api-restoreCandidateHistorySnapshot.svg)
+**使う場面 / When to use**　過去の編集時点のプロジェクトを取り出したい。
+
+**得られるもの / Outcome**　指定した履歴メンバーの元のZIPバイトを取得できる。
 
 Restore the exact bytes of a selected candidate project history member.
 
@@ -542,7 +576,9 @@ await restoreCandidateHistorySnapshot(source, limits, historyId, historyLimits)
 
 ## restoreCandidateMigrationSource
 
-![restoreCandidateMigrationSource · function](../figures/typescript/api-restoreCandidateMigrationSource.svg)
+**使う場面 / When to use**　変換結果から移行前の5.4プロジェクトを回収したい。
+
+**得られるもの / Outcome**　移行時に保存した原本を取り出し、移行前のファイルを復元できる。
 
 Return the exact baseline migration source from a candidate package.
 
@@ -556,7 +592,9 @@ await restoreCandidateMigrationSource(source, limits, historyLimits)
 
 ## restoreDraftHistorySnapshot
 
-![restoreDraftHistorySnapshot · function](../figures/typescript/api-restoreDraftHistorySnapshot.svg)
+**使う場面 / When to use**　過去の編集時点のプロジェクトを取り出したい。
+
+**得られるもの / Outcome**　指定した履歴メンバーの元のZIPバイトを取得できる。
 
 Return a selected draft project history member without replaying or applying it.
 
@@ -570,7 +608,9 @@ await restoreDraftHistorySnapshot(source, limits, historyId, historyLimits)
 
 ## restoreDraftMigrationSource
 
-![restoreDraftMigrationSource · function](../figures/typescript/api-restoreDraftMigrationSource.svg)
+**使う場面 / When to use**　変換結果から移行前の5.4プロジェクトを回収したい。
+
+**得られるもの / Outcome**　移行時に保存した原本を取り出し、移行前のファイルを復元できる。
 
 Return the exact baseline migration source, independently bounded and re-inspected.
 
@@ -584,11 +624,11 @@ await restoreDraftMigrationSource(source, limits, historyLimits)
 
 ## validateBaselineAudioRenderProjections
 
-![validateBaselineAudioRenderProjections · function](../figures/typescript/api-validateBaselineAudioRenderProjections.svg)
+**使う場面 / When to use**　5.4に投影したレンダーを再現して照合したい。
+
+**得られるもの / Outcome**　投影の再実行で資料と参照を照合し、選択したレンダーまたは検査全体の結果を得られる。
 
 Audit declared baseline Render projections with one replay of the supplied draft.
-
-**用途**　Baseline Audio Render Projections — 対象範囲を検査し、診断を得る。
 
 ~~~js
 await validateBaselineAudioRenderProjections(baselineSource, baselineLimits, draftSource, draftLimits, options)
@@ -600,11 +640,11 @@ await validateBaselineAudioRenderProjections(baselineSource, baselineLimits, dra
 
 ## validateDraftAudioRenderMigrations
 
-![validateDraftAudioRenderMigrations · function](../figures/typescript/api-validateDraftAudioRenderMigrations.svg)
+**使う場面 / When to use**　5.4から移行したレンダーが現在の素材と正しく結び付くか確かめたい。
+
+**得られるもの / Outcome**　全件検査または指定レンダーの再照合により、元プロジェクトとの対応と問題箇所を調べられる。
 
 Audit all declared render migration claims with a single bounded read of the source history.
-
-**用途**　Draft Audio Render Migrations — 対象範囲を検査し、診断を得る。
 
 ~~~js
 await validateDraftAudioRenderMigrations(source, limits, historyLimits)
@@ -616,11 +656,11 @@ await validateDraftAudioRenderMigrations(source, limits, historyLimits)
 
 ## validateDraftAudioRenderScoreEdits
 
-![validateDraftAudioRenderScoreEdits · function](../figures/typescript/api-validateDraftAudioRenderScoreEdits.svg)
+**使う場面 / When to use**　譜面メタデータ編集後に再発行したレンダー記録を確認したい。
+
+**得られるもの / Outcome**　編集前スナップショットとの結び付きを全件または対象ごとに検査できる。
 
 Audit declared Score metadata render reissues with one bounded read of pre-edit history.
-
-**用途**　Draft Audio Render Score Edits — 対象範囲を検査し、診断を得る。
 
 ~~~js
 await validateDraftAudioRenderScoreEdits(source, limits, historyLimits)
@@ -632,11 +672,11 @@ await validateDraftAudioRenderScoreEdits(source, limits, historyLimits)
 
 ## verifyBaselineAudioRenderProjection
 
-![verifyBaselineAudioRenderProjection · function](../figures/typescript/api-verifyBaselineAudioRenderProjection.svg)
+**使う場面 / When to use**　5.4に投影したレンダーを再現して照合したい。
+
+**得られるもの / Outcome**　投影の再実行で資料と参照を照合し、選択したレンダーまたは検査全体の結果を得られる。
 
 Verify a selected baseline Render and all members reproduced by the projection.
-
-**用途**　Baseline Audio Render Projection — 参照・識別情報・条件の一致を確認する。
 
 ~~~js
 await verifyBaselineAudioRenderProjection(baselineSource, baselineLimits, renderId, draftSource, draftLimits, options)
@@ -648,11 +688,11 @@ await verifyBaselineAudioRenderProjection(baselineSource, baselineLimits, render
 
 ## verifyBaselinePreparedSessionProjection
 
-![verifyBaselinePreparedSessionProjection · function](../figures/typescript/api-verifyBaselinePreparedSessionProjection.svg)
+**使う場面 / When to use**　5.4対応ホストに移したセッションを別の参加者が追試できるようにしたい。
+
+**得られるもの / Outcome**　状態履歴を0.7として再発行できる。投影検証には別途用意した参加者一覧を使う。
 
 Reproduce a baseline prepared session using an independently supplied participant roster.
-
-**用途**　Baseline Prepared Session Projection — 参照・識別情報・条件の一致を確認する。
 
 ~~~js
 await verifyBaselinePreparedSessionProjection(baselineSource, baselineLimits, draftSource, draftLimits, preparedSession, options)
@@ -664,11 +704,11 @@ await verifyBaselinePreparedSessionProjection(baselineSource, baselineLimits, dr
 
 ## verifyCandidateAudioRenderMigration
 
-![verifyCandidateAudioRenderMigration · function](../figures/typescript/api-verifyCandidateAudioRenderMigration.svg)
+**使う場面 / When to use**　候補形式に移行したレンダーの根拠を確認したい。
+
+**得られるもの / Outcome**　履歴の草案資料から移行を再現し、対象ZIPとのバイト一致を検査できる。
 
 Verify exact candidate ZIP bytes by replaying a selected archived draft Render migration.
-
-**用途**　Candidate Audio Render Migration — 参照・識別情報・条件の一致を確認する。
 
 ~~~js
 await verifyCandidateAudioRenderMigration(source, limits, historyId, historyLimits)
@@ -680,11 +720,11 @@ await verifyCandidateAudioRenderMigration(source, limits, historyId, historyLimi
 
 ## verifyDraftAudioRenderMigration
 
-![verifyDraftAudioRenderMigration · function](../figures/typescript/api-verifyDraftAudioRenderMigration.svg)
+**使う場面 / When to use**　5.4から移行したレンダーが現在の素材と正しく結び付くか確かめたい。
+
+**得られるもの / Outcome**　全件検査または指定レンダーの再照合により、元プロジェクトとの対応と問題箇所を調べられる。
 
 Verify one reissue using the checked bindings of both archives and the exact migration transform.
-
-**用途**　Draft Audio Render Migration — 参照・識別情報・条件の一致を確認する。
 
 ~~~js
 await verifyDraftAudioRenderMigration(draft, renderId, historyLimits)
@@ -696,11 +736,11 @@ await verifyDraftAudioRenderMigration(draft, renderId, historyLimits)
 
 ## verifyDraftAudioRenderScoreEdit
 
-![verifyDraftAudioRenderScoreEdit · function](../figures/typescript/api-verifyDraftAudioRenderScoreEdit.svg)
+**使う場面 / When to use**　譜面メタデータ編集後に再発行したレンダー記録を確認したい。
+
+**得られるもの / Outcome**　編集前スナップショットとの結び付きを全件または対象ごとに検査できる。
 
 Verify a Score metadata render reissue against its bounded pre-edit snapshot.
-
-**用途**　Draft Audio Render Score Edit — 参照・識別情報・条件の一致を確認する。
 
 ~~~js
 await verifyDraftAudioRenderScoreEdit(draft, renderId, historyLimits)

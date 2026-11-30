@@ -6,7 +6,9 @@
 
 ## DRAFT_VST3_TOOL_DISCOVERY_ID
 
-![DRAFT_VST3_TOOL_DISCOVERY_ID · value](../figures/python/api-DRAFT_VST3_TOOL_DISCOVERY_ID.svg)
+**使う場面 / When to use**　プラグイン名に頼らず、OSTFツールに対応しているかを発見したい。
+
+**得られるもの / Outcome**　公開IDで能力記述を取得・提供し、そのサイズと内容を検査する段階で使う。対応操作は取得した宣言で判断する。
 
 ~~~python
 DRAFT_VST3_TOOL_DISCOVERY_ID = '20fda269-4a56-44e5-9749-5ef691965433'
@@ -16,7 +18,9 @@ DRAFT_VST3_TOOL_DISCOVERY_ID = '20fda269-4a56-44e5-9749-5ef691965433'
 
 ## DraftClipVelocityEdit
 
-![DraftClipVelocityEdit · class](../figures/python/api-DraftClipVelocityEdit.svg)
+**使う場面 / When to use**　複数クリップにまたがる強弱の変更をまとめて適用したい。
+
+**得られるもの / Outcome**　所有者と対象クリップ・ノートの対応を確認し、クリップ単位の編集を一括書込に使える。
 
 ~~~python
 DraftClipVelocityEdit
@@ -35,7 +39,9 @@ DraftClipVelocityEdit
 
 ## DraftCoreNoteSplitOutput
 
-![DraftCoreNoteSplitOutput · class](../figures/python/api-DraftCoreNoteSplitOutput.svg)
+**使う場面 / When to use**　ノート分割を保存する前に、元の単体譜面と編集後の譜面を比較したい。
+
+**得られるもの / Outcome**　分割前の原本、分割後の出力、読み直した検査結果を参照できる。
 
 ~~~python
 DraftCoreNoteSplitOutput
@@ -53,7 +59,9 @@ DraftCoreNoteSplitOutput
 
 ## DraftCoreVelocityOutput
 
-![DraftCoreVelocityOutput · class](../figures/python/api-DraftCoreVelocityOutput.svg)
+**使う場面 / When to use**　強弱を変えた単体譜面を保存する前に変更結果を確認したい。
+
+**得られるもの / Outcome**　原本と更新後のバイト、および更新後の譜面の検査結果を参照できる。
 
 ~~~python
 DraftCoreVelocityOutput
@@ -71,7 +79,9 @@ DraftCoreVelocityOutput
 
 ## DraftOstfpScaleHost
 
-![DraftOstfpScaleHost · class](../figures/python/api-DraftOstfpScaleHost.svg)
+**使う場面 / When to use**　選択範囲のスケール編集をホストの確定・Undoに結び付けたい。
+
+**得られるもの / Outcome**　選択時の改訂とプロジェクトの状態を保持し、提案と保存済み編集を区別して扱える。
 
 Own one project's edit state. The caller owns durable storage.
 
@@ -82,29 +92,20 @@ DraftOstfpScaleHost
 **公開メンバー / Members**
 
 - `__init__(self, source: bytes, limits: OstfpLimits, *, candidate: bool=False)`
-- `snapshot(self) -> DraftOstfpScaleSnapshot`
-- `select(self, start_tick: int, end_tick: int) -> DraftOstfpScaleSelection`
-- `stage(self, selection: DraftOstfpScaleSelection, proposal: bytes) -> _Transaction`
-- `commit(self, transaction: object) -> DraftOstfpScaleSnapshot`
-- `discard(self, transaction: object) -> bool`
-- `undo(self) -> DraftOstfpScaleSnapshot`
-
-<details><summary>メソッドの入出力を見る / Method diagrams</summary>
-
-![DraftOstfpScaleHost.snapshot](../figures/python/api-DraftOstfpScaleHost.snapshot.svg)
-![DraftOstfpScaleHost.select](../figures/python/api-DraftOstfpScaleHost.select.svg)
-![DraftOstfpScaleHost.stage](../figures/python/api-DraftOstfpScaleHost.stage.svg)
-![DraftOstfpScaleHost.commit](../figures/python/api-DraftOstfpScaleHost.commit.svg)
-![DraftOstfpScaleHost.discard](../figures/python/api-DraftOstfpScaleHost.discard.svg)
-![DraftOstfpScaleHost.undo](../figures/python/api-DraftOstfpScaleHost.undo.svg)
-
-</details>
+- `snapshot(self) -> DraftOstfpScaleSnapshot` — 編集画面に、ホストが現在保持している状態と改訂を表示する。
+- `select(self, start_tick: int, end_tick: int) -> DraftOstfpScaleSelection` — 操作対象を選び、その時点の状態に結び付いた選択を取得する。
+- `stage(self, selection: DraftOstfpScaleSelection, proposal: bytes) -> _Transaction` — 選択に対する提案を検査し、確定前の編集トランザクションを作る。
+- `commit(self, transaction: object) -> DraftOstfpScaleSnapshot` — 用意した編集を現在の状態と照合して確定し、その結果を得る。
+- `discard(self, transaction: object) -> bool` — 確定前の編集案を取り下げる。
+- `undo(self) -> DraftOstfpScaleSnapshot` — 確定した直前の編集を取り消して復元後の状態を得る。
 
 [宣言 / Source](../../../sdk/python/src/ostf_sdk/_tool_scale_host.py#L29) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#note-split-editing)
 
 ## DraftOstfpScaleSelection
 
-![DraftOstfpScaleSelection · class](../figures/python/api-DraftOstfpScaleSelection.svg)
+**使う場面 / When to use**　選択範囲のスケール編集をホストの確定・Undoに結び付けたい。
+
+**得られるもの / Outcome**　選択時の改訂とプロジェクトの状態を保持し、提案と保存済み編集を区別して扱える。
 
 ~~~python
 DraftOstfpScaleSelection
@@ -119,7 +120,9 @@ DraftOstfpScaleSelection
 
 ## DraftOstfpScaleSnapshot
 
-![DraftOstfpScaleSnapshot · class](../figures/python/api-DraftOstfpScaleSnapshot.svg)
+**使う場面 / When to use**　選択範囲のスケール編集をホストの確定・Undoに結び付けたい。
+
+**得られるもの / Outcome**　選択時の改訂とプロジェクトの状態を保持し、提案と保存済み編集を区別して扱える。
 
 ~~~python
 DraftOstfpScaleSnapshot
@@ -134,7 +137,9 @@ DraftOstfpScaleSnapshot
 
 ## DraftScaleContext
 
-![DraftScaleContext · class](../figures/python/api-DraftScaleContext.svg)
+**使う場面 / When to use**　選択した小節のコードとスケールをツールへ渡したい。
+
+**得られるもの / Outcome**　区間と交差する和声イベントを元の範囲・順序で読み、その文脈を提案要求用に符号化できる。
 
 ~~~python
 DraftScaleContext
@@ -155,7 +160,9 @@ DraftScaleContext
 
 ## DraftVelocityChange
 
-![DraftVelocityChange · class](../figures/python/api-DraftVelocityChange.svg)
+**使う場面 / When to use**　ツールの強弱案がどのノートを変えるか確認したい。
+
+**得られるもの / Outcome**　対象ノートと変更する強さの対応を読み、選択範囲・所有者の確認に使える。
 
 ~~~python
 DraftVelocityChange
@@ -173,7 +180,9 @@ DraftVelocityChange
 
 ## encode_draft_scale_context
 
-![encode_draft_scale_context · function](../figures/python/api-encode_draft_scale_context.svg)
+**使う場面 / When to use**　選択した小節のコードとスケールをツールへ渡したい。
+
+**得られるもの / Outcome**　区間と交差する和声イベントを元の範囲・順序で読み、その文脈を提案要求用に符号化できる。
 
 Encode only the public revision 1 request fields for IScaleProposal.
 
@@ -189,7 +198,9 @@ encode_draft_scale_context(context: DraftScaleContext) -> bytes
 
 ## encode_draft_tool_proposal_request
 
-![encode_draft_tool_proposal_request · function](../figures/python/api-encode_draft_tool_proposal_request.svg)
+**使う場面 / When to use**　異なるツールへ同じ契約で編集案を依頼したい。
+
+**得られるもの / Outcome**　合意した操作と対象を要求にまとめ、対応するツールから提案を受け取れる。確定はホストの処理。
 
 Encode an agreed operation with the caller's original JSON input bytes.
 
@@ -205,11 +216,11 @@ encode_draft_tool_proposal_request(host: ToolCapabilities, tool: ToolCapabilitie
 
 ## inspect_draft_core_comp_note_links
 
-![inspect_draft_core_comp_note_links · function](../figures/python/api-inspect_draft_core_comp_note_links.svg)
+**使う場面 / When to use**　Compのどの出力ノートが元テイクのノートに由来するか追いたい。
+
+**得られるもの / Outcome**　テイクと出力ノートの対応をたどり、編集すべき出力側の対象を特定できる。
 
 Read the selected Comp's declared source-to-output Note links in order.
-
-**用途**　draft core comp note links — 保存状態を調べ、対象の情報を取り出す。
 
 ~~~python
 inspect_draft_core_comp_note_links(source: bytes, max_byte_length: int, max_checks: int, group_id: str, comp_id: str) -> dict
@@ -223,7 +234,9 @@ inspect_draft_core_comp_note_links(source: bytes, max_byte_length: int, max_chec
 
 ## negotiate_draft_tool
 
-![negotiate_draft_tool · function](../figures/python/api-negotiate_draft_tool.svg)
+**使う場面 / When to use**　自作ホストで、選択範囲の編集に対応するツールだけを提示したい。
+
+**得られるもの / Outcome**　ホストとツールで合意できる版・操作・対象を確認し、使える組み合わせを選べる。
 
 Select the highest shared revision and eligible operations in declaration order.
 
@@ -239,7 +252,9 @@ negotiate_draft_tool(host: ToolCapabilities, tool: ToolCapabilities, target: str
 
 ## parse_draft_note_splits
 
-![parse_draft_note_splits · function](../figures/python/api-parse_draft_note_splits.svg)
+**使う場面 / When to use**　長い1音を複数の打点に変える提案を受け取りたい。
+
+**得られるもの / Outcome**　元ノートに対応する分割片の開始・終了と強さを読み取れる。
 
 Check proposed strokes against host-owned selected Note intervals.
 
@@ -255,7 +270,9 @@ parse_draft_note_splits(source: bytes, selected_notes: Sequence[Mapping[str, obj
 
 ## parse_draft_scale_additions
 
-![parse_draft_scale_additions · function](../figures/python/api-parse_draft_scale_additions.svg)
+**使う場面 / When to use**　受け取ったスケール案が、選択小節のどこに配置されるか確認したい。
+
+**得られるもの / Outcome**　追加するスケールのID、開始位置・長さを扱い、既存の配置と比較できる。
 
 Validate a bounded add-only payload before host staging.
 
@@ -271,7 +288,9 @@ parse_draft_scale_additions(source: bytes, start_tick: int, end_tick: int) -> tu
 
 ## parse_draft_tool_description
 
-![parse_draft_tool_description · function](../figures/python/api-parse_draft_tool_description.svg)
+**使う場面 / When to use**　プラグイン名に頼らず、OSTFツールに対応しているかを発見したい。
+
+**得られるもの / Outcome**　公開IDで能力記述を取得・提供し、そのサイズと内容を検査する段階で使う。対応操作は取得した宣言で判断する。
 
 Decode the bounded UTF-8 descriptor before attempting negotiation.
 
@@ -287,7 +306,9 @@ parse_draft_tool_description(source: bytes) -> ToolCapabilities
 
 ## parse_draft_tool_proposal_request
 
-![parse_draft_tool_proposal_request · function](../figures/python/api-parse_draft_tool_proposal_request.svg)
+**使う場面 / When to use**　異なるツールへ同じ契約で編集案を依頼したい。
+
+**得られるもの / Outcome**　合意した操作と対象を要求にまとめ、対応するツールから提案を受け取れる。確定はホストの処理。
 
 Validate the common request envelope. Operation adapters validate input.
 
@@ -303,7 +324,9 @@ parse_draft_tool_proposal_request(source: bytes) -> ToolProposalRequest
 
 ## parse_draft_velocity_changes
 
-![parse_draft_velocity_changes · function](../figures/python/api-parse_draft_velocity_changes.svg)
+**使う場面 / When to use**　ツールの強弱案がどのノートを変えるか確認したい。
+
+**得られるもの / Outcome**　対象ノートと変更する強さの対応を読み、選択範囲・所有者の確認に使える。
 
 Decode only the proposed changes. Selection and project identity belong to the host.
 
@@ -319,7 +342,9 @@ parse_draft_velocity_changes(source: bytes) -> tuple[DraftVelocityChange, ...]
 
 ## plan_draft_velocity_clip_edits
 
-![plan_draft_velocity_clip_edits · function](../figures/python/api-plan_draft_velocity_clip_edits.svg)
+**使う場面 / When to use**　複数クリップにまたがる強弱の変更をまとめて適用したい。
+
+**得られるもの / Outcome**　所有者と対象クリップ・ノートの対応を確認し、クリップ単位の編集を一括書込に使える。
 
 Bind validated host-owned candidates to explicit direct Score destinations.
 
@@ -335,11 +360,11 @@ plan_draft_velocity_clip_edits(candidates: Sequence[Mapping[str, object]], targe
 
 ## read_draft_scale_context
 
-![read_draft_scale_context · function](../figures/python/api-read_draft_scale_context.svg)
+**使う場面 / When to use**　選択した小節のコードとスケールをツールへ渡したい。
+
+**得られるもの / Outcome**　区間と交差する和声イベントを元の範囲・順序で読み、その文脈を提案要求用に符号化できる。
 
 Read intersecting Core harmony placements in their authored order.
-
-**用途**　draft scale context — 指定した入力から保存済みの情報を読み取る。
 
 ~~~python
 read_draft_scale_context(source: bytes, max_byte_length: int, start_tick: int, end_tick: int) -> DraftScaleContext
@@ -353,11 +378,11 @@ read_draft_scale_context(source: bytes, max_byte_length: int, start_tick: int, e
 
 ## resolve_draft_core_comp_output_notes
 
-![resolve_draft_core_comp_output_notes · function](../figures/python/api-resolve_draft_core_comp_output_notes.svg)
+**使う場面 / When to use**　Compのどの出力ノートが元テイクのノートに由来するか追いたい。
+
+**得られるもの / Outcome**　テイクと出力ノートの対応をたどり、編集すべき出力側の対象を特定できる。
 
 Locate explicitly selected Notes in the chosen Comp's authored output Clips.
-
-**用途**　draft core comp output notes — 参照先を特定する。
 
 ~~~python
 resolve_draft_core_comp_output_notes(source: bytes, max_byte_length: int, max_checks: int, group_id: str, comp_id: str, note_ids: Sequence[str]) -> tuple[dict, ...]
@@ -371,11 +396,11 @@ resolve_draft_core_comp_output_notes(source: bytes, max_byte_length: int, max_ch
 
 ## resolve_draft_core_velocity_comp_spans
 
-![resolve_draft_core_velocity_comp_spans · function](../figures/python/api-resolve_draft_core_velocity_comp_spans.svg)
+**使う場面 / When to use**　テイクが切り替わる選択範囲で、どの区間がどのテイクか知りたい。
+
+**得られるもの / Outcome**　Compの区間と所有テイクを対応付け、強弱の編集範囲を決められる。
 
 Validate Core Take Groups before looking up a host-selected Comp.
-
-**用途**　draft core velocity comp spans — 参照先を特定する。
 
 ~~~python
 resolve_draft_core_velocity_comp_spans(source: bytes, max_byte_length: int, max_checks: int, group_id: str, comp_id: str, start_tick: int, end_tick: int) -> tuple[dict, ...]
@@ -389,11 +414,11 @@ resolve_draft_core_velocity_comp_spans(source: bytes, max_byte_length: int, max_
 
 ## resolve_draft_velocity_comp_spans
 
-![resolve_draft_velocity_comp_spans · function](../figures/python/api-resolve_draft_velocity_comp_spans.svg)
+**使う場面 / When to use**　テイクが切り替わる選択範囲で、どの区間がどのテイクか知りたい。
+
+**得られるもの / Outcome**　Compの区間と所有テイクを対応付け、強弱の編集範囲を決められる。
 
 Project the host-selected Core Comp region list to editable ownership spans.
-
-**用途**　draft velocity comp spans — 参照先を特定する。
 
 ~~~python
 resolve_draft_velocity_comp_spans(track_id: str, regions: Sequence[Mapping[str, object]], start_tick: int, end_tick: int) -> tuple[dict, ...]
@@ -407,11 +432,11 @@ resolve_draft_velocity_comp_spans(track_id: str, regions: Sequence[Mapping[str, 
 
 ## resolve_draft_velocity_owner_notes
 
-![resolve_draft_velocity_owner_notes · function](../figures/python/api-resolve_draft_velocity_owner_notes.svg)
+**使う場面 / When to use**　選択範囲をテイクやトラックの所有者ごとに分けて編集したい。
+
+**得られるもの / Outcome**　所有者別の対象ノートや時間区間を得て、別パートへの誤適用を避けられる。
 
 Resolve Note candidates for each adopted ownership interval.
-
-**用途**　draft velocity owner notes — 参照先を特定する。
 
 ~~~python
 resolve_draft_velocity_owner_notes(start_tick: int, end_tick: int, spans: Sequence[Mapping[str, object]], owners: Sequence[Mapping[str, object]], default_velocity: int) -> tuple[dict, ...]
@@ -425,11 +450,11 @@ resolve_draft_velocity_owner_notes(start_tick: int, end_tick: int, spans: Sequen
 
 ## resolve_draft_velocity_owner_spans
 
-![resolve_draft_velocity_owner_spans · function](../figures/python/api-resolve_draft_velocity_owner_spans.svg)
+**使う場面 / When to use**　選択範囲をテイクやトラックの所有者ごとに分けて編集したい。
+
+**得られるもの / Outcome**　所有者別の対象ノートや時間区間を得て、別パートへの誤適用を避けられる。
 
 Partition an edit range using the host's adopted Take/Clip ownership.
-
-**用途**　draft velocity owner spans — 参照先を特定する。
 
 ~~~python
 resolve_draft_velocity_owner_spans(start_tick: int, end_tick: int, spans: Sequence[Mapping[str, object]]) -> tuple[dict, ...]
@@ -443,11 +468,11 @@ resolve_draft_velocity_owner_spans(start_tick: int, end_tick: int, spans: Sequen
 
 ## resolve_draft_velocity_scope
 
-![resolve_draft_velocity_scope · function](../figures/python/api-resolve_draft_velocity_scope.svg)
+**使う場面 / When to use**　トラック・テイク・選択範囲の指定から編集可能なノートを決めたい。
+
+**得られるもの / Outcome**　指定対象のtick範囲やノートを特定し、強弱変更の提案対象を絞れる。
 
 Resolve a host-supplied range in the active Take while preserving missing velocities.
-
-**用途**　draft velocity scope — 参照先を特定する。
 
 ~~~python
 resolve_draft_velocity_scope(notes: Sequence[Mapping[str, object]], start_tick: int, end_tick: int, default_velocity: int, selected_note_ids: Sequence[str] | None=None) -> tuple[dict, ...]
@@ -461,11 +486,11 @@ resolve_draft_velocity_scope(notes: Sequence[Mapping[str, object]], start_tick: 
 
 ## resolve_draft_velocity_target_range
 
-![resolve_draft_velocity_target_range · function](../figures/python/api-resolve_draft_velocity_target_range.svg)
+**使う場面 / When to use**　トラック・テイク・選択範囲の指定から編集可能なノートを決めたい。
+
+**得られるもの / Outcome**　指定対象のtick範囲やノートを特定し、強弱変更の提案対象を絞れる。
 
 Resolve a Core Chord or Section by ID in Score ticks.
-
-**用途**　draft velocity target range — 参照先を特定する。
 
 ~~~python
 resolve_draft_velocity_target_range(source: bytes, max_byte_length: int, kind: str, identifier: str, bounds: tuple[int, int] | None=None) -> dict[str, int] | None
@@ -479,11 +504,11 @@ resolve_draft_velocity_target_range(source: bytes, max_byte_length: int, kind: s
 
 ## stage_draft_note_splits
 
-![stage_draft_note_splits · function](../figures/python/api-stage_draft_note_splits.svg)
+**使う場面 / When to use**　ノートの分割案にIDを割り当て、確定前に競合を確認したい。
+
+**得られるもの / Outcome**　元のIDを最初の音に残し、追加の音に新しいIDを持たせた編集計画を得られる。
 
 Assign host-provided IDs to a proposal at the same project revision.
-
-**用途**　draft note splits — 編集候補を準備する。
 
 ~~~python
 stage_draft_note_splits(source: bytes, selected_notes: Sequence[Mapping[str, object]], expected_revision: int, current_revision: int, reserved_ids: Sequence[str], new_note_ids: Sequence[str]) -> tuple[dict, ...]
@@ -497,11 +522,11 @@ stage_draft_note_splits(source: bytes, selected_notes: Sequence[Mapping[str, obj
 
 ## stage_draft_scale_additions
 
-![stage_draft_scale_additions · function](../figures/python/api-stage_draft_scale_additions.svg)
+**使う場面 / When to use**　既存スケールや別の編集と衝突しないことを確認してから追加したい。
+
+**得られるもの / Outcome**　改訂、ID、区間の重なりを確認した追加案をホストの確定処理に渡せる。
 
 Stage additions against the host's current revision and existing Scale placements.
-
-**用途**　draft scale additions — 編集候補を準備する。
 
 ~~~python
 stage_draft_scale_additions(source: bytes, start_tick: int, end_tick: int, expected_revision: int, current_revision: int, existing: Sequence[Mapping[str, object]]) -> tuple[dict, ...]
@@ -515,7 +540,9 @@ stage_draft_scale_additions(source: bytes, start_tick: int, end_tick: int, expec
 
 ## ToolAgreement
 
-![ToolAgreement · class](../figures/python/api-ToolAgreement.svg)
+**使う場面 / When to use**　自作ホストで、選択範囲の編集に対応するツールだけを提示したい。
+
+**得られるもの / Outcome**　ホストとツールで合意できる版・操作・対象を確認し、使える組み合わせを選べる。
 
 ~~~python
 ToolAgreement
@@ -532,7 +559,9 @@ ToolAgreement
 
 ## ToolCapabilities
 
-![ToolCapabilities · class](../figures/python/api-ToolCapabilities.svg)
+**使う場面 / When to use**　自作ホストで、選択範囲の編集に対応するツールだけを提示したい。
+
+**得られるもの / Outcome**　ホストとツールで合意できる版・操作・対象を確認し、使える組み合わせを選べる。
 
 ~~~python
 ToolCapabilities
@@ -549,7 +578,9 @@ ToolCapabilities
 
 ## ToolOperation
 
-![ToolOperation · class](../figures/python/api-ToolOperation.svg)
+**使う場面 / When to use**　自作ホストで、選択範囲の編集に対応するツールだけを提示したい。
+
+**得られるもの / Outcome**　ホストとツールで合意できる版・操作・対象を確認し、使える組み合わせを選べる。
 
 ~~~python
 ToolOperation
@@ -565,7 +596,9 @@ ToolOperation
 
 ## ToolProposalRequest
 
-![ToolProposalRequest · class](../figures/python/api-ToolProposalRequest.svg)
+**使う場面 / When to use**　異なるツールへ同じ契約で編集案を依頼したい。
+
+**得られるもの / Outcome**　合意した操作と対象を要求にまとめ、対応するツールから提案を受け取れる。確定はホストの処理。
 
 ~~~python
 ToolProposalRequest
@@ -584,11 +617,11 @@ ToolProposalRequest
 
 ## write_draft_core_comp_output_velocities
 
-![write_draft_core_comp_output_velocities · function](../figures/python/api-write_draft_core_comp_output_velocities.svg)
+**使う場面 / When to use**　テイク編集で採用したCompの出力ノートに強弱を付けたい。
+
+**得られるもの / Outcome**　対応する出力ノートのベロシティを変更した譜面・パッケージを得られる。
 
 Prepare a velocity-only edit to the explicitly selected Comp's authored outputs.
-
-**用途**　draft core comp output velocities — 指定範囲の編集結果を書き出す。
 
 ~~~python
 write_draft_core_comp_output_velocities(source: bytes, expected: ArtifactIdentity, max_byte_length: int, max_checks: int, group_id: str, comp_id: str, selected_note_ids: Sequence[str], changes: Sequence[DraftVelocityChange]) -> DraftCoreVelocityOutput
@@ -602,11 +635,15 @@ write_draft_core_comp_output_velocities(source: bytes, expected: ArtifactIdentit
 
 ## write_draft_core_note_splits
 
-![write_draft_core_note_splits · function](../figures/python/api-write_draft_core_note_splits.svg)
+**使う場面 / When to use**　単体の.ostf譜面で、長い1音を刻んで途中に休符を入れたい。
+
+**得られるもの / Outcome**　指定したクリップ内のノートを分割したCoreを取得できる。打点ごとに開始・終了・強さを指定する。
+
+![音高60の持続音を同じ高さの2音に分割したピアノロール](../music/note-split.svg)
+
+800〜1040 tickの1音が、800〜900と920〜1040の2音になります。間の20 tickは休符です。図は単体Coreへの書き込み例です。 One held note becomes two notes at the same pitch with a 20-tick rest.
 
 Prepare an edit to direct Notes in a baseline or native Core Score.
-
-**用途**　draft core note splits — 指定範囲の編集結果を書き出す。
 
 ~~~python
 write_draft_core_note_splits(source: bytes, expected: ArtifactIdentity, max_byte_length: int, track_id: str, clip_id: str, selected_ids: Sequence[str], proposal: bytes, new_note_ids: Sequence[str]) -> DraftCoreNoteSplitOutput
@@ -620,11 +657,15 @@ write_draft_core_note_splits(source: bytes, expected: ArtifactIdentity, max_byte
 
 ## write_draft_core_note_velocities
 
-![write_draft_core_note_velocities · function](../figures/python/api-write_draft_core_note_velocities.svg)
+**使う場面 / When to use**　単体の.ostf譜面で、選択した音だけアクセントを強めたり弱めたりしたい。
+
+**得られるもの / Outcome**　指定クリップに直接属するノートのベロシティを変更したCoreを得る。音高、開始位置、長さを保って強弱を編集できる。
+
+![3音のベロシティの比較。選択した2音だけが変わる](../music/velocity.svg)
+
+1音目は60から70へ、強さが未指定の2音目には50を設定。選択外の音は55のままです。図は単体Coreへの書き込み例です。 Only the selected velocities change, including one previously unset value.
 
 Prepare standalone Core output for selected notes directly owned by a Clip.
-
-**用途**　draft core note velocities — 指定範囲の編集結果を書き出す。
 
 ~~~python
 write_draft_core_note_velocities(source: bytes | bytearray, max_byte_length: int, *, track_id: str, clip_id: str, selected_note_ids: Sequence[str], changes: Sequence[DraftVelocityChange]) -> DraftCoreVelocityOutput
@@ -638,11 +679,11 @@ write_draft_core_note_velocities(source: bytes | bytearray, max_byte_length: int
 
 ## write_draft_core_scale_additions
 
-![write_draft_core_scale_additions · function](../figures/python/api-write_draft_core_scale_additions.svg)
+**使う場面 / When to use**　合意したスケールを楽曲に保存し、ツールがない環境でも読みたい。
+
+**得られるもの / Outcome**　選択した区間のスケールを追加した譜面または対応パッケージを得られる。
 
 Build a standalone Score with only the selected Scale array extended.
-
-**用途**　draft core scale additions — 指定範囲の編集結果を書き出す。
 
 ~~~python
 write_draft_core_scale_additions(source: bytes, expected_identity: ArtifactIdentity, max_byte_length: int, start_tick: int, end_tick: int, proposal: bytes) -> DraftCoreScaleOutput
@@ -656,11 +697,11 @@ write_draft_core_scale_additions(source: bytes, expected_identity: ArtifactIdent
 
 ## write_draft_core_velocity_batch
 
-![write_draft_core_velocity_batch · function](../figures/python/api-write_draft_core_velocity_batch.svg)
+**使う場面 / When to use**　複数クリップにまたがる強弱の変更をまとめて適用したい。
+
+**得られるもの / Outcome**　所有者と対象クリップ・ノートの対応を確認し、クリップ単位の編集を一括書込に使える。
 
 Prepare one candidate for distinct direct Clip owners on a pinned Score.
-
-**用途**　draft core velocity batch — 指定範囲の編集結果を書き出す。
 
 ~~~python
 write_draft_core_velocity_batch(source: bytes | bytearray, expected: ArtifactIdentity, max_byte_length: int, edits: Sequence[DraftClipVelocityEdit]) -> DraftCoreVelocityOutput

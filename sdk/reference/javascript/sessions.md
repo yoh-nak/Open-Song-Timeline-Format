@@ -6,7 +6,9 @@
 
 ## attachDraftSessionSnapshot
 
-![attachDraftSessionSnapshot · function](../figures/typescript/api-attachDraftSessionSnapshot.svg)
+**使う場面 / When to use**　複数の演奏者が同じ資料で始められるようにしたい。
+
+**得られるもの / Outcome**　準備したセッションのスナップショットを作成し、添付操作で他のメンバーを保持したパッケージに保存できる。
 
 Attach one prepared snapshot without changing the Score, sources or history members.
 
@@ -20,7 +22,9 @@ await attachDraftSessionSnapshot(source, limits, snapshot, maxDocumentBytes, id,
 
 ## authorBaselinePreparedSession
 
-![authorBaselinePreparedSession · function](../figures/typescript/api-authorBaselinePreparedSession.svg)
+**使う場面 / When to use**　5.4の参加者に共通の譜面でセッションを準備したい。
+
+**得られるもの / Outcome**　参加者と譜面を結び付けた、開始位置を持たない0.7版の準備済みスナップショットを作れる。
 
 Author a positionless 0.7 prepared snapshot pinned to the projected Score.
 
@@ -34,7 +38,9 @@ await authorBaselinePreparedSession(source, limits, snapshot, baselineScore, par
 
 ## authorDraftSessionSnapshot
 
-![authorDraftSessionSnapshot · function](../figures/typescript/api-authorDraftSessionSnapshot.svg)
+**使う場面 / When to use**　複数の演奏者が同じ資料で始められるようにしたい。
+
+**得られるもの / Outcome**　準備したセッションのスナップショットを作成し、添付操作で他のメンバーを保持したパッケージに保存できる。
 
 ~~~js
 await authorDraftSessionSnapshot(source, limits, input, maxDocumentBytes)
@@ -46,7 +52,9 @@ await authorDraftSessionSnapshot(source, limits, input, maxDocumentBytes)
 
 ## commitBaselineSessionStateEvent
 
-![commitBaselineSessionStateEvent · function](../figures/typescript/api-commitBaselineSessionStateEvent.svg)
+**使う場面 / When to use**　セッションの状態変更を記録し、再開時に読み直したい。
+
+**得られるもの / Outcome**　開始履歴を用意し、受理したイベントを確定して、記録された履歴を取得できる。
 
 ~~~js
 await commitBaselineSessionStateEvent(storage, namespace, maxBytes, event, limits, maxDocumentBytes, authenticatedParticipantId)
@@ -58,7 +66,9 @@ await commitBaselineSessionStateEvent(storage, namespace, maxBytes, event, limit
 
 ## initializeBaselineSessionHistory
 
-![initializeBaselineSessionHistory · function](../figures/typescript/api-initializeBaselineSessionHistory.svg)
+**使う場面 / When to use**　セッションの状態変更を記録し、再開時に読み直したい。
+
+**得られるもの / Outcome**　開始履歴を用意し、受理したイベントを確定して、記録された履歴を取得できる。
 
 ~~~js
 await initializeBaselineSessionHistory(storage, namespace, maxBytes, score, snapshot, limits, maxDocumentBytes, authenticatedParticipantId)
@@ -70,11 +80,11 @@ await initializeBaselineSessionHistory(storage, namespace, maxBytes, score, snap
 
 ## inspectBaselineSessionStateEvent
 
-![inspectBaselineSessionStateEvent · function](../figures/typescript/api-inspectBaselineSessionStateEvent.svg)
+**使う場面 / When to use**　参加者から届いた状態変更を受理できるか判断したい。
+
+**得られるもの / Outcome**　ホストが保持するリビジョンと0.7版のイベントを照合できる。
 
 Check the fixed 0.7 state-event envelope against the host's current revision.
-
-**用途**　Baseline Session State Event — 保存状態を調べ、対象の情報を取り出す。
 
 ~~~js
 await inspectBaselineSessionStateEvent(baselineScore, snapshot, event, maxScoreBytes, maxDocumentBytes, authenticatedParticipantId, currentRevision, acceptedEvent)
@@ -86,11 +96,11 @@ await inspectBaselineSessionStateEvent(baselineScore, snapshot, event, maxScoreB
 
 ## inspectScorePerformancePlanRoute
 
-![inspectScorePerformancePlanRoute · function](../figures/typescript/api-inspectScorePerformancePlanRoute.svg)
+**使う場面 / When to use**　リピートやジャンプのある曲で、どの小節をどんな順番で通るか確認したい。
+
+**得られるもの / Outcome**　有限の演奏計画に保存されたVisitと区間の順序から、譜面上の位置と演奏順を対応付けられる。
 
 Inspect finite Visit timing without a prepared session.
-
-**用途**　Score Performance Plan Route — 保存状態を調べ、対象の情報を取り出す。
 
 ~~~js
 inspectScorePerformancePlanRoute(source, maxBytes, planId)
@@ -102,11 +112,11 @@ inspectScorePerformancePlanRoute(source, maxBytes, planId)
 
 ## projectDraftSessionLifecycleToBaseline
 
-![projectDraftSessionLifecycleToBaseline · function](../figures/typescript/api-projectDraftSessionLifecycleToBaseline.svg)
+**使う場面 / When to use**　5.4対応ホストに移したセッションを別の参加者が追試できるようにしたい。
+
+**得られるもの / Outcome**　状態履歴を0.7として再発行できる。投影検証には別途用意した参加者一覧を使う。
 
 Reissue an authenticated draft lifecycle as a distinct 0.7 session.
-
-**用途**　Draft Session Lifecycle To Baseline — 目的に必要なデータを取り出す。
 
 ~~~js
 await projectDraftSessionLifecycleToBaseline(source, limits, snapshot, events, baselineScore, maxDocumentBytes, authenticatedParticipantId, sessionId, evidence)
@@ -118,9 +128,9 @@ await projectDraftSessionLifecycleToBaseline(source, limits, snapshot, events, b
 
 ## readBaselineSessionHistory
 
-![readBaselineSessionHistory · function](../figures/typescript/api-readBaselineSessionHistory.svg)
+**使う場面 / When to use**　セッションの状態変更を記録し、再開時に読み直したい。
 
-**用途**　Baseline Session History — 指定した入力から保存済みの情報を読み取る。
+**得られるもの / Outcome**　開始履歴を用意し、受理したイベントを確定して、記録された履歴を取得できる。
 
 ~~~js
 await readBaselineSessionHistory(storage, namespace, maxBytes, limits, maxDocumentBytes, authenticatedParticipantId)
@@ -132,11 +142,11 @@ await readBaselineSessionHistory(storage, namespace, maxBytes, limits, maxDocume
 
 ## verifyBaselineSessionStateHistory
 
-![verifyBaselineSessionStateHistory · function](../figures/typescript/api-verifyBaselineSessionStateHistory.svg)
+**使う場面 / When to use**　セッション開始・停止の記録から現在の状態を検証したい。
+
+**得られるもの / Outcome**　0.7では信頼する準備スナップショットとイベントから状態を導出する。草案ではホストが認証した権限情報と照合する。
 
 Derive state from a trusted positionless prepared snapshot and received events.
-
-**用途**　Baseline Session State History — 参照・識別情報・条件の一致を確認する。
 
 ~~~js
 await verifyBaselineSessionStateHistory(baselineScore, snapshot, events, limits, maxDocumentBytes, authenticatedParticipantId)
@@ -148,11 +158,11 @@ await verifyBaselineSessionStateHistory(baselineScore, snapshot, events, limits,
 
 ## verifyDraftSessionLifecycle
 
-![verifyDraftSessionLifecycle · function](../figures/typescript/api-verifyDraftSessionLifecycle.svg)
+**使う場面 / When to use**　セッション開始・停止の記録から現在の状態を検証したい。
+
+**得られるもの / Outcome**　0.7では信頼する準備スナップショットとイベントから状態を導出する。草案ではホストが認証した権限情報と照合する。
 
 Validate explicitly supplied lifecycle records using the caller's authenticated authority identity.
-
-**用途**　Draft Session Lifecycle — 参照・識別情報・条件の一致を確認する。
 
 ~~~js
 await verifyDraftSessionLifecycle(source, limits, snapshot, events, maxDocumentBytes, authenticatedParticipantId)
@@ -164,9 +174,9 @@ await verifyDraftSessionLifecycle(source, limits, snapshot, events, maxDocumentB
 
 ## verifyDraftSessionSnapshot
 
-![verifyDraftSessionSnapshot · function](../figures/typescript/api-verifyDraftSessionSnapshot.svg)
+**使う場面 / When to use**　演奏開始前にスナップショットが今回のプロジェクトを指しているか点検したい。
 
-**用途**　Draft Session Snapshot — 参照・識別情報・条件の一致を確認する。
+**得られるもの / Outcome**　渡された資料との結び付きを照合できる。
 
 ~~~js
 await verifyDraftSessionSnapshot(source, limits, snapshot, maxDocumentBytes)

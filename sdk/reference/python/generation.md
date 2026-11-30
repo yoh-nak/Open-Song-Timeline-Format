@@ -6,11 +6,11 @@
 
 ## adopt_draft_dsp_fallback_replacement
 
-![adopt_draft_dsp_fallback_replacement · function](../figures/python/api-adopt_draft_dsp_fallback_replacement.svg)
+**使う場面 / When to use**　DSPの代替レンダーを用いる生成候補を採用したい。
+
+**得られるもの / Outcome**　代替素材とその結び付きを確認して、対応する採用処理を進められる。
 
 Atomically adopt a verified Portable DSP fallback replacement and record its receipt.
-
-**用途**　draft dsp fallback replacement — 検査した候補を採用する。
 
 ~~~python
 adopt_draft_dsp_fallback_replacement(storage: EfficientCheckpointStorage, namespace: str, max_bytes: int, adoption_id: str, source: bytes, expected: ArtifactIdentity, candidate: bytes, limits: OstfpLimits, alternative_id: str) -> dict[str, object]
@@ -24,9 +24,9 @@ adopt_draft_dsp_fallback_replacement(storage: EfficientCheckpointStorage, namesp
 
 ## adopt_draft_generation_candidate
 
-![adopt_draft_generation_candidate · function](../figures/python/api-adopt_draft_generation_candidate.svg)
+**使う場面 / When to use**　確認した生成候補をプロジェクトに採用したい。
 
-**用途**　draft generation candidate — 検査した候補を採用する。
+**得られるもの / Outcome**　採用条件を照合し、採用後の状態を得られる。候補を検査するだけなら検証操作を使う。
 
 ~~~python
 adopt_draft_generation_candidate(storage: EfficientCheckpointStorage, namespace: str, max_bytes: int, adoption_id: str, base: DraftGenerationArtifacts, output: DraftGenerationArtifacts, limits: OstfpLimits, request: bytes | bytearray, outcome: bytes | bytearray, max_document_bytes: int) -> dict[str, object]
@@ -40,11 +40,11 @@ adopt_draft_generation_candidate(storage: EfficientCheckpointStorage, namespace:
 
 ## adopt_draft_render_replacement_candidate
 
-![adopt_draft_render_replacement_candidate · function](../figures/python/api-adopt_draft_render_replacement_candidate.svg)
+**使う場面 / When to use**　古いレンダーを検査済み候補に差し替えたい。
+
+**得られるもの / Outcome**　対応するレンダー交換の採用状態を得られる。
 
 Explicit adoption for a package with a verified single-Render replacement.
-
-**用途**　draft render replacement candidate — 検査した候補を採用する。
 
 ~~~python
 adopt_draft_render_replacement_candidate(storage: EfficientCheckpointStorage, namespace: str, max_bytes: int, adoption_id: str, base: DraftGenerationArtifacts, output: DraftGenerationArtifacts, limits: OstfpLimits, request: bytes | bytearray, outcome: bytes | bytearray, max_document_bytes: int, previous_render_id: str, replacement_render_id: str) -> dict[str, object]
@@ -58,7 +58,9 @@ adopt_draft_render_replacement_candidate(storage: EfficientCheckpointStorage, na
 
 ## attach_baseline_generation_context
 
-![attach_baseline_generation_context · function](../figures/python/api-attach_baseline_generation_context.svg)
+**使う場面 / When to use**　作成した5.4生成Contextをプロジェクトと一緒に渡したい。
+
+**得られるもの / Outcome**　指定Contextを含むパッケージを得て、他のアプリで読み直せる。
 
 Bind a newly authored context and an independent snapshot ZIP to a 5.4 parent.
 
@@ -74,7 +76,9 @@ attach_baseline_generation_context(parent_source: bytes | bytearray, parent_limi
 
 ## author_baseline_generation_context
 
-![author_baseline_generation_context · function](../figures/python/api-author_baseline_generation_context.svg)
+**使う場面 / When to use**　5.4の生成サービスに、今回の入力曲を明示したい。
+
+**得られるもの / Outcome**　指定した楽曲スナップショットに結び付くContext文書を作成できる。
 
 Author a fresh standalone Generative Music context for a closed 5.4 musical snapshot.
 
@@ -90,7 +94,9 @@ author_baseline_generation_context(source: bytes | bytearray, limits: OstfpLimit
 
 ## author_draft_generation_candidate
 
-![author_draft_generation_candidate · function](../figures/python/api-author_draft_generation_candidate.svg)
+**使う場面 / When to use**　AIが出した編曲案を、比較や採用のための候補として渡したい。
+
+**得られるもの / Outcome**　候補文書と関連資料を作成・検査できる。音符や音声の生成自体は呼び出し元が行う。
 
 Package a proposed Score and verify its Note scope before returning the candidate.
 
@@ -106,7 +112,9 @@ author_draft_generation_candidate(base: DraftGenerationArtifacts, limits: OstfpL
 
 ## author_draft_generation_outcome
 
-![author_draft_generation_outcome · function](../figures/python/api-author_draft_generation_outcome.svg)
+**使う場面 / When to use**　生成依頼の結果としてどの候補が返ったか記録したい。
+
+**得られるもの / Outcome**　Outcomeを作成でき、検証時に渡された依頼や候補資料と対応付けられる。
 
 Bind a verified request to a distinct output project and context.
 
@@ -122,7 +130,9 @@ author_draft_generation_outcome(base: DraftGenerationArtifacts, output: DraftGen
 
 ## author_draft_generation_request
 
-![author_draft_generation_request · function](../figures/python/api-author_draft_generation_request.svg)
+**使う場面 / When to use**　ある曲への生成依頼を作り、受信側で元の曲を照合したい。
+
+**得られるもの / Outcome**　作成操作でRequestを得られる。検証操作では提供したContextとZIPに対する依頼の対応を確かめられる。
 
 Bind a single Track and Score Tick interval to exact context bytes.
 
@@ -138,7 +148,9 @@ author_draft_generation_request(source: bytes | bytearray, limits: OstfpLimits, 
 
 ## BaselineActiveGenerationContextDiagnostic
 
-![BaselineActiveGenerationContextDiagnostic · class](../figures/python/api-BaselineActiveGenerationContextDiagnostic.svg)
+**使う場面 / When to use**　プロジェクトに保存された生成Contextが今の曲に対応するか確認したい。
+
+**得られるもの / Outcome**　有効なContextの照合結果と、問題が見つかった箇所を確認できる。
 
 ~~~python
 BaselineActiveGenerationContextDiagnostic
@@ -155,7 +167,9 @@ BaselineActiveGenerationContextDiagnostic
 
 ## BaselineActiveGenerationContextValidation
 
-![BaselineActiveGenerationContextValidation · class](../figures/python/api-BaselineActiveGenerationContextValidation.svg)
+**使う場面 / When to use**　プロジェクトに保存された生成Contextが今の曲に対応するか確認したい。
+
+**得られるもの / Outcome**　有効なContextの照合結果と、問題が見つかった箇所を確認できる。
 
 ~~~python
 BaselineActiveGenerationContextValidation
@@ -176,7 +190,9 @@ BaselineActiveGenerationContextValidation
 
 ## BaselineGenerationContext
 
-![BaselineGenerationContext · class](../figures/python/api-BaselineGenerationContext.svg)
+**使う場面 / When to use**　5.4の生成サービスに、今回の入力曲を明示したい。
+
+**得られるもの / Outcome**　指定した楽曲スナップショットに結び付くContext文書を作成できる。
 
 ~~~python
 BaselineGenerationContext
@@ -196,7 +212,9 @@ BaselineGenerationContext
 
 ## BaselineGenerationContextAttachment
 
-![BaselineGenerationContextAttachment · class](../figures/python/api-BaselineGenerationContextAttachment.svg)
+**使う場面 / When to use**　作成した5.4生成Contextをプロジェクトと一緒に渡したい。
+
+**得られるもの / Outcome**　指定Contextを含むパッケージを得て、他のアプリで読み直せる。
 
 ~~~python
 BaselineGenerationContextAttachment
@@ -216,7 +234,9 @@ BaselineGenerationContextAttachment
 
 ## CandidateGenerationInput
 
-![CandidateGenerationInput · class](../figures/python/api-CandidateGenerationInput.svg)
+**使う場面 / When to use**　生成器に渡す入力を確定する前に、対象の文書や曲との対応を調べたい。
+
+**得られるもの / Outcome**　指定する版の生成Contextや入力の束縛を確認し、参照する楽曲を識別できる。
 
 ~~~python
 CandidateGenerationInput
@@ -238,7 +258,9 @@ CandidateGenerationInput
 
 ## CandidateRenderDependency
 
-![CandidateRenderDependency · class](../figures/python/api-CandidateRenderDependency.svg)
+**使う場面 / When to use**　生成したレンダーの採用前に、どの素材や文書に依存するか調べたい。
+
+**得られるもの / Outcome**　候補が参照する依存資料を列挙し、検証時に渡す対象を決められる。
 
 ~~~python
 CandidateRenderDependency
@@ -258,7 +280,9 @@ CandidateRenderDependency
 
 ## commit_generation_provider_candidate
 
-![commit_generation_provider_candidate · function](../figures/python/api-commit_generation_provider_candidate.svg)
+**使う場面 / When to use**　サービスから返す生成候補をジョブに記録したい。
+
+**得られるもの / Outcome**　確定結果を取得し、依頼と結び付いた候補として受け渡せる。
 
 Commit a verified candidate and its next running Job State as one revision.
 
@@ -274,7 +298,9 @@ commit_generation_provider_candidate(storage: EfficientCheckpointStorage, storag
 
 ## commit_generation_provider_job_state
 
-![commit_generation_provider_job_state · function](../figures/python/api-commit_generation_provider_job_state.svg)
+**使う場面 / When to use**　生成サービスで進捗や終了状態を確定したい。
+
+**得られるもの / Outcome**　状態更新の確定結果を取得し、後続の照会に利用できる。
 
 Commit a trusted worker update. Publication and cancellation use their dedicated operations.
 
@@ -290,7 +316,9 @@ commit_generation_provider_job_state(storage: EfficientCheckpointStorage, storag
 
 ## commit_generation_provider_submit
 
-![commit_generation_provider_submit · function](../figures/python/api-commit_generation_provider_submit.svg)
+**使う場面 / When to use**　生成サービス側で受け付けた依頼を記録したい。
+
+**得られるもの / Outcome**　受付の確定結果を取得し、その後のジョブ照会に引き継げる。
 
 Commit an approved Submit before exposing its acceptance or replay response.
 
@@ -306,11 +334,11 @@ commit_generation_provider_submit(storage: EfficientCheckpointStorage, storage_k
 
 ## compare_candidate_frame_duration_limit
 
-![compare_candidate_frame_duration_limit · function](../figures/python/api-compare_candidate_frame_duration_limit.svg)
+**使う場面 / When to use**　長さ制限のある生成依頼に演奏区間が収まるか調べたい。
+
+**得られるもの / Outcome**　対応する時間軸のフレーム・元譜面区間・演奏Visitの長さを制限と照合できる。
 
 Compare Source Frames of bound PCM audio with a literal decimal Offer limit.
-
-**用途**　candidate frame duration limit — 入力間の対応や差を調べる。
 
 ~~~python
 compare_candidate_frame_duration_limit(archive: bytes | bytearray, limits: OstfpLimits, offer: bytes | bytearray, max_document_bytes: int, *, asset_id: str, start_frame: int, frame_count: int) -> str
@@ -324,11 +352,11 @@ compare_candidate_frame_duration_limit(archive: bytes | bytearray, limits: Ostfp
 
 ## compare_candidate_source_duration_limit
 
-![compare_candidate_source_duration_limit · function](../figures/python/api-compare_candidate_source_duration_limit.svg)
+**使う場面 / When to use**　長さ制限のある生成依頼に演奏区間が収まるか調べたい。
+
+**得られるもの / Outcome**　対応する時間軸のフレーム・元譜面区間・演奏Visitの長さを制限と照合できる。
 
 Compare a candidate Score's Source Tick range to the literal decimal Offer limit.
-
-**用途**　candidate source duration limit — 入力間の対応や差を調べる。
 
 ~~~python
 compare_candidate_source_duration_limit(score: bytes | bytearray, offer: bytes | bytearray, max_document_bytes: int, *, start_tick: int, duration_ticks: int) -> str
@@ -342,11 +370,11 @@ compare_candidate_source_duration_limit(score: bytes | bytearray, offer: bytes |
 
 ## compare_draft_visit_duration_limit
 
-![compare_draft_visit_duration_limit · function](../figures/python/api-compare_draft_visit_duration_limit.svg)
+**使う場面 / When to use**　長さ制限のある生成依頼に演奏区間が収まるか調べたい。
+
+**得られるもの / Outcome**　対応する時間軸のフレーム・元譜面区間・演奏Visitの長さを制限と照合できる。
 
 Compare a draft finite Visit range to an Offer's literal decimal duration limit.
-
-**用途**　draft visit duration limit — 入力間の対応や差を調べる。
 
 ~~~python
 compare_draft_visit_duration_limit(score: bytes | bytearray, offer: bytes | bytearray, max_document_bytes: int, *, performance_plan_id: str, visit_id: str, start_tick: int, duration_ticks: int) -> str
@@ -360,7 +388,9 @@ compare_draft_visit_duration_limit(score: bytes | bytearray, offer: bytes | byte
 
 ## correlate_generation_candidate
 
-![correlate_generation_candidate · function](../figures/python/api-correlate_generation_candidate.svg)
+**使う場面 / When to use**　受け取った編曲候補が、依頼していたジョブから来たものか知りたい。
+
+**得られるもの / Outcome**　候補の識別情報を読み、元の依頼やジョブとの対応を検査できる。
 
 Corroborate delivery against a retained job without inventing a missing snapshot.
 
@@ -376,7 +406,9 @@ correlate_generation_candidate(candidate: GenerationCandidateBinding, job: Gener
 
 ## correlate_generation_offer
 
-![correlate_generation_offer · function](../figures/python/api-correlate_generation_offer.svg)
+**使う場面 / When to use**　あるサービスの提示条件が依頼内容と対応するか確かめたい。
+
+**得られるもの / Outcome**　依頼と能力提示の対応結果を使い、送信先を選ぶ判断ができる。
 
 Corroborate the exact selected capability and one offer against discovery evidence.
 
@@ -392,7 +424,9 @@ correlate_generation_offer(discovery: GenerationCapabilities, submit: Generation
 
 ## DraftAdoptionCheckpoint
 
-![DraftAdoptionCheckpoint · class](../figures/python/api-DraftAdoptionCheckpoint.svg)
+**使う場面 / When to use**　生成候補の採用を、元の状態から追跡したい。
+
+**得られるもの / Outcome**　採用開始時のチェックポイントを作成し、保存した採用状態を後から読み取れる。
 
 ~~~python
 DraftAdoptionCheckpoint
@@ -410,7 +444,9 @@ DraftAdoptionCheckpoint
 
 ## DraftCandidateRenderDependencies
 
-![DraftCandidateRenderDependencies · class](../figures/python/api-DraftCandidateRenderDependencies.svg)
+**使う場面 / When to use**　生成したレンダーの採用前に、どの素材や文書に依存するか調べたい。
+
+**得られるもの / Outcome**　候補が参照する依存資料を列挙し、検証時に渡す対象を決められる。
 
 ~~~python
 DraftCandidateRenderDependencies
@@ -431,7 +467,9 @@ DraftCandidateRenderDependencies
 
 ## DraftCandidateRenderReplacementVerification
 
-![DraftCandidateRenderReplacementVerification · class](../figures/python/api-DraftCandidateRenderReplacementVerification.svg)
+**使う場面 / When to use**　提案されたレンダー差し替えの影響を採用前に点検したい。
+
+**得られるもの / Outcome**　対応する依存関係やパッケージ差分を照合できる。保存済みの音声は検査対象となる。
 
 ~~~python
 DraftCandidateRenderReplacementVerification
@@ -457,7 +495,9 @@ DraftCandidateRenderReplacementVerification
 
 ## DraftCandidateReportReissueError
 
-![DraftCandidateReportReissueError · class](../figures/python/api-DraftCandidateReportReissueError.svg)
+**使う場面 / When to use**　差し替えた候補のレポートを再発行できない原因を調べたい。
+
+**得られるもの / Outcome**　再発行を妨げたエラーを呼び出し側で区別して扱える。
 
 ~~~python
 DraftCandidateReportReissueError
@@ -471,7 +511,9 @@ DraftCandidateReportReissueError
 
 ## DraftGenerationArtifacts
 
-![DraftGenerationArtifacts · class](../figures/python/api-DraftGenerationArtifacts.svg)
+**使う場面 / When to use**　AIが出した編曲案を、比較や採用のための候補として渡したい。
+
+**得られるもの / Outcome**　候補文書と関連資料を作成・検査できる。音符や音声の生成自体は呼び出し元が行う。
 
 ~~~python
 DraftGenerationArtifacts
@@ -488,7 +530,9 @@ DraftGenerationArtifacts
 
 ## DraftGenerationCandidate
 
-![DraftGenerationCandidate · class](../figures/python/api-DraftGenerationCandidate.svg)
+**使う場面 / When to use**　AIが出した編曲案を、比較や採用のための候補として渡したい。
+
+**得られるもの / Outcome**　候補文書と関連資料を作成・検査できる。音符や音声の生成自体は呼び出し元が行う。
 
 ~~~python
 DraftGenerationCandidate
@@ -507,7 +551,9 @@ DraftGenerationCandidate
 
 ## DraftGenerationOutcomeVerification
 
-![DraftGenerationOutcomeVerification · class](../figures/python/api-DraftGenerationOutcomeVerification.svg)
+**使う場面 / When to use**　生成依頼の結果としてどの候補が返ったか記録したい。
+
+**得られるもの / Outcome**　Outcomeを作成でき、検証時に渡された依頼や候補資料と対応付けられる。
 
 ~~~python
 DraftGenerationOutcomeVerification
@@ -526,7 +572,9 @@ DraftGenerationOutcomeVerification
 
 ## DraftGenerationRequestVerification
 
-![DraftGenerationRequestVerification · class](../figures/python/api-DraftGenerationRequestVerification.svg)
+**使う場面 / When to use**　ある曲への生成依頼を作り、受信側で元の曲を照合したい。
+
+**得られるもの / Outcome**　作成操作でRequestを得られる。検証操作では提供したContextとZIPに対する依頼の対応を確かめられる。
 
 ~~~python
 DraftGenerationRequestVerification
@@ -544,7 +592,9 @@ DraftGenerationRequestVerification
 
 ## GenerationCancellationReply
 
-![GenerationCancellationReply · class](../figures/python/api-GenerationCancellationReply.svg)
+**使う場面 / When to use**　生成ジョブの状態照会や中止要求に対応したい。
+
+**得られるもの / Outcome**　サービス側で返信し、呼び出し側では返信の状態や中止の扱いを読み取れる。
 
 ~~~python
 GenerationCancellationReply
@@ -564,7 +614,9 @@ GenerationCancellationReply
 
 ## GenerationCandidateBinding
 
-![GenerationCandidateBinding · class](../figures/python/api-GenerationCandidateBinding.svg)
+**使う場面 / When to use**　受け取った編曲候補が、依頼していたジョブから来たものか知りたい。
+
+**得られるもの / Outcome**　候補の識別情報を読み、元の依頼やジョブとの対応を検査できる。
 
 ~~~python
 GenerationCandidateBinding
@@ -595,7 +647,9 @@ GenerationCandidateBinding
 
 ## GenerationCandidateCorrelation
 
-![GenerationCandidateCorrelation · class](../figures/python/api-GenerationCandidateCorrelation.svg)
+**使う場面 / When to use**　受け取った編曲候補が、依頼していたジョブから来たものか知りたい。
+
+**得られるもの / Outcome**　候補の識別情報を読み、元の依頼やジョブとの対応を検査できる。
 
 ~~~python
 GenerationCandidateCorrelation
@@ -613,7 +667,9 @@ GenerationCandidateCorrelation
 
 ## GenerationCandidateDiagnostic
 
-![GenerationCandidateDiagnostic · class](../figures/python/api-GenerationCandidateDiagnostic.svg)
+**使う場面 / When to use**　生成の失敗や候補の問題を画面に表示したい。
+
+**得られるもの / Outcome**　通知や候補に結び付いた診断を読み、対象のジョブや候補と一緒に提示できる。
 
 ~~~python
 GenerationCandidateDiagnostic
@@ -635,7 +691,9 @@ GenerationCandidateDiagnostic
 
 ## GenerationCapabilities
 
-![GenerationCapabilities · class](../figures/python/api-GenerationCapabilities.svg)
+**使う場面 / When to use**　どの生成サービスへ依頼を送れるか判断したい。
+
+**得られるもの / Outcome**　プロバイダーが宣言した機能と対応条件を読み取れる。
 
 ~~~python
 GenerationCapabilities
@@ -654,7 +712,9 @@ GenerationCapabilities
 
 ## GenerationClientJob
 
-![GenerationClientJob · class](../figures/python/api-GenerationClientJob.svg)
+**使う場面 / When to use**　クライアントまたは生成サービスでジョブを追跡したい。
+
+**得られるもの / Outcome**　依頼とジョブの対応を保ち、状態や返信を一貫して扱える。
 
 ~~~python
 GenerationClientJob
@@ -671,7 +731,9 @@ GenerationClientJob
 
 ## GenerationDiagnosticNotice
 
-![GenerationDiagnosticNotice · class](../figures/python/api-GenerationDiagnosticNotice.svg)
+**使う場面 / When to use**　生成の失敗や候補の問題を画面に表示したい。
+
+**得られるもの / Outcome**　通知や候補に結び付いた診断を読み、対象のジョブや候補と一緒に提示できる。
 
 ~~~python
 GenerationDiagnosticNotice
@@ -692,7 +754,9 @@ GenerationDiagnosticNotice
 
 ## GenerationJobHistory
 
-![GenerationJobHistory · class](../figures/python/api-GenerationJobHistory.svg)
+**使う場面 / When to use**　ジョブでいつどの状態に移ったかを調べたい。
+
+**得られるもの / Outcome**　記録された遷移をたどり、途中の更新や終了結果を追跡できる。
 
 ~~~python
 GenerationJobHistory
@@ -711,7 +775,9 @@ GenerationJobHistory
 
 ## GenerationJobProgress
 
-![GenerationJobProgress · class](../figures/python/api-GenerationJobProgress.svg)
+**使う場面 / When to use**　長い生成処理の進み具合を利用者に表示したい。
+
+**得られるもの / Outcome**　ジョブ状態、進捗、更新内容を読み、現在どの段階かを表示できる。
 
 ~~~python
 GenerationJobProgress
@@ -728,7 +794,9 @@ GenerationJobProgress
 
 ## GenerationJobSnapshot
 
-![GenerationJobSnapshot · class](../figures/python/api-GenerationJobSnapshot.svg)
+**使う場面 / When to use**　長い生成処理の進み具合を利用者に表示したい。
+
+**得られるもの / Outcome**　ジョブ状態、進捗、更新内容を読み、現在どの段階かを表示できる。
 
 ~~~python
 GenerationJobSnapshot
@@ -752,7 +820,9 @@ GenerationJobSnapshot
 
 ## GenerationJobUpdate
 
-![GenerationJobUpdate · class](../figures/python/api-GenerationJobUpdate.svg)
+**使う場面 / When to use**　長い生成処理の進み具合を利用者に表示したい。
+
+**得られるもの / Outcome**　ジョブ状態、進捗、更新内容を読み、現在どの段階かを表示できる。
 
 ~~~python
 GenerationJobUpdate
@@ -770,7 +840,9 @@ GenerationJobUpdate
 
 ## GenerationOfferCorrelation
 
-![GenerationOfferCorrelation · class](../figures/python/api-GenerationOfferCorrelation.svg)
+**使う場面 / When to use**　あるサービスの提示条件が依頼内容と対応するか確かめたい。
+
+**得られるもの / Outcome**　依頼と能力提示の対応結果を使い、送信先を選ぶ判断ができる。
 
 ~~~python
 GenerationOfferCorrelation
@@ -790,7 +862,9 @@ GenerationOfferCorrelation
 
 ## GenerationProjectArtifactInspection
 
-![GenerationProjectArtifactInspection · class](../figures/python/api-GenerationProjectArtifactInspection.svg)
+**使う場面 / When to use**　生成交換で参照されたプロジェクト資料を確認したい。
+
+**得られるもの / Outcome**　与えられた資料を検査し、候補や依頼の参照先との照合に利用できる。
 
 ~~~python
 GenerationProjectArtifactInspection
@@ -807,7 +881,9 @@ GenerationProjectArtifactInspection
 
 ## GenerationProviderCandidateResult
 
-![GenerationProviderCandidateResult · class](../figures/python/api-GenerationProviderCandidateResult.svg)
+**使う場面 / When to use**　サービスから返す生成候補をジョブに記録したい。
+
+**得られるもの / Outcome**　確定結果を取得し、依頼と結び付いた候補として受け渡せる。
 
 ~~~python
 GenerationProviderCandidateResult
@@ -827,7 +903,9 @@ GenerationProviderCandidateResult
 
 ## GenerationProviderCheckpoint
 
-![GenerationProviderCheckpoint · class](../figures/python/api-GenerationProviderCheckpoint.svg)
+**使う場面 / When to use**　生成サービスの停止後に受付状態やジョブを引き継ぎたい。
+
+**得られるもの / Outcome**　チェックポイントを保存し、再開時にサービスの記録を復元できる。
 
 ~~~python
 GenerationProviderCheckpoint
@@ -844,7 +922,9 @@ GenerationProviderCheckpoint
 
 ## GenerationProviderJob
 
-![GenerationProviderJob · class](../figures/python/api-GenerationProviderJob.svg)
+**使う場面 / When to use**　クライアントまたは生成サービスでジョブを追跡したい。
+
+**得られるもの / Outcome**　依頼とジョブの対応を保ち、状態や返信を一貫して扱える。
 
 ~~~python
 GenerationProviderJob
@@ -863,7 +943,9 @@ GenerationProviderJob
 
 ## GenerationProviderJobStateResult
 
-![GenerationProviderJobStateResult · class](../figures/python/api-GenerationProviderJobStateResult.svg)
+**使う場面 / When to use**　生成サービスで進捗や終了状態を確定したい。
+
+**得られるもの / Outcome**　状態更新の確定結果を取得し、後続の照会に利用できる。
 
 ~~~python
 GenerationProviderJobStateResult
@@ -882,7 +964,9 @@ GenerationProviderJobStateResult
 
 ## GenerationProviderSubmitResult
 
-![GenerationProviderSubmitResult · class](../figures/python/api-GenerationProviderSubmitResult.svg)
+**使う場面 / When to use**　生成サービス側で受け付けた依頼を記録したい。
+
+**得られるもの / Outcome**　受付の確定結果を取得し、その後のジョブ照会に引き継げる。
 
 ~~~python
 GenerationProviderSubmitResult
@@ -901,7 +985,9 @@ GenerationProviderSubmitResult
 
 ## GenerationStatusReply
 
-![GenerationStatusReply · class](../figures/python/api-GenerationStatusReply.svg)
+**使う場面 / When to use**　生成ジョブの状態照会や中止要求に対応したい。
+
+**得られるもの / Outcome**　サービス側で返信し、呼び出し側では返信の状態や中止の扱いを読み取れる。
 
 ~~~python
 GenerationStatusReply
@@ -921,7 +1007,9 @@ GenerationStatusReply
 
 ## GenerationSubmission
 
-![GenerationSubmission · class](../figures/python/api-GenerationSubmission.svg)
+**使う場面 / When to use**　送信済みの生成依頼が何を参照しているか確認したい。
+
+**得られるもの / Outcome**　提出内容と依頼の識別情報を追い、別の依頼との取り違えを検出する材料を得られる。
 
 ~~~python
 GenerationSubmission
@@ -939,7 +1027,9 @@ GenerationSubmission
 
 ## GenerationSubmissionDecision
 
-![GenerationSubmissionDecision · class](../figures/python/api-GenerationSubmissionDecision.svg)
+**使う場面 / When to use**　同じ生成依頼が再送された場合に受付の扱いを決めたい。
+
+**得られるもの / Outcome**　受付履歴と判定から、新規の送信と以前の送信を対応付けられる。
 
 ~~~python
 GenerationSubmissionDecision
@@ -955,7 +1045,9 @@ GenerationSubmissionDecision
 
 ## GenerationSubmissionLedger
 
-![GenerationSubmissionLedger · class](../figures/python/api-GenerationSubmissionLedger.svg)
+**使う場面 / When to use**　同じ生成依頼が再送された場合に受付の扱いを決めたい。
+
+**得られるもの / Outcome**　受付履歴と判定から、新規の送信と以前の送信を対応付けられる。
 
 Local ledger for authoritatively approved submissions in one service namespace.
 
@@ -967,27 +1059,14 @@ GenerationSubmissionLedger
 
 - `__init__(self, service_namespace: str) -> None`
 - `service_namespace: str (property)`
-- `register(self, requester: str, submit: GenerationSubmitBinding, new_job_id: str) -> GenerationSubmissionDecision` — Register an approved Submit for an identity authenticated by the host.
-- `expire(self, job_id: str) -> None`
-- `mark_state_lost(self) -> None`
-- `active_job_ids(self) -> tuple[str, ...]`
-- `verify_advances_from(self, previous: 'GenerationSubmissionLedger') -> None`
-- `verify_retained_job(self, requester: str, submit: GenerationSubmitBinding, job_id: str) -> None`
-- `checkpoint(self, max_bytes: int) -> ByteSequence`
-- `@classmethod restore(cls, service_namespace: str, source: bytes | bytearray, max_bytes: int) -> 'GenerationSubmissionLedger'`
-
-<details><summary>メソッドの入出力を見る / Method diagrams</summary>
-
-![GenerationSubmissionLedger.register](../figures/python/api-GenerationSubmissionLedger.register.svg)
-![GenerationSubmissionLedger.expire](../figures/python/api-GenerationSubmissionLedger.expire.svg)
-![GenerationSubmissionLedger.mark_state_lost](../figures/python/api-GenerationSubmissionLedger.mark_state_lost.svg)
-![GenerationSubmissionLedger.active_job_ids](../figures/python/api-GenerationSubmissionLedger.active_job_ids.svg)
-![GenerationSubmissionLedger.verify_advances_from](../figures/python/api-GenerationSubmissionLedger.verify_advances_from.svg)
-![GenerationSubmissionLedger.verify_retained_job](../figures/python/api-GenerationSubmissionLedger.verify_retained_job.svg)
-![GenerationSubmissionLedger.checkpoint](../figures/python/api-GenerationSubmissionLedger.checkpoint.svg)
-![GenerationSubmissionLedger.restore](../figures/python/api-GenerationSubmissionLedger.restore.svg)
-
-</details>
+- `register(self, requester: str, submit: GenerationSubmitBinding, new_job_id: str) -> GenerationSubmissionDecision` — 認証済み依頼者の生成依頼を登録し、重複受付か新しいジョブかを判定する。 Register an approved Submit for an identity authenticated by the host.
+- `expire(self, job_id: str) -> None` — 指定した生成ジョブを期限切れとして扱う。
+- `mark_state_lost(self) -> None` — ジョブの保存状態を失ったことを受付台帳に記録する。
+- `active_job_ids(self) -> tuple[str, ...]` — 受付台帳から現在有効なジョブのIDを列挙する。
+- `verify_advances_from(self, previous: 'GenerationSubmissionLedger') -> None` — 古い台帳から現在の台帳への変化が履歴と整合するか検証する。
+- `verify_retained_job(self, requester: str, submit: GenerationSubmitBinding, job_id: str) -> None` — 保存したジョブが依頼者と提出内容に正しく結び付くか確かめる。
+- `checkpoint(self, max_bytes: int) -> ByteSequence` — 現在の記録をチェックポイントとして取り出し、再開用に保存する。
+- `@classmethod restore(cls, service_namespace: str, source: bytes | bytearray, max_bytes: int) -> 'GenerationSubmissionLedger'` — 保存したチェックポイントを指定の名前空間で読み、追跡を再開する。
 
 **この型を使う操作 / Used by** [save_generation_provider_checkpoint](generation.md#save_generation_provider_checkpoint)
 
@@ -995,7 +1074,9 @@ GenerationSubmissionLedger
 
 ## GenerationSubmitBinding
 
-![GenerationSubmitBinding · class](../figures/python/api-GenerationSubmitBinding.svg)
+**使う場面 / When to use**　送信済みの生成依頼が何を参照しているか確認したい。
+
+**得られるもの / Outcome**　提出内容と依頼の識別情報を追い、別の依頼との取り違えを検出する材料を得られる。
 
 ~~~python
 GenerationSubmitBinding
@@ -1018,7 +1099,9 @@ GenerationSubmitBinding
 
 ## initialize_draft_adoption
 
-![initialize_draft_adoption · function](../figures/python/api-initialize_draft_adoption.svg)
+**使う場面 / When to use**　生成候補の採用を、元の状態から追跡したい。
+
+**得られるもの / Outcome**　採用開始時のチェックポイントを作成し、保存した採用状態を後から読み取れる。
 
 ~~~python
 initialize_draft_adoption(storage: EfficientCheckpointStorage, namespace: str, project: bytes | bytearray, limits: OstfpLimits, max_bytes: int)
@@ -1030,11 +1113,11 @@ initialize_draft_adoption(storage: EfficientCheckpointStorage, namespace: str, p
 
 ## inspect_candidate_generation_input
 
-![inspect_candidate_generation_input · function](../figures/python/api-inspect_candidate_generation_input.svg)
+**使う場面 / When to use**　生成器に渡す入力を確定する前に、対象の文書や曲との対応を調べたい。
+
+**得られるもの / Outcome**　指定する版の生成Contextや入力の束縛を確認し、参照する楽曲を識別できる。
 
 Inspect the active candidate Generation context and pin the exact package examined.
-
-**用途**　candidate generation input — 保存状態を調べ、対象の情報を取り出す。
 
 ~~~python
 inspect_candidate_generation_input(source: bytes | bytearray, limits: OstfpLimits, context_id: str, expected_archive: ArtifactIdentity | None=None) -> CandidateGenerationInput
@@ -1048,11 +1131,11 @@ inspect_candidate_generation_input(source: bytes | bytearray, limits: OstfpLimit
 
 ## inspect_draft_candidate_render_dependencies
 
-![inspect_draft_candidate_render_dependencies · function](../figures/python/api-inspect_draft_candidate_render_dependencies.svg)
+**使う場面 / When to use**　生成したレンダーの採用前に、どの素材や文書に依存するか調べたい。
+
+**得られるもの / Outcome**　候補が参照する依存資料を列挙し、検証時に渡す対象を決められる。
 
 Inspect saved Render dependencies of a proposed Score without packaging a candidate.
-
-**用途**　draft candidate render dependencies — 保存状態を調べ、対象の情報を取り出す。
 
 ~~~python
 inspect_draft_candidate_render_dependencies(source: bytes | bytearray, limits: OstfpLimits, proposed_score: bytes | bytearray) -> DraftCandidateRenderDependencies
@@ -1066,11 +1149,11 @@ inspect_draft_candidate_render_dependencies(source: bytes | bytearray, limits: O
 
 ## inspect_edition_generation_context
 
-![inspect_edition_generation_context · function](../figures/python/api-inspect_edition_generation_context.svg)
+**使う場面 / When to use**　生成器に渡す入力を確定する前に、対象の文書や曲との対応を調べたい。
+
+**得られるもの / Outcome**　指定する版の生成Contextや入力の束縛を確認し、参照する楽曲を識別できる。
 
 Check the exact history-free musical snapshot declared by a full edition Generation document.
-
-**用途**　edition generation context — 保存状態を調べ、対象の情報を取り出す。
 
 ~~~python
 inspect_edition_generation_context(project: OstfpInspection, snapshot_limits: OstfpLimits) -> BaselineActiveGenerationContextValidation
@@ -1084,11 +1167,11 @@ inspect_edition_generation_context(project: OstfpInspection, snapshot_limits: Os
 
 ## inspect_generation_cancellation_reply
 
-![inspect_generation_cancellation_reply · function](../figures/python/api-inspect_generation_cancellation_reply.svg)
+**使う場面 / When to use**　生成ジョブの状態照会や中止要求に対応したい。
+
+**得られるもの / Outcome**　サービス側で返信し、呼び出し側では返信の状態や中止の扱いを読み取れる。
 
 Correlate a cancellation acknowledgement without projecting a terminal outcome.
-
-**用途**　generation cancellation reply — 保存状態を調べ、対象の情報を取り出す。
 
 ~~~python
 inspect_generation_cancellation_reply(cancel_request: bytes | bytearray, reply: bytes | bytearray, max_message_bytes: int, submit: GenerationSubmitBinding, previous: GenerationJobSnapshot) -> GenerationCancellationReply
@@ -1102,11 +1185,11 @@ inspect_generation_cancellation_reply(cancel_request: bytes | bytearray, reply: 
 
 ## inspect_generation_candidate_binding
 
-![inspect_generation_candidate_binding · function](../figures/python/api-inspect_generation_candidate_binding.svg)
+**使う場面 / When to use**　受け取った編曲候補が、依頼していたジョブから来たものか知りたい。
+
+**得られるもの / Outcome**　候補の識別情報を読み、元の依頼やジョブとの対応を検査できる。
 
 Correlate a candidate notification and resolve its stored context resources.
-
-**用途**　generation candidate binding — 保存状態を調べ、対象の情報を取り出す。
 
 ~~~python
 inspect_generation_candidate_binding(message: bytes | bytearray, max_message_bytes: int, submit: GenerationSubmitBinding, expected_job_id: str, project_source: bytes | bytearray, limits: OstfpLimits) -> GenerationCandidateBinding
@@ -1120,11 +1203,11 @@ inspect_generation_candidate_binding(message: bytes | bytearray, max_message_byt
 
 ## inspect_generation_capabilities
 
-![inspect_generation_capabilities · function](../figures/python/api-inspect_generation_capabilities.svg)
+**使う場面 / When to use**　どの生成サービスへ依頼を送れるか判断したい。
+
+**得られるもの / Outcome**　プロバイダーが宣言した機能と対応条件を読み取れる。
 
 Read one explicit discovery exchange and retain its exact request and response.
-
-**用途**　generation capabilities — 保存状態を調べ、対象の情報を取り出す。
 
 ~~~python
 inspect_generation_capabilities(request: bytes | bytearray, reply: bytes | bytearray, max_message_bytes: int) -> GenerationCapabilities
@@ -1138,11 +1221,11 @@ inspect_generation_capabilities(request: bytes | bytearray, reply: bytes | bytea
 
 ## inspect_generation_client_job
 
-![inspect_generation_client_job · function](../figures/python/api-inspect_generation_client_job.svg)
+**使う場面 / When to use**　クライアントまたは生成サービスでジョブを追跡したい。
+
+**得られるもの / Outcome**　依頼とジョブの対応を保ち、状態や返信を一貫して扱える。
 
 Reconcile locally supplied job evidence without using diagnostics as state transitions.
-
-**用途**　generation client job — 保存状態を調べ、対象の情報を取り出す。
 
 ~~~python
 inspect_generation_client_job(submit: GenerationSubmitBinding, snapshots: tuple[GenerationJobSnapshot, ...], publications: tuple[GenerationCandidateBinding, ...], diagnostic_messages: tuple[bytes | bytearray, ...], max_diagnostic_bytes: int) -> GenerationClientJob
@@ -1156,11 +1239,11 @@ inspect_generation_client_job(submit: GenerationSubmitBinding, snapshots: tuple[
 
 ## inspect_generation_diagnostic
 
-![inspect_generation_diagnostic · function](../figures/python/api-inspect_generation_diagnostic.svg)
+**使う場面 / When to use**　生成の失敗や候補の問題を画面に表示したい。
+
+**得られるもの / Outcome**　通知や候補に結び付いた診断を読み、対象のジョブや候補と一緒に提示できる。
 
 Read a wire diagnostic and bind every identity the sender actually supplied.
-
-**用途**　generation diagnostic — 保存状態を調べ、対象の情報を取り出す。
 
 ~~~python
 inspect_generation_diagnostic(message: bytes | bytearray, max_message_bytes: int, submit: GenerationSubmitBinding, expected_job_id: str | None=None, expected_reply_to: str | None=None) -> GenerationDiagnosticNotice
@@ -1174,11 +1257,11 @@ inspect_generation_diagnostic(message: bytes | bytearray, max_message_bytes: int
 
 ## inspect_generation_job_history
 
-![inspect_generation_job_history · function](../figures/python/api-inspect_generation_job_history.svg)
+**使う場面 / When to use**　ジョブでいつどの状態に移ったかを調べたい。
+
+**得られるもの / Outcome**　記録された遷移をたどり、途中の更新や終了結果を追跡できる。
 
 Validate available history without synthesizing missing sequences.
-
-**用途**　generation job history — 保存状態を調べ、対象の情報を取り出す。
 
 ~~~python
 inspect_generation_job_history(submit: GenerationSubmitBinding, snapshots: tuple[GenerationJobSnapshot, ...], publications: tuple[GenerationCandidateBinding, ...]=()) -> GenerationJobHistory
@@ -1192,11 +1275,11 @@ inspect_generation_job_history(submit: GenerationSubmitBinding, snapshots: tuple
 
 ## inspect_generation_job_state
 
-![inspect_generation_job_state · function](../figures/python/api-inspect_generation_job_state.svg)
+**使う場面 / When to use**　長い生成処理の進み具合を利用者に表示したい。
+
+**得られるもの / Outcome**　ジョブ状態、進捗、更新内容を読み、現在どの段階かを表示できる。
 
 Retain the highest bound Job State and distinguish stale delivery from replay.
-
-**用途**　generation job state — 保存状態を調べ、対象の情報を取り出す。
 
 ~~~python
 inspect_generation_job_state(message: bytes | bytearray, max_message_bytes: int, submit: GenerationSubmitBinding, previous: GenerationJobSnapshot) -> GenerationJobUpdate
@@ -1210,11 +1293,11 @@ inspect_generation_job_state(message: bytes | bytearray, max_message_bytes: int,
 
 ## inspect_generation_project_artifact
 
-![inspect_generation_project_artifact · function](../figures/python/api-inspect_generation_project_artifact.svg)
+**使う場面 / When to use**　生成交換で参照されたプロジェクト資料を確認したい。
+
+**得られるもの / Outcome**　与えられた資料を検査し、候補や依頼の参照先との照合に利用できる。
 
 Inspect the ProjectArtifact descriptor from submit or candidate publication.
-
-**用途**　generation project artifact — 保存状態を調べ、対象の情報を取り出す。
 
 ~~~python
 inspect_generation_project_artifact(descriptor: object, source: bytes | bytearray, limits: OstfpLimits) -> GenerationProjectArtifactInspection
@@ -1228,11 +1311,11 @@ inspect_generation_project_artifact(descriptor: object, source: bytes | bytearra
 
 ## inspect_generation_status_reply
 
-![inspect_generation_status_reply · function](../figures/python/api-inspect_generation_status_reply.svg)
+**使う場面 / When to use**　生成ジョブの状態照会や中止要求に対応したい。
+
+**得られるもの / Outcome**　サービス側で返信し、呼び出し側では返信の状態や中止の扱いを読み取れる。
 
 Correlate a polling reply to its actual request and the retained complete snapshot.
-
-**用途**　generation status reply — 保存状態を調べ、対象の情報を取り出す。
 
 ~~~python
 inspect_generation_status_reply(status_request: bytes | bytearray, reply: bytes | bytearray, max_message_bytes: int, submit: GenerationSubmitBinding, previous: GenerationJobSnapshot) -> GenerationStatusReply
@@ -1246,11 +1329,11 @@ inspect_generation_status_reply(status_request: bytes | bytearray, reply: bytes 
 
 ## inspect_generation_submission
 
-![inspect_generation_submission · function](../figures/python/api-inspect_generation_submission.svg)
+**使う場面 / When to use**　送信済みの生成依頼が何を参照しているか確認したい。
+
+**得られるもの / Outcome**　提出内容と依頼の識別情報を追い、別の依頼との取り違えを検出する材料を得られる。
 
 Correlate accepted, replayed or rejected Submission to the exact Submit.
-
-**用途**　generation submission — 保存状態を調べ、対象の情報を取り出す。
 
 ~~~python
 inspect_generation_submission(message: bytes | bytearray, max_message_bytes: int, submit: GenerationSubmitBinding) -> GenerationSubmission
@@ -1264,11 +1347,11 @@ inspect_generation_submission(message: bytes | bytearray, max_message_bytes: int
 
 ## inspect_generation_submit_binding
 
-![inspect_generation_submit_binding · function](../figures/python/api-inspect_generation_submit_binding.svg)
+**使う場面 / When to use**　送信済みの生成依頼が何を参照しているか確認したい。
+
+**得られるもの / Outcome**　提出内容と依頼の識別情報を追い、別の依頼との取り違えを検出する材料を得られる。
 
 Check frozen Submit bytes and the independently obtained request project.
-
-**用途**　generation submit binding — 保存状態を調べ、対象の情報を取り出す。
 
 ~~~python
 inspect_generation_submit_binding(message: bytes | bytearray, max_message_bytes: int, max_request_bytes: int, project_source: bytes | bytearray, limits: OstfpLimits, request_path: str) -> GenerationSubmitBinding
@@ -1282,7 +1365,9 @@ inspect_generation_submit_binding(message: bytes | bytearray, max_message_bytes:
 
 ## MusicalSnapshotProjection
 
-![MusicalSnapshotProjection · class](../figures/python/api-MusicalSnapshotProjection.svg)
+**使う場面 / When to use**　AIへ現在の制作状態から楽曲部分を渡したい。
+
+**得られるもの / Outcome**　譜面と有効な演奏表現・DSPなどに基づくスナップショットを得られる。プロジェクト全体の転送には全体用の目録を使う。
 
 ~~~python
 MusicalSnapshotProjection
@@ -1300,11 +1385,11 @@ MusicalSnapshotProjection
 
 ## project_ostfp_musical_snapshot
 
-![project_ostfp_musical_snapshot · function](../figures/python/api-project_ostfp_musical_snapshot.svg)
+**使う場面 / When to use**　AIへ現在の制作状態から楽曲部分を渡したい。
+
+**得られるもの / Outcome**　譜面と有効な演奏表現・DSPなどに基づくスナップショットを得られる。プロジェクト全体の転送には全体用の目録を使う。
 
 Keep the Score and supported active musical owners, including assets also used by history.
-
-**用途**　ostfp musical snapshot — 目的に必要なデータを取り出す。
 
 ~~~python
 project_ostfp_musical_snapshot(source: bytes | bytearray, limits: OstfpLimits) -> MusicalSnapshotProjection
@@ -1318,9 +1403,9 @@ project_ostfp_musical_snapshot(source: bytes | bytearray, limits: OstfpLimits) -
 
 ## read_draft_adoption
 
-![read_draft_adoption · function](../figures/python/api-read_draft_adoption.svg)
+**使う場面 / When to use**　生成候補の採用を、元の状態から追跡したい。
 
-**用途**　draft adoption — 指定した入力から保存済みの情報を読み取る。
+**得られるもの / Outcome**　採用開始時のチェックポイントを作成し、保存した採用状態を後から読み取れる。
 
 ~~~python
 read_draft_adoption(storage: EfficientCheckpointStorage, namespace: str, max_bytes: int) -> DraftAdoptionCheckpoint | None
@@ -1334,7 +1419,9 @@ read_draft_adoption(storage: EfficientCheckpointStorage, namespace: str, max_byt
 
 ## respond_generation_provider_job
 
-![respond_generation_provider_job · function](../figures/python/api-respond_generation_provider_job.svg)
+**使う場面 / When to use**　生成ジョブの状態照会や中止要求に対応したい。
+
+**得られるもの / Outcome**　サービス側で返信し、呼び出し側では返信の状態や中止の扱いを読み取れる。
 
 Reply to a job control request using the authenticated host's requester scope.
 
@@ -1350,7 +1437,9 @@ respond_generation_provider_job(storage: EfficientCheckpointStorage, storage_key
 
 ## restore_generation_provider_checkpoint
 
-![restore_generation_provider_checkpoint · function](../figures/python/api-restore_generation_provider_checkpoint.svg)
+**使う場面 / When to use**　生成サービスの停止後に受付状態やジョブを引き継ぎたい。
+
+**得られるもの / Outcome**　チェックポイントを保存し、再開時にサービスの記録を復元できる。
 
 Restore and recheck original messages and archives in a joint provider checkpoint.
 
@@ -1366,7 +1455,9 @@ restore_generation_provider_checkpoint(service_namespace: str, source: bytes | b
 
 ## save_generation_provider_checkpoint
 
-![save_generation_provider_checkpoint · function](../figures/python/api-save_generation_provider_checkpoint.svg)
+**使う場面 / When to use**　生成サービスの停止後に受付状態やジョブを引き継ぎたい。
+
+**得られるもの / Outcome**　チェックポイントを保存し、再開時にサービスの記録を復元できる。
 
 Validate and atomically publish one complete provider checkpoint.
 
@@ -1382,11 +1473,11 @@ save_generation_provider_checkpoint(storage: EfficientCheckpointStorage, storage
 
 ## validate_baseline_active_generation_context
 
-![validate_baseline_active_generation_context · function](../figures/python/api-validate_baseline_active_generation_context.svg)
+**使う場面 / When to use**　プロジェクトに保存された生成Contextが今の曲に対応するか確認したい。
+
+**得られるもの / Outcome**　有効なContextの照合結果と、問題が見つかった箇所を確認できる。
 
 Validate the selected active context without requiring an exchange request.
-
-**用途**　baseline active generation context — 対象範囲を検査し、診断を得る。
 
 ~~~python
 validate_baseline_active_generation_context(source: bytes | bytearray, limits: OstfpLimits, snapshot_limits: OstfpLimits) -> BaselineActiveGenerationContextValidation
@@ -1400,11 +1491,11 @@ validate_baseline_active_generation_context(source: bytes | bytearray, limits: O
 
 ## validate_generation_candidate
 
-![validate_generation_candidate · function](../figures/python/api-validate_generation_candidate.svg)
+**使う場面 / When to use**　AIが出した編曲案を、比較や採用のための候補として渡したい。
+
+**得られるもの / Outcome**　候補文書と関連資料を作成・検査できる。音符や音声の生成自体は呼び出し元が行う。
 
 Report local diagnostics while retaining the candidate and its original evidence.
-
-**用途**　generation candidate — 対象範囲を検査し、診断を得る。
 
 ~~~python
 validate_generation_candidate(binding: GenerationCandidateBinding) -> tuple[GenerationCandidateDiagnostic, ...]
@@ -1418,11 +1509,11 @@ validate_generation_candidate(binding: GenerationCandidateBinding) -> tuple[Gene
 
 ## verify_draft_candidate_render_replacement
 
-![verify_draft_candidate_render_replacement · function](../figures/python/api-verify_draft_candidate_render_replacement.svg)
+**使う場面 / When to use**　提案されたレンダー差し替えの影響を採用前に点検したい。
+
+**得られるもの / Outcome**　対応する依存関係やパッケージ差分を照合できる。保存済みの音声は検査対象となる。
 
 Check independently supplied replacement bindings without admitting a Note-only candidate.
-
-**用途**　draft candidate render replacement — 参照・識別情報・条件の一致を確認する。
 
 ~~~python
 verify_draft_candidate_render_replacement(source: bytes | bytearray, source_limits: OstfpLimits, candidate: bytes | bytearray, candidate_limits: OstfpLimits, proposed_score: bytes | bytearray, previous_render_id: str, replacement_render_id: str) -> DraftCandidateRenderReplacementVerification
@@ -1436,11 +1527,11 @@ verify_draft_candidate_render_replacement(source: bytes | bytearray, source_limi
 
 ## verify_draft_generation_note_scope
 
-![verify_draft_generation_note_scope · function](../figures/python/api-verify_draft_generation_note_scope.svg)
+**使う場面 / When to use**　部分アレンジが許可した範囲だけを変更したか採用前に確認したい。
+
+**得られるもの / Outcome**　ノート範囲またはパッケージ差分を対象に、候補を採用できるか判断する根拠を得られる。
 
 Check Score-only Note differences after exact outcome verification.
-
-**用途**　draft generation note scope — 参照・識別情報・条件の一致を確認する。
 
 ~~~python
 verify_draft_generation_note_scope(base: DraftGenerationArtifacts, output: DraftGenerationArtifacts, limits: OstfpLimits, request: bytes | bytearray, outcome: bytes | bytearray, max_document_bytes: int) -> dict[str, object]
@@ -1454,11 +1545,11 @@ verify_draft_generation_note_scope(base: DraftGenerationArtifacts, output: Draft
 
 ## verify_draft_generation_outcome
 
-![verify_draft_generation_outcome · function](../figures/python/api-verify_draft_generation_outcome.svg)
+**使う場面 / When to use**　生成依頼の結果としてどの候補が返ったか記録したい。
+
+**得られるもの / Outcome**　Outcomeを作成でき、検証時に渡された依頼や候補資料と対応付けられる。
 
 Verify a received outcome without applying or adopting the candidate.
-
-**用途**　draft generation outcome — 参照・識別情報・条件の一致を確認する。
 
 ~~~python
 verify_draft_generation_outcome(base: DraftGenerationArtifacts, output: DraftGenerationArtifacts, limits: OstfpLimits, request: bytes | bytearray, outcome: bytes | bytearray, max_document_bytes: int) -> DraftGenerationOutcomeVerification
@@ -1472,11 +1563,11 @@ verify_draft_generation_outcome(base: DraftGenerationArtifacts, output: DraftGen
 
 ## verify_draft_generation_package_scope
 
-![verify_draft_generation_package_scope · function](../figures/python/api-verify_draft_generation_package_scope.svg)
+**使う場面 / When to use**　部分アレンジが許可した範囲だけを変更したか採用前に確認したい。
+
+**得られるもの / Outcome**　ノート範囲またはパッケージ差分を対象に、候補を採用できるか判断する根拠を得られる。
 
 Verify a bounded package delta, including exact dependent digest updates.
-
-**用途**　draft generation package scope — 参照・識別情報・条件の一致を確認する。
 
 ~~~python
 verify_draft_generation_package_scope(base: DraftGenerationArtifacts, output: DraftGenerationArtifacts, limits: OstfpLimits, request: bytes | bytearray, outcome: bytes | bytearray, max_document_bytes: int) -> dict[str, object]
@@ -1490,11 +1581,11 @@ verify_draft_generation_package_scope(base: DraftGenerationArtifacts, output: Dr
 
 ## verify_draft_generation_request
 
-![verify_draft_generation_request · function](../figures/python/api-verify_draft_generation_request.svg)
+**使う場面 / When to use**　ある曲への生成依頼を作り、受信側で元の曲を照合したい。
+
+**得られるもの / Outcome**　作成操作でRequestを得られる。検証操作では提供したContextとZIPに対する依頼の対応を確かめられる。
 
 Verify an external generation request with the supplied context and ZIP.
-
-**用途**　draft generation request — 参照・識別情報・条件の一致を確認する。
 
 ~~~python
 verify_draft_generation_request(source: bytes | bytearray, limits: OstfpLimits, context: bytes | bytearray, request: bytes | bytearray, max_document_bytes: int) -> DraftGenerationRequestVerification
@@ -1508,11 +1599,11 @@ verify_draft_generation_request(source: bytes | bytearray, limits: OstfpLimits, 
 
 ## verify_draft_render_replacement_package_scope
 
-![verify_draft_render_replacement_package_scope · function](../figures/python/api-verify_draft_render_replacement_package_scope.svg)
+**使う場面 / When to use**　提案されたレンダー差し替えの影響を採用前に点検したい。
+
+**得られるもの / Outcome**　対応する依存関係やパッケージ差分を照合できる。保存済みの音声は検査対象となる。
 
 Verify a single replacement Render package delta and the exact bound generation outcome.
-
-**用途**　draft render replacement package scope — 参照・識別情報・条件の一致を確認する。
 
 ~~~python
 verify_draft_render_replacement_package_scope(base: DraftGenerationArtifacts, output: DraftGenerationArtifacts, limits: OstfpLimits, request: bytes | bytearray, outcome: bytes | bytearray, max_document_bytes: int, previous_render_id: str, replacement_render_id: str) -> dict[str, object]
@@ -1526,11 +1617,11 @@ verify_draft_render_replacement_package_scope(base: DraftGenerationArtifacts, ou
 
 ## verify_generation_request_member
 
-![verify_generation_request_member · function](../figures/python/api-verify_generation_request_member.svg)
+**使う場面 / When to use**　別途受け取った生成依頼が、パッケージ内に保存された依頼と同じか確かめたい。
+
+**得られるもの / Outcome**　明示したメンバーパスでRequestのバイトを照合できる。
 
 Corroborate the exact Request bytes at a caller-selected package member path.
-
-**用途**　generation request member — 参照・識別情報・条件の一致を確認する。
 
 ~~~python
 verify_generation_request_member(artifact: GenerationProjectArtifactInspection, path: str, request_sha256: object, request_byte_length: object) -> ByteSequence

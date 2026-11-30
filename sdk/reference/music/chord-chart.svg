@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 740 236" role="img" aria-labelledby="title desc" font-family="sans-serif" fill="#183346"><title id="title">A chord chart on the score timeline</title><desc id="desc">The Lite example expands to Am, F, C and G, each lasting 3840 ticks.</desc><rect width="740" height="236" rx="12" fill="#f4f8f7"/><text x="22" y="32" font-size="22" text-anchor="start">A chord chart on the score timeline</text>
+<text x="22" y="65" font-size="15" text-anchor="start">Four bars   ·   4/4   ·   960 ticks per quarter note</text>
+<text x="30.0" y="100" font-size="15" text-anchor="start">Bar 1</text>
+<rect x="30" y="110" width="158" height="48" fill="#cee8e2"/>
+<text x="42.0" y="141" font-size="22" text-anchor="start">Am</text>
+<text x="30.0" y="182" font-size="14" text-anchor="start">0</text>
+<text x="190.0" y="100" font-size="15" text-anchor="start">Bar 2</text>
+<rect x="190" y="110" width="158" height="48" fill="#d5e5f3"/>
+<text x="202.0" y="141" font-size="22" text-anchor="start">F</text>
+<text x="190.0" y="182" font-size="14" text-anchor="start">3840</text>
+<text x="350.0" y="100" font-size="15" text-anchor="start">Bar 3</text>
+<rect x="350" y="110" width="158" height="48" fill="#cee8e2"/>
+<text x="362.0" y="141" font-size="22" text-anchor="start">C</text>
+<text x="350.0" y="182" font-size="14" text-anchor="start">7680</text>
+<text x="510.0" y="100" font-size="15" text-anchor="start">Bar 4</text>
+<rect x="510" y="110" width="158" height="48" fill="#d5e5f3"/>
+<text x="522.0" y="141" font-size="22" text-anchor="start">G</text>
+<text x="510.0" y="182" font-size="14" text-anchor="start">11520</text>
+<text x="670" y="182" font-size="14" text-anchor="start">15360</text>
+<text x="22" y="220" font-size="15" text-anchor="start">Score ticks   ·   Each chord label spans one bar.</text>
+</svg>

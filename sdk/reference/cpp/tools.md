@@ -6,7 +6,9 @@
 
 ## discovery_iid
 
-![discovery_iid · value](../figures/cpp/api-discovery_iid.svg)
+**使う場面 / When to use**　プラグイン名に頼らず、OSTFツールに対応しているかを発見したい。
+
+**得られるもの / Outcome**　公開IDで能力記述を取得・提供し、そのサイズと内容を検査する段階で使う。対応操作は取得した宣言で判断する。
 
 ~~~cpp
 inline constexpr Steinberg::TUID discovery_iid = INLINE_UID(0x20FDA269, 0x4A5644E5, 0x97495EF6, 0x91965433)
@@ -16,7 +18,9 @@ inline constexpr Steinberg::TUID discovery_iid = INLINE_UID(0x20FDA269, 0x4A5644
 
 ## DiscoveryStage
 
-![DiscoveryStage · enum class](../figures/cpp/api-DiscoveryStage.svg)
+**使う場面 / When to use**　プラグイン名に頼らず、OSTFツールに対応しているかを発見したい。
+
+**得られるもの / Outcome**　公開IDで能力記述を取得・提供し、そのサイズと内容を検査する段階で使う。対応操作は取得した宣言で判断する。
 
 ~~~cpp
 enum class DiscoveryStage
@@ -34,7 +38,9 @@ enum class DiscoveryStage
 
 ## INoteSplitProposal
 
-![INoteSplitProposal · class](../figures/cpp/api-INoteSplitProposal.svg)
+**使う場面 / When to use**　VST3ツールに選択ノートの刻み方を提案してほしい。
+
+**得られるもの / Outcome**　ノート分割用の要求を渡し、各打点の区間などを含む提案をホストで受け取れる。
 
 ~~~cpp
 class INoteSplitProposal : public Steinberg::FUnknown
@@ -42,19 +48,15 @@ class INoteSplitProposal : public Steinberg::FUnknown
 
 **公開メンバー / Members**
 
-- `virtual Steinberg::tresult PLUGIN_API getNoteSplitProposal( const char* selection, Steinberg::uint32 selectionSize, char* buffer, Steinberg::uint32 capacity, Steinberg::uint32* size) = 0` — Control-thread request with selected Note intervals in Score ticks.
-
-<details><summary>メソッドの入出力を見る / Method diagrams</summary>
-
-![INoteSplitProposal.getNoteSplitProposal](../figures/cpp/api-INoteSplitProposal.getNoteSplitProposal.svg)
-
-</details>
+- `virtual Steinberg::tresult PLUGIN_API getNoteSplitProposal( const char* selection, Steinberg::uint32 selectionSize, char* buffer, Steinberg::uint32 capacity, Steinberg::uint32* size) = 0` — 選択したノートをどの打点に分割するか、プラグインの提案を取得する。 Control-thread request with selected Note intervals in Score ticks.
 
 [宣言 / Source](../../../sdk/cpp/include/ostf/tools_vst3_draft.hpp#L49)
 
 ## IScaleProposal
 
-![IScaleProposal · class](../figures/cpp/api-IScaleProposal.svg)
+**使う場面 / When to use**　VST3ツールにコード進行に合うスケールを提案してほしい。
+
+**得られるもの / Outcome**　ホストが与えた和声区間に対するスケール案を受け取れる。
 
 ~~~cpp
 class IScaleProposal : public Steinberg::FUnknown
@@ -62,19 +64,15 @@ class IScaleProposal : public Steinberg::FUnknown
 
 **公開メンバー / Members**
 
-- `virtual Steinberg::tresult PLUGIN_API getScaleProposal( const char* context, Steinberg::uint32 contextSize, char* buffer, Steinberg::uint32 capacity, Steinberg::uint32* size) = 0` — Control-thread request. The host supplies a bounded harmony context.
-
-<details><summary>メソッドの入出力を見る / Method diagrams</summary>
-
-![IScaleProposal.getScaleProposal](../figures/cpp/api-IScaleProposal.getScaleProposal.svg)
-
-</details>
+- `virtual Steinberg::tresult PLUGIN_API getScaleProposal( const char* context, Steinberg::uint32 contextSize, char* buffer, Steinberg::uint32 capacity, Steinberg::uint32* size) = 0` — 和声区間に対してプラグインが提案したスケール追加を取得する。 Control-thread request. The host supplies a bounded harmony context.
 
 [宣言 / Source](../../../sdk/cpp/include/ostf/tools_vst3_draft.hpp#L41) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#note-split-editing)
 
 ## IToolDiscovery
 
-![IToolDiscovery · class](../figures/cpp/api-IToolDiscovery.svg)
+**使う場面 / When to use**　プラグイン名に頼らず、OSTFツールに対応しているかを発見したい。
+
+**得られるもの / Outcome**　公開IDで能力記述を取得・提供し、そのサイズと内容を検査する段階で使う。対応操作は取得した宣言で判断する。
 
 ~~~cpp
 class IToolDiscovery : public Steinberg::FUnknown
@@ -82,19 +80,15 @@ class IToolDiscovery : public Steinberg::FUnknown
 
 **公開メンバー / Members**
 
-- `virtual Steinberg::tresult PLUGIN_API getToolDescription( char* buffer, Steinberg::uint32 capacity, Steinberg::uint32* written_or_required) = 0` — Control-thread call. A null buffer with zero capacity requests the size. The tool reports the byte length without a terminator in written_or_required.
-
-<details><summary>メソッドの入出力を見る / Method diagrams</summary>
-
-![IToolDiscovery.getToolDescription](../figures/cpp/api-IToolDiscovery.getToolDescription.svg)
-
-</details>
+- `virtual Steinberg::tresult PLUGIN_API getToolDescription( char* buffer, Steinberg::uint32 capacity, Steinberg::uint32* written_or_required) = 0` — ツールが公開した機能と対応版をホストで読み、表示する操作を決める。 Control-thread call. A null buffer with zero capacity requests the size. The tool reports the byte length without a terminator in written_or_required.
 
 [宣言 / Source](../../../sdk/cpp/include/ostf/tools_vst3_draft.hpp#L25) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#optional-ostf-tools-discovery-draft)
 
 ## IToolProposal
 
-![IToolProposal · class](../figures/cpp/api-IToolProposal.svg)
+**使う場面 / When to use**　異なるツールへ同じ契約で編集案を依頼したい。
+
+**得られるもの / Outcome**　合意した操作と対象を要求にまとめ、対応するツールから提案を受け取れる。確定はホストの処理。
 
 ~~~cpp
 class IToolProposal : public Steinberg::FUnknown
@@ -102,19 +96,15 @@ class IToolProposal : public Steinberg::FUnknown
 
 **公開メンバー / Members**
 
-- `virtual Steinberg::tresult PLUGIN_API getProposal( const char* request, Steinberg::uint32 requestSize, char* buffer, Steinberg::uint32 capacity, Steinberg::uint32* size) = 0` — Shared control-thread transport. The adapter validates the JSON request.
-
-<details><summary>メソッドの入出力を見る / Method diagrams</summary>
-
-![IToolProposal.getProposal](../figures/cpp/api-IToolProposal.getProposal.svg)
-
-</details>
+- `virtual Steinberg::tresult PLUGIN_API getProposal( const char* request, Steinberg::uint32 requestSize, char* buffer, Steinberg::uint32 capacity, Steinberg::uint32* size) = 0` — 合意した操作について編集案を受け取り、ホストの検査に渡す。 Shared control-thread transport. The adapter validates the JSON request.
 
 [宣言 / Source](../../../sdk/cpp/include/ostf/tools_vst3_draft.hpp#L57)
 
 ## IVelocityProposal
 
-![IVelocityProposal · class](../figures/cpp/api-IVelocityProposal.svg)
+**使う場面 / When to use**　VST3ツールに選択ノートの強弱変更を提案してほしい。
+
+**得られるもの / Outcome**　選択ノートに対するベロシティ案を受け取り、保存前にホストで検査できる。
 
 ~~~cpp
 class IVelocityProposal : public Steinberg::FUnknown
@@ -122,19 +112,15 @@ class IVelocityProposal : public Steinberg::FUnknown
 
 **公開メンバー / Members**
 
-- `virtual Steinberg::tresult PLUGIN_API getVelocityProposal( const char* selection, Steinberg::uint32 selectionSize, char* buffer, Steinberg::uint32 capacity, Steinberg::uint32* size) = 0` — Control-thread, pure request. Repeat identical input for sizing and copying.
-
-<details><summary>メソッドの入出力を見る / Method diagrams</summary>
-
-![IVelocityProposal.getVelocityProposal](../figures/cpp/api-IVelocityProposal.getVelocityProposal.svg)
-
-</details>
+- `virtual Steinberg::tresult PLUGIN_API getVelocityProposal( const char* selection, Steinberg::uint32 selectionSize, char* buffer, Steinberg::uint32 capacity, Steinberg::uint32* size) = 0` — 選択したノートの強弱について、プラグインが提案した変更を取得する。 Control-thread, pure request. Repeat identical input for sizing and copying.
 
 [宣言 / Source](../../../sdk/cpp/include/ostf/tools_vst3_draft.hpp#L33)
 
 ## max_description_bytes
 
-![max_description_bytes · value](../figures/cpp/api-max_description_bytes.svg)
+**使う場面 / When to use**　プラグイン名に頼らず、OSTFツールに対応しているかを発見したい。
+
+**得られるもの / Outcome**　公開IDで能力記述を取得・提供し、そのサイズと内容を検査する段階で使う。対応操作は取得した宣言で判断する。
 
 ~~~cpp
 inline constexpr Steinberg::uint32 max_description_bytes = 65536
@@ -144,7 +130,9 @@ inline constexpr Steinberg::uint32 max_description_bytes = 65536
 
 ## note_split_proposal_iid
 
-![note_split_proposal_iid · value](../figures/cpp/api-note_split_proposal_iid.svg)
+**使う場面 / When to use**　VST3ツールに選択ノートの刻み方を提案してほしい。
+
+**得られるもの / Outcome**　ノート分割用の要求を渡し、各打点の区間などを含む提案をホストで受け取れる。
 
 ~~~cpp
 inline constexpr Steinberg::TUID note_split_proposal_iid = INLINE_UID(0xC05C4ED0, 0x50BE4BC6, 0x88BBB72A, 0x6FE8DAD0)
@@ -154,9 +142,9 @@ inline constexpr Steinberg::TUID note_split_proposal_iid = INLINE_UID(0xC05C4ED0
 
 ## readNoteSplitProposal
 
-![readNoteSplitProposal · function](../figures/cpp/api-readNoteSplitProposal.svg)
+**使う場面 / When to use**　VST3ツールに選択ノートの刻み方を提案してほしい。
 
-**用途**　Note Split Proposal — 指定した入力から保存済みの情報を読み取る。
+**得られるもの / Outcome**　ノート分割用の要求を渡し、各打点の区間などを含む提案をホストで受け取れる。
 
 ~~~cpp
 inline Steinberg::tresult readNoteSplitProposal(Steinberg::FUnknown& component, std::string_view selection, std::string& proposal)
@@ -168,9 +156,9 @@ inline Steinberg::tresult readNoteSplitProposal(Steinberg::FUnknown& component, 
 
 ## readScaleProposal
 
-![readScaleProposal · function](../figures/cpp/api-readScaleProposal.svg)
+**使う場面 / When to use**　VST3ツールにコード進行に合うスケールを提案してほしい。
 
-**用途**　Scale Proposal — 指定した入力から保存済みの情報を読み取る。
+**得られるもの / Outcome**　ホストが与えた和声区間に対するスケール案を受け取れる。
 
 ~~~cpp
 inline Steinberg::tresult readScaleProposal(Steinberg::FUnknown& component, std::string_view context, std::string& proposal)
@@ -182,11 +170,11 @@ inline Steinberg::tresult readScaleProposal(Steinberg::FUnknown& component, std:
 
 ## readToolDescription
 
-![readToolDescription · function](../figures/cpp/api-readToolDescription.svg)
+**使う場面 / When to use**　プラグイン名に頼らず、OSTFツールに対応しているかを発見したい。
+
+**得られるもの / Outcome**　公開IDで能力記述を取得・提供し、そのサイズと内容を検査する段階で使う。対応操作は取得した宣言で判断する。
 
 Read a component's discovery description. The caller still validates the JSON declaration.
-
-**用途**　Tool Description — 指定した入力から保存済みの情報を読み取る。
 
 ~~~cpp
 inline Steinberg::tresult readToolDescription(Steinberg::FUnknown& component, std::string& description, DiscoveryStage* stage = nullptr)
@@ -198,9 +186,9 @@ inline Steinberg::tresult readToolDescription(Steinberg::FUnknown& component, st
 
 ## readToolProposal
 
-![readToolProposal · function](../figures/cpp/api-readToolProposal.svg)
+**使う場面 / When to use**　異なるツールへ同じ契約で編集案を依頼したい。
 
-**用途**　Tool Proposal — 指定した入力から保存済みの情報を読み取る。
+**得られるもの / Outcome**　合意した操作と対象を要求にまとめ、対応するツールから提案を受け取れる。確定はホストの処理。
 
 ~~~cpp
 inline Steinberg::tresult readToolProposal(Steinberg::FUnknown& component, std::string_view request, std::string& proposal)
@@ -212,9 +200,9 @@ inline Steinberg::tresult readToolProposal(Steinberg::FUnknown& component, std::
 
 ## readVelocityProposal
 
-![readVelocityProposal · function](../figures/cpp/api-readVelocityProposal.svg)
+**使う場面 / When to use**　VST3ツールに選択ノートの強弱変更を提案してほしい。
 
-**用途**　Velocity Proposal — 指定した入力から保存済みの情報を読み取る。
+**得られるもの / Outcome**　選択ノートに対するベロシティ案を受け取り、保存前にホストで検査できる。
 
 ~~~cpp
 inline Steinberg::tresult readVelocityProposal(Steinberg::FUnknown& component, std::string_view selection, std::string& proposal)
@@ -226,7 +214,9 @@ inline Steinberg::tresult readVelocityProposal(Steinberg::FUnknown& component, s
 
 ## scale_proposal_iid
 
-![scale_proposal_iid · value](../figures/cpp/api-scale_proposal_iid.svg)
+**使う場面 / When to use**　VST3ツールにコード進行に合うスケールを提案してほしい。
+
+**得られるもの / Outcome**　ホストが与えた和声区間に対するスケール案を受け取れる。
 
 ~~~cpp
 inline constexpr Steinberg::TUID scale_proposal_iid = INLINE_UID(0xB0C2B047, 0x58984963, 0xB3F84338, 0xBD236222)
@@ -236,7 +226,9 @@ inline constexpr Steinberg::TUID scale_proposal_iid = INLINE_UID(0xB0C2B047, 0x5
 
 ## tool_proposal_iid
 
-![tool_proposal_iid · value](../figures/cpp/api-tool_proposal_iid.svg)
+**使う場面 / When to use**　異なるツールへ同じ契約で編集案を依頼したい。
+
+**得られるもの / Outcome**　合意した操作と対象を要求にまとめ、対応するツールから提案を受け取れる。確定はホストの処理。
 
 ~~~cpp
 inline constexpr Steinberg::TUID tool_proposal_iid = INLINE_UID(0x3F0C1B63, 0x0C314662, 0x8D38F14A, 0xFC3E2453)
@@ -246,7 +238,9 @@ inline constexpr Steinberg::TUID tool_proposal_iid = INLINE_UID(0x3F0C1B63, 0x0C
 
 ## velocity_proposal_iid
 
-![velocity_proposal_iid · value](../figures/cpp/api-velocity_proposal_iid.svg)
+**使う場面 / When to use**　VST3ツールに選択ノートの強弱変更を提案してほしい。
+
+**得られるもの / Outcome**　選択ノートに対するベロシティ案を受け取り、保存前にホストで検査できる。
 
 ~~~cpp
 inline constexpr Steinberg::TUID velocity_proposal_iid = INLINE_UID(0x78219BE3, 0xBD454255, 0x8BA1A3C4, 0x39356FC8)
@@ -256,11 +250,11 @@ inline constexpr Steinberg::TUID velocity_proposal_iid = INLINE_UID(0x78219BE3, 
 
 ## writeToolDescription
 
-![writeToolDescription · function](../figures/cpp/api-writeToolDescription.svg)
+**使う場面 / When to use**　プラグイン名に頼らず、OSTFツールに対応しているかを発見したい。
+
+**得られるもの / Outcome**　公開IDで能力記述を取得・提供し、そのサイズと内容を検査する段階で使う。対応操作は取得した宣言で判断する。
 
 Serve a stable UTF-8 declaration prepared by the plug-in.
-
-**用途**　Tool Description — 指定範囲の編集結果を書き出す。
 
 ~~~cpp
 inline Steinberg::tresult writeToolDescription(std::string_view declaration, char* buffer, Steinberg::uint32 capacity, Steinberg::uint32* size) noexcept

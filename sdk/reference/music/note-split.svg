@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 740 236" role="img" aria-labelledby="title desc" font-family="sans-serif" fill="#183346"><title id="title">One held note becomes two attacks</title><desc id="desc">The pitch stays at 60. The new notes are separated by 20 ticks.</desc><rect width="740" height="236" rx="12" fill="#f4f8f7"/><text x="22" y="32" font-size="22" text-anchor="start">One held note becomes two attacks</text>
+<text x="22" y="60" font-size="15" text-anchor="start">MIDI pitch 60   ·   C4 (middle C)</text>
+<rect x="156" y="70" width="1" height="111" fill="#acbcc1"/>
+<text x="156.0" y="201" font-size="14" text-anchor="middle">800</text>
+<rect x="380" y="70" width="1" height="111" fill="#acbcc1"/>
+<text x="380.0" y="201" font-size="14" text-anchor="middle">900</text>
+<rect x="424.8" y="70" width="1" height="111" fill="#acbcc1"/>
+<text x="424.8" y="201" font-size="14" text-anchor="middle">920</text>
+<rect x="693.6" y="70" width="1" height="111" fill="#acbcc1"/>
+<text x="693.6" y="201" font-size="14" text-anchor="middle">1040</text>
+<text x="22" y="101" font-size="15" text-anchor="start">Before</text>
+<rect x="156" y="82" width="537.6" height="26" fill="#54799a"/>
+<text x="22" y="158" font-size="15" text-anchor="start">After</text>
+<rect x="156" y="139" width="224" height="26" fill="#177b70"/>
+<rect x="424.8" y="139" width="268.8" height="26" fill="#177b70"/>
+<text x="22" y="224" font-size="15" text-anchor="start">Score ticks   ·   The empty space from 900 to 920 is a rest.</text>
+</svg>

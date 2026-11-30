@@ -6,7 +6,9 @@
 
 ## ByteError
 
-![ByteError · enum](../figures/rust/api-ByteError.svg)
+**使う場面 / When to use**　読み込みに失敗したとき、上限超過・不正な入力などの原因に応じて処理を変えたい。
+
+**得られるもの / Outcome**　安定した診断コードで失敗を分類し、利用者への説明や再試行の条件に使える。
 
 Stable diagnostic categories shared with the other SDKs.
 
@@ -26,13 +28,7 @@ pub enum ByteError
 - `UnresolvedResource`
 - `StaleArtifact`
 - `CryptoUnavailable`
-- `pub fn code(self) -> &'static str`
-
-<details><summary>メソッドの入出力を見る / Method diagrams</summary>
-
-![ByteError.code](../figures/rust/api-ByteError.code.svg)
-
-</details>
+- `pub fn code(self) -> &'static str` — 処理に失敗した理由を、アプリから判別できるエラーコードで取得する。
 
 **この型を使う操作 / Used by** [decode_ostfp_manifest_json](archive.md#decode_ostfp_manifest_json) · [inspect_ostfp_manifest_bindings](archive.md#inspect_ostfp_manifest_bindings) · [inspect_ostfp_prefix](archive.md#inspect_ostfp_prefix) · [inspect_ostfp_stored_zip](archive.md#inspect_ostfp_stored_zip) · [inspect_ostfp_zip](archive.md#inspect_ostfp_zip)
 
@@ -40,7 +36,9 @@ pub enum ByteError
 
 ## ByteSequence
 
-![ByteSequence · struct](../figures/rust/api-ByteSequence.svg)
+**使う場面 / When to use**　編集で入力バッファーが変わっても、読込時の原本を再利用したい。
+
+**得られるもの / Outcome**　上限内で元バイトを保持し、必要な範囲を後から読み出せる。
 
 An owned snapshot of bytes captured before parsing or editing.
 
@@ -50,19 +48,10 @@ pub struct ByteSequence(Vec<u8>)
 
 **公開メンバー / Members**
 
-- `pub fn capture(source: &[u8], max_byte_length: u64) -> Result<Self, ByteError>` — Capture an independent copy after checking the explicit byte limit.
-- `pub fn byte_length(&self) -> u64`
-- `pub fn as_bytes(&self) -> &[u8]` — Borrow the exact original bytes without granting mutable access.
-- `pub fn copy_range( &self, offset: u64, length: u64, max_result_bytes: u64, ) -> Result<Vec<u8>, ByteError>` — Copy a half-open interval without clamping or truncation.
-
-<details><summary>メソッドの入出力を見る / Method diagrams</summary>
-
-![ByteSequence.capture](../figures/rust/api-ByteSequence.capture.svg)
-![ByteSequence.byte_length](../figures/rust/api-ByteSequence.byte_length.svg)
-![ByteSequence.as_bytes](../figures/rust/api-ByteSequence.as_bytes.svg)
-![ByteSequence.copy_range](../figures/rust/api-ByteSequence.copy_range.svg)
-
-</details>
+- `pub fn capture(source: &[u8], max_byte_length: u64) -> Result<Self, ByteError>` — 入力のバイトを上限内で取得し、以後の編集とは独立した原本を保持する。 Capture an independent copy after checking the explicit byte limit.
+- `pub fn byte_length(&self) -> u64` — 素材や原本のバイト数を調べて、読み出す範囲を決める。
+- `pub fn as_bytes(&self) -> &[u8]` — 保持した内容をシリアライズや比較に使うバイト列として参照する。所有権は宣言に従う。 Borrow the exact original bytes without granting mutable access.
+- `pub fn copy_range( &self, offset: u64, length: u64, max_result_bytes: u64, ) -> Result<Vec<u8>, ByteError>` — 原本の指定範囲を取り出し、素材の部分読み出しや転送に使う。 Copy a half-open interval without clamping or truncation.
 
 **この型を使う操作 / Used by** [inspect_score_overview](score.md#inspect_score_overview) · [inspect_score_performance_plan_route](score.md#inspect_score_performance_plan_route)
 
@@ -70,7 +59,9 @@ pub struct ByteSequence(Vec<u8>)
 
 ## sha256
 
-![sha256 · function](../figures/rust/api-sha256.svg)
+**使う場面 / When to use**　素材の原本をRustで照合するため、ダイジェストだけを計算したい。
+
+**得られるもの / Outcome**　指定したバイト列のSHA-256を32バイトで得る。既知のダイジェストと比較して、素材が一致するかを判定できる。
 
 Compute SHA-256 over the exact input bytes for OSTF artifact identity.
 

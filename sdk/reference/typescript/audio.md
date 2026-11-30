@@ -6,7 +6,9 @@
 
 ## ExpressionVelocityReview
 
-![ExpressionVelocityReview · type](../figures/typescript/api-ExpressionVelocityReview.svg)
+**使う場面 / When to use**　譜面に書かれた強さと表情指定を合わせて、ノートの発音の強さを決めたい。
+
+**得られるもの / Outcome**　対応するExpressionの条件でベロシティを評価できる。元ノートの値を編集する場合は別の書込操作を使う。
 
 ~~~typescript
 type ExpressionVelocityReview = Readonly<{ archiveSha256: string; trackId: string; clipId: string; noteId: string; atTick: number; velocity: number; }>
@@ -18,7 +20,13 @@ type ExpressionVelocityReview = Readonly<{ archiveSha256: string; trackId: strin
 
 ## interpretExpressionVelocity
 
-![interpretExpressionVelocity · function](../figures/typescript/api-interpretExpressionVelocity.svg)
+**使う場面 / When to use**　譜面に書かれた強さと表情指定を合わせて、ノートの発音の強さを決めたい。
+
+**得られるもの / Outcome**　対応するExpressionの条件でベロシティを評価できる。元ノートの値を編集する場合は別の書込操作を使う。
+
+![メロディーのenergyレーンの上昇と、最初の音に対するベロシティ提案](../music/expression.svg)
+
+横軸は譜面上のtick、点はenergyの評価値です。最初の0.25をこの曲の規則で変換するとベロシティ案は60。譜面に保存された値は80です。 The sampled energy drives a velocity proposal while the original note keeps its saved velocity.
 
 Evaluate a single source-clock velocity mapping with a host review of the bound constraints.
 
@@ -34,11 +42,15 @@ interpretExpressionVelocity(project: OstfpInspection<CoreReadVersion>, interpret
 
 ## renderPortableDspSerial
 
-![renderPortableDspSerial · function](../figures/typescript/api-renderPortableDspSerial.svg)
+**使う場面 / When to use**　保存した直列ゲイン・ディレイを、自分でデコードした音声にかけたい。
+
+**得られるもの / Outcome**　サンプルレート・チャンネル数を合わせた浮動小数点PCMから、処理後のPCMと補正・テール長を得られる。部分出力の場合は完了フレーム数も確認する。
+
+![直列ゲインとディレイを通した左チャンネルの入力・出力サンプル](../music/serial-delay.svg)
+
+横軸はフレーム番号。入力の +1 と +0.25 が2フレーム後に −2 と −0.5 になります。図はテールを含む生のレンダー出力です。 The raw output inverts and doubles the input two frames later, including the tail.
 
 Execute a fresh raw graph invocation on explicitly supplied interleaved float64le input.
-
-**用途**　Portable Dsp Serial — 指定した入力と処理条件から出力を計算する。
 
 ~~~typescript
 renderPortableDspSerial(project: OstfpInspection<CoreReadVersion>, graphId: string, inputF64le: Uint8Array, options: SerialDspInvocation): Promise<{ status: "partial" | "complete"; failure: { frame: number; channel: number; nodeId: string | null; } | null; archiveIdentity: Readonly<ArtifactIdentity>; ... 9 more ...; output: ByteSequence; }>
@@ -52,11 +64,15 @@ renderPortableDspSerial(project: OstfpInspection<CoreReadVersion>, graphId: stri
 
 ## sampleExpressionSourceLane
 
-![sampleExpressionSourceLane · function](../figures/typescript/api-sampleExpressionSourceLane.svg)
+**使う場面 / When to use**　あるtickで表情カーブが指している値を読みたい。
+
+**得られるもの / Outcome**　対応するレーンを保存された補間規則で評価し、演奏先へ適用する前の値を得られる。
+
+![メロディーのenergyレーンの上昇と、最初の音に対するベロシティ提案](../music/expression.svg)
+
+横軸は譜面上のtick、点はenergyの評価値です。最初の0.25をこの曲の規則で変換するとベロシティ案は60。譜面に保存された値は80です。 The sampled energy drives a velocity proposal while the original note keeps its saved velocity.
 
 Sample one bound lane on its source clock, before destination selection or interpretation.
-
-**用途**　Expression Source Lane — 指定した位置で値を求める。
 
 ~~~typescript
 sampleExpressionSourceLane(project: OstfpInspection<CoreReadVersion>, laneId: string, atTick: number, maxPoints: number): Promise<{ archiveIdentity: Readonly<ArtifactIdentity>; expressionSha256: string; path: string; laneId: string; namespace: string; vocabularyVersion: string; dimensionId: string; unit: string; atTick: number; value: number | null; target: Row; }>
@@ -70,7 +86,9 @@ sampleExpressionSourceLane(project: OstfpInspection<CoreReadVersion>, laneId: st
 
 ## SerialDspInvocation
 
-![SerialDspInvocation · interface](../figures/typescript/api-SerialDspInvocation.svg)
+**使う場面 / When to use**　直列DSPを実行する前に、渡すPCMの形式と処理の上限を決めたい。
+
+**得られるもの / Outcome**　実行条件としてサンプルレート、チャンネル数、テールを含めるか、処理フレームや遅延に許す予算を指定できる。
 
 ~~~typescript
 SerialDspInvocation
@@ -91,11 +109,11 @@ SerialDspInvocation
 
 ## verifyDraftDspFallbackReplacement
 
-![verifyDraftDspFallbackReplacement · function](../figures/typescript/api-verifyDraftDspFallbackReplacement.svg)
+**使う場面 / When to use**　古くなったDSPの代替音声を置き換える案を事前点検したい。
+
+**得られるもの / Outcome**　既存の代替と置換候補の対応を検査し、採用を判断する根拠を得られる。
 
 Validate one authored fallback replacement and return the captured candidate for host commit.
-
-**用途**　Draft Dsp Fallback Replacement — 参照・識別情報・条件の一致を確認する。
 
 ~~~typescript
 verifyDraftDspFallbackReplacement(source: Uint8Array, expected: ArtifactIdentity, candidate: Uint8Array, limits: OstfpLimits, alternativeId: string): Promise<Readonly<{ baseIdentity: Readonly<ArtifactIdentity>; alternativeId: string; previousAssetId: string; assetId: string; outputIdentity: Readonly<ArtifactIdentity>; output: ByteSequence; }>>

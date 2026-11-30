@@ -6,7 +6,9 @@
 
 ## decode_ostfp_manifest_json
 
-![decode_ostfp_manifest_json · function](../figures/rust/api-decode_ostfp_manifest_json.svg)
+**使う場面 / When to use**　ZIP内のManifestからScoreや素材の所在を取り出したい。
+
+**得られるもの / Outcome**　厳密に読み取った宣言を、メンバーと資源束縛の照合に使える。
 
 Decode the local member projection, rejecting duplicate JSON keys at every depth.
 
@@ -20,11 +22,11 @@ pub fn decode_ostfp_manifest_json(bytes: &[u8]) -> Result<OstfpManifestProjectio
 
 ## inspect_ostfp_manifest_bindings
 
-![inspect_ostfp_manifest_bindings · function](../figures/rust/api-inspect_ostfp_manifest_bindings.svg)
+**使う場面 / When to use**　抽出や再利用の前に、Manifestの宣言が実ファイルに合うか確認したい。
+
+**得られるもの / Outcome**　保存メンバーと宣言の照合結果を使って、譜面や明示的に束縛された資源を安全に参照できる。
 
 Verify Manifest members and index explicit local bindings using the bundled decoder and digest.  This API checks Manifest references. The caller is responsible for verifying resource declarations in the source documents before using their bindings.
-
-**用途**　ostfp manifest bindings — 保存状態を調べ、対象の情報を取り出す。
 
 ~~~rust
 pub fn inspect_ostfp_manifest_bindings( archive: &OstfpStoredZipInspection, max_manifest_bytes: u64, max_member_bytes: u64, ) -> Result<OstfpVerifiedBindings<'_>, ByteError>
@@ -36,11 +38,11 @@ pub fn inspect_ostfp_manifest_bindings( archive: &OstfpStoredZipInspection, max_
 
 ## inspect_ostfp_prefix
 
-![inspect_ostfp_prefix · function](../figures/rust/api-inspect_ostfp_prefix.svg)
+**使う場面 / When to use**　ファイル種別を調べる初期段階でOSTFPの先頭配置を識別したい。
+
+**得られるもの / Outcome**　先頭のmimetypeとManifestに関する認識結果を得る。全メンバーの整合性検査は後段で行う。
 
 Recognize a stored mimetype header and the following Manifest header.  Only local header identification is performed. Archive member validation is separate.
-
-**用途**　ostfp prefix — 保存状態を調べ、対象の情報を取り出す。
 
 ~~~rust
 pub fn inspect_ostfp_prefix( source: &[u8], max_byte_length: u64, ) -> Result<OstfpPrefixInspection, ByteError>
@@ -52,11 +54,11 @@ pub fn inspect_ostfp_prefix( source: &[u8], max_byte_length: u64, ) -> Result<Os
 
 ## inspect_ostfp_stored_zip
 
-![inspect_ostfp_stored_zip · function](../figures/rust/api-inspect_ostfp_stored_zip.svg)
+**使う場面 / When to use**　ZIPに収まった譜面や素材を、ヘッダーとデータの対応を確かめて読みたい。
+
+**得られるもの / Outcome**　検査済みのメンバーを参照できる。格納のみのZIP32、Deflate対応のZIP32、対応範囲のZIP64などアーカイブに合う入口を選ぶ。
 
 Inspect a single-disk ZIP32 OSTFP with stored, ordinary ASCII file members.
-
-**用途**　ostfp stored zip — 保存状態を調べ、対象の情報を取り出す。
 
 ~~~rust
 pub fn inspect_ostfp_stored_zip( source: &[u8], max_archive_bytes: u64, max_members: u64, max_expanded_bytes: u64, ) -> Result<OstfpStoredZipInspection, ByteError>
@@ -68,11 +70,11 @@ pub fn inspect_ostfp_stored_zip( source: &[u8], max_archive_bytes: u64, max_memb
 
 ## inspect_ostfp_zip
 
-![inspect_ostfp_zip · function](../figures/rust/api-inspect_ostfp_zip.svg)
+**使う場面 / When to use**　ZIPに収まった譜面や素材を、ヘッダーとデータの対応を確かめて読みたい。
+
+**得られるもの / Outcome**　検査済みのメンバーを参照できる。格納のみのZIP32、Deflate対応のZIP32、対応範囲のZIP64などアーカイブに合う入口を選ぶ。
 
 Validate single-disk ZIP32 or ZIP64, using the same raw Deflate callback contract as ZIP32.
-
-**用途**　ostfp zip — 保存状態を調べ、対象の情報を取り出す。
 
 ~~~rust
 pub fn inspect_ostfp_zip( source: &[u8], max_archive_bytes: u64, max_members: u64, max_expanded_bytes: u64, mut inflate: impl FnMut(&[u8], &mut [u8]) -> bool, ) -> Result<OstfpStoredZipInspection, ByteError>
@@ -84,11 +86,11 @@ pub fn inspect_ostfp_zip( source: &[u8], max_archive_bytes: u64, max_members: u6
 
 ## inspect_ostfp_zip32
 
-![inspect_ostfp_zip32 · function](../figures/rust/api-inspect_ostfp_zip32.svg)
+**使う場面 / When to use**　ZIPに収まった譜面や素材を、ヘッダーとデータの対応を確かめて読みたい。
+
+**得られるもの / Outcome**　検査済みのメンバーを参照できる。格納のみのZIP32、Deflate対応のZIP32、対応範囲のZIP64などアーカイブに合う入口を選ぶ。
 
 Validate stored and Deflate members in single-disk ZIP32.  The inflater receives raw Deflate bytes and a fixed-size output slice. It returns true only if the stream ended after consuming all input and writing all output.
-
-**用途**　ostfp zip32 — 保存状態を調べ、対象の情報を取り出す。
 
 ~~~rust
 pub fn inspect_ostfp_zip32( source: &[u8], max_archive_bytes: u64, max_members: u64, max_expanded_bytes: u64, mut inflate: impl FnMut(&[u8], &mut [u8]) -> bool, ) -> Result<OstfpStoredZipInspection, ByteError>
@@ -100,7 +102,9 @@ pub fn inspect_ostfp_zip32( source: &[u8], max_archive_bytes: u64, max_members: 
 
 ## OstfpManifestProjection
 
-![OstfpManifestProjection · struct](../figures/rust/api-OstfpManifestProjection.svg)
+**使う場面 / When to use**　ZIP内のManifestからScoreや素材の所在を取り出したい。
+
+**得られるもの / Outcome**　厳密に読み取った宣言を、メンバーと資源束縛の照合に使える。
 
 The portion of a strict host-decoded Manifest used for verifying member identities.
 
@@ -125,7 +129,9 @@ pub struct OstfpManifestProjection
 
 ## OstfpMemberDeclaration
 
-![OstfpMemberDeclaration · struct](../figures/rust/api-OstfpMemberDeclaration.svg)
+**使う場面 / When to use**　ZIP内の1ファイルの所在や大きさを調べたい。
+
+**得られるもの / Outcome**　対象メンバーをパスで識別し、読み取りや宣言との照合に利用できる。
 
 A local member's identity declared by an OSTFP Manifest.
 
@@ -143,7 +149,9 @@ pub struct OstfpMemberDeclaration
 
 ## OstfpPrefixInspection
 
-![OstfpPrefixInspection · struct](../figures/rust/api-OstfpPrefixInspection.svg)
+**使う場面 / When to use**　ファイル種別を調べる初期段階でOSTFPの先頭配置を識別したい。
+
+**得られるもの / Outcome**　先頭のmimetypeとManifestに関する認識結果を得る。全メンバーの整合性検査は後段で行う。
 
 Original OSTFP bytes after checking the first two local headers.
 
@@ -161,7 +169,9 @@ pub struct OstfpPrefixInspection
 
 ## OstfpPreparedRoute
 
-![OstfpPreparedRoute · struct](../figures/rust/api-OstfpPreparedRoute.svg)
+**使う場面 / When to use**　セッション準備時に、どの演奏経路を使うか知りたい。
+
+**得られるもの / Outcome**　保存済みのルート宣言を読み、開始位置や経路を決める材料にできる。
 
 Verified finite route and the index of the snapshot's anchor Visit.
 
@@ -178,7 +188,9 @@ pub struct OstfpPreparedRoute
 
 ## OstfpPreparedRouteDetails
 
-![OstfpPreparedRouteDetails · struct](../figures/rust/api-OstfpPreparedRouteDetails.svg)
+**使う場面 / When to use**　セッション準備時に、どの演奏経路を使うか知りたい。
+
+**得られるもの / Outcome**　保存済みのルート宣言を読み、開始位置や経路を決める材料にできる。
 
 Verified route with one segment list per Visit, in playback order.
 
@@ -195,7 +207,9 @@ pub struct OstfpPreparedRouteDetails
 
 ## OstfpPreparedSegment
 
-![OstfpPreparedSegment · struct](../figures/rust/api-OstfpPreparedSegment.svg)
+**使う場面 / When to use**　ジャンプの前後で演奏カーソルを元の譜面に対応付けたい。
+
+**得られるもの / Outcome**　区間の譜面上の開始、演奏上の開始、長さを使って位置を換算できる。
 
 One source interval projected into the finite performance clock.
 
@@ -213,7 +227,9 @@ pub struct OstfpPreparedSegment
 
 ## OstfpPreparedVisit
 
-![OstfpPreparedVisit · struct](../figures/rust/api-OstfpPreparedVisit.svg)
+**使う場面 / When to use**　同じ小節を2回通るときに、今回の通過を識別したい。
+
+**得られるもの / Outcome**　VisitのIDを手掛かりに、演奏順のどの通過を扱っているか判断できる。
 
 One prepared Visit in performance order. Positions and duration are in Score ticks.
 
@@ -232,7 +248,9 @@ pub struct OstfpPreparedVisit
 
 ## OstfpStoredMember
 
-![OstfpStoredMember · struct](../figures/rust/api-OstfpStoredMember.svg)
+**使う場面 / When to use**　ZIP内の1ファイルの所在や大きさを調べたい。
+
+**得られるもの / Outcome**　対象メンバーをパスで識別し、読み取りや宣言との照合に利用できる。
 
 ~~~rust
 pub struct OstfpStoredMember
@@ -240,21 +258,16 @@ pub struct OstfpStoredMember
 
 **公開メンバー / Members**
 
-- `pub fn path(&self) -> &str`
-- `pub fn byte_length(&self) -> u64`
-
-<details><summary>メソッドの入出力を見る / Method diagrams</summary>
-
-![OstfpStoredMember.path](../figures/rust/api-OstfpStoredMember.path.svg)
-![OstfpStoredMember.byte_length](../figures/rust/api-OstfpStoredMember.byte_length.svg)
-
-</details>
+- `pub fn path(&self) -> &str` — メンバーが格納されたパッケージ内のパスを調べる。
+- `pub fn byte_length(&self) -> u64` — 素材や原本のバイト数を調べて、読み出す範囲を決める。
 
 [宣言 / Source](../../../sdk/rust/src/stored_zip.rs#L11)
 
 ## OstfpStoredZipInspection
 
-![OstfpStoredZipInspection · struct](../figures/rust/api-OstfpStoredZipInspection.svg)
+**使う場面 / When to use**　ZIPに収まった譜面や素材を、ヘッダーとデータの対応を確かめて読みたい。
+
+**得られるもの / Outcome**　検査済みのメンバーを参照できる。格納のみのZIP32、Deflate対応のZIP32、対応範囲のZIP64などアーカイブに合う入口を選ぶ。
 
 ~~~rust
 pub struct OstfpStoredZipInspection
@@ -262,17 +275,9 @@ pub struct OstfpStoredZipInspection
 
 **公開メンバー / Members**
 
-- `pub fn original(&self) -> &ByteSequence`
-- `pub fn members(&self) -> &[OstfpStoredMember]`
-- `pub fn read_member(&self, path: &str, max_byte_length: u64) -> Result<Option<&[u8]>, ByteError>`
-
-<details><summary>メソッドの入出力を見る / Method diagrams</summary>
-
-![OstfpStoredZipInspection.original](../figures/rust/api-OstfpStoredZipInspection.original.svg)
-![OstfpStoredZipInspection.members](../figures/rust/api-OstfpStoredZipInspection.members.svg)
-![OstfpStoredZipInspection.read_member](../figures/rust/api-OstfpStoredZipInspection.read_member.svg)
-
-</details>
+- `pub fn original(&self) -> &ByteSequence` — 検査に使ったZIPそのもののバイトを再利用する。
+- `pub fn members(&self) -> &[OstfpStoredMember]` — ZIP内のメンバーを列挙し、取り出すファイルを選ぶ。
+- `pub fn read_member(&self, path: &str, max_byte_length: u64) -> Result<Option<&[u8]>, ByteError>` — パッケージ内のファイルを指定パスで読み出す。
 
 **この型を使う操作 / Used by** [inspect_ostfp_manifest_bindings](archive.md#inspect_ostfp_manifest_bindings) · [inspect_ostfp_stored_zip](archive.md#inspect_ostfp_stored_zip) · [inspect_ostfp_zip](archive.md#inspect_ostfp_zip) · [inspect_ostfp_zip32](archive.md#inspect_ostfp_zip32) · [verify_ostfp_manifest_members](archive.md#verify_ostfp_manifest_members)
 
@@ -280,7 +285,9 @@ pub struct OstfpStoredZipInspection
 
 ## OstfpVerifiedBindings
 
-![OstfpVerifiedBindings · struct](../figures/rust/api-OstfpVerifiedBindings.svg)
+**使う場面 / When to use**　抽出や再利用の前に、Manifestの宣言が実ファイルに合うか確認したい。
+
+**得られるもの / Outcome**　保存メンバーと宣言の照合結果を使って、譜面や明示的に束縛された資源を安全に参照できる。
 
 Local Manifest bindings backed by byte-verified archive members.
 
@@ -290,35 +297,18 @@ pub struct OstfpVerifiedBindings<'a>
 
 **公開メンバー / Members**
 
-- `pub fn score(&self) -> &'a [u8]`
-- `pub fn score_overview(&self) -> Result<crate::ScoreOverview, ByteError>` — Read the overview from the caller's verified Score member.
-- `pub fn score_performance_plan_route(&self, plan_id: &str) -> Result<crate::ScorePerformancePlanRoute, ByteError>` — Read one finite plan directly from the verified package Score member.
-- `pub fn embedded_asset(&self, id: &str) -> Option<&'a [u8]>`
-- `pub fn bound_resource(&self, document_path: &str, resource_kind: &str, resource_id: &str) -> Option<&'a [u8]>` — Resolve an exact Manifest binding from a document resource identity.
-- `pub fn declared_resource(&self, document_path: &str, resource_kind: &str, resource_id: &str) -> Result<Option<&'a [u8]>, ByteError>` — Also verify the resource declaration and, for 5.4 Reproducibility, its dependency graph.
-- `pub fn reproducibility_resources(&self, document_path: &str, resource_id: &str) -> Result<Option<Vec<(String, &'a [u8])>>, ByteError>` — Look up the root and its transitive 5.4 Reproducibility dependencies. The root comes first, followed by dependencies in depth-first declaration order. A shared dependency appears once. An absent root binding returns `None`. A missing or mismatched dependency binding fails the entire lookup.
-- `pub fn verify_all_resource_declarations(&self) -> Result<(), ByteError>` — Check every explicit binding against its owning document. Unsupported source profiles produce an error. Unbound declarations and whole-document semantics are outside this check.
-- `pub fn verify_candidate_companion_score_pins(&self) -> Result<(), ByteError>` — Check Score pins and any Production Session pins in the candidate Production Session, Expression and DSP documents. For Prepared Distributed Session, check the Score identity and the plan/Visit reference.
-- `pub fn candidate_prepared_route(&self) -> Result<Option<OstfpPreparedRoute>, ByteError>` — Check candidate companion pins and return the prepared route, if present.
-- `pub fn candidate_prepared_route_details(&self) -> Result<Option<OstfpPreparedRouteDetails>, ByteError>` — Check candidate companion pins and project all source intervals in playback order.
-- `pub fn verify_candidate_package_evidence(&self) -> Result<(), ByteError>` — Check both candidate Package Evidence roles against the active Manifest projection. JSON object order is ignored and decimal values are compared without binary rounding.
-
-<details><summary>メソッドの入出力を見る / Method diagrams</summary>
-
-![OstfpVerifiedBindings.score](../figures/rust/api-OstfpVerifiedBindings.score.svg)
-![OstfpVerifiedBindings.score_overview](../figures/rust/api-OstfpVerifiedBindings.score_overview.svg)
-![OstfpVerifiedBindings.score_performance_plan_route](../figures/rust/api-OstfpVerifiedBindings.score_performance_plan_route.svg)
-![OstfpVerifiedBindings.embedded_asset](../figures/rust/api-OstfpVerifiedBindings.embedded_asset.svg)
-![OstfpVerifiedBindings.bound_resource](../figures/rust/api-OstfpVerifiedBindings.bound_resource.svg)
-![OstfpVerifiedBindings.declared_resource](../figures/rust/api-OstfpVerifiedBindings.declared_resource.svg)
-![OstfpVerifiedBindings.reproducibility_resources](../figures/rust/api-OstfpVerifiedBindings.reproducibility_resources.svg)
-![OstfpVerifiedBindings.verify_all_resource_declarations](../figures/rust/api-OstfpVerifiedBindings.verify_all_resource_declarations.svg)
-![OstfpVerifiedBindings.verify_candidate_companion_score_pins](../figures/rust/api-OstfpVerifiedBindings.verify_candidate_companion_score_pins.svg)
-![OstfpVerifiedBindings.candidate_prepared_route](../figures/rust/api-OstfpVerifiedBindings.candidate_prepared_route.svg)
-![OstfpVerifiedBindings.candidate_prepared_route_details](../figures/rust/api-OstfpVerifiedBindings.candidate_prepared_route_details.svg)
-![OstfpVerifiedBindings.verify_candidate_package_evidence](../figures/rust/api-OstfpVerifiedBindings.verify_candidate_package_evidence.svg)
-
-</details>
+- `pub fn score(&self) -> &'a [u8]` — 検査したプロジェクトから譜面を参照する。
+- `pub fn score_overview(&self) -> Result<crate::ScoreOverview, ByteError>` — パッケージの譜面からタイムラインやトラックの概要を表示する。 Read the overview from the caller's verified Score member.
+- `pub fn score_performance_plan_route(&self, plan_id: &str) -> Result<crate::ScorePerformancePlanRoute, ByteError>` — 有限の演奏プランをたどり、譜面のどの区間がどの順番で演奏されるか調べる。 Read one finite plan directly from the verified package Score member.
+- `pub fn embedded_asset(&self, id: &str) -> Option<&'a [u8]>` — パッケージに同梱された素材を取り出す。
+- `pub fn bound_resource(&self, document_path: &str, resource_kind: &str, resource_id: &str) -> Option<&'a [u8]>` — 文書が参照する素材を特定して利用する。 Resolve an exact Manifest binding from a document resource identity.
+- `pub fn declared_resource(&self, document_path: &str, resource_kind: &str, resource_id: &str) -> Result<Option<&'a [u8]>, ByteError>` — 宣言された素材の参照情報を調べる。 Also verify the resource declaration and, for 5.4 Reproducibility, its dependency graph.
+- `pub fn reproducibility_resources(&self, document_path: &str, resource_id: &str) -> Result<Option<Vec<(String, &'a [u8])>>, ByteError>` — 再現性の確認に使う資料をプロジェクト内で探す。 Look up the root and its transitive 5.4 Reproducibility dependencies. The root comes first, followed by dependencies in depth-first declaration order. A shared dependency appears once. An absent root binding returns `None`. A missing or mismatched dependency binding fails the entire lookup.
+- `pub fn verify_all_resource_declarations(&self) -> Result<(), ByteError>` — プロジェクトが宣言した素材の対応を一括で照合する。 Check every explicit binding against its owning document. Unsupported source profiles produce an error. Unbound declarations and whole-document semantics are outside this check.
+- `pub fn verify_candidate_companion_score_pins(&self) -> Result<(), ByteError>` — 付随文書が参照している譜面とパッケージのScoreが一致するか確認する。 Check Score pins and any Production Session pins in the candidate Production Session, Expression and DSP documents. For Prepared Distributed Session, check the Score identity and the plan/Visit reference.
+- `pub fn candidate_prepared_route(&self) -> Result<Option<OstfpPreparedRoute>, ByteError>` — 準備済みセッションに保存された開始条件や演奏経路を確認する。 Check candidate companion pins and return the prepared route, if present.
+- `pub fn candidate_prepared_route_details(&self) -> Result<Option<OstfpPreparedRouteDetails>, ByteError>` — 準備済みセッションに保存された開始条件や演奏経路を確認する。 Check candidate companion pins and project all source intervals in playback order.
+- `pub fn verify_candidate_package_evidence(&self) -> Result<(), ByteError>` — パッケージに付いた根拠と対象資料の対応を点検する。 Check both candidate Package Evidence roles against the active Manifest projection. JSON object order is ignored and decimal values are compared without binary rounding.
 
 **この型を使う操作 / Used by** [inspect_ostfp_manifest_bindings](archive.md#inspect_ostfp_manifest_bindings)
 
@@ -326,11 +316,11 @@ pub struct OstfpVerifiedBindings<'a>
 
 ## verify_ostfp_manifest_members
 
-![verify_ostfp_manifest_members · function](../figures/rust/api-verify_ostfp_manifest_members.svg)
+**使う場面 / When to use**　抽出や再利用の前に、Manifestの宣言が実ファイルに合うか確認したい。
+
+**得られるもの / Outcome**　保存メンバーと宣言の照合結果を使って、譜面や明示的に束縛された資源を安全に参照できる。
 
 Check the supported version pair, local member coverage, lengths and SHA-256.  The JSON callback must reject malformed input and duplicate JSON keys. Lengths are required for asset and history declarations. Return exact Score bytes only after all declared members are verified.
-
-**用途**　ostfp manifest members — 参照・識別情報・条件の一致を確認する。
 
 ~~~rust
 pub fn verify_ostfp_manifest_members( archive: &OstfpStoredZipInspection, decode: impl FnOnce(&[u8]) -> Result<OstfpManifestProjection, ByteError>, sha256: impl FnMut(&[u8]) -> Result<[u8; 32], ByteError>, max_manifest_bytes: u64, max_member_bytes: u64, ) -> Result<&[u8], ByteError>

@@ -6,7 +6,9 @@
 
 ## addCandidateProductionHostExtension
 
-![addCandidateProductionHostExtension · function](../figures/typescript/api-addCandidateProductionHostExtension.svg)
+**使う場面 / When to use**　既存の制作セッションにホストの拡張設定を新規保存したい。
+
+**得られるもの / Outcome**　対応するProduction文書に拡張を追加したパッケージを得られる。
 
 Append a new host extension to an existing candidate Production member.
 
@@ -22,7 +24,9 @@ addCandidateProductionHostExtension(source: Uint8Array, expected: Readonly<Artif
 
 ## addOstfpScoreSubtitle
 
-![addOstfpScoreSubtitle · function](../figures/typescript/api-addOstfpScoreSubtitle.svg)
+**使う場面 / When to use**　副題が未設定の譜面に副題を付けたい。
+
+**得られるもの / Outcome**　副題を追加した譜面またはプロジェクトのバイト列を得られる。
 
 Add a missing Score subtitle and rebind supported OSTFP companions.
 
@@ -38,7 +42,9 @@ addOstfpScoreSubtitle(source: Uint8Array, expected: Readonly<ArtifactIdentity>, 
 
 ## appendCandidateHistorySnapshotAndReissueEvidence
 
-![appendCandidateHistorySnapshotAndReissueEvidence · function](../figures/typescript/api-appendCandidateHistorySnapshotAndReissueEvidence.svg)
+**使う場面 / When to use**　現在のプロジェクトに戻れるチェックポイントを残したい。
+
+**得られるもの / Outcome**　入力ZIPを名前付き履歴として保存できる。根拠再発行を伴う操作では対応する資料も更新する。
 
 Append a candidate checkpoint and explicitly reissue the affected evidence.
 
@@ -54,7 +60,9 @@ appendCandidateHistorySnapshotAndReissueEvidence(source: Uint8Array, limits: Ost
 
 ## attachDraftPackageEvidence
 
-![attachDraftPackageEvidence · function](../figures/typescript/api-attachDraftPackageEvidence.svg)
+**使う場面 / When to use**　どの資料についての根拠かを記録し、プロジェクトと一緒に渡したい。
+
+**得られるもの / Outcome**　指定した資料への束縛を作成できる。添付する場合は対象の役割を指定し、パッケージへ加える。
 
 Author and attach an active draft evidence document without binding its own ZIP identity.
 
@@ -70,7 +78,9 @@ attachDraftPackageEvidence(source: Uint8Array, limits: OstfpLimits, role: Packag
 
 ## AudioModelPlaybackError
 
-![AudioModelPlaybackError · class](../figures/typescript/api-AudioModelPlaybackError.svg)
+**使う場面 / When to use**　非破壊編集を再現する前に、保存されたAudio Modelとレンダー参照を点検したい。
+
+**得られるもの / Outcome**　検査できた範囲、診断位置、確認を保留したレンダーなどを識別できる。検査だけで新しい波形は生成されない。
 
 ~~~typescript
 AudioModelPlaybackError
@@ -80,17 +90,13 @@ AudioModelPlaybackError
 
 - `constructor(readonly reason: "selection-conflict" | "unresolved-plan" | "participant-mute-automation", readonly renderId: string, readonly editPlanId: string, readonly sourceTick: number, readonly interval?: Readonly<{ planId: string; visitId: string; startTick: number; endTick: number }>): AudioModelPlaybackError`
 
-<details><summary>メソッドの入出力を見る / Method diagrams</summary>
-
-![AudioModelPlaybackError.constructor](../figures/typescript/api-AudioModelPlaybackError.constructor.svg)
-
-</details>
-
 [宣言 / Source](../../../sdk/typescript/src/package.ts#L4872) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#saved-audio-model-selection-across-a-finite-visit)
 
 ## DraftAudioModelDeferredRender
 
-![DraftAudioModelDeferredRender · interface](../figures/typescript/api-DraftAudioModelDeferredRender.svg)
+**使う場面 / When to use**　非破壊編集を再現する前に、保存されたAudio Modelとレンダー参照を点検したい。
+
+**得られるもの / Outcome**　検査できた範囲、診断位置、確認を保留したレンダーなどを識別できる。検査だけで新しい波形は生成されない。
 
 ~~~typescript
 DraftAudioModelDeferredRender
@@ -109,7 +115,9 @@ DraftAudioModelDeferredRender
 
 ## DraftAudioModelDiagnostic
 
-![DraftAudioModelDiagnostic · interface](../figures/typescript/api-DraftAudioModelDiagnostic.svg)
+**使う場面 / When to use**　非破壊編集を再現する前に、保存されたAudio Modelとレンダー参照を点検したい。
+
+**得られるもの / Outcome**　検査できた範囲、診断位置、確認を保留したレンダーなどを識別できる。検査だけで新しい波形は生成されない。
 
 ~~~typescript
 DraftAudioModelDiagnostic
@@ -126,7 +134,9 @@ DraftAudioModelDiagnostic
 
 ## DraftScoreMetadataEditOptions
 
-![DraftScoreMetadataEditOptions · interface](../figures/typescript/api-DraftScoreMetadataEditOptions.svg)
+**使う場面 / When to use**　草案プロジェクトで譜面の題名や副題を変更し、依存文書も整合させたい。
+
+**得られるもの / Outcome**　対応するメタデータ編集と証拠の再発行を行える。付随するレンダーの扱いは編集オプションで指定する。
 
 ~~~typescript
 DraftScoreMetadataEditOptions
@@ -142,7 +152,9 @@ DraftScoreMetadataEditOptions
 
 ## extractOstfpInterchangeOriginal
 
-![extractOstfpInterchangeOriginal · function](../figures/typescript/api-extractOstfpInterchangeOriginal.svg)
+**使う場面 / When to use**　取り込み時に保存した外部形式の原本を取り出したい。
+
+**得られるもの / Outcome**　指定した元資料のバイト列と識別情報を取得できる。元資料の媒体形式を維持する。
 
 Extract one explicitly retained Interchange original without transforming its bytes.
 
@@ -158,11 +170,11 @@ extractOstfpInterchangeOriginal(source: Uint8Array, limits: OstfpLimits, sourceI
 
 ## inspectCandidateAudioCompSelection
 
-![inspectCandidateAudioCompSelection · function](../figures/typescript/api-inspectCandidateAudioCompSelection.svg)
+**使う場面 / When to use**　別の歌テイクを採用する前に、今の選択に依存するレンダーを調べたい。
+
+**得られるもの / Outcome**　保存済みCompのIDと、変更に際してレビューが必要なレンダー参照を追える。
 
 Inspect saved Render references before changing the default Audio Comp selection.
-
-**用途**　Candidate Audio Comp Selection — 保存状態を調べ、対象の情報を取り出す。
 
 ~~~typescript
 inspectCandidateAudioCompSelection(source: Uint8Array, limits: OstfpLimits, groupId: string, compId: string | null): Promise<Readonly<{ archiveIdentity: Readonly<ArtifactIdentity>; documentPath: string; existingCompId: string | null; requiresReview: boolean; renderReferences: readonly { ...; }[]; }>>
@@ -176,11 +188,11 @@ inspectCandidateAudioCompSelection(source: Uint8Array, limits: OstfpLimits, grou
 
 ## inspectEditionOstfp
 
-![inspectEditionOstfp · function](../figures/typescript/api-inspectEditionOstfp.svg)
+**使う場面 / When to use**　正式版の6.0プロジェクトを、関連文書を含めて開きたい。
+
+**得られるもの / Outcome**　Manifest 2.0.0と対応する各文書の結び付きを検査したプロジェクトを参照できる。
 
 Open an edition package for read-only inspection, including all supported companion forms.
-
-**用途**　Edition Ostfp — 保存状態を調べ、対象の情報を取り出す。
 
 ~~~typescript
 inspectEditionOstfp(source: Uint8Array, limits: OstfpLimits): Promise<OstfpInspection<"6.0.0">>
@@ -194,11 +206,11 @@ inspectEditionOstfp(source: Uint8Array, limits: OstfpLimits): Promise<OstfpInspe
 
 ## inspectNativeOstfpCandidate
 
-![inspectNativeOstfpCandidate · function](../figures/typescript/api-inspectNativeOstfpCandidate.svg)
+**使う場面 / When to use**　特定の候補版・初期草案のプロジェクトを版指定で読みたい。
+
+**得られるもの / Outcome**　該当する草案の対応範囲で保存内容を検査し、パッケージ原本と内包文書にアクセスできる。
 
 Open the M5 candidate package within the scoped companion contract.
-
-**用途**　Native Ostfp Candidate — 保存状態を調べ、対象の情報を取り出す。
 
 ~~~typescript
 inspectNativeOstfpCandidate(source: Uint8Array, limits: OstfpLimits): Promise<OstfpInspection<"6.0.0">>
@@ -212,11 +224,11 @@ inspectNativeOstfpCandidate(source: Uint8Array, limits: OstfpLimits): Promise<Os
 
 ## inspectNativeOstfpDraft
 
-![inspectNativeOstfpDraft · function](../figures/typescript/api-inspectNativeOstfpDraft.svg)
+**使う場面 / When to use**　特定の候補版・初期草案のプロジェクトを版指定で読みたい。
+
+**得られるもの / Outcome**　該当する草案の対応範囲で保存内容を検査し、パッケージ原本と内包文書にアクセスできる。
 
 Open a draft-1 package and retain the exact outer and history member bytes.
-
-**用途**　Native Ostfp Draft — 保存状態を調べ、対象の情報を取り出す。
 
 ~~~typescript
 inspectNativeOstfpDraft(source: Uint8Array, limits: OstfpLimits): Promise<OstfpInspection<"6.0.0-draft.1">>
@@ -230,11 +242,11 @@ inspectNativeOstfpDraft(source: Uint8Array, limits: OstfpLimits): Promise<OstfpI
 
 ## inspectOstfp
 
-![inspectOstfp · function](../figures/typescript/api-inspectOstfp.svg)
+**使う場面 / When to use**　プロジェクト内の譜面と素材をたどりたい。
+
+**得られるもの / Outcome**　原本を保持したまま、内包Score、メンバー、資源参照を調べられる。版に応じた入口でハンドルを取得する。
 
 Inspect a bounded Manifest 1.4.0 / Score 5.4.0 package without writing to disk.
-
-**用途**　Ostfp — 保存状態を調べ、対象の情報を取り出す。
 
 ~~~typescript
 inspectOstfp(source: Uint8Array, limits: OstfpLimits): Promise<OstfpInspection>
@@ -248,11 +260,11 @@ inspectOstfp(source: Uint8Array, limits: OstfpLimits): Promise<OstfpInspection>
 
 ## inspectOstfpAudioCompSelection
 
-![inspectOstfpAudioCompSelection · function](../figures/typescript/api-inspectOstfpAudioCompSelection.svg)
+**使う場面 / When to use**　別の歌テイクを採用する前に、今の選択に依存するレンダーを調べたい。
+
+**得られるもの / Outcome**　保存済みCompのIDと、変更に際してレビューが必要なレンダー参照を追える。
 
 Inspect a fixed OSTFP 1.4.0 Audio Comp selection before saving it.
-
-**用途**　Ostfp Audio Comp Selection — 保存状態を調べ、対象の情報を取り出す。
 
 ~~~typescript
 inspectOstfpAudioCompSelection(source: Uint8Array, limits: OstfpLimits, groupId: string, compId: string | null): Promise<Readonly<{ archiveIdentity: Readonly<ArtifactIdentity>; documentPath: string; existingCompId: string | null; requiresReview: boolean; renderReferences: readonly { ...; }[]; }>>
@@ -266,11 +278,11 @@ inspectOstfpAudioCompSelection(source: Uint8Array, limits: OstfpLimits, groupId:
 
 ## inspectOstfpHostInventory
 
-![inspectOstfpHostInventory · function](../figures/typescript/api-inspectOstfpHostInventory.svg)
+**使う場面 / When to use**　読み込む前に、ホストが扱う必要のある文書や素材を棚卸ししたい。
+
+**得られるもの / Outcome**　受け取ったプロジェクトの収録内容を列挙できる。外部素材の取得はホストが行う。
 
 Return the saved version combination and local binding targets of an inspected OSTFP.
-
-**用途**　Ostfp Host Inventory — 保存状態を調べ、対象の情報を取り出す。
 
 ~~~typescript
 inspectOstfpHostInventory(project: OstfpInspection<CoreReadVersion>): Promise<{ history?: Readonly<{ entries: readonly Readonly<{ id: string; path: string; kind: string; formatVersion: string; sha256: string; byteLength: number; }>[]; sourceHistoryId: string | null; }>; ... 9 more ...; requiredOpaqueDocumentPaths: readonly string[]; }>
@@ -284,11 +296,11 @@ inspectOstfpHostInventory(project: OstfpInspection<CoreReadVersion>): Promise<{ 
 
 ## inspectOstfpMigrationSource
 
-![inspectOstfpMigrationSource · function](../figures/typescript/api-inspectOstfpMigrationSource.svg)
+**使う場面 / When to use**　旧版プロジェクトを移行してよいか事前に調べたい。
+
+**得られるもの / Outcome**　譜面とパッケージの版、文書・素材の一覧、移行を妨げる項目と原本を確認できる。
 
 Inspect migration input without changing any original package bytes or version.
-
-**用途**　Ostfp Migration Source — 保存状態を調べ、対象の情報を取り出す。
 
 ~~~typescript
 inspectOstfpMigrationSource(source: Uint8Array, limits: OstfpLimits): Promise<Readonly<{ original: ByteSequence; archiveIdentity: Readonly<ArtifactIdentity>; packageVersion: string; scoreVersion: string; memberPaths: readonly string[]; ... 6 more ...; blockers: readonly Readonly<...>[]; }>>
@@ -302,11 +314,11 @@ inspectOstfpMigrationSource(source: Uint8Array, limits: OstfpLimits): Promise<Re
 
 ## inspectOstfpPrefix
 
-![inspectOstfpPrefix · function](../figures/typescript/api-inspectOstfpPrefix.svg)
+**使う場面 / When to use**　ファイル種別を調べる初期段階でOSTFPの先頭配置を識別したい。
+
+**得られるもの / Outcome**　先頭のmimetypeとManifestに関する認識結果を得る。全メンバーの整合性検査は後段で行う。
 
 Recognize the first two local records. Retain the input without extracting any members.
-
-**用途**　Ostfp Prefix — 保存状態を調べ、対象の情報を取り出す。
 
 ~~~typescript
 inspectOstfpPrefix(source: Uint8Array, maxByteLength: number): OstfpPrefixInspection
@@ -320,11 +332,11 @@ inspectOstfpPrefix(source: Uint8Array, maxByteLength: number): OstfpPrefixInspec
 
 ## inspectOstfpProductionHostExtension
 
-![inspectOstfpProductionHostExtension · function](../figures/typescript/api-inspectOstfpProductionHostExtension.svg)
+**使う場面 / When to use**　制作セッションのホスト拡張を扱えるアダプターへ渡したい。
+
+**得られるもの / Outcome**　対象拡張のデータと所属文書を特定し、汎用SDKで内部形式を解釈せずに引き渡せる。
 
 Read one opaque Production host extension without changing the package or its source bytes.
-
-**用途**　Ostfp Production Host Extension — 保存状態を調べ、対象の情報を取り出す。
 
 ~~~typescript
 inspectOstfpProductionHostExtension(source: Uint8Array, limits: OstfpLimits, namespace: string, version: string, options: { readonly candidate?: boolean } = {}): Promise<Readonly<{ documentPath: string; production: ByteSequence; original: ByteSequence; data: unknown; inspectionScope: "legacy-production" | "package"; }> | null>
@@ -338,11 +350,11 @@ inspectOstfpProductionHostExtension(source: Uint8Array, limits: OstfpLimits, nam
 
 ## inspectOstfpVelocityEditScope
 
-![inspectOstfpVelocityEditScope · function](../figures/typescript/api-inspectOstfpVelocityEditScope.svg)
+**使う場面 / When to use**　パッケージでノートの強さを変える前に、関連文書のレビュー要否を判断したい。
+
+**得られるもの / Outcome**　対象のパッケージ識別情報と、どの文書をなぜ確認する必要があるかを調べられる。
 
 Inspect package and companion review requirements before proposing a velocity edit.
-
-**用途**　Ostfp Velocity Edit Scope — 保存状態を調べ、対象の情報を取り出す。
 
 ~~~typescript
 inspectOstfpVelocityEditScope(source: Uint8Array, limits: OstfpLimits, options: { readonly candidate?: boolean } = {}): Promise<Readonly<{ archiveIdentity: Readonly<ArtifactIdentity>; packageReviewRequired: boolean; reviews: readonly OstfpVelocityEditReview[]; }>>
@@ -356,11 +368,11 @@ inspectOstfpVelocityEditScope(source: Uint8Array, limits: OstfpLimits, options: 
 
 ## inspectSuppliedOstfpExternalAsset
 
-![inspectSuppliedOstfpExternalAsset · function](../figures/typescript/api-inspectSuppliedOstfpExternalAsset.svg)
+**使う場面 / When to use**　別途入手した音素材がプロジェクトの求めるファイルか確認したい。
+
+**得られるもの / Outcome**　ホストが取得済みのバイト列を宣言と照合できる。取得元へのアクセスは呼び出し側で制御する。
 
 Check bytes supplied by a host after authorization, without fetching the URI.
-
-**用途**　Supplied Ostfp External Asset — 保存状態を調べ、対象の情報を取り出す。
 
 ~~~typescript
 inspectSuppliedOstfpExternalAsset(project: OstfpInspection<CoreReadVersion>, assetId: string, source: Uint8Array, maxByteLength: number): Promise<Readonly<{ assetId: string; archiveIdentity: Readonly<ArtifactIdentity>; identity: Readonly<ArtifactIdentity>; declaredSha256: string | null; bytes: ByteSequence; }>>
@@ -374,11 +386,11 @@ inspectSuppliedOstfpExternalAsset(project: OstfpInspection<CoreReadVersion>, ass
 
 ## openProject
 
-![openProject · function](../figures/typescript/api-openProject.svg)
+**使う場面 / When to use**　利用者が選んだ.ostfまたは.ostfpを編集画面に開きたい。
+
+**得られるもの / Outcome**　バイト列から版と形式を判別して、単体ならScore、パッケージなら内包Scoreと素材を参照できるハンドルを返す。
 
 Open a standalone Score or an OSTFP by its bytes and declared edition.
-
-**用途**　Project — 入力を開いて読み取り用の結果を得る。
 
 ~~~typescript
 openProject(source: Uint8Array, limits: OstfpLimits): Promise<CoreInspection<"6.0.0"> | CoreInspection<"5.4.0"> | OstfpInspection<"6.0.0" | "5.4.0">>
@@ -392,7 +404,9 @@ openProject(source: Uint8Array, limits: OstfpLimits): Promise<CoreInspection<"6.
 
 ## OstfpAudioCropCheck
 
-![OstfpAudioCropCheck · interface](../figures/typescript/api-OstfpAudioCropCheck.svg)
+**使う場面 / When to use**　採用したテイクの切り出し位置・ゲイン・フェードにずれがないか点検したい。
+
+**得られるもの / Outcome**　候補リージョンと出力リージョンの比較状態、対象IDや理想のフレーム範囲を手掛かりに原因を調べられる。
 
 ~~~typescript
 OstfpAudioCropCheck
@@ -413,7 +427,9 @@ OstfpAudioCropCheck
 
 ## OstfpAudioSelectionDiagnostic
 
-![OstfpAudioSelectionDiagnostic · interface](../figures/typescript/api-OstfpAudioSelectionDiagnostic.svg)
+**使う場面 / When to use**　採用したテイクの切り出し位置・ゲイン・フェードにずれがないか点検したい。
+
+**得られるもの / Outcome**　候補リージョンと出力リージョンの比較状態、対象IDや理想のフレーム範囲を手掛かりに原因を調べられる。
 
 ~~~typescript
 OstfpAudioSelectionDiagnostic
@@ -433,7 +449,9 @@ OstfpAudioSelectionDiagnostic
 
 ## OstfpAudioVisitInspection
 
-![OstfpAudioVisitInspection · interface](../figures/typescript/api-OstfpAudioVisitInspection.svg)
+**使う場面 / When to use**　繰り返しやジャンプを含む演奏で、どのテイクのどの部分を鳴らすか知りたい。
+
+**得られるもの / Outcome**　Visitの区間と元の譜面位置を対応付け、選択されたCompや素材の使用範囲をたどれる。
 
 ~~~typescript
 OstfpAudioVisitInspection
@@ -450,7 +468,9 @@ OstfpAudioVisitInspection
 
 ## OstfpAudioVisitSegment
 
-![OstfpAudioVisitSegment · interface](../figures/typescript/api-OstfpAudioVisitSegment.svg)
+**使う場面 / When to use**　繰り返しやジャンプを含む演奏で、どのテイクのどの部分を鳴らすか知りたい。
+
+**得られるもの / Outcome**　Visitの区間と元の譜面位置を対応付け、選択されたCompや素材の使用範囲をたどれる。
 
 ~~~typescript
 OstfpAudioVisitSegment
@@ -468,7 +488,9 @@ OstfpAudioVisitSegment
 
 ## OstfpAudioVisitSlice
 
-![OstfpAudioVisitSlice · interface](../figures/typescript/api-OstfpAudioVisitSlice.svg)
+**使う場面 / When to use**　繰り返しやジャンプを含む演奏で、どのテイクのどの部分を鳴らすか知りたい。
+
+**得られるもの / Outcome**　Visitの区間と元の譜面位置を対応付け、選択されたCompや素材の使用範囲をたどれる。
 
 ~~~typescript
 OstfpAudioVisitSlice
@@ -492,7 +514,9 @@ OstfpAudioVisitSlice
 
 ## OstfpAutomationValue
 
-![OstfpAutomationValue · interface](../figures/typescript/api-OstfpAutomationValue.svg)
+**使う場面 / When to use**　再生カーソルの位置でどのパラメーター値を使うか表示したい。
+
+**得られるもの / Outcome**　レーン、制御先、値の出典と評価値を対応付けて扱える。
 
 ~~~typescript
 OstfpAutomationValue
@@ -511,7 +535,9 @@ OstfpAutomationValue
 
 ## OstfpFixedVisitEvents
 
-![OstfpFixedVisitEvents · interface](../figures/typescript/api-OstfpFixedVisitEvents.svg)
+**使う場面 / When to use**　有限Visitの境界をまたぐMIDIノートやイベントを再生予定に載せたい。
+
+**得られるもの / Outcome**　Visit内の発音・消音や離散イベントを元のトラック・クリップ・ノートに対応付けて扱える。
 
 ~~~typescript
 OstfpFixedVisitEvents
@@ -532,7 +558,9 @@ OstfpFixedVisitEvents
 
 ## OstfpInspection
 
-![OstfpInspection · interface](../figures/typescript/api-OstfpInspection.svg)
+**使う場面 / When to use**　プロジェクト内の譜面と素材をたどりたい。
+
+**得られるもの / Outcome**　原本を保持したまま、内包Score、メンバー、資源参照を調べられる。版に応じた入口でハンドルを取得する。
 
 ~~~typescript
 OstfpInspection
@@ -540,16 +568,16 @@ OstfpInspection
 
 **公開メンバー / Members**
 
-- `inspectPreparedSessionRoute(): Readonly<{ planId: string; visitId: string; anchorIndex: number; route: ReturnType<typeof inspectBoundScorePerformancePlanRoute> }> | null`
-- `inspectPerformancePlanRoute(planId: string): ReturnType<typeof inspectBoundScorePerformancePlanRoute>`
-- `inspectProductionDeviceChain(channelId: string): readonly OstfpProductionDeviceSlot[]`
-- `inspectAudioVisitOverrideDiagnostics(maxChecks: number, includeSavedSelection?: boolean): readonly OstfpAudioSelectionDiagnostic[]`
-- `inspectVisitPlayback(planId: string, visitId: string, visitTick: number, maxChecks: number): OstfpVisitPlaybackInspection`
-- `inspectPlaybackAt(sourceTick: number): OstfpPlaybackAtInspection`
-- `inspectProductionAutomation(sourceTick: number): readonly OstfpAutomationValue[]`
-- `inspectLiveAudioComp(groupId: string, options?: OstfpLiveAudioOptions): OstfpLiveAudioInspection`
-- `validateVisitAudioModel(planId: string, visitId: string, maxChecks: number, maxIntervals: number): { readonly checkedIntervals: number; readonly visitEndTick: number }`
-- `inspectAudioVisit(planId: string, visitId: string, maxChecks: number): OstfpAudioVisitInspection`
+- `inspectPreparedSessionRoute(): Readonly<{ planId: string; visitId: string; anchorIndex: number; route: ReturnType<typeof inspectBoundScorePerformancePlanRoute> }> | null` — 準備済みセッションに保存された開始条件や演奏経路を確認する。
+- `inspectPerformancePlanRoute(planId: string): ReturnType<typeof inspectBoundScorePerformancePlanRoute>` — 有限の演奏プランをたどり、譜面のどの区間がどの順番で演奏されるか調べる。
+- `inspectProductionDeviceChain(channelId: string): readonly OstfpProductionDeviceSlot[]` — チャンネルの機器スロットと保存された状態を配置順に取得する。
+- `inspectAudioVisitOverrideDiagnostics(maxChecks: number, includeSavedSelection?: boolean): readonly OstfpAudioSelectionDiagnostic[]` — Visit別のテイク指定で生じる音声選択の問題を、対象と一緒に表示する。
+- `inspectVisitPlayback(planId: string, visitId: string, visitTick: number, maxChecks: number): OstfpVisitPlaybackInspection` — Visit内のカーソル位置における選択とProductionの状態を合わせて調べる。
+- `inspectPlaybackAt(sourceTick: number): OstfpPlaybackAtInspection` — 譜面上の指定tickで再生に必要な資料と準備状態を調べる。
+- `inspectProductionAutomation(sourceTick: number): readonly OstfpAutomationValue[]` — 譜面上の指定tickで、保存されたオートメーションレーンの値を評価する。
+- `inspectLiveAudioComp(groupId: string, options?: OstfpLiveAudioOptions): OstfpLiveAudioInspection` — ライブ起動条件で選ばれるCompを調べ、保存済みの選択を保持する。
+- `validateVisitAudioModel(planId: string, visitId: string, maxChecks: number, maxIntervals: number): { readonly checkedIntervals: number; readonly visitEndTick: number }` — Visit内で音声モデルを点検し、確認した区間数とVisitの終端を得る。
+- `inspectAudioVisit(planId: string, visitId: string, maxChecks: number): OstfpAudioVisitInspection` — 反復演奏の今回のVisitで、どのCompのどの音声区間を使うか調べる。
 - `storedRenderers: OstfpStoredRenderersInspection | null`
 - `playback: OstfpPlaybackInspection | null`
 - `productionRouting: OstfpProductionRoutingInspection | null`
@@ -566,25 +594,8 @@ OstfpInspection
 - `resourceUses: readonly OstfpResourceUseInspection[]`
 - `unboundResources: readonly UnboundOstfpResource[]`
 - `unresolvedExternalAssetIds: readonly string[]`
-- `readMember(path: string): ByteSequence`
-- `resolveResource(documentPath: string, resourceKind: string, resourceId: string): ByteSequence`
-
-<details><summary>メソッドの入出力を見る / Method diagrams</summary>
-
-![OstfpInspection.inspectPreparedSessionRoute](../figures/typescript/api-OstfpInspection.inspectPreparedSessionRoute.svg)
-![OstfpInspection.inspectPerformancePlanRoute](../figures/typescript/api-OstfpInspection.inspectPerformancePlanRoute.svg)
-![OstfpInspection.inspectProductionDeviceChain](../figures/typescript/api-OstfpInspection.inspectProductionDeviceChain.svg)
-![OstfpInspection.inspectAudioVisitOverrideDiagnostics](../figures/typescript/api-OstfpInspection.inspectAudioVisitOverrideDiagnostics.svg)
-![OstfpInspection.inspectVisitPlayback](../figures/typescript/api-OstfpInspection.inspectVisitPlayback.svg)
-![OstfpInspection.inspectPlaybackAt](../figures/typescript/api-OstfpInspection.inspectPlaybackAt.svg)
-![OstfpInspection.inspectProductionAutomation](../figures/typescript/api-OstfpInspection.inspectProductionAutomation.svg)
-![OstfpInspection.inspectLiveAudioComp](../figures/typescript/api-OstfpInspection.inspectLiveAudioComp.svg)
-![OstfpInspection.validateVisitAudioModel](../figures/typescript/api-OstfpInspection.validateVisitAudioModel.svg)
-![OstfpInspection.inspectAudioVisit](../figures/typescript/api-OstfpInspection.inspectAudioVisit.svg)
-![OstfpInspection.readMember](../figures/typescript/api-OstfpInspection.readMember.svg)
-![OstfpInspection.resolveResource](../figures/typescript/api-OstfpInspection.resolveResource.svg)
-
-</details>
+- `readMember(path: string): ByteSequence` — パッケージ内のファイルを指定パスで読み出す。
+- `resolveResource(documentPath: string, resourceKind: string, resourceId: string): ByteSequence` — 文書が参照する素材を特定して利用する。
 
 **この型を使う操作 / Used by** [attachBaselineGenerationContext](generation.md#attachbaselinegenerationcontext) · [inspectCandidateGenerationInput](generation.md#inspectcandidategenerationinput) · [inspectDraftAudioRenderProvenance](migrate.md#inspectdraftaudiorenderprovenance) · [inspectDraftHistoryProject](migrate.md#inspectdrafthistoryproject) · [inspectDraftHistorySnapshot](migrate.md#inspectdrafthistorysnapshot)
 
@@ -592,7 +603,9 @@ OstfpInspection
 
 ## OstfpLimits
 
-![OstfpLimits · interface](../figures/typescript/api-OstfpLimits.svg)
+**使う場面 / When to use**　大きすぎるプロジェクトを開く際のメモリ使用を制限したい。
+
+**得られるもの / Outcome**　アーカイブのサイズ、メンバー数、展開量などに、呼び出し側で扱える上限を指定する。
 
 ~~~typescript
 OstfpLimits
@@ -610,7 +623,9 @@ OstfpLimits
 
 ## OstfpLiveAudioInspection
 
-![OstfpLiveAudioInspection · interface](../figures/typescript/api-OstfpLiveAudioInspection.svg)
+**使う場面 / When to use**　演奏時に手動指定や起動順などの条件でテイクを選びたい。
+
+**得られるもの / Outcome**　ライブ選択の条件を与え、使われるCompやリージョン、代替選択の理由を調べられる。
 
 ~~~typescript
 OstfpLiveAudioInspection
@@ -628,7 +643,9 @@ OstfpLiveAudioInspection
 
 ## OstfpLiveAudioOptions
 
-![OstfpLiveAudioOptions · interface](../figures/typescript/api-OstfpLiveAudioOptions.svg)
+**使う場面 / When to use**　演奏時に手動指定や起動順などの条件でテイクを選びたい。
+
+**得られるもの / Outcome**　ライブ選択の条件を与え、使われるCompやリージョン、代替選択の理由を調べられる。
 
 ~~~typescript
 OstfpLiveAudioOptions
@@ -644,7 +661,9 @@ OstfpLiveAudioOptions
 
 ## OstfpMidiEntryOrder
 
-![OstfpMidiEntryOrder · interface](../figures/typescript/api-OstfpMidiEntryOrder.svg)
+**使う場面 / When to use**　曲の途中へジャンプしても、MIDI音色やコントローラーの開始状態を説明したい。
+
+**得られるもの / Outcome**　進入点でのイベント順、バンク・プログラム、引き継ぐ値や不確定な点を調べられる。
 
 ~~~typescript
 OstfpMidiEntryOrder
@@ -662,7 +681,9 @@ OstfpMidiEntryOrder
 
 ## OstfpMidiEntryProgram
 
-![OstfpMidiEntryProgram · interface](../figures/typescript/api-OstfpMidiEntryProgram.svg)
+**使う場面 / When to use**　曲の途中へジャンプしても、MIDI音色やコントローラーの開始状態を説明したい。
+
+**得られるもの / Outcome**　進入点でのイベント順、バンク・プログラム、引き継ぐ値や不確定な点を調べられる。
 
 ~~~typescript
 OstfpMidiEntryProgram
@@ -679,7 +700,9 @@ OstfpMidiEntryProgram
 
 ## OstfpMidiEntryState
 
-![OstfpMidiEntryState · interface](../figures/typescript/api-OstfpMidiEntryState.svg)
+**使う場面 / When to use**　曲の途中へジャンプしても、MIDI音色やコントローラーの開始状態を説明したい。
+
+**得られるもの / Outcome**　進入点でのイベント順、バンク・プログラム、引き継ぐ値や不確定な点を調べられる。
 
 ~~~typescript
 OstfpMidiEntryState
@@ -699,7 +722,9 @@ OstfpMidiEntryState
 
 ## OstfpMidiEntryWarning
 
-![OstfpMidiEntryWarning · interface](../figures/typescript/api-OstfpMidiEntryWarning.svg)
+**使う場面 / When to use**　曲の途中へジャンプしても、MIDI音色やコントローラーの開始状態を説明したい。
+
+**得られるもの / Outcome**　進入点でのイベント順、バンク・プログラム、引き継ぐ値や不確定な点を調べられる。
 
 ~~~typescript
 OstfpMidiEntryWarning
@@ -722,7 +747,9 @@ OstfpMidiEntryWarning
 
 ## OstfpNativePhase
 
-![OstfpNativePhase · type](../figures/typescript/api-OstfpNativePhase.svg)
+**使う場面 / When to use**　音声リージョンの途中から再生するとき、元素材のどこを読むか計算したい。
+
+**得られるもの / Outcome**　開始・終了の位相やフレーム端数を保持し、境界の丸めや素材の終端処理を決められる。
 
 ~~~typescript
 type OstfpNativePhase = Readonly<{ mode: "native"; sourceStartFrame: number; sourceFrameCount: number; } & ( { status: "missing-sample-rate" | "invalid-tempo-map" | "missing-tempo" | "precision-limit" } | { status: "integrated"; start: { readonly numerator: string; readonly denominator: string }; end: { readonly numerator: string; readonly denominator: string }; exhaustion: "exhausted-at-entry" | "reaches-window-end" | "within-window" } )>
@@ -732,7 +759,9 @@ type OstfpNativePhase = Readonly<{ mode: "native"; sourceStartFrame: number; sou
 
 ## OstfpNativeStateInspection
 
-![OstfpNativeStateInspection · interface](../figures/typescript/api-OstfpNativeStateInspection.svg)
+**使う場面 / When to use**　保存済みのプラグイン状態を復元するのに必要な素材を探したい。
+
+**得られるもの / Outcome**　デバイスと状態素材との対応・利用状況を確認し、適切なホストに引き渡せる。
 
 ~~~typescript
 OstfpNativeStateInspection
@@ -749,7 +778,9 @@ OstfpNativeStateInspection
 
 ## OstfpPlaybackAtInspection
 
-![OstfpPlaybackAtInspection · interface](../figures/typescript/api-OstfpPlaybackAtInspection.svg)
+**使う場面 / When to use**　特定のtickで鳴る候補のリージョンとミュート状態を画面に表示したい。
+
+**得られるもの / Outcome**　その時点の選択とルーティングを追い、リージョンやチャンネルが再生対象になるか判断できる。
 
 ~~~typescript
 OstfpPlaybackAtInspection
@@ -768,7 +799,9 @@ OstfpPlaybackAtInspection
 
 ## OstfpPlaybackAtRegion
 
-![OstfpPlaybackAtRegion · interface](../figures/typescript/api-OstfpPlaybackAtRegion.svg)
+**使う場面 / When to use**　特定のtickで鳴る候補のリージョンとミュート状態を画面に表示したい。
+
+**得られるもの / Outcome**　その時点の選択とルーティングを追い、リージョンやチャンネルが再生対象になるか判断できる。
 
 ~~~typescript
 OstfpPlaybackAtRegion
@@ -788,7 +821,9 @@ OstfpPlaybackAtRegion
 
 ## OstfpPlaybackInspection
 
-![OstfpPlaybackInspection · interface](../figures/typescript/api-OstfpPlaybackInspection.svg)
+**使う場面 / When to use**　開いた曲が各リージョンでどの音声素材を使う予定か一覧にしたい。
+
+**得られるもの / Outcome**　保存された素材の選択と問題箇所から、再生に使えるリージョンを絞れる。
 
 ~~~typescript
 OstfpPlaybackInspection
@@ -804,7 +839,9 @@ OstfpPlaybackInspection
 
 ## OstfpPlaybackRegionInspection
 
-![OstfpPlaybackRegionInspection · interface](../figures/typescript/api-OstfpPlaybackRegionInspection.svg)
+**使う場面 / When to use**　開いた曲が各リージョンでどの音声素材を使う予定か一覧にしたい。
+
+**得られるもの / Outcome**　保存された素材の選択と問題箇所から、再生に使えるリージョンを絞れる。
 
 ~~~typescript
 OstfpPlaybackRegionInspection
@@ -822,7 +859,9 @@ OstfpPlaybackRegionInspection
 
 ## OstfpPlaybackRouteAt
 
-![OstfpPlaybackRouteAt · interface](../figures/typescript/api-OstfpPlaybackRouteAt.svg)
+**使う場面 / When to use**　チャンネルの音がどの経路を通ってマスターへ届くか調べたい。
+
+**得られるもの / Outcome**　入出力チャンネルと接続状態をたどり、経路の欠落や検査対象の問題を確認できる。
 
 ~~~typescript
 OstfpPlaybackRouteAt
@@ -837,7 +876,9 @@ OstfpPlaybackRouteAt
 
 ## OstfpPlaybackRoutingAt
 
-![OstfpPlaybackRoutingAt · interface](../figures/typescript/api-OstfpPlaybackRoutingAt.svg)
+**使う場面 / When to use**　チャンネルの音がどの経路を通ってマスターへ届くか調べたい。
+
+**得られるもの / Outcome**　入出力チャンネルと接続状態をたどり、経路の欠落や検査対象の問題を確認できる。
 
 ~~~typescript
 OstfpPlaybackRoutingAt
@@ -853,7 +894,9 @@ OstfpPlaybackRoutingAt
 
 ## OstfpPortableDeviceInspection
 
-![OstfpPortableDeviceInspection · interface](../figures/typescript/api-OstfpPortableDeviceInspection.svg)
+**使う場面 / When to use**　デバイスをPortable DSPで実現するのに必要なグラフと接続を調べたい。
+
+**得られるもの / Outcome**　出力ノードや資源参照、必要なサイドチェーンなど、実行を準備するための情報を確認できる。
 
 ~~~typescript
 OstfpPortableDeviceInspection
@@ -874,7 +917,9 @@ OstfpPortableDeviceInspection
 
 ## OstfpPortableRoutingInspection
 
-![OstfpPortableRoutingInspection · interface](../figures/typescript/api-OstfpPortableRoutingInspection.svg)
+**使う場面 / When to use**　デバイスをPortable DSPで実現するのに必要なグラフと接続を調べたい。
+
+**得られるもの / Outcome**　出力ノードや資源参照、必要なサイドチェーンなど、実行を準備するための情報を確認できる。
 
 ~~~typescript
 OstfpPortableRoutingInspection
@@ -891,7 +936,9 @@ OstfpPortableRoutingInspection
 
 ## OstfpPrefixInspection
 
-![OstfpPrefixInspection · interface](../figures/typescript/api-OstfpPrefixInspection.svg)
+**使う場面 / When to use**　ファイル種別を調べる初期段階でOSTFPの先頭配置を識別したい。
+
+**得られるもの / Outcome**　先頭のmimetypeとManifestに関する認識結果を得る。全メンバーの整合性検査は後段で行う。
 
 ~~~typescript
 OstfpPrefixInspection
@@ -908,7 +955,9 @@ OstfpPrefixInspection
 
 ## OstfpProductionDeviceSlot
 
-![OstfpProductionDeviceSlot · interface](../figures/typescript/api-OstfpProductionDeviceSlot.svg)
+**使う場面 / When to use**　ミキサーのエフェクト列を保存時の順番と状態で表示したい。
+
+**得られるもの / Outcome**　各デバイスの有効・バイパス状態をたどれる。スロット情報には指定されたプラグインや保存状態も含まれる。
 
 ~~~typescript
 OstfpProductionDeviceSlot
@@ -929,7 +978,9 @@ OstfpProductionDeviceSlot
 
 ## OstfpProductionRoute
 
-![OstfpProductionRoute · interface](../figures/typescript/api-OstfpProductionRoute.svg)
+**使う場面 / When to use**　チャンネルの音がどの経路を通ってマスターへ届くか調べたい。
+
+**得られるもの / Outcome**　入出力チャンネルと接続状態をたどり、経路の欠落や検査対象の問題を確認できる。
 
 ~~~typescript
 OstfpProductionRoute
@@ -947,7 +998,9 @@ OstfpProductionRoute
 
 ## OstfpProductionRoutingInspection
 
-![OstfpProductionRoutingInspection · interface](../figures/typescript/api-OstfpProductionRoutingInspection.svg)
+**使う場面 / When to use**　チャンネルの音がどの経路を通ってマスターへ届くか調べたい。
+
+**得られるもの / Outcome**　入出力チャンネルと接続状態をたどり、経路の欠落や検査対象の問題を確認できる。
 
 ~~~typescript
 OstfpProductionRoutingInspection
@@ -963,7 +1016,9 @@ OstfpProductionRoutingInspection
 
 ## OstfpRenderAlternativeInspection
 
-![OstfpRenderAlternativeInspection · interface](../figures/typescript/api-OstfpRenderAlternativeInspection.svg)
+**使う場面 / When to use**　プラグインを使えない環境で、保存された代替レンダーを探したい。
+
+**得られるもの / Outcome**　どのデバイス・リージョンに使う素材か、宣言された関係と利用状態を調べられる。
 
 ~~~typescript
 OstfpRenderAlternativeInspection
@@ -986,7 +1041,9 @@ OstfpRenderAlternativeInspection
 
 ## OstfpResourceMetadataIssue
 
-![OstfpResourceMetadataIssue · type](../figures/typescript/api-OstfpResourceMetadataIssue.svg)
+**使う場面 / When to use**　グラフや付属文書から指した素材が使えない理由を調べたい。
+
+**得られるもの / Outcome**　参照元と対象資源、その解決状態やメタデータ上の問題箇所をたどれる。
 
 ~~~typescript
 type OstfpResourceMetadataIssue = | "coefficient-byte-length" | "sample-rate" | "audio-channels" | "source-frame-range" | "sample-loop-range"
@@ -996,7 +1053,9 @@ type OstfpResourceMetadataIssue = | "coefficient-byte-length" | "sample-rate" | 
 
 ## OstfpResourceUseInspection
 
-![OstfpResourceUseInspection · interface](../figures/typescript/api-OstfpResourceUseInspection.svg)
+**使う場面 / When to use**　グラフや付属文書から指した素材が使えない理由を調べたい。
+
+**得られるもの / Outcome**　参照元と対象資源、その解決状態やメタデータ上の問題箇所をたどれる。
 
 ~~~typescript
 OstfpResourceUseInspection
@@ -1017,7 +1076,9 @@ OstfpResourceUseInspection
 
 ## OstfpScoreSubtitleEditPreview
 
-![OstfpScoreSubtitleEditPreview · interface](../figures/typescript/api-OstfpScoreSubtitleEditPreview.svg)
+**使う場面 / When to use**　既存の副題の変更を確定前に見たい。
+
+**得られるもの / Outcome**　副題差し替えのプレビューで、原本と変更結果を比較できる。
 
 Preview for a Score subtitle replacement.
 
@@ -1031,7 +1092,9 @@ OstfpScoreSubtitleEditPreview
 
 ## OstfpScoreSubtitlePresenceEditPreview
 
-![OstfpScoreSubtitlePresenceEditPreview · interface](../figures/typescript/api-OstfpScoreSubtitlePresenceEditPreview.svg)
+**使う場面 / When to use**　副題の有無を変える際に変更を事前確認したい。
+
+**得られるもの / Outcome**　副題フィールドの追加・削除の確認に使う変更前後の情報を扱える。
 
 Preview for adding or removing the Score subtitle.
 
@@ -1045,7 +1108,9 @@ OstfpScoreSubtitlePresenceEditPreview
 
 ## OstfpScoreTitleEditPreview
 
-![OstfpScoreTitleEditPreview · interface](../figures/typescript/api-OstfpScoreTitleEditPreview.svg)
+**使う場面 / When to use**　曲名変更を確定する前に、元データと変更後の影響を比較したい。
+
+**得られるもの / Outcome**　変更前後の識別情報を照合できる。パッケージでは関連文書への影響も確認する。
 
 Preview for a Score title replacement.
 
@@ -1059,7 +1124,9 @@ OstfpScoreTitleEditPreview
 
 ## OstfpScoreTitleImpact
 
-![OstfpScoreTitleImpact · interface](../figures/typescript/api-OstfpScoreTitleImpact.svg)
+**使う場面 / When to use**　曲名変更を確定する前に、元データと変更後の影響を比較したい。
+
+**得られるもの / Outcome**　変更前後の識別情報を照合できる。パッケージでは関連文書への影響も確認する。
 
 ~~~typescript
 OstfpScoreTitleImpact
@@ -1078,7 +1145,9 @@ OstfpScoreTitleImpact
 
 ## OstfpSidechainInspection
 
-![OstfpSidechainInspection · interface](../figures/typescript/api-OstfpSidechainInspection.svg)
+**使う場面 / When to use**　ソロ再生やサイドチェーンで実際に残る信号経路を確認したい。
+
+**得られるもの / Outcome**　選択された音源チャンネルやサイドチェーンの接続・有効状態を調べられる。
 
 ~~~typescript
 OstfpSidechainInspection
@@ -1096,7 +1165,9 @@ OstfpSidechainInspection
 
 ## OstfpSoloInspection
 
-![OstfpSoloInspection · interface](../figures/typescript/api-OstfpSoloInspection.svg)
+**使う場面 / When to use**　ソロ再生やサイドチェーンで実際に残る信号経路を確認したい。
+
+**得られるもの / Outcome**　選択された音源チャンネルやサイドチェーンの接続・有効状態を調べられる。
 
 ~~~typescript
 OstfpSoloInspection
@@ -1113,7 +1184,9 @@ OstfpSoloInspection
 
 ## OstfpStoredRenderersInspection
 
-![OstfpStoredRenderersInspection · interface](../figures/typescript/api-OstfpStoredRenderersInspection.svg)
+**使う場面 / When to use**　プラグインを使えない環境で、保存された代替レンダーを探したい。
+
+**得られるもの / Outcome**　どのデバイス・リージョンに使う素材か、宣言された関係と利用状態を調べられる。
 
 ~~~typescript
 OstfpStoredRenderersInspection
@@ -1128,7 +1201,9 @@ OstfpStoredRenderersInspection
 
 ## OstfpVelocityEditReview
 
-![OstfpVelocityEditReview · interface](../figures/typescript/api-OstfpVelocityEditReview.svg)
+**使う場面 / When to use**　パッケージでノートの強さを変える前に、関連文書のレビュー要否を判断したい。
+
+**得られるもの / Outcome**　対象のパッケージ識別情報と、どの文書をなぜ確認する必要があるかを調べられる。
 
 ~~~typescript
 OstfpVelocityEditReview
@@ -1146,7 +1221,9 @@ OstfpVelocityEditReview
 
 ## OstfpVelocityEditReviewError
 
-![OstfpVelocityEditReviewError · class](../figures/typescript/api-OstfpVelocityEditReviewError.svg)
+**使う場面 / When to use**　パッケージでノートの強さを変える前に、関連文書のレビュー要否を判断したい。
+
+**得られるもの / Outcome**　対象のパッケージ識別情報と、どの文書をなぜ確認する必要があるかを調べられる。
 
 ~~~typescript
 OstfpVelocityEditReviewError
@@ -1156,17 +1233,13 @@ OstfpVelocityEditReviewError
 
 - `constructor(readonly reviews: readonly OstfpVelocityEditReview[]): OstfpVelocityEditReviewError`
 
-<details><summary>メソッドの入出力を見る / Method diagrams</summary>
-
-![OstfpVelocityEditReviewError.constructor](../figures/typescript/api-OstfpVelocityEditReviewError.constructor.svg)
-
-</details>
-
 [宣言 / Source](../../../sdk/typescript/src/package.ts#L5260) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#optional-ostf-tools-discovery-draft)
 
 ## OstfpVisitPlaybackInspection
 
-![OstfpVisitPlaybackInspection · interface](../figures/typescript/api-OstfpVisitPlaybackInspection.svg)
+**使う場面 / When to use**　同じ小節を再演したときのトラックごとの発音条件を知りたい。
+
+**得られるもの / Outcome**　Visitでの実現方法、ソロ、マスターへの経路などを照合し、その通過での扱いを判断できる。
 
 ~~~typescript
 OstfpVisitPlaybackInspection
@@ -1185,7 +1258,9 @@ OstfpVisitPlaybackInspection
 
 ## OstfpVisitScoreTrackInspection
 
-![OstfpVisitScoreTrackInspection · interface](../figures/typescript/api-OstfpVisitScoreTrackInspection.svg)
+**使う場面 / When to use**　同じ小節を再演したときのトラックごとの発音条件を知りたい。
+
+**得られるもの / Outcome**　Visitでの実現方法、ソロ、マスターへの経路などを照合し、その通過での扱いを判断できる。
 
 ~~~typescript
 OstfpVisitScoreTrackInspection
@@ -1208,7 +1283,9 @@ OstfpVisitScoreTrackInspection
 
 ## packageScore
 
-![packageScore · function](../figures/typescript/api-packageScore.svg)
+**使う場面 / When to use**　手元の単体譜面をプロジェクト形式で渡したい。
+
+**得られるもの / Outcome**　譜面の原本をそのまま収め、Manifestを作って読み直したOSTFPが得られる。
 
 Create a three-member OSTFP from a standalone Score, preserving its original bytes.
 
@@ -1224,7 +1301,9 @@ packageScore(source: Uint8Array, limits: OstfpLimits, projectId: string, title: 
 
 ## previewOstfpScoreSubtitleAddition
 
-![previewOstfpScoreSubtitleAddition · function](../figures/typescript/api-previewOstfpScoreSubtitleAddition.svg)
+**使う場面 / When to use**　副題を持たない曲に副題を追加する前に変更案を確認したい。
+
+**得られるもの / Outcome**　追加操作のプレビューを得て、元の識別情報と照合できる。
 
 Preview the package impact of inserting a missing Score subtitle.
 
@@ -1240,7 +1319,9 @@ previewOstfpScoreSubtitleAddition(source: Uint8Array, subtitle: string, limits: 
 
 ## previewOstfpScoreSubtitleEdit
 
-![previewOstfpScoreSubtitleEdit · function](../figures/typescript/api-previewOstfpScoreSubtitleEdit.svg)
+**使う場面 / When to use**　既存の副題の変更を確定前に見たい。
+
+**得られるもの / Outcome**　副題差し替えのプレビューで、原本と変更結果を比較できる。
 
 Inventory digest bindings affected by replacement of an existing Score subtitle.
 
@@ -1256,7 +1337,9 @@ previewOstfpScoreSubtitleEdit(source: Uint8Array, subtitle: string, limits: Ostf
 
 ## previewOstfpScoreSubtitleRemoval
 
-![previewOstfpScoreSubtitleRemoval · function](../figures/typescript/api-previewOstfpScoreSubtitleRemoval.svg)
+**使う場面 / When to use**　副題の有無を変える際に変更を事前確認したい。
+
+**得られるもの / Outcome**　副題フィールドの追加・削除の確認に使う変更前後の情報を扱える。
 
 Preview the package impact of deleting an existing Score subtitle.
 
@@ -1272,7 +1355,9 @@ previewOstfpScoreSubtitleRemoval(source: Uint8Array, limits: OstfpLimits): Promi
 
 ## previewOstfpScoreTitleEdit
 
-![previewOstfpScoreTitleEdit · function](../figures/typescript/api-previewOstfpScoreTitleEdit.svg)
+**使う場面 / When to use**　曲名変更を確定する前に、元データと変更後の影響を比較したい。
+
+**得られるもの / Outcome**　変更前後の識別情報を照合できる。パッケージでは関連文書への影響も確認する。
 
 Inventory the verified native digest bindings affected by a Score title edit.
 
@@ -1288,11 +1373,11 @@ previewOstfpScoreTitleEdit(source: Uint8Array, title: string, limits: OstfpLimit
 
 ## readOstfpDocumentBytes
 
-![readOstfpDocumentBytes · function](../figures/typescript/api-readOstfpDocumentBytes.svg)
+**使う場面 / When to use**　パッケージから特定のScoreや付属文書を原本のまま取り出したい。
+
+**得られるもの / Outcome**　宣言パスとダイジェストを照合した対象文書のバイト列を使える。
 
 Read one uniquely declared Score or companion by its exact stored path and digest.
-
-**用途**　Ostfp Document Bytes — 指定した入力から保存済みの情報を読み取る。
 
 ~~~typescript
 readOstfpDocumentBytes(source: Uint8Array, limits: OstfpLimits, path: string): Promise<Readonly<{ scope: "declared-document-bytes"; original: ByteSequence; packageVersion: "1.4.0" | "2.0.0" | "2.0.0-draft.1"; scoreVersion: "6.0.0" | "5.4.0" | "6.0.0-draft.1"; declaration: Readonly<...>; member: ByteSequence; }>>
@@ -1306,7 +1391,9 @@ readOstfpDocumentBytes(source: Uint8Array, limits: OstfpLimits, path: string): P
 
 ## removeCandidateProductionHostExtension
 
-![removeCandidateProductionHostExtension · function](../figures/typescript/api-removeCandidateProductionHostExtension.svg)
+**使う場面 / When to use**　プロジェクトから指定したホスト拡張だけを外したい。
+
+**得られるもの / Outcome**　一意に特定した拡張を取り除いたパッケージを得られる。
 
 Remove a uniquely identified host extension from candidate Production.
 
@@ -1322,7 +1409,9 @@ removeCandidateProductionHostExtension(source: Uint8Array, expected: Readonly<Ar
 
 ## removeOstfpScoreSubtitle
 
-![removeOstfpScoreSubtitle · function](../figures/typescript/api-removeOstfpScoreSubtitle.svg)
+**使う場面 / When to use**　保存済みの副題を取り除きたい。
+
+**得られるもの / Outcome**　副題のフィールドを削除した出力を得られる。
 
 Remove an existing Score subtitle and rebind supported OSTFP companions.
 
@@ -1338,7 +1427,9 @@ removeOstfpScoreSubtitle(source: Uint8Array, expected: Readonly<ArtifactIdentity
 
 ## replaceCandidatePackageTitleAndReissueEvidence
 
-![replaceCandidatePackageTitleAndReissueEvidence · function](../figures/typescript/api-replaceCandidatePackageTitleAndReissueEvidence.svg)
+**使う場面 / When to use**　プロジェクト名を変えた後も検証資料が更新後のManifestを指すようにしたい。
+
+**得られるもの / Outcome**　パッケージの題名と影響を受ける証拠の結合を更新した出力を得られる。
 
 Edit the candidate Manifest title and explicitly reissue its embedded evidence.
 
@@ -1354,7 +1445,9 @@ replaceCandidatePackageTitleAndReissueEvidence(source: Uint8Array, limits: Ostfp
 
 ## replaceCandidateProductionHostExtension
 
-![replaceCandidateProductionHostExtension · function](../figures/typescript/api-replaceCandidateProductionHostExtension.svg)
+**使う場面 / When to use**　レビューしたホスト拡張の設定をプロジェクトに反映したい。
+
+**得られるもの / Outcome**　対象の拡張ペイロードを更新したパッケージを得られる。意味の解釈や互換性の判断はホスト側で行う。
 
 Replace one existing opaque payload in a candidate OSTFP without rebinding Score.
 
@@ -1370,7 +1463,9 @@ replaceCandidateProductionHostExtension(source: Uint8Array, expected: Readonly<A
 
 ## replaceCandidateScoreTitle
 
-![replaceCandidateScoreTitle · function](../figures/typescript/api-replaceCandidateScoreTitle.svg)
+**使う場面 / When to use**　譜面の曲名を書き換えて保存したい。
+
+**得られるもの / Outcome**　対応する形式・構成のScoreの曲名を変更した出力を得られる。パッケージの題名は別項目。
 
 Edit the Score title in a candidate OSTFP within the scoped metadata rewrite contract.
 
@@ -1386,7 +1481,9 @@ replaceCandidateScoreTitle(source: Uint8Array, limits: OstfpLimits, title: strin
 
 ## replaceDraftPackageTitleAndReissueEvidence
 
-![replaceDraftPackageTitleAndReissueEvidence · function](../figures/typescript/api-replaceDraftPackageTitleAndReissueEvidence.svg)
+**使う場面 / When to use**　プロジェクト名を変えた後も検証資料が更新後のManifestを指すようにしたい。
+
+**得られるもの / Outcome**　パッケージの題名と影響を受ける証拠の結合を更新した出力を得られる。
 
 Edit the Manifest title and explicitly reissue every embedded evidence binding.
 
@@ -1402,7 +1499,9 @@ replaceDraftPackageTitleAndReissueEvidence(source: Uint8Array, limits: OstfpLimi
 
 ## replaceDraftScoreTitleAndReissueEvidence
 
-![replaceDraftScoreTitleAndReissueEvidence · function](../figures/typescript/api-replaceDraftScoreTitleAndReissueEvidence.svg)
+**使う場面 / When to use**　草案プロジェクトで譜面の題名や副題を変更し、依存文書も整合させたい。
+
+**得られるもの / Outcome**　対応するメタデータ編集と証拠の再発行を行える。付随するレンダーの扱いは編集オプションで指定する。
 
 Edit the Score title, rebind allowed companions and reissue evidence.
 
@@ -1418,7 +1517,9 @@ replaceDraftScoreTitleAndReissueEvidence(source: Uint8Array, limits: OstfpLimits
 
 ## replaceMinimalOstfpScoreTitle
 
-![replaceMinimalOstfpScoreTitle · function](../figures/typescript/api-replaceMinimalOstfpScoreTitle.svg)
+**使う場面 / When to use**　譜面の曲名を書き換えて保存したい。
+
+**得られるもの / Outcome**　対応する形式・構成のScoreの曲名を変更した出力を得られる。パッケージの題名は別項目。
 
 Produce a new minimal OSTFP with a changed Score title and matching Manifest digest.
 
@@ -1434,7 +1535,9 @@ replaceMinimalOstfpScoreTitle(source: Uint8Array, expected: Readonly<ArtifactIde
 
 ## replaceOstfpScoreSubtitle
 
-![replaceOstfpScoreSubtitle · function](../figures/typescript/api-replaceOstfpScoreSubtitle.svg)
+**使う場面 / When to use**　保存済みの副題を新しい表記に直したい。
+
+**得られるもの / Outcome**　対象の副題を置き換えた出力を得られる。
 
 Replace an existing Score subtitle and rebind supported OSTFP companions.
 
@@ -1450,7 +1553,9 @@ replaceOstfpScoreSubtitle(source: Uint8Array, expected: Readonly<ArtifactIdentit
 
 ## replaceOstfpScoreTitle
 
-![replaceOstfpScoreTitle · function](../figures/typescript/api-replaceOstfpScoreTitle.svg)
+**使う場面 / When to use**　譜面の曲名を書き換えて保存したい。
+
+**得られるもの / Outcome**　対応する形式・構成のScoreの曲名を変更した出力を得られる。パッケージの題名は別項目。
 
 Replace a Score title in OSTFP while retaining all declared local assets and bindings.
 
@@ -1466,7 +1571,9 @@ replaceOstfpScoreTitle(source: Uint8Array, expected: Readonly<ArtifactIdentity>,
 
 ## setCandidateScoreSubtitle
 
-![setCandidateScoreSubtitle · function](../figures/typescript/api-setCandidateScoreSubtitle.svg)
+**使う場面 / When to use**　6.0の単体Scoreまたは対応するパッケージで副題を設定したい。
+
+**得られるもの / Outcome**　対応する副題編集の結果を、元の入力と別の出力として取得できる。
 
 Set a candidate Score subtitle, or remove it by supplying null.
 
@@ -1482,7 +1589,9 @@ setCandidateScoreSubtitle(source: Uint8Array, limits: OstfpLimits, subtitle: str
 
 ## setDraftScoreSubtitleAndReissueEvidence
 
-![setDraftScoreSubtitleAndReissueEvidence · function](../figures/typescript/api-setDraftScoreSubtitleAndReissueEvidence.svg)
+**使う場面 / When to use**　草案プロジェクトで譜面の題名や副題を変更し、依存文書も整合させたい。
+
+**得られるもの / Outcome**　対応するメタデータ編集と証拠の再発行を行える。付随するレンダーの扱いは編集オプションで指定する。
 
 Set a draft Score subtitle, or remove it by supplying null.
 
@@ -1498,7 +1607,9 @@ setDraftScoreSubtitleAndReissueEvidence(source: Uint8Array, limits: OstfpLimits,
 
 ## transferReviewedProductionHostExtension
 
-![transferReviewedProductionHostExtension · function](../figures/typescript/api-transferReviewedProductionHostExtension.svg)
+**使う場面 / When to use**　レビューしたホスト拡張の設定をプロジェクトに反映したい。
+
+**得られるもの / Outcome**　対象の拡張ペイロードを更新したパッケージを得られる。意味の解釈や互換性の判断はホスト側で行う。
 
 Apply a host-reviewed payload from a fixed OSTFP 1.4 source to a candidate.
 
@@ -1514,7 +1625,9 @@ transferReviewedProductionHostExtension(source: Uint8Array, expectedSource: Read
 
 ## UnboundOstfpResource
 
-![UnboundOstfpResource · interface](../figures/typescript/api-UnboundOstfpResource.svg)
+**使う場面 / When to use**　文書中の資源IDが、パッケージ内のどの素材を指すか点検したい。
+
+**得られるもの / Outcome**　所属文書と資源の種類・IDを手掛かりに束縛をたどり、未解決の資源を特定できる。
 
 ~~~typescript
 UnboundOstfpResource
@@ -1530,11 +1643,11 @@ UnboundOstfpResource
 
 ## validateCandidateAudioModel
 
-![validateCandidateAudioModel · function](../figures/typescript/api-validateCandidateAudioModel.svg)
+**使う場面 / When to use**　非破壊編集を再現する前に、保存されたAudio Modelとレンダー参照を点検したい。
+
+**得られるもの / Outcome**　検査できた範囲、診断位置、確認を保留したレンダーなどを識別できる。検査だけで新しい波形は生成されない。
 
 Report Audio Model findings in a candidate OSTFP package.
-
-**用途**　Candidate Audio Model — 対象範囲を検査し、診断を得る。
 
 ~~~typescript
 validateCandidateAudioModel(source: Uint8Array, limits: OstfpLimits): Promise<Readonly<{ scope: "candidate-audio-model"; diagnostics: readonly DraftAudioModelDiagnostic[]; deferredRenders: readonly DraftAudioModelDeferredRender[]; }>>
@@ -1548,11 +1661,11 @@ validateCandidateAudioModel(source: Uint8Array, limits: OstfpLimits): Promise<Re
 
 ## validateCandidateAudioTakeGroups
 
-![validateCandidateAudioTakeGroups · function](../figures/typescript/api-validateCandidateAudioTakeGroups.svg)
+**使う場面 / When to use**　テイクグループやCompの参照ミスを再生前に検出したい。
+
+**得られるもの / Outcome**　対応するProductionのテイク構成について、所属や選択の問題箇所を調べられる。
 
 Report saved Production Audio Take Group selection diagnostics for a candidate OSTFP package.
-
-**用途**　Candidate Audio Take Groups — 対象範囲を検査し、診断を得る。
 
 ~~~typescript
 validateCandidateAudioTakeGroups(source: Uint8Array, limits: OstfpLimits, maxChecks = 100000): Promise<Readonly<{ scope: "ostfp-audio-take-group-selection"; productionPresent: boolean; diagnostics: readonly OstfpAudioSelectionDiagnostic[]; }>>
@@ -1566,11 +1679,11 @@ validateCandidateAudioTakeGroups(source: Uint8Array, limits: OstfpLimits, maxChe
 
 ## validateDraftAudioModel
 
-![validateDraftAudioModel · function](../figures/typescript/api-validateDraftAudioModel.svg)
+**使う場面 / When to use**　非破壊編集を再現する前に、保存されたAudio Modelとレンダー参照を点検したい。
+
+**得られるもの / Outcome**　検査できた範囲、診断位置、確認を保留したレンダーなどを識別できる。検査だけで新しい波形は生成されない。
 
 Report Audio Model findings from the native package reader.
-
-**用途**　Draft Audio Model — 対象範囲を検査し、診断を得る。
 
 ~~~typescript
 validateDraftAudioModel(source: Uint8Array, limits: OstfpLimits): Promise<Readonly<{ scope: "draft-audio-model"; diagnostics: readonly DraftAudioModelDiagnostic[]; deferredRenders: readonly DraftAudioModelDeferredRender[]; }>>
@@ -1584,11 +1697,11 @@ validateDraftAudioModel(source: Uint8Array, limits: OstfpLimits): Promise<Readon
 
 ## validateOstfp
 
-![validateOstfp · function](../figures/typescript/api-validateOstfp.svg)
+**使う場面 / When to use**　プロジェクトを開けない理由を段階別に利用者に示したい。
+
+**得られるもの / Outcome**　ZIP、Manifest、参照などのどこまで読めたか、診断とともに判断できる。
 
 Run bounded baseline package checks, retaining captured bytes when a stage fails.
-
-**用途**　Ostfp — 対象範囲を検査し、診断を得る。
 
 ~~~typescript
 validateOstfp(source: Uint8Array, limits: OstfpLimits): Promise<Readonly<{ stage: "manifest"; original: ByteSequence; manifest: ByteSequence | null; project: null; diagnostics: readonly Readonly<{ pointer: string; keyword: string; memberPath: string; }>[]; error: null; }> | ... 5 more ... | Readonly<...>>
@@ -1602,11 +1715,11 @@ validateOstfp(source: Uint8Array, limits: OstfpLimits): Promise<Readonly<{ stage
 
 ## validateOstfpAudioModel
 
-![validateOstfpAudioModel · function](../figures/typescript/api-validateOstfpAudioModel.svg)
+**使う場面 / When to use**　非破壊編集を再現する前に、保存されたAudio Modelとレンダー参照を点検したい。
+
+**得られるもの / Outcome**　検査できた範囲、診断位置、確認を保留したレンダーなどを識別できる。検査だけで新しい波形は生成されない。
 
 Inspect the supported Audio Model semantics of a baseline OSTFP project.
-
-**用途**　Ostfp Audio Model — 対象範囲を検査し、診断を得る。
 
 ~~~typescript
 validateOstfpAudioModel(source: Uint8Array, limits: OstfpLimits): Promise<Readonly<{ scope: "ostfp-5.4-audio-model"; diagnostics: readonly DraftAudioModelDiagnostic[]; deferredRenders: readonly DraftAudioModelDeferredRender[]; }>>
@@ -1620,11 +1733,11 @@ validateOstfpAudioModel(source: Uint8Array, limits: OstfpLimits): Promise<Readon
 
 ## validateOstfpAudioTakeGroups
 
-![validateOstfpAudioTakeGroups · function](../figures/typescript/api-validateOstfpAudioTakeGroups.svg)
+**使う場面 / When to use**　テイクグループやCompの参照ミスを再生前に検出したい。
+
+**得られるもの / Outcome**　対応するProductionのテイク構成について、所属や選択の問題箇所を調べられる。
 
 Report saved Production Audio Take Group selection diagnostics for an OSTFP package.
-
-**用途**　Ostfp Audio Take Groups — 対象範囲を検査し、診断を得る。
 
 ~~~typescript
 validateOstfpAudioTakeGroups(source: Uint8Array, limits: OstfpLimits, maxChecks = 100000): Promise<Readonly<{ scope: "ostfp-audio-take-group-selection"; productionPresent: boolean; diagnostics: readonly OstfpAudioSelectionDiagnostic[]; }>>
@@ -1638,11 +1751,11 @@ validateOstfpAudioTakeGroups(source: Uint8Array, limits: OstfpLimits, maxChecks 
 
 ## validateOstfpCoreResourceStructure
 
-![validateOstfpCoreResourceStructure · function](../figures/typescript/api-validateOstfpCoreResourceStructure.svg)
+**使う場面 / When to use**　内包Scoreの資源宣言で不正な行を見つけたい。
+
+**得られるもの / Outcome**　対象のメンバーと診断の位置から、直すべき宣言をたどれる。
 
 Report resource structure findings at the actual Manifest Score member path.
-
-**用途**　Ostfp Core Resource Structure — 対象範囲を検査し、診断を得る。
 
 ~~~typescript
 validateOstfpCoreResourceStructure(source: Uint8Array, limits: OstfpLimits): Promise<Readonly<{ scope: "ostfp-core-resource-structure"; project: OstfpInspection<"5.4.0">; diagnostics: readonly Readonly<{ memberPath: string; pointer: string; keyword: string; }>[]; }>>
@@ -1656,11 +1769,11 @@ validateOstfpCoreResourceStructure(source: Uint8Array, limits: OstfpLimits): Pro
 
 ## validateOstfpManifestAssetStructure
 
-![validateOstfpManifestAssetStructure · function](../figures/typescript/api-validateOstfpManifestAssetStructure.svg)
+**使う場面 / When to use**　素材一覧と資源束縛を読み込む前に記述ミスを確認したい。
+
+**得られるもの / Outcome**　Manifestの素材行・束縛行を構造診断し、修正対象を絞れる。
 
 Report Manifest asset and binding structure without resolving the declarations.
-
-**用途**　Ostfp Manifest Asset Structure — 対象範囲を検査し、診断を得る。
 
 ~~~typescript
 validateOstfpManifestAssetStructure(source: Uint8Array, limits: OstfpLimits): Promise<Readonly<{ scope: "ostfp-manifest-asset-structure"; original: ByteSequence; manifest: ByteSequence; diagnostics: readonly Readonly<{ pointer: string; keyword: string; memberPath: string; }>[]; }>>
@@ -1674,11 +1787,11 @@ validateOstfpManifestAssetStructure(source: Uint8Array, limits: OstfpLimits): Pr
 
 ## validateOstfpManifestStructure
 
-![validateOstfpManifestStructure · function](../figures/typescript/api-validateOstfpManifestStructure.svg)
+**使う場面 / When to use**　Manifest自体の記述を検査したい。
+
+**得られるもの / Outcome**　Manifestの構造上の問題を、パッケージ全体の検査と分けて特定できる。
 
 Report bounded Manifest 1.4.0 structure before member or resource resolution.
-
-**用途**　Ostfp Manifest Structure — 対象範囲を検査し、診断を得る。
 
 ~~~typescript
 validateOstfpManifestStructure(source: Uint8Array, limits: OstfpLimits): Promise<Readonly<{ scope: "ostfp-manifest-structure"; original: ByteSequence; manifest: ByteSequence; diagnostics: readonly Readonly<{ pointer: string; keyword: string; memberPath: string; }>[]; }>>
@@ -1692,11 +1805,11 @@ validateOstfpManifestStructure(source: Uint8Array, limits: OstfpLimits): Promise
 
 ## validateOstfpResourceStructure
 
-![validateOstfpResourceStructure · function](../figures/typescript/api-validateOstfpResourceStructure.svg)
+**使う場面 / When to use**　譜面やDSP文書の資源行をまとめて点検したい。
+
+**得られるもの / Outcome**　対応する文書の資源構造について、文書ごとの問題箇所を取得できる。
 
 Report baseline Score and supported companion resource structure findings.
-
-**用途**　Ostfp Resource Structure — 対象範囲を検査し、診断を得る。
 
 ~~~typescript
 validateOstfpResourceStructure(source: Uint8Array, limits: OstfpLimits): Promise<Readonly<{ scope: "ostfp-resource-structure"; project: OstfpInspection<"5.4.0">; diagnostics: readonly Readonly<{ memberPath: string; pointer: string; keyword: string; }>[]; }>>
@@ -1710,11 +1823,11 @@ validateOstfpResourceStructure(source: Uint8Array, limits: OstfpLimits): Promise
 
 ## writeCandidateAudioCompSelection
 
-![writeCandidateAudioCompSelection · function](../figures/typescript/api-writeCandidateAudioCompSelection.svg)
+**使う場面 / When to use**　編集済みの候補テイクから、次に開いたときに選ばれるAudio Compを切り替えたい。
+
+**得られるもの / Outcome**　保存時の選択を更新したパッケージを得られる。切替後の音声の合成は再生側で行う。
 
 Change the saved selection among existing Audio Comps in a candidate OSTFP.
-
-**用途**　Candidate Audio Comp Selection — 指定範囲の編集結果を書き出す。
 
 ~~~typescript
 writeCandidateAudioCompSelection(source: Uint8Array, expected: Readonly<ArtifactIdentity>, limits: OstfpLimits, groupId: string, compId: string | null, retirement?: { readonly renderIds: readonly string[]; readonly historyId: string }): Promise<ByteSequence>
@@ -1728,11 +1841,11 @@ writeCandidateAudioCompSelection(source: Uint8Array, expected: Readonly<Artifact
 
 ## writeOstfpAudioCompSelection
 
-![writeOstfpAudioCompSelection · function](../figures/typescript/api-writeOstfpAudioCompSelection.svg)
+**使う場面 / When to use**　編集済みの候補テイクから、次に開いたときに選ばれるAudio Compを切り替えたい。
+
+**得られるもの / Outcome**　保存時の選択を更新したパッケージを得られる。切替後の音声の合成は再生側で行う。
 
 Change the saved selection while retaining OSTFP 1.4.0 and Core 5.4.0.
-
-**用途**　Ostfp Audio Comp Selection — 指定範囲の編集結果を書き出す。
 
 ~~~typescript
 writeOstfpAudioCompSelection(source: Uint8Array, expected: Readonly<ArtifactIdentity>, limits: OstfpLimits, groupId: string, compId: string | null): Promise<ByteSequence>
@@ -1746,11 +1859,11 @@ writeOstfpAudioCompSelection(source: Uint8Array, expected: Readonly<ArtifactIden
 
 ## writeOstfpCompOutputVelocities
 
-![writeOstfpCompOutputVelocities · function](../figures/typescript/api-writeOstfpCompOutputVelocities.svg)
+**使う場面 / When to use**　テイク編集で採用したCompの出力ノートに強弱を付けたい。
+
+**得られるもの / Outcome**　対応する出力ノートのベロシティを変更した譜面・パッケージを得られる。
 
 Prepare an OSTFP velocity edit restricted to the named Comp's output Notes.
-
-**用途**　Ostfp Comp Output Velocities — 指定範囲の編集結果を書き出す。
 
 ~~~typescript
 writeOstfpCompOutputVelocities(source: Uint8Array, expected: Readonly<ArtifactIdentity>, limits: OstfpLimits, maxChecks: number, groupId: string, compId: string, selectedNoteIds: readonly string[], changes: readonly DraftVelocityChange[], options: { readonly candidate?: boolean } = {}): Promise<ByteSequence>
@@ -1764,11 +1877,15 @@ writeOstfpCompOutputVelocities(source: Uint8Array, expected: Readonly<ArtifactId
 
 ## writeOstfpNoteSplits
 
-![writeOstfpNoteSplits · function](../figures/typescript/api-writeOstfpNoteSplits.svg)
+**使う場面 / When to use**　素材を含む.ostfpプロジェクトのノートを分割して保存したい。
+
+**得られるもの / Outcome**　対象クリップのノート分割と関連する束縛を反映したZIPを得られる。入力ZIPの識別情報と対応する構成を確認して使う。
+
+![音高60の持続音を同じ高さの2音に分割したピアノロール](../music/note-split.svg)
+
+800〜1040 tickの1音が、800〜900と920〜1040の2音になります。間の20 tickは休符です。図は単体Coreへの書き込み例です。 One held note becomes two notes at the same pitch with a 20-tick rest.
 
 Prepare a Note split in an OSTFP 1.4 package with optional routing-only Production.
-
-**用途**　Ostfp Note Splits — 指定範囲の編集結果を書き出す。
 
 ~~~typescript
 writeOstfpNoteSplits(source: Uint8Array, expected: Readonly<ArtifactIdentity>, limits: OstfpLimits, trackId: string, clipId: string, selectedIds: readonly string[], proposal: Uint8Array, newNoteIds: readonly string[], options: { readonly candidate?: boolean } = {}): Promise<ByteSequence>
@@ -1782,11 +1899,15 @@ writeOstfpNoteSplits(source: Uint8Array, expected: Readonly<ArtifactIdentity>, l
 
 ## writeOstfpNoteVelocities
 
-![writeOstfpNoteVelocities · function](../figures/typescript/api-writeOstfpNoteVelocities.svg)
+**使う場面 / When to use**　.ostfpプロジェクトに含まれるノートの強弱を調整して保存したい。
+
+**得られるもの / Outcome**　選択したノートのベロシティと関連する束縛を更新したZIPを得る。対応するパッケージ構成で使う。
+
+![3音のベロシティの比較。選択した2音だけが変わる](../music/velocity.svg)
+
+1音目は60から70へ、強さが未指定の2音目には50を設定。選択外の音は55のままです。図は単体Coreへの書き込み例です。 Only the selected velocities change, including one previously unset value.
 
 Write direct Score Note velocity changes with optional routing-only Production.
-
-**用途**　Ostfp Note Velocities — 指定範囲の編集結果を書き出す。
 
 ~~~typescript
 writeOstfpNoteVelocities(source: Uint8Array, expected: Readonly<ArtifactIdentity>, limits: OstfpLimits, target: Pick<DraftToolTake, "trackId" | "clipId">, selectedNoteIds: readonly string[], changes: readonly DraftVelocityChange[], options: { readonly candidate?: boolean } = {}): Promise<ByteSequence>
@@ -1800,11 +1921,11 @@ writeOstfpNoteVelocities(source: Uint8Array, expected: Readonly<ArtifactIdentity
 
 ## writeOstfpScaleAdditions
 
-![writeOstfpScaleAdditions · function](../figures/typescript/api-writeOstfpScaleAdditions.svg)
+**使う場面 / When to use**　合意したスケールを楽曲に保存し、ツールがない環境でも読みたい。
+
+**得られるもの / Outcome**　選択した区間のスケールを追加した譜面または対応パッケージを得られる。
 
 Add Scales to an OSTFP 1.4 Score with optional routing-only Production.
-
-**用途**　Ostfp Scale Additions — 指定範囲の編集結果を書き出す。
 
 ~~~typescript
 writeOstfpScaleAdditions(source: Uint8Array, expected: Readonly<ArtifactIdentity>, limits: OstfpLimits, startTick: number, endTick: number, proposal: Uint8Array, options: { readonly candidate?: boolean } = {}): Promise<ByteSequence>
@@ -1818,11 +1939,11 @@ writeOstfpScaleAdditions(source: Uint8Array, expected: Readonly<ArtifactIdentity
 
 ## writeOstfpVelocityBatch
 
-![writeOstfpVelocityBatch · function](../figures/typescript/api-writeOstfpVelocityBatch.svg)
+**使う場面 / When to use**　複数クリップにまたがる強弱の変更をまとめて適用したい。
+
+**得られるもの / Outcome**　所有者と対象クリップ・ノートの対応を確認し、クリップ単位の編集を一括書込に使える。
 
 Prepare one baseline or candidate OSTFP output for multiple direct Clip edits.
-
-**用途**　Ostfp Velocity Batch — 指定範囲の編集結果を書き出す。
 
 ~~~typescript
 writeOstfpVelocityBatch(source: Uint8Array, expected: Readonly<ArtifactIdentity>, limits: OstfpLimits, edits: readonly DraftClipVelocityEdit[], options: { readonly candidate?: boolean } = {}): Promise<ByteSequence>

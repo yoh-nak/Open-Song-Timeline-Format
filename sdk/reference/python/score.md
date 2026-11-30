@@ -6,7 +6,9 @@
 
 ## add_core_subtitle
 
-![add_core_subtitle · function](../figures/python/api-add_core_subtitle.svg)
+**使う場面 / When to use**　副題が未設定の譜面に副題を付けたい。
+
+**得られるもの / Outcome**　副題を追加した譜面またはプロジェクトのバイト列を得られる。
 
 Insert an original-language subtitle when the field is absent.
 
@@ -22,7 +24,9 @@ add_core_subtitle(source: bytes | bytearray, expected: ArtifactIdentity, subtitl
 
 ## CoreInspection
 
-![CoreInspection · class](../figures/python/api-CoreInspection.svg)
+**使う場面 / When to use**　単体譜面の基本情報を表示し、読み込んだ原本も保持したい。
+
+**得られるもの / Outcome**　対応するCoreの曲名・版・PPQと、変更前のバイト列を参照できる。
 
 ~~~python
 CoreInspection
@@ -42,7 +46,9 @@ CoreInspection
 
 ## CoreInterchangeInspection
 
-![CoreInterchangeInspection · class](../figures/python/api-CoreInterchangeInspection.svg)
+**使う場面 / When to use**　譜面に記録された外部形式の元資料と対象を確認したい。
+
+**得られるもの / Outcome**　元資料の参照・ダイジェストと対象を検査し、必要な資源や保留対象を特定できる。
 
 ~~~python
 CoreInterchangeInspection
@@ -60,7 +66,9 @@ CoreInterchangeInspection
 
 ## CoreMigrationSource
 
-![CoreMigrationSource · class](../figures/python/api-CoreMigrationSource.svg)
+**使う場面 / When to use**　旧版Scoreを移行する前に何が引っかかるか知りたい。
+
+**得られるもの / Outcome**　原本、版、素材宣言、移行を妨げる項目を確認できる。
 
 ~~~python
 CoreMigrationSource
@@ -85,7 +93,9 @@ CoreMigrationSource
 
 ## CoreResourceStructureDiagnostic
 
-![CoreResourceStructureDiagnostic · class](../figures/python/api-CoreResourceStructureDiagnostic.svg)
+**使う場面 / When to use**　単体Scoreの資源宣言に問題がある箇所を利用者へ示したい。
+
+**得られるもの / Outcome**　対象の資源行を検査し、構造の問題を診断位置からたどれる。
 
 ~~~python
 CoreResourceStructureDiagnostic
@@ -100,7 +110,9 @@ CoreResourceStructureDiagnostic
 
 ## CoreResourceStructureInspection
 
-![CoreResourceStructureInspection · class](../figures/python/api-CoreResourceStructureInspection.svg)
+**使う場面 / When to use**　単体Scoreの資源宣言に問題がある箇所を利用者へ示したい。
+
+**得られるもの / Outcome**　対象の資源行を検査し、構造の問題を診断位置からたどれる。
 
 ~~~python
 CoreResourceStructureInspection
@@ -118,7 +130,9 @@ CoreResourceStructureInspection
 
 ## CoreSongReferenceInspection
 
-![CoreSongReferenceInspection · class](../figures/python/api-CoreSongReferenceInspection.svg)
+**使う場面 / When to use**　曲情報から指定した旋律トラックや歌詞文書を参照できるか確かめたい。
+
+**得られるもの / Outcome**　検査対象のSong参照が解決するかを確認できる。
 
 ~~~python
 CoreSongReferenceInspection
@@ -135,7 +149,9 @@ CoreSongReferenceInspection
 
 ## CoreSpecialTrackReferenceInspection
 
-![CoreSpecialTrackReferenceInspection · class](../figures/python/api-CoreSpecialTrackReferenceInspection.svg)
+**使う場面 / When to use**　専用トラックを開く前に、その参照先を確かめたい。
+
+**得られるもの / Outcome**　専用トラックの参照を検査し、対応する声部や文書等を結び付けられるかを判断できる。
 
 ~~~python
 CoreSpecialTrackReferenceInspection
@@ -152,7 +168,9 @@ CoreSpecialTrackReferenceInspection
 
 ## CoreSubtitleEditPreview
 
-![CoreSubtitleEditPreview · class](../figures/python/api-CoreSubtitleEditPreview.svg)
+**使う場面 / When to use**　既存の副題の変更を確定前に見たい。
+
+**得られるもの / Outcome**　副題差し替えのプレビューで、原本と変更結果を比較できる。
 
 ~~~python
 CoreSubtitleEditPreview
@@ -172,7 +190,9 @@ CoreSubtitleEditPreview
 
 ## CoreSubtitlePresenceEditPreview
 
-![CoreSubtitlePresenceEditPreview · class](../figures/python/api-CoreSubtitlePresenceEditPreview.svg)
+**使う場面 / When to use**　副題の有無を変える際に変更を事前確認したい。
+
+**得られるもの / Outcome**　副題フィールドの追加・削除の確認に使う変更前後の情報を扱える。
 
 ~~~python
 CoreSubtitlePresenceEditPreview
@@ -192,7 +212,9 @@ CoreSubtitlePresenceEditPreview
 
 ## CoreTakeGroupDiagnostic
 
-![CoreTakeGroupDiagnostic · class](../figures/python/api-CoreTakeGroupDiagnostic.svg)
+**使う場面 / When to use**　テイク切替前に、保存された候補と採用Compが整合しているか確かめたい。
+
+**得られるもの / Outcome**　テイクの参照・区間・選択を検査し、問題がある箇所を診断から特定できる。入力の版に合う関数を選ぶ。
 
 ~~~python
 CoreTakeGroupDiagnostic
@@ -207,7 +229,9 @@ CoreTakeGroupDiagnostic
 
 ## CoreTakeGroupInspection
 
-![CoreTakeGroupInspection · class](../figures/python/api-CoreTakeGroupInspection.svg)
+**使う場面 / When to use**　テイク切替前に、保存された候補と採用Compが整合しているか確かめたい。
+
+**得られるもの / Outcome**　テイクの参照・区間・選択を検査し、問題がある箇所を診断から特定できる。入力の版に合う関数を選ぶ。
 
 ~~~python
 CoreTakeGroupInspection
@@ -225,7 +249,9 @@ CoreTakeGroupInspection
 
 ## CoreTitleEditPreview
 
-![CoreTitleEditPreview · class](../figures/python/api-CoreTitleEditPreview.svg)
+**使う場面 / When to use**　曲名変更を確定する前に、元データと変更後の影響を比較したい。
+
+**得られるもの / Outcome**　変更前後の識別情報を照合できる。パッケージでは関連文書への影響も確認する。
 
 ~~~python
 CoreTitleEditPreview
@@ -245,7 +271,9 @@ CoreTitleEditPreview
 
 ## CoreVocalReferenceInspection
 
-![CoreVocalReferenceInspection · class](../figures/python/api-CoreVocalReferenceInspection.svg)
+**使う場面 / When to use**　歌詞・声部・ノートの対応を歌唱ソフトへ渡す前に点検したい。
+
+**得られるもの / Outcome**　検査対象の歌唱参照が譜面内の対象と一致するかを確認できる。
 
 ~~~python
 CoreVocalReferenceInspection
@@ -264,7 +292,9 @@ CoreVocalReferenceInspection
 
 ## CoreWindowNote
 
-![CoreWindowNote · class](../figures/python/api-CoreWindowNote.svg)
+**使う場面 / When to use**　ピアノロールの選択範囲に鳴っている音を、保存済みのテイクから取り出したい。
+
+**得られるもの / Outcome**　選択区間に重なる有効なノートの所属トラック・クリップ、音高または打楽器スロット、元の開始・終了tickを読める。選択前から伸びている音も含む。
 
 ~~~python
 CoreWindowNote
@@ -288,7 +318,9 @@ CoreWindowNote
 
 ## DraftTimeMapEvaluation
 
-![DraftTimeMapEvaluation · class](../figures/python/api-DraftTimeMapEvaluation.svg)
+**使う場面 / When to use**　草案の譜面またはプロジェクトで、指定した位置を別の時間座標で表したい。
+
+**得られるもの / Outcome**　保存された時間マップを評価して、対応する座標を得られる。入力が単体かパッケージかで入口を選ぶ。
 
 ~~~python
 DraftTimeMapEvaluation
@@ -307,7 +339,9 @@ DraftTimeMapEvaluation
 
 ## evaluate_draft_core_time_map
 
-![evaluate_draft_core_time_map · function](../figures/python/api-evaluate_draft_core_time_map.svg)
+**使う場面 / When to use**　草案の譜面またはプロジェクトで、指定した位置を別の時間座標で表したい。
+
+**得られるもの / Outcome**　保存された時間マップを評価して、対応する座標を得られる。入力が単体かパッケージかで入口を選ぶ。
 
 Evaluate a verified standalone draft Score's non-audio map.
 
@@ -323,7 +357,9 @@ evaluate_draft_core_time_map(source: bytes | bytearray, max_byte_length: int, ma
 
 ## evaluate_draft_ostfp_time_map
 
-![evaluate_draft_ostfp_time_map · function](../figures/python/api-evaluate_draft_ostfp_time_map.svg)
+**使う場面 / When to use**　草案の譜面またはプロジェクトで、指定した位置を別の時間座標で表したい。
+
+**得られるもの / Outcome**　保存された時間マップを評価して、対応する座標を得られる。入力が単体かパッケージかで入口を選ぶ。
 
 Evaluate a map with the package's verified Production ownership context.
 
@@ -339,11 +375,11 @@ evaluate_draft_ostfp_time_map(source: bytes | bytearray, limits: OstfpLimits, ma
 
 ## inspect_core
 
-![inspect_core · function](../figures/python/api-inspect_core.svg)
+**使う場面 / When to use**　単体譜面の基本情報を表示し、読み込んだ原本も保持したい。
+
+**得られるもの / Outcome**　対応するCoreの曲名・版・PPQと、変更前のバイト列を参照できる。
 
 Inspect Core metadata and retain exact bytes, or raise SdkError.
-
-**用途**　core — 保存状態を調べ、対象の情報を取り出す。
 
 ~~~python
 inspect_core(source: bytes | bytearray, max_byte_length: int) -> CoreInspection
@@ -357,11 +393,11 @@ inspect_core(source: bytes | bytearray, max_byte_length: int) -> CoreInspection
 
 ## inspect_core_migration_source
 
-![inspect_core_migration_source · function](../figures/python/api-inspect_core_migration_source.svg)
+**使う場面 / When to use**　旧版Scoreを移行する前に何が引っかかるか知りたい。
+
+**得られるもの / Outcome**　原本、版、素材宣言、移行を妨げる項目を確認できる。
 
 Preserve standalone Core bytes and inspect version, resources and supported references.
-
-**用途**　core migration source — 保存状態を調べ、対象の情報を取り出す。
 
 ~~~python
 inspect_core_migration_source(source: bytes | bytearray, max_byte_length: int) -> CoreMigrationSource
@@ -375,11 +411,11 @@ inspect_core_migration_source(source: bytes | bytearray, max_byte_length: int) -
 
 ## inspect_native_core_candidate
 
-![inspect_native_core_candidate · function](../figures/python/api-inspect_native_core_candidate.svg)
+**使う場面 / When to use**　6.0.0の単体Scoreを版指定で読みたい。
+
+**得られるもの / Outcome**　6.0.0のヘッダーと対応範囲を検査し、原本と基本情報を取り出せる。
 
 Inspect candidate Core metadata and Song references, retaining exact input bytes.
-
-**用途**　native core candidate — 保存状態を調べ、対象の情報を取り出す。
 
 ~~~python
 inspect_native_core_candidate(source: bytes | bytearray, max_byte_length: int) -> CoreInspection
@@ -393,11 +429,11 @@ inspect_native_core_candidate(source: bytes | bytearray, max_byte_length: int) -
 
 ## inspect_native_core_draft
 
-![inspect_native_core_draft · function](../figures/python/api-inspect_native_core_draft.svg)
+**使う場面 / When to use**　初期の実験版Coreを開きたい。
+
+**得られるもの / Outcome**　草案の識別子に対応する読取経路で、原本と譜面概要を得られる。
 
 Inspect draft Core metadata and Song references, retaining exact input bytes.
-
-**用途**　native core draft — 保存状態を調べ、対象の情報を取り出す。
 
 ~~~python
 inspect_native_core_draft(source: bytes | bytearray, max_byte_length: int) -> CoreInspection
@@ -411,7 +447,9 @@ inspect_native_core_draft(source: bytes | bytearray, max_byte_length: int) -> Co
 
 ## NativeHistoryEntry
 
-![NativeHistoryEntry · class](../figures/python/api-NativeHistoryEntry.svg)
+**使う場面 / When to use**　パッケージに残された変更履歴を検査したい。
+
+**得られるもの / Outcome**　履歴項目と保存された対象との対応を追い、不整合を見つけられる。
 
 ~~~python
 NativeHistoryEntry
@@ -430,7 +468,9 @@ NativeHistoryEntry
 
 ## NativeHistoryValidation
 
-![NativeHistoryValidation · class](../figures/python/api-NativeHistoryValidation.svg)
+**使う場面 / When to use**　パッケージに残された変更履歴を検査したい。
+
+**得られるもの / Outcome**　履歴項目と保存された対象との対応を追い、不整合を見つけられる。
 
 ~~~python
 NativeHistoryValidation
@@ -447,7 +487,9 @@ NativeHistoryValidation
 
 ## preview_core_subtitle_addition
 
-![preview_core_subtitle_addition · function](../figures/python/api-preview_core_subtitle_addition.svg)
+**使う場面 / When to use**　副題を持たない曲に副題を追加する前に変更案を確認したい。
+
+**得られるもの / Outcome**　追加操作のプレビューを得て、元の識別情報と照合できる。
 
 Preview insertion of a missing subtitle.
 
@@ -463,7 +505,9 @@ preview_core_subtitle_addition(source: bytes | bytearray, subtitle: str, max_byt
 
 ## preview_core_subtitle_edit
 
-![preview_core_subtitle_edit · function](../figures/python/api-preview_core_subtitle_edit.svg)
+**使う場面 / When to use**　既存の副題の変更を確定前に見たい。
+
+**得られるもの / Outcome**　副題差し替えのプレビューで、原本と変更結果を比較できる。
 
 Preview replacement of an existing standalone Core subtitle.
 
@@ -479,7 +523,9 @@ preview_core_subtitle_edit(source: bytes | bytearray, subtitle: str, max_byte_le
 
 ## preview_core_subtitle_removal
 
-![preview_core_subtitle_removal · function](../figures/python/api-preview_core_subtitle_removal.svg)
+**使う場面 / When to use**　副題の有無を変える際に変更を事前確認したい。
+
+**得られるもの / Outcome**　副題フィールドの追加・削除の確認に使う変更前後の情報を扱える。
 
 Preview deletion of an existing subtitle.
 
@@ -495,7 +541,9 @@ preview_core_subtitle_removal(source: bytes | bytearray, max_byte_length: int) -
 
 ## preview_core_title_edit
 
-![preview_core_title_edit · function](../figures/python/api-preview_core_title_edit.svg)
+**使う場面 / When to use**　曲名変更を確定する前に、元データと変更後の影響を比較したい。
+
+**得られるもの / Outcome**　変更前後の識別情報を照合できる。パッケージでは関連文書への影響も確認する。
 
 Preview the exact standalone Core bytes that a title edit would produce.
 
@@ -511,11 +559,15 @@ preview_core_title_edit(source: bytes | bytearray, title: str, max_byte_length: 
 
 ## read_core_note_window
 
-![read_core_note_window · function](../figures/python/api-read_core_note_window.svg)
+**使う場面 / When to use**　ピアノロールの選択範囲に鳴っている音を、保存済みのテイクから取り出したい。
+
+**得られるもの / Outcome**　選択区間に重なる有効なノートの所属トラック・クリップ、音高または打楽器スロット、元の開始・終了tickを読める。選択前から伸びている音も含む。
+
+![ピアノロールの選択範囲に重なるメロディーと打楽器](../../../docs/images/workshop/core-note-window.svg)
+
+色の付いた360〜600 tickが選択範囲。左端より前から鳴っている音も、元の開始位置と長さで読み取れます。 Notes crossing the selection keep their original gates.
 
 Read eligible saved Score notes on the source clock, in track/clip/note order.
-
-**用途**　core note window — 指定した入力から保存済みの情報を読み取る。
 
 ~~~python
 read_core_note_window(source: bytes | bytearray, start_tick: int, end_tick: int, max_input_bytes: int, max_checks: int, track_id: str | None=None, clip_id: str | None=None) -> list[CoreWindowNote]
@@ -529,7 +581,9 @@ read_core_note_window(source: bytes | bytearray, start_tick: int, end_tick: int,
 
 ## remove_core_subtitle
 
-![remove_core_subtitle · function](../figures/python/api-remove_core_subtitle.svg)
+**使う場面 / When to use**　保存済みの副題を取り除きたい。
+
+**得られるもの / Outcome**　副題のフィールドを削除した出力を得られる。
 
 Delete an existing original-language subtitle.
 
@@ -545,7 +599,9 @@ remove_core_subtitle(source: bytes | bytearray, expected: ArtifactIdentity, max_
 
 ## replace_candidate_core_title
 
-![replace_candidate_core_title · function](../figures/python/api-replace_candidate_core_title.svg)
+**使う場面 / When to use**　譜面の曲名を書き換えて保存したい。
+
+**得られるもの / Outcome**　対応する形式・構成のScoreの曲名を変更した出力を得られる。パッケージの題名は別項目。
 
 Produce a candidate Core revision with only the /song/title token changed.
 
@@ -561,7 +617,9 @@ replace_candidate_core_title(source: bytes | bytearray, expected: ArtifactIdenti
 
 ## replace_core_subtitle
 
-![replace_core_subtitle · function](../figures/python/api-replace_core_subtitle.svg)
+**使う場面 / When to use**　保存済みの副題を新しい表記に直したい。
+
+**得られるもの / Outcome**　対象の副題を置き換えた出力を得られる。
 
 Replace an existing original-language subtitle in standalone Core.
 
@@ -577,7 +635,9 @@ replace_core_subtitle(source: bytes | bytearray, expected: ArtifactIdentity, sub
 
 ## replace_core_title
 
-![replace_core_title · function](../figures/python/api-replace_core_title.svg)
+**使う場面 / When to use**　譜面の曲名を書き換えて保存したい。
+
+**得られるもの / Outcome**　対応する形式・構成のScoreの曲名を変更した出力を得られる。パッケージの題名は別項目。
 
 Produce a standalone Core revision with only the /song/title token changed.
 
@@ -593,7 +653,9 @@ replace_core_title(source: bytes | bytearray, expected: ArtifactIdentity, title:
 
 ## set_candidate_core_subtitle
 
-![set_candidate_core_subtitle · function](../figures/python/api-set_candidate_core_subtitle.svg)
+**使う場面 / When to use**　6.0の単体Scoreまたは対応するパッケージで副題を設定したい。
+
+**得られるもの / Outcome**　対応する副題編集の結果を、元の入力と別の出力として取得できる。
 
 Set the subtitle of a standalone candidate Core, or remove it with None.
 
@@ -609,11 +671,11 @@ set_candidate_core_subtitle(source: bytes | bytearray, expected: ArtifactIdentit
 
 ## validate_candidate_core_take_groups
 
-![validate_candidate_core_take_groups · function](../figures/python/api-validate_candidate_core_take_groups.svg)
+**使う場面 / When to use**　テイク切替前に、保存された候補と採用Compが整合しているか確かめたい。
+
+**得られるもの / Outcome**　テイクの参照・区間・選択を検査し、問題がある箇所を診断から特定できる。入力の版に合う関数を選ぶ。
 
 Validate inherited Take Group and Clip Choice semantics in a candidate Core Score.
-
-**用途**　candidate core take groups — 対象範囲を検査し、診断を得る。
 
 ~~~python
 validate_candidate_core_take_groups(source: bytes | bytearray, max_byte_length: int, max_checks: int) -> CoreTakeGroupInspection
@@ -627,11 +689,11 @@ validate_candidate_core_take_groups(source: bytes | bytearray, max_byte_length: 
 
 ## validate_core_interchange
 
-![validate_core_interchange · function](../figures/python/api-validate_core_interchange.svg)
+**使う場面 / When to use**　譜面に記録された外部形式の元資料と対象を確認したい。
+
+**得られるもの / Outcome**　元資料の参照・ダイジェストと対象を検査し、必要な資源や保留対象を特定できる。
 
 Validate Interchange references and declared digests without opening source URIs.
-
-**用途**　core interchange — 対象範囲を検査し、診断を得る。
 
 ~~~python
 validate_core_interchange(source: bytes | bytearray, max_byte_length: int) -> CoreInterchangeInspection
@@ -645,11 +707,11 @@ validate_core_interchange(source: bytes | bytearray, max_byte_length: int) -> Co
 
 ## validate_core_resource_structure
 
-![validate_core_resource_structure · function](../figures/python/api-validate_core_resource_structure.svg)
+**使う場面 / When to use**　単体Scoreの資源宣言に問題がある箇所を利用者へ示したい。
+
+**得られるもの / Outcome**　対象の資源行を検査し、構造の問題を診断位置からたどれる。
 
 Report structural findings for the pinned Core 5.4 resource rows.
-
-**用途**　core resource structure — 対象範囲を検査し、診断を得る。
 
 ~~~python
 validate_core_resource_structure(source: bytes | bytearray, max_byte_length: int) -> CoreResourceStructureInspection
@@ -663,11 +725,11 @@ validate_core_resource_structure(source: bytes | bytearray, max_byte_length: int
 
 ## validate_core_song_references
 
-![validate_core_song_references · function](../figures/python/api-validate_core_song_references.svg)
+**使う場面 / When to use**　曲情報から指定した旋律トラックや歌詞文書を参照できるか確かめたい。
+
+**得られるもの / Outcome**　検査対象のSong参照が解決するかを確認できる。
 
 Validate Core song-to-melody and song-to-lyric-document references.
-
-**用途**　core song references — 対象範囲を検査し、診断を得る。
 
 ~~~python
 validate_core_song_references(source: bytes | bytearray, max_byte_length: int) -> CoreSongReferenceInspection
@@ -681,11 +743,11 @@ validate_core_song_references(source: bytes | bytearray, max_byte_length: int) -
 
 ## validate_core_special_track_references
 
-![validate_core_special_track_references · function](../figures/python/api-validate_core_special_track_references.svg)
+**使う場面 / When to use**　専用トラックを開く前に、その参照先を確かめたい。
+
+**得られるもの / Outcome**　専用トラックの参照を検査し、対応する声部や文書等を結び付けられるかを判断できる。
 
 Validate local Special Tracks targets in a baseline Core.
-
-**用途**　core special track references — 対象範囲を検査し、診断を得る。
 
 ~~~python
 validate_core_special_track_references(source: bytes | bytearray, max_byte_length: int) -> CoreSpecialTrackReferenceInspection
@@ -699,11 +761,11 @@ validate_core_special_track_references(source: bytes | bytearray, max_byte_lengt
 
 ## validate_core_take_groups
 
-![validate_core_take_groups · function](../figures/python/api-validate_core_take_groups.svg)
+**使う場面 / When to use**　テイク切替前に、保存された候補と採用Compが整合しているか確かめたい。
+
+**得られるもの / Outcome**　テイクの参照・区間・選択を検査し、問題がある箇所を診断から特定できる。入力の版に合う関数を選ぶ。
 
 Validate group IDs, owner references, local Comp IDs and saved selections in an OSTF 5.4 Score.
-
-**用途**　core take groups — 対象範囲を検査し、診断を得る。
 
 ~~~python
 validate_core_take_groups(source: bytes | bytearray, max_byte_length: int, max_checks: int) -> CoreTakeGroupInspection
@@ -717,11 +779,11 @@ validate_core_take_groups(source: bytes | bytearray, max_byte_length: int, max_c
 
 ## validate_core_vocal_references
 
-![validate_core_vocal_references · function](../figures/python/api-validate_core_vocal_references.svg)
+**使う場面 / When to use**　歌詞・声部・ノートの対応を歌唱ソフトへ渡す前に点検したい。
+
+**得られるもの / Outcome**　検査対象の歌唱参照が譜面内の対象と一致するかを確認できる。
 
 Validate Core lyric and voice references independently of Special Tracks.
-
-**用途**　core vocal references — 対象範囲を検査し、診断を得る。
 
 ~~~python
 validate_core_vocal_references(source: bytes | bytearray, max_byte_length: int) -> CoreVocalReferenceInspection
@@ -735,11 +797,11 @@ validate_core_vocal_references(source: bytes | bytearray, max_byte_length: int) 
 
 ## validate_native_ostfp_history
 
-![validate_native_ostfp_history · function](../figures/python/api-validate_native_ostfp_history.svg)
+**使う場面 / When to use**　パッケージに残された変更履歴を検査したい。
+
+**得られるもの / Outcome**　履歴項目と保存された対象との対応を追い、不整合を見つけられる。
 
 Validate history fields against bounded members and resolved active paths.
-
-**用途**　native ostfp history — 対象範囲を検査し、診断を得る。
 
 ~~~python
 validate_native_ostfp_history(manifest: object, members: Mapping[str, ByteSequence], active_paths: Sequence[str]) -> NativeHistoryValidation

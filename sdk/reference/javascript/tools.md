@@ -6,7 +6,9 @@
 
 ## DraftOstfpScaleHost
 
-![DraftOstfpScaleHost · class](../figures/typescript/api-DraftOstfpScaleHost.svg)
+**使う場面 / When to use**　選択範囲のスケール編集をホストの確定・Undoに結び付けたい。
+
+**得られるもの / Outcome**　選択時の改訂とプロジェクトの状態を保持し、提案と保存済み編集を区別して扱える。
 
 In-memory host for one OSTFP document. The caller owns durable storage.
 
@@ -17,30 +19,20 @@ DraftOstfpScaleHost
 **公開メンバー / Members**
 
 - `new DraftOstfpScaleHost(source, limits, options)`
-- `instance.snapshot()`
-- `instance.select(startTick, endTick)`
-- `instance.stage(selection, proposal)`
-- `instance.commit(transaction)`
-- `instance.discard(transaction)`
-- `instance.undo()`
-
-<details><summary>メソッドの入出力を見る / Method diagrams</summary>
-
-![DraftOstfpScaleHost.constructor](../figures/typescript/api-DraftOstfpScaleHost.constructor.svg)
-![DraftOstfpScaleHost.snapshot](../figures/typescript/api-DraftOstfpScaleHost.snapshot.svg)
-![DraftOstfpScaleHost.select](../figures/typescript/api-DraftOstfpScaleHost.select.svg)
-![DraftOstfpScaleHost.stage](../figures/typescript/api-DraftOstfpScaleHost.stage.svg)
-![DraftOstfpScaleHost.commit](../figures/typescript/api-DraftOstfpScaleHost.commit.svg)
-![DraftOstfpScaleHost.discard](../figures/typescript/api-DraftOstfpScaleHost.discard.svg)
-![DraftOstfpScaleHost.undo](../figures/typescript/api-DraftOstfpScaleHost.undo.svg)
-
-</details>
+- `instance.snapshot()` — 編集画面に、ホストが現在保持している状態と改訂を表示する。
+- `instance.select(startTick, endTick)` — 操作対象を選び、その時点の状態に結び付いた選択を取得する。
+- `instance.stage(selection, proposal)` — 選択に対する提案を検査し、確定前の編集トランザクションを作る。
+- `instance.commit(transaction)` — 用意した編集を現在の状態と照合して確定し、その結果を得る。
+- `instance.discard(transaction)` — 確定前の編集案を取り下げる。
+- `instance.undo()` — 確定した直前の編集を取り消して復元後の状態を得る。
 
 [宣言 / Source](../../../sdk/typescript/src/tool-scale-host.ts#L10) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#note-split-editing)
 
 ## DraftVelocityHost
 
-![DraftVelocityHost · class](../figures/typescript/api-DraftVelocityHost.svg)
+**使う場面 / When to use**　ホスト側で強弱変更のプレビュー、確定、取り消しを管理したい。
+
+**得られるもの / Outcome**　プロジェクトと改訂に結び付いた編集案を保持し、選択からUndoまでを扱える。
 
 In-memory host reference for one project instance and one editable Take.
 
@@ -51,30 +43,20 @@ DraftVelocityHost
 **公開メンバー / Members**
 
 - `new DraftVelocityHost(take)`
-- `instance.snapshot()`
-- `instance.select(noteIds)`
-- `instance.stage(selection, changes)`
-- `instance.commit(transaction)`
-- `instance.discard(transaction)`
-- `instance.undo()`
-
-<details><summary>メソッドの入出力を見る / Method diagrams</summary>
-
-![DraftVelocityHost.constructor](../figures/typescript/api-DraftVelocityHost.constructor.svg)
-![DraftVelocityHost.snapshot](../figures/typescript/api-DraftVelocityHost.snapshot.svg)
-![DraftVelocityHost.select](../figures/typescript/api-DraftVelocityHost.select.svg)
-![DraftVelocityHost.stage](../figures/typescript/api-DraftVelocityHost.stage.svg)
-![DraftVelocityHost.commit](../figures/typescript/api-DraftVelocityHost.commit.svg)
-![DraftVelocityHost.discard](../figures/typescript/api-DraftVelocityHost.discard.svg)
-![DraftVelocityHost.undo](../figures/typescript/api-DraftVelocityHost.undo.svg)
-
-</details>
+- `instance.snapshot()` — 編集画面に、ホストが現在保持している状態と改訂を表示する。
+- `instance.select(noteIds)` — 操作対象を選び、その時点の状態に結び付いた選択を取得する。
+- `instance.stage(selection, changes)` — 選択に対する提案を検査し、確定前の編集トランザクションを作る。
+- `instance.commit(transaction)` — 用意した編集を現在の状態と照合して確定し、その結果を得る。
+- `instance.discard(transaction)` — 確定前の編集案を取り下げる。
+- `instance.undo()` — 確定した直前の編集を取り消して復元後の状態を得る。
 
 [宣言 / Source](../../../sdk/typescript/src/tool-velocity-host.ts#L368) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#optional-ostf-tools-discovery-draft)
 
 ## draftVst3ToolDiscoveryId
 
-![draftVst3ToolDiscoveryId · value](../figures/typescript/api-draftVst3ToolDiscoveryId.svg)
+**使う場面 / When to use**　プラグイン名に頼らず、OSTFツールに対応しているかを発見したい。
+
+**得られるもの / Outcome**　公開IDで能力記述を取得・提供し、そのサイズと内容を検査する段階で使う。対応操作は取得した宣言で判断する。
 
 ~~~js
 draftVst3ToolDiscoveryId: "20fda269-4a56-44e5-9749-5ef691965433"
@@ -84,7 +66,9 @@ draftVst3ToolDiscoveryId: "20fda269-4a56-44e5-9749-5ef691965433"
 
 ## encodeDraftScaleContext
 
-![encodeDraftScaleContext · function](../figures/typescript/api-encodeDraftScaleContext.svg)
+**使う場面 / When to use**　選択した小節のコードとスケールをツールへ渡したい。
+
+**得られるもの / Outcome**　区間と交差する和声イベントを元の範囲・順序で読み、その文脈を提案要求用に符号化できる。
 
 Encode only the public revision 1 request fields for IScaleProposal.
 
@@ -98,7 +82,9 @@ encodeDraftScaleContext(context)
 
 ## encodeDraftToolProposalRequest
 
-![encodeDraftToolProposalRequest · function](../figures/typescript/api-encodeDraftToolProposalRequest.svg)
+**使う場面 / When to use**　異なるツールへ同じ契約で編集案を依頼したい。
+
+**得られるもの / Outcome**　合意した操作と対象を要求にまとめ、対応するツールから提案を受け取れる。確定はホストの処理。
 
 Encode an agreed operation with the caller's original JSON input bytes.
 
@@ -112,11 +98,11 @@ encodeDraftToolProposalRequest(host, tool, target, features, operation, input)
 
 ## inspectDraftCoreCompNoteLinks
 
-![inspectDraftCoreCompNoteLinks · function](../figures/typescript/api-inspectDraftCoreCompNoteLinks.svg)
+**使う場面 / When to use**　Compのどの出力ノートが元テイクのノートに由来するか追いたい。
+
+**得られるもの / Outcome**　テイクと出力ノートの対応をたどり、編集すべき出力側の対象を特定できる。
 
 Read the selected Comp's declared source-to-output Note links in order.
-
-**用途**　Draft Core Comp Note Links — 保存状態を調べ、対象の情報を取り出す。
 
 ~~~js
 inspectDraftCoreCompNoteLinks(source, maxBytes, maxChecks, groupId, compId)
@@ -128,7 +114,9 @@ inspectDraftCoreCompNoteLinks(source, maxBytes, maxChecks, groupId, compId)
 
 ## negotiateDraftTool
 
-![negotiateDraftTool · function](../figures/typescript/api-negotiateDraftTool.svg)
+**使う場面 / When to use**　自作ホストで、選択範囲の編集に対応するツールだけを提示したい。
+
+**得られるもの / Outcome**　ホストとツールで合意できる版・操作・対象を確認し、使える組み合わせを選べる。
 
 Select the shared contract and operations for the current host target.
 
@@ -142,7 +130,9 @@ negotiateDraftTool(host, tool, target, features)
 
 ## parseDraftNoteSplits
 
-![parseDraftNoteSplits · function](../figures/typescript/api-parseDraftNoteSplits.svg)
+**使う場面 / When to use**　長い1音を複数の打点に変える提案を受け取りたい。
+
+**得られるもの / Outcome**　元ノートに対応する分割片の開始・終了と強さを読み取れる。
 
 Check proposed strokes against the host's snapshot of selected Note intervals.
 
@@ -156,7 +146,9 @@ parseDraftNoteSplits(source, selectedNotes)
 
 ## parseDraftScaleAdditions
 
-![parseDraftScaleAdditions · function](../figures/typescript/api-parseDraftScaleAdditions.svg)
+**使う場面 / When to use**　受け取ったスケール案が、選択小節のどこに配置されるか確認したい。
+
+**得られるもの / Outcome**　追加するスケールのID、開始位置・長さを扱い、既存の配置と比較できる。
 
 Decode additions for a host-owned half-open score tick range.
 
@@ -170,7 +162,9 @@ parseDraftScaleAdditions(source, startTick, endTick)
 
 ## parseDraftToolDescription
 
-![parseDraftToolDescription · function](../figures/typescript/api-parseDraftToolDescription.svg)
+**使う場面 / When to use**　プラグイン名に頼らず、OSTFツールに対応しているかを発見したい。
+
+**得られるもの / Outcome**　公開IDで能力記述を取得・提供し、そのサイズと内容を検査する段階で使う。対応操作は取得した宣言で判断する。
 
 Decode the bounded UTF-8 descriptor before attempting negotiation.
 
@@ -184,7 +178,9 @@ parseDraftToolDescription(source)
 
 ## parseDraftToolProposalRequest
 
-![parseDraftToolProposalRequest · function](../figures/typescript/api-parseDraftToolProposalRequest.svg)
+**使う場面 / When to use**　異なるツールへ同じ契約で編集案を依頼したい。
+
+**得られるもの / Outcome**　合意した操作と対象を要求にまとめ、対応するツールから提案を受け取れる。確定はホストの処理。
 
 Validate only the common request envelope. Operation adapters validate input.
 
@@ -198,7 +194,9 @@ parseDraftToolProposalRequest(source)
 
 ## parseDraftVelocityChanges
 
-![parseDraftVelocityChanges · function](../figures/typescript/api-parseDraftVelocityChanges.svg)
+**使う場面 / When to use**　ツールの強弱案がどのノートを変えるか確認したい。
+
+**得られるもの / Outcome**　対象ノートと変更する強さの対応を読み、選択範囲・所有者の確認に使える。
 
 Decode only the proposed changes. Selection and project identity belong to the host.
 
@@ -212,7 +210,9 @@ parseDraftVelocityChanges(source)
 
 ## planDraftVelocityClipEdits
 
-![planDraftVelocityClipEdits · function](../figures/typescript/api-planDraftVelocityClipEdits.svg)
+**使う場面 / When to use**　複数クリップにまたがる強弱の変更をまとめて適用したい。
+
+**得られるもの / Outcome**　所有者と対象クリップ・ノートの対応を確認し、クリップ単位の編集を一括書込に使える。
 
 Bind validated host-owned candidates to explicit direct Score destinations.
 
@@ -226,11 +226,11 @@ planDraftVelocityClipEdits(candidates, targets, proposals)
 
 ## readDraftScaleContext
 
-![readDraftScaleContext · function](../figures/typescript/api-readDraftScaleContext.svg)
+**使う場面 / When to use**　選択した小節のコードとスケールをツールへ渡したい。
+
+**得られるもの / Outcome**　区間と交差する和声イベントを元の範囲・順序で読み、その文脈を提案要求用に符号化できる。
 
 Read intersecting Core harmony placements in their authored order.
-
-**用途**　Draft Scale Context — 指定した入力から保存済みの情報を読み取る。
 
 ~~~js
 readDraftScaleContext(source, maxByteLength, startTick, endTick)
@@ -242,11 +242,11 @@ readDraftScaleContext(source, maxByteLength, startTick, endTick)
 
 ## resolveDraftCoreCompOutputNotes
 
-![resolveDraftCoreCompOutputNotes · function](../figures/typescript/api-resolveDraftCoreCompOutputNotes.svg)
+**使う場面 / When to use**　Compのどの出力ノートが元テイクのノートに由来するか追いたい。
+
+**得られるもの / Outcome**　テイクと出力ノートの対応をたどり、編集すべき出力側の対象を特定できる。
 
 Locate explicitly selected Notes in the chosen Comp's authored output Clips.
-
-**用途**　Draft Core Comp Output Notes — 参照先を特定する。
 
 ~~~js
 resolveDraftCoreCompOutputNotes(source, maxBytes, maxChecks, groupId, compId, noteIds)
@@ -258,11 +258,11 @@ resolveDraftCoreCompOutputNotes(source, maxBytes, maxChecks, groupId, compId, no
 
 ## resolveDraftCoreVelocityCompSpans
 
-![resolveDraftCoreVelocityCompSpans · function](../figures/typescript/api-resolveDraftCoreVelocityCompSpans.svg)
+**使う場面 / When to use**　テイクが切り替わる選択範囲で、どの区間がどのテイクか知りたい。
+
+**得られるもの / Outcome**　Compの区間と所有テイクを対応付け、強弱の編集範囲を決められる。
 
 Validate Core Take Groups before looking up a host-selected Comp.
-
-**用途**　Draft Core Velocity Comp Spans — 参照先を特定する。
 
 ~~~js
 resolveDraftCoreVelocityCompSpans(source, maxBytes, maxChecks, groupId, compId, startTick, endTick)
@@ -274,11 +274,11 @@ resolveDraftCoreVelocityCompSpans(source, maxBytes, maxChecks, groupId, compId, 
 
 ## resolveDraftVelocityCompSpans
 
-![resolveDraftVelocityCompSpans · function](../figures/typescript/api-resolveDraftVelocityCompSpans.svg)
+**使う場面 / When to use**　テイクが切り替わる選択範囲で、どの区間がどのテイクか知りたい。
+
+**得られるもの / Outcome**　Compの区間と所有テイクを対応付け、強弱の編集範囲を決められる。
 
 Project the host-selected Core Comp region list to editable ownership spans.
-
-**用途**　Draft Velocity Comp Spans — 参照先を特定する。
 
 ~~~js
 resolveDraftVelocityCompSpans(trackId, regions, startTick, endTick)
@@ -290,11 +290,11 @@ resolveDraftVelocityCompSpans(trackId, regions, startTick, endTick)
 
 ## resolveDraftVelocityOwnerNotes
 
-![resolveDraftVelocityOwnerNotes · function](../figures/typescript/api-resolveDraftVelocityOwnerNotes.svg)
+**使う場面 / When to use**　選択範囲をテイクやトラックの所有者ごとに分けて編集したい。
+
+**得られるもの / Outcome**　所有者別の対象ノートや時間区間を得て、別パートへの誤適用を避けられる。
 
 Resolve Note candidates for each adopted ownership interval.
-
-**用途**　Draft Velocity Owner Notes — 参照先を特定する。
 
 ~~~js
 resolveDraftVelocityOwnerNotes(startTick, endTick, spans, owners, defaultVelocity)
@@ -306,11 +306,11 @@ resolveDraftVelocityOwnerNotes(startTick, endTick, spans, owners, defaultVelocit
 
 ## resolveDraftVelocityOwnerSpans
 
-![resolveDraftVelocityOwnerSpans · function](../figures/typescript/api-resolveDraftVelocityOwnerSpans.svg)
+**使う場面 / When to use**　選択範囲をテイクやトラックの所有者ごとに分けて編集したい。
+
+**得られるもの / Outcome**　所有者別の対象ノートや時間区間を得て、別パートへの誤適用を避けられる。
 
 Partition an edit range using the host's adopted Take/Clip ownership.
-
-**用途**　Draft Velocity Owner Spans — 参照先を特定する。
 
 ~~~js
 resolveDraftVelocityOwnerSpans(startTick, endTick, spans)
@@ -322,11 +322,11 @@ resolveDraftVelocityOwnerSpans(startTick, endTick, spans)
 
 ## resolveDraftVelocityScope
 
-![resolveDraftVelocityScope · function](../figures/typescript/api-resolveDraftVelocityScope.svg)
+**使う場面 / When to use**　トラック・テイク・選択範囲の指定から編集可能なノートを決めたい。
+
+**得られるもの / Outcome**　指定対象のtick範囲やノートを特定し、強弱変更の提案対象を絞れる。
 
 Resolve a host-supplied range in the active Take without materializing missing velocities.
-
-**用途**　Draft Velocity Scope — 参照先を特定する。
 
 ~~~js
 resolveDraftVelocityScope(notes, startTick, endTick, defaultVelocity, selectedNoteIds)
@@ -338,11 +338,11 @@ resolveDraftVelocityScope(notes, startTick, endTick, defaultVelocity, selectedNo
 
 ## resolveDraftVelocityTargetRange
 
-![resolveDraftVelocityTargetRange · function](../figures/typescript/api-resolveDraftVelocityTargetRange.svg)
+**使う場面 / When to use**　トラック・テイク・選択範囲の指定から編集可能なノートを決めたい。
+
+**得られるもの / Outcome**　指定対象のtick範囲やノートを特定し、強弱変更の提案対象を絞れる。
 
 Resolve a Core Chord or Section by ID in Score ticks.
-
-**用途**　Draft Velocity Target Range — 参照先を特定する。
 
 ~~~js
 resolveDraftVelocityTargetRange(source, maxByteLength, kind, id, bounds)
@@ -354,11 +354,11 @@ resolveDraftVelocityTargetRange(source, maxByteLength, kind, id, bounds)
 
 ## stageDraftNoteSplits
 
-![stageDraftNoteSplits · function](../figures/typescript/api-stageDraftNoteSplits.svg)
+**使う場面 / When to use**　ノートの分割案にIDを割り当て、確定前に競合を確認したい。
+
+**得られるもの / Outcome**　元のIDを最初の音に残し、追加の音に新しいIDを持たせた編集計画を得られる。
 
 Assign host-provided IDs to a proposal at the same project revision.
-
-**用途**　Draft Note Splits — 編集候補を準備する。
 
 ~~~js
 stageDraftNoteSplits(source, selectedNotes, expectedRevision, currentRevision, reservedIds, newNoteIds)
@@ -370,11 +370,11 @@ stageDraftNoteSplits(source, selectedNotes, expectedRevision, currentRevision, r
 
 ## stageDraftScaleAdditions
 
-![stageDraftScaleAdditions · function](../figures/typescript/api-stageDraftScaleAdditions.svg)
+**使う場面 / When to use**　既存スケールや別の編集と衝突しないことを確認してから追加したい。
+
+**得られるもの / Outcome**　改訂、ID、区間の重なりを確認した追加案をホストの確定処理に渡せる。
 
 Stage additions against the host's current revision and existing Scale placements.
-
-**用途**　Draft Scale Additions — 編集候補を準備する。
 
 ~~~js
 stageDraftScaleAdditions(source, startTick, endTick, expectedRevision, currentRevision, existing)
@@ -386,11 +386,11 @@ stageDraftScaleAdditions(source, startTick, endTick, expectedRevision, currentRe
 
 ## writeDraftCoreCompOutputVelocities
 
-![writeDraftCoreCompOutputVelocities · function](../figures/typescript/api-writeDraftCoreCompOutputVelocities.svg)
+**使う場面 / When to use**　テイク編集で採用したCompの出力ノートに強弱を付けたい。
+
+**得られるもの / Outcome**　対応する出力ノートのベロシティを変更した譜面・パッケージを得られる。
 
 Prepare a velocity-only edit to the explicitly selected Comp's authored outputs.
-
-**用途**　Draft Core Comp Output Velocities — 指定範囲の編集結果を書き出す。
 
 ~~~js
 await writeDraftCoreCompOutputVelocities(source, expected, maxBytes, maxChecks, groupId, compId, selectedNoteIds, changes)
@@ -402,11 +402,15 @@ await writeDraftCoreCompOutputVelocities(source, expected, maxBytes, maxChecks, 
 
 ## writeDraftCoreNoteSplits
 
-![writeDraftCoreNoteSplits · function](../figures/typescript/api-writeDraftCoreNoteSplits.svg)
+**使う場面 / When to use**　単体の.ostf譜面で、長い1音を刻んで途中に休符を入れたい。
+
+**得られるもの / Outcome**　指定したクリップ内のノートを分割したCoreを取得できる。打点ごとに開始・終了・強さを指定する。
+
+![音高60の持続音を同じ高さの2音に分割したピアノロール](../music/note-split.svg)
+
+800〜1040 tickの1音が、800〜900と920〜1040の2音になります。間の20 tickは休符です。図は単体Coreへの書き込み例です。 One held note becomes two notes at the same pitch with a 20-tick rest.
 
 Prepare an edit to direct Notes in a basic standalone Core 5.4 Score.
-
-**用途**　Draft Core Note Splits — 指定範囲の編集結果を書き出す。
 
 ~~~js
 await writeDraftCoreNoteSplits(source, expected, maxBytes, trackId, clipId, selectedIds, proposal, newNoteIds)
@@ -418,11 +422,15 @@ await writeDraftCoreNoteSplits(source, expected, maxBytes, trackId, clipId, sele
 
 ## writeDraftCoreNoteVelocities
 
-![writeDraftCoreNoteVelocities · function](../figures/typescript/api-writeDraftCoreNoteVelocities.svg)
+**使う場面 / When to use**　単体の.ostf譜面で、選択した音だけアクセントを強めたり弱めたりしたい。
+
+**得られるもの / Outcome**　指定クリップに直接属するノートのベロシティを変更したCoreを得る。音高、開始位置、長さを保って強弱を編集できる。
+
+![3音のベロシティの比較。選択した2音だけが変わる](../music/velocity.svg)
+
+1音目は60から70へ、強さが未指定の2音目には50を設定。選択外の音は55のままです。図は単体Coreへの書き込み例です。 Only the selected velocities change, including one previously unset value.
 
 Prepare a standalone Core edit for explicitly selected direct Clip notes.
-
-**用途**　Draft Core Note Velocities — 指定範囲の編集結果を書き出す。
 
 ~~~js
 writeDraftCoreNoteVelocities(source, maxByteLength, target, selectedNoteIds, changes)
@@ -434,11 +442,11 @@ writeDraftCoreNoteVelocities(source, maxByteLength, target, selectedNoteIds, cha
 
 ## writeDraftCoreScaleAdditions
 
-![writeDraftCoreScaleAdditions · function](../figures/typescript/api-writeDraftCoreScaleAdditions.svg)
+**使う場面 / When to use**　合意したスケールを楽曲に保存し、ツールがない環境でも読みたい。
+
+**得られるもの / Outcome**　選択した区間のスケールを追加した譜面または対応パッケージを得られる。
 
 Build a standalone Score with only the selected Scale array extended.
-
-**用途**　Draft Core Scale Additions — 指定範囲の編集結果を書き出す。
 
 ~~~js
 await writeDraftCoreScaleAdditions(source, expectedIdentity, maxByteLength, startTick, endTick, proposal)
@@ -450,11 +458,11 @@ await writeDraftCoreScaleAdditions(source, expectedIdentity, maxByteLength, star
 
 ## writeDraftCoreVelocityBatch
 
-![writeDraftCoreVelocityBatch · function](../figures/typescript/api-writeDraftCoreVelocityBatch.svg)
+**使う場面 / When to use**　複数クリップにまたがる強弱の変更をまとめて適用したい。
+
+**得られるもの / Outcome**　所有者と対象クリップ・ノートの対応を確認し、クリップ単位の編集を一括書込に使える。
 
 Prepare one candidate for distinct direct Clip owners on a pinned Score.
-
-**用途**　Draft Core Velocity Batch — 指定範囲の編集結果を書き出す。
 
 ~~~js
 await writeDraftCoreVelocityBatch(source, expected, maxByteLength, edits)

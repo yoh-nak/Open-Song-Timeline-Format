@@ -6,7 +6,9 @@
 
 ## attachDraftSessionSnapshot
 
-![attachDraftSessionSnapshot · function](../figures/typescript/api-attachDraftSessionSnapshot.svg)
+**使う場面 / When to use**　複数の演奏者が同じ資料で始められるようにしたい。
+
+**得られるもの / Outcome**　準備したセッションのスナップショットを作成し、添付操作で他のメンバーを保持したパッケージに保存できる。
 
 Attach one prepared snapshot without changing the Score, sources or history members.
 
@@ -22,7 +24,9 @@ attachDraftSessionSnapshot(source: Uint8Array, limits: OstfpLimits, snapshot: Ui
 
 ## authorBaselinePreparedSession
 
-![authorBaselinePreparedSession · function](../figures/typescript/api-authorBaselinePreparedSession.svg)
+**使う場面 / When to use**　5.4の参加者に共通の譜面でセッションを準備したい。
+
+**得られるもの / Outcome**　参加者と譜面を結び付けた、開始位置を持たない0.7版の準備済みスナップショットを作れる。
 
 Author a positionless 0.7 prepared snapshot pinned to the projected Score.
 
@@ -38,7 +42,9 @@ authorBaselinePreparedSession(source: Uint8Array, limits: OstfpLimits, snapshot:
 
 ## authorDraftSessionSnapshot
 
-![authorDraftSessionSnapshot · function](../figures/typescript/api-authorDraftSessionSnapshot.svg)
+**使う場面 / When to use**　複数の演奏者が同じ資料で始められるようにしたい。
+
+**得られるもの / Outcome**　準備したセッションのスナップショットを作成し、添付操作で他のメンバーを保持したパッケージに保存できる。
 
 ~~~typescript
 authorDraftSessionSnapshot(source: Uint8Array, limits: OstfpLimits, input: DraftSessionInput, maxDocumentBytes: number): Promise<Readonly<{ participants?: readonly Readonly<{ participantId: any; kind: any; assignedTrackIds: readonly any[]; }>[]; profile: "OSTF-Draft-Distributed-Session"; profileVersion: "0.1.0-draft.1"; recordType: "snapshot"; ... 8 more ...; stateRevision: 0; }>>
@@ -52,7 +58,9 @@ authorDraftSessionSnapshot(source: Uint8Array, limits: OstfpLimits, input: Draft
 
 ## BaselineSessionEventEvidence
 
-![BaselineSessionEventEvidence · interface](../figures/typescript/api-BaselineSessionEventEvidence.svg)
+**使う場面 / When to use**　参加者から届いた状態変更を受理できるか判断したい。
+
+**得られるもの / Outcome**　ホストが保持するリビジョンと0.7版のイベントを照合できる。
 
 ~~~typescript
 BaselineSessionEventEvidence
@@ -70,7 +78,9 @@ BaselineSessionEventEvidence
 
 ## BaselineSessionParticipant
 
-![BaselineSessionParticipant · interface](../figures/typescript/api-BaselineSessionParticipant.svg)
+**使う場面 / When to use**　5.4の参加者に共通の譜面でセッションを準備したい。
+
+**得られるもの / Outcome**　参加者と譜面を結び付けた、開始位置を持たない0.7版の準備済みスナップショットを作れる。
 
 ~~~typescript
 BaselineSessionParticipant
@@ -88,7 +98,9 @@ BaselineSessionParticipant
 
 ## commitBaselineSessionStateEvent
 
-![commitBaselineSessionStateEvent · function](../figures/typescript/api-commitBaselineSessionStateEvent.svg)
+**使う場面 / When to use**　セッションの状態変更を記録し、再開時に読み直したい。
+
+**得られるもの / Outcome**　開始履歴を用意し、受理したイベントを確定して、記録された履歴を取得できる。
 
 ~~~typescript
 commitBaselineSessionStateEvent(storage: EfficientCheckpointStorage, namespace: string, maxBytes: number, event: Uint8Array, limits: OstfpLimits, maxDocumentBytes: number, authenticatedParticipantId: string): Promise<Readonly<{ state: "conflict"; }> | Readonly<{ state: "unknown"; }> | Readonly<{ state: "replayed"; revision: string; stateRevision: number; }> | Readonly<{ ...; }>>
@@ -102,7 +114,9 @@ commitBaselineSessionStateEvent(storage: EfficientCheckpointStorage, namespace: 
 
 ## DraftSessionInput
 
-![DraftSessionInput · interface](../figures/typescript/api-DraftSessionInput.svg)
+**使う場面 / When to use**　複数の演奏者が同じ資料で始められるようにしたい。
+
+**得られるもの / Outcome**　準備したセッションのスナップショットを作成し、添付操作で他のメンバーを保持したパッケージに保存できる。
 
 ~~~typescript
 DraftSessionInput
@@ -122,7 +136,9 @@ DraftSessionInput
 
 ## initializeBaselineSessionHistory
 
-![initializeBaselineSessionHistory · function](../figures/typescript/api-initializeBaselineSessionHistory.svg)
+**使う場面 / When to use**　セッションの状態変更を記録し、再開時に読み直したい。
+
+**得られるもの / Outcome**　開始履歴を用意し、受理したイベントを確定して、記録された履歴を取得できる。
 
 ~~~typescript
 initializeBaselineSessionHistory(storage: EfficientCheckpointStorage, namespace: string, maxBytes: number, score: Uint8Array, snapshot: Uint8Array, limits: OstfpLimits, maxDocumentBytes: number, authenticatedParticipantId: string): Promise<EfficientCheckpointWrite>
@@ -136,11 +152,11 @@ initializeBaselineSessionHistory(storage: EfficientCheckpointStorage, namespace:
 
 ## inspectBaselineSessionStateEvent
 
-![inspectBaselineSessionStateEvent · function](../figures/typescript/api-inspectBaselineSessionStateEvent.svg)
+**使う場面 / When to use**　参加者から届いた状態変更を受理できるか判断したい。
+
+**得られるもの / Outcome**　ホストが保持するリビジョンと0.7版のイベントを照合できる。
 
 Check the fixed 0.7 state-event envelope against the host's current revision.
-
-**用途**　Baseline Session State Event — 保存状態を調べ、対象の情報を取り出す。
 
 ~~~typescript
 inspectBaselineSessionStateEvent(baselineScore: Uint8Array, snapshot: Uint8Array, event: Uint8Array, maxScoreBytes: number, maxDocumentBytes: number, authenticatedParticipantId: string, currentRevision: number, acceptedEvent?: Uint8Array): Promise<Readonly<{ acceptedOriginal?: ByteSequence; scope: "baseline-session-state-event-envelope"; original: ByteSequence; originalSnapshot: ByteSequence; ... 4 more ...; replayed: boolean; }>>
@@ -154,11 +170,11 @@ inspectBaselineSessionStateEvent(baselineScore: Uint8Array, snapshot: Uint8Array
 
 ## inspectScorePerformancePlanRoute
 
-![inspectScorePerformancePlanRoute · function](../figures/typescript/api-inspectScorePerformancePlanRoute.svg)
+**使う場面 / When to use**　リピートやジャンプのある曲で、どの小節をどんな順番で通るか確認したい。
+
+**得られるもの / Outcome**　有限の演奏計画に保存されたVisitと区間の順序から、譜面上の位置と演奏順を対応付けられる。
 
 Inspect finite Visit timing without a prepared session.
-
-**用途**　Score Performance Plan Route — 保存状態を調べ、対象の情報を取り出す。
 
 ~~~typescript
 inspectScorePerformancePlanRoute(source: Uint8Array, maxBytes: number, planId: string): Readonly<{ planId: string; defaultRealization: "fixed" | "silent" | "unspecified"; visits: readonly Readonly<{ visitId: string; sourceTick: number; performanceTick: number; }>[]; visitSegments: readonly Readonly<...>[]; visitParts: readonly (readonly Readonly<...>[])[]; }>
@@ -172,11 +188,11 @@ inspectScorePerformancePlanRoute(source: Uint8Array, maxBytes: number, planId: s
 
 ## projectDraftSessionLifecycleToBaseline
 
-![projectDraftSessionLifecycleToBaseline · function](../figures/typescript/api-projectDraftSessionLifecycleToBaseline.svg)
+**使う場面 / When to use**　5.4対応ホストに移したセッションを別の参加者が追試できるようにしたい。
+
+**得られるもの / Outcome**　状態履歴を0.7として再発行できる。投影検証には別途用意した参加者一覧を使う。
 
 Reissue an authenticated draft lifecycle as a distinct 0.7 session.
-
-**用途**　Draft Session Lifecycle To Baseline — 目的に必要なデータを取り出す。
 
 ~~~typescript
 projectDraftSessionLifecycleToBaseline(source: Uint8Array, limits: OstfpLimits, snapshot: Uint8Array, events: readonly Uint8Array[], baselineScore: Uint8Array, maxDocumentBytes: number, authenticatedParticipantId: string, sessionId: string, evidence: readonly BaselineSessionEventEvidence[]): Promise<Readonly<{ original: ByteSequence; output: ByteSequence; events: readonly Readonly<{ original: ByteSequence; output: ByteSequence; }>[]; }>>
@@ -190,9 +206,9 @@ projectDraftSessionLifecycleToBaseline(source: Uint8Array, limits: OstfpLimits, 
 
 ## readBaselineSessionHistory
 
-![readBaselineSessionHistory · function](../figures/typescript/api-readBaselineSessionHistory.svg)
+**使う場面 / When to use**　セッションの状態変更を記録し、再開時に読み直したい。
 
-**用途**　Baseline Session History — 指定した入力から保存済みの情報を読み取る。
+**得られるもの / Outcome**　開始履歴を用意し、受理したイベントを確定して、記録された履歴を取得できる。
 
 ~~~typescript
 readBaselineSessionHistory(storage: EfficientCheckpointStorage, namespace: string, maxBytes: number, limits: OstfpLimits, maxDocumentBytes: number, authenticatedParticipantId: string): Promise<Readonly<{ revision: string; history: Readonly<{ originalSnapshot: ByteSequence; score: ByteSequence; sessionId: unknown; sessionStatus: "prepared" | "playing" | "stopped"; stateRevision: number; position: Readonly<...> | undefined; participants: readonly Readonly<...>[]; events: readonly ByteSequence[]; }>;...
@@ -206,11 +222,11 @@ readBaselineSessionHistory(storage: EfficientCheckpointStorage, namespace: strin
 
 ## verifyBaselineSessionStateHistory
 
-![verifyBaselineSessionStateHistory · function](../figures/typescript/api-verifyBaselineSessionStateHistory.svg)
+**使う場面 / When to use**　セッション開始・停止の記録から現在の状態を検証したい。
+
+**得られるもの / Outcome**　0.7では信頼する準備スナップショットとイベントから状態を導出する。草案ではホストが認証した権限情報と照合する。
 
 Derive state from a trusted positionless prepared snapshot and received events.
-
-**用途**　Baseline Session State History — 参照・識別情報・条件の一致を確認する。
 
 ~~~typescript
 verifyBaselineSessionStateHistory(baselineScore: Uint8Array, snapshot: Uint8Array, events: readonly Uint8Array[], limits: OstfpLimits, maxDocumentBytes: number, authenticatedParticipantId: string): Promise<Readonly<{ originalSnapshot: ByteSequence; score: ByteSequence; sessionId: unknown; sessionStatus: "prepared" | "playing" | "stopped"; stateRevision: number; position: Readonly<...> | undefined; participants: readonly Readonly<...>[]; events: readonly ByteSequence[]; }>>
@@ -224,11 +240,11 @@ verifyBaselineSessionStateHistory(baselineScore: Uint8Array, snapshot: Uint8Arra
 
 ## verifyDraftSessionLifecycle
 
-![verifyDraftSessionLifecycle · function](../figures/typescript/api-verifyDraftSessionLifecycle.svg)
+**使う場面 / When to use**　セッション開始・停止の記録から現在の状態を検証したい。
+
+**得られるもの / Outcome**　0.7では信頼する準備スナップショットとイベントから状態を導出する。草案ではホストが認証した権限情報と照合する。
 
 Validate explicitly supplied lifecycle records using the caller's authenticated authority identity.
-
-**用途**　Draft Session Lifecycle — 参照・識別情報・条件の一致を確認する。
 
 ~~~typescript
 verifyDraftSessionLifecycle(source: Uint8Array, limits: OstfpLimits, snapshot: Uint8Array, events: readonly Uint8Array[], maxDocumentBytes: number, authenticatedParticipantId: string): Promise<Readonly<{ participants?: readonly BaselineSessionParticipant[]; sessionId: string; stateRevision: number; sessionStatus: "prepared" | "playing" | "stopped"; visitId: string; events: readonly ByteSequence[]; }>>
@@ -242,9 +258,9 @@ verifyDraftSessionLifecycle(source: Uint8Array, limits: OstfpLimits, snapshot: U
 
 ## verifyDraftSessionSnapshot
 
-![verifyDraftSessionSnapshot · function](../figures/typescript/api-verifyDraftSessionSnapshot.svg)
+**使う場面 / When to use**　演奏開始前にスナップショットが今回のプロジェクトを指しているか点検したい。
 
-**用途**　Draft Session Snapshot — 参照・識別情報・条件の一致を確認する。
+**得られるもの / Outcome**　渡された資料との結び付きを照合できる。
 
 ~~~typescript
 verifyDraftSessionSnapshot(source: Uint8Array, limits: OstfpLimits, snapshot: Uint8Array, maxDocumentBytes: number): Promise<Readonly<{ original: ByteSequence; binding: Readonly<{ participants?: readonly Readonly<{ participantId: any; kind: any; assignedTrackIds: readonly any[]; }>[]; profile: "OSTF-Draft-Distributed-Session"; ... 10 more ...; stateRevision: 0; }>; visits: readonly Readonly<...>[]; visitSegments: readonly Readonly...

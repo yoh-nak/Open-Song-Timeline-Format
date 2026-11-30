@@ -30,7 +30,7 @@ A composer sends four bars of Am, F, C and G. A singer records a take over them.
 
 [Send the chords](docs/guides/en/score.md#lite) · [Rejoin at the same cue](docs/guides/en/sessions.md#session) · [Ask AI for one part](docs/guides/en/sessions.md#arrange) · [Start a song from a brief](docs/guides/en/sessions.md#compose)
 
-[![Score & vocals](docs/images/nav/score-en.svg)](docs/guides/en/score.md) [![Sessions & AI](docs/images/nav/sessions-en.svg)](docs/guides/en/sessions.md) [![Audio editing](docs/images/nav/audio-en.svg)](docs/guides/en/audio.md) [![API reference](docs/images/nav/api-en.svg)](sdk/API_REFERENCE.md) [![Listening lab](docs/images/nav/lab-en.svg)](docs/guides/en/workshop.md)
+[![Score & vocals](docs/images/nav/score-en.svg)](docs/guides/en/score.md) [![Sessions & AI](docs/images/nav/sessions-en.svg)](docs/guides/en/sessions.md) [![Audio editing](docs/images/nav/audio-en.svg)](docs/guides/en/audio.md) [![API reference](docs/images/nav/api-en.svg)](sdk/reference/README.md) [![Listening lab](docs/images/nav/lab-en.svg)](docs/guides/en/workshop.md)
 
 [![Support OSTF development on Buy Me a Coffee](docs/images/buy-me-a-coffee.svg)](https://buymeacoffee.com/yohsukenak) [![Contact & feedback](docs/images/contact-feedback.svg)](https://github.com/yoh-nak/Open-Song-Timeline-Format/issues)
 

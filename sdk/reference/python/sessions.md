@@ -6,7 +6,9 @@
 
 ## attach_draft_session_snapshot
 
-![attach_draft_session_snapshot · function](../figures/python/api-attach_draft_session_snapshot.svg)
+**使う場面 / When to use**　複数の演奏者が同じ資料で始められるようにしたい。
+
+**得られるもの / Outcome**　準備したセッションのスナップショットを作成し、添付操作で他のメンバーを保持したパッケージに保存できる。
 
 Attach one prepared snapshot while preserving other package members.
 
@@ -22,7 +24,9 @@ attach_draft_session_snapshot(source: bytes | bytearray, limits: OstfpLimits, sn
 
 ## author_baseline_prepared_session
 
-![author_baseline_prepared_session · function](../figures/python/api-author_baseline_prepared_session.svg)
+**使う場面 / When to use**　5.4の参加者に共通の譜面でセッションを準備したい。
+
+**得られるもの / Outcome**　参加者と譜面を結び付けた、開始位置を持たない0.7版の準備済みスナップショットを作れる。
 
 Author a positionless 0.7 prepared snapshot pinned to the projected Score.
 
@@ -38,7 +42,9 @@ author_baseline_prepared_session(source: bytes | bytearray, limits: OstfpLimits,
 
 ## author_draft_session_snapshot
 
-![author_draft_session_snapshot · function](../figures/python/api-author_draft_session_snapshot.svg)
+**使う場面 / When to use**　複数の演奏者が同じ資料で始められるようにしたい。
+
+**得られるもの / Outcome**　準備したセッションのスナップショットを作成し、添付操作で他のメンバーを保持したパッケージに保存できる。
 
 ~~~python
 author_draft_session_snapshot(source: bytes | bytearray, limits: OstfpLimits, max_document_bytes: int, *, session_id: str, authority_participant_id: str, performance_plan_id: str, visit_id: str, participants: Sequence[dict[str, object]] | None=None) -> dict[str, object]
@@ -52,7 +58,9 @@ author_draft_session_snapshot(source: bytes | bytearray, limits: OstfpLimits, ma
 
 ## BaselinePreparedSession
 
-![BaselinePreparedSession · class](../figures/python/api-BaselinePreparedSession.svg)
+**使う場面 / When to use**　5.4の参加者に共通の譜面でセッションを準備したい。
+
+**得られるもの / Outcome**　参加者と譜面を結び付けた、開始位置を持たない0.7版の準備済みスナップショットを作れる。
 
 ~~~python
 BaselinePreparedSession
@@ -74,7 +82,9 @@ BaselinePreparedSession
 
 ## commit_baseline_session_state_event
 
-![commit_baseline_session_state_event · function](../figures/python/api-commit_baseline_session_state_event.svg)
+**使う場面 / When to use**　セッションの状態変更を記録し、再開時に読み直したい。
+
+**得られるもの / Outcome**　開始履歴を用意し、受理したイベントを確定して、記録された履歴を取得できる。
 
 ~~~python
 commit_baseline_session_state_event(storage, namespace, max_bytes, event, limits, max_document_bytes, authenticated_participant_id)
@@ -86,7 +96,9 @@ commit_baseline_session_state_event(storage, namespace, max_bytes, event, limits
 
 ## DraftSessionSnapshotVerification
 
-![DraftSessionSnapshotVerification · class](../figures/python/api-DraftSessionSnapshotVerification.svg)
+**使う場面 / When to use**　演奏開始前にスナップショットが今回のプロジェクトを指しているか点検したい。
+
+**得られるもの / Outcome**　渡された資料との結び付きを照合できる。
 
 ~~~python
 DraftSessionSnapshotVerification
@@ -106,7 +118,9 @@ DraftSessionSnapshotVerification
 
 ## initialize_baseline_session_history
 
-![initialize_baseline_session_history · function](../figures/python/api-initialize_baseline_session_history.svg)
+**使う場面 / When to use**　セッションの状態変更を記録し、再開時に読み直したい。
+
+**得られるもの / Outcome**　開始履歴を用意し、受理したイベントを確定して、記録された履歴を取得できる。
 
 ~~~python
 initialize_baseline_session_history(storage, namespace, max_bytes, score, snapshot, limits, max_document_bytes, authenticated_participant_id)
@@ -118,11 +132,11 @@ initialize_baseline_session_history(storage, namespace, max_bytes, score, snapsh
 
 ## inspect_baseline_session_state_event
 
-![inspect_baseline_session_state_event · function](../figures/python/api-inspect_baseline_session_state_event.svg)
+**使う場面 / When to use**　参加者から届いた状態変更を受理できるか判断したい。
+
+**得られるもの / Outcome**　ホストが保持するリビジョンと0.7版のイベントを照合できる。
 
 Check the fixed 0.7 state-event envelope against the host's current revision.
-
-**用途**　baseline session state event — 保存状態を調べ、対象の情報を取り出す。
 
 ~~~python
 inspect_baseline_session_state_event(baseline_score: bytes | bytearray, snapshot: bytes | bytearray, event: bytes | bytearray, max_score_bytes: int, max_document_bytes: int, authenticated_participant_id: str, current_revision: int, accepted_event: bytes | bytearray | None=None) -> dict[str, object]
@@ -136,11 +150,11 @@ inspect_baseline_session_state_event(baseline_score: bytes | bytearray, snapshot
 
 ## inspect_score_performance_plan_route
 
-![inspect_score_performance_plan_route · function](../figures/python/api-inspect_score_performance_plan_route.svg)
+**使う場面 / When to use**　リピートやジャンプのある曲で、どの小節をどんな順番で通るか確認したい。
+
+**得られるもの / Outcome**　有限の演奏計画に保存されたVisitと区間の順序から、譜面上の位置と演奏順を対応付けられる。
 
 Inspect finite Visit timing without a prepared session.
-
-**用途**　score performance plan route — 保存状態を調べ、対象の情報を取り出す。
 
 ~~~python
 inspect_score_performance_plan_route(source: bytes | bytearray, max_bytes: int, plan_id: str) -> dict[str, object]
@@ -154,11 +168,11 @@ inspect_score_performance_plan_route(source: bytes | bytearray, max_bytes: int, 
 
 ## project_draft_session_lifecycle_to_baseline
 
-![project_draft_session_lifecycle_to_baseline · function](../figures/python/api-project_draft_session_lifecycle_to_baseline.svg)
+**使う場面 / When to use**　5.4対応ホストに移したセッションを別の参加者が追試できるようにしたい。
+
+**得られるもの / Outcome**　状態履歴を0.7として再発行できる。投影検証には別途用意した参加者一覧を使う。
 
 Reissue an authenticated draft lifecycle as a distinct 0.7 session.
-
-**用途**　draft session lifecycle to baseline — 目的に必要なデータを取り出す。
 
 ~~~python
 project_draft_session_lifecycle_to_baseline(source: bytes | bytearray, limits: OstfpLimits, snapshot: bytes | bytearray, events: Sequence[bytes | bytearray], baseline_score: bytes | bytearray, max_document_bytes: int, authenticated_participant_id: str, session_id: str, evidence: Sequence[dict[str, object]]) -> dict[str, object]
@@ -172,9 +186,9 @@ project_draft_session_lifecycle_to_baseline(source: bytes | bytearray, limits: O
 
 ## read_baseline_session_history
 
-![read_baseline_session_history · function](../figures/python/api-read_baseline_session_history.svg)
+**使う場面 / When to use**　セッションの状態変更を記録し、再開時に読み直したい。
 
-**用途**　baseline session history — 指定した入力から保存済みの情報を読み取る。
+**得られるもの / Outcome**　開始履歴を用意し、受理したイベントを確定して、記録された履歴を取得できる。
 
 ~~~python
 read_baseline_session_history(storage, namespace, max_bytes, limits, max_document_bytes, authenticated_participant_id)
@@ -186,11 +200,11 @@ read_baseline_session_history(storage, namespace, max_bytes, limits, max_documen
 
 ## verify_baseline_session_state_history
 
-![verify_baseline_session_state_history · function](../figures/python/api-verify_baseline_session_state_history.svg)
+**使う場面 / When to use**　セッション開始・停止の記録から現在の状態を検証したい。
+
+**得られるもの / Outcome**　0.7では信頼する準備スナップショットとイベントから状態を導出する。草案ではホストが認証した権限情報と照合する。
 
 Derive state from a trusted positionless prepared snapshot and received events.
-
-**用途**　baseline session state history — 参照・識別情報・条件の一致を確認する。
 
 ~~~python
 verify_baseline_session_state_history(baseline_score: bytes | bytearray, snapshot: bytes | bytearray, events: Sequence[bytes | bytearray], limits: OstfpLimits, max_document_bytes: int, authenticated_participant_id: str) -> dict[str, object]
@@ -204,11 +218,11 @@ verify_baseline_session_state_history(baseline_score: bytes | bytearray, snapsho
 
 ## verify_draft_session_lifecycle
 
-![verify_draft_session_lifecycle · function](../figures/python/api-verify_draft_session_lifecycle.svg)
+**使う場面 / When to use**　セッション開始・停止の記録から現在の状態を検証したい。
+
+**得られるもの / Outcome**　0.7では信頼する準備スナップショットとイベントから状態を導出する。草案ではホストが認証した権限情報と照合する。
 
 Verify start/stop records using the authority identity authenticated by the caller.
-
-**用途**　draft session lifecycle — 参照・識別情報・条件の一致を確認する。
 
 ~~~python
 verify_draft_session_lifecycle(source: bytes | bytearray, limits: OstfpLimits, snapshot: bytes | bytearray, events: Sequence[bytes | bytearray], max_document_bytes: int, authenticated_participant_id: str) -> dict[str, object]
@@ -222,9 +236,9 @@ verify_draft_session_lifecycle(source: bytes | bytearray, limits: OstfpLimits, s
 
 ## verify_draft_session_snapshot
 
-![verify_draft_session_snapshot · function](../figures/python/api-verify_draft_session_snapshot.svg)
+**使う場面 / When to use**　演奏開始前にスナップショットが今回のプロジェクトを指しているか点検したい。
 
-**用途**　draft session snapshot — 参照・識別情報・条件の一致を確認する。
+**得られるもの / Outcome**　渡された資料との結び付きを照合できる。
 
 ~~~python
 verify_draft_session_snapshot(source: bytes | bytearray, limits: OstfpLimits, snapshot: bytes | bytearray, max_document_bytes: int) -> DraftSessionSnapshotVerification

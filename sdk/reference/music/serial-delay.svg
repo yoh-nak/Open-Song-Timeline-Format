@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 740 236" role="img" aria-labelledby="title desc" font-family="sans-serif" fill="#183346"><title id="title">An impulse through gain and delay</title><desc id="desc">Two positive input samples appear two frames later with opposite sign and twice the amplitude.</desc><rect width="740" height="236" rx="12" fill="#f4f8f7"/><text x="22" y="32" font-size="22" text-anchor="start">An impulse through gain and delay</text>
+<text x="22" y="58" font-size="15" text-anchor="start">Left channel   ·   48 kHz   ·   signed sample amplitudes</text>
+<text x="22" y="102" font-size="15" text-anchor="start">Input</text>
+<rect x="145" y="97" width="515" height="1" fill="#8c9fa3"/>
+<rect x="168" y="81" width="4" height="16" fill="#54799a"/>
+<circle cx="170" cy="81.0" r="4" fill="#54799a"/>
+<text x="181" y="85.0" font-size="13" text-anchor="start">1</text>
+<rect x="282" y="93" width="4" height="4" fill="#54799a"/>
+<circle cx="284" cy="93.0" r="4" fill="#54799a"/>
+<text x="295" y="97.0" font-size="13" text-anchor="start">0.25</text>
+<rect x="396" y="97" width="4" height="0" fill="#54799a"/>
+<circle cx="398" cy="97.0" r="4" fill="#54799a"/>
+<text x="409" y="101.0" font-size="13" text-anchor="start">0</text>
+<text x="22" y="156" font-size="15" text-anchor="start">Raw output</text>
+<rect x="145" y="151" width="515" height="1" fill="#8c9fa3"/>
+<rect x="168" y="151" width="4" height="0" fill="#177b70"/>
+<circle cx="170" cy="151.0" r="4" fill="#177b70"/>
+<text x="181" y="155.0" font-size="13" text-anchor="start">0</text>
+<rect x="282" y="151" width="4" height="0" fill="#177b70"/>
+<circle cx="284" cy="151.0" r="4" fill="#177b70"/>
+<text x="295" y="155.0" font-size="13" text-anchor="start">0</text>
+<rect x="396" y="151" width="4" height="32" fill="#177b70"/>
+<circle cx="398" cy="183.0" r="4" fill="#177b70"/>
+<text x="409" y="187.0" font-size="13" text-anchor="start">-2</text>
+<rect x="510" y="151" width="4" height="8" fill="#177b70"/>
+<circle cx="512" cy="159.0" r="4" fill="#177b70"/>
+<text x="523" y="163.0" font-size="13" text-anchor="start">-0.5</text>
+<rect x="624" y="151" width="4" height="0" fill="#177b70"/>
+<circle cx="626" cy="151.0" r="4" fill="#177b70"/>
+<text x="637" y="155.0" font-size="13" text-anchor="start">0</text>
+<text x="170" y="202" font-size="13" text-anchor="middle">0</text>
+<text x="284" y="202" font-size="13" text-anchor="middle">1</text>
+<text x="398" y="202" font-size="13" text-anchor="middle">2</text>
+<text x="512" y="202" font-size="13" text-anchor="middle">3</text>
+<text x="626" y="202" font-size="13" text-anchor="middle">4</text>
+<text x="22" y="226" font-size="15" text-anchor="start">Frame index   ·   Gain −2 and delay 2 frames. Output includes the tail.</text>
+</svg>

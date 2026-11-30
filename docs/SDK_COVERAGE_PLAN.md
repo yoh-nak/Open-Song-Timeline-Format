@@ -1,5 +1,7 @@
 # SDK coverage plan / SDK対応範囲計画
 
+公開APIを選ぶときは言語別の目的索引を参照する。図は選択区間、発音、ベロシティ、コード、テンポ、PCMの変化を扱う。[SDK 0.3.0の目的別APIリファレンス](../sdk/reference/README.md)
+
 SDK 0.3.0のTypeScript・Pythonは単体Core 6.0.0の保存済みノートをSource Tickで抽出する。共通譜面で24ケース。C++・Rustのプレビューはそれぞれ独立した対応範囲を持つ。 [言語別API](../sdk/reference/README.md) · [契約](../sdk/API_REFERENCE.md#read-a-core-note-window)
 
 SDK 0.2.0では両言語が単体Lite 1.0.0の指定区間に重なるノートを取得できる。全曲を有界に展開し、Source Tickの開始・終了、クリップID、ノートID、MIDIピッチ、任意ベロシティを返す。Core複数トラック・Comp選択・演奏順は今回の対象外。 [図解](guides/ja/score.md#note-window) · [API](../sdk/API_REFERENCE.md#read-a-lite-note-window)

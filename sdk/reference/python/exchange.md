@@ -6,7 +6,9 @@
 
 ## advance_efficient_proposal_status
 
-![advance_efficient_proposal_status · function](../figures/python/api-advance_efficient_proposal_status.svg)
+**使う場面 / When to use**　提案がどの段階にあるかを記録し、相手に伝えたい。
+
+**得られるもの / Outcome**　初期状態の作成、状態遷移、受信状態の確認をそれぞれの操作で扱える。診断は状態の問題を説明する。
 
 Retain the latest consistent status for the same transaction and proposal.
 
@@ -22,7 +24,9 @@ advance_efficient_proposal_status(previous: EfficientProposalStatus, incoming: E
 
 ## assemble_efficient_blob
 
-![assemble_efficient_blob · function](../figures/python/api-assemble_efficient_blob.svg)
+**使う場面 / When to use**　分割転送した素材を受信側で復元したい。
+
+**得られるもの / Outcome**　断片の集合または再構成レシピから、検査した素材のバイト列を得られる。
 
 Assemble inspected pieces only after exact coverage and whole-blob verification.
 
@@ -38,7 +42,9 @@ assemble_efficient_blob(blob: ArtifactIdentity, chunks: list[EfficientBlobChunk]
 
 ## BoundInventoryInspection
 
-![BoundInventoryInspection · class](../figures/python/api-BoundInventoryInspection.svg)
+**使う場面 / When to use**　受信した目録が手元の実ファイルに対応するかを調べたい。
+
+**得られるもの / Outcome**　目録と指定した資料の対応を点検して、確認できた範囲を扱える。
 
 ~~~python
 BoundInventoryInspection
@@ -63,7 +69,9 @@ BoundInventoryInspection
 
 ## check_efficient_proposal_resources
 
-![check_efficient_proposal_resources · function](../figures/python/api-check_efficient_proposal_resources.svg)
+**使う場面 / When to use**　変更を採用する前に必要な素材がそろっているか知りたい。
+
+**得られるもの / Outcome**　提案に必要なリソースを照合し、取得すべき項目を特定できる。
 
 Check exact local resources and native members without publishing or staging state.
 
@@ -79,7 +87,9 @@ check_efficient_proposal_resources(source: bytes | bytearray, max_message_bytes:
 
 ## EfficientBlobChunk
 
-![EfficientBlobChunk · class](../figures/python/api-EfficientBlobChunk.svg)
+**使う場面 / When to use**　分割して届いた素材の断片を点検したい。
+
+**得られるもの / Outcome**　チャンクの位置・識別情報を読んで、対象素材のどの部分に当たるか確認できる。
 
 ~~~python
 EfficientBlobChunk
@@ -96,7 +106,9 @@ EfficientBlobChunk
 
 ## EfficientBlobRequest
 
-![EfficientBlobRequest · class](../figures/python/api-EfficientBlobRequest.svg)
+**使う場面 / When to use**　大きな素材のどのバイト範囲を相手が要求しているか知りたい。
+
+**得られるもの / Outcome**　Blob要求に基づき、送信対象の範囲を決められる。
 
 ~~~python
 EfficientBlobRequest
@@ -117,7 +129,9 @@ EfficientBlobRequest
 
 ## EfficientCheckpointRecord
 
-![EfficientCheckpointRecord · class](../figures/python/api-EfficientCheckpointRecord.svg)
+**使う場面 / When to use**　編集を中断してもトランザクションを再開できるようにしたい。
+
+**得られるもの / Outcome**　チェックポイントの記録・書き込み・保管先を扱える。SQLiteを使う場合は対応する保存実装を選ぶ。
 
 ~~~python
 EfficientCheckpointRecord
@@ -132,7 +146,9 @@ EfficientCheckpointRecord
 
 ## EfficientCheckpointStorage
 
-![EfficientCheckpointStorage · class](../figures/python/api-EfficientCheckpointStorage.svg)
+**使う場面 / When to use**　編集を中断してもトランザクションを再開できるようにしたい。
+
+**得られるもの / Outcome**　チェックポイントの記録・書き込み・保管先を扱える。SQLiteを使う場合は対応する保存実装を選ぶ。
 
 ~~~python
 EfficientCheckpointStorage
@@ -140,15 +156,8 @@ EfficientCheckpointStorage
 
 **公開メンバー / Members**
 
-- `read(self, namespace: str) -> EfficientCheckpointRecord | None`
-- `replace(self, namespace: str, expected_revision: str | None, data: ByteSequence) -> EfficientCheckpointWrite` — Atomically compare the revision and durably replace the full checkpoint.
-
-<details><summary>メソッドの入出力を見る / Method diagrams</summary>
-
-![EfficientCheckpointStorage.read](../figures/python/api-EfficientCheckpointStorage.read.svg)
-![EfficientCheckpointStorage.replace](../figures/python/api-EfficientCheckpointStorage.replace.svg)
-
-</details>
+- `read(self, namespace: str) -> EfficientCheckpointRecord | None` — 指定の名前空間に保存されたチェックポイントを読み込む。
+- `replace(self, namespace: str, expected_revision: str | None, data: ByteSequence) -> EfficientCheckpointWrite` — 現在のリビジョンを照合してからチェックポイントを丸ごと書き換える。 Atomically compare the revision and durably replace the full checkpoint.
 
 **この型を使う操作 / Used by** [adopt_draft_dsp_fallback_replacement](generation.md#adopt_draft_dsp_fallback_replacement) · [adopt_draft_generation_candidate](generation.md#adopt_draft_generation_candidate) · [adopt_draft_render_replacement_candidate](generation.md#adopt_draft_render_replacement_candidate) · [commit_generation_provider_candidate](generation.md#commit_generation_provider_candidate) · [commit_generation_provider_job_state](generation.md#commit_generation_provider_job_state)
 
@@ -156,7 +165,9 @@ EfficientCheckpointStorage
 
 ## EfficientCheckpointWrite
 
-![EfficientCheckpointWrite · class](../figures/python/api-EfficientCheckpointWrite.svg)
+**使う場面 / When to use**　編集を中断してもトランザクションを再開できるようにしたい。
+
+**得られるもの / Outcome**　チェックポイントの記録・書き込み・保管先を扱える。SQLiteを使う場合は対応する保存実装を選ぶ。
 
 ~~~python
 EfficientCheckpointWrite
@@ -174,7 +185,9 @@ EfficientCheckpointWrite
 
 ## EfficientCommitHost
 
-![EfficientCommitHost · class](../figures/python/api-EfficientCommitHost.svg)
+**使う場面 / When to use**　複数の編集要求に対しホスト側で進捗と確定を管理したい。
+
+**得られるもの / Outcome**　トランザクションと確定結果を保持して、再送された要求を扱える。
 
 In-memory reference host for one project and authenticated caller/service scope.
 
@@ -185,27 +198,19 @@ EfficientCommitHost
 **公開メンバー / Members**
 
 - `__init__(self, initial: BoundInventoryInspection, max_receipts: int) -> None`
-- `current(self) -> BoundInventoryInspection`
-- `recover(self, transaction_id: str, proposal_sha256: str, commit_key: str) -> EfficientCommitReceipt` — Absence is unknown and does not authorize a retry with a new key.
-- `checkpoint(self, transactions: EfficientTransactionStore, max_bytes: int) -> ByteSequence`
-- `@classmethod restore(cls, source: bytes | bytearray, max_bytes: int, max_receipts: int, max_transactions: int, namespace: str, active: BoundInventoryInspection) -> tuple['EfficientCommitHost', EfficientTransactionStore]`
-- `commit(self, transactions: EfficientTransactionStore, proposal: EfficientProposalInspection, commit_key: str, host_check: Callable[[BoundInventoryInspection, BoundInventoryInspection], bool]) -> EfficientCommitReceipt` — The synchronous host check must re-evaluate authority and current dependencies.
-
-<details><summary>メソッドの入出力を見る / Method diagrams</summary>
-
-![EfficientCommitHost.current](../figures/python/api-EfficientCommitHost.current.svg)
-![EfficientCommitHost.recover](../figures/python/api-EfficientCommitHost.recover.svg)
-![EfficientCommitHost.checkpoint](../figures/python/api-EfficientCommitHost.checkpoint.svg)
-![EfficientCommitHost.restore](../figures/python/api-EfficientCommitHost.restore.svg)
-![EfficientCommitHost.commit](../figures/python/api-EfficientCommitHost.commit.svg)
-
-</details>
+- `current(self) -> BoundInventoryInspection` — 差分を確定する基準となる、ホストの現在の目録を取得する。
+- `recover(self, transaction_id: str, proposal_sha256: str, commit_key: str) -> EfficientCommitReceipt` — 以前の確定要求の受領記録を照会し、返信が届かなかった場合の状態を確認する。 Absence is unknown and does not authorize a retry with a new key.
+- `checkpoint(self, transactions: EfficientTransactionStore, max_bytes: int) -> ByteSequence` — 現在の記録をチェックポイントとして取り出し、再開用に保存する。
+- `@classmethod restore(cls, source: bytes | bytearray, max_bytes: int, max_receipts: int, max_transactions: int, namespace: str, active: BoundInventoryInspection) -> tuple['EfficientCommitHost', EfficientTransactionStore]` — 保存したチェックポイントを指定の名前空間で読み、追跡を再開する。
+- `commit(self, transactions: EfficientTransactionStore, proposal: EfficientProposalInspection, commit_key: str, host_check: Callable[[BoundInventoryInspection, BoundInventoryInspection], bool]) -> EfficientCommitReceipt` — 用意した編集を現在の状態と照合して確定し、その結果を得る。 The synchronous host check must re-evaluate authority and current dependencies.
 
 [宣言 / Source](../../../sdk/python/src/ostf_sdk/_efficient_commit.py#L45) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#sdk-contract-coverage)
 
 ## EfficientCommitReceipt
 
-![EfficientCommitReceipt · class](../figures/python/api-EfficientCommitReceipt.svg)
+**使う場面 / When to use**　編集の確定要求に対する結果を呼び出し側に返したい。
+
+**得られるもの / Outcome**　応答の作成と読み取りにより、確定の結果や受領記録を共有できる。
 
 ~~~python
 EfficientCommitReceipt
@@ -224,7 +229,9 @@ EfficientCommitReceipt
 
 ## EfficientCommitRequest
 
-![EfficientCommitRequest · class](../figures/python/api-EfficientCommitRequest.svg)
+**使う場面 / When to use**　編集案を確定するよう要求されたホストで内容を点検したい。
+
+**得られるもの / Outcome**　コミット要求の対象と条件を読み、現在の状態と照合する準備ができる。
 
 ~~~python
 EfficientCommitRequest
@@ -245,7 +252,9 @@ EfficientCommitRequest
 
 ## EfficientCommitResult
 
-![EfficientCommitResult · class](../figures/python/api-EfficientCommitResult.svg)
+**使う場面 / When to use**　編集の確定要求に対する結果を呼び出し側に返したい。
+
+**得られるもの / Outcome**　応答の作成と読み取りにより、確定の結果や受領記録を共有できる。
 
 ~~~python
 EfficientCommitResult
@@ -263,7 +272,9 @@ EfficientCommitResult
 
 ## EfficientFragmentRequest
 
-![EfficientFragmentRequest · class](../figures/python/api-EfficientFragmentRequest.svg)
+**使う場面 / When to use**　譜面から相手が指定した部分だけを返したい。
+
+**得られるもの / Outcome**　断片を選ぶ条件と要求の対象を把握できる。
 
 ~~~python
 EfficientFragmentRequest
@@ -285,7 +296,9 @@ EfficientFragmentRequest
 
 ## EfficientFragmentResponse
 
-![EfficientFragmentResponse · class](../figures/python/api-EfficientFragmentResponse.svg)
+**使う場面 / When to use**　受け取った断片を使う前に応答内容や値の対応を点検したい。
+
+**得られるもの / Outcome**　断片の応答を読める。値の照合には検証関数に比較元を渡す。
 
 ~~~python
 EfficientFragmentResponse
@@ -307,7 +320,9 @@ EfficientFragmentResponse
 
 ## EfficientInventoryRequest
 
-![EfficientInventoryRequest · class](../figures/python/api-EfficientInventoryRequest.svg)
+**使う場面 / When to use**　共同制作の相手がどの目録を求めているか読みたい。
+
+**得られるもの / Outcome**　受信した目録要求の内容を確認して応答の作成に使える。
 
 ~~~python
 EfficientInventoryRequest
@@ -328,7 +343,9 @@ EfficientInventoryRequest
 
 ## EfficientProposalInspection
 
-![EfficientProposalInspection · class](../figures/python/api-EfficientProposalInspection.svg)
+**使う場面 / When to use**　曲への変更案を共同制作者と交換したい。
+
+**得られるもの / Outcome**　送信時には提案を作成し、受信時には提案の対象と内容を調べられる。採用にはホストの確定処理を使う。
 
 ~~~python
 EfficientProposalInspection
@@ -358,7 +375,9 @@ EfficientProposalInspection
 
 ## EfficientProposalResources
 
-![EfficientProposalResources · class](../figures/python/api-EfficientProposalResources.svg)
+**使う場面 / When to use**　変更を採用する前に必要な素材がそろっているか知りたい。
+
+**得られるもの / Outcome**　提案に必要なリソースを照合し、取得すべき項目を特定できる。
 
 ~~~python
 EfficientProposalResources
@@ -377,7 +396,9 @@ EfficientProposalResources
 
 ## EfficientProposalStatus
 
-![EfficientProposalStatus · class](../figures/python/api-EfficientProposalStatus.svg)
+**使う場面 / When to use**　提案がどの段階にあるかを記録し、相手に伝えたい。
+
+**得られるもの / Outcome**　初期状態の作成、状態遷移、受信状態の確認をそれぞれの操作で扱える。診断は状態の問題を説明する。
 
 ~~~python
 EfficientProposalStatus
@@ -401,7 +422,9 @@ EfficientProposalStatus
 
 ## EfficientStatusDiagnostic
 
-![EfficientStatusDiagnostic · class](../figures/python/api-EfficientStatusDiagnostic.svg)
+**使う場面 / When to use**　提案がどの段階にあるかを記録し、相手に伝えたい。
+
+**得られるもの / Outcome**　初期状態の作成、状態遷移、受信状態の確認をそれぞれの操作で扱える。診断は状態の問題を説明する。
 
 ~~~python
 EfficientStatusDiagnostic
@@ -420,7 +443,9 @@ EfficientStatusDiagnostic
 
 ## EfficientTransactionRequest
 
-![EfficientTransactionRequest · class](../figures/python/api-EfficientTransactionRequest.svg)
+**使う場面 / When to use**　以前の編集トランザクションの状態を照会したい。
+
+**得られるもの / Outcome**　要求と状態スナップショットを使い、指定トランザクションの状況を呼び出し側に返せる。
 
 ~~~python
 EfficientTransactionRequest
@@ -441,7 +466,9 @@ EfficientTransactionRequest
 
 ## EfficientTransactionSnapshot
 
-![EfficientTransactionSnapshot · class](../figures/python/api-EfficientTransactionSnapshot.svg)
+**使う場面 / When to use**　以前の編集トランザクションの状態を照会したい。
+
+**得られるもの / Outcome**　要求と状態スナップショットを使い、指定トランザクションの状況を呼び出し側に返せる。
 
 ~~~python
 EfficientTransactionSnapshot
@@ -462,7 +489,9 @@ EfficientTransactionSnapshot
 
 ## EfficientTransactionStore
 
-![EfficientTransactionStore · class](../figures/python/api-EfficientTransactionStore.svg)
+**使う場面 / When to use**　複数の編集要求に対しホスト側で進捗と確定を管理したい。
+
+**得られるもの / Outcome**　トランザクションと確定結果を保持して、再送された要求を扱える。
 
 In-memory retention for one authenticated caller/service namespace.
 
@@ -473,37 +502,24 @@ EfficientTransactionStore
 **公開メンバー / Members**
 
 - `__init__(self, max_transactions: int, namespace: str | None=None) -> None`
-- `retain(self, proposal: EfficientProposalInspection, preflight: EfficientProposalResources) -> EfficientTransactionSnapshot`
-- `query(self, transaction_id: str, proposal: ArtifactIdentity) -> EfficientTransactionSnapshot`
-- `query_digest(self, transaction_id: str, proposal_sha256: str) -> EfficientTransactionSnapshot`
-- `refresh(self, transaction_id: str, preflight: EfficientProposalResources) -> EfficientTransactionSnapshot`
-- `accept(self, transaction_id: str, proposal: ArtifactIdentity) -> EfficientTransactionSnapshot` — Host-only transition after independent scope, semantic and authority checks.
-- `end(self, transaction_id: str, proposal: ArtifactIdentity, phase: Terminal, reason: str) -> EfficientTransactionSnapshot`
-- `apply_accepted(self, transaction_id: str, proposal: ArtifactIdentity, publish: Callable[[], None]) -> bool` — Host boundary for synchronous in-memory publication of an accepted result.
-- `snapshots(self) -> tuple[EfficientTransactionSnapshot, ...]`
-- `checkpoint(self, max_bytes: int) -> ByteSequence` — Export a storage checkpoint for this host-assigned namespace.
-- `@classmethod restore(cls, source: bytes | bytearray, max_bytes: int, max_transactions: int, namespace: str) -> 'EfficientTransactionStore'` — Restore all records or fail without returning a partial store.
-
-<details><summary>メソッドの入出力を見る / Method diagrams</summary>
-
-![EfficientTransactionStore.retain](../figures/python/api-EfficientTransactionStore.retain.svg)
-![EfficientTransactionStore.query](../figures/python/api-EfficientTransactionStore.query.svg)
-![EfficientTransactionStore.query_digest](../figures/python/api-EfficientTransactionStore.query_digest.svg)
-![EfficientTransactionStore.refresh](../figures/python/api-EfficientTransactionStore.refresh.svg)
-![EfficientTransactionStore.accept](../figures/python/api-EfficientTransactionStore.accept.svg)
-![EfficientTransactionStore.end](../figures/python/api-EfficientTransactionStore.end.svg)
-![EfficientTransactionStore.apply_accepted](../figures/python/api-EfficientTransactionStore.apply_accepted.svg)
-![EfficientTransactionStore.snapshots](../figures/python/api-EfficientTransactionStore.snapshots.svg)
-![EfficientTransactionStore.checkpoint](../figures/python/api-EfficientTransactionStore.checkpoint.svg)
-![EfficientTransactionStore.restore](../figures/python/api-EfficientTransactionStore.restore.svg)
-
-</details>
+- `retain(self, proposal: EfficientProposalInspection, preflight: EfficientProposalResources) -> EfficientTransactionSnapshot` — 提案と事前点検結果を保管し、以後の照会に使う状態を得る。
+- `query(self, transaction_id: str, proposal: ArtifactIdentity) -> EfficientTransactionSnapshot` — 提案またはそのダイジェストに対応するトランザクションの現在の状態を調べる。
+- `query_digest(self, transaction_id: str, proposal_sha256: str) -> EfficientTransactionSnapshot` — 提案またはそのダイジェストに対応するトランザクションの現在の状態を調べる。
+- `refresh(self, transaction_id: str, preflight: EfficientProposalResources) -> EfficientTransactionSnapshot` — 事前点検をやり直した結果でトランザクションの状態を更新する。
+- `accept(self, transaction_id: str, proposal: ArtifactIdentity) -> EfficientTransactionSnapshot` — ホストが権限と編集範囲を確認した提案を受理する。 Host-only transition after independent scope, semantic and authority checks.
+- `end(self, transaction_id: str, proposal: ArtifactIdentity, phase: Terminal, reason: str) -> EfficientTransactionSnapshot` — トランザクションに終了状態とその理由を記録する。
+- `apply_accepted(self, transaction_id: str, proposal: ArtifactIdentity, publish: Callable[[], None]) -> bool` — 受理済みの提案をホスト側の同期処理で反映する。 Host boundary for synchronous in-memory publication of an accepted result.
+- `snapshots(self) -> tuple[EfficientTransactionSnapshot, ...]` — 保持中のトランザクションの状態を一覧にする。
+- `checkpoint(self, max_bytes: int) -> ByteSequence` — 現在の記録をチェックポイントとして取り出し、再開用に保存する。 Export a storage checkpoint for this host-assigned namespace.
+- `@classmethod restore(cls, source: bytes | bytearray, max_bytes: int, max_transactions: int, namespace: str) -> 'EfficientTransactionStore'` — 保存したチェックポイントを指定の名前空間で読み、追跡を再開する。 Restore all records or fail without returning a partial store.
 
 [宣言 / Source](../../../sdk/python/src/ostf_sdk/_efficient_transactions.py#L27) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#sdk-contract-coverage)
 
 ## FragmentSelector
 
-![FragmentSelector · class](../figures/python/api-FragmentSelector.svg)
+**使う場面 / When to use**　譜面から相手が指定した部分だけを返したい。
+
+**得られるもの / Outcome**　断片を選ぶ条件と要求の対象を把握できる。
 
 ~~~python
 FragmentSelector
@@ -521,7 +537,9 @@ FragmentSelector
 
 ## FullProjectInventory
 
-![FullProjectInventory · class](../figures/python/api-FullProjectInventory.svg)
+**使う場面 / When to use**　転送前に、プロジェクトの受け渡しに必要なファイルを列挙したい。
+
+**得られるもの / Outcome**　パッケージ全体を対象とする目録を組み立て、受信側と所有状況を比較できる。
 
 A full-project transfer with its original package.
 
@@ -535,11 +553,11 @@ FullProjectInventory
 
 ## inspect_bound_inventory
 
-![inspect_bound_inventory · function](../figures/python/api-inspect_bound_inventory.svg)
+**使う場面 / When to use**　受信した目録が手元の実ファイルに対応するかを調べたい。
+
+**得られるもの / Outcome**　目録と指定した資料の対応を点検して、確認できた範囲を扱える。
 
 Verify a BoundInventory record and inspect its declared file closure.
-
-**用途**　bound inventory — 保存状態を調べ、対象の情報を取り出す。
 
 ~~~python
 inspect_bound_inventory(source: bytes | bytearray, max_record_bytes: int, max_inventory_bytes: int, local_members: Mapping[str, ByteSequence] | None=None) -> BoundInventoryInspection
@@ -553,11 +571,11 @@ inspect_bound_inventory(source: bytes | bytearray, max_record_bytes: int, max_in
 
 ## inspect_efficient_blob_chunk
 
-![inspect_efficient_blob_chunk · function](../figures/python/api-inspect_efficient_blob_chunk.svg)
+**使う場面 / When to use**　分割して届いた素材の断片を点検したい。
+
+**得られるもの / Outcome**　チャンクの位置・識別情報を読んで、対象素材のどの部分に当たるか確認できる。
 
 Inspect a response against an already inspected request.
-
-**用途**　efficient blob chunk — 保存状態を調べ、対象の情報を取り出す。
 
 ~~~python
 inspect_efficient_blob_chunk(source: bytes | bytearray, max_message_bytes: int, request: EfficientBlobRequest) -> EfficientBlobChunk
@@ -571,11 +589,11 @@ inspect_efficient_blob_chunk(source: bytes | bytearray, max_message_bytes: int, 
 
 ## inspect_efficient_blob_request
 
-![inspect_efficient_blob_request · function](../figures/python/api-inspect_efficient_blob_request.svg)
+**使う場面 / When to use**　大きな素材のどのバイト範囲を相手が要求しているか知りたい。
+
+**得られるもの / Outcome**　Blob要求に基づき、送信対象の範囲を決められる。
 
 Inspect a bounded half-open request without obtaining any bytes.
-
-**用途**　efficient blob request — 保存状態を調べ、対象の情報を取り出す。
 
 ~~~python
 inspect_efficient_blob_request(source: bytes | bytearray, max_message_bytes: int, max_chunk_bytes: int) -> EfficientBlobRequest
@@ -589,11 +607,11 @@ inspect_efficient_blob_request(source: bytes | bytearray, max_message_bytes: int
 
 ## inspect_efficient_commit_request
 
-![inspect_efficient_commit_request · function](../figures/python/api-inspect_efficient_commit_request.svg)
+**使う場面 / When to use**　編集案を確定するよう要求されたホストで内容を点検したい。
+
+**得られるもの / Outcome**　コミット要求の対象と条件を読み、現在の状態と照合する準備ができる。
 
 Inspect a commit request without applying it.
-
-**用途**　efficient commit request — 保存状態を調べ、対象の情報を取り出す。
 
 ~~~python
 inspect_efficient_commit_request(source: bytes | bytearray, max_message_bytes: int) -> EfficientCommitRequest
@@ -607,11 +625,11 @@ inspect_efficient_commit_request(source: bytes | bytearray, max_message_bytes: i
 
 ## inspect_efficient_commit_result
 
-![inspect_efficient_commit_result · function](../figures/python/api-inspect_efficient_commit_result.svg)
+**使う場面 / When to use**　編集の確定要求に対する結果を呼び出し側に返したい。
+
+**得られるもの / Outcome**　応答の作成と読み取りにより、確定の結果や受領記録を共有できる。
 
 Correlate a receipt with the requested transaction, proposal and exact proposed result.
-
-**用途**　efficient commit result — 保存状態を調べ、対象の情報を取り出す。
 
 ~~~python
 inspect_efficient_commit_result(source: bytes | bytearray, max_message_bytes: int, request: EfficientCommitRequest, expected_result_sha256: str) -> EfficientCommitResult
@@ -625,11 +643,11 @@ inspect_efficient_commit_result(source: bytes | bytearray, max_message_bytes: in
 
 ## inspect_efficient_fragment_request
 
-![inspect_efficient_fragment_request · function](../figures/python/api-inspect_efficient_fragment_request.svg)
+**使う場面 / When to use**　譜面から相手が指定した部分だけを返したい。
+
+**得られるもの / Outcome**　断片を選ぶ条件と要求の対象を把握できる。
 
 Inspect selector syntax and bounds without resolving documents or entities.
-
-**用途**　efficient fragment request — 保存状態を調べ、対象の情報を取り出す。
 
 ~~~python
 inspect_efficient_fragment_request(source: bytes | bytearray, max_message_bytes: int, max_selectors: int) -> EfficientFragmentRequest
@@ -643,11 +661,11 @@ inspect_efficient_fragment_request(source: bytes | bytearray, max_message_bytes:
 
 ## inspect_efficient_fragment_response
 
-![inspect_efficient_fragment_response · function](../figures/python/api-inspect_efficient_fragment_response.svg)
+**使う場面 / When to use**　受け取った断片を使う前に応答内容や値の対応を点検したい。
+
+**得られるもの / Outcome**　断片の応答を読める。値の照合には検証関数に比較元を渡す。
 
 Inspect response coverage and inventory bindings, retaining the original envelope.
-
-**用途**　efficient fragment response — 保存状態を調べ、対象の情報を取り出す。
 
 ~~~python
 inspect_efficient_fragment_response(source: bytes | bytearray, max_message_bytes: int, request: EfficientFragmentRequest, inventory: BoundInventoryInspection) -> EfficientFragmentResponse
@@ -661,11 +679,11 @@ inspect_efficient_fragment_response(source: bytes | bytearray, max_message_bytes
 
 ## inspect_efficient_inventory_request
 
-![inspect_efficient_inventory_request · function](../figures/python/api-inspect_efficient_inventory_request.svg)
+**使う場面 / When to use**　共同制作の相手がどの目録を求めているか読みたい。
+
+**得られるもの / Outcome**　受信した目録要求の内容を確認して応答の作成に使える。
 
 Inspect a bounded inventory request and preserve its exact input bytes.
-
-**用途**　efficient inventory request — 保存状態を調べ、対象の情報を取り出す。
 
 ~~~python
 inspect_efficient_inventory_request(source: bytes | bytearray, max_byte_length: int) -> EfficientInventoryRequest
@@ -679,11 +697,11 @@ inspect_efficient_inventory_request(source: bytes | bytearray, max_byte_length: 
 
 ## inspect_efficient_inventory_response
 
-![inspect_efficient_inventory_response · function](../figures/python/api-inspect_efficient_inventory_response.svg)
+**使う場面 / When to use**　プロジェクトの目録を受け取った側で対象を確認したい。
+
+**得られるもの / Outcome**　応答に宣言された転送対象を取得し、素材の取得に進める。
 
 Inspect an inventory publication and keep the complete envelope bytes.
-
-**用途**　efficient inventory response — 保存状態を調べ、対象の情報を取り出す。
 
 ~~~python
 inspect_efficient_inventory_response(source: bytes | bytearray, max_message_bytes: int, max_inventory_bytes: int, local_members: Mapping[str, ByteSequence] | None=None) -> BoundInventoryInspection
@@ -697,11 +715,11 @@ inspect_efficient_inventory_response(source: bytes | bytearray, max_message_byte
 
 ## inspect_efficient_proposal
 
-![inspect_efficient_proposal · function](../figures/python/api-inspect_efficient_proposal.svg)
+**使う場面 / When to use**　曲への変更案を共同制作者と交換したい。
+
+**得られるもの / Outcome**　送信時には提案を作成し、受信時には提案の対象と内容を調べられる。採用にはホストの確定処理を使う。
 
 Inspect a propose message without staging or applying its proposal.
-
-**用途**　efficient proposal — 保存状態を調べ、対象の情報を取り出す。
 
 ~~~python
 inspect_efficient_proposal(source: bytes | bytearray, max_message_bytes: int, max_proposal_bytes: int, max_inventory_bytes: int, retained_inventories: tuple[BoundInventoryInspection, ...] | list[BoundInventoryInspection]=(), local_documents: tuple[Mapping[str, ByteSequence], Mapping[str, ByteSequence]] | None=None) -> EfficientProposalInspection
@@ -715,11 +733,11 @@ inspect_efficient_proposal(source: bytes | bytearray, max_message_bytes: int, ma
 
 ## inspect_efficient_proposal_status
 
-![inspect_efficient_proposal_status · function](../figures/python/api-inspect_efficient_proposal_status.svg)
+**使う場面 / When to use**　提案がどの段階にあるかを記録し、相手に伝えたい。
+
+**得られるもの / Outcome**　初期状態の作成、状態遷移、受信状態の確認をそれぞれの操作で扱える。診断は状態の問題を説明する。
 
 Inspect a wire status without changing the caller's retained view.
-
-**用途**　efficient proposal status — 保存状態を調べ、対象の情報を取り出す。
 
 ~~~python
 inspect_efficient_proposal_status(source: bytes | bytearray, max_message_bytes: int) -> EfficientProposalStatus
@@ -733,11 +751,11 @@ inspect_efficient_proposal_status(source: bytes | bytearray, max_message_bytes: 
 
 ## inspect_efficient_transaction_request
 
-![inspect_efficient_transaction_request · function](../figures/python/api-inspect_efficient_transaction_request.svg)
+**使う場面 / When to use**　以前の編集トランザクションの状態を照会したい。
+
+**得られるもの / Outcome**　要求と状態スナップショットを使い、指定トランザクションの状況を呼び出し側に返せる。
 
 Inspect a read or discard request without changing the transaction store.
-
-**用途**　efficient transaction request — 保存状態を調べ、対象の情報を取り出す。
 
 ~~~python
 inspect_efficient_transaction_request(source: bytes | bytearray, max_message_bytes: int, operation: Literal['statusRequest', 'discard']) -> EfficientTransactionRequest
@@ -751,7 +769,9 @@ inspect_efficient_transaction_request(source: bytes | bytearray, max_message_byt
 
 ## InventoryBindingEvidence
 
-![InventoryBindingEvidence · class](../figures/python/api-InventoryBindingEvidence.svg)
+**使う場面 / When to use**　受信した目録が手元の実ファイルに対応するかを調べたい。
+
+**得られるもの / Outcome**　目録と指定した資料の対応を点検して、確認できた範囲を扱える。
 
 ~~~python
 InventoryBindingEvidence
@@ -769,7 +789,9 @@ InventoryBindingEvidence
 
 ## InventoryMember
 
-![InventoryMember · class](../figures/python/api-InventoryMember.svg)
+**使う場面 / When to use**　転送リストの各素材について何を用意するか決めたい。
+
+**得られるもの / Outcome**　メンバーの識別情報や利用状況を追い、取得が必要なものを選べる。
 
 ~~~python
 InventoryMember
@@ -786,7 +808,9 @@ InventoryMember
 
 ## InventoryMemberAvailability
 
-![InventoryMemberAvailability · class](../figures/python/api-InventoryMemberAvailability.svg)
+**使う場面 / When to use**　転送リストの各素材について何を用意するか決めたい。
+
+**得られるもの / Outcome**　メンバーの識別情報や利用状況を追い、取得が必要なものを選べる。
 
 Verify a standalone BoundInventory record and inspect its declared file closure.
 
@@ -803,11 +827,11 @@ InventoryMemberAvailability
 
 ## make_efficient_blob_chunk
 
-![make_efficient_blob_chunk · function](../figures/python/api-make_efficient_blob_chunk.svg)
+**使う場面 / When to use**　大きな素材の必要箇所だけを送信したい。
+
+**得られるもの / Outcome**　指定範囲のバイトを読み出せる。交換用のチャンクを作るときはチャンク作成操作を使う。
 
 Author a local blobChunk response from an exact, caller-supplied blob.
-
-**用途**　efficient blob chunk — 指定した要素から交換用の値を組み立てる。
 
 ~~~python
 make_efficient_blob_chunk(request: EfficientBlobRequest, original: ByteSequence, message_id: str, max_chunk_bytes: int, max_message_bytes: int) -> ByteSequence
@@ -821,11 +845,11 @@ make_efficient_blob_chunk(request: EfficientBlobRequest, original: ByteSequence,
 
 ## make_efficient_commit_result
 
-![make_efficient_commit_result · function](../figures/python/api-make_efficient_commit_result.svg)
+**使う場面 / When to use**　編集の確定要求に対する結果を呼び出し側に返したい。
+
+**得られるもの / Outcome**　応答の作成と読み取りにより、確定の結果や受領記録を共有できる。
 
 Serialize and validate an explicitly supplied outcome without applying the request.
-
-**用途**　efficient commit result — 指定した要素から交換用の値を組み立てる。
 
 ~~~python
 make_efficient_commit_result(request: EfficientCommitRequest, message_id: str, max_message_bytes: int, expected_result_sha256: str, outcome: Literal['applied', 'not-applied', 'unknown'], diagnostics: tuple[EfficientStatusDiagnostic, ...]=(), result_inventory_sha256: str | None=None) -> ByteSequence
@@ -839,11 +863,11 @@ make_efficient_commit_result(request: EfficientCommitRequest, message_id: str, m
 
 ## make_efficient_proposal
 
-![make_efficient_proposal · function](../figures/python/api-make_efficient_proposal.svg)
+**使う場面 / When to use**　曲への変更案を共同制作者と交換したい。
+
+**得られるもの / Outcome**　送信時には提案を作成し、受信時には提案の対象と内容を調べられる。採用にはホストの確定処理を使う。
 
 Bind explicit write scopes to two closed 5.4 snapshots and author a propose message.
-
-**用途**　efficient proposal — 指定した要素から交換用の値を組み立てる。
 
 ~~~python
 make_efficient_proposal(base_source: bytes | bytearray, result_source: bytes | bytearray, intent: bytes | bytearray, limits: OstfpLimits, *, max_proposal_bytes: int, max_inventory_bytes: int, max_record_bytes: int, max_message_bytes: int) -> EfficientProposalInspection
@@ -857,11 +881,11 @@ make_efficient_proposal(base_source: bytes | bytearray, result_source: bytes | b
 
 ## make_efficient_proposal_status
 
-![make_efficient_proposal_status · function](../figures/python/api-make_efficient_proposal_status.svg)
+**使う場面 / When to use**　提案がどの段階にあるかを記録し、相手に伝えたい。
+
+**得られるもの / Outcome**　初期状態の作成、状態遷移、受信状態の確認をそれぞれの操作で扱える。診断は状態の問題を説明する。
 
 Serialize a wire state, excluding local host-pending evidence.
-
-**用途**　efficient proposal status — 指定した要素から交換用の値を組み立てる。
 
 ~~~python
 make_efficient_proposal_status(snapshot: EfficientTransactionSnapshot, message_id: str, max_message_bytes: int, in_reply_to: str | None=None, diagnostic_code: str | None=None) -> ByteSequence
@@ -875,11 +899,11 @@ make_efficient_proposal_status(snapshot: EfficientTransactionSnapshot, message_i
 
 ## make_full_project_inventory
 
-![make_full_project_inventory · function](../figures/python/api-make_full_project_inventory.svg)
+**使う場面 / When to use**　転送前に、プロジェクトの受け渡しに必要なファイルを列挙したい。
+
+**得られるもの / Outcome**　パッケージ全体を対象とする目録を組み立て、受信側と所有状況を比較できる。
 
 Author a closed full-project Efficient Exchange inventory for a fixed 5.4 OSTFP.
-
-**用途**　full project inventory — 指定した要素から交換用の値を組み立てる。
 
 ~~~python
 make_full_project_inventory(source: bytes | bytearray, limits: OstfpLimits, max_inventory_bytes: int, max_record_bytes: int) -> FullProjectInventory
@@ -893,11 +917,11 @@ make_full_project_inventory(source: bytes | bytearray, limits: OstfpLimits, max_
 
 ## make_musical_snapshot_inventory
 
-![make_musical_snapshot_inventory · function](../figures/python/api-make_musical_snapshot_inventory.svg)
+**使う場面 / When to use**　生成や共同作業へ渡す楽曲スナップショットの構成を共有したい。
+
+**得られるもの / Outcome**　対象を示す転送用目録を用意できる。楽曲スナップショットとプロジェクト全体の扱いを区別する。
 
 Bind an already history-free 5.4 snapshot for an Efficient Exchange transaction.
-
-**用途**　musical snapshot inventory — 指定した要素から交換用の値を組み立てる。
 
 ~~~python
 make_musical_snapshot_inventory(source: bytes | bytearray, limits: OstfpLimits, max_inventory_bytes: int, max_record_bytes: int) -> ProjectTransferInventory
@@ -911,7 +935,9 @@ make_musical_snapshot_inventory(source: bytes | bytearray, limits: OstfpLimits, 
 
 ## ProjectTransferInventory
 
-![ProjectTransferInventory · class](../figures/python/api-ProjectTransferInventory.svg)
+**使う場面 / When to use**　生成や共同作業へ渡す楽曲スナップショットの構成を共有したい。
+
+**得られるもの / Outcome**　対象を示す転送用目録を用意できる。楽曲スナップショットとプロジェクト全体の扱いを区別する。
 
 ~~~python
 ProjectTransferInventory
@@ -928,11 +954,11 @@ ProjectTransferInventory
 
 ## read_blob_range
 
-![read_blob_range · function](../figures/python/api-read_blob_range.svg)
+**使う場面 / When to use**　大きな素材の必要箇所だけを送信したい。
+
+**得られるもの / Outcome**　指定範囲のバイトを読み出せる。交換用のチャンクを作るときはチャンク作成操作を使う。
 
 Serve one Efficient Exchange range through the host's authorized resolver.
-
-**用途**　blob range — 指定した入力から保存済みの情報を読み取る。
 
 ~~~python
 read_blob_range(source: bytes | bytearray, message_id: str, resolve: Callable[[EfficientBlobRequest], ByteSequence | None], *, max_blob_bytes: int, max_chunk_bytes: int, max_message_bytes: int) -> ByteSequence
@@ -946,7 +972,9 @@ read_blob_range(source: bytes | bytearray, message_id: str, resolve: Callable[[E
 
 ## reconstruct_efficient_blob_recipe
 
-![reconstruct_efficient_blob_recipe · function](../figures/python/api-reconstruct_efficient_blob_recipe.svg)
+**使う場面 / When to use**　分割転送した素材を受信側で復元したい。
+
+**得られるもの / Outcome**　断片の集合または再構成レシピから、検査した素材のバイト列を得られる。
 
 Reconstruct exact output bytes from a recipe and explicitly supplied immutable sources.
 
@@ -962,11 +990,11 @@ reconstruct_efficient_blob_recipe(source: bytes | bytearray, max_recipe_bytes: i
 
 ## resolve_efficient_fragment
 
-![resolve_efficient_fragment · function](../figures/python/api-resolve_efficient_fragment.svg)
+**使う場面 / When to use**　断片要求に対し、手元の資料から該当部分を探したい。
+
+**得られるもの / Outcome**　セレクターで参照された部分を解決し、応答を用意する材料にできる。
 
 Build bounded fragment payload bytes from supplied, identity-checked local documents.
-
-**用途**　efficient fragment — 参照先を特定する。
 
 ~~~python
 resolve_efficient_fragment(request: EfficientFragmentRequest, inventory: BoundInventoryInspection, local_documents: Mapping[str, ByteSequence], max_payload_bytes: int) -> ByteSequence
@@ -980,7 +1008,9 @@ resolve_efficient_fragment(request: EfficientFragmentRequest, inventory: BoundIn
 
 ## restore_efficient_blob_chunk
 
-![restore_efficient_blob_chunk · function](../figures/python/api-restore_efficient_blob_chunk.svg)
+**使う場面 / When to use**　転送されたチャンクの内容をバイト列として利用したい。
+
+**得られるもの / Outcome**　受け取った断片からデータを取り出して再構成に回せる。
 
 Restore a retained chunk by checking its original request and reply again.
 
@@ -996,7 +1026,9 @@ restore_efficient_blob_chunk(request_bytes: bytes | bytearray, reply_bytes: byte
 
 ## save_efficient_checkpoint
 
-![save_efficient_checkpoint · function](../figures/python/api-save_efficient_checkpoint.svg)
+**使う場面 / When to use**　編集を中断してもトランザクションを再開できるようにしたい。
+
+**得られるもの / Outcome**　チェックポイントの記録・書き込み・保管先を扱える。SQLiteを使う場合は対応する保存実装を選ぶ。
 
 Never resubmit a write after an uncertain storage failure.
 
@@ -1012,7 +1044,9 @@ save_efficient_checkpoint(storage: EfficientCheckpointStorage, namespace: str, e
 
 ## SqliteEfficientCheckpointStorage
 
-![SqliteEfficientCheckpointStorage · class](../figures/python/api-SqliteEfficientCheckpointStorage.svg)
+**使う場面 / When to use**　編集を中断してもトランザクションを再開できるようにしたい。
+
+**得られるもの / Outcome**　チェックポイントの記録・書き込み・保管先を扱える。SQLiteを使う場合は対応する保存実装を選ぶ。
 
 ~~~python
 SqliteEfficientCheckpointStorage
@@ -1021,27 +1055,19 @@ SqliteEfficientCheckpointStorage
 **公開メンバー / Members**
 
 - `__init__(self, path: str | Path, max_bytes: int) -> None`
-- `close(self) -> None`
-- `read(self, namespace: str) -> EfficientCheckpointRecord | None`
-- `replace(self, namespace: str, expected_revision: str | None, data: ByteSequence) -> EfficientCheckpointWrite`
-
-<details><summary>メソッドの入出力を見る / Method diagrams</summary>
-
-![SqliteEfficientCheckpointStorage.close](../figures/python/api-SqliteEfficientCheckpointStorage.close.svg)
-![SqliteEfficientCheckpointStorage.read](../figures/python/api-SqliteEfficientCheckpointStorage.read.svg)
-![SqliteEfficientCheckpointStorage.replace](../figures/python/api-SqliteEfficientCheckpointStorage.replace.svg)
-
-</details>
+- `close(self) -> None` — 利用が終わったSQLite保存先との接続を閉じる。
+- `read(self, namespace: str) -> EfficientCheckpointRecord | None` — 指定の名前空間に保存されたチェックポイントを読み込む。
+- `replace(self, namespace: str, expected_revision: str | None, data: ByteSequence) -> EfficientCheckpointWrite` — 現在のリビジョンを照合してからチェックポイントを丸ごと書き換える。
 
 [宣言 / Source](../../../sdk/python/src/ostf_sdk/_efficient_checkpoint_sqlite.py#L11) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#efficient-exchange-request-inspection)
 
 ## verify_efficient_fragment_values
 
-![verify_efficient_fragment_values · function](../figures/python/api-verify_efficient_fragment_values.svg)
+**使う場面 / When to use**　受け取った断片を使う前に応答内容や値の対応を点検したい。
+
+**得られるもの / Outcome**　断片の応答を読める。値の照合には検証関数に比較元を渡す。
 
 Return response inspection and per-entry evidence against supplied pinned documents.
-
-**用途**　efficient fragment values — 参照・識別情報・条件の一致を確認する。
 
 ~~~python
 verify_efficient_fragment_values(source: bytes | bytearray, max_message_bytes: int, request: EfficientFragmentRequest, inventory: BoundInventoryInspection, local_documents: Mapping[str, ByteSequence]) -> tuple[EfficientFragmentResponse, tuple[tuple[str, str], ...]]

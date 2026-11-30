@@ -23,98 +23,105 @@ int main() {
 
 ## 目的から探す / By task
 
+| したいこと | 最初に呼ぶAPI |
+|---|---|
+| 選択した小節が再生時間にして何秒か、タイムラインに表示したい | [ostfElapsedScoreSeconds](archive.md#ostfelapsedscoreseconds) |
+| C++ホストで譜面を開き、タイムラインとコード譜の初期画面を作りたい | [inspectOstfScoreOverview](archive.md#inspectostfscoreoverview) |
+
+### 分野別の全項目 / All entries by topic
+
 - [ツールを発見し、編集を提案する / Discover tools and propose edits](tools.md) (18)
 - [プロジェクトを開き、宣言・素材・参照をたどる / Open packages and resolve resources](archive.md) (68)
 - [原本のバイト・版・診断を扱う / Retain bytes and inspect diagnostics](bytes.md) (3)
 
 ## 公開名一覧 / A–Z
 
-- [ArtifactIdentity](bytes.md#artifactidentity)
-- [ByteError](bytes.md#byteerror)
-- [ByteSequence](bytes.md#bytesequence)
-- [classifyOstfpVersions](archive.md#classifyostfpversions)
-- [DecodeOstfpManifest](archive.md#decodeostfpmanifest)
-- [decodeOstfpManifestJson](archive.md#decodeostfpmanifestjson)
-- [discovery_iid](tools.md#discovery_iid)
-- [DiscoveryStage](tools.md#discoverystage)
-- [identifyOstfpDeclaredVersions](archive.md#identifyostfpdeclaredversions)
-- [identifyOstfScoreVersion](archive.md#identifyostfscoreversion)
-- [InflateOstfpMember](archive.md#inflateostfpmember)
-- [inflateOstfpWithZlib](archive.md#inflateostfpwithzlib)
-- [INoteSplitProposal](tools.md#inotesplitproposal)
-- [inspectCandidatePreparedSessionRoute](archive.md#inspectcandidatepreparedsessionroute)
-- [inspectOstfpPrefix](archive.md#inspectostfpprefix)
-- [inspectOstfpReadOnly](archive.md#inspectostfpreadonly)
-- [inspectOstfpStoredZip](archive.md#inspectostfpstoredzip)
-- [inspectOstfpZip](archive.md#inspectostfpzip)
-- [inspectOstfpZip](archive.md#inspectostfpzip-1)
-- [inspectOstfpZip32](archive.md#inspectostfpzip32)
-- [inspectOstfScoreOverview](archive.md#inspectostfscoreoverview)
-- [IScaleProposal](tools.md#iscaleproposal)
-- [IToolDiscovery](tools.md#itooldiscovery)
-- [IToolProposal](tools.md#itoolproposal)
-- [IVelocityProposal](tools.md#ivelocityproposal)
-- [max_description_bytes](tools.md#max_description_bytes)
-- [note_split_proposal_iid](tools.md#note_split_proposal_iid)
-- [OstfChordVoicing](archive.md#ostfchordvoicing)
-- [OstfClipOverview](archive.md#ostfclipoverview)
-- [OstfDirectionOverview](archive.md#ostfdirectionoverview)
-- [OstfEffectiveKeyScale](archive.md#ostfeffectivekeyscale)
-- [ostfEffectiveKeyScale](archive.md#ostfeffectivekeyscale-1)
-- [ostfElapsedSampleFrames](archive.md#ostfelapsedsampleframes)
-- [ostfElapsedScoreSeconds](archive.md#ostfelapsedscoreseconds)
-- [OstfHarmonySpan](archive.md#ostfharmonyspan)
-- [OstfHarmonyTarget](archive.md#ostfharmonytarget)
-- [OstfImprovisationOverview](archive.md#ostfimprovisationoverview)
-- [OstfKeyChangeOverview](archive.md#ostfkeychangeoverview)
-- [OstfKeyOverview](archive.md#ostfkeyoverview)
-- [OstfMeterOverview](archive.md#ostfmeteroverview)
-- [OstfNoteOverview](archive.md#ostfnoteoverview)
-- [OstfpDeclaredVersions](archive.md#ostfpdeclaredversions)
-- [OstfPerformancePlanOverview](archive.md#ostfperformanceplanoverview)
-- [OstfPhrasingOverview](archive.md#ostfphrasingoverview)
-- [OstfPitchRangeDirectionOverview](archive.md#ostfpitchrangedirectionoverview)
-- [OstfpManifestProjection](archive.md#ostfpmanifestprojection)
-- [OstfpMemberDeclaration](archive.md#ostfpmemberdeclaration)
-- [OstfpPrefixInspection](archive.md#ostfpprefixinspection)
-- [OstfpPreparedSessionRoute](archive.md#ostfppreparedsessionroute)
-- [OstfpReadOnlyInspection](archive.md#ostfpreadonlyinspection)
-- [OstfpReadOnlyLimits](archive.md#ostfpreadonlylimits)
-- [OstfpReadOnlyScore](archive.md#ostfpreadonlyscore)
-- [OstfpResourceBinding](archive.md#ostfpresourcebinding)
-- [OstfpStoredMember](archive.md#ostfpstoredmember)
-- [OstfpStoredZipInspection](archive.md#ostfpstoredzipinspection)
-- [ostfpUnicode15PathKey](archive.md#ostfpunicode15pathkey)
-- [OstfpUnicodePathKey](archive.md#ostfpunicodepathkey)
-- [OstfpVersionFamily](archive.md#ostfpversionfamily)
-- [OstfSampleFrameFraction](archive.md#ostfsampleframefraction)
-- [OstfScoreOverview](archive.md#ostfscoreoverview)
-- [OstfSectionOverview](archive.md#ostfsectionoverview)
-- [OstfSongScaleOverview](archive.md#ostfsongscaleoverview)
-- [OstfSpecialTrackOverview](archive.md#ostfspecialtrackoverview)
-- [OstfSpelledPitchClass](archive.md#ostfspelledpitchclass)
-- [OstfTempoOverview](archive.md#ostftempooverview)
-- [OstfTimelineOverview](archive.md#ostftimelineoverview)
-- [OstfTrackOverview](archive.md#ostftrackoverview)
-- [OstfVendorDirectionOverview](archive.md#ostfvendordirectionoverview)
-- [OstfVisitOverview](archive.md#ostfvisitoverview)
-- [OstfVisitPartOverview](archive.md#ostfvisitpartoverview)
-- [OstfVisitSegmentOverview](archive.md#ostfvisitsegmentoverview)
-- [OstfVocalFreedomOverview](archive.md#ostfvocalfreedomoverview)
-- [prepareOstfpReadOnlyScore](archive.md#prepareostfpreadonlyscore)
-- [readNoteSplitProposal](tools.md#readnotesplitproposal)
-- [readOstfpBoundResource](archive.md#readostfpboundresource)
-- [readOstfpDeclaredResource](archive.md#readostfpdeclaredresource)
-- [readOstfpEmbeddedAsset](archive.md#readostfpembeddedasset)
-- [ReadOstfpRange](archive.md#readostfprange)
-- [readOstfpReadOnly](archive.md#readostfpreadonly)
-- [readScaleProposal](tools.md#readscaleproposal)
-- [readToolDescription](tools.md#readtooldescription)
-- [readToolProposal](tools.md#readtoolproposal)
-- [readVelocityProposal](tools.md#readvelocityproposal)
-- [scale_proposal_iid](tools.md#scale_proposal_iid)
-- [tool_proposal_iid](tools.md#tool_proposal_iid)
-- [velocity_proposal_iid](tools.md#velocity_proposal_iid)
-- [verifyCandidateCompanionScorePins](archive.md#verifycandidatecompanionscorepins)
-- [verifyOstfpManifestMembers](archive.md#verifyostfpmanifestmembers)
-- [writeToolDescription](tools.md#writetooldescription)
+- [ArtifactIdentity](bytes.md#artifactidentity) — 別の保存時点や転送先のデータが元のバイト列と同じか照合したい
+- [ByteError](bytes.md#byteerror) — 読み込みに失敗したとき、上限超過・不正な入力などの原因に応じて処理を変えたい
+- [ByteSequence](bytes.md#bytesequence) — 編集で入力バッファーが変わっても、読込時の原本を再利用したい
+- [classifyOstfpVersions](archive.md#classifyostfpversions) — 宣言された譜面とパッケージの版に対応する読取処理を選びたい
+- [DecodeOstfpManifest](archive.md#decodeostfpmanifest) — ZIP内のManifestからScoreや素材の所在を取り出したい
+- [decodeOstfpManifestJson](archive.md#decodeostfpmanifestjson) — ZIP内のManifestからScoreや素材の所在を取り出したい
+- [discovery_iid](tools.md#discovery_iid) — プラグイン名に頼らず、OSTFツールに対応しているかを発見したい
+- [DiscoveryStage](tools.md#discoverystage) — プラグイン名に頼らず、OSTFツールに対応しているかを発見したい
+- [identifyOstfpDeclaredVersions](archive.md#identifyostfpdeclaredversions) — 検査に使う読取器を選ぶため、最初に宣言された版を知りたい
+- [identifyOstfScoreVersion](archive.md#identifyostfscoreversion) — 検査に使う読取器を選ぶため、最初に宣言された版を知りたい
+- [InflateOstfpMember](archive.md#inflateostfpmember) — Deflate圧縮された音素材や文書をZIPから読むため展開器を用意したい
+- [inflateOstfpWithZlib](archive.md#inflateostfpwithzlib) — Deflate圧縮された音素材や文書をZIPから読むため展開器を用意したい
+- [INoteSplitProposal](tools.md#inotesplitproposal) — VST3ツールに選択ノートの刻み方を提案してほしい
+- [inspectCandidatePreparedSessionRoute](archive.md#inspectcandidatepreparedsessionroute) — セッション準備時に、どの演奏経路を使うか知りたい
+- [inspectOstfpPrefix](archive.md#inspectostfpprefix) — ファイル種別を調べる初期段階でOSTFPの先頭配置を識別したい
+- [inspectOstfpReadOnly](archive.md#inspectostfpreadonly) — ネイティブホストが持つファイルやストリームから、安全な上限内でプロジェクトを表示したい
+- [inspectOstfpStoredZip](archive.md#inspectostfpstoredzip) — ZIPに収まった譜面や素材を、ヘッダーとデータの対応を確かめて読みたい
+- [inspectOstfpZip](archive.md#inspectostfpzip) — ZIPに収まった譜面や素材を、ヘッダーとデータの対応を確かめて読みたい
+- [inspectOstfpZip](archive.md#inspectostfpzip-1) — ZIPに収まった譜面や素材を、ヘッダーとデータの対応を確かめて読みたい
+- [inspectOstfpZip32](archive.md#inspectostfpzip32) — ZIPに収まった譜面や素材を、ヘッダーとデータの対応を確かめて読みたい
+- [inspectOstfScoreOverview](archive.md#inspectostfscoreoverview) — C++ホストで譜面を開き、タイムラインとコード譜の初期画面を作りたい
+- [IScaleProposal](tools.md#iscaleproposal) — VST3ツールにコード進行に合うスケールを提案してほしい
+- [IToolDiscovery](tools.md#itooldiscovery) — プラグイン名に頼らず、OSTFツールに対応しているかを発見したい
+- [IToolProposal](tools.md#itoolproposal) — 異なるツールへ同じ契約で編集案を依頼したい
+- [IVelocityProposal](tools.md#ivelocityproposal) — VST3ツールに選択ノートの強弱変更を提案してほしい
+- [max_description_bytes](tools.md#max_description_bytes) — プラグイン名に頼らず、OSTFツールに対応しているかを発見したい
+- [note_split_proposal_iid](tools.md#note_split_proposal_iid) — VST3ツールに選択ノートの刻み方を提案してほしい
+- [OstfChordVoicing](archive.md#ostfchordvoicing) — 同じコード名でも、実際に指定された音の積み方を鍵盤に表示したい
+- [OstfClipOverview](archive.md#ostfclipoverview) — アレンジ画面にクリップを配置し、中のノートを一覧にしたい
+- [OstfDirectionOverview](archive.md#ostfdirectionoverview) — 特定のトラックに書かれた演奏指示を時系列で表示したい
+- [OstfEffectiveKeyScale](archive.md#ostfeffectivekeyscale) — 転調を含む曲で、カーソル位置の調に基づくガイド音を鍵盤に表示したい
+- [ostfEffectiveKeyScale](archive.md#ostfeffectivekeyscale-1) — 転調を含む曲で、カーソル位置の調に基づくガイド音を鍵盤に表示したい
+- [ostfElapsedSampleFrames](archive.md#ostfelapsedsampleframes) — 譜面の区間を音声バッファーの長さに換算したい
+- [ostfElapsedScoreSeconds](archive.md#ostfelapsedscoreseconds) — 選択した小節が再生時間にして何秒か、タイムラインに表示したい
+- [OstfHarmonySpan](archive.md#ostfharmonyspan) — コード譜にコード名やスケールを有効な長さで表示したい
+- [OstfHarmonyTarget](archive.md#ostfharmonytarget) — 同じ時刻にあるコードやトラックのうち、どれにスケール指定がかかるか知りたい
+- [OstfImprovisationOverview](archive.md#ostfimprovisationoverview) — アドリブ候補を作る前に、そのパートで使ってよい音を知りたい
+- [OstfKeyChangeOverview](archive.md#ostfkeychangeoverview) — 途中の転調をタイムラインに表示したい
+- [OstfKeyOverview](archive.md#ostfkeyoverview) — 曲の調の情報が確定しているかを確認したい
+- [OstfMeterOverview](archive.md#ostfmeteroverview) — 拍子変更に合わせて拍や小節のガイドを描きたい
+- [OstfNoteOverview](archive.md#ostfnoteoverview) — ピアノロールと打楽器レーンに保存済みのノートを描き分けたい
+- [OstfpDeclaredVersions](archive.md#ostfpdeclaredversions) — 検査に使う読取器を選ぶため、最初に宣言された版を知りたい
+- [OstfPerformancePlanOverview](archive.md#ostfperformanceplanoverview) — リピートやジャンプのある曲で、どの小節をどんな順番で通るか確認したい
+- [OstfPhrasingOverview](archive.md#ostfphrasingoverview) — メロディー候補を作る前にフレーズのまとまり方を読みたい
+- [OstfPitchRangeDirectionOverview](archive.md#ostfpitchrangedirectionoverview) — フレーズを作るときに、そのパートの指定音域に収めたい
+- [OstfpManifestProjection](archive.md#ostfpmanifestprojection) — ZIP内のManifestからScoreや素材の所在を取り出したい
+- [OstfpMemberDeclaration](archive.md#ostfpmemberdeclaration) — ZIP内の1ファイルの所在や大きさを調べたい
+- [OstfpPrefixInspection](archive.md#ostfpprefixinspection) — ファイル種別を調べる初期段階でOSTFPの先頭配置を識別したい
+- [OstfpPreparedSessionRoute](archive.md#ostfppreparedsessionroute) — セッション準備時に、どの演奏経路を使うか知りたい
+- [OstfpReadOnlyInspection](archive.md#ostfpreadonlyinspection) — ネイティブホストが持つファイルやストリームから、安全な上限内でプロジェクトを表示したい
+- [OstfpReadOnlyLimits](archive.md#ostfpreadonlylimits) — 大きすぎるプロジェクトを開く際のメモリ使用を制限したい
+- [OstfpReadOnlyScore](archive.md#ostfpreadonlyscore) — 内包譜面を読み取り専用の表示器に渡したい
+- [OstfpResourceBinding](archive.md#ostfpresourcebinding) — 文書中の資源IDが、パッケージ内のどの素材を指すか点検したい
+- [OstfpStoredMember](archive.md#ostfpstoredmember) — ZIP内の1ファイルの所在や大きさを調べたい
+- [OstfpStoredZipInspection](archive.md#ostfpstoredzipinspection) — ZIPに収まった譜面や素材を、ヘッダーとデータの対応を確かめて読みたい
+- [ostfpUnicode15PathKey](archive.md#ostfpunicode15pathkey) — Unicode表記の違いで同じパスに見えるメンバーの衝突を検出したい
+- [OstfpUnicodePathKey](archive.md#ostfpunicodepathkey) — Unicode表記の違いで同じパスに見えるメンバーの衝突を検出したい
+- [OstfpVersionFamily](archive.md#ostfpversionfamily) — 宣言された譜面とパッケージの版に対応する読取処理を選びたい
+- [OstfSampleFrameFraction](archive.md#ostfsampleframefraction) — 譜面の区間を音声バッファーの長さに換算したい
+- [OstfScoreOverview](archive.md#ostfscoreoverview) — C++ホストで譜面を開き、タイムラインとコード譜の初期画面を作りたい
+- [OstfSectionOverview](archive.md#ostfsectionoverview) — イントロやサビなどの区間をタイムラインに表示したい
+- [OstfSongScaleOverview](archive.md#ostfsongscaleoverview) — 曲全体に指定されたスケールを確認したい
+- [OstfSpecialTrackOverview](archive.md#ostfspecialtrackoverview) — 歌詞・声部などへの専用トラックを通常の音符トラックと区別したい
+- [OstfSpelledPitchClass](archive.md#ostfspelledpitchclass) — 鍵盤上で同じ音高になる異名同音を、コード譜で正しく書き分けたい
+- [OstfTempoOverview](archive.md#ostftempooverview) — テンポトラックに速度の切替点を置きたい
+- [OstfTimelineOverview](archive.md#ostftimelineoverview) — 曲の時間軸を画面に組み立てたい
+- [OstfTrackOverview](archive.md#ostftrackoverview) — トラック一覧から特定パートのクリップをたどりたい
+- [OstfVendorDirectionOverview](archive.md#ostfvendordirectionoverview) — 製作者独自の演奏指示を、その形式を知る拡張に渡したい
+- [OstfVisitOverview](archive.md#ostfvisitoverview) — 同じ小節を2回通るときに、今回の通過を識別したい
+- [OstfVisitPartOverview](archive.md#ostfvisitpartoverview) — 繰り返しの2回目だけ違う演奏指示を使うパートを確認したい
+- [OstfVisitSegmentOverview](archive.md#ostfvisitsegmentoverview) — ジャンプの前後で演奏カーソルを元の譜面に対応付けたい
+- [OstfVocalFreedomOverview](archive.md#ostfvocalfreedomoverview) — 歌い回しを変えるとき、どの声部で歌詞や旋律を変えてよいか判断したい
+- [prepareOstfpReadOnlyScore](archive.md#prepareostfpreadonlyscore) — 内包譜面を読み取り専用の表示器に渡したい
+- [readNoteSplitProposal](tools.md#readnotesplitproposal) — VST3ツールに選択ノートの刻み方を提案してほしい
+- [readOstfpBoundResource](archive.md#readostfpboundresource) — 文書中のローカル資源IDから実際の素材バイトを渡したい
+- [readOstfpDeclaredResource](archive.md#readostfpdeclaredresource) — 文書中のローカル資源IDから実際の素材バイトを渡したい
+- [readOstfpEmbeddedAsset](archive.md#readostfpembeddedasset) — Manifestにある素材IDを使って、収録済みの音声などを取り出したい
+- [ReadOstfpRange](archive.md#readostfprange) — ネイティブホストが持つファイルやストリームから、安全な上限内でプロジェクトを表示したい
+- [readOstfpReadOnly](archive.md#readostfpreadonly) — ネイティブホストが持つファイルやストリームから、安全な上限内でプロジェクトを表示したい
+- [readScaleProposal](tools.md#readscaleproposal) — VST3ツールにコード進行に合うスケールを提案してほしい
+- [readToolDescription](tools.md#readtooldescription) — プラグイン名に頼らず、OSTFツールに対応しているかを発見したい
+- [readToolProposal](tools.md#readtoolproposal) — 異なるツールへ同じ契約で編集案を依頼したい
+- [readVelocityProposal](tools.md#readvelocityproposal) — VST3ツールに選択ノートの強弱変更を提案してほしい
+- [scale_proposal_iid](tools.md#scale_proposal_iid) — VST3ツールにコード進行に合うスケールを提案してほしい
+- [tool_proposal_iid](tools.md#tool_proposal_iid) — 異なるツールへ同じ契約で編集案を依頼したい
+- [velocity_proposal_iid](tools.md#velocity_proposal_iid) — VST3ツールに選択ノートの強弱変更を提案してほしい
+- [verifyCandidateCompanionScorePins](archive.md#verifycandidatecompanionscorepins) — 付属文書が別版の譜面に結び付いたままになっていないか確認したい
+- [verifyOstfpManifestMembers](archive.md#verifyostfpmanifestmembers) — 抽出や再利用の前に、Manifestの宣言が実ファイルに合うか確認したい
+- [writeToolDescription](tools.md#writetooldescription) — プラグイン名に頼らず、OSTFツールに対応しているかを発見したい

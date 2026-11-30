@@ -71,7 +71,7 @@ const sections = [
   ["Python · ostf_sdk", JSON.parse(py.stdout)],
 ];
 const lines = ["# OSTF SDK public API index", "",
-  "[Illustrated reference by programming language](reference/README.md) · Select a name to read its declaration, parameters, return type and source comments. The TypeScript index includes type-only exports. The Python index covers the names in `ostf_sdk.__all__`. [Operation semantics, limitations and examples](API_REFERENCE.md)", ""];
+  "[Illustrated reference by programming language](reference/README.md) · Start with a musical task or select a name to read when to use it, what it gives you, and its declaration. The TypeScript index includes type-only exports. The Python index covers the names in `ostf_sdk.__all__`. [Operation semantics, limitations and examples](API_REFERENCE.md)", ""];
 for (const [title, rows] of sections) {
   lines.push("## " + title, "", "| Public name | Declaration |", "|---|---|");
   for (const [name, path, line] of rows.sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0)) {

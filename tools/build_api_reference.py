@@ -2,16 +2,16 @@
 import ast
 from collections import defaultdict
 from functools import lru_cache
-from html import escape
 import json
 from pathlib import Path
 import re
 import sys
-from textwrap import wrap
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from api_reference_native import cpp, rust
 from api_reference_examples import INTRO
+from api_reference_editorial import IMAGES, METHODS, PURPOSES, TASKS, canonical
+from api_reference_music import figures
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "sdk/reference"
@@ -122,39 +122,6 @@ def examples(language):
     return found
 
 
-def blocks(value, width):
-    # Split long identifiers without relying on browser-specific text clipping.
-    return wrap(value, width, break_on_hyphens=False) or ["—"]
-
-
-def diagram(record):
-    name, args, out = record["name"], record["args"], record["output"]
-    if record["kind"] == "function":
-        labels = ["Inputs", "Call", "Result"]
-        cells = [", ".join(args) or "()", name, out or "See declaration"]
-    else:
-        labels = ["Use in", record["kind"].title(), "Members / shape"]
-        fields = [m["name"] for m in record["members"]]
-        shape = ", ".join(fields[:4]) + (" …" if len(fields) > 4 else "")
-        cells = [Path(record["path"]).name, name, shape or record["signature"].partition("=")[2].strip() or record["kind"]]
-    # A long union or a record literal is expanded in full in the text directly below the diagram.
-    wrapped = [blocks(s, width) for s, width in zip(cells, [34, 37, 36])]
-    for lines in wrapped:
-        if len(lines) > 5:
-            lines[4:] = [lines[4].rstrip() + " …"]
-    height = 53 + 17 * max(map(len, wrapped))
-    nodes = []
-    for i, (lines, label, bg) in enumerate(zip(wrapped, labels, ["#18384c", "#17483e", "#333656"])):
-        x = 2 + 258 * i
-        nodes.append(f'<rect x="{x}" y="2" width="239" height="{height-4}" rx="9" fill="{bg}"/><text x="{x+11}" y="22" fill="#bde5dc" font-size="12">{label}</text>')
-        for j, line in enumerate(lines):
-            nodes.append(f'<text x="{x+11}" y="{44+j*17}" fill="white" font-family="monospace" font-size="10">{escape(line)}</text>')
-        if i < 2:
-            nodes.append(f'<path d="M{x+241} {height//2}h12m-4 -4 4 4-4 4" fill="none" stroke="#688594" stroke-width="2"/>')
-    title = escape(" → ".join(cells))
-    return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 758 {height}" role="img" aria-label="{title}" font-family="sans-serif"><title>{title}</title>' + "".join(nodes) + '</svg>\n'
-
-
 def language_reference(language, rows):
     title = LANG[language]
     sorted_rows = sorted(rows, key=lambda r: (r["name"].lower(), r["line"]))
@@ -179,6 +146,15 @@ def language_reference(language, rows):
             index = seen[base]
             anchors[id(row)] = base + (f"-{index}" if index else "")
             seen[base] += 1
+    callables = {canonical(row["name"]): row for row in sorted_rows if row["kind"] == "function"}
+    header += ["| したいこと | 最初に呼ぶAPI |", "|---|---|"]
+    for task in TASKS:
+        row = callables.get(canonical(task))
+        if row:
+            name = row["name"]
+            intent, _ = PURPOSES[canonical(name)]
+            header.append(f"| {intent} | [{name}]({topic(row)}.md#{anchors[id(row)]}) |")
+    header += ["", "### 分野別の全項目 / All entries by topic", ""]
     for key, _, ja, en in TOPICS:
         if key not in grouped:
             continue
@@ -187,21 +163,18 @@ def language_reference(language, rows):
         for row in grouped[key]:
             name = row["name"]
             anchor = anchors[id(row)]
-            suffix = anchor[len(slug(name)):]
-            alphabetical.append((name, f"[{name}]({key}.md#{anchor})"))
-            image_lang = "typescript" if language == "javascript" else language
-            img = f"figures/{image_lang}/api-{name}{suffix}.svg"
-            emit(img, diagram(row))
-            lines += [f"## {name}", "", f"![{name} · {row['kind']}](../{img})", ""]
+            intent, outcome = PURPOSES[canonical(name)]
+            alphabetical.append((name, f"[{name}]({key}.md#{anchor}) — {intent}"))
+            lines += [f"## {name}", "", "**使う場面 / When to use**　" + intent + "。", "",
+                      "**得られるもの / Outcome**　" + outcome, ""]
+            plate = IMAGES.get(canonical(name))
+            if plate:
+                url, alt, caption = plate
+                lines += [f"![{alt}]({url})", "", caption, ""]
             if row["doc"]:
                 lines += [row["doc"].strip(), ""]
             is_fn = row["kind"] == "function"
             signature = row["signature"]
-            if is_fn:
-                words = re.sub(r"([a-z0-9])([A-Z])", r"\1 \2", name).replace("_", " ").split()
-                if words and words[0].lower() in ACTIONS:
-                    subject = " ".join(words[1:])
-                    lines += [f"**用途**　{subject} — {ACTIONS[words[0].lower()]}。", ""]
             if language == "javascript" and is_fn:
                 call = name + "(" + ", ".join(row["args"]) + ")"
                 signature = ("await " if row["output"].startswith("Promise<") else "") + call
@@ -216,7 +189,6 @@ def language_reference(language, rows):
                 lines += ["**戻り値 / Returns** " + inline(row["output"]), ""]
             if row["members"]:
                 lines += ["**公開メンバー / Members**", ""]
-                method_figures = []
                 for m in row["members"]:
                     sig = m["signature"]
                     if language == "javascript":
@@ -225,15 +197,12 @@ def language_reference(language, rows):
                             sig = "new " + name + "(" + ", ".join(m.get("args", [])) + ")"
                         else:
                             sig = owner + "." + m["name"] + ("(" + ", ".join(m["args"]) + ")" if "args" in m else "")
-                    if (m.get("kind") == "function" or "args" in m and "kind" not in m) and m["name"] != "__init__":
-                        ident = name + "." + m["name"]
-                        member_path = f"figures/{image_lang}/api-{ident}.svg"
-                        emit(member_path, diagram(dict(row, kind="function", name=ident, args=m.get("args", []),
-                                                       output=m.get("output") or m["signature"].partition("): ")[2] or (name if m["name"] == "constructor" else "See declaration"))))
-                        method_figures.append(f"![{ident}](../{member_path})")
-                    lines += ["- " + inline(sig) + (" — " + " ".join(m["doc"].split()) if m.get("doc") else "")]
-                if method_figures:
-                    lines += ["", "<details><summary>メソッドの入出力を見る / Method diagrams</summary>", "", *method_figures, "", "</details>"]
+                    descriptions = []
+                    if m.get("kind") in ("function", "property") or "args" in m and "kind" not in m:
+                        descriptions.extend(METHODS.get(canonical(m["name"]), ()))
+                    if m.get("doc"):
+                        descriptions.append(" ".join(m["doc"].split()))
+                    lines += ["- " + inline(sig) + (" — " + " ".join(descriptions) if descriptions else "")]
                 lines += [""]
             links = [f"[宣言 / Source]({BACK}/{row['path']}#L{row['line']})", docs_for(name)]
             if is_fn and name in samples:
@@ -251,21 +220,6 @@ def language_reference(language, rows):
     emit(f"{language}/README.md", "\n".join(header) + "\n")
 
 
-ACTIONS = {
-    "read": "指定した入力から保存済みの情報を読み取る", "inspect": "保存状態を調べ、対象の情報を取り出す",
-    "verify": "参照・識別情報・条件の一致を確認する", "validate": "対象範囲を検査し、診断を得る",
-    "render": "指定した入力と処理条件から出力を計算する", "write": "指定範囲の編集結果を書き出す",
-    "migrate": "対応する版へデータを移行する", "resolve": "参照先を特定する",
-    "make": "指定した要素から交換用の値を組み立てる", "stage": "編集候補を準備する",
-    "adopt": "検査した候補を採用する", "describe": "呼び出し側が使える能力を調べる",
-    "select": "条件に合う候補を選ぶ", "open": "入力を開いて読み取り用の結果を得る",
-    "expand": "簡略表現を展開する", "collapse": "対応範囲を確認して簡略表現にまとめる",
-    "apply": "指定された変更を適用する", "collect": "対象の項目を集める",
-    "sample": "指定した位置で値を求める", "project": "目的に必要なデータを取り出す",
-    "record": "観測した結果を記録する", "compare": "入力間の対応や差を調べる",
-}
-
-
 def inline(value):
     fence = "\x60\x60" if "\x60" in value else "\x60"
     return fence + value + fence
@@ -277,23 +231,25 @@ def main():
           for _, rows in sections[:2] for name, path, line, record in rows]
     py = python(sections[2][1])
     # Equivalent bindings frequently document an operation in just one language.
-    canonical = lambda name: name.replace("_", "").lower()
     doc_by_name = {canonical(r["name"]): r["doc"] for r in ts + py if r["doc"]}
     for r in ts + py:
         if not r["doc"]:
             r["doc"] = doc_by_name.get(canonical(r["name"]), "")
     groups = dict(typescript=ts, javascript=[r for r in ts if r["runtime"]], python=py,
                   cpp=cpp(ROOT), rust=rust(ROOT))
+    exported = {canonical(row["name"]) for rows in groups.values() for row in rows}
+    missing, obsolete = exported - PURPOSES.keys(), PURPOSES.keys() - exported
+    if missing or obsolete:
+        raise ValueError(f"Update tools/api_purposes: missing={sorted(missing)}, obsolete={sorted(obsolete)}")
+    for name, svg in figures().items():
+        emit(f"music/{name}.svg", svg)
     for language, rows in groups.items():
         language_reference(language, rows)
     counts = ", ".join(f"{LANG[k]} {len(v)}" for k, v in groups.items())
-    for folder in [*LANG, "figures"]:
+    for folder in [*LANG, "music", "figures"]:
         for path in (OUT / folder).rglob("*"):
             if path.is_file() and path not in written:
-                if "--write" in sys.argv and path.suffix == ".svg" and path.name.startswith("api-") and path.parent.parent == OUT / "figures":
-                    path.unlink()
-                else:
-                    raise ValueError(f"Obsolete generated API file: {path.relative_to(ROOT)}")
+                raise ValueError(f"Obsolete generated API file: {path.relative_to(ROOT)}")
     print(counts.replace(" · preview", " preview"))
 
 

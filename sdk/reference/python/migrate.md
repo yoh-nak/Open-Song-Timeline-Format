@@ -6,7 +6,9 @@ Liteの譜面を読み、版や形式を変換する。
 
 ## append_candidate_history_snapshot
 
-![append_candidate_history_snapshot · function](../figures/python/api-append_candidate_history_snapshot.svg)
+**使う場面 / When to use**　現在のプロジェクトに戻れるチェックポイントを残したい。
+
+**得られるもの / Outcome**　入力ZIPを名前付き履歴として保存できる。根拠再発行を伴う操作では対応する資料も更新する。
 
 Append the input candidate ZIP itself as a named checkpoint.
 
@@ -22,7 +24,9 @@ append_candidate_history_snapshot(source: bytes | bytearray, limits: OstfpLimits
 
 ## author_baseline_projection_provenance
 
-![author_baseline_projection_provenance · function](../figures/python/api-author_baseline_projection_provenance.svg)
+**使う場面 / When to use**　5.4へ投影した資料の由来を第三者に示したい。
+
+**得られるもの / Outcome**　投影を再現した上で、元のバイトとの対応を記録した外部レポートを作成できる。
 
 Author an external 5.4 exact-byte provenance report after replaying the projection.
 
@@ -38,7 +42,9 @@ author_baseline_projection_provenance(baseline_source: bytes | bytearray, baseli
 
 ## author_migrated_generation_context
 
-![author_migrated_generation_context · function](../figures/python/api-author_migrated_generation_context.svg)
+**使う場面 / When to use**　移行した曲を新しい生成依頼の入力にしたい。
+
+**得られるもの / Outcome**　過去のスナップショットと照合された新しいContextを作成できる。
 
 Migrate a verified historical musical snapshot and author a new external draft Context.
 
@@ -54,7 +60,9 @@ author_migrated_generation_context(source: bytes | bytearray, limits: OstfpLimit
 
 ## author_migrated_generation_request
 
-![author_migrated_generation_request · function](../figures/python/api-author_migrated_generation_request.svg)
+**使う場面 / When to use**　移行後のContextに対応する生成依頼を発行したい。
+
+**得られるもの / Outcome**　新しいRequestと以前の依頼への系譜を区別して保持できる。
 
 Author a new request from the verified migrated Context and return lineage separately.
 
@@ -70,7 +78,9 @@ author_migrated_generation_request(source: bytes | bytearray, limits: OstfpLimit
 
 ## author_migrated_reproducibility_subject
 
-![author_migrated_reproducibility_subject · function](../figures/python/api-author_migrated_reproducibility_subject.svg)
+**使う場面 / When to use**　ファイルの版が変わったあと、再現性の記録を正しく引き継ぎたい。
+
+**得られるもの / Outcome**　古い観測を履歴に保持し、新しい対象の主張を未確認の状態で発行できる。
 
 Preserve baseline observations in history and author an unknown assertion for the migrated subject.
 
@@ -86,7 +96,9 @@ author_migrated_reproducibility_subject(source: bytes | bytearray, limits: Ostfp
 
 ## BaselineAudioRenderProjectionValidation
 
-![BaselineAudioRenderProjectionValidation · class](../figures/python/api-BaselineAudioRenderProjectionValidation.svg)
+**使う場面 / When to use**　5.4に投影したレンダーを再現して照合したい。
+
+**得られるもの / Outcome**　投影の再実行で資料と参照を照合し、選択したレンダーまたは検査全体の結果を得られる。
 
 ~~~python
 BaselineAudioRenderProjectionValidation
@@ -104,7 +116,9 @@ BaselineAudioRenderProjectionValidation
 
 ## BaselineAudioRenderProjectionVerification
 
-![BaselineAudioRenderProjectionVerification · class](../figures/python/api-BaselineAudioRenderProjectionVerification.svg)
+**使う場面 / When to use**　5.4に投影したレンダーを再現して照合したい。
+
+**得られるもの / Outcome**　投影の再実行で資料と参照を照合し、選択したレンダーまたは検査全体の結果を得られる。
 
 ~~~python
 BaselineAudioRenderProjectionVerification
@@ -124,7 +138,9 @@ BaselineAudioRenderProjectionVerification
 
 ## BaselinePreparedSessionProjection
 
-![BaselinePreparedSessionProjection · class](../figures/python/api-BaselinePreparedSessionProjection.svg)
+**使う場面 / When to use**　5.4対応ホストに移したセッションを別の参加者が追試できるようにしたい。
+
+**得られるもの / Outcome**　状態履歴を0.7として再発行できる。投影検証には別途用意した参加者一覧を使う。
 
 ~~~python
 BaselinePreparedSessionProjection
@@ -141,7 +157,9 @@ BaselinePreparedSessionProjection
 
 ## BaselinePreparedSessionProjectionVerification
 
-![BaselinePreparedSessionProjectionVerification · class](../figures/python/api-BaselinePreparedSessionProjectionVerification.svg)
+**使う場面 / When to use**　5.4対応ホストに移したセッションを別の参加者が追試できるようにしたい。
+
+**得られるもの / Outcome**　状態履歴を0.7として再発行できる。投影検証には別途用意した参加者一覧を使う。
 
 ~~~python
 BaselinePreparedSessionProjectionVerification
@@ -162,7 +180,9 @@ BaselinePreparedSessionProjectionVerification
 
 ## BaselineProjectionProvenance
 
-![BaselineProjectionProvenance · class](../figures/python/api-BaselineProjectionProvenance.svg)
+**使う場面 / When to use**　5.4へ投影した資料の由来を第三者に示したい。
+
+**得られるもの / Outcome**　投影を再現した上で、元のバイトとの対応を記録した外部レポートを作成できる。
 
 ~~~python
 BaselineProjectionProvenance
@@ -182,7 +202,9 @@ BaselineProjectionProvenance
 
 ## CandidateAudioRenderMigrationVerification
 
-![CandidateAudioRenderMigrationVerification · class](../figures/python/api-CandidateAudioRenderMigrationVerification.svg)
+**使う場面 / When to use**　候補形式に移行したレンダーの根拠を確認したい。
+
+**得られるもの / Outcome**　履歴の草案資料から移行を再現し、対象ZIPとのバイト一致を検査できる。
 
 ~~~python
 CandidateAudioRenderMigrationVerification
@@ -200,7 +222,9 @@ CandidateAudioRenderMigrationVerification
 
 ## CandidateOstfpMigration
 
-![CandidateOstfpMigration · class](../figures/python/api-CandidateOstfpMigration.svg)
+**使う場面 / When to use**　草案形式の譜面やパッケージを後続の候補形式へ移したい。
+
+**得られるもの / Outcome**　対応する範囲で候補形式の出力を得られる。パッケージでは変更対象外のメンバーのバイトを保持する。
 
 ~~~python
 CandidateOstfpMigration
@@ -220,11 +244,11 @@ CandidateOstfpMigration
 
 ## collapse_to_lite
 
-![collapse_to_lite · function](../figures/python/api-collapse_to_lite.svg)
+**使う場面 / When to use**　通常の譜面を小さなLiteファイルにして共有したい。
+
+**得られるもの / Outcome**　再展開で元の論理内容に戻せる譜面からLiteを得る。Coreの値とファイルのバイト列にはそれぞれの入口を使う。
 
 Collapse a standalone Core JSON value only if re-expansion reproduces it completely.
-
-**用途**　to lite — 対応範囲を確認して簡略表現にまとめる。
 
 ~~~python
 collapse_to_lite(value: object, max_events: int) -> dict[str, object]
@@ -238,7 +262,9 @@ collapse_to_lite(value: object, max_events: int) -> dict[str, object]
 
 ## convert_core_to_lite
 
-![convert_core_to_lite · function](../figures/python/api-convert_core_to_lite.svg)
+**使う場面 / When to use**　通常の譜面を小さなLiteファイルにして共有したい。
+
+**得られるもの / Outcome**　再展開で元の論理内容に戻せる譜面からLiteを得る。Coreの値とファイルのバイト列にはそれぞれの入口を使う。
 
 Convert standalone Core bytes to Lite after exact logical round-trip validation.
 
@@ -254,7 +280,9 @@ convert_core_to_lite(source: bytes | bytearray, max_input_bytes: int, max_output
 
 ## convert_lite_to_core
 
-![convert_lite_to_core · function](../figures/python/api-convert_lite_to_core.svg)
+**使う場面 / When to use**　Liteの曲をCoreファイルとして他のDAWへ渡したい。
+
+**得られるもの / Outcome**　変換元と変換結果を識別し、Coreの出力バイトを保存できる。
 
 Serialize a Lite expansion and identify both exact artifacts.
 
@@ -270,7 +298,9 @@ convert_lite_to_core(source: bytes | bytearray, max_input_bytes: int, max_output
 
 ## convert_ostfp_to_lite
 
-![convert_ostfp_to_lite · function](../figures/python/api-convert_ostfp_to_lite.svg)
+**使う場面 / When to use**　パッケージの譜面をLiteで渡せるか調べたい。
+
+**得られるもの / Outcome**　ラッパーの扱いを明示して変換を試し、元プロジェクトの識別情報を保持できる。
 
 Pass None to retain the project identity, or explicitly identify a dispensable wrapper.
 
@@ -286,7 +316,9 @@ convert_ostfp_to_lite(source: bytes | bytearray, limits: OstfpLimits, wrapper_pr
 
 ## DraftAudioRenderMigrationDiagnostic
 
-![DraftAudioRenderMigrationDiagnostic · class](../figures/python/api-DraftAudioRenderMigrationDiagnostic.svg)
+**使う場面 / When to use**　5.4から移行したレンダーが現在の素材と正しく結び付くか確かめたい。
+
+**得られるもの / Outcome**　全件検査または指定レンダーの再照合により、元プロジェクトとの対応と問題箇所を調べられる。
 
 ~~~python
 DraftAudioRenderMigrationDiagnostic
@@ -303,7 +335,9 @@ DraftAudioRenderMigrationDiagnostic
 
 ## DraftAudioRenderMigrationValidation
 
-![DraftAudioRenderMigrationValidation · class](../figures/python/api-DraftAudioRenderMigrationValidation.svg)
+**使う場面 / When to use**　5.4から移行したレンダーが現在の素材と正しく結び付くか確かめたい。
+
+**得られるもの / Outcome**　全件検査または指定レンダーの再照合により、元プロジェクトとの対応と問題箇所を調べられる。
 
 ~~~python
 DraftAudioRenderMigrationValidation
@@ -321,7 +355,9 @@ DraftAudioRenderMigrationValidation
 
 ## DraftAudioRenderMigrationVerification
 
-![DraftAudioRenderMigrationVerification · class](../figures/python/api-DraftAudioRenderMigrationVerification.svg)
+**使う場面 / When to use**　5.4から移行したレンダーが現在の素材と正しく結び付くか確かめたい。
+
+**得られるもの / Outcome**　全件検査または指定レンダーの再照合により、元プロジェクトとの対応と問題箇所を調べられる。
 
 ~~~python
 DraftAudioRenderMigrationVerification
@@ -342,7 +378,9 @@ DraftAudioRenderMigrationVerification
 
 ## DraftAudioRenderProvenanceDiagnostic
 
-![DraftAudioRenderProvenanceDiagnostic · class](../figures/python/api-DraftAudioRenderProvenanceDiagnostic.svg)
+**使う場面 / When to use**　移行を重ねた音声レンダーがどの過去資料に由来するか追いたい。
+
+**得られるもの / Outcome**　指定した履歴探索の上限内で由来をたどり、確認できた段階や診断を得られる。
 
 ~~~python
 DraftAudioRenderProvenanceDiagnostic
@@ -357,7 +395,9 @@ DraftAudioRenderProvenanceDiagnostic
 
 ## DraftAudioRenderProvenanceHop
 
-![DraftAudioRenderProvenanceHop · class](../figures/python/api-DraftAudioRenderProvenanceHop.svg)
+**使う場面 / When to use**　移行を重ねた音声レンダーがどの過去資料に由来するか追いたい。
+
+**得られるもの / Outcome**　指定した履歴探索の上限内で由来をたどり、確認できた段階や診断を得られる。
 
 ~~~python
 DraftAudioRenderProvenanceHop
@@ -371,7 +411,9 @@ DraftAudioRenderProvenanceHop
 
 ## DraftAudioRenderProvenanceInspection
 
-![DraftAudioRenderProvenanceInspection · class](../figures/python/api-DraftAudioRenderProvenanceInspection.svg)
+**使う場面 / When to use**　移行を重ねた音声レンダーがどの過去資料に由来するか追いたい。
+
+**得られるもの / Outcome**　指定した履歴探索の上限内で由来をたどり、確認できた段階や診断を得られる。
 
 ~~~python
 DraftAudioRenderProvenanceInspection
@@ -392,7 +434,9 @@ DraftAudioRenderProvenanceInspection
 
 ## DraftAudioRenderProvenanceLimits
 
-![DraftAudioRenderProvenanceLimits · class](../figures/python/api-DraftAudioRenderProvenanceLimits.svg)
+**使う場面 / When to use**　移行を重ねた音声レンダーがどの過去資料に由来するか追いたい。
+
+**得られるもの / Outcome**　指定した履歴探索の上限内で由来をたどり、確認できた段階や診断を得られる。
 
 ~~~python
 DraftAudioRenderProvenanceLimits
@@ -411,7 +455,9 @@ DraftAudioRenderProvenanceLimits
 
 ## DraftCoreBaselineProjection
 
-![DraftCoreBaselineProjection · class](../figures/python/api-DraftCoreBaselineProjection.svg)
+**使う場面 / When to use**　古いDAWに渡すために対応する6.0譜面を5.4へ戻したい。
+
+**得られるもの / Outcome**　再移行で元の譜面を再現できる範囲で、5.4 Coreの投影結果を得られる。
 
 ~~~python
 DraftCoreBaselineProjection
@@ -431,7 +477,9 @@ DraftCoreBaselineProjection
 
 ## DraftHistoryProjectInspection
 
-![DraftHistoryProjectInspection · class](../figures/python/api-DraftHistoryProjectInspection.svg)
+**使う場面 / When to use**　プロジェクト履歴に入っている5.4資料を開きたい。
+
+**得られるもの / Outcome**　履歴のZIPについて独立したサイズ上限を指定し、内容を調べられる。
 
 ~~~python
 DraftHistoryProjectInspection
@@ -449,7 +497,9 @@ DraftHistoryProjectInspection
 
 ## DraftHistorySnapshotInspection
 
-![DraftHistorySnapshotInspection · class](../figures/python/api-DraftHistorySnapshotInspection.svg)
+**使う場面 / When to use**　編集直前の草案プロジェクトを履歴から開きたい。
+
+**得られるもの / Outcome**　対象のスナップショットを指定して、内容を検査できる。
 
 ~~~python
 DraftHistorySnapshotInspection
@@ -466,7 +516,9 @@ DraftHistorySnapshotInspection
 
 ## DraftOstfpBaselineCompanionBlocker
 
-![DraftOstfpBaselineCompanionBlocker · class](../figures/python/api-DraftOstfpBaselineCompanionBlocker.svg)
+**使う場面 / When to use**　5.4に戻す前に、一緒に移せる付随文書を確認したい。
+
+**得られるもの / Outcome**　互換性を点検し、投影を妨げる文書とその理由を確認できる。
 
 ~~~python
 DraftOstfpBaselineCompanionBlocker
@@ -487,7 +539,9 @@ DraftOstfpBaselineCompanionBlocker
 
 ## DraftOstfpBaselineCompanionInspection
 
-![DraftOstfpBaselineCompanionInspection · class](../figures/python/api-DraftOstfpBaselineCompanionInspection.svg)
+**使う場面 / When to use**　5.4に戻す前に、一緒に移せる付随文書を確認したい。
+
+**得られるもの / Outcome**　互換性を点検し、投影を妨げる文書とその理由を確認できる。
 
 ~~~python
 DraftOstfpBaselineCompanionInspection
@@ -506,7 +560,9 @@ DraftOstfpBaselineCompanionInspection
 
 ## DraftOstfpBaselineProjection
 
-![DraftOstfpBaselineProjection · class](../figures/python/api-DraftOstfpBaselineProjection.svg)
+**使う場面 / When to use**　対応する制作プロジェクトを5.4アプリで開ける形にしたい。
+
+**得られるもの / Outcome**　有効なメンバーの参照を結び直した5.4パッケージを作成できる。
 
 ~~~python
 DraftOstfpBaselineProjection
@@ -529,7 +585,9 @@ DraftOstfpBaselineProjection
 
 ## DraftOstfpBlockedCompanion
 
-![DraftOstfpBlockedCompanion · class](../figures/python/api-DraftOstfpBlockedCompanion.svg)
+**使う場面 / When to use**　5.4に戻せない付随文書も元の状態で保管したい。
+
+**得られるもの / Outcome**　投影できなかったメンバーを元ZIPの識別情報と一緒に取り出せる。
 
 ~~~python
 DraftOstfpBlockedCompanion
@@ -545,7 +603,9 @@ DraftOstfpBlockedCompanion
 
 ## DraftOstfpBlockedCompanionExtraction
 
-![DraftOstfpBlockedCompanionExtraction · class](../figures/python/api-DraftOstfpBlockedCompanionExtraction.svg)
+**使う場面 / When to use**　5.4に戻せない付随文書も元の状態で保管したい。
+
+**得られるもの / Outcome**　投影できなかったメンバーを元ZIPの識別情報と一緒に取り出せる。
 
 ~~~python
 DraftOstfpBlockedCompanionExtraction
@@ -565,11 +625,15 @@ DraftOstfpBlockedCompanionExtraction
 
 ## expand_lite
 
-![expand_lite · function](../figures/python/api-expand_lite.svg)
+**使う場面 / When to use**　小節数やコード名で書いたLite曲を通常の譜面として扱いたい。
+
+**得られるもの / Outcome**　小節とコードがtick上の区間に展開されたCoreを得られる。バイト入力用の操作は元のLiteも保持する。
+
+![4小節のコード進行を譜面上のtickに配置したコード譜](../music/chord-chart.svg)
+
+Liteの4小節をCoreに展開した例です。Am・F・C・Gが各3840 tick続きます。区間の開始と長さを使ってコード名を表示できます。 Each chord in this Lite song occupies one bar of the expanded score.
 
 Expand a JSON logical value under a caller-selected output event limit.
-
-**用途**　lite — 簡略表現を展開する。
 
 ~~~python
 expand_lite(value: object, max_events: int) -> dict[str, object]
@@ -583,11 +647,11 @@ expand_lite(value: object, max_events: int) -> dict[str, object]
 
 ## expand_lite_bytes
 
-![expand_lite_bytes · function](../figures/python/api-expand_lite_bytes.svg)
+**使う場面 / When to use**　小節数やコード名で書いたLite曲を通常の譜面として扱いたい。
+
+**得られるもの / Outcome**　小節とコードがtick上の区間に展開されたCoreを得られる。バイト入力用の操作は元のLiteも保持する。
 
 Expand bounded Lite UTF-8 bytes while retaining the exact original artifact.
-
-**用途**　lite bytes — 簡略表現を展開する。
 
 ~~~python
 expand_lite_bytes(source: bytes | bytearray, max_byte_length: int, max_events: int) -> LiteExpansion
@@ -601,7 +665,9 @@ expand_lite_bytes(source: bytes | bytearray, max_byte_length: int, max_events: i
 
 ## extract_draft_ostfp_baseline_blocked_companions
 
-![extract_draft_ostfp_baseline_blocked_companions · function](../figures/python/api-extract_draft_ostfp_baseline_blocked_companions.svg)
+**使う場面 / When to use**　5.4に戻せない付随文書も元の状態で保管したい。
+
+**得られるもの / Outcome**　投影できなかったメンバーを元ZIPの識別情報と一緒に取り出せる。
 
 Preserve blocked companion bytes alongside their exact source ZIP identity.
 
@@ -617,7 +683,9 @@ extract_draft_ostfp_baseline_blocked_companions(source: bytes | bytearray, limit
 
 ## extract_ostfp_migration_evidence
 
-![extract_ostfp_migration_evidence · function](../figures/python/api-extract_ostfp_migration_evidence.svg)
+**使う場面 / When to use**　移行に伴い再発行すべき既存の根拠資料を特定したい。
+
+**得られるもの / Outcome**　元の資料・参照・素材の対応を調べ、5.4で記録された根拠を取り出せる。
 
 Read exact baseline evidence members requiring explicit reissue for draft migration.
 
@@ -633,7 +701,9 @@ extract_ostfp_migration_evidence(source: bytes | bytearray, limits: OstfpLimits)
 
 ## extract_ostfp_migration_review_companions
 
-![extract_ostfp_migration_review_companions · function](../figures/python/api-extract_ostfp_migration_review_companions.svg)
+**使う場面 / When to use**　移行後に人のレビューが必要な付随資料を保管したい。
+
+**得られるもの / Outcome**　参照を結び直す前に、該当する5.4メンバーを元のバイトで取り出せる。
 
 Extract exact baseline members that need review before draft rebinding.
 
@@ -649,7 +719,9 @@ extract_ostfp_migration_review_companions(source: bytes | bytearray, limits: Ost
 
 ## HistoricalGenerationCandidate
 
-![HistoricalGenerationCandidate · class](../figures/python/api-HistoricalGenerationCandidate.svg)
+**使う場面 / When to use**　過去のどの依頼・候補から今の生成Contextが派生したか知りたい。
+
+**得られるもの / Outcome**　選択した過去の候補と新しいContextの根拠を関連付けて追跡できる。
 
 ~~~python
 HistoricalGenerationCandidate
@@ -668,7 +740,9 @@ HistoricalGenerationCandidate
 
 ## HistoricalGenerationContext
 
-![HistoricalGenerationContext · class](../figures/python/api-HistoricalGenerationContext.svg)
+**使う場面 / When to use**　過去のどの依頼・候補から今の生成Contextが派生したか知りたい。
+
+**得られるもの / Outcome**　選択した過去の候補と新しいContextの根拠を関連付けて追跡できる。
 
 ~~~python
 HistoricalGenerationContext
@@ -687,7 +761,9 @@ HistoricalGenerationContext
 
 ## HistoricalGenerationRequest
 
-![HistoricalGenerationRequest · class](../figures/python/api-HistoricalGenerationRequest.svg)
+**使う場面 / When to use**　過去のどの依頼・候補から今の生成Contextが派生したか知りたい。
+
+**得られるもの / Outcome**　選択した過去の候補と新しいContextの根拠を関連付けて追跡できる。
 
 ~~~python
 HistoricalGenerationRequest
@@ -704,11 +780,11 @@ HistoricalGenerationRequest
 
 ## inspect_draft_audio_render_provenance
 
-![inspect_draft_audio_render_provenance · function](../figures/python/api-inspect_draft_audio_render_provenance.svg)
+**使う場面 / When to use**　移行を重ねた音声レンダーがどの過去資料に由来するか追いたい。
+
+**得られるもの / Outcome**　指定した履歴探索の上限内で由来をたどり、確認できた段階や診断を得られる。
 
 Follow one render's declared chain under independent and cumulative history limits.
-
-**用途**　draft audio render provenance — 保存状態を調べ、対象の情報を取り出す。
 
 ~~~python
 inspect_draft_audio_render_provenance(draft: OstfpInspection, render_id: str, limits: DraftAudioRenderProvenanceLimits) -> DraftAudioRenderProvenanceInspection
@@ -722,11 +798,11 @@ inspect_draft_audio_render_provenance(draft: OstfpInspection, render_id: str, li
 
 ## inspect_draft_history_project
 
-![inspect_draft_history_project · function](../figures/python/api-inspect_draft_history_project.svg)
+**使う場面 / When to use**　プロジェクト履歴に入っている5.4資料を開きたい。
+
+**得られるもの / Outcome**　履歴のZIPについて独立したサイズ上限を指定し、内容を調べられる。
 
 Explicitly open one historical baseline project under independent ZIP limits.
-
-**用途**　draft history project — 保存状態を調べ、対象の情報を取り出す。
 
 ~~~python
 inspect_draft_history_project(draft: OstfpInspection, history_id: str, limits: OstfpLimits) -> DraftHistoryProjectInspection
@@ -740,11 +816,11 @@ inspect_draft_history_project(draft: OstfpInspection, history_id: str, limits: O
 
 ## inspect_draft_history_snapshot
 
-![inspect_draft_history_snapshot · function](../figures/python/api-inspect_draft_history_snapshot.svg)
+**使う場面 / When to use**　編集直前の草案プロジェクトを履歴から開きたい。
+
+**得られるもの / Outcome**　対象のスナップショットを指定して、内容を検査できる。
 
 Explicitly open one recorded pre-edit draft project under independent ZIP limits.
-
-**用途**　draft history snapshot — 保存状態を調べ、対象の情報を取り出す。
 
 ~~~python
 inspect_draft_history_snapshot(draft: OstfpInspection, history_id: str, limits: OstfpLimits) -> DraftHistorySnapshotInspection
@@ -758,11 +834,11 @@ inspect_draft_history_snapshot(draft: OstfpInspection, history_id: str, limits: 
 
 ## inspect_draft_ostfp_baseline_companions
 
-![inspect_draft_ostfp_baseline_companions · function](../figures/python/api-inspect_draft_ostfp_baseline_companions.svg)
+**使う場面 / When to use**　5.4に戻す前に、一緒に移せる付随文書を確認したい。
+
+**得られるもの / Outcome**　互換性を点検し、投影を妨げる文書とその理由を確認できる。
 
 Inspect companion compatibility without constructing a baseline package.
-
-**用途**　draft ostfp baseline companions — 保存状態を調べ、対象の情報を取り出す。
 
 ~~~python
 inspect_draft_ostfp_baseline_companions(source: bytes | bytearray, limits: OstfpLimits) -> DraftOstfpBaselineCompanionInspection
@@ -776,11 +852,11 @@ inspect_draft_ostfp_baseline_companions(source: bytes | bytearray, limits: Ostfp
 
 ## inspect_migrated_generation_lineage
 
-![inspect_migrated_generation_lineage · function](../figures/python/api-inspect_migrated_generation_lineage.svg)
+**使う場面 / When to use**　過去のどの依頼・候補から今の生成Contextが派生したか知りたい。
+
+**得られるもの / Outcome**　選択した過去の候補と新しいContextの根拠を関連付けて追跡できる。
 
 Associate fresh draft Context evidence with one explicitly selected historical candidate.
-
-**用途**　migrated generation lineage — 保存状態を調べ、対象の情報を取り出す。
 
 ~~~python
 inspect_migrated_generation_lineage(source: bytes | bytearray, limits: OstfpLimits, draft: bytes | bytearray, draft_limits: OstfpLimits, context: bytes | bytearray, max_context_bytes: int, *, candidate_id: str, context_role: str, snapshot_limits: OstfpLimits) -> dict[str, object]
@@ -794,7 +870,9 @@ inspect_migrated_generation_lineage(source: bytes | bytearray, limits: OstfpLimi
 
 ## LiteCollapseError
 
-![LiteCollapseError · class](../figures/python/api-LiteCollapseError.svg)
+**使う場面 / When to use**　Liteに変換できなかった譜面の箇所を作者に知らせたい。
+
+**得られるもの / Outcome**　表現できない要素と理由をたどり、Coreのまま渡すか判断できる。
 
 ~~~python
 LiteCollapseError
@@ -808,7 +886,9 @@ LiteCollapseError
 
 ## LiteCollapseIssue
 
-![LiteCollapseIssue · class](../figures/python/api-LiteCollapseIssue.svg)
+**使う場面 / When to use**　Liteに変換できなかった譜面の箇所を作者に知らせたい。
+
+**得られるもの / Outcome**　表現できない要素と理由をたどり、Coreのまま渡すか判断できる。
 
 ~~~python
 LiteCollapseIssue
@@ -824,7 +904,9 @@ LiteCollapseIssue
 
 ## LiteCollapseReason
 
-![LiteCollapseReason · value](../figures/python/api-LiteCollapseReason.svg)
+**使う場面 / When to use**　Liteに変換できなかった譜面の箇所を作者に知らせたい。
+
+**得られるもの / Outcome**　表現できない要素と理由をたどり、Coreのまま渡すか判断できる。
 
 ~~~python
 LiteCollapseReason = Literal['outside-subset', 'source-member', 'missing-member', 'array-length', 'different-value']
@@ -834,7 +916,9 @@ LiteCollapseReason = Literal['outside-subset', 'source-member', 'missing-member'
 
 ## LiteConversionLocations
 
-![LiteConversionLocations · class](../figures/python/api-LiteConversionLocations.svg)
+**使う場面 / When to use**　Liteの曲をCoreファイルとして他のDAWへ渡したい。
+
+**得られるもの / Outcome**　変換元と変換結果を識別し、Coreの出力バイトを保存できる。
 
 ~~~python
 LiteConversionLocations
@@ -851,7 +935,9 @@ LiteConversionLocations
 
 ## LiteCoreConversion
 
-![LiteCoreConversion · class](../figures/python/api-LiteCoreConversion.svg)
+**使う場面 / When to use**　Liteの曲をCoreファイルとして他のDAWへ渡したい。
+
+**得られるもの / Outcome**　変換元と変換結果を識別し、Coreの出力バイトを保存できる。
 
 ~~~python
 LiteCoreConversion
@@ -871,7 +957,9 @@ LiteCoreConversion
 
 ## LiteExpansion
 
-![LiteExpansion · class](../figures/python/api-LiteExpansion.svg)
+**使う場面 / When to use**　小節数やコード名で書いたLite曲を通常の譜面として扱いたい。
+
+**得られるもの / Outcome**　小節とコードがtick上の区間に展開されたCoreを得られる。バイト入力用の操作は元のLiteも保持する。
 
 ~~~python
 LiteExpansion
@@ -888,7 +976,9 @@ LiteExpansion
 
 ## LiteOmittedSongField
 
-![LiteOmittedSongField · value](../figures/python/api-LiteOmittedSongField.svg)
+**使う場面 / When to use**　曲情報の一部を省略してLiteで交換したい。
+
+**得られるもの / Outcome**　明示的に許可したSong項目の省略を伴う投影を扱える。省略を許可しない往復には厳密な変換を選ぶ。
 
 ~~~python
 LiteOmittedSongField = Literal['subtitle', 'description', 'languages']
@@ -900,7 +990,9 @@ LiteOmittedSongField = Literal['subtitle', 'description', 'languages']
 
 ## LiteWindowNote
 
-![LiteWindowNote · class](../figures/python/api-LiteWindowNote.svg)
+**使う場面 / When to use**　小さなLite譜面で、表示中の小節に重なる旋律だけを読みたい。
+
+**得られるもの / Outcome**　960 PPQで展開したノートの元の開始・終了、音高、指定されたベロシティを取得できる。
 
 ~~~python
 LiteWindowNote
@@ -921,7 +1013,9 @@ LiteWindowNote
 
 ## matches_migration_history_member
 
-![matches_migration_history_member · function](../figures/python/api-matches_migration_history_member.svg)
+**使う場面 / When to use**　取り出した履歴ファイルが記録どおりの原本か確かめたい。
+
+**得られるもの / Outcome**　宣言された識別情報と実際のバイト列との一致を判定できる。
 
 Compare an already bounded history member to its declared exact identity.
 
@@ -937,11 +1031,11 @@ matches_migration_history_member(member: ByteSequence, expected: ArtifactIdentit
 
 ## migrate_core_to_native_draft
 
-![migrate_core_to_native_draft · function](../figures/python/api-migrate_core_to_native_draft.svg)
+**使う場面 / When to use**　5.4の単体譜面を6.0草案の対応形式へ移したい。
+
+**得られるもの / Outcome**　移行後のCoreと元の5.4資料を識別して保管できる。
 
 Migrate standalone 5.4 Core and return both exact artifacts.
-
-**用途**　core to native draft — 対応する版へデータを移行する。
 
 ~~~python
 migrate_core_to_native_draft(source: bytes | bytearray, max_byte_length: int) -> NativeCoreMigration
@@ -955,11 +1049,11 @@ migrate_core_to_native_draft(source: bytes | bytearray, max_byte_length: int) ->
 
 ## migrate_draft_core_to_candidate
 
-![migrate_draft_core_to_candidate · function](../figures/python/api-migrate_draft_core_to_candidate.svg)
+**使う場面 / When to use**　草案形式の譜面やパッケージを後続の候補形式へ移したい。
+
+**得られるもの / Outcome**　対応する範囲で候補形式の出力を得られる。パッケージでは変更対象外のメンバーのバイトを保持する。
 
 Convert a standalone draft Core in the verified baseline-compatible subset.
-
-**用途**　draft core to candidate — 対応する版へデータを移行する。
 
 ~~~python
 migrate_draft_core_to_candidate(source: bytes | bytearray, max_byte_length: int) -> NativeCoreMigration
@@ -973,11 +1067,11 @@ migrate_draft_core_to_candidate(source: bytes | bytearray, max_byte_length: int)
 
 ## migrate_draft_ostfp_to_candidate
 
-![migrate_draft_ostfp_to_candidate · function](../figures/python/api-migrate_draft_ostfp_to_candidate.svg)
+**使う場面 / When to use**　草案形式の譜面やパッケージを後続の候補形式へ移したい。
+
+**得られるもの / Outcome**　対応する範囲で候補形式の出力を得られる。パッケージでは変更対象外のメンバーのバイトを保持する。
 
 Convert a scoped draft OSTFP, retaining its original ZIP and unchanged member bytes.
-
-**用途**　draft ostfp to candidate — 対応する版へデータを移行する。
 
 ~~~python
 migrate_draft_ostfp_to_candidate(source: bytes | bytearray, limits: OstfpLimits, *, reissue_audio_renders: bool=False) -> CandidateOstfpMigration
@@ -991,11 +1085,11 @@ migrate_draft_ostfp_to_candidate(source: bytes | bytearray, limits: OstfpLimits,
 
 ## migrate_ostfp_to_native_draft
 
-![migrate_ostfp_to_native_draft · function](../figures/python/api-migrate_ostfp_to_native_draft.svg)
+**使う場面 / When to use**　5.4プロジェクトから草案形式のパッケージを作りたい。
+
+**得られるもの / Outcome**　対応する版へ移行したZIPを得て、後から移行元をたどれる。
 
 Write and re-open the draft-1 migration of an eligible baseline package.
-
-**用途**　ostfp to native draft — 対応する版へデータを移行する。
 
 ~~~python
 migrate_ostfp_to_native_draft(source: bytes | bytearray, limits: OstfpLimits, *, reissue_audio_renders: bool=False, archive_reproducibility_path: str | None=None, archive_generation_path: str | None=None, archive_optional_supplement_path: str | None=None) -> NativeOstfpMigration
@@ -1009,7 +1103,9 @@ migrate_ostfp_to_native_draft(source: bytes | bytearray, limits: OstfpLimits, *,
 
 ## MigratedGenerationContext
 
-![MigratedGenerationContext · class](../figures/python/api-MigratedGenerationContext.svg)
+**使う場面 / When to use**　移行した曲を新しい生成依頼の入力にしたい。
+
+**得られるもの / Outcome**　過去のスナップショットと照合された新しいContextを作成できる。
 
 ~~~python
 MigratedGenerationContext
@@ -1028,7 +1124,9 @@ MigratedGenerationContext
 
 ## MigratedGenerationRequest
 
-![MigratedGenerationRequest · class](../figures/python/api-MigratedGenerationRequest.svg)
+**使う場面 / When to use**　移行後のContextに対応する生成依頼を発行したい。
+
+**得られるもの / Outcome**　新しいRequestと以前の依頼への系譜を区別して保持できる。
 
 ~~~python
 MigratedGenerationRequest
@@ -1047,7 +1145,9 @@ MigratedGenerationRequest
 
 ## MigratedReproducibilitySubject
 
-![MigratedReproducibilitySubject · class](../figures/python/api-MigratedReproducibilitySubject.svg)
+**使う場面 / When to use**　ファイルの版が変わったあと、再現性の記録を正しく引き継ぎたい。
+
+**得られるもの / Outcome**　古い観測を履歴に保持し、新しい対象の主張を未確認の状態で発行できる。
 
 ~~~python
 MigratedReproducibilitySubject
@@ -1066,7 +1166,9 @@ MigratedReproducibilitySubject
 
 ## NativeCoreMigration
 
-![NativeCoreMigration · class](../figures/python/api-NativeCoreMigration.svg)
+**使う場面 / When to use**　5.4の単体譜面を6.0草案の対応形式へ移したい。
+
+**得られるもの / Outcome**　移行後のCoreと元の5.4資料を識別して保管できる。
 
 ~~~python
 NativeCoreMigration
@@ -1086,7 +1188,9 @@ NativeCoreMigration
 
 ## NativeOstfpMigration
 
-![NativeOstfpMigration · class](../figures/python/api-NativeOstfpMigration.svg)
+**使う場面 / When to use**　5.4プロジェクトから草案形式のパッケージを作りたい。
+
+**得られるもの / Outcome**　対応する版へ移行したZIPを得て、後から移行元をたどれる。
 
 ~~~python
 NativeOstfpMigration
@@ -1105,7 +1209,9 @@ NativeOstfpMigration
 
 ## NativeOstfpMigrationPlan
 
-![NativeOstfpMigrationPlan · class](../figures/python/api-NativeOstfpMigrationPlan.svg)
+**使う場面 / When to use**　移行を始める前に、5.4プロジェクトが対象条件を満たすか調べたい。
+
+**得られるもの / Outcome**　元のZIPを変更せずに適格性や対応範囲を確認できる。
 
 ~~~python
 NativeOstfpMigrationPlan
@@ -1130,7 +1236,9 @@ NativeOstfpMigrationPlan
 
 ## OstfpGenerationReissuePlan
 
-![OstfpGenerationReissuePlan · class](../figures/python/api-OstfpGenerationReissuePlan.svg)
+**使う場面 / When to use**　古い生成依頼やContextを移行先に結び直す準備をしたい。
+
+**得られるもの / Outcome**　依頼履歴と対応する資料を確認し、再発行の対象を選べる。
 
 ~~~python
 OstfpGenerationReissuePlan
@@ -1149,7 +1257,9 @@ OstfpGenerationReissuePlan
 
 ## OstfpMigrationEvidence
 
-![OstfpMigrationEvidence · class](../figures/python/api-OstfpMigrationEvidence.svg)
+**使う場面 / When to use**　移行に伴い再発行すべき既存の根拠資料を特定したい。
+
+**得られるもの / Outcome**　元の資料・参照・素材の対応を調べ、5.4で記録された根拠を取り出せる。
 
 ~~~python
 OstfpMigrationEvidence
@@ -1166,7 +1276,9 @@ OstfpMigrationEvidence
 
 ## OstfpMigrationEvidenceBinding
 
-![OstfpMigrationEvidenceBinding · class](../figures/python/api-OstfpMigrationEvidenceBinding.svg)
+**使う場面 / When to use**　移行に伴い再発行すべき既存の根拠資料を特定したい。
+
+**得られるもの / Outcome**　元の資料・参照・素材の対応を調べ、5.4で記録された根拠を取り出せる。
 
 ~~~python
 OstfpMigrationEvidenceBinding
@@ -1182,7 +1294,9 @@ OstfpMigrationEvidenceBinding
 
 ## OstfpMigrationEvidenceExtraction
 
-![OstfpMigrationEvidenceExtraction · class](../figures/python/api-OstfpMigrationEvidenceExtraction.svg)
+**使う場面 / When to use**　移行に伴い再発行すべき既存の根拠資料を特定したい。
+
+**得られるもの / Outcome**　元の資料・参照・素材の対応を調べ、5.4で記録された根拠を取り出せる。
 
 ~~~python
 OstfpMigrationEvidenceExtraction
@@ -1199,7 +1313,9 @@ OstfpMigrationEvidenceExtraction
 
 ## OstfpMigrationEvidenceResource
 
-![OstfpMigrationEvidenceResource · class](../figures/python/api-OstfpMigrationEvidenceResource.svg)
+**使う場面 / When to use**　移行に伴い再発行すべき既存の根拠資料を特定したい。
+
+**得られるもの / Outcome**　元の資料・参照・素材の対応を調べ、5.4で記録された根拠を取り出せる。
 
 ~~~python
 OstfpMigrationEvidenceResource
@@ -1220,7 +1336,9 @@ OstfpMigrationEvidenceResource
 
 ## plan_native_ostfp_migration
 
-![plan_native_ostfp_migration · function](../figures/python/api-plan_native_ostfp_migration.svg)
+**使う場面 / When to use**　移行を始める前に、5.4プロジェクトが対象条件を満たすか調べたい。
+
+**得られるもの / Outcome**　元のZIPを変更せずに適格性や対応範囲を確認できる。
 
 Determine eligibility for the package prototype without writing or rebinding it.
 
@@ -1236,7 +1354,9 @@ plan_native_ostfp_migration(source: OstfpMigrationSource, *, reissue_audio_rende
 
 ## plan_ostfp_generation_reissue
 
-![plan_ostfp_generation_reissue · function](../figures/python/api-plan_ostfp_generation_reissue.svg)
+**使う場面 / When to use**　古い生成依頼やContextを移行先に結び直す準備をしたい。
+
+**得られるもの / Outcome**　依頼履歴と対応する資料を確認し、再発行の対象を選べる。
 
 Inspect historical Generation contexts before any draft evidence is reissued.
 
@@ -1252,11 +1372,11 @@ plan_ostfp_generation_reissue(source: bytes | bytearray, limits: OstfpLimits, sn
 
 ## project_candidate_core_to_baseline
 
-![project_candidate_core_to_baseline · function](../figures/python/api-project_candidate_core_to_baseline.svg)
+**使う場面 / When to use**　古いDAWに渡すために対応する6.0譜面を5.4へ戻したい。
+
+**得られるもの / Outcome**　再移行で元の譜面を再現できる範囲で、5.4 Coreの投影結果を得られる。
 
 Project a candidate Core to 5.4 when version-only replay reproduces the exact candidate bytes.
-
-**用途**　candidate core to baseline — 目的に必要なデータを取り出す。
 
 ~~~python
 project_candidate_core_to_baseline(source: bytes | bytearray, max_byte_length: int) -> DraftCoreBaselineProjection
@@ -1270,11 +1390,11 @@ project_candidate_core_to_baseline(source: bytes | bytearray, max_byte_length: i
 
 ## project_candidate_ostfp_to_baseline
 
-![project_candidate_ostfp_to_baseline · function](../figures/python/api-project_candidate_ostfp_to_baseline.svg)
+**使う場面 / When to use**　対応する制作プロジェクトを5.4アプリで開ける形にしたい。
+
+**得られるもの / Outcome**　有効なメンバーの参照を結び直した5.4パッケージを作成できる。
 
 Project a candidate package with supported active companions into fixed 5.4.
-
-**用途**　candidate ostfp to baseline — 目的に必要なデータを取り出す。
 
 ~~~python
 project_candidate_ostfp_to_baseline(source: bytes | bytearray, limits: OstfpLimits, *, prepared_session: BaselinePreparedSessionProjection | None=None, max_archived_evidence_bytes: int | None=None) -> DraftOstfpBaselineProjection
@@ -1288,11 +1408,11 @@ project_candidate_ostfp_to_baseline(source: bytes | bytearray, limits: OstfpLimi
 
 ## project_core_to_lite
 
-![project_core_to_lite · function](../figures/python/api-project_core_to_lite.svg)
+**使う場面 / When to use**　曲情報の一部を省略してLiteで交換したい。
+
+**得られるもの / Outcome**　明示的に許可したSong項目の省略を伴う投影を扱える。省略を許可しない往復には厳密な変換を選ぶ。
 
 Project standalone Core to Lite with explicitly authorized Song metadata omissions.
-
-**用途**　core to lite — 目的に必要なデータを取り出す。
 
 ~~~python
 project_core_to_lite(source: bytes | bytearray, max_input_bytes: int, max_output_bytes: int, max_events: int, omit_song_fields: list[LiteOmittedSongField] | tuple[LiteOmittedSongField, ...], locations: LiteConversionLocations) -> LiteCoreConversion
@@ -1306,11 +1426,11 @@ project_core_to_lite(source: bytes | bytearray, max_input_bytes: int, max_output
 
 ## project_draft_core_to_baseline
 
-![project_draft_core_to_baseline · function](../figures/python/api-project_draft_core_to_baseline.svg)
+**使う場面 / When to use**　古いDAWに渡すために対応する6.0譜面を5.4へ戻したい。
+
+**得られるもの / Outcome**　再移行で元の譜面を再現できる範囲で、5.4 Coreの投影結果を得られる。
 
 Project standalone draft Core when baseline migration reproduces the exact input.
-
-**用途**　draft core to baseline — 目的に必要なデータを取り出す。
 
 ~~~python
 project_draft_core_to_baseline(source: bytes | bytearray, max_byte_length: int) -> DraftCoreBaselineProjection
@@ -1324,11 +1444,11 @@ project_draft_core_to_baseline(source: bytes | bytearray, max_byte_length: int) 
 
 ## project_draft_ostfp_to_baseline
 
-![project_draft_ostfp_to_baseline · function](../figures/python/api-project_draft_ostfp_to_baseline.svg)
+**使う場面 / When to use**　対応する制作プロジェクトを5.4アプリで開ける形にしたい。
+
+**得られるもの / Outcome**　有効なメンバーの参照を結び直した5.4パッケージを作成できる。
 
 Project active members into a newly bound 5.4 OSTFP.
-
-**用途**　draft ostfp to baseline — 目的に必要なデータを取り出す。
 
 ~~~python
 project_draft_ostfp_to_baseline(source: bytes | bytearray, limits: OstfpLimits, *, prepared_session: BaselinePreparedSessionProjection | None=None, max_archived_evidence_bytes: int | None=None) -> DraftOstfpBaselineProjection
@@ -1342,11 +1462,11 @@ project_draft_ostfp_to_baseline(source: bytes | bytearray, limits: OstfpLimits, 
 
 ## project_ostfp_to_score
 
-![project_ostfp_to_score · function](../figures/python/api-project_ostfp_to_score.svg)
+**使う場面 / When to use**　素材を含むプロジェクトから譜面だけを別アプリへ渡したい。
+
+**得られるもの / Outcome**　現在のScoreを取り出し、元のOSTFPを別に保持できる。
 
 Project the existing Score and retain the original package separately.
-
-**用途**　ostfp to score — 目的に必要なデータを取り出す。
 
 ~~~python
 project_ostfp_to_score(package_view: OstfpInspection) -> ScoreProjection
@@ -1360,11 +1480,15 @@ project_ostfp_to_score(package_view: OstfpInspection) -> ScoreProjection
 
 ## read_lite_note_window
 
-![read_lite_note_window · function](../figures/python/api-read_lite_note_window.svg)
+**使う場面 / When to use**　小さなLite譜面で、表示中の小節に重なる旋律だけを読みたい。
+
+**得られるもの / Outcome**　960 PPQで展開したノートの元の開始・終了、音高、指定されたベロシティを取得できる。
+
+![Lite譜面で選択した範囲と、境界をまたぐメロディーのノート](../../../docs/images/workshop/lite-note-window.svg)
+
+横棒がノートの発音区間です。選択範囲と重なる音を探し、元の長さを読み取れます。 The window crosses a bar line and includes overlapping notes.
 
 Read full note gates intersecting [start_tick, end_tick) in 960-PPQ song coordinates.
-
-**用途**　lite note window — 指定した入力から保存済みの情報を読み取る。
 
 ~~~python
 read_lite_note_window(source: bytes | bytearray, start_tick: int, end_tick: int, max_input_bytes: int, max_events: int) -> list[LiteWindowNote]
@@ -1378,7 +1502,9 @@ read_lite_note_window(source: bytes | bytearray, start_tick: int, end_tick: int,
 
 ## restore_candidate_history_snapshot
 
-![restore_candidate_history_snapshot · function](../figures/python/api-restore_candidate_history_snapshot.svg)
+**使う場面 / When to use**　過去の編集時点のプロジェクトを取り出したい。
+
+**得られるもの / Outcome**　指定した履歴メンバーの元のZIPバイトを取得できる。
 
 Restore the exact bytes of a selected candidate project history member.
 
@@ -1394,7 +1520,9 @@ restore_candidate_history_snapshot(source: bytes | bytearray, limits: OstfpLimit
 
 ## restore_candidate_migration_source
 
-![restore_candidate_migration_source · function](../figures/python/api-restore_candidate_migration_source.svg)
+**使う場面 / When to use**　変換結果から移行前の5.4プロジェクトを回収したい。
+
+**得られるもの / Outcome**　移行時に保存した原本を取り出し、移行前のファイルを復元できる。
 
 Return the exact baseline migration source from a candidate package.
 
@@ -1410,7 +1538,9 @@ restore_candidate_migration_source(source: bytes | bytearray, limits: OstfpLimit
 
 ## restore_draft_history_snapshot
 
-![restore_draft_history_snapshot · function](../figures/python/api-restore_draft_history_snapshot.svg)
+**使う場面 / When to use**　過去の編集時点のプロジェクトを取り出したい。
+
+**得られるもの / Outcome**　指定した履歴メンバーの元のZIPバイトを取得できる。
 
 Return a selected draft project history member without replaying or applying it.
 
@@ -1426,7 +1556,9 @@ restore_draft_history_snapshot(source: bytes | bytearray, limits: OstfpLimits, h
 
 ## restore_draft_migration_source
 
-![restore_draft_migration_source · function](../figures/python/api-restore_draft_migration_source.svg)
+**使う場面 / When to use**　変換結果から移行前の5.4プロジェクトを回収したい。
+
+**得られるもの / Outcome**　移行時に保存した原本を取り出し、移行前のファイルを復元できる。
 
 Return the exact baseline migration source, independently bounded and re-inspected.
 
@@ -1442,7 +1574,9 @@ restore_draft_migration_source(source: bytes | bytearray, limits: OstfpLimits, h
 
 ## RestoredDraftMigrationSource
 
-![RestoredDraftMigrationSource · class](../figures/python/api-RestoredDraftMigrationSource.svg)
+**使う場面 / When to use**　変換結果から移行前の5.4プロジェクトを回収したい。
+
+**得られるもの / Outcome**　移行時に保存した原本を取り出し、移行前のファイルを復元できる。
 
 ~~~python
 RestoredDraftMigrationSource
@@ -1461,7 +1595,9 @@ RestoredDraftMigrationSource
 
 ## ScoreProjection
 
-![ScoreProjection · class](../figures/python/api-ScoreProjection.svg)
+**使う場面 / When to use**　素材を含むプロジェクトから譜面だけを別アプリへ渡したい。
+
+**得られるもの / Outcome**　現在のScoreを取り出し、元のOSTFPを別に保持できる。
 
 ~~~python
 ScoreProjection
@@ -1481,11 +1617,11 @@ ScoreProjection
 
 ## validate_baseline_audio_render_projections
 
-![validate_baseline_audio_render_projections · function](../figures/python/api-validate_baseline_audio_render_projections.svg)
+**使う場面 / When to use**　5.4に投影したレンダーを再現して照合したい。
+
+**得られるもの / Outcome**　投影の再実行で資料と参照を照合し、選択したレンダーまたは検査全体の結果を得られる。
 
 Audit declared Render projections with one replay of the supplied draft.
-
-**用途**　baseline audio render projections — 対象範囲を検査し、診断を得る。
 
 ~~~python
 validate_baseline_audio_render_projections(baseline_source: bytes | bytearray, baseline_limits: OstfpLimits, draft_source: bytes | bytearray, draft_limits: OstfpLimits, *, prepared_session: BaselinePreparedSessionProjection | None=None, max_archived_evidence_bytes: int | None=None, candidate_source: bool=False) -> BaselineAudioRenderProjectionValidation
@@ -1499,11 +1635,11 @@ validate_baseline_audio_render_projections(baseline_source: bytes | bytearray, b
 
 ## validate_draft_audio_render_migrations
 
-![validate_draft_audio_render_migrations · function](../figures/python/api-validate_draft_audio_render_migrations.svg)
+**使う場面 / When to use**　5.4から移行したレンダーが現在の素材と正しく結び付くか確かめたい。
+
+**得られるもの / Outcome**　全件検査または指定レンダーの再照合により、元プロジェクトとの対応と問題箇所を調べられる。
 
 Audit all declared render migration claims with one bounded read of source history.
-
-**用途**　draft audio render migrations — 対象範囲を検査し、診断を得る。
 
 ~~~python
 validate_draft_audio_render_migrations(source: bytes | bytearray, limits: OstfpLimits, history_limits: OstfpLimits) -> DraftAudioRenderMigrationValidation
@@ -1517,11 +1653,11 @@ validate_draft_audio_render_migrations(source: bytes | bytearray, limits: OstfpL
 
 ## validate_draft_audio_render_score_edits
 
-![validate_draft_audio_render_score_edits · function](../figures/python/api-validate_draft_audio_render_score_edits.svg)
+**使う場面 / When to use**　譜面メタデータ編集後に再発行したレンダー記録を確認したい。
+
+**得られるもの / Outcome**　編集前スナップショットとの結び付きを全件または対象ごとに検査できる。
 
 Audit declared Score metadata render reissues with one bounded read of pre-edit history.
-
-**用途**　draft audio render score edits — 対象範囲を検査し、診断を得る。
 
 ~~~python
 validate_draft_audio_render_score_edits(source: bytes | bytearray, limits: OstfpLimits, history_limits: OstfpLimits) -> DraftAudioRenderMigrationValidation
@@ -1535,11 +1671,11 @@ validate_draft_audio_render_score_edits(source: bytes | bytearray, limits: Ostfp
 
 ## verify_baseline_audio_render_projection
 
-![verify_baseline_audio_render_projection · function](../figures/python/api-verify_baseline_audio_render_projection.svg)
+**使う場面 / When to use**　5.4に投影したレンダーを再現して照合したい。
+
+**得られるもの / Outcome**　投影の再実行で資料と参照を照合し、選択したレンダーまたは検査全体の結果を得られる。
 
 Verify a selected baseline Render and all members reproduced by projection.
-
-**用途**　baseline audio render projection — 参照・識別情報・条件の一致を確認する。
 
 ~~~python
 verify_baseline_audio_render_projection(baseline_source: bytes | bytearray, baseline_limits: OstfpLimits, render_id: str, draft_source: bytes | bytearray, draft_limits: OstfpLimits, *, prepared_session: BaselinePreparedSessionProjection | None=None, max_archived_evidence_bytes: int | None=None, candidate_source: bool=False) -> BaselineAudioRenderProjectionVerification
@@ -1553,11 +1689,11 @@ verify_baseline_audio_render_projection(baseline_source: bytes | bytearray, base
 
 ## verify_baseline_prepared_session_projection
 
-![verify_baseline_prepared_session_projection · function](../figures/python/api-verify_baseline_prepared_session_projection.svg)
+**使う場面 / When to use**　5.4対応ホストに移したセッションを別の参加者が追試できるようにしたい。
+
+**得られるもの / Outcome**　状態履歴を0.7として再発行できる。投影検証には別途用意した参加者一覧を使う。
 
 Reproduce a baseline prepared session using an independently supplied participant roster.
-
-**用途**　baseline prepared session projection — 参照・識別情報・条件の一致を確認する。
 
 ~~~python
 verify_baseline_prepared_session_projection(baseline_source: bytes | bytearray, baseline_limits: OstfpLimits, draft_source: bytes | bytearray, draft_limits: OstfpLimits, prepared_session: BaselinePreparedSessionProjection, *, max_archived_evidence_bytes: int | None=None) -> BaselinePreparedSessionProjectionVerification
@@ -1571,11 +1707,11 @@ verify_baseline_prepared_session_projection(baseline_source: bytes | bytearray, 
 
 ## verify_candidate_audio_render_migration
 
-![verify_candidate_audio_render_migration · function](../figures/python/api-verify_candidate_audio_render_migration.svg)
+**使う場面 / When to use**　候補形式に移行したレンダーの根拠を確認したい。
+
+**得られるもの / Outcome**　履歴の草案資料から移行を再現し、対象ZIPとのバイト一致を検査できる。
 
 Verify exact candidate ZIP bytes by replaying a selected archived draft Render migration.
-
-**用途**　candidate audio render migration — 参照・識別情報・条件の一致を確認する。
 
 ~~~python
 verify_candidate_audio_render_migration(source: bytes | bytearray, limits: OstfpLimits, history_id: str, history_limits: OstfpLimits) -> CandidateAudioRenderMigrationVerification
@@ -1589,11 +1725,11 @@ verify_candidate_audio_render_migration(source: bytes | bytearray, limits: Ostfp
 
 ## verify_draft_audio_render_migration
 
-![verify_draft_audio_render_migration · function](../figures/python/api-verify_draft_audio_render_migration.svg)
+**使う場面 / When to use**　5.4から移行したレンダーが現在の素材と正しく結び付くか確かめたい。
+
+**得られるもの / Outcome**　全件検査または指定レンダーの再照合により、元プロジェクトとの対応と問題箇所を調べられる。
 
 Verify one reissue against the exact historical project and checked active bindings.
-
-**用途**　draft audio render migration — 参照・識別情報・条件の一致を確認する。
 
 ~~~python
 verify_draft_audio_render_migration(draft: OstfpInspection, render_id: str, history_limits: OstfpLimits) -> DraftAudioRenderMigrationVerification
@@ -1607,11 +1743,11 @@ verify_draft_audio_render_migration(draft: OstfpInspection, render_id: str, hist
 
 ## verify_draft_audio_render_score_edit
 
-![verify_draft_audio_render_score_edit · function](../figures/python/api-verify_draft_audio_render_score_edit.svg)
+**使う場面 / When to use**　譜面メタデータ編集後に再発行したレンダー記録を確認したい。
+
+**得られるもの / Outcome**　編集前スナップショットとの結び付きを全件または対象ごとに検査できる。
 
 Verify a Score metadata render reissue against its bounded pre-edit snapshot.
-
-**用途**　draft audio render score edit — 参照・識別情報・条件の一致を確認する。
 
 ~~~python
 verify_draft_audio_render_score_edit(draft: OstfpInspection, render_id: str, history_limits: OstfpLimits) -> DraftAudioRenderMigrationVerification

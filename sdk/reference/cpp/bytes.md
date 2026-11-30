@@ -6,7 +6,9 @@
 
 ## ArtifactIdentity
 
-![ArtifactIdentity · struct](../figures/cpp/api-ArtifactIdentity.svg)
+**使う場面 / When to use**　別の保存時点や転送先のデータが元のバイト列と同じか照合したい。
+
+**得られるもの / Outcome**　SHA-256を比較に使える。成果物の識別情報には全体のバイト長も含まれる。
 
 ~~~cpp
 struct ArtifactIdentity final
@@ -21,7 +23,9 @@ struct ArtifactIdentity final
 
 ## ByteError
 
-![ByteError · class](../figures/cpp/api-ByteError.svg)
+**使う場面 / When to use**　読み込みに失敗したとき、上限超過・不正な入力などの原因に応じて処理を変えたい。
+
+**得られるもの / Outcome**　安定した診断コードで失敗を分類し、利用者への説明や再試行の条件に使える。
 
 ~~~cpp
 class ByteError final : public std::runtime_error
@@ -30,20 +34,15 @@ class ByteError final : public std::runtime_error
 **公開メンバー / Members**
 
 - `explicit ByteError(const char* code)`
-- `const char* code() const noexcept`
-
-<details><summary>メソッドの入出力を見る / Method diagrams</summary>
-
-![ByteError.ByteError](../figures/cpp/api-ByteError.ByteError.svg)
-![ByteError.code](../figures/cpp/api-ByteError.code.svg)
-
-</details>
+- `const char* code() const noexcept` — 処理に失敗した理由を、アプリから判別できるエラーコードで取得する。
 
 [宣言 / Source](../../../sdk/cpp/include/ostf/byte_sequence.hpp#L13)
 
 ## ByteSequence
 
-![ByteSequence · class](../figures/cpp/api-ByteSequence.svg)
+**使う場面 / When to use**　編集で入力バッファーが変わっても、読込時の原本を再利用したい。
+
+**得られるもの / Outcome**　上限内で元バイトを保持し、必要な範囲を後から読み出せる。
 
 An owned original-byte snapshot for control-thread readers and editors.
 
@@ -54,23 +53,12 @@ class ByteSequence final
 **公開メンバー / Members**
 
 - `using Bytes = std::vector<std::uint8_t>`
-- `static ByteSequence capture(const Bytes& source, std::uint64_t maxByteLength)`
-- `std::uint64_t byteLength() const noexcept`
-- `Bytes copyBytes() const`
-- `ArtifactIdentity identify() const` — Compute the full identity using the linked host platform implementation.
-- `Bytes copyRange(std::uint64_t offset, std::uint64_t length, std::uint64_t maxResultBytes) const` — Copy a half-open interval without clamping, including empty ranges at the end.
-- `ByteSequence snapshotRange(std::uint64_t offset, std::uint64_t length, std::uint64_t maxResultBytes) const`
-
-<details><summary>メソッドの入出力を見る / Method diagrams</summary>
-
-![ByteSequence.capture](../figures/cpp/api-ByteSequence.capture.svg)
-![ByteSequence.byteLength](../figures/cpp/api-ByteSequence.byteLength.svg)
-![ByteSequence.copyBytes](../figures/cpp/api-ByteSequence.copyBytes.svg)
-![ByteSequence.identify](../figures/cpp/api-ByteSequence.identify.svg)
-![ByteSequence.copyRange](../figures/cpp/api-ByteSequence.copyRange.svg)
-![ByteSequence.snapshotRange](../figures/cpp/api-ByteSequence.snapshotRange.svg)
-
-</details>
+- `static ByteSequence capture(const Bytes& source, std::uint64_t maxByteLength)` — 入力のバイトを上限内で取得し、以後の編集とは独立した原本を保持する。
+- `std::uint64_t byteLength() const noexcept` — 素材や原本のバイト数を調べて、読み出す範囲を決める。
+- `Bytes copyBytes() const` — 保持した内容をシリアライズや比較に使うバイト列として参照する。所有権は宣言に従う。
+- `ArtifactIdentity identify() const` — 同一の原本かを後で照合できるように、長さとハッシュを取得する。 Compute the full identity using the linked host platform implementation.
+- `Bytes copyRange(std::uint64_t offset, std::uint64_t length, std::uint64_t maxResultBytes) const` — 原本の指定範囲を取り出し、素材の部分読み出しや転送に使う。 Copy a half-open interval without clamping, including empty ranges at the end.
+- `ByteSequence snapshotRange(std::uint64_t offset, std::uint64_t length, std::uint64_t maxResultBytes) const` — 原本の指定範囲を取り出し、素材の部分読み出しや転送に使う。
 
 **この型を使う操作 / Used by** [decodeOstfpManifestJson](archive.md#decodeostfpmanifestjson) · [identifyOstfScoreVersion](archive.md#identifyostfscoreversion) · [inspectOstfpPrefix](archive.md#inspectostfpprefix) · [inspectOstfpReadOnly](archive.md#inspectostfpreadonly) · [inspectOstfpStoredZip](archive.md#inspectostfpstoredzip)
 

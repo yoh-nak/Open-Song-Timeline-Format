@@ -6,11 +6,11 @@
 
 ## adoptDraftDspFallbackReplacement
 
-![adoptDraftDspFallbackReplacement · function](../figures/typescript/api-adoptDraftDspFallbackReplacement.svg)
+**使う場面 / When to use**　DSPの代替レンダーを用いる生成候補を採用したい。
+
+**得られるもの / Outcome**　代替素材とその結び付きを確認して、対応する採用処理を進められる。
 
 Atomically adopt a verified Portable DSP fallback replacement and record its receipt.
-
-**用途**　Draft Dsp Fallback Replacement — 検査した候補を採用する。
 
 ~~~js
 await adoptDraftDspFallbackReplacement(storage, namespace, maxBytes, adoptionId, source, expected, candidate, limits, alternativeId)
@@ -22,9 +22,9 @@ await adoptDraftDspFallbackReplacement(storage, namespace, maxBytes, adoptionId,
 
 ## adoptDraftGenerationCandidate
 
-![adoptDraftGenerationCandidate · function](../figures/typescript/api-adoptDraftGenerationCandidate.svg)
+**使う場面 / When to use**　確認した生成候補をプロジェクトに採用したい。
 
-**用途**　Draft Generation Candidate — 検査した候補を採用する。
+**得られるもの / Outcome**　採用条件を照合し、採用後の状態を得られる。候補を検査するだけなら検証操作を使う。
 
 ~~~js
 await adoptDraftGenerationCandidate(storage, namespace, maxBytes, adoptionId, base, output, limits, request, outcome, maxDocumentBytes)
@@ -36,11 +36,11 @@ await adoptDraftGenerationCandidate(storage, namespace, maxBytes, adoptionId, ba
 
 ## adoptDraftRenderReplacementCandidate
 
-![adoptDraftRenderReplacementCandidate · function](../figures/typescript/api-adoptDraftRenderReplacementCandidate.svg)
+**使う場面 / When to use**　古いレンダーを検査済み候補に差し替えたい。
+
+**得られるもの / Outcome**　対応するレンダー交換の採用状態を得られる。
 
 Explicit adoption for a package with a verified single-Render replacement.
-
-**用途**　Draft Render Replacement Candidate — 検査した候補を採用する。
 
 ~~~js
 await adoptDraftRenderReplacementCandidate(storage, namespace, maxBytes, adoptionId, base, output, limits, request, outcome, maxDocumentBytes, previousRenderId, replacementRenderId)
@@ -52,7 +52,9 @@ await adoptDraftRenderReplacementCandidate(storage, namespace, maxBytes, adoptio
 
 ## attachBaselineGenerationContext
 
-![attachBaselineGenerationContext · function](../figures/typescript/api-attachBaselineGenerationContext.svg)
+**使う場面 / When to use**　作成した5.4生成Contextをプロジェクトと一緒に渡したい。
+
+**得られるもの / Outcome**　指定Contextを含むパッケージを得て、他のアプリで読み直せる。
 
 Bind a newly authored context and an independent snapshot ZIP to a 5.4 parent.
 
@@ -66,7 +68,9 @@ await attachBaselineGenerationContext(parentSource, parentLimits, snapshotSource
 
 ## authorBaselineGenerationContext
 
-![authorBaselineGenerationContext · function](../figures/typescript/api-authorBaselineGenerationContext.svg)
+**使う場面 / When to use**　5.4の生成サービスに、今回の入力曲を明示したい。
+
+**得られるもの / Outcome**　指定した楽曲スナップショットに結び付くContext文書を作成できる。
 
 Author a fresh standalone Generative Music context for a closed 5.4 musical snapshot.
 
@@ -80,7 +84,9 @@ await authorBaselineGenerationContext(source, limits, input)
 
 ## authorDraftGenerationCandidate
 
-![authorDraftGenerationCandidate · function](../figures/typescript/api-authorDraftGenerationCandidate.svg)
+**使う場面 / When to use**　AIが出した編曲案を、比較や採用のための候補として渡したい。
+
+**得られるもの / Outcome**　候補文書と関連資料を作成・検査できる。音符や音声の生成自体は呼び出し元が行う。
 
 Package a proposed Score and verify its Note scope before returning the candidate.
 
@@ -94,7 +100,9 @@ await authorDraftGenerationCandidate(base, limits, request, proposedScore, input
 
 ## authorDraftGenerationOutcome
 
-![authorDraftGenerationOutcome · function](../figures/typescript/api-authorDraftGenerationOutcome.svg)
+**使う場面 / When to use**　生成依頼の結果としてどの候補が返ったか記録したい。
+
+**得られるもの / Outcome**　Outcomeを作成でき、検証時に渡された依頼や候補資料と対応付けられる。
 
 Bind a verified request to a distinct output project and context.
 
@@ -108,7 +116,9 @@ await authorDraftGenerationOutcome(base, output, limits, request, maxDocumentByt
 
 ## authorDraftGenerationRequest
 
-![authorDraftGenerationRequest · function](../figures/typescript/api-authorDraftGenerationRequest.svg)
+**使う場面 / When to use**　ある曲への生成依頼を作り、受信側で元の曲を照合したい。
+
+**得られるもの / Outcome**　作成操作でRequestを得られる。検証操作では提供したContextとZIPに対する依頼の対応を確かめられる。
 
 Bind a single Track and Score Tick interval to exact context bytes.
 
@@ -122,7 +132,9 @@ await authorDraftGenerationRequest(source, limits, context, maxDocumentBytes, in
 
 ## commitGenerationProviderCandidate
 
-![commitGenerationProviderCandidate · function](../figures/typescript/api-commitGenerationProviderCandidate.svg)
+**使う場面 / When to use**　サービスから返す生成候補をジョブに記録したい。
+
+**得られるもの / Outcome**　確定結果を取得し、依頼と結び付いた候補として受け渡せる。
 
 Commit a verified candidate and its next running Job State as one revision.
 
@@ -136,7 +148,9 @@ await commitGenerationProviderCandidate(storage, storageKey, expectedRevision, s
 
 ## commitGenerationProviderJobState
 
-![commitGenerationProviderJobState · function](../figures/typescript/api-commitGenerationProviderJobState.svg)
+**使う場面 / When to use**　生成サービスで進捗や終了状態を確定したい。
+
+**得られるもの / Outcome**　状態更新の確定結果を取得し、後続の照会に利用できる。
 
 Commit a trusted worker update. Publication and cancellation flags use their dedicated operations.
 
@@ -150,7 +164,9 @@ await commitGenerationProviderJobState(storage, storageKey, expectedRevision, se
 
 ## commitGenerationProviderSubmit
 
-![commitGenerationProviderSubmit · function](../figures/typescript/api-commitGenerationProviderSubmit.svg)
+**使う場面 / When to use**　生成サービス側で受け付けた依頼を記録したい。
+
+**得られるもの / Outcome**　受付の確定結果を取得し、その後のジョブ照会に引き継げる。
 
 Commit an approved Submit before exposing its acceptance or replay response.
 
@@ -164,11 +180,11 @@ await commitGenerationProviderSubmit(storage, storageKey, expectedRevision, serv
 
 ## compareCandidateFrameDurationLimit
 
-![compareCandidateFrameDurationLimit · function](../figures/typescript/api-compareCandidateFrameDurationLimit.svg)
+**使う場面 / When to use**　長さ制限のある生成依頼に演奏区間が収まるか調べたい。
+
+**得られるもの / Outcome**　対応する時間軸のフレーム・元譜面区間・演奏Visitの長さを制限と照合できる。
 
 Compare a range in the bound PCM source's own frame clock with a literal Offer limit.
-
-**用途**　Candidate Frame Duration Limit — 入力間の対応や差を調べる。
 
 ~~~js
 await compareCandidateFrameDurationLimit(archive, limits, offer, maxDocumentBytes, selection)
@@ -180,11 +196,11 @@ await compareCandidateFrameDurationLimit(archive, limits, offer, maxDocumentByte
 
 ## compareCandidateSourceDurationLimit
 
-![compareCandidateSourceDurationLimit · function](../figures/typescript/api-compareCandidateSourceDurationLimit.svg)
+**使う場面 / When to use**　長さ制限のある生成依頼に演奏区間が収まるか調べたい。
+
+**得られるもの / Outcome**　対応する時間軸のフレーム・元譜面区間・演奏Visitの長さを制限と照合できる。
 
 Compare a candidate Score's Source Tick range to the literal decimal Offer limit.
-
-**用途**　Candidate Source Duration Limit — 入力間の対応や差を調べる。
 
 ~~~js
 compareCandidateSourceDurationLimit(score, offer, maxDocumentBytes, selection)
@@ -196,11 +212,11 @@ compareCandidateSourceDurationLimit(score, offer, maxDocumentBytes, selection)
 
 ## compareDraftVisitDurationLimit
 
-![compareDraftVisitDurationLimit · function](../figures/typescript/api-compareDraftVisitDurationLimit.svg)
+**使う場面 / When to use**　長さ制限のある生成依頼に演奏区間が収まるか調べたい。
+
+**得られるもの / Outcome**　対応する時間軸のフレーム・元譜面区間・演奏Visitの長さを制限と照合できる。
 
 Compare a draft finite Visit range to an Offer's literal decimal duration limit.
-
-**用途**　Draft Visit Duration Limit — 入力間の対応や差を調べる。
 
 ~~~js
 compareDraftVisitDurationLimit(score, offer, maxDocumentBytes, selection)
@@ -212,7 +228,9 @@ compareDraftVisitDurationLimit(score, offer, maxDocumentBytes, selection)
 
 ## correlateGenerationCandidate
 
-![correlateGenerationCandidate · function](../figures/typescript/api-correlateGenerationCandidate.svg)
+**使う場面 / When to use**　受け取った編曲候補が、依頼していたジョブから来たものか知りたい。
+
+**得られるもの / Outcome**　候補の識別情報を読み、元の依頼やジョブとの対応を検査できる。
 
 Corroborate delivery against a retained job without inventing a missing snapshot.
 
@@ -226,7 +244,9 @@ correlateGenerationCandidate(candidate, job, prior)
 
 ## correlateGenerationOffer
 
-![correlateGenerationOffer · function](../figures/typescript/api-correlateGenerationOffer.svg)
+**使う場面 / When to use**　あるサービスの提示条件が依頼内容と対応するか確かめたい。
+
+**得られるもの / Outcome**　依頼と能力提示の対応結果を使い、送信先を選ぶ判断ができる。
 
 Corroborate the exact selected capability and one offer against discovery evidence.
 
@@ -240,7 +260,9 @@ correlateGenerationOffer(discovery, submit)
 
 ## DraftCandidateReportReissueError
 
-![DraftCandidateReportReissueError · class](../figures/typescript/api-DraftCandidateReportReissueError.svg)
+**使う場面 / When to use**　差し替えた候補のレポートを再発行できない原因を調べたい。
+
+**得られるもの / Outcome**　再発行を妨げたエラーを呼び出し側で区別して扱える。
 
 ~~~js
 DraftCandidateReportReissueError
@@ -252,17 +274,13 @@ DraftCandidateReportReissueError
 - `instance.fields`
 - `new DraftCandidateReportReissueError(documentPath, fields)`
 
-<details><summary>メソッドの入出力を見る / Method diagrams</summary>
-
-![DraftCandidateReportReissueError.constructor](../figures/typescript/api-DraftCandidateReportReissueError.constructor.svg)
-
-</details>
-
 [宣言 / Source](../../../sdk/typescript/src/native-generation.ts#L507) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#ostfp-interchange原本の抽出)
 
 ## GenerationSubmissionLedger
 
-![GenerationSubmissionLedger · class](../figures/typescript/api-GenerationSubmissionLedger.svg)
+**使う場面 / When to use**　同じ生成依頼が再送された場合に受付の扱いを決めたい。
+
+**得られるもの / Outcome**　受付履歴と判定から、新規の送信と以前の送信を対応付けられる。
 
 Local ledger for authoritatively approved submissions in one durable service namespace.
 
@@ -273,28 +291,14 @@ GenerationSubmissionLedger
 **公開メンバー / Members**
 
 - `new GenerationSubmissionLedger(serviceNamespace)`
-- `instance.register(requester, submit, newJobId)` — Register an approved Submit. The requester identity is supplied by the authenticated host.
-- `instance.expire(jobId)`
-- `instance.markStateLost()`
-- `instance.activeJobIds()`
-- `instance.verifyAdvancesFrom(previous)`
-- `instance.verifyRetainedJob(requester, submit, jobId)`
-- `instance.checkpoint(maxBytes)`
-- `GenerationSubmissionLedger.restore(serviceNamespace, source, maxBytes)`
-
-<details><summary>メソッドの入出力を見る / Method diagrams</summary>
-
-![GenerationSubmissionLedger.constructor](../figures/typescript/api-GenerationSubmissionLedger.constructor.svg)
-![GenerationSubmissionLedger.register](../figures/typescript/api-GenerationSubmissionLedger.register.svg)
-![GenerationSubmissionLedger.expire](../figures/typescript/api-GenerationSubmissionLedger.expire.svg)
-![GenerationSubmissionLedger.markStateLost](../figures/typescript/api-GenerationSubmissionLedger.markStateLost.svg)
-![GenerationSubmissionLedger.activeJobIds](../figures/typescript/api-GenerationSubmissionLedger.activeJobIds.svg)
-![GenerationSubmissionLedger.verifyAdvancesFrom](../figures/typescript/api-GenerationSubmissionLedger.verifyAdvancesFrom.svg)
-![GenerationSubmissionLedger.verifyRetainedJob](../figures/typescript/api-GenerationSubmissionLedger.verifyRetainedJob.svg)
-![GenerationSubmissionLedger.checkpoint](../figures/typescript/api-GenerationSubmissionLedger.checkpoint.svg)
-![GenerationSubmissionLedger.restore](../figures/typescript/api-GenerationSubmissionLedger.restore.svg)
-
-</details>
+- `instance.register(requester, submit, newJobId)` — 認証済み依頼者の生成依頼を登録し、重複受付か新しいジョブかを判定する。 Register an approved Submit. The requester identity is supplied by the authenticated host.
+- `instance.expire(jobId)` — 指定した生成ジョブを期限切れとして扱う。
+- `instance.markStateLost()` — ジョブの保存状態を失ったことを受付台帳に記録する。
+- `instance.activeJobIds()` — 受付台帳から現在有効なジョブのIDを列挙する。
+- `instance.verifyAdvancesFrom(previous)` — 古い台帳から現在の台帳への変化が履歴と整合するか検証する。
+- `instance.verifyRetainedJob(requester, submit, jobId)` — 保存したジョブが依頼者と提出内容に正しく結び付くか確かめる。
+- `instance.checkpoint(maxBytes)` — 現在の記録をチェックポイントとして取り出し、再開用に保存する。
+- `GenerationSubmissionLedger.restore(serviceNamespace, source, maxBytes)` — 保存したチェックポイントを指定の名前空間で読み、追跡を再開する。
 
 **この型を使う操作 / Used by** [restoreGenerationProviderCheckpoint](generation.md#restoregenerationprovidercheckpoint) · [saveGenerationProviderCheckpoint](generation.md#savegenerationprovidercheckpoint)
 
@@ -302,7 +306,9 @@ GenerationSubmissionLedger
 
 ## initializeDraftAdoption
 
-![initializeDraftAdoption · function](../figures/typescript/api-initializeDraftAdoption.svg)
+**使う場面 / When to use**　生成候補の採用を、元の状態から追跡したい。
+
+**得られるもの / Outcome**　採用開始時のチェックポイントを作成し、保存した採用状態を後から読み取れる。
 
 ~~~js
 await initializeDraftAdoption(storage, namespace, project, limits, maxBytes)
@@ -314,11 +320,11 @@ await initializeDraftAdoption(storage, namespace, project, limits, maxBytes)
 
 ## inspectCandidateGenerationInput
 
-![inspectCandidateGenerationInput · function](../figures/typescript/api-inspectCandidateGenerationInput.svg)
+**使う場面 / When to use**　生成器に渡す入力を確定する前に、対象の文書や曲との対応を調べたい。
+
+**得られるもの / Outcome**　指定する版の生成Contextや入力の束縛を確認し、参照する楽曲を識別できる。
 
 Inspect the active candidate Generation context and pin the exact package examined.
-
-**用途**　Candidate Generation Input — 保存状態を調べ、対象の情報を取り出す。
 
 ~~~js
 await inspectCandidateGenerationInput(source, limits, contextId, expectedArchive)
@@ -330,11 +336,11 @@ await inspectCandidateGenerationInput(source, limits, contextId, expectedArchive
 
 ## inspectDraftCandidateRenderDependencies
 
-![inspectDraftCandidateRenderDependencies · function](../figures/typescript/api-inspectDraftCandidateRenderDependencies.svg)
+**使う場面 / When to use**　生成したレンダーの採用前に、どの素材や文書に依存するか調べたい。
+
+**得られるもの / Outcome**　候補が参照する依存資料を列挙し、検証時に渡す対象を決められる。
 
 Inspect saved Render dependencies of a proposed Score without packaging a candidate.
-
-**用途**　Draft Candidate Render Dependencies — 保存状態を調べ、対象の情報を取り出す。
 
 ~~~js
 await inspectDraftCandidateRenderDependencies(source, limits, proposedScore)
@@ -346,11 +352,11 @@ await inspectDraftCandidateRenderDependencies(source, limits, proposedScore)
 
 ## inspectEditionGenerationContext
 
-![inspectEditionGenerationContext · function](../figures/typescript/api-inspectEditionGenerationContext.svg)
+**使う場面 / When to use**　生成器に渡す入力を確定する前に、対象の文書や曲との対応を調べたい。
+
+**得られるもの / Outcome**　指定する版の生成Contextや入力の束縛を確認し、参照する楽曲を識別できる。
 
 Check the exact history-free musical snapshot declared by a full edition Generation document.
-
-**用途**　Edition Generation Context — 保存状態を調べ、対象の情報を取り出す。
 
 ~~~js
 await inspectEditionGenerationContext(project, snapshotLimits)
@@ -362,11 +368,11 @@ await inspectEditionGenerationContext(project, snapshotLimits)
 
 ## inspectGenerationCancellationReply
 
-![inspectGenerationCancellationReply · function](../figures/typescript/api-inspectGenerationCancellationReply.svg)
+**使う場面 / When to use**　生成ジョブの状態照会や中止要求に対応したい。
+
+**得られるもの / Outcome**　サービス側で返信し、呼び出し側では返信の状態や中止の扱いを読み取れる。
 
 Correlate a cancellation acknowledgement without projecting a terminal outcome.
-
-**用途**　Generation Cancellation Reply — 保存状態を調べ、対象の情報を取り出す。
 
 ~~~js
 inspectGenerationCancellationReply(cancelRequest, reply, maxMessageBytes, submit, previous)
@@ -378,11 +384,11 @@ inspectGenerationCancellationReply(cancelRequest, reply, maxMessageBytes, submit
 
 ## inspectGenerationCandidateBinding
 
-![inspectGenerationCandidateBinding · function](../figures/typescript/api-inspectGenerationCandidateBinding.svg)
+**使う場面 / When to use**　受け取った編曲候補が、依頼していたジョブから来たものか知りたい。
+
+**得られるもの / Outcome**　候補の識別情報を読み、元の依頼やジョブとの対応を検査できる。
 
 Correlate a candidate notification and resolve its stored context resources.
-
-**用途**　Generation Candidate Binding — 保存状態を調べ、対象の情報を取り出す。
 
 ~~~js
 await inspectGenerationCandidateBinding(message, maxMessageBytes, submit, expectedJobId, projectSource, limits)
@@ -394,11 +400,11 @@ await inspectGenerationCandidateBinding(message, maxMessageBytes, submit, expect
 
 ## inspectGenerationCapabilities
 
-![inspectGenerationCapabilities · function](../figures/typescript/api-inspectGenerationCapabilities.svg)
+**使う場面 / When to use**　どの生成サービスへ依頼を送れるか判断したい。
+
+**得られるもの / Outcome**　プロバイダーが宣言した機能と対応条件を読み取れる。
 
 Read one explicit discovery exchange and retain its exact request and response.
-
-**用途**　Generation Capabilities — 保存状態を調べ、対象の情報を取り出す。
 
 ~~~js
 inspectGenerationCapabilities(request, reply, maxMessageBytes)
@@ -410,11 +416,11 @@ inspectGenerationCapabilities(request, reply, maxMessageBytes)
 
 ## inspectGenerationClientJob
 
-![inspectGenerationClientJob · function](../figures/typescript/api-inspectGenerationClientJob.svg)
+**使う場面 / When to use**　クライアントまたは生成サービスでジョブを追跡したい。
+
+**得られるもの / Outcome**　依頼とジョブの対応を保ち、状態や返信を一貫して扱える。
 
 Reconcile locally supplied job evidence and keep diagnostic notifications outside the state transition path.
-
-**用途**　Generation Client Job — 保存状態を調べ、対象の情報を取り出す。
 
 ~~~js
 inspectGenerationClientJob(submit, snapshots, publications, diagnosticMessages, maxDiagnosticBytes)
@@ -426,11 +432,11 @@ inspectGenerationClientJob(submit, snapshots, publications, diagnosticMessages, 
 
 ## inspectGenerationDiagnostic
 
-![inspectGenerationDiagnostic · function](../figures/typescript/api-inspectGenerationDiagnostic.svg)
+**使う場面 / When to use**　生成の失敗や候補の問題を画面に表示したい。
+
+**得られるもの / Outcome**　通知や候補に結び付いた診断を読み、対象のジョブや候補と一緒に提示できる。
 
 Read a wire diagnostic, and bind every identity the sender actually supplied.
-
-**用途**　Generation Diagnostic — 保存状態を調べ、対象の情報を取り出す。
 
 ~~~js
 inspectGenerationDiagnostic(message, maxMessageBytes, submit, expectedJobId, expectedReplyTo)
@@ -442,11 +448,11 @@ inspectGenerationDiagnostic(message, maxMessageBytes, submit, expectedJobId, exp
 
 ## inspectGenerationJobHistory
 
-![inspectGenerationJobHistory · function](../figures/typescript/api-inspectGenerationJobHistory.svg)
+**使う場面 / When to use**　ジョブでいつどの状態に移ったかを調べたい。
+
+**得られるもの / Outcome**　記録された遷移をたどり、途中の更新や終了結果を追跡できる。
 
 Validate available history without synthesizing missing sequences.
-
-**用途**　Generation Job History — 保存状態を調べ、対象の情報を取り出す。
 
 ~~~js
 inspectGenerationJobHistory(submit, snapshots, publications)
@@ -458,11 +464,11 @@ inspectGenerationJobHistory(submit, snapshots, publications)
 
 ## inspectGenerationJobState
 
-![inspectGenerationJobState · function](../figures/typescript/api-inspectGenerationJobState.svg)
+**使う場面 / When to use**　長い生成処理の進み具合を利用者に表示したい。
+
+**得られるもの / Outcome**　ジョブ状態、進捗、更新内容を読み、現在どの段階かを表示できる。
 
 Retain the highest bound Job State and distinguish stale delivery from replay.
-
-**用途**　Generation Job State — 保存状態を調べ、対象の情報を取り出す。
 
 ~~~js
 inspectGenerationJobState(message, maxMessageBytes, submit, previous)
@@ -474,11 +480,11 @@ inspectGenerationJobState(message, maxMessageBytes, submit, previous)
 
 ## inspectGenerationProjectArtifact
 
-![inspectGenerationProjectArtifact · function](../figures/typescript/api-inspectGenerationProjectArtifact.svg)
+**使う場面 / When to use**　生成交換で参照されたプロジェクト資料を確認したい。
+
+**得られるもの / Outcome**　与えられた資料を検査し、候補や依頼の参照先との照合に利用できる。
 
 Inspect the ProjectArtifact descriptor from submit or candidate publication.
-
-**用途**　Generation Project Artifact — 保存状態を調べ、対象の情報を取り出す。
 
 ~~~js
 await inspectGenerationProjectArtifact(descriptor, source, limits)
@@ -490,11 +496,11 @@ await inspectGenerationProjectArtifact(descriptor, source, limits)
 
 ## inspectGenerationStatusReply
 
-![inspectGenerationStatusReply · function](../figures/typescript/api-inspectGenerationStatusReply.svg)
+**使う場面 / When to use**　生成ジョブの状態照会や中止要求に対応したい。
+
+**得られるもの / Outcome**　サービス側で返信し、呼び出し側では返信の状態や中止の扱いを読み取れる。
 
 Correlate a polling reply to its actual request and the retained complete snapshot.
-
-**用途**　Generation Status Reply — 保存状態を調べ、対象の情報を取り出す。
 
 ~~~js
 inspectGenerationStatusReply(statusRequest, reply, maxMessageBytes, submit, previous)
@@ -506,11 +512,11 @@ inspectGenerationStatusReply(statusRequest, reply, maxMessageBytes, submit, prev
 
 ## inspectGenerationSubmission
 
-![inspectGenerationSubmission · function](../figures/typescript/api-inspectGenerationSubmission.svg)
+**使う場面 / When to use**　送信済みの生成依頼が何を参照しているか確認したい。
+
+**得られるもの / Outcome**　提出内容と依頼の識別情報を追い、別の依頼との取り違えを検出する材料を得られる。
 
 Correlate accepted, replayed or rejected Submission to the exact Submit.
-
-**用途**　Generation Submission — 保存状態を調べ、対象の情報を取り出す。
 
 ~~~js
 inspectGenerationSubmission(message, maxMessageBytes, submit)
@@ -522,11 +528,11 @@ inspectGenerationSubmission(message, maxMessageBytes, submit)
 
 ## inspectGenerationSubmitBinding
 
-![inspectGenerationSubmitBinding · function](../figures/typescript/api-inspectGenerationSubmitBinding.svg)
+**使う場面 / When to use**　送信済みの生成依頼が何を参照しているか確認したい。
+
+**得られるもの / Outcome**　提出内容と依頼の識別情報を追い、別の依頼との取り違えを検出する材料を得られる。
 
 Check frozen Submit bytes and the independently obtained request project.
-
-**用途**　Generation Submit Binding — 保存状態を調べ、対象の情報を取り出す。
 
 ~~~js
 await inspectGenerationSubmitBinding(message, maxMessageBytes, maxRequestBytes, projectSource, limits, requestPath)
@@ -538,11 +544,11 @@ await inspectGenerationSubmitBinding(message, maxMessageBytes, maxRequestBytes, 
 
 ## projectOstfpMusicalSnapshot
 
-![projectOstfpMusicalSnapshot · function](../figures/typescript/api-projectOstfpMusicalSnapshot.svg)
+**使う場面 / When to use**　AIへ現在の制作状態から楽曲部分を渡したい。
+
+**得られるもの / Outcome**　譜面と有効な演奏表現・DSPなどに基づくスナップショットを得られる。プロジェクト全体の転送には全体用の目録を使う。
 
 Project a fixed 5.4 OSTFP to an independent history-free Score and its musical dependencies.
-
-**用途**　Ostfp Musical Snapshot — 目的に必要なデータを取り出す。
 
 ~~~js
 await projectOstfpMusicalSnapshot(source, limits)
@@ -554,9 +560,9 @@ await projectOstfpMusicalSnapshot(source, limits)
 
 ## readDraftAdoption
 
-![readDraftAdoption · function](../figures/typescript/api-readDraftAdoption.svg)
+**使う場面 / When to use**　生成候補の採用を、元の状態から追跡したい。
 
-**用途**　Draft Adoption — 指定した入力から保存済みの情報を読み取る。
+**得られるもの / Outcome**　採用開始時のチェックポイントを作成し、保存した採用状態を後から読み取れる。
 
 ~~~js
 await readDraftAdoption(storage, namespace, maxBytes)
@@ -568,7 +574,9 @@ await readDraftAdoption(storage, namespace, maxBytes)
 
 ## respondGenerationProviderJob
 
-![respondGenerationProviderJob · function](../figures/typescript/api-respondGenerationProviderJob.svg)
+**使う場面 / When to use**　生成ジョブの状態照会や中止要求に対応したい。
+
+**得られるもの / Outcome**　サービス側で返信し、呼び出し側では返信の状態や中止の扱いを読み取れる。
 
 Reply to a job control request using the authenticated host's requester scope.
 
@@ -582,7 +590,9 @@ await respondGenerationProviderJob(storage, storageKey, expectedRevision, servic
 
 ## restoreGenerationProviderCheckpoint
 
-![restoreGenerationProviderCheckpoint · function](../figures/typescript/api-restoreGenerationProviderCheckpoint.svg)
+**使う場面 / When to use**　生成サービスの停止後に受付状態やジョブを引き継ぎたい。
+
+**得られるもの / Outcome**　チェックポイントを保存し、再開時にサービスの記録を復元できる。
 
 Restore and recheck the original messages and archives in a joint provider checkpoint.
 
@@ -596,7 +606,9 @@ await restoreGenerationProviderCheckpoint(serviceNamespace, source, maxBytes, ma
 
 ## saveGenerationProviderCheckpoint
 
-![saveGenerationProviderCheckpoint · function](../figures/typescript/api-saveGenerationProviderCheckpoint.svg)
+**使う場面 / When to use**　生成サービスの停止後に受付状態やジョブを引き継ぎたい。
+
+**得られるもの / Outcome**　チェックポイントを保存し、再開時にサービスの記録を復元できる。
 
 Validate and atomically publish one complete provider checkpoint through revisioned storage.
 
@@ -610,11 +622,11 @@ await saveGenerationProviderCheckpoint(storage, storageKey, expectedRevision, le
 
 ## validateBaselineActiveGenerationContext
 
-![validateBaselineActiveGenerationContext · function](../figures/typescript/api-validateBaselineActiveGenerationContext.svg)
+**使う場面 / When to use**　プロジェクトに保存された生成Contextが今の曲に対応するか確認したい。
+
+**得られるもの / Outcome**　有効なContextの照合結果と、問題が見つかった箇所を確認できる。
 
 Validate the selected active context without requiring an exchange request.
-
-**用途**　Baseline Active Generation Context — 対象範囲を検査し、診断を得る。
 
 ~~~js
 await validateBaselineActiveGenerationContext(source, limits, snapshotLimits)
@@ -626,11 +638,11 @@ await validateBaselineActiveGenerationContext(source, limits, snapshotLimits)
 
 ## validateGenerationCandidate
 
-![validateGenerationCandidate · function](../figures/typescript/api-validateGenerationCandidate.svg)
+**使う場面 / When to use**　AIが出した編曲案を、比較や採用のための候補として渡したい。
+
+**得られるもの / Outcome**　候補文書と関連資料を作成・検査できる。音符や音声の生成自体は呼び出し元が行う。
 
 Report local diagnostics from an inspected candidate while retaining its original evidence.
-
-**用途**　Generation Candidate — 対象範囲を検査し、診断を得る。
 
 ~~~js
 validateGenerationCandidate(binding)
@@ -642,11 +654,11 @@ validateGenerationCandidate(binding)
 
 ## verifyDraftCandidateRenderReplacement
 
-![verifyDraftCandidateRenderReplacement · function](../figures/typescript/api-verifyDraftCandidateRenderReplacement.svg)
+**使う場面 / When to use**　提案されたレンダー差し替えの影響を採用前に点検したい。
+
+**得られるもの / Outcome**　対応する依存関係やパッケージ差分を照合できる。保存済みの音声は検査対象となる。
 
 Check independently supplied replacement Render bindings without admitting a Note-only candidate.
-
-**用途**　Draft Candidate Render Replacement — 参照・識別情報・条件の一致を確認する。
 
 ~~~js
 await verifyDraftCandidateRenderReplacement(source, sourceLimits, candidate, candidateLimits, proposedScore, previousRenderId, replacementRenderId)
@@ -658,11 +670,11 @@ await verifyDraftCandidateRenderReplacement(source, sourceLimits, candidate, can
 
 ## verifyDraftGenerationNoteScope
 
-![verifyDraftGenerationNoteScope · function](../figures/typescript/api-verifyDraftGenerationNoteScope.svg)
+**使う場面 / When to use**　部分アレンジが許可した範囲だけを変更したか採用前に確認したい。
+
+**得られるもの / Outcome**　ノート範囲またはパッケージ差分を対象に、候補を採用できるか判断する根拠を得られる。
 
 Check Score-only Note differences after binding the outcome to the exact artifacts.
-
-**用途**　Draft Generation Note Scope — 参照・識別情報・条件の一致を確認する。
 
 ~~~js
 await verifyDraftGenerationNoteScope(base, output, limits, request, outcome, maxDocumentBytes)
@@ -674,11 +686,11 @@ await verifyDraftGenerationNoteScope(base, output, limits, request, outcome, max
 
 ## verifyDraftGenerationOutcome
 
-![verifyDraftGenerationOutcome · function](../figures/typescript/api-verifyDraftGenerationOutcome.svg)
+**使う場面 / When to use**　生成依頼の結果としてどの候補が返ったか記録したい。
+
+**得られるもの / Outcome**　Outcomeを作成でき、検証時に渡された依頼や候補資料と対応付けられる。
 
 Verify a received outcome without applying or adopting the candidate.
-
-**用途**　Draft Generation Outcome — 参照・識別情報・条件の一致を確認する。
 
 ~~~js
 await verifyDraftGenerationOutcome(base, output, limits, request, outcome, maxDocumentBytes)
@@ -690,11 +702,11 @@ await verifyDraftGenerationOutcome(base, output, limits, request, outcome, maxDo
 
 ## verifyDraftGenerationPackageScope
 
-![verifyDraftGenerationPackageScope · function](../figures/typescript/api-verifyDraftGenerationPackageScope.svg)
+**使う場面 / When to use**　部分アレンジが許可した範囲だけを変更したか採用前に確認したい。
+
+**得られるもの / Outcome**　ノート範囲またはパッケージ差分を対象に、候補を採用できるか判断する根拠を得られる。
 
 Verify the bounded package delta, including exact dependent digest updates.
-
-**用途**　Draft Generation Package Scope — 参照・識別情報・条件の一致を確認する。
 
 ~~~js
 await verifyDraftGenerationPackageScope(base, output, limits, request, outcome, maxDocumentBytes)
@@ -706,11 +718,11 @@ await verifyDraftGenerationPackageScope(base, output, limits, request, outcome, 
 
 ## verifyDraftGenerationRequest
 
-![verifyDraftGenerationRequest · function](../figures/typescript/api-verifyDraftGenerationRequest.svg)
+**使う場面 / When to use**　ある曲への生成依頼を作り、受信側で元の曲を照合したい。
+
+**得られるもの / Outcome**　作成操作でRequestを得られる。検証操作では提供したContextとZIPに対する依頼の対応を確かめられる。
 
 Verify an external generation request with the supplied context and ZIP.
-
-**用途**　Draft Generation Request — 参照・識別情報・条件の一致を確認する。
 
 ~~~js
 await verifyDraftGenerationRequest(source, limits, context, request, maxDocumentBytes)
@@ -722,11 +734,11 @@ await verifyDraftGenerationRequest(source, limits, context, request, maxDocument
 
 ## verifyDraftRenderReplacementPackageScope
 
-![verifyDraftRenderReplacementPackageScope · function](../figures/typescript/api-verifyDraftRenderReplacementPackageScope.svg)
+**使う場面 / When to use**　提案されたレンダー差し替えの影響を採用前に点検したい。
+
+**得られるもの / Outcome**　対応する依存関係やパッケージ差分を照合できる。保存済みの音声は検査対象となる。
 
 Verify a single replacement Render package delta and the exact bound generation outcome.
-
-**用途**　Draft Render Replacement Package Scope — 参照・識別情報・条件の一致を確認する。
 
 ~~~js
 await verifyDraftRenderReplacementPackageScope(base, output, limits, request, outcome, maxDocumentBytes, previousRenderId, replacementRenderId)
@@ -738,11 +750,11 @@ await verifyDraftRenderReplacementPackageScope(base, output, limits, request, ou
 
 ## verifyGenerationRequestMember
 
-![verifyGenerationRequestMember · function](../figures/typescript/api-verifyGenerationRequestMember.svg)
+**使う場面 / When to use**　別途受け取った生成依頼が、パッケージ内に保存された依頼と同じか確かめたい。
+
+**得られるもの / Outcome**　明示したメンバーパスでRequestのバイトを照合できる。
 
 Corroborate the exact Request bytes at a caller-selected package member path.
-
-**用途**　Generation Request Member — 参照・識別情報・条件の一致を確認する。
 
 ~~~js
 await verifyGenerationRequestMember(artifact, path, requestSha256, requestByteLength)

@@ -6,11 +6,11 @@
 
 ## inspect_score_overview
 
-![inspect_score_overview · function](../figures/rust/api-inspect_score_overview.svg)
+**使う場面 / When to use**　Rustで譜面を開き、曲の構成と各トラックのノートを一覧にしたい。
+
+**得られるもの / Outcome**　曲名・PPQ、テンポ、拍子、区間、トラックやクリップの概要から表示を組み立てられる。
 
 Read a limited Score projection for display. The supplied original bytes are preserved.
-
-**用途**　score overview — 保存状態を調べ、対象の情報を取り出す。
 
 ~~~rust
 pub fn inspect_score_overview(score: &ByteSequence) -> Result<ScoreOverview, ByteError>
@@ -22,11 +22,11 @@ pub fn inspect_score_overview(score: &ByteSequence) -> Result<ScoreOverview, Byt
 
 ## inspect_score_performance_plan_route
 
-![inspect_score_performance_plan_route · function](../figures/rust/api-inspect_score_performance_plan_route.svg)
+**使う場面 / When to use**　リピートやジャンプのある曲で、どの小節をどんな順番で通るか確認したい。
+
+**得られるもの / Outcome**　有限の演奏計画に保存されたVisitと区間の順序から、譜面上の位置と演奏順を対応付けられる。
 
 Inspect one finite plan from exact standalone 5.4 or candidate 6.0 Score bytes. This checks timing, ordering and Track references without applying playback.
-
-**用途**　score performance plan route — 保存状態を調べ、対象の情報を取り出す。
 
 ~~~rust
 pub fn inspect_score_performance_plan_route(score: &ByteSequence, plan_id: &str) -> Result<ScorePerformancePlanRoute, ByteError>
@@ -38,7 +38,9 @@ pub fn inspect_score_performance_plan_route(score: &ByteSequence, plan_id: &str)
 
 ## ScoreClipOverview
 
-![ScoreClipOverview · struct](../figures/rust/api-ScoreClipOverview.svg)
+**使う場面 / When to use**　アレンジ画面にクリップを配置し、中のノートを一覧にしたい。
+
+**得られるもの / Outcome**　クリップの識別子、開始位置、長さと格納ノートを参照できる。
 
 ~~~rust
 pub struct ScoreClipOverview
@@ -58,7 +60,9 @@ pub struct ScoreClipOverview
 
 ## ScoreKeyChangeOverview
 
-![ScoreKeyChangeOverview · struct](../figures/rust/api-ScoreKeyChangeOverview.svg)
+**使う場面 / When to use**　途中の転調をタイムラインに表示したい。
+
+**得られるもの / Outcome**　変更位置とそこで有効になる調を追える。
 
 ~~~rust
 pub struct ScoreKeyChangeOverview
@@ -75,7 +79,9 @@ pub struct ScoreKeyChangeOverview
 
 ## ScoreKeyOverview
 
-![ScoreKeyOverview · struct](../figures/rust/api-ScoreKeyOverview.svg)
+**使う場面 / When to use**　曲の調の情報が確定しているかを確認したい。
+
+**得られるもの / Outcome**　明示された状態を区別して、与えられている主音やモードを使える。
 
 ~~~rust
 pub struct ScoreKeyOverview
@@ -90,7 +96,9 @@ pub struct ScoreKeyOverview
 
 ## ScoreKeyState
 
-![ScoreKeyState · enum](../figures/rust/api-ScoreKeyState.svg)
+**使う場面 / When to use**　曲の調の情報が確定しているかを確認したい。
+
+**得られるもの / Outcome**　明示された状態を区別して、与えられている主音やモードを使える。
 
 ~~~rust
 pub enum ScoreKeyState
@@ -106,7 +114,9 @@ pub enum ScoreKeyState
 
 ## ScoreMeterOverview
 
-![ScoreMeterOverview · struct](../figures/rust/api-ScoreMeterOverview.svg)
+**使う場面 / When to use**　拍子変更に合わせて拍や小節のガイドを描きたい。
+
+**得られるもの / Outcome**　適用位置と拍子の分子・分母を知ることができる。
 
 ~~~rust
 pub struct ScoreMeterOverview
@@ -123,7 +133,9 @@ pub struct ScoreMeterOverview
 
 ## ScoreNoteOverview
 
-![ScoreNoteOverview · struct](../figures/rust/api-ScoreNoteOverview.svg)
+**使う場面 / When to use**　ピアノロールと打楽器レーンに保存済みのノートを描き分けたい。
+
+**得られるもの / Outcome**　ノートの位置・長さと発音先を読める。音高付きの音と、サウンドスロットを指定した音を区別できる。
 
 ~~~rust
 pub struct ScoreNoteOverview
@@ -143,7 +155,9 @@ pub struct ScoreNoteOverview
 
 ## ScoreNoteTarget
 
-![ScoreNoteTarget · enum](../figures/rust/api-ScoreNoteTarget.svg)
+**使う場面 / When to use**　ピアノロールと打楽器レーンに保存済みのノートを描き分けたい。
+
+**得られるもの / Outcome**　ノートの位置・長さと発音先を読める。音高付きの音と、サウンドスロットを指定した音を区別できる。
 
 ~~~rust
 pub enum ScoreNoteTarget
@@ -158,7 +172,9 @@ pub enum ScoreNoteTarget
 
 ## ScoreOverview
 
-![ScoreOverview · struct](../figures/rust/api-ScoreOverview.svg)
+**使う場面 / When to use**　Rustで譜面を開き、曲の構成と各トラックのノートを一覧にしたい。
+
+**得られるもの / Outcome**　曲名・PPQ、テンポ、拍子、区間、トラックやクリップの概要から表示を組み立てられる。
 
 ~~~rust
 pub struct ScoreOverview
@@ -188,7 +204,9 @@ pub struct ScoreOverview
 
 ## ScorePerformancePlanRoute
 
-![ScorePerformancePlanRoute · struct](../figures/rust/api-ScorePerformancePlanRoute.svg)
+**使う場面 / When to use**　リピートやジャンプのある曲で、どの小節をどんな順番で通るか確認したい。
+
+**得られるもの / Outcome**　有限の演奏計画に保存されたVisitと区間の順序から、譜面上の位置と演奏順を対応付けられる。
 
 The timed route of an orderedFinite Score plan, without a session anchor.
 
@@ -210,7 +228,9 @@ pub struct ScorePerformancePlanRoute
 
 ## ScoreSectionOverview
 
-![ScoreSectionOverview · struct](../figures/rust/api-ScoreSectionOverview.svg)
+**使う場面 / When to use**　イントロやサビなどの区間をタイムラインに表示したい。
+
+**得られるもの / Outcome**　セクションのID・名前・開始位置・長さで、見出しとその範囲を決められる。
 
 ~~~rust
 pub struct ScoreSectionOverview
@@ -228,7 +248,9 @@ pub struct ScoreSectionOverview
 
 ## ScoreSpecialTrackOverview
 
-![ScoreSpecialTrackOverview · struct](../figures/rust/api-ScoreSpecialTrackOverview.svg)
+**使う場面 / When to use**　歌詞・声部などへの専用トラックを通常の音符トラックと区別したい。
+
+**得られるもの / Outcome**　専用トラックの種類と、対応する文書・声部・トラックの参照先を特定できる。
 
 ~~~rust
 pub struct ScoreSpecialTrackOverview
@@ -244,7 +266,9 @@ pub struct ScoreSpecialTrackOverview
 
 ## ScoreSpecialTrackTarget
 
-![ScoreSpecialTrackTarget · enum](../figures/rust/api-ScoreSpecialTrackTarget.svg)
+**使う場面 / When to use**　歌詞・声部などへの専用トラックを通常の音符トラックと区別したい。
+
+**得られるもの / Outcome**　専用トラックの種類と、対応する文書・声部・トラックの参照先を特定できる。
 
 ~~~rust
 pub enum ScoreSpecialTrackTarget
@@ -260,7 +284,9 @@ pub enum ScoreSpecialTrackTarget
 
 ## ScoreTempoOverview
 
-![ScoreTempoOverview · struct](../figures/rust/api-ScoreTempoOverview.svg)
+**使う場面 / When to use**　テンポトラックに速度の切替点を置きたい。
+
+**得られるもの / Outcome**　変更が始まるtickと、その位置からのBPMを読める。
 
 ~~~rust
 pub struct ScoreTempoOverview
@@ -275,7 +301,9 @@ pub struct ScoreTempoOverview
 
 ## ScoreTrackOverview
 
-![ScoreTrackOverview · struct](../figures/rust/api-ScoreTrackOverview.svg)
+**使う場面 / When to use**　トラック一覧から特定パートのクリップをたどりたい。
+
+**得られるもの / Outcome**　トラックのID・名前と所属クリップをまとめて参照できる。
 
 ~~~rust
 pub struct ScoreTrackOverview
@@ -291,7 +319,9 @@ pub struct ScoreTrackOverview
 
 ## ScoreVisitPart
 
-![ScoreVisitPart · struct](../figures/rust/api-ScoreVisitPart.svg)
+**使う場面 / When to use**　繰り返しの2回目だけ違う演奏指示を使うパートを確認したい。
+
+**得られるもの / Outcome**　そのVisitで対象となるトラックと演奏方法、指定された役割や置き換える指示が分かる。
 
 An authored Track realization and optional role for one finite Visit.
 

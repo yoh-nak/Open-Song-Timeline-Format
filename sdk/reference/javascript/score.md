@@ -6,7 +6,9 @@
 
 ## addCoreSubtitle
 
-![addCoreSubtitle · function](../figures/typescript/api-addCoreSubtitle.svg)
+**使う場面 / When to use**　副題が未設定の譜面に副題を付けたい。
+
+**得られるもの / Outcome**　副題を追加した譜面またはプロジェクトのバイト列を得られる。
 
 Insert an original-language subtitle when the field is absent.
 
@@ -20,7 +22,9 @@ await addCoreSubtitle(source, expected, subtitle, maxByteLength)
 
 ## evaluateDraftCoreTimeMap
 
-![evaluateDraftCoreTimeMap · function](../figures/typescript/api-evaluateDraftCoreTimeMap.svg)
+**使う場面 / When to use**　草案の譜面またはプロジェクトで、指定した位置を別の時間座標で表したい。
+
+**得られるもの / Outcome**　保存された時間マップを評価して、対応する座標を得られる。入力が単体かパッケージかで入口を選ぶ。
 
 Evaluate a verified standalone draft Score's non-audio map.
 
@@ -34,7 +38,9 @@ evaluateDraftCoreTimeMap(source, maxByteLength, mapId, input)
 
 ## evaluateDraftOstfpTimeMap
 
-![evaluateDraftOstfpTimeMap · function](../figures/typescript/api-evaluateDraftOstfpTimeMap.svg)
+**使う場面 / When to use**　草案の譜面またはプロジェクトで、指定した位置を別の時間座標で表したい。
+
+**得られるもの / Outcome**　保存された時間マップを評価して、対応する座標を得られる。入力が単体かパッケージかで入口を選ぶ。
 
 Evaluate a map with the package's verified Production ownership context.
 
@@ -48,11 +54,11 @@ await evaluateDraftOstfpTimeMap(source, limits, mapId, input)
 
 ## inspectCore
 
-![inspectCore · function](../figures/typescript/api-inspectCore.svg)
+**使う場面 / When to use**　単体譜面の基本情報を表示し、読み込んだ原本も保持したい。
+
+**得られるもの / Outcome**　対応するCoreの曲名・版・PPQと、変更前のバイト列を参照できる。
 
 Inspect Core metadata and retain exact bytes. Throws on failure of the bounded checks.
-
-**用途**　Core — 保存状態を調べ、対象の情報を取り出す。
 
 ~~~js
 inspectCore(source, maxByteLength)
@@ -64,11 +70,11 @@ inspectCore(source, maxByteLength)
 
 ## inspectCoreMigrationSource
 
-![inspectCoreMigrationSource · function](../figures/typescript/api-inspectCoreMigrationSource.svg)
+**使う場面 / When to use**　旧版Scoreを移行する前に何が引っかかるか知りたい。
+
+**得られるもの / Outcome**　原本、版、素材宣言、移行を妨げる項目を確認できる。
 
 Preserve standalone Core bytes and inspect version, resources and supported references.
-
-**用途**　Core Migration Source — 保存状態を調べ、対象の情報を取り出す。
 
 ~~~js
 await inspectCoreMigrationSource(source, maxByteLength)
@@ -80,11 +86,11 @@ await inspectCoreMigrationSource(source, maxByteLength)
 
 ## inspectNativeCoreCandidate
 
-![inspectNativeCoreCandidate · function](../figures/typescript/api-inspectNativeCoreCandidate.svg)
+**使う場面 / When to use**　6.0.0の単体Scoreを版指定で読みたい。
+
+**得られるもの / Outcome**　6.0.0のヘッダーと対応範囲を検査し、原本と基本情報を取り出せる。
 
 Inspect candidate Core metadata and Song references, retaining exact input bytes.
-
-**用途**　Native Core Candidate — 保存状態を調べ、対象の情報を取り出す。
 
 ~~~js
 inspectNativeCoreCandidate(source, maxByteLength)
@@ -96,11 +102,11 @@ inspectNativeCoreCandidate(source, maxByteLength)
 
 ## inspectNativeCoreDraft
 
-![inspectNativeCoreDraft · function](../figures/typescript/api-inspectNativeCoreDraft.svg)
+**使う場面 / When to use**　初期の実験版Coreを開きたい。
+
+**得られるもの / Outcome**　草案の識別子に対応する読取経路で、原本と譜面概要を得られる。
 
 Inspect draft Core metadata and Song references, retaining the exact input bytes.
-
-**用途**　Native Core Draft — 保存状態を調べ、対象の情報を取り出す。
 
 ~~~js
 inspectNativeCoreDraft(source, maxByteLength)
@@ -112,7 +118,9 @@ inspectNativeCoreDraft(source, maxByteLength)
 
 ## previewCoreSubtitleAddition
 
-![previewCoreSubtitleAddition · function](../figures/typescript/api-previewCoreSubtitleAddition.svg)
+**使う場面 / When to use**　副題を持たない曲に副題を追加する前に変更案を確認したい。
+
+**得られるもの / Outcome**　追加操作のプレビューを得て、元の識別情報と照合できる。
 
 Preview insertion of a missing subtitle.
 
@@ -126,7 +134,9 @@ await previewCoreSubtitleAddition(source, subtitle, maxByteLength)
 
 ## previewCoreSubtitleEdit
 
-![previewCoreSubtitleEdit · function](../figures/typescript/api-previewCoreSubtitleEdit.svg)
+**使う場面 / When to use**　既存の副題の変更を確定前に見たい。
+
+**得られるもの / Outcome**　副題差し替えのプレビューで、原本と変更結果を比較できる。
 
 Preview replacement of an existing standalone Core subtitle.
 
@@ -140,7 +150,9 @@ await previewCoreSubtitleEdit(source, subtitle, maxByteLength)
 
 ## previewCoreSubtitleRemoval
 
-![previewCoreSubtitleRemoval · function](../figures/typescript/api-previewCoreSubtitleRemoval.svg)
+**使う場面 / When to use**　副題の有無を変える際に変更を事前確認したい。
+
+**得られるもの / Outcome**　副題フィールドの追加・削除の確認に使う変更前後の情報を扱える。
 
 Preview deletion of an existing subtitle.
 
@@ -154,7 +166,9 @@ await previewCoreSubtitleRemoval(source, maxByteLength)
 
 ## previewCoreTitleEdit
 
-![previewCoreTitleEdit · function](../figures/typescript/api-previewCoreTitleEdit.svg)
+**使う場面 / When to use**　曲名変更を確定する前に、元データと変更後の影響を比較したい。
+
+**得られるもの / Outcome**　変更前後の識別情報を照合できる。パッケージでは関連文書への影響も確認する。
 
 Preview the exact standalone Core bytes that a title edit would produce.
 
@@ -168,11 +182,15 @@ await previewCoreTitleEdit(source, title, maxByteLength)
 
 ## readCoreNoteWindow
 
-![readCoreNoteWindow · function](../figures/typescript/api-readCoreNoteWindow.svg)
+**使う場面 / When to use**　ピアノロールの選択範囲に鳴っている音を、保存済みのテイクから取り出したい。
+
+**得られるもの / Outcome**　選択区間に重なる有効なノートの所属トラック・クリップ、音高または打楽器スロット、元の開始・終了tickを読める。選択前から伸びている音も含む。
+
+![ピアノロールの選択範囲に重なるメロディーと打楽器](../../../docs/images/workshop/core-note-window.svg)
+
+色の付いた360〜600 tickが選択範囲。左端より前から鳴っている音も、元の開始位置と長さで読み取れます。 Notes crossing the selection keep their original gates.
 
 Read eligible saved Score notes on the source clock, in track/clip/note order.
-
-**用途**　Core Note Window — 指定した入力から保存済みの情報を読み取る。
 
 ~~~js
 readCoreNoteWindow(source, startTick, endTick, maxInputBytes, maxChecks, trackId, clipId)
@@ -184,7 +202,9 @@ readCoreNoteWindow(source, startTick, endTick, maxInputBytes, maxChecks, trackId
 
 ## removeCoreSubtitle
 
-![removeCoreSubtitle · function](../figures/typescript/api-removeCoreSubtitle.svg)
+**使う場面 / When to use**　保存済みの副題を取り除きたい。
+
+**得られるもの / Outcome**　副題のフィールドを削除した出力を得られる。
 
 Delete an existing original-language subtitle.
 
@@ -198,7 +218,9 @@ await removeCoreSubtitle(source, expected, maxByteLength)
 
 ## replaceCandidateCoreTitle
 
-![replaceCandidateCoreTitle · function](../figures/typescript/api-replaceCandidateCoreTitle.svg)
+**使う場面 / When to use**　譜面の曲名を書き換えて保存したい。
+
+**得られるもの / Outcome**　対応する形式・構成のScoreの曲名を変更した出力を得られる。パッケージの題名は別項目。
 
 Produce a candidate Core revision with only the /song/title token changed.
 
@@ -212,7 +234,9 @@ await replaceCandidateCoreTitle(source, expected, title, maxByteLength)
 
 ## replaceCoreSubtitle
 
-![replaceCoreSubtitle · function](../figures/typescript/api-replaceCoreSubtitle.svg)
+**使う場面 / When to use**　保存済みの副題を新しい表記に直したい。
+
+**得られるもの / Outcome**　対象の副題を置き換えた出力を得られる。
 
 Replace an existing original-language subtitle in standalone Core.
 
@@ -226,7 +250,9 @@ await replaceCoreSubtitle(source, expected, subtitle, maxByteLength)
 
 ## replaceCoreTitle
 
-![replaceCoreTitle · function](../figures/typescript/api-replaceCoreTitle.svg)
+**使う場面 / When to use**　譜面の曲名を書き換えて保存したい。
+
+**得られるもの / Outcome**　対応する形式・構成のScoreの曲名を変更した出力を得られる。パッケージの題名は別項目。
 
 Produce a standalone Core revision with only the /song/title token changed.
 
@@ -240,7 +266,9 @@ await replaceCoreTitle(source, expected, title, maxByteLength)
 
 ## setCandidateCoreSubtitle
 
-![setCandidateCoreSubtitle · function](../figures/typescript/api-setCandidateCoreSubtitle.svg)
+**使う場面 / When to use**　6.0の単体Scoreまたは対応するパッケージで副題を設定したい。
+
+**得られるもの / Outcome**　対応する副題編集の結果を、元の入力と別の出力として取得できる。
 
 Set the subtitle of a standalone candidate Core, or remove it with null.
 
@@ -254,11 +282,11 @@ await setCandidateCoreSubtitle(source, expected, subtitle, maxByteLength)
 
 ## validateCandidateCoreTakeGroups
 
-![validateCandidateCoreTakeGroups · function](../figures/typescript/api-validateCandidateCoreTakeGroups.svg)
+**使う場面 / When to use**　テイク切替前に、保存された候補と採用Compが整合しているか確かめたい。
+
+**得られるもの / Outcome**　テイクの参照・区間・選択を検査し、問題がある箇所を診断から特定できる。入力の版に合う関数を選ぶ。
 
 Validate inherited Take Group and Clip Choice semantics in a candidate Core Score.
-
-**用途**　Candidate Core Take Groups — 対象範囲を検査し、診断を得る。
 
 ~~~js
 validateCandidateCoreTakeGroups(source, maxByteLength, maxChecks)
@@ -270,11 +298,11 @@ validateCandidateCoreTakeGroups(source, maxByteLength, maxChecks)
 
 ## validateCoreInterchange
 
-![validateCoreInterchange · function](../figures/typescript/api-validateCoreInterchange.svg)
+**使う場面 / When to use**　譜面に記録された外部形式の元資料と対象を確認したい。
+
+**得られるもの / Outcome**　元資料の参照・ダイジェストと対象を検査し、必要な資源や保留対象を特定できる。
 
 Validate Interchange references and declared digests without opening source URIs.
-
-**用途**　Core Interchange — 対象範囲を検査し、診断を得る。
 
 ~~~js
 validateCoreInterchange(source, maxByteLength)
@@ -286,11 +314,11 @@ validateCoreInterchange(source, maxByteLength)
 
 ## validateCoreResourceStructure
 
-![validateCoreResourceStructure · function](../figures/typescript/api-validateCoreResourceStructure.svg)
+**使う場面 / When to use**　単体Scoreの資源宣言に問題がある箇所を利用者へ示したい。
+
+**得られるもの / Outcome**　対象の資源行を検査し、構造の問題を診断位置からたどれる。
 
 Report structural findings for the pinned Core 5.4 resource rows.
-
-**用途**　Core Resource Structure — 対象範囲を検査し、診断を得る。
 
 ~~~js
 validateCoreResourceStructure(source, maxByteLength)
@@ -302,11 +330,11 @@ validateCoreResourceStructure(source, maxByteLength)
 
 ## validateCoreSongReferences
 
-![validateCoreSongReferences · function](../figures/typescript/api-validateCoreSongReferences.svg)
+**使う場面 / When to use**　曲情報から指定した旋律トラックや歌詞文書を参照できるか確かめたい。
+
+**得られるもの / Outcome**　検査対象のSong参照が解決するかを確認できる。
 
 Validate Core song-to-melody and song-to-lyric-document references.
-
-**用途**　Core Song References — 対象範囲を検査し、診断を得る。
 
 ~~~js
 validateCoreSongReferences(source, maxByteLength)
@@ -318,11 +346,11 @@ validateCoreSongReferences(source, maxByteLength)
 
 ## validateCoreSpecialTrackReferences
 
-![validateCoreSpecialTrackReferences · function](../figures/typescript/api-validateCoreSpecialTrackReferences.svg)
+**使う場面 / When to use**　専用トラックを開く前に、その参照先を確かめたい。
+
+**得られるもの / Outcome**　専用トラックの参照を検査し、対応する声部や文書等を結び付けられるかを判断できる。
 
 Validate the local targets of Special Tracks declarations in a baseline Core.
-
-**用途**　Core Special Track References — 対象範囲を検査し、診断を得る。
 
 ~~~js
 validateCoreSpecialTrackReferences(source, maxByteLength)
@@ -334,11 +362,11 @@ validateCoreSpecialTrackReferences(source, maxByteLength)
 
 ## validateCoreTakeGroups
 
-![validateCoreTakeGroups · function](../figures/typescript/api-validateCoreTakeGroups.svg)
+**使う場面 / When to use**　テイク切替前に、保存された候補と採用Compが整合しているか確かめたい。
+
+**得られるもの / Outcome**　テイクの参照・区間・選択を検査し、問題がある箇所を診断から特定できる。入力の版に合う関数を選ぶ。
 
 Validate group IDs, owner references, local Comp IDs and saved selections in an OSTF 5.4 Score.
-
-**用途**　Core Take Groups — 対象範囲を検査し、診断を得る。
 
 ~~~js
 validateCoreTakeGroups(source, maxByteLength, maxChecks)
@@ -350,11 +378,11 @@ validateCoreTakeGroups(source, maxByteLength, maxChecks)
 
 ## validateCoreVocalReferences
 
-![validateCoreVocalReferences · function](../figures/typescript/api-validateCoreVocalReferences.svg)
+**使う場面 / When to use**　歌詞・声部・ノートの対応を歌唱ソフトへ渡す前に点検したい。
+
+**得られるもの / Outcome**　検査対象の歌唱参照が譜面内の対象と一致するかを確認できる。
 
 Validate Core lyric and voice references independently of Special Tracks.
-
-**用途**　Core Vocal References — 対象範囲を検査し、診断を得る。
 
 ~~~js
 validateCoreVocalReferences(source, maxByteLength)
@@ -366,11 +394,11 @@ validateCoreVocalReferences(source, maxByteLength)
 
 ## validateNativeOstfpHistory
 
-![validateNativeOstfpHistory · function](../figures/typescript/api-validateNativeOstfpHistory.svg)
+**使う場面 / When to use**　パッケージに残された変更履歴を検査したい。
+
+**得られるもの / Outcome**　履歴項目と保存された対象との対応を追い、不整合を見つけられる。
 
 Validate native history fields against bounded ZIP members and previously resolved active paths.
-
-**用途**　Native Ostfp History — 対象範囲を検査し、診断を得る。
 
 ~~~js
 await validateNativeOstfpHistory(manifest, members, activePaths)
