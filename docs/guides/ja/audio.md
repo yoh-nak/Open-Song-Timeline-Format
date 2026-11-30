@@ -31,6 +31,16 @@ ostf-validate --audio-model --auto my-project.ostfp
 
 次のJSONはAudio Model 1.0の断片です。組み込む際は、例のIDをプロジェクト内の実在するオブジェクト、解析、素材などに結び付けてください。
 
+<a name="hard-clip"></a>
+
+## ステレオのサンプルでハードクリップを試験する
+
+![入力振幅、クリップ後の信号、原音と混ぜた出力](../../images/workshop/hard-clip.svg)
+
+横軸は片方のチャンネルの入力振幅です。破線はエフェクトだけを通した信号を示します。入力が0.75なら2倍で1.5になり、上限の0.5で頭打ちになります。これに元の0.75を半分ずつ混ぜた結果が、実線の0.625です。もう一方のチャンネルにも同じ計算を独立して行います。
+
+図は規格から求めた入出力特性です。SDK 0.8.0のJavaScript版とPython版はこのプロジェクトを開けます。音声をレンダリングしようとすると、どちらもこのグラフは未対応と返します。 [プロジェクト](../../../examples/sdk/serial-hard-clip.ostfp) · [処理グラフ](../../../examples/sdk/serial-hard-clip.dsp.json) · [試験値](../../../sdk/fixtures/serial-hard-clip.json)
+
 <a name="pitch"></a>
 
 ## 和音の中の1音だけを移調する

@@ -31,6 +31,16 @@ ostf-validate --audio-model --auto my-project.ostfp
 
 下列 JSON 是 Audio Model 1.0 的片段。集成时，请把示例 ID 绑定到项目中实际存在的对象、分析记录和素材。
 
+<a name="hard-clip"></a>
+
+## 用立体声采样检验硬削波
+
+![输入振幅、削波信号和混合输出](../../images/workshop/hard-clip.svg)
+
+横轴表示单个声道的输入振幅。虚线表示只经过效果器的信号。输入 0.75 经两倍增益变为 1.5，再削波到 0.5。与原信号各取一半后得到实线上的 0.625。另一声道独立采用同样的计算。
+
+图中曲线来自规范。SDK 0.8.0 的 JavaScript 和 Python 实现均可打开此工程，尝试渲染时会报告暂不支持该图。 [工程](../../../examples/sdk/serial-hard-clip.ostfp) · [处理图](../../../examples/sdk/serial-hard-clip.dsp.json) · [测试向量](../../../sdk/fixtures/serial-hard-clip.json)
+
 <a name="pitch"></a>
 
 ## 只校正录音和弦中的一个音

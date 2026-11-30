@@ -31,6 +31,16 @@ ostf-validate --audio-model --auto my-project.ostfp
 
 Los fragmentos JSON usan Audio Model 1.0. Al integrarlos, vincula los ID de ejemplo con objetos, análisis y recursos reales del proyecto.
 
+<a name="hard-clip"></a>
+
+## Probar un recorte duro con muestras estéreo
+
+![Amplitud de entrada, señal recortada y salida mezclada](../../images/workshop/hard-clip.svg)
+
+El eje horizontal representa la amplitud de entrada de un canal. La línea discontinua muestra solo el efecto. Una muestra de 0.75 se duplica a 1.5 y se recorta a 0.5. Al mezclarla a partes iguales con la señal original se obtiene 0.625 en la línea continua. El otro canal se procesa de forma independiente.
+
+La curva muestra el resultado esperado según la especificación. Las dos implementaciones del SDK 0.8.0 abren el proyecto e indican que el grafo no es compatible al intentar renderizarlo. [Proyecto](../../../examples/sdk/serial-hard-clip.ostfp) · [Grafo](../../../examples/sdk/serial-hard-clip.dsp.json) · [Vectores de prueba](../../../sdk/fixtures/serial-hard-clip.json)
+
 <a name="pitch"></a>
 
 ## Afinar una sola nota de un acorde grabado

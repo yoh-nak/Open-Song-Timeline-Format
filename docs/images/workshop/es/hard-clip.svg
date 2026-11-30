@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 316" role="img" aria-labelledby="title desc" xml:lang="es">
+  <title id="title">Hard clip: x → wet → y</title>
+  <desc id="desc">drive = 2, ceiling = 0.5, mix = 0.5. x = 0.75, wet = 0.5, y = 0.625.</desc>
+  <rect width="640" height="316" rx="12" fill="#f6f9f8" />
+  <g font-family="system-ui,sans-serif" fill="#153643">
+    <text x="28" y="33" font-size="19" font-weight="700">drive = 2   ·   ceiling = 0.5   ·   mix = 0.5</text>
+    <g transform="translate(196 172)">
+      <path d="M-132 -112V112H132V-112Z M-66 -112V112 M66 -112V112 M-132 -56H132 M-132 56H132" fill="none" stroke="#cedbdc" />
+      <path d="M-132 0H147 M0 112V-119" stroke="#526c77" fill="none" />
+      <path d="M-132 56H-33L33 -56H132" fill="none" stroke="#97551b" stroke-width="3" stroke-dasharray="8 5" />
+      <path d="M-132 84L-33 42L33 -42L132 -84" fill="none" stroke="#066b71" stroke-width="4" />
+      <circle cx="99" cy="-70" r="5" fill="#066b71" />
+      <g font-size="15"><text x="-156" y="-107">1</text><text x="-163" y="116">−1</text><text x="-145" y="136">−1</text><text x="126" y="136">1</text><text x="150" y="6">x</text></g>
+    </g>
+    <g font-size="16"><path d="M382 93h41" stroke="#97551b" stroke-width="3" stroke-dasharray="8 5" /><text x="434" y="99">wet</text>
+    <path d="M382 131h41" stroke="#066b71" stroke-width="4" /><text x="434" y="137">y = ½ x + ½ wet</text>
+    <text x="383" y="201">x = 0.75</text><text x="383" y="228">wet = 0.5</text><text x="383" y="255" font-weight="700">y = 0.625</text></g>
+  </g>
+</svg>

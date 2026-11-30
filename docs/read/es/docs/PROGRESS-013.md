@@ -5,7 +5,14 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 1201–1286
+[Todos los registros](PROGRESS.md) · 1201–1287
+
+<a id="ハードクリップの適合試験を準備"></a>
+## Prueba de referencia del recorte duro
+
+Ambas implementaciones instaladas del SDK 0.8.0 abrieron el ejemplo estéreo e indicaron que el grafo no era compatible en las dos ediciones de DSP y los ocho casos de señal. Los vectores especifican la salida esperada y el primer fallo numérico para la siguiente implementación.
+
+`develop @ 9bc50fceb9270b69358905cbb06075536b5b61d3` · [PCM](../../../guides/es/audio.md#hard-clip) · [JSON](../../../../sdk/fixtures/serial-hard-clip.json)
 
 <a id="sdk-080候補の配布物を検証"></a>
 ## Verificación de los paquetes candidatos del SDK 0.8.0

@@ -5,7 +5,13 @@
 
 機械翻訳を含む閲覧用資料です。規範上の記述は原文を参照してください · [原文](../../../PROGRESS.md)
 
-[記録一覧](PROGRESS.md) · 1201–1286
+[記録一覧](PROGRESS.md) · 1201–1287
+
+## ハードクリップの適合試験を準備
+
+導入済みのSDK 0.8.0でステレオの例を開き、2つのDSP文書版と8種類の入力で、JavaScript・Pythonの双方が未対応を返すことを確認した。次の実装と照合するため、期待する出力と数値エラーが最初に起きる位置を記録した。
+
+`develop @ 9bc50fceb9270b69358905cbb06075536b5b61d3` · [PCM](../../../guides/ja/audio.md#hard-clip) · [JSON](../../../../sdk/fixtures/serial-hard-clip.json)
 
 ## SDK 0.8.0候補の配布物を検証
 

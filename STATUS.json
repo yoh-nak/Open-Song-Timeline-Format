@@ -1,4 +1,18 @@
 {
+  "serialHardClipConformance": {
+    "branch": "develop",
+    "baseCommit": "9bc50fceb9270b69358905cbb06075536b5b61d3",
+    "specification": "OSTF 6.0.0; inherited PORTABLE_DSP.md §§5, 8.3; no wire change",
+    "project": "examples/sdk/serial-hard-clip.ostfp",
+    "cases": "sdk/fixtures/serial-hard-clip.json",
+    "status": "Test vectors prepared; no new public API or render capability claimed.",
+    "verified": [
+      "The readable graph matches the bound DSP member byte for byte and passes the pinned Portable DSP 1.0 schema.",
+      "Both installed SDK 0.8.0 bindings opened the fixed project and its migrated counterpart. Each rejected all eight render inputs for both companion versions with SDK.UNSUPPORTED_FORMAT."
+    ],
+    "release": "Independent develop work after the verified SDK 0.8.0 candidate; no public release for this milestone.",
+    "next": "Implement static hard-clip in sdk/typescript/src/dsp-render.ts and sdk/python/src/ostf_sdk/_dsp_render.py. Run tools/check_serial_hard_clip.mjs and .py in render mode against both versions, including partial-frame and subnormal normalization cases."
+  },
   "sdk080": {
     "version": "0.8.0",
     "specification": "6.0.0",

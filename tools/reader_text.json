@@ -6898,5 +6898,17 @@
     "ja": "同一コミットのCI全5ジョブが成功し、3 OSの配布試験がクリーンなチェックアウトを記録した。npmパッケージ、wheel、ソースZIP、検証記録、チェックサムをローカルに準備した。別環境へのオフライン導入でMIDI、素材照合、移行、双方向転送、TypeScriptのstrict型検査が成功した。公開中のSDKは0.6.0で、後続2版は対象版を指定した公開承認待ち。",
     "es": "Las cinco tareas de CI pasaron para el mismo commit y los tres sistemas registraron copias limpias. Se prepararon localmente el paquete npm, el wheel, el ZIP fuente, el informe y las sumas de verificación. Una instalación sin conexión pasó MIDI, recursos, migración, transferencia entre pares y compilación TypeScript estricta. La versión pública sigue siendo 0.6.0. Las dos posteriores esperan autorización específica.",
     "zh": "同一提交的五个 CI 作业全部成功，三个操作系统都记录了干净的检出。npm 包、wheel、源码 ZIP、验证记录和校验清单已在本地备妥。另一次离线安装通过 MIDI、素材核对、迁移、双向传输和 TypeScript 严格类型检查。当前正式 SDK 为 0.6.0，后续两个版本等待逐版发布授权。"
+  },
+  "ハードクリップの適合試験を準備": {
+    "en": "Hard-clip conformance baseline",
+    "ja": "ハードクリップの適合試験を準備",
+    "es": "Prueba de referencia del recorte duro",
+    "zh": "硬削波一致性测试基线"
+  },
+  "導入済みのSDK 0.8.0でステレオの例を開き、2つのDSP文書版と8種類の入力で、JavaScript・Pythonの双方が未対応を返すことを確認した。次の実装と照合するため、期待する出力と数値エラーが最初に起きる位置を記録した。": {
+    "en": "Both installed SDK 0.8.0 bindings opened the stereo example and reported the graph as unsupported in both DSP editions across eight signal cases. The fixture specifies expected output bytes and the first numerical failure for the next implementation.",
+    "ja": "導入済みのSDK 0.8.0でステレオの例を開き、2つのDSP文書版と8種類の入力で、JavaScript・Pythonの双方が未対応を返すことを確認した。次の実装と照合するため、期待する出力と数値エラーが最初に起きる位置を記録した。",
+    "es": "Ambas implementaciones instaladas del SDK 0.8.0 abrieron el ejemplo estéreo e indicaron que el grafo no era compatible en las dos ediciones de DSP y los ocho casos de señal. Los vectores especifican la salida esperada y el primer fallo numérico para la siguiente implementación.",
+    "zh": "已安装的 SDK 0.8.0 的两种实现均打开了立体声示例，在两个 DSP 文档版本的八组输入上都报告暂不支持该处理图。测试向量记录了下一步实现所需核对的输出和首个数值错误的位置。"
   }
 }

@@ -5,7 +5,14 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 1201–1286
+[All entries](PROGRESS.md) · 1201–1287
+
+<a id="ハードクリップの適合試験を準備"></a>
+## Hard-clip conformance baseline
+
+Both installed SDK 0.8.0 bindings opened the stereo example and reported the graph as unsupported in both DSP editions across eight signal cases. The fixture specifies expected output bytes and the first numerical failure for the next implementation.
+
+`develop @ 9bc50fceb9270b69358905cbb06075536b5b61d3` · [PCM](../../../guides/en/audio.md#hard-clip) · [JSON](../../../../sdk/fixtures/serial-hard-clip.json)
 
 <a id="sdk-080候補の配布物を検証"></a>
 ## SDK 0.8.0 candidate packages verified

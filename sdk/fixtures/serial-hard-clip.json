@@ -1,0 +1,114 @@
+{
+  "format": "ostf-sdk-serial-hard-clip-cases",
+  "reference": "reference/ostf-5.4.0/docs/PORTABLE_DSP.md",
+  "project": "examples/sdk/serial-hard-clip.ostfp",
+  "graph": "clip",
+  "rate": 48000,
+  "channels": 2,
+  "drive": 2,
+  "ceiling": 0.5,
+  "mix": 0.5,
+  "cases": [
+    {
+      "name": "stereo-partial-mix",
+      "input": [
+        -0.75,
+        -0.25,
+        0.25,
+        0.75
+      ],
+      "output": [
+        -0.625,
+        -0.375,
+        0.375,
+        0.625
+      ]
+    },
+    {
+      "name": "silence-and-negative-zero",
+      "input": [
+        0,
+        "-0"
+      ],
+      "output": [
+        0,
+        0
+      ]
+    },
+    {
+      "name": "small-unclipped-signal",
+      "input": [
+        -0.125,
+        0.125
+      ],
+      "output": [
+        -0.1875,
+        0.1875
+      ]
+    },
+    {
+      "name": "at-positive-and-negative-ceilings",
+      "input": [
+        0.25,
+        -0.25
+      ],
+      "output": [
+        0.375,
+        -0.375
+      ]
+    },
+    {
+      "name": "no-implicit-output-clamp",
+      "input": [
+        2,
+        -4
+      ],
+      "output": [
+        1.25,
+        -2.25
+      ]
+    },
+    {
+      "name": "primitive-subnormal-flush",
+      "input": [
+        "min-normal",
+        "-min-normal"
+      ],
+      "output": [
+        "min-normal",
+        "-min-normal"
+      ]
+    },
+    {
+      "name": "overflow-on-right-in-second-frame",
+      "input": [
+        -0.75,
+        0.75,
+        0,
+        "max-finite"
+      ],
+      "output": [
+        -0.625,
+        0.625
+      ],
+      "failure": {
+        "frame": 1,
+        "channel": 1,
+        "nodeId": "shape"
+      }
+    },
+    {
+      "name": "nonfinite-input",
+      "input": [
+        "infinity",
+        0
+      ],
+      "output": [],
+      "failure": {
+        "frame": 0,
+        "channel": 0,
+        "nodeId": null
+      }
+    }
+  ]
+}

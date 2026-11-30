@@ -31,6 +31,16 @@ ostf-validate --audio-model --auto my-project.ostfp
 
 Each JSON fragment below uses Audio Model 1.0. In a project, resolve the illustrative IDs to actual objects, analyses and assets.
 
+<a name="hard-clip"></a>
+
+## Test a hard clip on stereo samples
+
+![Input amplitude, clipped signal and mixed output](../../images/workshop/hard-clip.svg)
+
+The horizontal axis is the input amplitude for one channel. Follow the dashed line to see the effect alone. A sample of 0.75 doubles to 1.5 and is clipped to 0.5. Mixing that signal equally with the original gives 0.625 on the solid line. The other stereo channel follows the same rule independently.
+
+The figure gives the expected transfer curve from the specification. Both SDK 0.8.0 bindings open this project and report the graph as unsupported when asked to render it. [Project](../../../examples/sdk/serial-hard-clip.ostfp) · [Graph](../../../examples/sdk/serial-hard-clip.dsp.json) · [Test vectors](../../../sdk/fixtures/serial-hard-clip.json)
+
 <a name="pitch"></a>
 
 ## Retune one note inside a recorded chord
