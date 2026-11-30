@@ -10,7 +10,9 @@
 <a id="sdk-080-in-development"></a>
 ## SDK 0.8.0 开发中
 
-开发版的两个 SDK 各增加一个 MIDI 区间查询和一个结果类型。现有调用和 OSTF 6.0.0 文件无需迁移。C++ 与 Rust 仍为预览版。
+开发版 SDK 支持读取源时间区间内的 MIDI 事件，按 Core 素材 ID 核对宿主选取的文件，以及携带素材将符合条件的独立 Core 5.4 歌曲迁移到 Core 6.0。歌曲大小上限适用于输入和最终输出。Daybreak 在恰好达到上限时仍能保留歌曲文件和原始 WAV。现有应用可继续使用原有调用和文件。
+
+[SDK 0.8.0](docs/releases/SDK-0.8.0.md) · [Core](sdk/API_REFERENCE.md#check-a-supplied-core-resource-by-id) · [Core 5.4 → 6.0](sdk/API_REFERENCE.md#migrate-a-standalone-score-with-its-recordings) · [有效交换](../../guides/zh/workshop.md#exchange)
 
 `readCoreMidiEventWindow` · `read_core_midi_event_window` · `CoreWindowMidiEvent` · [API](sdk/API_REFERENCE.md#read-the-midi-messages-under-a-held-note)
 

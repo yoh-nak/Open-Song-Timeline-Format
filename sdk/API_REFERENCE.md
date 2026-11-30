@@ -12,6 +12,8 @@ An editor opening an older song can keep the original take beside the upgraded s
 
 Pass the complete score and a map from each declared resource ID to its file bytes. The last three arguments are required byte limits for the score, one resource and the sum of all resources. Each ID counts towards the total, including IDs that share a URI.
 
+The score limit covers the complete input and final output. A score exactly at the limit can migrate when the output also fits. Each media file has its own separate limit, and all declared files share the aggregate media limit.
+
 The migration result retains the original and converted score bytes and both identities. Resources follow declaration order. Each row retains the saved URI, the optional declared SHA-256, the measured identity and a snapshot of the supplied bytes. For an unpinned file the digest identifies the received take. The host chooses the files and saves the result at locations that preserve the relative URIs.
 
 `migration`, `resources[]` · `resourceId`, `uri`, `declaredSha256`, `identity`, `bytes`

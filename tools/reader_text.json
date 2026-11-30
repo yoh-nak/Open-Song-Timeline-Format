@@ -6826,5 +6826,65 @@
     "ja": "両言語の受信側が、バイト数の同じ旧版プロジェクトの区間を拒否し、新しい応答から更新版を復元した。公開版0.6.0と開発版0.8.0の全組み合わせで合格した。別の境界試験で、6,288バイトの単体Coreを移行する際に内部草案のため上限に余分な8バイトを要することが判明した。次はこの境界を修正し、上限ぴったりと1バイト超過を検証する。",
     "es": "Ambos receptores rechazaron un intervalo de una revisión anterior del mismo tamaño y restauraron la revisión actual con respuestas nuevas. Pasaron todas las combinaciones de 0.6.0 público y 0.8.0 en desarrollo. Otra comprobación mostró que migrar un Core de 6288 bytes requería ocho bytes de margen para el borrador interno. Lo siguiente es corregir el límite y probarlo por ambos lados.",
     "zh": "两种语言的接收端都能拒绝来自同样大小旧工程的保留区间，并用新响应恢复更新后的工程。正式版 0.6.0 与开发版 0.8.0 的所有组合均通过。另一项边界测试发现：迁移一个 6288 字节的独立歌曲文件时，内部草案会额外占用 8 字节限额。下一步是修正边界，并测试恰好达到上限及超出 1 字节两种情况。"
+  },
+  "The score limit covers the complete input and final output. A score exactly at the limit can migrate when the output also fits. Each media file has its own separate limit, and all declared files share the aggregate media limit.": {
+    "en": "The score limit covers the complete input and final output. A score exactly at the limit can migrate when the output also fits. Each media file has its own separate limit, and all declared files share the aggregate media limit.",
+    "ja": "スコアの上限は入力ファイル全体と最終出力に適用します。入力が上限ぴったりでも、出力が上限に収まれば移行できます。素材にはファイルごとの上限と全素材の合計上限があります。",
+    "es": "El límite del archivo Core se aplica a la entrada completa y al resultado final. Una entrada justo en el límite puede migrar si el resultado también cabe. Los archivos de recursos tienen límites individuales y un límite total compartido.",
+    "zh": "歌曲大小上限适用于完整输入和最终输出。输入恰好达到上限时，只要输出也能容纳便可迁移。每个素材文件有单独上限，全部声明的素材还共享总量上限。"
+  },
+  "The development SDK reads MIDI events in a source-time window, checks a host-selected file against a Core resource ID, and migrates eligible standalone Core 5.4 scores to Core 6.0 with their supplied media. The score size limit applies to the input and final score. The migrated Daybreak score matches the distributed example byte for byte and keeps the original WAV. Existing applications can keep their calls and files.": {
+    "en": "The development SDK reads MIDI events in a source-time window, checks a host-selected file against a Core resource ID, and migrates eligible standalone Core 5.4 scores to Core 6.0 with their supplied media. The score size limit applies to the input and final score. The migrated Daybreak score matches the distributed example byte for byte and keeps the original WAV. Existing applications can keep their calls and files.",
+    "ja": "開発版SDKでは、指定した時間区間のMIDIイベントを読み取り、ホストが選んだファイルをCoreの素材IDで照合できます。移行条件を満たす単体Core 5.4は素材と一緒にCore 6.0へ移行できます。スコアのサイズ上限は入力と最終出力に適用されます。Daybreakでは上限ぴったりのスコアと元のWAVを保持できました。既存アプリは従来の呼び出しとファイルを引き続き使えます。",
+    "es": "El SDK en desarrollo lee eventos MIDI en un intervalo del tiempo de origen, comprueba archivos elegidos por el anfitrión según el ID del recurso y migra archivos Core 5.4 admitidos a Core 6.0 con sus recursos. El límite de tamaño se aplica a la entrada y al resultado final. Daybreak conserva el archivo Core justo en el límite y el WAV original. Las aplicaciones existentes pueden seguir usando sus llamadas y archivos.",
+    "zh": "开发版 SDK 支持读取源时间区间内的 MIDI 事件，按 Core 素材 ID 核对宿主选取的文件，以及携带素材将符合条件的独立 Core 5.4 歌曲迁移到 Core 6.0。歌曲大小上限适用于输入和最终输出。Daybreak 在恰好达到上限时仍能保留歌曲文件和原始 WAV。现有应用可继续使用原有调用和文件。"
+  },
+  "SDK 0.8.0 release candidate": {
+    "en": "SDK 0.8.0 release candidate",
+    "ja": "SDK 0.8.0 リリース候補",
+    "es": "Candidato de publicación del SDK 0.8.0",
+    "zh": "SDK 0.8.0 发布候选"
+  },
+  "This development version adds three operations to the TypeScript/JavaScript and Python SDKs. Applications can keep their existing OSTF files. The published specification is OSTF 6.0.0.": {
+    "en": "This development version adds three operations to the TypeScript/JavaScript and Python SDKs. Applications can keep their existing OSTF files. The published specification is OSTF 6.0.0.",
+    "ja": "この開発版ではTypeScript／JavaScriptとPythonのSDKに3つの操作が加わります。既存のOSTFファイルを引き続き利用できます。正式規格はOSTF 6.0.0です。",
+    "es": "Esta versión en desarrollo añade tres operaciones a los SDK de TypeScript/JavaScript y Python. Las aplicaciones pueden seguir usando sus archivos OSTF. La especificación publicada es OSTF 6.0.0.",
+    "zh": "此开发版本为 TypeScript/JavaScript 和 Python SDK 添加三项操作。应用可以继续使用现有 OSTF 文件。已发布的规范为 OSTF 6.0.0。"
+  },
+  "Read the recorded controller, pressure and bend events within a selected clip range. Positions are on the source timeline.": {
+    "en": "Read the recorded controller, pressure and bend events within a selected clip range. Positions are on the source timeline.",
+    "ja": "選択したクリップの区間に記録されたコントローラー、プレッシャー、ベンドなどのイベントを、元の時間軸で読み取れます。",
+    "es": "Lee los eventos de controlador, presión y bend registrados en un intervalo del clip, en la línea de tiempo de origen.",
+    "zh": "在源时间轴上读取所选片段区间内记录的控制器、触后和弯音等事件。"
+  },
+  "Compare a supplied file with one Core resource ID. A saved hash can confirm the take. When the score has no hash, the result identifies the file that was supplied.": {
+    "en": "Compare a supplied file with one Core resource ID. A saved hash can confirm the take. When the score has no hash, the result identifies the file that was supplied.",
+    "ja": "手元のファイルをCoreの素材IDで照合します。スコアにハッシュがあればテイクの一致を確認でき、省略時には今回渡したファイルの識別情報を取得できます。",
+    "es": "Compara un archivo con un ID de recurso de Core. Un hash guardado puede confirmar la toma. Si falta el hash, se obtiene la identidad del archivo recibido.",
+    "zh": "将收到的文件与 Core 中的素材 ID 核对。有已保存的哈希时可以确认录音；没有哈希时返回所提供文件的标识。"
+  },
+  "C++ and Rust continue as previews. The audio and project examples use local files. Networking, media decoding and real-time MIDI playback belong to the host.": {
+    "en": "C++ and Rust continue as previews. The audio and project examples use local files. Networking, media decoding and real-time MIDI playback belong to the host.",
+    "ja": "C++とRustはプレビューを継続します。録音とプロジェクトの例はローカルファイルで検証しています。ネットワーク通信、音声のデコード、MIDIのリアルタイム再生はホストが担当します。",
+    "es": "C++ y Rust siguen en vista previa. Los ejemplos usan archivos locales. La red, la decodificación de audio y la reproducción MIDI en tiempo real corresponden al anfitrión.",
+    "zh": "C++ 和 Rust 继续作为预览版。录音和工程示例使用本地文件。网络、媒体解码和实时 MIDI 播放由宿主实现。"
+  },
+  "上限ぴったりのスコアを移行する": {
+    "en": "Migrate a score exactly at the byte limit",
+    "ja": "上限ぴったりのスコアを移行する",
+    "es": "Migrar un archivo Core justo en el límite de bytes",
+    "zh": "迁移恰好达到字节上限的歌曲文件"
+  },
+  "開発版の両SDKで、6,288バイトのDaybreakを上限6,288で移行できた。上限6,287では両方がエラーになり、成功時には360,044バイトのWAVが元のまま返った。入力と最終出力を指定上限で検査し、中間の草案に必要な領域は入力サイズから計算する。次は同じ候補コミットから作られた配布物、ソース、CIの記録を照合する。": {
+    "en": "The development packages now accept the 6,288-byte Daybreak input with a score limit of 6,288. Both reject a limit of 6,287 and retain the same 360,044-byte recording. The original input and final output have their own checks, and the internal draft has a bounded workspace. Next, compare packages, source and CI evidence from the same release-candidate commit.",
+    "ja": "開発版の両SDKで、6,288バイトのDaybreakを上限6,288で移行できた。上限6,287では両方がエラーになり、成功時には360,044バイトのWAVが元のまま返った。入力と最終出力を指定上限で検査し、中間の草案に必要な領域は入力サイズから計算する。次は同じ候補コミットから作られた配布物、ソース、CIの記録を照合する。",
+    "es": "Los dos SDK en desarrollo migran el archivo Daybreak de 6288 bytes con un límite de 6288. Rechazan 6287 y conservan la grabación original de 360 044 bytes al migrar. Se verifican entrada y salida y se acota aparte el espacio temporal del borrador. Lo siguiente es cotejar paquetes, fuentes y resultados de CI del mismo commit candidato.",
+    "zh": "两个开发版 SDK 都能在上限为 6288 字节时迁移 6288 字节的 Daybreak 文件。上限为 6287 时都报错，成功时原来的 360044 字节 WAV 保持不变。输入与最终输出分别检查，内部草案所需空间按输入大小限定。下一步核对同一候选提交生成的分发包、源码和 CI 记录。"
+  },
+  "Core 5.4 → 6.0": {
+    "en": "Core 5.4 → 6.0",
+    "ja": "Core 5.4 → 6.0",
+    "es": "Core 5.4 → 6.0",
+    "zh": "Core 5.4 → 6.0"
   }
 }

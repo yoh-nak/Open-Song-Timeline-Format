@@ -52,7 +52,7 @@ authorBaselineProjectionProvenance(baselineSource: Uint8Array, baselineLimits: O
 
 **Returns** `Promise<Readonly<{ report: ByteSequence; reportIdentity: Readonly<ArtifactIdentity>; draftIdentity: Readonly<ArtifactIdentity>; baselineIdentity: Readonly<...>; scoreIdentity: Readonly<...>; }>>`
 
-[Declaration](../../../../../../sdk/typescript/src/conversion.ts#L1189) · [Operation contract](../../API_REFERENCE.md#draft-ostfp-to-54) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L4106)
+[Declaration](../../../../../../sdk/typescript/src/conversion.ts#L1191) · [Operation contract](../../API_REFERENCE.md#draft-ostfp-to-54) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L4106)
 
 ## authorMigratedGenerationContext
 
@@ -118,7 +118,7 @@ authorMigratedReproducibilitySubject(source: Uint8Array, limits: OstfpLimits, in
 
 **Returns** `Promise<Readonly<{ migration: Readonly<{ plan: Readonly<{ eligible: boolean; blockers: readonly Readonly<Readonly<{ code: string; path: string; } | { code: string; id: string; } | { diagnostic: Readonly<Diagnostic>; pointer?: string; code: string; path: string; } | { ...; }>>[]; ... 7 more ...; reissueAudioRenders: ...`
 
-[Declaration](../../../../../../sdk/typescript/src/conversion.ts#L765) · [Operation contract](../../API_REFERENCE.md#ostfp-interchange原本の抽出) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L558)
+[Declaration](../../../../../../sdk/typescript/src/conversion.ts#L767) · [Operation contract](../../API_REFERENCE.md#ostfp-interchange原本の抽出) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L558)
 
 ## BaselineAudioRenderReplayOptions
 
@@ -140,7 +140,7 @@ BaselineAudioRenderReplayOptions
 
 **Used by** [validateBaselineAudioRenderProjections](migrate.md#validatebaselineaudiorenderprojections) · [verifyBaselineAudioRenderProjection](migrate.md#verifybaselineaudiorenderprojection)
 
-[Declaration](../../../../../../sdk/typescript/src/conversion.ts#L1093)
+[Declaration](../../../../../../sdk/typescript/src/conversion.ts#L1095)
 
 ## BaselinePreparedSessionProjection
 
@@ -163,7 +163,7 @@ BaselinePreparedSessionProjection
 
 **Used by** [authorBaselineProjectionProvenance](migrate.md#authorbaselineprojectionprovenance) · [verifyBaselinePreparedSessionProjection](migrate.md#verifybaselinepreparedsessionprojection)
 
-[Declaration](../../../../../../sdk/typescript/src/conversion.ts#L871) · [Operation contract](../../API_REFERENCE.md#draft-ostfp-to-54)
+[Declaration](../../../../../../sdk/typescript/src/conversion.ts#L873) · [Operation contract](../../API_REFERENCE.md#draft-ostfp-to-54)
 
 ## collapseToLite
 
@@ -272,7 +272,7 @@ DraftAudioRenderMigrationDiagnostic
 - `documentPath: string`
 - `pointer: string`
 
-[Declaration](../../../../../../sdk/typescript/src/conversion.ts#L1082)
+[Declaration](../../../../../../sdk/typescript/src/conversion.ts#L1084)
 
 ## DraftAudioRenderProvenanceDiagnostic
 
@@ -295,7 +295,7 @@ DraftAudioRenderProvenanceDiagnostic
 
 **Used by** [inspectDraftAudioRenderProvenance](migrate.md#inspectdraftaudiorenderprovenance)
 
-[Declaration](../../../../../../sdk/typescript/src/conversion.ts#L1465)
+[Declaration](../../../../../../sdk/typescript/src/conversion.ts#L1467)
 
 ## DraftAudioRenderProvenanceHop
 
@@ -317,7 +317,7 @@ DraftAudioRenderProvenanceHop
 
 **Used by** [inspectDraftAudioRenderProvenance](migrate.md#inspectdraftaudiorenderprovenance)
 
-[Declaration](../../../../../../sdk/typescript/src/conversion.ts#L1461)
+[Declaration](../../../../../../sdk/typescript/src/conversion.ts#L1463)
 
 ## DraftAudioRenderProvenanceLimits
 
@@ -342,7 +342,7 @@ DraftAudioRenderProvenanceLimits
 
 **Used by** [inspectDraftAudioRenderProvenance](migrate.md#inspectdraftaudiorenderprovenance)
 
-[Declaration](../../../../../../sdk/typescript/src/conversion.ts#L1454)
+[Declaration](../../../../../../sdk/typescript/src/conversion.ts#L1456)
 
 ## DraftOstfpBaselineProjectionOptions
 
@@ -365,7 +365,7 @@ DraftOstfpBaselineProjectionOptions
 
 **Used by** [projectCandidateOstfpToBaseline](migrate.md#projectcandidateostfptobaseline) · [projectDraftOstfpToBaseline](migrate.md#projectdraftostfptobaseline) · [verifyBaselinePreparedSessionProjection](migrate.md#verifybaselinepreparedsessionprojection)
 
-[Declaration](../../../../../../sdk/typescript/src/conversion.ts#L876)
+[Declaration](../../../../../../sdk/typescript/src/conversion.ts#L878)
 
 ## expandLite
 
@@ -435,7 +435,7 @@ extractDraftOstfpBaselineBlockedCompanions(source: Uint8Array, limits: OstfpLimi
 
 **Returns** `Promise<Readonly<{ scope: "draft-ostfp-baseline-blocked-companion-extraction"; original: ByteSequence; originalIdentity: Readonly<ArtifactIdentity>; entries: readonly Readonly<...>[]; extractedBytes: number; }>>`
 
-[Declaration](../../../../../../sdk/typescript/src/conversion.ts#L818) · [Operation contract](../../API_REFERENCE.md#draft-ostfp-to-54) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L4164)
+[Declaration](../../../../../../sdk/typescript/src/conversion.ts#L820) · [Operation contract](../../API_REFERENCE.md#draft-ostfp-to-54) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L4164)
 
 ## extractOstfpMigrationEvidence
 
@@ -479,7 +479,7 @@ extractOstfpMigrationReviewCompanions(source: Uint8Array, limits: OstfpLimits, m
 
 **Returns** `Promise<Readonly<{ scope: "ostfp-migration-review-companion-extraction"; original: ByteSequence; originalIdentity: Readonly<ArtifactIdentity>; entries: readonly Readonly<...>[]; extractedBytes: number; }>>`
 
-[Declaration](../../../../../../sdk/typescript/src/conversion.ts#L831) · [Operation contract](../../API_REFERENCE.md#extract-baseline-companions-for-migration-review) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L2109)
+[Declaration](../../../../../../sdk/typescript/src/conversion.ts#L833) · [Operation contract](../../API_REFERENCE.md#extract-baseline-companions-for-migration-review) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L2109)
 
 ## inspectDraftAudioRenderProvenance
 
@@ -501,7 +501,7 @@ inspectDraftAudioRenderProvenance(draft: OstfpInspection<"6.0.0-draft.1">, rende
 
 **Returns** `Promise<Readonly<{ status: "baseline" | "unlinked" | "incomplete"; hops: readonly DraftAudioRenderProvenanceHop[]; renderId: string; historyArchiveBytes: number; historyExpandedBytes: number; diagnostic: DraftAudioRenderProvenanceDiagnostic | null; }>>`
 
-[Declaration](../../../../../../sdk/typescript/src/conversion.ts#L1471) · [Operation contract](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L3766)
+[Declaration](../../../../../../sdk/typescript/src/conversion.ts#L1473) · [Operation contract](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L3766)
 
 ## inspectDraftHistoryProject
 
@@ -567,7 +567,7 @@ inspectDraftOstfpBaselineCompanions(source: Uint8Array, limits: OstfpLimits): Pr
 
 **Returns** ``Promise<Readonly<{ scope: "draft-ostfp-baseline-companions"; original: ByteSequence; originalIdentity: Readonly<ArtifactIdentity>; blockers: readonly Readonly<{ code: "generation-subject-reissue-required" | ... 2 more ... | "unsupported-companion"; ... 4 more ...; pointer: `/documents/${number}`; }>[]; }>>``
 
-[Declaration](../../../../../../sdk/typescript/src/conversion.ts#L813) · [Operation contract](../../API_REFERENCE.md#draft-ostfp-to-54) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L4128)
+[Declaration](../../../../../../sdk/typescript/src/conversion.ts#L815) · [Operation contract](../../API_REFERENCE.md#draft-ostfp-to-54) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L4128)
 
 ## inspectMigratedGenerationLineage
 
@@ -761,7 +761,7 @@ migrateCoreToNativeDraft(source: Uint8Array, maxByteLength: number): Promise<Rea
 
 **Returns** `Promise<Readonly<{ original: ByteSequence; originalIdentity: Readonly<ArtifactIdentity>; output: ByteSequence; outputIdentity: Readonly<ArtifactIdentity>; inspection: CoreInspection<...>; }>>`
 
-[Declaration](../../../../../../sdk/typescript/src/conversion.ts#L476) · [Operation contract](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L463)
+[Declaration](../../../../../../sdk/typescript/src/conversion.ts#L478) · [Operation contract](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L463)
 
 ## migrateCoreWithSuppliedResources
 
@@ -833,7 +833,7 @@ migrateDraftCoreToCandidate(source: Uint8Array, maxByteLength: number): Promise<
 
 **Returns** `Promise<Readonly<{ original: ByteSequence; originalIdentity: Readonly<ArtifactIdentity>; output: ByteSequence; outputIdentity: Readonly<ArtifactIdentity>; inspection: CoreInspection<...>; }>>`
 
-[Declaration](../../../../../../sdk/typescript/src/conversion.ts#L506) · [Operation contract](../../API_REFERENCE.md#standalone-core-migration-and-transaction-receipts) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L464)
+[Declaration](../../../../../../sdk/typescript/src/conversion.ts#L508) · [Operation contract](../../API_REFERENCE.md#standalone-core-migration-and-transaction-receipts) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L464)
 
 ## migrateDraftOstfpToCandidate
 
@@ -855,7 +855,7 @@ migrateDraftOstfpToCandidate(source: Uint8Array, limits: OstfpLimits, options: {
 
 **Returns** `Promise<Readonly<{ original: ByteSequence; originalIdentity: Readonly<ArtifactIdentity>; output: ByteSequence; outputIdentity: Readonly<ArtifactIdentity>; inspection: OstfpInspection<...>; }>>`
 
-[Declaration](../../../../../../sdk/typescript/src/conversion.ts#L634) · [Operation contract](../../API_REFERENCE.md#extract-baseline-companions-for-migration-review) · [Usage example](../../../../../../examples/sdk/candidate_migration_roundtrip.mjs#L18)
+[Declaration](../../../../../../sdk/typescript/src/conversion.ts#L636) · [Operation contract](../../API_REFERENCE.md#extract-baseline-companions-for-migration-review) · [Usage example](../../../../../../examples/sdk/candidate_migration_roundtrip.mjs#L18)
 
 ## migrateOstfpToNativeDraft
 
@@ -877,7 +877,7 @@ migrateOstfpToNativeDraft(source: Uint8Array, limits: OstfpLimits, options: Ostf
 
 **Returns** `Promise<Readonly<{ plan: Readonly<{ eligible: boolean; blockers: readonly Readonly<Readonly<{ code: string; path: string; } | { code: string; id: string; } | { diagnostic: Readonly<Diagnostic>; pointer?: string; code: string; path: string; } | { ...; }>>[]; ... 7 more ...; reissueAudioRenders: boolean; }>; output: B...`
 
-[Declaration](../../../../../../sdk/typescript/src/conversion.ts#L557) · [Operation contract](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Usage example](../../../../../../examples/sdk/candidate_migration_roundtrip.mjs#L17)
+[Declaration](../../../../../../sdk/typescript/src/conversion.ts#L559) · [Operation contract](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Usage example](../../../../../../examples/sdk/candidate_migration_roundtrip.mjs#L17)
 
 ## planNativeOstfpMigration
 
@@ -943,7 +943,7 @@ projectCandidateCoreToBaseline(source: Uint8Array, maxByteLength: number): Promi
 
 **Returns** `Promise<Readonly<{ original: ByteSequence; originalIdentity: Readonly<ArtifactIdentity>; output: ByteSequence; outputIdentity: Readonly<ArtifactIdentity>; inspection: CoreInspection<...>; }>>`
 
-[Declaration](../../../../../../sdk/typescript/src/conversion.ts#L539) · [Operation contract](../../API_REFERENCE.md#extract-baseline-companions-for-migration-review) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L462)
+[Declaration](../../../../../../sdk/typescript/src/conversion.ts#L541) · [Operation contract](../../API_REFERENCE.md#extract-baseline-companions-for-migration-review) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L462)
 
 ## projectCandidateOstfpToBaseline
 
@@ -965,7 +965,7 @@ projectCandidateOstfpToBaseline(source: Uint8Array, limits: OstfpLimits, options
 
 **Returns** `Promise<Readonly<{ omittedHistoryIds: readonly string[]; archivedEvidence?: Readonly<{ entries: readonly Readonly<{ blocker: Readonly<{ code: "generation-subject-reissue-required" | "reproducibility-subject-reissue-required" | "distributed-session-state-projection-required" | "unsupported-companion"; ... 4 more ...;...`
 
-[Declaration](../../../../../../sdk/typescript/src/conversion.ts#L888) · [Operation contract](../../API_REFERENCE.md#extract-baseline-companions-for-migration-review) · [Usage example](../../../../../../examples/sdk/candidate_migration_roundtrip.mjs#L21)
+[Declaration](../../../../../../sdk/typescript/src/conversion.ts#L890) · [Operation contract](../../API_REFERENCE.md#extract-baseline-companions-for-migration-review) · [Usage example](../../../../../../examples/sdk/candidate_migration_roundtrip.mjs#L21)
 
 ## projectCoreToLite
 
@@ -1009,7 +1009,7 @@ projectDraftCoreToBaseline(source: Uint8Array, maxByteLength: number): Promise<R
 
 **Returns** `Promise<Readonly<{ original: ByteSequence; originalIdentity: Readonly<ArtifactIdentity>; output: ByteSequence; outputIdentity: Readonly<ArtifactIdentity>; inspection: CoreInspection<...>; }>>`
 
-[Declaration](../../../../../../sdk/typescript/src/conversion.ts#L520) · [Operation contract](../../API_REFERENCE.md#standalone-draft-core-to-54) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L535)
+[Declaration](../../../../../../sdk/typescript/src/conversion.ts#L522) · [Operation contract](../../API_REFERENCE.md#standalone-draft-core-to-54) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L535)
 
 ## projectDraftOstfpToBaseline
 
@@ -1031,7 +1031,7 @@ projectDraftOstfpToBaseline(source: Uint8Array, limits: OstfpLimits, options: Dr
 
 **Returns** `Promise<Readonly<{ omittedHistoryIds: readonly string[]; archivedEvidence?: Readonly<{ entries: readonly Readonly<{ blocker: Readonly<{ code: "generation-subject-reissue-required" | "reproducibility-subject-reissue-required" | "distributed-session-state-projection-required" | "unsupported-companion"; ... 4 more ...;...`
 
-[Declaration](../../../../../../sdk/typescript/src/conversion.ts#L882) · [Operation contract](../../API_REFERENCE.md#draft-ostfp-to-54) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L740)
+[Declaration](../../../../../../sdk/typescript/src/conversion.ts#L884) · [Operation contract](../../API_REFERENCE.md#draft-ostfp-to-54) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L740)
 
 ## projectOstfpToScore
 
@@ -1053,7 +1053,7 @@ projectOstfpToScore(packageView: OstfpInspection): Readonly<{ direction: "OSTFP 
 
 **Returns** `Readonly<{ direction: "OSTFP 1.4.0 / Core 5.4.0 -> Core 5.4.0"; originalPackage: ByteSequence; output: ByteSequence; omittedMemberPaths: readonly string[]; unresolvedExternalAssetIds: readonly string[]; }>`
 
-[Declaration](../../../../../../sdk/typescript/src/conversion.ts#L1540) · [Operation contract](../../API_REFERENCE.md#manifest-and-member-inspection-scoped-validation-and-projection) · [Usage example](../../../../../../examples/sdk/inspect_ostfp.mjs#L18)
+[Declaration](../../../../../../sdk/typescript/src/conversion.ts#L1542) · [Operation contract](../../API_REFERENCE.md#manifest-and-member-inspection-scoped-validation-and-projection) · [Usage example](../../../../../../examples/sdk/inspect_ostfp.mjs#L18)
 
 ## readLiteNoteWindow
 
@@ -1189,7 +1189,7 @@ validateBaselineAudioRenderProjections(baselineSource: Uint8Array, baselineLimit
 
 **Returns** `Promise<Readonly<{ scope: "baseline-audio-render-projections"; verified: readonly Readonly<{ draftIdentity: Readonly<ArtifactIdentity>; baselineIdentity: Readonly<ArtifactIdentity>; productionPath: string; renderId: string; sourceRenderId: string; }>[]; diagnostics: readonly Readonly<...>[]; }>>`
 
-[Declaration](../../../../../../sdk/typescript/src/conversion.ts#L1108) · [Operation contract](../../API_REFERENCE.md#draft-ostfp-to-54) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L3384)
+[Declaration](../../../../../../sdk/typescript/src/conversion.ts#L1110) · [Operation contract](../../API_REFERENCE.md#draft-ostfp-to-54) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L3384)
 
 ## validateDraftAudioRenderMigrations
 
@@ -1211,7 +1211,7 @@ validateDraftAudioRenderMigrations(source: Uint8Array, limits: OstfpLimits, hist
 
 **Returns** `Promise<Readonly<{ scope: "draft-audio-render-migrations"; verified: readonly Readonly<{ renderId: string; originalRenderId: string; sourceHistoryId: string; productionPath: string; historyIdentity: Readonly<{ sha256: string; byteLength: number; }>; outputIdentity: Readonly<...>; }>[]; diagnostics: readonly DraftAud...`
 
-[Declaration](../../../../../../sdk/typescript/src/conversion.ts#L1405) · [Operation contract](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L3712)
+[Declaration](../../../../../../sdk/typescript/src/conversion.ts#L1407) · [Operation contract](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L3712)
 
 ## validateDraftAudioRenderScoreEdits
 
@@ -1233,7 +1233,7 @@ validateDraftAudioRenderScoreEdits(source: Uint8Array, limits: OstfpLimits, hist
 
 **Returns** `Promise<Readonly<{ scope: "draft-audio-render-score-edits"; verified: readonly Readonly<{ renderId: string; originalRenderId: string; sourceHistoryId: string; productionPath: string; historyIdentity: Readonly<{ sha256: string; byteLength: number; }>; outputIdentity: Readonly<...>; }>[]; diagnostics: readonly DraftAu...`
 
-[Declaration](../../../../../../sdk/typescript/src/conversion.ts#L1410) · [Operation contract](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L3697)
+[Declaration](../../../../../../sdk/typescript/src/conversion.ts#L1412) · [Operation contract](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L3697)
 
 ## verifyBaselineAudioRenderProjection
 
@@ -1255,7 +1255,7 @@ verifyBaselineAudioRenderProjection(baselineSource: Uint8Array, baselineLimits: 
 
 **Returns** `Promise<Readonly<{ draftIdentity: Readonly<ArtifactIdentity>; baselineIdentity: Readonly<ArtifactIdentity>; productionPath: string; renderId: string; sourceRenderId: string; }>>`
 
-[Declaration](../../../../../../sdk/typescript/src/conversion.ts#L1098) · [Operation contract](../../API_REFERENCE.md#draft-ostfp-to-54) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L755)
+[Declaration](../../../../../../sdk/typescript/src/conversion.ts#L1100) · [Operation contract](../../API_REFERENCE.md#draft-ostfp-to-54) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L755)
 
 ## verifyBaselinePreparedSessionProjection
 
@@ -1277,7 +1277,7 @@ verifyBaselinePreparedSessionProjection(baselineSource: Uint8Array, baselineLimi
 
 **Returns** `Promise<Readonly<{ baselineIdentity: Readonly<ArtifactIdentity>; draftIdentity: Readonly<ArtifactIdentity>; sessionIdentity: Readonly<ArtifactIdentity>; sourceSessionIdentity: Readonly<...>; scoreIdentity: Readonly<...>; anchor: Readonly<...>; }>>`
 
-[Declaration](../../../../../../sdk/typescript/src/conversion.ts#L1174) · [Operation contract](../../API_REFERENCE.md#draft-ostfp-to-54) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L3673)
+[Declaration](../../../../../../sdk/typescript/src/conversion.ts#L1176) · [Operation contract](../../API_REFERENCE.md#draft-ostfp-to-54) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L3673)
 
 ## verifyCandidateAudioRenderMigration
 
@@ -1299,7 +1299,7 @@ verifyCandidateAudioRenderMigration(source: Uint8Array, limits: OstfpLimits, his
 
 **Returns** `Promise<Readonly<{ sourceHistoryId: string; sourceIdentity: Readonly<ArtifactIdentity>; outputIdentity: Readonly<ArtifactIdentity>; }>>`
 
-[Declaration](../../../../../../sdk/typescript/src/conversion.ts#L743) · [Operation contract](../../API_REFERENCE.md#extract-baseline-companions-for-migration-review) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L3342)
+[Declaration](../../../../../../sdk/typescript/src/conversion.ts#L745) · [Operation contract](../../API_REFERENCE.md#extract-baseline-companions-for-migration-review) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L3342)
 
 ## verifyDraftAudioRenderMigration
 
@@ -1321,7 +1321,7 @@ verifyDraftAudioRenderMigration(draft: OstfpInspection<"6.0.0-draft.1">, renderI
 
 **Returns** `Promise<Readonly<{ renderId: string; originalRenderId: string; sourceHistoryId: string; productionPath: string; historyIdentity: Readonly<{ sha256: string; byteLength: number; }>; outputIdentity: Readonly<...>; }>>`
 
-[Declaration](../../../../../../sdk/typescript/src/conversion.ts#L1373) · [Operation contract](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L3425)
+[Declaration](../../../../../../sdk/typescript/src/conversion.ts#L1375) · [Operation contract](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L3425)
 
 ## verifyDraftAudioRenderScoreEdit
 
@@ -1343,4 +1343,4 @@ verifyDraftAudioRenderScoreEdit(draft: OstfpInspection<"6.0.0-draft.1">, renderI
 
 **Returns** `Promise<Readonly<{ renderId: string; originalRenderId: string; sourceHistoryId: string; productionPath: string; historyIdentity: Readonly<{ sha256: string; byteLength: number; }>; outputIdentity: Readonly<...>; }>>`
 
-[Declaration](../../../../../../sdk/typescript/src/conversion.ts#L1378) · [Operation contract](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L3595)
+[Declaration](../../../../../../sdk/typescript/src/conversion.ts#L1380) · [Operation contract](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L3595)

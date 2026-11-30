@@ -2,6 +2,12 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 上限ぴったりのスコアを移行する
+
+開発版の両SDKで、6,288バイトのDaybreakを上限6,288で移行できた。上限6,287では両方がエラーになり、成功時には360,044バイトのWAVが元のまま返った。入力と最終出力を指定上限で検査し、中間の草案に必要な領域は入力サイズから計算する。次は同じ候補コミットから作られた配布物、ソース、CIの記録を照合する。
+
+`develop @ 22beca8dbe208a980565ce3c2172ff028e2852a7` · [SDK 0.8.0](releases/SDK-0.8.0.md)
+
 ## プロジェクト更新後に転送を再開する
 
 両言語の受信側が、バイト数の同じ旧版プロジェクトの区間を拒否し、新しい応答から更新版を復元した。公開版0.6.0と開発版0.8.0の全組み合わせで合格した。別の境界試験で、6,288バイトの単体Coreを移行する際に内部草案のため上限に余分な8バイトを要することが判明した。次はこの境界を修正し、上限ぴったりと1バイト超過を検証する。

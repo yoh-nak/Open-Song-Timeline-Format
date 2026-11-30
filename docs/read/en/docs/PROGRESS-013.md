@@ -5,7 +5,14 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 1201–1284
+[All entries](PROGRESS.md) · 1201–1285
+
+<a id="上限ぴったりのスコアを移行する"></a>
+## Migrate a score exactly at the byte limit
+
+The development packages now accept the 6,288-byte Daybreak input with a score limit of 6,288. Both reject a limit of 6,287 and retain the same 360,044-byte recording. The original input and final output have their own checks, and the internal draft has a bounded workspace. Next, compare packages, source and CI evidence from the same release-candidate commit.
+
+`develop @ 22beca8dbe208a980565ce3c2172ff028e2852a7` · [SDK 0.8.0](releases/SDK-0.8.0.md)
 
 <a id="プロジェクト更新後に転送を再開する"></a>
 ## Resume a transfer after the project changes

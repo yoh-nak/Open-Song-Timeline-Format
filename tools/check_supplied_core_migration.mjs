@@ -44,7 +44,11 @@ const workshop = new URL("examples/sdk/workshop/", root);
 const legacy = await readFile(new URL("daybreak-legacy.ostf", workshop));
 const current = await readFile(new URL("daybreak-with-audio.ostf", workshop));
 const take = await readFile(new URL("song/base.wav", workshop));
-const daybreak = await migrateCoreWithSuppliedResources(legacy, new Map([["daybreak.preview", take]]), 65536, 400000, 400000);
+const files = new Map([["daybreak.preview", take]]);
+assert.equal(legacy.length, current.length);
+await assert.rejects(migrateCoreWithSuppliedResources(legacy, files, legacy.length - 1, take.length, take.length),
+  e => e.diagnostic?.code === "SDK.RESOURCE_LIMIT");
+const daybreak = await migrateCoreWithSuppliedResources(legacy, files, legacy.length, take.length, take.length);
 assert.deepEqual(Buffer.from(daybreak.migration.output.copyBytes()), current);
 assert.deepEqual(Buffer.from(daybreak.resources[0].bytes.copyBytes()), take);
 assert.equal(daybreak.resources[0].uri, "song/base.wav");

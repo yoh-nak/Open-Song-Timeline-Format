@@ -26,7 +26,10 @@
     "limits": "Local subprocess transport. Authentication, network service, reconnect and playback were not exercised.",
     "next": "Correct intermediate draft overhead leaking into the standalone media migration score limit. Daybreak input and output are 6288 bytes, but maxScoreBytes 6288 currently yields SDK.RESOURCE_LIMIT and 6296 succeeds. Add strict boundary checks to tools/check_supplied_core_migration.mjs and .py.",
     "latestCheckpoint": "6091bb440a0dadf1d38859a700b507d24d131e92",
-    "revisionIsolation": "Old and new projects are both 7116 bytes. Retained old pairs and cross-paired stale replies were rejected by both receivers; fresh replies restored the SDK-authored revision c75ada6095fac579a1d69971d967666c935f81f4a6795ef65fe7adc857ee07d1. All four public/development pairings passed."
+    "revisionIsolation": "Old and new projects are both 7116 bytes. Retained old pairs and cross-paired stale replies were rejected by both receivers; fresh replies restored the SDK-authored revision c75ada6095fac579a1d69971d967666c935f81f4a6795ef65fe7adc857ee07d1. All four public/development pairings passed.",
+    "verifiedCommit": "22beca8dbe208a980565ce3c2172ff028e2852a7",
+    "ci": "https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46410071066",
+    "ciResult": "All five CI jobs passed with the stale revision and recovery checks."
   },
   "standaloneMigrationMedia": {
     "branch": "develop",
@@ -47,7 +50,7 @@
     "fixture": "sdk/fixtures/standalone-media-migration.json",
     "guide": "sdk/API_REFERENCE.md#migrate-a-standalone-score-with-its-recordings",
     "priorCi": "https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46404963276",
-    "next": "Test two-way Efficient Exchange blob transfer between installed JavaScript and Python using examples/sdk/workshop/song/variation.ostfp. Verify out-of-order chunks and no partial adoption on a missing or changed chunk.",
+    "next": "Verify the final 0.8.0 candidate at one clean source commit across all CI jobs, prepare the npm archive, wheel, source ZIP, verification and SHA256SUMS for that commit. Official publication requires authorization for the target SDK.",
     "release": "0.6.0 is the latest verified public SDK. Production publication of SDK 0.7.0 awaits version-specific approval.",
     "installedDistribution": "Local isolated npm and wheel distribution suite passed, including converters, session, MIDI, vocal references and PCM checks. Actual artifacts/sdk-distribution-upcDfq was produced from the develop working tree, not published.",
     "documentation": {
@@ -56,7 +59,9 @@
       "internalLinks": 59816,
       "translatedFigures": 114,
       "manualAndExampleDestinations": 1265
-    }
+    },
+    "scoreLimitBase": "22beca8dbe208a980565ce3c2172ff028e2852a7",
+    "limitCheck": "Daybreak exact-boundary 6288 bytes passes, 6287 rejects. The transient draft can use eight additional bytes above the actual input; the final file is checked against the supplied score limit. Both installed SDKs passed all migration fixtures and cross-language project-transfer regressions."
   },
   "suppliedCoreResource": {
     "branch": "develop",

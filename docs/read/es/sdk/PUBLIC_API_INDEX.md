@@ -16,8 +16,8 @@ Traducción de consulta asistida por máquina · para los requisitos normativos,
 |---|---|
 | `ArtifactIdentity` | [index.ts](../../../../sdk/typescript/src/index.ts#L17) |
 | `AudioModelPlaybackError` | [package.ts](../../../../sdk/typescript/src/package.ts#L4872) |
-| `BaselineAudioRenderReplayOptions` | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L1093) |
-| `BaselinePreparedSessionProjection` | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L871) |
+| `BaselineAudioRenderReplayOptions` | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L1095) |
+| `BaselinePreparedSessionProjection` | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L873) |
 | `BaselineSessionEventEvidence` | [Sesión nativa.ts](../../../../sdk/typescript/src/native-session.ts#L383) |
 | `BaselineSessionParticipant` | [Sesión nativa.ts](../../../../sdk/typescript/src/native-session.ts#L377) |
 | `ByteSequence` | [index.ts](../../../../sdk/typescript/src/index.ts#L36) |
@@ -36,17 +36,17 @@ Traducción de consulta asistida por máquina · para los requisitos normativos,
 | `DiagnosticCode` | [errors.ts](../../../../sdk/typescript/src/errors.ts#L2) |
 | `DraftAudioModelDeferredRender` | [package.ts](../../../../sdk/typescript/src/package.ts#L3026) |
 | `DraftAudioModelDiagnostic` | [package.ts](../../../../sdk/typescript/src/package.ts#L3021) |
-| `DraftAudioRenderMigrationDiagnostic` | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L1082) |
-| `DraftAudioRenderProvenanceDiagnostic` | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L1465) |
-| `DraftAudioRenderProvenanceHop` | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L1461) |
-| `DraftAudioRenderProvenanceLimits` | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L1454) |
+| `DraftAudioRenderMigrationDiagnostic` | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L1084) |
+| `DraftAudioRenderProvenanceDiagnostic` | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L1467) |
+| `DraftAudioRenderProvenanceHop` | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L1463) |
+| `DraftAudioRenderProvenanceLimits` | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L1456) |
 | `DraftCandidateReportReissueError` | [La generación nativa.ts](../../../../sdk/typescript/src/native-generation.ts#L507) |
 | `DraftClipVelocityEdit` | [Título: Host.ts](../../../../sdk/typescript/src/tool-velocity-host.ts#L25) |
 | `DraftEvidenceInput` | [Los resultados.ts](../../../../sdk/typescript/src/native-evidence.ts#L7) |
 | `DraftGenerationArtifacts` | [La generación nativa.ts](../../../../sdk/typescript/src/native-generation.ts#L109) |
 | `DraftGenerationInput` | [La generación nativa.ts](../../../../sdk/typescript/src/native-generation.ts#L11) |
 | `DraftNoteSplit` | [Temas de la nota-split.ts](../../../../sdk/typescript/src/tool-note-split.ts#L13) |
-| `DraftOstfpBaselineProjectionOptions` | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L876) |
+| `DraftOstfpBaselineProjectionOptions` | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L878) |
 | `DraftOstfpScaleHost` | [Temas de la escala-host.ts](../../../../sdk/typescript/src/tool-scale-host.ts#L10) |
 | `DraftOwnedVelocityChange` | [Título: Host.ts](../../../../sdk/typescript/src/tool-velocity-host.ts#L192) |
 | `DraftScaleAddition` | [Título: Escala de herramientas](../../../../sdk/typescript/src/tool-scale.ts#L6) |
@@ -156,7 +156,7 @@ Traducción de consulta asistida por máquina · para los requisitos normativos,
 | `attachDraftSessionSnapshot` | [Sesión nativa.ts](../../../../sdk/typescript/src/native-session.ts#L266) |
 | `authorBaselineGenerationContext` | [generation_exchange.ts](../../../../sdk/typescript/src/generation_exchange.ts#L259) |
 | `authorBaselinePreparedSession` | [Sesión nativa.ts](../../../../sdk/typescript/src/native-session.ts#L678) |
-| `authorBaselineProjectionProvenance` | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L1189) |
+| `authorBaselineProjectionProvenance` | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L1191) |
 | `authorDraftEvidence` | [Los resultados.ts](../../../../sdk/typescript/src/native-evidence.ts#L14) |
 | `authorDraftGenerationCandidate` | [La generación nativa.ts](../../../../sdk/typescript/src/native-generation.ts#L520) |
 | `authorDraftGenerationOutcome` | [La generación nativa.ts](../../../../sdk/typescript/src/native-generation.ts#L114) |
@@ -164,7 +164,7 @@ Traducción de consulta asistida por máquina · para los requisitos normativos,
 | `authorDraftSessionSnapshot` | [Sesión nativa.ts](../../../../sdk/typescript/src/native-session.ts#L48) |
 | `authorMigratedGenerationContext` | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L151) |
 | `authorMigratedGenerationRequest` | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L236) |
-| `authorMigratedReproducibilitySubject` | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L765) |
+| `authorMigratedReproducibilitySubject` | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L767) |
 | `checkEfficientProposalResources` | [efficient_exchange.ts](../../../../sdk/typescript/src/efficient_exchange.ts#L1240) |
 | `checkImplementationOffer` | [Implementación del perfil.ts](../../../../sdk/typescript/src/implementation-profile.ts#L1272) |
 | `collapseToLite` | [lite.ts](../../../../sdk/typescript/src/lite.ts#L468) |
@@ -188,10 +188,10 @@ Traducción de consulta asistida por máquina · para los requisitos normativos,
 | `evaluateDraftOstfpTimeMap` | [Título: Native-time-map.ts](../../../../sdk/typescript/src/native-time-map.ts#L57) |
 | `expandLite` | [lite.ts](../../../../sdk/typescript/src/lite.ts#L335) |
 | `expandLiteBytes` | [lite.ts](../../../../sdk/typescript/src/lite.ts#L8) |
-| `extractDraftOstfpBaselineBlockedCompanions` | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L818) |
+| `extractDraftOstfpBaselineBlockedCompanions` | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L820) |
 | `extractOstfpInterchangeOriginal` | [package.ts](../../../../sdk/typescript/src/package.ts#L2820) |
 | `extractOstfpMigrationEvidence` | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L47) |
-| `extractOstfpMigrationReviewCompanions` | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L831) |
+| `extractOstfpMigrationReviewCompanions` | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L833) |
 | `identifyBytes` | [index.ts](../../../../sdk/typescript/src/index.ts#L114) |
 | `initializeBaselineSessionHistory` | [Sesión de baseline-session-storage.ts](../../../../sdk/typescript/src/baseline-session-storage.ts#L56) |
 | `initializeDraftAdoption` | [La adopción.ts](../../../../sdk/typescript/src/native-adoption.ts#L54) |
@@ -201,12 +201,12 @@ Traducción de consulta asistida por máquina · para los requisitos normativos,
 | `inspectCandidateGenerationInput` | [La generación nativa.ts](../../../../sdk/typescript/src/native-generation.ts#L27) |
 | `inspectCore` | [core.ts](../../../../sdk/typescript/src/core.ts#L25) |
 | `inspectCoreMigrationSource` | [validation.ts](../../../../sdk/typescript/src/validation.ts#L617) |
-| `inspectDraftAudioRenderProvenance` | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L1471) |
+| `inspectDraftAudioRenderProvenance` | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L1473) |
 | `inspectDraftCandidateRenderDependencies` | [La generación nativa.ts](../../../../sdk/typescript/src/native-generation.ts#L358) |
 | `inspectDraftCoreCompNoteLinks` | [Título: Host.ts](../../../../sdk/typescript/src/tool-velocity-host.ts#L83) |
 | `inspectDraftHistoryProject` | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L316) |
 | `inspectDraftHistorySnapshot` | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L353) |
-| `inspectDraftOstfpBaselineCompanions` | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L813) |
+| `inspectDraftOstfpBaselineCompanions` | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L815) |
 | `inspectEditionGenerationContext` | [generation_exchange.ts](../../../../sdk/typescript/src/generation_exchange.ts#L343) |
 | `inspectEditionOstfp` | [package.ts](../../../../sdk/typescript/src/package.ts#L3016) |
 | `inspectEfficientBlobChunk` | [efficient_exchange.ts](../../../../sdk/typescript/src/efficient_exchange.ts#L404) |
@@ -257,11 +257,11 @@ Traducción de consulta asistida por máquina · para los requisitos normativos,
 | `makeFullProjectInventory` | [efficient_exchange.ts](../../../../sdk/typescript/src/efficient_exchange.ts#L111) |
 | `makeMusicalSnapshotInventory` | [efficient_exchange.ts](../../../../sdk/typescript/src/efficient_exchange.ts#L120) |
 | `matchesMigrationHistoryMember` | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L417) |
-| `migrateCoreToNativeDraft` | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L476) |
+| `migrateCoreToNativeDraft` | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L478) |
 | `migrateCoreWithSuppliedResources` | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L423) |
-| `migrateDraftCoreToCandidate` | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L506) |
-| `migrateDraftOstfpToCandidate` | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L634) |
-| `migrateOstfpToNativeDraft` | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L557) |
+| `migrateDraftCoreToCandidate` | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L508) |
+| `migrateDraftOstfpToCandidate` | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L636) |
+| `migrateOstfpToNativeDraft` | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L559) |
 | `negotiateDraftTool` | [Negociación de herramientas.ts](../../../../sdk/typescript/src/tool-negotiation.ts#L80) |
 | `openProject` | [package.ts](../../../../sdk/typescript/src/package.ts#L2786) |
 | `packageScore` | [package.ts](../../../../sdk/typescript/src/package.ts#L2765) |
@@ -282,14 +282,14 @@ Traducción de consulta asistida por máquina · para los requisitos normativos,
 | `previewOstfpScoreSubtitleEdit` | [package.ts](../../../../sdk/typescript/src/package.ts#L5012) |
 | `previewOstfpScoreSubtitleRemoval` | [package.ts](../../../../sdk/typescript/src/package.ts#L5030) |
 | `previewOstfpScoreTitleEdit` | [package.ts](../../../../sdk/typescript/src/package.ts#L5003) |
-| `projectCandidateCoreToBaseline` | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L539) |
-| `projectCandidateOstfpToBaseline` | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L888) |
+| `projectCandidateCoreToBaseline` | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L541) |
+| `projectCandidateOstfpToBaseline` | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L890) |
 | `projectCoreToLite` | [lite.ts](../../../../sdk/typescript/src/lite.ts#L51) |
-| `projectDraftCoreToBaseline` | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L520) |
-| `projectDraftOstfpToBaseline` | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L882) |
+| `projectDraftCoreToBaseline` | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L522) |
+| `projectDraftOstfpToBaseline` | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L884) |
 | `projectDraftSessionLifecycleToBaseline` | [Sesión nativa.ts](../../../../sdk/typescript/src/native-session.ts#L605) |
 | `projectOstfpMusicalSnapshot` | [El musical-snapshot.ts](../../../../sdk/typescript/src/musical-snapshot.ts#L28) |
-| `projectOstfpToScore` | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L1540) |
+| `projectOstfpToScore` | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L1542) |
 | `readBaselineSessionHistory` | [Sesión de baseline-session-storage.ts](../../../../sdk/typescript/src/baseline-session-storage.ts#L63) |
 | `readBlobRange` | [efficient_exchange.ts](../../../../sdk/typescript/src/efficient_exchange.ts#L503) |
 | `readCoreLyricWindow` | [validation.ts](../../../../sdk/typescript/src/validation.ts#L1810) |
@@ -347,7 +347,7 @@ Traducción de consulta asistida por máquina · para los requisitos normativos,
 | `stageDraftScaleAdditions` | [Título: Escala de herramientas](../../../../sdk/typescript/src/tool-scale.ts#L87) |
 | `transferReviewedProductionHostExtension` | [package.ts](../../../../sdk/typescript/src/package.ts#L5563) |
 | `validateBaselineActiveGenerationContext` | [generation_exchange.ts](../../../../sdk/typescript/src/generation_exchange.ts#L335) |
-| `validateBaselineAudioRenderProjections` | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L1108) |
+| `validateBaselineAudioRenderProjections` | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L1110) |
 | `validateCandidateAudioModel` | [package.ts](../../../../sdk/typescript/src/package.ts#L3059) |
 | `validateCandidateAudioTakeGroups` | [package.ts](../../../../sdk/typescript/src/package.ts#L4053) |
 | `validateCandidateCoreTakeGroups` | [validation.ts](../../../../sdk/typescript/src/validation.ts#L1401) |
@@ -358,8 +358,8 @@ Traducción de consulta asistida por máquina · para los requisitos normativos,
 | `validateCoreTakeGroups` | [validation.ts](../../../../sdk/typescript/src/validation.ts#L1395) |
 | `validateCoreVocalReferences` | [validation.ts](../../../../sdk/typescript/src/validation.ts#L55) |
 | `validateDraftAudioModel` | [package.ts](../../../../sdk/typescript/src/package.ts#L3054) |
-| `validateDraftAudioRenderMigrations` | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L1405) |
-| `validateDraftAudioRenderScoreEdits` | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L1410) |
+| `validateDraftAudioRenderMigrations` | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L1407) |
+| `validateDraftAudioRenderScoreEdits` | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L1412) |
 | `validateGenerationCandidate` | [generation_exchange.ts](../../../../sdk/typescript/src/generation_exchange.ts#L1795) |
 | `validateNativeOstfpHistory` | [Historia de los Nativos.ts](../../../../sdk/typescript/src/native-history.ts#L20) |
 | `validateOstfp` | [package.ts](../../../../sdk/typescript/src/package.ts#L2904) |
@@ -370,12 +370,12 @@ Traducción de consulta asistida por máquina · para los requisitos normativos,
 | `validateOstfpManifestStructure` | [package.ts](../../../../sdk/typescript/src/package.ts#L2846) |
 | `validateOstfpResourceStructure` | [package.ts](../../../../sdk/typescript/src/package.ts#L2877) |
 | `validateReproducibilityGraph` | [Implementación del perfil.ts](../../../../sdk/typescript/src/implementation-profile.ts#L499) |
-| `verifyBaselineAudioRenderProjection` | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L1098) |
-| `verifyBaselinePreparedSessionProjection` | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L1174) |
+| `verifyBaselineAudioRenderProjection` | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L1100) |
+| `verifyBaselinePreparedSessionProjection` | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L1176) |
 | `verifyBaselineSessionStateHistory` | [Sesión nativa.ts](../../../../sdk/typescript/src/native-session.ts#L476) |
-| `verifyCandidateAudioRenderMigration` | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L743) |
-| `verifyDraftAudioRenderMigration` | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L1373) |
-| `verifyDraftAudioRenderScoreEdit` | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L1378) |
+| `verifyCandidateAudioRenderMigration` | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L745) |
+| `verifyDraftAudioRenderMigration` | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L1375) |
+| `verifyDraftAudioRenderScoreEdit` | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L1380) |
 | `verifyDraftCandidateRenderReplacement` | [La generación nativa.ts](../../../../sdk/typescript/src/native-generation.ts#L386) |
 | `verifyDraftDspFallbackReplacement` | [Dsp-fallback-reemplación de los datos](../../../../sdk/typescript/src/dsp-fallback-replacement.ts#L9) |
 | `verifyDraftEvidence` | [Los resultados.ts](../../../../sdk/typescript/src/native-evidence.ts#L44) |
@@ -420,21 +420,21 @@ Traducción de consulta asistida por máquina · para los requisitos normativos,
 | `AudioModelPlaybackError` | [El paquete.py](../../../../sdk/python/src/ostf_sdk/_package.py#L5430) |
 | `BaselineActiveGenerationContextDiagnostic` | [_generación_exchange.py](../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L476) |
 | `BaselineActiveGenerationContextValidation` | [_generación_exchange.py](../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L484) |
-| `BaselineAudioRenderProjectionValidation` | [Conversión.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L1638) |
-| `BaselineAudioRenderProjectionVerification` | [Conversión.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L1629) |
+| `BaselineAudioRenderProjectionValidation` | [Conversión.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L1642) |
+| `BaselineAudioRenderProjectionVerification` | [Conversión.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L1633) |
 | `BaselineGenerationContext` | [_generación_exchange.py](../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L384) |
 | `BaselineGenerationContextAttachment` | [_generación_exchange.py](../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L420) |
 | `BaselinePreparedSession` | [_native_session.py](../../../../sdk/python/src/ostf_sdk/_native_session.py#L442) |
-| `BaselinePreparedSessionProjection` | [Conversión.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L1488) |
-| `BaselinePreparedSessionProjectionVerification` | [Conversión.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L1727) |
-| `BaselineProjectionProvenance` | [Conversión.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L1752) |
+| `BaselinePreparedSessionProjection` | [Conversión.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L1492) |
+| `BaselinePreparedSessionProjectionVerification` | [Conversión.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L1731) |
+| `BaselineProjectionProvenance` | [Conversión.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L1756) |
 | `BoundInventoryInspection` | [_eficiente_exchange.py](../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L129) |
 | `ByteSequence` | [_in_Py](../../../../sdk/python/src/ostf_sdk/__init__.py#L110) |
 | `CandidateAudioCompRenderReference` | [El paquete.py](../../../../sdk/python/src/ostf_sdk/_package.py#L5982) |
 | `CandidateAudioCompSelectionInspection` | [El paquete.py](../../../../sdk/python/src/ostf_sdk/_package.py#L5989) |
-| `CandidateAudioRenderMigrationVerification` | [Conversión.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L1290) |
+| `CandidateAudioRenderMigrationVerification` | [Conversión.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L1294) |
 | `CandidateGenerationInput` | [_native_generación.py](../../../../sdk/python/src/ostf_sdk/_native_generation.py#L32) |
-| `CandidateOstfpMigration` | [Conversión.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L1168) |
+| `CandidateOstfpMigration` | [Conversión.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L1172) |
 | `CandidateRenderDependency` | [_native_generación.py](../../../../sdk/python/src/ostf_sdk/_native_generation.py#L363) |
 | `CoreInspection` | [Cuerpo.py](../../../../sdk/python/src/ostf_sdk/_core.py#L20) |
 | `CoreInterchangeInspection` | [La validación.py](../../../../sdk/python/src/ostf_sdk/_validation.py#L17) |
@@ -472,7 +472,7 @@ Traducción de consulta asistida por máquina · para los requisitos normativos,
 | `DraftCandidateRenderReplacementVerification` | [_native_generación.py](../../../../sdk/python/src/ostf_sdk/_native_generation.py#L417) |
 | `DraftCandidateReportReissueError` | [_native_generación.py](../../../../sdk/python/src/ostf_sdk/_native_generation.py#L576) |
 | `DraftClipVelocityEdit` | [_tool_velocity.py](../../../../sdk/python/src/ostf_sdk/_tool_velocity.py#L22) |
-| `DraftCoreBaselineProjection` | [Conversión.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L1002) |
+| `DraftCoreBaselineProjection` | [Conversión.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L1006) |
 | `DraftCoreNoteSplitOutput` | [_tool_note_split.py](../../../../sdk/python/src/ostf_sdk/_tool_note_split.py#L14) |
 | `DraftCoreVelocityOutput` | [_tool_velocity.py](../../../../sdk/python/src/ostf_sdk/_tool_velocity.py#L50) |
 | `DraftDspFallbackReplacement` | [_dsp_fallback_replacement.py](../../../../sdk/python/src/ostf_sdk/_dsp_fallback_replacement.py#L12) |
@@ -483,11 +483,11 @@ Traducción de consulta asistida por máquina · para los requisitos normativos,
 | `DraftGenerationRequestVerification` | [_native_generación.py](../../../../sdk/python/src/ostf_sdk/_native_generation.py#L98) |
 | `DraftHistoryProjectInspection` | [Conversión.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L410) |
 | `DraftHistorySnapshotInspection` | [Conversión.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L461) |
-| `DraftOstfpBaselineCompanionBlocker` | [Conversión.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L1376) |
-| `DraftOstfpBaselineCompanionInspection` | [Conversión.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L1386) |
-| `DraftOstfpBaselineProjection` | [Conversión.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L1364) |
-| `DraftOstfpBlockedCompanion` | [Conversión.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L1428) |
-| `DraftOstfpBlockedCompanionExtraction` | [Conversión.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L1435) |
+| `DraftOstfpBaselineCompanionBlocker` | [Conversión.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L1380) |
+| `DraftOstfpBaselineCompanionInspection` | [Conversión.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L1390) |
+| `DraftOstfpBaselineProjection` | [Conversión.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L1368) |
+| `DraftOstfpBlockedCompanion` | [Conversión.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L1432) |
+| `DraftOstfpBlockedCompanionExtraction` | [Conversión.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L1439) |
 | `DraftOstfpScaleHost` | [_tool_scale_host.py](../../../../sdk/python/src/ostf_sdk/_tool_scale_host.py#L29) |
 | `DraftOstfpScaleSelection` | [_tool_scale_host.py](../../../../sdk/python/src/ostf_sdk/_tool_scale_host.py#L20) |
 | `DraftOstfpScaleSnapshot` | [_tool_scale_host.py](../../../../sdk/python/src/ostf_sdk/_tool_scale_host.py#L14) |
@@ -555,12 +555,12 @@ Traducción de consulta asistida por máquina · para los requisitos normativos,
 | `LiteWindowNote` | [_lite_note_window.py](../../../../sdk/python/src/ostf_sdk/_lite_note_window.py#L8) |
 | `MigratedGenerationContext` | [Conversión.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L256) |
 | `MigratedGenerationRequest` | [Conversión.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L345) |
-| `MigratedReproducibilitySubject` | [Conversión.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L1316) |
+| `MigratedReproducibilitySubject` | [Conversión.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L1320) |
 | `MusicalSnapshotProjection` | [_músico_snapshot.py](../../../../sdk/python/src/ostf_sdk/_musical_snapshot.py#L11) |
 | `NativeCoreMigration` | [Conversión.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L908) |
 | `NativeHistoryEntry` | [_native_history.py](../../../../sdk/python/src/ostf_sdk/_native_history.py#L17) |
 | `NativeHistoryValidation` | [_native_history.py](../../../../sdk/python/src/ostf_sdk/_native_history.py#L27) |
-| `NativeOstfpMigration` | [Conversión.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L1044) |
+| `NativeOstfpMigration` | [Conversión.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L1048) |
 | `NativeOstfpMigrationPlan` | [Conversión.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L39) |
 | `OstfpAudioCropCheck` | [El paquete.py](../../../../sdk/python/src/ostf_sdk/_package.py#L305) |
 | `OstfpAudioSelectionDiagnostic` | [El paquete.py](../../../../sdk/python/src/ostf_sdk/_package.py#L197) |
@@ -634,7 +634,7 @@ Traducción de consulta asistida por máquina · para los requisitos normativos,
 | `ProjectTransferInventory` | [_eficiente_exchange.py](../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L162) |
 | `RestoredDraftMigrationSource` | [Conversión.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L429) |
 | `SDK_VERSION` | [_in_Py](../../../../sdk/python/src/ostf_sdk/__init__.py#L7) |
-| `ScoreProjection` | [Conversión.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L1342) |
+| `ScoreProjection` | [Conversión.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L1346) |
 | `SdkError` | [_in_Py](../../../../sdk/python/src/ostf_sdk/__init__.py#L82) |
 | `SqliteEfficientCheckpointStorage` | [_eficiente_checkpoint_sqlite.py](../../../../sdk/python/src/ostf_sdk/_efficient_checkpoint_sqlite.py#L11) |
 | `ToolAgreement` | [_tool_negotiation.py](../../../../sdk/python/src/ostf_sdk/_tool_negotiation.py#L24) |
@@ -657,7 +657,7 @@ Traducción de consulta asistida por máquina · para los requisitos normativos,
 | `attach_draft_session_snapshot` | [_native_session.py](../../../../sdk/python/src/ostf_sdk/_native_session.py#L324) |
 | `author_baseline_generation_context` | [_generación_exchange.py](../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L392) |
 | `author_baseline_prepared_session` | [_native_session.py](../../../../sdk/python/src/ostf_sdk/_native_session.py#L755) |
-| `author_baseline_projection_provenance` | [Conversión.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L1760) |
+| `author_baseline_projection_provenance` | [Conversión.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L1764) |
 | `author_draft_evidence` | [_native_evidence.py](../../../../sdk/python/src/ostf_sdk/_native_evidence.py#L14) |
 | `author_draft_generation_candidate` | [_native_generación.py](../../../../sdk/python/src/ostf_sdk/_native_generation.py#L600) |
 | `author_draft_generation_outcome` | [_native_generación.py](../../../../sdk/python/src/ostf_sdk/_native_generation.py#L132) |
@@ -665,7 +665,7 @@ Traducción de consulta asistida por máquina · para los requisitos normativos,
 | `author_draft_session_snapshot` | [_native_session.py](../../../../sdk/python/src/ostf_sdk/_native_session.py#L27) |
 | `author_migrated_generation_context` | [Conversión.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L263) |
 | `author_migrated_generation_request` | [Conversión.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L352) |
-| `author_migrated_reproducibility_subject` | [Conversión.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L1323) |
+| `author_migrated_reproducibility_subject` | [Conversión.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L1327) |
 | `check_efficient_proposal_resources` | [_eficiente_exchange.py](../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L1406) |
 | `check_implementation_offer` | [_implementación_profile.py](../../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L1305) |
 | `collapse_to_lite` | [_lito.py](../../../../sdk/python/src/ostf_sdk/_lite.py#L459) |
@@ -688,10 +688,10 @@ Traducción de consulta asistida por máquina · para los requisitos normativos,
 | `evaluate_draft_ostfp_time_map` | [_native_time_map.py](../../../../sdk/python/src/ostf_sdk/_native_time_map.py#L72) |
 | `expand_lite` | [_lito.py](../../../../sdk/python/src/ostf_sdk/_lite.py#L321) |
 | `expand_lite_bytes` | [_lito.py](../../../../sdk/python/src/ostf_sdk/_lite.py#L21) |
-| `extract_draft_ostfp_baseline_blocked_companions` | [Conversión.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L1443) |
+| `extract_draft_ostfp_baseline_blocked_companions` | [Conversión.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L1447) |
 | `extract_ostfp_interchange_original` | [El paquete.py](../../../../sdk/python/src/ostf_sdk/_package.py#L3110) |
 | `extract_ostfp_migration_evidence` | [Conversión.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L107) |
-| `extract_ostfp_migration_review_companions` | [Conversión.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L1453) |
+| `extract_ostfp_migration_review_companions` | [Conversión.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L1457) |
 | `identify_bytes` | [_in_Py](../../../../sdk/python/src/ostf_sdk/__init__.py#L162) |
 | `initialize_baseline_session_history` | [_baseline_session_storage.py](../../../../sdk/python/src/ostf_sdk/_baseline_session_storage.py#L54) |
 | `initialize_draft_adoption` | [_native_adoption.p](../../../../sdk/python/src/ostf_sdk/_native_adoption.py#L59) |
@@ -706,7 +706,7 @@ Traducción de consulta asistida por máquina · para los requisitos normativos,
 | `inspect_draft_core_comp_note_links` | [_tool_velocity.py](../../../../sdk/python/src/ostf_sdk/_tool_velocity.py#L73) |
 | `inspect_draft_history_project` | [Conversión.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L416) |
 | `inspect_draft_history_snapshot` | [Conversión.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L466) |
-| `inspect_draft_ostfp_baseline_companions` | [Conversión.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L1417) |
+| `inspect_draft_ostfp_baseline_companions` | [Conversión.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L1421) |
 | `inspect_edition_generation_context` | [_generación_exchange.py](../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L506) |
 | `inspect_edition_ostfp` | [El paquete.py](../../../../sdk/python/src/ostf_sdk/_package.py#L3684) |
 | `inspect_efficient_blob_chunk` | [_eficiente_exchange.py](../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L481) |
@@ -757,11 +757,11 @@ Traducción de consulta asistida por máquina · para los requisitos normativos,
 | `make_full_project_inventory` | [_eficiente_exchange.py](../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L172) |
 | `make_musical_snapshot_inventory` | [_eficiente_exchange.py](../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L181) |
 | `matches_migration_history_member` | [Conversión.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L403) |
-| `migrate_core_to_native_draft` | [Conversión.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L959) |
+| `migrate_core_to_native_draft` | [Conversión.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L962) |
 | `migrate_core_with_supplied_resources` | [Conversión.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L916) |
-| `migrate_draft_core_to_candidate` | [Conversión.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L987) |
-| `migrate_draft_ostfp_to_candidate` | [Conversión.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L1176) |
-| `migrate_ostfp_to_native_draft` | [Conversión.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L1084) |
+| `migrate_draft_core_to_candidate` | [Conversión.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L990) |
+| `migrate_draft_ostfp_to_candidate` | [Conversión.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L1180) |
+| `migrate_ostfp_to_native_draft` | [Conversión.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L1088) |
 | `negotiate_draft_tool` | [_tool_negotiation.py](../../../../sdk/python/src/ostf_sdk/_tool_negotiation.py#L87) |
 | `open_project` | [El paquete.py](../../../../sdk/python/src/ostf_sdk/_package.py#L3075) |
 | `package_score` | [El paquete.py](../../../../sdk/python/src/ostf_sdk/_package.py#L3051) |
@@ -781,14 +781,14 @@ Traducción de consulta asistida por máquina · para los requisitos normativos,
 | `preview_ostfp_score_subtitle_edit` | [El paquete.py](../../../../sdk/python/src/ostf_sdk/_package.py#L5527) |
 | `preview_ostfp_score_subtitle_removal` | [El paquete.py](../../../../sdk/python/src/ostf_sdk/_package.py#L5549) |
 | `preview_ostfp_score_title_edit` | [El paquete.py](../../../../sdk/python/src/ostf_sdk/_package.py#L5516) |
-| `project_candidate_core_to_baseline` | [Conversión.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L1026) |
-| `project_candidate_ostfp_to_baseline` | [Conversión.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L1500) |
+| `project_candidate_core_to_baseline` | [Conversión.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L1030) |
+| `project_candidate_ostfp_to_baseline` | [Conversión.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L1504) |
 | `project_core_to_lite` | [_lito.py](../../../../sdk/python/src/ostf_sdk/_lite.py#L68) |
-| `project_draft_core_to_baseline` | [Conversión.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L1010) |
-| `project_draft_ostfp_to_baseline` | [Conversión.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L1493) |
+| `project_draft_core_to_baseline` | [Conversión.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L1014) |
+| `project_draft_ostfp_to_baseline` | [Conversión.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L1497) |
 | `project_draft_session_lifecycle_to_baseline` | [_native_session.py](../../../../sdk/python/src/ostf_sdk/_native_session.py#L687) |
 | `project_ostfp_musical_snapshot` | [_músico_snapshot.py](../../../../sdk/python/src/ostf_sdk/_musical_snapshot.py#L30) |
-| `project_ostfp_to_score` | [Conversión.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L1350) |
+| `project_ostfp_to_score` | [Conversión.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L1354) |
 | `read_baseline_session_history` | [_baseline_session_storage.py](../../../../sdk/python/src/ostf_sdk/_baseline_session_storage.py#L62) |
 | `read_blob_range` | [_eficiente_exchange.py](../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L575) |
 | `read_core_lyric_window` | [La validación.py](../../../../sdk/python/src/ostf_sdk/_validation.py#L2034) |
@@ -846,7 +846,7 @@ Traducción de consulta asistida por máquina · para los requisitos normativos,
 | `stage_draft_scale_additions` | [_tool_scale.py](../../../../sdk/python/src/ostf_sdk/_tool_scale.py#L97) |
 | `transfer_reviewed_production_host_extension` | [El paquete.py](../../../../sdk/python/src/ostf_sdk/_package.py#L6089) |
 | `validate_baseline_active_generation_context` | [_generación_exchange.py](../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L493) |
-| `validate_baseline_audio_render_projections` | [Conversión.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L1658) |
+| `validate_baseline_audio_render_projections` | [Conversión.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L1662) |
 | `validate_candidate_audio_model` | [El paquete.py](../../../../sdk/python/src/ostf_sdk/_package.py#L3384) |
 | `validate_candidate_audio_take_groups` | [El paquete.py](../../../../sdk/python/src/ostf_sdk/_package.py#L4455) |
 | `validate_candidate_core_take_groups` | [La validación.py](../../../../sdk/python/src/ostf_sdk/_validation.py#L1617) |
@@ -869,10 +869,10 @@ Traducción de consulta asistida por máquina · para los requisitos normativos,
 | `validate_ostfp_manifest_structure` | [El paquete.py](../../../../sdk/python/src/ostf_sdk/_package.py#L3161) |
 | `validate_ostfp_resource_structure` | [El paquete.py](../../../../sdk/python/src/ostf_sdk/_package.py#L3210) |
 | `validate_reproducibility_graph` | [_implementación_profile.py](../../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L594) |
-| `verify_baseline_audio_render_projection` | [Conversión.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L1644) |
-| `verify_baseline_prepared_session_projection` | [Conversión.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L1736) |
+| `verify_baseline_audio_render_projection` | [Conversión.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L1648) |
+| `verify_baseline_prepared_session_projection` | [Conversión.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L1740) |
 | `verify_baseline_session_state_history` | [_native_session.py](../../../../sdk/python/src/ostf_sdk/_native_session.py#L541) |
-| `verify_candidate_audio_render_migration` | [Conversión.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L1296) |
+| `verify_candidate_audio_render_migration` | [Conversión.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L1300) |
 | `verify_draft_audio_render_migration` | [Conversión.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L724) |
 | `verify_draft_audio_render_score_edit` | [Conversión.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L732) |
 | `verify_draft_candidate_render_replacement` | [_native_generación.py](../../../../sdk/python/src/ostf_sdk/_native_generation.py#L443) |

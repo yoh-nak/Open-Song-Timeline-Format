@@ -466,8 +466,10 @@ export async function migrateCoreWithSuppliedResources(
     if (bytes === undefined) throw new SdkError("SDK.UNRESOLVED_RESOURCE", `Missing Core resource: ${id}.`);
     return bytes;
   };
-  const draft = await migrateCoreToDraft(score.copyBytes(), maxScoreBytes, resolve);
-  const edition = await migrateDraftCoreForCandidate(draft.output.copyBytes(), maxScoreBytes, resolve);
+  // Only the internal draft carries this suffix. Bound its workspace by the actual input size.
+  const draftLimit = score.byteLength + "-draft.1".length;
+  const draft = await migrateCoreToDraft(score.copyBytes(), draftLimit, resolve);
+  const edition = await migrateDraftCoreForCandidate(draft.output.copyBytes(), draftLimit, resolve, maxScoreBytes);
   const migration = Object.freeze({ ...edition, original: draft.original, originalIdentity: draft.originalIdentity });
   return Object.freeze({ migration, resources: Object.freeze(resources) });
 }
@@ -508,10 +510,10 @@ export async function migrateDraftCoreToCandidate(source: Uint8Array, maxByteLen
 }
 
 async function migrateDraftCoreForCandidate(source: Uint8Array, maxByteLength: number,
-  resolveResource?: (id: string) => ByteSequence) {
+  resolveResource?: (id: string) => ByteSequence, maxOutputBytes = maxByteLength) {
   const { original, originalIdentity } = await projectDraftCore(source, maxByteLength, resolveResource);
-  const edited = replaceValidatedNestedString(original.copyBytes(), null, "version", "6.0.0", maxByteLength);
-  const inspection = inspectNativeCoreCandidate(edited.copyBytes(), maxByteLength);
+  const edited = replaceValidatedNestedString(original.copyBytes(), null, "version", "6.0.0", maxOutputBytes);
+  const inspection = inspectNativeCoreCandidate(edited.copyBytes(), maxOutputBytes);
   return Object.freeze({ original, originalIdentity, output: inspection.original,
     outputIdentity: await inspection.original.identify(), inspection });
 }

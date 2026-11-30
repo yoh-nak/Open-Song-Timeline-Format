@@ -5,7 +5,14 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 1201–1284
+[Todos los registros](PROGRESS.md) · 1201–1285
+
+<a id="上限ぴったりのスコアを移行する"></a>
+## Migrar un archivo Core justo en el límite de bytes
+
+Los dos SDK en desarrollo migran el archivo Daybreak de 6288 bytes con un límite de 6288. Rechazan 6287 y conservan la grabación original de 360 044 bytes al migrar. Se verifican entrada y salida y se acota aparte el espacio temporal del borrador. Lo siguiente es cotejar paquetes, fuentes y resultados de CI del mismo commit candidato.
+
+`develop @ 22beca8dbe208a980565ce3c2172ff028e2852a7` · [SDK 0.8.0](releases/SDK-0.8.0.md)
 
 <a id="プロジェクト更新後に転送を再開する"></a>
 ## Reanudar la transferencia de un proyecto actualizado

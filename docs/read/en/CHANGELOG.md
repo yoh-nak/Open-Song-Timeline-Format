@@ -9,7 +9,9 @@ Machine-assisted reader translation · consult the original for normative wordin
 
 ## SDK 0.8.0 in development
 
-The development SDK adds one source-window MIDI query and one result type in both bindings. OSTF 6.0.0 files and existing SDK calls need no migration. C++ and Rust remain previews.
+The development SDK reads MIDI events in a source-time window, checks a host-selected file against a Core resource ID, and migrates eligible standalone Core 5.4 scores to Core 6.0 with their supplied media. The score size limit applies to the input and final score. The migrated Daybreak score matches the distributed example byte for byte and keeps the original WAV. Existing applications can keep their calls and files.
+
+[SDK 0.8.0](docs/releases/SDK-0.8.0.md) · [Core](sdk/API_REFERENCE.md#check-a-supplied-core-resource-by-id) · [Core 5.4 → 6.0](sdk/API_REFERENCE.md#migrate-a-standalone-score-with-its-recordings) · [Efficient Exchange](../../guides/en/workshop.md#exchange)
 
 `readCoreMidiEventWindow` · `read_core_midi_event_window` · `CoreWindowMidiEvent` · [API](sdk/API_REFERENCE.md#read-the-midi-messages-under-a-held-note)
 

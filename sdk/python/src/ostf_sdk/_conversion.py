@@ -949,8 +949,11 @@ def migrate_core_with_supplied_resources(
         by_uri[uri] = identity.sha256
         resources.append({"resourceId": resource_id, "uri": uri, "declaredSha256": pin,
                           "identity": identity.as_dict(), "bytes": data})
-    draft = _migrate_core_to_draft(score.copy_bytes(), max_score_bytes, captured.__getitem__)
-    edition = _migrate_draft_core_for_candidate(draft.output.copy_bytes(), max_score_bytes, captured.__getitem__)
+    # The transient draft adds this ASCII suffix to the version field.
+    draft_limit = score.byte_length + len("-draft.1")
+    draft = _migrate_core_to_draft(score.copy_bytes(), draft_limit, captured.__getitem__)
+    edition = _migrate_draft_core_for_candidate(draft.output.copy_bytes(), draft_limit,
+                                                captured.__getitem__, max_output_bytes=max_score_bytes)
     migration = NativeCoreMigration(draft.original, draft.original_identity, edition.output,
                                     edition.output_identity, edition.inspection)
     return {"migration": migration, "resources": tuple(resources)}
@@ -989,11 +992,12 @@ def migrate_draft_core_to_candidate(source: bytes | bytearray, max_byte_length: 
     return _migrate_draft_core_for_candidate(source, max_byte_length)
 
 
-def _migrate_draft_core_for_candidate(source, max_byte_length, resolve_resource=None) -> NativeCoreMigration:
+def _migrate_draft_core_for_candidate(source, max_byte_length, resolve_resource=None, *, max_output_bytes=None) -> NativeCoreMigration:
     projection = _project_draft_core(source, max_byte_length, resolve_resource)
+    output_limit = max_byte_length if max_output_bytes is None else max_output_bytes
     edited = _replace_validated_nested_string(projection.original.copy_bytes(), None, "version", "6.0.0",
-                                               max_byte_length)
-    inspection = inspect_native_core_candidate(edited.copy_bytes(), max_byte_length)
+                                               output_limit)
+    inspection = inspect_native_core_candidate(edited.copy_bytes(), output_limit)
     return NativeCoreMigration(projection.original, projection.original_identity, inspection.original,
                                inspection.original.identify(), inspection)
 

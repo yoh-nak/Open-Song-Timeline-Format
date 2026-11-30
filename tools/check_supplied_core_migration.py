@@ -47,7 +47,15 @@ workshop = root / "examples/sdk/workshop"
 legacy = (workshop / "daybreak-legacy.ostf").read_bytes()
 current = (workshop / "daybreak-with-audio.ostf").read_bytes()
 take = (workshop / "song/base.wav").read_bytes()
-daybreak = migrate_core_with_supplied_resources(legacy, {"daybreak.preview": take}, 65536, 400000, 400000)
+files = {"daybreak.preview": take}
+assert len(legacy) == len(current)
+try:
+    migrate_core_with_supplied_resources(legacy, files, len(legacy) - 1, len(take), len(take))
+except SdkError as exc:
+    assert exc.diagnostic.code == "SDK.RESOURCE_LIMIT", exc.diagnostic
+else:
+    raise AssertionError("Accepted a score one byte over the declared limit")
+daybreak = migrate_core_with_supplied_resources(legacy, files, len(legacy), len(take), len(take))
 assert daybreak["migration"].output.copy_bytes() == current
 assert daybreak["resources"][0]["bytes"].copy_bytes() == take
 assert daybreak["resources"][0]["uri"] == "song/base.wav"

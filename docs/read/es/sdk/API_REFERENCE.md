@@ -18,6 +18,8 @@ Un editor que abre una canción antigua puede conservar la toma junto al archivo
 
 Pasa el archivo Core completo y un mapa de cada ID de recurso a los bytes de su archivo. Los tres límites obligatorios, en bytes, corresponden al archivo Core, a cada recurso y a la suma de todos. Cada ID cuenta en el total, incluso si comparte URI.
 
+El límite del archivo Core se aplica a la entrada completa y al resultado final. Una entrada justo en el límite puede migrar si el resultado también cabe. Los archivos de recursos tienen límites individuales y un límite total compartido.
+
 El resultado conserva los bytes y las identidades del archivo original y del convertido. Los recursos siguen el orden de declaración. Cada fila conserva la URI, el SHA-256 declarado si existe, la identidad medida y una copia de los bytes recibidos. Sin hash declarado, el calculado identifica la toma recibida. El anfitrión elige los archivos y guarda el resultado respetando las URI relativas.
 
 `migration`, `resources[]` · `resourceId`, `uri`, `declaredSha256`, `identity`, `bytes`

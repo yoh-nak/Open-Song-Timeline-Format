@@ -10,7 +10,9 @@
 <a id="sdk-080-in-development"></a>
 ## SDK 0.8.0 開発中
 
-開発版の両SDKに、CoreのMIDI操作を区間で読む関数と結果型を1つずつ追加した。既存の呼び出しとOSTF 6.0.0ファイルはそのまま使える。C++・Rustはプレビューを継続する。
+開発版SDKでは、指定した時間区間のMIDIイベントを読み取り、ホストが選んだファイルをCoreの素材IDで照合できます。移行条件を満たす単体Core 5.4は素材と一緒にCore 6.0へ移行できます。スコアのサイズ上限は入力と最終出力に適用されます。Daybreakでは上限ぴったりのスコアと元のWAVを保持できました。既存アプリは従来の呼び出しとファイルを引き続き使えます。
+
+[SDK 0.8.0](docs/releases/SDK-0.8.0.md) · [Core](sdk/API_REFERENCE.md#check-a-supplied-core-resource-by-id) · [Core 5.4 → 6.0](sdk/API_REFERENCE.md#migrate-a-standalone-score-with-its-recordings) · [効率的な交換](../../guides/ja/workshop.md#exchange)
 
 `readCoreMidiEventWindow` · `read_core_midi_event_window` · `CoreWindowMidiEvent` · [API](sdk/API_REFERENCE.md#read-the-midi-messages-under-a-held-note)
 

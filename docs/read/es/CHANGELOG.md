@@ -10,7 +10,9 @@ Traducción de consulta asistida por máquina · para los requisitos normativos,
 <a id="sdk-080-in-development"></a>
 ## SDK 0.8.0 en desarrollo
 
-El SDK de desarrollo añade una consulta MIDI por intervalo y un tipo de resultado en ambos lenguajes. Las llamadas existentes y los archivos OSTF 6.0.0 siguen siendo compatibles. C++ y Rust siguen en vista previa.
+El SDK en desarrollo lee eventos MIDI en un intervalo del tiempo de origen, comprueba archivos elegidos por el anfitrión según el ID del recurso y migra archivos Core 5.4 admitidos a Core 6.0 con sus recursos. El límite de tamaño se aplica a la entrada y al resultado final. Daybreak conserva el archivo Core justo en el límite y el WAV original. Las aplicaciones existentes pueden seguir usando sus llamadas y archivos.
+
+[SDK 0.8.0](docs/releases/SDK-0.8.0.md) · [Core](sdk/API_REFERENCE.md#check-a-supplied-core-resource-by-id) · [Core 5.4 → 6.0](sdk/API_REFERENCE.md#migrate-a-standalone-score-with-its-recordings) · [Eficiente intercambio](../../guides/es/workshop.md#exchange)
 
 `readCoreMidiEventWindow` · `read_core_midi_event_window` · `CoreWindowMidiEvent` · [API](sdk/API_REFERENCE.md#read-the-midi-messages-under-a-held-note)
 
