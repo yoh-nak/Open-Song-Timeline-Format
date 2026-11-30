@@ -28,7 +28,7 @@ advanceEfficientProposalStatus(previous, incoming)
 
 **Returns** `ReturnType<typeof inspectEfficientProposalStatus>`
 
-[Declaration](../../../../../../sdk/typescript/src/efficient_exchange.ts#L1375) · [Operation contract](../../API_REFERENCE.md#efficient-exchange-request-inspection) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L5413)
+[Declaration](../../../../../../sdk/typescript/src/efficient_exchange.ts#L1375) · [Operation contract](../../API_REFERENCE.md#efficient-exchange-request-inspection) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L5456)
 
 ## assembleEfficientBlob
 
@@ -68,7 +68,7 @@ await checkEfficientProposalResources(source, maxMessageBytes, maxProposalBytes,
 
 **Returns** `Promise<Readonly<{ proposalIdentity: Readonly<ArtifactIdentity>; state: "waiting-resources"; missingBlobs: readonly Readonly<{ sha256: string; byteLength: number; }>[]; }> | Readonly<...>>`
 
-[Declaration](../../../../../../sdk/typescript/src/efficient_exchange.ts#L1240) · [Operation contract](../../API_REFERENCE.md#sdk-contract-coverage) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L298)
+[Declaration](../../../../../../sdk/typescript/src/efficient_exchange.ts#L1240) · [Operation contract](../../API_REFERENCE.md#sdk-contract-coverage) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L340)
 
 ## EfficientCommitHost
 
@@ -147,7 +147,7 @@ await inspectBoundInventory(source, maxRecordBytes, maxInventoryBytes, localMemb
 
 **Returns** `Promise<Readonly<{ original: ByteSequence; inventoryBytes: ByteSequence; inventoryIdentity: Readonly<ArtifactIdentity>; projectId: string; kind: "full-project" | "musical-snapshot"; members: readonly Readonly<...>[]; availability: readonly Readonly<...>[]; bindingEvidence: readonly Readonly<...>[]; }>>`
 
-[Declaration](../../../../../../sdk/typescript/src/efficient_exchange.ts#L186) · [Operation contract](../../API_REFERENCE.md#efficient-exchange-request-inspection) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L393)
+[Declaration](../../../../../../sdk/typescript/src/efficient_exchange.ts#L186) · [Operation contract](../../API_REFERENCE.md#efficient-exchange-request-inspection) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L435)
 
 ## inspectEfficientBlobChunk
 
@@ -167,7 +167,7 @@ await inspectEfficientBlobChunk(source, maxMessageBytes, request)
 
 **Returns** `Promise<Readonly<{ chunkSha256: string; chunk: ByteSequence; blob: Readonly<{ sha256: string; byteLength: number; }>; offset: number; byteLength: number; original: ByteSequence; messageId: string; inReplyTo: string | undefined; }>>`
 
-[Declaration](../../../../../../sdk/typescript/src/efficient_exchange.ts#L404) · [Operation contract](../../API_REFERENCE.md#efficient-exchange-request-inspection) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L5609)
+[Declaration](../../../../../../sdk/typescript/src/efficient_exchange.ts#L404) · [Operation contract](../../API_REFERENCE.md#efficient-exchange-request-inspection) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L5652)
 
 ## inspectEfficientBlobRequest
 
@@ -187,7 +187,7 @@ inspectEfficientBlobRequest(source, maxMessageBytes, maxChunkBytes)
 
 **Returns** `Readonly<{ blob: Readonly<{ sha256: string; byteLength: number; }>; offset: number; byteLength: number; original: ByteSequence; messageId: string; inReplyTo: string | undefined; }>`
 
-[Declaration](../../../../../../sdk/typescript/src/efficient_exchange.ts#L392) · [Operation contract](../../API_REFERENCE.md#efficient-exchange-request-inspection) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L5606)
+[Declaration](../../../../../../sdk/typescript/src/efficient_exchange.ts#L392) · [Operation contract](../../API_REFERENCE.md#efficient-exchange-request-inspection) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L5649)
 
 ## inspectEfficientCommitRequest
 
@@ -207,7 +207,7 @@ inspectEfficientCommitRequest(source, maxMessageBytes)
 
 **Returns** `Readonly<{ transactionId: string; proposalSha256: string; idempotencyKey: string; original: ByteSequence; messageId: string; inReplyTo: string | undefined; }>`
 
-[Declaration](../../../../../../sdk/typescript/src/efficient_exchange.ts#L1419) · [Operation contract](../../API_REFERENCE.md#efficient-exchange-request-inspection) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L5507)
+[Declaration](../../../../../../sdk/typescript/src/efficient_exchange.ts#L1419) · [Operation contract](../../API_REFERENCE.md#efficient-exchange-request-inspection) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L5550)
 
 ## inspectEfficientCommitResult
 
@@ -227,7 +227,7 @@ inspectEfficientCommitResult(source, maxMessageBytes, request, expectedResultSha
 
 **Returns** `Readonly<{ resultInventorySha256?: string; outcome: "unknown" | "applied" | "not-applied"; diagnostics: readonly Readonly<{ pointer?: string; path?: string; code: string; message: string; }>[]; transactionId: string; ... 4 more ...; inReplyTo: string | undefined; }>`
 
-[Declaration](../../../../../../sdk/typescript/src/efficient_exchange.ts#L1427) · [Operation contract](../../API_REFERENCE.md#standalone-core-migration-and-transaction-receipts) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L5514)
+[Declaration](../../../../../../sdk/typescript/src/efficient_exchange.ts#L1427) · [Operation contract](../../API_REFERENCE.md#standalone-core-migration-and-transaction-receipts) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L5557)
 
 ## inspectEfficientFragmentRequest
 
@@ -247,7 +247,7 @@ inspectEfficientFragmentRequest(source, maxMessageBytes, maxSelectors)
 
 **Returns** `Readonly<{ original: ByteSequence; messageId: string; inReplyTo: string | undefined; inventory: Readonly<{ sha256: string; byteLength: number; }>; maxBytes: number; includeDeclaredDependencies: boolean; selectors: readonly Readonly<...>[]; }>`
 
-[Declaration](../../../../../../sdk/typescript/src/efficient_exchange.ts#L548) · [Operation contract](../../API_REFERENCE.md#efficient-exchange-request-inspection) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L5292)
+[Declaration](../../../../../../sdk/typescript/src/efficient_exchange.ts#L548) · [Operation contract](../../API_REFERENCE.md#efficient-exchange-request-inspection) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L5335)
 
 ## inspectEfficientFragmentResponse
 
@@ -267,7 +267,7 @@ inspectEfficientFragmentResponse(source, maxMessageBytes, request, inventory)
 
 **Returns** `Readonly<{ original: ByteSequence; messageId: string; inReplyTo: string | undefined; entryCount: number; omissionCount: number; selectionComplete: boolean; reportedDependencyClosure: unknown; }>`
 
-[Declaration](../../../../../../sdk/typescript/src/efficient_exchange.ts#L711) · [Operation contract](../../API_REFERENCE.md#efficient-exchange-request-inspection) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L5314)
+[Declaration](../../../../../../sdk/typescript/src/efficient_exchange.ts#L711) · [Operation contract](../../API_REFERENCE.md#efficient-exchange-request-inspection) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L5357)
 
 ## inspectEfficientInventoryRequest
 
@@ -307,7 +307,7 @@ await inspectEfficientInventoryResponse(source, maxMessageBytes, maxInventoryByt
 
 **Returns** `Promise<Readonly<{ inReplyTo?: string; messageId: string; original: ByteSequence; inventoryBytes: ByteSequence; inventoryIdentity: Readonly<ArtifactIdentity>; ... 4 more ...; bindingEvidence: readonly Readonly<...>[]; }>>`
 
-[Declaration](../../../../../../sdk/typescript/src/efficient_exchange.ts#L196) · [Operation contract](../../API_REFERENCE.md#efficient-exchange-request-inspection) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L5285)
+[Declaration](../../../../../../sdk/typescript/src/efficient_exchange.ts#L196) · [Operation contract](../../API_REFERENCE.md#efficient-exchange-request-inspection) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L5328)
 
 ## inspectEfficientProposal
 
@@ -327,7 +327,7 @@ await inspectEfficientProposal(source, maxMessageBytes, maxProposalBytes, maxInv
 
 **Returns** `Promise<Readonly<{ original: ByteSequence; messageId: string; inReplyTo: string | undefined; transactionId: string; idempotencyKey: string; proposalId: string; proposalBytes: ByteSequence; ... 7 more ...; resultInventory: Readonly<...> | undefined; }>>`
 
-[Declaration](../../../../../../sdk/typescript/src/efficient_exchange.ts#L944) · [Operation contract](../../API_REFERENCE.md#efficient-exchange-request-inspection) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L291)
+[Declaration](../../../../../../sdk/typescript/src/efficient_exchange.ts#L944) · [Operation contract](../../API_REFERENCE.md#efficient-exchange-request-inspection) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L333)
 
 ## inspectEfficientProposalStatus
 
@@ -347,7 +347,7 @@ inspectEfficientProposalStatus(source, maxMessageBytes)
 
 **Returns** `Readonly<{ original: ByteSequence; messageId: string; inReplyTo: string | undefined; transactionId: string; proposalSha256: string; sequence: number; state: "rejected" | "waiting-resources" | "ready" | "discarded" | "expired" | "applied"; missingBlobs: readonly Readonly<...>[]; diagnostics: readonly Readonly<...>[];...`
 
-[Declaration](../../../../../../sdk/typescript/src/efficient_exchange.ts#L1355) · [Operation contract](../../API_REFERENCE.md#efficient-exchange-request-inspection) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L5410)
+[Declaration](../../../../../../sdk/typescript/src/efficient_exchange.ts#L1355) · [Operation contract](../../API_REFERENCE.md#efficient-exchange-request-inspection) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L5453)
 
 ## inspectEfficientTransactionRequest
 
@@ -367,7 +367,7 @@ inspectEfficientTransactionRequest(source, maxMessageBytes, operation)
 
 **Returns** `Readonly<{ original: ByteSequence; operation: "statusRequest" | "discard"; messageId: string; inReplyTo: string | undefined; transactionId: string; proposalSha256: string; }>`
 
-[Declaration](../../../../../../sdk/typescript/src/efficient_exchange.ts#L1336) · [Operation contract](../../API_REFERENCE.md#efficient-exchange-request-inspection) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L5397)
+[Declaration](../../../../../../sdk/typescript/src/efficient_exchange.ts#L1336) · [Operation contract](../../API_REFERENCE.md#efficient-exchange-request-inspection) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L5440)
 
 ## makeEfficientBlobChunk
 
@@ -407,7 +407,7 @@ makeEfficientCommitResult(request, messageId, maxMessageBytes, expectedResultSha
 
 **Returns** `ByteSequence`
 
-[Declaration](../../../../../../sdk/typescript/src/efficient_exchange.ts#L1451) · [Operation contract](../../API_REFERENCE.md#standalone-core-migration-and-transaction-receipts) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L5512)
+[Declaration](../../../../../../sdk/typescript/src/efficient_exchange.ts#L1451) · [Operation contract](../../API_REFERENCE.md#standalone-core-migration-and-transaction-receipts) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L5555)
 
 ## makeEfficientProposal
 
@@ -427,7 +427,7 @@ await makeEfficientProposal(baseSource, resultSource, intent, limits)
 
 **Returns** `Promise<Readonly<{ original: ByteSequence; messageId: string; inReplyTo: string | undefined; transactionId: string; idempotencyKey: string; proposalId: string; proposalBytes: ByteSequence; ... 7 more ...; resultInventory: Readonly<...> | undefined; }>>`
 
-[Declaration](../../../../../../sdk/typescript/src/efficient_exchange.ts#L900) · [Operation contract](../../API_REFERENCE.md#sdk-contract-coverage) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L283)
+[Declaration](../../../../../../sdk/typescript/src/efficient_exchange.ts#L900) · [Operation contract](../../API_REFERENCE.md#sdk-contract-coverage) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L325)
 
 ## makeEfficientProposalStatus
 
@@ -447,7 +447,7 @@ makeEfficientProposalStatus(snapshot, messageId, maxMessageBytes, inReplyTo, dia
 
 **Returns** `ByteSequence`
 
-[Declaration](../../../../../../sdk/typescript/src/efficient_transactions.ts#L192) · [Operation contract](../../API_REFERENCE.md#efficient-exchange-request-inspection) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L5373)
+[Declaration](../../../../../../sdk/typescript/src/efficient_transactions.ts#L192) · [Operation contract](../../API_REFERENCE.md#efficient-exchange-request-inspection) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L5416)
 
 ## makeFullProjectInventory
 
@@ -467,7 +467,7 @@ await makeFullProjectInventory(source, limits, maxInventoryBytes, maxRecordBytes
 
 **Returns** `Promise<Readonly<{ project: OstfpInspection<"5.4.0">; inventory: Readonly<{ original: ByteSequence; inventoryBytes: ByteSequence; inventoryIdentity: Readonly<ArtifactIdentity>; ... 4 more ...; bindingEvidence: readonly Readonly<...>[]; }>; }>>`
 
-[Declaration](../../../../../../sdk/typescript/src/efficient_exchange.ts#L111) · [Operation contract](../../API_REFERENCE.md#efficient-exchange-request-inspection) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L385)
+[Declaration](../../../../../../sdk/typescript/src/efficient_exchange.ts#L111) · [Operation contract](../../API_REFERENCE.md#efficient-exchange-request-inspection) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L427)
 
 ## makeMusicalSnapshotInventory
 
@@ -527,7 +527,7 @@ await reconstructEfficientBlobRecipe(source, maxRecipeBytes, maxOutputBytes, max
 
 **Returns** `Promise<ByteSequence>`
 
-[Declaration](../../../../../../sdk/typescript/src/efficient_exchange.ts#L834) · [Operation contract](../../API_REFERENCE.md#efficient-exchange-request-inspection) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L5653)
+[Declaration](../../../../../../sdk/typescript/src/efficient_exchange.ts#L834) · [Operation contract](../../API_REFERENCE.md#efficient-exchange-request-inspection) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L5696)
 
 ## resolveEfficientFragment
 
@@ -547,7 +547,7 @@ await resolveEfficientFragment(request, inventory, localDocuments, maxPayloadByt
 
 **Returns** `Promise<ByteSequence>`
 
-[Declaration](../../../../../../sdk/typescript/src/efficient_exchange.ts#L597) · [Operation contract](../../API_REFERENCE.md#sdk-contract-coverage) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L5305)
+[Declaration](../../../../../../sdk/typescript/src/efficient_exchange.ts#L597) · [Operation contract](../../API_REFERENCE.md#sdk-contract-coverage) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L5348)
 
 ## restoreEfficientBlobChunk
 
@@ -587,7 +587,7 @@ await saveEfficientCheckpoint(storage, namespace, expectedRevision, bytes, maxBy
 
 **Returns** `Promise<EfficientCheckpointWrite>`
 
-[Declaration](../../../../../../sdk/typescript/src/efficient_checkpoint_storage.ts#L23) · [Operation contract](../../API_REFERENCE.md#efficient-exchange-request-inspection) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L5674)
+[Declaration](../../../../../../sdk/typescript/src/efficient_checkpoint_storage.ts#L23) · [Operation contract](../../API_REFERENCE.md#efficient-exchange-request-inspection) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L5717)
 
 ## SqliteEfficientCheckpointStorage
 
@@ -630,4 +630,4 @@ await verifyEfficientFragmentValues(source, maxMessageBytes, request, inventory,
 
 **Returns** `Promise<Readonly<{ valueEvidence: readonly Readonly<{ selectorId: string; status: string; }>[]; original: ByteSequence; messageId: string; inReplyTo: string | undefined; entryCount: number; omissionCount: number; selectionComplete: boolean; reportedDependencyClosure: unknown; }>>`
 
-[Declaration](../../../../../../sdk/typescript/src/efficient_exchange.ts#L785) · [Operation contract](../../API_REFERENCE.md#efficient-exchange-request-inspection) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L5318)
+[Declaration](../../../../../../sdk/typescript/src/efficient_exchange.ts#L785) · [Operation contract](../../API_REFERENCE.md#efficient-exchange-request-inspection) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L5361)

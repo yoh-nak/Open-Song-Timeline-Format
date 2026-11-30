@@ -25,7 +25,25 @@ function id(v: unknown): string {
 function fieldsOnly(value: Row, fields: string[]) {
   if (Object.keys(value).some(key => !fields.includes(key))) unsupported("Unrecognized fields on an executed DSP object.");
 }
-type Stage = {id: string; gain: number} | {id: string; delaySamples: number};
+type HardClip = {id: string; drive: number; ceiling: number; mix: number};
+type Stage = {id: string; gain: number} | {id: string; delaySamples: number} | HardClip;
+
+function normalized(value: number): number {
+  return Math.abs(value) < 2 ** -1022 ? 0 : value;
+}
+
+function hardClip(value: number, stage: HardClip): number {
+  const driven = normalized(stage.drive * value);
+  if (!Number.isFinite(driven)) return driven;
+  const wet = Math.min(stage.ceiling, Math.max(-stage.ceiling, driven));
+  const dryPart = normalized(normalized(1 - stage.mix) * value);
+  const wetPart = normalized(stage.mix * wet);
+  return normalized(dryPart + wetPart);
+}
+
+function inRange(value: unknown, max: number): value is number {
+  return typeof value === "number" && value >= 0 && value <= max;
+}
 
 function orderStages(graph: Row, channels: number, mainId: string, maxDelaySamples: number): Stage[] {
   const stages = new Map<string, Stage>();
@@ -44,7 +62,15 @@ function orderStages(graph: Row, channels: number, mainId: string, maxDelaySampl
       if (length > maxDelaySamples - delaySamples) throw new SdkError("SDK.RESOURCE_LIMIT", "Delay storage exceeds the sample budget.");
       delaySamples += length;
       stages.set(key, {id: key, delaySamples: length});
-    } else unsupported("Only static gain and delay nodes are supported.");
+    } else if (node.kind === "saturator") {
+      fieldsOnly(node, ["id", "kind", "channels", "algorithm", "drive", "ceiling", "mix"]);
+      if (node.algorithm === "tanh") unsupported("The tanh saturator is unsupported.");
+      if (node.algorithm !== "hard-clip" || !inRange(node.drive, 64) ||
+          !inRange(node.ceiling, 16) || node.ceiling === 0 || !inRange(node.mix, 1)) {
+        invalid("Invalid hard-clip algorithm or parameters.");
+      }
+      stages.set(key, {id: key, drive: node.drive, ceiling: node.ceiling, mix: node.mix});
+    } else unsupported("Expected a static gain, delay or hard-clip node.");
   }
   if (!stages.size) invalid("A graph requires at least one node.");
   const incoming = new Map<string, Row>();
@@ -129,7 +155,7 @@ export async function renderPortableDspSerial(project: OstfpInspection<CoreReadV
   }
   const samples = new DataView(input.copyBytes().buffer);
   const output = new Uint8Array(frames * channels * 8), view = new DataView(output.buffer);
-  const chain = stages.map(s => "gain" in s ? s : {id: s.id, ring: new Float64Array(s.delaySamples), cursor: 0});
+  const chain = stages.map(s => "delaySamples" in s ? {id: s.id, ring: new Float64Array(s.delaySamples), cursor: 0} : s);
   let completedFrames = 0;
   let failure: {frame: number; channel: number; nodeId: string | null} | null = null;
   render: for (; completedFrames < frames; completedFrames++) {
@@ -139,6 +165,7 @@ export async function renderPortableDspSerial(project: OstfpInspection<CoreReadV
       if (!Number.isFinite(value)) { failure = {frame: completedFrames, channel, nodeId: null}; break render; }
       for (const stage of chain) {
         if ("gain" in stage) value *= stage.gain;
+        else if ("drive" in stage) value = hardClip(value, stage);
         else {
           const old = stage.ring[stage.cursor]!;
           stage.ring[stage.cursor] = value;
@@ -146,7 +173,7 @@ export async function renderPortableDspSerial(project: OstfpInspection<CoreReadV
           value = old;
         }
         if (!Number.isFinite(value)) { failure = {frame: completedFrames, channel, nodeId: stage.id}; break render; }
-        if (Math.abs(value) < 2 ** -1022) value = 0;
+        value = normalized(value);
       }
       view.setFloat64(offset, value, true);
     }

@@ -39,7 +39,11 @@ ostf-validate --audio-model --auto my-project.ostfp
 
 横轴表示单个声道的输入振幅。虚线表示只经过效果器的信号。输入 0.75 经两倍增益变为 1.5，再削波到 0.5。与原信号各取一半后得到实线上的 0.625。另一声道独立采用同样的计算。
 
-图中曲线来自规范。SDK 0.8.0 的 JavaScript 和 Python 实现均可打开此工程，尝试渲染时会报告暂不支持该图。 [工程](../../../examples/sdk/serial-hard-clip.ostfp) · [处理图](../../../examples/sdk/serial-hard-clip.dsp.json) · [测试向量](../../../sdk/fixtures/serial-hard-clip.json)
+开发版 SDK 的输出符合图示曲线。主机选择此图前应检查硬削波能力声明。使用 SDK 0.8.0 尝试渲染此图时会报告暂不支持。
+
+能力声明 · `serial-dsp-hard-clip`
+
+[工程](../../../examples/sdk/serial-hard-clip.ostfp) · [处理图](../../../examples/sdk/serial-hard-clip.dsp.json) · [测试向量](../../../sdk/fixtures/serial-hard-clip.json) · [JavaScript](../../../examples/sdk/render-hard-clip.mjs) · [Python](../../../examples/sdk/render-hard-clip.py)
 
 <a name="pitch"></a>
 

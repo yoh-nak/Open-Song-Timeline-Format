@@ -59,7 +59,7 @@ interpretExpressionVelocity(project: OstfpInspection<CoreReadVersion>, interpret
 
 [EN](../../../../en/sdk/reference/typescript/audio.md#renderportabledspserial) · [JA](../../../../ja/sdk/reference/typescript/audio.md#renderportabledspserial) · [ES](../../../../es/sdk/reference/typescript/audio.md#renderportabledspserial)
 
-**使用场景**　将保存的串联增益、延迟应用到自行解码的音频。
+**使用场景**　对解码后的音频应用已保存的增益、延迟或硬削波。
 
 **可以获得什么**　提供采样率、通道数匹配的浮点 PCM，取得处理后 PCM、补偿量和尾部长度。部分输出还需核对已完成帧数。
 
@@ -79,7 +79,7 @@ renderPortableDspSerial(project: OstfpInspection<CoreReadVersion>, graphId: stri
 
 **返回值** `Promise<{ status: "partial" | "complete"; failure: { frame: number; channel: number; nodeId: string | null; } | null; archiveIdentity: Readonly<ArtifactIdentity>; ... 9 more ...; output: ByteSequence; }>`
 
-[声明](../../../../../../sdk/typescript/src/dsp-render.ts#L88) · [操作约定](../../API_REFERENCE.md#render-a-serial-portable-dsp-graph) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L221)
+[声明](../../../../../../sdk/typescript/src/dsp-render.ts#L114) · [操作约定](../../API_REFERENCE.md#render-a-serial-portable-dsp-graph) · [调用示例](../../../../../../examples/sdk/render-hard-clip.mjs#L9)
 
 ## sampleExpressionSourceLane
 
@@ -132,7 +132,7 @@ SerialDspInvocation
 
 **使用的** [renderPortableDspSerial](audio.md#renderportabledspserial)
 
-[声明](../../../../../../sdk/typescript/src/dsp-render.ts#L78)
+[声明](../../../../../../sdk/typescript/src/dsp-render.ts#L104)
 
 ## verifyDraftDspFallbackReplacement
 

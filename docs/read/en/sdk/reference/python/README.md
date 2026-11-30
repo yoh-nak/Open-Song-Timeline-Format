@@ -38,7 +38,7 @@ The pitch notes. `pitch`The percussion slot. `sound_slot_id` I will read.[area s
 | Show the notes in the visible bars of a Lite melody. | [read_lite_note_window](migrate.md#read_lite_note_window) |
 | Split an authored note in a standalone score. | [write_draft_core_note_splits](tools.md#write_draft_core_note_splits) |
 | Adjust the accents of selected notes in a standalone score. | [write_draft_core_note_velocities](tools.md#write_draft_core_note_velocities) |
-| Render a supported serial processing chain on decoded PCM. | [render_portable_dsp_serial](audio.md#render_portable_dsp_serial) |
+| Apply stored gain, delay or hard clipping to decoded audio | [render_portable_dsp_serial](audio.md#render_portable_dsp_serial) |
 | Read an expression lane at a score position. | [sample_expression_source_lane](audio.md#sample_expression_source_lane) |
 | Use a compact chord chart or melody in an application that reads Core. | [expand_lite](migrate.md#expand_lite) |
 | Find the order of bars when a song repeats or jumps. | [inspect_score_performance_plan_route](sessions.md#inspect_score_performance_plan_route) |
@@ -1137,7 +1137,7 @@ You can find in the documents and interoperability contracts that the API deals 
 - [remove_candidate_production_host_extension](archive.md#remove_candidate_production_host_extension) — Remove one specified host extension from a project.
 - [remove_core_subtitle](score.md#remove_core_subtitle) — Remove a saved subtitle.
 - [remove_ostfp_score_subtitle](archive.md#remove_ostfp_score_subtitle) — Remove a saved subtitle.
-- [render_portable_dsp_serial](audio.md#render_portable_dsp_serial) — Render a supported serial processing chain on decoded PCM.
+- [render_portable_dsp_serial](audio.md#render_portable_dsp_serial) — Apply stored gain, delay or hard clipping to decoded audio
 - [replace_candidate_core_title](score.md#replace_candidate_core_title) — Change the song title stored in a score.
 - [replace_candidate_package_title_and_reissue_evidence](archive.md#replace_candidate_package_title_and_reissue_evidence) — Keep evidence linked to the current Manifest after renaming a project.
 - [replace_candidate_production_host_extension](archive.md#replace_candidate_production_host_extension) — Apply reviewed host-extension settings to a project.

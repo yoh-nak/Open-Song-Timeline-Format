@@ -5,7 +5,16 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 1201–1287
+[All entries](PROGRESS.md) · 1201–1288
+
+<a id="開発版sdkでハードクリップをレンダリング"></a>
+## Static hard clipping in the development SDK
+
+JavaScript and Python rendered the same expected PCM bytes in both DSP editions. Each passed eight signal cases and seventeen parameter or signal-chain cases, including mono, stereo and a delay after the clip. Numerical failures retain only complete frames. The new offer covers fixed hard clipping. Automation and tanh remain outside its scope.
+
+The Windows npm and wheel installations passed the distribution checks. Running the guide examples against those installations produced 0.625 and −0.625 for the left and right channels. All 5,136 localized API entries matched the public index. The next check uses clean CI checkouts on three operating systems.
+
+`develop @ 8347f0cd70f1478de1bde24ae6784146b9e76d74` · [PCM](../../../guides/en/audio.md#hard-clip) · [API](../sdk/API_REFERENCE.md#render-a-serial-portable-dsp-graph)
 
 <a id="ハードクリップの適合試験を準備"></a>
 ## Hard-clip conformance baseline

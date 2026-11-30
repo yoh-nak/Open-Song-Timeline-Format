@@ -49,7 +49,7 @@ checkImplementationOffer(source, maxByteLength, offerId, request)
 
 **返回值** `Readonly<{ scope: "implementation-offer-conditions"; original: ByteSequence; offer: Readonly<{ effectiveLimits: Readonly<Record<string, number | readonly number[]>>; emptyLimitIntersections: readonly string[]; ... 4 more ...; requiredDependencies: readonly Readonly<...>[]; }>; status: "unavailable" | ... 2 more ... ...`
 
-[声明](../../../../../../sdk/typescript/src/implementation-profile.ts#L1272) · [操作约定](../../API_REFERENCE.md#selecting-a-declared-offer) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L1116)
+[声明](../../../../../../sdk/typescript/src/implementation-profile.ts#L1274) · [操作约定](../../API_REFERENCE.md#selecting-a-declared-offer) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L1158)
 
 ## describeCapabilities
 
@@ -69,7 +69,7 @@ describeCapabilities()
 
 **返回值** `Uint8Array`
 
-[声明](../../../../../../sdk/typescript/src/implementation-profile.ts#L16) · [操作约定](../../API_REFERENCE.md#describe-this-implementation) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L1110)
+[声明](../../../../../../sdk/typescript/src/implementation-profile.ts#L16) · [操作约定](../../API_REFERENCE.md#describe-this-implementation) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L1152)
 
 ## inspectImplementationProfile
 
@@ -89,7 +89,7 @@ inspectImplementationProfile(source, maxByteLength)
 
 **返回值** `Readonly<{ scope: "implementation-profile-declarations"; original: ByteSequence; profileId: string; implementationId: string; implementationVersion: string; claims: readonly Readonly<{ id: string; ... 11 more ...; limits: Readonly<...>; }>[]; offers: readonly Readonly<...>[]; dependencies: readonly Readonly<...>[]; }>`
 
-[声明](../../../../../../sdk/typescript/src/implementation-profile.ts#L183) · [操作约定](../../API_REFERENCE.md#implementation-profile-10-declarations) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L1111)
+[声明](../../../../../../sdk/typescript/src/implementation-profile.ts#L185) · [操作约定](../../API_REFERENCE.md#implementation-profile-10-declarations) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L1153)
 
 ## inspectImplementationProfileEvidence
 
@@ -109,7 +109,7 @@ await inspectImplementationProfileEvidence(source, maxProfileBytes, claimId, evi
 
 **返回值** `Promise<Readonly<{ status: "artifact-only"; original: ByteSequence; report: ByteSequence; reportIdentity: Readonly<ArtifactIdentity>; reference: Readonly<...>; }> | Readonly<...> | Readonly<...>>`
 
-[声明](../../../../../../sdk/typescript/src/implementation-profile.ts#L258) · [操作约定](../../API_REFERENCE.md#implementation-profile-10-declarations) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L1346)
+[声明](../../../../../../sdk/typescript/src/implementation-profile.ts#L260) · [操作约定](../../API_REFERENCE.md#implementation-profile-10-declarations) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L1389)
 
 ## inspectPackagedObservationAvailability
 
@@ -129,7 +129,7 @@ await inspectPackagedObservationAvailability(source, maxProfileBytes, claimId, e
 
 **返回值** `Promise<Readonly<{ scope: "packaged-observation-availability"; memberPath: string; criterionKind: unknown; resources: readonly (Readonly<{ resourceId: string; status: "bound"; }> | Readonly<{ resourceId: string; status: "unbound"; }>)[]; ... 16 more ...; reference: Readonly<...>; }>>`
 
-[声明](../../../../../../sdk/typescript/src/implementation-profile.ts#L346) · [操作约定](../../API_REFERENCE.md#implementation-profile-10-declarations) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L1399)
+[声明](../../../../../../sdk/typescript/src/implementation-profile.ts#L348) · [操作约定](../../API_REFERENCE.md#implementation-profile-10-declarations) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L1442)
 
 ## PcmComparisonUnavailableError
 
@@ -152,7 +152,7 @@ PcmComparisonUnavailableError
 - `new PcmComparisonUnavailableError(message, verifiedEvidence, mismatch, externallySuppliedResourceIds, packageIdentity)`
 - `instance.toAuditRecord({ includePackageIdentity = true })` — 将无法进行音频比较的条件留在审计记录中。 描述本地检查,而不包含原始报告或资源字节。
 
-[声明](../../../../../../sdk/typescript/src/implementation-profile.ts#L932) · [操作约定](../../API_REFERENCE.md#implementation-profile-10-declarations)
+[声明](../../../../../../sdk/typescript/src/implementation-profile.ts#L934) · [操作约定](../../API_REFERENCE.md#implementation-profile-10-declarations)
 
 ## pcmWaveS16leDecoder
 
@@ -168,7 +168,7 @@ PcmComparisonUnavailableError
 pcmWaveS16leDecoder: "ostf-sdk-riff-wave-s16le-v1"
 ~~~
 
-[声明](../../../../../../sdk/typescript/src/implementation-profile.ts#L918) · [操作约定](../../API_REFERENCE.md#implementation-profile-10-declarations)
+[声明](../../../../../../sdk/typescript/src/implementation-profile.ts#L920) · [操作约定](../../API_REFERENCE.md#implementation-profile-10-declarations)
 
 ## recomputeImplementationObservationEquality
 
@@ -188,7 +188,7 @@ await recomputeImplementationObservationEquality(source, maxProfileBytes, claimI
 
 **返回值** `Promise<Readonly<{ scope: "implementation-observation-equality"; criterion: "bytes-equal" | "json-value-equal"; equal: boolean; computedStatus: "met" | "unmet"; matchesReportedStatus: boolean; ... 18 more ...; reference: Readonly<...>; }>>`
 
-[声明](../../../../../../sdk/typescript/src/implementation-profile.ts#L807) · [操作约定](../../API_REFERENCE.md#implementation-profile-10-declarations) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L1439)
+[声明](../../../../../../sdk/typescript/src/implementation-profile.ts#L809) · [操作约定](../../API_REFERENCE.md#implementation-profile-10-declarations) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L1482)
 
 ## recomputeImplementationObservationPcm
 
@@ -208,7 +208,7 @@ await recomputeImplementationObservationPcm(source, maxProfileBytes, claimId, ev
 
 **返回值** `Promise<Readonly<{ scope: "implementation-observation-pcm"; criterion: "pcm-max-absolute-error" | "pcm-root-mean-square-error"; computedValue: number; unit: "normalized-linear-amplitude"; ... 23 more ...; reference: Readonly<...>; }>>`
 
-[声明](../../../../../../sdk/typescript/src/implementation-profile.ts#L1147) · [操作约定](../../API_REFERENCE.md#implementation-profile-10-declarations) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L1527)
+[声明](../../../../../../sdk/typescript/src/implementation-profile.ts#L1149) · [操作约定](../../API_REFERENCE.md#implementation-profile-10-declarations) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L1570)
 
 ## recomputePackagedObservation
 
@@ -228,7 +228,7 @@ await recomputePackagedObservation(source, maxProfileBytes, claimId, evidenceInd
 
 **返回值** `Promise<Readonly<{ externallySuppliedResourceIds: readonly string[]; scope: "implementation-observation-equality"; criterion: "bytes-equal" | "json-value-equal"; equal: boolean; computedStatus: "met" | "unmet"; ... 19 more ...; reference: Readonly<...>; } | { ...; }>>`
 
-[声明](../../../../../../sdk/typescript/src/implementation-profile.ts#L744) · [操作约定](../../API_REFERENCE.md#implementation-profile-10-declarations) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L1409)
+[声明](../../../../../../sdk/typescript/src/implementation-profile.ts#L746) · [操作约定](../../API_REFERENCE.md#implementation-profile-10-declarations) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L1452)
 
 ## recordPackagedEqualityObservation
 
@@ -246,9 +246,9 @@ await recomputePackagedObservation(source, maxProfileBytes, claimId, evidenceInd
 await recordPackagedEqualityObservation(project, claimId, actor, maxTotalResourceBytes)
 ~~~
 
-**返回值** `Promise<{ archiveIdentity: Readonly<ArtifactIdentity>; reportSha256: string; path: string; environment: { id: string; software: { id: string; name: string; version: "0.8.0"; }[]; platform: { ...; }; limitations: never[]; }; observation: { ...; }; }>`
+**返回值** `Promise<{ archiveIdentity: Readonly<ArtifactIdentity>; reportSha256: string; path: string; environment: { id: string; software: { id: string; name: string; version: "0.9.0"; }[]; platform: { ...; }; limitations: never[]; }; observation: { ...; }; }>`
 
-[声明](../../../../../../sdk/typescript/src/implementation-profile.ts#L843) · [操作约定](../../API_REFERENCE.md#record-a-packaged-equality-observation) · [调用示例](../../../../../../examples/sdk/observe_equality.mjs#L6)
+[声明](../../../../../../sdk/typescript/src/implementation-profile.ts#L845) · [操作约定](../../API_REFERENCE.md#record-a-packaged-equality-observation) · [调用示例](../../../../../../examples/sdk/observe_equality.mjs#L6)
 
 ## selectOffer
 
@@ -268,7 +268,7 @@ selectOffer(source, maxByteLength, request)
 
 **返回值** `Readonly<{ scope: "implementation-offer-selection"; original: ByteSequence; selectedOfferId: string | null; assessments: readonly Readonly<{ offerId: string; status: "unavailable" | "unknown" | "unsupported" | "declared-match"; findings: readonly Readonly<...>[]; }>[]; }>`
 
-[声明](../../../../../../sdk/typescript/src/implementation-profile.ts#L1281) · [操作约定](../../API_REFERENCE.md#selecting-a-declared-offer) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L1143)
+[声明](../../../../../../sdk/typescript/src/implementation-profile.ts#L1283) · [操作约定](../../API_REFERENCE.md#selecting-a-declared-offer) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L1186)
 
 ## validateReproducibilityGraph
 
@@ -288,7 +288,7 @@ validateReproducibilityGraph(source, maxBytes, maxFindings)
 
 **返回值** `Readonly<{ original: ByteSequence; provenance: readonly Readonly<{ processId: string; environmentId: string; softwareId: string; streamIds: readonly string[]; dependencies: string[]; resourceIds: readonly string[]; }>[] | undefined; ... 5 more ...; truncated: false; }>`
 
-[声明](../../../../../../sdk/typescript/src/implementation-profile.ts#L499) · [操作约定](../../API_REFERENCE.md#implementation-profile-10-declarations) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L1240)
+[声明](../../../../../../sdk/typescript/src/implementation-profile.ts#L501) · [操作约定](../../API_REFERENCE.md#implementation-profile-10-declarations) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L1283)
 
 ## verifyDraftEvidence
 
@@ -308,7 +308,7 @@ await verifyDraftEvidence(source, limits, evidence, maxEvidenceBytes)
 
 **返回值** `Promise<Readonly<{ original: ByteSequence; binding: Readonly<{ historicalSource?: Readonly<{ id: string; artifact: ArtifactIdentity; }>; assertion?: "unknown"; profile: "OSTF-Draft-Evidence"; profileVersion: "0.1.0-draft.1"; kind: "generation-context" | "reproducibility-claim"; id: string; subject: Readonly<...>; }>...`
 
-[声明](../../../../../../sdk/typescript/src/native-evidence.ts#L44) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L560)
+[声明](../../../../../../sdk/typescript/src/native-evidence.ts#L44) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L602)
 
 ## verifyImplementationObservationBindings
 
@@ -328,7 +328,7 @@ await verifyImplementationObservationBindings(source, maxProfileBytes, claimId, 
 
 **返回值** `Promise<Readonly<{ bindings: readonly Readonly<{ dependencies?: readonly string[]; resourceId: string; original: ByteSequence; identity: Readonly<ArtifactIdentity>; }>[]; ... 17 more ...; reference: Readonly<...>; }>>`
 
-[声明](../../../../../../sdk/typescript/src/implementation-profile.ts#L304) · [操作约定](../../API_REFERENCE.md#implementation-profile-10-declarations) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L1372)
+[声明](../../../../../../sdk/typescript/src/implementation-profile.ts#L306) · [操作约定](../../API_REFERENCE.md#implementation-profile-10-declarations) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L1415)
 
 ## verifyPackagedPcmAudit
 
@@ -348,7 +348,7 @@ await verifyPackagedPcmAudit(audit, source, maxProfileBytes, claimId, evidenceIn
 
 **返回值** `Promise<Readonly<{ scope: "pcm-audit-package-evidence"; origins: Readonly<{ resources: readonly Readonly<{ resourceId: string; status: "bound" | "unbound"; }>[]; packageIdentity?: Readonly<ArtifactIdentity>; ... 4 more ...; claimId: string; }>; ... 4 more ...; verifiedResources: readonly Readonly<...>[]; }>>`
 
-[声明](../../../../../../sdk/typescript/src/implementation-profile.ts#L1082) · [操作约定](../../API_REFERENCE.md#implementation-profile-10-declarations) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L1740)
+[声明](../../../../../../sdk/typescript/src/implementation-profile.ts#L1084) · [操作约定](../../API_REFERENCE.md#implementation-profile-10-declarations) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L1783)
 
 ## verifyPackagedPcmAuditOrigins
 
@@ -368,7 +368,7 @@ await verifyPackagedPcmAuditOrigins(audit, project, memberPath, maxReportBytes)
 
 **返回值** `Promise<Readonly<{ resources: readonly Readonly<{ resourceId: string; status: "bound" | "unbound"; }>[]; packageIdentity?: Readonly<ArtifactIdentity>; scope: "pcm-audit-package-origins"; memberPath: string; reportIdentity: Readonly<...>; observationId: string; claimId: string; }>>`
 
-[声明](../../../../../../sdk/typescript/src/implementation-profile.ts#L1045) · [操作约定](../../API_REFERENCE.md#implementation-profile-10-declarations) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L1734)
+[声明](../../../../../../sdk/typescript/src/implementation-profile.ts#L1047) · [操作约定](../../API_REFERENCE.md#implementation-profile-10-declarations) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L1777)
 
 ## verifyPcmAuditRecord
 
@@ -388,7 +388,7 @@ await verifyPcmAuditRecord(audit, reportSource, maxReportBytes, suppliedResource
 
 **返回值** `Promise<Readonly<{ scope: "pcm-audit-listed-identities"; reportIdentity: Readonly<ArtifactIdentity>; observationId: string; claimId: string; verifiedResources: readonly Readonly<{ ...; }>[]; }>>`
 
-[声明](../../../../../../sdk/typescript/src/implementation-profile.ts#L1017) · [操作约定](../../API_REFERENCE.md#implementation-profile-10-declarations) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L1666)
+[声明](../../../../../../sdk/typescript/src/implementation-profile.ts#L1019) · [操作约定](../../API_REFERENCE.md#implementation-profile-10-declarations) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L1709)
 
 ## verifyPcmAuditScope
 
@@ -408,4 +408,4 @@ await verifyPcmAuditScope(audit, source, maxProfileBytes, claimId, evidenceIndex
 
 **返回值** `Promise<Readonly<{ scope: "pcm-audit-selected-identities"; evidenceScope: Readonly<{ includeDependencies: boolean; includeProcessResources: boolean; includeObservationEnvironmentResources: boolean; }>; reportIdentity: Readonly<...>; observationId: string; claimId: string; verifiedResources: readonly Readonly<...>[];...`
 
-[声明](../../../../../../sdk/typescript/src/implementation-profile.ts#L1100) · [操作约定](../../API_REFERENCE.md#implementation-profile-10-declarations) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L1669)
+[声明](../../../../../../sdk/typescript/src/implementation-profile.ts#L1102) · [操作约定](../../API_REFERENCE.md#implementation-profile-10-declarations) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L1712)

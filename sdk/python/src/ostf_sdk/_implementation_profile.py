@@ -49,6 +49,8 @@ def describe_capabilities() -> bytes:
               "org.ostf.sdk.velocity-proposal.v1", "One note-velocity mapping at the effective onset, up to 16 song or Core track lanes of one dimension. The host must check protection and hard constraints. Output is a detached report."),
         claim("serial-dsp", "portable-dsp", "render", "OSTF-Portable-DSP", ["1.0.0","1.1.0"],
               "org.ostf.sdk.serial-gain-delay.v1", "Raw float64le at the graph rate. One main input through static gain and integer delay from reset. No parameters, instruments or device mixing. Input, output and combined delay storage each allow up to 8388608 samples subject to caller budgets."),
+        claim("serial-dsp-hard-clip", "portable-dsp", "render", "OSTF-Portable-DSP", ["1.0.0","1.1.0"],
+              "org.ostf.sdk.serial-hard-clip.v1", "Serial mono/stereo hard-clip with static drive, ceiling and mix. May be combined with gain and integer delay. Float64le input at graph rate; no parameter streams or tanh."),
         claim("observed-equality", "reproducibility", "write", "OSTF-Reproducibility", ["1.0.0"],
               "org.ostf.sdk.equality-observation.v1", "Fixed OSTFP only. Unconditional preserved-result/bytes-equal or semantic-equivalence/json-value-equal against local bound resources. Emits independent-evaluation records with host-supplied observer and platform."),
     ]

@@ -6910,5 +6910,77 @@
     "ja": "導入済みのSDK 0.8.0でステレオの例を開き、2つのDSP文書版と8種類の入力で、JavaScript・Pythonの双方が未対応を返すことを確認した。次の実装と照合するため、期待する出力と数値エラーが最初に起きる位置を記録した。",
     "es": "Ambas implementaciones instaladas del SDK 0.8.0 abrieron el ejemplo estéreo e indicaron que el grafo no era compatible en las dos ediciones de DSP y los ocho casos de señal. Los vectores especifican la salida esperada y el primer fallo numérico para la siguiente implementación.",
     "zh": "已安装的 SDK 0.8.0 的两种实现均打开了立体声示例，在两个 DSP 文档版本的八组输入上都报告暂不支持该处理图。测试向量记录了下一步实现所需核对的输出和首个数值错误的位置。"
+  },
+  "デコード済みの音声に保存したゲイン、ディレイ、ハードクリップをかけたい": {
+    "en": "Apply stored gain, delay or hard clipping to decoded audio",
+    "ja": "デコード済みの音声に保存したゲイン、ディレイ、ハードクリップをかけたい",
+    "es": "Aplicar ganancia, retardo o recorte duro guardados a audio decodificado",
+    "zh": "对解码后的音频应用已保存的增益、延迟或硬削波"
+  },
+  "デコード済みの音声に保存したゲイン、ディレイ、ハードクリップをかけたい。": {
+    "en": "Apply stored gain, delay or hard clipping to decoded audio.",
+    "ja": "デコード済みの音声に保存したゲイン、ディレイ、ハードクリップをかけたい。",
+    "es": "Aplicar ganancia, retardo o recorte duro guardados a audio decodificado.",
+    "zh": "对解码后的音频应用已保存的增益、延迟或硬削波。"
+  },
+  ". The graph has one main input. Connect static gain, integer delay and hard-clip nodes in series. The caller supplies decoded frames at the graph rate.": {
+    "en": ". The graph has one main input. Connect static gain, integer delay and hard-clip nodes in series. The caller supplies decoded frames at the graph rate.",
+    "ja": "。グラフの主入力は1つです。固定ゲイン、整数フレームのディレイ、ハードクリップを直列につなぎます。呼び出し側はグラフのレートに合わせてデコードしたフレームを渡します。",
+    "es": ". El grafo tiene una entrada principal. Conecta en serie ganancia fija, retardo en fotogramas enteros y recorte duro. Suministra muestras decodificadas a la frecuencia del grafo.",
+    "zh": "。处理图使用一个主输入，可串联固定增益、整数帧延迟和硬削波节点。调用方提供与图采样率一致的解码采样。"
+  },
+  "Drive multiplies the input amplitude (0 to 64). The ceiling bounds the processed signal (greater than 0, up to 16). Mix sets its share of the output (0 for the original, 1 for the fully clipped signal). A dry contribution can take the output past the ceiling. A numerical overflow stops the render at the last complete frame even with mix set to zero.": {
+    "en": "Drive multiplies the input amplitude (0 to 64). The ceiling bounds the processed signal (greater than 0, up to 16). Mix sets its share of the output (0 for the original, 1 for the fully clipped signal). A dry contribution can take the output past the ceiling. A numerical overflow stops the render at the last complete frame even with mix set to zero.",
+    "ja": "driveは入力振幅の倍率（0～64）、ceilingは処理音の振幅上限（0より大きく16以下）です。mixは処理音を混ぜる割合で、0が原音、1が処理音だけです。原音を混ぜると出力がceilingを超えることがあります。mixが0でも計算がオーバーフローすると、直前の完全なフレームまでを返します。",
+    "es": "Drive multiplica la amplitud de entrada (de 0 a 64). El techo limita la señal procesada (mayor que 0 y hasta 16). La mezcla define su proporción en la salida (0 para el original y 1 para la señal recortada). La suma puede superar el techo. Un desbordamiento detiene el renderizado en el último fotograma completo incluso si la mezcla vale cero.",
+    "zh": "drive 将输入振幅乘以 0 至 64 的系数。ceiling 限制处理后信号的振幅，大于 0 且不超过 16。mix 决定处理信号占输出的比例，0 为原始信号，1 为全削波信号。混合原始信号后，输出可能超过上限。即使 mix 为零，发生数值溢出也仅返回之前的完整帧。"
+  },
+  "Render a static hard clip, alone or in series with gain and delay.": {
+    "en": "Render a static hard clip, alone or in series with gain and delay.",
+    "ja": "固定ハードクリップを単独で、またはゲイン・ディレイと直列にレンダリングする。",
+    "es": "Renderiza un recorte duro fijo, solo o en serie con ganancia y retardo.",
+    "zh": "单独渲染静态硬削波，或将其与增益和延迟串联。"
+  },
+  "From reset, apply a serial mono or stereo graph of gain, integer delay and hard clipping to the supplied float64le frames at the graph rate.": {
+    "en": "From reset, apply a serial mono or stereo graph of gain, integer delay and hard clipping to the supplied float64le frames at the graph rate.",
+    "ja": "初期状態から、グラフのサンプルレートで渡したfloat64leのモノラルまたはステレオ音声に、ゲイン、整数ディレイ、ハードクリップを直列に適用する。",
+    "es": "Desde el estado inicial, aplica ganancia, retardo entero y recorte duro en serie a las muestras float64le mono o estéreo que se suministran a la frecuencia del grafo.",
+    "zh": "从初始状态开始，以图的采样率对传入的单声道或立体声 float64le 帧串联应用增益、整数延迟和硬削波。"
+  },
+  "開発版SDKでハードクリップをレンダリング": {
+    "en": "Static hard clipping in the development SDK",
+    "ja": "開発版SDKでハードクリップをレンダリング",
+    "es": "Recorte duro estático en el SDK en desarrollo",
+    "zh": "开发版 SDK 的静态硬削波"
+  },
+  "JavaScript・Pythonの両方で2つのDSP文書版から期待どおりのPCMバイト列を得た。各実装で入力8ケースと設定・接続17ケースを検証し、モノラル、ステレオ、クリップ後のディレイも確認した。数値エラー時は完了フレームまでを返す。新しい対応宣言は設定値が固定のハードクリップを対象とする。オートメーションとtanhは未対応。": {
+    "en": "JavaScript and Python rendered the same expected PCM bytes in both DSP editions. Each passed eight signal cases and seventeen parameter or signal-chain cases, including mono, stereo and a delay after the clip. Numerical failures retain only complete frames. The new offer covers fixed hard clipping. Automation and tanh remain outside its scope.",
+    "ja": "JavaScript・Pythonの両方で2つのDSP文書版から期待どおりのPCMバイト列を得た。各実装で入力8ケースと設定・接続17ケースを検証し、モノラル、ステレオ、クリップ後のディレイも確認した。数値エラー時は完了フレームまでを返す。新しい対応宣言は設定値が固定のハードクリップを対象とする。オートメーションとtanhは未対応。",
+    "es": "JavaScript y Python produjeron los bytes PCM esperados con las dos ediciones de DSP. Cada implementación pasó ocho casos de señal y diecisiete de parámetros o encadenamiento, con mono, estéreo y un retardo después del recorte. Los fallos numéricos conservan solo fotogramas completos. La nueva oferta abarca el recorte duro fijo. La automatización y tanh quedan pendientes.",
+    "zh": "JavaScript 和 Python 在两种 DSP 文档版本中均生成了预期的 PCM 字节。每个实现均通过八组信号和十七组参数或连接测试，涵盖单声道、立体声以及削波后的延迟。数值出错时只保留完整帧。新能力声明仅涵盖固定参数硬削波，自动化与 tanh 暂不支持。"
+  },
+  "SDK 0.9.0 in development": {
+    "en": "SDK 0.9.0 in development",
+    "ja": "SDK 0.9.0 開発中",
+    "es": "SDK 0.9.0 en desarrollo",
+    "zh": "开发中的 SDK 0.9.0"
+  },
+  "The serial DSP renderer can apply a static hard clip to decoded audio. Existing gain and delay calls keep their signatures. Hosts can check the new offer before choosing this effect.": {
+    "en": "The serial DSP renderer can apply a static hard clip to decoded audio. Existing gain and delay calls keep their signatures. Hosts can check the new offer before choosing this effect.",
+    "ja": "直列DSPレンダラーでデコード済み音声にハードクリップをかけられる。既存のゲイン・ディレイは同じ呼び出し方で利用できる。ホストは対応宣言を確認してこのエフェクトを選択できる。",
+    "es": "El renderizador DSP en serie permite aplicar recorte duro estático a audio decodificado. Las llamadas de ganancia y retardo conservan su firma. El anfitrión puede consultar la nueva oferta antes de elegir el efecto.",
+    "zh": "串行 DSP 渲染器可以对解码音频应用固定参数硬削波。已有的增益与延迟调用方式保持不变。主机可以先检查新的能力声明再选择该效果。"
+  },
+  "Portable DSP §8.3": {
+    "en": "Portable DSP §8.3",
+    "ja": "Portable DSP 第8.3節",
+    "es": "Portable DSP, sección 8.3",
+    "zh": "Portable DSP 第 8.3 节"
+  },
+  "Windowsではnpmパッケージとwheelを個別に導入して配布試験に合格した。図解に掲載したサンプルの出力は、いずれも左が0.625、右が−0.625だった。4言語のAPIリファレンス5,136項目を索引と照合した。次は同一コミットを3 OSのクリーンなCI環境で検証する。": {
+    "en": "The Windows npm and wheel installations passed the distribution checks. Running the guide examples against those installations produced 0.625 and −0.625 for the left and right channels. All 5,136 localized API entries matched the public index. The next check uses clean CI checkouts on three operating systems.",
+    "ja": "Windowsではnpmパッケージとwheelを個別に導入して配布試験に合格した。図解に掲載したサンプルの出力は、いずれも左が0.625、右が−0.625だった。4言語のAPIリファレンス5,136項目を索引と照合した。次は同一コミットを3 OSのクリーンなCI環境で検証する。",
+    "es": "En Windows, los paquetes npm y wheel superaron las pruebas después de instalarse por separado. Los ejemplos dieron 0.625 en el canal izquierdo y −0.625 en el derecho. Se cotejaron las 5136 entradas traducidas con el índice público. Falta la verificación en copias limpias de CI en tres sistemas.",
+    "zh": "在 Windows 上分别安装 npm 包和 wheel 后，分发测试通过。图解示例均输出左声道 0.625、右声道 −0.625。四种语言共 5,136 条 API 参考与索引一致。下一步是在三个操作系统的干净 CI 环境中验证同一提交。"
   }
 }

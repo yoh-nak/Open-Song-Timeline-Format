@@ -73,7 +73,7 @@ adopt_draft_render_replacement_candidate(storage: EfficientCheckpointStorage, na
 
 **Devuelve** `dict[str, object]`
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/_native_adoption.py#L81) · [Contrato de la operación](../../API_REFERENCE.md#draft-ostfp-to-54) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L1319)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_native_adoption.py#L81) · [Contrato de la operación](../../API_REFERENCE.md#draft-ostfp-to-54) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L1359)
 
 ## attach_baseline_generation_context
 
@@ -139,7 +139,7 @@ author_draft_generation_candidate(base: DraftGenerationArtifacts, limits: OstfpL
 
 **Devuelve** `DraftGenerationCandidate`
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/_native_generation.py#L600) · [Contrato de la operación](../../API_REFERENCE.md#draft-ostfp-to-54) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L1189)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_native_generation.py#L600) · [Contrato de la operación](../../API_REFERENCE.md#draft-ostfp-to-54) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L1229)
 
 ## author_draft_generation_outcome
 
@@ -161,7 +161,7 @@ author_draft_generation_outcome(base: DraftGenerationArtifacts, output: DraftGen
 
 **Devuelve** `dict[str, object]`
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/_native_generation.py#L132) · [Contrato de la operación](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L1419)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_native_generation.py#L132) · [Contrato de la operación](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L1459)
 
 ## author_draft_generation_request
 
@@ -183,7 +183,7 @@ author_draft_generation_request(source: bytes | bytearray, limits: OstfpLimits, 
 
 **Devuelve** `dict[str, object]`
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/_native_generation.py#L17) · [Contrato de la operación](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L1241)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_native_generation.py#L17) · [Contrato de la operación](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L1281)
 
 ## BaselineActiveGenerationContextDiagnostic
 
@@ -427,7 +427,7 @@ compare_candidate_frame_duration_limit(archive: bytes | bytearray, limits: Ostfp
 
 **Devuelve** `str`
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L1813) · [Contrato de la operación](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L390)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L1813) · [Contrato de la operación](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L430)
 
 ## compare_candidate_source_duration_limit
 
@@ -449,7 +449,7 @@ compare_candidate_source_duration_limit(score: bytes | bytearray, offer: bytes |
 
 **Devuelve** `str`
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L1793) · [Contrato de la operación](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L344)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L1793) · [Contrato de la operación](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L384)
 
 ## compare_draft_visit_duration_limit
 
@@ -471,7 +471,7 @@ compare_draft_visit_duration_limit(score: bytes | bytearray, offer: bytes | byte
 
 **Devuelve** `str`
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L1831) · [Contrato de la operación](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L347)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L1831) · [Contrato de la operación](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L387)
 
 ## correlate_generation_candidate
 
@@ -1332,7 +1332,7 @@ initialize_draft_adoption(storage: EfficientCheckpointStorage, namespace: str, p
 
 **Llamada** `initialize_draft_adoption(storage, namespace, project, limits, max_bytes)`
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/_native_adoption.py#L59) · [Contrato de la operación](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L1187)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_native_adoption.py#L59) · [Contrato de la operación](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L1227)
 
 ## inspect_candidate_generation_input
 
@@ -1686,7 +1686,7 @@ project_ostfp_musical_snapshot(source: bytes | bytearray, limits: OstfpLimits) -
 
 **Devuelve** `MusicalSnapshotProjection`
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/_musical_snapshot.py#L30) · [Contrato de la operación](../../API_REFERENCE.md#efficient-exchange-request-inspection) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L3481)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_musical_snapshot.py#L30) · [Contrato de la operación](../../API_REFERENCE.md#efficient-exchange-request-inspection) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L3522)
 
 ## read_draft_adoption
 
@@ -1794,7 +1794,7 @@ validate_baseline_active_generation_context(source: bytes | bytearray, limits: O
 
 **Devuelve** `BaselineActiveGenerationContextValidation`
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L493) · [Contrato de la operación](../../API_REFERENCE.md#draft-ostfp-to-54) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L890)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L493) · [Contrato de la operación](../../API_REFERENCE.md#draft-ostfp-to-54) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L930)
 
 ## validate_generation_candidate
 
@@ -1882,7 +1882,7 @@ verify_draft_generation_outcome(base: DraftGenerationArtifacts, output: DraftGen
 
 **Devuelve** `DraftGenerationOutcomeVerification`
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/_native_generation.py#L168) · [Contrato de la operación](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L1451)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_native_generation.py#L168) · [Contrato de la operación](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L1491)
 
 ## verify_draft_generation_package_scope
 
@@ -1904,7 +1904,7 @@ verify_draft_generation_package_scope(base: DraftGenerationArtifacts, output: Dr
 
 **Devuelve** `dict[str, object]`
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/_native_generation.py#L268) · [Contrato de la operación](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L1474)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_native_generation.py#L268) · [Contrato de la operación](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L1514)
 
 ## verify_draft_generation_request
 
@@ -1926,7 +1926,7 @@ verify_draft_generation_request(source: bytes | bytearray, limits: OstfpLimits, 
 
 **Devuelve** `DraftGenerationRequestVerification`
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/_native_generation.py#L104) · [Contrato de la operación](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L1176)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_native_generation.py#L104) · [Contrato de la operación](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L1216)
 
 ## verify_draft_render_replacement_package_scope
 

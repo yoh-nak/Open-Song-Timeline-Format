@@ -21,6 +21,13 @@ SDK 0.2.0 允许两种语言在单一 Lite 1.0.0 的指定区域之间获得重�
 
 6.0 分散0.8、生成1.2.0、再生性1.1.0的通用下载,确认与角色、版本和Score的连接、生成的活跃ID和资产声明、Snapshot的授权人、明确的资产链接。兩個Validator `--auto` 和 `--candidate` 打开一个新的角色组合,并查看无历史的生成ZIP的音乐状态和播放性参考图。适用于所有事件的会议引擎、生成模型的运行以及所有声明的实质性,无法从此下载结果中显示。[独立制作例子](../../../../examples/sdk/full_companions.py)
 
+<a id="開発版sdkでハードクリップをレンダリング"></a>
+## 开发版 SDK 的静态硬削波
+
+JavaScript 和 Python 在两种 DSP 文档版本中均生成了预期的 PCM 字节。每个实现均通过八组信号和十七组参数或连接测试，涵盖单声道、立体声以及削波后的延迟。数值出错时只保留完整帧。新能力声明仅涵盖固定参数硬削波，自动化与 tanh 暂不支持。
+
+[PCM](../../../guides/zh/audio.md#hard-clip) · [API](../sdk/API_REFERENCE.md#render-a-serial-portable-dsp-graph)
+
 <a id="ハードクリップの適合試験を準備"></a>
 ## 硬削波一致性测试基线
 

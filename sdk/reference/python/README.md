@@ -32,7 +32,7 @@ print([(n.id, n.sound_slot_id) for n in notes])  # [('pickup', None), ('hit', 'b
 | 小さなLite譜面で、表示中の小節に重なる旋律だけを読みたい | [read_lite_note_window](migrate.md#read_lite_note_window) |
 | 単体の.ostf譜面で、長い1音を刻んで途中に休符を入れたい | [write_draft_core_note_splits](tools.md#write_draft_core_note_splits) |
 | 単体の.ostf譜面で、選択した音だけアクセントを強めたり弱めたりしたい | [write_draft_core_note_velocities](tools.md#write_draft_core_note_velocities) |
-| 保存した直列ゲイン・ディレイを、自分でデコードした音声にかけたい | [render_portable_dsp_serial](audio.md#render_portable_dsp_serial) |
+| デコード済みの音声に保存したゲイン、ディレイ、ハードクリップをかけたい | [render_portable_dsp_serial](audio.md#render_portable_dsp_serial) |
 | あるtickで表情カーブが指している値を読みたい | [sample_expression_source_lane](audio.md#sample_expression_source_lane) |
 | 小節数やコード名で書いたLite曲を通常の譜面として扱いたい | [expand_lite](migrate.md#expand_lite) |
 | リピートやジャンプのある曲で、どの小節をどんな順番で通るか確認したい | [inspect_score_performance_plan_route](sessions.md#inspect_score_performance_plan_route) |
@@ -1129,7 +1129,7 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 - [remove_candidate_production_host_extension](archive.md#remove_candidate_production_host_extension) — プロジェクトから指定したホスト拡張だけを外したい
 - [remove_core_subtitle](score.md#remove_core_subtitle) — 保存済みの副題を取り除きたい
 - [remove_ostfp_score_subtitle](archive.md#remove_ostfp_score_subtitle) — 保存済みの副題を取り除きたい
-- [render_portable_dsp_serial](audio.md#render_portable_dsp_serial) — 保存した直列ゲイン・ディレイを、自分でデコードした音声にかけたい
+- [render_portable_dsp_serial](audio.md#render_portable_dsp_serial) — デコード済みの音声に保存したゲイン、ディレイ、ハードクリップをかけたい
 - [replace_candidate_core_title](score.md#replace_candidate_core_title) — 譜面の曲名を書き換えて保存したい
 - [replace_candidate_package_title_and_reissue_evidence](archive.md#replace_candidate_package_title_and_reissue_evidence) — プロジェクト名を変えた後も検証資料が更新後のManifestを指すようにしたい
 - [replace_candidate_production_host_extension](archive.md#replace_candidate_production_host_extension) — レビューしたホスト拡張の設定をプロジェクトに反映したい

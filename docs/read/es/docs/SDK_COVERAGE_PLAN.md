@@ -21,6 +21,13 @@ SDK 0.2.0 permite que ambas lenguas reciban notas repetidas entre las zonas espe
 
 En las descargas generales de 6.0 distribuidas 0.8, generadas 1.2.0 y reproducidas 1.1.0, se confirmará la conexión con los roles y las versiones y el resultado, la identificación activa de la generación y la declaración de activos, el autorizador de Snapshot y la vinculación del activo explícita. Los dos Validadores. `--auto` y `--candidate` Se abre una nueva combinación de roles y verifica el gráfico de referencia del estado musical y reproductividad de ZIP para la producción sin historia. El motor de sesión que aplica a todos los eventos, la ejecución de los modelos de generación, y la evaluación de todas las afirmaciones no se pueden mostrar en este resultado de descarga.[Un ejemplo independiente.](../../../../examples/sdk/full_companions.py)
 
+<a id="開発版sdkでハードクリップをレンダリング"></a>
+## Recorte duro estático en el SDK en desarrollo
+
+JavaScript y Python produjeron los bytes PCM esperados con las dos ediciones de DSP. Cada implementación pasó ocho casos de señal y diecisiete de parámetros o encadenamiento, con mono, estéreo y un retardo después del recorte. Los fallos numéricos conservan solo fotogramas completos. La nueva oferta abarca el recorte duro fijo. La automatización y tanh quedan pendientes.
+
+[PCM](../../../guides/es/audio.md#hard-clip) · [API](../sdk/API_REFERENCE.md#render-a-serial-portable-dsp-graph)
+
 <a id="ハードクリップの適合試験を準備"></a>
 ## Prueba de referencia del recorte duro
 

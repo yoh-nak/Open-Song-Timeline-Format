@@ -21,6 +21,13 @@ SDK 0.2.0 allows both languages to obtain multiple notes between the specified a
 
 6.0's distributed 0.8, generating 1.2.0, and reproductive 1.1.0's general downloads confirm the association with the role, version and score, the active ID and asset declaration of the generation, Snapshot's authorizers, and explicit asset bonds. The two validator. `--auto` and `--candidate` Open a combination of new roles and check the unhistoric ZIP production music status and reproductivity reference chart. The session engine that applies to all events, the execution of the production model, and the realisation of all claims cannot be shown from this download result.[Independent creation.](../../../../examples/sdk/full_companions.py)
 
+<a id="開発版sdkでハードクリップをレンダリング"></a>
+## Static hard clipping in the development SDK
+
+JavaScript and Python rendered the same expected PCM bytes in both DSP editions. Each passed eight signal cases and seventeen parameter or signal-chain cases, including mono, stereo and a delay after the clip. Numerical failures retain only complete frames. The new offer covers fixed hard clipping. Automation and tanh remain outside its scope.
+
+[PCM](../../../guides/en/audio.md#hard-clip) · [API](../sdk/API_REFERENCE.md#render-a-serial-portable-dsp-graph)
+
 <a id="ハードクリップの適合試験を準備"></a>
 ## Hard-clip conformance baseline
 

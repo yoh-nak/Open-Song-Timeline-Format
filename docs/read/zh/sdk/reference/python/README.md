@@ -38,7 +38,7 @@ print([(n.id, n.sound_slot_id) for n in notes])  # [('pickup', None), ('hit', 'b
 | 显示 Lite 旋律可见小节中的音符。 | [read_lite_note_window](migrate.md#read_lite_note_window) |
 | 拆分独立乐谱中的已有音符。 | [write_draft_core_note_splits](tools.md#write_draft_core_note_splits) |
 | 调整独立乐谱中选定音符的重音。 | [write_draft_core_note_velocities](tools.md#write_draft_core_note_velocities) |
-| 在解码后的 PCM 上运行受支持的串行处理链。 | [render_portable_dsp_serial](audio.md#render_portable_dsp_serial) |
+| 对解码后的音频应用已保存的增益、延迟或硬削波 | [render_portable_dsp_serial](audio.md#render_portable_dsp_serial) |
 | 在乐谱指定位置读取表情轨。 | [sample_expression_source_lane](audio.md#sample_expression_source_lane) |
 | 在读取 Core 的应用中使用精简和弦谱或旋律。 | [expand_lite](migrate.md#expand_lite) |
 | 查看有反复和跳转的歌曲中各小节的演奏顺序。 | [inspect_score_performance_plan_route](sessions.md#inspect_score_performance_plan_route) |
@@ -1144,7 +1144,7 @@ print([(n.id, n.sound_slot_id) for n in notes])  # [('pickup', None), ('hit', 'b
 - [remove_candidate_production_host_extension](archive.md#remove_candidate_production_host_extension) — 仅移除项目中指定的宿主扩展。
 - [remove_core_subtitle](score.md#remove_core_subtitle) — 删除已保存的副标题。
 - [remove_ostfp_score_subtitle](archive.md#remove_ostfp_score_subtitle) — 删除已保存的副标题。
-- [render_portable_dsp_serial](audio.md#render_portable_dsp_serial) — 在解码后的 PCM 上运行受支持的串行处理链。
+- [render_portable_dsp_serial](audio.md#render_portable_dsp_serial) — 对解码后的音频应用已保存的增益、延迟或硬削波
 - [replace_candidate_core_title](score.md#replace_candidate_core_title) — 修改并保存乐谱里的曲名。
 - [replace_candidate_package_title_and_reissue_evidence](archive.md#replace_candidate_package_title_and_reissue_evidence) — 更改项目名后，使证据仍关联到更新的 Manifest。
 - [replace_candidate_production_host_extension](archive.md#replace_candidate_production_host_extension) — 将已复核的宿主扩展设置应用到项目。

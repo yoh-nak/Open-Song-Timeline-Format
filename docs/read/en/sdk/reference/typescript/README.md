@@ -37,7 +37,7 @@ console.log(identity.byteLength, [...snapshot.copyRange(1, 2, 2)]); // 3 [64, 67
 | Show the notes in the visible bars of a Lite melody. | [readLiteNoteWindow](migrate.md#readlitenotewindow) |
 | Split an authored note in a standalone score. | [writeDraftCoreNoteSplits](tools.md#writedraftcorenotesplits) |
 | Adjust the accents of selected notes in a standalone score. | [writeDraftCoreNoteVelocities](tools.md#writedraftcorenotevelocities) |
-| Render a supported serial processing chain on decoded PCM. | [renderPortableDspSerial](audio.md#renderportabledspserial) |
+| Apply stored gain, delay or hard clipping to decoded audio | [renderPortableDspSerial](audio.md#renderportabledspserial) |
 | Read an expression lane at a score position. | [sampleExpressionSourceLane](audio.md#sampleexpressionsourcelane) |
 | Use a compact chord chart or melody in an application that reads Core. | [expandLite](migrate.md#expandlite) |
 | Find the order of bars when a song repeats or jumps. | [inspectScorePerformancePlanRoute](sessions.md#inspectscoreperformanceplanroute) |
@@ -917,7 +917,7 @@ You can find in the documents and interoperability contracts that the API deals 
 - [removeCandidateProductionHostExtension](archive.md#removecandidateproductionhostextension) — Remove one specified host extension from a project.
 - [removeCoreSubtitle](score.md#removecoresubtitle) — Remove a saved subtitle.
 - [removeOstfpScoreSubtitle](archive.md#removeostfpscoresubtitle) — Remove a saved subtitle.
-- [renderPortableDspSerial](audio.md#renderportabledspserial) — Render a supported serial processing chain on decoded PCM.
+- [renderPortableDspSerial](audio.md#renderportabledspserial) — Apply stored gain, delay or hard clipping to decoded audio
 - [replaceCandidateCoreTitle](score.md#replacecandidatecoretitle) — Change the song title stored in a score.
 - [replaceCandidatePackageTitleAndReissueEvidence](archive.md#replacecandidatepackagetitleandreissueevidence) — Keep evidence linked to the current Manifest after renaming a project.
 - [replaceCandidateProductionHostExtension](archive.md#replacecandidateproductionhostextension) — Apply reviewed host-extension settings to a project.

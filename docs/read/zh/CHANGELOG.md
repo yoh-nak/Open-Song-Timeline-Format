@@ -7,6 +7,13 @@
 
 
 
+<a id="sdk-090-in-development"></a>
+## 开发中的 SDK 0.9.0
+
+串行 DSP 渲染器可以对解码音频应用固定参数硬削波。已有的增益与延迟调用方式保持不变。主机可以先检查新的能力声明再选择该效果。
+
+[PCM](../../guides/zh/audio.md#hard-clip) · [API](sdk/API_REFERENCE.md#render-a-serial-portable-dsp-graph)
+
 <a id="sdk-080-in-development"></a>
 ## SDK 0.8.0 开发中
 

@@ -110,5 +110,159 @@
         "nodeId": null
       }
     }
+  ],
+  "parameterCases": [
+    {
+      "name": "all-dry",
+      "set": {
+        "mix": 0
+      },
+      "output": [
+        0.75,
+        -0.75
+      ]
+    },
+    {
+      "name": "all-wet",
+      "set": {
+        "mix": 1
+      },
+      "output": [
+        0.5,
+        -0.5
+      ]
+    },
+    {
+      "name": "zero-drive",
+      "set": {
+        "drive": 0
+      },
+      "output": [
+        0.375,
+        -0.375
+      ]
+    },
+    {
+      "name": "maximum-drive-and-ceiling",
+      "set": {
+        "drive": 64,
+        "ceiling": 16,
+        "mix": 1
+      },
+      "output": [
+        16,
+        -16
+      ]
+    },
+    {
+      "name": "zero-ceiling",
+      "set": {
+        "ceiling": 0
+      },
+      "error": "SDK.INVALID_STRUCTURE"
+    },
+    {
+      "name": "above-maximum-ceiling",
+      "set": {
+        "ceiling": 17
+      },
+      "error": "SDK.INVALID_STRUCTURE"
+    },
+    {
+      "name": "negative-drive",
+      "set": {
+        "drive": -1
+      },
+      "error": "SDK.INVALID_STRUCTURE"
+    },
+    {
+      "name": "above-maximum-drive",
+      "set": {
+        "drive": 65
+      },
+      "error": "SDK.INVALID_STRUCTURE"
+    },
+    {
+      "name": "negative-mix",
+      "set": {
+        "mix": -0.25
+      },
+      "error": "SDK.INVALID_STRUCTURE"
+    },
+    {
+      "name": "above-maximum-mix",
+      "set": {
+        "mix": 1.25
+      },
+      "error": "SDK.INVALID_STRUCTURE"
+    },
+    {
+      "name": "invalid-boolean-mix",
+      "set": {
+        "mix": true
+      },
+      "error": "SDK.INVALID_STRUCTURE"
+    },
+    {
+      "name": "missing-drive",
+      "remove": "drive",
+      "error": "SDK.INVALID_STRUCTURE"
+    },
+    {
+      "name": "unknown-algorithm",
+      "set": {
+        "algorithm": "other"
+      },
+      "error": "SDK.INVALID_STRUCTURE"
+    },
+    {
+      "name": "tanh",
+      "set": {
+        "algorithm": "tanh"
+      },
+      "error": "SDK.UNSUPPORTED_FORMAT"
+    },
+    {
+      "name": "all-dry-drive-overflow",
+      "set": {
+        "mix": 0
+      },
+      "input": [
+        "max-finite",
+        0
+      ],
+      "failure": {
+        "frame": 0,
+        "channel": 0,
+        "nodeId": "shape"
+      },
+      "output": []
+    },
+    {
+      "name": "mono-negative-peak",
+      "channels": 1,
+      "input": [
+        -0.75
+      ],
+      "output": [
+        -0.625
+      ]
+    },
+    {
+      "name": "gain-before-clip-and-delay",
+      "withGainAndDelay": true,
+      "input": [
+        0.75,
+        -0.75,
+        0.125,
+        -0.125
+      ],
+      "output": [
+        0,
+        0,
+        1,
+        -1
+      ]
+    }
   ]
 }

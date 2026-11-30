@@ -57,7 +57,7 @@ interpret_expression_velocity(project: OstfpInspection, interpretation_id: str, 
 
 ## render_portable_dsp_serial
 
-**使う場面 / When to use**　保存した直列ゲイン・ディレイを、自分でデコードした音声にかけたい。
+**使う場面 / When to use**　デコード済みの音声に保存したゲイン、ディレイ、ハードクリップをかけたい。
 
 **得られるもの / Outcome**　サンプルレート・チャンネル数を合わせた浮動小数点PCMから、処理後のPCMと補正・テール長を得られる。部分出力の場合は完了フレーム数も確認する。
 
@@ -75,7 +75,7 @@ render_portable_dsp_serial(project, graph_id, input_f64le, options)
 
 **呼び出し方 / Call** `render_portable_dsp_serial(project, graph_id, input_f64le, options)`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_dsp_render.py#L109) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#render-a-serial-portable-dsp-graph) · [実際の呼び出し / Example](../../../sdk/python/tests/test_bytes.py#L213)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_dsp_render.py#L143) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#render-a-serial-portable-dsp-graph) · [実際の呼び出し / Example](../../../examples/sdk/render-hard-clip.py#L9)
 
 ## sample_expression_source_lane
 

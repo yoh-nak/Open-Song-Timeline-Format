@@ -4,6 +4,7 @@ import math
 import re
 import struct
 from array import array
+from dataclasses import dataclass
 from sys import float_info
 
 from . import ByteSequence, MAX_SAFE_INTEGER, SdkError
@@ -48,6 +49,30 @@ def _fields_only(value, allowed):
         _unsupported("Unrecognized fields on an executed DSP object.")
 
 
+def _normalized(value):
+    return 0.0 if abs(value) < float_info.min else value
+
+
+@dataclass(frozen=True)
+class _HardClip:
+    drive: float
+    ceiling: float
+    mix: float
+
+    def process(self, value):
+        driven = _normalized(self.drive * value)
+        if not math.isfinite(driven):
+            return driven
+        wet = min(self.ceiling, max(-self.ceiling, driven))
+        dry_part = _normalized(_normalized(1.0 - self.mix) * value)
+        wet_part = _normalized(self.mix * wet)
+        return _normalized(dry_part + wet_part)
+
+
+def _in_range(value, maximum):
+    return type(value) in (int, float) and 0 <= value <= maximum
+
+
 def _order_stages(graph, channels, main_id, max_delay_samples):
     stages, delay_samples = {}, 0
     for node in _list(graph.get("nodes")):
@@ -70,8 +95,17 @@ def _order_stages(graph, channels, main_id, max_delay_samples):
                 raise SdkError("SDK.RESOURCE_LIMIT", "Delay storage exceeds the sample budget.")
             delay_samples += length
             stages[key] = (key, None, length)
+        elif node.get("kind") == "saturator":
+            _fields_only(node, ("id", "kind", "channels", "algorithm", "drive", "ceiling", "mix"))
+            if node.get("algorithm") == "tanh":
+                _unsupported("The tanh saturator is unsupported.")
+            drive, ceiling, mix = node.get("drive"), node.get("ceiling"), node.get("mix")
+            if (node.get("algorithm") != "hard-clip" or not _in_range(drive, 64)
+                    or not _in_range(ceiling, 16) or ceiling == 0 or not _in_range(mix, 1)):
+                _invalid("Invalid hard-clip algorithm or parameters.")
+            stages[key] = (key, _HardClip(drive, ceiling, mix), 0)
         else:
-            _unsupported("Only static gain and delay nodes are supported.")
+            _unsupported("Expected a static gain, delay or hard-clip node.")
     if not stages:
         _invalid("A graph requires at least one node.")
     incoming = {}
@@ -158,7 +192,7 @@ def render_portable_dsp_serial(project, graph_id, input_f64le, options):
         raise SdkError("SDK.RESOURCE_LIMIT", "DSP invocation exceeds its frame or node-sample budget.")
     samples = source.copy_bytes()
     output = bytearray(frames * channels * 8)
-    chain = [(key, gain, array("d", [0.0]) * length) for key, gain, length in stages]
+    chain = [(key, operation, array("d", [0.0]) * length) for key, operation, length in stages]
     completed, failure = 0, None
     for frame in range(frames):
         for channel in range(channels):
@@ -168,17 +202,18 @@ def render_portable_dsp_serial(project, graph_id, input_f64le, options):
             if not math.isfinite(value):
                 failure = dict(frame=frame, channel=channel, nodeId=None)
                 break
-            for key, gain, ring in chain:
-                if gain is not None:
-                    value *= gain
+            for key, operation, ring in chain:
+                if isinstance(operation, _HardClip):
+                    value = operation.process(value)
+                elif operation is not None:
+                    value *= operation
                 else:
                     cursor = sample_index % len(ring)
                     value, ring[cursor] = ring[cursor], value
                 if not math.isfinite(value):
                     failure = dict(frame=frame, channel=channel, nodeId=key)
                     break
-                if abs(value) < float_info.min:
-                    value = 0.0
+                value = _normalized(value)
             if failure is not None:
                 break
             struct.pack_into("<d", output, offset, value)

@@ -118,6 +118,16 @@ console.log(run(process.execPath, [join(root, "tools", "check_core_phoneme_windo
 console.log(run(python, ["-I", join(root, "tools", "check_core_phoneme_window.py"), pythonTarget]));
 console.log(run(process.execPath, [join(root, "tools", "check_core_midi_event_window.mjs"), join(installed, "dist", "index.js")]));
 console.log(run(python, ["-I", join(root, "tools", "check_core_midi_event_window.py"), pythonTarget]));
+console.log(run(process.execPath, [join(root, "tools", "check_serial_hard_clip.mjs"), join(installed, "dist", "index.js")]));
+console.log(run(python, ["-I", join(root, "tools", "check_serial_hard_clip.py"), pythonTarget]));
+const clipExamples = join(root, "examples", "sdk");
+for (const file of ["render-hard-clip.mjs", "serial-hard-clip.ostfp"]) {
+  await cp(join(clipExamples, file), join(npmTarget, file));
+}
+const sampleOutput = "0.625 -0.625";
+assert.equal(run(process.execPath, [join(npmTarget, "render-hard-clip.mjs")]), sampleOutput);
+assert.equal(run(python, ["-I", "-c", "import runpy,sys; sys.path.insert(0,sys.argv[1]); runpy.run_path(sys.argv[2])",
+  pythonTarget, join(clipExamples, "render-hard-clip.py")]), sampleOutput);
 const standaloneResources = {
   migrationJavascript: run(process.execPath, [join(root, "tools", "check_supplied_core_migration.mjs"), join(installed, "dist", "index.js")]),
   migrationPython: run(python, ["-I", join(root, "tools", "check_supplied_core_migration.py"), pythonTarget]),
@@ -206,6 +216,7 @@ const installedTests = ["strict Lite collapse reports actual output and bounded 
   "Expression lane samples retain the declared source clock and bound vocabulary",
   "Expression velocity reports compute proposals and preserve unresolved conflicts",
   "bound equality claims yield fresh measured Reproducibility observations",
+  "serial hard clip checks parameter limits and retains the first numerical failure",
   "serial Portable DSP renders stereo gains, reset delays, tail and partial output"];
 const installedLog = run(process.execPath, ["--test", "--test-name-pattern", `^(${installedTests.join("|")})$`,
   join(typescript, "tests", "bytes.test.mjs")]);
@@ -221,6 +232,7 @@ run(python, ["-I", join(pythonSource, "tests", "test_bytes.py"),
   "ByteContractTests.test_interpret_expression_velocity",
   "ByteContractTests.test_record_equality_observation",
   "ByteContractTests.test_render_portable_dsp_serial",
+  "ByteContractTests.test_serial_hard_clip_parameters",
   "EfficientBlobTests.test_authorized_blob_range",
   "EfficientBlobTests.test_full_project_inventory",
   "EfficientBlobTests.test_musical_snapshot_inventory",

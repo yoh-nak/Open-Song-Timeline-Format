@@ -39,7 +39,11 @@ Los fragmentos JSON usan Audio Model 1.0. Al integrarlos, vincula los ID de ejem
 
 El eje horizontal representa la amplitud de entrada de un canal. La línea discontinua muestra solo el efecto. Una muestra de 0.75 se duplica a 1.5 y se recorta a 0.5. Al mezclarla a partes iguales con la señal original se obtiene 0.625 en la línea continua. El otro canal se procesa de forma independiente.
 
-La curva muestra el resultado esperado según la especificación. Las dos implementaciones del SDK 0.8.0 abren el proyecto e indican que el grafo no es compatible al intentar renderizarlo. [Proyecto](../../../examples/sdk/serial-hard-clip.ostfp) · [Grafo](../../../examples/sdk/serial-hard-clip.dsp.json) · [Vectores de prueba](../../../sdk/fixtures/serial-hard-clip.json)
+El SDK en desarrollo produce la curva mostrada. Consulta la oferta de recorte duro antes de elegir este grafo. En el SDK 0.8.0, al intentar renderizarlo se indica que el grafo no es compatible.
+
+Capacidad · `serial-dsp-hard-clip`
+
+[Proyecto](../../../examples/sdk/serial-hard-clip.ostfp) · [Grafo](../../../examples/sdk/serial-hard-clip.dsp.json) · [Vectores de prueba](../../../sdk/fixtures/serial-hard-clip.json) · [JavaScript](../../../examples/sdk/render-hard-clip.mjs) · [Python](../../../examples/sdk/render-hard-clip.py)
 
 <a name="pitch"></a>
 

@@ -7,6 +7,13 @@
 
 
 
+<a id="sdk-090-in-development"></a>
+## SDK 0.9.0 開発中
+
+直列DSPレンダラーでデコード済み音声にハードクリップをかけられる。既存のゲイン・ディレイは同じ呼び出し方で利用できる。ホストは対応宣言を確認してこのエフェクトを選択できる。
+
+[PCM](../../guides/ja/audio.md#hard-clip) · [API](sdk/API_REFERENCE.md#render-a-serial-portable-dsp-graph)
+
 <a id="sdk-080-in-development"></a>
 ## SDK 0.8.0 開発中
 

@@ -164,7 +164,13 @@ The byte limit applies before format selection. An input beginning with the two 
 
 ### Render a serial Portable DSP graph
 
-`renderPortableDspSerial(project, graphId, inputF64le, options)` (async) and `render_portable_dsp_serial(project, graph_id, input_f64le, options)` execute an explicitly chosen graph from the active Portable DSP 1.0.0 or 1.1.0 companion. Each call starts at reset, enabled and unbypassed. Supply interleaved float64 little-endian bytes, the exact `sampleRateHz`, one or two `channels`, and boolean `includeTail`. The supported effect/utility has one required main input and a single serial path of static gain and integer delay nodes. No public parameters are consumed. The caller supplies actual decoded input frames.
+`renderPortableDspSerial(project, graphId, inputF64le, options)` (async) and `render_portable_dsp_serial(project, graph_id, input_f64le, options)` execute an explicitly chosen graph from the active Portable DSP 1.0.0 or 1.1.0 companion. Each call starts at reset, enabled and unbypassed. Supply interleaved float64 little-endian bytes, the exact `sampleRateHz`, one or two `channels`, and boolean `includeTail`. The graph has one main input. Connect static gain, integer delay and hard-clip nodes in series. The caller supplies decoded frames at the graph rate.
+
+`algorithm: "hard-clip"` · `drive` · `ceiling` · `mix`
+
+Drive multiplies the input amplitude (0 to 64). The ceiling bounds the processed signal (greater than 0, up to 16). Mix sets its share of the output (0 for the original, 1 for the fully clipped signal). A dry contribution can take the output past the ceiling. A numerical overflow stops the render at the last complete frame even with mix set to zero.
+
+[PCM](../../../guides/en/audio.md#hard-clip) · [OSTFP](../../../../examples/sdk/serial-hard-clip.ostfp) · [JavaScript](../../../../examples/sdk/render-hard-clip.mjs) · [Python](../../../../examples/sdk/render-hard-clip.py) · [Portable DSP §8.3](https://github.com/yoh-nak/Open-Song-Timeline-Format-5.4/blob/10cb3a405a2369315631d470aac0f1eafa3c50cb/docs/PORTABLE_DSP.md#83-saturator)
 
 `maxFrames` bounds the raw result including the selected tail. `maxNodeSamples` bounds frames × channels × nodes. `maxDelaySamples` bounds the combined delay rings. Input, output and total delay storage are each limited to 8,388,608 scalar samples. An unsupported graph or exceeded budget fails before rendering. The result includes input and archive identities, DSP digest, raw frame counts, compensation and the immutable float64le `output`. Place raw frame n at presentation frame n−compensationFrames. Numerical failure returns `status: "partial"`, the failing frame/channel and node (null for input), and only the completed frames. This operation renders the selected graph independently of Production mixing or device automation. [Bound project](../../../../examples/sdk/serial-delay.ostfp) and [readable graph](../../../../examples/sdk/serial-delay.dsp.json)
 
@@ -216,6 +222,7 @@ The following offers each carry one self-declared bounded claim. The feature IDs
 | `expression-source` | `source-lane.v1` | Musical Expression 1.0.0, 1.1.0 | Read a source-clock lane value at one Tick. |
 | `expression-velocity` | `velocity-proposal.v1` | Musical Expression 1.0.0, 1.1.0 | Render a detached velocity proposal or a conflict report. |
 | `serial-dsp` | `serial-gain-delay.v1` | Portable DSP 1.0.0, 1.1.0 | Render samples for a static chain of gain and integer delay. |
+| `serial-dsp-hard-clip` | `serial-hard-clip.v1` | Portable DSP 1.0.0, 1.1.0 | Render a static hard clip, alone or in series with gain and delay. |
 | `observed-equality` | `equality-observation.v1` | Reproducibility 1.0.0 | Write an independent observation of stored bytes or JSON value equality on a fixed OSTFP. |
 
 ## Selecting a declared offer
@@ -410,7 +417,7 @@ The table describes the observable work available in TypeScript and Python. The 
 | `expandLite` | Exact timing/default/ID expansion for the selected Lite/Core versions. |
 | `collapseToLite` | Explicit projection and loss reports for data beyond the Lite subset. |
 | `interpretExpression` | Evaluates one note-velocity mapping on the Score clock. Returns an implementation report bound to the evaluated project, including contributing lanes and unresolved conflicts. |
-| `renderPortableDsp` | Executes static gain and integer delay on a serial mono/stereo graph from reset, using the supplied float64le frames and the graph's rate. |
+| `renderPortableDsp` | From reset, apply a serial mono or stereo graph of gain, integer delay and hard clipping to the supplied float64le frames at the graph rate. |
 | `submitGeneration` | Fixed Generation Exchange 1.1 Submit inspection and provider checkpoint APIs admit, replay and cancel jobs and publish candidates. The host supplies authenticated transport and the generator. |
 | `recordObservation` | Authors native measured byte-preservation and JSON-equivalence observations for unconditional fixed 1.0.0 claims with local resource bindings. |
 

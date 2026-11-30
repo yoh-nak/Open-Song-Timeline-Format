@@ -149,7 +149,7 @@ test("Expression lane samples retain the declared source clock and bound vocabul
     const doc = JSON.parse(Buffer.from(fixed.readMember("expression.json").copyBytes()));
     const parent = testCase.path.slice(0, -1).reduce((value, key) => value[key], doc);
     parent[testCase.path.at(-1)] = testCase.value;
-    const project = await rebindExpression(fixed, doc, limits);
+    const project = await rebindTestCompanion(fixed, doc, limits);
     await assert.rejects(sdk.sampleExpressionSourceLane(project, "energy.main", 0, 3), errorCode(testCase.code));
   }
 });
@@ -185,7 +185,7 @@ test("Expression velocity reports compute proposals and preserve unresolved conf
       const keys = path.split(".");
       keys.slice(0, -1).reduce((v,k) => v[k], doc)[keys.at(-1)] = replacement;
     }
-    const project = await rebindExpression(fixed, doc, limits);
+    const project = await rebindTestCompanion(fixed, doc, limits);
     const {report} = await sdk.interpretExpressionVelocity(project, cases.interpretation, "measured", 4, () => true);
     assert.deepEqual(report.evaluations, [{mappingId:"velocity.conflict.note1", contributingLaneIds: fixture.lanes,
       status: fixture.reason ? "unresolved" : "proposed", reasonCodes: fixture.reason ? [fixture.reason] : [],
@@ -193,15 +193,57 @@ test("Expression velocity reports compute proposals and preserve unresolved conf
   }
 });
 
-async function rebindExpression(fixed, doc, limits) {
+async function rebindTestCompanion(fixed, doc, limits, role = "expression") {
   const capture = value => ByteSequence.capture(Buffer.from(JSON.stringify(value)), 100000);
   const member = capture(doc);
   const manifest = JSON.parse(Buffer.from(fixed.readMember("manifest.json").copyBytes()));
-  manifest.documents.find(row => row.role === "expression").sha256 = (await member.identify()).sha256;
+  const descriptor = manifest.documents.find(row => row.role === role);
+  descriptor.sha256 = (await member.identify()).sha256;
   const zip = writeStoredOstfp(fixed.scorePath, fixed.readMember("mimetype"), capture(manifest), fixed.score.original,
-    [["expression.json", member]], limits);
+    [[descriptor.path, member]], limits);
   return sdk.inspectOstfp(zip.copyBytes(), limits);
 }
+
+test("serial hard clip checks parameter limits and retains the first numerical failure", async () => {
+  const root = new URL("../../../", import.meta.url);
+  const fixture = JSON.parse(await readFile(new URL("sdk/fixtures/serial-hard-clip.json", root)));
+  const limits = {maxArchiveBytes: 65536, maxExpandedBytes: 65536, maxMembers: 8};
+  const project = await sdk.inspectOstfp(await readFile(new URL(fixture.project, root)), limits);
+  const template = JSON.parse(Buffer.from(project.readMember("dsp.json").copyBytes()));
+  for (const variant of fixture.parameterCases) {
+    const doc = structuredClone(template);
+    const graph = doc.graphs[0];
+    const node = graph.nodes[0];
+    const channels = variant.channels ?? 2;
+    graph.channels = graph.inputs[0].channels = node.channels = channels;
+    if (variant.withGainAndDelay) {
+      graph.nodes.push({id: "level", kind: "gain", channels, gain: 2},
+        {id: "late", kind: "delay", channels, delayFrames: 1});
+      graph.connections[0].to.id = "level";
+      graph.connections[1].from.id = "late";
+      for (const [from, to] of [["level", node.id], [node.id, "late"]]) {
+        graph.connections.push({from: {kind: "node", id: from}, to: {kind: "node", id: to, port: "in"}});
+      }
+    }
+    Object.assign(node, variant.set);
+    if (variant.remove) delete node[variant.remove];
+    const modified = await rebindTestCompanion(project, doc, limits, "dsp");
+    const values = variant.input ?? [0.75, -0.75];
+    const input = Buffer.alloc(8 * values.length);
+    values.forEach((v, i) => input.writeDoubleLE(v === "max-finite" ? Number.MAX_VALUE : v, i * 8));
+    const options = {channels, sampleRateHz: 48000, includeTail: false, maxFrames: values.length / channels,
+      maxNodeSamples: graph.nodes.length * values.length, maxDelaySamples: variant.withGainAndDelay ? channels : 0};
+    const render = () => sdk.renderPortableDspSerial(modified, fixture.graph, input, options);
+    if (variant.error) await assert.rejects(render(), errorCode(variant.error), variant.name);
+    else {
+      const result = await render();
+      assert.deepEqual(result.failure, variant.failure ?? null, variant.name);
+      const expected = Buffer.alloc(8 * variant.output.length);
+      variant.output.forEach((v, i) => expected.writeDoubleLE(v, i * 8));
+      assert.deepEqual(Buffer.from(result.output.copyBytes()), expected, variant.name);
+    }
+  }
+});
 
 test("serial Portable DSP renders stereo gains, reset delays, tail and partial output", async () => {
   const source = await readFile(new URL("../../../examples/sdk/serial-delay.ostfp", import.meta.url));
@@ -1121,6 +1163,7 @@ test("SDK declares its bounded standalone Lite offer in a fresh profile", () => 
     ["expression-source", "expression", "read", "OSTF-Musical-Expression", ["1.0.0","1.1.0"]],
     ["expression-velocity", "expression", "render", "OSTF-Musical-Expression", ["1.0.0","1.1.0"]],
     ["serial-dsp", "portable-dsp", "render", "OSTF-Portable-DSP", ["1.0.0","1.1.0"]],
+    ["serial-dsp-hard-clip", "portable-dsp", "render", "OSTF-Portable-DSP", ["1.0.0","1.1.0"]],
     ["observed-equality", "reproducibility", "write", "OSTF-Reproducibility", ["1.0.0"]],
   ];
   for (const [id, module, action, family, versions] of expected) {

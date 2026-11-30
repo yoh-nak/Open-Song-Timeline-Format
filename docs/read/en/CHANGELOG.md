@@ -7,6 +7,12 @@ Machine-assisted reader translation · consult the original for normative wordin
 
 
 
+## SDK 0.9.0 in development
+
+The serial DSP renderer can apply a static hard clip to decoded audio. Existing gain and delay calls keep their signatures. Hosts can check the new offer before choosing this effect.
+
+[PCM](../../guides/en/audio.md#hard-clip) · [API](sdk/API_REFERENCE.md#render-a-serial-portable-dsp-graph)
+
 ## SDK 0.8.0 in development
 
 The development SDK reads MIDI events in a source-time window, checks a host-selected file against a Core resource ID, and migrates eligible standalone Core 5.4 scores to Core 6.0 with their supplied media. The score size limit applies to the input and final score. The migrated Daybreak score matches the distributed example byte for byte and keeps the original WAV. Existing applications can keep their calls and files.

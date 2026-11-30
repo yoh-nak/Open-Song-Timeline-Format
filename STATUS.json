@@ -1,4 +1,19 @@
 {
+  "sdk090": {
+    "branch": "develop",
+    "baseCommit": "8347f0cd70f1478de1bde24ae6784146b9e76d74",
+    "version": "0.9.0",
+    "specification": "OSTF 6.0.0",
+    "state": "development",
+    "scope": "Static hard-clip rendering in the existing serial DSP call; no wire or public signature change.",
+    "verification": [
+      "Source builds and tests: eight PCM cases on each of two DSP editions per language; seventeen node parameter/chain variations per language including mono, stereo, mixed chains, partial output and honest rejection of tanh.",
+      "Windows isolated npm and wheel passed the distribution suite (schema bundle not selected for this local run); both published-source example scripts returned left 0.625 and right -0.625 using those installations.",
+      "API index verified for 392 TypeScript, 278 JavaScript, 488 Python, 89 C++ preview and 37 Rust preview entries; 5136 localized API entries, 120 translated figures."
+    ],
+    "public": false,
+    "next": "Check all five jobs and the clean source receipts on the ensuing origin/develop feature commit. Verify the installed DSP render on Windows/Linux/macOS before preparing a release candidate."
+  },
   "serialHardClipConformance": {
     "branch": "develop",
     "baseCommit": "9bc50fceb9270b69358905cbb06075536b5b61d3",

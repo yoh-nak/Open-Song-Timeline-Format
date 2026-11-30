@@ -52,7 +52,7 @@ checkImplementationOffer(source: Uint8Array, maxByteLength: number, offerId: str
 
 **Returns** `Readonly<{ scope: "implementation-offer-conditions"; original: ByteSequence; offer: Readonly<{ effectiveLimits: Readonly<Record<string, number | readonly number[]>>; emptyLimitIntersections: readonly string[]; ... 4 more ...; requiredDependencies: readonly Readonly<...>[]; }>; status: "unavailable" | ... 2 more ... ...`
 
-[Declaration](../../../../../../sdk/typescript/src/implementation-profile.ts#L1272) · [Operation contract](../../API_REFERENCE.md#selecting-a-declared-offer) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L1116)
+[Declaration](../../../../../../sdk/typescript/src/implementation-profile.ts#L1274) · [Operation contract](../../API_REFERENCE.md#selecting-a-declared-offer) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L1158)
 
 ## describeCapabilities
 
@@ -74,7 +74,7 @@ describeCapabilities(): Uint8Array
 
 **Returns** `Uint8Array`
 
-[Declaration](../../../../../../sdk/typescript/src/implementation-profile.ts#L16) · [Operation contract](../../API_REFERENCE.md#describe-this-implementation) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L1110)
+[Declaration](../../../../../../sdk/typescript/src/implementation-profile.ts#L16) · [Operation contract](../../API_REFERENCE.md#describe-this-implementation) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L1152)
 
 ## DraftEvidenceInput
 
@@ -124,7 +124,7 @@ EqualityObserver
 
 **Used by** [recordPackagedEqualityObservation](evidence.md#recordpackagedequalityobservation)
 
-[Declaration](../../../../../../sdk/typescript/src/implementation-profile.ts#L834)
+[Declaration](../../../../../../sdk/typescript/src/implementation-profile.ts#L836)
 
 ## ImplementationOfferRequest
 
@@ -147,7 +147,7 @@ ImplementationOfferRequest
 
 **Used by** [checkImplementationOffer](evidence.md#checkimplementationoffer) · [selectOffer](evidence.md#selectoffer)
 
-[Declaration](../../../../../../sdk/typescript/src/implementation-profile.ts#L1248)
+[Declaration](../../../../../../sdk/typescript/src/implementation-profile.ts#L1250)
 
 ## ImplementationOfferRequirement
 
@@ -172,7 +172,7 @@ ImplementationOfferRequirement
 - `action: string`
 - `featureIds?: readonly string[]`
 
-[Declaration](../../../../../../sdk/typescript/src/implementation-profile.ts#L1239)
+[Declaration](../../../../../../sdk/typescript/src/implementation-profile.ts#L1241)
 
 ## inspectImplementationProfile
 
@@ -194,7 +194,7 @@ inspectImplementationProfile(source: Uint8Array, maxByteLength: number): Readonl
 
 **Returns** `Readonly<{ scope: "implementation-profile-declarations"; original: ByteSequence; profileId: string; implementationId: string; implementationVersion: string; claims: readonly Readonly<{ id: string; ... 11 more ...; limits: Readonly<...>; }>[]; offers: readonly Readonly<...>[]; dependencies: readonly Readonly<...>[]; }>`
 
-[Declaration](../../../../../../sdk/typescript/src/implementation-profile.ts#L183) · [Operation contract](../../API_REFERENCE.md#implementation-profile-10-declarations) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L1111)
+[Declaration](../../../../../../sdk/typescript/src/implementation-profile.ts#L185) · [Operation contract](../../API_REFERENCE.md#implementation-profile-10-declarations) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L1153)
 
 ## inspectImplementationProfileEvidence
 
@@ -216,7 +216,7 @@ inspectImplementationProfileEvidence(source: Uint8Array, maxProfileBytes: number
 
 **Returns** `Promise<Readonly<{ status: "artifact-only"; original: ByteSequence; report: ByteSequence; reportIdentity: Readonly<ArtifactIdentity>; reference: Readonly<...>; }> | Readonly<...> | Readonly<...>>`
 
-[Declaration](../../../../../../sdk/typescript/src/implementation-profile.ts#L258) · [Operation contract](../../API_REFERENCE.md#implementation-profile-10-declarations) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L1346)
+[Declaration](../../../../../../sdk/typescript/src/implementation-profile.ts#L260) · [Operation contract](../../API_REFERENCE.md#implementation-profile-10-declarations) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L1389)
 
 ## inspectPackagedObservationAvailability
 
@@ -238,7 +238,7 @@ inspectPackagedObservationAvailability(source: Uint8Array, maxProfileBytes: numb
 
 **Returns** `Promise<Readonly<{ scope: "packaged-observation-availability"; memberPath: string; criterionKind: unknown; resources: readonly (Readonly<{ resourceId: string; status: "bound"; }> | Readonly<{ resourceId: string; status: "unbound"; }>)[]; ... 16 more ...; reference: Readonly<...>; }>>`
 
-[Declaration](../../../../../../sdk/typescript/src/implementation-profile.ts#L346) · [Operation contract](../../API_REFERENCE.md#implementation-profile-10-declarations) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L1399)
+[Declaration](../../../../../../sdk/typescript/src/implementation-profile.ts#L348) · [Operation contract](../../API_REFERENCE.md#implementation-profile-10-declarations) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L1442)
 
 ## ObservationEvidenceOptions
 
@@ -264,7 +264,7 @@ ObservationEvidenceOptions
 
 **Used by** [inspectPackagedObservationAvailability](evidence.md#inspectpackagedobservationavailability) · [recomputeImplementationObservationEquality](evidence.md#recomputeimplementationobservationequality) · [recomputeImplementationObservationPcm](evidence.md#recomputeimplementationobservationpcm) · [verifyPcmAuditScope](evidence.md#verifypcmauditscope)
 
-[Declaration](../../../../../../sdk/typescript/src/implementation-profile.ts#L733)
+[Declaration](../../../../../../sdk/typescript/src/implementation-profile.ts#L735)
 
 ## PackagedObservationEvidenceOptions
 
@@ -286,7 +286,7 @@ PackagedObservationEvidenceOptions
 
 **Used by** [recomputePackagedObservation](evidence.md#recomputepackagedobservation) · [verifyPackagedPcmAudit](evidence.md#verifypackagedpcmaudit)
 
-[Declaration](../../../../../../sdk/typescript/src/implementation-profile.ts#L739)
+[Declaration](../../../../../../sdk/typescript/src/implementation-profile.ts#L741)
 
 ## PackageEvidenceRole
 
@@ -327,7 +327,7 @@ PcmComparisonUnavailableError
 - `constructor(message: string, readonly verifiedEvidence: Awaited<ReturnType<typeof verifyImplementationObservationBindings>>, readonly mismatch: Readonly<{ field: "sampleRateHz" | "audioChannels" | "comparedFrames"; subject: number; reference: number }>, readonly externallySuppliedResourceIds: readonly string[] = Object.freeze([]), readonly packageIdentity?: ArtifactIdentity): PcmComparisonUnavailableError`
 - `toAuditRecord({ includePackageIdentity = true } = {}): Readonly<{ observationId: string; claimId: string; reportedStatus: string; reportedBasis: string; evidenceScope: Readonly<{ includeDependencies: boolean; includeProcessResources: boolean; includeObservationEnvironmentResources: boolean; }>; ... 8 more ...; reportIdentity: Readonly<...>; }>` — Keep the conditions that are not able to perform the audio comparison in the audit record. Describe this local check without embedding original report or resource bytes.
 
-[Declaration](../../../../../../sdk/typescript/src/implementation-profile.ts#L932) · [Operation contract](../../API_REFERENCE.md#implementation-profile-10-declarations)
+[Declaration](../../../../../../sdk/typescript/src/implementation-profile.ts#L934) · [Operation contract](../../API_REFERENCE.md#implementation-profile-10-declarations)
 
 ## pcmWaveS16leDecoder
 
@@ -343,7 +343,7 @@ PcmComparisonUnavailableError
 pcmWaveS16leDecoder: "ostf-sdk-riff-wave-s16le-v1"
 ~~~
 
-[Declaration](../../../../../../sdk/typescript/src/implementation-profile.ts#L918) · [Operation contract](../../API_REFERENCE.md#implementation-profile-10-declarations)
+[Declaration](../../../../../../sdk/typescript/src/implementation-profile.ts#L920) · [Operation contract](../../API_REFERENCE.md#implementation-profile-10-declarations)
 
 ## recomputeImplementationObservationEquality
 
@@ -365,7 +365,7 @@ recomputeImplementationObservationEquality(source: Uint8Array, maxProfileBytes: 
 
 **Returns** `Promise<Readonly<{ scope: "implementation-observation-equality"; criterion: "bytes-equal" | "json-value-equal"; equal: boolean; computedStatus: "met" | "unmet"; matchesReportedStatus: boolean; ... 18 more ...; reference: Readonly<...>; }>>`
 
-[Declaration](../../../../../../sdk/typescript/src/implementation-profile.ts#L807) · [Operation contract](../../API_REFERENCE.md#implementation-profile-10-declarations) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L1439)
+[Declaration](../../../../../../sdk/typescript/src/implementation-profile.ts#L809) · [Operation contract](../../API_REFERENCE.md#implementation-profile-10-declarations) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L1482)
 
 ## recomputeImplementationObservationPcm
 
@@ -387,7 +387,7 @@ recomputeImplementationObservationPcm(source: Uint8Array, maxProfileBytes: numbe
 
 **Returns** `Promise<Readonly<{ scope: "implementation-observation-pcm"; criterion: "pcm-max-absolute-error" | "pcm-root-mean-square-error"; computedValue: number; unit: "normalized-linear-amplitude"; ... 23 more ...; reference: Readonly<...>; }>>`
 
-[Declaration](../../../../../../sdk/typescript/src/implementation-profile.ts#L1147) · [Operation contract](../../API_REFERENCE.md#implementation-profile-10-declarations) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L1527)
+[Declaration](../../../../../../sdk/typescript/src/implementation-profile.ts#L1149) · [Operation contract](../../API_REFERENCE.md#implementation-profile-10-declarations) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L1570)
 
 ## recomputePackagedObservation
 
@@ -409,7 +409,7 @@ recomputePackagedObservation(source: Uint8Array, maxProfileBytes: number, claimI
 
 **Returns** `Promise<Readonly<{ externallySuppliedResourceIds: readonly string[]; scope: "implementation-observation-equality"; criterion: "bytes-equal" | "json-value-equal"; equal: boolean; computedStatus: "met" | "unmet"; ... 19 more ...; reference: Readonly<...>; } | { ...; }>>`
 
-[Declaration](../../../../../../sdk/typescript/src/implementation-profile.ts#L744) · [Operation contract](../../API_REFERENCE.md#implementation-profile-10-declarations) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L1409)
+[Declaration](../../../../../../sdk/typescript/src/implementation-profile.ts#L746) · [Operation contract](../../API_REFERENCE.md#implementation-profile-10-declarations) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L1452)
 
 ## recordPackagedEqualityObservation
 
@@ -424,14 +424,14 @@ recomputePackagedObservation(source: Uint8Array, maxProfileBytes: number, claimI
 Execute an unconditional fixed Reproducibility equality claim against its local Manifest bindings.
 
 ~~~typescript
-recordPackagedEqualityObservation(project: OstfpInspection, claimId: string, actor: EqualityObserver, maxTotalResourceBytes: number): Promise<{ archiveIdentity: Readonly<ArtifactIdentity>; reportSha256: string; path: string; environment: { id: string; software: { id: string; name: string; version: "0.8.0"; }[]; platform: { ...; }; limitations: never[]; }; observation: { ...; }; }>
+recordPackagedEqualityObservation(project: OstfpInspection, claimId: string, actor: EqualityObserver, maxTotalResourceBytes: number): Promise<{ archiveIdentity: Readonly<ArtifactIdentity>; reportSha256: string; path: string; environment: { id: string; software: { id: string; name: string; version: "0.9.0"; }[]; platform: { ...; }; limitations: never[]; }; observation: { ...; }; }>
 ~~~
 
 **Call** `await recordPackagedEqualityObservation(project, claimId, actor, maxTotalResourceBytes)`
 
-**Returns** `Promise<{ archiveIdentity: Readonly<ArtifactIdentity>; reportSha256: string; path: string; environment: { id: string; software: { id: string; name: string; version: "0.8.0"; }[]; platform: { ...; }; limitations: never[]; }; observation: { ...; }; }>`
+**Returns** `Promise<{ archiveIdentity: Readonly<ArtifactIdentity>; reportSha256: string; path: string; environment: { id: string; software: { id: string; name: string; version: "0.9.0"; }[]; platform: { ...; }; limitations: never[]; }; observation: { ...; }; }>`
 
-[Declaration](../../../../../../sdk/typescript/src/implementation-profile.ts#L843) · [Operation contract](../../API_REFERENCE.md#record-a-packaged-equality-observation) · [Usage example](../../../../../../examples/sdk/observe_equality.mjs#L6)
+[Declaration](../../../../../../sdk/typescript/src/implementation-profile.ts#L845) · [Operation contract](../../API_REFERENCE.md#record-a-packaged-equality-observation) · [Usage example](../../../../../../examples/sdk/observe_equality.mjs#L6)
 
 ## selectOffer
 
@@ -453,7 +453,7 @@ selectOffer(source: Uint8Array, maxByteLength: number, request: ImplementationOf
 
 **Returns** `Readonly<{ scope: "implementation-offer-selection"; original: ByteSequence; selectedOfferId: string | null; assessments: readonly Readonly<{ offerId: string; status: "unavailable" | "unknown" | "unsupported" | "declared-match"; findings: readonly Readonly<...>[]; }>[]; }>`
 
-[Declaration](../../../../../../sdk/typescript/src/implementation-profile.ts#L1281) · [Operation contract](../../API_REFERENCE.md#selecting-a-declared-offer) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L1143)
+[Declaration](../../../../../../sdk/typescript/src/implementation-profile.ts#L1283) · [Operation contract](../../API_REFERENCE.md#selecting-a-declared-offer) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L1186)
 
 ## validateReproducibilityGraph
 
@@ -475,7 +475,7 @@ validateReproducibilityGraph(source: Uint8Array, maxBytes: number, maxFindings?:
 
 **Returns** `Readonly<{ original: ByteSequence; provenance: readonly Readonly<{ processId: string; environmentId: string; softwareId: string; streamIds: readonly string[]; dependencies: string[]; resourceIds: readonly string[]; }>[] | undefined; ... 5 more ...; truncated: false; }>`
 
-[Declaration](../../../../../../sdk/typescript/src/implementation-profile.ts#L499) · [Operation contract](../../API_REFERENCE.md#implementation-profile-10-declarations) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L1240)
+[Declaration](../../../../../../sdk/typescript/src/implementation-profile.ts#L501) · [Operation contract](../../API_REFERENCE.md#implementation-profile-10-declarations) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L1283)
 
 ## verifyDraftEvidence
 
@@ -497,7 +497,7 @@ verifyDraftEvidence(source: Uint8Array, limits: OstfpLimits, evidence: Uint8Arra
 
 **Returns** `Promise<Readonly<{ original: ByteSequence; binding: Readonly<{ historicalSource?: Readonly<{ id: string; artifact: ArtifactIdentity; }>; assertion?: "unknown"; profile: "OSTF-Draft-Evidence"; profileVersion: "0.1.0-draft.1"; kind: "generation-context" | "reproducibility-claim"; id: string; subject: Readonly<...>; }>...`
 
-[Declaration](../../../../../../sdk/typescript/src/native-evidence.ts#L44) · [Operation contract](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L560)
+[Declaration](../../../../../../sdk/typescript/src/native-evidence.ts#L44) · [Operation contract](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L602)
 
 ## verifyImplementationObservationBindings
 
@@ -519,7 +519,7 @@ verifyImplementationObservationBindings(source: Uint8Array, maxProfileBytes: num
 
 **Returns** `Promise<Readonly<{ bindings: readonly Readonly<{ dependencies?: readonly string[]; resourceId: string; original: ByteSequence; identity: Readonly<ArtifactIdentity>; }>[]; ... 17 more ...; reference: Readonly<...>; }>>`
 
-[Declaration](../../../../../../sdk/typescript/src/implementation-profile.ts#L304) · [Operation contract](../../API_REFERENCE.md#implementation-profile-10-declarations) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L1372)
+[Declaration](../../../../../../sdk/typescript/src/implementation-profile.ts#L306) · [Operation contract](../../API_REFERENCE.md#implementation-profile-10-declarations) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L1415)
 
 ## verifyPackagedPcmAudit
 
@@ -541,7 +541,7 @@ verifyPackagedPcmAudit(audit: unknown, source: Uint8Array, maxProfileBytes: numb
 
 **Returns** `Promise<Readonly<{ scope: "pcm-audit-package-evidence"; origins: Readonly<{ resources: readonly Readonly<{ resourceId: string; status: "bound" | "unbound"; }>[]; packageIdentity?: Readonly<ArtifactIdentity>; ... 4 more ...; claimId: string; }>; ... 4 more ...; verifiedResources: readonly Readonly<...>[]; }>>`
 
-[Declaration](../../../../../../sdk/typescript/src/implementation-profile.ts#L1082) · [Operation contract](../../API_REFERENCE.md#implementation-profile-10-declarations) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L1740)
+[Declaration](../../../../../../sdk/typescript/src/implementation-profile.ts#L1084) · [Operation contract](../../API_REFERENCE.md#implementation-profile-10-declarations) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L1783)
 
 ## verifyPackagedPcmAuditOrigins
 
@@ -563,7 +563,7 @@ verifyPackagedPcmAuditOrigins(audit: unknown, project: OstfpInspection, memberPa
 
 **Returns** `Promise<Readonly<{ resources: readonly Readonly<{ resourceId: string; status: "bound" | "unbound"; }>[]; packageIdentity?: Readonly<ArtifactIdentity>; scope: "pcm-audit-package-origins"; memberPath: string; reportIdentity: Readonly<...>; observationId: string; claimId: string; }>>`
 
-[Declaration](../../../../../../sdk/typescript/src/implementation-profile.ts#L1045) · [Operation contract](../../API_REFERENCE.md#implementation-profile-10-declarations) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L1734)
+[Declaration](../../../../../../sdk/typescript/src/implementation-profile.ts#L1047) · [Operation contract](../../API_REFERENCE.md#implementation-profile-10-declarations) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L1777)
 
 ## verifyPcmAuditRecord
 
@@ -585,7 +585,7 @@ verifyPcmAuditRecord(audit: unknown, reportSource: Uint8Array, maxReportBytes: n
 
 **Returns** `Promise<Readonly<{ scope: "pcm-audit-listed-identities"; reportIdentity: Readonly<ArtifactIdentity>; observationId: string; claimId: string; verifiedResources: readonly Readonly<{ ...; }>[]; }>>`
 
-[Declaration](../../../../../../sdk/typescript/src/implementation-profile.ts#L1017) · [Operation contract](../../API_REFERENCE.md#implementation-profile-10-declarations) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L1666)
+[Declaration](../../../../../../sdk/typescript/src/implementation-profile.ts#L1019) · [Operation contract](../../API_REFERENCE.md#implementation-profile-10-declarations) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L1709)
 
 ## verifyPcmAuditScope
 
@@ -607,4 +607,4 @@ verifyPcmAuditScope(audit: unknown, source: Uint8Array, maxProfileBytes: number,
 
 **Returns** `Promise<Readonly<{ scope: "pcm-audit-selected-identities"; evidenceScope: Readonly<{ includeDependencies: boolean; includeProcessResources: boolean; includeObservationEnvironmentResources: boolean; }>; reportIdentity: Readonly<...>; observationId: string; claimId: string; verifiedResources: readonly Readonly<...>[];...`
 
-[Declaration](../../../../../../sdk/typescript/src/implementation-profile.ts#L1100) · [Operation contract](../../API_REFERENCE.md#implementation-profile-10-declarations) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L1669)
+[Declaration](../../../../../../sdk/typescript/src/implementation-profile.ts#L1102) · [Operation contract](../../API_REFERENCE.md#implementation-profile-10-declarations) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L1712)

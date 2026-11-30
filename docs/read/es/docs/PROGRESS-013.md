@@ -5,7 +5,16 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 1201–1287
+[Todos los registros](PROGRESS.md) · 1201–1288
+
+<a id="開発版sdkでハードクリップをレンダリング"></a>
+## Recorte duro estático en el SDK en desarrollo
+
+JavaScript y Python produjeron los bytes PCM esperados con las dos ediciones de DSP. Cada implementación pasó ocho casos de señal y diecisiete de parámetros o encadenamiento, con mono, estéreo y un retardo después del recorte. Los fallos numéricos conservan solo fotogramas completos. La nueva oferta abarca el recorte duro fijo. La automatización y tanh quedan pendientes.
+
+En Windows, los paquetes npm y wheel superaron las pruebas después de instalarse por separado. Los ejemplos dieron 0.625 en el canal izquierdo y −0.625 en el derecho. Se cotejaron las 5136 entradas traducidas con el índice público. Falta la verificación en copias limpias de CI en tres sistemas.
+
+`develop @ 8347f0cd70f1478de1bde24ae6784146b9e76d74` · [PCM](../../../guides/es/audio.md#hard-clip) · [API](../sdk/API_REFERENCE.md#render-a-serial-portable-dsp-graph)
 
 <a id="ハードクリップの適合試験を準備"></a>
 ## Prueba de referencia del recorte duro

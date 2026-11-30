@@ -67,7 +67,7 @@ interpret_expression_velocity(project: OstfpInspection, interpretation_id: str, 
 
 [JA](../../../../ja/sdk/reference/python/audio.md#render_portable_dsp_serial) · [ES](../../../../es/sdk/reference/python/audio.md#render_portable_dsp_serial) · [ZH](../../../../zh/sdk/reference/python/audio.md#render_portable_dsp_serial)
 
-**When to use**　Apply saved serial gain and delay to audio you have decoded.
+**When to use**　Apply stored gain, delay or hard clipping to decoded audio.
 
 **What you get**　Supply matching floating-point PCM, rate and channel count. Read the processed PCM, compensation, tail length and frames completed for partial output.
 
@@ -85,7 +85,7 @@ render_portable_dsp_serial(project, graph_id, input_f64le, options)
 
 **Call** `render_portable_dsp_serial(project, graph_id, input_f64le, options)`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_dsp_render.py#L109) · [Operation contract](../../API_REFERENCE.md#render-a-serial-portable-dsp-graph) · [Usage example](../../../../../../sdk/python/tests/test_bytes.py#L213)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_dsp_render.py#L143) · [Operation contract](../../API_REFERENCE.md#render-a-serial-portable-dsp-graph) · [Usage example](../../../../../../examples/sdk/render-hard-clip.py#L9)
 
 ## sample_expression_source_lane
 

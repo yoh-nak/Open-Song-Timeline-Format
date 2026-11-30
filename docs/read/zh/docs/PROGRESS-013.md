@@ -5,7 +5,16 @@
 
 本阅读版含机器翻译，规范性措辞请以原文为准 · [原文](../../../PROGRESS.md)
 
-[全部记录](PROGRESS.md) · 1201–1287
+[全部记录](PROGRESS.md) · 1201–1288
+
+<a id="開発版sdkでハードクリップをレンダリング"></a>
+## 开发版 SDK 的静态硬削波
+
+JavaScript 和 Python 在两种 DSP 文档版本中均生成了预期的 PCM 字节。每个实现均通过八组信号和十七组参数或连接测试，涵盖单声道、立体声以及削波后的延迟。数值出错时只保留完整帧。新能力声明仅涵盖固定参数硬削波，自动化与 tanh 暂不支持。
+
+在 Windows 上分别安装 npm 包和 wheel 后，分发测试通过。图解示例均输出左声道 0.625、右声道 −0.625。四种语言共 5,136 条 API 参考与索引一致。下一步是在三个操作系统的干净 CI 环境中验证同一提交。
+
+`develop @ 8347f0cd70f1478de1bde24ae6784146b9e76d74` · [PCM](../../../guides/zh/audio.md#hard-clip) · [API](../sdk/API_REFERENCE.md#render-a-serial-portable-dsp-graph)
 
 <a id="ハードクリップの適合試験を準備"></a>
 ## 硬削波一致性测试基线

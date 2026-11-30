@@ -2,6 +2,14 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 開発版SDKでハードクリップをレンダリング
+
+JavaScript・Pythonの両方で2つのDSP文書版から期待どおりのPCMバイト列を得た。各実装で入力8ケースと設定・接続17ケースを検証し、モノラル、ステレオ、クリップ後のディレイも確認した。数値エラー時は完了フレームまでを返す。新しい対応宣言は設定値が固定のハードクリップを対象とする。オートメーションとtanhは未対応。
+
+Windowsではnpmパッケージとwheelを個別に導入して配布試験に合格した。図解に掲載したサンプルの出力は、いずれも左が0.625、右が−0.625だった。4言語のAPIリファレンス5,136項目を索引と照合した。次は同一コミットを3 OSのクリーンなCI環境で検証する。
+
+`develop @ 8347f0cd70f1478de1bde24ae6784146b9e76d74` · [PCM](guides/ja/audio.md#hard-clip) · [API](../sdk/API_REFERENCE.md#render-a-serial-portable-dsp-graph)
+
 ## ハードクリップの適合試験を準備
 
 導入済みのSDK 0.8.0でステレオの例を開き、2つのDSP文書版と8種類の入力で、JavaScript・Pythonの双方が未対応を返すことを確認した。次の実装と照合するため、期待する出力と数値エラーが最初に起きる位置を記録した。

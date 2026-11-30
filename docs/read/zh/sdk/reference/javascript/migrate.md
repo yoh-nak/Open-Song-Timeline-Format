@@ -49,7 +49,7 @@ await authorBaselineProjectionProvenance(baselineSource, baselineLimits, draftSo
 
 **返回值** `Promise<Readonly<{ report: ByteSequence; reportIdentity: Readonly<ArtifactIdentity>; draftIdentity: Readonly<ArtifactIdentity>; baselineIdentity: Readonly<...>; scoreIdentity: Readonly<...>; }>>`
 
-[声明](../../../../../../sdk/typescript/src/conversion.ts#L1191) · [操作约定](../../API_REFERENCE.md#draft-ostfp-to-54) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L4106)
+[声明](../../../../../../sdk/typescript/src/conversion.ts#L1191) · [操作约定](../../API_REFERENCE.md#draft-ostfp-to-54) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L4149)
 
 ## authorMigratedGenerationContext
 
@@ -109,7 +109,7 @@ await authorMigratedReproducibilitySubject(source, limits, input)
 
 **返回值** `Promise<Readonly<{ migration: Readonly<{ plan: Readonly<{ eligible: boolean; blockers: readonly Readonly<Readonly<{ code: string; path: string; } | { code: string; id: string; } | { diagnostic: Readonly<Diagnostic>; pointer?: string; code: string; path: string; } | { ...; }>>[]; ... 7 more ...; reissueAudioRenders: ...`
 
-[声明](../../../../../../sdk/typescript/src/conversion.ts#L767) · [操作约定](../../API_REFERENCE.md#ostfp-interchange原本の抽出) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L558)
+[声明](../../../../../../sdk/typescript/src/conversion.ts#L767) · [操作约定](../../API_REFERENCE.md#ostfp-interchange原本の抽出) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L600)
 
 ## collapseToLite
 
@@ -149,7 +149,7 @@ await convertCoreToLite(source, maxInputBytes, maxOutputBytes, maxEvents, locati
 
 **返回值** `Promise<Readonly<{ original: ByteSequence; output: ByteSequence; sourceIdentity: Readonly<ArtifactIdentity>; outputIdentity: Readonly<ArtifactIdentity>; }>>`
 
-[声明](../../../../../../sdk/typescript/src/lite.ts#L30) · [操作约定](../../API_REFERENCE.md#lite-expansion) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L5093)
+[声明](../../../../../../sdk/typescript/src/lite.ts#L30) · [操作约定](../../API_REFERENCE.md#lite-expansion) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L5136)
 
 ## convertLiteToCore
 
@@ -169,7 +169,7 @@ await convertLiteToCore(source, maxInputBytes, maxOutputBytes, maxEvents, locati
 
 **返回值** `Promise<Readonly<{ original: ByteSequence; output: ByteSequence; sourceIdentity: Readonly<ArtifactIdentity>; outputIdentity: Readonly<ArtifactIdentity>; }>>`
 
-[声明](../../../../../../sdk/typescript/src/lite.ts#L20) · [操作约定](../../API_REFERENCE.md#lite-expansion) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L5053)
+[声明](../../../../../../sdk/typescript/src/lite.ts#L20) · [操作约定](../../API_REFERENCE.md#lite-expansion) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L5096)
 
 ## convertOstfpToLite
 
@@ -189,7 +189,7 @@ await convertOstfpToLite(source, limits, wrapperProjectId, maxOutputBytes, maxEv
 
 **返回值** `Promise<Readonly<{ original: ByteSequence; output: ByteSequence; sourceIdentity: Readonly<ArtifactIdentity>; outputIdentity: Readonly<ArtifactIdentity>; }>>`
 
-[声明](../../../../../../sdk/typescript/src/lite.ts#L98) · [操作约定](../../API_REFERENCE.md#lite-expansion) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L5171)
+[声明](../../../../../../sdk/typescript/src/lite.ts#L98) · [操作约定](../../API_REFERENCE.md#lite-expansion) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L5214)
 
 ## expandLite
 
@@ -253,7 +253,7 @@ await extractDraftOstfpBaselineBlockedCompanions(source, limits, maxExtractedByt
 
 **返回值** `Promise<Readonly<{ scope: "draft-ostfp-baseline-blocked-companion-extraction"; original: ByteSequence; originalIdentity: Readonly<ArtifactIdentity>; entries: readonly Readonly<...>[]; extractedBytes: number; }>>`
 
-[声明](../../../../../../sdk/typescript/src/conversion.ts#L820) · [操作约定](../../API_REFERENCE.md#draft-ostfp-to-54) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L4164)
+[声明](../../../../../../sdk/typescript/src/conversion.ts#L820) · [操作约定](../../API_REFERENCE.md#draft-ostfp-to-54) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L4207)
 
 ## extractOstfpMigrationEvidence
 
@@ -273,7 +273,7 @@ await extractOstfpMigrationEvidence(source, limits)
 
 **返回值** `Promise<Readonly<{ plan: Readonly<{ eligible: boolean; blockers: readonly Readonly<Readonly<{ code: string; path: string; } | { code: string; id: string; } | { diagnostic: Readonly<Diagnostic>; pointer?: string; code: string; path: string; } | { ...; }>>[]; ... 7 more ...; reissueAudioRenders: boolean; }>; evidence:...`
 
-[声明](../../../../../../sdk/typescript/src/conversion.ts#L47) · [操作约定](../../API_REFERENCE.md#ostfp-interchange原本の抽出) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L539)
+[声明](../../../../../../sdk/typescript/src/conversion.ts#L47) · [操作约定](../../API_REFERENCE.md#ostfp-interchange原本の抽出) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L581)
 
 ## extractOstfpMigrationReviewCompanions
 
@@ -293,7 +293,7 @@ await extractOstfpMigrationReviewCompanions(source, limits, maxExtractedBytes)
 
 **返回值** `Promise<Readonly<{ scope: "ostfp-migration-review-companion-extraction"; original: ByteSequence; originalIdentity: Readonly<ArtifactIdentity>; entries: readonly Readonly<...>[]; extractedBytes: number; }>>`
 
-[声明](../../../../../../sdk/typescript/src/conversion.ts#L833) · [操作约定](../../API_REFERENCE.md#extract-baseline-companions-for-migration-review) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L2109)
+[声明](../../../../../../sdk/typescript/src/conversion.ts#L833) · [操作约定](../../API_REFERENCE.md#extract-baseline-companions-for-migration-review) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L2152)
 
 ## inspectDraftAudioRenderProvenance
 
@@ -313,7 +313,7 @@ await inspectDraftAudioRenderProvenance(draft, renderId, limits)
 
 **返回值** `Promise<Readonly<{ status: "baseline" | "unlinked" | "incomplete"; hops: readonly DraftAudioRenderProvenanceHop[]; renderId: string; historyArchiveBytes: number; historyExpandedBytes: number; diagnostic: DraftAudioRenderProvenanceDiagnostic | null; }>>`
 
-[声明](../../../../../../sdk/typescript/src/conversion.ts#L1473) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L3766)
+[声明](../../../../../../sdk/typescript/src/conversion.ts#L1473) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L3809)
 
 ## inspectDraftHistoryProject
 
@@ -333,7 +333,7 @@ await inspectDraftHistoryProject(draft, historyId, limits)
 
 **返回值** `Promise<Readonly<{ entry: Readonly<{ id: string; path: string; kind: string; formatVersion: string; sha256: string; byteLength: number; }>; project: Readonly<{ original: ByteSequence; archiveIdentity: Readonly<...>; ... 9 more ...; blockers: readonly Readonly<...>[]; }>; evidenceProfiles: readonly Readonly<...>[]; }>>`
 
-[声明](../../../../../../sdk/typescript/src/conversion.ts#L316) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L3414)
+[声明](../../../../../../sdk/typescript/src/conversion.ts#L316) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L3457)
 
 ## inspectDraftHistorySnapshot
 
@@ -353,7 +353,7 @@ await inspectDraftHistorySnapshot(draft, historyId, limits)
 
 **返回值** `Promise<Readonly<{ entry: Readonly<{ id: string; path: string; kind: string; formatVersion: string; sha256: string; byteLength: number; }>; project: OstfpInspection<"6.0.0-draft.1">; }>>`
 
-[声明](../../../../../../sdk/typescript/src/conversion.ts#L353) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L3581)
+[声明](../../../../../../sdk/typescript/src/conversion.ts#L353) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L3624)
 
 ## inspectDraftOstfpBaselineCompanions
 
@@ -373,7 +373,7 @@ await inspectDraftOstfpBaselineCompanions(source, limits)
 
 **返回值** ``Promise<Readonly<{ scope: "draft-ostfp-baseline-companions"; original: ByteSequence; originalIdentity: Readonly<ArtifactIdentity>; blockers: readonly Readonly<{ code: "generation-subject-reissue-required" | ... 2 more ... | "unsupported-companion"; ... 4 more ...; pointer: `/ 文件 / 美元{号}`; }>[]; }>>``
 
-[声明](../../../../../../sdk/typescript/src/conversion.ts#L815) · [操作约定](../../API_REFERENCE.md#draft-ostfp-to-54) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L4128)
+[声明](../../../../../../sdk/typescript/src/conversion.ts#L815) · [操作约定](../../API_REFERENCE.md#draft-ostfp-to-54) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L4171)
 
 ## inspectMigratedGenerationLineage
 
@@ -393,7 +393,7 @@ await inspectMigratedGenerationLineage(source, limits, draft, draftLimits, conte
 
 **返回值** `Promise<Readonly<{ historical: Readonly<{ packageIdentity: Readonly<ArtifactIdentity>; documentIdentity: Readonly<ArtifactIdentity>; documentPath: string; ... 4 more ...; snapshotIdentity: ArtifactIdentity; }>; fresh: Readonly<...>; }>>`
 
-[声明](../../../../../../sdk/typescript/src/conversion.ts#L174) · [操作约定](../../API_REFERENCE.md#ostfp-interchange原本の抽出) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L631)
+[声明](../../../../../../sdk/typescript/src/conversion.ts#L174) · [操作约定](../../API_REFERENCE.md#ostfp-interchange原本の抽出) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L673)
 
 ## LiteCollapseError
 
@@ -435,7 +435,7 @@ await matchesMigrationHistoryMember(member, expected)
 
 **返回值** `Promise<boolean>`
 
-[声明](../../../../../../sdk/typescript/src/conversion.ts#L417) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L4722)
+[声明](../../../../../../sdk/typescript/src/conversion.ts#L417) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L4765)
 
 ## migrateCoreToNativeDraft
 
@@ -455,7 +455,7 @@ await migrateCoreToNativeDraft(source, maxByteLength)
 
 **返回值** `Promise<Readonly<{ original: ByteSequence; originalIdentity: Readonly<ArtifactIdentity>; output: ByteSequence; outputIdentity: Readonly<ArtifactIdentity>; inspection: CoreInspection<...>; }>>`
 
-[声明](../../../../../../sdk/typescript/src/conversion.ts#L478) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L463)
+[声明](../../../../../../sdk/typescript/src/conversion.ts#L478) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L505)
 
 ## migrateCoreWithSuppliedResources
 
@@ -499,7 +499,7 @@ await migrateDraftCoreToCandidate(source, maxByteLength)
 
 **返回值** `Promise<Readonly<{ original: ByteSequence; originalIdentity: Readonly<ArtifactIdentity>; output: ByteSequence; outputIdentity: Readonly<ArtifactIdentity>; inspection: CoreInspection<...>; }>>`
 
-[声明](../../../../../../sdk/typescript/src/conversion.ts#L508) · [操作约定](../../API_REFERENCE.md#standalone-core-migration-and-transaction-receipts) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L464)
+[声明](../../../../../../sdk/typescript/src/conversion.ts#L508) · [操作约定](../../API_REFERENCE.md#standalone-core-migration-and-transaction-receipts) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L506)
 
 ## migrateDraftOstfpToCandidate
 
@@ -559,7 +559,7 @@ planNativeOstfpMigration(source, options)
 
 **返回值** `Readonly<{ eligible: boolean; blockers: readonly Readonly<Readonly<{ code: string; path: string; } | { code: string; id: string; } | { diagnostic: Readonly<Diagnostic>; pointer?: string; code: string; path: string; } | { ...; }>>[]; ... 7 more ...; reissueAudioRenders: boolean; }>`
 
-[声明](../../../../../../sdk/typescript/src/conversion.ts#L28) · [操作约定](../../API_REFERENCE.md#candidate-midi-take-group-validation) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L481)
+[声明](../../../../../../sdk/typescript/src/conversion.ts#L28) · [操作约定](../../API_REFERENCE.md#candidate-midi-take-group-validation) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L523)
 
 ## planOstfpGenerationReissue
 
@@ -599,7 +599,7 @@ await projectCandidateCoreToBaseline(source, maxByteLength)
 
 **返回值** `Promise<Readonly<{ original: ByteSequence; originalIdentity: Readonly<ArtifactIdentity>; output: ByteSequence; outputIdentity: Readonly<ArtifactIdentity>; inspection: CoreInspection<...>; }>>`
 
-[声明](../../../../../../sdk/typescript/src/conversion.ts#L541) · [操作约定](../../API_REFERENCE.md#extract-baseline-companions-for-migration-review) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L462)
+[声明](../../../../../../sdk/typescript/src/conversion.ts#L541) · [操作约定](../../API_REFERENCE.md#extract-baseline-companions-for-migration-review) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L504)
 
 ## projectCandidateOstfpToBaseline
 
@@ -639,7 +639,7 @@ await projectCoreToLite(source, maxInputBytes, maxOutputBytes, maxEvents, omitSo
 
 **返回值** `Promise<Readonly<{ original: ByteSequence; output: ByteSequence; sourceIdentity: Readonly<ArtifactIdentity>; outputIdentity: Readonly<ArtifactIdentity>; }>>`
 
-[声明](../../../../../../sdk/typescript/src/lite.ts#L51) · [操作约定](../../API_REFERENCE.md#lite-expansion) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L5239)
+[声明](../../../../../../sdk/typescript/src/lite.ts#L51) · [操作约定](../../API_REFERENCE.md#lite-expansion) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L5282)
 
 ## projectDraftCoreToBaseline
 
@@ -659,7 +659,7 @@ await projectDraftCoreToBaseline(source, maxByteLength)
 
 **返回值** `Promise<Readonly<{ original: ByteSequence; originalIdentity: Readonly<ArtifactIdentity>; output: ByteSequence; outputIdentity: Readonly<ArtifactIdentity>; inspection: CoreInspection<...>; }>>`
 
-[声明](../../../../../../sdk/typescript/src/conversion.ts#L522) · [操作约定](../../API_REFERENCE.md#standalone-draft-core-to-54) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L535)
+[声明](../../../../../../sdk/typescript/src/conversion.ts#L522) · [操作约定](../../API_REFERENCE.md#standalone-draft-core-to-54) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L577)
 
 ## projectDraftOstfpToBaseline
 
@@ -679,7 +679,7 @@ await projectDraftOstfpToBaseline(source, limits, options)
 
 **返回值** `Promise<Readonly<{ omittedHistoryIds: readonly string[]; archivedEvidence?: Readonly<{ entries: readonly Readonly<{ blocker: Readonly<{ code: "generation-subject-reissue-required" | "reproducibility-subject-reissue-required" | "distributed-session-state-projection-required" | "unsupported-companion"; ... 4 more ...;...`
 
-[声明](../../../../../../sdk/typescript/src/conversion.ts#L884) · [操作约定](../../API_REFERENCE.md#draft-ostfp-to-54) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L740)
+[声明](../../../../../../sdk/typescript/src/conversion.ts#L884) · [操作约定](../../API_REFERENCE.md#draft-ostfp-to-54) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L782)
 
 ## projectOstfpToScore
 
@@ -823,7 +823,7 @@ await validateBaselineAudioRenderProjections(baselineSource, baselineLimits, dra
 
 **返回值** `Promise<Readonly<{ scope: "baseline-audio-render-projections"; verified: readonly Readonly<{ draftIdentity: Readonly<ArtifactIdentity>; baselineIdentity: Readonly<ArtifactIdentity>; productionPath: string; renderId: string; sourceRenderId: string; }>[]; diagnostics: readonly Readonly<...>[]; }>>`
 
-[声明](../../../../../../sdk/typescript/src/conversion.ts#L1110) · [操作约定](../../API_REFERENCE.md#draft-ostfp-to-54) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L3384)
+[声明](../../../../../../sdk/typescript/src/conversion.ts#L1110) · [操作约定](../../API_REFERENCE.md#draft-ostfp-to-54) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L3427)
 
 ## validateDraftAudioRenderMigrations
 
@@ -843,7 +843,7 @@ await validateDraftAudioRenderMigrations(source, limits, historyLimits)
 
 **返回值** `Promise<Readonly<{ scope: "draft-audio-render-migrations"; verified: readonly Readonly<{ renderId: string; originalRenderId: string; sourceHistoryId: string; productionPath: string; historyIdentity: Readonly<{ sha256: string; byteLength: number; }>; outputIdentity: Readonly<...>; }>[]; diagnostics: readonly DraftAud...`
 
-[声明](../../../../../../sdk/typescript/src/conversion.ts#L1407) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L3712)
+[声明](../../../../../../sdk/typescript/src/conversion.ts#L1407) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L3755)
 
 ## validateDraftAudioRenderScoreEdits
 
@@ -863,7 +863,7 @@ await validateDraftAudioRenderScoreEdits(source, limits, historyLimits)
 
 **返回值** `Promise<Readonly<{ scope: "draft-audio-render-score-edits"; verified: readonly Readonly<{ renderId: string; originalRenderId: string; sourceHistoryId: string; productionPath: string; historyIdentity: Readonly<{ sha256: string; byteLength: number; }>; outputIdentity: Readonly<...>; }>[]; diagnostics: readonly DraftAu...`
 
-[声明](../../../../../../sdk/typescript/src/conversion.ts#L1412) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L3697)
+[声明](../../../../../../sdk/typescript/src/conversion.ts#L1412) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L3740)
 
 ## verifyBaselineAudioRenderProjection
 
@@ -883,7 +883,7 @@ await verifyBaselineAudioRenderProjection(baselineSource, baselineLimits, render
 
 **返回值** `Promise<Readonly<{ draftIdentity: Readonly<ArtifactIdentity>; baselineIdentity: Readonly<ArtifactIdentity>; productionPath: string; renderId: string; sourceRenderId: string; }>>`
 
-[声明](../../../../../../sdk/typescript/src/conversion.ts#L1100) · [操作约定](../../API_REFERENCE.md#draft-ostfp-to-54) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L755)
+[声明](../../../../../../sdk/typescript/src/conversion.ts#L1100) · [操作约定](../../API_REFERENCE.md#draft-ostfp-to-54) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L797)
 
 ## verifyBaselinePreparedSessionProjection
 
@@ -903,7 +903,7 @@ await verifyBaselinePreparedSessionProjection(baselineSource, baselineLimits, dr
 
 **返回值** `Promise<Readonly<{ baselineIdentity: Readonly<ArtifactIdentity>; draftIdentity: Readonly<ArtifactIdentity>; sessionIdentity: Readonly<ArtifactIdentity>; sourceSessionIdentity: Readonly<...>; scoreIdentity: Readonly<...>; anchor: Readonly<...>; }>>`
 
-[声明](../../../../../../sdk/typescript/src/conversion.ts#L1176) · [操作约定](../../API_REFERENCE.md#draft-ostfp-to-54) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L3673)
+[声明](../../../../../../sdk/typescript/src/conversion.ts#L1176) · [操作约定](../../API_REFERENCE.md#draft-ostfp-to-54) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L3716)
 
 ## verifyCandidateAudioRenderMigration
 
@@ -923,7 +923,7 @@ await verifyCandidateAudioRenderMigration(source, limits, historyId, historyLimi
 
 **返回值** `Promise<Readonly<{ sourceHistoryId: string; sourceIdentity: Readonly<ArtifactIdentity>; outputIdentity: Readonly<ArtifactIdentity>; }>>`
 
-[声明](../../../../../../sdk/typescript/src/conversion.ts#L745) · [操作约定](../../API_REFERENCE.md#extract-baseline-companions-for-migration-review) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L3342)
+[声明](../../../../../../sdk/typescript/src/conversion.ts#L745) · [操作约定](../../API_REFERENCE.md#extract-baseline-companions-for-migration-review) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L3385)
 
 ## verifyDraftAudioRenderMigration
 
@@ -943,7 +943,7 @@ await verifyDraftAudioRenderMigration(draft, renderId, historyLimits)
 
 **返回值** `Promise<Readonly<{ renderId: string; originalRenderId: string; sourceHistoryId: string; productionPath: string; historyIdentity: Readonly<{ sha256: string; byteLength: number; }>; outputIdentity: Readonly<...>; }>>`
 
-[声明](../../../../../../sdk/typescript/src/conversion.ts#L1375) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L3425)
+[声明](../../../../../../sdk/typescript/src/conversion.ts#L1375) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L3468)
 
 ## verifyDraftAudioRenderScoreEdit
 
@@ -963,4 +963,4 @@ await verifyDraftAudioRenderScoreEdit(draft, renderId, historyLimits)
 
 **返回值** `Promise<Readonly<{ renderId: string; originalRenderId: string; sourceHistoryId: string; productionPath: string; historyIdentity: Readonly<{ sha256: string; byteLength: number; }>; outputIdentity: Readonly<...>; }>>`
 
-[声明](../../../../../../sdk/typescript/src/conversion.ts#L1380) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L3595)
+[声明](../../../../../../sdk/typescript/src/conversion.ts#L1380) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L3638)

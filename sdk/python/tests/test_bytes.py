@@ -140,18 +140,19 @@ class ByteContractTests(unittest.TestCase):
             for key in case["path"][:-1]:
                 parent = parent[key]
             parent[case["path"][-1]] = case["value"]
-            project = self._rebind_expression(fixed, doc, limits)
+            project = self._rebind_test_companion(fixed, doc, limits)
             with self.subTest(case=case), self.assertRaises(SdkError) as failure:
                 sample_expression_source_lane(project, "energy.main", 0, 3)
             self.assertEqual(failure.exception.diagnostic.code, case["code"])
 
-    def _rebind_expression(self, fixed, doc, limits):
+    def _rebind_test_companion(self, fixed, doc, limits, role="expression"):
         member = ByteSequence.capture(json.dumps(doc).encode(), 100000)
         manifest = json.loads(fixed.read_member("manifest.json").copy_bytes())
-        next(row for row in manifest["documents"] if row["role"] == "expression")["sha256"] = member.identify().sha256
+        descriptor = next(row for row in manifest["documents"] if row["role"] == role)
+        descriptor["sha256"] = member.identify().sha256
         output = _write_stored_ostfp(fixed.score_path, fixed.read_member("mimetype"),
                                      ByteSequence.capture(json.dumps(manifest).encode(), 100000), fixed.score.original,
-                                     [("expression.json", member)], limits)
+                                     [(descriptor["path"], member)], limits)
         return inspect_ostfp(output.copy_bytes(), limits)
 
     def test_interpret_expression_velocity(self):
@@ -190,13 +191,52 @@ class ByteContractTests(unittest.TestCase):
                     for k in keys[:-1]:
                         parent = parent[k]
                     parent[keys[-1]] = replacement
-                project = self._rebind_expression(fixed, doc, limits)
+                project = self._rebind_test_companion(fixed, doc, limits)
                 report = interpret(project, cases["interpretation"], "measured", 4, lambda _: True)["report"]
                 expected = dict(mappingId="velocity.conflict.note1", contributingLaneIds=case["lanes"],
                                 status="unresolved" if "reason" in case else "proposed", reasonCodes=[case["reason"]] if "reason" in case else [])
                 if "value" in case:
                     expected["value"] = case["value"]
                 self.assertEqual(report["evaluations"], [expected])
+
+    def test_serial_hard_clip_parameters(self):
+        root = Path(__file__).resolve().parents[3]
+        fixture = json.loads((root / "sdk/fixtures/serial-hard-clip.json").read_bytes())
+        limits = OstfpLimits(max_archive_bytes=65536, max_expanded_bytes=65536, max_members=8)
+        project = inspect_ostfp((root / fixture["project"]).read_bytes(), limits)
+        template = project.read_member("dsp.json").copy_bytes()
+        for case in fixture["parameterCases"]:
+            with self.subTest(name=case["name"]):
+                doc = json.loads(template)
+                graph = doc["graphs"][0]
+                node = graph["nodes"][0]
+                channels = case.get("channels", 2)
+                graph["channels"] = graph["inputs"][0]["channels"] = node["channels"] = channels
+                if case.get("withGainAndDelay"):
+                    graph["nodes"].extend([dict(id="level", kind="gain", channels=channels, gain=2),
+                                           dict(id="late", kind="delay", channels=channels, delayFrames=1)])
+                    graph["connections"][0]["to"]["id"] = "level"
+                    graph["connections"][1]["from"]["id"] = "late"
+                    for source, target in (("level", node["id"]), (node["id"], "late")):
+                        graph["connections"].append({"from": dict(kind="node", id=source),
+                                                     "to": dict(kind="node", id=target, port="in")})
+                node.update(case.get("set", {}))
+                if "remove" in case:
+                    del node[case["remove"]]
+                modified = self._rebind_test_companion(project, doc, limits, "dsp")
+                values = case.get("input", [0.75, -0.75])
+                samples = struct.pack(f"<{len(values)}d", *(sys.float_info.max if v == "max-finite" else v for v in values))
+                options = dict(channels=channels, sampleRateHz=48000, includeTail=False,
+                               maxFrames=len(values) // channels, maxNodeSamples=len(values) * len(graph["nodes"]),
+                               maxDelaySamples=channels if case.get("withGainAndDelay") else 0)
+                if "error" in case:
+                    with self.assertRaises(SdkError) as failure:
+                        ostf_sdk.render_portable_dsp_serial(modified, fixture["graph"], samples, options)
+                    self.assertEqual(failure.exception.diagnostic.code, case["error"])
+                else:
+                    result = ostf_sdk.render_portable_dsp_serial(modified, fixture["graph"], samples, options)
+                    self.assertEqual(result["failure"], case.get("failure"))
+                    self.assertEqual(result["output"].copy_bytes(), struct.pack(f"<{len(case['output'])}d", *case["output"]))
 
     def test_render_portable_dsp_serial(self):
         root = Path(__file__).resolve().parents[3]
@@ -1532,6 +1572,7 @@ class ByteContractTests(unittest.TestCase):
             ("expression-source", "expression", "read", "OSTF-Musical-Expression", ("1.0.0", "1.1.0")),
             ("expression-velocity", "expression", "render", "OSTF-Musical-Expression", ("1.0.0", "1.1.0")),
             ("serial-dsp", "portable-dsp", "render", "OSTF-Portable-DSP", ("1.0.0", "1.1.0")),
+            ("serial-dsp-hard-clip", "portable-dsp", "render", "OSTF-Portable-DSP", ("1.0.0", "1.1.0")),
             ("observed-equality", "reproducibility", "write", "OSTF-Reproducibility", ("1.0.0",)),
         )
         for identifier, module, action, family, versions in expected:

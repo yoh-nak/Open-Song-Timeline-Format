@@ -37,7 +37,7 @@ console.log(notes.map(n => n.id)); // ["second-out-note", "pickup", "hit"]
 | 显示 Lite 旋律可见小节中的音符。 | [readLiteNoteWindow](migrate.md#readlitenotewindow) |
 | 拆分独立乐谱中的已有音符。 | [writeDraftCoreNoteSplits](tools.md#writedraftcorenotesplits) |
 | 调整独立乐谱中选定音符的重音。 | [writeDraftCoreNoteVelocities](tools.md#writedraftcorenotevelocities) |
-| 在解码后的 PCM 上运行受支持的串行处理链。 | [renderPortableDspSerial](audio.md#renderportabledspserial) |
+| 对解码后的音频应用已保存的增益、延迟或硬削波 | [renderPortableDspSerial](audio.md#renderportabledspserial) |
 | 在乐谱指定位置读取表情轨。 | [sampleExpressionSourceLane](audio.md#sampleexpressionsourcelane) |
 | 在读取 Core 的应用中使用精简和弦谱或旋律。 | [expandLite](migrate.md#expandlite) |
 | 查看有反复和跳转的歌曲中各小节的演奏顺序。 | [inspectScorePerformancePlanRoute](sessions.md#inspectscoreperformanceplanroute) |
@@ -666,7 +666,7 @@ console.log(notes.map(n => n.id)); // ["second-out-note", "pickup", "hit"]
 - [removeCandidateProductionHostExtension](archive.md#removecandidateproductionhostextension) — 仅移除项目中指定的宿主扩展。
 - [removeCoreSubtitle](score.md#removecoresubtitle) — 删除已保存的副标题。
 - [removeOstfpScoreSubtitle](archive.md#removeostfpscoresubtitle) — 删除已保存的副标题。
-- [renderPortableDspSerial](audio.md#renderportabledspserial) — 在解码后的 PCM 上运行受支持的串行处理链。
+- [renderPortableDspSerial](audio.md#renderportabledspserial) — 对解码后的音频应用已保存的增益、延迟或硬削波
 - [replaceCandidateCoreTitle](score.md#replacecandidatecoretitle) — 修改并保存乐谱里的曲名。
 - [replaceCandidatePackageTitleAndReissueEvidence](archive.md#replacecandidatepackagetitleandreissueevidence) — 更改项目名后，使证据仍关联到更新的 Manifest。
 - [replaceCandidateProductionHostExtension](archive.md#replacecandidateproductionhostextension) — 将已复核的宿主扩展设置应用到项目。

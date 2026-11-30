@@ -39,7 +39,11 @@ ostf-validate --audio-model --auto my-project.ostfp
 
 横軸は片方のチャンネルの入力振幅です。破線はエフェクトだけを通した信号を示します。入力が0.75なら2倍で1.5になり、上限の0.5で頭打ちになります。これに元の0.75を半分ずつ混ぜた結果が、実線の0.625です。もう一方のチャンネルにも同じ計算を独立して行います。
 
-図は規格から求めた入出力特性です。SDK 0.8.0のJavaScript版とPython版はこのプロジェクトを開けます。音声をレンダリングしようとすると、どちらもこのグラフは未対応と返します。 [プロジェクト](../../../examples/sdk/serial-hard-clip.ostfp) · [処理グラフ](../../../examples/sdk/serial-hard-clip.dsp.json) · [試験値](../../../sdk/fixtures/serial-hard-clip.json)
+開発版SDKで図の特性どおりの出力を確認しました。このグラフを使うホストは、先にハードクリップの対応宣言を確認します。SDK 0.8.0でレンダリングを要求すると未対応エラーを返します。
+
+対応宣言 · `serial-dsp-hard-clip`
+
+[プロジェクト](../../../examples/sdk/serial-hard-clip.ostfp) · [処理グラフ](../../../examples/sdk/serial-hard-clip.dsp.json) · [試験値](../../../sdk/fixtures/serial-hard-clip.json) · [JavaScript](../../../examples/sdk/render-hard-clip.mjs) · [Python](../../../examples/sdk/render-hard-clip.py)
 
 <a name="pitch"></a>
 

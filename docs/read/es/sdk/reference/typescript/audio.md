@@ -59,7 +59,7 @@ interpretExpressionVelocity(project: OstfpInspection<CoreReadVersion>, interpret
 
 [EN](../../../../en/sdk/reference/typescript/audio.md#renderportabledspserial) · [JA](../../../../ja/sdk/reference/typescript/audio.md#renderportabledspserial) · [ZH](../../../../zh/sdk/reference/typescript/audio.md#renderportabledspserial)
 
-**Cuándo usarla**　Aplica ganancia y retardo en serie al audio que ya has decodificado.
+**Cuándo usarla**　Aplicar ganancia, retardo o recorte duro guardados a audio decodificado.
 
 **Qué se obtiene**　Aporta PCM en coma flotante con frecuencia y canales compatibles. Obtén el PCM procesado, la compensación, la cola y, en salidas parciales, los frames completados.
 
@@ -79,7 +79,7 @@ renderPortableDspSerial(project: OstfpInspection<CoreReadVersion>, graphId: stri
 
 **Devuelve** `Promise<{ status: "partial" | "complete"; failure: { frame: number; channel: number; nodeId: string | null; } | null; archiveIdentity: Readonly<ArtifactIdentity>; ... 9 more ...; output: ByteSequence; }>`
 
-[Declaración](../../../../../../sdk/typescript/src/dsp-render.ts#L88) · [Contrato de la operación](../../API_REFERENCE.md#render-a-serial-portable-dsp-graph) · [Ejemplo de uso](../../../../../../sdk/typescript/tests/bytes.test.mjs#L221)
+[Declaración](../../../../../../sdk/typescript/src/dsp-render.ts#L114) · [Contrato de la operación](../../API_REFERENCE.md#render-a-serial-portable-dsp-graph) · [Ejemplo de uso](../../../../../../examples/sdk/render-hard-clip.mjs#L9)
 
 ## sampleExpressionSourceLane
 
@@ -132,7 +132,7 @@ SerialDspInvocation
 
 **Usado por** [renderPortableDspSerial](audio.md#renderportabledspserial)
 
-[Declaración](../../../../../../sdk/typescript/src/dsp-render.ts#L78)
+[Declaración](../../../../../../sdk/typescript/src/dsp-render.ts#L104)
 
 ## verifyDraftDspFallbackReplacement
 
