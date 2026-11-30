@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="900" height="420" viewBox="0 0 900 420" role="img" aria-labelledby="title desc" xml:lang="es">
-<title id="title">¿Dónde se ejecuta tu código?</title><desc id="desc">La interfaz web llama al servidor de la aplicación. Los programas de escritorio y de consola pueden llamar al SDK localmente.</desc>
+<title id="title">¿Dónde se ejecuta tu código?</title><desc id="desc">El navegador llama por HTTP a la aplicación. El servidor puede usar el SDK de Node.js, Python, C++ o Rust.</desc>
 <style>text{font-family:Arial,'Yu Gothic','Microsoft YaHei',sans-serif;fill:#183c46}.title{font-size:24px;font-weight:700}.band{font-size:18px;font-weight:700}.name{font-size:16px;font-weight:700}.hint{font-size:14px}</style>
 <rect x="0" y="0" width="900" height="420" rx="8" fill="#f7faf7" />
 <text x="22" y="36" class="title">¿Dónde se ejecuta tu código?</text>
@@ -10,14 +10,14 @@
 <text x="36" y="166" class="hint">Envía peticiones HTTP</text>
 <path d="M285 136h27m-8 -6 8 6-8 6" stroke="#3e645c" stroke-width="2" fill="none" />
 <rect x="319" y="87" width="291" height="96" rx="8" fill="#d6ebdf" />
-<text x="334" y="116" class="name">Servidor · elige un entorno</text>
-<text x="334" y="143" class="hint">Node.js → SDK TypeScript / JS</text>
-<text x="334" y="166" class="hint">Python → SDK Python</text>
+<text x="334" y="116" class="name">Servidor · proceso de la aplicación</text>
+<text x="334" y="143" class="hint">Node.js (TS / JS)  ·  Python</text>
+<text x="334" y="166" class="hint">C++  ·  Rust (versiones preliminares)</text>
 <path d="M615 136h27m-8 -6 8 6-8 6" stroke="#3e645c" stroke-width="2" fill="none" />
 <rect x="650" y="87" width="228" height="96" rx="8" fill="#e5e4f3" />
 <text x="664" y="116" class="name">Archivos y almacenamiento</text>
-<text x="664" y="143" class="hint">Lee o guarda el archivo .ostf</text>
-<text x="664" y="166" class="hint">Devuelve las notas a la interfaz</text>
+<text x="664" y="143" class="hint">Abrir la canción seleccionada</text>
+<text x="664" y="166" class="hint">Devolver el título o las notas</text>
 <text x="22" y="226" class="band">Aplicaciones de escritorio y herramientas locales · llamada directa al SDK</text>
 <rect x="22" y="241" width="199" height="100" rx="8" fill="#dfedf5" />
 <text x="32" y="269" class="name">App Node.js</text>

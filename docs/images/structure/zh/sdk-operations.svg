@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="900" height="420" viewBox="0 0 900 420" role="img" aria-labelledby="title desc" xml:lang="zh">
-<title id="title">哪一端调用 SDK？</title><desc id="desc">网页界面调用应用服务器；桌面程序与命令行工具可直接调用本地 SDK。</desc>
+<title id="title">哪一端调用 SDK？</title><desc id="desc">浏览器通过 HTTP 访问应用。服务器可使用 Node.js、Python、C++ 或 Rust SDK。</desc>
 <style>text{font-family:Arial,'Yu Gothic','Microsoft YaHei',sans-serif;fill:#183c46}.title{font-size:24px;font-weight:700}.band{font-size:18px;font-weight:700}.name{font-size:16px;font-weight:700}.hint{font-size:14px}</style>
 <rect x="0" y="0" width="900" height="420" rx="8" fill="#f7faf7" />
 <text x="22" y="36" class="title">哪一端调用 SDK？</text>
@@ -10,14 +10,14 @@
 <text x="36" y="166" class="hint">调用应用的 HTTP 接口</text>
 <path d="M285 136h27m-8 -6 8 6-8 6" stroke="#3e645c" stroke-width="2" fill="none" />
 <rect x="319" y="87" width="291" height="96" rx="8" fill="#d6ebdf" />
-<text x="334" y="116" class="name">服务器：选择一种运行环境</text>
-<text x="334" y="143" class="hint">Node.js → TypeScript／JS SDK</text>
-<text x="334" y="166" class="hint">Python → Python SDK</text>
+<text x="334" y="116" class="name">服务器 · 后端进程</text>
+<text x="334" y="143" class="hint">Node.js（TS / JS）或 Python</text>
+<text x="334" y="166" class="hint">C++ 或 Rust（原生预览版）</text>
 <path d="M615 136h27m-8 -6 8 6-8 6" stroke="#3e645c" stroke-width="2" fill="none" />
 <rect x="650" y="87" width="228" height="96" rx="8" fill="#e5e4f3" />
 <text x="664" y="116" class="name">文件与存储</text>
-<text x="664" y="143" class="hint">读取或保存 .ostf 文件</text>
-<text x="664" y="166" class="hint">向界面返回所需音符</text>
+<text x="664" y="143" class="hint">打开所选作品</text>
+<text x="664" y="166" class="hint">向界面返回曲名或音符</text>
 <text x="22" y="226" class="band">桌面应用与本地工具：程序直接调用 SDK</text>
 <rect x="22" y="241" width="199" height="100" rx="8" fill="#dfedf5" />
 <text x="32" y="269" class="name">Node.js 应用</text>

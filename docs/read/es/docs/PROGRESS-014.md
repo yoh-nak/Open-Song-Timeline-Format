@@ -5,7 +5,16 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 1301–1312
+[Todos los registros](PROGRESS.md) · 1301–1313
+
+<a id="dawのトラックとマスターの保存先"></a>
+## Dónde se guardan las pistas del DAW y el máster
+
+La guía ilustrada relaciona cinco carriles del DAW con Lite, Core y Production Session. En el proyecto con producción, la melodía y la grabación van al mismo máster. El paquete con solo Core no lleva documento de producción. En Windows, ambos ejemplos nativos, C++ y Rust, leyeron el mismo título y la misma pista sin interfaz gráfica. La aplicación ofrece la interfaz web.
+
+Los dos diagramas se renderizaron en cuatro idiomas y se comprobó que el texto cabe en sus paneles. La lectura del tempo original de Core superó los cinco trabajos de CI en Windows, Linux y macOS.
+
+[DAW](../../../OVERVIEW.es.md#daw-tracks) · [SDK](../../../OVERVIEW.es.md#choose-sdk) · [CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46472468393)
 
 <a id="スコアに保存したテンポでオーディオの境界を求める"></a>
 ## Situar un límite de audio con el tempo guardado

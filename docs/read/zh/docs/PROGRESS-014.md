@@ -5,7 +5,16 @@
 
 本阅读版含机器翻译，规范性措辞请以原文为准 · [原文](../../../PROGRESS.md)
 
-[全部记录](PROGRESS.md) · 1301–1312
+[全部记录](PROGRESS.md) · 1301–1313
+
+<a id="dawのトラックとマスターの保存先"></a>
+## DAW 轨道与主通道的保存位置
+
+总览图将五类 DAW 轨道对应到 Lite、Core 和 Production Session。含制作文档的示例将旋律与录音送至同一个主通道，仅含 Core 的示例没有制作文档。Windows 上无图形界面的 C++ 和 Rust 示例读出了相同的曲名和轨道名。Web 接口由应用提供。
+
+两张图均已用四种语言渲染，文字均位于面板内。读取 Core 原始速度的实现通过了 Windows、Linux 和 macOS 上的全部五项 CI 作业。
+
+[DAW](../../../OVERVIEW.zh.md#daw-tracks) · [SDK](../../../OVERVIEW.zh.md#choose-sdk) · [CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46472468393)
 
 <a id="スコアに保存したテンポでオーディオの境界を求める"></a>
 ## 按保存的速度计算音频边界

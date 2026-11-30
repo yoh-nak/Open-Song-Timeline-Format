@@ -2,6 +2,14 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## DAWのトラックとマスターの保存先
+
+DAWの5つのレーンをLite・Core・Production Sessionの保存項目と対応させた。制作文書付きの例ではメロディーと録音が同じmasterへ送られ、スコアだけの例には制作文書がない。Windowsの画面を使わないC++・Rustの使用例で同じ曲名とトラック名を読み取った。Webの窓口はアプリ側が用意する。
+
+2枚の図を4言語で描画し、文字が枠内に収まることを確認した。Core原本の時計を読む実装は、Windows、Linux、macOSでCI全5ジョブが合格した。
+
+[DAW](OVERVIEW.ja.md#daw-tracks) · [SDK](OVERVIEW.ja.md#choose-sdk) · [CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46472468393)
+
 ## スコアに保存したテンポでオーディオの境界を求める
 
 Windows上で、元の十進数から独立に計算した分数との比較と不正入力の拒否を含む65件に、C++とRustの使用例がそれぞれ合格した。ファイル読み込みを共通化したC++の録音素材の照合例も54件すべて合格した。

@@ -1248,5 +1248,125 @@
     "ja": "21,168 フレーム",
     "es": "21 168 tramas",
     "zh": "21,168 帧"
+  },
+  "A browser calls the application over HTTP. Its server can run the Node.js, Python, C++ or Rust SDK.": {
+    "ja": "ブラウザーはアプリのHTTP APIを呼びます。サーバーではNode.js、Python、C++、RustのSDKを使えます。",
+    "es": "El navegador llama por HTTP a la aplicación. El servidor puede usar el SDK de Node.js, Python, C++ o Rust.",
+    "zh": "浏览器通过 HTTP 访问应用。服务器可使用 Node.js、Python、C++ 或 Rust SDK。"
+  },
+  "Server · your backend process": {
+    "ja": "サーバー側のプロセス",
+    "es": "Servidor · proceso de la aplicación",
+    "zh": "服务器 · 后端进程"
+  },
+  "Node.js (TS / JS)  ·  Python": {
+    "ja": "Node.js（TS / JS）・Python",
+    "es": "Node.js (TS / JS)  ·  Python",
+    "zh": "Node.js（TS / JS）或 Python"
+  },
+  "C++  ·  Rust (native previews)": {
+    "ja": "C++・Rust（ネイティブプレビュー）",
+    "es": "C++  ·  Rust (versiones preliminares)",
+    "zh": "C++ 或 Rust（原生预览版）"
+  },
+  "Open the selected song": {
+    "ja": "選んだ曲を開く",
+    "es": "Abrir la canción seleccionada",
+    "zh": "打开所选作品"
+  },
+  "Return a title or note data": {
+    "ja": "曲名やノートを画面へ返す",
+    "es": "Devolver el título o las notas",
+    "zh": "向界面返回曲名或音符"
+  },
+  "One arrangement, five kinds of DAW lanes": {
+    "ja": "DAWの5つのレーンで見る曲の保存先",
+    "es": "Un arreglo en cinco tipos de carril del DAW",
+    "zh": "从 DAW 的五种轨道看编曲"
+  },
+  "Two bars of music show song-wide timing, chord voicing, performed notes, recorded audio and the mixer output. The right column names the saved data.": {
+    "ja": "2小節の例で、曲全体の設定、コードのボイシング、演奏ノート、録音、ミキサー出力の保存先を示します。",
+    "es": "Dos compases ilustran los ajustes globales, la disposición de un acorde, las notas, el audio grabado y la salida del mezclador. La columna derecha indica dónde se guardan.",
+    "zh": "以两小节为例，展示全曲设置、和弦排列、演奏音符、录音和混音输出，并在右栏标出存储位置。"
+  },
+  "DAW lane": {
+    "ja": "DAWの表示",
+    "es": "Carril del DAW",
+    "zh": "DAW 轨道"
+  },
+  "Where the data lives": {
+    "ja": "対応する保存項目",
+    "es": "Dónde se guardan los datos",
+    "zh": "数据保存位置"
+  },
+  "Global": {
+    "ja": "グローバル",
+    "es": "Global",
+    "zh": "全局"
+  },
+  "Sections, tempo, chords": {
+    "ja": "構成・テンポ・コード",
+    "es": "Secciones, tempo y acordes",
+    "zh": "段落、速度、和弦"
+  },
+  "Chord voicing": {
+    "ja": "ボイシング",
+    "es": "Disposición del acorde",
+    "zh": "和弦排列"
+  },
+  "Pitches in the chord": {
+    "ja": "コードの音の積み方",
+    "es": "Alturas del acorde",
+    "zh": "和弦的音高组合"
+  },
+  "Arrangement · MIDI": {
+    "ja": "アレンジ・MIDI",
+    "es": "Arreglo · MIDI",
+    "zh": "编曲 · MIDI"
+  },
+  "Played notes": {
+    "ja": "実際に弾くノート",
+    "es": "Notas interpretadas",
+    "zh": "实际演奏的音符"
+  },
+  "Arrangement · audio": {
+    "ja": "アレンジ・オーディオ",
+    "es": "Arreglo · audio",
+    "zh": "编曲 · 音频"
+  },
+  "Recorded take": {
+    "ja": "録音の配置",
+    "es": "Toma grabada",
+    "zh": "录音片段的位置"
+  },
+  "Mixer output": {
+    "ja": "ミキサー出力",
+    "es": "Salida del mezclador",
+    "zh": "混音输出"
+  },
+  "Logical signal path": {
+    "ja": "論理的な信号の経路",
+    "es": "Ruta lógica de la señal",
+    "zh": "逻辑信号路径"
+  },
+  "The host connects the saved master to a local device or render destination.": {
+    "ja": "保存したmasterを、この環境の出力機器や書き出し先につなぐのはホストです。",
+    "es": "El anfitrión conecta el master guardado al dispositivo local o al destino de renderizado.",
+    "zh": "宿主将保存的 master 连接至本机设备或渲染目标。"
+  },
+  "Follow the saved mix in the example project": {
+    "ja": "実際のプロジェクトで音の送り先をたどる",
+    "es": "Sigue la mezcla guardada en el proyecto de ejemplo",
+    "zh": "追踪示例项目中保存的混音路径"
+  },
+  "Host output": {
+    "ja": "ホストの出力",
+    "es": "Salida del DAW",
+    "zh": "宿主输出"
+  },
+  "Speakers": {
+    "ja": "スピーカー",
+    "es": "Altavoces",
+    "zh": "扬声器"
   }
 }

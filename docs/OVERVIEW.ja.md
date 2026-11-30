@@ -6,7 +6,29 @@
 
 ![楽曲文書・制作情報・アプリ間契約の関係](images/ostf-overview-ja.svg)
 
-[Lite／Coreで保存できるもの](#lite-or-core) · [制作・共同作業の保存先](#storage-owners) · [Web・デスクトップ・サーバーのSDK選び](#choose-sdk)
+[DAWのトラックはどこに保存される？](#daw-tracks) · [Lite／Coreで保存できるもの](#lite-or-core) · [制作・共同作業の保存先](#storage-owners) · [Web・デスクトップ・サーバーのSDK選び](#choose-sdk)
+
+<a id="daw-tracks"></a>
+
+## DAWのトラックはどこに保存される？
+
+下図は2小節のアレンジ例です。コード欄の **Am** と、ボイシング欄の **ラ・ド・ミ** は、Coreでは同じコードの情報です。ピアノがその3音を実際に弾いた演奏は、別に3つのノートとして記録します。DAWで行が分かれていても、ファイルの中で同じ数のトラックが作られるとは限りません。
+
+![2小節のDAW画面で、曲全体・ボイシング・MIDI・録音・出力の各レーンと保存先を対応させた図](images/structure/ja/daw-tracks.svg)
+
+図の上段は説明用の2小節です。「グローバル」は曲全体の設定を、「アレンジ」はMIDIと録音のレーンをまとめた画面上の見出しです。CoreのJSONでは `timeline`・`harmony`・`tracks` はルート直下に並びます。演奏の階層は「トラック → クリップ → ノート」です。下段では、ダウンロードできるプロジェクト内の実際のIDをたどっています。
+
+| DAWの表示 | Lite（.ostfl） | Core（.ostf） | Production Session・ホスト |
+|---|---|---|---|
+| グローバルトラック | 曲全体のテンポ・拍子・キー。セクションごとの名前、小節数、コード名。 | `timeline` に構成とテンポ・拍子・キーの変化、`harmony.chords[]` と `harmony.scales[]` にコードとスケールの位置を保存します。 | DAWはこれらを曲の上部に複数のレーンとして表示できます。 |
+| ボイシングトラック | コード名まで。 | コードごとに `voicing.pitches` に音の並び、任意の `voicing.velocities` に各音の強さを記録できます。押さえ方の記録で、自動演奏の指定はありません。鳴らすには演奏ノートかアプリ側の解釈が必要です。 | DAWは各コードの押さえ方を専用レーンに表示できます。 |
+| アレンジのMIDIトラック | 任意のメロディー1本を `sections[].notes[]` に保存します。 | 複数のパートを `tracks[] → clips[] → notes[]` で記録します。クリップ内の `midiEvents[]` にCCやピッチベンドも置けます。 | ミキサー側の `kind: track` から `trackId` で元のCoreトラックを指せます。 |
+| アレンジのオーディオトラック | 録音素材の欄はありません。 | `resources[].uri` でスコアの隣のWAVを相対パスで参照できます。ここで分かるのは素材の場所です。 | `audioRegions[]` が `channelId` で録音のレーン、`sourceAssetId` で素材を選び、曲のどこで素材のどの範囲を鳴らすかを記録します。録音用の `audioTrack` はCoreのtrackIdを持ちません。 |
+| 出力・マスター | ミキサーの欄はありません。 | MIDIのバスやチャンネルを記録できます。音声のミキサー出力はProduction Sessionが扱います。 | `channels[].outputChannelId` は次に音を送る論理チャンネルのIDです。`bus` を経由する構成も、直接 `master` へ送る構成も表せます。マスターを手元のスピーカー・機器の端子・書き出し先につなぐのはホストです。 |
+
+**OSTFPにすれば出力トラックは必ず入る？** Production Sessionを保存する場合、`kind: "master"` のチャンネルはちょうど1つです。論理的な出力の終点なので、マスター自身には `outputChannelId` を付けません。Manifestを見れば、制作文書が入っているか分かります。制作文書付きの実例では、ミキサーの `melody` がCoreの `lite.melody` を指し、録音用の `source` と `melody` がどちらも `master` に音を送ります。スコアだけの実例にはProduction Sessionも出力チャンネルも入っていません。その場合もDAW自身のミキサーを使って再生できます。
+
+[マスターを保存したプロジェクト](../examples/5.4/10-generative-portable-project.ostfp) · [スコアだけのプロジェクト](../examples/6.0/a-path-into-the-chorus.ostfp) · [OSTF規格本文](read/ja/spec/6.0/SPECIFICATION.md)
 
 <a id="lite-or-core"></a>
 
@@ -147,7 +169,8 @@ python rename-score.py daybreak-with-audio.ostf "Night take" night.ostf
 | 作るもの | どこで何を呼ぶか |
 |---|---|
 | Webクライアント（ブラウザー画面） | TypeScript／JSでピアノロールやボタンを作ります。たとえば「サビを表示」を押したら自作のHTTP APIでノートを受け取り、開始位置・長さ・音高を描きます。配布中のJS SDKの対応環境はNode.jsです。ブラウザーに直接組み込む対応は別途確認が必要です |
-| Webサーバー | 既存のNode.jsアプリなら `readCoreNoteWindow`、Pythonアプリなら `read_core_note_window` を呼びます。どちらも返ったノートを同じ画面に送れます。ファイル保管、HTTPのURL、ログインはアプリが用意します |
+| Webサーバー（Node.js／Python） | 既存のNode.jsアプリなら `readCoreNoteWindow`、Pythonアプリなら `read_core_note_window` を呼びます。どちらも返ったノートを同じ画面に送れます。ファイル保管、HTTPのURL、ログインはアプリが用意します |
+| C++／Rustのサーバー・バックグラウンド処理 | C++のサーバーはC++プレビューをリンクし、受け取ったプロジェクトを `ostf::inspectOstfpReadOnly` で開けます。Rustのサーバーなら `inspect_score_overview` でスコアを読みます。どちらも曲名とトラック名をブラウザーに返したり、画面なしで夜間に曲目索引を作ったりできます。HTTP・認証・ストレージはアプリ側で用意します。 |
 | デスクトップアプリ／手元のスクリプト | Node.jsを使うデスクトップエディターなら、そのローカルプロセスでJS SDKを呼べます。Pythonで多数の曲を分析するなら、Python SDKの結果をそのまま集計します。どちらもサーバー接続は任意です |
 | ネイティブのDAW／プラグイン／ツール | C++製のホストに組み込むならC++プレビュー。VST3でOSTF Toolsを発見する公開インターフェースがあります。Rust製のCLI・アプリ・サービスに組み込むならRustプレビュー。Cargoから曲名・トラックの読み取りやプロジェクト内のファイル検査を呼べます。両方で曲名を読めますが、対応APIは操作ごとに異なります |
 

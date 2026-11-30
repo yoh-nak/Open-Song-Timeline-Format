@@ -5,7 +5,16 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 1301–1312
+[All entries](PROGRESS.md) · 1301–1313
+
+<a id="dawのトラックとマスターの保存先"></a>
+## Where DAW tracks and the master are saved
+
+The illustrated overview now follows five DAW lanes into Lite, Core and Production Session. The production example routes both the melody and recording to its master. The score-only package has no production document. On Windows the headless C++ and Rust examples both read the same title and lead track. The application supplies the web interface.
+
+The two diagrams were rendered in all four languages. The original Core clock implementation passed all five CI jobs on Windows, Linux and macOS.
+
+[DAW](../../../OVERVIEW.md#daw-tracks) · [SDK](../../../OVERVIEW.md#choose-sdk) · [CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46472468393)
 
 <a id="スコアに保存したテンポでオーディオの境界を求める"></a>
 ## Match an audio boundary to the tempo saved in the score

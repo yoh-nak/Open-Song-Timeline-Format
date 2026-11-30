@@ -8332,5 +8332,41 @@
     "ja": "概要に倍精度浮動小数点数として保持したBPMを使い、フレーム数を正確な分数で返します。",
     "es": "Devuelve la fracción exacta de fotogramas para los valores de BPM que el resumen guarda con doble precisión.",
     "zh": "使用概要中以双精度浮点数保存的 BPM 值，返回精确的采样帧分数。"
+  },
+  "Where DAW tracks and the master are saved": {
+    "en": "Where DAW tracks and the master are saved",
+    "ja": "DAWのトラックとマスターの保存先",
+    "es": "Dónde se guardan las pistas del DAW y el máster",
+    "zh": "DAW 轨道与主通道的保存位置"
+  },
+  "The illustrated overview now follows five DAW lanes into Lite, Core and Production Session. The production example routes both the melody and recording to its master. The score-only package has no production document. On Windows the headless C++ and Rust examples both read the same title and lead track. The application supplies the web interface.": {
+    "en": "The illustrated overview now follows five DAW lanes into Lite, Core and Production Session. The production example routes both the melody and recording to its master. The score-only package has no production document. On Windows the headless C++ and Rust examples both read the same title and lead track. The application supplies the web interface.",
+    "ja": "DAWの5つのレーンをLite・Core・Production Sessionの保存項目と対応させた。制作文書付きの例ではメロディーと録音が同じmasterへ送られ、スコアだけの例には制作文書がない。Windowsの画面を使わないC++・Rustの使用例で同じ曲名とトラック名を読み取った。Webの窓口はアプリ側が用意する。",
+    "es": "La guía ilustrada relaciona cinco carriles del DAW con Lite, Core y Production Session. En el proyecto con producción, la melodía y la grabación van al mismo máster. El paquete con solo Core no lleva documento de producción. En Windows, ambos ejemplos nativos, C++ y Rust, leyeron el mismo título y la misma pista sin interfaz gráfica. La aplicación ofrece la interfaz web.",
+    "zh": "总览图将五类 DAW 轨道对应到 Lite、Core 和 Production Session。含制作文档的示例将旋律与录音送至同一个主通道，仅含 Core 的示例没有制作文档。Windows 上无图形界面的 C++ 和 Rust 示例读出了相同的曲名和轨道名。Web 接口由应用提供。"
+  },
+  "DAWのトラックとマスターの保存先": {
+    "en": "Where DAW tracks and the master are saved",
+    "ja": "DAWのトラックとマスターの保存先",
+    "es": "Dónde se guardan las pistas del DAW y el máster",
+    "zh": "DAW 轨道与主通道的保存位置"
+  },
+  "DAWの5つのレーンをLite・Core・Production Sessionの保存項目と対応させた。制作文書付きの例ではメロディーと録音が同じmasterへ送られ、スコアだけの例には制作文書がない。Windowsの画面を使わないC++・Rustの使用例で同じ曲名とトラック名を読み取った。Webの窓口はアプリ側が用意する。": {
+    "en": "The illustrated overview now follows five DAW lanes into Lite, Core and Production Session. The production example routes both the melody and recording to its master. The score-only package has no production document. On Windows the headless C++ and Rust examples both read the same title and lead track. The application supplies the web interface.",
+    "ja": "DAWの5つのレーンをLite・Core・Production Sessionの保存項目と対応させた。制作文書付きの例ではメロディーと録音が同じmasterへ送られ、スコアだけの例には制作文書がない。Windowsの画面を使わないC++・Rustの使用例で同じ曲名とトラック名を読み取った。Webの窓口はアプリ側が用意する。",
+    "es": "La guía ilustrada relaciona cinco carriles del DAW con Lite, Core y Production Session. En el proyecto con producción, la melodía y la grabación van al mismo máster. El paquete con solo Core no lleva documento de producción. En Windows, ambos ejemplos nativos, C++ y Rust, leyeron el mismo título y la misma pista sin interfaz gráfica. La aplicación ofrece la interfaz web.",
+    "zh": "总览图将五类 DAW 轨道对应到 Lite、Core 和 Production Session。含制作文档的示例将旋律与录音送至同一个主通道，仅含 Core 的示例没有制作文档。Windows 上无图形界面的 C++ 和 Rust 示例读出了相同的曲名和轨道名。Web 接口由应用提供。"
+  },
+  "The two diagrams were rendered in all four languages. The original Core clock implementation passed all five CI jobs on Windows, Linux and macOS.": {
+    "en": "The two diagrams were rendered in all four languages. The original Core clock implementation passed all five CI jobs on Windows, Linux and macOS.",
+    "ja": "2枚の図を4言語で描画し、文字が枠内に収まることを確認した。Core原本の時計を読む実装は、Windows、Linux、macOSでCI全5ジョブが合格した。",
+    "es": "Los dos diagramas se renderizaron en cuatro idiomas y se comprobó que el texto cabe en sus paneles. La lectura del tempo original de Core superó los cinco trabajos de CI en Windows, Linux y macOS.",
+    "zh": "两张图均已用四种语言渲染，文字均位于面板内。读取 Core 原始速度的实现通过了 Windows、Linux 和 macOS 上的全部五项 CI 作业。"
+  },
+  "2枚の図を4言語で描画し、文字が枠内に収まることを確認した。Core原本の時計を読む実装は、Windows、Linux、macOSでCI全5ジョブが合格した。": {
+    "en": "The two diagrams were rendered in all four languages. The original Core clock implementation passed all five CI jobs on Windows, Linux and macOS.",
+    "ja": "2枚の図を4言語で描画し、文字が枠内に収まることを確認した。Core原本の時計を読む実装は、Windows、Linux、macOSでCI全5ジョブが合格した。",
+    "es": "Los dos diagramas se renderizaron en cuatro idiomas y se comprobó que el texto cabe en sus paneles. La lectura del tempo original de Core superó los cinco trabajos de CI en Windows, Linux y macOS.",
+    "zh": "两张图均已用四种语言渲染，文字均位于面板内。读取 Core 原始速度的实现通过了 Windows、Linux 和 macOS 上的全部五项 CI 作业。"
   }
 }

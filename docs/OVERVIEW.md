@@ -6,7 +6,29 @@ To send four bars of chords to a bandmate, start with **Lite**. To exchange the 
 
 ![Map of song documents, production layers and application contracts](images/ostf-overview-en.svg)
 
-[What Lite and Core save](#lite-or-core) · [Where production and collaboration data live](#storage-owners) · [SDKs for web, desktop and servers](#choose-sdk)
+[From DAW lanes to the saved tracks](#daw-tracks) · [What Lite and Core save](#lite-or-core) · [Where production and collaboration data live](#storage-owners) · [SDKs for web, desktop and servers](#choose-sdk)
+
+<a id="daw-tracks"></a>
+
+## From DAW lanes to the saved tracks
+
+Several rows on screen can come from one object in the file. In this two-bar illustration, the chord lane shows **Am** and the voicing lane shows **A3, C4, E4**. A pianist who actually plays those three pitches creates three note events. The same distinction applies when the mixer sends a recorded vocal to the master.
+
+![Two bars in a DAW, with separate rows for global settings, chord voicing, MIDI, recorded audio and the output path](images/structure/daw-tracks.svg)
+
+The upper diagram uses two illustrative bars. “Global” groups song-wide settings in the DAW, and “Arrangement” groups its MIDI and audio lanes. In Core, `timeline`, `harmony` and `tracks` sit side by side at the root; each performance track contains clips, and each clip can contain notes. The lower diagram follows the actual IDs in the downloadable project.
+
+| DAW view | Lite (.ostfl) | Core (.ostf) | Production Session and the host |
+|---|---|---|---|
+| Global lanes | Song tempo, meter and key. Each section has a name, bar count and chord labels. | `timeline` holds sections and tempo, meter and key changes. `harmony.chords[]` and `harmony.scales[]` place chords and scales in time. | The host can draw several ruler lanes from these fields. |
+| Voicing lane | Chord label only. | Each chord can carry an ordered pitch list in `voicing.pitches` and optional `voicing.velocities`. These describe one chord shape. Playing it requires note events or a host interpretation. | The host can display the chord shape on its own lane. |
+| Arrangement · MIDI | One optional melody, written as `sections[].notes[]`. | Multiple parts in `tracks[] → clips[] → notes[]`. A clip can also hold `midiEvents[]` such as CC or pitch bend. | A mixer channel of kind `track` identifies its Core part through `trackId`. |
+| Arrangement · audio | No recording field. | `resources[].uri` can point to a WAV beside the score. That reference identifies the media. | `audioRegions[]` places it on an `audioTrack` by `channelId`, selects an asset by `sourceAssetId`, and gives position and source range. An audioTrack has no Core trackId. |
+| Output / master | No mixer. | The score can describe MIDI buses and channels. Audio mixer outputs belong in Production Session. | `channels[].outputChannelId` identifies the next logical channel. A mix can pass through a `bus` or go straight to a `master`. The host connects the master to speakers, an interface port or a render target. |
+
+**Does every OSTFP contain an output track?** A conforming Production Session has exactly one channel with `kind: "master"`. It is the logical destination and omits `outputChannelId`. The Manifest identifies which documents are present. In the supplied production example, channel `melody` takes Core track `lite.melody`; the recorded-audio channel `source` and `melody` both route to `master`. The score-only package contains no Production Session and supplies no mixer output. A DAW can still play it using its own mixer.
+
+[Project with a saved master](../examples/5.4/10-generative-portable-project.ostfp) · [Score-only project](../examples/6.0/a-path-into-the-chorus.ostfp) · [OSTF specification](read/en/spec/6.0/SPECIFICATION.md)
 
 <a id="lite-or-core"></a>
 
@@ -147,7 +169,8 @@ Reopening the *tool chain* is a different operation. The optional Tools draft re
 | Application | Where the code runs and what it calls |
 |---|---|
 | Web client | Use browser JS or TS to build a piano roll. A “show chorus” button can call your HTTP API and draw each returned pitch, start and duration. The distributed JS SDK targets Node.js. Direct use in a browser requires separate support |
-| Web server | Call `readCoreNoteWindow` in a Node.js backend or `read_core_note_window` in a Python backend. Either can return notes to the same UI. The application supplies storage, HTTP routes and authentication |
+| Web server (Node.js or Python) | Call `readCoreNoteWindow` in a Node.js backend or `read_core_note_window` in a Python backend. Either can return notes to the same UI. The application supplies storage, HTTP routes and authentication |
+| Native server or background worker | A C++ service can link the C++ preview and call `ostf::inspectOstfpReadOnly` for an uploaded project. A Rust service can call `inspect_score_overview` for a score. Both can return the song title and track names to a browser, or index them overnight with no UI. HTTP, access control and storage belong to the application. |
 | Desktop or local script | A desktop editor with a local Node.js process can call the JS SDK there. A Python program can read a folder of songs and feed note data directly into its analysis. Both can work offline |
 | Native DAW, plug-in or tool | Use the C++ preview inside a C++ host, including its draft VST3 tool discovery interface. A Rust CLI, app or service can use the Rust preview via Cargo for score metadata and project member inspection. Both previews can read song titles. Other operations have their own coverage |
 

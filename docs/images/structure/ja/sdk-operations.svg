@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="900" height="420" viewBox="0 0 900 420" role="img" aria-labelledby="title desc" xml:lang="ja">
-<title id="title">SDKを呼ぶのはどこ？</title><desc id="desc">Web画面はアプリのサーバーに処理を依頼し、デスクトップやコマンドラインのプログラムはローカルでSDKを呼べます。</desc>
+<title id="title">SDKを呼ぶのはどこ？</title><desc id="desc">ブラウザーはアプリのHTTP APIを呼びます。サーバーではNode.js、Python、C++、RustのSDKを使えます。</desc>
 <style>text{font-family:Arial,'Yu Gothic','Microsoft YaHei',sans-serif;fill:#183c46}.title{font-size:24px;font-weight:700}.band{font-size:18px;font-weight:700}.name{font-size:16px;font-weight:700}.hint{font-size:14px}</style>
 <rect x="0" y="0" width="900" height="420" rx="8" fill="#f7faf7" />
 <text x="22" y="36" class="title">SDKを呼ぶのはどこ？</text>
@@ -10,14 +10,14 @@
 <text x="36" y="166" class="hint">アプリのHTTP APIを呼ぶ</text>
 <path d="M285 136h27m-8 -6 8 6-8 6" stroke="#3e645c" stroke-width="2" fill="none" />
 <rect x="319" y="87" width="291" height="96" rx="8" fill="#d6ebdf" />
-<text x="334" y="116" class="name">サーバー：どちらか一方を選ぶ</text>
-<text x="334" y="143" class="hint">Node.js → TypeScript／JS SDK</text>
-<text x="334" y="166" class="hint">Python → Python SDK</text>
+<text x="334" y="116" class="name">サーバー側のプロセス</text>
+<text x="334" y="143" class="hint">Node.js（TS / JS）・Python</text>
+<text x="334" y="166" class="hint">C++・Rust（ネイティブプレビュー）</text>
 <path d="M615 136h27m-8 -6 8 6-8 6" stroke="#3e645c" stroke-width="2" fill="none" />
 <rect x="650" y="87" width="228" height="96" rx="8" fill="#e5e4f3" />
 <text x="664" y="116" class="name">ファイルとストレージ</text>
-<text x="664" y="143" class="hint">スコアの読み込み・保存</text>
-<text x="664" y="166" class="hint">必要なノートを画面に返す</text>
+<text x="664" y="143" class="hint">選んだ曲を開く</text>
+<text x="664" y="166" class="hint">曲名やノートを画面へ返す</text>
 <text x="22" y="226" class="band">デスクトップアプリ・ローカルツール：プログラムからSDKを直接呼ぶ</text>
 <rect x="22" y="241" width="199" height="100" rx="8" fill="#dfedf5" />
 <text x="32" y="269" class="name">Node.jsアプリ</text>

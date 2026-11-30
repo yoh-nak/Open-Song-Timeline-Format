@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 944 697" width="944" height="697" role="img" aria-labelledby="ttl desc" xml:lang="es">
+<title id="ttl">Un arreglo en cinco tipos de carril del DAW</title><desc id="desc">Dos compases ilustran los ajustes globales, la disposición de un acorde, las notas, el audio grabado y la salida del mezclador. La columna derecha indica dónde se guardan.</desc>
+<style>text{font-family:Arial,'Yu Gothic','Microsoft YaHei',sans-serif;fill:#163644}.title{font-size:23px;font-weight:700}.head{font-size:15px;font-weight:700}.body{font-size:14px}.code{font-family:Consolas,monospace;font-size:14px}.tiny{font-size:13px}</style>
+<rect x="0" y="0" width="944" height="697" rx="10" fill="#f7faf8" />
+<text x="20" y="34" class="title">Un arreglo en cinco tipos de carril del DAW</text>
+<text x="20" y="70" class="head">Carril del DAW</text>
+<text x="232" y="70" class="head">Compás 1</text>
+<text x="405" y="70" class="head">Compás 2</text>
+<text x="600" y="70" class="head">Dónde se guardan los datos</text>
+<rect x="14" y="82" width="916" height="68" rx="5" fill="#f6e8c8" />
+<text x="24" y="108" class="head">Global</text>
+<text x="24" y="132" class="body">Secciones, tempo y acordes</text>
+<path d="M210 88 L210 144" fill="none" stroke="#bccdcc" />
+<path d="M583 88 L583 144" fill="none" stroke="#bccdcc" />
+<text x="600" y="107" class="head">Lite / Core</text>
+<text x="600" y="131" class="code">sections[]   |   timeline, harmony</text>
+<path d="M399 86 L399 146" fill="none" stroke="#bccdcc" />
+<text x="230" y="110" class="head">A · Am</text>
+<text x="408" y="110" class="head">B · F</text>
+<text x="230" y="134" class="body">4/4   ·   96 BPM</text>
+<rect x="14" y="158" width="916" height="68" rx="5" fill="#e3ebe8" />
+<text x="24" y="184" class="head">Disposición del acorde</text>
+<text x="24" y="208" class="body">Alturas del acorde</text>
+<path d="M210 164 L210 220" fill="none" stroke="#bccdcc" />
+<path d="M583 164 L583 220" fill="none" stroke="#bccdcc" />
+<text x="600" y="183" class="head">Core</text>
+<text x="600" y="207" class="code">harmony.chords[].voicing.pitches</text>
+<path d="M399 162 L399 222" fill="none" stroke="#bccdcc" />
+<text x="230" y="197" class="head">A3 · C4 · E4</text>
+<text x="408" y="197" class="head">A3 · C4 · F4</text>
+<rect x="14" y="234" width="916" height="68" rx="5" fill="#dbece7" />
+<text x="24" y="260" class="head">Arreglo · MIDI</text>
+<text x="24" y="284" class="body">Notas interpretadas</text>
+<path d="M210 240 L210 296" fill="none" stroke="#bccdcc" />
+<path d="M583 240 L583 296" fill="none" stroke="#bccdcc" />
+<text x="600" y="259" class="head">Core</text>
+<text x="600" y="283" class="code">tracks[].clips[].notes[]</text>
+<path d="M399 238 L399 298" fill="none" stroke="#bccdcc" />
+<rect x="231" y="273" width="74" height="7" rx="2" fill="#2b7365" />
+<rect x="313" y="266" width="60" height="7" rx="2" fill="#2b7365" />
+<rect x="404" y="258" width="90" height="7" rx="2" fill="#2b7365" />
+<rect x="501" y="266" width="55" height="7" rx="2" fill="#2b7365" />
+<rect x="14" y="310" width="916" height="68" rx="5" fill="#daeaf2" />
+<text x="24" y="336" class="head">Arreglo · audio</text>
+<text x="24" y="360" class="body">Toma grabada</text>
+<path d="M210 316 L210 372" fill="none" stroke="#bccdcc" />
+<path d="M583 316 L583 372" fill="none" stroke="#bccdcc" />
+<text x="600" y="335" class="head">Production Session</text>
+<text x="600" y="359" class="code">audioRegions[]   /   assets[]</text>
+<path d="M399 314 L399 374" fill="none" stroke="#bccdcc" />
+<rect x="230" y="323" width="326" height="42" rx="5" fill="#f4f9fa" />
+<polyline points="230,344 242,344 247,339 251,351 258,329 261,358 269,335 274,355 282,341 288,347 298,344 310,336 317,357 324,339 334,347 350,344 366,342 376,347 388,344 400,344 408,339 414,350 427,328 432,357 441,338 453,352 466,341 480,344 491,338 498,347 507,340 520,347 539,344 555,344" fill="none" stroke="#2b6e88" stroke-width="2" />
+<rect x="14" y="386" width="916" height="68" rx="5" fill="#e5e3f3" />
+<text x="24" y="412" class="head">Salida del mezclador</text>
+<text x="24" y="436" class="body">Ruta lógica de la señal</text>
+<path d="M210 392 L210 448" fill="none" stroke="#bccdcc" />
+<path d="M583 392 L583 448" fill="none" stroke="#bccdcc" />
+<text x="600" y="411" class="head">Production Session</text>
+<text x="600" y="435" class="code">channels[].outputChannelId</text>
+<text x="230" y="426" class="body">track / audioTrack  →  bus  →  master</text>
+<path d="M18 476H924" stroke="#bccdcc" />
+<text x="20" y="508" class="head">Sigue la mezcla guardada en el proyecto de ejemplo</text>
+<rect x="20" y="527" width="240" height="50" rx="6" fill="#e4eeec" />
+<text x="32" y="547" class="tiny">Core · track</text>
+<text x="32" y="568" class="body">lite.melody</text>
+<rect x="20" y="584" width="240" height="50" rx="6" fill="#e4eeec" />
+<text x="32" y="604" class="tiny">Production · audioRegions[]</text>
+<text x="32" y="625" class="body">source-region</text>
+<rect x="310" y="527" width="220" height="50" rx="6" fill="#dbe5f0" />
+<text x="322" y="547" class="tiny">kind: track</text>
+<text x="322" y="568" class="body">melody</text>
+<rect x="310" y="584" width="220" height="50" rx="6" fill="#dbe5f0" />
+<text x="322" y="604" class="tiny">kind: audioTrack</text>
+<text x="322" y="625" class="body">source</text>
+<rect x="605" y="555" width="130" height="53" rx="6" fill="#dfdfee" />
+<text x="617" y="575" class="tiny">kind: master</text>
+<text x="617" y="596" class="body">master</text>
+<rect x="780" y="555" width="142" height="53" rx="6" fill="#f6e8c8" />
+<text x="792" y="575" class="tiny">Salida del DAW</text>
+<text x="792" y="596" class="body">Altavoces</text>
+<path d="M260 552H305m-8 -5 8 5-8 5 M260 609H305m-8 -5 8 5-8 5 M530 552H557V581H602m-8 -5 8 5-8 5 M530 609H557V581 M735 581H777m-8 -5 8 5-8 5" fill="none" stroke="#3e645c" stroke-width="2" />
+<text x="20" y="669" class="body">El anfitrión conecta el master guardado al dispositivo local o al destino de renderizado.</text>
+</svg>

@@ -1,4 +1,30 @@
 {
+  "dawTrackGuide": {
+    "branch": "develop",
+    "baseCommit": "39cfbf4275fe63f4d3e2a050ecbd7ac55c06f0b3",
+    "documents": [
+      "docs/OVERVIEW.ja.md#daw-tracks",
+      "docs/OVERVIEW.ja.md#choose-sdk",
+      "docs/images/structure/daw-tracks.svg",
+      "docs/images/structure/sdk-operations.svg"
+    ],
+    "evidence": [
+      "Inherited Production Session profile: exactly one logical master, no outputChannelId on master; physical output belongs to host.",
+      "examples/5.4/10-generative-portable-project.ostfp: melody.trackId is lite.melody; source and melody outputChannelId are master.",
+      "examples/6.0/a-path-into-the-chorus.ostfp: empty documents list; no production document.",
+      "Windows CLI inspection without a graphical session: C++ inspect_ostfp_read_only and Rust song_summary both produced A path into the chorus / Lead melody."
+    ],
+    "scope": "Illustrated documentation of existing data and native library use. HTTP endpoint and hardware routing belong to the host application.",
+    "next": "For new examples compare manifest.documents and Production Session channel IDs against the files, then run tools/check_edition_manuals.py . and tools/check_reader_editions.py.",
+    "verification": {
+      "editionSchemas": [
+        "schema/6.0.0/core.schema.json",
+        "schema/6.0.0/production.schema.json"
+      ],
+      "figures": "Chromium rendered both figures in all four languages; all text fits its panel. Japanese DAW figure visually inspected.",
+      "nativeScope": "Headless library use exercised via both native examples. No hosted HTTP endpoint was deployed."
+    }
+  },
   "cppSourceSampleFrames": {
     "branch": "develop",
     "baseCommit": "e4a6a75c3bdd380332c337fc57b7b6444ac57fe6",
@@ -19,8 +45,13 @@
       "checked bounded rational calculation",
       "host chooses eventual integer rounding"
     ],
-    "next": "Check develop CI for native-candidate on Ubuntu and macOS. Run python tools/check_native_sample_frames.py with each built executable to repeat the shared cases.",
-    "publication": "develop only"
+    "next": "Reuse the shared native selection cases when extending supported score clocks.",
+    "publication": "develop only",
+    "sourceCommit": "39cfbf4275fe63f4d3e2a050ecbd7ac55c06f0b3",
+    "ci": {
+      "url": "https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46472468393",
+      "outcome": "All 5 jobs passed (distribution on Windows, Ubuntu, macOS and native candidates on Ubuntu and macOS)."
+    }
   },
   "rustSampleFrameDuration": {
     "branch": "develop",
@@ -33,7 +64,11 @@
     ],
     "verification": "Windows Rust 1.85.1: 22 library tests passed, 10 external-fixture tests skipped. Display path remains 1.440000 s; original bytes at 44100 Hz produce 441/10 and 63504/1. CLI matched all 112 existing C++ fixture values plus 72 independent Python Fraction cases.",
     "release": "Develop only. No release artifact or version change.",
-    "next": "A Windows probe reading the same 120.1 BPM Core file measured 64651283713228800/1408547695956241 from the C++ display overview and 55125/1201 from Rust source bytes. Investigate a C++ source-token path while preserving the existing overview API."
+    "next": "A Windows probe reading the same 120.1 BPM Core file measured 64651283713228800/1408547695956241 from the C++ display overview and 55125/1201 from Rust source bytes. Investigate a C++ source-token path while preserving the existing overview API.",
+    "ci": {
+      "url": "https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46469058592",
+      "outcome": "Both native jobs and two distribution jobs passed. macOS distribution was cancelled. The subsequent 39cfbf42 run passed all five jobs."
+    }
   },
   "standaloneLiteFileNaming": {
     "branch": "develop",

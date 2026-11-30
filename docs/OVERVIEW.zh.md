@@ -6,7 +6,29 @@
 
 ![乐曲文档、制作信息与应用间约定的关系](images/ostf-overview-zh.svg)
 
-[Lite 和 Core 的保存范围](#lite-or-core) · [制作与协作数据的保存位置](#storage-owners) · [网页、桌面和服务器如何选 SDK](#choose-sdk)
+[从 DAW 轨道找到保存的数据](#daw-tracks) · [Lite 和 Core 的保存范围](#lite-or-core) · [制作与协作数据的保存位置](#storage-owners) · [网页、桌面和服务器如何选 SDK](#choose-sdk)
+
+<a id="daw-tracks"></a>
+
+## 从 DAW 轨道找到保存的数据
+
+在这两小节中，和弦轨道显示 **Am**，和弦排列轨道显示 **A、C、E**。如果钢琴实际奏出这三个音，就要记录三个音符事件。屏幕上的多条轨道可能来自文件中的同一个对象。
+
+![两小节的 DAW 视图，标出全局、和弦排列、MIDI、录音和输出轨道各自的保存位置](images/structure/zh/daw-tracks.svg)
+
+图的上半部用两小节示意。“全局”与“编曲”是 DAW 界面的分组，前者汇集全曲设置，后者汇集 MIDI 和录音轨道。在 Core 的 JSON 根节点下，`timeline`、`harmony`、`tracks` 三者并列；演奏数据按轨道 → 片段 → 音符分层。下半部按可下载项目中的真实 ID 追踪信号。
+
+| DAW 视图 | Lite（.ostfl） | Core（.ostf） | Production Session 与宿主 |
+|---|---|---|---|
+| 全局轨道 | 全曲速度、拍号和调性；各段名称、小节数和和弦名。 | `timeline` 保存段落及速度、拍号和调性变化。`harmony.chords[]` 与 `harmony.scales[]` 定位和弦与音阶。 | DAW 可将它们显示为多条全局标尺。 |
+| 和弦排列轨道 | 仅和弦名。 | 和弦可用 `voicing.pitches` 保存有序音高，并以 `voicing.velocities` 保存可选力度。要听到该和弦，需要演奏音符或宿主解释。 | DAW 可单独显示和弦排列。 |
+| 编曲 · MIDI | `sections[].notes[]` 中的一条可选旋律。 | 多个声部使用 `tracks[] → clips[] → notes[]`。片段的 `midiEvents[]` 可含 CC、弯音等事件。 | 类型为 `track` 的调音通道通过 `trackId` 关联 Core 轨道。 |
+| 编曲 · 音频 | 无录音字段。 | `resources[].uri` 可通过相对路径指向旁边的 WAV，用于定位录音。 | `audioRegions[]` 通过 `channelId` 选择录音轨道，通过 `sourceAssetId` 选择素材，并记录播放位置和源片段范围。`audioTrack` 不带 Core 的 trackId。 |
+| 输出／主通道 | 无调音台。 | 可描述 MIDI 总线和通道。音频混音输出保存在 Production Session 中。 | `channels[].outputChannelId` 指向下一个逻辑通道。信号可经过 `bus` 或直接进入 `master`。宿主将主通道连接至本机扬声器、接口端口或渲染目标。 |
+
+**每个 OSTFP 都有输出轨道吗？** 符合规范的 Production Session 恰有一个 `kind: "master"` 通道。它是逻辑输出终点，自身省略 `outputChannelId`。Manifest 列出随包的文档。在含混音的示例中，通道 `melody` 指向 Core 轨道 `lite.melody`，录音通道 `source` 和 `melody` 都送往 `master`。仅含 Core 的示例包没有 Production Session，也没有保存的输出通道。DAW 仍可通过自己的调音台播放。
+
+[保存主输出的项目](../examples/5.4/10-generative-portable-project.ostfp) · [仅含 Core 的项目](../examples/6.0/a-path-into-the-chorus.ostfp) · [OSTF 规范正文](read/zh/spec/6.0/SPECIFICATION.md)
 
 <a id="lite-or-core"></a>
 
@@ -147,7 +169,8 @@ python rename-score.py daybreak-with-audio.ostf "Night take" night.ostf
 | 开发目标 | 在哪里调用什么 |
 |---|---|
 | Web 客户端 | 用浏览器中的 JS 或 TS 绘制钢琴卷帘。用户点击「显示副歌」时，界面可调用应用自己的 HTTP 接口，按返回的音高、开始和时长绘图。当前分发的 JS SDK 面向 Node.js，直接在浏览器使用需要单独确认支持 |
-| Web 服务器 | Node.js 后端调用 `readCoreNoteWindow`，Python 后端调用 `read_core_note_window`。两种后端都能把同样的音符返回给同一界面。存储、HTTP 路由和登录由应用提供 |
+| Web 服务器（Node.js 或 Python） | Node.js 后端调用 `readCoreNoteWindow`，Python 后端调用 `read_core_note_window`。两种后端都能把同样的音符返回给同一界面。存储、HTTP 路由和登录由应用提供 |
+| 原生服务或后台任务 | C++ 服务可链接 C++ 预览版，用 `ostf::inspectOstfpReadOnly` 打开上传的项目。Rust 服务可用 `inspect_score_overview` 读取作品。两者都能将曲名和轨道名返回浏览器，或在没有界面的情况下夜间建立索引。HTTP、访问控制和存储由应用提供。 |
 | 桌面软件或本地脚本 | 有本地 Node.js 进程的桌面编辑器可在该进程中调用 JS SDK。Python 程序可读取整个歌曲文件夹，直接分析返回的音符。两者均可离线工作 |
 | 原生 DAW、插件或工具 | C++ 宿主可集成 C++ 预览版，其中提供 VST3 工具发现接口草案。Rust 的 CLI、应用或服务可通过 Cargo 使用 Rust 预览版，读取歌曲信息并检查项目成员。两者都能读取曲名，其他操作需逐项核对 |
 

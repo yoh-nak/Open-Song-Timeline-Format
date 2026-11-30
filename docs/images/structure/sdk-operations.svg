@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="900" height="420" viewBox="0 0 900 420" role="img" aria-labelledby="title desc" xml:lang="en">
-<title id="title">Where does your code run?</title><desc id="desc">A web UI calls an application server. Desktop and command-line programs can call a library locally.</desc>
+<title id="title">Where does your code run?</title><desc id="desc">A browser calls the application over HTTP. Its server can run the Node.js, Python, C++ or Rust SDK.</desc>
 <style>text{font-family:Arial,'Yu Gothic','Microsoft YaHei',sans-serif;fill:#183c46}.title{font-size:24px;font-weight:700}.band{font-size:18px;font-weight:700}.name{font-size:16px;font-weight:700}.hint{font-size:14px}</style>
 <rect x="0" y="0" width="900" height="420" rx="8" fill="#f7faf7"/>
 <text x="22" y="36" class="title">Where does your code run?</text>
@@ -10,14 +10,14 @@
 <text x="36" y="166" class="hint">Send requests over HTTP</text>
 <path d="M285 136h27m-8 -6 8 6-8 6" stroke="#3e645c" stroke-width="2" fill="none"/>
 <rect x="319" y="87" width="291" height="96" rx="8" fill="#d6ebdf"/>
-<text x="334" y="116" class="name">Server · choose either runtime</text>
-<text x="334" y="143" class="hint">Node.js → TypeScript / JS SDK</text>
-<text x="334" y="166" class="hint">Python → Python SDK</text>
+<text x="334" y="116" class="name">Server · your backend process</text>
+<text x="334" y="143" class="hint">Node.js (TS / JS)  ·  Python</text>
+<text x="334" y="166" class="hint">C++  ·  Rust (native previews)</text>
 <path d="M615 136h27m-8 -6 8 6-8 6" stroke="#3e645c" stroke-width="2" fill="none"/>
 <rect x="650" y="87" width="228" height="96" rx="8" fill="#e5e4f3"/>
 <text x="664" y="116" class="name">Files and storage</text>
-<text x="664" y="143" class="hint">Read or save an .ostf file</text>
-<text x="664" y="166" class="hint">Return note data to the UI</text>
+<text x="664" y="143" class="hint">Open the selected song</text>
+<text x="664" y="166" class="hint">Return a title or note data</text>
 <text x="22" y="226" class="band">Desktop apps and local tools · call the SDK in the program</text>
 <rect x="22" y="241" width="199" height="100" rx="8" fill="#dfedf5"/>
 <text x="32" y="269" class="name">Node.js app</text>

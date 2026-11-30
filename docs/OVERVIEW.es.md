@@ -6,7 +6,29 @@ Para pasar cuatro compases de acordes a tu grupo, usa **Lite**. Para intercambia
 
 ![Documentos de canción, producción y contratos entre aplicaciones](images/ostf-overview-es.svg)
 
-[Qué guardan Lite y Core](#lite-or-core) · [Dónde se guarda la producción y la colaboración](#storage-owners) · [SDK para web, escritorio y servidores](#choose-sdk)
+[De los carriles del DAW a los datos guardados](#daw-tracks) · [Qué guardan Lite y Core](#lite-or-core) · [Dónde se guarda la producción y la colaboración](#storage-owners) · [SDK para web, escritorio y servidores](#choose-sdk)
+
+<a id="daw-tracks"></a>
+
+## De los carriles del DAW a los datos guardados
+
+En estos dos compases, el carril de acordes muestra **Am** y el de disposición muestra **la, do y mi**. Si un pianista toca esas alturas, su interpretación se guarda como tres notas. Varias filas de la pantalla pueden corresponder al mismo objeto del archivo.
+
+![Dos compases con los carriles global, disposición, MIDI, grabación y salida, y los datos correspondientes](images/structure/es/daw-tracks.svg)
+
+La parte superior usa dos compases ilustrativos. «Global» agrupa los ajustes de la canción en el DAW y «Arreglo» reúne sus carriles MIDI y de audio. En Core, `timeline`, `harmony` y `tracks` están al mismo nivel en la raíz; cada pista contiene clips y cada clip puede contener notas. La parte inferior sigue los identificadores reales del proyecto descargable.
+
+| Vista del DAW | Lite (.ostfl) | Core (.ostf) | Production Session y anfitrión |
+|---|---|---|---|
+| Global | Tempo, compás y tonalidad de la canción. Nombre, duración en compases y acordes por sección. | `timeline` guarda secciones y cambios de tempo, compás y tonalidad. `harmony.chords[]` y `harmony.scales[]` sitúan los acordes y escalas. | El DAW puede dibujar varios carriles globales. |
+| Disposición del acorde | Solo el nombre del acorde. | Cada acorde puede guardar las alturas ordenadas en `voicing.pitches` y sus intensidades en `voicing.velocities`. La reproducción requiere notas o una interpretación del anfitrión. | El DAW puede dibujar la disposición en un carril propio. |
+| Arreglo · MIDI | Una melodía opcional en `sections[].notes[]`. | Varias partes en `tracks[] → clips[] → notes[]`; cada clip admite `midiEvents[]`, como CC o pitch bend. | Un canal de mezcla de tipo `track` identifica la pista Core mediante `trackId`. |
+| Arreglo · audio | Sin campo de grabación. | `resources[].uri` puede apuntar a un WAV junto al archivo Core. Así se localiza la grabación. | `audioRegions[]` elige el canal mediante `channelId` y el material mediante `sourceAssetId`, y sitúa un fragmento de la grabación en la canción. Un `audioTrack` carece de trackId de Core. |
+| Salida / máster | Sin mezclador. | Core puede describir buses y canales MIDI. Production Session guarda las salidas del mezclador de audio. | `channels[].outputChannelId` indica el siguiente canal lógico. La señal puede pasar por un `bus` o ir directamente al `master`. El anfitrión conecta el máster a los altavoces, la interfaz o el destino de renderizado. |
+
+**¿Todos los OSTFP incluyen una salida?** Una Production Session conforme contiene exactamente un canal de tipo `master`. Es el destino lógico final y omite `outputChannelId`. El Manifest enumera los documentos incluidos. En el ejemplo con mezcla, el canal `melody` toma la pista Core `lite.melody`; tanto `melody` como el canal de audio `source` envían su señal a `master`. El paquete que solo contiene el archivo Core carece de Production Session y de salida guardada. El DAW puede reproducirlo con su propio mezclador.
+
+[Proyecto con máster guardado](../examples/5.4/10-generative-portable-project.ostfp) · [Proyecto con solo Core](../examples/6.0/a-path-into-the-chorus.ostfp) · [Especificación OSTF](read/es/spec/6.0/SPECIFICATION.md)
 
 <a id="lite-or-core"></a>
 
@@ -147,7 +169,8 @@ Al *reabrir la cadena de herramientas*, el borrador opcional de Tools reutiliza 
 | Aplicación | Dónde se ejecuta el código y qué API llama |
 |---|---|
 | Cliente web | Con JS o TS en el navegador se dibuja el piano roll. El botón «ver estribillo» puede llamar a tu API HTTP y dibujar altura, inicio y duración. El SDK JS distribuido está destinado a Node.js. Su uso directo en el navegador requiere soporte específico |
-| Servidor web | Llama a `readCoreNoteWindow` en Node.js o a `read_core_note_window` en Python. Ambos pueden enviar las notas a la misma interfaz. La aplicación gestiona el almacenamiento, las rutas HTTP y el acceso |
+| Servidor web (Node.js o Python) | Llama a `readCoreNoteWindow` en Node.js o a `read_core_note_window` en Python. Ambos pueden enviar las notas a la misma interfaz. La aplicación gestiona el almacenamiento, las rutas HTTP y el acceso |
+| Servidor o proceso en segundo plano | Un servicio C++ puede enlazar la versión preliminar C++ y abrir un proyecto recibido con `ostf::inspectOstfpReadOnly`. Un servicio Rust puede leer un archivo Core con `inspect_score_overview`. Ambos pueden devolver el título y los nombres de pista al navegador o indexarlos sin interfaz durante la noche. La aplicación gestiona HTTP, acceso y almacenamiento. |
 | Escritorio o script local | Un editor de escritorio con Node.js puede llamar al SDK JS en el propio equipo. Un programa Python puede leer una carpeta de canciones y procesar sus notas. Ambos pueden funcionar sin servidor |
 | DAW, plugin o herramienta nativa | La vista previa C++ se integra en un anfitrión C++ y ofrece la interfaz preliminar de descubrimiento VST3. Un programa, servicio o herramienta de consola Rust puede usar Cargo para consultar metadatos e inspeccionar un proyecto. Ambas vistas previas leen títulos. Comprueba cada operación por separado |
 
