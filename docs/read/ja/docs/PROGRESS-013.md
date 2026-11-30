@@ -5,7 +5,15 @@
 
 機械翻訳を含む閲覧用資料です。規範上の記述は原文を参照してください · [原文](../../../PROGRESS.md)
 
-[記録一覧](PROGRESS.md) · 1201–1275
+[記録一覧](PROGRESS.md) · 1201–1276
+
+## 開発版SDKでMIDIコントローラーレーンを表示
+
+両SDKで6種のメッセージ、半開区間、クリップ開始前の位置、ベンドの保存値と診断を共通50ケースで確認した。既存の音素30ケースも両言語で合格した。D4を伸ばしたサンプルからCC・AT・ベンドを読み、図と実行例を整備した。API索引はTypeScript 390、JavaScript 276、Python 486、C++ 89、Rust 37項目。
+
+作成したnpmパッケージとwheelを別環境にオフライン導入し、両言語で図の4イベントを再現した。TypeScriptのstrict型検査も成功した。各言語のインストール後の50ケースが通った後、ローカル一括試験は既存CLI試験で3分の上限に達し、CLIを個別に再検証中。
+
+`develop @ 9379a295d8c807719596e9e7e1d2d2ec633b5f4b` · [MIDI](../../../guides/ja/score.md#midi-messages) · [API](../sdk/API_REFERENCE.md#read-the-midi-messages-under-a-held-note)
 
 ## クリップに記録されたMIDIメッセージを読む
 

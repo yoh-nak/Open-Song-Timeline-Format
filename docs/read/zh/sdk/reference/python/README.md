@@ -57,7 +57,7 @@ print([(n.id, n.sound_slot_id) for n in notes])  # [('pickup', None), ('hit', 'b
 - [检查能力与可复现性](evidence.md) (21)
 - [读取 Lite 并转换格式](migrate.md) (91)
 - [打开工程并解析资源](archive.md) (123)
-- [读取乐谱、音符、时间与编辑历史](score.md) (49)
+- [读取乐谱、音符、时间与编辑历史](score.md) (51)
 - [保留原始字节并查看诊断](bytes.md) (6)
 
 <a id="by-area"></a>
@@ -111,6 +111,7 @@ print([(n.id, n.sound_slot_id) for n in notes])  # [('pickup', None), ('hit', 'b
 - [CoreVisitNote](score.md#corevisitnote)
 - [CoreVocalReferenceInspection](score.md#corevocalreferenceinspection)
 - [CoreWindowAlignment](score.md#corewindowalignment)
+- [CoreWindowMidiEvent](score.md#corewindowmidievent)
 - [CoreWindowNote](score.md#corewindownote)
 - [CoreWindowPhoneme](score.md#corewindowphoneme)
 - [DraftClipVelocityEdit](tools.md#draftclipvelocityedit)
@@ -177,6 +178,7 @@ print([(n.id, n.sound_slot_id) for n in notes])  # [('pickup', None), ('hit', 'b
 - [project_draft_core_to_baseline](migrate.md#project_draft_core_to_baseline)
 - [project_ostfp_to_score](migrate.md#project_ostfp_to_score)
 - [read_core_lyric_window](score.md#read_core_lyric_window)
+- [read_core_midi_event_window](score.md#read_core_midi_event_window)
 - [read_core_note_window](score.md#read_core_note_window)
 - [read_core_phoneme_window](score.md#read_core_phoneme_window)
 - [read_core_visit_note_window](score.md#read_core_visit_note_window)
@@ -831,6 +833,7 @@ print([(n.id, n.sound_slot_id) for n in notes])  # [('pickup', None), ('hit', 'b
 - [CoreVisitNote](score.md#corevisitnote) — 区分同一谱面音符的多次演奏。
 - [CoreVocalReferenceInspection](score.md#corevocalreferenceinspection) — 向歌声软件交付数据前，核对歌词、声部与音符。
 - [CoreWindowAlignment](score.md#corewindowalignment) — 显示一个音节在哪几个音符上延唱。
+- [CoreWindowMidiEvent](score.md#corewindowmidievent) — 按类型查看同时发生的操作，核对作者写入的通道及目标音符。
 - [CoreWindowNote](score.md#corewindownote) — 查找钢琴卷帘选区中正在发声的已保存音符。
 - [CoreWindowPhoneme](score.md#corewindowphoneme) — 把作者写入的音素及原始时刻交给其他编辑器。
 - [correlate_generation_candidate](generation.md#correlate_generation_candidate) — 核对候选编曲是否来自预期的任务。
@@ -1121,6 +1124,7 @@ print([(n.id, n.sound_slot_id) for n in notes])  # [('pickup', None), ('hit', 'b
 - [read_baseline_session_history](sessions.md#read_baseline_session_history) — 记录会话状态变更，在重启后重新读取。
 - [read_blob_range](exchange.md#read_blob_range) — 只发送大型素材中所需的部分。
 - [read_core_lyric_window](score.md#read_core_lyric_window) — 在歌唱编辑器中把所选轨道的歌词显示在对应音符旁。
+- [read_core_midi_event_window](score.md#read_core_midi_event_window) — 在控制器轨中显示所选片段的 CC、触后和弯音控制点。
 - [read_core_note_window](score.md#read_core_note_window) — 查找钢琴卷帘选区中正在发声的已保存音符。
 - [read_core_phoneme_window](score.md#read_core_phoneme_window) — 在歌唱编辑器中显示提前发出的辅音。
 - [read_core_visit_note_window](score.md#read_core_visit_note_window) — 显示每次经过同一小节时采用的音符。

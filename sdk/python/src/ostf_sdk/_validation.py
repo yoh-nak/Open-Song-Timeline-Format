@@ -2063,21 +2063,9 @@ def read_core_phoneme_window(source: bytes | bytearray, voice_id: str, clip_id: 
     spend = _take_group_budget(max_checks)
     root = _note_window_score(source, max_input_bytes, spend)
 
-    def select(rows, identifier):
-        matches = []
-        for row in _record_array(rows):
-            spend()
-            if row.get("id") == identifier:
-                matches.append(row)
-        if not matches:
-            raise SdkError("SDK.UNRESOLVED_RESOURCE", "Unknown voice, track or clip in this scope.")
-        if len(matches) > 1:
-            raise SdkError("SDK.INVALID_STRUCTURE", "Ambiguous voice, track or clip ID.")
-        return matches[0]
-
-    voice = select(root["lyrics"].get("voices", []), voice_id)
-    track = select(root["tracks"], voice["trackId"])
-    clip = select(track["clips"], clip_id)
+    voice = _selected_window_record(root["lyrics"].get("voices", []), voice_id, spend)
+    track = _selected_window_record(root["tracks"], voice["trackId"], spend)
+    clip = _selected_window_record(track["clips"], clip_id, spend)
     if not _visit_integer_in(clip.get("start"), 0, MAX_SAFE_INTEGER):
         raise SdkError("SDK.INVALID_STRUCTURE", "Invalid clip start.")
     results = []
@@ -2110,3 +2098,106 @@ def read_core_phoneme_window(source: bytes | bytearray, voice_id: str, clip_id: 
                 results.append(CoreWindowPhoneme(event["id"], event["unitId"], alphabet, symbol, int(offset),
                                                  begin, end, event.get("noteId"), namespace, order))
     return sorted(results, key=lambda item: (item.start_tick, item.order or 0))
+
+
+def _selected_window_record(rows, identifier, spend):
+    matches = []
+    for row in _record_array(rows):
+        spend()
+        if row.get("id") == identifier:
+            matches.append(row)
+    if not matches:
+        raise SdkError("SDK.UNRESOLVED_RESOURCE", "Unknown voice, track or clip in this scope.")
+    if len(matches) > 1:
+        raise SdkError("SDK.INVALID_STRUCTURE", "Ambiguous voice, track or clip ID.")
+    return matches[0]
+
+
+@dataclass(frozen=True, slots=True)
+class CoreWindowMidiEvent:
+    """One saved point in a MIDI editor, including the message's original wire values."""
+
+    id: str
+    type: str
+    clip_offset_tick: int
+    start_tick: int
+    order: int | None = None
+    channel: int | None = None
+    target_note_id: str | None = None
+    controller: int | None = None
+    value: int | None = None
+    program: int | None = None
+    value14: int | None = None
+    pitch: int | None = None
+
+
+_MIDI_DATA_RANGES = {
+    "controlChange": {"controller": (0, 119), "value": (0, 127)},
+    "channelMode": {"controller": (120, 127), "value": (0, 127)},
+    "programChange": {"program": (0, 127)},
+    "pitchBend": {"value14": (0, 16383)},
+    "channelPressure": {"value": (0, 127)},
+    "polyPressure": {"pitch": (0, 127), "value": (0, 127)},
+}
+
+
+def read_core_midi_event_window(source: bytes | bytearray, track_id: str, clip_id: str, start_tick: int,
+                                end_tick: int, max_input_bytes: int, max_checks: int) -> list[CoreWindowMidiEvent]:
+    """Read saved MIDI control messages in one clip at source positions in [start_tick, end_tick)."""
+    _require_count(start_tick, "start_tick")
+    _require_count(end_tick, "end_tick")
+    if not all(isinstance(key, str) and key for key in (track_id, clip_id)) or end_tick < start_tick:
+        raise SdkError("SDK.INVALID_ARGUMENT", "Expected track and clip IDs and ordered nonnegative source ticks.")
+    spend = _take_group_budget(max_checks)
+    root = _note_window_score(source, max_input_bytes, spend)
+    track = _selected_window_record(root["tracks"], track_id, spend)
+    clip = _selected_window_record(track["clips"], clip_id, spend)
+    if not _visit_integer_in(clip.get("start"), 0, MAX_SAFE_INTEGER):
+        raise SdkError("SDK.INVALID_STRUCTURE", "Invalid clip start.")
+    events = _record_array(clip.get("midiEvents", []))
+    _index(events, spend)
+    result = []
+    note_ids = None
+    for event in events:
+        spend()
+        for key in ("id", "targetNoteId"):
+            if key in event and (not isinstance(event[key], str) or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._:-]{0,127}", event[key])):
+                raise SdkError("SDK.INVALID_STRUCTURE", "Invalid MIDI event or target ID.")
+        kind = event.get("type")
+        if not isinstance(kind, str) or kind not in _MIDI_DATA_RANGES:
+            raise SdkError("SDK.INVALID_STRUCTURE", "Unknown MIDI event type.")
+        ranges = _MIDI_DATA_RANGES[kind]
+        def number_field(key, low, high):
+            value = event.get(key)
+            if not _visit_integer_in(value, low, high):
+                raise SdkError("SDK.INVALID_STRUCTURE", f"Invalid MIDI field: {key}")
+            return int(value)
+        offset = number_field("start", -MAX_SAFE_INTEGER, MAX_SAFE_INTEGER)
+        tick = int(clip["start"]) + offset
+        if not 0 <= tick <= MAX_SAFE_INTEGER:
+            raise SdkError("SDK.INVALID_STRUCTURE", "MIDI event outside the supported source clock.")
+        allowed = {"id", "type", "start", "order", "channel", *ranges}
+        values = {key: number_field(key, low, high) for key, (low, high) in ranges.items()}
+        if "channel" in event:
+            values["channel"] = number_field("channel", 1, 16)
+        if "order" in event:
+            values["order"] = number_field("order", -MAX_SAFE_INTEGER, MAX_SAFE_INTEGER)
+        target = None
+        if "targetNoteId" in event and kind not in ("programChange", "channelMode"):
+            allowed.add("targetNoteId")
+            if note_ids is None:
+                note_ids = set()
+                for owner in _record_array(root["tracks"]):
+                    spend()
+                    for owned_clip in _record_array(owner["clips"]):
+                        spend()
+                        ids = _index(owned_clip["notes"], spend)
+                        if note_ids.intersection(ids):
+                            raise SdkError("SDK.INVALID_STRUCTURE", "Ambiguous MIDI target note ID.")
+                        note_ids.update(ids)
+            target = _resolve(event["targetNoteId"], note_ids)
+        if event.keys() - allowed:
+            raise SdkError("SDK.INVALID_STRUCTURE", "Unexpected fields in stored MIDI event.")
+        if start_tick <= tick < end_tick:
+            result.append(CoreWindowMidiEvent(event["id"], kind, offset, tick, target_note_id=target, **values))
+    return sorted(result, key=lambda row: (row.start_tick, 1 if row.order is None else row.order))

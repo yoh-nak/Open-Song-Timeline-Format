@@ -6,7 +6,7 @@ Machine-assisted reader translation · consult the original for normative wordin
 
 
 
-[Read the consonant before a note](../../../guides/en/score.md#phoneme-window) · [Read the lyrics for a selected vocal passage](../../../guides/en/score.md#lyric-window)
+[Read the MIDI messages under a held note](../../../guides/en/score.md#midi-messages) · [Read the consonant before a note](../../../guides/en/score.md#phoneme-window) · [Read the lyrics for a selected vocal passage](../../../guides/en/score.md#lyric-window)
 
 [Choose an SDK for your app and try the C++ and Rust examples](../../../OVERVIEW.md#choose-sdk)
 

@@ -9,6 +9,21 @@
 
 [全体図と仕様分野別API索引](../../../OVERVIEW.ja.md)
 
+<a id="read-the-midi-messages-under-a-held-note"></a>
+## D4を伸ばしている間のMIDI操作を読む
+
+開発版SDKでは、Coreの指定クリップに記録されたMIDI操作を点で表示できます。CC11はエクスプレッション、チャンネルATはチャンネル全体への圧力、キー別ATには対象のキー番号が入ります。ピッチベンドの中央は8192で、何音分動くかは音源の設定で決まります。
+
+`readCoreMidiEventWindow(source, trackId, clipId, startTick, endTick, maxInputBytes, maxChecks)` / `read_core_midi_event_window(source, track_id, clip_id, start_tick, end_tick, max_input_bytes, max_checks)`
+
+単体Core 6.0.0のバイト列、トラックID、クリップID、開始位置、終了位置、入力バイト数上限、探索回数上限を渡します。位置は元のスコアの非負の安全な整数tickで、開始を含み、終了を含みません。空区間は空リストです。各行から元のクリップ内の符号付き位置、絶対位置、ID、種別とMIDI保存値を取得できます。記録があればチャンネル、対象ノートID、順序も付きます。
+
+対象はcontrolChange（CC 0〜119）、channelMode（120〜127）、programChange（0〜127）、channelPressure、polyPressure（キー番号付き）、pitchBend（value14は0〜16383）です。元スコアの位置とorderで整列し、orderの省略は1として比較します。両方が同じなら表示用に配列順を保ちます。ミュート中も指定クリップに記録された点を読みます。区間前の保持値、実機への送信、演奏順の展開、Clip Choicesは対象外です。
+
+SDKの診断コードで、引数や保存フィールドの不正、参照切れ、上限超過、未対応のClip Choicesを区別できます。
+
+[Core](../../../../examples/sdk/score-expression/hold-the-d.ostf) · [JavaScript](../../../../examples/sdk/score-expression/read-midi.mjs) · [Python](../../../../examples/sdk/score-expression/read-midi.py)
+
 <a id="read-the-consonant-before-a-note"></a>
 ## ノートより先に始まる子音を読む
 

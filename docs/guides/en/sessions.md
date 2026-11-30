@@ -19,7 +19,7 @@ When a song already exists, collaborators need to agree where to play and which 
 - [Ask AI to rearrange just the chorus bass](#arrange)
 - [Start a complete song from a mood](#compose)
 
-Install the SDK 0.7.0 npm archive or wheel, then run the examples from the root of this repository checkout. Run JavaScript as a Node.js ES module. [Install the SDK](score.md#setup)
+Install the SDK 0.6.0 npm archive or wheel, then run the examples from the root of this repository checkout. Run JavaScript as a Node.js ES module. [Install the SDK](score.md#setup)
 
 Draft examples run against the versions named in those examples.
 
@@ -185,6 +185,6 @@ A listener might supply only “a quiet piano piece at dawn”. An app with a wh
 
 ## Further reading
 
-[![API reference](../../images/nav/api-en.svg)](../../read/en/sdk/API_REFERENCE.md) [![Download](../../images/nav/download-en.svg)](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v0.7.0)
+[![API reference](../../images/nav/api-en.svg)](../../read/en/sdk/API_REFERENCE.md) [![Download](../../images/nav/download-en.svg)](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v0.6.0)
 
-[OSTF 6.0.0](../../read/en/spec/6.0/SPECIFICATION.md) · [SDK 0.7.0](../../../sdk/SCOPE.json)
+[OSTF 6.0.0](../../read/en/spec/6.0/SPECIFICATION.md) · [SDK 0.6.0](../../../sdk/SCOPE.json)

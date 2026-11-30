@@ -254,6 +254,30 @@ readCoreLyricWindow(source, trackId, startTick, endTick, maxInputBytes, maxCheck
 
 [Declaration](../../../../../../sdk/typescript/src/validation.ts#L1775) · [Operation contract](../../API_REFERENCE.md#read-the-lyrics-for-a-selected-vocal-passage) · [Usage example](../../../../../../examples/sdk/lyric-window/read.mjs#L5)
 
+## readCoreMidiEventWindow
+
+[JA](../../../../ja/sdk/reference/javascript/score.md#readcoremidieventwindow) · [ES](../../../../es/sdk/reference/javascript/score.md#readcoremidieventwindow) · [ZH](../../../../zh/sdk/reference/javascript/score.md#readcoremidieventwindow)
+
+**When to use**　Show CC, aftertouch and bend points for a selected clip in a controller lane.
+
+**What you get**　Read each saved MIDI value and its original position within the selected passage.
+
+**Relevant part of OSTF**　[Core](../../../../../OVERVIEW.md#core)
+
+![MIDI messages on a held D4](../../../../../../sdk/reference/music/midi-messages.svg)
+
+The attack velocity is 80. During the note, CC11 rises from 48 to 96, channel and key pressure are applied, and bend returns from 10240 to its center of 8192.
+
+Read saved MIDI control messages in one clip at source positions in [startTick, endTick).
+
+~~~js
+readCoreMidiEventWindow(source, trackId, clipId, startTick, endTick, maxInputBytes, maxChecks)
+~~~
+
+**Returns** `CoreWindowMidiEvent[]`
+
+[Declaration](../../../../../../sdk/typescript/src/validation.ts#L1905) · [Operation contract](../../API_REFERENCE.md#read-the-midi-messages-under-a-held-note) · [Usage example](../../../../../../examples/sdk/score-expression/read-midi.mjs#L5)
+
 ## readCoreNoteWindow
 
 [JA](../../../../ja/sdk/reference/javascript/score.md#readcorenotewindow) · [ES](../../../../es/sdk/reference/javascript/score.md#readcorenotewindow) · [ZH](../../../../zh/sdk/reference/javascript/score.md#readcorenotewindow)

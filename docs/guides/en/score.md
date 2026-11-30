@@ -17,6 +17,7 @@ A chord viewer can stop at the Lite chord labels. A pronunciation editor can sto
 - [Send lyrics and notes to a vocal editor](#handoff)
 - [Read the lyrics for a selected vocal passage](#lyric-window)
 - [Read the consonant before a note](#phoneme-window)
+- [Read the MIDI messages under a held note](#midi-messages)
 
 <a name="setup"></a>
 
@@ -24,18 +25,18 @@ A chord viewer can stop at the Lite chord labels. A pronunciation editor can sto
 
 The illustrated installation exercise shows the download, virtual environment and successful output in a standalone `ostf-lab` folder. For the examples in this chapter that use paths under `examples/sdk/`, use the checkout instructions below. [Illustrated installation](start.md#download)
 
-Download the package for your language into your checkout and run its command there. Use Node.js 22 or later, or a virtual environment with Python 3.11 or later. [Release downloads](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v0.7.0)
+Download the package for your language into your checkout and run its command there. Use Node.js 22 or later, or a virtual environment with Python 3.11 or later. [Release downloads](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v0.6.0)
 
 **JavaScript / TypeScript**
 
 ```sh
-npm install --offline ./ostf-sdk-development-0.7.0.tgz
+npm install --offline ./ostf-sdk-development-0.6.0.tgz
 ```
 
 **Python**
 
 ```sh
-python -m pip install --no-index ./ostf_sdk_development-0.7.0-py3-none-any.whl
+python -m pip install --no-index ./ostf_sdk_development-0.6.0-py3-none-any.whl
 ```
 
 Run examples from the checkout root. Save JavaScript examples as a Node.js ES module (`.mjs`). The Python installation provides the `ostf-validate` command used in these guides.
@@ -156,7 +157,7 @@ for claim in profile["claims"]:
         print(claim["module"], claim["moduleVersion"], claim["featureIds"])
 ```
 
-SDK 0.7.0 prints `lite 1.0.0 ['lite.expand', 'lite.collapse']`. This claim covers standalone Lite and Core. The example loads no OSTFP assets or singing engine.
+SDK 0.6.0 prints `lite 1.0.0 ['lite.expand', 'lite.collapse']`. This claim covers standalone Lite and Core. The example loads no OSTFP assets or singing engine.
 
 <a name="harmony"></a>
 
@@ -228,9 +229,9 @@ This fixture has a constant tempo. Its first row gives あ, IPA `a`, MIDI 60, on
 
 ## Further reading
 
-[![API reference](../../images/nav/api-en.svg)](../../read/en/sdk/API_REFERENCE.md) [![Download](../../images/nav/download-en.svg)](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v0.7.0)
+[![API reference](../../images/nav/api-en.svg)](../../read/en/sdk/API_REFERENCE.md) [![Download](../../images/nav/download-en.svg)](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v0.6.0)
 
-[OSTF 6.0.0](../../read/en/spec/6.0/SPECIFICATION.md) · [SDK 0.7.0](../../../sdk/SCOPE.json)
+[OSTF 6.0.0](../../read/en/spec/6.0/SPECIFICATION.md) · [SDK](../../../sdk/SCOPE.json)
 
 ## Read a Core selection
 
@@ -317,3 +318,17 @@ print([(e.symbol, e.start_tick) for e in events])  # [('s', 3720), ('a', 3880)]
 Events are sorted by score start. At a shared start, explicit orders must be distinct and present on every event. If all omit order, the SDK retains file order for display and the pronunciation order is unresolved. A clip without timed events gives an empty list, even when a lyric has a written pronunciation.
 
 [phrase.ostf](../../../examples/sdk/phoneme-window/phrase.ostf) · [JavaScript](../../../examples/sdk/phoneme-window/read.mjs) · [Python](../../../examples/sdk/phoneme-window/read.py)
+
+<a name="midi-messages"></a>
+
+### Read the MIDI messages under a held note
+
+This example requires the SDK 0.7.0 candidate or a newer development build.
+
+Use the development SDK to draw control points for one saved Core clip. CC11 controls expression, channel pressure applies to the channel, and poly pressure carries a key number. A bend of 8192 is centered. The receiver sets the pitch range.
+
+![MIDI messages on a held D4](../../../sdk/reference/music/midi-messages.svg)
+
+In the figure, select source ticks [4800, 6720). The editor shows CC11 at 96, channel pressure at 64, pressure on D4 at 80 and a bend at 10240. The reset to 8192 sits exactly at the right edge and appears in the next window. The note keeps its attack velocity of 80.
+
+[Core](../../../examples/sdk/score-expression/hold-the-d.ostf) · [JavaScript](../../../examples/sdk/score-expression/read-midi.mjs) · [Python](../../../examples/sdk/score-expression/read-midi.py)

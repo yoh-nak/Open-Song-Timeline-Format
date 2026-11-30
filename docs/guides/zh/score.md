@@ -17,6 +17,7 @@
 - [把歌词和音符交给歌声编辑器](#handoff)
 - [读取所选唱段的音符和歌词](#lyric-window)
 - [读取提前进入的辅音](#phoneme-window)
+- [读取持续音期间的 MIDI 消息](#midi-messages)
 
 <a name="setup"></a>
 
@@ -24,18 +25,18 @@
 
 安装实习图解展示了在独立的 `ostf-lab` 文件夹中下载、创建虚拟环境和核对输出的过程。本章使用 `examples/sdk/` 路径的示例请按下方仓库工作副本的步骤运行。 [安装图解](start.md#download)
 
-将所用语言的发行包下载到仓库工作副本的根目录，在该目录执行对应的命令。使用 Node.js 22 或更高版本，或者使用 Python 3.11 或更高版本的虚拟环境。 [下载发行包](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v0.7.0)
+将所用语言的发行包下载到仓库工作副本的根目录，在该目录执行对应的命令。使用 Node.js 22 或更高版本，或者使用 Python 3.11 或更高版本的虚拟环境。 [下载发行包](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v0.6.0)
 
 **JavaScript / TypeScript**
 
 ```sh
-npm install --offline ./ostf-sdk-development-0.7.0.tgz
+npm install --offline ./ostf-sdk-development-0.6.0.tgz
 ```
 
 **Python**
 
 ```sh
-python -m pip install --no-index ./ostf_sdk_development-0.7.0-py3-none-any.whl
+python -m pip install --no-index ./ostf_sdk_development-0.6.0-py3-none-any.whl
 ```
 
 在工作副本的根目录运行示例。将 JavaScript 示例保存为 Node.js ES 模块（`.mjs`）。安装 Python 版即可使用本指南中的 `ostf-validate` 命令。
@@ -156,7 +157,7 @@ for claim in profile["claims"]:
         print(claim["module"], claim["moduleVersion"], claim["featureIds"])
 ```
 
-SDK 0.7.0 的输出为 `lite 1.0.0 ['lite.expand', 'lite.collapse']`。这项声明适用于独立 Lite 与 Core 文件。示例无需加载 OSTFP 素材或歌声引擎。
+SDK 0.6.0 的输出为 `lite 1.0.0 ['lite.expand', 'lite.collapse']`。这项声明适用于独立 Lite 与 Core 文件。示例无需加载 OSTFP 素材或歌声引擎。
 
 <a name="harmony"></a>
 
@@ -228,9 +229,9 @@ for link in lyrics["alignments"]:
 
 ## 参考资料
 
-[![API 索引](../../images/nav/api-zh.svg)](../../read/zh/sdk/API_REFERENCE.md) [![下载](../../images/nav/download-zh.svg)](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v0.7.0)
+[![API 索引](../../images/nav/api-zh.svg)](../../read/zh/sdk/API_REFERENCE.md) [![下载](../../images/nav/download-zh.svg)](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v0.6.0)
 
-[OSTF 6.0.0](../../read/zh/spec/6.0/SPECIFICATION.md) · [SDK 0.7.0](../../../sdk/SCOPE.json)
+[OSTF 6.0.0](../../read/zh/spec/6.0/SPECIFICATION.md) · [SDK](../../../sdk/SCOPE.json)
 
 ## 读取 Core 选区
 
@@ -317,3 +318,17 @@ print([(e.symbol, e.start_tick) for e in events])  # [('s', 3720), ('a', 3880)]
 结果按源时间轴起点排序。同刻事件只要有一个指定顺序，其余也必须指定且互不重复。全部省略时保留文件顺序供显示，实际发音顺序未定。即使歌词有读音，片段未写入定时音素时也返回空列表。
 
 [phrase.ostf](../../../examples/sdk/phoneme-window/phrase.ostf) · [JavaScript](../../../examples/sdk/phoneme-window/read.mjs) · [Python](../../../examples/sdk/phoneme-window/read.py)
+
+<a name="midi-messages"></a>
+
+### 读取持续音期间的 MIDI 消息
+
+此示例使用 0.7.0 候选版或之后的开发构建。
+
+开发版 SDK 可绘出指定 Core 片段中保存的控制点。CC11 控制表情，通道压力作用于整个通道，复音键压带有键号。弯音的中点为 8192，具体音程由接收音源决定。
+
+![持续 D4 期间的 MIDI 消息](../../images/api/zh/midi-messages.svg)
+
+选取源时间轴 [4800, 6720) 时，可见 CC11 为 96、通道压力为 64、D4 键压为 80、弯音为 10240。回到中点 8192 的消息恰在右端，属于下一区间。音符起音力度仍为 80。
+
+[Core](../../../examples/sdk/score-expression/hold-the-d.ostf) · [JavaScript](../../../examples/sdk/score-expression/read-midi.mjs) · [Python](../../../examples/sdk/score-expression/read-midi.py)

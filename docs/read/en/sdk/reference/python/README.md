@@ -57,7 +57,7 @@ The pitch notes. `pitch`The percussion slot. `sound_slot_id` I will read.[area s
 - [Check capabilities and reproducibility](evidence.md) (21)
 - [Read Lite and convert formats](migrate.md) (91)
 - [Open packages and resolve resources](archive.md) (123)
-- [Read scores, notes, timing and history](score.md) (49)
+- [Read scores, notes, timing and history](score.md) (51)
 - [Retain bytes and inspect diagnostics](bytes.md) (6)
 
 ## By area
@@ -110,6 +110,7 @@ You can find in the documents and interoperability contracts that the API deals 
 - [CoreVisitNote](score.md#corevisitnote)
 - [CoreVocalReferenceInspection](score.md#corevocalreferenceinspection)
 - [CoreWindowAlignment](score.md#corewindowalignment)
+- [CoreWindowMidiEvent](score.md#corewindowmidievent)
 - [CoreWindowNote](score.md#corewindownote)
 - [CoreWindowPhoneme](score.md#corewindowphoneme)
 - [DraftClipVelocityEdit](tools.md#draftclipvelocityedit)
@@ -176,6 +177,7 @@ You can find in the documents and interoperability contracts that the API deals 
 - [project_draft_core_to_baseline](migrate.md#project_draft_core_to_baseline)
 - [project_ostfp_to_score](migrate.md#project_ostfp_to_score)
 - [read_core_lyric_window](score.md#read_core_lyric_window)
+- [read_core_midi_event_window](score.md#read_core_midi_event_window)
 - [read_core_note_window](score.md#read_core_note_window)
 - [read_core_phoneme_window](score.md#read_core_phoneme_window)
 - [read_core_visit_note_window](score.md#read_core_visit_note_window)
@@ -824,6 +826,7 @@ You can find in the documents and interoperability contracts that the API deals 
 - [CoreVisitNote](score.md#corevisitnote) — Distinguish repeated appearances of one written note.
 - [CoreVocalReferenceInspection](score.md#corevocalreferenceinspection) — Check lyrics, voices and notes before handing data to a singing application.
 - [CoreWindowAlignment](score.md#corewindowalignment) — Show where a singer sustains one syllable across several notes.
+- [CoreWindowMidiEvent](score.md#corewindowmidievent) — Inspect simultaneous messages by type, authored channel and target note.
 - [CoreWindowNote](score.md#corewindownote) — Find saved notes sounding in a piano-roll selection.
 - [CoreWindowPhoneme](score.md#corewindowphoneme) — Pass a timed phoneme to another editor without guessing its pronunciation.
 - [correlate_generation_candidate](generation.md#correlate_generation_candidate) — Check that a candidate arrangement belongs to the expected job.
@@ -1114,6 +1117,7 @@ You can find in the documents and interoperability contracts that the API deals 
 - [read_baseline_session_history](sessions.md#read_baseline_session_history) — Record session changes and read them back after a restart.
 - [read_blob_range](exchange.md#read_blob_range) — Send only the required part of a large asset.
 - [read_core_lyric_window](score.md#read_core_lyric_window) — Display the selected track’s lyrics alongside its notes in a vocal editor.
+- [read_core_midi_event_window](score.md#read_core_midi_event_window) — Show CC, aftertouch and bend points for a selected clip in a controller lane.
 - [read_core_note_window](score.md#read_core_note_window) — Find saved notes sounding in a piano-roll selection.
 - [read_core_phoneme_window](score.md#read_core_phoneme_window) — Show where a singer starts a consonant before the note.
 - [read_core_visit_note_window](score.md#read_core_visit_note_window) — Show the notes selected on each pass through a repeated bar.

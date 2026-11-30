@@ -5,7 +5,16 @@
 
 本阅读版含机器翻译，规范性措辞请以原文为准 · [原文](../../../PROGRESS.md)
 
-[全部记录](PROGRESS.md) · 1201–1275
+[全部记录](PROGRESS.md) · 1201–1276
+
+<a id="開発版sdkでmidiコントローラーレーンを表示"></a>
+## 使用开发版 SDK 显示 MIDI 控制器轨
+
+两个 SDK 均通过六种消息、左闭右开区间、提前事件、原始弯音和诊断的 50 项测试，原有 30 项音素测试也全部通过。图示与示例展示持续 D4 上的 CC、触后和弯音。索引含 TypeScript 390 项、JavaScript 276 项、Python 486 项、C++ 89 项及 Rust 37 项。
+
+离线安装的两个包都复现了图中的四条消息，TypeScript 严格类型检查通过。各语言安装后均通过 50 项测试。随后本地整体验证在既有 CLI 检查中达到三分钟上限，正单独复测。
+
+`develop @ 9379a295d8c807719596e9e7e1d2d2ec633b5f4b` · [MIDI](../../../guides/zh/score.md#midi-messages) · [API](../sdk/API_REFERENCE.md#read-the-midi-messages-under-a-held-note)
 
 <a id="クリップに記録されたmidiメッセージを読む"></a>
 ## 读取片段中写入的 MIDI 消息

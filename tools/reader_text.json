@@ -6364,5 +6364,215 @@
     "ja": "次工程では、保存されたMIDIメッセージのスキーマ28ケースと、持続音サンプルの元のスコア位置・選択区間の期待値7ケースを照合した。",
     "es": "Se verificaron 28 casos del esquema MIDI y siete ventanas previstas de la línea temporal con el ejemplo de la nota sostenida.",
     "zh": "下一阶段已用持续音示例核对 28 项 MIDI 消息模式和 7 项源时间轴区间的预期结果。"
+  },
+  "Read the MIDI messages under a held note": {
+    "en": "Read the MIDI messages under a held note",
+    "ja": "D4を伸ばしている間のMIDI操作を読む",
+    "es": "Leer los mensajes MIDI durante una nota sostenida",
+    "zh": "读取持续音期间的 MIDI 消息"
+  },
+  "Use the development SDK to draw control points for one saved Core clip. CC11 controls expression, channel pressure applies to the channel, and poly pressure carries a key number. A bend of 8192 is centered. The receiver sets the pitch range.": {
+    "en": "Use the development SDK to draw control points for one saved Core clip. CC11 controls expression, channel pressure applies to the channel, and poly pressure carries a key number. A bend of 8192 is centered. The receiver sets the pitch range.",
+    "ja": "開発版SDKでは、Coreの指定クリップに記録されたMIDI操作を点で表示できます。CC11はエクスプレッション、チャンネルATはチャンネル全体への圧力、キー別ATには対象のキー番号が入ります。ピッチベンドの中央は8192で、何音分動くかは音源の設定で決まります。",
+    "es": "Con el SDK en desarrollo se pueden dibujar los puntos de control de un clip Core. CC11 controla la expresión, la presión de canal se aplica al canal y la presión polifónica incluye el número de tecla. El centro del bend es 8192. El receptor fija el intervalo de afinación.",
+    "zh": "开发版 SDK 可绘出指定 Core 片段中保存的控制点。CC11 控制表情，通道压力作用于整个通道，复音键压带有键号。弯音的中点为 8192，具体音程由接收音源决定。"
+  },
+  "In the figure, select source ticks [4800, 6720). The editor shows CC11 at 96, channel pressure at 64, pressure on D4 at 80 and a bend at 10240. The reset to 8192 sits exactly at the right edge and appears in the next window. The note keeps its attack velocity of 80.": {
+    "en": "In the figure, select source ticks [4800, 6720). The editor shows CC11 at 96, channel pressure at 64, pressure on D4 at 80 and a bend at 10240. The reset to 8192 sits exactly at the right edge and appears in the next window. The note keeps its attack velocity of 80.",
+    "ja": "図で元のスコアの4800 tick以上、6720 tick未満を選ぶと、CC11の96、チャンネルATの64、D4のキー別ATの80、ベンドの10240が入ります。中央8192に戻す操作は右端の6720 tickにあり、次の区間に入ります。ノートを弾き始めるベロシティは80のままです。",
+    "es": "Al seleccionar los ticks de origen [4800, 6720) aparecen CC11 a 96, presión de canal a 64, presión sobre re4 a 80 y bend a 10240. El retorno a 8192 está en el límite derecho y entra en la siguiente ventana. La velocidad de ataque sigue en 80.",
+    "zh": "选取源时间轴 [4800, 6720) 时，可见 CC11 为 96、通道压力为 64、D4 键压为 80、弯音为 10240。回到中点 8192 的消息恰在右端，属于下一区间。音符起音力度仍为 80。"
+  },
+  "The source is a standalone Core 6.0.0 file. Supply its bytes, track ID, clip ID, inclusive start, exclusive end, byte limit and traversal budget. Positions are safe integer Source Ticks. Empty windows return an empty list. Each row contains the original signed clip offset, absolute tick, ID, message type and its wire values. Optional channel, target note and order remain available when authored.": {
+    "en": "The source is a standalone Core 6.0.0 file. Supply its bytes, track ID, clip ID, inclusive start, exclusive end, byte limit and traversal budget. Positions are safe integer Source Ticks. Empty windows return an empty list. Each row contains the original signed clip offset, absolute tick, ID, message type and its wire values. Optional channel, target note and order remain available when authored.",
+    "ja": "単体Core 6.0.0のバイト列、トラックID、クリップID、開始位置、終了位置、入力バイト数上限、探索回数上限を渡します。位置は元のスコアの非負の安全な整数tickで、開始を含み、終了を含みません。空区間は空リストです。各行から元のクリップ内の符号付き位置、絶対位置、ID、種別とMIDI保存値を取得できます。記録があればチャンネル、対象ノートID、順序も付きます。",
+    "es": "Se pasan los bytes de un archivo Core 6.0.0, los ID de pista y clip, el intervalo semiabierto en ticks de origen enteros seguros y no negativos, el límite de bytes y el presupuesto de recorrido. Una ventana vacía devuelve una lista vacía. Cada fila incluye el desplazamiento con signo, el tick absoluto, el ID, el tipo, sus valores MIDI y, si se escribieron, canal, nota de destino y orden.",
+    "zh": "传入单个 Core 6.0.0 的字节、音轨 ID、片段 ID、起止位置、字节上限和遍历预算。位置以非负安全整数源 tick 表示，左闭右开，空区间返回空列表。每行包含片段内有符号偏移、绝对位置、ID、类型及原始 MIDI 值；已写入的通道、目标音符和顺序也会返回。"
+  },
+  "Supported types are controlChange (controllers 0–119), channelMode (120–127), programChange (program 0–127), channelPressure, polyPressure (with pitch) and pitchBend (value14 from 0 to 16383). Events sort by source tick and order; omitted order compares as 1. Equal keys retain stored order for display. The query returns saved points on the selected clip, including muted material. Values held from before the selection, live MIDI routing, playback order and Clip Choices are outside its scope.": {
+    "en": "Supported types are controlChange (controllers 0–119), channelMode (120–127), programChange (program 0–127), channelPressure, polyPressure (with pitch) and pitchBend (value14 from 0 to 16383). Events sort by source tick and order; omitted order compares as 1. Equal keys retain stored order for display. The query returns saved points on the selected clip, including muted material. Values held from before the selection, live MIDI routing, playback order and Clip Choices are outside its scope.",
+    "ja": "対象はcontrolChange（CC 0〜119）、channelMode（120〜127）、programChange（0〜127）、channelPressure、polyPressure（キー番号付き）、pitchBend（value14は0〜16383）です。元スコアの位置とorderで整列し、orderの省略は1として比較します。両方が同じなら表示用に配列順を保ちます。ミュート中も指定クリップに記録された点を読みます。区間前の保持値、実機への送信、演奏順の展開、Clip Choicesは対象外です。",
+    "es": "Los tipos son controlChange (CC 0–119), channelMode (120–127), programChange (0–127), channelPressure, polyPressure (con tecla) y pitchBend (value14 entre 0 y 16383). Se ordena por tick y por order, con 1 como valor implícito. Los empates conservan el orden guardado para su visualización. También se leen clips silenciados. El estado previo a la selección, el envío MIDI, las repeticiones y Clip Choices quedan fuera del alcance.",
+    "zh": "支持 controlChange（CC 0–119）、channelMode（120–127）、programChange（0–127）、channelPressure、带键号的 polyPressure，以及 pitchBend（value14 为 0–16383）。按源 tick 和 order 排序，未填写的 order 按 1 比较。两者相同则按保存顺序显示，也可读取静音片段中的点。不读取选区之前的保持值，不执行 MIDI 路由、演奏顺序展开或 Clip Choices。"
+  },
+  "Use SDK diagnostics to distinguish invalid arguments or stored fields, missing references, exceeded limits and unsupported Clip Choices.": {
+    "en": "Use SDK diagnostics to distinguish invalid arguments or stored fields, missing references, exceeded limits and unsupported Clip Choices.",
+    "ja": "SDKの診断コードで、引数や保存フィールドの不正、参照切れ、上限超過、未対応のClip Choicesを区別できます。",
+    "es": "Los diagnósticos distinguen argumentos o campos no válidos, referencias ausentes, límites excedidos y Clip Choices no admitido.",
+    "zh": "诊断可区分参数或保存字段无效、引用缺失、超出上限和不支持 Clip Choices。"
+  },
+  "MIDI messages on a held D4": {
+    "en": "MIDI messages on a held D4",
+    "ja": "D4を伸ばしている間のMIDI操作",
+    "es": "Mensajes MIDI durante un re4 sostenido",
+    "zh": "持续 D4 期间的 MIDI 消息"
+  },
+  "A point on the score and the MIDI data an editor can display at that point.": {
+    "en": "A point on the score and the MIDI data an editor can display at that point.",
+    "ja": "スコア上の位置と、エディターがその位置に表示できるMIDI操作。",
+    "es": "Un punto en la línea temporal y los datos MIDI que se pueden mostrar en él.",
+    "zh": "源时间轴上的控制点及其可显示的 MIDI 数据。"
+  },
+  "スコア上の位置と、エディターがその位置に表示できるMIDI操作。": {
+    "en": "A point on the score and the MIDI data an editor can display at that point.",
+    "ja": "スコア上の位置と、エディターがその位置に表示できるMIDI操作。",
+    "es": "Un punto en la línea temporal y los datos MIDI que se pueden mostrar en él.",
+    "zh": "源时间轴上的控制点及其可显示的 MIDI 数据。"
+  },
+  "One saved point in a MIDI editor, including the message's original wire values.": {
+    "en": "One saved point in a MIDI editor, including the message's original wire values.",
+    "ja": "MIDIエディターに表示する1件の操作と、そのメッセージに保存された値。",
+    "es": "Un punto guardado y los valores MIDI originales del mensaje.",
+    "zh": "一条已保存的控制点及其消息的原始 MIDI 数值。"
+  },
+  "MIDIエディターに表示する1件の操作と、そのメッセージに保存された値。": {
+    "en": "One saved point in a MIDI editor, including the message's original wire values.",
+    "ja": "MIDIエディターに表示する1件の操作と、そのメッセージに保存された値。",
+    "es": "Un punto guardado y los valores MIDI originales del mensaje.",
+    "zh": "一条已保存的控制点及其消息的原始 MIDI 数值。"
+  },
+  "Read saved MIDI control messages in one clip at source positions in [startTick, endTick).": {
+    "en": "Read saved MIDI control messages in one clip at source positions in [startTick, endTick).",
+    "ja": "指定クリップで元のスコアの [startTick, endTick) に入るMIDI操作を読む。",
+    "es": "Lee los mensajes MIDI de un clip en los ticks de origen [startTick, endTick).",
+    "zh": "读取指定片段中源位置位于 [startTick, endTick) 的 MIDI 消息。"
+  },
+  "指定クリップで元のスコアの [startTick, endTick) に入るMIDI操作を読む。": {
+    "en": "Read saved MIDI control messages in one clip at source positions in [startTick, endTick).",
+    "ja": "指定クリップで元のスコアの [startTick, endTick) に入るMIDI操作を読む。",
+    "es": "Lee los mensajes MIDI de un clip en los ticks de origen [startTick, endTick).",
+    "zh": "读取指定片段中源位置位于 [startTick, endTick) 的 MIDI 消息。"
+  },
+  "D4を伸ばしている間のMIDI操作": {
+    "en": "MIDI messages on a held D4",
+    "ja": "D4を伸ばしている間のMIDI操作",
+    "es": "Mensajes MIDI durante un re4 sostenido",
+    "zh": "持续 D4 期间的 MIDI 消息"
+  },
+  "Show CC, aftertouch and bend points for a selected clip in a controller lane.": {
+    "en": "Show CC, aftertouch and bend points for a selected clip in a controller lane.",
+    "ja": "コントローラーレーンに選択クリップのCC、アフタータッチ、ベンドなどの打点を表示したい。",
+    "es": "Mostrar en una pista de control los puntos de CC, presión y bend del clip elegido.",
+    "zh": "在控制器轨中显示所选片段的 CC、触后和弯音控制点。"
+  },
+  "コントローラーレーンに選択クリップのCC、アフタータッチ、ベンドなどの打点を表示したい。": {
+    "en": "Show CC, aftertouch and bend points for a selected clip in a controller lane.",
+    "ja": "コントローラーレーンに選択クリップのCC、アフタータッチ、ベンドなどの打点を表示したい。",
+    "es": "Mostrar en una pista de control los puntos de CC, presión y bend del clip elegido.",
+    "zh": "在控制器轨中显示所选片段的 CC、触后和弯音控制点。"
+  },
+  "コントローラーレーンに選択クリップのCC、アフタータッチ、ベンドなどの打点を表示したい": {
+    "en": "Show CC, aftertouch and bend points for a selected clip in a controller lane.",
+    "ja": "コントローラーレーンに選択クリップのCC、アフタータッチ、ベンドなどの打点を表示したい。",
+    "es": "Mostrar en una pista de control los puntos de CC, presión y bend del clip elegido.",
+    "zh": "在控制器轨中显示所选片段的 CC、触后和弯音控制点。"
+  },
+  "Read each saved MIDI value and its original position within the selected passage.": {
+    "en": "Read each saved MIDI value and its original position within the selected passage.",
+    "ja": "指定した元スコア区間に記録された操作を、MIDI保存値と元の位置で得られる。",
+    "es": "Obtén cada valor MIDI guardado con su posición original dentro del pasaje.",
+    "zh": "获得选区内各条操作的原始 MIDI 值与源位置。"
+  },
+  "指定した元スコア区間に記録された操作を、MIDI保存値と元の位置で得られる。": {
+    "en": "Read each saved MIDI value and its original position within the selected passage.",
+    "ja": "指定した元スコア区間に記録された操作を、MIDI保存値と元の位置で得られる。",
+    "es": "Obtén cada valor MIDI guardado con su posición original dentro del pasaje.",
+    "zh": "获得选区内各条操作的原始 MIDI 值与源位置。"
+  },
+  "Inspect simultaneous messages by type, authored channel and target note.": {
+    "en": "Inspect simultaneous messages by type, authored channel and target note.",
+    "ja": "同じ時刻の操作をメッセージ種別ごとに表示し、チャンネル指定や対象ノートを確認したい。",
+    "es": "Examinar mensajes simultáneos por tipo, canal escrito y nota de destino.",
+    "zh": "按类型查看同时发生的操作，核对作者写入的通道及目标音符。"
+  },
+  "同じ時刻の操作をメッセージ種別ごとに表示し、チャンネル指定や対象ノートを確認したい。": {
+    "en": "Inspect simultaneous messages by type, authored channel and target note.",
+    "ja": "同じ時刻の操作をメッセージ種別ごとに表示し、チャンネル指定や対象ノートを確認したい。",
+    "es": "Examinar mensajes simultáneos por tipo, canal escrito y nota de destino.",
+    "zh": "按类型查看同时发生的操作，核对作者写入的通道及目标音符。"
+  },
+  "同じ時刻の操作をメッセージ種別ごとに表示し、チャンネル指定や対象ノートを確認したい": {
+    "en": "Inspect simultaneous messages by type, authored channel and target note.",
+    "ja": "同じ時刻の操作をメッセージ種別ごとに表示し、チャンネル指定や対象ノートを確認したい。",
+    "es": "Examinar mensajes simultáneos por tipo, canal escrito y nota de destino.",
+    "zh": "按类型查看同时发生的操作，核对作者写入的通道及目标音符。"
+  },
+  "Read the source tick, clip offset, raw fields for the message type and any authored channel, order and target note ID.": {
+    "en": "Read the source tick, clip offset, raw fields for the message type and any authored channel, order and target note ID.",
+    "ja": "スコア上の位置、クリップからの位置、その種類の生値、記録があればチャンネル・順序・対象ノートIDを読める。",
+    "es": "Consulta el tick de origen, el desplazamiento del clip, los campos MIDI y, si se guardaron, el canal, el orden y el ID de la nota.",
+    "zh": "获得源 tick、片段内偏移、该类型的原始数值及已写入的通道、顺序与目标音符 ID。"
+  },
+  "スコア上の位置、クリップからの位置、その種類の生値、記録があればチャンネル・順序・対象ノートIDを読める。": {
+    "en": "Read the source tick, clip offset, raw fields for the message type and any authored channel, order and target note ID.",
+    "ja": "スコア上の位置、クリップからの位置、その種類の生値、記録があればチャンネル・順序・対象ノートIDを読める。",
+    "es": "Consulta el tick de origen, el desplazamiento del clip, los campos MIDI y, si se guardaron, el canal, el orden y el ID de la nota.",
+    "zh": "获得源 tick、片段内偏移、该类型的原始数值及已写入的通道、顺序与目标音符 ID。"
+  },
+  "The attack velocity is 80. During the note, CC11 rises from 48 to 96, channel and key pressure are applied, and bend returns from 10240 to its center of 8192.": {
+    "en": "The attack velocity is 80. During the note, CC11 rises from 48 to 96, channel and key pressure are applied, and bend returns from 10240 to its center of 8192.",
+    "ja": "ノートのベロシティは80。発音中にCC11を48から96へ上げ、チャンネルとD4に圧力を加え、ベンドを10240から中央の8192へ戻します。",
+    "es": "La velocidad de ataque es 80. Durante la nota, CC11 pasa de 48 a 96, se aplica presión al canal y a re4, y el bend vuelve de 10240 al centro, 8192.",
+    "zh": "起音力度为 80。持续发声期间 CC11 从 48 升至 96，通道和 D4 分别收到压力消息，弯音由 10240 回到中点 8192。"
+  },
+  "ノートのベロシティは80。発音中にCC11を48から96へ上げ、チャンネルとD4に圧力を加え、ベンドを10240から中央の8192へ戻します。": {
+    "en": "The attack velocity is 80. During the note, CC11 rises from 48 to 96, channel and key pressure are applied, and bend returns from 10240 to its center of 8192.",
+    "ja": "ノートのベロシティは80。発音中にCC11を48から96へ上げ、チャンネルとD4に圧力を加え、ベンドを10240から中央の8192へ戻します。",
+    "es": "La velocidad de ataque es 80. Durante la nota, CC11 pasa de 48 a 96, se aplica presión al canal y a re4, y el bend vuelve de 10240 al centro, 8192.",
+    "zh": "起音力度为 80。持续发声期间 CC11 从 48 升至 96，通道和 D4 分别收到压力消息，弯音由 10240 回到中点 8192。"
+  },
+  "Read saved MIDI control messages in one clip at source positions in [start_tick, end_tick).": {
+    "en": "Read saved MIDI control messages in one clip at source positions in [start_tick, end_tick).",
+    "ja": "指定クリップで元のスコアの [start_tick, end_tick) に入るMIDI操作を読む。",
+    "es": "Lee los mensajes MIDI de un clip en los ticks de origen [start_tick, end_tick).",
+    "zh": "读取指定片段中源位置位于 [start_tick, end_tick) 的 MIDI 消息。"
+  },
+  "指定クリップで元のスコアの [start_tick, end_tick) に入るMIDI操作を読む。": {
+    "en": "Read saved MIDI control messages in one clip at source positions in [start_tick, end_tick).",
+    "ja": "指定クリップで元のスコアの [start_tick, end_tick) に入るMIDI操作を読む。",
+    "es": "Lee los mensajes MIDI de un clip en los ticks de origen [start_tick, end_tick).",
+    "zh": "读取指定片段中源位置位于 [start_tick, end_tick) 的 MIDI 消息。"
+  },
+  "Read recorded MIDI control points": {
+    "en": "Read recorded MIDI control points",
+    "ja": "保存されたMIDI操作を読む",
+    "es": "Leer puntos de control MIDI guardados",
+    "zh": "读取已保存的 MIDI 控制点"
+  },
+  "The development SDK adds one source-window MIDI query and one result type in both bindings. OSTF 6.0.0 files and existing SDK calls need no migration. C++ and Rust remain previews.": {
+    "en": "The development SDK adds one source-window MIDI query and one result type in both bindings. OSTF 6.0.0 files and existing SDK calls need no migration. C++ and Rust remain previews.",
+    "ja": "開発版の両SDKに、CoreのMIDI操作を区間で読む関数と結果型を1つずつ追加した。既存の呼び出しとOSTF 6.0.0ファイルはそのまま使える。C++・Rustはプレビューを継続する。",
+    "es": "El SDK de desarrollo añade una consulta MIDI por intervalo y un tipo de resultado en ambos lenguajes. Las llamadas existentes y los archivos OSTF 6.0.0 siguen siendo compatibles. C++ y Rust siguen en vista previa.",
+    "zh": "开发版的两个 SDK 各增加一个 MIDI 区间查询和一个结果类型。现有调用和 OSTF 6.0.0 文件无需迁移。C++ 与 Rust 仍为预览版。"
+  },
+  "SDK 0.8.0 in development": {
+    "en": "SDK 0.8.0 in development",
+    "ja": "SDK 0.8.0 開発中",
+    "es": "SDK 0.8.0 en desarrollo",
+    "zh": "SDK 0.8.0 开发中"
+  },
+  "Phoneme timing": {
+    "en": "Phoneme timing",
+    "ja": "音素のタイミング",
+    "es": "Tiempos de los fonemas",
+    "zh": "音素时序"
+  },
+  "開発版SDKでMIDIコントローラーレーンを表示": {
+    "en": "MIDI controller lanes in the development SDK",
+    "ja": "開発版SDKでMIDIコントローラーレーンを表示",
+    "es": "Carriles de control MIDI en el SDK de desarrollo",
+    "zh": "使用开发版 SDK 显示 MIDI 控制器轨"
+  },
+  "両SDKで6種のメッセージ、半開区間、クリップ開始前の位置、ベンドの保存値と診断を共通50ケースで確認した。既存の音素30ケースも両言語で合格した。D4を伸ばしたサンプルからCC・AT・ベンドを読み、図と実行例を整備した。API索引はTypeScript 390、JavaScript 276、Python 486、C++ 89、Rust 37項目。": {
+    "en": "TypeScript/JavaScript and Python passed the same 50 cases for six message types, half-open source windows, signed clip offsets, raw bend values and diagnostics. All 30 existing phoneme tests still passed in each binding. The figure and runnable examples show the saved CC, pressure and bend values on D4. The API indexes list 390 TypeScript, 276 JavaScript, 486 Python, 89 C++ and 37 Rust entries.",
+    "ja": "両SDKで6種のメッセージ、半開区間、クリップ開始前の位置、ベンドの保存値と診断を共通50ケースで確認した。既存の音素30ケースも両言語で合格した。D4を伸ばしたサンプルからCC・AT・ベンドを読み、図と実行例を整備した。API索引はTypeScript 390、JavaScript 276、Python 486、C++ 89、Rust 37項目。",
+    "es": "Ambos SDK pasaron 50 casos de seis tipos de mensaje, intervalos semiabiertos, anticipaciones, bend y diagnósticos, además de los 30 casos anteriores de fonemas. El gráfico y los ejemplos muestran CC, presión y bend durante un re4. Los índices incluyen 390 entradas en TypeScript, 276 en JavaScript, 486 en Python, 89 en C++ y 37 en Rust.",
+    "zh": "两个 SDK 均通过六种消息、左闭右开区间、提前事件、原始弯音和诊断的 50 项测试，原有 30 项音素测试也全部通过。图示与示例展示持续 D4 上的 CC、触后和弯音。索引含 TypeScript 390 项、JavaScript 276 项、Python 486 项、C++ 89 项及 Rust 37 项。"
+  },
+  "作成したnpmパッケージとwheelを別環境にオフライン導入し、両言語で図の4イベントを再現した。TypeScriptのstrict型検査も成功した。各言語のインストール後の50ケースが通った後、ローカル一括試験は既存CLI試験で3分の上限に達し、CLIを個別に再検証中。": {
+    "en": "Fresh offline packages reproduced the illustrated MIDI passage and a strict TypeScript consumer compiled. The aggregated local run reached its three-minute limit in the existing CLI suite after all 50 installed cases passed in each language. The CLI suite is being checked separately.",
+    "ja": "作成したnpmパッケージとwheelを別環境にオフライン導入し、両言語で図の4イベントを再現した。TypeScriptのstrict型検査も成功した。各言語のインストール後の50ケースが通った後、ローカル一括試験は既存CLI試験で3分の上限に達し、CLIを個別に再検証中。",
+    "es": "Ambos paquetes instalados sin conexión reprodujeron los cuatro eventos ilustrados y el consumidor TypeScript compiló en modo estricto. Tras pasar 50 casos por lenguaje, el proceso local conjunto agotó tres minutos en las pruebas CLI existentes. Se repiten por separado.",
+    "zh": "离线安装的两个包都复现了图中的四条消息，TypeScript 严格类型检查通过。各语言安装后均通过 50 项测试。随后本地整体验证在既有 CLI 检查中达到三分钟上限，正单独复测。"
   }
 }

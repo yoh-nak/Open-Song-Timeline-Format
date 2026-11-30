@@ -23,6 +23,8 @@ Si quieres integrar la versión distribuida en una nueva aplicación,[Imágenes 
 
 [Recopilación de los códigos y vocales.](../../../guides/es/score.md) · [Colaboración y creación.](../../../guides/es/sessions.md) · [Introducción del proceso de procesamiento de voz.](../../../guides/es/audio.md)
 
+[MIDI](../../../guides/es/score.md#midi-messages) · [JavaScript](../../../../examples/sdk/score-expression/read-midi.mjs) · [Python](../../../../examples/sdk/score-expression/read-midi.py)
+
 <a id="分散生成再現性のある新規プロジェクトを開く"></a>
 ## Desarrollar nuevos proyectos distribuidos, producidos y renovables.
 

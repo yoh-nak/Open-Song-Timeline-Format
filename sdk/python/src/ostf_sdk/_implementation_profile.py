@@ -33,6 +33,8 @@ def describe_capabilities() -> bytes:
           "org.ostf.sdk.core-lyric-window.v1", "Selected track notes and complete authored lyric alignments on the source clock. Clip Choices excluded."),
         claim("core-phoneme-window", "vocal", "read", "OSTF", ["6.0.0"],
           "org.ostf.sdk.core-phoneme-window.v1", "Authored phoneme events in a selected voice and clip on the Core source clock. Clip Choices excluded."),
+        claim("core-midi-event-window", "midi", "read", "OSTF", ["6.0.0"],
+          "org.ostf.sdk.core-midi-event-window.v1", "Stored MIDI messages in one Core clip on the source clock. No inherited channel state, Visit expansion or Clip Choices."),
         claim("core-visit-part-note-window", "midi", "read", "OSTF", ["6.0.0"],
           "org.ostf.sdk.core-visit-part-note-window.v1", "Fixed and silent per-track Visit Parts, resolved defaults and saved Comp selection. Open or unresolved realization and Clip Choices excluded."),
         claim("lite-note-window", "lite", "read", "OSTF-Lite", ["1.0.0"],

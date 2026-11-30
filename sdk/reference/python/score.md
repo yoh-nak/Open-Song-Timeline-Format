@@ -400,6 +400,43 @@ CoreWindowAlignment
 
 [宣言 / Source](../../../sdk/python/src/ostf_sdk/_validation.py#L1983)
 
+## CoreWindowMidiEvent
+
+**使う場面 / When to use**　同じ時刻の操作をメッセージ種別ごとに表示し、チャンネル指定や対象ノートを確認したい。
+
+**得られるもの / Outcome**　スコア上の位置、クリップからの位置、その種類の生値、記録があればチャンネル・順序・対象ノートIDを読める。
+
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
+
+![D4を伸ばしている間のMIDI操作](../music/midi-messages.svg)
+
+ノートのベロシティは80。発音中にCC11を48から96へ上げ、チャンネルとD4に圧力を加え、ベンドを10240から中央の8192へ戻します。
+
+One saved point in a MIDI editor, including the message's original wire values.
+
+~~~python
+CoreWindowMidiEvent
+~~~
+
+**公開メンバー / Members**
+
+- `id: str`
+- `type: str`
+- `clip_offset_tick: int`
+- `start_tick: int`
+- `order: int | None`
+- `channel: int | None`
+- `target_note_id: str | None`
+- `controller: int | None`
+- `value: int | None`
+- `program: int | None`
+- `value14: int | None`
+- `pitch: int | None`
+
+**この型を使う操作 / Used by** [read_core_midi_event_window](score.md#read_core_midi_event_window)
+
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_validation.py#L2117)
+
 ## CoreWindowNote
 
 **使う場面 / When to use**　ピアノロールの選択範囲に鳴っている音を、保存済みのテイクから取り出したい。
@@ -753,6 +790,30 @@ read_core_lyric_window(source: bytes | bytearray, track_id: str, start_tick: int
 **戻り値 / Returns** `CoreLyricWindow`
 
 [宣言 / Source](../../../sdk/python/src/ostf_sdk/_validation.py#L2001) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#read-the-lyrics-for-a-selected-vocal-passage) · [実際の呼び出し / Example](../../../examples/sdk/lyric-window/read.py#L5)
+
+## read_core_midi_event_window
+
+**使う場面 / When to use**　コントローラーレーンに選択クリップのCC、アフタータッチ、ベンドなどの打点を表示したい。
+
+**得られるもの / Outcome**　指定した元スコア区間に記録された操作を、MIDI保存値と元の位置で得られる。
+
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
+
+![D4を伸ばしている間のMIDI操作](../music/midi-messages.svg)
+
+ノートのベロシティは80。発音中にCC11を48から96へ上げ、チャンネルとD4に圧力を加え、ベンドを10240から中央の8192へ戻します。
+
+Read saved MIDI control messages in one clip at source positions in [start_tick, end_tick).
+
+~~~python
+read_core_midi_event_window(source: bytes | bytearray, track_id: str, clip_id: str, start_tick: int, end_tick: int, max_input_bytes: int, max_checks: int) -> list[CoreWindowMidiEvent]
+~~~
+
+**呼び出し方 / Call** `read_core_midi_event_window(source, track_id, clip_id, start_tick, end_tick, max_input_bytes, max_checks)`
+
+**戻り値 / Returns** `list[CoreWindowMidiEvent]`
+
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_validation.py#L2144) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#read-the-midi-messages-under-a-held-note) · [実際の呼び出し / Example](../../../examples/sdk/score-expression/read-midi.py#L5)
 
 ## read_core_note_window
 

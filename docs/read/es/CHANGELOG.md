@@ -7,6 +7,13 @@ Traducción de consulta asistida por máquina · para los requisitos normativos,
 
 
 
+<a id="sdk-080-in-development"></a>
+## SDK 0.8.0 en desarrollo
+
+El SDK de desarrollo añade una consulta MIDI por intervalo y un tipo de resultado en ambos lenguajes. Las llamadas existentes y los archivos OSTF 6.0.0 siguen siendo compatibles. C++ y Rust siguen en vista previa.
+
+`readCoreMidiEventWindow` · `read_core_midi_event_window` · `CoreWindowMidiEvent` · [API](sdk/API_REFERENCE.md#read-the-midi-messages-under-a-held-note)
+
 ## OSTF SDK 0.7.0
 
 El SDK 0.7.0 añade una consulta de fonemas y un tipo de evento en ambos lenguajes. Los archivos y las llamadas existentes no requieren migración. OSTF 6.0.0 y las versiones preliminares de C++ y Rust conservan su alcance publicado.

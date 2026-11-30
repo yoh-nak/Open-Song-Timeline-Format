@@ -1837,15 +1837,9 @@ export function readCorePhonemeWindow(source: Uint8Array, voiceId: string, clipI
   }
   const spend = takeGroupBudget(maxChecks);
   const root = noteWindowScore(source, maxInputBytes, spend);
-  function select(rows: unknown, id: unknown) {
-    const matches = recordArray(rows).filter(row => { spend(); return row.id === id; });
-    if (matches.length === 0) throw new SdkError("SDK.UNRESOLVED_RESOURCE", "Unknown voice, track or clip in this scope.");
-    if (matches.length > 1) throw new SdkError("SDK.INVALID_STRUCTURE", "Ambiguous voice, track or clip ID.");
-    return matches[0]!;
-  }
-  const voice = select(object(root.lyrics).voices ?? [], voiceId);
-  const track = select(root.tracks, voice.trackId);
-  const clip = select(track.clips, clipId);
+  const voice = selectedWindowRecord(object(root.lyrics).voices ?? [], voiceId, spend);
+  const track = selectedWindowRecord(root.tracks, voice.trackId, spend);
+  const clip = selectedWindowRecord(track.clips, clipId, spend);
   if (!visitIntegerIn(clip.start, 0, max)) throw new SdkError("SDK.INVALID_STRUCTURE", "Invalid clip start.");
   const results: CoreWindowPhoneme[] = [];
   const orders = new Map<number, Set<number | undefined>>();
@@ -1882,4 +1876,103 @@ export function readCorePhonemeWindow(source: Uint8Array, voiceId: string, clipI
     }
   }
   return results.sort((a, b) => a.startTick - b.startTick || (a.order ?? 0) - (b.order ?? 0));
+}
+
+function selectedWindowRecord(rows: unknown, id: unknown, spend: () => void) {
+  const matches = recordArray(rows).filter(row => { spend(); return row.id === id; });
+  if (matches.length === 0) throw new SdkError("SDK.UNRESOLVED_RESOURCE", "Unknown voice, track or clip in this scope.");
+  if (matches.length > 1) throw new SdkError("SDK.INVALID_STRUCTURE", "Ambiguous voice, track or clip ID.");
+  return matches[0]!;
+}
+
+/** A point on the score and the MIDI data an editor can display at that point. */
+export type CoreWindowMidiEvent = {
+  readonly id: string;
+  readonly clipOffsetTick: number;
+  readonly startTick: number;
+  readonly order?: number;
+  readonly channel?: number;
+} & (
+  | { readonly type: "controlChange"; readonly controller: number; readonly value: number; readonly targetNoteId?: string }
+  | { readonly type: "channelMode"; readonly controller: number; readonly value: number }
+  | { readonly type: "programChange"; readonly program: number }
+  | { readonly type: "pitchBend"; readonly value14: number; readonly targetNoteId?: string }
+  | { readonly type: "channelPressure"; readonly value: number; readonly targetNoteId?: string }
+  | { readonly type: "polyPressure"; readonly pitch: number; readonly value: number; readonly targetNoteId?: string }
+);
+
+/** Read saved MIDI control messages in one clip at source positions in [startTick, endTick). */
+export function readCoreMidiEventWindow(source: Uint8Array, trackId: string, clipId: string, startTick: number,
+  endTick: number, maxInputBytes: number, maxChecks: number): CoreWindowMidiEvent[] {
+  const max = Number.MAX_SAFE_INTEGER;
+  if (typeof trackId !== "string" || !trackId || typeof clipId !== "string" || !clipId ||
+      !visitIntegerIn(startTick, 0, max) || !visitIntegerIn(endTick, startTick, max)) {
+    throw new SdkError("SDK.INVALID_ARGUMENT", "Expected track and clip IDs and ordered nonnegative source ticks.");
+  }
+  const spend = takeGroupBudget(maxChecks);
+  const root = noteWindowScore(source, maxInputBytes, spend);
+  const track = selectedWindowRecord(root.tracks, trackId, spend);
+  const clip = selectedWindowRecord(track.clips, clipId, spend);
+  if (!visitIntegerIn(clip.start, 0, max)) throw new SdkError("SDK.INVALID_STRUCTURE", "Invalid clip start.");
+  const events = recordArray(clip.midiEvents === undefined ? [] : clip.midiEvents);
+  index(events, spend);
+  const result: CoreWindowMidiEvent[] = [];
+  let noteIds: Set<string> | undefined;
+  for (const event of events) {
+    spend();
+    const { type, order, channel, targetNoteId } = event;
+    const validId = (id: unknown): id is string => typeof id === "string" && /^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$/u.test(id);
+    if (!validId(event.id) || (targetNoteId !== undefined && !validId(targetNoteId))) {
+      throw new SdkError("SDK.INVALID_STRUCTURE", "Invalid MIDI event or target ID.");
+    }
+    const allowed = new Set(["id", "type"]);
+    function numberField(field: string, low: number, high: number) {
+      allowed.add(field);
+      const value = event[field];
+      if (!visitIntegerIn(value, low, high)) throw new SdkError("SDK.INVALID_STRUCTURE", "Invalid MIDI field: " + field);
+      return value;
+    }
+    const offset = numberField("start", -max, max);
+    const tick = clip.start + offset;
+    if (!visitIntegerIn(tick, 0, max)) throw new SdkError("SDK.INVALID_STRUCTURE", "MIDI event outside the supported source clock.");
+    const base = { id: event.id, clipOffsetTick: offset, startTick: tick,
+      ...(channel === undefined ? {} : { channel: numberField("channel", 1, 16) }),
+      ...(order === undefined ? {} : { order: numberField("order", -max, max) }) };
+    const target: { targetNoteId?: string } = {};
+    if (targetNoteId !== undefined) {
+      if (type === "programChange" || type === "channelMode") throw new SdkError("SDK.INVALID_STRUCTURE", "Unexpected targetNoteId.");
+      if (!noteIds) {
+        noteIds = new Set();
+        for (const owner of recordArray(root.tracks)) {
+          spend();
+          for (const c of recordArray(owner.clips)) {
+            spend();
+            for (const id of index(c.notes, spend)) {
+              if (noteIds.has(id)) throw new SdkError("SDK.INVALID_STRUCTURE", "Ambiguous MIDI target note ID.");
+              noteIds.add(id);
+            }
+          }
+        }
+      }
+      allowed.add("targetNoteId");
+      target.targetNoteId = resolve(targetNoteId, noteIds);
+    }
+    let row: CoreWindowMidiEvent;
+    switch (type) {
+      case "controlChange": row = { ...base, ...target, type, controller: numberField("controller", 0, 119), value: numberField("value", 0, 127) }; break;
+      case "channelMode": row = { ...base, type, controller: numberField("controller", 120, 127), value: numberField("value", 0, 127) }; break;
+      case "programChange": row = { ...base, type, program: numberField("program", 0, 127) }; break;
+      case "pitchBend": row = { ...base, ...target, type, value14: numberField("value14", 0, 16383) }; break;
+      case "channelPressure": row = { ...base, ...target, type, value: numberField("value", 0, 127) }; break;
+      case "polyPressure": row = { ...base, ...target, type, pitch: numberField("pitch", 0, 127), value: numberField("value", 0, 127) }; break;
+      default: throw new SdkError("SDK.INVALID_STRUCTURE", "Unknown MIDI event type.");
+    }
+    for (const key of Object.keys(event)) {
+      if (!allowed.has(key)) {
+        throw new SdkError("SDK.INVALID_STRUCTURE", "Unexpected MIDI field: " + key);
+      }
+    }
+    if (startTick <= tick && tick < endTick) result.push(row);
+  }
+  return result.sort((a, b) => a.startTick - b.startTick || (a.order ?? 1) - (b.order ?? 1));
 }

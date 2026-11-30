@@ -23,6 +23,8 @@ If you want to integrate the distribution version into a new application,[Images
 
 [Delivery of code spacecraft.](../../../guides/en/score.md) · [collaboration and creation.](../../../guides/en/sessions.md) · [Introduction of Audio Processing.](../../../guides/en/audio.md)
 
+[MIDI](../../../guides/en/score.md#midi-messages) · [JavaScript](../../../../examples/sdk/score-expression/read-midi.mjs) · [Python](../../../../examples/sdk/score-expression/read-midi.py)
+
 <a id="分散生成再現性のある新規プロジェクトを開く"></a>
 ## Opening a new, distributed and reproductive project.
 

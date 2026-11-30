@@ -243,6 +243,30 @@ CoreWindowAlignment
 
 [宣言](../../../../../../sdk/typescript/src/validation.ts#L1760)
 
+## CoreWindowMidiEvent
+
+[EN](../../../../en/sdk/reference/typescript/score.md#corewindowmidievent) · [ES](../../../../es/sdk/reference/typescript/score.md#corewindowmidievent) · [ZH](../../../../zh/sdk/reference/typescript/score.md#corewindowmidievent)
+
+**使う場面**　同じ時刻の操作をメッセージ種別ごとに表示し、チャンネル指定や対象ノートを確認したい。
+
+**得られるもの**　スコア上の位置、クリップからの位置、その種類の生値、記録があればチャンネル・順序・対象ノートIDを読める。
+
+**関連する仕様分野**　[Core](../../../../../OVERVIEW.ja.md#core)
+
+![D4を伸ばしている間のMIDI操作](../../../../../images/api/ja/midi-messages.svg)
+
+ノートのベロシティは80。発音中にCC11を48から96へ上げ、チャンネルとD4に圧力を加え、ベンドを10240から中央の8192へ戻します。
+
+スコア上の位置と、エディターがその位置に表示できるMIDI操作。
+
+~~~typescript
+type CoreWindowMidiEvent = { readonly id: string; readonly clipOffsetTick: number; readonly startTick: number; readonly order?: number; readonly channel?: number; } & ( | { readonly type: "controlChange"; readonly controller: number; readonly value: number; readonly targetNoteId?: string } | { readonly type: "channelMode"; readonly controller: number; readonly value: number } | { readonly type: "programChange"; readonly program: number } | { readonly type: "pitchBend"; readonly value14: number; readonly targetNoteId?: string } | { readonly type: "channelPressure"; readonly value: number; readonly targetNoteId?: string } | { readonly type: "polyPressure"; readonly pitch: number; readonly value: number; readonly targetNoteId?: string } )
+~~~
+
+**この型を使う操作** [readCoreMidiEventWindow](score.md#readcoremidieventwindow)
+
+[宣言](../../../../../../sdk/typescript/src/validation.ts#L1889)
+
 ## CoreWindowNote
 
 [EN](../../../../en/sdk/reference/typescript/score.md#corewindownote) · [ES](../../../../es/sdk/reference/typescript/score.md#corewindownote) · [ZH](../../../../zh/sdk/reference/typescript/score.md#corewindownote)
@@ -578,6 +602,32 @@ readCoreLyricWindow(source: Uint8Array, trackId: string, startTick: number, endT
 **戻り値** `CoreLyricWindow`
 
 [宣言](../../../../../../sdk/typescript/src/validation.ts#L1775) · [操作の契約](../../API_REFERENCE.md#read-the-lyrics-for-a-selected-vocal-passage) · [実際の呼び出し](../../../../../../examples/sdk/lyric-window/read.mjs#L5)
+
+## readCoreMidiEventWindow
+
+[EN](../../../../en/sdk/reference/typescript/score.md#readcoremidieventwindow) · [ES](../../../../es/sdk/reference/typescript/score.md#readcoremidieventwindow) · [ZH](../../../../zh/sdk/reference/typescript/score.md#readcoremidieventwindow)
+
+**使う場面**　コントローラーレーンに選択クリップのCC、アフタータッチ、ベンドなどの打点を表示したい。
+
+**得られるもの**　指定した元スコア区間に記録された操作を、MIDI保存値と元の位置で得られる。
+
+**関連する仕様分野**　[Core](../../../../../OVERVIEW.ja.md#core)
+
+![D4を伸ばしている間のMIDI操作](../../../../../images/api/ja/midi-messages.svg)
+
+ノートのベロシティは80。発音中にCC11を48から96へ上げ、チャンネルとD4に圧力を加え、ベンドを10240から中央の8192へ戻します。
+
+指定クリップで元のスコアの [startTick, endTick) に入るMIDI操作を読む。
+
+~~~typescript
+readCoreMidiEventWindow(source: Uint8Array, trackId: string, clipId: string, startTick: number, endTick: number, maxInputBytes: number, maxChecks: number): CoreWindowMidiEvent[]
+~~~
+
+**呼び出し方** `readCoreMidiEventWindow(source, trackId, clipId, startTick, endTick, maxInputBytes, maxChecks)`
+
+**戻り値** `CoreWindowMidiEvent[]`
+
+[宣言](../../../../../../sdk/typescript/src/validation.ts#L1905) · [操作の契約](../../API_REFERENCE.md#read-the-midi-messages-under-a-held-note) · [実際の呼び出し](../../../../../../examples/sdk/score-expression/read-midi.mjs#L5)
 
 ## readCoreNoteWindow
 

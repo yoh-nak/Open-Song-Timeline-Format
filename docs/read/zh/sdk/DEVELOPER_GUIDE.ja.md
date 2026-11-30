@@ -23,6 +23,8 @@ SDK 0.5.0 支持在同一首歌的每次 Visit 中，选择让一条轨道播放
 
 [代码和字符串交付](../../../guides/zh/score.md) · [合作与创造](../../../guides/zh/sessions.md) · [音频处理部分介绍](../../../guides/zh/audio.md)
 
+[MIDI](../../../guides/zh/score.md#midi-messages) · [JavaScript](../../../../examples/sdk/score-expression/read-midi.mjs) · [Python](../../../../examples/sdk/score-expression/read-midi.py)
+
 <a id="分散生成再現性のある新規プロジェクトを開く"></a>
 ## 開發分散、生產、再生性新項目
 

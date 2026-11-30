@@ -17,6 +17,7 @@ Un visor de acordes puede leer solo las etiquetas de Lite. Un editor de pronunci
 - [Enviar letra y notas a un editor de voz](#handoff)
 - [Leer la letra de un pasaje vocal](#lyric-window)
 - [Leer la consonante que precede a una nota](#phoneme-window)
+- [Leer los mensajes MIDI durante una nota sostenida](#midi-messages)
 
 <a name="setup"></a>
 
@@ -24,18 +25,18 @@ Un visor de acordes puede leer solo las etiquetas de Lite. Un editor de pronunci
 
 El ejercicio ilustrado muestra la descarga, el entorno virtual y el resultado en una carpeta independiente llamada `ostf-lab`. Para los ejemplos de este capítulo que usan rutas bajo `examples/sdk/`, sigue las instrucciones de la copia del repositorio que aparecen abajo. [Instalación ilustrada](start.md#download)
 
-Descarga el paquete de tu lenguaje en la raíz de tu copia del repositorio y ejecuta allí el comando correspondiente. Usa Node.js 22 o posterior, o un entorno virtual con Python 3.11 o posterior. [Archivos de la versión](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v0.7.0)
+Descarga el paquete de tu lenguaje en la raíz de tu copia del repositorio y ejecuta allí el comando correspondiente. Usa Node.js 22 o posterior, o un entorno virtual con Python 3.11 o posterior. [Archivos de la versión](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v0.6.0)
 
 **JavaScript / TypeScript**
 
 ```sh
-npm install --offline ./ostf-sdk-development-0.7.0.tgz
+npm install --offline ./ostf-sdk-development-0.6.0.tgz
 ```
 
 **Python**
 
 ```sh
-python -m pip install --no-index ./ostf_sdk_development-0.7.0-py3-none-any.whl
+python -m pip install --no-index ./ostf_sdk_development-0.6.0-py3-none-any.whl
 ```
 
 Ejecuta los ejemplos desde la raíz del repositorio. Guarda los ejemplos de JavaScript como módulos ES de Node.js (`.mjs`). La instalación de Python proporciona el comando `ostf-validate` de estas guías.
@@ -156,7 +157,7 @@ for claim in profile["claims"]:
         print(claim["module"], claim["moduleVersion"], claim["featureIds"])
 ```
 
-El SDK 0.7.0 imprime `lite 1.0.0 ['lite.expand', 'lite.collapse']`. La declaración cubre Lite y Core independientes. El ejemplo no carga recursos OSTFP ni un motor de canto.
+El SDK 0.6.0 imprime `lite 1.0.0 ['lite.expand', 'lite.collapse']`. La declaración cubre Lite y Core independientes. El ejemplo no carga recursos OSTFP ni un motor de canto.
 
 <a name="harmony"></a>
 
@@ -228,9 +229,9 @@ El tempo del ejemplo es constante. La primera fila contiene あ, el fonema AFI `
 
 ## Más información
 
-[![Índice de API](../../images/nav/api-es.svg)](../../read/es/sdk/API_REFERENCE.md) [![Descargar](../../images/nav/download-es.svg)](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v0.7.0)
+[![Índice de API](../../images/nav/api-es.svg)](../../read/es/sdk/API_REFERENCE.md) [![Descargar](../../images/nav/download-es.svg)](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v0.6.0)
 
-[OSTF 6.0.0](../../read/es/spec/6.0/SPECIFICATION.md) · [SDK 0.7.0](../../../sdk/SCOPE.json)
+[OSTF 6.0.0](../../read/es/spec/6.0/SPECIFICATION.md) · [SDK](../../../sdk/SCOPE.json)
 
 ## Leer una selección Core
 
@@ -317,3 +318,17 @@ print([(e.symbol, e.start_tick) for e in events])  # [('s', 3720), ('a', 3880)]
 Los eventos se ordenan por su inicio. En un mismo tick, todos deben indicar órdenes distintos si alguno los indica. Si todos omiten el orden, se conserva la secuencia del archivo para mostrarla y el orden de pronunciación queda indeterminado. Sin eventos temporizados se recibe una lista vacía, aunque la letra tenga pronunciación escrita.
 
 [phrase.ostf](../../../examples/sdk/phoneme-window/phrase.ostf) · [JavaScript](../../../examples/sdk/phoneme-window/read.mjs) · [Python](../../../examples/sdk/phoneme-window/read.py)
+
+<a name="midi-messages"></a>
+
+### Leer los mensajes MIDI durante una nota sostenida
+
+Este ejemplo requiere la versión candidata 0.7.0 o una compilación de desarrollo posterior.
+
+Con el SDK en desarrollo se pueden dibujar los puntos de control de un clip Core. CC11 controla la expresión, la presión de canal se aplica al canal y la presión polifónica incluye el número de tecla. El centro del bend es 8192. El receptor fija el intervalo de afinación.
+
+![Mensajes MIDI durante un re4 sostenido](../../images/api/es/midi-messages.svg)
+
+Al seleccionar los ticks de origen [4800, 6720) aparecen CC11 a 96, presión de canal a 64, presión sobre re4 a 80 y bend a 10240. El retorno a 8192 está en el límite derecho y entra en la siguiente ventana. La velocidad de ataque sigue en 80.
+
+[Core](../../../examples/sdk/score-expression/hold-the-d.ostf) · [JavaScript](../../../examples/sdk/score-expression/read-midi.mjs) · [Python](../../../examples/sdk/score-expression/read-midi.py)

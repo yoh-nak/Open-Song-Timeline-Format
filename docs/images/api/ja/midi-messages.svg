@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 740 236" role="img" aria-labelledby="title desc" font-family="sans-serif" fill="#183346" xml:lang="ja"><title id="title">D4を伸ばしている間のMIDI操作</title><desc id="desc">点がある位置に操作が保存されています。ベンドは14ビットの保存値です。</desc><rect width="740" height="236" rx="12" fill="#f4f8f7" /><text x="22" y="32" font-size="22" text-anchor="start">D4を伸ばしている間のMIDI操作</text>
+<text x="22" y="77" font-size="15" text-anchor="start">CC11</text>
+<rect x="198" y="72" width="510" height="1" fill="#adbdc1" />
+<text x="22" y="110" font-size="15" text-anchor="start">チャンネルAT</text>
+<rect x="198" y="105" width="510" height="1" fill="#adbdc1" />
+<text x="22" y="143" font-size="15" text-anchor="start">キー別AT（D4）</text>
+<rect x="198" y="138" width="510" height="1" fill="#adbdc1" />
+<text x="22" y="176" font-size="15" text-anchor="start">ピッチベンド</text>
+<rect x="198" y="171" width="510" height="1" fill="#adbdc1" />
+<circle cx="208" cy="72" r="5" fill="#1b6e70" />
+<text x="218.0" y="67" font-size="15" text-anchor="start">48</text>
+<circle cx="358" cy="72" r="5" fill="#1b6e70" />
+<text x="368.0" y="67" font-size="15" text-anchor="start">96</text>
+<circle cx="395.5" cy="105" r="5" fill="#1b6e70" />
+<text x="405.5" y="100" font-size="15" text-anchor="start">64</text>
+<circle cx="433" cy="138" r="5" fill="#1b6e70" />
+<text x="443.0" y="133" font-size="15" text-anchor="start">80</text>
+<circle cx="508" cy="171" r="5" fill="#1b6e70" />
+<text x="518.0" y="166" font-size="15" text-anchor="start">10240</text>
+<circle cx="658" cy="171" r="5" fill="#1b6e70" />
+<text x="668.0" y="166" font-size="15" text-anchor="start">8192</text>
+<text x="208.0" y="209" font-size="13" text-anchor="middle">3840</text>
+<text x="358.0" y="209" font-size="13" text-anchor="middle">4800</text>
+<text x="508.0" y="209" font-size="13" text-anchor="middle">5760</text>
+<text x="658.0" y="209" font-size="13" text-anchor="middle">6720</text>
+<text x="22" y="209" font-size="15" text-anchor="start">元のスコア位置（tick）</text>
+</svg>

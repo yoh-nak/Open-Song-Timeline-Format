@@ -7,13 +7,15 @@
 
 
 
-[ノートより先に始まる子音を読む](https://github.com/yoh-nak/Open-Song-Timeline-Format/blob/sdk-v0.7.0/docs/guides/en/score.md#phoneme-window) · [選んだ区間のノートと歌詞を読む](https://github.com/yoh-nak/Open-Song-Timeline-Format/blob/sdk-v0.7.0/docs/guides/en/score.md#lyric-window)
+[保存されたMIDI操作を読む](https://github.com/yoh-nak/Open-Song-Timeline-Format/blob/develop/docs/guides/en/score.md#midi-messages) · [音素のタイミング](https://github.com/yoh-nak/Open-Song-Timeline-Format/blob/develop/docs/guides/en/score.md#phoneme-window)
 
-[イラストされた言語参照](https://github.com/yoh-nak/Open-Song-Timeline-Format/blob/sdk-v0.7.0/sdk/reference/typescript/README.md)
+[選んだ区間のノートと歌詞を読む](https://github.com/yoh-nak/Open-Song-Timeline-Format/blob/sdk-v0.6.0/docs/guides/en/score.md#lyric-window)
 
-Node.js SDK について **0.7.0** GitHub リリースで npm tarball として利用できます。Core Scores と OSTFP パッケージを読み、オリジナルのバイトを保存し、スコットされた編集、認証、変換を提供します。ホストは、サポートされている Lite、Expression、Portable DSP、および Reproduccibility のための実行 SDK をリクエストできます。 [SDK 0.7.0をダウンロード](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v0.7.0) · [スケジュールとSDK範囲](https://github.com/yoh-nak/Open-Song-Timeline-Format/tree/sdk-v0.7.0)
+[イラストされた言語参照](https://github.com/yoh-nak/Open-Song-Timeline-Format/blob/sdk-v0.6.0/sdk/reference/typescript/README.md)
 
-パフォーマンスの順序で繰り返しバーを表示するには、電話 `readCoreVisitNoteWindow`」それぞれの結果は、そのソースノートを保持し、その通りにゲートが聞こえた。 [働いた例](https://github.com/yoh-nak/Open-Song-Timeline-Format/tree/sdk-v0.7.0/examples/sdk/visit-note-window) トラックは、一つのパスで明確に休むことができます。 [トラック例](https://github.com/yoh-nak/Open-Song-Timeline-Format/blob/sdk-v0.7.0/docs/guides/en/score.md#visit-parts)
+Node.js SDK について **0.6.0** GitHub リリースで npm tarball として利用できます。Core Scores と OSTFP パッケージを読み、オリジナルのバイトを保存し、スコットされた編集、認証、変換を提供します。ホストは、サポートされている Lite、Expression、Portable DSP、および Reproduccibility のための実行 SDK をリクエストできます。 [SDK 0.6.0をダウンロード](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v0.6.0) · [スケジュールとSDK範囲](https://github.com/yoh-nak/Open-Song-Timeline-Format/tree/sdk-v0.6.0)
+
+パフォーマンスの順序で繰り返しバーを表示するには、電話 `readCoreVisitNoteWindow`」それぞれの結果は、そのソースノートを保持し、その通りにゲートが聞こえた。 [働いた例](https://github.com/yoh-nak/Open-Song-Timeline-Format/tree/sdk-v0.6.0/examples/sdk/visit-note-window) トラックは、一つのパスで明確に休むことができます。 [トラック例](https://github.com/yoh-nak/Open-Song-Timeline-Format/blob/sdk-v0.6.0/docs/guides/en/score.md#visit-parts)
 
 <a id="install-and-inspect-the-local-package"></a>
 ## 地元パッケージをインストール・チェック
@@ -21,7 +23,7 @@ Node.js SDK について **0.7.0** GitHub リリースで npm tarball として�
 アプリケーションディレクトリから、ダウンロードされたアーカイブをインストールします。
 
 ```sh
-npm install --offline ./ostf-sdk-development-0.7.0.tgz
+npm install --offline ./ostf-sdk-development-0.6.0.tgz
 ```
 
 この例をESモジュールとして実行します。SDK バージョンと、インストールされた結合によって宣言されたオファー ID を印刷します。
@@ -42,4 +44,4 @@ console.log(SDK_VERSION, profile.offers.map(offer => offer.id));
 
 SDKはMITライセンスの下にあります。見る `LICENSE` そして、 `UNICODE-LICENSE` 含まれる通知について。
 
-[SDK 0.2.0 ノートウィンドウの例とピアノロール](https://github.com/yoh-nak/Open-Song-Timeline-Format/blob/sdk-v0.7.0/docs/guides/en/score.md#note-window)
+[SDK 0.2.0 ノートウィンドウの例とピアノロール](https://github.com/yoh-nak/Open-Song-Timeline-Format/blob/sdk-v0.6.0/docs/guides/en/score.md#note-window)

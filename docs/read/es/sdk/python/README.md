@@ -7,13 +7,15 @@ Traducción de consulta asistida por máquina · para los requisitos normativos,
 
 
 
-[Leer la consonante que precede a una nota](https://github.com/yoh-nak/Open-Song-Timeline-Format/blob/sdk-v0.7.0/docs/guides/en/score.md#phoneme-window) · [Leer la letra de un pasaje vocal](https://github.com/yoh-nak/Open-Song-Timeline-Format/blob/sdk-v0.7.0/docs/guides/en/score.md#lyric-window)
+[Leer puntos de control MIDI guardados](https://github.com/yoh-nak/Open-Song-Timeline-Format/blob/develop/docs/guides/en/score.md#midi-messages) · [Tiempos de los fonemas](https://github.com/yoh-nak/Open-Song-Timeline-Format/blob/develop/docs/guides/en/score.md#phoneme-window)
 
-[El lenguaje ilustrado de referencia](https://github.com/yoh-nak/Open-Song-Timeline-Format/blob/sdk-v0.7.0/sdk/reference/python/README.md)
+[Leer la letra de un pasaje vocal](https://github.com/yoh-nak/Open-Song-Timeline-Format/blob/sdk-v0.6.0/docs/guides/en/score.md#lyric-window)
 
-El Python SDK **0.7.0** Está disponible como una rueda en GitHub Releases. Lea los paquetes Core Scores y OSTFP, mantiene los bytes originales y proporciona la edición, validación y conversión. Las operaciones de tiempo real utilizan la biblioteca estándar de Python. [Descargar el SDK 0.7.0](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v0.7.0) · [Especificaciones y alcance de SDK](https://github.com/yoh-nak/Open-Song-Timeline-Format/tree/sdk-v0.7.0)
+[El lenguaje ilustrado de referencia](https://github.com/yoh-nak/Open-Song-Timeline-Format/blob/sdk-v0.6.0/sdk/reference/python/README.md)
 
-Para mostrar barras repetidas en orden de rendimiento, llame `read_core_visit_note_window`. Cada resultado mantiene su nota de fuente y la puerta se escucha en ese paso. [El ejemplo trabajado](https://github.com/yoh-nak/Open-Song-Timeline-Format/tree/sdk-v0.7.0/examples/sdk/visit-note-window) Una pista ahora puede descansar explícitamente en sólo un paso. [Exemplos de Per-track](https://github.com/yoh-nak/Open-Song-Timeline-Format/blob/sdk-v0.7.0/docs/guides/en/score.md#visit-parts)
+El Python SDK **0.6.0** Está disponible como una rueda en GitHub Releases. Lea los paquetes Core Scores y OSTFP, mantiene los bytes originales y proporciona la edición, validación y conversión. Las operaciones de tiempo real utilizan la biblioteca estándar de Python. [Descargar el SDK 0.6.0](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v0.6.0) · [Especificaciones y alcance de SDK](https://github.com/yoh-nak/Open-Song-Timeline-Format/tree/sdk-v0.6.0)
+
+Para mostrar barras repetidas en orden de rendimiento, llame `read_core_visit_note_window`. Cada resultado mantiene su nota de fuente y la puerta se escucha en ese paso. [El ejemplo trabajado](https://github.com/yoh-nak/Open-Song-Timeline-Format/tree/sdk-v0.6.0/examples/sdk/visit-note-window) Una pista ahora puede descansar explícitamente en sólo un paso. [Exemplos de Per-track](https://github.com/yoh-nak/Open-Song-Timeline-Format/blob/sdk-v0.6.0/docs/guides/en/score.md#visit-parts)
 
 <a id="install-and-inspect-the-local-wheel"></a>
 ## Instalar y inspeccionar la rueda local
@@ -21,7 +23,7 @@ Para mostrar barras repetidas en orden de rendimiento, llame `read_core_visit_no
 Utilice un entorno virtual de proyecto con Python 3.11 o más reciente. Instalar la rueda descargada.
 
 ```sh
-python -m pip install --no-index ./ostf_sdk_development-0.7.0-py3-none-any.whl
+python -m pip install --no-index ./ostf_sdk_development-0.6.0-py3-none-any.whl
 ```
 
 El siguiente ejemplo lista las ofertas declaradas por la vinculación instalada.
@@ -53,4 +55,4 @@ En el repositorio root run `python tools/bootstrap_baseline.py`Entonces `python 
 
 El SDK está bajo la licencia MIT. Ver `LICENSE` y `UNICODE-LICENSE` para las notificaciones incluidas.
 
-[SDK 0.2.0 ejemplo de ventana de nota y piano roll](https://github.com/yoh-nak/Open-Song-Timeline-Format/blob/sdk-v0.7.0/docs/guides/en/score.md#note-window)
+[SDK 0.2.0 ejemplo de ventana de nota y piano roll](https://github.com/yoh-nak/Open-Song-Timeline-Format/blob/sdk-v0.6.0/docs/guides/en/score.md#note-window)

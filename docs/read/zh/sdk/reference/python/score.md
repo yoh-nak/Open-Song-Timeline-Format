@@ -439,6 +439,45 @@ CoreWindowAlignment
 
 [声明](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L1983)
 
+## CoreWindowMidiEvent
+
+[EN](../../../../en/sdk/reference/python/score.md#corewindowmidievent) · [JA](../../../../ja/sdk/reference/python/score.md#corewindowmidievent) · [ES](../../../../es/sdk/reference/python/score.md#corewindowmidievent)
+
+**使用场景**　按类型查看同时发生的操作，核对作者写入的通道及目标音符。
+
+**可以获得什么**　获得源 tick、片段内偏移、该类型的原始数值及已写入的通道、顺序与目标音符 ID。
+
+**所属规范领域**　[Core](../../../../../OVERVIEW.zh.md#core)
+
+![持续 D4 期间的 MIDI 消息](../../../../../images/api/zh/midi-messages.svg)
+
+起音力度为 80。持续发声期间 CC11 从 48 升至 96，通道和 D4 分别收到压力消息，弯音由 10240 回到中点 8192。
+
+一条已保存的控制点及其消息的原始 MIDI 数值。
+
+~~~python
+CoreWindowMidiEvent
+~~~
+
+**公开成员**
+
+- `id: str`
+- `type: str`
+- `clip_offset_tick: int`
+- `start_tick: int`
+- `order: int | None`
+- `channel: int | None`
+- `target_note_id: str | None`
+- `controller: int | None`
+- `value: int | None`
+- `program: int | None`
+- `value14: int | None`
+- `pitch: int | None`
+
+**使用的** [read_core_midi_event_window](score.md#read_core_midi_event_window)
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L2117)
+
 ## CoreWindowNote
 
 [EN](../../../../en/sdk/reference/python/score.md#corewindownote) · [JA](../../../../ja/sdk/reference/python/score.md#corewindownote) · [ES](../../../../es/sdk/reference/python/score.md#corewindownote)
@@ -824,6 +863,32 @@ read_core_lyric_window(source: bytes | bytearray, track_id: str, start_tick: int
 **返回值** `CoreLyricWindow`
 
 [声明](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L2001) · [操作约定](../../API_REFERENCE.md#read-the-lyrics-for-a-selected-vocal-passage) · [调用示例](../../../../../../examples/sdk/lyric-window/read.py#L5)
+
+## read_core_midi_event_window
+
+[EN](../../../../en/sdk/reference/python/score.md#read_core_midi_event_window) · [JA](../../../../ja/sdk/reference/python/score.md#read_core_midi_event_window) · [ES](../../../../es/sdk/reference/python/score.md#read_core_midi_event_window)
+
+**使用场景**　在控制器轨中显示所选片段的 CC、触后和弯音控制点。
+
+**可以获得什么**　获得选区内各条操作的原始 MIDI 值与源位置。
+
+**所属规范领域**　[Core](../../../../../OVERVIEW.zh.md#core)
+
+![持续 D4 期间的 MIDI 消息](../../../../../images/api/zh/midi-messages.svg)
+
+起音力度为 80。持续发声期间 CC11 从 48 升至 96，通道和 D4 分别收到压力消息，弯音由 10240 回到中点 8192。
+
+读取指定片段中源位置位于 [start_tick, end_tick) 的 MIDI 消息。
+
+~~~python
+read_core_midi_event_window(source: bytes | bytearray, track_id: str, clip_id: str, start_tick: int, end_tick: int, max_input_bytes: int, max_checks: int) -> list[CoreWindowMidiEvent]
+~~~
+
+**调用方式** `read_core_midi_event_window(source, track_id, clip_id, start_tick, end_tick, max_input_bytes, max_checks)`
+
+**返回值** `list[CoreWindowMidiEvent]`
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L2144) · [操作约定](../../API_REFERENCE.md#read-the-midi-messages-under-a-held-note) · [调用示例](../../../../../../examples/sdk/score-expression/read-midi.py#L5)
 
 ## read_core_note_window
 

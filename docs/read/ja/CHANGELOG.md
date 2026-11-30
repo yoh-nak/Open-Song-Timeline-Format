@@ -7,6 +7,13 @@
 
 
 
+<a id="sdk-080-in-development"></a>
+## SDK 0.8.0 開発中
+
+開発版の両SDKに、CoreのMIDI操作を区間で読む関数と結果型を1つずつ追加した。既存の呼び出しとOSTF 6.0.0ファイルはそのまま使える。C++・Rustはプレビューを継続する。
+
+`readCoreMidiEventWindow` · `read_core_midi_event_window` · `CoreWindowMidiEvent` · [API](sdk/API_REFERENCE.md#read-the-midi-messages-under-a-held-note)
+
 ## OSTF SDK 0.7.0
 
 SDK 0.7.0は両言語に音素の読み取り操作1件とイベント型1件を追加します。既存の呼び出しとファイルに移行作業はありません。規格はOSTF 6.0.0、C++・Rustは既刊のプレビュー範囲です。

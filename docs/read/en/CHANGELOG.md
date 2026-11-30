@@ -7,6 +7,12 @@ Machine-assisted reader translation · consult the original for normative wordin
 
 
 
+## SDK 0.8.0 in development
+
+The development SDK adds one source-window MIDI query and one result type in both bindings. OSTF 6.0.0 files and existing SDK calls need no migration. C++ and Rust remain previews.
+
+`readCoreMidiEventWindow` · `read_core_midi_event_window` · `CoreWindowMidiEvent` · [API](sdk/API_REFERENCE.md#read-the-midi-messages-under-a-held-note)
+
 ## OSTF SDK 0.7.0
 
 SDK 0.7.0 adds one phoneme query and one event type to both bindings. Existing calls and files need no migration. OSTF 6.0.0 and the C++ and Rust previews retain their published scope.

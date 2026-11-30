@@ -56,7 +56,7 @@ Run from the Routes of Repository. The SDK returns the start and end of the orig
 - [Check capabilities and reproducibility](evidence.md) (20)
 - [Read Lite and convert formats](migrate.md) (46)
 - [Open packages and resolve resources](archive.md) (56)
-- [Read scores, notes, timing and history](score.md) (28)
+- [Read scores, notes, timing and history](score.md) (29)
 - [Retain bytes and inspect diagnostics](bytes.md) (4)
 
 ## By area
@@ -121,6 +121,7 @@ You can find in the documents and interoperability contracts that the API deals 
 - [projectDraftCoreToBaseline](migrate.md#projectdraftcoretobaseline)
 - [projectOstfpToScore](migrate.md#projectostfptoscore)
 - [readCoreLyricWindow](score.md#readcorelyricwindow)
+- [readCoreMidiEventWindow](score.md#readcoremidieventwindow)
 - [readCoreNoteWindow](score.md#readcorenotewindow)
 - [readCorePhonemeWindow](score.md#readcorephonemewindow)
 - [readCoreVisitNoteWindow](score.md#readcorevisitnotewindow)
@@ -638,6 +639,7 @@ You can find in the documents and interoperability contracts that the API deals 
 - [readBaselineSessionHistory](sessions.md#readbaselinesessionhistory) — Record session changes and read them back after a restart.
 - [readBlobRange](exchange.md#readblobrange) — Send only the required part of a large asset.
 - [readCoreLyricWindow](score.md#readcorelyricwindow) — Display the selected track’s lyrics alongside its notes in a vocal editor.
+- [readCoreMidiEventWindow](score.md#readcoremidieventwindow) — Show CC, aftertouch and bend points for a selected clip in a controller lane.
 - [readCoreNoteWindow](score.md#readcorenotewindow) — Find saved notes sounding in a piano-roll selection.
 - [readCorePhonemeWindow](score.md#readcorephonemewindow) — Show where a singer starts a consonant before the note.
 - [readCoreVisitNoteWindow](score.md#readcorevisitnotewindow) — Show the notes selected on each pass through a repeated bar.

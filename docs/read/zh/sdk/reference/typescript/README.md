@@ -56,7 +56,7 @@ console.log(identity.byteLength, [...snapshot.copyRange(1, 2, 2)]); // 3 [64, 67
 - [检查能力与可复现性](evidence.md) (27)
 - [读取 Lite 并转换格式](migrate.md) (59)
 - [打开工程并解析资源](archive.md) (102)
-- [读取乐谱、音符、时间与编辑历史](score.md) (39)
+- [读取乐谱、音符、时间与编辑历史](score.md) (41)
 - [保留原始字节并查看诊断](bytes.md) (7)
 
 <a id="by-area"></a>
@@ -100,6 +100,7 @@ console.log(identity.byteLength, [...snapshot.copyRange(1, 2, 2)]); // 3 [64, 67
 - [CoreTitleEditPreview](score.md#coretitleeditpreview)
 - [CoreVisitNote](score.md#corevisitnote)
 - [CoreWindowAlignment](score.md#corewindowalignment)
+- [CoreWindowMidiEvent](score.md#corewindowmidievent)
 - [CoreWindowNote](score.md#corewindownote)
 - [CoreWindowPhoneme](score.md#corewindowphoneme)
 - [DraftClipVelocityEdit](tools.md#draftclipvelocityedit)
@@ -167,6 +168,7 @@ console.log(identity.byteLength, [...snapshot.copyRange(1, 2, 2)]); // 3 [64, 67
 - [projectDraftCoreToBaseline](migrate.md#projectdraftcoretobaseline)
 - [projectOstfpToScore](migrate.md#projectostfptoscore)
 - [readCoreLyricWindow](score.md#readcorelyricwindow)
+- [readCoreMidiEventWindow](score.md#readcoremidieventwindow)
 - [readCoreNoteWindow](score.md#readcorenotewindow)
 - [readCorePhonemeWindow](score.md#readcorephonemewindow)
 - [readCoreVisitNoteWindow](score.md#readcorevisitnotewindow)
@@ -684,6 +686,7 @@ console.log(identity.byteLength, [...snapshot.copyRange(1, 2, 2)]); // 3 [64, 67
 - [CoreTitleEditPreview](score.md#coretitleeditpreview) — 提交曲名修改前比较其影响。
 - [CoreVisitNote](score.md#corevisitnote) — 区分同一谱面音符的多次演奏。
 - [CoreWindowAlignment](score.md#corewindowalignment) — 显示一个音节在哪几个音符上延唱。
+- [CoreWindowMidiEvent](score.md#corewindowmidievent) — 按类型查看同时发生的操作，核对作者写入的通道及目标音符。
 - [CoreWindowNote](score.md#corewindownote) — 查找钢琴卷帘选区中正在发声的已保存音符。
 - [CoreWindowPhoneme](score.md#corewindowphoneme) — 把作者写入的音素及原始时刻交给其他编辑器。
 - [correlateGenerationCandidate](generation.md#correlategenerationcandidate) — 核对候选编曲是否来自预期的任务。
@@ -901,6 +904,7 @@ console.log(identity.byteLength, [...snapshot.copyRange(1, 2, 2)]); // 3 [64, 67
 - [readBaselineSessionHistory](sessions.md#readbaselinesessionhistory) — 记录会话状态变更，在重启后重新读取。
 - [readBlobRange](exchange.md#readblobrange) — 只发送大型素材中所需的部分。
 - [readCoreLyricWindow](score.md#readcorelyricwindow) — 在歌唱编辑器中把所选轨道的歌词显示在对应音符旁。
+- [readCoreMidiEventWindow](score.md#readcoremidieventwindow) — 在控制器轨中显示所选片段的 CC、触后和弯音控制点。
 - [readCoreNoteWindow](score.md#readcorenotewindow) — 查找钢琴卷帘选区中正在发声的已保存音符。
 - [readCorePhonemeWindow](score.md#readcorephonemewindow) — 在歌唱编辑器中显示提前发出的辅音。
 - [readCoreVisitNoteWindow](score.md#readcorevisitnotewindow) — 显示每次经过同一小节时采用的音符。

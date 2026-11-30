@@ -439,6 +439,45 @@ CoreWindowAlignment
 
 [Declaración](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L1983)
 
+## CoreWindowMidiEvent
+
+[EN](../../../../en/sdk/reference/python/score.md#corewindowmidievent) · [JA](../../../../ja/sdk/reference/python/score.md#corewindowmidievent) · [ZH](../../../../zh/sdk/reference/python/score.md#corewindowmidievent)
+
+**Cuándo usarla**　Examinar mensajes simultáneos por tipo, canal escrito y nota de destino.
+
+**Qué se obtiene**　Consulta el tick de origen, el desplazamiento del clip, los campos MIDI y, si se guardaron, el canal, el orden y el ID de la nota.
+
+**Área de OSTF**　[Core](../../../../../OVERVIEW.es.md#core)
+
+![Mensajes MIDI durante un re4 sostenido](../../../../../images/api/es/midi-messages.svg)
+
+La velocidad de ataque es 80. Durante la nota, CC11 pasa de 48 a 96, se aplica presión al canal y a re4, y el bend vuelve de 10240 al centro, 8192.
+
+Un punto guardado y los valores MIDI originales del mensaje.
+
+~~~python
+CoreWindowMidiEvent
+~~~
+
+**Miembros públicos**
+
+- `id: str`
+- `type: str`
+- `clip_offset_tick: int`
+- `start_tick: int`
+- `order: int | None`
+- `channel: int | None`
+- `target_note_id: str | None`
+- `controller: int | None`
+- `value: int | None`
+- `program: int | None`
+- `value14: int | None`
+- `pitch: int | None`
+
+**Usado por** [read_core_midi_event_window](score.md#read_core_midi_event_window)
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L2117)
+
 ## CoreWindowNote
 
 [EN](../../../../en/sdk/reference/python/score.md#corewindownote) · [JA](../../../../ja/sdk/reference/python/score.md#corewindownote) · [ZH](../../../../zh/sdk/reference/python/score.md#corewindownote)
@@ -824,6 +863,32 @@ read_core_lyric_window(source: bytes | bytearray, track_id: str, start_tick: int
 **Devuelve** `CoreLyricWindow`
 
 [Declaración](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L2001) · [Contrato de la operación](../../API_REFERENCE.md#read-the-lyrics-for-a-selected-vocal-passage) · [Ejemplo de uso](../../../../../../examples/sdk/lyric-window/read.py#L5)
+
+## read_core_midi_event_window
+
+[EN](../../../../en/sdk/reference/python/score.md#read_core_midi_event_window) · [JA](../../../../ja/sdk/reference/python/score.md#read_core_midi_event_window) · [ZH](../../../../zh/sdk/reference/python/score.md#read_core_midi_event_window)
+
+**Cuándo usarla**　Mostrar en una pista de control los puntos de CC, presión y bend del clip elegido.
+
+**Qué se obtiene**　Obtén cada valor MIDI guardado con su posición original dentro del pasaje.
+
+**Área de OSTF**　[Core](../../../../../OVERVIEW.es.md#core)
+
+![Mensajes MIDI durante un re4 sostenido](../../../../../images/api/es/midi-messages.svg)
+
+La velocidad de ataque es 80. Durante la nota, CC11 pasa de 48 a 96, se aplica presión al canal y a re4, y el bend vuelve de 10240 al centro, 8192.
+
+Lee los mensajes MIDI de un clip en los ticks de origen [start_tick, end_tick).
+
+~~~python
+read_core_midi_event_window(source: bytes | bytearray, track_id: str, clip_id: str, start_tick: int, end_tick: int, max_input_bytes: int, max_checks: int) -> list[CoreWindowMidiEvent]
+~~~
+
+**Llamada** `read_core_midi_event_window(source, track_id, clip_id, start_tick, end_tick, max_input_bytes, max_checks)`
+
+**Devuelve** `list[CoreWindowMidiEvent]`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L2144) · [Contrato de la operación](../../API_REFERENCE.md#read-the-midi-messages-under-a-held-note) · [Ejemplo de uso](../../../../../../examples/sdk/score-expression/read-midi.py#L5)
 
 ## read_core_note_window
 

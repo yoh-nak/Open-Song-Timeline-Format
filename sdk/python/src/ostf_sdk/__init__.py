@@ -3,11 +3,12 @@
 from dataclasses import dataclass
 from hashlib import sha256
 
-__version__ = "0.7.0"
-SDK_VERSION = "0.7.0"
+__version__ = "0.8.0"
+SDK_VERSION = "0.8.0"
 MAX_SAFE_INTEGER = (1 << 53) - 1
 
 __all__ = [
+    "CoreWindowMidiEvent", "read_core_midi_event_window",
     "CoreWindowPhoneme", "read_core_phoneme_window",
     "CoreWindowAlignment", "CoreLyricWindow", "read_core_lyric_window",
     "CoreWindowNote", "read_core_note_window", "CoreVisitNote", "read_core_visit_note_window", "LiteWindowNote", "read_lite_note_window", "open_project",
@@ -374,4 +375,4 @@ __all__ += ["DraftCoreVelocityOutput", "DraftVelocityChange", "parse_draft_veloc
 from ._lite_note_window import LiteWindowNote, read_lite_note_window
 from ._validation import CoreWindowNote, read_core_note_window, CoreVisitNote, read_core_visit_note_window
 from ._validation import CoreLyricWindow, CoreWindowAlignment, read_core_lyric_window
-from ._validation import CoreWindowPhoneme, read_core_phoneme_window
+from ._validation import CoreWindowMidiEvent, read_core_midi_event_window, CoreWindowPhoneme, read_core_phoneme_window

@@ -56,7 +56,7 @@ console.log(identity.byteLength, [...snapshot.copyRange(1, 2, 2)]); // 3 [64, 67
 - [Check capabilities and reproducibility](evidence.md) (27)
 - [Read Lite and convert formats](migrate.md) (59)
 - [Open packages and resolve resources](archive.md) (102)
-- [Read scores, notes, timing and history](score.md) (39)
+- [Read scores, notes, timing and history](score.md) (41)
 - [Retain bytes and inspect diagnostics](bytes.md) (7)
 
 ## By area
@@ -99,6 +99,7 @@ You can find in the documents and interoperability contracts that the API deals 
 - [CoreTitleEditPreview](score.md#coretitleeditpreview)
 - [CoreVisitNote](score.md#corevisitnote)
 - [CoreWindowAlignment](score.md#corewindowalignment)
+- [CoreWindowMidiEvent](score.md#corewindowmidievent)
 - [CoreWindowNote](score.md#corewindownote)
 - [CoreWindowPhoneme](score.md#corewindowphoneme)
 - [DraftClipVelocityEdit](tools.md#draftclipvelocityedit)
@@ -166,6 +167,7 @@ You can find in the documents and interoperability contracts that the API deals 
 - [projectDraftCoreToBaseline](migrate.md#projectdraftcoretobaseline)
 - [projectOstfpToScore](migrate.md#projectostfptoscore)
 - [readCoreLyricWindow](score.md#readcorelyricwindow)
+- [readCoreMidiEventWindow](score.md#readcoremidieventwindow)
 - [readCoreNoteWindow](score.md#readcorenotewindow)
 - [readCorePhonemeWindow](score.md#readcorephonemewindow)
 - [readCoreVisitNoteWindow](score.md#readcorevisitnotewindow)
@@ -677,6 +679,7 @@ You can find in the documents and interoperability contracts that the API deals 
 - [CoreTitleEditPreview](score.md#coretitleeditpreview) — Preview a title change before committing the edit.
 - [CoreVisitNote](score.md#corevisitnote) — Distinguish repeated appearances of one written note.
 - [CoreWindowAlignment](score.md#corewindowalignment) — Show where a singer sustains one syllable across several notes.
+- [CoreWindowMidiEvent](score.md#corewindowmidievent) — Inspect simultaneous messages by type, authored channel and target note.
 - [CoreWindowNote](score.md#corewindownote) — Find saved notes sounding in a piano-roll selection.
 - [CoreWindowPhoneme](score.md#corewindowphoneme) — Pass a timed phoneme to another editor without guessing its pronunciation.
 - [correlateGenerationCandidate](generation.md#correlategenerationcandidate) — Check that a candidate arrangement belongs to the expected job.
@@ -894,6 +897,7 @@ You can find in the documents and interoperability contracts that the API deals 
 - [readBaselineSessionHistory](sessions.md#readbaselinesessionhistory) — Record session changes and read them back after a restart.
 - [readBlobRange](exchange.md#readblobrange) — Send only the required part of a large asset.
 - [readCoreLyricWindow](score.md#readcorelyricwindow) — Display the selected track’s lyrics alongside its notes in a vocal editor.
+- [readCoreMidiEventWindow](score.md#readcoremidieventwindow) — Show CC, aftertouch and bend points for a selected clip in a controller lane.
 - [readCoreNoteWindow](score.md#readcorenotewindow) — Find saved notes sounding in a piano-roll selection.
 - [readCorePhonemeWindow](score.md#readcorephonemewindow) — Show where a singer starts a consonant before the note.
 - [readCoreVisitNoteWindow](score.md#readcorevisitnotewindow) — Show the notes selected on each pass through a repeated bar.

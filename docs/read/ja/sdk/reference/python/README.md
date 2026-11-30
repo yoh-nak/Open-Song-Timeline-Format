@@ -57,7 +57,7 @@ print([(n.id, n.sound_slot_id) for n in notes])  # [('pickup', None), ('hit', 'b
 - [対応能力・根拠・再現性を確かめる](evidence.md) (21)
 - [Liteファイルを読み、版や形式を変換する](migrate.md) (91)
 - [プロジェクトを開き、宣言・素材・参照をたどる](archive.md) (123)
-- [譜面・ノート・時間軸・編集履歴を調べる](score.md) (49)
+- [譜面・ノート・時間軸・編集履歴を調べる](score.md) (51)
 - [原本のバイト・版・診断を扱う](bytes.md) (6)
 
 <a id="by-area"></a>
@@ -111,6 +111,7 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 - [CoreVisitNote](score.md#corevisitnote)
 - [CoreVocalReferenceInspection](score.md#corevocalreferenceinspection)
 - [CoreWindowAlignment](score.md#corewindowalignment)
+- [CoreWindowMidiEvent](score.md#corewindowmidievent)
 - [CoreWindowNote](score.md#corewindownote)
 - [CoreWindowPhoneme](score.md#corewindowphoneme)
 - [DraftClipVelocityEdit](tools.md#draftclipvelocityedit)
@@ -177,6 +178,7 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 - [project_draft_core_to_baseline](migrate.md#project_draft_core_to_baseline)
 - [project_ostfp_to_score](migrate.md#project_ostfp_to_score)
 - [read_core_lyric_window](score.md#read_core_lyric_window)
+- [read_core_midi_event_window](score.md#read_core_midi_event_window)
 - [read_core_note_window](score.md#read_core_note_window)
 - [read_core_phoneme_window](score.md#read_core_phoneme_window)
 - [read_core_visit_note_window](score.md#read_core_visit_note_window)
@@ -831,6 +833,7 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 - [CoreVisitNote](score.md#corevisitnote) — 同じ元ノートの複数の演奏をピアノロール上で区別したい
 - [CoreVocalReferenceInspection](score.md#corevocalreferenceinspection) — 歌詞・声部・ノートの対応を歌唱ソフトへ渡す前に点検したい。
 - [CoreWindowAlignment](score.md#corewindowalignment) — ひとつの音節を複数音で歌う場所を表示したい
+- [CoreWindowMidiEvent](score.md#corewindowmidievent) — 同じ時刻の操作をメッセージ種別ごとに表示し、チャンネル指定や対象ノートを確認したい。
 - [CoreWindowNote](score.md#corewindownote) — ピアノロールの選択範囲に鳴っている音を、保存済みのテイクから取り出したい
 - [CoreWindowPhoneme](score.md#corewindowphoneme) — 作者が記録した音素を、別のエディターへ時刻付きで渡したい。
 - [correlate_generation_candidate](generation.md#correlate_generation_candidate) — 受け取った編曲候補が、依頼していたジョブから来たものか知りたい。
@@ -1121,6 +1124,7 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 - [read_baseline_session_history](sessions.md#read_baseline_session_history) — セッションの状態変更を記録し、再開時に読み直したい。
 - [read_blob_range](exchange.md#read_blob_range) — 大きな素材の必要箇所だけを送信したい。
 - [read_core_lyric_window](score.md#read_core_lyric_window) — 歌唱エディターで選択したトラックの歌詞をノートに重ねたい
+- [read_core_midi_event_window](score.md#read_core_midi_event_window) — コントローラーレーンに選択クリップのCC、アフタータッチ、ベンドなどの打点を表示したい。
 - [read_core_note_window](score.md#read_core_note_window) — ピアノロールの選択範囲に鳴っている音を、保存済みのテイクから取り出したい
 - [read_core_phoneme_window](score.md#read_core_phoneme_window) — 歌唱エディターでノートに先行する子音の位置を表示したい。
 - [read_core_visit_note_window](score.md#read_core_visit_note_window) — 同じ小節を繰り返す曲で、2回目に選ばれたテイクの音を再生順に表示したい

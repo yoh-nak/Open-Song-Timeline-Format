@@ -5,7 +5,16 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 1201–1275
+[Todos los registros](PROGRESS.md) · 1201–1276
+
+<a id="開発版sdkでmidiコントローラーレーンを表示"></a>
+## Carriles de control MIDI en el SDK de desarrollo
+
+Ambos SDK pasaron 50 casos de seis tipos de mensaje, intervalos semiabiertos, anticipaciones, bend y diagnósticos, además de los 30 casos anteriores de fonemas. El gráfico y los ejemplos muestran CC, presión y bend durante un re4. Los índices incluyen 390 entradas en TypeScript, 276 en JavaScript, 486 en Python, 89 en C++ y 37 en Rust.
+
+Ambos paquetes instalados sin conexión reprodujeron los cuatro eventos ilustrados y el consumidor TypeScript compiló en modo estricto. Tras pasar 50 casos por lenguaje, el proceso local conjunto agotó tres minutos en las pruebas CLI existentes. Se repiten por separado.
+
+`develop @ 9379a295d8c807719596e9e7e1d2d2ec633b5f4b` · [MIDI](../../../guides/es/score.md#midi-messages) · [API](../sdk/API_REFERENCE.md#read-the-midi-messages-under-a-held-note)
 
 <a id="クリップに記録されたmidiメッセージを読む"></a>
 ## Leer los mensajes MIDI escritos en un clip

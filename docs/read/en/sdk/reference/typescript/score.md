@@ -242,6 +242,30 @@ CoreWindowAlignment
 
 [Declaration](../../../../../../sdk/typescript/src/validation.ts#L1760)
 
+## CoreWindowMidiEvent
+
+[JA](../../../../ja/sdk/reference/typescript/score.md#corewindowmidievent) · [ES](../../../../es/sdk/reference/typescript/score.md#corewindowmidievent) · [ZH](../../../../zh/sdk/reference/typescript/score.md#corewindowmidievent)
+
+**When to use**　Inspect simultaneous messages by type, authored channel and target note.
+
+**What you get**　Read the source tick, clip offset, raw fields for the message type and any authored channel, order and target note ID.
+
+**Relevant part of OSTF**　[Core](../../../../../OVERVIEW.md#core)
+
+![MIDI messages on a held D4](../../../../../../sdk/reference/music/midi-messages.svg)
+
+The attack velocity is 80. During the note, CC11 rises from 48 to 96, channel and key pressure are applied, and bend returns from 10240 to its center of 8192.
+
+A point on the score and the MIDI data an editor can display at that point.
+
+~~~typescript
+type CoreWindowMidiEvent = { readonly id: string; readonly clipOffsetTick: number; readonly startTick: number; readonly order?: number; readonly channel?: number; } & ( | { readonly type: "controlChange"; readonly controller: number; readonly value: number; readonly targetNoteId?: string } | { readonly type: "channelMode"; readonly controller: number; readonly value: number } | { readonly type: "programChange"; readonly program: number } | { readonly type: "pitchBend"; readonly value14: number; readonly targetNoteId?: string } | { readonly type: "channelPressure"; readonly value: number; readonly targetNoteId?: string } | { readonly type: "polyPressure"; readonly pitch: number; readonly value: number; readonly targetNoteId?: string } )
+~~~
+
+**Used by** [readCoreMidiEventWindow](score.md#readcoremidieventwindow)
+
+[Declaration](../../../../../../sdk/typescript/src/validation.ts#L1889)
+
 ## CoreWindowNote
 
 [JA](../../../../ja/sdk/reference/typescript/score.md#corewindownote) · [ES](../../../../es/sdk/reference/typescript/score.md#corewindownote) · [ZH](../../../../zh/sdk/reference/typescript/score.md#corewindownote)
@@ -577,6 +601,32 @@ readCoreLyricWindow(source: Uint8Array, trackId: string, startTick: number, endT
 **Returns** `CoreLyricWindow`
 
 [Declaration](../../../../../../sdk/typescript/src/validation.ts#L1775) · [Operation contract](../../API_REFERENCE.md#read-the-lyrics-for-a-selected-vocal-passage) · [Usage example](../../../../../../examples/sdk/lyric-window/read.mjs#L5)
+
+## readCoreMidiEventWindow
+
+[JA](../../../../ja/sdk/reference/typescript/score.md#readcoremidieventwindow) · [ES](../../../../es/sdk/reference/typescript/score.md#readcoremidieventwindow) · [ZH](../../../../zh/sdk/reference/typescript/score.md#readcoremidieventwindow)
+
+**When to use**　Show CC, aftertouch and bend points for a selected clip in a controller lane.
+
+**What you get**　Read each saved MIDI value and its original position within the selected passage.
+
+**Relevant part of OSTF**　[Core](../../../../../OVERVIEW.md#core)
+
+![MIDI messages on a held D4](../../../../../../sdk/reference/music/midi-messages.svg)
+
+The attack velocity is 80. During the note, CC11 rises from 48 to 96, channel and key pressure are applied, and bend returns from 10240 to its center of 8192.
+
+Read saved MIDI control messages in one clip at source positions in [startTick, endTick).
+
+~~~typescript
+readCoreMidiEventWindow(source: Uint8Array, trackId: string, clipId: string, startTick: number, endTick: number, maxInputBytes: number, maxChecks: number): CoreWindowMidiEvent[]
+~~~
+
+**Call** `readCoreMidiEventWindow(source, trackId, clipId, startTick, endTick, maxInputBytes, maxChecks)`
+
+**Returns** `CoreWindowMidiEvent[]`
+
+[Declaration](../../../../../../sdk/typescript/src/validation.ts#L1905) · [Operation contract](../../API_REFERENCE.md#read-the-midi-messages-under-a-held-note) · [Usage example](../../../../../../examples/sdk/score-expression/read-midi.mjs#L5)
 
 ## readCoreNoteWindow
 

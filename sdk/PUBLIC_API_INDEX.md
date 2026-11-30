@@ -23,6 +23,7 @@
 | `CoreTitleEditPreview` | [core.ts](typescript/src/core.ts#L148) |
 | `CoreVisitNote` | [validation.ts](typescript/src/validation.ts#L1671) |
 | `CoreWindowAlignment` | [validation.ts](typescript/src/validation.ts#L1760) |
+| `CoreWindowMidiEvent` | [validation.ts](typescript/src/validation.ts#L1889) |
 | `CoreWindowNote` | [validation.ts](typescript/src/validation.ts#L1572) |
 | `CoreWindowPhoneme` | [validation.ts](typescript/src/validation.ts#L1817) |
 | `Diagnostic` | [errors.ts](typescript/src/errors.ts#L19) |
@@ -64,14 +65,14 @@
 | `EfficientInventoryRequest` | [efficient_exchange.ts](typescript/src/efficient_exchange.ts#L18) |
 | `EfficientTransactionSnapshot` | [efficient_transactions.ts](typescript/src/efficient_transactions.ts#L12) |
 | `EfficientTransactionStore` | [efficient_transactions.ts](typescript/src/efficient_transactions.ts#L31) |
-| `EqualityObserver` | [implementation-profile.ts](typescript/src/implementation-profile.ts#L828) |
+| `EqualityObserver` | [implementation-profile.ts](typescript/src/implementation-profile.ts#L830) |
 | `ExpressionVelocityReview` | [expression.ts](typescript/src/expression.ts#L142) |
 | `GenerationCandidateDiagnostic` | [generation_exchange.ts](typescript/src/generation_exchange.ts#L1061) |
 | `GenerationProjectArtifactInspection` | [generation_exchange.ts](typescript/src/generation_exchange.ts#L23) |
 | `GenerationProviderJob` | [generation_exchange.ts](typescript/src/generation_exchange.ts#L2019) |
 | `GenerationSubmissionLedger` | [generation_exchange.ts](typescript/src/generation_exchange.ts#L1085) |
-| `ImplementationOfferRequest` | [implementation-profile.ts](typescript/src/implementation-profile.ts#L1242) |
-| `ImplementationOfferRequirement` | [implementation-profile.ts](typescript/src/implementation-profile.ts#L1233) |
+| `ImplementationOfferRequest` | [implementation-profile.ts](typescript/src/implementation-profile.ts#L1244) |
+| `ImplementationOfferRequirement` | [implementation-profile.ts](typescript/src/implementation-profile.ts#L1235) |
 | `InventoryMemberAvailability` | [efficient_exchange.ts](typescript/src/efficient_exchange.ts#L108) |
 | `LiteCollapseError` | [lite.ts](typescript/src/lite.ts#L442) |
 | `LiteCollapseIssue` | [lite.ts](typescript/src/lite.ts#L434) |
@@ -80,7 +81,7 @@
 | `LiteOmittedSongField` | [lite.ts](typescript/src/lite.ts#L40) |
 | `LiteWindowNote` | [lite-note-window.ts](typescript/src/lite-note-window.ts#L4) |
 | `MigratedGenerationSelection` | [conversion.ts](typescript/src/conversion.ts#L182) |
-| `ObservationEvidenceOptions` | [implementation-profile.ts](typescript/src/implementation-profile.ts#L727) |
+| `ObservationEvidenceOptions` | [implementation-profile.ts](typescript/src/implementation-profile.ts#L729) |
 | `OstfpAudioCropCheck` | [package.ts](typescript/src/package.ts#L235) |
 | `OstfpAudioSelectionDiagnostic` | [package.ts](typescript/src/package.ts#L154) |
 | `OstfpAudioVisitInspection` | [package.ts](typescript/src/package.ts#L249) |
@@ -125,8 +126,8 @@
 | `OstfpVisitPlaybackInspection` | [package.ts](typescript/src/package.ts#L381) |
 | `OstfpVisitScoreTrackInspection` | [package.ts](typescript/src/package.ts#L316) |
 | `PackageEvidenceRole` | [package-evidence.ts](typescript/src/package-evidence.ts#L9) |
-| `PackagedObservationEvidenceOptions` | [implementation-profile.ts](typescript/src/implementation-profile.ts#L733) |
-| `PcmComparisonUnavailableError` | [implementation-profile.ts](typescript/src/implementation-profile.ts#L926) |
+| `PackagedObservationEvidenceOptions` | [implementation-profile.ts](typescript/src/implementation-profile.ts#L735) |
+| `PcmComparisonUnavailableError` | [implementation-profile.ts](typescript/src/implementation-profile.ts#L928) |
 | `SDK_VERSION` | [index.ts](typescript/src/index.ts#L2) |
 | `SdkError` | [errors.ts](typescript/src/errors.ts#L24) |
 | `SerialDspInvocation` | [dsp-render.ts](typescript/src/dsp-render.ts#L78) |
@@ -159,7 +160,7 @@
 | `authorMigratedGenerationRequest` | [conversion.ts](typescript/src/conversion.ts#L236) |
 | `authorMigratedReproducibilitySubject` | [conversion.ts](typescript/src/conversion.ts#L712) |
 | `checkEfficientProposalResources` | [efficient_exchange.ts](typescript/src/efficient_exchange.ts#L1240) |
-| `checkImplementationOffer` | [implementation-profile.ts](typescript/src/implementation-profile.ts#L1266) |
+| `checkImplementationOffer` | [implementation-profile.ts](typescript/src/implementation-profile.ts#L1268) |
 | `collapseToLite` | [lite.ts](typescript/src/lite.ts#L468) |
 | `commitBaselineSessionStateEvent` | [baseline-session-storage.ts](typescript/src/baseline-session-storage.ts#L74) |
 | `commitGenerationProviderCandidate` | [generation_exchange.ts](typescript/src/generation_exchange.ts#L2185) |
@@ -224,8 +225,8 @@
 | `inspectGenerationStatusReply` | [generation_exchange.ts](typescript/src/generation_exchange.ts#L1768) |
 | `inspectGenerationSubmission` | [generation_exchange.ts](typescript/src/generation_exchange.ts#L1654) |
 | `inspectGenerationSubmitBinding` | [generation_exchange.ts](typescript/src/generation_exchange.ts#L65) |
-| `inspectImplementationProfile` | [implementation-profile.ts](typescript/src/implementation-profile.ts#L177) |
-| `inspectImplementationProfileEvidence` | [implementation-profile.ts](typescript/src/implementation-profile.ts#L252) |
+| `inspectImplementationProfile` | [implementation-profile.ts](typescript/src/implementation-profile.ts#L179) |
+| `inspectImplementationProfileEvidence` | [implementation-profile.ts](typescript/src/implementation-profile.ts#L254) |
 | `inspectMigratedGenerationLineage` | [conversion.ts](typescript/src/conversion.ts#L174) |
 | `inspectNativeCoreCandidate` | [validation.ts](typescript/src/validation.ts#L163) |
 | `inspectNativeCoreDraft` | [validation.ts](typescript/src/validation.ts#L159) |
@@ -238,7 +239,7 @@
 | `inspectOstfpPrefix` | [ostfp.ts](typescript/src/ostfp.ts#L11) |
 | `inspectOstfpProductionHostExtension` | [package.ts](typescript/src/package.ts#L5282) |
 | `inspectOstfpVelocityEditScope` | [package.ts](typescript/src/package.ts#L5268) |
-| `inspectPackagedObservationAvailability` | [implementation-profile.ts](typescript/src/implementation-profile.ts#L340) |
+| `inspectPackagedObservationAvailability` | [implementation-profile.ts](typescript/src/implementation-profile.ts#L342) |
 | `inspectScorePerformancePlanRoute` | [native-session.ts](typescript/src/native-session.ts#L109) |
 | `inspectSuppliedOstfpExternalAsset` | [ostfp-host-inventory.ts](typescript/src/ostfp-host-inventory.ts#L41) |
 | `interpretExpressionVelocity` | [expression.ts](typescript/src/expression.ts#L147) |
@@ -261,7 +262,7 @@
 | `parseDraftToolDescription` | [tool-negotiation.ts](typescript/src/tool-negotiation.ts#L58) |
 | `parseDraftToolProposalRequest` | [tool-negotiation.ts](typescript/src/tool-negotiation.ts#L25) |
 | `parseDraftVelocityChanges` | [tool-velocity-host.ts](typescript/src/tool-velocity-host.ts#L349) |
-| `pcmWaveS16leDecoder` | [implementation-profile.ts](typescript/src/implementation-profile.ts#L912) |
+| `pcmWaveS16leDecoder` | [implementation-profile.ts](typescript/src/implementation-profile.ts#L914) |
 | `planDraftVelocityClipEdits` | [tool-velocity-host.ts](typescript/src/tool-velocity-host.ts#L197) |
 | `planNativeOstfpMigration` | [conversion.ts](typescript/src/conversion.ts#L28) |
 | `planOstfpGenerationReissue` | [conversion.ts](typescript/src/conversion.ts#L86) |
@@ -284,6 +285,7 @@
 | `readBaselineSessionHistory` | [baseline-session-storage.ts](typescript/src/baseline-session-storage.ts#L63) |
 | `readBlobRange` | [efficient_exchange.ts](typescript/src/efficient_exchange.ts#L503) |
 | `readCoreLyricWindow` | [validation.ts](typescript/src/validation.ts#L1775) |
+| `readCoreMidiEventWindow` | [validation.ts](typescript/src/validation.ts#L1905) |
 | `readCoreNoteWindow` | [validation.ts](typescript/src/validation.ts#L1585) |
 | `readCorePhonemeWindow` | [validation.ts](typescript/src/validation.ts#L1831) |
 | `readCoreVisitNoteWindow` | [validation.ts](typescript/src/validation.ts#L1679) |
@@ -291,11 +293,11 @@
 | `readDraftScaleContext` | [tool-scale.ts](typescript/src/tool-scale.ts#L20) |
 | `readLiteNoteWindow` | [lite-note-window.ts](typescript/src/lite-note-window.ts#L14) |
 | `readOstfpDocumentBytes` | [package.ts](typescript/src/package.ts#L3969) |
-| `recomputeImplementationObservationEquality` | [implementation-profile.ts](typescript/src/implementation-profile.ts#L801) |
-| `recomputeImplementationObservationPcm` | [implementation-profile.ts](typescript/src/implementation-profile.ts#L1141) |
-| `recomputePackagedObservation` | [implementation-profile.ts](typescript/src/implementation-profile.ts#L738) |
+| `recomputeImplementationObservationEquality` | [implementation-profile.ts](typescript/src/implementation-profile.ts#L803) |
+| `recomputeImplementationObservationPcm` | [implementation-profile.ts](typescript/src/implementation-profile.ts#L1143) |
+| `recomputePackagedObservation` | [implementation-profile.ts](typescript/src/implementation-profile.ts#L740) |
 | `reconstructEfficientBlobRecipe` | [efficient_exchange.ts](typescript/src/efficient_exchange.ts#L834) |
-| `recordPackagedEqualityObservation` | [implementation-profile.ts](typescript/src/implementation-profile.ts#L837) |
+| `recordPackagedEqualityObservation` | [implementation-profile.ts](typescript/src/implementation-profile.ts#L839) |
 | `removeCandidateProductionHostExtension` | [package.ts](typescript/src/package.ts#L5585) |
 | `removeCoreSubtitle` | [core.ts](typescript/src/core.ts#L276) |
 | `removeOstfpScoreSubtitle` | [package.ts](typescript/src/package.ts#L5117) |
@@ -329,7 +331,7 @@
 | `sampleExpressionSourceLane` | [expression.ts](typescript/src/expression.ts#L50) |
 | `saveEfficientCheckpoint` | [efficient_checkpoint_storage.ts](typescript/src/efficient_checkpoint_storage.ts#L23) |
 | `saveGenerationProviderCheckpoint` | [generation_exchange.ts](typescript/src/generation_exchange.ts#L2082) |
-| `selectOffer` | [implementation-profile.ts](typescript/src/implementation-profile.ts#L1275) |
+| `selectOffer` | [implementation-profile.ts](typescript/src/implementation-profile.ts#L1277) |
 | `setCandidateCoreSubtitle` | [core.ts](typescript/src/core.ts#L200) |
 | `setCandidateScoreSubtitle` | [package.ts](typescript/src/package.ts#L3149) |
 | `setDraftScoreSubtitleAndReissueEvidence` | [package.ts](typescript/src/package.ts#L3155) |
@@ -359,7 +361,7 @@
 | `validateOstfpManifestAssetStructure` | [package.ts](typescript/src/package.ts#L2839) |
 | `validateOstfpManifestStructure` | [package.ts](typescript/src/package.ts#L2846) |
 | `validateOstfpResourceStructure` | [package.ts](typescript/src/package.ts#L2877) |
-| `validateReproducibilityGraph` | [implementation-profile.ts](typescript/src/implementation-profile.ts#L493) |
+| `validateReproducibilityGraph` | [implementation-profile.ts](typescript/src/implementation-profile.ts#L495) |
 | `verifyBaselineAudioRenderProjection` | [conversion.ts](typescript/src/conversion.ts#L1045) |
 | `verifyBaselinePreparedSessionProjection` | [conversion.ts](typescript/src/conversion.ts#L1121) |
 | `verifyBaselineSessionStateHistory` | [native-session.ts](typescript/src/native-session.ts#L476) |
@@ -378,11 +380,11 @@
 | `verifyDraftSessionSnapshot` | [native-session.ts](typescript/src/native-session.ts#L258) |
 | `verifyEfficientFragmentValues` | [efficient_exchange.ts](typescript/src/efficient_exchange.ts#L785) |
 | `verifyGenerationRequestMember` | [generation_exchange.ts](typescript/src/generation_exchange.ts#L53) |
-| `verifyImplementationObservationBindings` | [implementation-profile.ts](typescript/src/implementation-profile.ts#L298) |
-| `verifyPackagedPcmAudit` | [implementation-profile.ts](typescript/src/implementation-profile.ts#L1076) |
-| `verifyPackagedPcmAuditOrigins` | [implementation-profile.ts](typescript/src/implementation-profile.ts#L1039) |
-| `verifyPcmAuditRecord` | [implementation-profile.ts](typescript/src/implementation-profile.ts#L1011) |
-| `verifyPcmAuditScope` | [implementation-profile.ts](typescript/src/implementation-profile.ts#L1094) |
+| `verifyImplementationObservationBindings` | [implementation-profile.ts](typescript/src/implementation-profile.ts#L300) |
+| `verifyPackagedPcmAudit` | [implementation-profile.ts](typescript/src/implementation-profile.ts#L1078) |
+| `verifyPackagedPcmAuditOrigins` | [implementation-profile.ts](typescript/src/implementation-profile.ts#L1041) |
+| `verifyPcmAuditRecord` | [implementation-profile.ts](typescript/src/implementation-profile.ts#L1013) |
+| `verifyPcmAuditScope` | [implementation-profile.ts](typescript/src/implementation-profile.ts#L1096) |
 | `writeCandidateAudioCompSelection` | [package.ts](typescript/src/package.ts#L5325) |
 | `writeDraftCoreCompOutputVelocities` | [tool-velocity-host.ts](typescript/src/tool-velocity-host.ts#L114) |
 | `writeDraftCoreNoteSplits` | [tool-note-split.ts](typescript/src/tool-note-split.ts#L19) |
@@ -406,7 +408,7 @@
 
 | Public name | Declaration |
 |---|---|
-| `ArtifactIdentity` | [__init__.py](python/src/ostf_sdk/__init__.py#L88) |
+| `ArtifactIdentity` | [__init__.py](python/src/ostf_sdk/__init__.py#L89) |
 | `AudioModelPlaybackError` | [_package.py](python/src/ostf_sdk/_package.py#L5430) |
 | `BaselineActiveGenerationContextDiagnostic` | [_generation_exchange.py](python/src/ostf_sdk/_generation_exchange.py#L476) |
 | `BaselineActiveGenerationContextValidation` | [_generation_exchange.py](python/src/ostf_sdk/_generation_exchange.py#L484) |
@@ -419,7 +421,7 @@
 | `BaselinePreparedSessionProjectionVerification` | [_conversion.py](python/src/ostf_sdk/_conversion.py#L1684) |
 | `BaselineProjectionProvenance` | [_conversion.py](python/src/ostf_sdk/_conversion.py#L1709) |
 | `BoundInventoryInspection` | [_efficient_exchange.py](python/src/ostf_sdk/_efficient_exchange.py#L129) |
-| `ByteSequence` | [__init__.py](python/src/ostf_sdk/__init__.py#L108) |
+| `ByteSequence` | [__init__.py](python/src/ostf_sdk/__init__.py#L109) |
 | `CandidateAudioCompRenderReference` | [_package.py](python/src/ostf_sdk/_package.py#L5982) |
 | `CandidateAudioCompSelectionInspection` | [_package.py](python/src/ostf_sdk/_package.py#L5989) |
 | `CandidateAudioRenderMigrationVerification` | [_conversion.py](python/src/ostf_sdk/_conversion.py#L1247) |
@@ -442,10 +444,11 @@
 | `CoreVisitNote` | [_validation.py](python/src/ostf_sdk/_validation.py#L1893) |
 | `CoreVocalReferenceInspection` | [_validation.py](python/src/ostf_sdk/_validation.py#L72) |
 | `CoreWindowAlignment` | [_validation.py](python/src/ostf_sdk/_validation.py#L1983) |
+| `CoreWindowMidiEvent` | [_validation.py](python/src/ostf_sdk/_validation.py#L2117) |
 | `CoreWindowNote` | [_validation.py](python/src/ostf_sdk/_validation.py#L1794) |
 | `CoreWindowPhoneme` | [_validation.py](python/src/ostf_sdk/_validation.py#L2041) |
 | `DRAFT_VST3_TOOL_DISCOVERY_ID` | [_tool_negotiation.py](python/src/ostf_sdk/_tool_negotiation.py#L10) |
-| `Diagnostic` | [__init__.py](python/src/ostf_sdk/__init__.py#L73) |
+| `Diagnostic` | [__init__.py](python/src/ostf_sdk/__init__.py#L74) |
 | `DraftAdoptionCheckpoint` | [_native_adoption.py](python/src/ostf_sdk/_native_adoption.py#L26) |
 | `DraftAudioModelDeferredRender` | [_package.py](python/src/ostf_sdk/_package.py#L3353) |
 | `DraftAudioModelDiagnostic` | [_package.py](python/src/ostf_sdk/_package.py#L3345) |
@@ -618,13 +621,13 @@
 | `OstfpVelocityEditScope` | [_package.py](python/src/ostf_sdk/_package.py#L5791) |
 | `OstfpVisitPlaybackInspection` | [_package.py](python/src/ostf_sdk/_package.py#L508) |
 | `OstfpVisitScoreTrackInspection` | [_package.py](python/src/ostf_sdk/_package.py#L419) |
-| `PCM_WAVE_S16LE_DECODER` | [_implementation_profile.py](python/src/ostf_sdk/_implementation_profile.py#L965) |
-| `PcmComparisonUnavailableError` | [_implementation_profile.py](python/src/ostf_sdk/_implementation_profile.py#L981) |
+| `PCM_WAVE_S16LE_DECODER` | [_implementation_profile.py](python/src/ostf_sdk/_implementation_profile.py#L967) |
+| `PcmComparisonUnavailableError` | [_implementation_profile.py](python/src/ostf_sdk/_implementation_profile.py#L983) |
 | `ProjectTransferInventory` | [_efficient_exchange.py](python/src/ostf_sdk/_efficient_exchange.py#L162) |
 | `RestoredDraftMigrationSource` | [_conversion.py](python/src/ostf_sdk/_conversion.py#L429) |
 | `SDK_VERSION` | [__init__.py](python/src/ostf_sdk/__init__.py#L7) |
 | `ScoreProjection` | [_conversion.py](python/src/ostf_sdk/_conversion.py#L1299) |
-| `SdkError` | [__init__.py](python/src/ostf_sdk/__init__.py#L80) |
+| `SdkError` | [__init__.py](python/src/ostf_sdk/__init__.py#L81) |
 | `SqliteEfficientCheckpointStorage` | [_efficient_checkpoint_sqlite.py](python/src/ostf_sdk/_efficient_checkpoint_sqlite.py#L11) |
 | `ToolAgreement` | [_tool_negotiation.py](python/src/ostf_sdk/_tool_negotiation.py#L24) |
 | `ToolCapabilities` | [_tool_negotiation.py](python/src/ostf_sdk/_tool_negotiation.py#L19) |
@@ -656,7 +659,7 @@
 | `author_migrated_generation_request` | [_conversion.py](python/src/ostf_sdk/_conversion.py#L352) |
 | `author_migrated_reproducibility_subject` | [_conversion.py](python/src/ostf_sdk/_conversion.py#L1280) |
 | `check_efficient_proposal_resources` | [_efficient_exchange.py](python/src/ostf_sdk/_efficient_exchange.py#L1406) |
-| `check_implementation_offer` | [_implementation_profile.py](python/src/ostf_sdk/_implementation_profile.py#L1299) |
+| `check_implementation_offer` | [_implementation_profile.py](python/src/ostf_sdk/_implementation_profile.py#L1301) |
 | `collapse_to_lite` | [_lite.py](python/src/ostf_sdk/_lite.py#L459) |
 | `commit_baseline_session_state_event` | [_baseline_session_storage.py](python/src/ostf_sdk/_baseline_session_storage.py#L75) |
 | `commit_generation_provider_candidate` | [_generation_exchange.py](python/src/ostf_sdk/_generation_exchange.py#L2598) |
@@ -681,7 +684,7 @@
 | `extract_ostfp_interchange_original` | [_package.py](python/src/ostf_sdk/_package.py#L3110) |
 | `extract_ostfp_migration_evidence` | [_conversion.py](python/src/ostf_sdk/_conversion.py#L107) |
 | `extract_ostfp_migration_review_companions` | [_conversion.py](python/src/ostf_sdk/_conversion.py#L1410) |
-| `identify_bytes` | [__init__.py](python/src/ostf_sdk/__init__.py#L160) |
+| `identify_bytes` | [__init__.py](python/src/ostf_sdk/__init__.py#L161) |
 | `initialize_baseline_session_history` | [_baseline_session_storage.py](python/src/ostf_sdk/_baseline_session_storage.py#L54) |
 | `initialize_draft_adoption` | [_native_adoption.py](python/src/ostf_sdk/_native_adoption.py#L59) |
 | `inspect_baseline_session_state_event` | [_native_session.py](python/src/ostf_sdk/_native_session.py#L452) |
@@ -720,8 +723,8 @@
 | `inspect_generation_status_reply` | [_generation_exchange.py](python/src/ostf_sdk/_generation_exchange.py#L2203) |
 | `inspect_generation_submission` | [_generation_exchange.py](python/src/ostf_sdk/_generation_exchange.py#L2069) |
 | `inspect_generation_submit_binding` | [_generation_exchange.py](python/src/ostf_sdk/_generation_exchange.py#L106) |
-| `inspect_implementation_profile` | [_implementation_profile.py](python/src/ostf_sdk/_implementation_profile.py#L184) |
-| `inspect_implementation_profile_evidence` | [_implementation_profile.py](python/src/ostf_sdk/_implementation_profile.py#L272) |
+| `inspect_implementation_profile` | [_implementation_profile.py](python/src/ostf_sdk/_implementation_profile.py#L186) |
+| `inspect_implementation_profile_evidence` | [_implementation_profile.py](python/src/ostf_sdk/_implementation_profile.py#L274) |
 | `inspect_migrated_generation_lineage` | [_conversion.py](python/src/ostf_sdk/_conversion.py#L289) |
 | `inspect_native_core_candidate` | [_validation.py](python/src/ostf_sdk/_validation.py#L193) |
 | `inspect_native_core_draft` | [_validation.py](python/src/ostf_sdk/_validation.py#L188) |
@@ -734,7 +737,7 @@
 | `inspect_ostfp_prefix` | [_ostfp.py](python/src/ostf_sdk/_ostfp.py#L18) |
 | `inspect_ostfp_production_host_extension` | [_package.py](python/src/ostf_sdk/_package.py#L5819) |
 | `inspect_ostfp_velocity_edit_scope` | [_package.py](python/src/ostf_sdk/_package.py#L5797) |
-| `inspect_packaged_observation_availability` | [_implementation_profile.py](python/src/ostf_sdk/_implementation_profile.py#L357) |
+| `inspect_packaged_observation_availability` | [_implementation_profile.py](python/src/ostf_sdk/_implementation_profile.py#L359) |
 | `inspect_score_performance_plan_route` | [_native_session.py](python/src/ostf_sdk/_native_session.py#L123) |
 | `inspect_supplied_ostfp_external_asset` | [_ostfp_host_inventory.py](python/src/ostf_sdk/_ostfp_host_inventory.py#L46) |
 | `interpret_expression_velocity` | [_expression.py](python/src/ostf_sdk/_expression.py#L186) |
@@ -779,6 +782,7 @@
 | `read_baseline_session_history` | [_baseline_session_storage.py](python/src/ostf_sdk/_baseline_session_storage.py#L62) |
 | `read_blob_range` | [_efficient_exchange.py](python/src/ostf_sdk/_efficient_exchange.py#L575) |
 | `read_core_lyric_window` | [_validation.py](python/src/ostf_sdk/_validation.py#L2001) |
+| `read_core_midi_event_window` | [_validation.py](python/src/ostf_sdk/_validation.py#L2144) |
 | `read_core_note_window` | [_validation.py](python/src/ostf_sdk/_validation.py#L1806) |
 | `read_core_phoneme_window` | [_validation.py](python/src/ostf_sdk/_validation.py#L2056) |
 | `read_core_visit_note_window` | [_validation.py](python/src/ostf_sdk/_validation.py#L1901) |
@@ -786,11 +790,11 @@
 | `read_draft_scale_context` | [_tool_scale.py](python/src/ostf_sdk/_tool_scale.py#L29) |
 | `read_lite_note_window` | [_lite_note_window.py](python/src/ostf_sdk/_lite_note_window.py#L17) |
 | `read_ostfp_document_bytes` | [_package.py](python/src/ostf_sdk/_package.py#L4374) |
-| `recompute_implementation_observation_equality` | [_implementation_profile.py](python/src/ostf_sdk/_implementation_profile.py#L851) |
-| `recompute_implementation_observation_pcm` | [_implementation_profile.py](python/src/ostf_sdk/_implementation_profile.py#L1188) |
-| `recompute_packaged_observation` | [_implementation_profile.py](python/src/ostf_sdk/_implementation_profile.py#L383) |
+| `recompute_implementation_observation_equality` | [_implementation_profile.py](python/src/ostf_sdk/_implementation_profile.py#L853) |
+| `recompute_implementation_observation_pcm` | [_implementation_profile.py](python/src/ostf_sdk/_implementation_profile.py#L1190) |
+| `recompute_packaged_observation` | [_implementation_profile.py](python/src/ostf_sdk/_implementation_profile.py#L385) |
 | `reconstruct_efficient_blob_recipe` | [_efficient_exchange.py](python/src/ostf_sdk/_efficient_exchange.py#L962) |
-| `record_packaged_equality_observation` | [_implementation_profile.py](python/src/ostf_sdk/_implementation_profile.py#L892) |
+| `record_packaged_equality_observation` | [_implementation_profile.py](python/src/ostf_sdk/_implementation_profile.py#L894) |
 | `remove_candidate_production_host_extension` | [_package.py](python/src/ostf_sdk/_package.py#L6107) |
 | `remove_core_subtitle` | [_core.py](python/src/ostf_sdk/_core.py#L281) |
 | `remove_ostfp_score_subtitle` | [_package.py](python/src/ostf_sdk/_package.py#L5640) |
@@ -824,7 +828,7 @@
 | `sample_expression_source_lane` | [_expression.py](python/src/ostf_sdk/_expression.py#L65) |
 | `save_efficient_checkpoint` | [_efficient_checkpoint_storage.py](python/src/ostf_sdk/_efficient_checkpoint_storage.py#L32) |
 | `save_generation_provider_checkpoint` | [_generation_exchange.py](python/src/ostf_sdk/_generation_exchange.py#L2472) |
-| `select_offer` | [_implementation_profile.py](python/src/ostf_sdk/_implementation_profile.py#L1310) |
+| `select_offer` | [_implementation_profile.py](python/src/ostf_sdk/_implementation_profile.py#L1312) |
 | `set_candidate_core_subtitle` | [_core.py](python/src/ostf_sdk/_core.py#L203) |
 | `set_candidate_score_subtitle` | [_package.py](python/src/ostf_sdk/_package.py#L3537) |
 | `set_draft_score_subtitle_and_reissue_evidence` | [_package.py](python/src/ostf_sdk/_package.py#L3479) |
@@ -854,7 +858,7 @@
 | `validate_ostfp_manifest_asset_structure` | [_package.py](python/src/ostf_sdk/_package.py#L3143) |
 | `validate_ostfp_manifest_structure` | [_package.py](python/src/ostf_sdk/_package.py#L3161) |
 | `validate_ostfp_resource_structure` | [_package.py](python/src/ostf_sdk/_package.py#L3210) |
-| `validate_reproducibility_graph` | [_implementation_profile.py](python/src/ostf_sdk/_implementation_profile.py#L588) |
+| `validate_reproducibility_graph` | [_implementation_profile.py](python/src/ostf_sdk/_implementation_profile.py#L590) |
 | `verify_baseline_audio_render_projection` | [_conversion.py](python/src/ostf_sdk/_conversion.py#L1601) |
 | `verify_baseline_prepared_session_projection` | [_conversion.py](python/src/ostf_sdk/_conversion.py#L1693) |
 | `verify_baseline_session_state_history` | [_native_session.py](python/src/ostf_sdk/_native_session.py#L541) |
@@ -873,11 +877,11 @@
 | `verify_draft_session_snapshot` | [_native_session.py](python/src/ostf_sdk/_native_session.py#L260) |
 | `verify_efficient_fragment_values` | [_efficient_exchange.py](python/src/ostf_sdk/_efficient_exchange.py#L893) |
 | `verify_generation_request_member` | [_generation_exchange.py](python/src/ostf_sdk/_generation_exchange.py#L61) |
-| `verify_implementation_observation_bindings` | [_implementation_profile.py](python/src/ostf_sdk/_implementation_profile.py#L320) |
-| `verify_packaged_pcm_audit` | [_implementation_profile.py](python/src/ostf_sdk/_implementation_profile.py#L1117) |
-| `verify_packaged_pcm_audit_origins` | [_implementation_profile.py](python/src/ostf_sdk/_implementation_profile.py#L1084) |
-| `verify_pcm_audit_record` | [_implementation_profile.py](python/src/ostf_sdk/_implementation_profile.py#L1058) |
-| `verify_pcm_audit_scope` | [_implementation_profile.py](python/src/ostf_sdk/_implementation_profile.py#L1140) |
+| `verify_implementation_observation_bindings` | [_implementation_profile.py](python/src/ostf_sdk/_implementation_profile.py#L322) |
+| `verify_packaged_pcm_audit` | [_implementation_profile.py](python/src/ostf_sdk/_implementation_profile.py#L1119) |
+| `verify_packaged_pcm_audit_origins` | [_implementation_profile.py](python/src/ostf_sdk/_implementation_profile.py#L1086) |
+| `verify_pcm_audit_record` | [_implementation_profile.py](python/src/ostf_sdk/_implementation_profile.py#L1060) |
+| `verify_pcm_audit_scope` | [_implementation_profile.py](python/src/ostf_sdk/_implementation_profile.py#L1142) |
 | `write_candidate_audio_comp_selection` | [_package.py](python/src/ostf_sdk/_package.py#L5865) |
 | `write_draft_core_comp_output_velocities` | [_tool_velocity.py](python/src/ostf_sdk/_tool_velocity.py#L110) |
 | `write_draft_core_note_splits` | [_tool_note_split.py](python/src/ostf_sdk/_tool_note_split.py#L20) |

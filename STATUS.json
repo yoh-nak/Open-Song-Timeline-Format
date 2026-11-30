@@ -1,12 +1,44 @@
 {
   "midiEventWindow": {
     "branch": "develop",
-    "base": "939b7eff69bf72608fc67f3c12c682296a213386",
-    "state": "schema-and-window-expectations-verified",
+    "version": "0.8.0",
+    "specification": "6.0.0",
+    "base": "9379a295d8c807719596e9e7e1d2d2ec633b5f4b",
+    "state": "two-bindings-locally-verified",
+    "added": [
+      "readCoreMidiEventWindow",
+      "read_core_midi_event_window",
+      "CoreWindowMidiEvent"
+    ],
+    "changed": [],
+    "removed": [],
+    "capability": "core-midi-event-window",
     "fixture": "sdk/fixtures/core-midi-event-window.json",
-    "scope": "Read six stored MIDI message types from one Core clip on the source clock and retain authored wire values.",
-    "verified": "28 schema cases and seven source-window expectations checked with the pinned Core schema.",
-    "next": "Verify readCoreMidiEventWindow and read_core_midi_event_window against the fixture and publish their illustrated API and language guides on develop."
+    "caseCounts": {
+      "storedSchema": 30,
+      "window": 9,
+      "diagnostic": 11
+    },
+    "verified": "Both local bindings passed all 50 cases and the 30 existing phoneme tests. The public Core schema passed the 30 stored-data cases. Japanese diagram rendered and checked.",
+    "guide": "docs/guides/ja/score.md#midi-messages",
+    "figure": "sdk/reference/music/midi-messages.svg",
+    "example": "examples/sdk/score-expression/hold-the-d.ostf",
+    "limits": [
+      "Authored clip data only",
+      "No Visit expansion, Clip Choices, inherited MIDI state or hardware playback",
+      "C++ and Rust previews unchanged"
+    ],
+    "next": "Run installed package conformance on develop and verify the documentation counts, then extend the conformance harness for the slow inherited schema suite.",
+    "release": "Development candidate only; SDK 0.7.0 publication requires explicit version-specific approval.",
+    "documentationChecks": {
+      "languagePages": 480,
+      "localizedApiEntries": 5112,
+      "localLinks": 59424,
+      "translatedFigures": 111,
+      "manuals": 600,
+      "destinations": 1250
+    },
+    "windowsPackageVerification": "Fresh isolated npm and wheel installs pass 50 MIDI cases per binding; published guide example reproduced from both development packages, strict TypeScript consumer compiled. Prior notes, Visit, lyric and phoneme window installed checks passed. Aggregate Windows run hit its 180 s timeout during the separate legacy CLI suite; retry on the installed artifacts and clean multi-OS CI pending."
   },
   "sdk070": {
     "version": "0.7.0",

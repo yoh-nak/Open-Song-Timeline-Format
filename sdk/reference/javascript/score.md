@@ -226,6 +226,28 @@ readCoreLyricWindow(source, trackId, startTick, endTick, maxInputBytes, maxCheck
 
 [宣言 / Source](../../../sdk/typescript/src/validation.ts#L1775) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#read-the-lyrics-for-a-selected-vocal-passage) · [実際の呼び出し / Example](../../../examples/sdk/lyric-window/read.mjs#L5)
 
+## readCoreMidiEventWindow
+
+**使う場面 / When to use**　コントローラーレーンに選択クリップのCC、アフタータッチ、ベンドなどの打点を表示したい。
+
+**得られるもの / Outcome**　指定した元スコア区間に記録された操作を、MIDI保存値と元の位置で得られる。
+
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
+
+![D4を伸ばしている間のMIDI操作](../music/midi-messages.svg)
+
+ノートのベロシティは80。発音中にCC11を48から96へ上げ、チャンネルとD4に圧力を加え、ベンドを10240から中央の8192へ戻します。
+
+Read saved MIDI control messages in one clip at source positions in [startTick, endTick).
+
+~~~js
+readCoreMidiEventWindow(source, trackId, clipId, startTick, endTick, maxInputBytes, maxChecks)
+~~~
+
+**戻り値 / Returns** `CoreWindowMidiEvent[]`
+
+[宣言 / Source](../../../sdk/typescript/src/validation.ts#L1905) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#read-the-midi-messages-under-a-held-note) · [実際の呼び出し / Example](../../../examples/sdk/score-expression/read-midi.mjs#L5)
+
 ## readCoreNoteWindow
 
 **使う場面 / When to use**　ピアノロールの選択範囲に鳴っている音を、保存済みのテイクから取り出したい。

@@ -57,7 +57,7 @@ console.log(identity.byteLength, [...snapshot.copyRange(1, 2, 2)]); // 3 [64, 67
 - [Comprobar capacidades y reproducibilidad](evidence.md) (27)
 - [Leer Lite y convertir formatos](migrate.md) (59)
 - [Abrir proyectos y resolver recursos](archive.md) (102)
-- [Consultar partituras, notas, tiempos e historial](score.md) (39)
+- [Consultar partituras, notas, tiempos e historial](score.md) (41)
 - [Conservar los bytes originales y consultar diagnósticos](bytes.md) (7)
 
 <a id="by-area"></a>
@@ -101,6 +101,7 @@ Se puede encontrar en los documentos y contratos de interconexión tratados por 
 - [CoreTitleEditPreview](score.md#coretitleeditpreview)
 - [CoreVisitNote](score.md#corevisitnote)
 - [CoreWindowAlignment](score.md#corewindowalignment)
+- [CoreWindowMidiEvent](score.md#corewindowmidievent)
 - [CoreWindowNote](score.md#corewindownote)
 - [CoreWindowPhoneme](score.md#corewindowphoneme)
 - [DraftClipVelocityEdit](tools.md#draftclipvelocityedit)
@@ -168,6 +169,7 @@ Se puede encontrar en los documentos y contratos de interconexión tratados por 
 - [projectDraftCoreToBaseline](migrate.md#projectdraftcoretobaseline)
 - [projectOstfpToScore](migrate.md#projectostfptoscore)
 - [readCoreLyricWindow](score.md#readcorelyricwindow)
+- [readCoreMidiEventWindow](score.md#readcoremidieventwindow)
 - [readCoreNoteWindow](score.md#readcorenotewindow)
 - [readCorePhonemeWindow](score.md#readcorephonemewindow)
 - [readCoreVisitNoteWindow](score.md#readcorevisitnotewindow)
@@ -685,6 +687,7 @@ Se puede encontrar en los documentos y contratos de interconexión tratados por 
 - [CoreTitleEditPreview](score.md#coretitleeditpreview) — Revisa un cambio de título antes de confirmarlo.
 - [CoreVisitNote](score.md#corevisitnote) — Distinguir las apariciones de una misma nota escrita.
 - [CoreWindowAlignment](score.md#corewindowalignment) — Mostrar dónde se sostiene una sílaba durante varias notas.
+- [CoreWindowMidiEvent](score.md#corewindowmidievent) — Examinar mensajes simultáneos por tipo, canal escrito y nota de destino.
 - [CoreWindowNote](score.md#corewindownote) — Buscar las notas guardadas que suenan en una selección del piano roll.
 - [CoreWindowPhoneme](score.md#corewindowphoneme) — Pasar un fonema escrito a otro editor con su tiempo original.
 - [correlateGenerationCandidate](generation.md#correlategenerationcandidate) — Comprueba que un arreglo candidato procede del trabajo esperado.
@@ -902,6 +905,7 @@ Se puede encontrar en los documentos y contratos de interconexión tratados por 
 - [readBaselineSessionHistory](sessions.md#readbaselinesessionhistory) — Registra los cambios de sesión para recuperarlos al reiniciar.
 - [readBlobRange](exchange.md#readblobrange) — Envía solo la parte necesaria de un recurso grande.
 - [readCoreLyricWindow](score.md#readcorelyricwindow) — Mostrar la letra de la pista seleccionada junto a sus notas en un editor vocal.
+- [readCoreMidiEventWindow](score.md#readcoremidieventwindow) — Mostrar en una pista de control los puntos de CC, presión y bend del clip elegido.
 - [readCoreNoteWindow](score.md#readcorenotewindow) — Buscar las notas guardadas que suenan en una selección del piano roll.
 - [readCorePhonemeWindow](score.md#readcorephonemewindow) — Mostrar en un editor vocal dónde empieza una consonante antes de la nota.
 - [readCoreVisitNoteWindow](score.md#readcorevisitnotewindow) — Mostrar las notas elegidas en cada pasada por un compás repetido.

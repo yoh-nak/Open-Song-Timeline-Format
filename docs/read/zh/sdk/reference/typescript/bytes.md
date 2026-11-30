@@ -144,7 +144,7 @@ identifyBytes(source: Uint8Array, maxByteLength: number): Promise<Readonly<Artif
 SDK的语法版本,也提到在这个强制性的实施资料。
 
 ~~~typescript
-SDK_VERSION: "0.7.0"
+SDK_VERSION: "0.8.0"
 ~~~
 
 [声明](../../../../../../sdk/typescript/src/index.ts#L2) · [操作约定](../../API_REFERENCE.md#byte-and-identity-apis)

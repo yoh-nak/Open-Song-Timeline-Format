@@ -7,13 +7,15 @@
 
 
 
-[读取提前进入的辅音](https://github.com/yoh-nak/Open-Song-Timeline-Format/blob/sdk-v0.7.0/docs/guides/en/score.md#phoneme-window) · [读取所选唱段的音符和歌词](https://github.com/yoh-nak/Open-Song-Timeline-Format/blob/sdk-v0.7.0/docs/guides/en/score.md#lyric-window)
+[读取已保存的 MIDI 控制点](https://github.com/yoh-nak/Open-Song-Timeline-Format/blob/develop/docs/guides/en/score.md#midi-messages) · [音素时序](https://github.com/yoh-nak/Open-Song-Timeline-Format/blob/develop/docs/guides/en/score.md#phoneme-window)
 
-[描述的语言参考](https://github.com/yoh-nak/Open-Song-Timeline-Format/blob/sdk-v0.7.0/sdk/reference/python/README.md)
+[读取所选唱段的音符和歌词](https://github.com/yoh-nak/Open-Song-Timeline-Format/blob/sdk-v0.6.0/docs/guides/en/score.md#lyric-window)
 
-Python SDK 编辑 **0.7.0** 它在 GitHub 发布中作为一个轮子。它阅读核心分数和OSTFP包,保留原始比特,并提供精密编辑、验证和转换。运行时间操作使用 Python 标准图书馆。 [下载 SDK 0.7.0](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v0.7.0) · [规格和SDK范围](https://github.com/yoh-nak/Open-Song-Timeline-Format/tree/sdk-v0.7.0)
+[描述的语言参考](https://github.com/yoh-nak/Open-Song-Timeline-Format/blob/sdk-v0.6.0/sdk/reference/python/README.md)
 
-要在性能顺序中显示重复的行,请 `read_core_visit_note_window`是的每个结果都保持其源笔记和门在那个通道上听到。 [工作例子](https://github.com/yoh-nak/Open-Song-Timeline-Format/tree/sdk-v0.7.0/examples/sdk/visit-note-window) 一条路线现在可以明确地在一个通道上休息。 [路径例子](https://github.com/yoh-nak/Open-Song-Timeline-Format/blob/sdk-v0.7.0/docs/guides/en/score.md#visit-parts)
+Python SDK 编辑 **0.6.0** 它在 GitHub 发布中作为一个轮子。它阅读核心分数和OSTFP包,保留原始比特,并提供精密编辑、验证和转换。运行时间操作使用 Python 标准图书馆。 [下载 SDK 0.6.0](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v0.6.0) · [规格和SDK范围](https://github.com/yoh-nak/Open-Song-Timeline-Format/tree/sdk-v0.6.0)
+
+要在性能顺序中显示重复的行,请 `read_core_visit_note_window`是的每个结果都保持其源笔记和门在那个通道上听到。 [工作例子](https://github.com/yoh-nak/Open-Song-Timeline-Format/tree/sdk-v0.6.0/examples/sdk/visit-note-window) 一条路线现在可以明确地在一个通道上休息。 [路径例子](https://github.com/yoh-nak/Open-Song-Timeline-Format/blob/sdk-v0.6.0/docs/guides/en/score.md#visit-parts)
 
 <a id="install-and-inspect-the-local-wheel"></a>
 ## 安装和检查本地轮子
@@ -21,7 +23,7 @@ Python SDK 编辑 **0.7.0** 它在 GitHub 发布中作为一个轮子。它阅�
 使用 Python 3.11 或更高版本的项目虚拟环境。安装下载的轮子。
 
 ```sh
-python -m pip install --no-index ./ostf_sdk_development-0.7.0-py3-none-any.whl
+python -m pip install --no-index ./ostf_sdk_development-0.6.0-py3-none-any.whl
 ```
 
 下面的例子列出了由安装的连接所宣布的报价。
@@ -53,4 +55,4 @@ ostf-lite collapse song.ostf recovered.lite.json --report collapse-report.json
 
 SDK是MIT许可的。看 `LICENSE` 和 `UNICODE-LICENSE` 包含的通知。
 
-[SDK 0.2.0 笔记窗示例和钢琴滚动](https://github.com/yoh-nak/Open-Song-Timeline-Format/blob/sdk-v0.7.0/docs/guides/en/score.md#note-window)
+[SDK 0.2.0 笔记窗示例和钢琴滚动](https://github.com/yoh-nak/Open-Song-Timeline-Format/blob/sdk-v0.6.0/docs/guides/en/score.md#note-window)

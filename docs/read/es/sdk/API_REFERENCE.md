@@ -9,6 +9,21 @@ Traducción de consulta asistida por máquina · para los requisitos normativos,
 
 [Mapa de Ecosistemas y áreas de API](../../../OVERVIEW.es.md)
 
+<a id="read-the-midi-messages-under-a-held-note"></a>
+## Leer los mensajes MIDI durante una nota sostenida
+
+Con el SDK en desarrollo se pueden dibujar los puntos de control de un clip Core. CC11 controla la expresión, la presión de canal se aplica al canal y la presión polifónica incluye el número de tecla. El centro del bend es 8192. El receptor fija el intervalo de afinación.
+
+`readCoreMidiEventWindow(source, trackId, clipId, startTick, endTick, maxInputBytes, maxChecks)` / `read_core_midi_event_window(source, track_id, clip_id, start_tick, end_tick, max_input_bytes, max_checks)`
+
+Se pasan los bytes de un archivo Core 6.0.0, los ID de pista y clip, el intervalo semiabierto en ticks de origen enteros seguros y no negativos, el límite de bytes y el presupuesto de recorrido. Una ventana vacía devuelve una lista vacía. Cada fila incluye el desplazamiento con signo, el tick absoluto, el ID, el tipo, sus valores MIDI y, si se escribieron, canal, nota de destino y orden.
+
+Los tipos son controlChange (CC 0–119), channelMode (120–127), programChange (0–127), channelPressure, polyPressure (con tecla) y pitchBend (value14 entre 0 y 16383). Se ordena por tick y por order, con 1 como valor implícito. Los empates conservan el orden guardado para su visualización. También se leen clips silenciados. El estado previo a la selección, el envío MIDI, las repeticiones y Clip Choices quedan fuera del alcance.
+
+Los diagnósticos distinguen argumentos o campos no válidos, referencias ausentes, límites excedidos y Clip Choices no admitido.
+
+[Core](../../../../examples/sdk/score-expression/hold-the-d.ostf) · [JavaScript](../../../../examples/sdk/score-expression/read-midi.mjs) · [Python](../../../../examples/sdk/score-expression/read-midi.py)
+
 <a id="read-the-consonant-before-a-note"></a>
 ## Leer la consonante que precede a una nota
 

@@ -9,6 +9,21 @@
 
 [生态系统地图和API区域](../../../OVERVIEW.zh.md)
 
+<a id="read-the-midi-messages-under-a-held-note"></a>
+## 读取持续音期间的 MIDI 消息
+
+开发版 SDK 可绘出指定 Core 片段中保存的控制点。CC11 控制表情，通道压力作用于整个通道，复音键压带有键号。弯音的中点为 8192，具体音程由接收音源决定。
+
+`readCoreMidiEventWindow(source, trackId, clipId, startTick, endTick, maxInputBytes, maxChecks)` / `read_core_midi_event_window(source, track_id, clip_id, start_tick, end_tick, max_input_bytes, max_checks)`
+
+传入单个 Core 6.0.0 的字节、音轨 ID、片段 ID、起止位置、字节上限和遍历预算。位置以非负安全整数源 tick 表示，左闭右开，空区间返回空列表。每行包含片段内有符号偏移、绝对位置、ID、类型及原始 MIDI 值；已写入的通道、目标音符和顺序也会返回。
+
+支持 controlChange（CC 0–119）、channelMode（120–127）、programChange（0–127）、channelPressure、带键号的 polyPressure，以及 pitchBend（value14 为 0–16383）。按源 tick 和 order 排序，未填写的 order 按 1 比较。两者相同则按保存顺序显示，也可读取静音片段中的点。不读取选区之前的保持值，不执行 MIDI 路由、演奏顺序展开或 Clip Choices。
+
+诊断可区分参数或保存字段无效、引用缺失、超出上限和不支持 Clip Choices。
+
+[Core](../../../../examples/sdk/score-expression/hold-the-d.ostf) · [JavaScript](../../../../examples/sdk/score-expression/read-midi.mjs) · [Python](../../../../examples/sdk/score-expression/read-midi.py)
+
 <a id="read-the-consonant-before-a-note"></a>
 ## 读取提前进入的辅音
 

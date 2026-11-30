@@ -339,6 +339,32 @@
         "value": 0
       },
       "valid": false
+    },
+    {
+      "name": "invalid event identifier",
+      "event": {
+        "id": "outside id",
+        "start": 0,
+        "type": "controlChange",
+        "controller": 11,
+        "value": 127,
+        "channel": 1,
+        "targetNoteId": "lite.note.2.1"
+      },
+      "valid": false
+    },
+    {
+      "name": "malformed target identifier",
+      "event": {
+        "id": "swell",
+        "start": 0,
+        "type": "controlChange",
+        "controller": 11,
+        "value": 127,
+        "channel": 1,
+        "targetNoteId": "a\n"
+      },
+      "valid": false
     }
   ],
   "windows": [
@@ -521,6 +547,23 @@
           3840
         ]
       ]
+    },
+    {
+      "name": "no authored events",
+      "range": [
+        0,
+        7000
+      ],
+      "events": [],
+      "points": []
+    },
+    {
+      "name": "no carried-in CC or bend",
+      "range": [
+        5800,
+        6000
+      ],
+      "points": []
     }
   ],
   "diagnostics": [

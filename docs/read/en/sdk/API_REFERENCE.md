@@ -9,6 +9,20 @@ Machine-assisted reader translation · consult the original for normative wordin
 
 [Ecosystem map and API areas](../../../OVERVIEW.md)
 
+## Read the MIDI messages under a held note
+
+Use the development SDK to draw control points for one saved Core clip. CC11 controls expression, channel pressure applies to the channel, and poly pressure carries a key number. A bend of 8192 is centered. The receiver sets the pitch range.
+
+`readCoreMidiEventWindow(source, trackId, clipId, startTick, endTick, maxInputBytes, maxChecks)` / `read_core_midi_event_window(source, track_id, clip_id, start_tick, end_tick, max_input_bytes, max_checks)`
+
+The source is a standalone Core 6.0.0 file. Supply its bytes, track ID, clip ID, inclusive start, exclusive end, byte limit and traversal budget. Positions are safe integer Source Ticks. Empty windows return an empty list. Each row contains the original signed clip offset, absolute tick, ID, message type and its wire values. Optional channel, target note and order remain available when authored.
+
+Supported types are controlChange (controllers 0–119), channelMode (120–127), programChange (program 0–127), channelPressure, polyPressure (with pitch) and pitchBend (value14 from 0 to 16383). Events sort by source tick and order; omitted order compares as 1. Equal keys retain stored order for display. The query returns saved points on the selected clip, including muted material. Values held from before the selection, live MIDI routing, playback order and Clip Choices are outside its scope.
+
+Use SDK diagnostics to distinguish invalid arguments or stored fields, missing references, exceeded limits and unsupported Clip Choices.
+
+[Core](../../../../examples/sdk/score-expression/hold-the-d.ostf) · [JavaScript](../../../../examples/sdk/score-expression/read-midi.mjs) · [Python](../../../../examples/sdk/score-expression/read-midi.py)
+
 ## Read the consonant before a note
 
 SDK 0.7.0 adds one phoneme query and one event type to both bindings. Existing calls and files need no migration. OSTF 6.0.0 and the C++ and Rust previews retain their published scope.

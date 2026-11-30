@@ -7,7 +7,7 @@ Machine-assisted reader translation · consult the original for normative wordin
 
 
 
-[Read the consonant before a note](../../../guides/en/score.md#phoneme-window) · [Read the lyrics for a selected vocal passage](../../../guides/en/score.md#lyric-window)
+[Read the MIDI messages under a held note](../../../guides/en/score.md#midi-messages) · [Read the consonant before a note](../../../guides/en/score.md#phoneme-window) · [Read the lyrics for a selected vocal passage](../../../guides/en/score.md#lyric-window)
 
 SDK 0.5.0 extended the limited play-range search for Core 6.0.0 to another track fixed play-range and no-sound. Unresolved open Part, unselected track, clip choices and corresponding language and version. [The Fire Agreement](../sdk/API_REFERENCE.md#read-a-finite-visit-note-window) · [Score and Score.](../../../guides/en/score.md#visit-parts)
 

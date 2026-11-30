@@ -28,7 +28,7 @@ ArtifactIdentity
 
 **この型を使う操作 / Used by** [add_candidate_production_host_extension](archive.md#add_candidate_production_host_extension) · [add_core_subtitle](score.md#add_core_subtitle) · [add_ostfp_score_subtitle](archive.md#add_ostfp_score_subtitle) · [adopt_draft_dsp_fallback_replacement](generation.md#adopt_draft_dsp_fallback_replacement) · [assemble_efficient_blob](exchange.md#assemble_efficient_blob)
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/__init__.py#L88) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#identity-value)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/__init__.py#L89) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#identity-value)
 
 ## ByteSequence
 
@@ -59,7 +59,7 @@ ByteSequence
 
 **この型を使う操作 / Used by** [add_candidate_production_host_extension](archive.md#add_candidate_production_host_extension) · [add_core_subtitle](score.md#add_core_subtitle) · [add_ostfp_score_subtitle](archive.md#add_ostfp_score_subtitle) · [assemble_efficient_blob](exchange.md#assemble_efficient_blob) · [attach_draft_package_evidence](archive.md#attach_draft_package_evidence)
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/__init__.py#L108) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#byte-and-identity-apis)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/__init__.py#L109) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#byte-and-identity-apis)
 
 ## Diagnostic
 
@@ -80,7 +80,7 @@ Diagnostic
 - `code: str`
 - `message: str`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/__init__.py#L73)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/__init__.py#L74)
 
 ## identify_bytes
 
@@ -100,7 +100,7 @@ identify_bytes(source: bytes | bytearray, max_byte_length: int) -> ArtifactIdent
 
 **戻り値 / Returns** `ArtifactIdentity`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/__init__.py#L160) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#byte-and-identity-apis) · [実際の呼び出し / Example](../../../sdk/python/tests/test_bytes.py#L3112)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/__init__.py#L161) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#byte-and-identity-apis) · [実際の呼び出し / Example](../../../sdk/python/tests/test_bytes.py#L3112)
 
 ## SDK_VERSION
 
@@ -113,7 +113,7 @@ identify_bytes(source: bytes | bytearray, max_byte_length: int) -> ArtifactIdent
 SDK semantic version, also reported in this binding's Implementation Profile.
 
 ~~~python
-SDK_VERSION = '0.7.0'
+SDK_VERSION = '0.8.0'
 ~~~
 
 [宣言 / Source](../../../sdk/python/src/ostf_sdk/__init__.py#L7) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#byte-and-identity-apis)
@@ -134,4 +134,4 @@ SdkError
 
 - `__init__(self, code: str, message: str, *, pointer: str | None=None) -> None`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/__init__.py#L80) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#local-diagnostics)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/__init__.py#L81) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#local-diagnostics)

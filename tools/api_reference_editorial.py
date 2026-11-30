@@ -39,6 +39,7 @@ METHODS = load_notes([HERE / "api_reference_methods.txt"], 1)
 
 # Each plate supports the specific claim in its caption. Other entries are text only.
 PLATES = [
+    ("readCoreMidiEventWindow CoreWindowMidiEvent", "../music/midi-messages.svg", "D4を伸ばしている間のMIDI操作", "ノートのベロシティは80。発音中にCC11を48から96へ上げ、チャンネルとD4に圧力を加え、ベンドを10240から中央の8192へ戻します。"),
     ("readCorePhonemeWindow CoreWindowPhoneme", "../music/phoneme-window.svg", "ノートより先に始まる子音を読む", "「Sa」の子音をサビの頭より先に発音する例です。クリップの開始は3840 tick。子音 s は120 tick先行して3720から3880まで続き、母音 a は3880から4440まで続きます。"),
     ("readCoreLyricWindow CoreWindowAlignment", "../music/lyric-window.svg", "2音にまたがる1音節", "D4・F4で「Ah」を伸ばし、E4には歌詞を割り当てない例"),
     ("CoreVisitNote", "../music/visit-parts.svg", "2回目だけ伴奏が休む2トラックの演奏区間",

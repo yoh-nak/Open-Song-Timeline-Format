@@ -233,5 +233,24 @@ def phoneme_window():
     return figure("Read the consonant before a note", "A consonant begins before the clip and continues into the vowel passage.", marks)
 
 
+def midi_messages():
+    source = (ROOT / "examples/sdk/score-expression/hold-the-d.ostf").read_bytes()
+    events = sdk.read_core_midi_event_window(source, "lite.melody", "lite.clip.2", 3840, 6721, len(source), 2000)
+    lanes = {"controlChange": ("CC11", 72), "channelPressure": ("Channel pressure", 105),
+             "polyPressure": ("Key pressure · D4", 138), "pitchBend": ("Pitch bend", 171)}
+    marks = []
+    for title, y in lanes.values():
+        marks.extend([label(22, y + 5, title), bar(198, y, 510, 1, "#adbdc1")])
+    for event in events:
+        y = lanes[event.type][1]
+        x = 208 + (event.start_tick - 3840) / 6.4
+        value = event.value14 if event.type == "pitchBend" else event.value
+        marks.extend([f'<circle cx="{x:g}" cy="{y}" r="5" fill="#1b6e70"/>', label(x + 10, y - 5, value)])
+    for tick in (3840, 4800, 5760, 6720):
+        marks.append(label(208 + (tick - 3840) / 6.4, 209, tick, 13, "middle"))
+    marks.append(label(22, 209, "Source ticks"))
+    return figure("MIDI messages on a held D4", "Each dot marks a saved message. Bend uses its raw 14-bit value.", marks)
+
+
 def figures():
-    return {**dict(edited_notes()), "serial-delay": dsp(), "chord-chart": harmony(), "tempo": tempo(), "expression": expression(), "visit-notes": visit_notes(), "visit-parts": visit_parts(), "lyric-window": lyric_window(), "phoneme-window": phoneme_window()}
+    return {**dict(edited_notes()), "serial-delay": dsp(), "chord-chart": harmony(), "tempo": tempo(), "expression": expression(), "visit-notes": visit_notes(), "visit-parts": visit_parts(), "lyric-window": lyric_window(), "phoneme-window": phoneme_window(), "midi-messages": midi_messages()}

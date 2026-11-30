@@ -255,6 +255,30 @@ readCoreLyricWindow(source, trackId, startTick, endTick, maxInputBytes, maxCheck
 
 [宣言](../../../../../../sdk/typescript/src/validation.ts#L1775) · [操作の契約](../../API_REFERENCE.md#read-the-lyrics-for-a-selected-vocal-passage) · [実際の呼び出し](../../../../../../examples/sdk/lyric-window/read.mjs#L5)
 
+## readCoreMidiEventWindow
+
+[EN](../../../../en/sdk/reference/javascript/score.md#readcoremidieventwindow) · [ES](../../../../es/sdk/reference/javascript/score.md#readcoremidieventwindow) · [ZH](../../../../zh/sdk/reference/javascript/score.md#readcoremidieventwindow)
+
+**使う場面**　コントローラーレーンに選択クリップのCC、アフタータッチ、ベンドなどの打点を表示したい。
+
+**得られるもの**　指定した元スコア区間に記録された操作を、MIDI保存値と元の位置で得られる。
+
+**関連する仕様分野**　[Core](../../../../../OVERVIEW.ja.md#core)
+
+![D4を伸ばしている間のMIDI操作](../../../../../images/api/ja/midi-messages.svg)
+
+ノートのベロシティは80。発音中にCC11を48から96へ上げ、チャンネルとD4に圧力を加え、ベンドを10240から中央の8192へ戻します。
+
+指定クリップで元のスコアの [startTick, endTick) に入るMIDI操作を読む。
+
+~~~js
+readCoreMidiEventWindow(source, trackId, clipId, startTick, endTick, maxInputBytes, maxChecks)
+~~~
+
+**戻り値** `CoreWindowMidiEvent[]`
+
+[宣言](../../../../../../sdk/typescript/src/validation.ts#L1905) · [操作の契約](../../API_REFERENCE.md#read-the-midi-messages-under-a-held-note) · [実際の呼び出し](../../../../../../examples/sdk/score-expression/read-midi.mjs#L5)
+
 ## readCoreNoteWindow
 
 [EN](../../../../en/sdk/reference/javascript/score.md#readcorenotewindow) · [ES](../../../../es/sdk/reference/javascript/score.md#readcorenotewindow) · [ZH](../../../../zh/sdk/reference/javascript/score.md#readcorenotewindow)

@@ -5,7 +5,16 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 1201–1275
+[All entries](PROGRESS.md) · 1201–1276
+
+<a id="開発版sdkでmidiコントローラーレーンを表示"></a>
+## MIDI controller lanes in the development SDK
+
+TypeScript/JavaScript and Python passed the same 50 cases for six message types, half-open source windows, signed clip offsets, raw bend values and diagnostics. All 30 existing phoneme tests still passed in each binding. The figure and runnable examples show the saved CC, pressure and bend values on D4. The API indexes list 390 TypeScript, 276 JavaScript, 486 Python, 89 C++ and 37 Rust entries.
+
+Fresh offline packages reproduced the illustrated MIDI passage and a strict TypeScript consumer compiled. The aggregated local run reached its three-minute limit in the existing CLI suite after all 50 installed cases passed in each language. The CLI suite is being checked separately.
+
+`develop @ 9379a295d8c807719596e9e7e1d2d2ec633b5f4b` · [MIDI](../../../guides/en/score.md#midi-messages) · [API](../sdk/API_REFERENCE.md#read-the-midi-messages-under-a-held-note)
 
 <a id="クリップに記録されたmidiメッセージを読む"></a>
 ## Read authored MIDI messages in one clip

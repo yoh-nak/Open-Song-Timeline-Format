@@ -439,6 +439,45 @@ CoreWindowAlignment
 
 [宣言](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L1983)
 
+## CoreWindowMidiEvent
+
+[EN](../../../../en/sdk/reference/python/score.md#corewindowmidievent) · [ES](../../../../es/sdk/reference/python/score.md#corewindowmidievent) · [ZH](../../../../zh/sdk/reference/python/score.md#corewindowmidievent)
+
+**使う場面**　同じ時刻の操作をメッセージ種別ごとに表示し、チャンネル指定や対象ノートを確認したい。
+
+**得られるもの**　スコア上の位置、クリップからの位置、その種類の生値、記録があればチャンネル・順序・対象ノートIDを読める。
+
+**関連する仕様分野**　[Core](../../../../../OVERVIEW.ja.md#core)
+
+![D4を伸ばしている間のMIDI操作](../../../../../images/api/ja/midi-messages.svg)
+
+ノートのベロシティは80。発音中にCC11を48から96へ上げ、チャンネルとD4に圧力を加え、ベンドを10240から中央の8192へ戻します。
+
+MIDIエディターに表示する1件の操作と、そのメッセージに保存された値。
+
+~~~python
+CoreWindowMidiEvent
+~~~
+
+**公開メンバー**
+
+- `id: str`
+- `type: str`
+- `clip_offset_tick: int`
+- `start_tick: int`
+- `order: int | None`
+- `channel: int | None`
+- `target_note_id: str | None`
+- `controller: int | None`
+- `value: int | None`
+- `program: int | None`
+- `value14: int | None`
+- `pitch: int | None`
+
+**この型を使う操作** [read_core_midi_event_window](score.md#read_core_midi_event_window)
+
+[宣言](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L2117)
+
 ## CoreWindowNote
 
 [EN](../../../../en/sdk/reference/python/score.md#corewindownote) · [ES](../../../../es/sdk/reference/python/score.md#corewindownote) · [ZH](../../../../zh/sdk/reference/python/score.md#corewindownote)
@@ -824,6 +863,32 @@ read_core_lyric_window(source: bytes | bytearray, track_id: str, start_tick: int
 **戻り値** `CoreLyricWindow`
 
 [宣言](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L2001) · [操作の契約](../../API_REFERENCE.md#read-the-lyrics-for-a-selected-vocal-passage) · [実際の呼び出し](../../../../../../examples/sdk/lyric-window/read.py#L5)
+
+## read_core_midi_event_window
+
+[EN](../../../../en/sdk/reference/python/score.md#read_core_midi_event_window) · [ES](../../../../es/sdk/reference/python/score.md#read_core_midi_event_window) · [ZH](../../../../zh/sdk/reference/python/score.md#read_core_midi_event_window)
+
+**使う場面**　コントローラーレーンに選択クリップのCC、アフタータッチ、ベンドなどの打点を表示したい。
+
+**得られるもの**　指定した元スコア区間に記録された操作を、MIDI保存値と元の位置で得られる。
+
+**関連する仕様分野**　[Core](../../../../../OVERVIEW.ja.md#core)
+
+![D4を伸ばしている間のMIDI操作](../../../../../images/api/ja/midi-messages.svg)
+
+ノートのベロシティは80。発音中にCC11を48から96へ上げ、チャンネルとD4に圧力を加え、ベンドを10240から中央の8192へ戻します。
+
+指定クリップで元のスコアの [start_tick, end_tick) に入るMIDI操作を読む。
+
+~~~python
+read_core_midi_event_window(source: bytes | bytearray, track_id: str, clip_id: str, start_tick: int, end_tick: int, max_input_bytes: int, max_checks: int) -> list[CoreWindowMidiEvent]
+~~~
+
+**呼び出し方** `read_core_midi_event_window(source, track_id, clip_id, start_tick, end_tick, max_input_bytes, max_checks)`
+
+**戻り値** `list[CoreWindowMidiEvent]`
+
+[宣言](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L2144) · [操作の契約](../../API_REFERENCE.md#read-the-midi-messages-under-a-held-note) · [実際の呼び出し](../../../../../../examples/sdk/score-expression/read-midi.py#L5)
 
 ## read_core_note_window
 

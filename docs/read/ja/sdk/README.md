@@ -6,7 +6,7 @@
 
 
 
-[ノートより先に始まる子音を読む](../../../guides/ja/score.md#phoneme-window) · [選んだ区間のノートと歌詞を読む](../../../guides/ja/score.md#lyric-window)
+[D4を伸ばしている間のMIDI操作を読む](../../../guides/ja/score.md#midi-messages) · [ノートより先に始まる子音を読む](../../../guides/ja/score.md#phoneme-window) · [選んだ区間のノートと歌詞を読む](../../../guides/ja/score.md#lyric-window)
 
 [アプリの用途からSDKを選ぶ（C++・Rustの実行例付き）](../../../OVERVIEW.ja.md#choose-sdk)
 

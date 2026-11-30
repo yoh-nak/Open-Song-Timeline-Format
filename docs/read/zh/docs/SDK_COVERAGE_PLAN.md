@@ -7,7 +7,7 @@
 
 
 
-[读取提前进入的辅音](../../../guides/zh/score.md#phoneme-window) · [读取所选唱段的音符和歌词](../../../guides/zh/score.md#lyric-window)
+[读取持续音期间的 MIDI 消息](../../../guides/zh/score.md#midi-messages) · [读取提前进入的辅音](../../../guides/zh/score.md#phoneme-window) · [读取所选唱段的音符和歌词](../../../guides/zh/score.md#lyric-window)
 
 SDK 0.5.0 将 Core 6.0.0 的有限播放顺序搜索扩展到另一个固定播放和无声的 track。包括未解决的开放部分、未指定的轨道、Clip Choices等视觉诊断以及相应的语言和版本。 [火灾合同](../sdk/API_REFERENCE.md#read-a-finite-visit-note-window) · [Score 和 描述](../../../guides/zh/score.md#visit-parts)
 

@@ -243,6 +243,30 @@ CoreWindowAlignment
 
 [声明](../../../../../../sdk/typescript/src/validation.ts#L1760)
 
+## CoreWindowMidiEvent
+
+[EN](../../../../en/sdk/reference/typescript/score.md#corewindowmidievent) · [JA](../../../../ja/sdk/reference/typescript/score.md#corewindowmidievent) · [ES](../../../../es/sdk/reference/typescript/score.md#corewindowmidievent)
+
+**使用场景**　按类型查看同时发生的操作，核对作者写入的通道及目标音符。
+
+**可以获得什么**　获得源 tick、片段内偏移、该类型的原始数值及已写入的通道、顺序与目标音符 ID。
+
+**所属规范领域**　[Core](../../../../../OVERVIEW.zh.md#core)
+
+![持续 D4 期间的 MIDI 消息](../../../../../images/api/zh/midi-messages.svg)
+
+起音力度为 80。持续发声期间 CC11 从 48 升至 96，通道和 D4 分别收到压力消息，弯音由 10240 回到中点 8192。
+
+源时间轴上的控制点及其可显示的 MIDI 数据。
+
+~~~typescript
+type CoreWindowMidiEvent = { readonly id: string; readonly clipOffsetTick: number; readonly startTick: number; readonly order?: number; readonly channel?: number; } & ( | { readonly type: "controlChange"; readonly controller: number; readonly value: number; readonly targetNoteId?: string } | { readonly type: "channelMode"; readonly controller: number; readonly value: number } | { readonly type: "programChange"; readonly program: number } | { readonly type: "pitchBend"; readonly value14: number; readonly targetNoteId?: string } | { readonly type: "channelPressure"; readonly value: number; readonly targetNoteId?: string } | { readonly type: "polyPressure"; readonly pitch: number; readonly value: number; readonly targetNoteId?: string } )
+~~~
+
+**使用的** [readCoreMidiEventWindow](score.md#readcoremidieventwindow)
+
+[声明](../../../../../../sdk/typescript/src/validation.ts#L1889)
+
 ## CoreWindowNote
 
 [EN](../../../../en/sdk/reference/typescript/score.md#corewindownote) · [JA](../../../../ja/sdk/reference/typescript/score.md#corewindownote) · [ES](../../../../es/sdk/reference/typescript/score.md#corewindownote)
@@ -578,6 +602,32 @@ readCoreLyricWindow(source: Uint8Array, trackId: string, startTick: number, endT
 **返回值** `CoreLyricWindow`
 
 [声明](../../../../../../sdk/typescript/src/validation.ts#L1775) · [操作约定](../../API_REFERENCE.md#read-the-lyrics-for-a-selected-vocal-passage) · [调用示例](../../../../../../examples/sdk/lyric-window/read.mjs#L5)
+
+## readCoreMidiEventWindow
+
+[EN](../../../../en/sdk/reference/typescript/score.md#readcoremidieventwindow) · [JA](../../../../ja/sdk/reference/typescript/score.md#readcoremidieventwindow) · [ES](../../../../es/sdk/reference/typescript/score.md#readcoremidieventwindow)
+
+**使用场景**　在控制器轨中显示所选片段的 CC、触后和弯音控制点。
+
+**可以获得什么**　获得选区内各条操作的原始 MIDI 值与源位置。
+
+**所属规范领域**　[Core](../../../../../OVERVIEW.zh.md#core)
+
+![持续 D4 期间的 MIDI 消息](../../../../../images/api/zh/midi-messages.svg)
+
+起音力度为 80。持续发声期间 CC11 从 48 升至 96，通道和 D4 分别收到压力消息，弯音由 10240 回到中点 8192。
+
+读取指定片段中源位置位于 [startTick, endTick) 的 MIDI 消息。
+
+~~~typescript
+readCoreMidiEventWindow(source: Uint8Array, trackId: string, clipId: string, startTick: number, endTick: number, maxInputBytes: number, maxChecks: number): CoreWindowMidiEvent[]
+~~~
+
+**调用方式** `readCoreMidiEventWindow(source, trackId, clipId, startTick, endTick, maxInputBytes, maxChecks)`
+
+**返回值** `CoreWindowMidiEvent[]`
+
+[声明](../../../../../../sdk/typescript/src/validation.ts#L1905) · [操作约定](../../API_REFERENCE.md#read-the-midi-messages-under-a-held-note) · [调用示例](../../../../../../examples/sdk/score-expression/read-midi.mjs#L5)
 
 ## readCoreNoteWindow
 

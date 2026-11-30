@@ -56,7 +56,7 @@ console.log(identity.byteLength, [...snapshot.copyRange(1, 2, 2)]); // 3 [64, 67
 - [対応能力・根拠・再現性を確かめる](evidence.md) (27)
 - [Liteファイルを読み、版や形式を変換する](migrate.md) (59)
 - [プロジェクトを開き、宣言・素材・参照をたどる](archive.md) (102)
-- [譜面・ノート・時間軸・編集履歴を調べる](score.md) (39)
+- [譜面・ノート・時間軸・編集履歴を調べる](score.md) (41)
 - [原本のバイト・版・診断を扱う](bytes.md) (7)
 
 <a id="by-area"></a>
@@ -100,6 +100,7 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 - [CoreTitleEditPreview](score.md#coretitleeditpreview)
 - [CoreVisitNote](score.md#corevisitnote)
 - [CoreWindowAlignment](score.md#corewindowalignment)
+- [CoreWindowMidiEvent](score.md#corewindowmidievent)
 - [CoreWindowNote](score.md#corewindownote)
 - [CoreWindowPhoneme](score.md#corewindowphoneme)
 - [DraftClipVelocityEdit](tools.md#draftclipvelocityedit)
@@ -167,6 +168,7 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 - [projectDraftCoreToBaseline](migrate.md#projectdraftcoretobaseline)
 - [projectOstfpToScore](migrate.md#projectostfptoscore)
 - [readCoreLyricWindow](score.md#readcorelyricwindow)
+- [readCoreMidiEventWindow](score.md#readcoremidieventwindow)
 - [readCoreNoteWindow](score.md#readcorenotewindow)
 - [readCorePhonemeWindow](score.md#readcorephonemewindow)
 - [readCoreVisitNoteWindow](score.md#readcorevisitnotewindow)
@@ -684,6 +686,7 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 - [CoreTitleEditPreview](score.md#coretitleeditpreview) — 曲名変更を確定する前に、元データと変更後の影響を比較したい。
 - [CoreVisitNote](score.md#corevisitnote) — 同じ元ノートの複数の演奏をピアノロール上で区別したい
 - [CoreWindowAlignment](score.md#corewindowalignment) — ひとつの音節を複数音で歌う場所を表示したい
+- [CoreWindowMidiEvent](score.md#corewindowmidievent) — 同じ時刻の操作をメッセージ種別ごとに表示し、チャンネル指定や対象ノートを確認したい。
 - [CoreWindowNote](score.md#corewindownote) — ピアノロールの選択範囲に鳴っている音を、保存済みのテイクから取り出したい
 - [CoreWindowPhoneme](score.md#corewindowphoneme) — 作者が記録した音素を、別のエディターへ時刻付きで渡したい。
 - [correlateGenerationCandidate](generation.md#correlategenerationcandidate) — 受け取った編曲候補が、依頼していたジョブから来たものか知りたい。
@@ -901,6 +904,7 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 - [readBaselineSessionHistory](sessions.md#readbaselinesessionhistory) — セッションの状態変更を記録し、再開時に読み直したい。
 - [readBlobRange](exchange.md#readblobrange) — 大きな素材の必要箇所だけを送信したい。
 - [readCoreLyricWindow](score.md#readcorelyricwindow) — 歌唱エディターで選択したトラックの歌詞をノートに重ねたい
+- [readCoreMidiEventWindow](score.md#readcoremidieventwindow) — コントローラーレーンに選択クリップのCC、アフタータッチ、ベンドなどの打点を表示したい。
 - [readCoreNoteWindow](score.md#readcorenotewindow) — ピアノロールの選択範囲に鳴っている音を、保存済みのテイクから取り出したい
 - [readCorePhonemeWindow](score.md#readcorephonemewindow) — 歌唱エディターでノートに先行する子音の位置を表示したい。
 - [readCoreVisitNoteWindow](score.md#readcorevisitnotewindow) — 同じ小節を繰り返す曲で、2回目に選ばれたテイクの音を再生順に表示したい

@@ -1133,5 +1133,30 @@
     "ja": "子音はクリップ開始前に入り、その後に母音が続きます。",
     "es": "La consonante empieza antes del clip y después entra la vocal.",
     "zh": "辅音始于片段起点之前，随后进入元音。"
+  },
+  "MIDI messages on a held D4": {
+    "ja": "D4を伸ばしている間のMIDI操作",
+    "es": "Mensajes MIDI durante un re4 sostenido",
+    "zh": "持续 D4 期间的 MIDI 消息"
+  },
+  "Each dot marks a saved message. Bend uses its raw 14-bit value.": {
+    "ja": "点がある位置に操作が保存されています。ベンドは14ビットの保存値です。",
+    "es": "Cada punto marca un mensaje guardado. El bend conserva su valor de 14 bits.",
+    "zh": "每个点代表一条保存的消息，弯音显示原始 14 位数值。"
+  },
+  "Channel pressure": {
+    "ja": "チャンネルAT",
+    "es": "Presión de canal",
+    "zh": "通道压力"
+  },
+  "Key pressure · D4": {
+    "ja": "キー別AT（D4）",
+    "es": "Presión de tecla · re4",
+    "zh": "琴键压力 · D4"
+  },
+  "Pitch bend": {
+    "ja": "ピッチベンド",
+    "es": "Pitch bend",
+    "zh": "弯音"
   }
 }

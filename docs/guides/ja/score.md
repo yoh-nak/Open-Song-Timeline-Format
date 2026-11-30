@@ -17,6 +17,7 @@ OSTF Lite（`.ostfl.json`）には、セクション名や小節数、コード�
 - [歌詞とノートをボーカルソフトに渡す](#handoff)
 - [選んだ区間のノートと歌詞を読む](#lyric-window)
 - [ノートより先に始まる子音を読む](#phoneme-window)
+- [D4を伸ばしている間のMIDI操作を読む](#midi-messages)
 
 <a name="setup"></a>
 
@@ -24,18 +25,18 @@ OSTF Lite（`.ostfl.json`）には、セクション名や小節数、コード�
 
 初めてインストールする方は、配布物の選択、仮想環境、成功時の出力を図で確認できます。独立した `ostf-lab` で試す場合はそちらを、この章の `examples/sdk/` を使う場合は以下の作業コピーの手順を使います。 [画像付きインストール](start.md#download)
 
-使用する言語の配布ファイルを作業コピーのルートにダウンロードし、対応するコマンドを実行します。Node.jsは22以降、Pythonは3.11以降の仮想環境を使用します。 [配布ファイル](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v0.7.0)
+使用する言語の配布ファイルを作業コピーのルートにダウンロードし、対応するコマンドを実行します。Node.jsは22以降、Pythonは3.11以降の仮想環境を使用します。 [配布ファイル](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v0.6.0)
 
 **JavaScript / TypeScript**
 
 ```sh
-npm install --offline ./ostf-sdk-development-0.7.0.tgz
+npm install --offline ./ostf-sdk-development-0.6.0.tgz
 ```
 
 **Python**
 
 ```sh
-python -m pip install --no-index ./ostf_sdk_development-0.7.0-py3-none-any.whl
+python -m pip install --no-index ./ostf_sdk_development-0.6.0-py3-none-any.whl
 ```
 
 例は作業コピーのルートで実行します。JavaScriptの例は `.mjs` として保存します。各章の `ostf-validate` コマンドはPython版の導入後に使用できます。
@@ -156,7 +157,7 @@ for claim in profile["claims"]:
         print(claim["module"], claim["moduleVersion"], claim["featureIds"])
 ```
 
-SDK 0.7.0では `lite 1.0.0 ['lite.expand', 'lite.collapse']` と表示します。この宣言の対象は単体のLiteとCoreです。OSTFPの素材や歌唱エンジンは読み込みません。
+SDK 0.6.0では `lite 1.0.0 ['lite.expand', 'lite.collapse']` と表示します。この宣言の対象は単体のLiteとCoreです。OSTFPの素材や歌唱エンジンは読み込みません。
 
 <a name="harmony"></a>
 
@@ -228,9 +229,9 @@ for link in lyrics["alignments"]:
 
 ## 関連資料
 
-[![API 索引](../../images/nav/api-ja.svg)](../../read/ja/sdk/API_REFERENCE.md) [![ダウンロード](../../images/nav/download-ja.svg)](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v0.7.0)
+[![API 索引](../../images/nav/api-ja.svg)](../../read/ja/sdk/API_REFERENCE.md) [![ダウンロード](../../images/nav/download-ja.svg)](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v0.6.0)
 
-[OSTF 6.0.0](../../read/ja/spec/6.0/SPECIFICATION.md) · [SDK 0.7.0](../../../sdk/SCOPE.json)
+[OSTF 6.0.0](../../read/ja/spec/6.0/SPECIFICATION.md) · [SDK](../../../sdk/SCOPE.json)
 
 ## Coreの選択範囲を読む
 
@@ -317,3 +318,17 @@ print([(e.symbol, e.start_tick) for e in events])  # [('s', 3720), ('a', 3880)]
 結果はスコア上の開始順です。同じ開始位置に順序を指定する場合は、全イベントに異なる値が必要です。全件で省略した場合は表示用にファイル内の並びを保ち、発音順は未確定です。歌詞に読み方があっても、音素の時刻を記録していないクリップでは空の一覧が返ります。
 
 [phrase.ostf](../../../examples/sdk/phoneme-window/phrase.ostf) · [JavaScript](../../../examples/sdk/phoneme-window/read.mjs) · [Python](../../../examples/sdk/phoneme-window/read.py)
+
+<a name="midi-messages"></a>
+
+### D4を伸ばしている間のMIDI操作を読む
+
+この例にはSDK 0.7.0候補版またはそれ以降の開発ビルドを使用します。
+
+開発版SDKでは、Coreの指定クリップに記録されたMIDI操作を点で表示できます。CC11はエクスプレッション、チャンネルATはチャンネル全体への圧力、キー別ATには対象のキー番号が入ります。ピッチベンドの中央は8192で、何音分動くかは音源の設定で決まります。
+
+![D4を伸ばしている間のMIDI操作](../../images/api/ja/midi-messages.svg)
+
+図で元のスコアの4800 tick以上、6720 tick未満を選ぶと、CC11の96、チャンネルATの64、D4のキー別ATの80、ベンドの10240が入ります。中央8192に戻す操作は右端の6720 tickにあり、次の区間に入ります。ノートを弾き始めるベロシティは80のままです。
+
+[Core](../../../examples/sdk/score-expression/hold-the-d.ostf) · [JavaScript](../../../examples/sdk/score-expression/read-midi.mjs) · [Python](../../../examples/sdk/score-expression/read-midi.py)

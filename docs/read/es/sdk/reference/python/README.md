@@ -58,7 +58,7 @@ Pitch con nota. `pitch`El juego de percussion. `sound_slot_id` Lo leeré.[búsqu
 - [Comprobar capacidades y reproducibilidad](evidence.md) (21)
 - [Leer Lite y convertir formatos](migrate.md) (91)
 - [Abrir proyectos y resolver recursos](archive.md) (123)
-- [Consultar partituras, notas, tiempos e historial](score.md) (49)
+- [Consultar partituras, notas, tiempos e historial](score.md) (51)
 - [Conservar los bytes originales y consultar diagnósticos](bytes.md) (6)
 
 <a id="by-area"></a>
@@ -112,6 +112,7 @@ Se puede encontrar en los documentos y contratos de interconexión tratados por 
 - [CoreVisitNote](score.md#corevisitnote)
 - [CoreVocalReferenceInspection](score.md#corevocalreferenceinspection)
 - [CoreWindowAlignment](score.md#corewindowalignment)
+- [CoreWindowMidiEvent](score.md#corewindowmidievent)
 - [CoreWindowNote](score.md#corewindownote)
 - [CoreWindowPhoneme](score.md#corewindowphoneme)
 - [DraftClipVelocityEdit](tools.md#draftclipvelocityedit)
@@ -178,6 +179,7 @@ Se puede encontrar en los documentos y contratos de interconexión tratados por 
 - [project_draft_core_to_baseline](migrate.md#project_draft_core_to_baseline)
 - [project_ostfp_to_score](migrate.md#project_ostfp_to_score)
 - [read_core_lyric_window](score.md#read_core_lyric_window)
+- [read_core_midi_event_window](score.md#read_core_midi_event_window)
 - [read_core_note_window](score.md#read_core_note_window)
 - [read_core_phoneme_window](score.md#read_core_phoneme_window)
 - [read_core_visit_note_window](score.md#read_core_visit_note_window)
@@ -832,6 +834,7 @@ Se puede encontrar en los documentos y contratos de interconexión tratados por 
 - [CoreVisitNote](score.md#corevisitnote) — Distinguir las apariciones de una misma nota escrita.
 - [CoreVocalReferenceInspection](score.md#corevocalreferenceinspection) — Comprueba letras, voces y notas antes de entregarlas a un programa de canto.
 - [CoreWindowAlignment](score.md#corewindowalignment) — Mostrar dónde se sostiene una sílaba durante varias notas.
+- [CoreWindowMidiEvent](score.md#corewindowmidievent) — Examinar mensajes simultáneos por tipo, canal escrito y nota de destino.
 - [CoreWindowNote](score.md#corewindownote) — Buscar las notas guardadas que suenan en una selección del piano roll.
 - [CoreWindowPhoneme](score.md#corewindowphoneme) — Pasar un fonema escrito a otro editor con su tiempo original.
 - [correlate_generation_candidate](generation.md#correlate_generation_candidate) — Comprueba que un arreglo candidato procede del trabajo esperado.
@@ -1122,6 +1125,7 @@ Se puede encontrar en los documentos y contratos de interconexión tratados por 
 - [read_baseline_session_history](sessions.md#read_baseline_session_history) — Registra los cambios de sesión para recuperarlos al reiniciar.
 - [read_blob_range](exchange.md#read_blob_range) — Envía solo la parte necesaria de un recurso grande.
 - [read_core_lyric_window](score.md#read_core_lyric_window) — Mostrar la letra de la pista seleccionada junto a sus notas en un editor vocal.
+- [read_core_midi_event_window](score.md#read_core_midi_event_window) — Mostrar en una pista de control los puntos de CC, presión y bend del clip elegido.
 - [read_core_note_window](score.md#read_core_note_window) — Buscar las notas guardadas que suenan en una selección del piano roll.
 - [read_core_phoneme_window](score.md#read_core_phoneme_window) — Mostrar en un editor vocal dónde empieza una consonante antes de la nota.
 - [read_core_visit_note_window](score.md#read_core_visit_note_window) — Mostrar las notas elegidas en cada pasada por un compás repetido.

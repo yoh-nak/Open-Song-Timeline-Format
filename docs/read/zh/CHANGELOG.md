@@ -7,6 +7,13 @@
 
 
 
+<a id="sdk-080-in-development"></a>
+## SDK 0.8.0 开发中
+
+开发版的两个 SDK 各增加一个 MIDI 区间查询和一个结果类型。现有调用和 OSTF 6.0.0 文件无需迁移。C++ 与 Rust 仍为预览版。
+
+`readCoreMidiEventWindow` · `read_core_midi_event_window` · `CoreWindowMidiEvent` · [API](sdk/API_REFERENCE.md#read-the-midi-messages-under-a-held-note)
+
 ## OSTF SDK 0.7.0
 
 SDK 0.7.0 为两种语言新增一个音素查询和一种事件类型。现有文件与调用无需迁移。规范沿用 OSTF 6.0.0，C++ 和 Rust 保持已发布的预览范围。

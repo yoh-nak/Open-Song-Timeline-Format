@@ -56,7 +56,7 @@ console.log(notes.map(n => n.id)); // ["second-out-note", "pickup", "hit"]
 - [检查能力与可复现性](evidence.md) (20)
 - [读取 Lite 并转换格式](migrate.md) (46)
 - [打开工程并解析资源](archive.md) (56)
-- [读取乐谱、音符、时间与编辑历史](score.md) (28)
+- [读取乐谱、音符、时间与编辑历史](score.md) (29)
 - [保留原始字节并查看诊断](bytes.md) (4)
 
 <a id="by-area"></a>
@@ -122,6 +122,7 @@ console.log(notes.map(n => n.id)); // ["second-out-note", "pickup", "hit"]
 - [projectDraftCoreToBaseline](migrate.md#projectdraftcoretobaseline)
 - [projectOstfpToScore](migrate.md#projectostfptoscore)
 - [readCoreLyricWindow](score.md#readcorelyricwindow)
+- [readCoreMidiEventWindow](score.md#readcoremidieventwindow)
 - [readCoreNoteWindow](score.md#readcorenotewindow)
 - [readCorePhonemeWindow](score.md#readcorephonemewindow)
 - [readCoreVisitNoteWindow](score.md#readcorevisitnotewindow)
@@ -645,6 +646,7 @@ console.log(notes.map(n => n.id)); // ["second-out-note", "pickup", "hit"]
 - [readBaselineSessionHistory](sessions.md#readbaselinesessionhistory) — 记录会话状态变更，在重启后重新读取。
 - [readBlobRange](exchange.md#readblobrange) — 只发送大型素材中所需的部分。
 - [readCoreLyricWindow](score.md#readcorelyricwindow) — 在歌唱编辑器中把所选轨道的歌词显示在对应音符旁。
+- [readCoreMidiEventWindow](score.md#readcoremidieventwindow) — 在控制器轨中显示所选片段的 CC、触后和弯音控制点。
 - [readCoreNoteWindow](score.md#readcorenotewindow) — 查找钢琴卷帘选区中正在发声的已保存音符。
 - [readCorePhonemeWindow](score.md#readcorephonemewindow) — 在歌唱编辑器中显示提前发出的辅音。
 - [readCoreVisitNoteWindow](score.md#readcorevisitnotewindow) — 显示每次经过同一小节时采用的音符。

@@ -23,6 +23,8 @@ SDK 0.5.0では、同じ曲の中でVisitごとにトラックの固定演奏と
 
 [コード譜・ボーカルの受け渡し](../../../guides/ja/score.md) · [共同制作と生成](../../../guides/ja/sessions.md) · [音声処理の部分導入](../../../guides/ja/audio.md)
 
+[MIDI](../../../guides/ja/score.md#midi-messages) · [JavaScript](../../../../examples/sdk/score-expression/read-midi.mjs) · [Python](../../../../examples/sdk/score-expression/read-midi.py)
+
 ## 分散・生成・再現性のある新規プロジェクトを開く
 
 [標準ライブラリだけを使う作成例](../../../../examples/sdk/full_companions.py)を `python examples/sdk/full_companions.py exercise.ostfp` で実行する。未使用の出力名を指定する。元の音楽状態を格納したスナップショットZIPを、生成コンテキストと再現性文書が共有する。各文書に同じ資源ID `base` があるため、参照元の文書パスと種別も指定する。

@@ -255,6 +255,30 @@ readCoreLyricWindow(source, trackId, startTick, endTick, maxInputBytes, maxCheck
 
 [声明](../../../../../../sdk/typescript/src/validation.ts#L1775) · [操作约定](../../API_REFERENCE.md#read-the-lyrics-for-a-selected-vocal-passage) · [调用示例](../../../../../../examples/sdk/lyric-window/read.mjs#L5)
 
+## readCoreMidiEventWindow
+
+[EN](../../../../en/sdk/reference/javascript/score.md#readcoremidieventwindow) · [JA](../../../../ja/sdk/reference/javascript/score.md#readcoremidieventwindow) · [ES](../../../../es/sdk/reference/javascript/score.md#readcoremidieventwindow)
+
+**使用场景**　在控制器轨中显示所选片段的 CC、触后和弯音控制点。
+
+**可以获得什么**　获得选区内各条操作的原始 MIDI 值与源位置。
+
+**所属规范领域**　[Core](../../../../../OVERVIEW.zh.md#core)
+
+![持续 D4 期间的 MIDI 消息](../../../../../images/api/zh/midi-messages.svg)
+
+起音力度为 80。持续发声期间 CC11 从 48 升至 96，通道和 D4 分别收到压力消息，弯音由 10240 回到中点 8192。
+
+读取指定片段中源位置位于 [startTick, endTick) 的 MIDI 消息。
+
+~~~js
+readCoreMidiEventWindow(source, trackId, clipId, startTick, endTick, maxInputBytes, maxChecks)
+~~~
+
+**返回值** `CoreWindowMidiEvent[]`
+
+[声明](../../../../../../sdk/typescript/src/validation.ts#L1905) · [操作约定](../../API_REFERENCE.md#read-the-midi-messages-under-a-held-note) · [调用示例](../../../../../../examples/sdk/score-expression/read-midi.mjs#L5)
+
 ## readCoreNoteWindow
 
 [EN](../../../../en/sdk/reference/javascript/score.md#readcorenotewindow) · [JA](../../../../ja/sdk/reference/javascript/score.md#readcorenotewindow) · [ES](../../../../es/sdk/reference/javascript/score.md#readcorenotewindow)

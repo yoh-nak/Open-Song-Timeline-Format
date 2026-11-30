@@ -57,7 +57,7 @@ Ejecutar desde la ruta del repositorio. El inicio y el final de SDK es el lugar 
 - [Comprobar capacidades y reproducibilidad](evidence.md) (20)
 - [Leer Lite y convertir formatos](migrate.md) (46)
 - [Abrir proyectos y resolver recursos](archive.md) (56)
-- [Consultar partituras, notas, tiempos e historial](score.md) (28)
+- [Consultar partituras, notas, tiempos e historial](score.md) (29)
 - [Conservar los bytes originales y consultar diagnósticos](bytes.md) (4)
 
 <a id="by-area"></a>
@@ -123,6 +123,7 @@ Se puede encontrar en los documentos y contratos de interconexión tratados por 
 - [projectDraftCoreToBaseline](migrate.md#projectdraftcoretobaseline)
 - [projectOstfpToScore](migrate.md#projectostfptoscore)
 - [readCoreLyricWindow](score.md#readcorelyricwindow)
+- [readCoreMidiEventWindow](score.md#readcoremidieventwindow)
 - [readCoreNoteWindow](score.md#readcorenotewindow)
 - [readCorePhonemeWindow](score.md#readcorephonemewindow)
 - [readCoreVisitNoteWindow](score.md#readcorevisitnotewindow)
@@ -646,6 +647,7 @@ Se puede encontrar en los documentos y contratos de interconexión tratados por 
 - [readBaselineSessionHistory](sessions.md#readbaselinesessionhistory) — Registra los cambios de sesión para recuperarlos al reiniciar.
 - [readBlobRange](exchange.md#readblobrange) — Envía solo la parte necesaria de un recurso grande.
 - [readCoreLyricWindow](score.md#readcorelyricwindow) — Mostrar la letra de la pista seleccionada junto a sus notas en un editor vocal.
+- [readCoreMidiEventWindow](score.md#readcoremidieventwindow) — Mostrar en una pista de control los puntos de CC, presión y bend del clip elegido.
 - [readCoreNoteWindow](score.md#readcorenotewindow) — Buscar las notas guardadas que suenan en una selección del piano roll.
 - [readCorePhonemeWindow](score.md#readcorephonemewindow) — Mostrar en un editor vocal dónde empieza una consonante antes de la nota.
 - [readCoreVisitNoteWindow](score.md#readcorevisitnotewindow) — Mostrar las notas elegidas en cada pasada por un compás repetido.
