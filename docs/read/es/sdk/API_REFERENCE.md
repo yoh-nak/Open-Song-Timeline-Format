@@ -9,6 +9,27 @@ Traducción de consulta asistida por máquina · para los requisitos normativos,
 
 [Mapa de Ecosistemas y áreas de API](../../../OVERVIEW.es.md)
 
+<a id="check-a-supplied-core-resource-by-id"></a>
+## Comprobar por ID un recurso recibido con un archivo Core
+
+Una DAW puede comprobar la grabación elegida antes de asociarla a una canción. Selecciona el recurso por su ID y proporciona todos los bytes del archivo. Se admiten los cuatro tipos de recurso de Core 5.4.0 y 6.0.0. La URI se devuelve tal como está escrita. El anfitrión controla el acceso a los archivos y a la red.
+
+`inspectSuppliedCoreResource(source, resourceId, supplied, maxScoreBytes, maxResourceBytes)` · `inspect_supplied_core_resource(source, resource_id, supplied, max_score_bytes, max_resource_bytes)`
+
+Los parámetros son los bytes de Core, el ID, los bytes del archivo elegido, el límite del archivo Core y el límite del recurso. Ambos límites se expresan en bytes. El resultado incluye el SHA-256 y la longitud de cada archivo. Los bytes devueltos se conservan aunque el llamador modifique el búfer de entrada.
+
+El resultado incluye ID, tipo y URI. Un hash declarado no nulo indica que se comprobó la coincidencia. Sin hash declarado se calcula la identidad del archivo, pero no se puede confirmar que sea el previsto. Si el hash difiere, la operación falla. Los diagnósticos siguientes distinguen los problemas de ID, declaración, versión y tamaño.
+
+`resourceId`, `kind`, `uri`, `declaredSha256`, `scoreIdentity`, `identity`, `bytes`
+
+- `SDK.UNRESOLVED_RESOURCE` — `resourceId`
+- `SDK.INVALID_STRUCTURE` — `resources[]`
+- `SDK.STALE_ARTIFACT` — `sha256`
+- `SDK.UNSUPPORTED_FORMAT` — `format`, `version`
+- `SDK.RESOURCE_LIMIT` — `maxScoreBytes`, `maxResourceBytes`
+
+[JavaScript](../../../../examples/sdk/workshop/inspect-resource.mjs) · [Python](../../../../examples/sdk/workshop/inspect-resource.py) · [Daybreak](../../../OVERVIEW.es.md#standalone-media)
+
 <a id="check-a-wav-delivered-with-a-core-file"></a>
 ## Comprobar un WAV recibido con un archivo Core
 

@@ -133,7 +133,7 @@ export type { OstfpInspection, OstfpAutomationValue, OstfpAudioVisitInspection, 
 export type { OstfpLimits } from "./zip.js";
 export { inspectOstfpMigrationSource } from "./package.js";
 export type { CoreTakeGroupDiagnostic } from "./validation.js";
-export { inspectCoreMigrationSource, inspectNativeCoreCandidate, inspectNativeCoreDraft, validateCoreSongReferences,
+export { inspectSuppliedCoreResource, inspectCoreMigrationSource, inspectNativeCoreCandidate, inspectNativeCoreDraft, validateCoreSongReferences,
   validateCoreSpecialTrackReferences, validateCoreTakeGroups, validateCandidateCoreTakeGroups, validateCoreVocalReferences } from "./validation.js";
 export { migrateDraftCoreToCandidate, migrateDraftOstfpToCandidate, projectCandidateCoreToBaseline, projectCandidateOstfpToBaseline,
   verifyCandidateAudioRenderMigration } from "./conversion.js";

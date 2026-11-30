@@ -1,4 +1,35 @@
 {
+  "suppliedCoreResource": {
+    "branch": "develop",
+    "base": "833dfd8eb3c7d11f80e50ffee27609716b738cb8",
+    "state": "installed-and-schema-verified",
+    "sdk": "0.8.0 (development)",
+    "formats": [
+      "OSTF Core 5.4.0",
+      "OSTF Core 6.0.0"
+    ],
+    "added": [
+      "inspectSuppliedCoreResource",
+      "inspect_supplied_core_resource"
+    ],
+    "changed": [],
+    "removed": [],
+    "fixture": "sdk/fixtures/core-supplied-resource.json",
+    "guide": "sdk/API_REFERENCE.md#check-a-supplied-core-resource-by-id",
+    "checks": "Each language passed 25 cases on each of two genuine source editions, both from source and newly installed packages. All 25 resource-list shape expectations agreed with both official schemas. Installed samples printed song/base.wav 360044 match, and the strict TypeScript consumer compiled.",
+    "limits": "Host supplies complete file bytes. No filesystem or network lookup, migration, audio decoding or playback timing.",
+    "next": "Verify the combined commit in the distribution matrix, then audit the standalone 5.4 migration blocker with pinned, unpinned and missing resources.",
+    "publication": "SDK 0.6.0 is public. SDK 0.7.0 awaits version-specific publication authorization.",
+    "windowsDistribution": "Fresh packages installed offline. The aggregate CLI, editing, session, PCM and render checks passed. Full CI will retain the three standalone resource test outputs in verification.json.",
+    "documentationChecks": {
+      "pages": 480,
+      "apiEntries": 5124,
+      "links": 59640,
+      "translatedFigures": 114,
+      "manuals": 600,
+      "destinations": 1261
+    }
+  },
   "standaloneRecording": {
     "branch": "develop",
     "base": "625956fcf29cc61c065a9acd1732c09e2151b6ff",
@@ -27,7 +58,10 @@
     "previousCI": "https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46401521188",
     "previousCIFinding": "Generated API entries changed when examples were added. Regenerated the affected bytes and score reference pages.",
     "scopedSave": "Both installed SDKs reproduced the expected file byte-for-byte with only the title token replaced. Reopened the original WAV via the unchanged relative URI. Repeat save did not overwrite.",
-    "check": "python -I tools/check_standalone_recording.py NODE NPM_CONSUMER PYTHON_SITE"
+    "check": "python -I tools/check_standalone_recording.py NODE NPM_CONSUMER PYTHON_SITE",
+    "scopedEditSource": "833dfd8eb3c7d11f80e50ffee27609716b738cb8",
+    "scopedEditCI": "https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46402454722",
+    "scopedEditChecks": "All five jobs passed; previous generated reference issue resolved."
   },
   "resourceBindingConformance": {
     "branch": "develop",
@@ -1117,8 +1151,8 @@
     "policy": "Reading editions of the repository documentation. Published specifications and release records retain their original authority.",
     "validation": "python tools/check_reader_editions.py",
     "verifiedPages": 480,
-    "publicApiEntriesPerLanguage": 1278,
-    "verifiedLocalLinks": 59480,
+    "publicApiEntriesPerLanguage": 1281,
+    "verifiedLocalLinks": 59640,
     "overviewMaps": 4,
     "structureAndRuntimeViews": "docs/OVERVIEW.md#file-structure",
     "structureAndRuntimeFigures": 20,

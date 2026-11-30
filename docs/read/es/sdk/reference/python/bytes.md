@@ -35,7 +35,7 @@ ArtifactIdentity
 
 **Usado por** [add_candidate_production_host_extension](archive.md#add_candidate_production_host_extension) · [add_core_subtitle](score.md#add_core_subtitle) · [add_ostfp_score_subtitle](archive.md#add_ostfp_score_subtitle) · [adopt_draft_dsp_fallback_replacement](generation.md#adopt_draft_dsp_fallback_replacement) · [assemble_efficient_blob](exchange.md#assemble_efficient_blob)
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/__init__.py#L89) · [Contrato de la operación](../../API_REFERENCE.md#identity-value)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/__init__.py#L90) · [Contrato de la operación](../../API_REFERENCE.md#identity-value)
 
 ## ByteSequence
 
@@ -68,7 +68,7 @@ ByteSequence
 
 **Usado por** [add_candidate_production_host_extension](archive.md#add_candidate_production_host_extension) · [add_core_subtitle](score.md#add_core_subtitle) · [add_ostfp_score_subtitle](archive.md#add_ostfp_score_subtitle) · [assemble_efficient_blob](exchange.md#assemble_efficient_blob) · [attach_draft_package_evidence](archive.md#attach_draft_package_evidence)
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/__init__.py#L109) · [Contrato de la operación](../../API_REFERENCE.md#byte-and-identity-apis)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/__init__.py#L110) · [Contrato de la operación](../../API_REFERENCE.md#byte-and-identity-apis)
 
 ## Diagnostic
 
@@ -91,7 +91,7 @@ Diagnostic
 - `code: str`
 - `message: str`
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/__init__.py#L74)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/__init__.py#L75)
 
 ## identify_bytes
 
@@ -113,7 +113,7 @@ identify_bytes(source: bytes | bytearray, max_byte_length: int) -> ArtifactIdent
 
 **Devuelve** `ArtifactIdentity`
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/__init__.py#L161) · [Contrato de la operación](../../API_REFERENCE.md#check-a-wav-delivered-with-a-core-file) · [Ejemplo de uso](../../../../../../examples/sdk/workshop/check-recording.py#L21)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/__init__.py#L162) · [Contrato de la operación](../../API_REFERENCE.md#check-a-wav-delivered-with-a-core-file) · [Ejemplo de uso](../../../../../../examples/sdk/workshop/check-recording.py#L21)
 
 ## SDK_VERSION
 
@@ -151,4 +151,4 @@ SdkError
 
 - `__init__(self, code: str, message: str, *, pointer: str | None=None) -> None`
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/__init__.py#L81) · [Contrato de la operación](../../API_REFERENCE.md#local-diagnostics)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/__init__.py#L82) · [Contrato de la operación](../../API_REFERENCE.md#local-diagnostics)

@@ -2,6 +2,12 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 単体Coreの素材をIDで照合する
+
+開発版の両SDKに、単体Coreの素材IDと受け取った全バイトを照合するAPIを追加した。2つの版でID重複、ハッシュ省略、別テイク、上限を含む各50ケースが合格した。両版の公式スキーマでも25組の素材リストを照合した。導入済みサンプルはDaybreakの元テイクに一致し、TypeScriptのstrict型検査も通過した。先行の曲名編集コミットはCI全5ジョブが合格した。
+
+`develop @ 833dfd8eb3c7d11f80e50ffee27609716b738cb8` · [CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46402454722) · [API](../sdk/API_REFERENCE.md#check-a-supplied-core-resource-by-id)
+
 ## 曲名を変えたスコアから同じ録音を開く
 
 JavaScriptとPythonの保存結果はバイト単位で一致し、曲名以外のバイト、元のスコア、WAVを保持した。保存したスコアの相対URIから元のWAVを開いて照合できた。同名で再保存するとエラーになり、既存ファイルも保持した。先行例のCIで自動生成APIリファレンスのリンクの更新漏れを検出し、該当項目を再生成した。

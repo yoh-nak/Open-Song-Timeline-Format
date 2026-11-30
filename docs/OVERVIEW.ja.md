@@ -110,6 +110,10 @@ python rename-score.py daybreak-with-audio.ostf "Night take" night.ostf
 
 [JavaScript](../examples/sdk/workshop/rename-score.mjs) · [Python](../examples/sdk/workshop/rename-score.py)
 
+開発版SDKでは、素材IDによる選択と受け取ったWAVの照合を1回の呼び出しで行えます。元テイクで実行すると、保存先のURI、サイズ、一致を示す結果が得られます。
+
+`song/base.wav 360044 match` · [JavaScript](../examples/sdk/workshop/inspect-resource.mjs) · [Python](../examples/sdk/workshop/inspect-resource.py)
+
 ### OSTFPの中のファイルとフォルダ
 
 ![OSTFPの中のファイルとフォルダ](images/structure/ja/project-members.svg)

@@ -94,7 +94,7 @@ await inspectCoreMigrationSource(source, maxByteLength)
 
 **戻り値 / Returns** `Promise<Readonly<{ original: ByteSequence; identity: Readonly<ArtifactIdentity>; format: "OSTF"; version: string; inventoryStatus: "declared-only" | "core-metadata"; ... 4 more ...; blockers: readonly Readonly<...>[]; }>>`
 
-[宣言 / Source](../../../sdk/typescript/src/validation.ts#L582) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#candidate-midi-take-group-validation) · [実際の呼び出し / Example](../../../sdk/typescript/tests/bytes.test.mjs#L474)
+[宣言 / Source](../../../sdk/typescript/src/validation.ts#L607) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#candidate-midi-take-group-validation) · [実際の呼び出し / Example](../../../sdk/typescript/tests/bytes.test.mjs#L474)
 
 ## inspectNativeCoreCandidate
 
@@ -131,6 +131,28 @@ inspectNativeCoreDraft(source, maxByteLength)
 **戻り値 / Returns** `CoreInspection<"6.0.0-draft.1">`
 
 [宣言 / Source](../../../sdk/typescript/src/validation.ts#L159) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し / Example](../../../sdk/typescript/tests/bytes.test.mjs#L3857)
+
+## inspectSuppliedCoreResource
+
+**使う場面 / When to use**　単体スコアに記録した素材IDと受け取ったファイルを照合したい。
+
+**得られるもの / Outcome**　指定した素材のURIと実バイトのハッシュを取得できる。保存済みのハッシュと異なるファイルは診断で識別できる。
+
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
+
+![同じ長さの2つのWAVを照合する](../../../docs/images/workshop/recording-identity.svg)
+
+Daybreakの2つの録音はどちらも15秒。第4小節の演奏が異なり、スコアに記録されたハッシュと一致するのは元テイクです。
+
+Match host-supplied bytes to one standalone Core resource without opening its URI.
+
+~~~js
+await inspectSuppliedCoreResource(source, resourceId, supplied, maxScoreBytes, maxResourceBytes)
+~~~
+
+**戻り値 / Returns** `Promise<Readonly<{ resourceId: string; uri: string; kind: string; declaredSha256: string | null; scoreIdentity: Readonly<ArtifactIdentity>; identity: Readonly<ArtifactIdentity>; bytes: ByteSequence; }>>`
+
+[宣言 / Source](../../../sdk/typescript/src/validation.ts#L195) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#check-a-supplied-core-resource-by-id) · [実際の呼び出し / Example](../../../examples/sdk/workshop/inspect-resource.mjs#L6)
 
 ## previewCoreSubtitleAddition
 
@@ -224,7 +246,7 @@ readCoreLyricWindow(source, trackId, startTick, endTick, maxInputBytes, maxCheck
 
 **戻り値 / Returns** `CoreLyricWindow`
 
-[宣言 / Source](../../../sdk/typescript/src/validation.ts#L1775) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#read-the-lyrics-for-a-selected-vocal-passage) · [実際の呼び出し / Example](../../../examples/sdk/lyric-window/read.mjs#L5)
+[宣言 / Source](../../../sdk/typescript/src/validation.ts#L1800) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#read-the-lyrics-for-a-selected-vocal-passage) · [実際の呼び出し / Example](../../../examples/sdk/lyric-window/read.mjs#L5)
 
 ## readCoreMidiEventWindow
 
@@ -246,7 +268,7 @@ readCoreMidiEventWindow(source, trackId, clipId, startTick, endTick, maxInputByt
 
 **戻り値 / Returns** `CoreWindowMidiEvent[]`
 
-[宣言 / Source](../../../sdk/typescript/src/validation.ts#L1905) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#read-the-midi-messages-under-a-held-note) · [実際の呼び出し / Example](../../../examples/sdk/score-expression/read-midi.mjs#L5)
+[宣言 / Source](../../../sdk/typescript/src/validation.ts#L1930) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#read-the-midi-messages-under-a-held-note) · [実際の呼び出し / Example](../../../examples/sdk/score-expression/read-midi.mjs#L5)
 
 ## readCoreNoteWindow
 
@@ -268,7 +290,7 @@ readCoreNoteWindow(source, startTick, endTick, maxInputBytes, maxChecks, trackId
 
 **戻り値 / Returns** `CoreWindowNote[]`
 
-[宣言 / Source](../../../sdk/typescript/src/validation.ts#L1585) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#read-a-core-note-window) · [実際の呼び出し / Example](../../../examples/sdk/core-note-window/read.mjs#L4)
+[宣言 / Source](../../../sdk/typescript/src/validation.ts#L1610) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#read-a-core-note-window) · [実際の呼び出し / Example](../../../examples/sdk/core-note-window/read.mjs#L4)
 
 ## readCorePhonemeWindow
 
@@ -290,7 +312,7 @@ readCorePhonemeWindow(source, voiceId, clipId, startTick, endTick, maxInputBytes
 
 **戻り値 / Returns** `CoreWindowPhoneme[]`
 
-[宣言 / Source](../../../sdk/typescript/src/validation.ts#L1831) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#read-the-consonant-before-a-note) · [実際の呼び出し / Example](../../../examples/sdk/phoneme-window/read.mjs#L5)
+[宣言 / Source](../../../sdk/typescript/src/validation.ts#L1856) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#read-the-consonant-before-a-note) · [実際の呼び出し / Example](../../../examples/sdk/phoneme-window/read.mjs#L5)
 
 ## readCoreVisitNoteWindow
 
@@ -312,7 +334,7 @@ readCoreVisitNoteWindow(source, planId, startTick, endTick, maxInputBytes, maxCh
 
 **戻り値 / Returns** `CoreVisitNote[]`
 
-[宣言 / Source](../../../sdk/typescript/src/validation.ts#L1679) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#read-a-finite-visit-note-window) · [実際の呼び出し / Example](../../../examples/sdk/visit-note-window/read.mjs#L5)
+[宣言 / Source](../../../sdk/typescript/src/validation.ts#L1704) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#read-a-finite-visit-note-window) · [実際の呼び出し / Example](../../../examples/sdk/visit-note-window/read.mjs#L5)
 
 ## removeCoreSubtitle
 
@@ -420,7 +442,7 @@ validateCandidateCoreTakeGroups(source, maxByteLength, maxChecks)
 
 **戻り値 / Returns** `Readonly<{ scope: "core-take-group-identities"; core: CoreInspection<"6.0.0">; diagnostics: readonly CoreTakeGroupDiagnostic[]; }>`
 
-[宣言 / Source](../../../sdk/typescript/src/validation.ts#L1366) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#candidate-midi-take-group-validation) · [実際の呼び出し / Example](../../../sdk/typescript/tests/bytes.test.mjs#L109)
+[宣言 / Source](../../../sdk/typescript/src/validation.ts#L1391) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#candidate-midi-take-group-validation) · [実際の呼び出し / Example](../../../sdk/typescript/tests/bytes.test.mjs#L109)
 
 ## validateCoreInterchange
 
@@ -456,7 +478,7 @@ validateCoreResourceStructure(source, maxByteLength)
 
 **戻り値 / Returns** `Readonly<{ scope: "core-resource-structure"; core: CoreInspection<"5.4.0">; diagnostics: readonly Readonly<{ pointer: string; keyword: string; }>[]; }>`
 
-[宣言 / Source](../../../sdk/typescript/src/validation.ts#L195) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#core-54-資源行の構造診断) · [実際の呼び出し / Example](../../../sdk/typescript/tests/bytes.test.mjs#L822)
+[宣言 / Source](../../../sdk/typescript/src/validation.ts#L220) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#core-54-資源行の構造診断) · [実際の呼び出し / Example](../../../sdk/typescript/tests/bytes.test.mjs#L822)
 
 ## validateCoreSongReferences
 
@@ -510,7 +532,7 @@ validateCoreTakeGroups(source, maxByteLength, maxChecks)
 
 **戻り値 / Returns** `Readonly<{ scope: "core-take-group-identities"; core: CoreInspection<"5.4.0">; diagnostics: readonly CoreTakeGroupDiagnostic[]; }>`
 
-[宣言 / Source](../../../sdk/typescript/src/validation.ts#L1360) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#manifest-and-member-inspection-scoped-validation-and-projection)
+[宣言 / Source](../../../sdk/typescript/src/validation.ts#L1385) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#manifest-and-member-inspection-scoped-validation-and-projection)
 
 ## validateCoreVocalReferences
 

@@ -57,7 +57,7 @@ print([(n.id, n.sound_slot_id) for n in notes])  # [('pickup', None), ('hit', 'b
 - [检查能力与可复现性](evidence.md) (21)
 - [读取 Lite 并转换格式](migrate.md) (91)
 - [打开工程并解析资源](archive.md) (123)
-- [读取乐谱、音符、时间与编辑历史](score.md) (51)
+- [读取乐谱、音符、时间与编辑历史](score.md) (52)
 - [保留原始字节并查看诊断](bytes.md) (6)
 
 <a id="by-area"></a>
@@ -133,6 +133,7 @@ print([(n.id, n.sound_slot_id) for n in notes])  # [('pickup', None), ('hit', 'b
 - [inspect_native_core_draft](score.md#inspect_native_core_draft)
 - [inspect_ostfp_velocity_edit_scope](archive.md#inspect_ostfp_velocity_edit_scope)
 - [inspect_score_performance_plan_route](sessions.md#inspect_score_performance_plan_route)
+- [inspect_supplied_core_resource](score.md#inspect_supplied_core_resource)
 - [interpret_expression_velocity](audio.md#interpret_expression_velocity)
 - [LiteConversionLocations](migrate.md#liteconversionlocations)
 - [LiteCoreConversion](migrate.md#litecoreconversion)
@@ -991,6 +992,7 @@ print([(n.id, n.sound_slot_id) for n in notes])  # [('pickup', None), ('hit', 'b
 - [inspect_ostfp_velocity_edit_scope](archive.md#inspect_ostfp_velocity_edit_scope) — 修改包内音符力度前，找出需要复核的关联文档。
 - [inspect_packaged_observation_availability](evidence.md#inspect_packaged_observation_availability) — 确认可复现性观测使用的素材是否齐备。
 - [inspect_score_performance_plan_route](sessions.md#inspect_score_performance_plan_route) — 查看有反复和跳转的歌曲中各小节的演奏顺序。
+- [inspect_supplied_core_resource](score.md#inspect_supplied_core_resource) — 按 ID 检查收到的文件是否匹配独立 Core 资源
 - [inspect_supplied_ostfp_external_asset](archive.md#inspect_supplied_ostfp_external_asset) — 检查另行取得的声音素材是否为项目要求的文件。
 - [interpret_expression_velocity](audio.md#interpret_expression_velocity) — 根据表情提出 MIDI 音符力度。
 - [InventoryBindingEvidence](exchange.md#inventorybindingevidence) — 核对收到的清单与本地文件。

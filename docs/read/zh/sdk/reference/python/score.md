@@ -107,7 +107,7 @@ CoreLyricWindow
 
 **使用的** [read_core_lyric_window](score.md#read_core_lyric_window)
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L1993)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L2020)
 
 ## CoreMigrationSource
 
@@ -138,7 +138,7 @@ CoreMigrationSource
 
 **使用的** [inspect_core_migration_source](score.md#inspect_core_migration_source)
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L723)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L750)
 
 ## CoreResourceStructureDiagnostic
 
@@ -302,7 +302,7 @@ CoreTakeGroupDiagnostic
 - `code: Literal['invalid-id', 'duplicate-id', 'unresolved-track', 'unresolved-active-comp'] | TakeSelectionDiagnosticCode | TakeGroupReferenceCode | TakeIntervalCode | VisitOverrideCode | ClipChoiceDiagnosticCode`
 - `pointer: str`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L1493)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L1520)
 
 ## CoreTakeGroupInspection
 
@@ -326,7 +326,7 @@ CoreTakeGroupInspection
 
 **使用的** [validate_candidate_core_take_groups](score.md#validate_candidate_core_take_groups) · [validate_core_take_groups](score.md#validate_core_take_groups)
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L1499)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L1526)
 
 ## CoreTitleEditPreview
 
@@ -383,7 +383,7 @@ CoreVisitNote
 
 **使用的** [read_core_visit_note_window](score.md#read_core_visit_note_window)
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L1893) · [操作约定](../../API_REFERENCE.md#read-a-finite-visit-note-window)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L1920) · [操作约定](../../API_REFERENCE.md#read-a-finite-visit-note-window)
 
 ## CoreVocalReferenceInspection
 
@@ -437,7 +437,7 @@ CoreWindowAlignment
 - `note_ids: tuple[str, ...]`
 - `voice_id: str | None`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L1983)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L2010)
 
 ## CoreWindowMidiEvent
 
@@ -476,7 +476,7 @@ CoreWindowMidiEvent
 
 **使用的** [read_core_midi_event_window](score.md#read_core_midi_event_window)
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L2117)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L2144)
 
 ## CoreWindowNote
 
@@ -506,7 +506,7 @@ CoreWindowNote
 
 **使用的** [read_core_note_window](score.md#read_core_note_window)
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L1794) · [操作约定](../../API_REFERENCE.md#read-a-finite-visit-note-window)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L1821) · [操作约定](../../API_REFERENCE.md#read-a-finite-visit-note-window)
 
 ## CoreWindowPhoneme
 
@@ -543,7 +543,7 @@ CoreWindowPhoneme
 
 **使用的** [read_core_phoneme_window](score.md#read_core_phoneme_window)
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L2041)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L2068)
 
 ## DraftTimeMapEvaluation
 
@@ -656,7 +656,7 @@ inspect_core_migration_source(source: bytes | bytearray, max_byte_length: int) -
 
 **返回值** `CoreMigrationSource`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L736) · [操作约定](../../API_REFERENCE.md#candidate-midi-take-group-validation) · [调用示例](../../../../../../sdk/python/tests/test_bytes.py#L431)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L763) · [操作约定](../../API_REFERENCE.md#candidate-midi-take-group-validation) · [调用示例](../../../../../../sdk/python/tests/test_bytes.py#L431)
 
 ## inspect_native_core_candidate
 
@@ -701,6 +701,32 @@ inspect_native_core_draft(source: bytes | bytearray, max_byte_length: int) -> Co
 **返回值** `CoreInspection`
 
 [声明](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L188) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/python/tests/test_bytes.py#L3092)
+
+## inspect_supplied_core_resource
+
+[EN](../../../../en/sdk/reference/python/score.md#inspect_supplied_core_resource) · [JA](../../../../ja/sdk/reference/python/score.md#inspect_supplied_core_resource) · [ES](../../../../es/sdk/reference/python/score.md#inspect_supplied_core_resource)
+
+**使用场景**　按 ID 检查收到的文件是否匹配独立 Core 资源。
+
+**可以获得什么**　读取保存的 URI 与所供字节的哈希；不匹配时返回诊断。
+
+**所属规范领域**　[Core](../../../../../OVERVIEW.zh.md#core)
+
+![核对两个时长相同的 WAV](../../../../../images/workshop/zh/recording-identity.svg)
+
+两段 Daybreak 录音均长 15 秒。第四小节不同，只有原始录音匹配保存的哈希。
+
+将宿主提供的字节与独立 Core 资源核对，并保留原 URI。
+
+~~~python
+inspect_supplied_core_resource(source: bytes | bytearray, resource_id: str, supplied: bytes | bytearray, max_score_bytes: int, max_resource_bytes: int) -> dict[str, object]
+~~~
+
+**调用方式** `inspect_supplied_core_resource(source, resource_id, supplied, max_score_bytes, max_resource_bytes)`
+
+**返回值** `dict[str, object]`
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L243) · [操作约定](../../API_REFERENCE.md#check-a-supplied-core-resource-by-id) · [调用示例](../../../../../../examples/sdk/workshop/inspect-resource.py#L7)
 
 ## NativeHistoryEntry
 
@@ -862,7 +888,7 @@ read_core_lyric_window(source: bytes | bytearray, track_id: str, start_tick: int
 
 **返回值** `CoreLyricWindow`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L2001) · [操作约定](../../API_REFERENCE.md#read-the-lyrics-for-a-selected-vocal-passage) · [调用示例](../../../../../../examples/sdk/lyric-window/read.py#L5)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L2028) · [操作约定](../../API_REFERENCE.md#read-the-lyrics-for-a-selected-vocal-passage) · [调用示例](../../../../../../examples/sdk/lyric-window/read.py#L5)
 
 ## read_core_midi_event_window
 
@@ -888,7 +914,7 @@ read_core_midi_event_window(source: bytes | bytearray, track_id: str, clip_id: s
 
 **返回值** `list[CoreWindowMidiEvent]`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L2144) · [操作约定](../../API_REFERENCE.md#read-the-midi-messages-under-a-held-note) · [调用示例](../../../../../../examples/sdk/score-expression/read-midi.py#L5)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L2171) · [操作约定](../../API_REFERENCE.md#read-the-midi-messages-under-a-held-note) · [调用示例](../../../../../../examples/sdk/score-expression/read-midi.py#L5)
 
 ## read_core_note_window
 
@@ -914,7 +940,7 @@ read_core_note_window(source: bytes | bytearray, start_tick: int, end_tick: int,
 
 **返回值** `list[CoreWindowNote]`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L1806) · [操作约定](../../API_REFERENCE.md#read-a-core-note-window) · [调用示例](../../../../../../examples/sdk/core-note-window/draw.py#L9)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L1833) · [操作约定](../../API_REFERENCE.md#read-a-core-note-window) · [调用示例](../../../../../../examples/sdk/core-note-window/draw.py#L9)
 
 ## read_core_phoneme_window
 
@@ -940,7 +966,7 @@ read_core_phoneme_window(source: bytes | bytearray, voice_id: str, clip_id: str,
 
 **返回值** `list[CoreWindowPhoneme]`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L2056) · [操作约定](../../API_REFERENCE.md#read-the-consonant-before-a-note) · [调用示例](../../../../../../examples/sdk/phoneme-window/read.py#L5)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L2083) · [操作约定](../../API_REFERENCE.md#read-the-consonant-before-a-note) · [调用示例](../../../../../../examples/sdk/phoneme-window/read.py#L5)
 
 ## read_core_visit_note_window
 
@@ -966,7 +992,7 @@ read_core_visit_note_window(source: bytes | bytearray, plan_id: str, start_tick:
 
 **返回值** `list[CoreVisitNote]`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L1901) · [操作约定](../../API_REFERENCE.md#read-a-finite-visit-note-window) · [调用示例](../../../../../../examples/sdk/visit-note-window/read.py#L6)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L1928) · [操作约定](../../API_REFERENCE.md#read-a-finite-visit-note-window) · [调用示例](../../../../../../examples/sdk/visit-note-window/read.py#L6)
 
 ## remove_core_subtitle
 
@@ -1098,7 +1124,7 @@ validate_candidate_core_take_groups(source: bytes | bytearray, max_byte_length: 
 
 **返回值** `CoreTakeGroupInspection`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L1584) · [操作约定](../../API_REFERENCE.md#candidate-midi-take-group-validation) · [调用示例](../../../../../../sdk/python/tests/test_bytes.py#L399)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L1611) · [操作约定](../../API_REFERENCE.md#candidate-midi-take-group-validation) · [调用示例](../../../../../../sdk/python/tests/test_bytes.py#L399)
 
 ## validate_core_interchange
 
@@ -1142,7 +1168,7 @@ validate_core_resource_structure(source: bytes | bytearray, max_byte_length: int
 
 **返回值** `CoreResourceStructureInspection`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L243) · [操作约定](../../API_REFERENCE.md#core-54-資源行の構造診断) · [调用示例](../../../../../../sdk/python/tests/test_bytes.py#L466)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L270) · [操作约定](../../API_REFERENCE.md#core-54-資源行の構造診断) · [调用示例](../../../../../../sdk/python/tests/test_bytes.py#L466)
 
 ## validate_core_song_references
 
@@ -1208,7 +1234,7 @@ validate_core_take_groups(source: bytes | bytearray, max_byte_length: int, max_c
 
 **返回值** `CoreTakeGroupInspection`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L1578) · [操作约定](../../API_REFERENCE.md#manifest-and-member-inspection-scoped-validation-and-projection)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L1605) · [操作约定](../../API_REFERENCE.md#manifest-and-member-inspection-scoped-validation-and-projection)
 
 ## validate_core_vocal_references
 

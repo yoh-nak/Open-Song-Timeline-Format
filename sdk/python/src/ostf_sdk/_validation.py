@@ -240,6 +240,33 @@ class CoreResourceStructureInspection:
     scope: str = field(default="core-resource-structure", init=False)
 
 
+def inspect_supplied_core_resource(
+    source: bytes | bytearray, resource_id: str, supplied: bytes | bytearray, max_score_bytes: int, max_resource_bytes: int,
+) -> dict[str, object]:
+    """Match host-supplied bytes to one standalone Core resource without opening its URI."""
+    score = ByteSequence.capture(source, max_score_bytes)
+    root = _object(parse_json(score.copy_bytes()))
+    if root.get("version") not in ("5.4.0", "6.0.0"):
+        raise SdkError("SDK.UNSUPPORTED_FORMAT", "Expected standalone OSTF Core 5.4.0 or 6.0.0.")
+    _inspect_core_value(score, root, root["version"])
+    resources = root["resources"]
+    problems = _inspect_resource_rows(resources, "core")
+    if problems:
+        raise SdkError("SDK.INVALID_STRUCTURE", f"Invalid Core resource at {problems[0].pointer}: {problems[0].keyword}.")
+    ids = _index(resources)
+    if not isinstance(resource_id, str) or resource_id not in ids:
+        raise SdkError("SDK.UNRESOLVED_RESOURCE", "Expected a declared Core resource ID.")
+    declaration = next(row for row in resources if row["id"] == resource_id)
+    declared_sha256 = declaration.get("sha256")
+    captured = ByteSequence.capture(supplied, max_resource_bytes)
+    identity = captured.identify()
+    if declared_sha256 is not None and identity.sha256 != declared_sha256:
+        raise SdkError("SDK.STALE_ARTIFACT", "Supplied bytes differ from the declared Core resource SHA-256.")
+    return {"resourceId": resource_id, "uri": declaration["uri"], "kind": declaration["kind"],
+            "declaredSha256": declared_sha256, "scoreIdentity": score.identify().as_dict(),
+            "identity": identity.as_dict(), "bytes": captured}
+
+
 def validate_core_resource_structure(source: bytes | bytearray, max_byte_length: int) -> CoreResourceStructureInspection:
     """Report structural findings for the pinned Core 5.4 resource rows."""
     original = ByteSequence.capture(source, max_byte_length)

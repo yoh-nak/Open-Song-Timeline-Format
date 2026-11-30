@@ -50,7 +50,7 @@ print([(n.id, n.sound_slot_id) for n in notes])  # [('pickup', None), ('hit', 'b
 - [対応能力・根拠・再現性を確かめる / Check capabilities and reproducibility](evidence.md) (21)
 - [Liteファイルを読み、版や形式を変換する / Read Lite and convert formats](migrate.md) (91)
 - [プロジェクトを開き、宣言・素材・参照をたどる / Open packages and resolve resources](archive.md) (123)
-- [譜面・ノート・時間軸・編集履歴を調べる / Read scores, notes, timing and history](score.md) (51)
+- [譜面・ノート・時間軸・編集履歴を調べる / Read scores, notes, timing and history](score.md) (52)
 - [原本のバイト・版・診断を扱う / Retain bytes and inspect diagnostics](bytes.md) (6)
 
 ## By area
@@ -125,6 +125,7 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 - [inspect_native_core_draft](score.md#inspect_native_core_draft)
 - [inspect_ostfp_velocity_edit_scope](archive.md#inspect_ostfp_velocity_edit_scope)
 - [inspect_score_performance_plan_route](sessions.md#inspect_score_performance_plan_route)
+- [inspect_supplied_core_resource](score.md#inspect_supplied_core_resource)
 - [interpret_expression_velocity](audio.md#interpret_expression_velocity)
 - [LiteConversionLocations](migrate.md#liteconversionlocations)
 - [LiteCoreConversion](migrate.md#litecoreconversion)
@@ -976,6 +977,7 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 - [inspect_ostfp_velocity_edit_scope](archive.md#inspect_ostfp_velocity_edit_scope) — パッケージでノートの強さを変える前に、関連文書のレビュー要否を判断したい
 - [inspect_packaged_observation_availability](evidence.md#inspect_packaged_observation_availability) — 再現性の観測に使われた素材がそろっているか確認したい
 - [inspect_score_performance_plan_route](sessions.md#inspect_score_performance_plan_route) — リピートやジャンプのある曲で、どの小節をどんな順番で通るか確認したい
+- [inspect_supplied_core_resource](score.md#inspect_supplied_core_resource) — 単体スコアに記録した素材IDと受け取ったファイルを照合したい
 - [inspect_supplied_ostfp_external_asset](archive.md#inspect_supplied_ostfp_external_asset) — 別途入手した音素材がプロジェクトの求めるファイルか確認したい
 - [interpret_expression_velocity](audio.md#interpret_expression_velocity) — 譜面に書かれた強さと表情指定を合わせて、ノートの発音の強さを決めたい
 - [InventoryBindingEvidence](exchange.md#inventorybindingevidence) — 受信した目録が手元の実ファイルに対応するかを調べたい

@@ -56,7 +56,7 @@ console.log(notes.map(n => n.id)); // ["second-out-note", "pickup", "hit"]
 - [检查能力与可复现性](evidence.md) (20)
 - [读取 Lite 并转换格式](migrate.md) (46)
 - [打开工程并解析资源](archive.md) (56)
-- [读取乐谱、音符、时间与编辑历史](score.md) (29)
+- [读取乐谱、音符、时间与编辑历史](score.md) (30)
 - [保留原始字节并查看诊断](bytes.md) (4)
 
 <a id="by-area"></a>
@@ -99,6 +99,7 @@ console.log(notes.map(n => n.id)); // ["second-out-note", "pickup", "hit"]
 - [inspectNativeCoreDraft](score.md#inspectnativecoredraft)
 - [inspectOstfpVelocityEditScope](archive.md#inspectostfpvelocityeditscope)
 - [inspectScorePerformancePlanRoute](sessions.md#inspectscoreperformanceplanroute)
+- [inspectSuppliedCoreResource](score.md#inspectsuppliedcoreresource)
 - [interpretExpressionVelocity](audio.md#interpretexpressionvelocity)
 - [migrateCoreToNativeDraft](migrate.md#migratecoretonativedraft)
 - [migrateDraftCoreToCandidate](migrate.md#migratedraftcoretocandidate)
@@ -599,6 +600,7 @@ console.log(notes.map(n => n.id)); // ["second-out-note", "pickup", "hit"]
 - [inspectOstfpVelocityEditScope](archive.md#inspectostfpvelocityeditscope) — 修改包内音符力度前，找出需要复核的关联文档。
 - [inspectPackagedObservationAvailability](evidence.md#inspectpackagedobservationavailability) — 确认可复现性观测使用的素材是否齐备。
 - [inspectScorePerformancePlanRoute](sessions.md#inspectscoreperformanceplanroute) — 查看有反复和跳转的歌曲中各小节的演奏顺序。
+- [inspectSuppliedCoreResource](score.md#inspectsuppliedcoreresource) — 按 ID 检查收到的文件是否匹配独立 Core 资源
 - [inspectSuppliedOstfpExternalAsset](archive.md#inspectsuppliedostfpexternalasset) — 检查另行取得的声音素材是否为项目要求的文件。
 - [interpretExpressionVelocity](audio.md#interpretexpressionvelocity) — 根据表情提出 MIDI 音符力度。
 - [LiteCollapseError](migrate.md#litecollapseerror) — 向作者解释乐谱中哪些部分无法转为 Lite。

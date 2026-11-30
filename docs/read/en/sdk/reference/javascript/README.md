@@ -56,7 +56,7 @@ Run from the Routes of Repository. The SDK returns the start and end of the orig
 - [Check capabilities and reproducibility](evidence.md) (20)
 - [Read Lite and convert formats](migrate.md) (46)
 - [Open packages and resolve resources](archive.md) (56)
-- [Read scores, notes, timing and history](score.md) (29)
+- [Read scores, notes, timing and history](score.md) (30)
 - [Retain bytes and inspect diagnostics](bytes.md) (4)
 
 ## By area
@@ -98,6 +98,7 @@ You can find in the documents and interoperability contracts that the API deals 
 - [inspectNativeCoreDraft](score.md#inspectnativecoredraft)
 - [inspectOstfpVelocityEditScope](archive.md#inspectostfpvelocityeditscope)
 - [inspectScorePerformancePlanRoute](sessions.md#inspectscoreperformanceplanroute)
+- [inspectSuppliedCoreResource](score.md#inspectsuppliedcoreresource)
 - [interpretExpressionVelocity](audio.md#interpretexpressionvelocity)
 - [migrateCoreToNativeDraft](migrate.md#migratecoretonativedraft)
 - [migrateDraftCoreToCandidate](migrate.md#migratedraftcoretocandidate)
@@ -592,6 +593,7 @@ You can find in the documents and interoperability contracts that the API deals 
 - [inspectOstfpVelocityEditScope](archive.md#inspectostfpvelocityeditscope) — Identify dependent package documents before changing note velocities.
 - [inspectPackagedObservationAvailability](evidence.md#inspectpackagedobservationavailability) — Check whether the assets used for a reproducibility observation are available.
 - [inspectScorePerformancePlanRoute](sessions.md#inspectscoreperformanceplanroute) — Find the order of bars when a song repeats or jumps.
+- [inspectSuppliedCoreResource](score.md#inspectsuppliedcoreresource) — Check that a received file matches a standalone score resource by ID
 - [inspectSuppliedOstfpExternalAsset](archive.md#inspectsuppliedostfpexternalasset) — Check whether a separately obtained audio asset is the one a project requires.
 - [interpretExpressionVelocity](audio.md#interpretexpressionvelocity) — Use expression to propose a MIDI note velocity.
 - [LiteCollapseError](migrate.md#litecollapseerror) — Explain which parts of a score cannot be sent as Lite.

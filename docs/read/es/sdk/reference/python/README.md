@@ -58,7 +58,7 @@ Pitch con nota. `pitch`El juego de percussion. `sound_slot_id` Lo leeré.[búsqu
 - [Comprobar capacidades y reproducibilidad](evidence.md) (21)
 - [Leer Lite y convertir formatos](migrate.md) (91)
 - [Abrir proyectos y resolver recursos](archive.md) (123)
-- [Consultar partituras, notas, tiempos e historial](score.md) (51)
+- [Consultar partituras, notas, tiempos e historial](score.md) (52)
 - [Conservar los bytes originales y consultar diagnósticos](bytes.md) (6)
 
 <a id="by-area"></a>
@@ -134,6 +134,7 @@ Se puede encontrar en los documentos y contratos de interconexión tratados por 
 - [inspect_native_core_draft](score.md#inspect_native_core_draft)
 - [inspect_ostfp_velocity_edit_scope](archive.md#inspect_ostfp_velocity_edit_scope)
 - [inspect_score_performance_plan_route](sessions.md#inspect_score_performance_plan_route)
+- [inspect_supplied_core_resource](score.md#inspect_supplied_core_resource)
 - [interpret_expression_velocity](audio.md#interpret_expression_velocity)
 - [LiteConversionLocations](migrate.md#liteconversionlocations)
 - [LiteCoreConversion](migrate.md#litecoreconversion)
@@ -992,6 +993,7 @@ Se puede encontrar en los documentos y contratos de interconexión tratados por 
 - [inspect_ostfp_velocity_edit_scope](archive.md#inspect_ostfp_velocity_edit_scope) — Identifica los documentos dependientes antes de editar la velocidad MIDI en un paquete.
 - [inspect_packaged_observation_availability](evidence.md#inspect_packaged_observation_availability) — Comprueba que están disponibles los recursos usados en una observación de reproducibilidad.
 - [inspect_score_performance_plan_route](sessions.md#inspect_score_performance_plan_route) — Consulta el orden de los compases en una canción con repeticiones o saltos.
+- [inspect_supplied_core_resource](score.md#inspect_supplied_core_resource) — Comprobar por ID si el archivo recibido coincide con un recurso del archivo Core
 - [inspect_supplied_ostfp_external_asset](archive.md#inspect_supplied_ostfp_external_asset) — Verifica si un recurso de audio obtenido por separado es el que pide el proyecto.
 - [interpret_expression_velocity](audio.md#interpret_expression_velocity) — Usar la expresión para proponer una velocidad MIDI.
 - [InventoryBindingEvidence](exchange.md#inventorybindingevidence) — Coteja el inventario recibido con los archivos locales.

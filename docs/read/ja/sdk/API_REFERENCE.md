@@ -9,6 +9,27 @@
 
 [全体図と仕様分野別API索引](../../../OVERVIEW.ja.md)
 
+<a id="check-a-supplied-core-resource-by-id"></a>
+## 素材IDを指定して単体Coreの参照を照合する
+
+DAWで録音を差し替える前に、選んだファイルが曲で指定したテイクか確認できます。素材IDで宣言を選び、利用者が選択したファイルの全バイトを渡します。単体Core 5.4.0・6.0.0の4種類の素材に対応します。URIは記録された文字列のまま返し、ファイルやネットワークへのアクセスはホストが管理します。
+
+`inspectSuppliedCoreResource(source, resourceId, supplied, maxScoreBytes, maxResourceBytes)` · `inspect_supplied_core_resource(source, resource_id, supplied, max_score_bytes, max_resource_bytes)`
+
+引数はスコアのバイト列、素材ID、選んだファイルのバイト列、スコアの上限、素材の上限の順です。上限の単位はバイトです。結果にはスコアと素材それぞれのSHA-256とバイト数が入ります。呼び出し後に入力バッファを書き換えても、返された素材の内容は保持されます。
+
+結果には選んだID、種類、URIが入ります。宣言ハッシュが入っていれば、実バイトとの一致を確認済みです。宣言ハッシュを省略した場合も実測ハッシュは取得できますが、その録音を作者が意図したかは判定できません。宣言と実バイトの不一致、IDの欠落・重複、宣言の不備、未対応版、バイト数の超過は以下の診断で確認できます。
+
+`resourceId`, `kind`, `uri`, `declaredSha256`, `scoreIdentity`, `identity`, `bytes`
+
+- `SDK.UNRESOLVED_RESOURCE` — `resourceId`
+- `SDK.INVALID_STRUCTURE` — `resources[]`
+- `SDK.STALE_ARTIFACT` — `sha256`
+- `SDK.UNSUPPORTED_FORMAT` — `format`, `version`
+- `SDK.RESOURCE_LIMIT` — `maxScoreBytes`, `maxResourceBytes`
+
+[JavaScript](../../../../examples/sdk/workshop/inspect-resource.mjs) · [Python](../../../../examples/sdk/workshop/inspect-resource.py) · [Daybreak](../../../OVERVIEW.ja.md#standalone-media)
+
 <a id="check-a-wav-delivered-with-a-core-file"></a>
 ## Coreと一緒に受け取ったWAVの照合
 

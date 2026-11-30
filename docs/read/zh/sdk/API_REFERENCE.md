@@ -9,6 +9,27 @@
 
 [生态系统地图和API区域](../../../OVERVIEW.zh.md)
 
+<a id="check-a-supplied-core-resource-by-id"></a>
+## 按 ID 核对独立 Core 引用的资源
+
+DAW 可在替换录音前确认所选文件是否为曲中指定的录音。按已保存的 ID 选择资源，并传入所选文件的完整字节。支持独立 Core 5.4.0 和 6.0.0 的四类资源。URI 按原文返回，由宿主管理文件及网络访问。
+
+`inspectSuppliedCoreResource(source, resourceId, supplied, maxScoreBytes, maxResourceBytes)` · `inspect_supplied_core_resource(source, resource_id, supplied, max_score_bytes, max_resource_bytes)`
+
+参数依次为 Core 字节、资源 ID、所选文件字节、Core 大小上限和资源大小上限。两个上限都以字节为单位。结果分别包含 Core 与所选资源的 SHA-256 和字节数。调用方之后修改输入缓冲区，也不会改变返回的资源快照。
+
+结果包含所选 ID、类型和 URI。声明哈希非空时，表明所供字节已经匹配。未声明哈希时仍返回实测哈希，但无法判断文件是否符合作者原意。哈希不符、缺失或重复的 ID、声明无效、版本不支持和超过大小上限分别对应下列诊断。
+
+`resourceId`, `kind`, `uri`, `declaredSha256`, `scoreIdentity`, `identity`, `bytes`
+
+- `SDK.UNRESOLVED_RESOURCE` — `resourceId`
+- `SDK.INVALID_STRUCTURE` — `resources[]`
+- `SDK.STALE_ARTIFACT` — `sha256`
+- `SDK.UNSUPPORTED_FORMAT` — `format`, `version`
+- `SDK.RESOURCE_LIMIT` — `maxScoreBytes`, `maxResourceBytes`
+
+[JavaScript](../../../../examples/sdk/workshop/inspect-resource.mjs) · [Python](../../../../examples/sdk/workshop/inspect-resource.py) · [Daybreak](../../../OVERVIEW.zh.md#standalone-media)
+
 <a id="check-a-wav-delivered-with-a-core-file"></a>
 ## 核对随 Core 文件收到的 WAV
 

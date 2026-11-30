@@ -25,6 +25,8 @@ def describe_capabilities() -> bytes:
                     featureIds=[feature], scope="bounded", limitations=[limitation], dependencyIds=[], basis="self-declared", evidence=[])
 
     measured = [
+        claim("core-supplied-resource", "basic", "read", "OSTF", ["5.4.0", "6.0.0"],
+          "org.ostf.sdk.core-supplied-resource.v1", "Check complete host-supplied bytes for one declared Core resource. No URI fetching or media decoding."),
         claim("core-note-window", "midi", "read", "OSTF", ["6.0.0"],
           "org.ostf.sdk.core-note-window.v1", "Standalone saved Core notes in a source-tick window. Optional track/clip scope. Clip Choices and Visit/live selection excluded."),
         claim("core-visit-note-window", "midi", "read", "OSTF", ["6.0.0"],

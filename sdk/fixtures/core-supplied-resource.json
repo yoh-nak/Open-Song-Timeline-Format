@@ -1,0 +1,375 @@
+{
+  "sources": [
+    "examples/5.4/02-expanded-song.ostf",
+    "examples/sdk/workshop/daybreak-with-audio.ostf"
+  ],
+  "resourceId": "take.A",
+  "data": "4f535446",
+  "cases": [
+    {
+      "name": "select-second",
+      "rows": [
+        {
+          "id": "guide",
+          "kind": "text",
+          "uri": "readme.txt"
+        },
+        {
+          "id": "take.A",
+          "kind": "audio",
+          "uri": "takes/main.wav",
+          "name": "Take A",
+          "sha256": "6512ba4c51621169094b82e121ec6246acd2e0d01d3f4298ab2ebd1de452da4a"
+        }
+      ],
+      "rowStructureValid": true
+    },
+    {
+      "name": "first-of-two",
+      "rows": [
+        {
+          "id": "take.A",
+          "kind": "audio",
+          "uri": "takes/main.wav",
+          "name": "Take A",
+          "sha256": "6512ba4c51621169094b82e121ec6246acd2e0d01d3f4298ab2ebd1de452da4a"
+        },
+        {
+          "id": "guide",
+          "kind": "text",
+          "uri": "readme.txt"
+        }
+      ],
+      "rowStructureValid": true
+    },
+    {
+      "name": "external-uri-is-opaque",
+      "rows": [
+        {
+          "id": "take.A",
+          "kind": "audio",
+          "uri": "https://example.invalid/take",
+          "name": "Take A",
+          "sha256": "6512ba4c51621169094b82e121ec6246acd2e0d01d3f4298ab2ebd1de452da4a"
+        }
+      ],
+      "rowStructureValid": true
+    },
+    {
+      "name": "unpinned",
+      "rows": [
+        {
+          "id": "take.A",
+          "kind": "audio",
+          "uri": "takes/main.wav",
+          "name": "Take A"
+        }
+      ],
+      "rowStructureValid": true
+    },
+    {
+      "name": "empty-file",
+      "rows": [
+        {
+          "id": "take.A",
+          "kind": "audio",
+          "uri": "takes/main.wav",
+          "name": "Take A",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ],
+      "data": "",
+      "rowStructureValid": true
+    },
+    {
+      "name": "other-kind",
+      "rows": [
+        {
+          "id": "take.A",
+          "kind": "other",
+          "uri": "takes/main.wav",
+          "name": "Take A",
+          "sha256": "6512ba4c51621169094b82e121ec6246acd2e0d01d3f4298ab2ebd1de452da4a"
+        }
+      ],
+      "rowStructureValid": true
+    },
+    {
+      "name": "midi-kind",
+      "rows": [
+        {
+          "id": "take.A",
+          "kind": "midi",
+          "uri": "takes/main.wav",
+          "name": "Take A",
+          "sha256": "6512ba4c51621169094b82e121ec6246acd2e0d01d3f4298ab2ebd1de452da4a"
+        }
+      ],
+      "rowStructureValid": true
+    },
+    {
+      "name": "text-kind",
+      "rows": [
+        {
+          "id": "take.A",
+          "kind": "text",
+          "uri": "takes/main.wav",
+          "name": "Take A",
+          "sha256": "6512ba4c51621169094b82e121ec6246acd2e0d01d3f4298ab2ebd1de452da4a"
+        }
+      ],
+      "rowStructureValid": true
+    },
+    {
+      "name": "mismatch",
+      "rows": [
+        {
+          "id": "take.A",
+          "kind": "audio",
+          "uri": "takes/main.wav",
+          "name": "Take A",
+          "sha256": "6512ba4c51621169094b82e121ec6246acd2e0d01d3f4298ab2ebd1de452da4a"
+        }
+      ],
+      "data": "4f535447",
+      "error": "SDK.STALE_ARTIFACT",
+      "rowStructureValid": true
+    },
+    {
+      "name": "empty-list",
+      "rows": [],
+      "error": "SDK.UNRESOLVED_RESOURCE",
+      "rowStructureValid": true
+    },
+    {
+      "name": "unknown-id",
+      "rows": [
+        {
+          "id": "guide",
+          "kind": "text",
+          "uri": "readme.txt"
+        }
+      ],
+      "error": "SDK.UNRESOLVED_RESOURCE",
+      "rowStructureValid": true
+    },
+    {
+      "name": "duplicate-id",
+      "rows": [
+        {
+          "id": "take.A",
+          "kind": "audio",
+          "uri": "takes/main.wav",
+          "name": "Take A",
+          "sha256": "6512ba4c51621169094b82e121ec6246acd2e0d01d3f4298ab2ebd1de452da4a"
+        },
+        {
+          "id": "take.A",
+          "kind": "audio",
+          "uri": "takes/main.wav",
+          "name": "Take A",
+          "sha256": "6512ba4c51621169094b82e121ec6246acd2e0d01d3f4298ab2ebd1de452da4a"
+        }
+      ],
+      "error": "SDK.INVALID_STRUCTURE",
+      "rowStructureValid": true
+    },
+    {
+      "name": "ambiguous-other",
+      "rows": [
+        {
+          "id": "guide",
+          "kind": "text",
+          "uri": "readme.txt"
+        },
+        {
+          "id": "guide",
+          "kind": "text",
+          "uri": "readme.txt"
+        },
+        {
+          "id": "take.A",
+          "kind": "audio",
+          "uri": "takes/main.wav",
+          "name": "Take A",
+          "sha256": "6512ba4c51621169094b82e121ec6246acd2e0d01d3f4298ab2ebd1de452da4a"
+        }
+      ],
+      "error": "SDK.INVALID_STRUCTURE",
+      "rowStructureValid": true
+    },
+    {
+      "name": "missing-uri",
+      "rows": [
+        {
+          "id": "take.A",
+          "kind": "audio",
+          "name": "Take A",
+          "sha256": "6512ba4c51621169094b82e121ec6246acd2e0d01d3f4298ab2ebd1de452da4a"
+        }
+      ],
+      "error": "SDK.INVALID_STRUCTURE",
+      "rowStructureValid": false
+    },
+    {
+      "name": "empty-uri",
+      "rows": [
+        {
+          "id": "take.A",
+          "kind": "audio",
+          "uri": "",
+          "name": "Take A",
+          "sha256": "6512ba4c51621169094b82e121ec6246acd2e0d01d3f4298ab2ebd1de452da4a"
+        }
+      ],
+      "error": "SDK.INVALID_STRUCTURE",
+      "rowStructureValid": false
+    },
+    {
+      "name": "invalid-kind",
+      "rows": [
+        {
+          "id": "take.A",
+          "kind": "video",
+          "uri": "takes/main.wav",
+          "name": "Take A",
+          "sha256": "6512ba4c51621169094b82e121ec6246acd2e0d01d3f4298ab2ebd1de452da4a"
+        }
+      ],
+      "error": "SDK.INVALID_STRUCTURE",
+      "rowStructureValid": false
+    },
+    {
+      "name": "extra-field",
+      "rows": [
+        {
+          "id": "take.A",
+          "kind": "audio",
+          "uri": "takes/main.wav",
+          "name": "Take A",
+          "sha256": "6512ba4c51621169094b82e121ec6246acd2e0d01d3f4298ab2ebd1de452da4a",
+          "flag": true
+        }
+      ],
+      "error": "SDK.INVALID_STRUCTURE",
+      "rowStructureValid": false
+    },
+    {
+      "name": "invalid-id",
+      "rows": [
+        {
+          "id": "a b",
+          "kind": "audio",
+          "uri": "takes/main.wav",
+          "name": "Take A",
+          "sha256": "6512ba4c51621169094b82e121ec6246acd2e0d01d3f4298ab2ebd1de452da4a"
+        }
+      ],
+      "error": "SDK.INVALID_STRUCTURE",
+      "rowStructureValid": false
+    },
+    {
+      "name": "explicit-null-hash",
+      "rows": [
+        {
+          "id": "take.A",
+          "kind": "audio",
+          "uri": "takes/main.wav",
+          "name": "Take A",
+          "sha256": null
+        }
+      ],
+      "error": "SDK.INVALID_STRUCTURE",
+      "rowStructureValid": false
+    },
+    {
+      "name": "invalid-hash",
+      "rows": [
+        {
+          "id": "take.A",
+          "kind": "audio",
+          "uri": "takes/main.wav",
+          "name": "Take A",
+          "sha256": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+        }
+      ],
+      "error": "SDK.INVALID_STRUCTURE",
+      "rowStructureValid": false
+    },
+    {
+      "name": "malformed-unselected",
+      "rows": [
+        null,
+        {
+          "id": "take.A",
+          "kind": "audio",
+          "uri": "takes/main.wav",
+          "name": "Take A",
+          "sha256": "6512ba4c51621169094b82e121ec6246acd2e0d01d3f4298ab2ebd1de452da4a"
+        }
+      ],
+      "error": "SDK.INVALID_STRUCTURE",
+      "rowStructureValid": false
+    },
+    {
+      "name": "score-limit",
+      "rows": [
+        {
+          "id": "take.A",
+          "kind": "audio",
+          "uri": "takes/main.wav",
+          "name": "Take A",
+          "sha256": "6512ba4c51621169094b82e121ec6246acd2e0d01d3f4298ab2ebd1de452da4a"
+        }
+      ],
+      "scoreLimit": 0,
+      "error": "SDK.RESOURCE_LIMIT",
+      "rowStructureValid": true
+    },
+    {
+      "name": "resource-limit",
+      "rows": [
+        {
+          "id": "take.A",
+          "kind": "audio",
+          "uri": "takes/main.wav",
+          "name": "Take A",
+          "sha256": "6512ba4c51621169094b82e121ec6246acd2e0d01d3f4298ab2ebd1de452da4a"
+        }
+      ],
+      "resourceLimit": 3,
+      "error": "SDK.RESOURCE_LIMIT",
+      "rowStructureValid": true
+    },
+    {
+      "name": "draft",
+      "rows": [
+        {
+          "id": "take.A",
+          "kind": "audio",
+          "uri": "takes/main.wav",
+          "name": "Take A",
+          "sha256": "6512ba4c51621169094b82e121ec6246acd2e0d01d3f4298ab2ebd1de452da4a"
+        }
+      ],
+      "version": "6.0.0-draft.1",
+      "error": "SDK.UNSUPPORTED_FORMAT",
+      "rowStructureValid": true
+    },
+    {
+      "name": "wrong-container",
+      "rows": [
+        {
+          "id": "take.A",
+          "kind": "audio",
+          "uri": "takes/main.wav",
+          "name": "Take A",
+          "sha256": "6512ba4c51621169094b82e121ec6246acd2e0d01d3f4298ab2ebd1de452da4a"
+        }
+      ],
+      "format": "OSTF-Lite",
+      "error": "SDK.UNSUPPORTED_FORMAT",
+      "rowStructureValid": true
+    }
+  ]
+}

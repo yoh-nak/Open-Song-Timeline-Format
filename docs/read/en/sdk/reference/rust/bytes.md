@@ -89,4 +89,4 @@ pub fn sha256(bytes: &[u8]) -> Result<[u8; 32], ByteError>
 
 **Returns** `Result<[u8; 32], ByteError>`
 
-[Declaration](../../../../../../sdk/rust/src/sha256.rs#L47) · [Operation contract](../../API_REFERENCE.md#identity-value)
+[Declaration](../../../../../../sdk/rust/src/sha256.rs#L47) · [Operation contract](../../API_REFERENCE.md#check-a-supplied-core-resource-by-id)

@@ -4,6 +4,26 @@
 
 [全体図と仕様分野別API索引 / Ecosystem map and API areas](../docs/OVERVIEW.md)
 
+## Check a supplied Core resource by ID
+
+A DAW can check a replacement recording before attaching it to a song. Select one resource by its saved ID and supply the complete bytes the user chose. The operation supports standalone Core 5.4.0 and 6.0.0 and reads all four resource kinds. The URI is returned as written. The host controls access to files and the network.
+
+`inspectSuppliedCoreResource(source, resourceId, supplied, maxScoreBytes, maxResourceBytes)` · `inspect_supplied_core_resource(source, resource_id, supplied, max_score_bytes, max_resource_bytes)`
+
+Pass the score bytes, resource ID, supplied bytes, maximum score size and maximum resource size, in that order. Both limits count bytes. The score and supplied file each have their own SHA-256 and byte length in the result. The returned byte snapshot keeps its contents when the caller changes its input buffer.
+
+The result includes the selected ID, kind and URI. A non-null declared digest matched the supplied bytes. An absent pin still yields an actual digest, with no claim about the intended file. A mismatched pin raises a stale-artifact error. Unknown IDs, duplicate IDs, malformed declarations, unsupported editions and exceeded byte limits have distinct diagnostics as listed below.
+
+`resourceId`, `kind`, `uri`, `declaredSha256`, `scoreIdentity`, `identity`, `bytes`
+
+- `SDK.UNRESOLVED_RESOURCE` — `resourceId`
+- `SDK.INVALID_STRUCTURE` — `resources[]`
+- `SDK.STALE_ARTIFACT` — `sha256`
+- `SDK.UNSUPPORTED_FORMAT` — `format`, `version`
+- `SDK.RESOURCE_LIMIT` — `maxScoreBytes`, `maxResourceBytes`
+
+[JavaScript](../examples/sdk/workshop/inspect-resource.mjs) · [Python](../examples/sdk/workshop/inspect-resource.py) · [Daybreak](../docs/OVERVIEW.md#standalone-media)
+
 ## Check a WAV delivered with a Core file
 
 Use the byte identity operation on the WAV selected by the host. Compare its SHA-256 with the selected audio resource in the score. The caller chooses the file and interprets an absent digest as unpinned. The Daybreak example also shows two recordings of equal size with different audio.

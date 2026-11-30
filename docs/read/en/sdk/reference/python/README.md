@@ -57,7 +57,7 @@ The pitch notes. `pitch`The percussion slot. `sound_slot_id` I will read.[area s
 - [Check capabilities and reproducibility](evidence.md) (21)
 - [Read Lite and convert formats](migrate.md) (91)
 - [Open packages and resolve resources](archive.md) (123)
-- [Read scores, notes, timing and history](score.md) (51)
+- [Read scores, notes, timing and history](score.md) (52)
 - [Retain bytes and inspect diagnostics](bytes.md) (6)
 
 ## By area
@@ -132,6 +132,7 @@ You can find in the documents and interoperability contracts that the API deals 
 - [inspect_native_core_draft](score.md#inspect_native_core_draft)
 - [inspect_ostfp_velocity_edit_scope](archive.md#inspect_ostfp_velocity_edit_scope)
 - [inspect_score_performance_plan_route](sessions.md#inspect_score_performance_plan_route)
+- [inspect_supplied_core_resource](score.md#inspect_supplied_core_resource)
 - [interpret_expression_velocity](audio.md#interpret_expression_velocity)
 - [LiteConversionLocations](migrate.md#liteconversionlocations)
 - [LiteCoreConversion](migrate.md#litecoreconversion)
@@ -984,6 +985,7 @@ You can find in the documents and interoperability contracts that the API deals 
 - [inspect_ostfp_velocity_edit_scope](archive.md#inspect_ostfp_velocity_edit_scope) — Identify dependent package documents before changing note velocities.
 - [inspect_packaged_observation_availability](evidence.md#inspect_packaged_observation_availability) — Check whether the assets used for a reproducibility observation are available.
 - [inspect_score_performance_plan_route](sessions.md#inspect_score_performance_plan_route) — Find the order of bars when a song repeats or jumps.
+- [inspect_supplied_core_resource](score.md#inspect_supplied_core_resource) — Check that a received file matches a standalone score resource by ID
 - [inspect_supplied_ostfp_external_asset](archive.md#inspect_supplied_ostfp_external_asset) — Check whether a separately obtained audio asset is the one a project requires.
 - [interpret_expression_velocity](audio.md#interpret_expression_velocity) — Use expression to propose a MIDI note velocity.
 - [InventoryBindingEvidence](exchange.md#inventorybindingevidence) — Check the received inventory against local files.

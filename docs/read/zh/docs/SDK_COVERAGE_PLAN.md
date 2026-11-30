@@ -21,6 +21,13 @@ SDK 0.2.0 允许两种语言在单一 Lite 1.0.0 的指定区域之间获得重�
 
 6.0 分散0.8、生成1.2.0、再生性1.1.0的通用下载,确认与角色、版本和Score的连接、生成的活跃ID和资产声明、Snapshot的授权人、明确的资产链接。兩個Validator `--auto` 和 `--candidate` 打开一个新的角色组合,并查看无历史的生成ZIP的音乐状态和播放性参考图。适用于所有事件的会议引擎、生成模型的运行以及所有声明的实质性,无法从此下载结果中显示。[独立制作例子](../../../../examples/sdk/full_companions.py)
 
+<a id="check-a-supplied-core-resource-by-id"></a>
+## 按 ID 核对独立 Core 引用的资源
+
+DAW 可在替换录音前确认所选文件是否为曲中指定的录音。按已保存的 ID 选择资源，并传入所选文件的完整字节。支持独立 Core 5.4.0 和 6.0.0 的四类资源。URI 按原文返回，由宿主管理文件及网络访问。
+
+[API](../sdk/API_REFERENCE.md#check-a-supplied-core-resource-by-id) · [JSON](../../../../sdk/fixtures/core-supplied-resource.json)
+
 <a id="読み込み時の版の識別"></a>
 ## 阅读时的版本识别
 

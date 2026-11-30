@@ -359,6 +359,12 @@ function check(name, value, expected, label) {
 
 check("core", await readRepositoryJson("examples/sdk/core-note-window/selection.ostf"), true, "Core note window with a saved Comp and two tracks");
 check("core", await readRepositoryJson("examples/sdk/phoneme-window/phrase.ostf"), true, "Timed consonant before a saved clip");
+const resourceFixture = await readRepositoryJson("sdk/fixtures/core-supplied-resource.json");
+const recordingScore = await readRepositoryJson("examples/sdk/workshop/daybreak-with-audio.ostf");
+check("core", recordingScore, true, "Standalone Core with a pinned adjacent WAV");
+for (const entry of resourceFixture.cases) {
+  check("core", { ...recordingScore, resources: entry.rows }, entry.rowStructureValid, entry.name);
+}
 const midiFixture = await readRepositoryJson("sdk/fixtures/core-midi-event-window.json");
 const expressionScore = await readRepositoryJson(midiFixture.source);
 check("core", expressionScore, true, "Held D with authored controllers, pressure and bend");

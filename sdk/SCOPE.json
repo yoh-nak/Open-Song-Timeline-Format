@@ -4,6 +4,13 @@
   "isNativeImplementationProfile": false,
   "sdkVersion": "0.8.0",
   "pythonPackageVersion": "0.8.0",
+  "coreSuppliedResource": {
+    "typescript": "inspectSuppliedCoreResource", "python": "inspect_supplied_core_resource",
+    "versions": ["5.4.0", "6.0.0"], "family": "OSTF",
+    "scope": "Compare complete host-supplied bytes with one declared resource by ID; report an optional pin and separate identities for score and supplied bytes.",
+    "fixture": "sdk/fixtures/core-supplied-resource.json",
+    "unsupported": ["URI fetching", "media decoding", "OSTFP manifest binding"]
+  },
   "coreMidiEventWindow": {
     "typescript": "readCoreMidiEventWindow", "python": "read_core_midi_event_window",
     "input": "Standalone Core 6.0.0, track and clip IDs", "clock": "source-ticks", "bounds": "half-open points",

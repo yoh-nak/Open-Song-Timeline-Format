@@ -5,7 +5,14 @@
 
 本阅读版含机器翻译，规范性措辞请以原文为准 · [原文](../../../PROGRESS.md)
 
-[全部记录](PROGRESS.md) · 1201–1279
+[全部记录](PROGRESS.md) · 1201–1280
+
+<a id="単体coreの素材をidで照合する"></a>
+## 按 ID 核对独立 Core 资源
+
+开发版 SDK 可按资源 ID 核对所供完整字节。每种绑定通过两个版本共 50 个用例，覆盖重复 ID、缺少哈希、替代录音和字节上限。两个正式模式对 25 组资源列表结构的判定一致。安装后的示例验证了 Daybreak 原始录音，严格模式 TypeScript 调用方编译通过。上一曲名编辑提交的五项 CI 作业均已通过。
+
+`develop @ 833dfd8eb3c7d11f80e50ffee27609716b738cb8` · [CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46402454722) · [API](../sdk/API_REFERENCE.md#check-a-supplied-core-resource-by-id)
 
 <a id="曲名を変えたスコアから同じ録音を開く"></a>
 ## 修改曲名后重新打开同一录音

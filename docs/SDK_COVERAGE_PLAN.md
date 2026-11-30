@@ -16,6 +16,12 @@ SDK 0.2.0では両言語が単体Lite 1.0.0の指定区間に重なるノート�
 
 6.0の分散0.8、生成1.2.0、再現性1.1.0の一般読込では、役割・版・Scoreとの結合、生成のアクティブIDと素材宣言、Snapshotの権限者、明示的な素材束縛を確認する。両Validatorの `--auto` と `--candidate` は新しい役割の組み合わせを開き、履歴のない生成用ZIPの音楽状態と再現性の参照グラフを確認する。全イベントを適用するセッションエンジン、生成モデルの実行、全主張の実測はこの読込結果から表明できない。[独立した作成例](../examples/sdk/full_companions.py)
 
+## Check a supplied Core resource by ID
+
+A DAW can check a replacement recording before attaching it to a song. Select one resource by its saved ID and supply the complete bytes the user chose. The operation supports standalone Core 5.4.0 and 6.0.0 and reads all four resource kinds. The URI is returned as written. The host controls access to files and the network.
+
+[API](../sdk/API_REFERENCE.md#check-a-supplied-core-resource-by-id) · [JSON](../sdk/fixtures/core-supplied-resource.json)
+
 ## 読み込み時の版の識別
 
 一般のOSTFP読込は第三者が追加した `supplement` と `metadata` を未解釈の文書として列挙し、必須指定を別に報告する。追加文書のハッシュと元ZIPを検査できる。対応する編集操作ごとに、文書の依存を保てるかを確認する。[追加文書の規範](../spec/6.0/NATIVE_MIGRATION_DRAFT.md#任意補足文書)

@@ -6634,5 +6634,77 @@
     "ja": "ホストで選択したバイト列と素材の任意のハッシュを照合し、曲名を変更した後も宣言を保持する。同じ元テイクと別テイクを両SDKで検証する。続いて、複数素材の中からホストがIDで1件を指定する場合を確認する。未指定のハッシュ、未知のID、重複IDを含める。",
     "es": "Comparar los bytes elegidos por el anfitrión con el hash opcional y conservar la declaración al cambiar el título. Probar ambas bibliotecas con la misma grabación original y alternativa. A continuación, revisar la selección de un recurso entre varios por ID, los identificadores ausentes o duplicados y los contenidos sin hash.",
     "zh": "将宿主选定的字节与可选的资源哈希比较，并在修改曲名后保留声明。两个 SDK 使用相同的原始及替代录音测试。下一步检查宿主如何通过 ID 从多个资源中选择一个，包括无哈希、未知 ID 和重复 ID。"
+  },
+  "Check a supplied Core resource by ID": {
+    "en": "Check a supplied Core resource by ID",
+    "ja": "素材IDを指定して単体Coreの参照を照合する",
+    "es": "Comprobar por ID un recurso recibido con un archivo Core",
+    "zh": "按 ID 核对独立 Core 引用的资源"
+  },
+  "A DAW can check a replacement recording before attaching it to a song. Select one resource by its saved ID and supply the complete bytes the user chose. The operation supports standalone Core 5.4.0 and 6.0.0 and reads all four resource kinds. The URI is returned as written. The host controls access to files and the network.": {
+    "en": "A DAW can check a replacement recording before attaching it to a song. Select one resource by its saved ID and supply the complete bytes the user chose. The operation supports standalone Core 5.4.0 and 6.0.0 and reads all four resource kinds. The URI is returned as written. The host controls access to files and the network.",
+    "ja": "DAWで録音を差し替える前に、選んだファイルが曲で指定したテイクか確認できます。素材IDで宣言を選び、利用者が選択したファイルの全バイトを渡します。単体Core 5.4.0・6.0.0の4種類の素材に対応します。URIは記録された文字列のまま返し、ファイルやネットワークへのアクセスはホストが管理します。",
+    "es": "Una DAW puede comprobar la grabación elegida antes de asociarla a una canción. Selecciona el recurso por su ID y proporciona todos los bytes del archivo. Se admiten los cuatro tipos de recurso de Core 5.4.0 y 6.0.0. La URI se devuelve tal como está escrita. El anfitrión controla el acceso a los archivos y a la red.",
+    "zh": "DAW 可在替换录音前确认所选文件是否为曲中指定的录音。按已保存的 ID 选择资源，并传入所选文件的完整字节。支持独立 Core 5.4.0 和 6.0.0 的四类资源。URI 按原文返回，由宿主管理文件及网络访问。"
+  },
+  "Pass the score bytes, resource ID, supplied bytes, maximum score size and maximum resource size, in that order. Both limits count bytes. The score and supplied file each have their own SHA-256 and byte length in the result. The returned byte snapshot keeps its contents when the caller changes its input buffer.": {
+    "en": "Pass the score bytes, resource ID, supplied bytes, maximum score size and maximum resource size, in that order. Both limits count bytes. The score and supplied file each have their own SHA-256 and byte length in the result. The returned byte snapshot keeps its contents when the caller changes its input buffer.",
+    "ja": "引数はスコアのバイト列、素材ID、選んだファイルのバイト列、スコアの上限、素材の上限の順です。上限の単位はバイトです。結果にはスコアと素材それぞれのSHA-256とバイト数が入ります。呼び出し後に入力バッファを書き換えても、返された素材の内容は保持されます。",
+    "es": "Los parámetros son los bytes de Core, el ID, los bytes del archivo elegido, el límite del archivo Core y el límite del recurso. Ambos límites se expresan en bytes. El resultado incluye el SHA-256 y la longitud de cada archivo. Los bytes devueltos se conservan aunque el llamador modifique el búfer de entrada.",
+    "zh": "参数依次为 Core 字节、资源 ID、所选文件字节、Core 大小上限和资源大小上限。两个上限都以字节为单位。结果分别包含 Core 与所选资源的 SHA-256 和字节数。调用方之后修改输入缓冲区，也不会改变返回的资源快照。"
+  },
+  "The result includes the selected ID, kind and URI. A non-null declared digest matched the supplied bytes. An absent pin still yields an actual digest, with no claim about the intended file. A mismatched pin raises a stale-artifact error. Unknown IDs, duplicate IDs, malformed declarations, unsupported editions and exceeded byte limits have distinct diagnostics as listed below.": {
+    "en": "The result includes the selected ID, kind and URI. A non-null declared digest matched the supplied bytes. An absent pin still yields an actual digest, with no claim about the intended file. A mismatched pin raises a stale-artifact error. Unknown IDs, duplicate IDs, malformed declarations, unsupported editions and exceeded byte limits have distinct diagnostics as listed below.",
+    "ja": "結果には選んだID、種類、URIが入ります。宣言ハッシュが入っていれば、実バイトとの一致を確認済みです。宣言ハッシュを省略した場合も実測ハッシュは取得できますが、その録音を作者が意図したかは判定できません。宣言と実バイトの不一致、IDの欠落・重複、宣言の不備、未対応版、バイト数の超過は以下の診断で確認できます。",
+    "es": "El resultado incluye ID, tipo y URI. Un hash declarado no nulo indica que se comprobó la coincidencia. Sin hash declarado se calcula la identidad del archivo, pero no se puede confirmar que sea el previsto. Si el hash difiere, la operación falla. Los diagnósticos siguientes distinguen los problemas de ID, declaración, versión y tamaño.",
+    "zh": "结果包含所选 ID、类型和 URI。声明哈希非空时，表明所供字节已经匹配。未声明哈希时仍返回实测哈希，但无法判断文件是否符合作者原意。哈希不符、缺失或重复的 ID、声明无效、版本不支持和超过大小上限分别对应下列诊断。"
+  },
+  "単体スコアに記録した素材IDと受け取ったファイルを照合したい": {
+    "en": "Check that a received file matches a standalone score resource by ID",
+    "ja": "単体スコアに記録した素材IDと受け取ったファイルを照合したい",
+    "es": "Comprobar por ID si el archivo recibido coincide con un recurso del archivo Core",
+    "zh": "按 ID 检查收到的文件是否匹配独立 Core 资源"
+  },
+  "指定した素材のURIと実バイトのハッシュを取得できる。保存済みのハッシュと異なるファイルは診断で識別できる。": {
+    "en": "Read the saved URI and the digest of the supplied bytes. A pin mismatch raises a diagnostic.",
+    "ja": "指定した素材のURIと実バイトのハッシュを取得できる。保存済みのハッシュと異なるファイルは診断で識別できる。",
+    "es": "Obtén la URI y el hash de los bytes recibidos. Un hash distinto del declarado genera un diagnóstico.",
+    "zh": "读取保存的 URI 与所供字节的哈希；不匹配时返回诊断。"
+  },
+  "同じ長さの2つのWAVを照合する": {
+    "en": "Compare two WAV files of the same length",
+    "ja": "同じ長さの2つのWAVを照合する",
+    "es": "Comprobar dos WAV de la misma duración",
+    "zh": "核对两个时长相同的 WAV"
+  },
+  "Daybreakの2つの録音はどちらも15秒。第4小節の演奏が異なり、スコアに記録されたハッシュと一致するのは元テイクです。": {
+    "en": "Both Daybreak takes run for 15 seconds. The fourth bar differs, and only the original matches the saved digest.",
+    "ja": "Daybreakの2つの録音はどちらも15秒。第4小節の演奏が異なり、スコアに記録されたハッシュと一致するのは元テイクです。",
+    "es": "Las dos tomas de Daybreak duran 15 segundos. Difieren en el cuarto compás y solo la original coincide con el hash guardado.",
+    "zh": "两段 Daybreak 录音均长 15 秒。第四小节不同，只有原始录音匹配保存的哈希。"
+  },
+  "Match host-supplied bytes to one standalone Core resource without opening its URI.": {
+    "en": "Match host-supplied bytes to one standalone Core resource without opening its URI.",
+    "ja": "ホストが選んだバイト列を単体Coreの素材に照合し、URIはそのまま保持します。",
+    "es": "Coteja los bytes aportados por el anfitrión con un recurso de Core sin abrir su URI.",
+    "zh": "将宿主提供的字节与独立 Core 资源核对，并保留原 URI。"
+  },
+  "単体スコアに記録した素材IDと受け取ったファイルを照合したい。": {
+    "en": "Check a received file against a standalone score resource by ID.",
+    "ja": "単体スコアに記録した素材IDと受け取ったファイルを照合したい。",
+    "es": "Comprobar por ID si el archivo recibido coincide con un recurso del archivo Core.",
+    "zh": "按 ID 检查收到的文件是否匹配独立 Core 资源。"
+  },
+  "単体Coreの素材をIDで照合する": {
+    "en": "Look up a standalone Core resource by ID",
+    "ja": "単体Coreの素材をIDで照合する",
+    "es": "Cotejar un recurso de Core por ID",
+    "zh": "按 ID 核对独立 Core 资源"
+  },
+  "開発版の両SDKに、単体Coreの素材IDと受け取った全バイトを照合するAPIを追加した。2つの版でID重複、ハッシュ省略、別テイク、上限を含む各50ケースが合格した。両版の公式スキーマでも25組の素材リストを照合した。導入済みサンプルはDaybreakの元テイクに一致し、TypeScriptのstrict型検査も通過した。先行の曲名編集コミットはCI全5ジョブが合格した。": {
+    "en": "The development SDK can compare supplied bytes against one declared Core resource. Each binding passed 50 cases from two editions, including duplicate IDs, a missing pin, a different take and byte limits. Both published schemas agreed on the shape of all 25 resource lists. The installed examples reproduced the Daybreak pin and a strict TypeScript consumer compiled. The previous title-edit commit passed all five CI jobs.",
+    "ja": "開発版の両SDKに、単体Coreの素材IDと受け取った全バイトを照合するAPIを追加した。2つの版でID重複、ハッシュ省略、別テイク、上限を含む各50ケースが合格した。両版の公式スキーマでも25組の素材リストを照合した。導入済みサンプルはDaybreakの元テイクに一致し、TypeScriptのstrict型検査も通過した。先行の曲名編集コミットはCI全5ジョブが合格した。",
+    "es": "El SDK de desarrollo coteja los bytes recibidos con un recurso de Core por ID. Cada biblioteca pasó 50 casos de dos ediciones con ID duplicados, hash ausente, otra toma y límites de tamaño. Los dos esquemas publicados coincidieron en las 25 listas de recursos. Los ejemplos instalados verificaron el WAV de Daybreak y compiló el consumidor TypeScript en modo estricto. La edición de título pasó las cinco tareas de CI.",
+    "zh": "开发版 SDK 可按资源 ID 核对所供完整字节。每种绑定通过两个版本共 50 个用例，覆盖重复 ID、缺少哈希、替代录音和字节上限。两个正式模式对 25 组资源列表结构的判定一致。安装后的示例验证了 Daybreak 原始录音，严格模式 TypeScript 调用方编译通过。上一曲名编辑提交的五项 CI 作业均已通过。"
   }
 }

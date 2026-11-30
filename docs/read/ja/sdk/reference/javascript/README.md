@@ -56,7 +56,7 @@ console.log(notes.map(n => n.id)); // ["second-out-note", "pickup", "hit"]
 - [対応能力・根拠・再現性を確かめる](evidence.md) (20)
 - [Liteファイルを読み、版や形式を変換する](migrate.md) (46)
 - [プロジェクトを開き、宣言・素材・参照をたどる](archive.md) (56)
-- [譜面・ノート・時間軸・編集履歴を調べる](score.md) (29)
+- [譜面・ノート・時間軸・編集履歴を調べる](score.md) (30)
 - [原本のバイト・版・診断を扱う](bytes.md) (4)
 
 <a id="by-area"></a>
@@ -99,6 +99,7 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 - [inspectNativeCoreDraft](score.md#inspectnativecoredraft)
 - [inspectOstfpVelocityEditScope](archive.md#inspectostfpvelocityeditscope)
 - [inspectScorePerformancePlanRoute](sessions.md#inspectscoreperformanceplanroute)
+- [inspectSuppliedCoreResource](score.md#inspectsuppliedcoreresource)
 - [interpretExpressionVelocity](audio.md#interpretexpressionvelocity)
 - [migrateCoreToNativeDraft](migrate.md#migratecoretonativedraft)
 - [migrateDraftCoreToCandidate](migrate.md#migratedraftcoretocandidate)
@@ -599,6 +600,7 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 - [inspectOstfpVelocityEditScope](archive.md#inspectostfpvelocityeditscope) — パッケージでノートの強さを変える前に、関連文書のレビュー要否を判断したい。
 - [inspectPackagedObservationAvailability](evidence.md#inspectpackagedobservationavailability) — 再現性の観測に使われた素材がそろっているか確認したい。
 - [inspectScorePerformancePlanRoute](sessions.md#inspectscoreperformanceplanroute) — リピートやジャンプのある曲で、どの小節をどんな順番で通るか確認したい。
+- [inspectSuppliedCoreResource](score.md#inspectsuppliedcoreresource) — 単体スコアに記録した素材IDと受け取ったファイルを照合したい
 - [inspectSuppliedOstfpExternalAsset](archive.md#inspectsuppliedostfpexternalasset) — 別途入手した音素材がプロジェクトの求めるファイルか確認したい。
 - [interpretExpressionVelocity](audio.md#interpretexpressionvelocity) — 譜面に書かれた強さと表情指定を合わせて、ノートの発音の強さを決めたい
 - [LiteCollapseError](migrate.md#litecollapseerror) — Liteに変換できなかった譜面の箇所を作者に知らせたい。

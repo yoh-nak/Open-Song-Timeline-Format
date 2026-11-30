@@ -118,7 +118,12 @@ console.log(run(process.execPath, [join(root, "tools", "check_core_phoneme_windo
 console.log(run(python, ["-I", join(root, "tools", "check_core_phoneme_window.py"), pythonTarget]));
 console.log(run(process.execPath, [join(root, "tools", "check_core_midi_event_window.mjs"), join(installed, "dist", "index.js")]));
 console.log(run(python, ["-I", join(root, "tools", "check_core_midi_event_window.py"), pythonTarget]));
-console.log(run(python, ["-I", join(root, "tools", "check_standalone_recording.py"), process.execPath, npmTarget, pythonTarget]));
+const standaloneResources = {
+  javascript: run(process.execPath, [join(root, "tools", "check_core_supplied_resource.mjs"), join(installed, "dist", "index.js")]),
+  python: run(python, ["-I", join(root, "tools", "check_core_supplied_resource.py"), pythonTarget]),
+  recording: run(python, ["-I", join(root, "tools", "check_standalone_recording.py"), process.execPath, npmTarget, pythonTarget]),
+};
+for (const result of Object.values(standaloneResources)) console.log(result);
 const { describeCapabilities } = await import(pathToFileURL(join(installed, "dist", "index.js")));
 const pythonProfile = run(python, ["-I", "-c", [
   "import base64,sys,tomllib", "from pathlib import Path", "from importlib import metadata",
@@ -409,6 +414,7 @@ const verification = {
   sourceCheckout: { started: sourceCheckoutStarted, finished: observeSourceCheckout() },
   nodeVersion: process.version, typescriptVersion, pythonVersion, setuptoolsVersion,
   npmArchive: await identify(tarball), pythonWheel: await identify(wheel), installedCliSmoke: "passed",
+  standaloneResources,
   installedCliLog: { filename: cliLogName, ...await identify(cliLogPath) },
   installedPreparedSessionRouteCli: "passed",
   nativeToolInputs,

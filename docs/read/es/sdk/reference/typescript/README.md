@@ -57,7 +57,7 @@ console.log(identity.byteLength, [...snapshot.copyRange(1, 2, 2)]); // 3 [64, 67
 - [Comprobar capacidades y reproducibilidad](evidence.md) (27)
 - [Leer Lite y convertir formatos](migrate.md) (59)
 - [Abrir proyectos y resolver recursos](archive.md) (102)
-- [Consultar partituras, notas, tiempos e historial](score.md) (41)
+- [Consultar partituras, notas, tiempos e historial](score.md) (42)
 - [Conservar los bytes originales y consultar diagnósticos](bytes.md) (7)
 
 <a id="by-area"></a>
@@ -132,6 +132,7 @@ Se puede encontrar en los documentos y contratos de interconexión tratados por 
 - [inspectNativeCoreDraft](score.md#inspectnativecoredraft)
 - [inspectOstfpVelocityEditScope](archive.md#inspectostfpvelocityeditscope)
 - [inspectScorePerformancePlanRoute](sessions.md#inspectscoreperformanceplanroute)
+- [inspectSuppliedCoreResource](score.md#inspectsuppliedcoreresource)
 - [interpretExpressionVelocity](audio.md#interpretexpressionvelocity)
 - [LiteConversionLocations](migrate.md#liteconversionlocations)
 - [LiteOmittedSongField](migrate.md#liteomittedsongfield)
@@ -806,6 +807,7 @@ Se puede encontrar en los documentos y contratos de interconexión tratados por 
 - [inspectOstfpVelocityEditScope](archive.md#inspectostfpvelocityeditscope) — Identifica los documentos dependientes antes de editar la velocidad MIDI en un paquete.
 - [inspectPackagedObservationAvailability](evidence.md#inspectpackagedobservationavailability) — Comprueba que están disponibles los recursos usados en una observación de reproducibilidad.
 - [inspectScorePerformancePlanRoute](sessions.md#inspectscoreperformanceplanroute) — Consulta el orden de los compases en una canción con repeticiones o saltos.
+- [inspectSuppliedCoreResource](score.md#inspectsuppliedcoreresource) — Comprobar por ID si el archivo recibido coincide con un recurso del archivo Core
 - [inspectSuppliedOstfpExternalAsset](archive.md#inspectsuppliedostfpexternalasset) — Verifica si un recurso de audio obtenido por separado es el que pide el proyecto.
 - [interpretExpressionVelocity](audio.md#interpretexpressionvelocity) — Usar la expresión para proponer una velocidad MIDI.
 - [InventoryMemberAvailability](exchange.md#inventorymemberavailability) — Decide qué recursos adquirir para una transferencia.

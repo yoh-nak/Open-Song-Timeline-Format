@@ -21,6 +21,12 @@ SDK 0.2.0 allows both languages to obtain multiple notes between the specified a
 
 6.0's distributed 0.8, generating 1.2.0, and reproductive 1.1.0's general downloads confirm the association with the role, version and score, the active ID and asset declaration of the generation, Snapshot's authorizers, and explicit asset bonds. The two validator. `--auto` and `--candidate` Open a combination of new roles and check the unhistoric ZIP production music status and reproductivity reference chart. The session engine that applies to all events, the execution of the production model, and the realisation of all claims cannot be shown from this download result.[Independent creation.](../../../../examples/sdk/full_companions.py)
 
+## Check a supplied Core resource by ID
+
+A DAW can check a replacement recording before attaching it to a song. Select one resource by its saved ID and supply the complete bytes the user chose. The operation supports standalone Core 5.4.0 and 6.0.0 and reads all four resource kinds. The URI is returned as written. The host controls access to files and the network.
+
+[API](../sdk/API_REFERENCE.md#check-a-supplied-core-resource-by-id) · [JSON](../../../../sdk/fixtures/core-supplied-resource.json)
+
 <a id="読み込み時の版の識別"></a>
 ## Identify the version of the reading.
 

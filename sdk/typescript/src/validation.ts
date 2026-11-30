@@ -191,6 +191,31 @@ function inspectNativeCoreValue<Version extends CoreReadVersion>(original: ByteS
   return inspection;
 }
 
+/** Match host-supplied bytes to one standalone Core resource without opening its URI. */
+export async function inspectSuppliedCoreResource(
+  source: Uint8Array, resourceId: string, supplied: Uint8Array, maxScoreBytes: number, maxResourceBytes: number,
+) {
+  const score = ByteSequence.capture(source, maxScoreBytes);
+  const root = object(parseJson(score.copyBytes()));
+  if (root.version !== "5.4.0" && root.version !== "6.0.0") {
+    throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Expected standalone OSTF Core 5.4.0 or 6.0.0.");
+  }
+  inspectCoreVersion(score, root, root.version);
+  const resources = root.resources as Record<string, unknown>[];
+  const [problem] = inspectResourceRows(resources, "core");
+  if (problem) throw new SdkError("SDK.INVALID_STRUCTURE", `Invalid Core resource at ${problem.pointer}: ${problem.keyword}.`);
+  if (!index(resources).has(resourceId)) throw new SdkError("SDK.UNRESOLVED_RESOURCE", "Expected a declared Core resource ID.");
+  const declaration = resources.find(row => row.id === resourceId)!;
+  const declaredSha256 = (declaration.sha256 as string | undefined) ?? null;
+  const bytes = ByteSequence.capture(supplied, maxResourceBytes);
+  const identity = await bytes.identify();
+  if (declaredSha256 !== null && identity.sha256 !== declaredSha256) {
+    throw new SdkError("SDK.STALE_ARTIFACT", "Supplied bytes differ from the declared Core resource SHA-256.");
+  }
+  return Object.freeze({ resourceId, uri: declaration.uri as string, kind: declaration.kind as string, declaredSha256,
+    scoreIdentity: await score.identify(), identity, bytes });
+}
+
 /** Report structural findings for the pinned Core 5.4 resource rows. */
 export function validateCoreResourceStructure(source: Uint8Array, maxByteLength: number) {
   const original = ByteSequence.capture(source, maxByteLength);

@@ -110,6 +110,10 @@ python rename-score.py daybreak-with-audio.ostf "Night take" night.ostf
 
 [JavaScript](../examples/sdk/workshop/rename-score.mjs) · [Python](../examples/sdk/workshop/rename-score.py)
 
+El SDK en desarrollo permite elegir la declaración por ID y cotejar el WAV en una llamada. Con la grabación original los ejemplos muestran la URI guardada, el tamaño y el resultado de la comprobación.
+
+`song/base.wav 360044 match` · [JavaScript](../examples/sdk/workshop/inspect-resource.mjs) · [Python](../examples/sdk/workshop/inspect-resource.py)
+
 ### Archivos y carpetas dentro de un OSTFP
 
 ![Archivos y carpetas dentro de un OSTFP](images/structure/es/project-members.svg)

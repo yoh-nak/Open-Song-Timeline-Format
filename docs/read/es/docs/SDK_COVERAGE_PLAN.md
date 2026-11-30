@@ -21,6 +21,13 @@ SDK 0.2.0 permite que ambas lenguas reciban notas repetidas entre las zonas espe
 
 En las descargas generales de 6.0 distribuidas 0.8, generadas 1.2.0 y reproducidas 1.1.0, se confirmará la conexión con los roles y las versiones y el resultado, la identificación activa de la generación y la declaración de activos, el autorizador de Snapshot y la vinculación del activo explícita. Los dos Validadores. `--auto` y `--candidate` Se abre una nueva combinación de roles y verifica el gráfico de referencia del estado musical y reproductividad de ZIP para la producción sin historia. El motor de sesión que aplica a todos los eventos, la ejecución de los modelos de generación, y la evaluación de todas las afirmaciones no se pueden mostrar en este resultado de descarga.[Un ejemplo independiente.](../../../../examples/sdk/full_companions.py)
 
+<a id="check-a-supplied-core-resource-by-id"></a>
+## Comprobar por ID un recurso recibido con un archivo Core
+
+Una DAW puede comprobar la grabación elegida antes de asociarla a una canción. Selecciona el recurso por su ID y proporciona todos los bytes del archivo. Se admiten los cuatro tipos de recurso de Core 5.4.0 y 6.0.0. La URI se devuelve tal como está escrita. El anfitrión controla el acceso a los archivos y a la red.
+
+[API](../sdk/API_REFERENCE.md#check-a-supplied-core-resource-by-id) · [JSON](../../../../sdk/fixtures/core-supplied-resource.json)
+
 <a id="読み込み時の版の識別"></a>
 ## Identificar la versión de la lectura.
 

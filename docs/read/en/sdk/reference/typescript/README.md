@@ -56,7 +56,7 @@ console.log(identity.byteLength, [...snapshot.copyRange(1, 2, 2)]); // 3 [64, 67
 - [Check capabilities and reproducibility](evidence.md) (27)
 - [Read Lite and convert formats](migrate.md) (59)
 - [Open packages and resolve resources](archive.md) (102)
-- [Read scores, notes, timing and history](score.md) (41)
+- [Read scores, notes, timing and history](score.md) (42)
 - [Retain bytes and inspect diagnostics](bytes.md) (7)
 
 ## By area
@@ -130,6 +130,7 @@ You can find in the documents and interoperability contracts that the API deals 
 - [inspectNativeCoreDraft](score.md#inspectnativecoredraft)
 - [inspectOstfpVelocityEditScope](archive.md#inspectostfpvelocityeditscope)
 - [inspectScorePerformancePlanRoute](sessions.md#inspectscoreperformanceplanroute)
+- [inspectSuppliedCoreResource](score.md#inspectsuppliedcoreresource)
 - [interpretExpressionVelocity](audio.md#interpretexpressionvelocity)
 - [LiteConversionLocations](migrate.md#liteconversionlocations)
 - [LiteOmittedSongField](migrate.md#liteomittedsongfield)
@@ -798,6 +799,7 @@ You can find in the documents and interoperability contracts that the API deals 
 - [inspectOstfpVelocityEditScope](archive.md#inspectostfpvelocityeditscope) — Identify dependent package documents before changing note velocities.
 - [inspectPackagedObservationAvailability](evidence.md#inspectpackagedobservationavailability) — Check whether the assets used for a reproducibility observation are available.
 - [inspectScorePerformancePlanRoute](sessions.md#inspectscoreperformanceplanroute) — Find the order of bars when a song repeats or jumps.
+- [inspectSuppliedCoreResource](score.md#inspectsuppliedcoreresource) — Check that a received file matches a standalone score resource by ID
 - [inspectSuppliedOstfpExternalAsset](archive.md#inspectsuppliedostfpexternalasset) — Check whether a separately obtained audio asset is the one a project requires.
 - [interpretExpressionVelocity](audio.md#interpretexpressionvelocity) — Use expression to propose a MIDI note velocity.
 - [InventoryMemberAvailability](exchange.md#inventorymemberavailability) — Decide which assets to acquire for a transfer.

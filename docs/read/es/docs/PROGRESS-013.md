@@ -5,7 +5,14 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 1201–1279
+[Todos los registros](PROGRESS.md) · 1201–1280
+
+<a id="単体coreの素材をidで照合する"></a>
+## Cotejar un recurso de Core por ID
+
+El SDK de desarrollo coteja los bytes recibidos con un recurso de Core por ID. Cada biblioteca pasó 50 casos de dos ediciones con ID duplicados, hash ausente, otra toma y límites de tamaño. Los dos esquemas publicados coincidieron en las 25 listas de recursos. Los ejemplos instalados verificaron el WAV de Daybreak y compiló el consumidor TypeScript en modo estricto. La edición de título pasó las cinco tareas de CI.
+
+`develop @ 833dfd8eb3c7d11f80e50ffee27609716b738cb8` · [CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46402454722) · [API](../sdk/API_REFERENCE.md#check-a-supplied-core-resource-by-id)
 
 <a id="曲名を変えたスコアから同じ録音を開く"></a>
 ## Abrir la misma grabación después de editar el título

@@ -5,7 +5,14 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 1201–1279
+[All entries](PROGRESS.md) · 1201–1280
+
+<a id="単体coreの素材をidで照合する"></a>
+## Look up a standalone Core resource by ID
+
+The development SDK can compare supplied bytes against one declared Core resource. Each binding passed 50 cases from two editions, including duplicate IDs, a missing pin, a different take and byte limits. Both published schemas agreed on the shape of all 25 resource lists. The installed examples reproduced the Daybreak pin and a strict TypeScript consumer compiled. The previous title-edit commit passed all five CI jobs.
+
+`develop @ 833dfd8eb3c7d11f80e50ffee27609716b738cb8` · [CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46402454722) · [API](../sdk/API_REFERENCE.md#check-a-supplied-core-resource-by-id)
 
 <a id="曲名を変えたスコアから同じ録音を開く"></a>
 ## Reopen the recording after saving a title edit
