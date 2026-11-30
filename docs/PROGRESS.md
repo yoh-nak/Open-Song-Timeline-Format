@@ -2,6 +2,14 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 2026-11-30　SDK 0.6.0 歌唱ガイドと公開API
+
+公開シンボルから索引を生成し、TypeScript 386、JavaScript 274、Python 482、C++ 89、Rust 37項目を照合した。サビの実データを使って選択範囲と歌詞の図を作り、4言語の歌唱ガイドに読み取り例を追加した。Core 6.0.0の正式スキーマでサンプルを検証した。次は配布物の検証と公開。
+
+## 2026-11-30　SDK 0.6.0 歌詞区間の実装
+
+TypeScript／JavaScriptとPythonに歌詞区間の読み取りを追加した。共通の16ケースで両実装のノート、歌詞グループ、境界、診断と入力の保持を確認した。次にAPI索引、歌唱ガイド、インストール後の検証を行う。
+
 ## 2026-11-30　Lite・Coreの保存範囲とアプリでのSDKの呼び分け
 
 同じサビのD4をLiteとCoreで保存した例を追加した。構成、キーと区間スケール、CC・AT・ベンド、歌唱、音声素材を比較し、制作・共同作業の保存先を示した。SDK選択図ではWeb画面、自作のHTTP API、Node.jsまたはPythonのバックエンド、ローカルのC++・Rustプレビューを区別した。

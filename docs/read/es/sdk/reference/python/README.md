@@ -32,6 +32,7 @@ Pitch con nota. `pitch`El juego de percussion. `sound_slot_id` Lo leeré.[búsqu
 
 | Tarea | Primera API que conviene usar |
 |---|---|
+| Mostrar la letra de la pista seleccionada junto a sus notas en un editor vocal. | [read_core_lyric_window](score.md#read_core_lyric_window) |
 | Buscar las notas guardadas que suenan en una selección del piano roll. | [read_core_note_window](score.md#read_core_note_window) |
 | Mostrar las notas elegidas en cada pasada por un compás repetido. | [read_core_visit_note_window](score.md#read_core_visit_note_window) |
 | Mostrar las notas de los compases visibles de una melodía Lite. | [read_lite_note_window](migrate.md#read_lite_note_window) |
@@ -56,7 +57,7 @@ Pitch con nota. `pitch`El juego de percussion. `sound_slot_id` Lo leeré.[búsqu
 - [Comprobar capacidades y reproducibilidad](evidence.md) (21)
 - [Leer Lite y convertir formatos](migrate.md) (91)
 - [Abrir proyectos y resolver recursos](archive.md) (123)
-- [Consultar partituras, notas, tiempos e historial](score.md) (44)
+- [Consultar partituras, notas, tiempos e historial](score.md) (47)
 - [Conservar los bytes originales y consultar diagnósticos](bytes.md) (6)
 
 <a id="by-area"></a>
@@ -96,6 +97,7 @@ Se puede encontrar en los documentos y contratos de interconexión tratados por 
 - [convert_lite_to_core](migrate.md#convert_lite_to_core)
 - [CoreInspection](score.md#coreinspection)
 - [CoreInterchangeInspection](score.md#coreinterchangeinspection)
+- [CoreLyricWindow](score.md#corelyricwindow)
 - [CoreMigrationSource](score.md#coremigrationsource)
 - [CoreResourceStructureDiagnostic](score.md#coreresourcestructurediagnostic)
 - [CoreResourceStructureInspection](score.md#coreresourcestructureinspection)
@@ -108,6 +110,7 @@ Se puede encontrar en los documentos y contratos de interconexión tratados por 
 - [CoreTitleEditPreview](score.md#coretitleeditpreview)
 - [CoreVisitNote](score.md#corevisitnote)
 - [CoreVocalReferenceInspection](score.md#corevocalreferenceinspection)
+- [CoreWindowAlignment](score.md#corewindowalignment)
 - [CoreWindowNote](score.md#corewindownote)
 - [DraftClipVelocityEdit](tools.md#draftclipvelocityedit)
 - [DraftCoreBaselineProjection](migrate.md#draftcorebaselineprojection)
@@ -172,6 +175,7 @@ Se puede encontrar en los documentos y contratos de interconexión tratados por 
 - [project_core_to_lite](migrate.md#project_core_to_lite)
 - [project_draft_core_to_baseline](migrate.md#project_draft_core_to_baseline)
 - [project_ostfp_to_score](migrate.md#project_ostfp_to_score)
+- [read_core_lyric_window](score.md#read_core_lyric_window)
 - [read_core_note_window](score.md#read_core_note_window)
 - [read_core_visit_note_window](score.md#read_core_visit_note_window)
 - [read_draft_scale_context](tools.md#read_draft_scale_context)
@@ -811,6 +815,7 @@ Se puede encontrar en los documentos y contratos de interconexión tratados por 
 - [convert_ostfp_to_lite](migrate.md#convert_ostfp_to_lite) — Comprueba si una partitura empaquetada se puede intercambiar como Lite.
 - [CoreInspection](score.md#coreinspection) — Muestra la información básica de una partitura conservando sus bytes originales.
 - [CoreInterchangeInspection](score.md#coreinterchangeinspection) — Examina el material externo original y sus destinos en la partitura.
+- [CoreLyricWindow](score.md#corelyricwindow) — Enviar un pasaje vocal con su letra a otro editor.
 - [CoreMigrationSource](score.md#coremigrationsource) — Detecta impedimentos antes de migrar una partitura anterior.
 - [CoreResourceStructureDiagnostic](score.md#coreresourcestructurediagnostic) — Muestra dónde fallan las declaraciones de recursos en una partitura suelta.
 - [CoreResourceStructureInspection](score.md#coreresourcestructureinspection) — Muestra dónde fallan las declaraciones de recursos en una partitura suelta.
@@ -823,6 +828,7 @@ Se puede encontrar en los documentos y contratos de interconexión tratados por 
 - [CoreTitleEditPreview](score.md#coretitleeditpreview) — Revisa un cambio de título antes de confirmarlo.
 - [CoreVisitNote](score.md#corevisitnote) — Distinguir las apariciones de una misma nota escrita.
 - [CoreVocalReferenceInspection](score.md#corevocalreferenceinspection) — Comprueba letras, voces y notas antes de entregarlas a un programa de canto.
+- [CoreWindowAlignment](score.md#corewindowalignment) — Mostrar dónde se sostiene una sílaba durante varias notas.
 - [CoreWindowNote](score.md#corewindownote) — Buscar las notas guardadas que suenan en una selección del piano roll.
 - [correlate_generation_candidate](generation.md#correlate_generation_candidate) — Comprueba que un arreglo candidato procede del trabajo esperado.
 - [correlate_generation_offer](generation.md#correlate_generation_offer) — Coteja las condiciones ofrecidas por un servicio con una solicitud.
@@ -1111,6 +1117,7 @@ Se puede encontrar en los documentos y contratos de interconexión tratados por 
 - [ProjectTransferInventory](exchange.md#projecttransferinventory) — Comparte la composición de una instantánea musical para generación o colaboración.
 - [read_baseline_session_history](sessions.md#read_baseline_session_history) — Registra los cambios de sesión para recuperarlos al reiniciar.
 - [read_blob_range](exchange.md#read_blob_range) — Envía solo la parte necesaria de un recurso grande.
+- [read_core_lyric_window](score.md#read_core_lyric_window) — Mostrar la letra de la pista seleccionada junto a sus notas en un editor vocal.
 - [read_core_note_window](score.md#read_core_note_window) — Buscar las notas guardadas que suenan en una selección del piano roll.
 - [read_core_visit_note_window](score.md#read_core_visit_note_window) — Mostrar las notas elegidas en cada pasada por un compás repetido.
 - [read_draft_adoption](generation.md#read_draft_adoption) — Sigue la adopción de un candidato generado desde el estado inicial.

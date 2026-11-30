@@ -7,6 +7,8 @@
 
 
 
+[读取所选唱段的音符和歌词](../../../guides/zh/score.md#lyric-window)
+
 [按应用用途选择 SDK，并运行 C++ 和 Rust 示例](../../../OVERVIEW.zh.md#choose-sdk)
 
 SDK 0.5.0 支持在同一首歌的每次 Visit 中，选择让一条轨道播放指定录次或休止。[让伴奏在第二次演奏时休止](../../../guides/zh/score.md#visit-parts)

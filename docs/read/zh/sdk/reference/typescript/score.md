@@ -59,6 +59,32 @@ CoreInspection
 
 [声明](../../../../../../sdk/typescript/src/core.ts#L16) · [操作约定](../../API_REFERENCE.md#open-a-score-or-project)
 
+## CoreLyricWindow
+
+[EN](../../../../en/sdk/reference/typescript/score.md#corelyricwindow) · [JA](../../../../ja/sdk/reference/typescript/score.md#corelyricwindow) · [ES](../../../../es/sdk/reference/typescript/score.md#corelyricwindow)
+
+**使用场景**　将所选唱段连同歌词发送给另一个编辑器。
+
+**可以获得什么**　获取音符（含无歌词音符）、对齐组以及按单元 ID 索引的歌词文本。
+
+**所属规范领域**　[Core](../../../../../OVERVIEW.zh.md#core)
+
+区间内的音符、包含这些音符的完整对齐组及歌词单元的原文。
+
+~~~typescript
+CoreLyricWindow
+~~~
+
+**公开成员**
+
+- `notes: readonly CoreWindowNote[]`
+- `alignments: readonly CoreWindowAlignment[]`
+- `unitText: Readonly<Record<string, string>>`
+
+**使用的** [readCoreLyricWindow](score.md#readcorelyricwindow)
+
+[声明](../../../../../../sdk/typescript/src/validation.ts#L1768)
+
 ## CoreSubtitleEditPreview
 
 [EN](../../../../en/sdk/reference/typescript/score.md#coresubtitleeditpreview) · [JA](../../../../ja/sdk/reference/typescript/score.md#coresubtitleeditpreview) · [ES](../../../../es/sdk/reference/typescript/score.md#coresubtitleeditpreview)
@@ -187,6 +213,35 @@ CoreVisitNote
 **使用的** [readCoreVisitNoteWindow](score.md#readcorevisitnotewindow)
 
 [声明](../../../../../../sdk/typescript/src/validation.ts#L1671) · [操作约定](../../API_REFERENCE.md#read-a-finite-visit-note-window)
+
+## CoreWindowAlignment
+
+[EN](../../../../en/sdk/reference/typescript/score.md#corewindowalignment) · [JA](../../../../ja/sdk/reference/typescript/score.md#corewindowalignment) · [ES](../../../../es/sdk/reference/typescript/score.md#corewindowalignment)
+
+**使用场景**　显示一个音节在哪几个音符上延唱。
+
+**可以获得什么**　获取原始音符及单元 ID 列表，包括区间外的音符，并读取可选的声部 ID。
+
+**所属规范领域**　[Core](../../../../../OVERVIEW.zh.md#core)
+
+![两个音符共用一个音节](../../../../../images/api/zh/lyric-window.svg)
+
+D4 和 F4 共用“Ah”，E4 没有歌词。
+
+原始歌词对齐组。即使跨越边界，也按保存顺序保留所有 ID。
+
+~~~typescript
+CoreWindowAlignment
+~~~
+
+**公开成员**
+
+- `id: string`
+- `unitIds: readonly string[]`
+- `noteIds: readonly string[]`
+- `voiceId?: string`
+
+[声明](../../../../../../sdk/typescript/src/validation.ts#L1760)
 
 ## CoreWindowNote
 
@@ -460,6 +515,32 @@ previewCoreTitleEdit(source: Uint8Array, title: string, maxByteLength: number): 
 **返回值** `Promise<Readonly<CoreTitleEditPreview>>`
 
 [声明](../../../../../../sdk/typescript/src/core.ts#L157) · [操作约定](../../API_REFERENCE.md#core-and-ostfp-inspection)
+
+## readCoreLyricWindow
+
+[EN](../../../../en/sdk/reference/typescript/score.md#readcorelyricwindow) · [JA](../../../../ja/sdk/reference/typescript/score.md#readcorelyricwindow) · [ES](../../../../es/sdk/reference/typescript/score.md#readcorelyricwindow)
+
+**使用场景**　在歌唱编辑器中把所选轨道的歌词显示在对应音符旁。
+
+**可以获得什么**　读取相交的音符，并用原始 ID 查明哪些音符共用一个音节。
+
+**所属规范领域**　[Core](../../../../../OVERVIEW.zh.md#core)
+
+![两个音符共用一个音节](../../../../../images/api/zh/lyric-window.svg)
+
+D4 和 F4 共用“Ah”，E4 没有歌词。
+
+读取指定轨道在源时间轴半开区间内的已保存音符及其歌词组。
+
+~~~typescript
+readCoreLyricWindow(source: Uint8Array, trackId: string, startTick: number, endTick: number, maxInputBytes: number, maxChecks: number): CoreLyricWindow
+~~~
+
+**调用方式** `readCoreLyricWindow(source, trackId, startTick, endTick, maxInputBytes, maxChecks)`
+
+**返回值** `CoreLyricWindow`
+
+[声明](../../../../../../sdk/typescript/src/validation.ts#L1775) · [操作约定](../../API_REFERENCE.md#read-the-lyrics-for-a-selected-vocal-passage) · [调用示例](../../../../../../examples/sdk/lyric-window/read.mjs#L5)
 
 ## readCoreNoteWindow
 

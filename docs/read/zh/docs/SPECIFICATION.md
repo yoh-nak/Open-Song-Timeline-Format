@@ -7,6 +7,8 @@
 
 
 
+[读取所选唱段的音符和歌词](../../../guides/zh/score.md#lyric-window)
+
 [OSTF 全景图](../../../OVERVIEW.zh.md)
 
 **当前正式版本 · [OSTF 6.0.0](../spec/6.0/SPECIFICATION.md)**

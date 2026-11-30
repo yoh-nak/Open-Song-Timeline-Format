@@ -6,6 +6,8 @@ Machine-assisted reader translation · consult the original for normative wordin
 
 
 
+[Read the lyrics for a selected vocal passage](../../../guides/en/score.md#lyric-window)
+
 [Choose an SDK for your app and try the C++ and Rust examples](../../../OVERVIEW.md#choose-sdk)
 
 SDK 0.5.0 lets you choose whether a track plays a pinned take or rests on each Visit of the same song. [Mute the accompaniment on the second pass](../../../guides/en/score.md#visit-parts)
@@ -28,7 +30,7 @@ To read notes in playback order, specify a fixed, finite Performance Plan and a 
 <a id="利用を始める"></a>
 ## Getting started
 
-Download the npm archive or wheel from GitHub Releases and install it locally. [GitHub Releases](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v0.5.0) · [TypeScript/JavaScript](typescript/README.md) · [Python](python/README.md)
+Download the npm archive or wheel from GitHub Releases for a local installation. [GitHub Releases](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v0.6.0) · [TypeScript / JavaScript](typescript/README.md) · [Python](python/README.md)
 
 Both TypeScript and Python read `.ostf` and `.ostfp`, preserve original bytes, inspect asset references and support scoped editing, saving and migration. Ask `describeCapabilities` or `describe_capabilities` which operations and limits are offered. The Validator reports the scope it checked. The Converter reports what it converted and why it rejected an input. [API reference](API_REFERENCE.md) · [Developer guide](DEVELOPER_GUIDE.ja.md) · [Tested scope](../../../../sdk/SCOPE.json)
 

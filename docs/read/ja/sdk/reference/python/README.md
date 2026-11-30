@@ -31,6 +31,7 @@ print([(n.id, n.sound_slot_id) for n in notes])  # [('pickup', None), ('hit', 'b
 
 | したいこと | 最初に呼ぶAPI |
 |---|---|
+| 歌唱エディターで選択したトラックの歌詞をノートに重ねたい | [read_core_lyric_window](score.md#read_core_lyric_window) |
 | ピアノロールの選択範囲に鳴っている音を、保存済みのテイクから取り出したい | [read_core_note_window](score.md#read_core_note_window) |
 | 同じ小節を繰り返す曲で、2回目に選ばれたテイクの音を再生順に表示したい | [read_core_visit_note_window](score.md#read_core_visit_note_window) |
 | Liteファイルで、表示中の小節に重なる旋律だけを読みたい | [read_lite_note_window](migrate.md#read_lite_note_window) |
@@ -55,7 +56,7 @@ print([(n.id, n.sound_slot_id) for n in notes])  # [('pickup', None), ('hit', 'b
 - [対応能力・根拠・再現性を確かめる](evidence.md) (21)
 - [Liteファイルを読み、版や形式を変換する](migrate.md) (91)
 - [プロジェクトを開き、宣言・素材・参照をたどる](archive.md) (123)
-- [譜面・ノート・時間軸・編集履歴を調べる](score.md) (44)
+- [譜面・ノート・時間軸・編集履歴を調べる](score.md) (47)
 - [原本のバイト・版・診断を扱う](bytes.md) (6)
 
 <a id="by-area"></a>
@@ -95,6 +96,7 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 - [convert_lite_to_core](migrate.md#convert_lite_to_core)
 - [CoreInspection](score.md#coreinspection)
 - [CoreInterchangeInspection](score.md#coreinterchangeinspection)
+- [CoreLyricWindow](score.md#corelyricwindow)
 - [CoreMigrationSource](score.md#coremigrationsource)
 - [CoreResourceStructureDiagnostic](score.md#coreresourcestructurediagnostic)
 - [CoreResourceStructureInspection](score.md#coreresourcestructureinspection)
@@ -107,6 +109,7 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 - [CoreTitleEditPreview](score.md#coretitleeditpreview)
 - [CoreVisitNote](score.md#corevisitnote)
 - [CoreVocalReferenceInspection](score.md#corevocalreferenceinspection)
+- [CoreWindowAlignment](score.md#corewindowalignment)
 - [CoreWindowNote](score.md#corewindownote)
 - [DraftClipVelocityEdit](tools.md#draftclipvelocityedit)
 - [DraftCoreBaselineProjection](migrate.md#draftcorebaselineprojection)
@@ -171,6 +174,7 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 - [project_core_to_lite](migrate.md#project_core_to_lite)
 - [project_draft_core_to_baseline](migrate.md#project_draft_core_to_baseline)
 - [project_ostfp_to_score](migrate.md#project_ostfp_to_score)
+- [read_core_lyric_window](score.md#read_core_lyric_window)
 - [read_core_note_window](score.md#read_core_note_window)
 - [read_core_visit_note_window](score.md#read_core_visit_note_window)
 - [read_draft_scale_context](tools.md#read_draft_scale_context)
@@ -810,6 +814,7 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 - [convert_ostfp_to_lite](migrate.md#convert_ostfp_to_lite) — パッケージの譜面をLiteで渡せるか調べたい。
 - [CoreInspection](score.md#coreinspection) — 単体譜面の基本情報を表示し、読み込んだ原本も保持したい。
 - [CoreInterchangeInspection](score.md#coreinterchangeinspection) — 譜面に記録された外部形式の元資料と対象を確認したい。
+- [CoreLyricWindow](score.md#corelyricwindow) — 選んだ歌唱区間を歌詞付きで別のエディターに渡したい
 - [CoreMigrationSource](score.md#coremigrationsource) — 旧版Scoreを移行する前に何が引っかかるか知りたい。
 - [CoreResourceStructureDiagnostic](score.md#coreresourcestructurediagnostic) — 単体Scoreの資源宣言に問題がある箇所を利用者へ示したい。
 - [CoreResourceStructureInspection](score.md#coreresourcestructureinspection) — 単体Scoreの資源宣言に問題がある箇所を利用者へ示したい。
@@ -822,6 +827,7 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 - [CoreTitleEditPreview](score.md#coretitleeditpreview) — 曲名変更を確定する前に、元データと変更後の影響を比較したい。
 - [CoreVisitNote](score.md#corevisitnote) — 同じ元ノートの複数の演奏をピアノロール上で区別したい
 - [CoreVocalReferenceInspection](score.md#corevocalreferenceinspection) — 歌詞・声部・ノートの対応を歌唱ソフトへ渡す前に点検したい。
+- [CoreWindowAlignment](score.md#corewindowalignment) — ひとつの音節を複数音で歌う場所を表示したい
 - [CoreWindowNote](score.md#corewindownote) — ピアノロールの選択範囲に鳴っている音を、保存済みのテイクから取り出したい
 - [correlate_generation_candidate](generation.md#correlate_generation_candidate) — 受け取った編曲候補が、依頼していたジョブから来たものか知りたい。
 - [correlate_generation_offer](generation.md#correlate_generation_offer) — あるサービスの提示条件が依頼内容と対応するか確かめたい。
@@ -1110,6 +1116,7 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 - [ProjectTransferInventory](exchange.md#projecttransferinventory) — 生成や共同作業へ渡す楽曲スナップショットの構成を共有したい。
 - [read_baseline_session_history](sessions.md#read_baseline_session_history) — セッションの状態変更を記録し、再開時に読み直したい。
 - [read_blob_range](exchange.md#read_blob_range) — 大きな素材の必要箇所だけを送信したい。
+- [read_core_lyric_window](score.md#read_core_lyric_window) — 歌唱エディターで選択したトラックの歌詞をノートに重ねたい
 - [read_core_note_window](score.md#read_core_note_window) — ピアノロールの選択範囲に鳴っている音を、保存済みのテイクから取り出したい
 - [read_core_visit_note_window](score.md#read_core_visit_note_window) — 同じ小節を繰り返す曲で、2回目に選ばれたテイクの音を再生順に表示したい
 - [read_draft_adoption](generation.md#read_draft_adoption) — 生成候補の採用を、元の状態から追跡したい。

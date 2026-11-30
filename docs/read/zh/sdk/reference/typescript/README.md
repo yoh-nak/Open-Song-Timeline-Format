@@ -30,6 +30,7 @@ console.log(identity.byteLength, [...snapshot.copyRange(1, 2, 2)]); // 3 [64, 67
 
 | 目标 | 首先调用的 API |
 |---|---|
+| 在歌唱编辑器中把所选轨道的歌词显示在对应音符旁。 | [readCoreLyricWindow](score.md#readcorelyricwindow) |
 | 查找钢琴卷帘选区中正在发声的已保存音符。 | [readCoreNoteWindow](score.md#readcorenotewindow) |
 | 显示每次经过同一小节时采用的音符。 | [readCoreVisitNoteWindow](score.md#readcorevisitnotewindow) |
 | 显示 Lite 旋律可见小节中的音符。 | [readLiteNoteWindow](migrate.md#readlitenotewindow) |
@@ -54,7 +55,7 @@ console.log(identity.byteLength, [...snapshot.copyRange(1, 2, 2)]); // 3 [64, 67
 - [检查能力与可复现性](evidence.md) (27)
 - [读取 Lite 并转换格式](migrate.md) (59)
 - [打开工程并解析资源](archive.md) (102)
-- [读取乐谱、音符、时间与编辑历史](score.md) (34)
+- [读取乐谱、音符、时间与编辑历史](score.md) (37)
 - [保留原始字节并查看诊断](bytes.md) (7)
 
 <a id="by-area"></a>
@@ -91,11 +92,13 @@ console.log(identity.byteLength, [...snapshot.copyRange(1, 2, 2)]); // 3 [64, 67
 - [convertCoreToLite](migrate.md#convertcoretolite)
 - [convertLiteToCore](migrate.md#convertlitetocore)
 - [CoreInspection](score.md#coreinspection)
+- [CoreLyricWindow](score.md#corelyricwindow)
 - [CoreSubtitleEditPreview](score.md#coresubtitleeditpreview)
 - [CoreSubtitlePresenceEditPreview](score.md#coresubtitlepresenceeditpreview)
 - [CoreTakeGroupDiagnostic](score.md#coretakegroupdiagnostic)
 - [CoreTitleEditPreview](score.md#coretitleeditpreview)
 - [CoreVisitNote](score.md#corevisitnote)
+- [CoreWindowAlignment](score.md#corewindowalignment)
 - [CoreWindowNote](score.md#corewindownote)
 - [DraftClipVelocityEdit](tools.md#draftclipvelocityedit)
 - [DraftNoteSplit](tools.md#draftnotesplit)
@@ -161,6 +164,7 @@ console.log(identity.byteLength, [...snapshot.copyRange(1, 2, 2)]); // 3 [64, 67
 - [projectCoreToLite](migrate.md#projectcoretolite)
 - [projectDraftCoreToBaseline](migrate.md#projectdraftcoretobaseline)
 - [projectOstfpToScore](migrate.md#projectostfptoscore)
+- [readCoreLyricWindow](score.md#readcorelyricwindow)
 - [readCoreNoteWindow](score.md#readcorenotewindow)
 - [readCoreVisitNoteWindow](score.md#readcorevisitnotewindow)
 - [readDraftScaleContext](tools.md#readdraftscalecontext)
@@ -670,11 +674,13 @@ console.log(identity.byteLength, [...snapshot.copyRange(1, 2, 2)]); // 3 [64, 67
 - [convertLiteToCore](migrate.md#convertlitetocore) — 把 Lite 歌曲作为 Core 文件交给其他 DAW。
 - [convertOstfpToLite](migrate.md#convertostfptolite) — 检查是否能将包内乐谱作为 Lite 交付。
 - [CoreInspection](score.md#coreinspection) — 显示独立乐谱的基本信息，同时保留原始数据。
+- [CoreLyricWindow](score.md#corelyricwindow) — 将所选唱段连同歌词发送给另一个编辑器。
 - [CoreSubtitleEditPreview](score.md#coresubtitleeditpreview) — 预览替换已有副标题的效果。
 - [CoreSubtitlePresenceEditPreview](score.md#coresubtitlepresenceeditpreview) — 预览添加或删除乐谱副标题的效果。
 - [CoreTakeGroupDiagnostic](score.md#coretakegroupdiagnostic) — 切换录音片段前核对各条 take 与保存的 comp。
 - [CoreTitleEditPreview](score.md#coretitleeditpreview) — 提交曲名修改前比较其影响。
 - [CoreVisitNote](score.md#corevisitnote) — 区分同一谱面音符的多次演奏。
+- [CoreWindowAlignment](score.md#corewindowalignment) — 显示一个音节在哪几个音符上延唱。
 - [CoreWindowNote](score.md#corewindownote) — 查找钢琴卷帘选区中正在发声的已保存音符。
 - [correlateGenerationCandidate](generation.md#correlategenerationcandidate) — 核对候选编曲是否来自预期的任务。
 - [correlateGenerationOffer](generation.md#correlategenerationoffer) — 检查服务提供的条件是否符合请求。
@@ -890,6 +896,7 @@ console.log(identity.byteLength, [...snapshot.copyRange(1, 2, 2)]); // 3 [64, 67
 - [projectOstfpToScore](migrate.md#projectostfptoscore) — 只将含素材项目中的乐谱交给另一应用。
 - [readBaselineSessionHistory](sessions.md#readbaselinesessionhistory) — 记录会话状态变更，在重启后重新读取。
 - [readBlobRange](exchange.md#readblobrange) — 只发送大型素材中所需的部分。
+- [readCoreLyricWindow](score.md#readcorelyricwindow) — 在歌唱编辑器中把所选轨道的歌词显示在对应音符旁。
 - [readCoreNoteWindow](score.md#readcorenotewindow) — 查找钢琴卷帘选区中正在发声的已保存音符。
 - [readCoreVisitNoteWindow](score.md#readcorevisitnotewindow) — 显示每次经过同一小节时采用的音符。
 - [readDraftAdoption](generation.md#readdraftadoption) — 从初始状态开始跟踪生成候选的采纳过程。

@@ -7,6 +7,12 @@ Traducción de consulta asistida por máquina · para los requisitos normativos,
 
 
 
+## OSTF SDK 0.6.0
+
+El SDK 0.6.0 añade una consulta y dos tipos de resultado a ambos lenguajes. Las llamadas existentes siguen funcionando. Se conservan los campos publicados de OSTF 6.0.0 y el alcance de las versiones preliminares de C++ y Rust.
+
+[Leer la letra de un pasaje vocal](docs/releases/SDK-0.6.0.md)
+
 ## SDK 0.5.0
 
 La consulta de ventana de rendimiento existente en TypeScript/JavaScript y Python ahora sigue las partes de visita fixas y silenciosas por pista. Los llamadores anteriores mantienen los mismos seis parámetros y el tipo de resultado. Los llamadores que tratan un default silencioso como no apoyados pueden ahora recibir una lista vacía exitosa. Utilice el `core-visit-part-note-window` Ofrece la detección de este comportamiento. El conjunto de símbolos públicos es inalterado. [Liberación de notas](docs/releases/SDK-0.5.0.md)

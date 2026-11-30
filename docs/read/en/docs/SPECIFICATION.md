@@ -7,6 +7,8 @@ Machine-assisted reader translation · consult the original for normative wordin
 
 
 
+[Read the lyrics for a selected vocal passage](../../../guides/en/score.md#lyric-window)
+
 [Explore the OSTF ecosystem](../../../OVERVIEW.md)
 
 **Current published edition · [OSTF 6.0.0](../spec/6.0/SPECIFICATION.md)**

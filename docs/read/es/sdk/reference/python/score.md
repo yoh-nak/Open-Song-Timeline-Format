@@ -83,6 +83,32 @@ CoreInterchangeInspection
 
 [Declaración](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L17)
 
+## CoreLyricWindow
+
+[EN](../../../../en/sdk/reference/python/score.md#corelyricwindow) · [JA](../../../../ja/sdk/reference/python/score.md#corelyricwindow) · [ZH](../../../../zh/sdk/reference/python/score.md#corelyricwindow)
+
+**Cuándo usarla**　Enviar un pasaje vocal con su letra a otro editor.
+
+**Qué se obtiene**　Obtenga todas las notas, incluso las que carecen de letra, los grupos de alineación y el texto por ID de unidad.
+
+**Área de OSTF**　[Core](../../../../../OVERVIEW.es.md#core)
+
+Notas del pasaje, grupos de alineación completos que las incluyen y texto original de sus unidades.
+
+~~~python
+CoreLyricWindow
+~~~
+
+**Miembros públicos**
+
+- `notes: list[CoreWindowNote]`
+- `alignments: list[CoreWindowAlignment]`
+- `unit_text: dict[str, str]`
+
+**Usado por** [read_core_lyric_window](score.md#read_core_lyric_window)
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L1993)
+
 ## CoreMigrationSource
 
 [EN](../../../../en/sdk/reference/python/score.md#coremigrationsource) · [JA](../../../../ja/sdk/reference/python/score.md#coremigrationsource) · [ZH](../../../../zh/sdk/reference/python/score.md#coremigrationsource)
@@ -383,6 +409,35 @@ CoreVocalReferenceInspection
 **Usado por** [validate_core_vocal_references](score.md#validate_core_vocal_references)
 
 [Declaración](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L72)
+
+## CoreWindowAlignment
+
+[EN](../../../../en/sdk/reference/python/score.md#corewindowalignment) · [JA](../../../../ja/sdk/reference/python/score.md#corewindowalignment) · [ZH](../../../../zh/sdk/reference/python/score.md#corewindowalignment)
+
+**Cuándo usarla**　Mostrar dónde se sostiene una sílaba durante varias notas.
+
+**Qué se obtiene**　Recupere los ID originales de notas y unidades, incluidas las notas fuera de la ventana, y el ID de voz si existe.
+
+**Área de OSTF**　[Core](../../../../../OVERVIEW.es.md#core)
+
+![Una sílaba para dos notas](../../../../../images/api/es/lyric-window.svg)
+
+Re4 y fa4 comparten «Ah». Mi4 no tiene letra.
+
+Grupo de alineación original. Conserva todos los ID en el orden guardado incluso al cruzar un límite.
+
+~~~python
+CoreWindowAlignment
+~~~
+
+**Miembros públicos**
+
+- `id: str`
+- `unit_ids: tuple[str, ...]`
+- `note_ids: tuple[str, ...]`
+- `voice_id: str | None`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L1983)
 
 ## CoreWindowNote
 
@@ -706,6 +761,32 @@ preview_core_title_edit(source: bytes | bytearray, title: str, max_byte_length: 
 **Devuelve** `CoreTitleEditPreview`
 
 [Declaración](../../../../../../sdk/python/src/ostf_sdk/_core.py#L164) · [Contrato de la operación](../../API_REFERENCE.md#core-and-ostfp-inspection)
+
+## read_core_lyric_window
+
+[EN](../../../../en/sdk/reference/python/score.md#read_core_lyric_window) · [JA](../../../../ja/sdk/reference/python/score.md#read_core_lyric_window) · [ZH](../../../../zh/sdk/reference/python/score.md#read_core_lyric_window)
+
+**Cuándo usarla**　Mostrar la letra de la pista seleccionada junto a sus notas en un editor vocal.
+
+**Qué se obtiene**　Obtenga las notas del intervalo y siga los ID originales para ver cuáles comparten una sílaba.
+
+**Área de OSTF**　[Core](../../../../../OVERVIEW.es.md#core)
+
+![Una sílaba para dos notas](../../../../../images/api/es/lyric-window.svg)
+
+Re4 y fa4 comparten «Ah». Mi4 no tiene letra.
+
+Lee las notas guardadas y sus grupos de letra en un intervalo semiabierto de la pista en ticks de origen.
+
+~~~python
+read_core_lyric_window(source: bytes | bytearray, track_id: str, start_tick: int, end_tick: int, max_input_bytes: int, max_checks: int) -> CoreLyricWindow
+~~~
+
+**Llamada** `read_core_lyric_window(source, track_id, start_tick, end_tick, max_input_bytes, max_checks)`
+
+**Devuelve** `CoreLyricWindow`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L2001) · [Contrato de la operación](../../API_REFERENCE.md#read-the-lyrics-for-a-selected-vocal-passage) · [Ejemplo de uso](../../../../../../examples/sdk/lyric-window/read.py#L5)
 
 ## read_core_note_window
 

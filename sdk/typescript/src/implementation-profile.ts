@@ -23,6 +23,8 @@ export function describeCapabilities(): Uint8Array {
       "org.ostf.sdk.core-note-window.v1", "Standalone saved Core notes in a source-tick window. Optional track/clip scope. Clip Choices and Visit/live selection excluded."),
     claim("core-visit-note-window", "midi", "read", "OSTF", ["6.0.0"],
       "org.ostf.sdk.core-visit-note-window.v1", "Fixed orderedFinite Score notes on the performance clock with saved Visit Comp selection. Part overrides and Clip Choices excluded."),
+    claim("core-lyric-window", "vocal", "read", "OSTF", ["6.0.0"],
+      "org.ostf.sdk.core-lyric-window.v1", "Selected track notes and complete authored lyric alignments on the source clock. Clip Choices excluded."),
     claim("core-visit-part-note-window", "midi", "read", "OSTF", ["6.0.0"],
       "org.ostf.sdk.core-visit-part-note-window.v1", "Fixed and silent per-track Visit Parts, resolved defaults and saved Comp selection. Open or unresolved realization and Clip Choices excluded."),
     claim("lite-note-window", "lite", "read", "OSTF-Lite", ["1.0.0"],

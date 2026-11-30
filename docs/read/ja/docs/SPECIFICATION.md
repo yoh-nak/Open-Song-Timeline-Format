@@ -7,6 +7,8 @@
 
 
 
+[選んだ区間のノートと歌詞を読む](../../../guides/ja/score.md#lyric-window)
+
 [図で見るOSTFの全体像](../../../OVERVIEW.ja.md)
 
 **最新の正式版 · [OSTF 6.0.0](../spec/6.0/SPECIFICATION.md)**

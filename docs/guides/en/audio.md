@@ -4,7 +4,7 @@
 
 [![Install SDK](../../images/nav/install-en.svg)](start.md) [![Build with AI](../../images/nav/build-en.svg)](build.md)
 
-These six designs pair OSTF with external audio engines. The waveforms are schematic. SDK 0.5.0 reads and preserves source assets and checks supported bindings, edit plans and saved renders. Evaluate sound quality and separation with the engine you select.
+These six designs pair OSTF with external audio engines. The waveforms are schematic. SDK 0.6.0 reads and preserves source assets and checks supported bindings, edit plans and saved renders. Evaluate sound quality and separation with the engine you select.
 
 A practice app that turns down the drums can implement just the stem workflow and its audition step. Vocal synthesis and pitch editing are independent choices. Each musical illustration is followed by a diagram for the developer integrating that operation.
 
@@ -19,7 +19,7 @@ A practice app that turns down the drums can implement just the stem workflow an
 - [Lengthen a sustain while protecting pitch and attack](#warp)
 - [Synthesize singing from lyrics, pitch, pronunciation and expression](#singing)
 
-Install the SDK 0.5.0 npm archive or wheel, then run the examples from the root of this repository checkout. Run JavaScript as a Node.js ES module. [Install the SDK](score.md#setup)
+Install the SDK 0.6.0 npm archive or wheel, then run the examples from the root of this repository checkout. Run JavaScript as a Node.js ES module. [Install the SDK](score.md#setup)
 
 A single-purpose tool checks the input identity, digest, length and frame range, then submits only the supported operation to its engine. Keep the original and report unresolved targets or unsupported features. Bind output as a new asset and audition before adoption. Audit a saved project with the CLI below.
 
@@ -255,6 +255,6 @@ print(result["status"], struct.unpack("<6d", result["output"].copy_bytes()))
 
 ## Further reading
 
-[![API reference](../../images/nav/api-en.svg)](../../read/en/sdk/API_REFERENCE.md) [![Download](../../images/nav/download-en.svg)](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v0.5.0)
+[![API reference](../../images/nav/api-en.svg)](../../read/en/sdk/API_REFERENCE.md) [![Download](../../images/nav/download-en.svg)](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v0.6.0)
 
-[OSTF 6.0.0](../../read/en/spec/6.0/SPECIFICATION.md) · [SDK 0.5.0](../../../sdk/SCOPE.json)
+[OSTF 6.0.0](../../read/en/spec/6.0/SPECIFICATION.md) · [SDK 0.6.0](../../../sdk/SCOPE.json)

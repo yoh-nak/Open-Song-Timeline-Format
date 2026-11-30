@@ -83,6 +83,32 @@ CoreInterchangeInspection
 
 [声明](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L17)
 
+## CoreLyricWindow
+
+[EN](../../../../en/sdk/reference/python/score.md#corelyricwindow) · [JA](../../../../ja/sdk/reference/python/score.md#corelyricwindow) · [ES](../../../../es/sdk/reference/python/score.md#corelyricwindow)
+
+**使用场景**　将所选唱段连同歌词发送给另一个编辑器。
+
+**可以获得什么**　获取音符（含无歌词音符）、对齐组以及按单元 ID 索引的歌词文本。
+
+**所属规范领域**　[Core](../../../../../OVERVIEW.zh.md#core)
+
+区间内的音符、包含这些音符的完整对齐组及歌词单元的原文。
+
+~~~python
+CoreLyricWindow
+~~~
+
+**公开成员**
+
+- `notes: list[CoreWindowNote]`
+- `alignments: list[CoreWindowAlignment]`
+- `unit_text: dict[str, str]`
+
+**使用的** [read_core_lyric_window](score.md#read_core_lyric_window)
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L1993)
+
 ## CoreMigrationSource
 
 [EN](../../../../en/sdk/reference/python/score.md#coremigrationsource) · [JA](../../../../ja/sdk/reference/python/score.md#coremigrationsource) · [ES](../../../../es/sdk/reference/python/score.md#coremigrationsource)
@@ -383,6 +409,35 @@ CoreVocalReferenceInspection
 **使用的** [validate_core_vocal_references](score.md#validate_core_vocal_references)
 
 [声明](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L72)
+
+## CoreWindowAlignment
+
+[EN](../../../../en/sdk/reference/python/score.md#corewindowalignment) · [JA](../../../../ja/sdk/reference/python/score.md#corewindowalignment) · [ES](../../../../es/sdk/reference/python/score.md#corewindowalignment)
+
+**使用场景**　显示一个音节在哪几个音符上延唱。
+
+**可以获得什么**　获取原始音符及单元 ID 列表，包括区间外的音符，并读取可选的声部 ID。
+
+**所属规范领域**　[Core](../../../../../OVERVIEW.zh.md#core)
+
+![两个音符共用一个音节](../../../../../images/api/zh/lyric-window.svg)
+
+D4 和 F4 共用“Ah”，E4 没有歌词。
+
+原始歌词对齐组。即使跨越边界，也按保存顺序保留所有 ID。
+
+~~~python
+CoreWindowAlignment
+~~~
+
+**公开成员**
+
+- `id: str`
+- `unit_ids: tuple[str, ...]`
+- `note_ids: tuple[str, ...]`
+- `voice_id: str | None`
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L1983)
 
 ## CoreWindowNote
 
@@ -706,6 +761,32 @@ preview_core_title_edit(source: bytes | bytearray, title: str, max_byte_length: 
 **返回值** `CoreTitleEditPreview`
 
 [声明](../../../../../../sdk/python/src/ostf_sdk/_core.py#L164) · [操作约定](../../API_REFERENCE.md#core-and-ostfp-inspection)
+
+## read_core_lyric_window
+
+[EN](../../../../en/sdk/reference/python/score.md#read_core_lyric_window) · [JA](../../../../ja/sdk/reference/python/score.md#read_core_lyric_window) · [ES](../../../../es/sdk/reference/python/score.md#read_core_lyric_window)
+
+**使用场景**　在歌唱编辑器中把所选轨道的歌词显示在对应音符旁。
+
+**可以获得什么**　读取相交的音符，并用原始 ID 查明哪些音符共用一个音节。
+
+**所属规范领域**　[Core](../../../../../OVERVIEW.zh.md#core)
+
+![两个音符共用一个音节](../../../../../images/api/zh/lyric-window.svg)
+
+D4 和 F4 共用“Ah”，E4 没有歌词。
+
+读取指定轨道在源时间轴半开区间内的已保存音符及其歌词组。
+
+~~~python
+read_core_lyric_window(source: bytes | bytearray, track_id: str, start_tick: int, end_tick: int, max_input_bytes: int, max_checks: int) -> CoreLyricWindow
+~~~
+
+**调用方式** `read_core_lyric_window(source, track_id, start_tick, end_tick, max_input_bytes, max_checks)`
+
+**返回值** `CoreLyricWindow`
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L2001) · [操作约定](../../API_REFERENCE.md#read-the-lyrics-for-a-selected-vocal-passage) · [调用示例](../../../../../../examples/sdk/lyric-window/read.py#L5)
 
 ## read_core_note_window
 

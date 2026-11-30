@@ -9,6 +9,23 @@
 
 [全体図と仕様分野別API索引](../../../OVERVIEW.ja.md)
 
+<a id="read-the-lyrics-for-a-selected-vocal-passage"></a>
+## 選んだ区間のノートと歌詞を読む
+
+歌唱エディターでサビを開き、どの音をひとつの音節で歌うか表示できます。この例ではD4からF4まで「Ah」を伸ばし、次のE4には歌詞がありません。
+
+`readCoreLyricWindow(source, trackId, startTick, endTick, maxInputBytes, maxChecks)` / `read_core_lyric_window(source, track_id, start_tick, end_tick, max_input_bytes, max_checks)`
+
+単体Core 6.0.0のバイト列、トラックID、Source Tickでの開始・終了、入力バイト数の上限、探索回数の上限を順に渡します。開始を含み終了を含まない区間に重なるノートは、元の開始・終了位置を保ちます。
+
+4800〜6720 tickを選ぶとF4とE4が返ります。対応グループにはD4とF4の両方が残るため、F4が「Ah」の続きだと表示できます。歌詞の文字列はユニットIDで引きます。ユニット数とノート数は異なる場合があります。
+
+この読み取りは元のタイムラインの保存済みCompを使います。Clip Choicesは未対応です。不正な区間、参照先の欠落、上限超過はSDKの診断で区別できます。発音の推定と歌声の生成は歌唱エンジンが担当します。
+
+SDK 0.6.0は両言語に読み取り操作1件と結果型2件を追加します。既存の呼び出しはそのまま使えます。OSTF 6.0.0の公開済みフィールドとC++・Rustプレビューの対応範囲は従来どおりです。
+
+[JavaScript](../../../../examples/sdk/lyric-window/read.mjs) · [Python](../../../../examples/sdk/lyric-window/read.py)
+
 <a id="read-a-finite-visit-note-window"></a>
 ## 最後の訪問ノートウィンドウを読む
 

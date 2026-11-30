@@ -58,6 +58,32 @@ CoreInspection
 
 [Declaration](../../../../../../sdk/typescript/src/core.ts#L16) · [Operation contract](../../API_REFERENCE.md#open-a-score-or-project)
 
+## CoreLyricWindow
+
+[JA](../../../../ja/sdk/reference/typescript/score.md#corelyricwindow) · [ES](../../../../es/sdk/reference/typescript/score.md#corelyricwindow) · [ZH](../../../../zh/sdk/reference/typescript/score.md#corelyricwindow)
+
+**When to use**　Send a selected vocal passage to another editor with its lyrics.
+
+**What you get**　Read the notes, including those with no lyrics, the alignment groups and a lookup from unit ID to text.
+
+**Relevant part of OSTF**　[Core](../../../../../OVERVIEW.md#core)
+
+Selected gates, the full lyric groups touching them and the text of their authored units.
+
+~~~typescript
+CoreLyricWindow
+~~~
+
+**Public members**
+
+- `notes: readonly CoreWindowNote[]`
+- `alignments: readonly CoreWindowAlignment[]`
+- `unitText: Readonly<Record<string, string>>`
+
+**Used by** [readCoreLyricWindow](score.md#readcorelyricwindow)
+
+[Declaration](../../../../../../sdk/typescript/src/validation.ts#L1768)
+
 ## CoreSubtitleEditPreview
 
 [JA](../../../../ja/sdk/reference/typescript/score.md#coresubtitleeditpreview) · [ES](../../../../es/sdk/reference/typescript/score.md#coresubtitleeditpreview) · [ZH](../../../../zh/sdk/reference/typescript/score.md#coresubtitleeditpreview)
@@ -186,6 +212,35 @@ CoreVisitNote
 **Used by** [readCoreVisitNoteWindow](score.md#readcorevisitnotewindow)
 
 [Declaration](../../../../../../sdk/typescript/src/validation.ts#L1671) · [Operation contract](../../API_REFERENCE.md#read-a-finite-visit-note-window)
+
+## CoreWindowAlignment
+
+[JA](../../../../ja/sdk/reference/typescript/score.md#corewindowalignment) · [ES](../../../../es/sdk/reference/typescript/score.md#corewindowalignment) · [ZH](../../../../zh/sdk/reference/typescript/score.md#corewindowalignment)
+
+**When to use**　Show where a singer sustains one syllable across several notes.
+
+**What you get**　Read the original lists of note and lyric-unit IDs, including notes outside the window, and the voice ID when present.
+
+**Relevant part of OSTF**　[Core](../../../../../OVERVIEW.md#core)
+
+![One syllable across two notes](../../../../../../sdk/reference/music/lyric-window.svg)
+
+D4 and F4 share “Ah”. E4 is unassigned.
+
+An authored many-to-many lyric link. IDs retain their full stored order even at a window boundary.
+
+~~~typescript
+CoreWindowAlignment
+~~~
+
+**Public members**
+
+- `id: string`
+- `unitIds: readonly string[]`
+- `noteIds: readonly string[]`
+- `voiceId?: string`
+
+[Declaration](../../../../../../sdk/typescript/src/validation.ts#L1760)
 
 ## CoreWindowNote
 
@@ -459,6 +514,32 @@ previewCoreTitleEdit(source: Uint8Array, title: string, maxByteLength: number): 
 **Returns** `Promise<Readonly<CoreTitleEditPreview>>`
 
 [Declaration](../../../../../../sdk/typescript/src/core.ts#L157) · [Operation contract](../../API_REFERENCE.md#core-and-ostfp-inspection)
+
+## readCoreLyricWindow
+
+[JA](../../../../ja/sdk/reference/typescript/score.md#readcorelyricwindow) · [ES](../../../../es/sdk/reference/typescript/score.md#readcorelyricwindow) · [ZH](../../../../zh/sdk/reference/typescript/score.md#readcorelyricwindow)
+
+**When to use**　Display the selected track’s lyrics alongside its notes in a vocal editor.
+
+**What you get**　Find overlapping notes and follow the original IDs to see which notes share a syllable.
+
+**Relevant part of OSTF**　[Core](../../../../../OVERVIEW.md#core)
+
+![One syllable across two notes](../../../../../../sdk/reference/music/lyric-window.svg)
+
+D4 and F4 share “Ah”. E4 is unassigned.
+
+Read saved note gates and lyric groups for one track and a half-open interval on the source clock.
+
+~~~typescript
+readCoreLyricWindow(source: Uint8Array, trackId: string, startTick: number, endTick: number, maxInputBytes: number, maxChecks: number): CoreLyricWindow
+~~~
+
+**Call** `readCoreLyricWindow(source, trackId, startTick, endTick, maxInputBytes, maxChecks)`
+
+**Returns** `CoreLyricWindow`
+
+[Declaration](../../../../../../sdk/typescript/src/validation.ts#L1775) · [Operation contract](../../API_REFERENCE.md#read-the-lyrics-for-a-selected-vocal-passage) · [Usage example](../../../../../../examples/sdk/lyric-window/read.mjs#L5)
 
 ## readCoreNoteWindow
 

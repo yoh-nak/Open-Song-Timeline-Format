@@ -7,6 +7,8 @@ Machine-assisted reader translation · consult the original for normative wordin
 
 
 
+[Read the lyrics for a selected vocal passage](../../../guides/en/score.md#lyric-window)
+
 SDK 0.5.0 extended the limited play-range search for Core 6.0.0 to another track fixed play-range and no-sound. Unresolved open Part, unselected track, clip choices and corresponding language and version. [The Fire Agreement](../sdk/API_REFERENCE.md#read-a-finite-visit-note-window) · [Score and Score.](../../../guides/en/score.md#visit-parts)
 
 SDK 0.4.0 TypeScript/JavaScript and Python is a fixed and limited plan in Core 6.0.0 that matchs the note to the play location with the original note. Visit is aimed at Comp, explicit noise, sequential Section and Cut. Parts different realization methods, Clip Choices, Live Playing, External Engine, and C++ and Rust equal API are continuous challenges. [Scope and Diagnosis.](../sdk/API_REFERENCE.md#read-a-finite-visit-note-window)

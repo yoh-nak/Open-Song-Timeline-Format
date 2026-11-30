@@ -9,6 +9,23 @@
 
 [生态系统地图和API区域](../../../OVERVIEW.zh.md)
 
+<a id="read-the-lyrics-for-a-selected-vocal-passage"></a>
+## 读取所选唱段的音符和歌词
+
+歌唱编辑器可以显示副歌中哪些音符共用一个音节。示例中的“Ah”从 D4 延续到 F4，接下来的 E4 没有歌词。
+
+`readCoreLyricWindow(source, trackId, startTick, endTick, maxInputBytes, maxChecks)` / `read_core_lyric_window(source, track_id, start_tick, end_tick, max_input_bytes, max_checks)`
+
+依次传入独立 Core 6.0.0 文件的字节、轨道 ID、源时间轴上的起止 tick、输入字节上限与遍历预算。区间含起点、不含终点。相交的音符保留原始起止位置。
+
+选择 4800–6720 tick 会得到 F4 和 E4。对齐组仍包含 D4 和 F4，因此能看出 F4 在延唱“Ah”。用单元 ID 查找歌词文本。单元数和音符数可能不同。
+
+此只读查询使用源时间轴中保存的 Comp，暂不支持 Clip Choices。区间无效、引用缺失和超限会返回各自的 SDK 诊断。发音推断和歌声生成由歌唱引擎负责。
+
+SDK 0.6.0 为两种语言新增一个读取操作和两个结果类型。现有调用可继续使用。OSTF 6.0.0 的已发布字段及 C++ 和 Rust 预览版的支持范围均保持不变。
+
+[JavaScript](../../../../examples/sdk/lyric-window/read.mjs) · [Python](../../../../examples/sdk/lyric-window/read.py)
+
 <a id="read-a-finite-visit-note-window"></a>
 ## 阅读完整的访问笔记窗口
 

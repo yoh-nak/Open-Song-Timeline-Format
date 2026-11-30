@@ -2,8 +2,15 @@
   "format": "ostf-sdk-development-scope",
   "formatVersion": "1",
   "isNativeImplementationProfile": false,
-  "sdkVersion": "0.5.0",
-  "pythonPackageVersion": "0.5.0",
+  "sdkVersion": "0.6.0",
+  "pythonPackageVersion": "0.6.0",
+  "coreLyricWindow": {
+    "typescript": "readCoreLyricWindow", "python": "read_core_lyric_window",
+    "input": "Standalone OSTF Core 6.0.0", "clock": "source-ticks", "bounds": "half-open",
+    "scope": "Saved eligible notes on one track; complete intersecting alignment groups and text by unit ID",
+    "fixture": "sdk/fixtures/core-lyric-window.json", "example": "examples/sdk/lyric-window/chorus.ostf",
+    "unsupported": ["Clip Choices", "Visit clock", "phoneme inference", "synthesis"]
+  },
   "coreVisitNoteWindow": {
     "typescript": "readCoreVisitNoteWindow", "python": "read_core_visit_note_window",
     "input": "Standalone OSTF Core 6.0.0 orderedFinite plan with fixed/silent tracks and resolved defaults",

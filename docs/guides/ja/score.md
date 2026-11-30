@@ -15,6 +15,7 @@ OSTF Lite（`.ostfl.json`）には、セクション名や小節数、コード�
 - [コード進行だけを共有する](#lite)
 - [同じ進行を鍵盤とギターで共有する](#harmony)
 - [歌詞とノートをボーカルソフトに渡す](#handoff)
+- [選んだ区間のノートと歌詞を読む](#lyric-window)
 
 <a name="setup"></a>
 
@@ -22,18 +23,18 @@ OSTF Lite（`.ostfl.json`）には、セクション名や小節数、コード�
 
 初めてインストールする方は、配布物の選択、仮想環境、成功時の出力を図で確認できます。独立した `ostf-lab` で試す場合はそちらを、この章の `examples/sdk/` を使う場合は以下の作業コピーの手順を使います。 [画像付きインストール](start.md#download)
 
-使用する言語の配布ファイルを作業コピーのルートにダウンロードし、対応するコマンドを実行します。Node.jsは22以降、Pythonは3.11以降の仮想環境を使用します。 [配布ファイル](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v0.5.0)
+使用する言語の配布ファイルを作業コピーのルートにダウンロードし、対応するコマンドを実行します。Node.jsは22以降、Pythonは3.11以降の仮想環境を使用します。 [配布ファイル](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v0.6.0)
 
 **JavaScript / TypeScript**
 
 ```sh
-npm install --offline ./ostf-sdk-development-0.5.0.tgz
+npm install --offline ./ostf-sdk-development-0.6.0.tgz
 ```
 
 **Python**
 
 ```sh
-python -m pip install --no-index ./ostf_sdk_development-0.5.0-py3-none-any.whl
+python -m pip install --no-index ./ostf_sdk_development-0.6.0-py3-none-any.whl
 ```
 
 例は作業コピーのルートで実行します。JavaScriptの例は `.mjs` として保存します。各章の `ostf-validate` コマンドはPython版の導入後に使用できます。
@@ -154,7 +155,7 @@ for claim in profile["claims"]:
         print(claim["module"], claim["moduleVersion"], claim["featureIds"])
 ```
 
-SDK 0.5.0では `lite 1.0.0 ['lite.expand', 'lite.collapse']` と表示します。この宣言の対象は単体のLiteとCoreです。OSTFPの素材や歌唱エンジンは読み込みません。
+SDK 0.6.0では `lite 1.0.0 ['lite.expand', 'lite.collapse']` と表示します。この宣言の対象は単体のLiteとCoreです。OSTFPの素材や歌唱エンジンは読み込みません。
 
 <a name="harmony"></a>
 
@@ -226,9 +227,9 @@ for link in lyrics["alignments"]:
 
 ## 関連資料
 
-[![API 索引](../../images/nav/api-ja.svg)](../../read/ja/sdk/API_REFERENCE.md) [![ダウンロード](../../images/nav/download-ja.svg)](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v0.5.0)
+[![API 索引](../../images/nav/api-ja.svg)](../../read/ja/sdk/API_REFERENCE.md) [![ダウンロード](../../images/nav/download-ja.svg)](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v0.6.0)
 
-[OSTF 6.0.0](../../read/ja/spec/6.0/SPECIFICATION.md) · [SDK 0.5.0](../../../sdk/SCOPE.json)
+[OSTF 6.0.0](../../read/ja/spec/6.0/SPECIFICATION.md) · [SDK 0.6.0](../../../sdk/SCOPE.json)
 
 ## Coreの選択範囲を読む
 
@@ -262,3 +263,32 @@ python examples/sdk/visit-note-window/read.py examples/sdk/visit-note-window/res
 ~~~
 
 [Score](../../../examples/sdk/visit-note-window/rest-on-repeat.ostf) · [API](../../read/ja/sdk/API_REFERENCE.md#read-a-finite-visit-note-window)
+
+<a id="lyric-window"></a>
+
+## 選んだ区間のノートと歌詞を読む
+
+歌唱エディターでサビを開き、どの音をひとつの音節で歌うか表示できます。この例ではD4からF4まで「Ah」を伸ばし、次のE4には歌詞がありません。
+
+![D4・F4で「Ah」を伸ばし、E4には歌詞を割り当てない例](../../images/api/ja/lyric-window.svg)
+
+4800〜6720 tickを選ぶとF4とE4が返ります。対応グループにはD4とF4の両方が残るため、F4が「Ah」の続きだと表示できます。歌詞の文字列はユニットIDで引きます。ユニット数とノート数は異なる場合があります。
+
+単体Core 6.0.0のバイト列、トラックID、Source Tickでの開始・終了、入力バイト数の上限、探索回数の上限を順に渡します。開始を含み終了を含まない区間に重なるノートは、元の開始・終了位置を保ちます。
+
+```js
+const { notes, alignments, unitText } =
+  readCoreLyricWindow(score, "lead", 4800, 6720, 65536, 2000);
+console.log(notes.map(n => n.id));                  // ["lead.f", "lead.e"]
+console.log(unitText[alignments[0].unitIds[0]]);    // "Ah"
+```
+
+```python
+part = read_core_lyric_window(score, "lead", 4800, 6720, 65536, 2000)
+print([n.id for n in part.notes])                  # ['lead.f', 'lead.e']
+print(part.unit_text[part.alignments[0].unit_ids[0]])  # Ah
+```
+
+この読み取りは元のタイムラインの保存済みCompを使います。Clip Choicesは未対応です。不正な区間、参照先の欠落、上限超過はSDKの診断で区別できます。発音の推定と歌声の生成は歌唱エンジンが担当します。
+
+[chorus.ostf](../../../examples/sdk/lyric-window/chorus.ostf) · [JavaScript / TypeScript](../../../examples/sdk/lyric-window/read.mjs) · [Python](../../../examples/sdk/lyric-window/read.py)

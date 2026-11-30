@@ -7,6 +7,8 @@ Traducción de consulta asistida por máquina · para los requisitos normativos,
 
 
 
+[Leer la letra de un pasaje vocal](../../../guides/es/score.md#lyric-window)
+
 [Repita el ritmo en la repetición](../../../../examples/sdk/visit-note-window/rest-on-repeat.ostf) · [El juego y el modo de ejecutar](../../../guides/es/score.md#visit-parts)
 
 **Frases repetidas** — Por ejemplo, volver a la misma posición de puntuación con otra toma. [Un solo core](../../../../examples/sdk/visit-note-window/repeat.ostf) · [Descripción](../../../guides/es/score.md#visit-note-window) · [Python](../../../../examples/sdk/visit-note-window/read.py) · [JavaScript](../../../../examples/sdk/visit-note-window/read.mjs)

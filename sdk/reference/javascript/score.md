@@ -204,6 +204,28 @@ await previewCoreTitleEdit(source, title, maxByteLength)
 
 [宣言 / Source](../../../sdk/typescript/src/core.ts#L157) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#core-and-ostfp-inspection)
 
+## readCoreLyricWindow
+
+**使う場面 / When to use**　歌唱エディターで選択したトラックの歌詞をノートに重ねたい。
+
+**得られるもの / Outcome**　区間に重なる音と、各音節がどの音にまたがるかを元のIDでたどれる。
+
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
+
+![2音にまたがる1音節](../music/lyric-window.svg)
+
+D4・F4で「Ah」を伸ばし、E4には歌詞を割り当てない例
+
+Read saved note gates and lyric groups for one track and a half-open interval on the source clock.
+
+~~~js
+readCoreLyricWindow(source, trackId, startTick, endTick, maxInputBytes, maxChecks)
+~~~
+
+**戻り値 / Returns** `CoreLyricWindow`
+
+[宣言 / Source](../../../sdk/typescript/src/validation.ts#L1775) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#read-the-lyrics-for-a-selected-vocal-passage) · [実際の呼び出し / Example](../../../examples/sdk/lyric-window/read.mjs#L5)
+
 ## readCoreNoteWindow
 
 **使う場面 / When to use**　ピアノロールの選択範囲に鳴っている音を、保存済みのテイクから取り出したい。

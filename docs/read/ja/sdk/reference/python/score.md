@@ -83,6 +83,32 @@ CoreInterchangeInspection
 
 [宣言](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L17)
 
+## CoreLyricWindow
+
+[EN](../../../../en/sdk/reference/python/score.md#corelyricwindow) · [ES](../../../../es/sdk/reference/python/score.md#corelyricwindow) · [ZH](../../../../zh/sdk/reference/python/score.md#corelyricwindow)
+
+**使う場面**　選んだ歌唱区間を歌詞付きで別のエディターに渡したい。
+
+**得られるもの**　歌詞のないノートも含む音列、対応グループ、ユニットIDから文字列を引く辞書を得られる。
+
+**関連する仕様分野**　[Core](../../../../../OVERVIEW.ja.md#core)
+
+選んだ区間に重なるノート、それらを含む歌詞対応グループ全体、歌詞ユニットの原文です。
+
+~~~python
+CoreLyricWindow
+~~~
+
+**公開メンバー**
+
+- `notes: list[CoreWindowNote]`
+- `alignments: list[CoreWindowAlignment]`
+- `unit_text: dict[str, str]`
+
+**この型を使う操作** [read_core_lyric_window](score.md#read_core_lyric_window)
+
+[宣言](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L1993)
+
 ## CoreMigrationSource
 
 [EN](../../../../en/sdk/reference/python/score.md#coremigrationsource) · [ES](../../../../es/sdk/reference/python/score.md#coremigrationsource) · [ZH](../../../../zh/sdk/reference/python/score.md#coremigrationsource)
@@ -383,6 +409,35 @@ CoreVocalReferenceInspection
 **この型を使う操作** [validate_core_vocal_references](score.md#validate_core_vocal_references)
 
 [宣言](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L72)
+
+## CoreWindowAlignment
+
+[EN](../../../../en/sdk/reference/python/score.md#corewindowalignment) · [ES](../../../../es/sdk/reference/python/score.md#corewindowalignment) · [ZH](../../../../zh/sdk/reference/python/score.md#corewindowalignment)
+
+**使う場面**　ひとつの音節を複数音で歌う場所を表示したい。
+
+**得られるもの**　区間外の音も含む元のノートID列と歌詞ユニットID列、指定があれば声部IDを得られる。
+
+**関連する仕様分野**　[Core](../../../../../OVERVIEW.ja.md#core)
+
+![2音にまたがる1音節](../../../../../images/api/ja/lyric-window.svg)
+
+D4・F4で「Ah」を伸ばし、E4には歌詞を割り当てない例
+
+元の歌詞対応グループです。境界をまたいでもノートとユニットの全IDを記録順に保持します。
+
+~~~python
+CoreWindowAlignment
+~~~
+
+**公開メンバー**
+
+- `id: str`
+- `unit_ids: tuple[str, ...]`
+- `note_ids: tuple[str, ...]`
+- `voice_id: str | None`
+
+[宣言](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L1983)
 
 ## CoreWindowNote
 
@@ -706,6 +761,32 @@ preview_core_title_edit(source: bytes | bytearray, title: str, max_byte_length: 
 **戻り値** `CoreTitleEditPreview`
 
 [宣言](../../../../../../sdk/python/src/ostf_sdk/_core.py#L164) · [操作の契約](../../API_REFERENCE.md#core-and-ostfp-inspection)
+
+## read_core_lyric_window
+
+[EN](../../../../en/sdk/reference/python/score.md#read_core_lyric_window) · [ES](../../../../es/sdk/reference/python/score.md#read_core_lyric_window) · [ZH](../../../../zh/sdk/reference/python/score.md#read_core_lyric_window)
+
+**使う場面**　歌唱エディターで選択したトラックの歌詞をノートに重ねたい。
+
+**得られるもの**　区間に重なる音と、各音節がどの音にまたがるかを元のIDでたどれる。
+
+**関連する仕様分野**　[Core](../../../../../OVERVIEW.ja.md#core)
+
+![2音にまたがる1音節](../../../../../images/api/ja/lyric-window.svg)
+
+D4・F4で「Ah」を伸ばし、E4には歌詞を割り当てない例
+
+指定トラックの元の時間軸で、半開区間に重なる保存済みノートと歌詞グループを読みます。
+
+~~~python
+read_core_lyric_window(source: bytes | bytearray, track_id: str, start_tick: int, end_tick: int, max_input_bytes: int, max_checks: int) -> CoreLyricWindow
+~~~
+
+**呼び出し方** `read_core_lyric_window(source, track_id, start_tick, end_tick, max_input_bytes, max_checks)`
+
+**戻り値** `CoreLyricWindow`
+
+[宣言](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L2001) · [操作の契約](../../API_REFERENCE.md#read-the-lyrics-for-a-selected-vocal-passage) · [実際の呼び出し](../../../../../../examples/sdk/lyric-window/read.py#L5)
 
 ## read_core_note_window
 

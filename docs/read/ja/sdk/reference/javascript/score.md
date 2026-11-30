@@ -231,6 +231,30 @@ await previewCoreTitleEdit(source, title, maxByteLength)
 
 [宣言](../../../../../../sdk/typescript/src/core.ts#L157) · [操作の契約](../../API_REFERENCE.md#core-and-ostfp-inspection)
 
+## readCoreLyricWindow
+
+[EN](../../../../en/sdk/reference/javascript/score.md#readcorelyricwindow) · [ES](../../../../es/sdk/reference/javascript/score.md#readcorelyricwindow) · [ZH](../../../../zh/sdk/reference/javascript/score.md#readcorelyricwindow)
+
+**使う場面**　歌唱エディターで選択したトラックの歌詞をノートに重ねたい。
+
+**得られるもの**　区間に重なる音と、各音節がどの音にまたがるかを元のIDでたどれる。
+
+**関連する仕様分野**　[Core](../../../../../OVERVIEW.ja.md#core)
+
+![2音にまたがる1音節](../../../../../images/api/ja/lyric-window.svg)
+
+D4・F4で「Ah」を伸ばし、E4には歌詞を割り当てない例
+
+指定トラックの元の時間軸で、半開区間に重なる保存済みノートと歌詞グループを読みます。
+
+~~~js
+readCoreLyricWindow(source, trackId, startTick, endTick, maxInputBytes, maxChecks)
+~~~
+
+**戻り値** `CoreLyricWindow`
+
+[宣言](../../../../../../sdk/typescript/src/validation.ts#L1775) · [操作の契約](../../API_REFERENCE.md#read-the-lyrics-for-a-selected-vocal-passage) · [実際の呼び出し](../../../../../../examples/sdk/lyric-window/read.mjs#L5)
+
 ## readCoreNoteWindow
 
 [EN](../../../../en/sdk/reference/javascript/score.md#readcorenotewindow) · [ES](../../../../es/sdk/reference/javascript/score.md#readcorenotewindow) · [ZH](../../../../zh/sdk/reference/javascript/score.md#readcorenotewindow)

@@ -31,6 +31,7 @@ Ejecutar desde la ruta del repositorio. El inicio y el final de SDK es el lugar 
 
 | Tarea | Primera API que conviene usar |
 |---|---|
+| Mostrar la letra de la pista seleccionada junto a sus notas en un editor vocal. | [readCoreLyricWindow](score.md#readcorelyricwindow) |
 | Buscar las notas guardadas que suenan en una selección del piano roll. | [readCoreNoteWindow](score.md#readcorenotewindow) |
 | Mostrar las notas elegidas en cada pasada por un compás repetido. | [readCoreVisitNoteWindow](score.md#readcorevisitnotewindow) |
 | Mostrar las notas de los compases visibles de una melodía Lite. | [readLiteNoteWindow](migrate.md#readlitenotewindow) |
@@ -55,7 +56,7 @@ Ejecutar desde la ruta del repositorio. El inicio y el final de SDK es el lugar 
 - [Comprobar capacidades y reproducibilidad](evidence.md) (20)
 - [Leer Lite y convertir formatos](migrate.md) (46)
 - [Abrir proyectos y resolver recursos](archive.md) (56)
-- [Consultar partituras, notas, tiempos e historial](score.md) (26)
+- [Consultar partituras, notas, tiempos e historial](score.md) (27)
 - [Conservar los bytes originales y consultar diagnósticos](bytes.md) (4)
 
 <a id="by-area"></a>
@@ -120,6 +121,7 @@ Se puede encontrar en los documentos y contratos de interconexión tratados por 
 - [projectCoreToLite](migrate.md#projectcoretolite)
 - [projectDraftCoreToBaseline](migrate.md#projectdraftcoretobaseline)
 - [projectOstfpToScore](migrate.md#projectostfptoscore)
+- [readCoreLyricWindow](score.md#readcorelyricwindow)
 - [readCoreNoteWindow](score.md#readcorenotewindow)
 - [readCoreVisitNoteWindow](score.md#readcorevisitnotewindow)
 - [readDraftScaleContext](tools.md#readdraftscalecontext)
@@ -641,6 +643,7 @@ Se puede encontrar en los documentos y contratos de interconexión tratados por 
 - [projectOstfpToScore](migrate.md#projectostfptoscore) — Envía a otra aplicación solo la partitura del proyecto.
 - [readBaselineSessionHistory](sessions.md#readbaselinesessionhistory) — Registra los cambios de sesión para recuperarlos al reiniciar.
 - [readBlobRange](exchange.md#readblobrange) — Envía solo la parte necesaria de un recurso grande.
+- [readCoreLyricWindow](score.md#readcorelyricwindow) — Mostrar la letra de la pista seleccionada junto a sus notas en un editor vocal.
 - [readCoreNoteWindow](score.md#readcorenotewindow) — Buscar las notas guardadas que suenan en una selección del piano roll.
 - [readCoreVisitNoteWindow](score.md#readcorevisitnotewindow) — Mostrar las notas elegidas en cada pasada por un compás repetido.
 - [readDraftAdoption](generation.md#readdraftadoption) — Sigue la adopción de un candidato generado desde el estado inicial.

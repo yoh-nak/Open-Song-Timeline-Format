@@ -2,6 +2,8 @@
 
 [![English](../docs/images/nav/lang-en.svg)](../docs/read/en/examples/README.md) [![日本語](../docs/images/nav/lang-ja.svg)](../docs/read/ja/examples/README.md) [![Español](../docs/images/nav/lang-es.svg)](../docs/read/es/examples/README.md) [![简体中文](../docs/images/nav/lang-zh.svg)](../docs/read/zh/examples/README.md)
 
+[Read the lyrics for a selected vocal passage](../docs/guides/en/score.md#lyric-window)
+
 [2回目だけ伴奏を休ませるCoreファイル / Rest the rhythm on the repeat](sdk/visit-note-window/rest-on-repeat.ostf) · [演奏図と実行方法](../docs/guides/ja/score.md#visit-parts)
 
 **演奏順と別テイク / Repeated phrase** — 同じ譜面位置を別のテイクで再訪する例。 [単体Core](sdk/visit-note-window/repeat.ostf) · [図解](../docs/guides/ja/score.md#visit-note-window) · [Python](sdk/visit-note-window/read.py) · [JavaScript](sdk/visit-note-window/read.mjs)

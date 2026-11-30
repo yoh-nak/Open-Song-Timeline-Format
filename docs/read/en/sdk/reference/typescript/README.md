@@ -30,6 +30,7 @@ console.log(identity.byteLength, [...snapshot.copyRange(1, 2, 2)]); // 3 [64, 67
 
 | Task | Start with this API |
 |---|---|
+| Display the selected track’s lyrics alongside its notes in a vocal editor. | [readCoreLyricWindow](score.md#readcorelyricwindow) |
 | Find saved notes sounding in a piano-roll selection. | [readCoreNoteWindow](score.md#readcorenotewindow) |
 | Show the notes selected on each pass through a repeated bar. | [readCoreVisitNoteWindow](score.md#readcorevisitnotewindow) |
 | Show the notes in the visible bars of a Lite melody. | [readLiteNoteWindow](migrate.md#readlitenotewindow) |
@@ -54,7 +55,7 @@ console.log(identity.byteLength, [...snapshot.copyRange(1, 2, 2)]); // 3 [64, 67
 - [Check capabilities and reproducibility](evidence.md) (27)
 - [Read Lite and convert formats](migrate.md) (59)
 - [Open packages and resolve resources](archive.md) (102)
-- [Read scores, notes, timing and history](score.md) (34)
+- [Read scores, notes, timing and history](score.md) (37)
 - [Retain bytes and inspect diagnostics](bytes.md) (7)
 
 ## By area
@@ -90,11 +91,13 @@ You can find in the documents and interoperability contracts that the API deals 
 - [convertCoreToLite](migrate.md#convertcoretolite)
 - [convertLiteToCore](migrate.md#convertlitetocore)
 - [CoreInspection](score.md#coreinspection)
+- [CoreLyricWindow](score.md#corelyricwindow)
 - [CoreSubtitleEditPreview](score.md#coresubtitleeditpreview)
 - [CoreSubtitlePresenceEditPreview](score.md#coresubtitlepresenceeditpreview)
 - [CoreTakeGroupDiagnostic](score.md#coretakegroupdiagnostic)
 - [CoreTitleEditPreview](score.md#coretitleeditpreview)
 - [CoreVisitNote](score.md#corevisitnote)
+- [CoreWindowAlignment](score.md#corewindowalignment)
 - [CoreWindowNote](score.md#corewindownote)
 - [DraftClipVelocityEdit](tools.md#draftclipvelocityedit)
 - [DraftNoteSplit](tools.md#draftnotesplit)
@@ -160,6 +163,7 @@ You can find in the documents and interoperability contracts that the API deals 
 - [projectCoreToLite](migrate.md#projectcoretolite)
 - [projectDraftCoreToBaseline](migrate.md#projectdraftcoretobaseline)
 - [projectOstfpToScore](migrate.md#projectostfptoscore)
+- [readCoreLyricWindow](score.md#readcorelyricwindow)
 - [readCoreNoteWindow](score.md#readcorenotewindow)
 - [readCoreVisitNoteWindow](score.md#readcorevisitnotewindow)
 - [readDraftScaleContext](tools.md#readdraftscalecontext)
@@ -663,11 +667,13 @@ You can find in the documents and interoperability contracts that the API deals 
 - [convertLiteToCore](migrate.md#convertlitetocore) — Send a Lite song to another DAW as a Core file.
 - [convertOstfpToLite](migrate.md#convertostfptolite) — Check whether a packaged score can be exchanged as Lite.
 - [CoreInspection](score.md#coreinspection) — Display a score's basic information while retaining its original bytes.
+- [CoreLyricWindow](score.md#corelyricwindow) — Send a selected vocal passage to another editor with its lyrics.
 - [CoreSubtitleEditPreview](score.md#coresubtitleeditpreview) — Preview replacing an existing subtitle.
 - [CoreSubtitlePresenceEditPreview](score.md#coresubtitlepresenceeditpreview) — Preview adding or removing the score subtitle.
 - [CoreTakeGroupDiagnostic](score.md#coretakegroupdiagnostic) — Check takes and the saved comp before switching takes.
 - [CoreTitleEditPreview](score.md#coretitleeditpreview) — Preview a title change before committing the edit.
 - [CoreVisitNote](score.md#corevisitnote) — Distinguish repeated appearances of one written note.
+- [CoreWindowAlignment](score.md#corewindowalignment) — Show where a singer sustains one syllable across several notes.
 - [CoreWindowNote](score.md#corewindownote) — Find saved notes sounding in a piano-roll selection.
 - [correlateGenerationCandidate](generation.md#correlategenerationcandidate) — Check that a candidate arrangement belongs to the expected job.
 - [correlateGenerationOffer](generation.md#correlategenerationoffer) — Check a service's offer against a request.
@@ -883,6 +889,7 @@ You can find in the documents and interoperability contracts that the API deals 
 - [projectOstfpToScore](migrate.md#projectostfptoscore) — Send only a project's score to another app.
 - [readBaselineSessionHistory](sessions.md#readbaselinesessionhistory) — Record session changes and read them back after a restart.
 - [readBlobRange](exchange.md#readblobrange) — Send only the required part of a large asset.
+- [readCoreLyricWindow](score.md#readcorelyricwindow) — Display the selected track’s lyrics alongside its notes in a vocal editor.
 - [readCoreNoteWindow](score.md#readcorenotewindow) — Find saved notes sounding in a piano-roll selection.
 - [readCoreVisitNoteWindow](score.md#readcorevisitnotewindow) — Show the notes selected on each pass through a repeated bar.
 - [readDraftAdoption](generation.md#readdraftadoption) — Track adoption of a generated candidate from its starting state.

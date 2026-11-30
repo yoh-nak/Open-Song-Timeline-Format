@@ -5914,5 +5914,233 @@
     "en": "Both samples passed their published schemas. TypeScript and Python returned the same D4 in the chorus (ticks 3840–7680). Checked the button order in all four languages, text bounds in 25 diagrams and local documentation links.",
     "es": "Los dos ejemplos pasaron la validación con sus esquemas publicados. TypeScript y Python devolvieron el mismo D4 en el estribillo (ticks 3840–7680). Se comprobaron los botones en cuatro lenguas, los límites del texto en 25 diagramas y los enlaces internos.",
     "zh": "两个示例均通过各自正式模式的验证。TypeScript 和 Python 返回了同一个副歌 D4（第 3840 至 7680 tick）。已检查四种语言首页的按钮顺序、25 幅图的文字边界和文档内部链接。"
+  },
+  "Read the lyrics for a selected vocal passage": {
+    "en": "Read the lyrics for a selected vocal passage",
+    "ja": "選んだ区間のノートと歌詞を読む",
+    "es": "Leer la letra de un pasaje vocal",
+    "zh": "读取所选唱段的音符和歌词"
+  },
+  "A vocal editor can open the chorus and show which notes share a syllable. In the example, one “Ah” spans D4 and F4. The next E4 has no lyric.": {
+    "en": "A vocal editor can open the chorus and show which notes share a syllable. In the example, one “Ah” spans D4 and F4. The next E4 has no lyric.",
+    "ja": "歌唱エディターでサビを開き、どの音をひとつの音節で歌うか表示できます。この例ではD4からF4まで「Ah」を伸ばし、次のE4には歌詞がありません。",
+    "es": "Un editor de canto puede mostrar qué notas comparten una sílaba en el estribillo. En el ejemplo, «Ah» abarca re4 y fa4. El mi4 siguiente no tiene letra.",
+    "zh": "歌唱编辑器可以显示副歌中哪些音符共用一个音节。示例中的“Ah”从 D4 延续到 F4，接下来的 E4 没有歌词。"
+  },
+  "Pass the standalone Core 6.0.0 bytes, track ID, start and end in Source Ticks, input byte limit and traversal budget. The start is inclusive and the end exclusive. Overlapping saved notes keep their original start and end.": {
+    "en": "Pass the standalone Core 6.0.0 bytes, track ID, start and end in Source Ticks, input byte limit and traversal budget. The start is inclusive and the end exclusive. Overlapping saved notes keep their original start and end.",
+    "ja": "単体Core 6.0.0のバイト列、トラックID、Source Tickでの開始・終了、入力バイト数の上限、探索回数の上限を順に渡します。開始を含み終了を含まない区間に重なるノートは、元の開始・終了位置を保ちます。",
+    "es": "Indique los bytes de Core 6.0.0, la pista, el inicio y fin en ticks de origen, el límite de bytes y el presupuesto de recorrido. El inicio se incluye y el fin se excluye. Las notas que se solapan conservan sus límites originales.",
+    "zh": "依次传入独立 Core 6.0.0 文件的字节、轨道 ID、源时间轴上的起止 tick、输入字节上限与遍历预算。区间含起点、不含终点。相交的音符保留原始起止位置。"
+  },
+  "Selecting ticks 4800–6720 returns F4 and E4. The alignment still names D4 and F4, so the editor can show that F4 continues “Ah”. Look up each unit by ID. Unit and note lists can have different lengths.": {
+    "en": "Selecting ticks 4800–6720 returns F4 and E4. The alignment still names D4 and F4, so the editor can show that F4 continues “Ah”. Look up each unit by ID. Unit and note lists can have different lengths.",
+    "ja": "4800〜6720 tickを選ぶとF4とE4が返ります。対応グループにはD4とF4の両方が残るため、F4が「Ah」の続きだと表示できます。歌詞の文字列はユニットIDで引きます。ユニット数とノート数は異なる場合があります。",
+    "es": "Al seleccionar los ticks 4800–6720 se obtienen fa4 y mi4. La alineación conserva re4 y fa4, de modo que el editor puede mostrar que fa4 prolonga «Ah». Busque el texto por ID de unidad. Las listas de unidades y notas pueden tener longitudes distintas.",
+    "zh": "选择 4800–6720 tick 会得到 F4 和 E4。对齐组仍包含 D4 和 F4，因此能看出 F4 在延唱“Ah”。用单元 ID 查找歌词文本。单元数和音符数可能不同。"
+  },
+  "This read-only query follows the saved Comp on the source timeline. Clip Choices are unsupported. Invalid bounds, missing references and exhausted limits produce SDK diagnostics. A singing engine supplies pronunciation and audio.": {
+    "en": "This read-only query follows the saved Comp on the source timeline. Clip Choices are unsupported. Invalid bounds, missing references and exhausted limits produce SDK diagnostics. A singing engine supplies pronunciation and audio.",
+    "ja": "この読み取りは元のタイムラインの保存済みCompを使います。Clip Choicesは未対応です。不正な区間、参照先の欠落、上限超過はSDKの診断で区別できます。発音の推定と歌声の生成は歌唱エンジンが担当します。",
+    "es": "La consulta lee la Comp guardada en la línea temporal de origen. No admite Clip Choices. El SDK distingue límites de intervalo erróneos, referencias ausentes y presupuestos agotados. La pronunciación y el audio corresponden al motor de canto.",
+    "zh": "此只读查询使用源时间轴中保存的 Comp，暂不支持 Clip Choices。区间无效、引用缺失和超限会返回各自的 SDK 诊断。发音推断和歌声生成由歌唱引擎负责。"
+  },
+  "SDK 0.6.0 adds one read operation and two result types to both bindings. Existing callers can keep their current calls. The published OSTF 6.0.0 fields and the C++ and Rust previews are unchanged.": {
+    "en": "SDK 0.6.0 adds one read operation and two result types to both bindings. Existing callers can keep their current calls. The published OSTF 6.0.0 fields and the C++ and Rust previews are unchanged.",
+    "ja": "SDK 0.6.0は両言語に読み取り操作1件と結果型2件を追加します。既存の呼び出しはそのまま使えます。OSTF 6.0.0の公開済みフィールドとC++・Rustプレビューの対応範囲は従来どおりです。",
+    "es": "El SDK 0.6.0 añade una consulta y dos tipos de resultado a ambos lenguajes. Las llamadas existentes siguen funcionando. Se conservan los campos publicados de OSTF 6.0.0 y el alcance de las versiones preliminares de C++ y Rust.",
+    "zh": "SDK 0.6.0 为两种语言新增一个读取操作和两个结果类型。现有调用可继续使用。OSTF 6.0.0 的已发布字段及 C++ 和 Rust 预览版的支持范围均保持不变。"
+  },
+  "One syllable across two notes": {
+    "en": "One syllable across two notes",
+    "ja": "2音にまたがる1音節",
+    "es": "Una sílaba para dos notas",
+    "zh": "两个音符共用一个音节"
+  },
+  "D4 and F4 share “Ah”. E4 is unassigned.": {
+    "en": "D4 and F4 share “Ah”. E4 is unassigned.",
+    "ja": "D4・F4で「Ah」を伸ばし、E4には歌詞を割り当てない例",
+    "es": "Re4 y fa4 comparten «Ah». Mi4 no tiene letra.",
+    "zh": "D4 和 F4 共用“Ah”，E4 没有歌词。"
+  },
+  "2026-11-30　SDK 0.6.0 歌唱ガイドと公開API": {
+    "en": "2026-11-30 SDK 0.6.0 vocal guide and public API",
+    "ja": "2026-11-30　SDK 0.6.0 歌唱ガイドと公開API",
+    "es": "2026-11-30 Guía vocal y API pública del SDK 0.6.0",
+    "zh": "2026-11-30 SDK 0.6.0 歌唱指南和公共 API"
+  },
+  "2026-11-30　SDK 0.6.0 歌詞区間の実装": {
+    "en": "2026-11-30 SDK 0.6.0 lyric window implementation",
+    "ja": "2026-11-30　SDK 0.6.0 歌詞区間の実装",
+    "es": "2026-11-30 Implementación de la consulta de letra del SDK 0.6.0",
+    "zh": "2026-11-30 SDK 0.6.0 歌词区间实现"
+  },
+  "2音にまたがる1音節": {
+    "en": "One syllable across two notes",
+    "ja": "2音にまたがる1音節",
+    "es": "Una sílaba para dos notas",
+    "zh": "两个音符共用一个音节"
+  },
+  "D4・F4で「Ah」を伸ばし、E4には歌詞を割り当てない例": {
+    "en": "D4 and F4 share “Ah”. E4 is unassigned.",
+    "ja": "D4・F4で「Ah」を伸ばし、E4には歌詞を割り当てない例",
+    "es": "Re4 y fa4 comparten «Ah». Mi4 no tiene letra.",
+    "zh": "D4 和 F4 共用“Ah”，E4 没有歌词。"
+  },
+  "Leer la letra de un pasaje vocal": {
+    "en": "Read the lyrics for a selected vocal passage",
+    "ja": "選んだ区間のノートと歌詞を読む",
+    "es": "Leer la letra de un pasaje vocal",
+    "zh": "读取所选唱段的音符和歌词"
+  },
+  "读取所选唱段的音符和歌词": {
+    "en": "Read the lyrics for a selected vocal passage",
+    "ja": "選んだ区間のノートと歌詞を読む",
+    "es": "Leer la letra de un pasaje vocal",
+    "zh": "读取所选唱段的音符和歌词"
+  },
+  "選んだ区間のノートと歌詞を読む": {
+    "en": "Read the lyrics for a selected vocal passage",
+    "ja": "選んだ区間のノートと歌詞を読む",
+    "es": "Leer la letra de un pasaje vocal",
+    "zh": "读取所选唱段的音符和歌词"
+  },
+  "An authored lyric link with complete ID lists in stored order.": {
+    "en": "An authored lyric link with complete ID lists in stored order.",
+    "ja": "元の歌詞対応グループです。境界をまたいでもノートとユニットの全IDを記録順に保持します。",
+    "es": "Grupo de alineación original. Conserva todos los ID en el orden guardado incluso al cruzar un límite.",
+    "zh": "原始歌词对齐组。即使跨越边界，也按保存顺序保留所有 ID。"
+  },
+  "An authored many-to-many lyric link. IDs retain their full stored order even at a window boundary.": {
+    "en": "An authored many-to-many lyric link. IDs retain their full stored order even at a window boundary.",
+    "ja": "元の歌詞対応グループです。境界をまたいでもノートとユニットの全IDを記録順に保持します。",
+    "es": "Grupo de alineación original. Conserva todos los ID en el orden guardado incluso al cruzar un límite.",
+    "zh": "原始歌词对齐组。即使跨越边界，也按保存顺序保留所有 ID。"
+  },
+  "Download SDK 0.6.0": {
+    "en": "Download SDK 0.6.0",
+    "ja": "SDK 0.6.0をダウンロード",
+    "es": "Descargar el SDK 0.6.0",
+    "zh": "下载 SDK 0.6.0"
+  },
+  "GitHub Releasesのnpmアーカイブまたはwheelをダウンロードしてローカルに導入できます。": {
+    "en": "Download the npm archive or wheel from GitHub Releases for a local installation.",
+    "ja": "GitHub Releasesのnpmアーカイブまたはwheelをダウンロードしてローカルに導入できます。",
+    "es": "Descargue el archivo npm o el wheel de GitHub Releases para instalarlo localmente.",
+    "zh": "从 GitHub Releases 下载 npm 归档或 wheel 后可在本地安装。"
+  },
+  "Read saved note gates and lyric groups for a half-open Source Tick interval on one track.": {
+    "en": "Read saved note gates and lyric groups for a half-open Source Tick interval on one track.",
+    "ja": "指定トラックの元の時間軸で、半開区間に重なる保存済みノートと歌詞グループを読みます。",
+    "es": "Lee las notas guardadas y sus grupos de letra en un intervalo semiabierto de la pista en ticks de origen.",
+    "zh": "读取指定轨道在源时间轴半开区间内的已保存音符及其歌词组。"
+  },
+  "Read saved note gates and lyric groups for one track and a half-open interval on the source clock.": {
+    "en": "Read saved note gates and lyric groups for one track and a half-open interval on the source clock.",
+    "ja": "指定トラックの元の時間軸で、半開区間に重なる保存済みノートと歌詞グループを読みます。",
+    "es": "Lee las notas guardadas y sus grupos de letra en un intervalo semiabierto de la pista en ticks de origen.",
+    "zh": "读取指定轨道在源时间轴半开区间内的已保存音符及其歌词组。"
+  },
+  "SDK 0.6.0 の開発範囲": {
+    "en": "Development scope for SDK 0.6.0",
+    "ja": "SDK 0.6.0 の開発範囲",
+    "es": "Alcance de desarrollo del SDK 0.6.0",
+    "zh": "SDK 0.6.0 开发范围"
+  },
+  "Selected gates, complete intersecting lyric groups and authored unit texts.": {
+    "en": "Selected gates, complete intersecting lyric groups and authored unit texts.",
+    "ja": "選んだ区間に重なるノート、それらを含む歌詞対応グループ全体、歌詞ユニットの原文です。",
+    "es": "Notas del pasaje, grupos de alineación completos que las incluyen y texto original de sus unidades.",
+    "zh": "区间内的音符、包含这些音符的完整对齐组及歌词单元的原文。"
+  },
+  "Selected gates, the full lyric groups touching them and the text of their authored units.": {
+    "en": "Selected gates, the full lyric groups touching them and the text of their authored units.",
+    "ja": "選んだ区間に重なるノート、それらを含む歌詞対応グループ全体、歌詞ユニットの原文です。",
+    "es": "Notas del pasaje, grupos de alineación completos que las incluyen y texto original de sus unidades.",
+    "zh": "区间内的音符、包含这些音符的完整对齐组及歌词单元的原文。"
+  },
+  "TypeScript／JavaScript": {
+    "en": "TypeScript / JavaScript",
+    "ja": "TypeScript／JavaScript",
+    "es": "TypeScript / JavaScript",
+    "zh": "TypeScript / JavaScript"
+  },
+  "TypeScript／JavaScriptとPythonに歌詞区間の読み取りを追加した。共通の16ケースで両実装のノート、歌詞グループ、境界、診断と入力の保持を確認した。次にAPI索引、歌唱ガイド、インストール後の検証を行う。": {
+    "en": "Added lyric-window reads in both bindings. Sixteen shared cases checked notes, groups, boundary handling, diagnostics and input preservation. Next come API indexing, the singing guide and installed-package checks.",
+    "ja": "TypeScript／JavaScriptとPythonに歌詞区間の読み取りを追加した。共通の16ケースで両実装のノート、歌詞グループ、境界、診断と入力の保持を確認した。次にAPI索引、歌唱ガイド、インストール後の検証を行う。",
+    "es": "Se añadió la consulta de letra en ambos lenguajes. Dieciséis casos comprobaron notas, grupos, límites, diagnósticos y conservación de la entrada. Siguen el índice, la guía de canto y las pruebas tras instalar.",
+    "zh": "两种语言均已实现歌词区间查询。16 个共享用例验证了音符、歌词组、边界、诊断及输入保持。下一步是 API 索引、歌唱指南和安装后验证。"
+  },
+  "ひとつの音節を複数音で歌う場所を表示したい": {
+    "en": "Show where a singer sustains one syllable across several notes.",
+    "ja": "ひとつの音節を複数音で歌う場所を表示したい",
+    "es": "Mostrar dónde se sostiene una sílaba durante varias notas.",
+    "zh": "显示一个音节在哪几个音符上延唱。"
+  },
+  "ひとつの音節を複数音で歌う場所を表示したい。": {
+    "en": "Show where a singer sustains one syllable across several notes.",
+    "ja": "ひとつの音節を複数音で歌う場所を表示したい。",
+    "es": "Mostrar dónde se sostiene una sílaba durante varias notas.",
+    "zh": "显示一个音节在哪几个音符上延唱。"
+  },
+  "公開シンボルから索引を生成し、TypeScript 386、JavaScript 274、Python 482、C++ 89、Rust 37項目を照合した。サビの実データを使って選択範囲と歌詞の図を作り、4言語の歌唱ガイドに読み取り例を追加した。Core 6.0.0の正式スキーマでサンプルを検証した。次は配布物の検証と公開。": {
+    "en": "Generated the index from public symbols and checked 386 TypeScript, 274 JavaScript, 482 Python, 89 C++ and 37 Rust entries. The four singing guides illustrate the sample chorus, selection and lyric assignments. The example passed the published Core 6.0.0 schema. Next verify and publish the packages.",
+    "ja": "公開シンボルから索引を生成し、TypeScript 386、JavaScript 274、Python 482、C++ 89、Rust 37項目を照合した。サビの実データを使って選択範囲と歌詞の図を作り、4言語の歌唱ガイドに読み取り例を追加した。Core 6.0.0の正式スキーマでサンプルを検証した。次は配布物の検証と公開。",
+    "es": "Se generó y cotejó el índice de símbolos públicos: 386 entradas TypeScript, 274 JavaScript, 482 Python, 89 C++ y 37 Rust. Las cuatro guías ilustran el estribillo, la selección y la letra. El ejemplo pasó el esquema publicado de Core 6.0.0. Siguen la verificación y la publicación.",
+    "zh": "从公共符号生成并核对了索引：TypeScript 386 项、JavaScript 274 项、Python 482 项、C++ 89 项、Rust 37 项。四种语言的歌唱指南用副歌示例图解选区与歌词分配。示例通过已发布的 Core 6.0.0 模式验证。下一步是软件包验证和发布。"
+  },
+  "区間に重なる音と、各音節がどの音にまたがるかを元のIDでたどれる。": {
+    "en": "Find overlapping notes and follow the original IDs to see which notes share a syllable.",
+    "ja": "区間に重なる音と、各音節がどの音にまたがるかを元のIDでたどれる。",
+    "es": "Obtenga las notas del intervalo y siga los ID originales para ver cuáles comparten una sílaba.",
+    "zh": "读取相交的音符，并用原始 ID 查明哪些音符共用一个音节。"
+  },
+  "区間外の音も含む元のノートID列と歌詞ユニットID列、指定があれば声部IDを得られる。": {
+    "en": "Read the original lists of note and lyric-unit IDs, including notes outside the window, and the voice ID when present.",
+    "ja": "区間外の音も含む元のノートID列と歌詞ユニットID列、指定があれば声部IDを得られる。",
+    "es": "Recupere los ID originales de notas y unidades, incluidas las notas fuera de la ventana, y el ID de voz si existe.",
+    "zh": "获取原始音符及单元 ID 列表，包括区间外的音符，并读取可选的声部 ID。"
+  },
+  "単体Coreの指定トラックとSource Tick区間から、採用中のノートと歌詞の対応を読み出す。境界をまたぐ音は元の長さを返し、多対多の歌詞リンクは作者のグループを維持する。歌詞のない音も返す。既存のノート・歌詞参照・上限検査を再利用し、共通サンプル、両言語の配布物、図解を照合する。発音推定、合成、Visit演奏順の歌詞照会は別工程とする。": {
+    "en": "Read saved notes and their lyric alignments on one track over a source-tick window. Keep complete note durations, many-to-many groups and notes without lyrics. Reuse note, reference and limit checks and compare both bindings with one score and diagram. Pronunciation, synthesis and Visit order are outside this milestone.",
+    "ja": "単体Coreの指定トラックとSource Tick区間から、採用中のノートと歌詞の対応を読み出す。境界をまたぐ音は元の長さを返し、多対多の歌詞リンクは作者のグループを維持する。歌詞のない音も返す。既存のノート・歌詞参照・上限検査を再利用し、共通サンプル、両言語の配布物、図解を照合する。発音推定、合成、Visit演奏順の歌詞照会は別工程とする。",
+    "es": "Leer notas y letra guardadas para una pista en ticks de origen. Conservar duraciones completas, grupos de varios a varios y notas sin letra. Reutilizar las comprobaciones de notas, referencias y límites y contrastar ambos lenguajes con un ejemplo y un diagrama. La pronunciación, la síntesis y el orden de visitas quedan para otra etapa.",
+    "zh": "按源 tick 区间读取单轨保存的音符和歌词对应关系。保留完整时长、多对多关系及无歌词音符。复用音符、引用及上限检查，以同一示例和图核对两个语言包。发音、合成及演奏访问顺序留待后续。"
+  },
+  "次の候補は、明示的に記録された音素イベントの単位・時間軸・参照を歌唱エディターに渡す操作とする。": {
+    "en": "Next, consider handing authored phoneme events to vocal editors with their units, clocks and references.",
+    "ja": "次の候補は、明示的に記録された音素イベントの単位・時間軸・参照を歌唱エディターに渡す操作とする。",
+    "es": "La siguiente propuesta es entregar a editores de canto eventos fonéticos escritos, con sus unidades, relojes y referencias.",
+    "zh": "下一步考虑向歌唱编辑器交付已编写的音素事件及其单位、时间轴和引用。"
+  },
+  "歌唱エディターで選択したトラックの歌詞をノートに重ねたい": {
+    "en": "Display the selected track’s lyrics alongside its notes in a vocal editor.",
+    "ja": "歌唱エディターで選択したトラックの歌詞をノートに重ねたい",
+    "es": "Mostrar la letra de la pista seleccionada junto a sus notas en un editor vocal.",
+    "zh": "在歌唱编辑器中把所选轨道的歌词显示在对应音符旁。"
+  },
+  "歌唱エディターで選択したトラックの歌詞をノートに重ねたい。": {
+    "en": "Display the selected track’s lyrics alongside its notes in a vocal editor.",
+    "ja": "歌唱エディターで選択したトラックの歌詞をノートに重ねたい。",
+    "es": "Mostrar la letra de la pista seleccionada junto a sus notas en un editor vocal.",
+    "zh": "在歌唱编辑器中把所选轨道的歌词显示在对应音符旁。"
+  },
+  "歌詞のないノートも含む音列、対応グループ、ユニットIDから文字列を引く辞書を得られる。": {
+    "en": "Read the notes, including those with no lyrics, the alignment groups and a lookup from unit ID to text.",
+    "ja": "歌詞のないノートも含む音列、対応グループ、ユニットIDから文字列を引く辞書を得られる。",
+    "es": "Obtenga todas las notas, incluso las que carecen de letra, los grupos de alineación y el texto por ID de unidad.",
+    "zh": "获取音符（含无歌词音符）、对齐组以及按单元 ID 索引的歌词文本。"
+  },
+  "選んだ歌唱区間を歌詞付きで別のエディターに渡したい": {
+    "en": "Send a selected vocal passage to another editor with its lyrics.",
+    "ja": "選んだ歌唱区間を歌詞付きで別のエディターに渡したい",
+    "es": "Enviar un pasaje vocal con su letra a otro editor.",
+    "zh": "将所选唱段连同歌词发送给另一个编辑器。"
+  },
+  "選んだ歌唱区間を歌詞付きで別のエディターに渡したい。": {
+    "en": "Send a selected vocal passage to another editor with its lyrics.",
+    "ja": "選んだ歌唱区間を歌詞付きで別のエディターに渡したい。",
+    "es": "Enviar un pasaje vocal con su letra a otro editor.",
+    "zh": "将所选唱段连同歌词发送给另一个编辑器。"
   }
 }

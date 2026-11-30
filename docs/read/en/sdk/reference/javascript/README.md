@@ -30,6 +30,7 @@ Run from the Routes of Repository. The SDK returns the start and end of the orig
 
 | Task | Start with this API |
 |---|---|
+| Display the selected track’s lyrics alongside its notes in a vocal editor. | [readCoreLyricWindow](score.md#readcorelyricwindow) |
 | Find saved notes sounding in a piano-roll selection. | [readCoreNoteWindow](score.md#readcorenotewindow) |
 | Show the notes selected on each pass through a repeated bar. | [readCoreVisitNoteWindow](score.md#readcorevisitnotewindow) |
 | Show the notes in the visible bars of a Lite melody. | [readLiteNoteWindow](migrate.md#readlitenotewindow) |
@@ -54,7 +55,7 @@ Run from the Routes of Repository. The SDK returns the start and end of the orig
 - [Check capabilities and reproducibility](evidence.md) (20)
 - [Read Lite and convert formats](migrate.md) (46)
 - [Open packages and resolve resources](archive.md) (56)
-- [Read scores, notes, timing and history](score.md) (26)
+- [Read scores, notes, timing and history](score.md) (27)
 - [Retain bytes and inspect diagnostics](bytes.md) (4)
 
 ## By area
@@ -118,6 +119,7 @@ You can find in the documents and interoperability contracts that the API deals 
 - [projectCoreToLite](migrate.md#projectcoretolite)
 - [projectDraftCoreToBaseline](migrate.md#projectdraftcoretobaseline)
 - [projectOstfpToScore](migrate.md#projectostfptoscore)
+- [readCoreLyricWindow](score.md#readcorelyricwindow)
 - [readCoreNoteWindow](score.md#readcorenotewindow)
 - [readCoreVisitNoteWindow](score.md#readcorevisitnotewindow)
 - [readDraftScaleContext](tools.md#readdraftscalecontext)
@@ -633,6 +635,7 @@ You can find in the documents and interoperability contracts that the API deals 
 - [projectOstfpToScore](migrate.md#projectostfptoscore) — Send only a project's score to another app.
 - [readBaselineSessionHistory](sessions.md#readbaselinesessionhistory) — Record session changes and read them back after a restart.
 - [readBlobRange](exchange.md#readblobrange) — Send only the required part of a large asset.
+- [readCoreLyricWindow](score.md#readcorelyricwindow) — Display the selected track’s lyrics alongside its notes in a vocal editor.
 - [readCoreNoteWindow](score.md#readcorenotewindow) — Find saved notes sounding in a piano-roll selection.
 - [readCoreVisitNoteWindow](score.md#readcorevisitnotewindow) — Show the notes selected on each pass through a repeated bar.
 - [readDraftAdoption](generation.md#readdraftadoption) — Track adoption of a generated candidate from its starting state.

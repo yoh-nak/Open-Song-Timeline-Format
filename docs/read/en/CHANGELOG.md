@@ -7,6 +7,12 @@ Machine-assisted reader translation · consult the original for normative wordin
 
 
 
+## OSTF SDK 0.6.0
+
+SDK 0.6.0 adds one read operation and two result types to both bindings. Existing callers can keep their current calls. The published OSTF 6.0.0 fields and the C++ and Rust previews are unchanged.
+
+[Read the lyrics for a selected vocal passage](docs/releases/SDK-0.6.0.md)
+
 ## SDK 0.5.0
 
 The existing performance-window query in TypeScript/JavaScript and Python now follows fixed and silent per-track Visit Parts. Earlier callers keep the same six parameters and result type. Callers that treat a silent default as unsupported can now receive a successful empty list. Use the `core-visit-part-note-window` offer to detect this behavior. The public symbol set is unchanged. [Release notes](docs/releases/SDK-0.5.0.md)

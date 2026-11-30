@@ -31,6 +31,7 @@ The pitch notes. `pitch`The percussion slot. `sound_slot_id` I will read.[area s
 
 | Task | Start with this API |
 |---|---|
+| Display the selected track’s lyrics alongside its notes in a vocal editor. | [read_core_lyric_window](score.md#read_core_lyric_window) |
 | Find saved notes sounding in a piano-roll selection. | [read_core_note_window](score.md#read_core_note_window) |
 | Show the notes selected on each pass through a repeated bar. | [read_core_visit_note_window](score.md#read_core_visit_note_window) |
 | Show the notes in the visible bars of a Lite melody. | [read_lite_note_window](migrate.md#read_lite_note_window) |
@@ -55,7 +56,7 @@ The pitch notes. `pitch`The percussion slot. `sound_slot_id` I will read.[area s
 - [Check capabilities and reproducibility](evidence.md) (21)
 - [Read Lite and convert formats](migrate.md) (91)
 - [Open packages and resolve resources](archive.md) (123)
-- [Read scores, notes, timing and history](score.md) (44)
+- [Read scores, notes, timing and history](score.md) (47)
 - [Retain bytes and inspect diagnostics](bytes.md) (6)
 
 ## By area
@@ -94,6 +95,7 @@ You can find in the documents and interoperability contracts that the API deals 
 - [convert_lite_to_core](migrate.md#convert_lite_to_core)
 - [CoreInspection](score.md#coreinspection)
 - [CoreInterchangeInspection](score.md#coreinterchangeinspection)
+- [CoreLyricWindow](score.md#corelyricwindow)
 - [CoreMigrationSource](score.md#coremigrationsource)
 - [CoreResourceStructureDiagnostic](score.md#coreresourcestructurediagnostic)
 - [CoreResourceStructureInspection](score.md#coreresourcestructureinspection)
@@ -106,6 +108,7 @@ You can find in the documents and interoperability contracts that the API deals 
 - [CoreTitleEditPreview](score.md#coretitleeditpreview)
 - [CoreVisitNote](score.md#corevisitnote)
 - [CoreVocalReferenceInspection](score.md#corevocalreferenceinspection)
+- [CoreWindowAlignment](score.md#corewindowalignment)
 - [CoreWindowNote](score.md#corewindownote)
 - [DraftClipVelocityEdit](tools.md#draftclipvelocityedit)
 - [DraftCoreBaselineProjection](migrate.md#draftcorebaselineprojection)
@@ -170,6 +173,7 @@ You can find in the documents and interoperability contracts that the API deals 
 - [project_core_to_lite](migrate.md#project_core_to_lite)
 - [project_draft_core_to_baseline](migrate.md#project_draft_core_to_baseline)
 - [project_ostfp_to_score](migrate.md#project_ostfp_to_score)
+- [read_core_lyric_window](score.md#read_core_lyric_window)
 - [read_core_note_window](score.md#read_core_note_window)
 - [read_core_visit_note_window](score.md#read_core_visit_note_window)
 - [read_draft_scale_context](tools.md#read_draft_scale_context)
@@ -803,6 +807,7 @@ You can find in the documents and interoperability contracts that the API deals 
 - [convert_ostfp_to_lite](migrate.md#convert_ostfp_to_lite) — Check whether a packaged score can be exchanged as Lite.
 - [CoreInspection](score.md#coreinspection) — Display a score's basic information while retaining its original bytes.
 - [CoreInterchangeInspection](score.md#coreinterchangeinspection) — Inspect external source material and its targets in a score.
+- [CoreLyricWindow](score.md#corelyricwindow) — Send a selected vocal passage to another editor with its lyrics.
 - [CoreMigrationSource](score.md#coremigrationsource) — Find blockers before migrating an older score.
 - [CoreResourceStructureDiagnostic](score.md#coreresourcestructurediagnostic) — Show where resource declarations in a standalone score are invalid.
 - [CoreResourceStructureInspection](score.md#coreresourcestructureinspection) — Show where resource declarations in a standalone score are invalid.
@@ -815,6 +820,7 @@ You can find in the documents and interoperability contracts that the API deals 
 - [CoreTitleEditPreview](score.md#coretitleeditpreview) — Preview a title change before committing the edit.
 - [CoreVisitNote](score.md#corevisitnote) — Distinguish repeated appearances of one written note.
 - [CoreVocalReferenceInspection](score.md#corevocalreferenceinspection) — Check lyrics, voices and notes before handing data to a singing application.
+- [CoreWindowAlignment](score.md#corewindowalignment) — Show where a singer sustains one syllable across several notes.
 - [CoreWindowNote](score.md#corewindownote) — Find saved notes sounding in a piano-roll selection.
 - [correlate_generation_candidate](generation.md#correlate_generation_candidate) — Check that a candidate arrangement belongs to the expected job.
 - [correlate_generation_offer](generation.md#correlate_generation_offer) — Check a service's offer against a request.
@@ -1103,6 +1109,7 @@ You can find in the documents and interoperability contracts that the API deals 
 - [ProjectTransferInventory](exchange.md#projecttransferinventory) — Share the contents of a musical snapshot for generation or collaboration.
 - [read_baseline_session_history](sessions.md#read_baseline_session_history) — Record session changes and read them back after a restart.
 - [read_blob_range](exchange.md#read_blob_range) — Send only the required part of a large asset.
+- [read_core_lyric_window](score.md#read_core_lyric_window) — Display the selected track’s lyrics alongside its notes in a vocal editor.
 - [read_core_note_window](score.md#read_core_note_window) — Find saved notes sounding in a piano-roll selection.
 - [read_core_visit_note_window](score.md#read_core_visit_note_window) — Show the notes selected on each pass through a repeated bar.
 - [read_draft_adoption](generation.md#read_draft_adoption) — Track adoption of a generated candidate from its starting state.

@@ -6,6 +6,8 @@
 
 
 
+[读取所选唱段的音符和歌词](../../../guides/zh/score.md#lyric-window)
+
 [按应用用途选择 SDK，并运行 C++ 和 Rust 示例](../../../OVERVIEW.zh.md#choose-sdk)
 
 SDK 0.5.0 支持在同一首歌的每次 Visit 中，选择让一条轨道播放指定录次或休止。[让伴奏在第二次演奏时休止](../../../guides/zh/score.md#visit-parts)
@@ -28,7 +30,7 @@ SDK 0.5.0 支持在同一首歌的每次 Visit 中，选择让一条轨道播放
 <a id="利用を始める"></a>
 ## 开始使用
 
-从 GitHub Releases 下载 npm 归档或 wheel 后，可在本地安装。[GitHub Releases](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v0.5.0) · [TypeScript/JavaScript](typescript/README.md) · [Python](python/README.md)
+从 GitHub Releases 下载 npm 归档或 wheel 后可在本地安装。 [GitHub 发布](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v0.6.0) · [TypeScript / JavaScript](typescript/README.md) · [Python](python/README.md)
 
 TypeScript 和 Python 都支持读取 `.ostf` 和 `.ostfp`、保留原始字节、检查素材引用，以及在限定范围内编辑、保存和迁移。通过 `describeCapabilities` 或 `describe_capabilities` 可查询具体操作及限制。验证器报告实际检查范围，转换器报告转换对象及拒绝原因。[API 参考](API_REFERENCE.md) · [开发指南](DEVELOPER_GUIDE.ja.md) · [已测试范围](../../../../sdk/SCOPE.json)
 

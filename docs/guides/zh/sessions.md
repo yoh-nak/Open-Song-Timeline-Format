@@ -19,7 +19,7 @@
 - [请 AI 只重写副歌的贝斯](#arrange)
 - [从一种意境开始创作整首歌](#compose)
 
-安装 SDK 0.5.0 的 npm 压缩包或 wheel，在当前仓库工作副本的根目录运行示例。JavaScript 使用 Node.js ES 模块。 [安装 SDK](score.md#setup)
+安装 SDK 0.6.0 的 npm 压缩包或 wheel，在当前仓库工作副本的根目录运行示例。JavaScript 使用 Node.js ES 模块。 [安装 SDK](score.md#setup)
 
 草案示例使用各自注明的版本。
 
@@ -185,6 +185,6 @@ print(preview)
 
 ## 参考资料
 
-[![API 索引](../../images/nav/api-zh.svg)](../../read/zh/sdk/API_REFERENCE.md) [![下载](../../images/nav/download-zh.svg)](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v0.5.0)
+[![API 索引](../../images/nav/api-zh.svg)](../../read/zh/sdk/API_REFERENCE.md) [![下载](../../images/nav/download-zh.svg)](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v0.6.0)
 
-[OSTF 6.0.0](../../read/zh/spec/6.0/SPECIFICATION.md) · [SDK 0.5.0](../../../sdk/SCOPE.json)
+[OSTF 6.0.0](../../read/zh/spec/6.0/SPECIFICATION.md) · [SDK 0.6.0](../../../sdk/SCOPE.json)

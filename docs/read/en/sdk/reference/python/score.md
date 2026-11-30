@@ -82,6 +82,32 @@ CoreInterchangeInspection
 
 [Declaration](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L17)
 
+## CoreLyricWindow
+
+[JA](../../../../ja/sdk/reference/python/score.md#corelyricwindow) · [ES](../../../../es/sdk/reference/python/score.md#corelyricwindow) · [ZH](../../../../zh/sdk/reference/python/score.md#corelyricwindow)
+
+**When to use**　Send a selected vocal passage to another editor with its lyrics.
+
+**What you get**　Read the notes, including those with no lyrics, the alignment groups and a lookup from unit ID to text.
+
+**Relevant part of OSTF**　[Core](../../../../../OVERVIEW.md#core)
+
+Selected gates, complete intersecting lyric groups and authored unit texts.
+
+~~~python
+CoreLyricWindow
+~~~
+
+**Public members**
+
+- `notes: list[CoreWindowNote]`
+- `alignments: list[CoreWindowAlignment]`
+- `unit_text: dict[str, str]`
+
+**Used by** [read_core_lyric_window](score.md#read_core_lyric_window)
+
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L1993)
+
 ## CoreMigrationSource
 
 [JA](../../../../ja/sdk/reference/python/score.md#coremigrationsource) · [ES](../../../../es/sdk/reference/python/score.md#coremigrationsource) · [ZH](../../../../zh/sdk/reference/python/score.md#coremigrationsource)
@@ -382,6 +408,35 @@ CoreVocalReferenceInspection
 **Used by** [validate_core_vocal_references](score.md#validate_core_vocal_references)
 
 [Declaration](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L72)
+
+## CoreWindowAlignment
+
+[JA](../../../../ja/sdk/reference/python/score.md#corewindowalignment) · [ES](../../../../es/sdk/reference/python/score.md#corewindowalignment) · [ZH](../../../../zh/sdk/reference/python/score.md#corewindowalignment)
+
+**When to use**　Show where a singer sustains one syllable across several notes.
+
+**What you get**　Read the original lists of note and lyric-unit IDs, including notes outside the window, and the voice ID when present.
+
+**Relevant part of OSTF**　[Core](../../../../../OVERVIEW.md#core)
+
+![One syllable across two notes](../../../../../../sdk/reference/music/lyric-window.svg)
+
+D4 and F4 share “Ah”. E4 is unassigned.
+
+An authored lyric link with complete ID lists in stored order.
+
+~~~python
+CoreWindowAlignment
+~~~
+
+**Public members**
+
+- `id: str`
+- `unit_ids: tuple[str, ...]`
+- `note_ids: tuple[str, ...]`
+- `voice_id: str | None`
+
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L1983)
 
 ## CoreWindowNote
 
@@ -705,6 +760,32 @@ preview_core_title_edit(source: bytes | bytearray, title: str, max_byte_length: 
 **Returns** `CoreTitleEditPreview`
 
 [Declaration](../../../../../../sdk/python/src/ostf_sdk/_core.py#L164) · [Operation contract](../../API_REFERENCE.md#core-and-ostfp-inspection)
+
+## read_core_lyric_window
+
+[JA](../../../../ja/sdk/reference/python/score.md#read_core_lyric_window) · [ES](../../../../es/sdk/reference/python/score.md#read_core_lyric_window) · [ZH](../../../../zh/sdk/reference/python/score.md#read_core_lyric_window)
+
+**When to use**　Display the selected track’s lyrics alongside its notes in a vocal editor.
+
+**What you get**　Find overlapping notes and follow the original IDs to see which notes share a syllable.
+
+**Relevant part of OSTF**　[Core](../../../../../OVERVIEW.md#core)
+
+![One syllable across two notes](../../../../../../sdk/reference/music/lyric-window.svg)
+
+D4 and F4 share “Ah”. E4 is unassigned.
+
+Read saved note gates and lyric groups for a half-open Source Tick interval on one track.
+
+~~~python
+read_core_lyric_window(source: bytes | bytearray, track_id: str, start_tick: int, end_tick: int, max_input_bytes: int, max_checks: int) -> CoreLyricWindow
+~~~
+
+**Call** `read_core_lyric_window(source, track_id, start_tick, end_tick, max_input_bytes, max_checks)`
+
+**Returns** `CoreLyricWindow`
+
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L2001) · [Operation contract](../../API_REFERENCE.md#read-the-lyrics-for-a-selected-vocal-passage) · [Usage example](../../../../../../examples/sdk/lyric-window/read.py#L5)
 
 ## read_core_note_window
 

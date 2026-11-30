@@ -231,6 +231,30 @@ await previewCoreTitleEdit(source, title, maxByteLength)
 
 [Declaración](../../../../../../sdk/typescript/src/core.ts#L157) · [Contrato de la operación](../../API_REFERENCE.md#core-and-ostfp-inspection)
 
+## readCoreLyricWindow
+
+[EN](../../../../en/sdk/reference/javascript/score.md#readcorelyricwindow) · [JA](../../../../ja/sdk/reference/javascript/score.md#readcorelyricwindow) · [ZH](../../../../zh/sdk/reference/javascript/score.md#readcorelyricwindow)
+
+**Cuándo usarla**　Mostrar la letra de la pista seleccionada junto a sus notas en un editor vocal.
+
+**Qué se obtiene**　Obtenga las notas del intervalo y siga los ID originales para ver cuáles comparten una sílaba.
+
+**Área de OSTF**　[Core](../../../../../OVERVIEW.es.md#core)
+
+![Una sílaba para dos notas](../../../../../images/api/es/lyric-window.svg)
+
+Re4 y fa4 comparten «Ah». Mi4 no tiene letra.
+
+Lee las notas guardadas y sus grupos de letra en un intervalo semiabierto de la pista en ticks de origen.
+
+~~~js
+readCoreLyricWindow(source, trackId, startTick, endTick, maxInputBytes, maxChecks)
+~~~
+
+**Devuelve** `CoreLyricWindow`
+
+[Declaración](../../../../../../sdk/typescript/src/validation.ts#L1775) · [Contrato de la operación](../../API_REFERENCE.md#read-the-lyrics-for-a-selected-vocal-passage) · [Ejemplo de uso](../../../../../../examples/sdk/lyric-window/read.mjs#L5)
+
 ## readCoreNoteWindow
 
 [EN](../../../../en/sdk/reference/javascript/score.md#readcorenotewindow) · [JA](../../../../ja/sdk/reference/javascript/score.md#readcorenotewindow) · [ZH](../../../../zh/sdk/reference/javascript/score.md#readcorenotewindow)

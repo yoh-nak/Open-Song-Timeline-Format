@@ -15,6 +15,7 @@ Un visor de acordes puede leer solo las etiquetas de Lite. Un editor de pronunci
 - [Compartir cuatro compases de acordes](#lite)
 - [Compartir armonía entre piano y guitarra](#harmony)
 - [Enviar letra y notas a un editor de voz](#handoff)
+- [Leer la letra de un pasaje vocal](#lyric-window)
 
 <a name="setup"></a>
 
@@ -22,18 +23,18 @@ Un visor de acordes puede leer solo las etiquetas de Lite. Un editor de pronunci
 
 El ejercicio ilustrado muestra la descarga, el entorno virtual y el resultado en una carpeta independiente llamada `ostf-lab`. Para los ejemplos de este capítulo que usan rutas bajo `examples/sdk/`, sigue las instrucciones de la copia del repositorio que aparecen abajo. [Instalación ilustrada](start.md#download)
 
-Descarga el paquete de tu lenguaje en la raíz de tu copia del repositorio y ejecuta allí el comando correspondiente. Usa Node.js 22 o posterior, o un entorno virtual con Python 3.11 o posterior. [Archivos de la versión](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v0.5.0)
+Descarga el paquete de tu lenguaje en la raíz de tu copia del repositorio y ejecuta allí el comando correspondiente. Usa Node.js 22 o posterior, o un entorno virtual con Python 3.11 o posterior. [Archivos de la versión](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v0.6.0)
 
 **JavaScript / TypeScript**
 
 ```sh
-npm install --offline ./ostf-sdk-development-0.5.0.tgz
+npm install --offline ./ostf-sdk-development-0.6.0.tgz
 ```
 
 **Python**
 
 ```sh
-python -m pip install --no-index ./ostf_sdk_development-0.5.0-py3-none-any.whl
+python -m pip install --no-index ./ostf_sdk_development-0.6.0-py3-none-any.whl
 ```
 
 Ejecuta los ejemplos desde la raíz del repositorio. Guarda los ejemplos de JavaScript como módulos ES de Node.js (`.mjs`). La instalación de Python proporciona el comando `ostf-validate` de estas guías.
@@ -154,7 +155,7 @@ for claim in profile["claims"]:
         print(claim["module"], claim["moduleVersion"], claim["featureIds"])
 ```
 
-El SDK 0.5.0 imprime `lite 1.0.0 ['lite.expand', 'lite.collapse']`. La declaración cubre Lite y Core independientes. El ejemplo no carga recursos OSTFP ni un motor de canto.
+El SDK 0.6.0 imprime `lite 1.0.0 ['lite.expand', 'lite.collapse']`. La declaración cubre Lite y Core independientes. El ejemplo no carga recursos OSTFP ni un motor de canto.
 
 <a name="harmony"></a>
 
@@ -226,9 +227,9 @@ El tempo del ejemplo es constante. La primera fila contiene あ, el fonema AFI `
 
 ## Más información
 
-[![Índice de API](../../images/nav/api-es.svg)](../../read/es/sdk/API_REFERENCE.md) [![Descargar](../../images/nav/download-es.svg)](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v0.5.0)
+[![Índice de API](../../images/nav/api-es.svg)](../../read/es/sdk/API_REFERENCE.md) [![Descargar](../../images/nav/download-es.svg)](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v0.6.0)
 
-[OSTF 6.0.0](../../read/es/spec/6.0/SPECIFICATION.md) · [SDK 0.5.0](../../../sdk/SCOPE.json)
+[OSTF 6.0.0](../../read/es/spec/6.0/SPECIFICATION.md) · [SDK 0.6.0](../../../sdk/SCOPE.json)
 
 ## Leer una selección Core
 
@@ -262,3 +263,32 @@ python examples/sdk/visit-note-window/read.py examples/sdk/visit-note-window/res
 ~~~
 
 [Score](../../../examples/sdk/visit-note-window/rest-on-repeat.ostf) · [API](../../read/es/sdk/API_REFERENCE.md#read-a-finite-visit-note-window)
+
+<a id="lyric-window"></a>
+
+## Leer la letra de un pasaje vocal
+
+Un editor de canto puede mostrar qué notas comparten una sílaba en el estribillo. En el ejemplo, «Ah» abarca re4 y fa4. El mi4 siguiente no tiene letra.
+
+![Re4 y fa4 comparten «Ah». Mi4 no tiene letra.](../../images/api/es/lyric-window.svg)
+
+Al seleccionar los ticks 4800–6720 se obtienen fa4 y mi4. La alineación conserva re4 y fa4, de modo que el editor puede mostrar que fa4 prolonga «Ah». Busque el texto por ID de unidad. Las listas de unidades y notas pueden tener longitudes distintas.
+
+Indique los bytes de Core 6.0.0, la pista, el inicio y fin en ticks de origen, el límite de bytes y el presupuesto de recorrido. El inicio se incluye y el fin se excluye. Las notas que se solapan conservan sus límites originales.
+
+```js
+const { notes, alignments, unitText } =
+  readCoreLyricWindow(score, "lead", 4800, 6720, 65536, 2000);
+console.log(notes.map(n => n.id));                  // ["lead.f", "lead.e"]
+console.log(unitText[alignments[0].unitIds[0]]);    // "Ah"
+```
+
+```python
+part = read_core_lyric_window(score, "lead", 4800, 6720, 65536, 2000)
+print([n.id for n in part.notes])                  # ['lead.f', 'lead.e']
+print(part.unit_text[part.alignments[0].unit_ids[0]])  # Ah
+```
+
+La consulta lee la Comp guardada en la línea temporal de origen. No admite Clip Choices. El SDK distingue límites de intervalo erróneos, referencias ausentes y presupuestos agotados. La pronunciación y el audio corresponden al motor de canto.
+
+[chorus.ostf](../../../examples/sdk/lyric-window/chorus.ostf) · [JavaScript / TypeScript](../../../examples/sdk/lyric-window/read.mjs) · [Python](../../../examples/sdk/lyric-window/read.py)

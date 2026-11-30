@@ -230,6 +230,30 @@ await previewCoreTitleEdit(source, title, maxByteLength)
 
 [Declaration](../../../../../../sdk/typescript/src/core.ts#L157) · [Operation contract](../../API_REFERENCE.md#core-and-ostfp-inspection)
 
+## readCoreLyricWindow
+
+[JA](../../../../ja/sdk/reference/javascript/score.md#readcorelyricwindow) · [ES](../../../../es/sdk/reference/javascript/score.md#readcorelyricwindow) · [ZH](../../../../zh/sdk/reference/javascript/score.md#readcorelyricwindow)
+
+**When to use**　Display the selected track’s lyrics alongside its notes in a vocal editor.
+
+**What you get**　Find overlapping notes and follow the original IDs to see which notes share a syllable.
+
+**Relevant part of OSTF**　[Core](../../../../../OVERVIEW.md#core)
+
+![One syllable across two notes](../../../../../../sdk/reference/music/lyric-window.svg)
+
+D4 and F4 share “Ah”. E4 is unassigned.
+
+Read saved note gates and lyric groups for one track and a half-open interval on the source clock.
+
+~~~js
+readCoreLyricWindow(source, trackId, startTick, endTick, maxInputBytes, maxChecks)
+~~~
+
+**Returns** `CoreLyricWindow`
+
+[Declaration](../../../../../../sdk/typescript/src/validation.ts#L1775) · [Operation contract](../../API_REFERENCE.md#read-the-lyrics-for-a-selected-vocal-passage) · [Usage example](../../../../../../examples/sdk/lyric-window/read.mjs#L5)
+
 ## readCoreNoteWindow
 
 [JA](../../../../ja/sdk/reference/javascript/score.md#readcorenotewindow) · [ES](../../../../es/sdk/reference/javascript/score.md#readcorenotewindow) · [ZH](../../../../zh/sdk/reference/javascript/score.md#readcorenotewindow)

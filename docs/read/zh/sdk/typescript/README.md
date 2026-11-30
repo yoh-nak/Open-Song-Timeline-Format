@@ -7,11 +7,13 @@
 
 
 
-[描述的语言参考](https://github.com/yoh-nak/Open-Song-Timeline-Format/blob/sdk-v0.5.0/sdk/reference/typescript/README.md)
+[读取所选唱段的音符和歌词](https://github.com/yoh-nak/Open-Song-Timeline-Format/blob/sdk-v0.6.0/docs/guides/en/score.md#lyric-window)
 
-Node.js SDK 编辑 **0.5.0** 在 GitHub 发布中,它可以作为一个 npm tarball。它阅读核心分数和OSTFP包,保留原始比特,并提供精密编辑、验证和转换。主机可以查询运行 SDK 为其支持的 Lite、Expression、Portable DSP 和 Reproducibility 操作。 [下载 SDK 0.5.0](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v0.5.0) · [规格和SDK范围](https://github.com/yoh-nak/Open-Song-Timeline-Format/tree/sdk-v0.5.0)
+[描述的语言参考](https://github.com/yoh-nak/Open-Song-Timeline-Format/blob/sdk-v0.6.0/sdk/reference/typescript/README.md)
 
-要在性能顺序中显示重复的行,请 `readCoreVisitNoteWindow`是的每个结果都保持其源笔记和门在那个通道上听到。 [工作例子](https://github.com/yoh-nak/Open-Song-Timeline-Format/tree/sdk-v0.5.0/examples/sdk/visit-note-window) 一条路线现在可以明确地在一个通道上休息。 [路径例子](https://github.com/yoh-nak/Open-Song-Timeline-Format/blob/sdk-v0.5.0/docs/guides/en/score.md#visit-parts)
+Node.js SDK 编辑 **0.6.0** 在 GitHub 发布中,它可以作为一个 npm tarball。它阅读核心分数和OSTFP包,保留原始比特,并提供精密编辑、验证和转换。主机可以查询运行 SDK 为其支持的 Lite、Expression、Portable DSP 和 Reproducibility 操作。 [下载 SDK 0.6.0](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v0.6.0) · [规格和SDK范围](https://github.com/yoh-nak/Open-Song-Timeline-Format/tree/sdk-v0.6.0)
+
+要在性能顺序中显示重复的行,请 `readCoreVisitNoteWindow`是的每个结果都保持其源笔记和门在那个通道上听到。 [工作例子](https://github.com/yoh-nak/Open-Song-Timeline-Format/tree/sdk-v0.6.0/examples/sdk/visit-note-window) 一条路线现在可以明确地在一个通道上休息。 [路径例子](https://github.com/yoh-nak/Open-Song-Timeline-Format/blob/sdk-v0.6.0/docs/guides/en/score.md#visit-parts)
 
 <a id="install-and-inspect-the-local-package"></a>
 ## 安装和检查本地包装
@@ -19,7 +21,7 @@ Node.js SDK 编辑 **0.5.0** 在 GitHub 发布中,它可以作为一个 npm tarb
 从您的应用程序目录,安装下载的档案。
 
 ```sh
-npm install --offline ./ostf-sdk-development-0.5.0.tgz
+npm install --offline ./ostf-sdk-development-0.6.0.tgz
 ```
 
 使用此示例作为 ES 模块。它打印了 SDK 版本和由安装的连接所宣布的报价 ID。
@@ -40,4 +42,4 @@ console.log(SDK_VERSION, profile.offers.map(offer => offer.id));
 
 SDK是MIT许可的。看 `LICENSE` 和 `UNICODE-LICENSE` 包含的通知。
 
-[SDK 0.2.0 笔记窗示例和钢琴滚动](https://github.com/yoh-nak/Open-Song-Timeline-Format/blob/sdk-v0.5.0/docs/guides/en/score.md#note-window)
+[SDK 0.2.0 笔记窗示例和钢琴滚动](https://github.com/yoh-nak/Open-Song-Timeline-Format/blob/sdk-v0.6.0/docs/guides/en/score.md#note-window)

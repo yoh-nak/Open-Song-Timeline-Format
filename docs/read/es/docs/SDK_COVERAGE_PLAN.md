@@ -7,6 +7,8 @@ Traducción de consulta asistida por máquina · para los requisitos normativos,
 
 
 
+[Leer la letra de un pasaje vocal](../../../guides/es/score.md#lyric-window)
+
 SDK 0.5.0 extendió la búsqueda de orden de juego limitado de Core 6.0.0 a otro juego fija y sin sonido. Diagnóstico de las imágenes, incluido la parte abierta no resolvida, el track no especificado, los Clips Choices y la versión y el idioma correspondiente. [El contrato de API](../sdk/API_REFERENCE.md#read-a-finite-visit-note-window) · [Score y Descripción.](../../../guides/es/score.md#visit-parts)
 
 TipoScript/JavaScript y Python de SDK 0.4.0 son un plan fijo y limitado de Core 6.0.0 que acompaña las notas de la posición de juego con las notas originales. Visit se refiere a Comp, sin sonido explícito, Sección Serial y cortar. La forma de realizar partes diferentes, Clip Choices, Play en directo, los motores externos y C++ y Rust API equivalentes son desafíos continuos. [La extensión y el diagnóstico](../sdk/API_REFERENCE.md#read-a-finite-visit-note-window)

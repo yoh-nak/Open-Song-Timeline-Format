@@ -358,6 +358,7 @@ function check(name, value, expected, label) {
 }
 
 check("core", await readRepositoryJson("examples/sdk/core-note-window/selection.ostf"), true, "Core note window with a saved Comp and two tracks");
+check("core", await readRepositoryJson("examples/sdk/lyric-window/chorus.ostf"), true, "Two notes share one sung syllable");
 check("core", await readRepositoryJson("examples/sdk/visit-note-window/repeat.ostf"), true, "Finite repeat with a Visit-specific materialized Comp");
 check("core", await readRepositoryJson("examples/sdk/visit-note-window/rest-on-repeat.ostf"), true, "Second Visit rests the rhythm track");
 const midiTakes = await readRepositoryJson("examples/sdk/midi-take-selection.candidate.ostf");

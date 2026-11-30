@@ -15,6 +15,7 @@ A chord viewer can stop at the Lite chord labels. A pronunciation editor can sto
 - [Pass around a four-bar chord chart](#lite)
 - [Share the harmony between guitar and piano](#harmony)
 - [Send lyrics and notes to a vocal editor](#handoff)
+- [Read the lyrics for a selected vocal passage](#lyric-window)
 
 <a name="setup"></a>
 
@@ -22,18 +23,18 @@ A chord viewer can stop at the Lite chord labels. A pronunciation editor can sto
 
 The illustrated installation exercise shows the download, virtual environment and successful output in a standalone `ostf-lab` folder. For the examples in this chapter that use paths under `examples/sdk/`, use the checkout instructions below. [Illustrated installation](start.md#download)
 
-Download the package for your language into your checkout and run its command there. Use Node.js 22 or later, or a virtual environment with Python 3.11 or later. [Release downloads](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v0.5.0)
+Download the package for your language into your checkout and run its command there. Use Node.js 22 or later, or a virtual environment with Python 3.11 or later. [Release downloads](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v0.6.0)
 
 **JavaScript / TypeScript**
 
 ```sh
-npm install --offline ./ostf-sdk-development-0.5.0.tgz
+npm install --offline ./ostf-sdk-development-0.6.0.tgz
 ```
 
 **Python**
 
 ```sh
-python -m pip install --no-index ./ostf_sdk_development-0.5.0-py3-none-any.whl
+python -m pip install --no-index ./ostf_sdk_development-0.6.0-py3-none-any.whl
 ```
 
 Run examples from the checkout root. Save JavaScript examples as a Node.js ES module (`.mjs`). The Python installation provides the `ostf-validate` command used in these guides.
@@ -154,7 +155,7 @@ for claim in profile["claims"]:
         print(claim["module"], claim["moduleVersion"], claim["featureIds"])
 ```
 
-SDK 0.5.0 prints `lite 1.0.0 ['lite.expand', 'lite.collapse']`. This claim covers standalone Lite and Core. The example loads no OSTFP assets or singing engine.
+SDK 0.6.0 prints `lite 1.0.0 ['lite.expand', 'lite.collapse']`. This claim covers standalone Lite and Core. The example loads no OSTFP assets or singing engine.
 
 <a name="harmony"></a>
 
@@ -226,9 +227,9 @@ This fixture has a constant tempo. Its first row gives あ, IPA `a`, MIDI 60, on
 
 ## Further reading
 
-[![API reference](../../images/nav/api-en.svg)](../../read/en/sdk/API_REFERENCE.md) [![Download](../../images/nav/download-en.svg)](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v0.5.0)
+[![API reference](../../images/nav/api-en.svg)](../../read/en/sdk/API_REFERENCE.md) [![Download](../../images/nav/download-en.svg)](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v0.6.0)
 
-[OSTF 6.0.0](../../read/en/spec/6.0/SPECIFICATION.md) · [SDK 0.5.0](../../../sdk/SCOPE.json)
+[OSTF 6.0.0](../../read/en/spec/6.0/SPECIFICATION.md) · [SDK 0.6.0](../../../sdk/SCOPE.json)
 
 ## Read a Core selection
 
@@ -262,3 +263,32 @@ python examples/sdk/visit-note-window/read.py examples/sdk/visit-note-window/res
 ~~~
 
 [Score](../../../examples/sdk/visit-note-window/rest-on-repeat.ostf) · [API](../../read/en/sdk/API_REFERENCE.md#read-a-finite-visit-note-window)
+
+<a id="lyric-window"></a>
+
+## Read the lyrics for a selected vocal passage
+
+A vocal editor can open the chorus and show which notes share a syllable. In the example, one “Ah” spans D4 and F4. The next E4 has no lyric.
+
+![D4 and F4 share “Ah”. E4 is unassigned.](../../../sdk/reference/music/lyric-window.svg)
+
+Selecting ticks 4800–6720 returns F4 and E4. The alignment still names D4 and F4, so the editor can show that F4 continues “Ah”. Look up each unit by ID. Unit and note lists can have different lengths.
+
+Pass the standalone Core 6.0.0 bytes, track ID, start and end in Source Ticks, input byte limit and traversal budget. The start is inclusive and the end exclusive. Overlapping saved notes keep their original start and end.
+
+```js
+const { notes, alignments, unitText } =
+  readCoreLyricWindow(score, "lead", 4800, 6720, 65536, 2000);
+console.log(notes.map(n => n.id));                  // ["lead.f", "lead.e"]
+console.log(unitText[alignments[0].unitIds[0]]);    // "Ah"
+```
+
+```python
+part = read_core_lyric_window(score, "lead", 4800, 6720, 65536, 2000)
+print([n.id for n in part.notes])                  # ['lead.f', 'lead.e']
+print(part.unit_text[part.alignments[0].unit_ids[0]])  # Ah
+```
+
+This read-only query follows the saved Comp on the source timeline. Clip Choices are unsupported. Invalid bounds, missing references and exhausted limits produce SDK diagnostics. A singing engine supplies pronunciation and audio.
+
+[chorus.ostf](../../../examples/sdk/lyric-window/chorus.ostf) · [JavaScript / TypeScript](../../../examples/sdk/lyric-window/read.mjs) · [Python](../../../examples/sdk/lyric-window/read.py)

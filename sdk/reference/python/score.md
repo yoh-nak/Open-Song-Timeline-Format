@@ -72,6 +72,30 @@ CoreInterchangeInspection
 
 [宣言 / Source](../../../sdk/python/src/ostf_sdk/_validation.py#L17)
 
+## CoreLyricWindow
+
+**使う場面 / When to use**　選んだ歌唱区間を歌詞付きで別のエディターに渡したい。
+
+**得られるもの / Outcome**　歌詞のないノートも含む音列、対応グループ、ユニットIDから文字列を引く辞書を得られる。
+
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
+
+Selected gates, complete intersecting lyric groups and authored unit texts.
+
+~~~python
+CoreLyricWindow
+~~~
+
+**公開メンバー / Members**
+
+- `notes: list[CoreWindowNote]`
+- `alignments: list[CoreWindowAlignment]`
+- `unit_text: dict[str, str]`
+
+**この型を使う操作 / Used by** [read_core_lyric_window](score.md#read_core_lyric_window)
+
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_validation.py#L1993)
+
 ## CoreMigrationSource
 
 **使う場面 / When to use**　旧版Scoreを移行する前に何が引っかかるか知りたい。
@@ -348,6 +372,33 @@ CoreVocalReferenceInspection
 **この型を使う操作 / Used by** [validate_core_vocal_references](score.md#validate_core_vocal_references)
 
 [宣言 / Source](../../../sdk/python/src/ostf_sdk/_validation.py#L72)
+
+## CoreWindowAlignment
+
+**使う場面 / When to use**　ひとつの音節を複数音で歌う場所を表示したい。
+
+**得られるもの / Outcome**　区間外の音も含む元のノートID列と歌詞ユニットID列、指定があれば声部IDを得られる。
+
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
+
+![2音にまたがる1音節](../music/lyric-window.svg)
+
+D4・F4で「Ah」を伸ばし、E4には歌詞を割り当てない例
+
+An authored lyric link with complete ID lists in stored order.
+
+~~~python
+CoreWindowAlignment
+~~~
+
+**公開メンバー / Members**
+
+- `id: str`
+- `unit_ids: tuple[str, ...]`
+- `note_ids: tuple[str, ...]`
+- `voice_id: str | None`
+
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_validation.py#L1983)
 
 ## CoreWindowNote
 
@@ -643,6 +694,30 @@ preview_core_title_edit(source: bytes | bytearray, title: str, max_byte_length: 
 **戻り値 / Returns** `CoreTitleEditPreview`
 
 [宣言 / Source](../../../sdk/python/src/ostf_sdk/_core.py#L164) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#core-and-ostfp-inspection)
+
+## read_core_lyric_window
+
+**使う場面 / When to use**　歌唱エディターで選択したトラックの歌詞をノートに重ねたい。
+
+**得られるもの / Outcome**　区間に重なる音と、各音節がどの音にまたがるかを元のIDでたどれる。
+
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
+
+![2音にまたがる1音節](../music/lyric-window.svg)
+
+D4・F4で「Ah」を伸ばし、E4には歌詞を割り当てない例
+
+Read saved note gates and lyric groups for a half-open Source Tick interval on one track.
+
+~~~python
+read_core_lyric_window(source: bytes | bytearray, track_id: str, start_tick: int, end_tick: int, max_input_bytes: int, max_checks: int) -> CoreLyricWindow
+~~~
+
+**呼び出し方 / Call** `read_core_lyric_window(source, track_id, start_tick, end_tick, max_input_bytes, max_checks)`
+
+**戻り値 / Returns** `CoreLyricWindow`
+
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_validation.py#L2001) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#read-the-lyrics-for-a-selected-vocal-passage) · [実際の呼び出し / Example](../../../examples/sdk/lyric-window/read.py#L5)
 
 ## read_core_note_window
 

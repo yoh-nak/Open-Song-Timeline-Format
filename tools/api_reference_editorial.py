@@ -39,6 +39,7 @@ METHODS = load_notes([HERE / "api_reference_methods.txt"], 1)
 
 # Each plate supports the specific claim in its caption. Other entries are text only.
 PLATES = [
+    ("readCoreLyricWindow CoreWindowAlignment", "../music/lyric-window.svg", "2音にまたがる1音節", "D4・F4で「Ah」を伸ばし、E4には歌詞を割り当てない例"),
     ("CoreVisitNote", "../music/visit-parts.svg", "2回目だけ伴奏が休む2トラックの演奏区間",
      "1回目のリズム2音は候補に入り、2回目のsilent Partではメロディーだけが残ります。 The second pass keeps the melody and rests the rhythm track."),
     ("readCoreVisitNoteWindow", "../music/visit-notes.svg", "2回の演奏で採用されるテイクと発音区間",
@@ -69,6 +70,7 @@ IMAGES = {canonical(name): (path, alt, caption) for names, path, alt, caption in
 
 # Start with a callable. A reader can follow the result's definition from that entry.
 TASKS = [
+    "readCoreLyricWindow",
     "readCoreNoteWindow", "readCoreVisitNoteWindow", "readLiteNoteWindow", "writeDraftCoreNoteSplits", "writeDraftCoreNoteVelocities",
     "renderPortableDspSerial", "sampleExpressionSourceLane", "expandLite", "ostfElapsedScoreSeconds", "inspectOstfScoreOverview",
     "inspectScoreOverview", "inspectScorePerformancePlanRoute", "inspectOstfpManifestBindings", "openProject",

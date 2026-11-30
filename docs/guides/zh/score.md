@@ -15,6 +15,7 @@
 - [只传一张四小节和弦谱](#lite)
 - [让吉他和钢琴共享同一套和声](#harmony)
 - [把歌词和音符交给歌声编辑器](#handoff)
+- [读取所选唱段的音符和歌词](#lyric-window)
 
 <a name="setup"></a>
 
@@ -22,18 +23,18 @@
 
 安装实习图解展示了在独立的 `ostf-lab` 文件夹中下载、创建虚拟环境和核对输出的过程。本章使用 `examples/sdk/` 路径的示例请按下方仓库工作副本的步骤运行。 [安装图解](start.md#download)
 
-将所用语言的发行包下载到仓库工作副本的根目录，在该目录执行对应的命令。使用 Node.js 22 或更高版本，或者使用 Python 3.11 或更高版本的虚拟环境。 [下载发行包](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v0.5.0)
+将所用语言的发行包下载到仓库工作副本的根目录，在该目录执行对应的命令。使用 Node.js 22 或更高版本，或者使用 Python 3.11 或更高版本的虚拟环境。 [下载发行包](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v0.6.0)
 
 **JavaScript / TypeScript**
 
 ```sh
-npm install --offline ./ostf-sdk-development-0.5.0.tgz
+npm install --offline ./ostf-sdk-development-0.6.0.tgz
 ```
 
 **Python**
 
 ```sh
-python -m pip install --no-index ./ostf_sdk_development-0.5.0-py3-none-any.whl
+python -m pip install --no-index ./ostf_sdk_development-0.6.0-py3-none-any.whl
 ```
 
 在工作副本的根目录运行示例。将 JavaScript 示例保存为 Node.js ES 模块（`.mjs`）。安装 Python 版即可使用本指南中的 `ostf-validate` 命令。
@@ -154,7 +155,7 @@ for claim in profile["claims"]:
         print(claim["module"], claim["moduleVersion"], claim["featureIds"])
 ```
 
-SDK 0.5.0 的输出为 `lite 1.0.0 ['lite.expand', 'lite.collapse']`。这项声明适用于独立 Lite 与 Core 文件。示例无需加载 OSTFP 素材或歌声引擎。
+SDK 0.6.0 的输出为 `lite 1.0.0 ['lite.expand', 'lite.collapse']`。这项声明适用于独立 Lite 与 Core 文件。示例无需加载 OSTFP 素材或歌声引擎。
 
 <a name="harmony"></a>
 
@@ -226,9 +227,9 @@ for link in lyrics["alignments"]:
 
 ## 参考资料
 
-[![API 索引](../../images/nav/api-zh.svg)](../../read/zh/sdk/API_REFERENCE.md) [![下载](../../images/nav/download-zh.svg)](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v0.5.0)
+[![API 索引](../../images/nav/api-zh.svg)](../../read/zh/sdk/API_REFERENCE.md) [![下载](../../images/nav/download-zh.svg)](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v0.6.0)
 
-[OSTF 6.0.0](../../read/zh/spec/6.0/SPECIFICATION.md) · [SDK 0.5.0](../../../sdk/SCOPE.json)
+[OSTF 6.0.0](../../read/zh/spec/6.0/SPECIFICATION.md) · [SDK 0.6.0](../../../sdk/SCOPE.json)
 
 ## 读取 Core 选区
 
@@ -262,3 +263,32 @@ python examples/sdk/visit-note-window/read.py examples/sdk/visit-note-window/res
 ~~~
 
 [Score](../../../examples/sdk/visit-note-window/rest-on-repeat.ostf) · [API](../../read/zh/sdk/API_REFERENCE.md#read-a-finite-visit-note-window)
+
+<a id="lyric-window"></a>
+
+## 读取所选唱段的音符和歌词
+
+歌唱编辑器可以显示副歌中哪些音符共用一个音节。示例中的“Ah”从 D4 延续到 F4，接下来的 E4 没有歌词。
+
+![D4 和 F4 共用“Ah”，E4 没有歌词。](../../images/api/zh/lyric-window.svg)
+
+选择 4800–6720 tick 会得到 F4 和 E4。对齐组仍包含 D4 和 F4，因此能看出 F4 在延唱“Ah”。用单元 ID 查找歌词文本。单元数和音符数可能不同。
+
+依次传入独立 Core 6.0.0 文件的字节、轨道 ID、源时间轴上的起止 tick、输入字节上限与遍历预算。区间含起点、不含终点。相交的音符保留原始起止位置。
+
+```js
+const { notes, alignments, unitText } =
+  readCoreLyricWindow(score, "lead", 4800, 6720, 65536, 2000);
+console.log(notes.map(n => n.id));                  // ["lead.f", "lead.e"]
+console.log(unitText[alignments[0].unitIds[0]]);    // "Ah"
+```
+
+```python
+part = read_core_lyric_window(score, "lead", 4800, 6720, 65536, 2000)
+print([n.id for n in part.notes])                  # ['lead.f', 'lead.e']
+print(part.unit_text[part.alignments[0].unit_ids[0]])  # Ah
+```
+
+此只读查询使用源时间轴中保存的 Comp，暂不支持 Clip Choices。区间无效、引用缺失和超限会返回各自的 SDK 诊断。发音推断和歌声生成由歌唱引擎负责。
+
+[chorus.ostf](../../../examples/sdk/lyric-window/chorus.ostf) · [JavaScript / TypeScript](../../../examples/sdk/lyric-window/read.mjs) · [Python](../../../examples/sdk/lyric-window/read.py)

@@ -1755,3 +1755,60 @@ export function readCoreVisitNoteWindow(source: Uint8Array, planId: string, star
   }
   return result.sort((a, b) => a.performanceStartTick - b.performanceStartTick);
 }
+
+/** An authored many-to-many lyric link. IDs retain their full stored order even at a window boundary. */
+export interface CoreWindowAlignment {
+  readonly id: string;
+  readonly unitIds: readonly string[];
+  readonly noteIds: readonly string[];
+  readonly voiceId?: string;
+}
+
+/** Selected gates, the full lyric groups touching them and the text of their authored units. */
+export interface CoreLyricWindow {
+  readonly notes: readonly CoreWindowNote[];
+  readonly alignments: readonly CoreWindowAlignment[];
+  readonly unitText: Readonly<Record<string, string>>;
+}
+
+/** Read saved note gates and lyric groups for one track and a half-open interval on the source clock. */
+export function readCoreLyricWindow(source: Uint8Array, trackId: string, startTick: number, endTick: number,
+  maxInputBytes: number, maxChecks: number): CoreLyricWindow {
+  if (typeof trackId !== "string" || !trackId.length || !visitIntegerIn(startTick, 0, Number.MAX_SAFE_INTEGER) ||
+      !visitIntegerIn(endTick, startTick, Number.MAX_SAFE_INTEGER)) {
+    throw new SdkError("SDK.INVALID_ARGUMENT", "Expected a track ID and ordered nonnegative source ticks.");
+  }
+  const spend = takeGroupBudget(maxChecks);
+  const root = noteWindowScore(source, maxInputBytes, spend);
+  const notes = collectWindowNotes(root, startTick, endTick, trackId, null, spend);
+  const selected = new Set(notes.map(note => note.id));
+  const lyrics = object(root.lyrics);
+  index(lyrics.alignments, spend);
+  const alignments: CoreWindowAlignment[] = [];
+  const needed = new Set<string>();
+  for (const group of recordArray(lyrics.alignments)) {
+    // noteWindowScore has resolved the authored ID lists and optional voice.
+    const noteIds = group.noteIds as string[];
+    let touches = false;
+    for (const id of noteIds) {
+      spend();
+      if (selected.has(id)) touches = true;
+    }
+    if (!touches) continue;
+    const unitIds = group.unitIds as string[];
+    for (const id of unitIds) {
+      spend();
+      needed.add(id);
+    }
+    alignments.push({ id: group.id as string, unitIds, noteIds,
+      ...(group.voiceId === undefined ? {} : { voiceId: group.voiceId as string }) });
+  }
+  const text = new Map<string, string>();
+  for (const unit of recordArray(lyrics.units)) {
+    spend();
+    if (!needed.has(unit.id as string)) continue;
+    if (typeof unit.text !== "string") throw new SdkError("SDK.INVALID_STRUCTURE", "Expected authored lyric unit text.");
+    text.set(unit.id as string, unit.text);
+  }
+  return { notes, alignments, unitText: Object.fromEntries(text) };
+}

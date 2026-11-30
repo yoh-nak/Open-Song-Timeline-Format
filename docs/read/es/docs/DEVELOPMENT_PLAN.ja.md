@@ -7,6 +7,13 @@ Traducción de consulta asistida por máquina · para los requisitos normativos,
 
 
 
+<a id="sdk-060-の開発範囲"></a>
+## Alcance de desarrollo del SDK 0.6.0
+
+Leer notas y letra guardadas para una pista en ticks de origen. Conservar duraciones completas, grupos de varios a varios y notas sin letra. Reutilizar las comprobaciones de notas, referencias y límites y contrastar ambos lenguajes con un ejemplo y un diagrama. La pronunciación, la síntesis y el orden de visitas quedan para otra etapa.
+
+La siguiente propuesta es entregar a editores de canto eventos fonéticos escritos, con sus unidades, relojes y referencias.
+
 <a id="sdk-050-公開後の次期開発"></a>
 ## SDK 0.5.0 Desarrollo posterior después de la publicación
 

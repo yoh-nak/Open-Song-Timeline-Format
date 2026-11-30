@@ -5,7 +5,17 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 1201–1269
+[All entries](PROGRESS.md) · 1201–1271
+
+<a id="2026-11-30sdk-060-歌唱ガイドと公開api"></a>
+## 2026-11-30 SDK 0.6.0 vocal guide and public API
+
+Generated the index from public symbols and checked 386 TypeScript, 274 JavaScript, 482 Python, 89 C++ and 37 Rust entries. The four singing guides illustrate the sample chorus, selection and lyric assignments. The example passed the published Core 6.0.0 schema. Next verify and publish the packages.
+
+<a id="2026-11-30sdk-060-歌詞区間の実装"></a>
+## 2026-11-30 SDK 0.6.0 lyric window implementation
+
+Added lyric-window reads in both bindings. Sixteen shared cases checked notes, groups, boundary handling, diagnostics and input preservation. Next come API indexing, the singing guide and installed-package checks.
 
 <a id="2026-11-30litecoreの保存範囲とアプリでのsdkの呼び分け"></a>
 ## 2026-11-30 · What Lite and Core store and where apps call an SDK

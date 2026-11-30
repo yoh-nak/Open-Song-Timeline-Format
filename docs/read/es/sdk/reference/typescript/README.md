@@ -31,6 +31,7 @@ console.log(identity.byteLength, [...snapshot.copyRange(1, 2, 2)]); // 3 [64, 67
 
 | Tarea | Primera API que conviene usar |
 |---|---|
+| Mostrar la letra de la pista seleccionada junto a sus notas en un editor vocal. | [readCoreLyricWindow](score.md#readcorelyricwindow) |
 | Buscar las notas guardadas que suenan en una selección del piano roll. | [readCoreNoteWindow](score.md#readcorenotewindow) |
 | Mostrar las notas elegidas en cada pasada por un compás repetido. | [readCoreVisitNoteWindow](score.md#readcorevisitnotewindow) |
 | Mostrar las notas de los compases visibles de una melodía Lite. | [readLiteNoteWindow](migrate.md#readlitenotewindow) |
@@ -55,7 +56,7 @@ console.log(identity.byteLength, [...snapshot.copyRange(1, 2, 2)]); // 3 [64, 67
 - [Comprobar capacidades y reproducibilidad](evidence.md) (27)
 - [Leer Lite y convertir formatos](migrate.md) (59)
 - [Abrir proyectos y resolver recursos](archive.md) (102)
-- [Consultar partituras, notas, tiempos e historial](score.md) (34)
+- [Consultar partituras, notas, tiempos e historial](score.md) (37)
 - [Conservar los bytes originales y consultar diagnósticos](bytes.md) (7)
 
 <a id="by-area"></a>
@@ -92,11 +93,13 @@ Se puede encontrar en los documentos y contratos de interconexión tratados por 
 - [convertCoreToLite](migrate.md#convertcoretolite)
 - [convertLiteToCore](migrate.md#convertlitetocore)
 - [CoreInspection](score.md#coreinspection)
+- [CoreLyricWindow](score.md#corelyricwindow)
 - [CoreSubtitleEditPreview](score.md#coresubtitleeditpreview)
 - [CoreSubtitlePresenceEditPreview](score.md#coresubtitlepresenceeditpreview)
 - [CoreTakeGroupDiagnostic](score.md#coretakegroupdiagnostic)
 - [CoreTitleEditPreview](score.md#coretitleeditpreview)
 - [CoreVisitNote](score.md#corevisitnote)
+- [CoreWindowAlignment](score.md#corewindowalignment)
 - [CoreWindowNote](score.md#corewindownote)
 - [DraftClipVelocityEdit](tools.md#draftclipvelocityedit)
 - [DraftNoteSplit](tools.md#draftnotesplit)
@@ -162,6 +165,7 @@ Se puede encontrar en los documentos y contratos de interconexión tratados por 
 - [projectCoreToLite](migrate.md#projectcoretolite)
 - [projectDraftCoreToBaseline](migrate.md#projectdraftcoretobaseline)
 - [projectOstfpToScore](migrate.md#projectostfptoscore)
+- [readCoreLyricWindow](score.md#readcorelyricwindow)
 - [readCoreNoteWindow](score.md#readcorenotewindow)
 - [readCoreVisitNoteWindow](score.md#readcorevisitnotewindow)
 - [readDraftScaleContext](tools.md#readdraftscalecontext)
@@ -671,11 +675,13 @@ Se puede encontrar en los documentos y contratos de interconexión tratados por 
 - [convertLiteToCore](migrate.md#convertlitetocore) — Envía una canción Lite a otro DAW como archivo Core.
 - [convertOstfpToLite](migrate.md#convertostfptolite) — Comprueba si una partitura empaquetada se puede intercambiar como Lite.
 - [CoreInspection](score.md#coreinspection) — Muestra la información básica de una partitura conservando sus bytes originales.
+- [CoreLyricWindow](score.md#corelyricwindow) — Enviar un pasaje vocal con su letra a otro editor.
 - [CoreSubtitleEditPreview](score.md#coresubtitleeditpreview) — Revisa la sustitución de un subtítulo existente.
 - [CoreSubtitlePresenceEditPreview](score.md#coresubtitlepresenceeditpreview) — Revisa cómo quedaría la partitura al añadir o quitar el subtítulo.
 - [CoreTakeGroupDiagnostic](score.md#coretakegroupdiagnostic) — Comprueba las tomas y el montaje guardado antes de cambiar de toma.
 - [CoreTitleEditPreview](score.md#coretitleeditpreview) — Revisa un cambio de título antes de confirmarlo.
 - [CoreVisitNote](score.md#corevisitnote) — Distinguir las apariciones de una misma nota escrita.
+- [CoreWindowAlignment](score.md#corewindowalignment) — Mostrar dónde se sostiene una sílaba durante varias notas.
 - [CoreWindowNote](score.md#corewindownote) — Buscar las notas guardadas que suenan en una selección del piano roll.
 - [correlateGenerationCandidate](generation.md#correlategenerationcandidate) — Comprueba que un arreglo candidato procede del trabajo esperado.
 - [correlateGenerationOffer](generation.md#correlategenerationoffer) — Coteja las condiciones ofrecidas por un servicio con una solicitud.
@@ -891,6 +897,7 @@ Se puede encontrar en los documentos y contratos de interconexión tratados por 
 - [projectOstfpToScore](migrate.md#projectostfptoscore) — Envía a otra aplicación solo la partitura del proyecto.
 - [readBaselineSessionHistory](sessions.md#readbaselinesessionhistory) — Registra los cambios de sesión para recuperarlos al reiniciar.
 - [readBlobRange](exchange.md#readblobrange) — Envía solo la parte necesaria de un recurso grande.
+- [readCoreLyricWindow](score.md#readcorelyricwindow) — Mostrar la letra de la pista seleccionada junto a sus notas en un editor vocal.
 - [readCoreNoteWindow](score.md#readcorenotewindow) — Buscar las notas guardadas que suenan en una selección del piano roll.
 - [readCoreVisitNoteWindow](score.md#readcorevisitnotewindow) — Mostrar las notas elegidas en cada pasada por un compás repetido.
 - [readDraftAdoption](generation.md#readdraftadoption) — Sigue la adopción de un candidato generado desde el estado inicial.

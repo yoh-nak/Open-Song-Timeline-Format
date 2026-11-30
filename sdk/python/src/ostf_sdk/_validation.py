@@ -1977,3 +1977,61 @@ def read_core_visit_note_window(source: bytes | bytearray, plan_id: str, start_t
                         result.append(CoreVisitNote(visit_id, note, attack, release))
             position = next_position
     return sorted(result, key=lambda item: item.performance_start_tick)
+
+
+@dataclass(frozen=True, slots=True)
+class CoreWindowAlignment:
+    """An authored lyric link with complete ID lists in stored order."""
+
+    id: str
+    unit_ids: tuple[str, ...]
+    note_ids: tuple[str, ...]
+    voice_id: str | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class CoreLyricWindow:
+    """Selected gates, complete intersecting lyric groups and authored unit texts."""
+
+    notes: list[CoreWindowNote]
+    alignments: list[CoreWindowAlignment]
+    unit_text: dict[str, str]
+
+
+def read_core_lyric_window(source: bytes | bytearray, track_id: str, start_tick: int, end_tick: int,
+                           max_input_bytes: int, max_checks: int) -> CoreLyricWindow:
+    """Read saved note gates and lyric groups for a half-open Source Tick interval on one track."""
+    _require_count(start_tick, "start_tick")
+    _require_count(end_tick, "end_tick")
+    if not isinstance(track_id, str) or not track_id or end_tick < start_tick:
+        raise SdkError("SDK.INVALID_ARGUMENT", "Expected a track ID and ordered nonnegative source ticks.")
+    spend = _take_group_budget(max_checks)
+    root = _note_window_score(source, max_input_bytes, spend)
+    notes = _collect_window_notes(root, start_tick, end_tick, track_id, None, spend)
+    selected = {note.id for note in notes}
+    lyrics = root["lyrics"]
+    _index(lyrics["alignments"], spend)
+    alignments = []
+    needed = set()
+    for group in lyrics["alignments"]:
+        # The score reader has resolved the authored ID lists and optional voice.
+        touches = False
+        for identifier in group["noteIds"]:
+            spend()
+            if identifier in selected:
+                touches = True
+        if not touches:
+            continue
+        for identifier in group["unitIds"]:
+            spend()
+            needed.add(identifier)
+        alignments.append(CoreWindowAlignment(group["id"], tuple(group["unitIds"]), tuple(group["noteIds"]),
+                                              group.get("voiceId")))
+    text = {}
+    for unit in lyrics["units"]:
+        spend()
+        if unit["id"] in needed:
+            if not isinstance(unit.get("text"), str):
+                raise SdkError("SDK.INVALID_STRUCTURE", "Expected authored lyric unit text.")
+            text[unit["id"]] = unit["text"]
+    return CoreLyricWindow(notes, alignments, text)

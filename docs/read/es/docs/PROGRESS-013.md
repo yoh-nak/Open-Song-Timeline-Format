@@ -5,7 +5,17 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 1201–1269
+[Todos los registros](PROGRESS.md) · 1201–1271
+
+<a id="2026-11-30sdk-060-歌唱ガイドと公開api"></a>
+## 2026-11-30 Guía vocal y API pública del SDK 0.6.0
+
+Se generó y cotejó el índice de símbolos públicos: 386 entradas TypeScript, 274 JavaScript, 482 Python, 89 C++ y 37 Rust. Las cuatro guías ilustran el estribillo, la selección y la letra. El ejemplo pasó el esquema publicado de Core 6.0.0. Siguen la verificación y la publicación.
+
+<a id="2026-11-30sdk-060-歌詞区間の実装"></a>
+## 2026-11-30 Implementación de la consulta de letra del SDK 0.6.0
+
+Se añadió la consulta de letra en ambos lenguajes. Dieciséis casos comprobaron notas, grupos, límites, diagnósticos y conservación de la entrada. Siguen el índice, la guía de canto y las pruebas tras instalar.
 
 <a id="2026-11-30litecoreの保存範囲とアプリでのsdkの呼び分け"></a>
 ## 2026-11-30 · Qué guardan Lite y Core y dónde se llama al SDK

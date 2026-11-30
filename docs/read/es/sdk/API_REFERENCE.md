@@ -9,6 +9,23 @@ Traducción de consulta asistida por máquina · para los requisitos normativos,
 
 [Mapa de Ecosistemas y áreas de API](../../../OVERVIEW.es.md)
 
+<a id="read-the-lyrics-for-a-selected-vocal-passage"></a>
+## Leer la letra de un pasaje vocal
+
+Un editor de canto puede mostrar qué notas comparten una sílaba en el estribillo. En el ejemplo, «Ah» abarca re4 y fa4. El mi4 siguiente no tiene letra.
+
+`readCoreLyricWindow(source, trackId, startTick, endTick, maxInputBytes, maxChecks)` / `read_core_lyric_window(source, track_id, start_tick, end_tick, max_input_bytes, max_checks)`
+
+Indique los bytes de Core 6.0.0, la pista, el inicio y fin en ticks de origen, el límite de bytes y el presupuesto de recorrido. El inicio se incluye y el fin se excluye. Las notas que se solapan conservan sus límites originales.
+
+Al seleccionar los ticks 4800–6720 se obtienen fa4 y mi4. La alineación conserva re4 y fa4, de modo que el editor puede mostrar que fa4 prolonga «Ah». Busque el texto por ID de unidad. Las listas de unidades y notas pueden tener longitudes distintas.
+
+La consulta lee la Comp guardada en la línea temporal de origen. No admite Clip Choices. El SDK distingue límites de intervalo erróneos, referencias ausentes y presupuestos agotados. La pronunciación y el audio corresponden al motor de canto.
+
+El SDK 0.6.0 añade una consulta y dos tipos de resultado a ambos lenguajes. Las llamadas existentes siguen funcionando. Se conservan los campos publicados de OSTF 6.0.0 y el alcance de las versiones preliminares de C++ y Rust.
+
+[JavaScript](../../../../examples/sdk/lyric-window/read.mjs) · [Python](../../../../examples/sdk/lyric-window/read.py)
+
 <a id="read-a-finite-visit-note-window"></a>
 ## Leer una finita ventana de nota de visita
 

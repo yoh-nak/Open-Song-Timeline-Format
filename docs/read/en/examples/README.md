@@ -7,6 +7,8 @@ Machine-assisted reader translation · consult the original for normative wordin
 
 
 
+[Read the lyrics for a selected vocal passage](../../../guides/en/score.md#lyric-window)
+
 [Rest the rhythm on the repeat](../../../../examples/sdk/visit-note-window/rest-on-repeat.ostf) · [Playing and how to perform.](../../../guides/en/score.md#visit-parts)
 
 **Repeated phrase** — The same score position is re-visited in another take. [The single core](../../../../examples/sdk/visit-note-window/repeat.ostf) · [The design.](../../../guides/en/score.md#visit-note-window) · [Python](../../../../examples/sdk/visit-note-window/read.py) · [JavaScript](../../../../examples/sdk/visit-note-window/read.mjs)

@@ -7,11 +7,13 @@
 
 
 
-[イラストされた言語参照](https://github.com/yoh-nak/Open-Song-Timeline-Format/blob/sdk-v0.5.0/sdk/reference/python/README.md)
+[選んだ区間のノートと歌詞を読む](https://github.com/yoh-nak/Open-Song-Timeline-Format/blob/sdk-v0.6.0/docs/guides/en/score.md#lyric-window)
 
-Python SDK について **0.5.0** GitHub リリースで車輪として利用できます。Core Scores と OSTFP パッケージを読み、オリジナルのバイトを保存し、スコットされた編集、認証、変換を提供します。実行時間の操作は、Python標準図書館を使用します。 [ダウンロード SDK 0.5.0](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v0.5.0) · [スケジュールとSDK範囲](https://github.com/yoh-nak/Open-Song-Timeline-Format/tree/sdk-v0.5.0)
+[イラストされた言語参照](https://github.com/yoh-nak/Open-Song-Timeline-Format/blob/sdk-v0.6.0/sdk/reference/python/README.md)
 
-パフォーマンスの順序で繰り返しバーを表示するには、電話 `read_core_visit_note_window`」それぞれの結果は、そのソースノートを保持し、その通りにゲートが聞こえた。 [働いた例](https://github.com/yoh-nak/Open-Song-Timeline-Format/tree/sdk-v0.5.0/examples/sdk/visit-note-window) トラックは、一つのパスで明確に休むことができます。 [トラック例](https://github.com/yoh-nak/Open-Song-Timeline-Format/blob/sdk-v0.5.0/docs/guides/en/score.md#visit-parts)
+Python SDK について **0.6.0** GitHub リリースで車輪として利用できます。Core Scores と OSTFP パッケージを読み、オリジナルのバイトを保存し、スコットされた編集、認証、変換を提供します。実行時間の操作は、Python標準図書館を使用します。 [SDK 0.6.0をダウンロード](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v0.6.0) · [スケジュールとSDK範囲](https://github.com/yoh-nak/Open-Song-Timeline-Format/tree/sdk-v0.6.0)
+
+パフォーマンスの順序で繰り返しバーを表示するには、電話 `read_core_visit_note_window`」それぞれの結果は、そのソースノートを保持し、その通りにゲートが聞こえた。 [働いた例](https://github.com/yoh-nak/Open-Song-Timeline-Format/tree/sdk-v0.6.0/examples/sdk/visit-note-window) トラックは、一つのパスで明確に休むことができます。 [トラック例](https://github.com/yoh-nak/Open-Song-Timeline-Format/blob/sdk-v0.6.0/docs/guides/en/score.md#visit-parts)
 
 <a id="install-and-inspect-the-local-wheel"></a>
 ## ローカル車輪の設置と検査
@@ -19,7 +21,7 @@ Python SDK について **0.5.0** GitHub リリースで車輪として利用で
 Python 3.11 またはそれ以降のプロジェクト仮想環境を使用します。ダウンロードされた車輪をインストールします。
 
 ```sh
-python -m pip install --no-index ./ostf_sdk_development-0.5.0-py3-none-any.whl
+python -m pip install --no-index ./ostf_sdk_development-0.6.0-py3-none-any.whl
 ```
 
 下記の例では、インストールされた結合によって宣言されたオファーをリストします。
@@ -50,4 +52,4 @@ ostf-lite collapse song.ostf recovered.lite.json --report collapse-report.json
 
 SDKはMITライセンスの下にあります。見る `LICENSE` そして、 `UNICODE-LICENSE` 含まれる通知について。
 
-[SDK 0.2.0 ノートウィンドウの例とピアノロール](https://github.com/yoh-nak/Open-Song-Timeline-Format/blob/sdk-v0.5.0/docs/guides/en/score.md#note-window)
+[SDK 0.2.0 ノートウィンドウの例とピアノロール](https://github.com/yoh-nak/Open-Song-Timeline-Format/blob/sdk-v0.6.0/docs/guides/en/score.md#note-window)

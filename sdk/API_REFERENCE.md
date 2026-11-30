@@ -4,6 +4,22 @@
 
 [全体図と仕様分野別API索引 / Ecosystem map and API areas](../docs/OVERVIEW.md)
 
+## Read the lyrics for a selected vocal passage
+
+A vocal editor can open the chorus and show which notes share a syllable. In the example, one “Ah” spans D4 and F4. The next E4 has no lyric.
+
+`readCoreLyricWindow(source, trackId, startTick, endTick, maxInputBytes, maxChecks)` / `read_core_lyric_window(source, track_id, start_tick, end_tick, max_input_bytes, max_checks)`
+
+Pass the standalone Core 6.0.0 bytes, track ID, start and end in Source Ticks, input byte limit and traversal budget. The start is inclusive and the end exclusive. Overlapping saved notes keep their original start and end.
+
+Selecting ticks 4800–6720 returns F4 and E4. The alignment still names D4 and F4, so the editor can show that F4 continues “Ah”. Look up each unit by ID. Unit and note lists can have different lengths.
+
+This read-only query follows the saved Comp on the source timeline. Clip Choices are unsupported. Invalid bounds, missing references and exhausted limits produce SDK diagnostics. A singing engine supplies pronunciation and audio.
+
+SDK 0.6.0 adds one read operation and two result types to both bindings. Existing callers can keep their current calls. The published OSTF 6.0.0 fields and the C++ and Rust previews are unchanged.
+
+[JavaScript](../examples/sdk/lyric-window/read.mjs) · [Python](../examples/sdk/lyric-window/read.py)
+
 ## Read a finite Visit note window
 
 **Since SDK 0.4.0.** Use this query to populate a performance-order piano roll, including a repeated section that uses another saved Comp. Use the existing source-window API to show notes in their written order. [Illustrated example](../examples/sdk/visit-note-window/repeat.ostf) · [演奏順の図](reference/music/visit-notes.svg)

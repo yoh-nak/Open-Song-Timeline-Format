@@ -7,6 +7,8 @@
 
 
 
+[读取所选唱段的音符和歌词](../../../guides/zh/score.md#lyric-window)
+
 [在重复中放松节奏](../../../../examples/sdk/visit-note-window/rest-on-repeat.ostf) · [演奏图与执行方式](../../../guides/zh/score.md#visit-parts)
 
 **重复的句子** — 例如,在另一个 take 中重新访问相同的 score 位置。 [单身核心](../../../../examples/sdk/visit-note-window/repeat.ostf) · [描述](../../../guides/zh/score.md#visit-note-window) · [Python](../../../../examples/sdk/visit-note-window/read.py) · [JavaScript](../../../../examples/sdk/visit-note-window/read.mjs)

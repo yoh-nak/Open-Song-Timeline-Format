@@ -1,0 +1,282 @@
+{
+  "source": "examples/sdk/lyric-window/chorus.ostf",
+  "rows": [
+    [
+      "lead.d",
+      3840,
+      4800,
+      62
+    ],
+    [
+      "lead.f",
+      4800,
+      5760,
+      65
+    ],
+    [
+      "lead.e",
+      5760,
+      6720,
+      64
+    ]
+  ],
+  "alignment": {
+    "id": "align.ah",
+    "noteIds": [
+      "lead.d",
+      "lead.f"
+    ],
+    "unitIds": [
+      "syllable.ah"
+    ],
+    "voiceId": "voice.lead"
+  },
+  "text": {
+    "syllable.ah": "Ah",
+    "syllable.i": "い"
+  },
+  "cases": [
+    {
+      "name": "complete chorus",
+      "window": [
+        3840,
+        6720
+      ],
+      "notes": [
+        "lead.d",
+        "lead.f",
+        "lead.e"
+      ],
+      "groups": true
+    },
+    {
+      "name": "enters sustained note",
+      "window": [
+        4200,
+        4900
+      ],
+      "notes": [
+        "lead.d",
+        "lead.f"
+      ],
+      "groups": true
+    },
+    {
+      "name": "second note retains complete link",
+      "window": [
+        4800,
+        5760
+      ],
+      "notes": [
+        "lead.f"
+      ],
+      "groups": true
+    },
+    {
+      "name": "unassigned note",
+      "window": [
+        5760,
+        6720
+      ],
+      "notes": [
+        "lead.e"
+      ],
+      "groups": false
+    },
+    {
+      "name": "empty interval",
+      "window": [
+        4800,
+        4800
+      ],
+      "notes": [],
+      "groups": false
+    },
+    {
+      "name": "before chorus",
+      "window": [
+        0,
+        3840
+      ],
+      "notes": [],
+      "groups": false
+    },
+    {
+      "name": "disabled note",
+      "window": [
+        3840,
+        5760
+      ],
+      "notes": [
+        "lead.f"
+      ],
+      "groups": true,
+      "patch": {
+        "tracks/0/clips/1/notes/0/enabled": false
+      }
+    },
+    {
+      "name": "many units in authored order",
+      "window": [
+        3840,
+        4800
+      ],
+      "notes": [
+        "lead.d"
+      ],
+      "groups": true,
+      "patch": {
+        "lyrics/units": [
+          {
+            "id": "syllable.ah",
+            "phraseId": "lite.lyric.phrase",
+            "text": "Ah"
+          },
+          {
+            "id": "syllable.i",
+            "phraseId": "lite.lyric.phrase",
+            "text": "い"
+          }
+        ],
+        "lyrics/alignments/0/unitIds": [
+          "syllable.i",
+          "syllable.ah"
+        ]
+      },
+      "units": [
+        "syllable.i",
+        "syllable.ah"
+      ]
+    },
+    {
+      "name": "other track",
+      "window": [
+        3840,
+        6720
+      ],
+      "notes": [],
+      "groups": false,
+      "patch": {
+        "tracks": [
+          {
+            "id": "lead",
+            "name": "Melody",
+            "trackType": "melodic",
+            "clips": [
+              {
+                "id": "lite.clip.1",
+                "start": 0,
+                "duration": 3840,
+                "notes": []
+              },
+              {
+                "id": "chorus",
+                "start": 3840,
+                "duration": 3840,
+                "notes": [
+                  {
+                    "id": "lead.d",
+                    "start": 0,
+                    "duration": 960,
+                    "pitch": 62
+                  },
+                  {
+                    "id": "lead.f",
+                    "start": 960,
+                    "duration": 960,
+                    "pitch": 65
+                  },
+                  {
+                    "id": "lead.e",
+                    "start": 1920,
+                    "duration": 960,
+                    "pitch": 64
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "other",
+            "clips": [],
+            "name": "Other"
+          }
+        ]
+      },
+      "track": "other"
+    },
+    {
+      "name": "unknown track",
+      "window": [
+        3840,
+        6720
+      ],
+      "error": "SDK.UNRESOLVED_RESOURCE",
+      "track": "absent"
+    },
+    {
+      "name": "unknown unit",
+      "window": [
+        3840,
+        6720
+      ],
+      "error": "SDK.UNRESOLVED_RESOURCE",
+      "patch": {
+        "lyrics/alignments/0/unitIds": [
+          "missing"
+        ]
+      }
+    },
+    {
+      "name": "unknown note",
+      "window": [
+        3840,
+        6720
+      ],
+      "error": "SDK.UNRESOLVED_RESOURCE",
+      "patch": {
+        "lyrics/alignments/0/noteIds": [
+          "missing"
+        ]
+      }
+    },
+    {
+      "name": "missing text",
+      "window": [
+        3840,
+        6720
+      ],
+      "error": "SDK.INVALID_STRUCTURE",
+      "patch": {
+        "lyrics/units/0/text": null
+      }
+    },
+    {
+      "name": "empty selector",
+      "window": [
+        3840,
+        6720
+      ],
+      "error": "SDK.INVALID_ARGUMENT",
+      "track": ""
+    },
+    {
+      "name": "work limit",
+      "window": [
+        3840,
+        6720
+      ],
+      "error": "SDK.RESOURCE_LIMIT",
+      "checks": 1
+    },
+    {
+      "name": "byte limit",
+      "window": [
+        3840,
+        6720
+      ],
+      "error": "SDK.RESOURCE_LIMIT",
+      "bytes": 2
+    }
+  ]
+}

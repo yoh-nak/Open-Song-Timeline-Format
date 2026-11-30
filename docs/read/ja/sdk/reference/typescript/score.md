@@ -59,6 +59,32 @@ CoreInspection
 
 [宣言](../../../../../../sdk/typescript/src/core.ts#L16) · [操作の契約](../../API_REFERENCE.md#open-a-score-or-project)
 
+## CoreLyricWindow
+
+[EN](../../../../en/sdk/reference/typescript/score.md#corelyricwindow) · [ES](../../../../es/sdk/reference/typescript/score.md#corelyricwindow) · [ZH](../../../../zh/sdk/reference/typescript/score.md#corelyricwindow)
+
+**使う場面**　選んだ歌唱区間を歌詞付きで別のエディターに渡したい。
+
+**得られるもの**　歌詞のないノートも含む音列、対応グループ、ユニットIDから文字列を引く辞書を得られる。
+
+**関連する仕様分野**　[Core](../../../../../OVERVIEW.ja.md#core)
+
+選んだ区間に重なるノート、それらを含む歌詞対応グループ全体、歌詞ユニットの原文です。
+
+~~~typescript
+CoreLyricWindow
+~~~
+
+**公開メンバー**
+
+- `notes: readonly CoreWindowNote[]`
+- `alignments: readonly CoreWindowAlignment[]`
+- `unitText: Readonly<Record<string, string>>`
+
+**この型を使う操作** [readCoreLyricWindow](score.md#readcorelyricwindow)
+
+[宣言](../../../../../../sdk/typescript/src/validation.ts#L1768)
+
 ## CoreSubtitleEditPreview
 
 [EN](../../../../en/sdk/reference/typescript/score.md#coresubtitleeditpreview) · [ES](../../../../es/sdk/reference/typescript/score.md#coresubtitleeditpreview) · [ZH](../../../../zh/sdk/reference/typescript/score.md#coresubtitleeditpreview)
@@ -187,6 +213,35 @@ CoreVisitNote
 **この型を使う操作** [readCoreVisitNoteWindow](score.md#readcorevisitnotewindow)
 
 [宣言](../../../../../../sdk/typescript/src/validation.ts#L1671) · [操作の契約](../../API_REFERENCE.md#read-a-finite-visit-note-window)
+
+## CoreWindowAlignment
+
+[EN](../../../../en/sdk/reference/typescript/score.md#corewindowalignment) · [ES](../../../../es/sdk/reference/typescript/score.md#corewindowalignment) · [ZH](../../../../zh/sdk/reference/typescript/score.md#corewindowalignment)
+
+**使う場面**　ひとつの音節を複数音で歌う場所を表示したい。
+
+**得られるもの**　区間外の音も含む元のノートID列と歌詞ユニットID列、指定があれば声部IDを得られる。
+
+**関連する仕様分野**　[Core](../../../../../OVERVIEW.ja.md#core)
+
+![2音にまたがる1音節](../../../../../images/api/ja/lyric-window.svg)
+
+D4・F4で「Ah」を伸ばし、E4には歌詞を割り当てない例
+
+元の歌詞対応グループです。境界をまたいでもノートとユニットの全IDを記録順に保持します。
+
+~~~typescript
+CoreWindowAlignment
+~~~
+
+**公開メンバー**
+
+- `id: string`
+- `unitIds: readonly string[]`
+- `noteIds: readonly string[]`
+- `voiceId?: string`
+
+[宣言](../../../../../../sdk/typescript/src/validation.ts#L1760)
 
 ## CoreWindowNote
 
@@ -460,6 +515,32 @@ previewCoreTitleEdit(source: Uint8Array, title: string, maxByteLength: number): 
 **戻り値** `Promise<Readonly<CoreTitleEditPreview>>`
 
 [宣言](../../../../../../sdk/typescript/src/core.ts#L157) · [操作の契約](../../API_REFERENCE.md#core-and-ostfp-inspection)
+
+## readCoreLyricWindow
+
+[EN](../../../../en/sdk/reference/typescript/score.md#readcorelyricwindow) · [ES](../../../../es/sdk/reference/typescript/score.md#readcorelyricwindow) · [ZH](../../../../zh/sdk/reference/typescript/score.md#readcorelyricwindow)
+
+**使う場面**　歌唱エディターで選択したトラックの歌詞をノートに重ねたい。
+
+**得られるもの**　区間に重なる音と、各音節がどの音にまたがるかを元のIDでたどれる。
+
+**関連する仕様分野**　[Core](../../../../../OVERVIEW.ja.md#core)
+
+![2音にまたがる1音節](../../../../../images/api/ja/lyric-window.svg)
+
+D4・F4で「Ah」を伸ばし、E4には歌詞を割り当てない例
+
+指定トラックの元の時間軸で、半開区間に重なる保存済みノートと歌詞グループを読みます。
+
+~~~typescript
+readCoreLyricWindow(source: Uint8Array, trackId: string, startTick: number, endTick: number, maxInputBytes: number, maxChecks: number): CoreLyricWindow
+~~~
+
+**呼び出し方** `readCoreLyricWindow(source, trackId, startTick, endTick, maxInputBytes, maxChecks)`
+
+**戻り値** `CoreLyricWindow`
+
+[宣言](../../../../../../sdk/typescript/src/validation.ts#L1775) · [操作の契約](../../API_REFERENCE.md#read-the-lyrics-for-a-selected-vocal-passage) · [実際の呼び出し](../../../../../../examples/sdk/lyric-window/read.mjs#L5)
 
 ## readCoreNoteWindow
 

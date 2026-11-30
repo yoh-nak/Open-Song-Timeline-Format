@@ -7,6 +7,8 @@ Traducción de consulta asistida por máquina · para los requisitos normativos,
 
 
 
+[Leer la letra de un pasaje vocal](../../../guides/es/score.md#lyric-window)
+
 [Mapa del ecosistema OSTF](../../../OVERVIEW.es.md)
 
 **Edición oficial vigente · [OSTF 6.0.0](../spec/6.0/SPECIFICATION.md)**

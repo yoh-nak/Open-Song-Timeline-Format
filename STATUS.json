@@ -1,4 +1,26 @@
 {
+  "sdk060": {
+    "version": "0.6.0",
+    "specification": "6.0.0",
+    "state": "candidate",
+    "baseRelease": "sdk-v0.5.0",
+    "baseCommit": "706fd8395183b200f1551cae15e13e27e636ff02",
+    "scope": "Source-clock notes and complete authored lyric alignments on a selected Core track",
+    "added": [
+      "readCoreLyricWindow",
+      "read_core_lyric_window",
+      "CoreLyricWindow",
+      "CoreWindowAlignment"
+    ],
+    "changed": [],
+    "removed": [],
+    "capabilityOffer": "core-lyric-window",
+    "fixture": "sdk/fixtures/core-lyric-window.json",
+    "example": "examples/sdk/lyric-window/chorus.ostf",
+    "figure": "sdk/reference/music/lyric-window.svg",
+    "crossBindingCases": 16,
+    "next": "Read explicitly authored phoneme events with their original clock and unit references."
+  },
   "sdk050": {
     "version": "0.5.0",
     "specification": "6.0.0",

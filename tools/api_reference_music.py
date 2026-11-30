@@ -193,5 +193,27 @@ def visit_parts():
     return figure("Rest one track on the repeat", "First pass: melody and two rhythm gates. Second pass: alternate melody alone.", shapes)
 
 
+def lyric_window():
+    source = (ROOT / "examples/sdk/lyric-window/chorus.ostf").read_bytes()
+    full = sdk.read_core_lyric_window(source, "lead", 3840, 6720, 65536, 2000)
+    part = sdk.read_core_lyric_window(source, "lead", 4800, 6720, 65536, 2000)
+    group, = part.alignments
+    assert group.note_ids == ("lead.d", "lead.f") and part.unit_text[group.unit_ids[0]] == "Ah"
+    assert [n.id for n in part.notes] == ["lead.f", "lead.e"]
+    left = 72
+    scale = 0.21
+    x = lambda tick: left + (tick - 3840) * scale
+    marks = [bar(x(4800), 56, 1920 * scale, 122, "#deeee9"), label(x(4800)+8, 77, "Selected passage")]
+    for note in full.notes:
+        y = 141 - (note.pitch - 62) * 12
+        marks += [bar(x(note.start_tick), y, (note.end_tick-note.start_tick)*scale-3, 21, "#c9d5db" if note.id == "lead.d" else "#accddc"),
+                  label(x(note.start_tick)+8, y+16, {62:"D4", 65:"F4", 64:"E4"}[note.pitch], 14),
+                  label(x(note.start_tick), 201, note.start_tick, 14)]
+    marks += [label(x(6720), 201, 6720, 14), bar(x(3840), 164, 1920*scale-3, 2, "#234d59"),
+              label(x(4800)-20, 159, "Ah"), label(x(5760)+8, 158, "No lyric"),
+              label(22, 224, "Source ticks")]
+    return figure("One syllable across two notes", "D4 and F4 share “Ah”. E4 is unassigned.", marks)
+
+
 def figures():
-    return {**dict(edited_notes()), "serial-delay": dsp(), "chord-chart": harmony(), "tempo": tempo(), "expression": expression(), "visit-notes": visit_notes(), "visit-parts": visit_parts()}
+    return {**dict(edited_notes()), "serial-delay": dsp(), "chord-chart": harmony(), "tempo": tempo(), "expression": expression(), "visit-notes": visit_notes(), "visit-parts": visit_parts(), "lyric-window": lyric_window()}

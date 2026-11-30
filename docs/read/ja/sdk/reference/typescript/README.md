@@ -30,6 +30,7 @@ console.log(identity.byteLength, [...snapshot.copyRange(1, 2, 2)]); // 3 [64, 67
 
 | したいこと | 最初に呼ぶAPI |
 |---|---|
+| 歌唱エディターで選択したトラックの歌詞をノートに重ねたい | [readCoreLyricWindow](score.md#readcorelyricwindow) |
 | ピアノロールの選択範囲に鳴っている音を、保存済みのテイクから取り出したい | [readCoreNoteWindow](score.md#readcorenotewindow) |
 | 同じ小節を繰り返す曲で、2回目に選ばれたテイクの音を再生順に表示したい | [readCoreVisitNoteWindow](score.md#readcorevisitnotewindow) |
 | Liteファイルで、表示中の小節に重なる旋律だけを読みたい | [readLiteNoteWindow](migrate.md#readlitenotewindow) |
@@ -54,7 +55,7 @@ console.log(identity.byteLength, [...snapshot.copyRange(1, 2, 2)]); // 3 [64, 67
 - [対応能力・根拠・再現性を確かめる](evidence.md) (27)
 - [Liteファイルを読み、版や形式を変換する](migrate.md) (59)
 - [プロジェクトを開き、宣言・素材・参照をたどる](archive.md) (102)
-- [譜面・ノート・時間軸・編集履歴を調べる](score.md) (34)
+- [譜面・ノート・時間軸・編集履歴を調べる](score.md) (37)
 - [原本のバイト・版・診断を扱う](bytes.md) (7)
 
 <a id="by-area"></a>
@@ -91,11 +92,13 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 - [convertCoreToLite](migrate.md#convertcoretolite)
 - [convertLiteToCore](migrate.md#convertlitetocore)
 - [CoreInspection](score.md#coreinspection)
+- [CoreLyricWindow](score.md#corelyricwindow)
 - [CoreSubtitleEditPreview](score.md#coresubtitleeditpreview)
 - [CoreSubtitlePresenceEditPreview](score.md#coresubtitlepresenceeditpreview)
 - [CoreTakeGroupDiagnostic](score.md#coretakegroupdiagnostic)
 - [CoreTitleEditPreview](score.md#coretitleeditpreview)
 - [CoreVisitNote](score.md#corevisitnote)
+- [CoreWindowAlignment](score.md#corewindowalignment)
 - [CoreWindowNote](score.md#corewindownote)
 - [DraftClipVelocityEdit](tools.md#draftclipvelocityedit)
 - [DraftNoteSplit](tools.md#draftnotesplit)
@@ -161,6 +164,7 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 - [projectCoreToLite](migrate.md#projectcoretolite)
 - [projectDraftCoreToBaseline](migrate.md#projectdraftcoretobaseline)
 - [projectOstfpToScore](migrate.md#projectostfptoscore)
+- [readCoreLyricWindow](score.md#readcorelyricwindow)
 - [readCoreNoteWindow](score.md#readcorenotewindow)
 - [readCoreVisitNoteWindow](score.md#readcorevisitnotewindow)
 - [readDraftScaleContext](tools.md#readdraftscalecontext)
@@ -670,11 +674,13 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 - [convertLiteToCore](migrate.md#convertlitetocore) — Liteの曲をCoreファイルとして他のDAWへ渡したい。
 - [convertOstfpToLite](migrate.md#convertostfptolite) — パッケージの譜面をLiteで渡せるか調べたい。
 - [CoreInspection](score.md#coreinspection) — 単体譜面の基本情報を表示し、読み込んだ原本も保持したい。
+- [CoreLyricWindow](score.md#corelyricwindow) — 選んだ歌唱区間を歌詞付きで別のエディターに渡したい
 - [CoreSubtitleEditPreview](score.md#coresubtitleeditpreview) — 既存の副題の変更を確定前に見たい。
 - [CoreSubtitlePresenceEditPreview](score.md#coresubtitlepresenceeditpreview) — 副題の有無を変える際に変更を事前確認したい。
 - [CoreTakeGroupDiagnostic](score.md#coretakegroupdiagnostic) — テイク切替前に、保存された候補と採用Compが整合しているか確かめたい。
 - [CoreTitleEditPreview](score.md#coretitleeditpreview) — 曲名変更を確定する前に、元データと変更後の影響を比較したい。
 - [CoreVisitNote](score.md#corevisitnote) — 同じ元ノートの複数の演奏をピアノロール上で区別したい
+- [CoreWindowAlignment](score.md#corewindowalignment) — ひとつの音節を複数音で歌う場所を表示したい
 - [CoreWindowNote](score.md#corewindownote) — ピアノロールの選択範囲に鳴っている音を、保存済みのテイクから取り出したい
 - [correlateGenerationCandidate](generation.md#correlategenerationcandidate) — 受け取った編曲候補が、依頼していたジョブから来たものか知りたい。
 - [correlateGenerationOffer](generation.md#correlategenerationoffer) — あるサービスの提示条件が依頼内容と対応するか確かめたい。
@@ -890,6 +896,7 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 - [projectOstfpToScore](migrate.md#projectostfptoscore) — 素材を含むプロジェクトから譜面だけを別アプリへ渡したい。
 - [readBaselineSessionHistory](sessions.md#readbaselinesessionhistory) — セッションの状態変更を記録し、再開時に読み直したい。
 - [readBlobRange](exchange.md#readblobrange) — 大きな素材の必要箇所だけを送信したい。
+- [readCoreLyricWindow](score.md#readcorelyricwindow) — 歌唱エディターで選択したトラックの歌詞をノートに重ねたい
 - [readCoreNoteWindow](score.md#readcorenotewindow) — ピアノロールの選択範囲に鳴っている音を、保存済みのテイクから取り出したい
 - [readCoreVisitNoteWindow](score.md#readcorevisitnotewindow) — 同じ小節を繰り返す曲で、2回目に選ばれたテイクの音を再生順に表示したい
 - [readDraftAdoption](generation.md#readdraftadoption) — 生成候補の採用を、元の状態から追跡したい。

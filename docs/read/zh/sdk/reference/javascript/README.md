@@ -30,6 +30,7 @@ console.log(notes.map(n => n.id)); // ["second-out-note", "pickup", "hit"]
 
 | 目标 | 首先调用的 API |
 |---|---|
+| 在歌唱编辑器中把所选轨道的歌词显示在对应音符旁。 | [readCoreLyricWindow](score.md#readcorelyricwindow) |
 | 查找钢琴卷帘选区中正在发声的已保存音符。 | [readCoreNoteWindow](score.md#readcorenotewindow) |
 | 显示每次经过同一小节时采用的音符。 | [readCoreVisitNoteWindow](score.md#readcorevisitnotewindow) |
 | 显示 Lite 旋律可见小节中的音符。 | [readLiteNoteWindow](migrate.md#readlitenotewindow) |
@@ -54,7 +55,7 @@ console.log(notes.map(n => n.id)); // ["second-out-note", "pickup", "hit"]
 - [检查能力与可复现性](evidence.md) (20)
 - [读取 Lite 并转换格式](migrate.md) (46)
 - [打开工程并解析资源](archive.md) (56)
-- [读取乐谱、音符、时间与编辑历史](score.md) (26)
+- [读取乐谱、音符、时间与编辑历史](score.md) (27)
 - [保留原始字节并查看诊断](bytes.md) (4)
 
 <a id="by-area"></a>
@@ -119,6 +120,7 @@ console.log(notes.map(n => n.id)); // ["second-out-note", "pickup", "hit"]
 - [projectCoreToLite](migrate.md#projectcoretolite)
 - [projectDraftCoreToBaseline](migrate.md#projectdraftcoretobaseline)
 - [projectOstfpToScore](migrate.md#projectostfptoscore)
+- [readCoreLyricWindow](score.md#readcorelyricwindow)
 - [readCoreNoteWindow](score.md#readcorenotewindow)
 - [readCoreVisitNoteWindow](score.md#readcorevisitnotewindow)
 - [readDraftScaleContext](tools.md#readdraftscalecontext)
@@ -640,6 +642,7 @@ console.log(notes.map(n => n.id)); // ["second-out-note", "pickup", "hit"]
 - [projectOstfpToScore](migrate.md#projectostfptoscore) — 只将含素材项目中的乐谱交给另一应用。
 - [readBaselineSessionHistory](sessions.md#readbaselinesessionhistory) — 记录会话状态变更，在重启后重新读取。
 - [readBlobRange](exchange.md#readblobrange) — 只发送大型素材中所需的部分。
+- [readCoreLyricWindow](score.md#readcorelyricwindow) — 在歌唱编辑器中把所选轨道的歌词显示在对应音符旁。
 - [readCoreNoteWindow](score.md#readcorenotewindow) — 查找钢琴卷帘选区中正在发声的已保存音符。
 - [readCoreVisitNoteWindow](score.md#readcorevisitnotewindow) — 显示每次经过同一小节时采用的音符。
 - [readDraftAdoption](generation.md#readdraftadoption) — 从初始状态开始跟踪生成候选的采纳过程。

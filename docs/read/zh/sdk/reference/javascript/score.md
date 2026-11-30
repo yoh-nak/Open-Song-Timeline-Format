@@ -231,6 +231,30 @@ await previewCoreTitleEdit(source, title, maxByteLength)
 
 [声明](../../../../../../sdk/typescript/src/core.ts#L157) · [操作约定](../../API_REFERENCE.md#core-and-ostfp-inspection)
 
+## readCoreLyricWindow
+
+[EN](../../../../en/sdk/reference/javascript/score.md#readcorelyricwindow) · [JA](../../../../ja/sdk/reference/javascript/score.md#readcorelyricwindow) · [ES](../../../../es/sdk/reference/javascript/score.md#readcorelyricwindow)
+
+**使用场景**　在歌唱编辑器中把所选轨道的歌词显示在对应音符旁。
+
+**可以获得什么**　读取相交的音符，并用原始 ID 查明哪些音符共用一个音节。
+
+**所属规范领域**　[Core](../../../../../OVERVIEW.zh.md#core)
+
+![两个音符共用一个音节](../../../../../images/api/zh/lyric-window.svg)
+
+D4 和 F4 共用“Ah”，E4 没有歌词。
+
+读取指定轨道在源时间轴半开区间内的已保存音符及其歌词组。
+
+~~~js
+readCoreLyricWindow(source, trackId, startTick, endTick, maxInputBytes, maxChecks)
+~~~
+
+**返回值** `CoreLyricWindow`
+
+[声明](../../../../../../sdk/typescript/src/validation.ts#L1775) · [操作约定](../../API_REFERENCE.md#read-the-lyrics-for-a-selected-vocal-passage) · [调用示例](../../../../../../examples/sdk/lyric-window/read.mjs#L5)
+
 ## readCoreNoteWindow
 
 [EN](../../../../en/sdk/reference/javascript/score.md#readcorenotewindow) · [JA](../../../../ja/sdk/reference/javascript/score.md#readcorenotewindow) · [ES](../../../../es/sdk/reference/javascript/score.md#readcorenotewindow)

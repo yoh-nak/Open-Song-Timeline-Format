@@ -1093,5 +1093,30 @@
     "ja": "HTTP APIはアプリ側で設計します。OSTF SDKは、ファイルを開くプログラム内で呼びます。",
     "es": "La aplicación define su API HTTP. El SDK se invoca dentro del proceso que abre el archivo.",
     "zh": "HTTP 接口由应用自行定义。OSTF SDK 在打开文件的进程中运行。"
+  },
+  "One syllable across two notes": {
+    "ja": "2音にまたがる1音節",
+    "es": "Una sílaba para dos notas",
+    "zh": "两个音符共用一个音节"
+  },
+  "D4 and F4 share “Ah”. E4 is unassigned.": {
+    "ja": "D4・F4で「Ah」を伸ばし、E4には歌詞を割り当てない例",
+    "es": "Re4 y fa4 comparten «Ah». Mi4 no tiene letra.",
+    "zh": "D4 和 F4 共用“Ah”，E4 没有歌词。"
+  },
+  "Selected passage": {
+    "ja": "選択区間",
+    "es": "Pasaje seleccionado",
+    "zh": "所选区间"
+  },
+  "No lyric": {
+    "ja": "歌詞なし",
+    "es": "Sin letra",
+    "zh": "无歌词"
+  },
+  "Source ticks": {
+    "ja": "元のスコア位置（tick）",
+    "es": "Ticks de origen",
+    "zh": "源时间轴（tick）"
   }
 }
