@@ -5,7 +5,16 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 1301–1301
+[Todos los registros](PROGRESS.md) · 1301–1302
+
+<a id="rmsで小さな差を保持し候補版の配布範囲を確定"></a>
+## Conservar diferencias pequeñas en el RMS y preparar el candidato
+
+En d15fae7c, 33 diferencias máximas seguidas de 34 diferencias de un paso dieron un RMS de 1.4036199695327995. Invertir los pares cambiaba el veredicto con una tolerancia de 1.4036199695328. Tras la corrección, ambos SDK dieron 1.4036199695328022 en los dos órdenes, igual que el cálculo independiente con enteros y Decimal. La prueba completa de observaciones también se ejecuta con los paquetes instalados.
+
+Verifica el candidato SDK 0.11.0 desde el commit limpio. Coteja las identidades, capacidades, ambos ejemplos PCM y la auditoría bidireccional en los tres sistemas de CI. Inspecciona el ZIP fuente y sus sumas. Una vez fijado el candidato, continúa con una operación pendiente del plan.
+
+`develop` · `d15fae7cbd2784ecee85140c40f5e756a5c8617b` · [SDK 0.11.0](releases/SDK-0.11.0.md) · [JSON](../../../../sdk/fixtures/pcm-depth-comparison.json)
 
 <a id="チャンネル数が違う録音の監査記録をsdk間で交換"></a>
 ## Intercambiar una auditoría de canales incompatibles

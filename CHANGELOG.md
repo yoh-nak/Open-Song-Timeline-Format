@@ -2,9 +2,9 @@
 
 [![English](docs/images/nav/lang-en.svg)](docs/read/en/CHANGELOG.md) [![日本語](docs/images/nav/lang-ja.svg)](docs/read/ja/CHANGELOG.md) [![Español](docs/images/nav/lang-es.svg)](docs/read/es/CHANGELOG.md) [![简体中文](docs/images/nav/lang-zh.svg)](docs/read/zh/CHANGELOG.md)
 
-## Compare a 24-bit take with its reference
+## SDK 0.11.0 release candidate
 
-`0.11.0-dev.0` · `0.11.0.dev0`
+[SDK 0.11.0](docs/releases/SDK-0.11.0.md)
 
 The result gives the maximum absolute or RMS error in normalized amplitude, the frame and channel counts, and the sample rate. Measurement consistency checks the value, unit and comparison domain of the recorded observation.
 

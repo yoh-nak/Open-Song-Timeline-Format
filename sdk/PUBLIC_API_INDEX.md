@@ -71,8 +71,8 @@
 | `GenerationProjectArtifactInspection` | [generation_exchange.ts](typescript/src/generation_exchange.ts#L23) |
 | `GenerationProviderJob` | [generation_exchange.ts](typescript/src/generation_exchange.ts#L2019) |
 | `GenerationSubmissionLedger` | [generation_exchange.ts](typescript/src/generation_exchange.ts#L1085) |
-| `ImplementationOfferRequest` | [implementation-profile.ts](typescript/src/implementation-profile.ts#L1264) |
-| `ImplementationOfferRequirement` | [implementation-profile.ts](typescript/src/implementation-profile.ts#L1255) |
+| `ImplementationOfferRequest` | [implementation-profile.ts](typescript/src/implementation-profile.ts#L1279) |
+| `ImplementationOfferRequirement` | [implementation-profile.ts](typescript/src/implementation-profile.ts#L1270) |
 | `InventoryMemberAvailability` | [efficient_exchange.ts](typescript/src/efficient_exchange.ts#L108) |
 | `LiteCollapseError` | [lite.ts](typescript/src/lite.ts#L442) |
 | `LiteCollapseIssue` | [lite.ts](typescript/src/lite.ts#L434) |
@@ -160,7 +160,7 @@
 | `authorMigratedGenerationRequest` | [conversion.ts](typescript/src/conversion.ts#L236) |
 | `authorMigratedReproducibilitySubject` | [conversion.ts](typescript/src/conversion.ts#L767) |
 | `checkEfficientProposalResources` | [efficient_exchange.ts](typescript/src/efficient_exchange.ts#L1240) |
-| `checkImplementationOffer` | [implementation-profile.ts](typescript/src/implementation-profile.ts#L1288) |
+| `checkImplementationOffer` | [implementation-profile.ts](typescript/src/implementation-profile.ts#L1303) |
 | `collapseToLite` | [lite.ts](typescript/src/lite.ts#L468) |
 | `commitBaselineSessionStateEvent` | [baseline-session-storage.ts](typescript/src/baseline-session-storage.ts#L74) |
 | `commitGenerationProviderCandidate` | [generation_exchange.ts](typescript/src/generation_exchange.ts#L2185) |
@@ -334,7 +334,7 @@
 | `sampleExpressionSourceLane` | [expression.ts](typescript/src/expression.ts#L50) |
 | `saveEfficientCheckpoint` | [efficient_checkpoint_storage.ts](typescript/src/efficient_checkpoint_storage.ts#L23) |
 | `saveGenerationProviderCheckpoint` | [generation_exchange.ts](typescript/src/generation_exchange.ts#L2082) |
-| `selectOffer` | [implementation-profile.ts](typescript/src/implementation-profile.ts#L1297) |
+| `selectOffer` | [implementation-profile.ts](typescript/src/implementation-profile.ts#L1312) |
 | `setCandidateCoreSubtitle` | [core.ts](typescript/src/core.ts#L200) |
 | `setCandidateScoreSubtitle` | [package.ts](typescript/src/package.ts#L3149) |
 | `setDraftScoreSubtitleAndReissueEvidence` | [package.ts](typescript/src/package.ts#L3155) |
@@ -663,7 +663,7 @@
 | `author_migrated_generation_request` | [_conversion.py](python/src/ostf_sdk/_conversion.py#L352) |
 | `author_migrated_reproducibility_subject` | [_conversion.py](python/src/ostf_sdk/_conversion.py#L1327) |
 | `check_efficient_proposal_resources` | [_efficient_exchange.py](python/src/ostf_sdk/_efficient_exchange.py#L1406) |
-| `check_implementation_offer` | [_implementation_profile.py](python/src/ostf_sdk/_implementation_profile.py#L1320) |
+| `check_implementation_offer` | [_implementation_profile.py](python/src/ostf_sdk/_implementation_profile.py#L1321) |
 | `collapse_to_lite` | [_lite.py](python/src/ostf_sdk/_lite.py#L459) |
 | `commit_baseline_session_state_event` | [_baseline_session_storage.py](python/src/ostf_sdk/_baseline_session_storage.py#L75) |
 | `commit_generation_provider_candidate` | [_generation_exchange.py](python/src/ostf_sdk/_generation_exchange.py#L2598) |
@@ -834,7 +834,7 @@
 | `sample_expression_source_lane` | [_expression.py](python/src/ostf_sdk/_expression.py#L65) |
 | `save_efficient_checkpoint` | [_efficient_checkpoint_storage.py](python/src/ostf_sdk/_efficient_checkpoint_storage.py#L32) |
 | `save_generation_provider_checkpoint` | [_generation_exchange.py](python/src/ostf_sdk/_generation_exchange.py#L2472) |
-| `select_offer` | [_implementation_profile.py](python/src/ostf_sdk/_implementation_profile.py#L1331) |
+| `select_offer` | [_implementation_profile.py](python/src/ostf_sdk/_implementation_profile.py#L1332) |
 | `set_candidate_core_subtitle` | [_core.py](python/src/ostf_sdk/_core.py#L203) |
 | `set_candidate_score_subtitle` | [_package.py](python/src/ostf_sdk/_package.py#L3537) |
 | `set_draft_score_subtitle_and_reissue_evidence` | [_package.py](python/src/ostf_sdk/_package.py#L3479) |

@@ -7,6 +7,13 @@ Traducción de consulta asistida por máquina · para los requisitos normativos,
 
 
 
+<a id="rmsで小さな差を保持し候補版の配布範囲を確定"></a>
+## Conservar diferencias pequeñas en el RMS y preparar el candidato
+
+Verifica el candidato SDK 0.11.0 desde el commit limpio. Coteja las identidades, capacidades, ambos ejemplos PCM y la auditoría bidireccional en los tres sistemas de CI. Inspecciona el ZIP fuente y sus sumas. Una vez fijado el candidato, continúa con una operación pendiente del plan.
+
+[SDK 0.11.0](releases/SDK-0.11.0.md)
+
 <a id="24ビット録音と参照用pcmを比較する"></a>
 ## Comparar grabaciones de 24 bits con referencias PCM con signo
 

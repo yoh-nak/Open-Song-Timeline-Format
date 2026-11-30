@@ -983,6 +983,8 @@ restoreDraftHistorySnapshot と restore_draft_history_snapshot は試作OSTFPの
 
 結果は正規化振幅での最大絶対誤差またはRMS、比較したフレーム数・チャンネル数、サンプルレートです。測定記録の整合性検査では、記録済みの値・単位・比較範囲も照合します。
 
+ピーク差は最も大きなサンプル差を示し、RMSには大音量の後に続く小さな差も反映されます。両方の入力を符号付き24ビットの共通目盛りに変換し、差の二乗を整数で正確に合計します。RMSは合計をbinary64に変換し、サンプル数で割った値の平方根を8,388,608で割って求めます。同じサンプル対の順序を変えても結果は一致します。
+
 `computedValue` · `measurementConsistency` · [PCM](../../../guides/ja/audio.md#pcm-depth)
 
 シェアステレオサンプル `sdk/fixtures/pcm-observation-comparison.json` 2つのフレームを48000Hzで比較する。最大絶対エラー 0.5 と RMS エラー 約 0.3535533905932738 を表示します。最大エラー容量 0.5 収益 `met`.

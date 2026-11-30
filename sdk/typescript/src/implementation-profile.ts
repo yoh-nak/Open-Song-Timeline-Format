@@ -1226,22 +1226,37 @@ export async function recomputeImplementationObservationPcm(source: Uint8Array, 
     const length = operand.frameCount * alignment;
     const bytes = operand.bytes.copyRange(dataOffset + operand.startFrame * alignment, length, maxResourceBytes);
     const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
-    if (operand.wave.bits === 16) return (index: number) => view.getInt16(index * 2, true) / 32768;
+    if (operand.wave.bits === 16) return (index: number) => view.getInt16(index * 2, true) * 256;
     return (index: number) => {
       const offset = index * 3;
       const signed = view.getInt8(offset + 2) * 65536 + view.getUint16(offset, true);
-      return signed / 8388608;
+      return signed;
     };
   };
   const readLeft = sampleReader(left), readRight = sampleReader(right);
   const samples = left.frameCount * left.wave.channels;
-  let max = 0, sumSquares = 0;
-  for (let index = 0; index < samples; index++) {
-    const delta = Math.abs(readLeft(index) - readRight(index));
-    max = Math.max(max, delta);
-    sumSquares += delta * delta;
+  // Both readers return signed integers on the same 24-bit amplitude scale.
+  let computedValue: number;
+  if (kind === "pcm-max-absolute-error") {
+    let peak = 0;
+    for (let index = 0; index < samples; index++) {
+      peak = Math.max(peak, Math.abs(readLeft(index) - readRight(index)));
+    }
+    computedValue = peak / 8388608;
+  } else {
+    // Each squared difference is below 2^48, so 32 terms fit exactly in a binary64 integer.
+    let sumSquares = 0n;
+    for (let start = 0; start < samples; start += 32) {
+      const end = Math.min(start + 32, samples);
+      let blockSquares = 0;
+      for (let index = start; index < end; index++) {
+        const delta = readLeft(index) - readRight(index);
+        blockSquares += delta * delta;
+      }
+      sumSquares += BigInt(blockSquares);
+    }
+    computedValue = Math.sqrt(Number(sumSquares) / samples) / 8388608;
   }
-  const computedValue = kind === "pcm-max-absolute-error" ? max : Math.sqrt(sumSquares / samples);
   const computedStatus = computedValue <= criterion.tolerance ? "met" as const : "unmet" as const;
   const observation = (report.observations as Row[]).find(row => row.id === verified.reference.recordId)!;
   const measurementConsistency = inspectMeasurement(observation, kind, computedValue,

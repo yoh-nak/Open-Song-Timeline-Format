@@ -1,4 +1,22 @@
 {
+  "sdk0110Candidate": {
+    "branch": "develop",
+    "baseCommit": "d15fae7cbd2784ecee85140c40f5e756a5c8617b",
+    "sdkVersion": "0.11.0",
+    "specification": "6.0.0",
+    "state": "Package identities frozen for clean CI; unpublished.",
+    "scope": "Unsigned and float WAVE decoders outside this operation. Signed integer WAVE 16/24 comparison, package or host-supplied evidence, cross-binding audit.",
+    "preflight": "Both baseline bindings failed the loud-first witness. After correcting integer accumulation, source evidence regression passed for TypeScript and Python; both sample orders match the Decimal oracle at 1.4036199695328022.",
+    "criterion": "Three clean distribution receipts; npm and wheel archives and wave-pcm-comparison offer. Two PCM example results and audit exchange on three OSes. Edition source includes samples, API reference and four-language guides.",
+    "next": "Read candidate workflow results, validate checksums and stage candidate assets without a public release.",
+    "preflightDocs": {
+      "readerPages": 500,
+      "translatedApiEntries": 5164,
+      "translatedFigures": 129,
+      "manualPages": 624,
+      "uniqueDestinations": 1327
+    }
+  },
   "pcm24Conformance": {
     "branch": "develop",
     "baseCommit": "99f62ce7979d5e2dae3bdc07cd1462c9fcbe5983",

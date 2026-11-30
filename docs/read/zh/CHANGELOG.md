@@ -7,10 +7,10 @@
 
 
 
-<a id="compare-a-24-bit-take-with-its-reference"></a>
-## 比较 24 位录音与参考音频
+<a id="sdk-0110-release-candidate"></a>
+## SDK 0.11.0 候选版
 
-`0.11.0-dev.0` · `0.11.0.dev0`
+[SDK 0.11.0](docs/releases/SDK-0.11.0.md)
 
 结果给出归一化振幅的最大绝对误差或均方根误差、比较的帧数、声道数和采样率。一致性检查还会核对观测记录中的值、单位和比较范围。
 

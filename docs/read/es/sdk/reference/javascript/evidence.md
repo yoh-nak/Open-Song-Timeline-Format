@@ -49,7 +49,7 @@ checkImplementationOffer(source, maxByteLength, offerId, request)
 
 **Devuelve** `Readonly<{ scope: "implementation-offer-conditions"; original: ByteSequence; offer: Readonly<{ effectiveLimits: Readonly<Record<string, number | readonly number[]>>; emptyLimitIntersections: readonly string[]; ... 4 more ...; requiredDependencies: readonly Readonly<...>[]; }>; status: "unavailable" | ... 2 more ... ...`
 
-[Declaración](../../../../../../sdk/typescript/src/implementation-profile.ts#L1288) · [Contrato de la operación](../../API_REFERENCE.md#selecting-a-declared-offer) · [Ejemplo de uso](../../../../../../sdk/typescript/tests/bytes.test.mjs#L1158)
+[Declaración](../../../../../../sdk/typescript/src/implementation-profile.ts#L1303) · [Contrato de la operación](../../API_REFERENCE.md#selecting-a-declared-offer) · [Ejemplo de uso](../../../../../../sdk/typescript/tests/bytes.test.mjs#L1158)
 
 ## describeCapabilities
 
@@ -268,7 +268,7 @@ Ejecutar una reivindicación de igualdad de reproductividad sin condiciones fija
 await recordPackagedEqualityObservation(project, claimId, actor, maxTotalResourceBytes)
 ~~~
 
-**Devuelve** `Promise<{ archiveIdentity: Readonly<ArtifactIdentity>; reportSha256: string; path: string; environment: { id: string; software: { id: string; name: string; version: "0.11.0-dev.0"; }[]; platform: { ...; }; limitations: never[]; }; observation: { ...; }; }>`
+**Devuelve** `Promise<{ archiveIdentity: Readonly<ArtifactIdentity>; reportSha256: string; path: string; environment: { id: string; software: { id: string; name: string; version: "0.11.0"; }[]; platform: { ...; }; limitations: never[]; }; observation: { ...; }; }>`
 
 [Declaración](../../../../../../sdk/typescript/src/implementation-profile.ts#L849) · [Contrato de la operación](../../API_REFERENCE.md#record-a-packaged-equality-observation) · [Ejemplo de uso](../../../../../../examples/sdk/observe_equality.mjs#L6)
 
@@ -290,7 +290,7 @@ selectOffer(source, maxByteLength, request)
 
 **Devuelve** `Readonly<{ scope: "implementation-offer-selection"; original: ByteSequence; selectedOfferId: string | null; assessments: readonly Readonly<{ offerId: string; status: "unavailable" | "unknown" | "unsupported" | "declared-match"; findings: readonly Readonly<...>[]; }>[]; }>`
 
-[Declaración](../../../../../../sdk/typescript/src/implementation-profile.ts#L1297) · [Contrato de la operación](../../API_REFERENCE.md#selecting-a-declared-offer) · [Ejemplo de uso](../../../../../../sdk/typescript/tests/bytes.test.mjs#L1188)
+[Declaración](../../../../../../sdk/typescript/src/implementation-profile.ts#L1312) · [Contrato de la operación](../../API_REFERENCE.md#selecting-a-declared-offer) · [Ejemplo de uso](../../../../../../sdk/typescript/tests/bytes.test.mjs#L1188)
 
 ## validateReproducibilityGraph
 

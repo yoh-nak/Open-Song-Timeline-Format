@@ -77,8 +77,8 @@ Traducción de consulta asistida por máquina · para los requisitos normativos,
 | `GenerationProjectArtifactInspection` | [generation_exchange.ts](../../../../sdk/typescript/src/generation_exchange.ts#L23) |
 | `GenerationProviderJob` | [generation_exchange.ts](../../../../sdk/typescript/src/generation_exchange.ts#L2019) |
 | `GenerationSubmissionLedger` | [generation_exchange.ts](../../../../sdk/typescript/src/generation_exchange.ts#L1085) |
-| `ImplementationOfferRequest` | [Implementación del perfil.ts](../../../../sdk/typescript/src/implementation-profile.ts#L1264) |
-| `ImplementationOfferRequirement` | [Implementación del perfil.ts](../../../../sdk/typescript/src/implementation-profile.ts#L1255) |
+| `ImplementationOfferRequest` | [Implementación del perfil.ts](../../../../sdk/typescript/src/implementation-profile.ts#L1279) |
+| `ImplementationOfferRequirement` | [Implementación del perfil.ts](../../../../sdk/typescript/src/implementation-profile.ts#L1270) |
 | `InventoryMemberAvailability` | [efficient_exchange.ts](../../../../sdk/typescript/src/efficient_exchange.ts#L108) |
 | `LiteCollapseError` | [lite.ts](../../../../sdk/typescript/src/lite.ts#L442) |
 | `LiteCollapseIssue` | [lite.ts](../../../../sdk/typescript/src/lite.ts#L434) |
@@ -166,7 +166,7 @@ Traducción de consulta asistida por máquina · para los requisitos normativos,
 | `authorMigratedGenerationRequest` | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L236) |
 | `authorMigratedReproducibilitySubject` | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L767) |
 | `checkEfficientProposalResources` | [efficient_exchange.ts](../../../../sdk/typescript/src/efficient_exchange.ts#L1240) |
-| `checkImplementationOffer` | [Implementación del perfil.ts](../../../../sdk/typescript/src/implementation-profile.ts#L1288) |
+| `checkImplementationOffer` | [Implementación del perfil.ts](../../../../sdk/typescript/src/implementation-profile.ts#L1303) |
 | `collapseToLite` | [lite.ts](../../../../sdk/typescript/src/lite.ts#L468) |
 | `commitBaselineSessionStateEvent` | [Sesión de baseline-session-storage.ts](../../../../sdk/typescript/src/baseline-session-storage.ts#L74) |
 | `commitGenerationProviderCandidate` | [generation_exchange.ts](../../../../sdk/typescript/src/generation_exchange.ts#L2185) |
@@ -340,7 +340,7 @@ Traducción de consulta asistida por máquina · para los requisitos normativos,
 | `sampleExpressionSourceLane` | [expression.ts](../../../../sdk/typescript/src/expression.ts#L50) |
 | `saveEfficientCheckpoint` | [efficient_checkpoint_storage.ts](../../../../sdk/typescript/src/efficient_checkpoint_storage.ts#L23) |
 | `saveGenerationProviderCheckpoint` | [generation_exchange.ts](../../../../sdk/typescript/src/generation_exchange.ts#L2082) |
-| `selectOffer` | [Implementación del perfil.ts](../../../../sdk/typescript/src/implementation-profile.ts#L1297) |
+| `selectOffer` | [Implementación del perfil.ts](../../../../sdk/typescript/src/implementation-profile.ts#L1312) |
 | `setCandidateCoreSubtitle` | [core.ts](../../../../sdk/typescript/src/core.ts#L200) |
 | `setCandidateScoreSubtitle` | [package.ts](../../../../sdk/typescript/src/package.ts#L3149) |
 | `setDraftScoreSubtitleAndReissueEvidence` | [package.ts](../../../../sdk/typescript/src/package.ts#L3155) |
@@ -669,7 +669,7 @@ Traducción de consulta asistida por máquina · para los requisitos normativos,
 | `author_migrated_generation_request` | [Conversión.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L352) |
 | `author_migrated_reproducibility_subject` | [Conversión.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L1327) |
 | `check_efficient_proposal_resources` | [_eficiente_exchange.py](../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L1406) |
-| `check_implementation_offer` | [_implementación_profile.py](../../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L1320) |
+| `check_implementation_offer` | [_implementación_profile.py](../../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L1321) |
 | `collapse_to_lite` | [_lito.py](../../../../sdk/python/src/ostf_sdk/_lite.py#L459) |
 | `commit_baseline_session_state_event` | [_baseline_session_storage.py](../../../../sdk/python/src/ostf_sdk/_baseline_session_storage.py#L75) |
 | `commit_generation_provider_candidate` | [_generación_exchange.py](../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2598) |
@@ -840,7 +840,7 @@ Traducción de consulta asistida por máquina · para los requisitos normativos,
 | `sample_expression_source_lane` | [_expresión.py](../../../../sdk/python/src/ostf_sdk/_expression.py#L65) |
 | `save_efficient_checkpoint` | [_eficiente_checkpoint_storage.py](../../../../sdk/python/src/ostf_sdk/_efficient_checkpoint_storage.py#L32) |
 | `save_generation_provider_checkpoint` | [_generación_exchange.py](../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2472) |
-| `select_offer` | [_implementación_profile.py](../../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L1331) |
+| `select_offer` | [_implementación_profile.py](../../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L1332) |
 | `set_candidate_core_subtitle` | [Cuerpo.py](../../../../sdk/python/src/ostf_sdk/_core.py#L203) |
 | `set_candidate_score_subtitle` | [El paquete.py](../../../../sdk/python/src/ostf_sdk/_package.py#L3537) |
 | `set_draft_score_subtitle_and_reissue_evidence` | [El paquete.py](../../../../sdk/python/src/ostf_sdk/_package.py#L3479) |

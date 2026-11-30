@@ -2,6 +2,14 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## RMSで小さな差を保持し、候補版の配布範囲を確定
+
+d15fae7cでは、最大振幅差33個の後に最小差34個を並べると、RMSが1.4036199695327995に丸められた。許容値1.4036199695328では、サンプル対を逆順にするだけで合否が変わった。修正後の両SDKはどちらの順序でも1.4036199695328022を返し、整数とDecimalによる独立計算と一致した。観測の回帰試験をパッケージ導入後にも実行するようにした。
+
+候補版SDK 0.11.0はクリーンなコミットに対して検証する。3つのCI環境でインストール後の版・対応宣言、単体とプロジェクトのPCM例、監査記録の双方向交換を確認し、配布用ソースZIPの収録内容とチェックサムを照合する。候補版の収録内容を固定した後は、残っている共通操作の開発に進む。
+
+`develop` · `d15fae7cbd2784ecee85140c40f5e756a5c8617b` · [SDK 0.11.0](releases/SDK-0.11.0.md) · [JSON](../sdk/fixtures/pcm-depth-comparison.json)
+
 ## チャンネル数が違う録音の監査記録をSDK間で交換
 
 WindowsにインストールしたJavaScript・Python SDKで、24ビットのステレオと16ビットのモノラルを使うテスト用プロジェクトからそれぞれ監査記録を出力した。各Validatorは相手が保存した記録を読み、プロジェクトと両録音の識別情報を照合し、入力に問題のある6ケースも正しく拒否した。ピーク差・RMSの計算結果は生成していない。4言語のガイドに、2フレームの値から比較を中止する理由を読み取れる図を追加した。

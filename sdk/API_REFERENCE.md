@@ -938,6 +938,8 @@ Pass the binding verification arguments and a positive frame budget. Supply each
 
 The result gives the maximum absolute or RMS error in normalized amplitude, the frame and channel counts, and the sample rate. Measurement consistency checks the value, unit and comparison domain of the recorded observation.
 
+Peak error reports the largest sample difference. RMS also includes quiet differences after a loud passage. Both decoders put samples on one signed 24-bit integer scale. For RMS the SDK sums the squared differences exactly, then converts the sum to binary64, divides by the sample count, takes the square root and divides by 8,388,608. Reordering the same pairs of samples gives the same result.
+
 `computedValue` · `measurementConsistency` · [PCM](../docs/guides/en/audio.md#pcm-depth)
 
 The shared stereo sample in `sdk/fixtures/pcm-observation-comparison.json` compares two frames at 48000 Hz. It yields maximum absolute error 0.5 and RMS error approximately 0.3535533905932738. A maximum-error tolerance of 0.5 yields `met`.

@@ -992,6 +992,8 @@ restoreDraftHistorySnapshot 和 restore_draft_history_snapshot 指定了测试OS
 
 结果给出归一化振幅的最大绝对误差或均方根误差、比较的帧数、声道数和采样率。一致性检查还会核对观测记录中的值、单位和比较范围。
 
+峰值误差给出最大的样本差。均方根误差也计入响亮片段之后的微弱差异。两种输入均转换到有符号 24 位整数刻度。SDK 精确累加差值的平方，将总和转换为 binary64，除以样本数，取平方根，再除以 8,388,608。将相同的样本对重排不会改变结果。
+
 `computedValue` · `measurementConsistency` · [PCM](../../../guides/zh/audio.md#pcm-depth)
 
 共享的Stereo样本 `sdk/fixtures/pcm-observation-comparison.json` 两条框在48000Hz上比较。最大绝对错误为 0.5 和 RMS 错误约为 0.3535533905932738.最大错误宽容 0.5 个收益 `met`.

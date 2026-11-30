@@ -53,7 +53,7 @@ checkImplementationOffer(source: Uint8Array, maxByteLength: number, offerId: str
 
 **戻り値** `Readonly<{ scope: "implementation-offer-conditions"; original: ByteSequence; offer: Readonly<{ effectiveLimits: Readonly<Record<string, number | readonly number[]>>; emptyLimitIntersections: readonly string[]; ... 4 more ...; requiredDependencies: readonly Readonly<...>[]; }>; status: "unavailable" | ... 2 more ... ...`
 
-[宣言](../../../../../../sdk/typescript/src/implementation-profile.ts#L1288) · [操作の契約](../../API_REFERENCE.md#selecting-a-declared-offer) · [実際の呼び出し](../../../../../../sdk/typescript/tests/bytes.test.mjs#L1158)
+[宣言](../../../../../../sdk/typescript/src/implementation-profile.ts#L1303) · [操作の契約](../../API_REFERENCE.md#selecting-a-declared-offer) · [実際の呼び出し](../../../../../../sdk/typescript/tests/bytes.test.mjs#L1158)
 
 ## describeCapabilities
 
@@ -148,7 +148,7 @@ ImplementationOfferRequest
 
 **この型を使う操作** [checkImplementationOffer](evidence.md#checkimplementationoffer) · [selectOffer](evidence.md#selectoffer)
 
-[宣言](../../../../../../sdk/typescript/src/implementation-profile.ts#L1264)
+[宣言](../../../../../../sdk/typescript/src/implementation-profile.ts#L1279)
 
 ## ImplementationOfferRequirement
 
@@ -173,7 +173,7 @@ ImplementationOfferRequirement
 - `action: string`
 - `featureIds?: readonly string[]`
 
-[宣言](../../../../../../sdk/typescript/src/implementation-profile.ts#L1255)
+[宣言](../../../../../../sdk/typescript/src/implementation-profile.ts#L1270)
 
 ## inspectImplementationProfile
 
@@ -447,12 +447,12 @@ recomputePackagedObservation(source: Uint8Array, maxProfileBytes: number, claimI
 現地のマニフェストの結びつきに対して、無条件の固定再生性平等主張を実行する。
 
 ~~~typescript
-recordPackagedEqualityObservation(project: OstfpInspection, claimId: string, actor: EqualityObserver, maxTotalResourceBytes: number): Promise<{ archiveIdentity: Readonly<ArtifactIdentity>; reportSha256: string; path: string; environment: { id: string; software: { id: string; name: string; version: "0.11.0-dev.0"; }[]; platform: { ...; }; limitations: never[]; }; observation: { ...; }; }>
+recordPackagedEqualityObservation(project: OstfpInspection, claimId: string, actor: EqualityObserver, maxTotalResourceBytes: number): Promise<{ archiveIdentity: Readonly<ArtifactIdentity>; reportSha256: string; path: string; environment: { id: string; software: { id: string; name: string; version: "0.11.0"; }[]; platform: { ...; }; limitations: never[]; }; observation: { ...; }; }>
 ~~~
 
 **呼び出し方** `await recordPackagedEqualityObservation(project, claimId, actor, maxTotalResourceBytes)`
 
-**戻り値** `Promise<{ archiveIdentity: Readonly<ArtifactIdentity>; reportSha256: string; path: string; environment: { id: string; software: { id: string; name: string; version: "0.11.0-dev.0"; }[]; platform: { ...; }; limitations: never[]; }; observation: { ...; }; }>`
+**戻り値** `Promise<{ archiveIdentity: Readonly<ArtifactIdentity>; reportSha256: string; path: string; environment: { id: string; software: { id: string; name: string; version: "0.11.0"; }[]; platform: { ...; }; limitations: never[]; }; observation: { ...; }; }>`
 
 [宣言](../../../../../../sdk/typescript/src/implementation-profile.ts#L849) · [操作の契約](../../API_REFERENCE.md#record-a-packaged-equality-observation) · [実際の呼び出し](../../../../../../examples/sdk/observe_equality.mjs#L6)
 
@@ -476,7 +476,7 @@ selectOffer(source: Uint8Array, maxByteLength: number, request: ImplementationOf
 
 **戻り値** `Readonly<{ scope: "implementation-offer-selection"; original: ByteSequence; selectedOfferId: string | null; assessments: readonly Readonly<{ offerId: string; status: "unavailable" | "unknown" | "unsupported" | "declared-match"; findings: readonly Readonly<...>[]; }>[]; }>`
 
-[宣言](../../../../../../sdk/typescript/src/implementation-profile.ts#L1297) · [操作の契約](../../API_REFERENCE.md#selecting-a-declared-offer) · [実際の呼び出し](../../../../../../sdk/typescript/tests/bytes.test.mjs#L1188)
+[宣言](../../../../../../sdk/typescript/src/implementation-profile.ts#L1312) · [操作の契約](../../API_REFERENCE.md#selecting-a-declared-offer) · [実際の呼び出し](../../../../../../sdk/typescript/tests/bytes.test.mjs#L1188)
 
 ## validateReproducibilityGraph
 

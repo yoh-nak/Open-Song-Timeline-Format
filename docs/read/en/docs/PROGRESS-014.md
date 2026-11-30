@@ -5,7 +5,16 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 1301–1301
+[All entries](PROGRESS.md) · 1301–1302
+
+<a id="rmsで小さな差を保持し候補版の配布範囲を確定"></a>
+## Preserve quiet errors in RMS and freeze the SDK candidate
+
+At d15fae7c the RMS of 33 full-scale differences followed by 34 one-step differences rounded down to 1.4036199695327995. Reversing the sample pairs gave a different verdict at a tolerance of 1.4036199695328. Both corrected SDKs returned 1.4036199695328022 in both orders, matching the independent integer and Decimal calculation. The installed test selection now includes the complete observation regression.
+
+Verify SDK 0.11.0 as a candidate against the clean source commit. Compare installed package identities, capability declarations, both PCM examples and both audit directions on the three CI systems. Inspect the release source ZIP and its checksums. The next development milestone will use a remaining documented operation after the candidate contents are pinned.
+
+`develop` · `d15fae7cbd2784ecee85140c40f5e756a5c8617b` · [SDK 0.11.0](releases/SDK-0.11.0.md) · [JSON](../../../../sdk/fixtures/pcm-depth-comparison.json)
 
 <a id="チャンネル数が違う録音の監査記録をsdk間で交換"></a>
 ## Exchange a channel-mismatch audit between SDKs

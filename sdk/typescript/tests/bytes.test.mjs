@@ -1587,7 +1587,7 @@ test("Implementation Profile evidence preserves the exact report and distinguish
         decoderDescription: `ostf-sdk-riff-wave-s${declaredBits}le-v1` });
     }
     for (const kind of ["pcm-max-absolute-error", "pcm-root-mean-square-error"]) {
-      document.claims[0].criterion = { kind, alignment: "none", tolerance: 0, ...(testCase.window && { window: testCase.window }) };
+      document.claims[0].criterion = { kind, alignment: "none", tolerance: testCase.tolerance ?? 0, ...(testCase.window && { window: testCase.window }) };
       const compare = () => comparePcm(testCase.subject.length / testCase.channels, document, resources);
       if (testCase.error) {
         await assert.rejects(compare, errorCode(testCase.error), testCase.name);
@@ -1595,7 +1595,7 @@ test("Implementation Profile evidence preserves the exact report and distinguish
         const result = await compare();
         const steps = kind === "pcm-max-absolute-error" ? testCase.maxIn24BitSteps : testCase.rmsIn24BitSteps;
         assert.equal(result.computedValue, steps / 8388608, testCase.name);
-        assert.equal(result.computedStatus, steps === 0 ? "met" : "unmet");
+        assert.equal(result.computedStatus, steps / 8388608 <= (testCase.tolerance ?? 0) ? "met" : "unmet");
         assert.equal(result.comparedFrames, testCase.window?.frameCount ?? testCase.subject.length / testCase.channels);
       }
     }

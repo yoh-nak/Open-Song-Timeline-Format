@@ -53,7 +53,7 @@ check_implementation_offer(source: bytes | bytearray, max_byte_length: int, offe
 
 **返回值** `dict[str, object]`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L1320) · [操作约定](../../API_REFERENCE.md#selecting-a-declared-offer) · [调用示例](../../../../../../sdk/python/tests/test_bytes.py#L1568)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L1321) · [操作约定](../../API_REFERENCE.md#selecting-a-declared-offer) · [调用示例](../../../../../../sdk/python/tests/test_bytes.py#L1568)
 
 ## describe_capabilities
 
@@ -336,7 +336,7 @@ select_offer(source: bytes | bytearray, max_byte_length: int, request: dict[str,
 
 **返回值** `dict[str, object]`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L1331) · [操作约定](../../API_REFERENCE.md#selecting-a-declared-offer) · [调用示例](../../../../../../sdk/python/tests/test_bytes.py#L1598)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L1332) · [操作约定](../../API_REFERENCE.md#selecting-a-declared-offer) · [调用示例](../../../../../../sdk/python/tests/test_bytes.py#L1598)
 
 ## validate_reproducibility_graph
 

@@ -49,7 +49,7 @@ checkImplementationOffer(source, maxByteLength, offerId, request)
 
 **返回值** `Readonly<{ scope: "implementation-offer-conditions"; original: ByteSequence; offer: Readonly<{ effectiveLimits: Readonly<Record<string, number | readonly number[]>>; emptyLimitIntersections: readonly string[]; ... 4 more ...; requiredDependencies: readonly Readonly<...>[]; }>; status: "unavailable" | ... 2 more ... ...`
 
-[声明](../../../../../../sdk/typescript/src/implementation-profile.ts#L1288) · [操作约定](../../API_REFERENCE.md#selecting-a-declared-offer) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L1158)
+[声明](../../../../../../sdk/typescript/src/implementation-profile.ts#L1303) · [操作约定](../../API_REFERENCE.md#selecting-a-declared-offer) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L1158)
 
 ## describeCapabilities
 
@@ -268,7 +268,7 @@ await recomputePackagedObservation(source, maxProfileBytes, claimId, evidenceInd
 await recordPackagedEqualityObservation(project, claimId, actor, maxTotalResourceBytes)
 ~~~
 
-**返回值** `Promise<{ archiveIdentity: Readonly<ArtifactIdentity>; reportSha256: string; path: string; environment: { id: string; software: { id: string; name: string; version: "0.11.0-dev.0"; }[]; platform: { ...; }; limitations: never[]; }; observation: { ...; }; }>`
+**返回值** `Promise<{ archiveIdentity: Readonly<ArtifactIdentity>; reportSha256: string; path: string; environment: { id: string; software: { id: string; name: string; version: "0.11.0"; }[]; platform: { ...; }; limitations: never[]; }; observation: { ...; }; }>`
 
 [声明](../../../../../../sdk/typescript/src/implementation-profile.ts#L849) · [操作约定](../../API_REFERENCE.md#record-a-packaged-equality-observation) · [调用示例](../../../../../../examples/sdk/observe_equality.mjs#L6)
 
@@ -290,7 +290,7 @@ selectOffer(source, maxByteLength, request)
 
 **返回值** `Readonly<{ scope: "implementation-offer-selection"; original: ByteSequence; selectedOfferId: string | null; assessments: readonly Readonly<{ offerId: string; status: "unavailable" | "unknown" | "unsupported" | "declared-match"; findings: readonly Readonly<...>[]; }>[]; }>`
 
-[声明](../../../../../../sdk/typescript/src/implementation-profile.ts#L1297) · [操作约定](../../API_REFERENCE.md#selecting-a-declared-offer) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L1188)
+[声明](../../../../../../sdk/typescript/src/implementation-profile.ts#L1312) · [操作约定](../../API_REFERENCE.md#selecting-a-declared-offer) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L1188)
 
 ## validateReproducibilityGraph
 

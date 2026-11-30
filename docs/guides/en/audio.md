@@ -65,6 +65,8 @@ To check a take against a reference stored in a project, open reference-project.
 
 What if the take is stereo and the reference is mono? The two files below use the same clock. The numbers are stored sample values at their respective bit depths. A mono sample describes neither left nor right separately. The SDK reports the channel counts and stops before measuring the peak. Save the diagnostic as an audit if a collaborator needs to check the exact project, report and recordings. The audit records why comparison was unavailable.
 
+Peak error reports the largest sample difference. RMS also includes quiet differences after a loud passage. Both decoders put samples on one signed 24-bit integer scale. For RMS the SDK sums the squared differences exactly, then converts the sum to binary64, divides by the sample count, takes the square root and divides by 8,388,608. Reordering the same pairs of samples gives the same result.
+
 <a name="soft-saturation"></a>
 
 ## See how soft saturation rounds a peak

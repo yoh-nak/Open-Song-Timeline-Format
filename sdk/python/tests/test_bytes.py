@@ -2028,7 +2028,7 @@ class ByteContractTests(unittest.TestCase):
                 descriptor["decodedAudio"].update(audioChannels=case["channels"], frameCount=len(samples) // case["channels"],
                                                   decoderDescription=f"ostf-sdk-riff-wave-s{declared_bits}le-v1")
             for kind in ("pcm-max-absolute-error", "pcm-root-mean-square-error"):
-                criterion = dict(kind=kind, alignment="none", tolerance=0)
+                criterion = dict(kind=kind, alignment="none", tolerance=case.get("tolerance", 0))
                 if "window" in case:
                     criterion["window"] = case["window"]
                 document["claims"][0]["criterion"] = criterion
@@ -2041,7 +2041,7 @@ class ByteContractTests(unittest.TestCase):
                     result = compare_pcm(frames, document, resources)
                     steps = case["maxIn24BitSteps"] if kind == "pcm-max-absolute-error" else case["rmsIn24BitSteps"]
                     self.assertEqual(result["computedValue"], steps / 8388608, case["name"])
-                    self.assertEqual(result["computedStatus"], "met" if steps == 0 else "unmet")
+                    self.assertEqual(result["computedStatus"], "met" if steps / 8388608 <= criterion["tolerance"] else "unmet", case["name"])
                     self.assertEqual(result["comparedFrames"], case.get("window", {}).get("frameCount", frames))
         peak = compare_pcm()
         self.assertEqual((peak["computedValue"], peak["computedStatus"]), (pcm["expectedMaximum"], "met"))

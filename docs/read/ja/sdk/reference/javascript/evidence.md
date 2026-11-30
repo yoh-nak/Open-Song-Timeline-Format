@@ -49,7 +49,7 @@ checkImplementationOffer(source, maxByteLength, offerId, request)
 
 **戻り値** `Readonly<{ scope: "implementation-offer-conditions"; original: ByteSequence; offer: Readonly<{ effectiveLimits: Readonly<Record<string, number | readonly number[]>>; emptyLimitIntersections: readonly string[]; ... 4 more ...; requiredDependencies: readonly Readonly<...>[]; }>; status: "unavailable" | ... 2 more ... ...`
 
-[宣言](../../../../../../sdk/typescript/src/implementation-profile.ts#L1288) · [操作の契約](../../API_REFERENCE.md#selecting-a-declared-offer) · [実際の呼び出し](../../../../../../sdk/typescript/tests/bytes.test.mjs#L1158)
+[宣言](../../../../../../sdk/typescript/src/implementation-profile.ts#L1303) · [操作の契約](../../API_REFERENCE.md#selecting-a-declared-offer) · [実際の呼び出し](../../../../../../sdk/typescript/tests/bytes.test.mjs#L1158)
 
 ## describeCapabilities
 
@@ -268,7 +268,7 @@ await recomputePackagedObservation(source, maxProfileBytes, claimId, evidenceInd
 await recordPackagedEqualityObservation(project, claimId, actor, maxTotalResourceBytes)
 ~~~
 
-**戻り値** `Promise<{ archiveIdentity: Readonly<ArtifactIdentity>; reportSha256: string; path: string; environment: { id: string; software: { id: string; name: string; version: "0.11.0-dev.0"; }[]; platform: { ...; }; limitations: never[]; }; observation: { ...; }; }>`
+**戻り値** `Promise<{ archiveIdentity: Readonly<ArtifactIdentity>; reportSha256: string; path: string; environment: { id: string; software: { id: string; name: string; version: "0.11.0"; }[]; platform: { ...; }; limitations: never[]; }; observation: { ...; }; }>`
 
 [宣言](../../../../../../sdk/typescript/src/implementation-profile.ts#L849) · [操作の契約](../../API_REFERENCE.md#record-a-packaged-equality-observation) · [実際の呼び出し](../../../../../../examples/sdk/observe_equality.mjs#L6)
 
@@ -290,7 +290,7 @@ selectOffer(source, maxByteLength, request)
 
 **戻り値** `Readonly<{ scope: "implementation-offer-selection"; original: ByteSequence; selectedOfferId: string | null; assessments: readonly Readonly<{ offerId: string; status: "unavailable" | "unknown" | "unsupported" | "declared-match"; findings: readonly Readonly<...>[]; }>[]; }>`
 
-[宣言](../../../../../../sdk/typescript/src/implementation-profile.ts#L1297) · [操作の契約](../../API_REFERENCE.md#selecting-a-declared-offer) · [実際の呼び出し](../../../../../../sdk/typescript/tests/bytes.test.mjs#L1188)
+[宣言](../../../../../../sdk/typescript/src/implementation-profile.ts#L1312) · [操作の契約](../../API_REFERENCE.md#selecting-a-declared-offer) · [実際の呼び出し](../../../../../../sdk/typescript/tests/bytes.test.mjs#L1188)
 
 ## validateReproducibilityGraph
 

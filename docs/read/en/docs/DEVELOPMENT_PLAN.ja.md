@@ -7,6 +7,13 @@ Machine-assisted reader translation · consult the original for normative wordin
 
 
 
+<a id="rmsで小さな差を保持し候補版の配布範囲を確定"></a>
+## Preserve quiet errors in RMS and freeze the SDK candidate
+
+Verify SDK 0.11.0 as a candidate against the clean source commit. Compare installed package identities, capability declarations, both PCM examples and both audit directions on the three CI systems. Inspect the release source ZIP and its checksums. The next development milestone will use a remaining documented operation after the candidate contents are pinned.
+
+[SDK 0.11.0](releases/SDK-0.11.0.md)
+
 <a id="24ビット録音と参照用pcmを比較する"></a>
 ## Compare 24-bit recordings with signed PCM references
 

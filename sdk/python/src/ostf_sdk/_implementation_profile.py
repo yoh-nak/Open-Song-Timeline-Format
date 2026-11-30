@@ -1279,17 +1279,18 @@ def recompute_implementation_observation_pcm(
     def samples(source, offset, width):
         data = source.copy_range(offset, frames * channels * width, max_resource_bytes)
         if width == 2:
-            return (value / 32768 for (value,) in iter_unpack("<h", data))
-        return ((high * 65536 + low) / 8388608 for low, high in iter_unpack("<Hb", data))
+            return (value * 256 for (value,) in iter_unpack("<h", data))
+        return (high * 65536 + low for low, high in iter_unpack("<Hb", data))
 
     first_samples = samples(first, first_offset, first_width)
     second_samples = samples(second, second_offset, second_width)
-    maximum, squares = 0.0, 0.0
-    for a, b in zip(first_samples, second_samples, strict=True):
-        delta = abs(a - b)
-        maximum = max(maximum, delta)
-        squares += delta * delta
-    computed = maximum if kind == "pcm-max-absolute-error" else sqrt(squares / (frames * channels))
+    # Accumulate on the common 24-bit integer scale so quiet samples survive loud ones.
+    differences = (a - b for a, b in zip(first_samples, second_samples, strict=True))
+    if kind == "pcm-max-absolute-error":
+        computed = max(abs(delta) for delta in differences) / 8388608
+    else:
+        squares = sum(delta * delta for delta in differences)
+        computed = sqrt(float(squares) / (frames * channels)) / 8388608
     computed_status = "met" if computed <= tolerance else "unmet"
     observation = next(row for row in report["observations"] if row["id"] == verified["reference"]["recordId"])
     return {**verified, "scope": "implementation-observation-pcm", "criterion": kind,

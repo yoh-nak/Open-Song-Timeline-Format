@@ -2,6 +2,12 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/DEVELOPMENT_PLAN.ja.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/DEVELOPMENT_PLAN.ja.md) [![Español](images/nav/lang-es.svg)](read/es/docs/DEVELOPMENT_PLAN.ja.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/DEVELOPMENT_PLAN.ja.md)
 
+## RMSで小さな差を保持し、候補版の配布範囲を確定
+
+候補版SDK 0.11.0はクリーンなコミットに対して検証する。3つのCI環境でインストール後の版・対応宣言、単体とプロジェクトのPCM例、監査記録の双方向交換を確認し、配布用ソースZIPの収録内容とチェックサムを照合する。候補版の収録内容を固定した後は、残っている共通操作の開発に進む。
+
+[SDK 0.11.0](releases/SDK-0.11.0.md)
+
 ## 24ビット録音と参照用PCMを比較する
 
 見た目が同じ波形でも録音と基準音に最下位1ビットの差がある場合がある。符号付き24ビットRIFF/WAVEの比較を準備し、16ビットの基準音、正負の最大振幅、データ長が奇数のモノラル、指定フレーム区間を含める。正規化振幅から最大誤差とRMSを求める。デコーダー宣言とWAVEヘッダーが矛盾する入力は拒否する。

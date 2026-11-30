@@ -53,7 +53,7 @@ check_implementation_offer(source: bytes | bytearray, max_byte_length: int, offe
 
 **戻り値** `dict[str, object]`
 
-[宣言](../../../../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L1320) · [操作の契約](../../API_REFERENCE.md#selecting-a-declared-offer) · [実際の呼び出し](../../../../../../sdk/python/tests/test_bytes.py#L1568)
+[宣言](../../../../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L1321) · [操作の契約](../../API_REFERENCE.md#selecting-a-declared-offer) · [実際の呼び出し](../../../../../../sdk/python/tests/test_bytes.py#L1568)
 
 ## describe_capabilities
 
@@ -336,7 +336,7 @@ select_offer(source: bytes | bytearray, max_byte_length: int, request: dict[str,
 
 **戻り値** `dict[str, object]`
 
-[宣言](../../../../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L1331) · [操作の契約](../../API_REFERENCE.md#selecting-a-declared-offer) · [実際の呼び出し](../../../../../../sdk/python/tests/test_bytes.py#L1598)
+[宣言](../../../../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L1332) · [操作の契約](../../API_REFERENCE.md#selecting-a-declared-offer) · [実際の呼び出し](../../../../../../sdk/python/tests/test_bytes.py#L1598)
 
 ## validate_reproducibility_graph
 

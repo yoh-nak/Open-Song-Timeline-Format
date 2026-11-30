@@ -52,7 +52,7 @@ checkImplementationOffer(source: Uint8Array, maxByteLength: number, offerId: str
 
 **Returns** `Readonly<{ scope: "implementation-offer-conditions"; original: ByteSequence; offer: Readonly<{ effectiveLimits: Readonly<Record<string, number | readonly number[]>>; emptyLimitIntersections: readonly string[]; ... 4 more ...; requiredDependencies: readonly Readonly<...>[]; }>; status: "unavailable" | ... 2 more ... ...`
 
-[Declaration](../../../../../../sdk/typescript/src/implementation-profile.ts#L1288) · [Operation contract](../../API_REFERENCE.md#selecting-a-declared-offer) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L1158)
+[Declaration](../../../../../../sdk/typescript/src/implementation-profile.ts#L1303) · [Operation contract](../../API_REFERENCE.md#selecting-a-declared-offer) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L1158)
 
 ## describeCapabilities
 
@@ -147,7 +147,7 @@ ImplementationOfferRequest
 
 **Used by** [checkImplementationOffer](evidence.md#checkimplementationoffer) · [selectOffer](evidence.md#selectoffer)
 
-[Declaration](../../../../../../sdk/typescript/src/implementation-profile.ts#L1264)
+[Declaration](../../../../../../sdk/typescript/src/implementation-profile.ts#L1279)
 
 ## ImplementationOfferRequirement
 
@@ -172,7 +172,7 @@ ImplementationOfferRequirement
 - `action: string`
 - `featureIds?: readonly string[]`
 
-[Declaration](../../../../../../sdk/typescript/src/implementation-profile.ts#L1255)
+[Declaration](../../../../../../sdk/typescript/src/implementation-profile.ts#L1270)
 
 ## inspectImplementationProfile
 
@@ -446,12 +446,12 @@ recomputePackagedObservation(source: Uint8Array, maxProfileBytes: number, claimI
 Execute an unconditional fixed Reproducibility equality claim against its local Manifest bindings.
 
 ~~~typescript
-recordPackagedEqualityObservation(project: OstfpInspection, claimId: string, actor: EqualityObserver, maxTotalResourceBytes: number): Promise<{ archiveIdentity: Readonly<ArtifactIdentity>; reportSha256: string; path: string; environment: { id: string; software: { id: string; name: string; version: "0.11.0-dev.0"; }[]; platform: { ...; }; limitations: never[]; }; observation: { ...; }; }>
+recordPackagedEqualityObservation(project: OstfpInspection, claimId: string, actor: EqualityObserver, maxTotalResourceBytes: number): Promise<{ archiveIdentity: Readonly<ArtifactIdentity>; reportSha256: string; path: string; environment: { id: string; software: { id: string; name: string; version: "0.11.0"; }[]; platform: { ...; }; limitations: never[]; }; observation: { ...; }; }>
 ~~~
 
 **Call** `await recordPackagedEqualityObservation(project, claimId, actor, maxTotalResourceBytes)`
 
-**Returns** `Promise<{ archiveIdentity: Readonly<ArtifactIdentity>; reportSha256: string; path: string; environment: { id: string; software: { id: string; name: string; version: "0.11.0-dev.0"; }[]; platform: { ...; }; limitations: never[]; }; observation: { ...; }; }>`
+**Returns** `Promise<{ archiveIdentity: Readonly<ArtifactIdentity>; reportSha256: string; path: string; environment: { id: string; software: { id: string; name: string; version: "0.11.0"; }[]; platform: { ...; }; limitations: never[]; }; observation: { ...; }; }>`
 
 [Declaration](../../../../../../sdk/typescript/src/implementation-profile.ts#L849) · [Operation contract](../../API_REFERENCE.md#record-a-packaged-equality-observation) · [Usage example](../../../../../../examples/sdk/observe_equality.mjs#L6)
 
@@ -475,7 +475,7 @@ selectOffer(source: Uint8Array, maxByteLength: number, request: ImplementationOf
 
 **Returns** `Readonly<{ scope: "implementation-offer-selection"; original: ByteSequence; selectedOfferId: string | null; assessments: readonly Readonly<{ offerId: string; status: "unavailable" | "unknown" | "unsupported" | "declared-match"; findings: readonly Readonly<...>[]; }>[]; }>`
 
-[Declaration](../../../../../../sdk/typescript/src/implementation-profile.ts#L1297) · [Operation contract](../../API_REFERENCE.md#selecting-a-declared-offer) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L1188)
+[Declaration](../../../../../../sdk/typescript/src/implementation-profile.ts#L1312) · [Operation contract](../../API_REFERENCE.md#selecting-a-declared-offer) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L1188)
 
 ## validateReproducibilityGraph
 

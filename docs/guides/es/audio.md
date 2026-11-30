@@ -65,6 +65,8 @@ Para comparar una toma con la referencia guardada en el proyecto, abre reference
 
 ¿Y si la toma es estéreo y la referencia mono? Los archivos de la figura usan el mismo reloj. Los números son muestras en sus respectivas profundidades. Una muestra mono no define los canales izquierdo y derecho por separado. El SDK informa de los dos recuentos y se detiene antes de medir el pico. Guarda el diagnóstico como auditoría si otro músico necesita comprobar el proyecto, el informe y las grabaciones exactos. El registro conserva el motivo por el que no se pudo comparar.
 
+El error de pico indica la mayor diferencia. El RMS también incluye diferencias pequeñas después de un pasaje fuerte. Ambos decodificadores usan una escala entera común de 24 bits con signo. Para el RMS, el SDK suma exactamente los cuadrados, convierte la suma a binary64, divide por el número de muestras, extrae la raíz y divide por 8 388 608. Cambiar el orden de los pares conserva el resultado.
+
 <a name="soft-saturation"></a>
 
 ## Cómo redondea un pico la saturación suave

@@ -52,7 +52,7 @@ check_implementation_offer(source: bytes | bytearray, max_byte_length: int, offe
 
 **Returns** `dict[str, object]`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L1320) · [Operation contract](../../API_REFERENCE.md#selecting-a-declared-offer) · [Usage example](../../../../../../sdk/python/tests/test_bytes.py#L1568)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L1321) · [Operation contract](../../API_REFERENCE.md#selecting-a-declared-offer) · [Usage example](../../../../../../sdk/python/tests/test_bytes.py#L1568)
 
 ## describe_capabilities
 
@@ -335,7 +335,7 @@ select_offer(source: bytes | bytearray, max_byte_length: int, request: dict[str,
 
 **Returns** `dict[str, object]`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L1331) · [Operation contract](../../API_REFERENCE.md#selecting-a-declared-offer) · [Usage example](../../../../../../sdk/python/tests/test_bytes.py#L1598)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L1332) · [Operation contract](../../API_REFERENCE.md#selecting-a-declared-offer) · [Usage example](../../../../../../sdk/python/tests/test_bytes.py#L1598)
 
 ## validate_reproducibility_graph
 

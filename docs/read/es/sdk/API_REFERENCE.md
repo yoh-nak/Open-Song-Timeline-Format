@@ -992,6 +992,8 @@ Proporciona los argumentos de verificación de enlaces y un límite positivo de 
 
 El resultado incluye el error máximo absoluto o RMS en amplitud normalizada, las cantidades de cuadros y canales, y la frecuencia de muestreo. La comprobación de consistencia contrasta el valor, la unidad y el dominio de la observación registrada.
 
+El error de pico indica la mayor diferencia. El RMS también incluye diferencias pequeñas después de un pasaje fuerte. Ambos decodificadores usan una escala entera común de 24 bits con signo. Para el RMS, el SDK suma exactamente los cuadrados, convierte la suma a binary64, divide por el número de muestras, extrae la raíz y divide por 8 388 608. Cambiar el orden de los pares conserva el resultado.
+
 `computedValue` · `measurementConsistency` · [PCM](../../../guides/es/audio.md#pcm-depth)
 
 La muestra estereó compartida en `sdk/fixtures/pcm-observation-comparison.json` Comparar dos cuadros en 48000 Hz. El resultado es el máximo error absoluto 0.5 y el error RMS aproximadamente 0.3535533905932738. Una tolerancia de error máxima de 0.5 rendimientos `met`.

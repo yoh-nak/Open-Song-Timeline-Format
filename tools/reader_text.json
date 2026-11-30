@@ -7654,5 +7654,47 @@
     "ja": "dedc7a76の配布CIでは、新しい実行例を追加した3つの言語別APIページが以前のテストを指していたため、生成物の一致確認で停止した。APIページと各言語版を再生成した。次は修正後の配布CIを確認し、録音比較の範囲で候補版を固定する。",
     "es": "La CI de dedc7a76 detectó tres páginas de API generadas que aún enlazaban con la prueba anterior en vez del nuevo ejemplo ejecutable. Se regeneraron las páginas y sus traducciones. Sigue comprobar la distribución desde el código limpio y fijar el candidato con el alcance actual.",
     "zh": "dedc7a76 的分发 CI 发现三个生成的 API 页面仍指向旧测试，未指向新的可运行示例。已重新生成这些页面及各语言版本。下一步验证干净提交的分发任务，并按既定录音比较范围固定候选版。"
+  },
+  "SDK 0.11.0 release candidate": {
+    "en": "SDK 0.11.0 release candidate",
+    "ja": "SDK 0.11.0リリース候補",
+    "es": "Versión candidata del SDK 0.11.0",
+    "zh": "SDK 0.11.0 候选版"
+  },
+  "Compare two recordings when a host needs to check whether an export still matches its reference. The JavaScript and Python SDKs can compare signed 16-bit and packed 24-bit PCM WAVE recordings, including a project-bound reference and a take supplied by the host. Check the wave-pcm-comparison capability before starting.": {
+    "en": "Compare two recordings when a host needs to check whether an export still matches its reference. The JavaScript and Python SDKs can compare signed 16-bit and packed 24-bit PCM WAVE recordings, including a project-bound reference and a take supplied by the host. Check the wave-pcm-comparison capability before starting.",
+    "ja": "書き出した録音が基準音と一致するかを調べるための候補版です。JavaScript・Python SDKは、符号付き16ビットと3バイト詰め24ビットのPCM WAVEを比較でき、プロジェクトに収録した基準音とホストから渡されたテイクの組み合わせも扱います。ホストは事前にwave-pcm-comparisonの対応宣言を確認できます。",
+    "es": "Compara dos grabaciones para saber si una exportación conserva el audio de referencia. Los SDK de JavaScript y Python comparan WAVE PCM de 16 bits con signo y de 24 bits empaquetados, incluso con la referencia en el proyecto y una toma entregada por el anfitrión. Consulta la capacidad wave-pcm-comparison antes de empezar.",
+    "zh": "当宿主需要检查导出的录音与参考音频是否一致时，可使用 JavaScript 或 Python SDK 比较有符号 16 位与紧凑 24 位 PCM WAVE，也可对照项目内的参考音频检查宿主提供的录音。开始前可查询 wave-pcm-comparison 能力。"
+  },
+  "Peak error reports the largest sample difference. RMS also includes quiet differences after a loud passage. Both decoders put samples on one signed 24-bit integer scale. For RMS the SDK sums the squared differences exactly, then converts the sum to binary64, divides by the sample count, takes the square root and divides by 8,388,608. Reordering the same pairs of samples gives the same result.": {
+    "en": "Peak error reports the largest sample difference. RMS also includes quiet differences after a loud passage. Both decoders put samples on one signed 24-bit integer scale. For RMS the SDK sums the squared differences exactly, then converts the sum to binary64, divides by the sample count, takes the square root and divides by 8,388,608. Reordering the same pairs of samples gives the same result.",
+    "ja": "ピーク差は最も大きなサンプル差を示し、RMSには大音量の後に続く小さな差も反映されます。両方の入力を符号付き24ビットの共通目盛りに変換し、差の二乗を整数で正確に合計します。RMSは合計をbinary64に変換し、サンプル数で割った値の平方根を8,388,608で割って求めます。同じサンプル対の順序を変えても結果は一致します。",
+    "es": "El error de pico indica la mayor diferencia. El RMS también incluye diferencias pequeñas después de un pasaje fuerte. Ambos decodificadores usan una escala entera común de 24 bits con signo. Para el RMS, el SDK suma exactamente los cuadrados, convierte la suma a binary64, divide por el número de muestras, extrae la raíz y divide por 8 388 608. Cambiar el orden de los pares conserva el resultado.",
+    "zh": "峰值误差给出最大的样本差。均方根误差也计入响亮片段之后的微弱差异。两种输入均转换到有符号 24 位整数刻度。SDK 精确累加差值的平方，将总和转换为 binary64，除以样本数，取平方根，再除以 8,388,608。将相同的样本对重排不会改变结果。"
+  },
+  "Both inputs must agree on sample rate, channel count and selected frame count. For a stereo/mono mismatch the two SDKs can exchange a saved audit that identifies the evidence and explains why a numerical comparison was unavailable. The OSTF specification stays at 6.0.0. C++ and Rust retain their preview scopes.": {
+    "en": "Both inputs must agree on sample rate, channel count and selected frame count. For a stereo/mono mismatch the two SDKs can exchange a saved audit that identifies the evidence and explains why a numerical comparison was unavailable. The OSTF specification stays at 6.0.0. C++ and Rust retain their preview scopes.",
+    "ja": "両入力のサンプルレート、チャンネル数、選択フレーム数をそろえて比較します。ステレオとモノラルが混在する場合、両SDKは録音の識別情報と数値比較を中止した理由を監査記録として交換できます。OSTF規格は6.0.0、C++・Rustはプレビューです。",
+    "es": "Las entradas deben coincidir en frecuencia de muestreo, canales y cuadros seleccionados. Si una es estéreo y la otra mono, los dos SDK pueden intercambiar una auditoría que identifica la evidencia y explica por qué no hubo comparación numérica. La especificación OSTF sigue en 6.0.0. C++ y Rust siguen en vista previa.",
+    "zh": "两份输入的采样率、声道数和所选帧数须一致。立体声与单声道不匹配时，两种 SDK 可交换审计记录，标明证据身份及无法进行数值比较的原因。OSTF 规范仍为 6.0.0，C++ 和 Rust 仍为预览版。"
+  },
+  "RMSで小さな差を保持し、候補版の配布範囲を確定": {
+    "en": "Preserve quiet errors in RMS and freeze the SDK candidate",
+    "ja": "RMSで小さな差を保持し、候補版の配布範囲を確定",
+    "es": "Conservar diferencias pequeñas en el RMS y preparar el candidato",
+    "zh": "保留微弱差异并固定 SDK 候选版范围"
+  },
+  "d15fae7cでは、最大振幅差33個の後に最小差34個を並べると、RMSが1.4036199695327995に丸められた。許容値1.4036199695328では、サンプル対を逆順にするだけで合否が変わった。修正後の両SDKはどちらの順序でも1.4036199695328022を返し、整数とDecimalによる独立計算と一致した。観測の回帰試験をパッケージ導入後にも実行するようにした。": {
+    "en": "At d15fae7c the RMS of 33 full-scale differences followed by 34 one-step differences rounded down to 1.4036199695327995. Reversing the sample pairs gave a different verdict at a tolerance of 1.4036199695328. Both corrected SDKs returned 1.4036199695328022 in both orders, matching the independent integer and Decimal calculation. The installed test selection now includes the complete observation regression.",
+    "ja": "d15fae7cでは、最大振幅差33個の後に最小差34個を並べると、RMSが1.4036199695327995に丸められた。許容値1.4036199695328では、サンプル対を逆順にするだけで合否が変わった。修正後の両SDKはどちらの順序でも1.4036199695328022を返し、整数とDecimalによる独立計算と一致した。観測の回帰試験をパッケージ導入後にも実行するようにした。",
+    "es": "En d15fae7c, 33 diferencias máximas seguidas de 34 diferencias de un paso dieron un RMS de 1.4036199695327995. Invertir los pares cambiaba el veredicto con una tolerancia de 1.4036199695328. Tras la corrección, ambos SDK dieron 1.4036199695328022 en los dos órdenes, igual que el cálculo independiente con enteros y Decimal. La prueba completa de observaciones también se ejecuta con los paquetes instalados.",
+    "zh": "在 d15fae7c 中，先计算 33 个最大差值，再计算 34 个单步差值，得到的均方根为 1.4036199695327995。在容差 1.4036199695328 下，调换样本对的顺序竟会改变判定。修正后两种 SDK 以两种顺序均得到 1.4036199695328022，与整数和 Decimal 独立计算一致。安装包验证现包含完整观测回归测试。"
+  },
+  "候補版SDK 0.11.0はクリーンなコミットに対して検証する。3つのCI環境でインストール後の版・対応宣言、単体とプロジェクトのPCM例、監査記録の双方向交換を確認し、配布用ソースZIPの収録内容とチェックサムを照合する。候補版の収録内容を固定した後は、残っている共通操作の開発に進む。": {
+    "en": "Verify SDK 0.11.0 as a candidate against the clean source commit. Compare installed package identities, capability declarations, both PCM examples and both audit directions on the three CI systems. Inspect the release source ZIP and its checksums. The next development milestone will use a remaining documented operation after the candidate contents are pinned.",
+    "ja": "候補版SDK 0.11.0はクリーンなコミットに対して検証する。3つのCI環境でインストール後の版・対応宣言、単体とプロジェクトのPCM例、監査記録の双方向交換を確認し、配布用ソースZIPの収録内容とチェックサムを照合する。候補版の収録内容を固定した後は、残っている共通操作の開発に進む。",
+    "es": "Verifica el candidato SDK 0.11.0 desde el commit limpio. Coteja las identidades, capacidades, ambos ejemplos PCM y la auditoría bidireccional en los tres sistemas de CI. Inspecciona el ZIP fuente y sus sumas. Una vez fijado el candidato, continúa con una operación pendiente del plan.",
+    "zh": "从干净提交验证 SDK 0.11.0 候选版。在三个 CI 环境核对安装包身份、能力声明、两个 PCM 示例和双向审计交换，检查源码 ZIP 及校验和。固定候选版内容后继续开发计划内的下一项通用操作。"
   }
 }
