@@ -2,6 +2,8 @@
 
 [![English](../../images/nav/lang-en.svg)](../en/start.md) [![日本語](../../images/nav/lang-ja.svg)](../ja/start.md) [![Español](../../images/nav/lang-es.svg)](../es/start.md) [![简体中文](../../images/nav/lang-zh.svg)](../zh/start.md)
 
+[Elige un SDK para tu aplicación y prueba los ejemplos de C++ y Rust](../../OVERVIEW.es.md#choose-sdk)
+
 Elige Node.js (JavaScript o TypeScript) o Python, instala el SDK 0.5.0 y comprueba la versión del paquete instalado.
 
 [Elegir un paquete](#download) · [Node.js](#node) · [Python](#python) · [Elegir una función](#choose) · [Desarrollar con Codex o Claude Code](build.md)

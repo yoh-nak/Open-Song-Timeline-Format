@@ -6,6 +6,8 @@ Machine-assisted reader translation · consult the original for normative wordin
 
 
 
+[Choose an SDK for your app and try the C++ and Rust examples](../../../OVERVIEW.md#choose-sdk)
+
 SDK 0.5.0 lets you choose whether a track plays a pinned take or rests on each Visit of the same song. [Mute the accompaniment on the second pass](../../../guides/en/score.md#visit-parts)
 
 [OSTF overview and APIs by area](../../../OVERVIEW.md)

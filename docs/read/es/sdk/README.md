@@ -7,6 +7,8 @@ Traducción de consulta asistida por máquina · para los requisitos normativos,
 
 
 
+[Elige un SDK para tu aplicación y prueba los ejemplos de C++ y Rust](../../../OVERVIEW.es.md#choose-sdk)
+
 En el SDK 0.5.0 puedes elegir, para cada Visit de una canción, si una pista reproduce una toma fijada o guarda silencio. [Silenciar el acompañamiento en la segunda pasada](../../../guides/es/score.md#visit-parts)
 
 [Mapa de OSTF y API por área](../../../OVERVIEW.es.md)

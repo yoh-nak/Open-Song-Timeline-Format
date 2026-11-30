@@ -2,6 +2,8 @@
 
 [![English](../../docs/images/nav/lang-en.svg)](README.md) [![日本語](../../docs/images/nav/lang-ja.svg)](README.ja.md) [![Español](../../docs/images/nav/lang-es.svg)](README.es.md) [![简体中文](../../docs/images/nav/lang-zh.svg)](README.zh.md)
 
+[按应用用途选择 SDK，并运行 C++ 和 Rust 示例](../../docs/OVERVIEW.zh.md#choose-sdk)
+
 从音乐任务或编程语言开始选择 API。每个条目都说明适用场景、可得到的结果和调用方式。全景图展示各项操作对应的 OSTF 领域。 [OSTF 全景图](../../docs/OVERVIEW.zh.md)
 
 ## 按编程语言查找

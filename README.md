@@ -29,7 +29,7 @@ Open Song Timeline Format (OSTF) is an open standard for describing and exchangi
 
 Start by displaying a four-bar chord chart in your own project. [Choose a feature](docs/guides/en/start.md#choose)
 
-[![Install SDK](docs/images/nav/install-en.svg)](docs/guides/en/start.md) [![Build with AI](docs/images/nav/build-en.svg)](docs/guides/en/build.md)
+[![Choose an SDK](docs/images/nav/choose-sdk-en.svg)](docs/OVERVIEW.md#choose-sdk) [![Install SDK](docs/images/nav/install-en.svg)](docs/guides/en/start.md) [![Build with AI](docs/images/nav/build-en.svg)](docs/guides/en/build.md)
 
 ## Illustrated guides
 

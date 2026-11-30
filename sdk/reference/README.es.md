@@ -2,6 +2,8 @@
 
 [![English](../../docs/images/nav/lang-en.svg)](README.md) [![日本語](../../docs/images/nav/lang-ja.svg)](README.ja.md) [![Español](../../docs/images/nav/lang-es.svg)](README.es.md) [![简体中文](../../docs/images/nav/lang-zh.svg)](README.zh.md)
 
+[Elige un SDK para tu aplicación y prueba los ejemplos de C++ y Rust](../../docs/OVERVIEW.es.md#choose-sdk)
+
 Elige una tarea musical o el lenguaje con el que trabajas. Cada entrada explica cuándo usar la API, qué se obtiene y cómo llamarla. El mapa indica a qué parte de OSTF pertenece cada operación. [Mapa de OSTF](../../docs/OVERVIEW.es.md)
 
 ## Lenguajes de programación

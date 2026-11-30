@@ -1,11 +1,15 @@
-<a id="ostf-tools-vst3-discovery-draft"></a>
-# Vista previa de C++ y borrador de descubrimiento VST3
+<a id="c-sdk-development-preview"></a>
+# SDK de C++ en versión preliminar
 
 [![English](../../../../images/nav/lang-en.svg)](../../../en/sdk/cpp/README.md) [![日本語](../../../../images/nav/lang-ja.svg)](../../../ja/sdk/cpp/README.md) [![Español](../../../../images/nav/lang-es.svg)](README.md) [![简体中文](../../../../images/nav/lang-zh.svg)](../../../zh/sdk/cpp/README.md)
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../../../sdk/cpp/README.md)
 
 
+
+La versión preliminar de C++17 permite mostrar el título y las pistas de un proyecto en una aplicación nativa y descubrir herramientas VST3 compatibles desde un anfitrión.
+
+[Elige un SDK para tu aplicación y prueba los ejemplos de C++ y Rust](../../../../OVERVIEW.es.md#choose-sdk)
 
 [Ilustración de referencia API](../reference/cpp/README.md)
 

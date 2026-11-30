@@ -7,6 +7,10 @@
 
 
 
+为 Rust 曲库读取 OSTF 乐谱的曲名和轨道名。
+
+[按应用用途选择 SDK，并运行 C++ 和 Rust 示例](../../../../OVERVIEW.zh.md#choose-sdk)
+
 [描述的 API 参考](../reference/rust/README.md)
 
 这种无依赖的插槽提供读者和编辑所需的原始比特存储。它在呼叫者提供的比特限制范围内捕获一个私人副本,并支持有限的半开放范围副本。计算器使用与 TypeScript 和 Python SDK 相同的非负面安全集成界限和错误先例。

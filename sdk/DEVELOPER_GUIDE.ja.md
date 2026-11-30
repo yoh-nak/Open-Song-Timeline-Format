@@ -2,6 +2,8 @@
 
 [![English](../docs/images/nav/lang-en.svg)](../docs/read/en/sdk/DEVELOPER_GUIDE.ja.md) [![日本語](../docs/images/nav/lang-ja.svg)](../docs/read/ja/sdk/DEVELOPER_GUIDE.ja.md) [![Español](../docs/images/nav/lang-es.svg)](../docs/read/es/sdk/DEVELOPER_GUIDE.ja.md) [![简体中文](../docs/images/nav/lang-zh.svg)](../docs/read/zh/sdk/DEVELOPER_GUIDE.ja.md)
 
+[アプリの用途からSDKを選ぶ（C++・Rustの実行例付き）](../docs/OVERVIEW.ja.md#choose-sdk)
+
 SDK 0.5.0では、同じ曲の中でVisitごとにトラックの固定演奏と無音を選べます。 [2回目の伴奏を休ませる](../docs/guides/ja/score.md#visit-parts)
 
 単体譜面の編集画面にはSource Tick、リピートを含む演奏表示にはPerformance Tickを使う。2回目だけ別Compを使う例を両言語で試せる。 [図と手順](../docs/guides/ja/score.md#visit-note-window)

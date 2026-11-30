@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 2026-11-30　作りたいアプリから選ぶSDK入門
+
+言語選択の図を、作りたいアプリから選べる4例に改めた。WindowsでC++のプロジェクト読み込み例とRustの楽譜読み込み例を実行し、同じデモ曲の曲名とトラック名を取得した。インストールガイドとAPIリファレンスから手順と出力例を開けるようにした。
+
 ## 2026-11-30　JSON・プロジェクト構成と実行時の全体図
 
 4言語のREADMEで主要な資料とサンプルをボタンから開けるようにした。全体図にLiteとCoreのJSON、2つの実在するOSTFPの構成、Toolsの試聴・確定とDSPレンダー、SDK 0.5.0の言語別の操作例を追加した。6.0デモのパッケージ内の楽譜は単体のファイルとバイト単位で一致する。

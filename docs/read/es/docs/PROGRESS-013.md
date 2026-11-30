@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 1201–1264
+[Todos los registros](PROGRESS.md) · 1201–1265
+
+<a id="2026-11-30作りたいアプリから選ぶsdk入門"></a>
+## 2026-11-30　Elegir un SDK para una aplicación musical
+
+El diagrama de selección del SDK recoge cuatro aplicaciones. En Windows, el lector de proyectos en C++ y el ejemplo de partituras en Rust devolvieron el mismo título y nombre de pista. Las guías de instalación y la referencia de API enlazan con los comandos y la salida esperada.
 
 <a id="2026-11-30jsonプロジェクト構成と実行時の全体図"></a>
 ## 2026-11-30　Diagramas de JSON, proyectos y ejecución

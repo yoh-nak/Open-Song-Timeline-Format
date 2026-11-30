@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 1201–1264
+[All entries](PROGRESS.md) · 1201–1265
+
+<a id="2026-11-30作りたいアプリから選ぶsdk入門"></a>
+## 2026-11-30　Choosing an SDK for a music application
+
+Replaced the language-selection diagram with four application examples. On Windows the C++ project reader and the Rust score example both returned the demo title and track name. The installation guide and API reference link to the commands and expected output.
 
 <a id="2026-11-30jsonプロジェクト構成と実行時の全体図"></a>
 ## 2026-11-30　JSON, project layout and runtime diagrams

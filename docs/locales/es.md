@@ -29,7 +29,7 @@ Open Song Timeline Format (OSTF) es un estándar abierto para intercambiar entre
 
 Empieza mostrando cuatro compases en tu propio proyecto. [Elegir una función](../guides/es/start.md#choose)
 
-[![Instalar SDK](../images/nav/install-es.svg)](../guides/es/start.md) [![Crear con IA](../images/nav/build-es.svg)](../guides/es/build.md)
+[![Elegir un SDK](../images/nav/choose-sdk-es.svg)](../OVERVIEW.es.md#choose-sdk) [![Instalar SDK](../images/nav/install-es.svg)](../guides/es/start.md) [![Crear con IA](../images/nav/build-es.svg)](../guides/es/build.md)
 
 ## Guías ilustradas
 

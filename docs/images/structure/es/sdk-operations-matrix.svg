@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" xml:lang="es" width="880" height="361" viewBox="0 0 880 361" role="img" aria-labelledby="title desc">
+<title id="title">Elegir un SDK según la operación</title><desc id="desc">TypeScript, JavaScript y Python cubren las cinco áreas ilustradas. Las versiones nativas ofrecen algunas operaciones de partitura y paquete. C++ también expone detección VST3.</desc>
+<style>text{font-family:Arial,'Yu Gothic','Microsoft YaHei',sans-serif;fill:#153c46}.head{font-size:24px;font-weight:700}.sub{font-size:15px;fill:#385863}.label{font-size:16px;font-weight:700}.body{font-size:15px}.small{font-size:13px}.mono{font:14px Consolas,monospace}.code{font:600 15px Consolas,monospace;fill:#134e4a}.white{font-size:16px;font-weight:700;fill:#fff}</style>
+<rect x="0" y="0" width="880" height="361" rx="14" fill="#f8faf7" />
+<text x="22" y="36" class="head" text-anchor="start">Elegir un SDK según la operación</text>
+<text x="22" y="62" class="sub" text-anchor="start">Ejemplos del SDK 0.5.0 y de sus versiones nativas preliminares</text>
+<rect x="20" y="83" width="195" height="38" rx="3" fill="#254653" />
+<text x="118.5" y="107" class="white" text-anchor="middle">Datos o contrato</text>
+<rect x="217" y="83" width="161" height="38" rx="3" fill="#254653" />
+<text x="298.5" y="107" class="white" text-anchor="middle">TypeScript / JS</text>
+<rect x="380" y="83" width="158" height="38" rx="3" fill="#254653" />
+<text x="460" y="107" class="white" text-anchor="middle">Python</text>
+<rect x="540" y="83" width="158" height="38" rx="3" fill="#254653" />
+<text x="620" y="107" class="white" text-anchor="middle">C++</text>
+<rect x="700" y="83" width="156" height="38" rx="3" fill="#254653" />
+<text x="779" y="107" class="white" text-anchor="middle">Rust</text>
+<rect x="20" y="126" width="195" height="31" rx="2" fill="#e6ece9" />
+<text x="31" y="147" class="label" text-anchor="start">Lite</text>
+<rect x="217" y="126" width="161" height="31" rx="2" fill="#dbede3" />
+<text x="298.5" y="147" class="body" text-anchor="middle">Expandir</text>
+<rect x="380" y="126" width="158" height="31" rx="2" fill="#dbede3" />
+<text x="460" y="147" class="body" text-anchor="middle">Expandir</text>
+<rect x="540" y="126" width="158" height="31" rx="2" fill="#f0f2ef" />
+<text x="620" y="147" class="body" text-anchor="middle">—</text>
+<rect x="700" y="126" width="156" height="31" rx="2" fill="#f0f2ef" />
+<text x="779" y="147" class="body" text-anchor="middle">—</text>
+<rect x="20" y="160" width="195" height="31" rx="2" fill="#e6ece9" />
+<text x="31" y="181" class="label" text-anchor="start">Core</text>
+<rect x="217" y="160" width="161" height="31" rx="2" fill="#dbede3" />
+<text x="298.5" y="181" class="body" text-anchor="middle">Leer notas</text>
+<rect x="380" y="160" width="158" height="31" rx="2" fill="#dbede3" />
+<text x="460" y="181" class="body" text-anchor="middle">Leer notas</text>
+<rect x="540" y="160" width="158" height="31" rx="2" fill="#e2e8f4" />
+<text x="620" y="181" class="body" text-anchor="middle">Inspeccionar</text>
+<rect x="700" y="160" width="156" height="31" rx="2" fill="#e2e8f4" />
+<text x="779" y="181" class="body" text-anchor="middle">Inspeccionar</text>
+<rect x="20" y="194" width="195" height="31" rx="2" fill="#e6ece9" />
+<text x="31" y="215" class="label" text-anchor="start">OSTFP</text>
+<rect x="217" y="194" width="161" height="31" rx="2" fill="#dbede3" />
+<text x="298.5" y="215" class="body" text-anchor="middle">Abrir proyecto</text>
+<rect x="380" y="194" width="158" height="31" rx="2" fill="#dbede3" />
+<text x="460" y="215" class="body" text-anchor="middle">Abrir proyecto</text>
+<rect x="540" y="194" width="158" height="31" rx="2" fill="#e2e8f4" />
+<text x="620" y="215" class="body" text-anchor="middle">Verificar archivos</text>
+<rect x="700" y="194" width="156" height="31" rx="2" fill="#e2e8f4" />
+<text x="779" y="215" class="body" text-anchor="middle">Verificar archivos</text>
+<rect x="20" y="228" width="195" height="31" rx="2" fill="#e6ece9" />
+<text x="31" y="249" class="label" text-anchor="start">OSTF Tools</text>
+<rect x="217" y="228" width="161" height="31" rx="2" fill="#dbede3" />
+<text x="298.5" y="249" class="body" text-anchor="middle">Negociar</text>
+<rect x="380" y="228" width="158" height="31" rx="2" fill="#dbede3" />
+<text x="460" y="249" class="body" text-anchor="middle">Negociar</text>
+<rect x="540" y="228" width="158" height="31" rx="2" fill="#e2e8f4" />
+<text x="620" y="249" class="body" text-anchor="middle">Detectar VST3</text>
+<rect x="700" y="228" width="156" height="31" rx="2" fill="#f0f2ef" />
+<text x="779" y="249" class="body" text-anchor="middle">—</text>
+<rect x="20" y="262" width="195" height="31" rx="2" fill="#e6ece9" />
+<text x="31" y="283" class="label" text-anchor="start">Portable DSP</text>
+<rect x="217" y="262" width="161" height="31" rx="2" fill="#dbede3" />
+<text x="298.5" y="283" class="body" text-anchor="middle">Render en serie</text>
+<rect x="380" y="262" width="158" height="31" rx="2" fill="#dbede3" />
+<text x="460" y="283" class="body" text-anchor="middle">Render en serie</text>
+<rect x="540" y="262" width="158" height="31" rx="2" fill="#f0f2ef" />
+<text x="620" y="283" class="body" text-anchor="middle">—</text>
+<rect x="700" y="262" width="156" height="31" rx="2" fill="#f0f2ef" />
+<text x="779" y="283" class="body" text-anchor="middle">—</text>
+<text x="22" y="322" class="small" text-anchor="start">C++ y Rust son preliminares. Un guion indica que ese SDK no ofrece la operación del ejemplo.</text>
+<text x="22" y="343" class="small" text-anchor="start">El formato se puede implementar en cualquier lenguaje. Consulta las versiones y límites de cada API.</text>
+</svg>

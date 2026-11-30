@@ -5686,5 +5686,47 @@
     "en": "Checked the JSON paths, ZIP members, SHA-256 digests and device-to-DSP-graph reference against the examples. Browser rendering confirmed that text fits within the diagrams and buttons, including all 16 new diagrams and 64 new buttons.",
     "es": "Se comprobaron las rutas JSON, los archivos del ZIP, las sumas SHA-256 y la referencia del dispositivo al grafo DSP en los ejemplos. Se verificó en el navegador que el texto cabe en los 16 diagramas y los 64 botones nuevos.",
     "zh": "已对照示例核对 JSON 路径、ZIP 成员、SHA-256 摘要及设备对 DSP 图的引用。已在浏览器中渲染全部 16 张新增图解和 64 个新增按钮，并确认文字均在各自的边框内。"
+  },
+  "C++ SDK development preview": {
+    "en": "C++ SDK development preview",
+    "ja": "C++ SDK 開発プレビュー",
+    "es": "SDK de C++ en versión preliminar",
+    "zh": "C++ SDK 开发预览版"
+  },
+  "Use this C++17 preview to show a packaged song’s title and tracks in a native application, or to discover compatible VST3 tools in a host.": {
+    "en": "Use this C++17 preview to show a packaged song’s title and tracks in a native application, or to discover compatible VST3 tools in a host.",
+    "ja": "このC++17プレビューでは、プロジェクトの曲名とトラックを既存アプリに表示したり、ホストで対応VST3ツールを発見したりできます。",
+    "es": "La versión preliminar de C++17 permite mostrar el título y las pistas de un proyecto en una aplicación nativa y descubrir herramientas VST3 compatibles desde un anfitrión.",
+    "zh": "C++17 预览版可在原生应用中显示项目的曲名和轨道，也可在宿主中发现兼容的 VST3 工具。"
+  },
+  "Read the title and track names of an OSTF score for a Rust song catalog.": {
+    "en": "Read the title and track names of an OSTF score for a Rust song catalog.",
+    "ja": "Rust製の曲目管理ツール向けに、OSTFの楽譜から曲名とトラック名を取得できます。",
+    "es": "Lee el título y las pistas de una partitura OSTF para crear un catálogo escrito en Rust.",
+    "zh": "为 Rust 曲库读取 OSTF 乐谱的曲名和轨道名。"
+  },
+  "2026-11-30　作りたいアプリから選ぶSDK入門": {
+    "en": "2026-11-30　Choosing an SDK for a music application",
+    "ja": "2026-11-30　作りたいアプリから選ぶSDK入門",
+    "es": "2026-11-30　Elegir un SDK para una aplicación musical",
+    "zh": "2026-11-30　按音乐应用的用途选择 SDK"
+  },
+  "言語選択の図を、作りたいアプリから選べる4例に改めた。WindowsでC++のプロジェクト読み込み例とRustの楽譜読み込み例を実行し、同じデモ曲の曲名とトラック名を取得した。インストールガイドとAPIリファレンスから手順と出力例を開けるようにした。": {
+    "en": "Replaced the language-selection diagram with four application examples. On Windows the C++ project reader and the Rust score example both returned the demo title and track name. The installation guide and API reference link to the commands and expected output.",
+    "ja": "言語選択の図を、作りたいアプリから選べる4例に改めた。WindowsでC++のプロジェクト読み込み例とRustの楽譜読み込み例を実行し、同じデモ曲の曲名とトラック名を取得した。インストールガイドとAPIリファレンスから手順と出力例を開けるようにした。",
+    "es": "El diagrama de selección del SDK recoge cuatro aplicaciones. En Windows, el lector de proyectos en C++ y el ejemplo de partituras en Rust devolvieron el mismo título y nombre de pista. Las guías de instalación y la referencia de API enlazan con los comandos y la salida esperada.",
+    "zh": "语言选择图改为四种实际应用示例。在 Windows 上运行了 C++ 项目读取示例及 Rust 乐谱读取示例，两者均返回了同一首演示曲的曲名和轨道名。安装指南及 API 参考均链接到命令和预期输出。"
+  },
+  "Choose an SDK for your app and try the C++ and Rust examples": {
+    "en": "Choose an SDK for your app and try the C++ and Rust examples",
+    "ja": "アプリの用途からSDKを選ぶ（C++・Rustの実行例付き）",
+    "es": "Elige un SDK para tu aplicación y prueba los ejemplos de C++ y Rust",
+    "zh": "按应用用途选择 SDK，并运行 C++ 和 Rust 示例"
+  },
+  "アプリの用途からSDKを選ぶ（C++・Rustの実行例付き）": {
+    "en": "Choose an SDK for your app and try the C++ and Rust examples",
+    "ja": "アプリの用途からSDKを選ぶ（C++・Rustの実行例付き）",
+    "es": "Elige un SDK para tu aplicación y prueba los ejemplos de C++ y Rust",
+    "zh": "按应用用途选择 SDK，并运行 C++ 和 Rust 示例"
   }
 }

@@ -48,13 +48,71 @@ Reopening the *tool chain* is a different operation. The optional Tools draft re
 
 [Tools contract (draft)](read/en/spec/6.0/OSTF_TOOLS_DRAFT.ja.md) · [renderPortableDspSerial](read/en/sdk/reference/typescript/audio.md#renderportabledspserial) · [render_portable_dsp_serial](read/en/sdk/reference/python/audio.md#render_portable_dsp_serial)
 
-### Which language API should I use?
+<a id="choose-sdk"></a>
 
-![Which language API should I use?](images/structure/sdk-operations.svg)
+### Choose an SDK for the app you are building
 
-TypeScript and JavaScript use the same npm package. Python exposes corresponding music operations through its own package. The C++ and Rust previews cover narrower native use cases. In the Tools row, C++ discovers a VST3 interface while the TypeScript/JavaScript and Python APIs negotiate operations with a known tool. The DSP example renders supported serial graphs.
+**Start with the feature you want and the language of the app you will change.** For a song picker, use the C++ preview in a C++ app or the Rust preview in a Rust app. Either can do the job on its own. Running the app on a desktop or a server is a separate choice.
+
+![Choose an SDK for the app you are building](images/structure/sdk-operations.svg)
+
+| Feature to build | SDK and first step |
+|---|---|
+| Show the notes in selected bars in an editor | **TypeScript / JavaScript**. On Node.js 22 or later, read the notes in the selected range and use their positions and pitches to draw a piano roll. The current package declares support for Node.js. Browser-only deployment has yet to be verified. |
+| Give an arranger a list of notes from selected bars | **Python**. On Python 3.11 or later, read the same notes and print the fields you need from a script on your computer or server. |
+| Preview a project before opening it in a C++ DAW | **C++ preview**. Read an `.ostfp` from the song picker and display the title and tracks. If your host also needs to discover external OSTF Tools components, the C++ preview includes the draft VST3 discovery interface. |
+| Make the songs in a Rust catalog searchable | **Rust preview**. Read the title and track names from an `.ostf`, then add them to your app’s search index. The SDK supplies the score data. |
+
+[Read a note range in JavaScript](../examples/sdk/core-note-window/read.mjs) · [Same operation in Python](../examples/sdk/core-note-window/read.py)
+
+#### Open the same song in C++ and Rust
+
+The demo folder contains a standalone `.ostf` score and an `.ostfp` project containing that score. The two examples get the same title and track name through these different inputs. Both previews also offer APIs to verify packaged files against the Manifest. Run these commands from the root of a current checkout of this repository.
+
+**C++: read the information for a project picker**
+
+Prepare a C++17 compiler, CMake 3.20 or later, zlib and the jsoncons headers. Windows uses the system cryptography provider. macOS and Linux also need OpenSSL 3 Crypto. Replace `PATH_TO_JSONCONS_INCLUDE` with the include directory containing `jsoncons/json.hpp`.
+
+```sh
+cmake -S sdk/cpp -B artifacts/cpp-host -DOSTF_CPP_BUILD_READ_ONLY_EXAMPLE=ON -DOSTF_CPP_JSONCONS_INCLUDE_DIR="PATH_TO_JSONCONS_INCLUDE"
+cmake --build artifacts/cpp-host --config Release --target inspect_ostfp_read_only
+```
+
+Pass the project to the built executable. With a multi-configuration generator such as Visual Studio, its Windows path is `artifacts/cpp-host/Release/inspect_ostfp_read_only.exe`.
+
+```sh
+./artifacts/cpp-host/inspect_ostfp_read_only examples/6.0/a-path-into-the-chorus.ostfp
+```
+
+In the JSON output, `status` is `read-only-overview`, `title` is `A path into the chorus`, and `tracks[0].name` is `Lead melody`. In your C++ app, get these names from the `overview` returned by `ostf::inspectOstfpReadOnly`. [C++ example](../examples/sdk/inspect_ostfp_read_only.cpp)
+
+**Rust: build one entry for a song catalog**
+
+With Rust and Cargo installed, run the command below. The example calls `inspect_score_overview` on the `.ostf` and prints the song title followed by each track name.
+
+```sh
+cargo run --manifest-path sdk/rust/Cargo.toml --example song_summary -- examples/6.0/a-path-into-the-chorus.ostf
+```
+
+```text
+A path into the chorus
+  Lead melody
+```
+
+[Rust example](../sdk/rust/examples/song_summary.rs) · [inspect_score_overview](read/en/sdk/reference/rust/score.md#inspect_score_overview)
+
+#### When a feature determines the choice
+
+To change the velocity of chorus notes and save the score, use the supported editing and saving APIs in TypeScript/JavaScript or Python. The two native readers above supply data for display and inspection. For external tools, a C++ host can query a component through the draft VST3 interface for its operation descriptor. The host adopts and saves an edit. [VST3 discovery draft](read/en/spec/6.0/OSTF_TOOLS_DRAFT.ja.md)
+
+<details>
+<summary>Compare individual operations across Lite, Core, OSTFP, Tools and DSP</summary>
+
+![Example operations by SDK](images/structure/sdk-operations-matrix.svg)
 
 [TypeScript · expandLite](read/en/sdk/reference/typescript/migrate.md#expandlite) · [JavaScript · openProject](read/en/sdk/reference/javascript/archive.md#openproject) · [Python · negotiate_draft_tool](read/en/sdk/reference/python/tools.md#negotiate_draft_tool) · [C++ · IToolDiscovery](read/en/sdk/reference/cpp/tools.md#itooldiscovery) · [Rust · inspect_score_overview](read/en/sdk/reference/rust/score.md#inspect_score_overview)
+
+</details>
 
 <a id="apiを仕様分野から引く--find-apis-by-area"></a>
 

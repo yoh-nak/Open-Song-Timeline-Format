@@ -1,69 +1,36 @@
-<svg xmlns="http://www.w3.org/2000/svg" xml:lang="zh" width="880" height="361" viewBox="0 0 880 361" role="img" aria-labelledby="title desc">
-<title id="title">按操作选择 SDK 语言</title><desc id="desc">TypeScript、JavaScript 和 Python 覆盖图中五个领域。原生预览支持部分乐谱及项目包操作，C++ 还支持 VST3 发现。</desc>
-<style>text{font-family:Arial,'Yu Gothic','Microsoft YaHei',sans-serif;fill:#153c46}.head{font-size:24px;font-weight:700}.sub{font-size:15px;fill:#385863}.label{font-size:16px;font-weight:700}.body{font-size:15px}.small{font-size:13px}.mono{font:14px Consolas,monospace}.code{font:600 15px Consolas,monospace;fill:#134e4a}.white{font-size:16px;font-weight:700;fill:#fff}</style>
-<rect x="0" y="0" width="880" height="361" rx="14" fill="#f8faf7" />
-<text x="22" y="36" class="head" text-anchor="start">按操作选择 SDK 语言</text>
-<text x="22" y="62" class="sub" text-anchor="start">SDK 0.5.0 及其原生预览版中的操作示例</text>
-<rect x="20" y="83" width="195" height="38" rx="3" fill="#254653" />
-<text x="118.5" y="107" class="white" text-anchor="middle">数据或契约</text>
-<rect x="217" y="83" width="161" height="38" rx="3" fill="#254653" />
-<text x="298.5" y="107" class="white" text-anchor="middle">TypeScript / JS</text>
-<rect x="380" y="83" width="158" height="38" rx="3" fill="#254653" />
-<text x="460" y="107" class="white" text-anchor="middle">Python</text>
-<rect x="540" y="83" width="158" height="38" rx="3" fill="#254653" />
-<text x="620" y="107" class="white" text-anchor="middle">C++</text>
-<rect x="700" y="83" width="156" height="38" rx="3" fill="#254653" />
-<text x="779" y="107" class="white" text-anchor="middle">Rust</text>
-<rect x="20" y="126" width="195" height="31" rx="2" fill="#e6ece9" />
-<text x="31" y="147" class="label" text-anchor="start">Lite</text>
-<rect x="217" y="126" width="161" height="31" rx="2" fill="#dbede3" />
-<text x="298.5" y="147" class="body" text-anchor="middle">展开</text>
-<rect x="380" y="126" width="158" height="31" rx="2" fill="#dbede3" />
-<text x="460" y="147" class="body" text-anchor="middle">展开</text>
-<rect x="540" y="126" width="158" height="31" rx="2" fill="#f0f2ef" />
-<text x="620" y="147" class="body" text-anchor="middle">—</text>
-<rect x="700" y="126" width="156" height="31" rx="2" fill="#f0f2ef" />
-<text x="779" y="147" class="body" text-anchor="middle">—</text>
-<rect x="20" y="160" width="195" height="31" rx="2" fill="#e6ece9" />
-<text x="31" y="181" class="label" text-anchor="start">Core</text>
-<rect x="217" y="160" width="161" height="31" rx="2" fill="#dbede3" />
-<text x="298.5" y="181" class="body" text-anchor="middle">读取音符</text>
-<rect x="380" y="160" width="158" height="31" rx="2" fill="#dbede3" />
-<text x="460" y="181" class="body" text-anchor="middle">读取音符</text>
-<rect x="540" y="160" width="158" height="31" rx="2" fill="#e2e8f4" />
-<text x="620" y="181" class="body" text-anchor="middle">检查乐谱</text>
-<rect x="700" y="160" width="156" height="31" rx="2" fill="#e2e8f4" />
-<text x="779" y="181" class="body" text-anchor="middle">检查乐谱</text>
-<rect x="20" y="194" width="195" height="31" rx="2" fill="#e6ece9" />
-<text x="31" y="215" class="label" text-anchor="start">OSTFP</text>
-<rect x="217" y="194" width="161" height="31" rx="2" fill="#dbede3" />
-<text x="298.5" y="215" class="body" text-anchor="middle">打开项目</text>
-<rect x="380" y="194" width="158" height="31" rx="2" fill="#dbede3" />
-<text x="460" y="215" class="body" text-anchor="middle">打开项目</text>
-<rect x="540" y="194" width="158" height="31" rx="2" fill="#e2e8f4" />
-<text x="620" y="215" class="body" text-anchor="middle">验证包成员</text>
-<rect x="700" y="194" width="156" height="31" rx="2" fill="#e2e8f4" />
-<text x="779" y="215" class="body" text-anchor="middle">验证包成员</text>
-<rect x="20" y="228" width="195" height="31" rx="2" fill="#e6ece9" />
-<text x="31" y="249" class="label" text-anchor="start">OSTF Tools</text>
-<rect x="217" y="228" width="161" height="31" rx="2" fill="#dbede3" />
-<text x="298.5" y="249" class="body" text-anchor="middle">协商操作</text>
-<rect x="380" y="228" width="158" height="31" rx="2" fill="#dbede3" />
-<text x="460" y="249" class="body" text-anchor="middle">协商操作</text>
-<rect x="540" y="228" width="158" height="31" rx="2" fill="#e2e8f4" />
-<text x="620" y="249" class="body" text-anchor="middle">发现 VST3</text>
-<rect x="700" y="228" width="156" height="31" rx="2" fill="#f0f2ef" />
-<text x="779" y="249" class="body" text-anchor="middle">—</text>
-<rect x="20" y="262" width="195" height="31" rx="2" fill="#e6ece9" />
-<text x="31" y="283" class="label" text-anchor="start">Portable DSP</text>
-<rect x="217" y="262" width="161" height="31" rx="2" fill="#dbede3" />
-<text x="298.5" y="283" class="body" text-anchor="middle">串行渲染</text>
-<rect x="380" y="262" width="158" height="31" rx="2" fill="#dbede3" />
-<text x="460" y="283" class="body" text-anchor="middle">串行渲染</text>
-<rect x="540" y="262" width="158" height="31" rx="2" fill="#f0f2ef" />
-<text x="620" y="283" class="body" text-anchor="middle">—</text>
-<rect x="700" y="262" width="156" height="31" rx="2" fill="#f0f2ef" />
-<text x="779" y="283" class="body" text-anchor="middle">—</text>
-<text x="22" y="322" class="small" text-anchor="start">C++ 和 Rust 是预览版。横线表示该 SDK 未提供示例所指的操作。</text>
-<text x="22" y="343" class="small" text-anchor="start">任何语言都可以实现这些格式。各 API 的具体版本和限制见参考文档。</text>
+<svg xmlns="http://www.w3.org/2000/svg" xml:lang="zh" width="900" height="396" viewBox="0 0 900 396" role="img" aria-labelledby="title desc">
+<title id="title">按要开发的应用选择 SDK</title><desc id="desc">Node.js 编辑器和 Python 脚本可读取同一片段的音符。C++ 工作站和 Rust 曲库都可读取同一首歌的曲名和轨道名。</desc>
+<style>text{font-family:Arial,'Yu Gothic','Microsoft YaHei',sans-serif;fill:#173946}.title{font-size:25px;font-weight:700}.note{font-size:15px}.heading{font-size:16px;fill:white;font-weight:700}.cell{font-size:17px}.lang{font-size:17px;font-weight:700}</style>
+<rect width="900" height="396" rx="14" fill="#f8faf7" />
+<text x="24" y="38" class="title">按要开发的应用选择 SDK</text>
+<text x="24" y="67" class="note">四种独立的开发示例。先找与自己项目最接近的一行。</text>
+<rect x="20" y="87" width="860" height="36" rx="5" fill="#254653" />
+<text x="34" y="111" class="heading">你的项目</text>
+<text x="342" y="111" class="heading">可选 SDK</text>
+<text x="542" y="111" class="heading">用户能看到的结果</text>
+<rect x="20" y="130" width="302" height="47" rx="5" fill="#e4efeb" />
+<text x="30" y="159" class="cell">用 Node.js 开发的乐曲编辑器</text>
+<rect x="327" y="130" width="194" height="47" rx="5" fill="#cfebde" />
+<text x="337" y="159" class="lang">TypeScript / JS</text>
+<rect x="526" y="130" width="354" height="47" rx="5" fill="#e6eef2" />
+<text x="536" y="159" class="cell">在钢琴卷帘中显示所选片段的音符</text>
+<rect x="20" y="183" width="302" height="47" rx="5" fill="#e4efeb" />
+<text x="30" y="212" class="cell">为音乐人编写的 Python 脚本</text>
+<rect x="327" y="183" width="194" height="47" rx="5" fill="#cfebde" />
+<text x="337" y="212" class="lang">Python</text>
+<rect x="526" y="183" width="354" height="47" rx="5" fill="#e6eef2" />
+<text x="536" y="212" class="cell">导出同一片段的音符清单</text>
+<rect x="20" y="236" width="302" height="47" rx="5" fill="#e4efeb" />
+<text x="30" y="265" class="cell">现有的 C++ 数字音频工作站</text>
+<rect x="327" y="236" width="194" height="47" rx="5" fill="#e1e8f6" />
+<text x="337" y="265" class="lang">C++ 预览版</text>
+<rect x="526" y="236" width="354" height="47" rx="5" fill="#e6eef2" />
+<text x="536" y="265" class="cell">在选曲界面显示曲名和轨道名</text>
+<rect x="20" y="289" width="302" height="47" rx="5" fill="#e4efeb" />
+<text x="30" y="318" class="cell">用 Rust 开发的曲库</text>
+<rect x="327" y="289" width="194" height="47" rx="5" fill="#e1e8f6" />
+<text x="337" y="318" class="lang">Rust 预览版</text>
+<rect x="526" y="289" width="354" height="47" rx="5" fill="#e6eef2" />
+<text x="536" y="318" class="cell">提取曲名和轨道名供检索</text>
+<text x="24" y="374" class="note">两种原生预览版都能读取同一首歌的曲名和轨道名。</text>
 </svg>

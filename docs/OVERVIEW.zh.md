@@ -48,13 +48,71 @@ Lite 和弦表与 Core 乐谱各有独立的 JSON 根对象。在 Lite 示例中
 
 [Tools 契约（草案）](read/zh/spec/6.0/OSTF_TOOLS_DRAFT.ja.md) · [renderPortableDspSerial](read/zh/sdk/reference/typescript/audio.md#renderportabledspserial) · [render_portable_dsp_serial](read/zh/sdk/reference/python/audio.md#render_portable_dsp_serial)
 
-### 每项操作应选择哪种语言的 API？
+<a id="choose-sdk"></a>
 
-![每项操作应选择哪种语言的 API？](images/structure/zh/sdk-operations.svg)
+### 按要开发的应用选择 SDK
 
-TypeScript 和 JavaScript 共享同一个 npm 包。Python 通过独立的软件包提供对应的音乐操作。C++ 和 Rust 的预览版仅覆盖部分原生用途。在 Tools 一行中，C++ 负责发现 VST3 接口，TypeScript/JavaScript 与 Python 则和已知工具协商操作。DSP 一行展示对受支持串行图的渲染。
+**先确定要添加的功能，再看要修改的应用使用什么语言。** 如果只是要显示曲名，C++ 应用可以集成 C++ 预览版，Rust 应用可以集成 Rust 预览版。选用其中一种即可。应用部署在本机还是服务器，是另一个独立的决定。
+
+![按要开发的应用选择 SDK](images/structure/zh/sdk-operations.svg)
+
+| 要开发的功能 | 选择哪种 SDK、第一步做什么 |
+|---|---|
+| 在编辑器中显示选定小节的音符 | **TypeScript / JavaScript**。在 Node.js 22 或更高版本中读取选区内的音符，按位置和音高绘制钢琴卷帘。当前发行包声明支持 Node.js，纯浏览器运行尚待验证。 |
+| 把同一组选定小节的音符整理成清单交给编曲者 | **Python**。在 Python 3.11 或更高版本中读取同一区间的音符，用自己的脚本输出所需字段。本机和服务器都可以运行。 |
+| 在 C++ 数字音频工作站中先预览项目再打开 | **C++ 预览版**。在选曲界面读取 `.ostfp`，显示曲名和轨道。如果宿主还需要发现支持 OSTF Tools 的外部组件，这一版提供草案中的 VST3 发现接口。 |
+| 在用 Rust 编写的曲库中搜索歌曲 | **Rust 预览版**。从 `.ostf` 读取曲名和轨道名，再由应用将这些信息加入搜索索引。SDK 负责读取乐谱。 |
+
+[用 JavaScript 读取指定区间的音符](../examples/sdk/core-note-window/read.mjs) · [用 Python 完成相同操作](../examples/sdk/core-note-window/read.py)
+
+#### 用 C++ 和 Rust 打开同一首歌
+
+演示目录中有独立的 `.ostf` 乐谱，以及包含该乐谱的 `.ostfp` 项目。两个示例通过不同的输入读取相同的曲名和轨道名。两种预览版也都提供将项目内文件与清单声明进行核对的 API。 请获取本仓库的当前版本，在仓库根目录执行以下命令。
+
+**C++：为项目选择器读取信息**
+
+请准备 C++17 编译器、CMake 3.20 或更新版本、zlib 和 jsoncons 头文件。Windows 使用系统加密服务，macOS 和 Linux 还需要 OpenSSL 3 Crypto。将 `PATH_TO_JSONCONS_INCLUDE` 替换为包含 `jsoncons/json.hpp` 的目录。
+
+```sh
+cmake -S sdk/cpp -B artifacts/cpp-host -DOSTF_CPP_BUILD_READ_ONLY_EXAMPLE=ON -DOSTF_CPP_JSONCONS_INCLUDE_DIR="PATH_TO_JSONCONS_INCLUDE"
+cmake --build artifacts/cpp-host --config Release --target inspect_ostfp_read_only
+```
+
+向编译好的程序传入项目路径。若使用 Visual Studio 等按配置生成目录的工具，Windows 可执行文件路径为 `artifacts/cpp-host/Release/inspect_ostfp_read_only.exe`。
+
+```sh
+./artifacts/cpp-host/inspect_ostfp_read_only examples/6.0/a-path-into-the-chorus.ostfp
+```
+
+输出 JSON 中的 `status` 为 `read-only-overview`，`title` 为 `A path into the chorus`，`tracks[0].name` 为 `Lead melody`。在自己的 C++ 应用中，可从 `ostf::inspectOstfpReadOnly` 返回的 `overview` 读取这些名称。 [C++ 示例](../examples/sdk/inspect_ostfp_read_only.cpp)
+
+**Rust：为曲库建立一条记录**
+
+安装好 Rust 和 Cargo 后，运行以下命令。示例用 `inspect_score_overview` 读取 `.ostf`，先输出曲名，再逐行输出轨道名。
+
+```sh
+cargo run --manifest-path sdk/rust/Cargo.toml --example song_summary -- examples/6.0/a-path-into-the-chorus.ostf
+```
+
+```text
+A path into the chorus
+  Lead melody
+```
+
+[Rust 示例](../sdk/rust/examples/song_summary.rs) · [inspect_score_overview](read/zh/sdk/reference/rust/score.md#inspect_score_overview)
+
+#### 什么时候要按功能选语言
+
+要修改副歌音符的力度并保存乐谱，可使用 TypeScript/JavaScript 或 Python 版已支持的编辑和保存 API。上面的两个原生读取示例提供可用于显示和检查的数据。发现外部工具时，C++ 宿主可通过 VST3 草案接口查询组件的操作描述；采纳编辑并保存结果由宿主负责。 [VST3 发现接口草案](read/zh/spec/6.0/OSTF_TOOLS_DRAFT.ja.md)
+
+<details>
+<summary>查看 Lite、Core、OSTFP、Tools 和 DSP 的操作对照表</summary>
+
+![各 SDK 支持的操作示例](images/structure/zh/sdk-operations-matrix.svg)
 
 [TypeScript · expandLite](read/zh/sdk/reference/typescript/migrate.md#expandlite) · [JavaScript · openProject](read/zh/sdk/reference/javascript/archive.md#openproject) · [Python · negotiate_draft_tool](read/zh/sdk/reference/python/tools.md#negotiate_draft_tool) · [C++ · IToolDiscovery](read/zh/sdk/reference/cpp/tools.md#itooldiscovery) · [Rust · inspect_score_overview](read/zh/sdk/reference/rust/score.md#inspect_score_overview)
+
+</details>
 
 <a id="apiを仕様分野から引く--find-apis-by-area"></a>
 

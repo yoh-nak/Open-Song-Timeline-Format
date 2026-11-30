@@ -873,5 +873,90 @@
     "ja": "TypeScript・JavaScriptとPythonは図の5分野に対応します。ネイティブプレビューは一部の譜面・パッケージ操作を扱い、C++ではVST3発見も扱います。",
     "es": "TypeScript, JavaScript y Python cubren las cinco áreas ilustradas. Las versiones nativas ofrecen algunas operaciones de partitura y paquete. C++ también expone detección VST3.",
     "zh": "TypeScript、JavaScript 和 Python 覆盖图中五个领域。原生预览支持部分乐谱及项目包操作，C++ 还支持 VST3 发现。"
+  },
+  "Which SDK fits the app you are building?": {
+    "ja": "作りたいアプリからSDKを選ぶ",
+    "es": "¿Qué SDK encaja con tu aplicación?",
+    "zh": "按要开发的应用选择 SDK"
+  },
+  "Four independent ways to use OSTF. Choose one row that matches your project.": {
+    "ja": "4つの独立した開発例です。自分のプロジェクトに近い行から読みます。",
+    "es": "Cuatro ejemplos independientes. Empieza por la fila que se parece a tu proyecto.",
+    "zh": "四种独立的开发示例。先找与自己项目最接近的一行。"
+  },
+  "Your project": {
+    "ja": "作っているもの",
+    "es": "Tu proyecto",
+    "zh": "你的项目"
+  },
+  "SDK to use": {
+    "ja": "組み込むSDK",
+    "es": "SDK que se integra",
+    "zh": "可选 SDK"
+  },
+  "What your user sees": {
+    "ja": "ユーザーに届ける機能",
+    "es": "Qué verá el usuario",
+    "zh": "用户能看到的结果"
+  },
+  "A song editor built with Node.js": {
+    "ja": "Node.jsで作る楽曲エディター",
+    "es": "Un editor musical con Node.js",
+    "zh": "用 Node.js 开发的乐曲编辑器"
+  },
+  "A piano roll for a selected passage": {
+    "ja": "選択区間の音をピアノロールに表示",
+    "es": "Las notas del pasaje en el piano roll",
+    "zh": "在钢琴卷帘中显示所选片段的音符"
+  },
+  "A Python script for a musician": {
+    "ja": "音楽制作者向けのPythonスクリプト",
+    "es": "Un script de Python para músicos",
+    "zh": "为音乐人编写的 Python 脚本"
+  },
+  "A list of notes in that same passage": {
+    "ja": "同じ区間の音を一覧にして渡す",
+    "es": "Una lista de notas del mismo pasaje",
+    "zh": "导出同一片段的音符清单"
+  },
+  "An existing C++ DAW": {
+    "ja": "既存のC++製DAW",
+    "es": "Una estación de audio en C++",
+    "zh": "现有的 C++ 数字音频工作站"
+  },
+  "A song picker with titles and tracks": {
+    "ja": "曲の選択画面に曲名とトラック名を表示",
+    "es": "Un selector con títulos y pistas",
+    "zh": "在选曲界面显示曲名和轨道名"
+  },
+  "A song library written in Rust": {
+    "ja": "Rustで作る楽曲ライブラリ",
+    "es": "Un catálogo de canciones en Rust",
+    "zh": "用 Rust 开发的曲库"
+  },
+  "Titles and tracks for the catalog": {
+    "ja": "検索用の曲名・トラック名を取得",
+    "es": "Títulos y pistas para el catálogo",
+    "zh": "提取曲名和轨道名供检索"
+  },
+  "C++ preview": {
+    "ja": "C++ プレビュー",
+    "es": "C++ (preliminar)",
+    "zh": "C++ 预览版"
+  },
+  "Rust preview": {
+    "ja": "Rust プレビュー",
+    "es": "Rust (preliminar)",
+    "zh": "Rust 预览版"
+  },
+  "Same song, two native apps: either preview can read score metadata.": {
+    "ja": "同じ曲を異なるアプリで開く例です。曲名やトラック名はC++・Rustのどちらでも取得できます。",
+    "es": "Ambas aplicaciones nativas pueden leer el título y las pistas de la misma canción.",
+    "zh": "两种原生预览版都能读取同一首歌的曲名和轨道名。"
+  },
+  "A Node.js editor and a Python script can read the same notes. A C++ DAW and a Rust catalog can read the same song title and track names.": {
+    "ja": "Node.js製のエディターとPythonスクリプトは同じ区間の音を読み取れます。C++製DAWとRust製の曲目一覧は同じ曲名とトラック名を読み取れます。",
+    "es": "Un editor Node.js y un script Python leen las mismas notas. Una estación C++ y un catálogo Rust pueden leer el mismo título y las pistas.",
+    "zh": "Node.js 编辑器和 Python 脚本可读取同一片段的音符。C++ 工作站和 Rust 曲库都可读取同一首歌的曲名和轨道名。"
   }
 }

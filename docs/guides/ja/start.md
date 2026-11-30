@@ -4,6 +4,8 @@
 
 [![English](../../images/nav/lang-en.svg)](../en/start.md) [![日本語](../../images/nav/lang-ja.svg)](../ja/start.md) [![Español](../../images/nav/lang-es.svg)](../es/start.md) [![简体中文](../../images/nav/lang-zh.svg)](../zh/start.md)
 
+[アプリの用途からSDKを選ぶ（C++・Rustの実行例付き）](../../OVERVIEW.ja.md#choose-sdk)
+
 Node.js（JavaScript／TypeScript）またはPythonを選び、SDK 0.5.0をインストールします。最後に、インストールしたSDKのバージョンを確認します。
 
 [パッケージを選ぶ](#download) · [Node.js](#node) · [Python](#python) · [目的別に選ぶ](#choose) · [Codex・Claude Codeで開発](build.md)

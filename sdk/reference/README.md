@@ -2,6 +2,8 @@
 
 [![English](../../docs/images/nav/lang-en.svg)](README.md) [![日本語](../../docs/images/nav/lang-ja.svg)](README.ja.md) [![Español](../../docs/images/nav/lang-es.svg)](README.es.md) [![简体中文](../../docs/images/nav/lang-zh.svg)](README.zh.md)
 
+[Choose an SDK for your app and try the C++ and Rust examples](../../docs/OVERVIEW.md#choose-sdk)
+
 Choose a musical task or the programming language you use. Each entry explains when to use the API, what you get, and how to call it. The overview connects each operation to the part of OSTF it handles. [Overview](../../docs/OVERVIEW.md)
 
 ## Programming languages

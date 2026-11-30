@@ -6,6 +6,8 @@
 
 
 
+[アプリの用途からSDKを選ぶ（C++・Rustの実行例付き）](../../../OVERVIEW.ja.md#choose-sdk)
+
 SDK 0.5.0では、同じ曲の中でVisitごとにトラックの固定演奏と無音を選べます。 [2回目の伴奏を休ませる](../../../guides/ja/score.md#visit-parts)
 
 [OSTFの全体図と分野別API](../../../OVERVIEW.ja.md)

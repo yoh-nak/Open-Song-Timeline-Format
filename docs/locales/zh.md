@@ -29,7 +29,7 @@ Open Song Timeline Format（OSTF）是一个开放标准，用来在 DAW 和音�
 
 可以先在自己的应用中显示一份四小节和弦谱。 [按用途选功能](../guides/zh/start.md#choose)
 
-[![安装 SDK](../images/nav/install-zh.svg)](../guides/zh/start.md) [![用 AI 开发](../images/nav/build-zh.svg)](../guides/zh/build.md)
+[![选择 SDK](../images/nav/choose-sdk-zh.svg)](../OVERVIEW.zh.md#choose-sdk) [![安装 SDK](../images/nav/install-zh.svg)](../guides/zh/start.md) [![用 AI 开发](../images/nav/build-zh.svg)](../guides/zh/build.md)
 
 ## 按用途阅读图解
 

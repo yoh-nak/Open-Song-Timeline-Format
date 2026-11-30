@@ -7,6 +7,10 @@ Traducción de consulta asistida por máquina · para los requisitos normativos,
 
 
 
+Lee el título y las pistas de una partitura OSTF para crear un catálogo escrito en Rust.
+
+[Elige un SDK para tu aplicación y prueba los ejemplos de C++ y Rust](../../../../OVERVIEW.es.md#choose-sdk)
+
 [Ilustración de referencia API](../reference/rust/README.md)
 
 Esta cratera libre de dependencia proporciona el almacenamiento de bit original que los lectores y editores necesitan. Se capta una copia privada dentro de un límite de byte suministrado por el llamador y soporta copias limitadas de gama semi-abierta. Las cuentas utilizan el mismo límite y precedencia de error no negativo de integrador seguro como los SDK de TypeScript y Python.

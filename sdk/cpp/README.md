@@ -1,6 +1,10 @@
-# OSTF Tools VST3 discovery draft
+# C++ SDK development preview
 
 [![English](../../docs/images/nav/lang-en.svg)](../../docs/read/en/sdk/cpp/README.md) [![日本語](../../docs/images/nav/lang-ja.svg)](../../docs/read/ja/sdk/cpp/README.md) [![Español](../../docs/images/nav/lang-es.svg)](../../docs/read/es/sdk/cpp/README.md) [![简体中文](../../docs/images/nav/lang-zh.svg)](../../docs/read/zh/sdk/cpp/README.md)
+
+Use this C++17 preview to show a packaged song’s title and tracks in a native application, or to discover compatible VST3 tools in a host.
+
+[Choose an SDK for your app and try the C++ and Rust examples](../../docs/OVERVIEW.md#choose-sdk)
 
 [図解APIリファレンス / Illustrated API reference](../reference/cpp/README.md)
 

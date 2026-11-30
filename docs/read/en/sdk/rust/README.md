@@ -7,6 +7,10 @@ Machine-assisted reader translation · consult the original for normative wordin
 
 
 
+Read the title and track names of an OSTF score for a Rust song catalog.
+
+[Choose an SDK for your app and try the C++ and Rust examples](../../../../OVERVIEW.md#choose-sdk)
+
 [Illustrated API reference](../reference/rust/README.md)
 
 This dependency-free crate provides the original-byte storage needed by readers and editors. It captures a private copy within a caller-supplied byte limit and supports bounded half-open range copies. Counts use the same nonnegative safe-integer bound and error precedence as the TypeScript and Python SDKs.

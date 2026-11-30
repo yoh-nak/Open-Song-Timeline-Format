@@ -48,13 +48,71 @@ Al *reabrir la cadena de herramientas*, el borrador opcional de Tools reutiliza 
 
 [Contrato de Tools (borrador)](read/es/spec/6.0/OSTF_TOOLS_DRAFT.ja.md) · [renderPortableDspSerial](read/es/sdk/reference/typescript/audio.md#renderportabledspserial) · [render_portable_dsp_serial](read/es/sdk/reference/python/audio.md#render_portable_dsp_serial)
 
-### ¿Qué API conviene para cada tarea?
+<a id="choose-sdk"></a>
 
-![¿Qué API conviene para cada tarea?](images/structure/es/sdk-operations.svg)
+### Elige el SDK según la aplicación que desarrollas
 
-TypeScript y JavaScript comparten el paquete npm. Python ofrece las operaciones musicales correspondientes en su propio paquete. Las versiones preliminares de C++ y Rust cubren una selección de usos nativos. En la fila Tools, C++ descubre una interfaz VST3. TypeScript/JavaScript y Python negocian operaciones con una herramienta conocida. La fila DSP representa la renderización de grafos en serie compatibles.
+**Empieza por la función que quieres añadir y el lenguaje de la aplicación que vas a modificar.** Para mostrar títulos, puedes integrar la versión preliminar de C++ en una aplicación C++ o la de Rust en una aplicación Rust. Basta con una de ellas. La aplicación puede ejecutarse en un equipo local o en un servidor.
+
+![Elige el SDK según la aplicación que desarrollas](images/structure/es/sdk-operations.svg)
+
+| Función que quieres crear | SDK y primer paso |
+|---|---|
+| Mostrar en un editor las notas de los compases seleccionados | **TypeScript / JavaScript**. Con Node.js 22 o posterior, lee las notas del intervalo y dibuja sus posiciones y alturas en el editor. El paquete actual declara compatibilidad con Node.js. La ejecución directa en el navegador está pendiente de verificación. |
+| Enviar al arreglista una lista de notas de esos compases | **Python**. Con Python 3.11 o posterior, lee las mismas notas e imprime los campos que necesitas desde un script local o en un servidor. |
+| Ver el contenido de un proyecto antes de abrirlo en una estación de audio C++ | **C++ (preliminar)**. Lee el `.ostfp` desde el selector y muestra el título y las pistas. Si el anfitrión debe descubrir componentes externos OSTF Tools, esta versión incluye la interfaz VST3 de descubrimiento en borrador. |
+| Permitir búsquedas en un catálogo musical escrito en Rust | **Rust (preliminar)**. Extrae de un `.ostf` el título y los nombres de las pistas. La aplicación incorpora esos datos a su índice de búsqueda. |
+
+[Leer las notas de un intervalo en JavaScript](../examples/sdk/core-note-window/read.mjs) · [La misma operación en Python](../examples/sdk/core-note-window/read.py)
+
+#### Abre la misma canción en C++ y Rust
+
+La carpeta de la demo incluye una partitura `.ostf` y un proyecto `.ostfp` que contiene esa partitura. Los dos ejemplos obtienen el mismo título y nombre de pista a partir de esas entradas. Ambas versiones preliminares también permiten verificar los archivos del proyecto con el manifiesto. Ejecuta los comandos desde la raíz de una copia actual de este repositorio.
+
+**C++: leer los datos para un selector de proyectos**
+
+Prepara un compilador C++17, CMake 3.20 o posterior, zlib y las cabeceras de jsoncons. Windows usa el proveedor criptográfico del sistema. macOS y Linux también requieren OpenSSL 3 Crypto. Sustituye `PATH_TO_JSONCONS_INCLUDE` por el directorio que contiene `jsoncons/json.hpp`.
+
+```sh
+cmake -S sdk/cpp -B artifacts/cpp-host -DOSTF_CPP_BUILD_READ_ONLY_EXAMPLE=ON -DOSTF_CPP_JSONCONS_INCLUDE_DIR="PATH_TO_JSONCONS_INCLUDE"
+cmake --build artifacts/cpp-host --config Release --target inspect_ostfp_read_only
+```
+
+Pasa el proyecto al ejecutable compilado. Con un generador de varias configuraciones como Visual Studio, la ruta en Windows es `artifacts/cpp-host/Release/inspect_ostfp_read_only.exe`.
+
+```sh
+./artifacts/cpp-host/inspect_ostfp_read_only examples/6.0/a-path-into-the-chorus.ostfp
+```
+
+En la salida JSON, `status` vale `read-only-overview`, `title` vale `A path into the chorus` y `tracks[0].name` vale `Lead melody`. En tu aplicación C++, obtén esos nombres de `overview`, devuelto por `ostf::inspectOstfpReadOnly`. [Ejemplo en C++](../examples/sdk/inspect_ostfp_read_only.cpp)
+
+**Rust: crear una entrada del catálogo**
+
+Con Rust y Cargo instalados, ejecuta el siguiente comando. El ejemplo llama a `inspect_score_overview` para leer el `.ostf` e imprime el título seguido del nombre de cada pista.
+
+```sh
+cargo run --manifest-path sdk/rust/Cargo.toml --example song_summary -- examples/6.0/a-path-into-the-chorus.ostf
+```
+
+```text
+A path into the chorus
+  Lead melody
+```
+
+[Ejemplo en Rust](../sdk/rust/examples/song_summary.rs) · [inspect_score_overview](read/es/sdk/reference/rust/score.md#inspect_score_overview)
+
+#### Cuándo decide la función
+
+Para cambiar la intensidad de las notas del estribillo y guardar la partitura, usa las operaciones de edición y guardado admitidas en TypeScript/JavaScript o Python. Los dos lectores nativos del ejemplo entregan información para mostrar e inspeccionar. Para descubrir herramientas, un anfitrión C++ puede consultar la interfaz VST3 en borrador y obtener la descripción de operaciones de un componente. El anfitrión acepta y guarda la edición. [Borrador de descubrimiento VST3](read/es/spec/6.0/OSTF_TOOLS_DRAFT.ja.md)
+
+<details>
+<summary>Comparar operaciones de Lite, Core, OSTFP, Tools y DSP</summary>
+
+![Operaciones de ejemplo por SDK](images/structure/es/sdk-operations-matrix.svg)
 
 [TypeScript · expandLite](read/es/sdk/reference/typescript/migrate.md#expandlite) · [JavaScript · openProject](read/es/sdk/reference/javascript/archive.md#openproject) · [Python · negotiate_draft_tool](read/es/sdk/reference/python/tools.md#negotiate_draft_tool) · [C++ · IToolDiscovery](read/es/sdk/reference/cpp/tools.md#itooldiscovery) · [Rust · inspect_score_overview](read/es/sdk/reference/rust/score.md#inspect_score_overview)
+
+</details>
 
 <a id="apiを仕様分野から引く--find-apis-by-area"></a>
 

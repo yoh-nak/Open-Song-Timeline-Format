@@ -1,69 +1,36 @@
-<svg xmlns="http://www.w3.org/2000/svg" xml:lang="en" width="880" height="361" viewBox="0 0 880 361" role="img" aria-labelledby="title desc">
-<title id="title">Choose an SDK for the operation</title><desc id="desc">TypeScript, JavaScript and Python cover the five example areas. Native previews cover selected score and package operations. C++ also exposes VST3 discovery.</desc>
-<style>text{font-family:Arial,'Yu Gothic','Microsoft YaHei',sans-serif;fill:#153c46}.head{font-size:24px;font-weight:700}.sub{font-size:15px;fill:#385863}.label{font-size:16px;font-weight:700}.body{font-size:15px}.small{font-size:13px}.mono{font:14px Consolas,monospace}.code{font:600 15px Consolas,monospace;fill:#134e4a}.white{font-size:16px;font-weight:700;fill:#fff}</style>
-<rect x="0" y="0" width="880" height="361" rx="14" fill="#f8faf7"/>
-<text x="22" y="36" class="head" text-anchor="start">Choose an SDK for the operation</text>
-<text x="22" y="62" class="sub" text-anchor="start">Examples from SDK 0.5.0 and its native previews</text>
-<rect x="20" y="83" width="195" height="38" rx="3" fill="#254653"/>
-<text x="118.5" y="107" class="white" text-anchor="middle">Data or contract</text>
-<rect x="217" y="83" width="161" height="38" rx="3" fill="#254653"/>
-<text x="298.5" y="107" class="white" text-anchor="middle">TypeScript / JS</text>
-<rect x="380" y="83" width="158" height="38" rx="3" fill="#254653"/>
-<text x="460" y="107" class="white" text-anchor="middle">Python</text>
-<rect x="540" y="83" width="158" height="38" rx="3" fill="#254653"/>
-<text x="620" y="107" class="white" text-anchor="middle">C++</text>
-<rect x="700" y="83" width="156" height="38" rx="3" fill="#254653"/>
-<text x="779" y="107" class="white" text-anchor="middle">Rust</text>
-<rect x="20" y="126" width="195" height="31" rx="2" fill="#e6ece9"/>
-<text x="31" y="147" class="label" text-anchor="start">Lite</text>
-<rect x="217" y="126" width="161" height="31" rx="2" fill="#dbede3"/>
-<text x="298.5" y="147" class="body" text-anchor="middle">Expand</text>
-<rect x="380" y="126" width="158" height="31" rx="2" fill="#dbede3"/>
-<text x="460" y="147" class="body" text-anchor="middle">Expand</text>
-<rect x="540" y="126" width="158" height="31" rx="2" fill="#f0f2ef"/>
-<text x="620" y="147" class="body" text-anchor="middle">—</text>
-<rect x="700" y="126" width="156" height="31" rx="2" fill="#f0f2ef"/>
-<text x="779" y="147" class="body" text-anchor="middle">—</text>
-<rect x="20" y="160" width="195" height="31" rx="2" fill="#e6ece9"/>
-<text x="31" y="181" class="label" text-anchor="start">Core</text>
-<rect x="217" y="160" width="161" height="31" rx="2" fill="#dbede3"/>
-<text x="298.5" y="181" class="body" text-anchor="middle">Read notes</text>
-<rect x="380" y="160" width="158" height="31" rx="2" fill="#dbede3"/>
-<text x="460" y="181" class="body" text-anchor="middle">Read notes</text>
-<rect x="540" y="160" width="158" height="31" rx="2" fill="#e2e8f4"/>
-<text x="620" y="181" class="body" text-anchor="middle">Inspect score</text>
-<rect x="700" y="160" width="156" height="31" rx="2" fill="#e2e8f4"/>
-<text x="779" y="181" class="body" text-anchor="middle">Inspect score</text>
-<rect x="20" y="194" width="195" height="31" rx="2" fill="#e6ece9"/>
-<text x="31" y="215" class="label" text-anchor="start">OSTFP</text>
-<rect x="217" y="194" width="161" height="31" rx="2" fill="#dbede3"/>
-<text x="298.5" y="215" class="body" text-anchor="middle">Open project</text>
-<rect x="380" y="194" width="158" height="31" rx="2" fill="#dbede3"/>
-<text x="460" y="215" class="body" text-anchor="middle">Open project</text>
-<rect x="540" y="194" width="158" height="31" rx="2" fill="#e2e8f4"/>
-<text x="620" y="215" class="body" text-anchor="middle">Verify members</text>
-<rect x="700" y="194" width="156" height="31" rx="2" fill="#e2e8f4"/>
-<text x="779" y="215" class="body" text-anchor="middle">Verify members</text>
-<rect x="20" y="228" width="195" height="31" rx="2" fill="#e6ece9"/>
-<text x="31" y="249" class="label" text-anchor="start">OSTF Tools</text>
-<rect x="217" y="228" width="161" height="31" rx="2" fill="#dbede3"/>
-<text x="298.5" y="249" class="body" text-anchor="middle">Negotiate</text>
-<rect x="380" y="228" width="158" height="31" rx="2" fill="#dbede3"/>
-<text x="460" y="249" class="body" text-anchor="middle">Negotiate</text>
-<rect x="540" y="228" width="158" height="31" rx="2" fill="#e2e8f4"/>
-<text x="620" y="249" class="body" text-anchor="middle">VST3 discovery</text>
-<rect x="700" y="228" width="156" height="31" rx="2" fill="#f0f2ef"/>
-<text x="779" y="249" class="body" text-anchor="middle">—</text>
-<rect x="20" y="262" width="195" height="31" rx="2" fill="#e6ece9"/>
-<text x="31" y="283" class="label" text-anchor="start">Portable DSP</text>
-<rect x="217" y="262" width="161" height="31" rx="2" fill="#dbede3"/>
-<text x="298.5" y="283" class="body" text-anchor="middle">Serial render</text>
-<rect x="380" y="262" width="158" height="31" rx="2" fill="#dbede3"/>
-<text x="460" y="283" class="body" text-anchor="middle">Serial render</text>
-<rect x="540" y="262" width="158" height="31" rx="2" fill="#f0f2ef"/>
-<text x="620" y="283" class="body" text-anchor="middle">—</text>
-<rect x="700" y="262" width="156" height="31" rx="2" fill="#f0f2ef"/>
-<text x="779" y="283" class="body" text-anchor="middle">—</text>
-<text x="22" y="322" class="small" text-anchor="start">C++ and Rust are previews. A dash means this example operation is not offered in that binding.</text>
-<text x="22" y="343" class="small" text-anchor="start">Any language can implement the format. Use the API reference for exact versions and limits.</text>
+<svg xmlns="http://www.w3.org/2000/svg" xml:lang="en" width="900" height="396" viewBox="0 0 900 396" role="img" aria-labelledby="title desc">
+<title id="title">Which SDK fits the app you are building?</title><desc id="desc">A Node.js editor and a Python script can read the same notes. A C++ DAW and a Rust catalog can read the same song title and track names.</desc>
+<style>text{font-family:Arial,'Yu Gothic','Microsoft YaHei',sans-serif;fill:#173946}.title{font-size:25px;font-weight:700}.note{font-size:15px}.heading{font-size:16px;fill:white;font-weight:700}.cell{font-size:17px}.lang{font-size:17px;font-weight:700}</style>
+<rect width="900" height="396" rx="14" fill="#f8faf7"/>
+<text x="24" y="38" class="title">Which SDK fits the app you are building?</text>
+<text x="24" y="67" class="note">Four independent ways to use OSTF. Choose one row that matches your project.</text>
+<rect x="20" y="87" width="860" height="36" rx="5" fill="#254653"/>
+<text x="34" y="111" class="heading">Your project</text>
+<text x="342" y="111" class="heading">SDK to use</text>
+<text x="542" y="111" class="heading">What your user sees</text>
+<rect x="20" y="130" width="302" height="47" rx="5" fill="#e4efeb"/>
+<text x="30" y="159" class="cell">A song editor built with Node.js</text>
+<rect x="327" y="130" width="194" height="47" rx="5" fill="#cfebde"/>
+<text x="337" y="159" class="lang">TypeScript / JS</text>
+<rect x="526" y="130" width="354" height="47" rx="5" fill="#e6eef2"/>
+<text x="536" y="159" class="cell">A piano roll for a selected passage</text>
+<rect x="20" y="183" width="302" height="47" rx="5" fill="#e4efeb"/>
+<text x="30" y="212" class="cell">A Python script for a musician</text>
+<rect x="327" y="183" width="194" height="47" rx="5" fill="#cfebde"/>
+<text x="337" y="212" class="lang">Python</text>
+<rect x="526" y="183" width="354" height="47" rx="5" fill="#e6eef2"/>
+<text x="536" y="212" class="cell">A list of notes in that same passage</text>
+<rect x="20" y="236" width="302" height="47" rx="5" fill="#e4efeb"/>
+<text x="30" y="265" class="cell">An existing C++ DAW</text>
+<rect x="327" y="236" width="194" height="47" rx="5" fill="#e1e8f6"/>
+<text x="337" y="265" class="lang">C++ preview</text>
+<rect x="526" y="236" width="354" height="47" rx="5" fill="#e6eef2"/>
+<text x="536" y="265" class="cell">A song picker with titles and tracks</text>
+<rect x="20" y="289" width="302" height="47" rx="5" fill="#e4efeb"/>
+<text x="30" y="318" class="cell">A song library written in Rust</text>
+<rect x="327" y="289" width="194" height="47" rx="5" fill="#e1e8f6"/>
+<text x="337" y="318" class="lang">Rust preview</text>
+<rect x="526" y="289" width="354" height="47" rx="5" fill="#e6eef2"/>
+<text x="536" y="318" class="cell">Titles and tracks for the catalog</text>
+<text x="24" y="374" class="note">Same song, two native apps: either preview can read score metadata.</text>
 </svg>

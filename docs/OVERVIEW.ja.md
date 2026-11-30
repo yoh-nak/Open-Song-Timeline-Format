@@ -48,13 +48,71 @@ LiteとCoreはそれぞれ独立したJSON文書です。Liteの例では1小節
 
 [Toolsの契約（草案）](read/ja/spec/6.0/OSTF_TOOLS_DRAFT.ja.md) · [renderPortableDspSerial](read/ja/sdk/reference/typescript/audio.md#renderportabledspserial) · [render_portable_dsp_serial](read/ja/sdk/reference/python/audio.md#render_portable_dsp_serial)
 
-### どの言語のAPIを使うか
+<a id="choose-sdk"></a>
 
-![どの言語のAPIを使うか](images/structure/ja/sdk-operations.svg)
+### 作りたいアプリからSDKを選ぶ
 
-TypeScriptとJavaScriptは同じnpmパッケージを使います。Pythonには対応する音楽操作を備えた別パッケージがあります。C++とRustのプレビューは一部のネイティブ用途に対応します。図のTools行では、C++はVST3インターフェースの発見を、TypeScript／JavaScriptとPythonは発見済みツールとの操作の合意を担います。DSP行は対応する直列グラフのレンダリング例です。
+**まず、追加したい機能と、自分が編集するアプリの言語を決めます。** 曲名を表示するだけなら、既存のC++アプリにはC++版、RustアプリにはRust版を組み込めます。どちらか一方で完結します。デスクトップかサーバーかは、アプリをどこで動かすかという別の判断です。
+
+![作りたいアプリからSDKを選ぶ](images/structure/ja/sdk-operations.svg)
+
+| 作りたい機能 | 選び方と、最初に試すこと |
+|---|---|
+| 選択した小節のノートをエディターに表示する | **TypeScript／JavaScript**。Node.js 22以上で指定区間の音を読み、開始位置と音高をアプリのピアノロールに描きます。ブラウザーだけで動かしたい場合、現行の配布版が対応を宣言しているのはNode.jsです。 |
+| 選んだ小節のノートを一覧にして編曲者へ渡す | **Python**。Python 3.11以上で同じ区間の音を読み、必要な項目を自分のスクリプトで出力します。手元のPCでもサーバーでも実行できます。 |
+| C++製DAWで、開く前に曲名とトラックを見せる | **C++プレビュー**。プロジェクト選択画面から `.ostfp` を読み、取得した名前を画面に並べます。ホストで外部のOSTF Tools対応VST3も見つけたい場合は、同じC++版に発見用のインターフェースがあります。 |
+| Rust製の曲目管理ツールで、曲を検索できるようにする | **Rustプレビュー**。`.ostf` から曲名とトラック名を取り出し、自分のアプリの検索索引に登録します。SDKが受け持つのは譜面の読み取りです。 |
+
+[区間の音を読む・JavaScript](../examples/sdk/core-note-window/read.mjs) · [同じ処理・Python](../examples/sdk/core-note-window/read.py)
+
+#### C++とRustで同じ曲を開いてみる
+
+デモ曲のフォルダーには、単体の楽譜 `.ostf` と、それを梱包したプロジェクト `.ostfp` があります。今回は、この2つの入口から曲名とトラック名を取り出します。両プレビューにはOSTFP内のファイルをManifestの宣言と照合するAPIもあります。 以下は、このリポジトリの最新版を取得して、ルートフォルダーで実行します。
+
+**C++でプロジェクト選択画面に使う情報を読む**
+
+C++17、CMake 3.20以上、zlib、jsonconsのヘッダーを用意します。WindowsはOSの暗号機能を使い、macOS／LinuxはOpenSSL 3のCryptoライブラリも使います。下の `PATH_TO_JSONCONS_INCLUDE` は `jsoncons/json.hpp` の入ったインクルードディレクトリに置き換えてください。
+
+```sh
+cmake -S sdk/cpp -B artifacts/cpp-host -DOSTF_CPP_BUILD_READ_ONLY_EXAMPLE=ON -DOSTF_CPP_JSONCONS_INCLUDE_DIR="PATH_TO_JSONCONS_INCLUDE"
+cmake --build artifacts/cpp-host --config Release --target inspect_ostfp_read_only
+```
+
+ビルドした実行ファイルに `.ostfp` を渡します。Visual Studioのように構成別のディレクトリを作る環境では、実行ファイルは `artifacts/cpp-host/Release/inspect_ostfp_read_only.exe` にあります。
+
+```sh
+./artifacts/cpp-host/inspect_ostfp_read_only examples/6.0/a-path-into-the-chorus.ostfp
+```
+
+出力JSONでは `status` が `read-only-overview`、`title` が `A path into the chorus`、`tracks[0].name` が `Lead melody` になります。自分のC++アプリでは `ostf::inspectOstfpReadOnly` の `overview` から同じ情報を取れます。 [C++サンプル](../examples/sdk/inspect_ostfp_read_only.cpp)
+
+**Rustで曲目一覧の1行を作る**
+
+RustとCargoを用意し、次のコマンドを実行します。サンプルは `inspect_score_overview` で `.ostf` を読み、曲名と各トラック名を表示します。
+
+```sh
+cargo run --manifest-path sdk/rust/Cargo.toml --example song_summary -- examples/6.0/a-path-into-the-chorus.ostf
+```
+
+```text
+A path into the chorus
+  Lead melody
+```
+
+[Rustサンプル](../sdk/rust/examples/song_summary.rs) · [inspect_score_overview](read/ja/sdk/reference/rust/score.md#inspect_score_overview)
+
+#### 機能の有無で選ぶ場面
+
+サビのノートの強さを変更して保存するなら、TypeScript／JavaScript版かPython版の対応する編集・保存APIを使います。C++とRustの上の例で取得できるのは表示や確認に使う情報です。外部ツールを探す段階では、C++版のVST3発見草案により、ホストがコンポーネントに対応操作の説明を照会できます。編集を採用して保存するのはホストです。 [VST3発見草案](read/ja/spec/6.0/OSTF_TOOLS_DRAFT.ja.md)
+
+<details>
+<summary>操作別の対応表を見る（Lite・Core・OSTFP・Tools・DSP）</summary>
+
+![操作別のSDK対応例](images/structure/ja/sdk-operations-matrix.svg)
 
 [TypeScript · expandLite](read/ja/sdk/reference/typescript/migrate.md#expandlite) · [JavaScript · openProject](read/ja/sdk/reference/javascript/archive.md#openproject) · [Python · negotiate_draft_tool](read/ja/sdk/reference/python/tools.md#negotiate_draft_tool) · [C++ · IToolDiscovery](read/ja/sdk/reference/cpp/tools.md#itooldiscovery) · [Rust · inspect_score_overview](read/ja/sdk/reference/rust/score.md#inspect_score_overview)
+
+</details>
 
 <a id="apiを仕様分野から引く--find-apis-by-area"></a>
 

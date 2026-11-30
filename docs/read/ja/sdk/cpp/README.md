@@ -1,11 +1,15 @@
-<a id="ostf-tools-vst3-discovery-draft"></a>
-# C++プレビューとVST3発見草案
+<a id="c-sdk-development-preview"></a>
+# C++ SDK 開発プレビュー
 
 [![English](../../../../images/nav/lang-en.svg)](../../../en/sdk/cpp/README.md) [![日本語](../../../../images/nav/lang-ja.svg)](README.md) [![Español](../../../../images/nav/lang-es.svg)](../../../es/sdk/cpp/README.md) [![简体中文](../../../../images/nav/lang-zh.svg)](../../../zh/sdk/cpp/README.md)
 
 機械翻訳を含む閲覧用資料です。規範上の記述は原文を参照してください · [原文](../../../../../sdk/cpp/README.md)
 
 
+
+このC++17プレビューでは、プロジェクトの曲名とトラックを既存アプリに表示したり、ホストで対応VST3ツールを発見したりできます。
+
+[アプリの用途からSDKを選ぶ（C++・Rustの実行例付き）](../../../../OVERVIEW.ja.md#choose-sdk)
 
 [図解APIリファレンス](../reference/cpp/README.md)
 

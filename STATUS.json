@@ -969,10 +969,11 @@
     "validation": "python tools/check_reader_editions.py",
     "verifiedPages": 472,
     "publicApiEntriesPerLanguage": 1261,
-    "verifiedLocalLinks": 58319,
+    "verifiedLocalLinks": 58379,
     "overviewMaps": 4,
     "structureAndRuntimeViews": "docs/OVERVIEW.md#file-structure",
-    "structureAndRuntimeFigures": 16,
-    "translatedApiAndGuideFigures": 99
+    "structureAndRuntimeFigures": 20,
+    "chooseSdkByApplication": "docs/OVERVIEW.md#choose-sdk",
+    "translatedApiAndGuideFigures": 102
   }
 }

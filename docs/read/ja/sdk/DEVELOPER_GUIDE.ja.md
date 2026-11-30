@@ -7,6 +7,8 @@
 
 
 
+[アプリの用途からSDKを選ぶ（C++・Rustの実行例付き）](../../../OVERVIEW.ja.md#choose-sdk)
+
 SDK 0.5.0では、同じ曲の中でVisitごとにトラックの固定演奏と無音を選べます。 [2回目の伴奏を休ませる](../../../guides/ja/score.md#visit-parts)
 
 単体譜面の編集画面にはSource Tick、リピートを含む演奏表示にはPerformance Tickを使う。2回目だけ別Compを使う例を両言語で試せる。 [図と手順](../../../guides/ja/score.md#visit-note-window)

@@ -40,7 +40,7 @@
 - [SDK developer manual](sdk/DEVELOPER_GUIDE.ja.md)
 - [Public SDK declarations](sdk/PUBLIC_API_INDEX.md)
 - [OSTF SDK](sdk/README.md)
-- [C++ preview and VST3 discovery draft](sdk/cpp/README.md)
+- [C++ SDK development preview](sdk/cpp/README.md)
 - [OSTF SDK for Python](sdk/python/README.md)
 - [Rust SDK preview](sdk/rust/README.md)
 - [OSTF SDK for TypeScript and JavaScript](sdk/typescript/README.md)

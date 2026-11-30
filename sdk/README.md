@@ -2,6 +2,8 @@
 
 [![English](../docs/images/nav/lang-en.svg)](../docs/read/en/sdk/README.md) [![日本語](../docs/images/nav/lang-ja.svg)](../docs/read/ja/sdk/README.md) [![Español](../docs/images/nav/lang-es.svg)](../docs/read/es/sdk/README.md) [![简体中文](../docs/images/nav/lang-zh.svg)](../docs/read/zh/sdk/README.md)
 
+[アプリの用途からSDKを選ぶ（C++・Rustの実行例付き）](../docs/OVERVIEW.ja.md#choose-sdk)
+
 SDK 0.5.0では、同じ曲の中でVisitごとにトラックの固定演奏と無音を選べます。 [2回目の伴奏を休ませる](../docs/guides/ja/score.md#visit-parts)
 
 [OSTFの全体図と分野別API / OSTF ecosystem and API areas](../docs/OVERVIEW.md)

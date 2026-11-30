@@ -2,6 +2,8 @@
 
 [![English](../../docs/images/nav/lang-en.svg)](README.md) [![日本語](../../docs/images/nav/lang-ja.svg)](README.ja.md) [![Español](../../docs/images/nav/lang-es.svg)](README.es.md) [![简体中文](../../docs/images/nav/lang-zh.svg)](README.zh.md)
 
+[アプリの用途からSDKを選ぶ（C++・Rustの実行例付き）](../../docs/OVERVIEW.ja.md#choose-sdk)
+
 作りたい音楽機能、またはお使いのプログラミング言語からAPIを選べます。各項目で使う場面、得られる結果、呼び出し方を確認できます。全体図では、その操作が扱うOSTFの分野を確認できます。 [OSTFの全体図](../../docs/OVERVIEW.ja.md)
 
 ## プログラミング言語別

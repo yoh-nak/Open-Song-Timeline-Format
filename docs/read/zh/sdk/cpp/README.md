@@ -1,11 +1,15 @@
-<a id="ostf-tools-vst3-discovery-draft"></a>
-# C++ 预览与 VST3 发现草案
+<a id="c-sdk-development-preview"></a>
+# C++ SDK 开发预览版
 
 [![English](../../../../images/nav/lang-en.svg)](../../../en/sdk/cpp/README.md) [![日本語](../../../../images/nav/lang-ja.svg)](../../../ja/sdk/cpp/README.md) [![Español](../../../../images/nav/lang-es.svg)](../../../es/sdk/cpp/README.md) [![简体中文](../../../../images/nav/lang-zh.svg)](README.md)
 
 本阅读版含机器翻译，规范性措辞请以原文为准 · [原文](../../../../../sdk/cpp/README.md)
 
 
+
+C++17 预览版可在原生应用中显示项目的曲名和轨道，也可在宿主中发现兼容的 VST3 工具。
+
+[按应用用途选择 SDK，并运行 C++ 和 Rust 示例](../../../../OVERVIEW.zh.md#choose-sdk)
 
 [描述的 API 参考](../reference/cpp/README.md)
 

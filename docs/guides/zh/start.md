@@ -2,6 +2,8 @@
 
 [![English](../../images/nav/lang-en.svg)](../en/start.md) [![日本語](../../images/nav/lang-ja.svg)](../ja/start.md) [![Español](../../images/nav/lang-es.svg)](../es/start.md) [![简体中文](../../images/nav/lang-zh.svg)](../zh/start.md)
 
+[按应用用途选择 SDK，并运行 C++ 和 Rust 示例](../../OVERVIEW.zh.md#choose-sdk)
+
 选择 Node.js（JavaScript 或 TypeScript）或 Python，安装 SDK 0.5.0，然后核对已安装的版本。
 
 [选择安装包](#download) · [Node.js](#node) · [Python](#python) · [按用途选功能](#choose) · [使用 Codex 或 Claude Code 开发](build.md)

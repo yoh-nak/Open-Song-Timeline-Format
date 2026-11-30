@@ -29,7 +29,7 @@ Open Song Timeline Format（OSTF）は、楽曲のタイムライン、ノート
 
 初めて使う方は、4小節のコード譜を表示するところから始められます。 [目的別に選ぶ](docs/guides/ja/start.md#choose)
 
-[![SDKを入れる](docs/images/nav/install-ja.svg)](docs/guides/ja/start.md) [![AIで開発](docs/images/nav/build-ja.svg)](docs/guides/ja/build.md)
+[![SDKの選び方](docs/images/nav/choose-sdk-ja.svg)](docs/OVERVIEW.ja.md#choose-sdk) [![SDKを入れる](docs/images/nav/install-ja.svg)](docs/guides/ja/start.md) [![AIで開発](docs/images/nav/build-ja.svg)](docs/guides/ja/build.md)
 
 ## 目的別の図解マニュアル
 

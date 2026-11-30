@@ -40,7 +40,7 @@
 - [SDK開発者マニュアル](sdk/DEVELOPER_GUIDE.ja.md)
 - [SDKの公開API宣言一覧](sdk/PUBLIC_API_INDEX.md)
 - [OSTF SDK](sdk/README.md)
-- [C++プレビューとVST3発見草案](sdk/cpp/README.md)
+- [C++ SDK 開発プレビュー](sdk/cpp/README.md)
 - [Python版OSTF SDK](sdk/python/README.md)
 - [Rust SDKプレビュー](sdk/rust/README.md)
 - [TypeScript・JavaScript版OSTF SDK](sdk/typescript/README.md)

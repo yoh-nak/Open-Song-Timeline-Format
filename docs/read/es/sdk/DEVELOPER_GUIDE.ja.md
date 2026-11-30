@@ -7,6 +7,8 @@ Traducción de consulta asistida por máquina · para los requisitos normativos,
 
 
 
+[Elige un SDK para tu aplicación y prueba los ejemplos de C++ y Rust](../../../OVERVIEW.es.md#choose-sdk)
+
 En el SDK 0.5.0 puedes elegir, para cada Visit de una canción, si una pista reproduce una toma fijada o guarda silencio. [Silenciar el acompañamiento en la segunda pasada](../../../guides/es/score.md#visit-parts)
 
 Para la pantalla de edición de un solo puntuación, se utiliza Source Tick y Performance Tick para la exhibición de juegos que incluye repitas. Sólo la segunda vez se puede probar el ejemplo de comp en ambos idiomas. [Mapa y procedimiento](../../../guides/es/score.md#visit-note-window)
