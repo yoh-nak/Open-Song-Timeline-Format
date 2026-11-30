@@ -9,7 +9,7 @@
     "implemented": "Standalone structural refusals now attach an allow-loss report with original bytes identity, remaining nonrepresentable pointers and no output.",
     "verification": "Earlier JS and Python both returned /song/languages with no report for the same requested omission. Focused JS (3) and Python (3) success/strict/refusal regressions passed after correction.",
     "example": "examples/sdk/lite-projection/rehearsal.ostf",
-    "next": "Reproduce the published Lite walkthrough from its literal three-beat example and public CLI. Distinguish executed cases from historical unverified text before updating the examples.",
+    "next": "Rust preview: compare selected score elapsed seconds to the existing C++ tempo-map vectors (0–1440, 240–720 and 480–960 ticks, empty range, invalid order, missing active tempo).",
     "localDistribution": "artifacts/sdk-distribution-M8ZTg6/verification.json",
     "schemaChecks": "Pinned Core 5.4.0 and Lite 1.0 ConversionReport schemas passed (Ajv 2020, format assertions disabled).",
     "installedChecks": "Windows isolated npm and wheel passed the distribution suite and emitted the same rejection report. API index, 500 reader pages, 5164 localized API entries and 624 manuals/examples passed.",
@@ -20,9 +20,9 @@
       "observation": "Installed JS and wheel strict reports agreed on archive identity and the two pointers /song/subtitle and /song/languages. Explicit metadata projection from a package remains pending."
     },
     "nextFiles": [
-      "examples/sdk/lite-expansion.md",
-      "sdk/python/src/ostf_sdk/lite_cli.py",
-      "sdk/fixtures/lite-cases.json"
+      "sdk/rust/src/score.rs",
+      "sdk/rust/src/lib.rs",
+      "sdk/cpp/tests/ostfp_manifest_json_win.cpp"
     ],
     "wrapperImplementation": {
       "parent": "2729f05d02fe1c08832d94bfa01b1fd300c4d8b7",
@@ -75,7 +75,10 @@
     "walkthroughPreflight": {
       "example": "examples/sdk/lite-expansion.md",
       "inputSha256": "a0eebbf64971449d5638013bae4a74aa9b0f0605d6979b6d9280215d0dba6ad5",
-      "result": "The literal UTF-8 example ran through the wheel CLI expand/collapse entry point and installed JS SDK. Logical Core and restored Lite values matched. PPQ 960, duration 5760, note 320 + 240, empty lyric phrase, Melody and both report digests checked."
+      "result": "The literal UTF-8 example ran through the wheel CLI expand/collapse entry point and installed JS SDK. Logical Core and restored Lite values matched. PPQ 960, duration 5760, note 320 + 240, empty lyric phrase, Melody and both report digests checked.",
+      "sample": "examples/sdk/practice.ostfl.json",
+      "regression": "Installed wheel CLI entry point and JavaScript reproduced musical values. Each binding passed nine additional manual boundary cases, four focused test groups, and the new downloadable sample test ran locally in each language.",
+      "diagram": "docs/images/workflows/practice-chart.svg"
     }
   },
   "sdk0110Candidate": {

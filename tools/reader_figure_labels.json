@@ -1223,5 +1223,10 @@
     "ja": "元のプロジェクトにはリハーサルの副題と言語一覧が残り、4つのコードは両方のファイルに入ります。",
     "es": "El proyecto conserva el subtítulo y los idiomas del ensayo. Los cuatro acordes figuran en ambos archivos.",
     "zh": "源项目保留排练副标题和语言列表。四个和弦出现在两个文件中。"
+  },
+  "Two bars at 960 PPQ. The note starts a third of a beat into the first bar and lasts a quarter of a beat. Only the first bar has a chord.": {
+    "ja": "PPQ 960の2小節。最初のノートは1拍目の3分の1を過ぎた位置から4分の1拍続きます。コードがあるのは最初の小節だけです。",
+    "es": "Dos compases a 960 PPQ. La nota empieza a un tercio del primer pulso y dura un cuarto de pulso. Solo el primer compás tiene acorde.",
+    "zh": "两个小节，960 PPQ。音符在第一小节第一拍的三分之一处开始，持续四分之一拍。只有第一小节有和弦。"
   }
 }

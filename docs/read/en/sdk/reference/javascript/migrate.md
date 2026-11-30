@@ -148,7 +148,7 @@ await convertCoreToLite(source, maxInputBytes, maxOutputBytes, maxEvents, locati
 
 **Returns** `Promise<IdentifiedConversion & { readonly report?: ReturnType<typeof completedReport>; }>`
 
-[Declaration](../../../../../../sdk/typescript/src/lite.ts#L38) · [Operation contract](../../API_REFERENCE.md#lite-expansion) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L5167)
+[Declaration](../../../../../../sdk/typescript/src/lite.ts#L38) · [Operation contract](../../API_REFERENCE.md#lite-expansion) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L5161)
 
 ## convertLiteToCore
 
@@ -188,7 +188,7 @@ await convertOstfpToLite(source, limits, wrapperProjectId, maxOutputBytes, maxEv
 
 **Returns** `Promise<IdentifiedConversion & { readonly report?: ReturnType<typeof completedReport>; }>`
 
-[Declaration](../../../../../../sdk/typescript/src/lite.ts#L125) · [Operation contract](../../API_REFERENCE.md#lite-expansion) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L5245)
+[Declaration](../../../../../../sdk/typescript/src/lite.ts#L125) · [Operation contract](../../API_REFERENCE.md#lite-expansion) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L5262)
 
 ## expandLite
 

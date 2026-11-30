@@ -7,25 +7,39 @@ Traducción de consulta asistida por máquina · para los requisitos normativos,
 
 
 
+<a id="3拍子の2小節を試す"></a>
+## Probar dos compases en 3/4
+
+Abre el ejemplo o copia el JSON. Con el SDK de Python instalado, ejecuta los comandos en la raíz del repositorio. Usa nombres nuevos para el Core, el archivo Lite recuperado y el informe.
+
+[practice.ostfl.json](../../../../../examples/sdk/practice.ostfl.json)
+
+```text
+ostf-lite expand examples/sdk/practice.ostfl.json practice.ostf --report expand-report.json
+ostf-lite collapse practice.ostf restored.ostfl.json
+```
+
 `expandLite(value, 16)` O el `expand_lite(value, 16)` En el siguiente caso, el valor lógico de JSON.
 
 ```json
 {"format":"OSTF-Lite","version":"1.0.0","title":"練習曲","meter":"3/4","sections":[{"name":"A","bars":2,"chords":["Am",null],"notes":[{"at":[1,3],"duration":0.25,"pitch":69}]}],"lyrics":""}
 ```
 
-La potencia de salida esperada es PPQ 960, total 5760 Tick, código sólo para el bar del primer punto. `lite.chord.1.1` Tiene Core 5.4.0. Las notas de 320 Tick a 240 Tick en el clip, y la velocity se pierde. Las letras de la letra vacía también se mantienen como una frase de la letra. Este ejemplo no se realiza.
+![Dos compases a 960 PPQ. La nota empieza a un tercio del primer pulso y dura un cuarto de pulso. Solo el primer compás tiene acorde.](../../../../images/workflows/es/practice-chart.svg)
 
-El archivo original de UTF-8 llama expandLiteBytes o expand_lite_bytes. El original de los resultados mantiene la línea de bajas que se ha descargado y el núcleo tiene un valor lógico desarrollado. Se rechaza la entrada que sustituya la duración de la nota por 0.2500000000001 o la entrada que describe dos veces la misma clave JSON. Este ejemplo tampoco se aplicó.
+Los dos compases duran 5760 ticks a 960 PPQ. Solo el primero contiene Am. La nota empieza en el tick 320, dura 240 ticks y no tiene velocidad especificada. La letra vacía se conserva como una frase. La expansión y el regreso a Lite con la CLI de Python y el SDK JavaScript dieron los mismos valores musicales.
 
-Para guardar como un archivo de núcleo, use convertLiteToCore o convert_lite_to_core. Almacenar una copia de la salida devuelta y adaptar la copia de los identificadores de salida y SHA-256. El lenguaje japonés se extiende como UTF-8 en ambos SDKs. Puede haber diferencias, como las cifras de índice, por lo que el identificador se obtiene de la línea de bajos que realmente se ha emitido. Este ejemplo no se realiza.
+expandLiteBytes y expand_lite_bytes conservan los bytes UTF-8 originales y devuelven el valor Core expandido. Una duración de 0.25000000000000001 o una clave JSON duplicada provoca un rechazo.
 
-Si se transmite el valor lógico core de este ejemplo de implementación a collapseToLite o collapse_to_lite, se descuida el ritmo estándar y se espera que Melody incluya en melodyName debido a la pista melodía. Por ejemplo, si usted ha cambiado el ID de nota de Core, se rechaza porque no puede obtener el mismo ID en la reinstalación. Este ejemplo no se realiza.
+Guarda una copia de la salida de convertLiteToCore o convert_lite_to_core. La longitud y el SHA-256 identifican esos bytes exactos. Ambos SDK escriben texto japonés en UTF-8. El formato de los números puede variar entre serializadores.
 
-Para convertir de nuevo a partir de un archivo Core independiente, use convertCoreToLite o convert_core_to_lite. Si el nombre de BPM es 120,10 se puede introducir en Lite como 120.1 del mismo valor decimal. Por ejemplo, si 120 100 000 000 0001 se vuelve 120.1 en el tipo de SDK, no se devolverá la salida de Lite. Este ejemplo no se realiza.
+Al volver a Lite, la pista de melodía se llama Melody y el tempo predeterminado se omite. Si se cambia el ID de una nota, la exportación estricta señala su ubicación porque expandir el Lite asignaría el ID original.
 
-En el caso de que se cambie solo el ID de nota de Core, la razón de LiteCollapseError será diferente-value y el pointer será /tracks/0/clips/0/notes/0/id. Este ejemplo tampoco se aplicó.
+Usa convertCoreToLite o convert_core_to_lite con un Core independiente. El tempo 120.10 se puede escribir como 120.1. Si 120.10000000000000001 se redondearía a 120.1, la conversión se detiene.
 
-Si se ha almacenado el mismo core en un OSTFP mínimo, asegúrese de que el nombre de la canción de Manifest coincide con el Score y no hay documentos, activos, metadatos y extensiones. Si el projectId es conocido como un raper, puede transferir su valor a convertOstfpToLite o a convert_ostfp_to_lite. El identificador de convertidor corresponde a todo el archivo y no solo a los puntos. Este ejemplo no se realiza.
+Si solo se cambia el ID de la nota, LiteCollapseError indica different-value en /tracks/0/clips/0/notes/0/id.
+
+En un OSTFP con solo el score, el título del manifiesto debe coincidir con el del score y no debe haber documentos adicionales, recursos, enlaces, metadatos ni extensiones. Pasa el projectId a convertOstfpToLite o convert_ostfp_to_lite solo si se puede descartar la envoltura. La huella de origen cubre todo el archivo.
 
 5.4 Exemplos oficiales `03-musical-expression.ostfp` En el caso de que se entregue a la misma API y se especifique un URI de I/O, se denega el informe. `losses` Entra el siguiente punto. El vacío `pointer` Se refiere a todo el documento de expresión.`04-portable-dsp.ostfp` Y entonces `production.json`、`dsp.json`Documentos complementarios. `example.json` Volvemos a esta orden. Tanto el transformador ZIP SHA-256 como el director de los trabajos pueden ser obtenidos desde el informe.
 
@@ -41,25 +55,23 @@ ostf-convert collapse-package-lite reference/ostf-5.4.0/examples/03-musical-expr
 
 En el paquete mínimo con un solo punteado, si el creador puede comprobar que el ID del proyecto es para los raperes abandonados, al final `--wrapper-project-id ID` que se designan. Cuando se realiza una conversión estricta, escribe Lite en un nuevo archivo y regresa la identificación de los códigos 0 y I/O.
 
-Si se necesita un informe de conversión, por ejemplo, indicar urn:example:lite-source en la URI de entrada y urn:example:core-output en la URI de salida. En caso de éxito, report.source y report.output se adaptan a las líneas bajas originales de la salida y SHA-256 bajas de la salida. Este ejemplo no se realiza.
+Indica los URI de origen y salida para solicitar el informe, por ejemplo urn:example:lite-source y urn:example:core-output. El informe de una conversión completada incluye el SHA-256 y la longitud en bytes de cada archivo.
 
-Si se modifica el note ID y el clip ID, la comparación después de la reinstalación incluye diferentes valores y la ubicación original. La comparación de la misma longitud en una secuencia puede verificar varias modificaciones independientemente. Este ejemplo no se realiza.
+Si cambian los ID de la nota y del clip, issues registra un hallazgo different-value y la ubicación original de cada cambio.
 
-Si se detecta una incompatibilidad de la nota ID en una conversión estricta que especifica un URI de identificación de I/O, el informe del error se rejeita y se registra como un cambio de identidad. El archivo original contiene SHA-256 y los elementos de salida se descuidan. Este ejemplo no se realiza.
+Una conversión estricta con URI registra el ID de nota cambiado como identity-change con estado rejected. Identifica el archivo original por su SHA-256 y omite la entrada output.
 
-Si el nombre de la canción de Manifest es diferente de Score y el ID de nota de Score también es diferente del resultado de implementación estándar, el informe de rechazo incluye /title de manifest.json y la ubicación del ID de nota de los miembros de Score. Este ejemplo no se realiza.
+Si el título del manifiesto difiere del score y el ID de la nota difiere del producido por la expansión, el informe ubica /title en manifest.json y el ID en el miembro del score.
 
-Si solo se prolonga la longitud de la primera nota del Core hasta el final de la Sección, la conversión inversa se niega en referencia a /tracks/0/clips/0/notes/0/duration y el informe de conversión incluye timing-not-representable. Este ejemplo no se realiza.
+Si la primera nota se prolonga más allá de la sección, la exportación estricta indica timing-not-representable en /tracks/0/clips/0/notes/0/duration.
 
-Si añade sólo subtitulos a la canción de core independiente, el subtitulo se expresa como un objeto de descuento en ProjectCoreToLite o project_core_to_lite, la política del informe de éxito se convierte en allow-loss y /song/subtitle se incluye en los perdas. En el original devuelto, se queda un subtitulo. Este ejemplo no se realiza.
+Si solo se añade un subtítulo a Song, autoriza subtitle en projectCoreToLite o project_core_to_lite. El informe usa allow-loss y enumera /song/subtitle. El original conserva el subtítulo.
 
-Si la canción tiene lenguas y el mismo documento de lyrics core también tiene lenguaje, cuando se expresa y se traduce las lenguas, sólo la primera se registra en la lista de pérdidas y la última permanece en la lyricLanguage de Lite. Este ejemplo no se realiza.
+Omitir Song.languages conserva el idioma del documento de letra. La lista de pérdidas identifica el primero y el Lite conserva lyricLanguage.
 
-Los datos de desarrollo para comprobar la misma entrada en ambos SDK [Cortesía.json](../../../../../sdk/fixtures/lite-cases.json) Y está. Si la barra de letras JSON de entrada se simboliza con UTF-8 se puede mantener la etiqueta de índice y la etiqueta de números originales del candidato redondo. Los resultados esperados están listados y la ejecución no se realiza.
+Los casos compartidos comprueban la precisión numérica, Unicode, los límites de bytes y los informes de rechazo. Las cuatro pruebas específicas que cubren estos datos y la proyección del proyecto pasaron en cada SDK.
 
-En Python CLI, ostf-lite expand song.lite.json song.ostf --report expand-report.json se extiende y se transforma estrictamente en ostf-lite collapse song.ostf restored.lite.json. El nombre de salida indica un nuevo archivo. Este ejemplo no se realiza.
-
-El cambio y las expectativas de los informes. [Cortesía de los Casos.json](../../../../../sdk/fixtures/lite-collapse-cases.json) También lo escribió. En el caso de que la nota ID del core original sea cambiada, se reportará el identificador original y las razones de rechazo y no se devolverá el resultado de la salida. Los datos no se ejecutan.
+[Cortesía.json](../../../../../sdk/fixtures/lite-cases.json) · [Cortesía de los Casos.json](../../../../../sdk/fixtures/lite-collapse-cases.json)
 
 Los cuatro acordes Am, F, C y G caben en Lite. El archivo Core del ensayo también contiene un subtítulo y una lista de idiomas de la canción. Si el músico permite omitir solo el subtítulo, el SDK se detiene en /song/languages. El informe identifica el Core original por URI, longitud y SHA-256, con política allow-loss, estado rejected y sin archivo de salida. Se puede seguir usando el original hasta decidir qué información omitir.
 

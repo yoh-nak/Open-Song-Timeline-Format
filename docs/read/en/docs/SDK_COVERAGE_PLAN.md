@@ -25,6 +25,12 @@ Standalone Core 5.4.0 and 6.0.0 resource identification is available in the C++ 
 
 The development builds of the JavaScript and Python SDKs render static tanh saturation in Portable DSP 1.0.0 and 1.1.0. Eleven reference cases cover both editions, including the transfer curve, separate stereo channels, dry/wet mixing and partial frames. Automation and oversampling remain outside this operation. [PCM](../../../guides/en/audio.md#soft-saturation) · [JSON](../../../../sdk/fixtures/serial-tanh.json)
 
+## Try a two-bar song in 3/4
+
+Both installed SDKs expanded the illustrated 3/4 practice chart and recovered the same musical values. The Python CLI report matched the actual input and output bytes. Nine additional checks in each binding covered duplicate input keys, rounded numbers, edited IDs, timing beyond a section, and the distinction between song and lyric language.
+
+[practice.ostfl.json](../../../../examples/sdk/practice.ostfl.json)
+
 ## Keep the source URI when the musician switches songs
 
 In a JavaScript editor the musician can open another song while a Lite conversion is running. Its report keeps the input and output URIs supplied when that export started, including when the host exposes them through getters. Match the completed chart to the source fingerprint in that report.

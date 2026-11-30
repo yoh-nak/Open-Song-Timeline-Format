@@ -5,7 +5,13 @@
 
 機械翻訳を含む閲覧用資料です。規範上の記述は原文を参照してください · [原文](../../../PROGRESS.md)
 
-[記録一覧](PROGRESS.md) · 1301–1307
+[記録一覧](PROGRESS.md) · 1301–1308
+
+## 3拍子の2小節を試す
+
+3拍子の2小節を図示し、導入済みの両SDKで展開と逆変換を実行した。復元した演奏データが一致し、Python CLIのレポートは入出力の実バイトに一致した。重複キー、丸められる数値、変更されたID、セクション外のノート長、曲の言語一覧と歌詞の言語の区別を含む追加の9ケースも各SDKで確認した。
+
+`develop` · `cd759baa2ef54e38246f9b3a2e241b51262030c1` · [practice.ostfl.json](../../../../examples/sdk/practice.ostfl.json) · [CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46456710895)
 
 ## 曲を切り替えても変換元を特定する
 

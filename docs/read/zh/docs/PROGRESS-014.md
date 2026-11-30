@@ -5,7 +5,14 @@
 
 本阅读版含机器翻译，规范性措辞请以原文为准 · [原文](../../../PROGRESS.md)
 
-[全部记录](PROGRESS.md) · 1301–1307
+[全部记录](PROGRESS.md) · 1301–1308
+
+<a id="3拍子の2小節を試す"></a>
+## 试用两个 3/4 拍小节
+
+两种安装后的 SDK 均展开了图示的两个 3/4 拍小节，并还原了相同的音乐数据。Python CLI 报告与实际输入输出字节一致。每种 SDK 还验证了九个用例，涉及重复键、数值舍入、修改 ID、超出段落的音符时值，以及歌曲语言与歌词语言的区别。
+
+`develop` · `cd759baa2ef54e38246f9b3a2e241b51262030c1` · [practice.ostfl.json](../../../../examples/sdk/practice.ostfl.json) · [CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46456710895)
 
 <a id="曲を切り替えても変換元を特定する"></a>
 ## 切换歌曲后仍可识别转换来源

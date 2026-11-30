@@ -159,6 +159,8 @@ for claim in profile["claims"]:
 
 El SDK 0.6.0 imprime `lite 1.0.0 ['lite.expand', 'lite.collapse']`. La declaración cubre Lite y Core independientes. El ejemplo no carga recursos OSTFP ni un motor de canto.
 
+[Probar dos compases en 3/4](../../read/es/examples/sdk/lite-expansion.md) · [practice.ostfl.json](../../../examples/sdk/practice.ostfl.json)
+
 <a name="lite-projection"></a>
 
 ### Conservar la canción original si se rechaza la exportación Lite

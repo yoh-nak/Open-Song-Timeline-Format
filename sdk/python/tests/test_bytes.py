@@ -3258,6 +3258,30 @@ class ByteContractTests(unittest.TestCase):
 
 
 class LiteConversionTests(unittest.TestCase):
+    def test_practice_chart_cli_round_trip(self):
+        from ostf_sdk.lite_cli import main
+
+        source = Path(__file__).resolve().parents[3] / "examples" / "sdk" / "practice.ostfl.json"
+        with TemporaryDirectory() as work:
+            core_file = Path(work) / "practice.ostf"
+            restored = Path(work) / "restored.ostfl.json"
+            report_file = Path(work) / "expand-report.json"
+            self.assertEqual(main(["expand", str(source), str(core_file), "--report", str(report_file)]), 0)
+            self.assertEqual(main(["collapse", str(core_file), str(restored)]), 0)
+            core = json.loads(core_file.read_bytes())
+            note = core["tracks"][0]["clips"][0]["notes"][0]
+            self.assertEqual((core["ppq"], core["timeline"]["duration"], note["start"], note["duration"]),
+                             (960, 5760, 320, 240))
+            self.assertNotIn("velocity", note)
+            self.assertEqual([chord["id"] for chord in core["harmony"]["chords"]], ["lite.chord.1.1"])
+            self.assertEqual([phrase["text"] for phrase in core["lyrics"]["phrases"]], [""])
+            report = json.loads(report_file.read_bytes())
+            for field, path in [("source", source), ("output", core_file)]:
+                data = path.read_bytes()
+                self.assertEqual(report[field], {"uri": path.as_uri(), **identify_bytes(data, len(data)).as_dict(),
+                                                 "mediaType": "application/json"})
+            self.assertEqual(json.loads(restored.read_bytes()), {**json.loads(source.read_bytes()), "melodyName": "Melody"})
+
     def test_unicode_15_zip_path_combining_and_casefold(self):
         from ostf_sdk._zip_path import decode_zip_path, zip_path_key
 

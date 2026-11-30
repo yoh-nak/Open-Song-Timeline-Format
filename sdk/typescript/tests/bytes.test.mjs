@@ -5146,6 +5146,23 @@ test("Lite conversion matches shared numeric, Unicode and byte-boundary expectat
   }
 });
 
+test("practice chart preserves the first note timing and empty lyric phrase", async () => {
+  const chart = await readFile(new URL("../../../examples/sdk/practice.ostfl.json", import.meta.url));
+  const locations = { sourceUri: "practice.ostfl.json", outputUri: "practice.ostf" };
+  const expanded = await convertLiteToCore(chart, chart.byteLength, 4096, 16, locations);
+  const core = JSON.parse(new TextDecoder().decode(expanded.output.copyBytes()));
+  const note = core.tracks[0].clips[0].notes[0];
+  assert.deepEqual([core.ppq, core.timeline.duration, note.start, note.duration], [960, 5760, 320, 240]);
+  assert.equal(Object.hasOwn(note, "velocity"), false);
+  assert.deepEqual(core.harmony.chords.map(chord => chord.id), ["lite.chord.1.1"]);
+  assert.deepEqual(core.lyrics.phrases.map(phrase => phrase.text), [""]);
+  assert.deepEqual(expanded.report.source, { uri: locations.sourceUri,
+    ...await identifyBytes(chart, chart.byteLength), mediaType: "application/json" });
+  const restored = await convertCoreToLite(expanded.output.copyBytes(), 4096, 4096, 16);
+  assert.deepEqual(JSON.parse(new TextDecoder().decode(restored.output.copyBytes())),
+    { ...JSON.parse(chart.toString("utf8")), melodyName: "Melody" });
+});
+
 const collapseVectors = JSON.parse(await readFile(new URL("../../fixtures/lite-collapse-cases.json", import.meta.url), "utf8"));
 
 function strictScoreLossCases() {

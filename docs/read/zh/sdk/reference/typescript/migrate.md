@@ -208,7 +208,7 @@ convertCoreToLite(source: Uint8Array, maxInputBytes: number, maxOutputBytes: num
 
 **返回值** `Promise<IdentifiedConversion & { readonly report?: ReturnType<typeof completedReport>; }>`
 
-[声明](../../../../../../sdk/typescript/src/lite.ts#L38) · [操作约定](../../API_REFERENCE.md#lite-expansion) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L5167)
+[声明](../../../../../../sdk/typescript/src/lite.ts#L38) · [操作约定](../../API_REFERENCE.md#lite-expansion) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L5161)
 
 ## convertLiteToCore
 
@@ -252,7 +252,7 @@ convertOstfpToLite(source: Uint8Array, limits: OstfpLimits, wrapperProjectId: st
 
 **返回值** `Promise<IdentifiedConversion & { readonly report?: ReturnType<typeof completedReport>; }>`
 
-[声明](../../../../../../sdk/typescript/src/lite.ts#L125) · [操作约定](../../API_REFERENCE.md#lite-expansion) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L5245)
+[声明](../../../../../../sdk/typescript/src/lite.ts#L125) · [操作约定](../../API_REFERENCE.md#lite-expansion) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L5262)
 
 ## DraftAudioRenderMigrationDiagnostic
 

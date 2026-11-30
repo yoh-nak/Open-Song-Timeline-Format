@@ -7,6 +7,13 @@ Machine-assisted reader translation · consult the original for normative wordin
 
 
 
+<a id="3拍子の2小節を試す"></a>
+## Try a two-bar song in 3/4
+
+Both installed SDKs expanded the illustrated 3/4 practice chart and recovered the same musical values. The Python CLI report matched the actual input and output bytes. Nine additional checks in each binding covered duplicate input keys, rounded numbers, edited IDs, timing beyond a section, and the distinction between song and lyric language.
+
+Compare the elapsed time of a selected score range in the native previews. The C++ reference covers three tempo changes and an empty range. For Rust, verify the same ranges, an unresolved first tempo, invalid order and numerical limits before exposing a display-time helper.
+
 <a id="曲を切り替えても変換元を特定する"></a>
 ## Keep the source URI when the musician switches songs
 

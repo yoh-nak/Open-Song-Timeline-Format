@@ -7912,5 +7912,143 @@
     "ja": "曲を切り替えても変換元を特定する",
     "es": "Conservar el URI de origen al cambiar de canción",
     "zh": "切换歌曲后仍可识别转换来源"
+  },
+  "Try a two-bar song in 3/4": {
+    "en": "Try a two-bar song in 3/4",
+    "ja": "3拍子の2小節を試す",
+    "es": "Probar dos compases en 3/4",
+    "zh": "试用两个 3/4 拍小节"
+  },
+  "下のファイルを開くか、掲載したJSONを使ってください。Python SDKを導入したら、リポジトリのルートで次のコマンドを実行します。出力するCore、復元したLite、変換レポートには新しいファイル名を指定します。": {
+    "en": "Open the example or paste the JSON below. With the Python SDK installed, run these commands at the repository root. Choose new file names for the Core, the restored Lite chart and the conversion report.",
+    "ja": "下のファイルを開くか、掲載したJSONを使ってください。Python SDKを導入したら、リポジトリのルートで次のコマンドを実行します。出力するCore、復元したLite、変換レポートには新しいファイル名を指定します。",
+    "es": "Abre el ejemplo o copia el JSON. Con el SDK de Python instalado, ejecuta los comandos en la raíz del repositorio. Usa nombres nuevos para el Core, el archivo Lite recuperado y el informe.",
+    "zh": "打开示例或复制下方 JSON。安装 Python SDK 后，在仓库根目录执行这些命令。请为输出的 Core、还原的 Lite 和转换报告选择新文件名。"
+  },
+  "2小節の長さはPPQ 960で5760 tickです。Amは1小節目だけにあります。ノートは320 tickから始まり、長さは240 tickで、ベロシティは未指定です。空の歌詞文字列も1つのフレーズとして残ります。Python CLIとJavaScript SDKでこの例を展開・逆変換し、同じ演奏データが得られることを確認しました。": {
+    "en": "The two bars last 5760 ticks at 960 PPQ. Only the first bar has an Am chord. The note begins at tick 320 and lasts 240 ticks. Its velocity is unspecified. The empty lyric string survives as one phrase. Expanding and collapsing this example with the Python CLI and JavaScript SDK reproduced the same musical values.",
+    "ja": "2小節の長さはPPQ 960で5760 tickです。Amは1小節目だけにあります。ノートは320 tickから始まり、長さは240 tickで、ベロシティは未指定です。空の歌詞文字列も1つのフレーズとして残ります。Python CLIとJavaScript SDKでこの例を展開・逆変換し、同じ演奏データが得られることを確認しました。",
+    "es": "Los dos compases duran 5760 ticks a 960 PPQ. Solo el primero contiene Am. La nota empieza en el tick 320, dura 240 ticks y no tiene velocidad especificada. La letra vacía se conserva como una frase. La expansión y el regreso a Lite con la CLI de Python y el SDK JavaScript dieron los mismos valores musicales.",
+    "zh": "两个小节在 960 PPQ 下长 5760 tick。只有第一小节有 Am。音符在第 320 tick 开始，持续 240 tick，力度未指定。空歌词字符串保留为一个乐句。使用 Python CLI 和 JavaScript SDK 展开后再转回 Lite，得到相同的音乐数据。"
+  },
+  "Liteに戻すと旋律トラック名はMelodyになり、既定テンポは省略されます。ノートIDを変更したCoreを厳密に書き出すと、Liteを展開したときに元のIDが付くため、変換を拒否して該当する位置を返します。": {
+    "en": "After conversion back to Lite the melody track is named Melody. The default tempo is omitted. If a note ID has changed, strict export reports its location because Lite expansion would assign the original ID.",
+    "ja": "Liteに戻すと旋律トラック名はMelodyになり、既定テンポは省略されます。ノートIDを変更したCoreを厳密に書き出すと、Liteを展開したときに元のIDが付くため、変換を拒否して該当する位置を返します。",
+    "es": "Al volver a Lite, la pista de melodía se llama Melody y el tempo predeterminado se omite. Si se cambia el ID de una nota, la exportación estricta señala su ubicación porque expandir el Lite asignaría el ID original.",
+    "zh": "转回 Lite 时，旋律轨道名为 Melody，默认速度省略。若修改了音符 ID，严格导出会指出该位置并拒绝转换，因为重新展开时会赋予原先的 ID。"
+  },
+  "共通の変換例では数値の精度、Unicode、バイト数の上限、拒否レポートを検査しています。これらのデータとスコア単体プロジェクトの書き出しを対象に、各SDKで4件の対象テストが合格しました。": {
+    "en": "The shared conversion cases exercise exact numeric input, Unicode, byte limits and refusal reports. Each SDK passed the four targeted test groups covering these fixtures and the score-only project projection.",
+    "ja": "共通の変換例では数値の精度、Unicode、バイト数の上限、拒否レポートを検査しています。これらのデータとスコア単体プロジェクトの書き出しを対象に、各SDKで4件の対象テストが合格しました。",
+    "es": "Los casos compartidos comprueban la precisión numérica, Unicode, los límites de bytes y los informes de rechazo. Las cuatro pruebas específicas que cubren estos datos y la proyección del proyecto pasaron en cada SDK.",
+    "zh": "共享转换用例检查数值精度、Unicode、字节数限制和拒绝报告。两个 SDK 各自通过了涵盖这些数据和仅含 Score 项目投影的四项针对性测试。"
+  },
+  "3拍子の2小節を試す": {
+    "en": "Try a two-bar song in 3/4",
+    "ja": "3拍子の2小節を試す",
+    "es": "Probar dos compases en 3/4",
+    "zh": "试用两个 3/4 拍小节"
+  },
+  "Two bars at 960 PPQ. The note starts a third of a beat into the first bar and lasts a quarter of a beat. Only the first bar has a chord.": {
+    "en": "Two bars at 960 PPQ. The note starts a third of a beat into the first bar and lasts a quarter of a beat. Only the first bar has a chord.",
+    "ja": "PPQ 960の2小節。最初のノートは1拍目の3分の1を過ぎた位置から4分の1拍続きます。コードがあるのは最初の小節だけです。",
+    "es": "Dos compases a 960 PPQ. La nota empieza a un tercio del primer pulso y dura un cuarto de pulso. Solo el primer compás tiene acorde.",
+    "zh": "两个小节，960 PPQ。音符在第一小节第一拍的三分之一处开始，持续四分之一拍。只有第一小节有和弦。"
+  },
+  "PPQ 960の2小節。最初のノートは1拍目の3分の1を過ぎた位置から4分の1拍続きます。コードがあるのは最初の小節だけです。": {
+    "en": "Two bars at 960 PPQ. The note starts a third of a beat into the first bar and lasts a quarter of a beat. Only the first bar has a chord.",
+    "ja": "PPQ 960の2小節。最初のノートは1拍目の3分の1を過ぎた位置から4分の1拍続きます。コードがあるのは最初の小節だけです。",
+    "es": "Dos compases a 960 PPQ. La nota empieza a un tercio del primer pulso y dura un cuarto de pulso. Solo el primer compás tiene acorde.",
+    "zh": "两个小节，960 PPQ。音符在第一小节第一拍的三分之一处开始，持续四分之一拍。只有第一小节有和弦。"
+  },
+  "UTF-8の元ファイルからは expandLiteBytes または expand_lite_bytes を呼ぶ。結果の original は読み込んだ元バイト列を保持し、core は展開された論理値を持つ。ノートの duration を 0.25000000000000001 に置き換えた入力や、同じJSONキーを2回記述した入力は拒否される。": {
+    "en": "expandLiteBytes and expand_lite_bytes keep the original UTF-8 bytes and return the expanded Core value. A duration of 0.25000000000000001 or a duplicate JSON key is rejected.",
+    "ja": "UTF-8の元ファイルからは expandLiteBytes または expand_lite_bytes を呼ぶ。結果の original は読み込んだ元バイト列を保持し、core は展開された論理値を持つ。ノートの duration を 0.25000000000000001 に置き換えた入力や、同じJSONキーを2回記述した入力は拒否される。",
+    "es": "expandLiteBytes y expand_lite_bytes conservan los bytes UTF-8 originales y devuelven el valor Core expandido. Una duración de 0.25000000000000001 o una clave JSON duplicada provoca un rechazo.",
+    "zh": "expandLiteBytes 和 expand_lite_bytes 保留输入的 UTF-8 字节并返回展开的 Core 值。时值为 0.25000000000000001 或出现重复 JSON 键时会被拒绝。"
+  },
+  "Coreファイルとして保存する場合は convertLiteToCore または convert_lite_to_core を使う。返された output のコピーを保存し、出力識別子のバイト長とSHA-256をそのコピーに対応付ける。日本語は両SDKでUTF-8として出力する。指数表記などの違いはあり得るため、識別子は実際に出力したバイト列から取得する。": {
+    "en": "Save a copy of the output from convertLiteToCore or convert_lite_to_core. Its byte length and SHA-256 identify those exact bytes. Both SDKs emit Japanese text as UTF-8. Number formatting can differ between serializers.",
+    "ja": "Coreファイルとして保存する場合は convertLiteToCore または convert_lite_to_core を使う。返された output のコピーを保存し、出力識別子のバイト長とSHA-256をそのコピーに対応付ける。日本語は両SDKでUTF-8として出力する。指数表記などの違いはあり得るため、識別子は実際に出力したバイト列から取得する。",
+    "es": "Guarda una copia de la salida de convertLiteToCore o convert_lite_to_core. La longitud y el SHA-256 identifican esos bytes exactos. Ambos SDK escriben texto japonés en UTF-8. El formato de los números puede variar entre serializadores.",
+    "zh": "保存 convertLiteToCore 或 convert_lite_to_core 的输出副本。长度和 SHA-256 标识这份输出的确切字节。两个 SDK 均以 UTF-8 输出日文。序列化时数字的写法可能不同。"
+  },
+  "独立Coreファイルから逆変換する場合は convertCoreToLite または convert_core_to_lite を使う。BPMの表記が120.10の場合、同じ十進値の120.1としてLiteに出力できる。例えば120.10000000000000001がSDKの数値型で120.1に丸められる場合は、Lite出力を返さない。": {
+    "en": "Use convertCoreToLite or convert_core_to_lite for a standalone Core file. The tempo 120.10 can be written as 120.1. If 120.10000000000000001 would round to 120.1 in the SDK, conversion stops.",
+    "ja": "独立Coreファイルから逆変換する場合は convertCoreToLite または convert_core_to_lite を使う。BPMの表記が120.10の場合、同じ十進値の120.1としてLiteに出力できる。例えば120.10000000000000001がSDKの数値型で120.1に丸められる場合は、Lite出力を返さない。",
+    "es": "Usa convertCoreToLite o convert_core_to_lite con un Core independiente. El tempo 120.10 se puede escribir como 120.1. Si 120.10000000000000001 se redondearía a 120.1, la conversión se detiene.",
+    "zh": "独立 Core 文件可用 convertCoreToLite 或 convert_core_to_lite 转换。速度 120.10 可写作 120.1。如果 120.10000000000000001 会被舍入为 120.1，转换将停止。"
+  },
+  "CoreのノートIDだけを変更した場合の拒否例では、LiteCollapseError の reason は different-value、pointer は /tracks/0/clips/0/notes/0/id となる。": {
+    "en": "After changing just the note ID, LiteCollapseError reports different-value at /tracks/0/clips/0/notes/0/id.",
+    "ja": "CoreのノートIDだけを変更した場合の拒否例では、LiteCollapseError の reason は different-value、pointer は /tracks/0/clips/0/notes/0/id となる。",
+    "es": "Si solo se cambia el ID de la nota, LiteCollapseError indica different-value en /tracks/0/clips/0/notes/0/id.",
+    "zh": "只修改音符 ID 时，LiteCollapseError 在 /tracks/0/clips/0/notes/0/id 报告 different-value。"
+  },
+  "最小OSTFPに同じCoreを格納した場合は、Manifestの曲名がScoreと一致し、同梱文書・素材・バインディング・メタデータ・拡張がないことを確認する。projectIdがラッパー専用と分かっている場合、その値を convertOstfpToLite または convert_ostfp_to_lite に渡せる。変換元の識別子はScore単体でなくアーカイブ全体に対応する。": {
+    "en": "For a score-only OSTFP, the Manifest title must match the score, with no companions, assets, bindings, metadata or extensions. Supply the projectId to convertOstfpToLite or convert_ostfp_to_lite only if it identifies a dispensable wrapper. The source fingerprint covers the entire archive.",
+    "ja": "最小OSTFPに同じCoreを格納した場合は、Manifestの曲名がScoreと一致し、同梱文書・素材・バインディング・メタデータ・拡張がないことを確認する。projectIdがラッパー専用と分かっている場合、その値を convertOstfpToLite または convert_ostfp_to_lite に渡せる。変換元の識別子はScore単体でなくアーカイブ全体に対応する。",
+    "es": "En un OSTFP con solo el score, el título del manifiesto debe coincidir con el del score y no debe haber documentos adicionales, recursos, enlaces, metadatos ni extensiones. Pasa el projectId a convertOstfpToLite o convert_ostfp_to_lite solo si se puede descartar la envoltura. La huella de origen cubre todo el archivo.",
+    "zh": "仅封装 Score 的 OSTFP 必须满足清单标题与 Score 一致，且无附属文档、素材、绑定、元数据或扩展。只有在包装项目标识可舍弃时，才将 projectId 传给 convertOstfpToLite 或 convert_ostfp_to_lite。源指纹覆盖整个归档。"
+  },
+  "変換レポートが必要なら、例えば入力URIに urn:example:lite-source、出力URIに urn:example:core-output を指定する。成功時の report.source と report.output は、返された元バイト列と出力のSHA-256・バイト長に対応する。": {
+    "en": "Provide source and output URIs to request a report, for example urn:example:lite-source and urn:example:core-output. A completed report includes the SHA-256 and byte length of each returned artifact.",
+    "ja": "変換レポートが必要なら、例えば入力URIに urn:example:lite-source、出力URIに urn:example:core-output を指定する。成功時の report.source と report.output は、返された元バイト列と出力のSHA-256・バイト長に対応する。",
+    "es": "Indica los URI de origen y salida para solicitar el informe, por ejemplo urn:example:lite-source y urn:example:core-output. El informe de una conversión completada incluye el SHA-256 y la longitud en bytes de cada archivo.",
+    "zh": "传入源和输出 URI 可获得报告，例如 urn:example:lite-source 和 urn:example:core-output。成功报告中包含每份数据的 SHA-256 和字节数。"
+  },
+  "ノートIDとクリップIDを両方変更した場合、再展開後の比較では issues にそれぞれの different-value と原本上の位置が入る。同じ長さの配列内の比較で、複数の変更を独立に確認できる。": {
+    "en": "If both the note ID and the clip ID change, issues records a different-value finding and its original location for each change.",
+    "ja": "ノートIDとクリップIDを両方変更した場合、再展開後の比較では issues にそれぞれの different-value と原本上の位置が入る。同じ長さの配列内の比較で、複数の変更を独立に確認できる。",
+    "es": "Si cambian los ID de la nota y del clip, issues registra un hallazgo different-value y la ubicación original de cada cambio.",
+    "zh": "如果音符和片段的 ID 都改变，issues 会分别记录 different-value 和对应的原始位置。"
+  },
+  "入出力の識別用URIを指定した厳密な逆変換でノートIDの不一致を検出した場合、エラーの report は status が rejected となり、該当位置を identity-change として記録する。元ファイルのSHA-256は含まれ、output 項目は省略される。": {
+    "en": "A strict conversion requested with artifact URIs reports a changed note ID as identity-change with status rejected. It identifies the original file by SHA-256 and has no output entry.",
+    "ja": "入出力の識別用URIを指定した厳密な逆変換でノートIDの不一致を検出した場合、エラーの report は status が rejected となり、該当位置を identity-change として記録する。元ファイルのSHA-256は含まれ、output 項目は省略される。",
+    "es": "Una conversión estricta con URI registra el ID de nota cambiado como identity-change con estado rejected. Identifica el archivo original por su SHA-256 y omite la entrada output.",
+    "zh": "传入 URI 后，严格转换会将音符 ID 的更改标为 identity-change，状态为 rejected。报告包含原始文件的 SHA-256，不含 output 项。"
+  },
+  "Manifestの曲名がScoreと異なり、ScoreのノートIDも標準の展開結果と異なる場合、拒否レポートには manifest.json の /title と、ScoreメンバーのノートIDの位置が入る。": {
+    "en": "If the Manifest title differs from the score title and the note ID differs from its expansion, the report locates /title in manifest.json and the note ID in the score member.",
+    "ja": "Manifestの曲名がScoreと異なり、ScoreのノートIDも標準の展開結果と異なる場合、拒否レポートには manifest.json の /title と、ScoreメンバーのノートIDの位置が入る。",
+    "es": "Si el título del manifiesto difiere del score y el ID de la nota difiere del producido por la expansión, el informe ubica /title en manifest.json y el ID en el miembro del score.",
+    "zh": "若清单标题与 Score 不同，且音符 ID 也与展开结果不同，报告会指出 manifest.json 中的 /title 和 Score 成员中的音符 ID。"
+  },
+  "Coreの最初のノートの長さだけをSection末尾より先まで延ばした場合、逆変換は /tracks/0/clips/0/notes/0/duration を指して拒否し、変換レポートでは timing-not-representable を記載する。": {
+    "en": "When the first note extends past the end of the section, strict export reports timing-not-representable at /tracks/0/clips/0/notes/0/duration.",
+    "ja": "Coreの最初のノートの長さだけをSection末尾より先まで延ばした場合、逆変換は /tracks/0/clips/0/notes/0/duration を指して拒否し、変換レポートでは timing-not-representable を記載する。",
+    "es": "Si la primera nota se prolonga más allá de la sección, la exportación estricta indica timing-not-representable en /tracks/0/clips/0/notes/0/duration.",
+    "zh": "如果第一个音符延伸到段落末尾之后，严格导出会在 /tracks/0/clips/0/notes/0/duration 报告 timing-not-representable。"
+  },
+  "独立CoreのSongに副題だけを追加した場合、projectCoreToLite または project_core_to_lite に省略対象として subtitle を明示すると、成功レポートの policy は allow-loss となり、losses に /song/subtitle が入る。返された original には副題が残る。": {
+    "en": "With just a subtitle added to Song, authorize subtitle in projectCoreToLite or project_core_to_lite. The completed report sets policy to allow-loss and lists /song/subtitle. The returned original retains the subtitle.",
+    "ja": "独立CoreのSongに副題だけを追加した場合、projectCoreToLite または project_core_to_lite に省略対象として subtitle を明示すると、成功レポートの policy は allow-loss となり、losses に /song/subtitle が入る。返された original には副題が残る。",
+    "es": "Si solo se añade un subtítulo a Song, autoriza subtitle en projectCoreToLite o project_core_to_lite. El informe usa allow-loss y enumera /song/subtitle. El original conserva el subtítulo.",
+    "zh": "如果只在 Song 中添加副标题，可在 projectCoreToLite 或 project_core_to_lite 中授权省略 subtitle。成功报告使用 allow-loss 并列出 /song/subtitle。返回的原件保留副标题。"
+  },
+  "Songに languages があり、同じCoreの歌詞文書にも language がある場合、languages を明示して変換すると前者だけが損失一覧に記録され、後者はLiteの lyricLanguage に残る。": {
+    "en": "Omitting Song.languages leaves the lyric document language intact. The loss list covers the former and the Lite output keeps lyricLanguage.",
+    "ja": "Songに languages があり、同じCoreの歌詞文書にも language がある場合、languages を明示して変換すると前者だけが損失一覧に記録され、後者はLiteの lyricLanguage に残る。",
+    "es": "Omitir Song.languages conserva el idioma del documento de letra. La lista de pérdidas identifica el primero y el Lite conserva lyricLanguage.",
+    "zh": "省略 Song.languages 时，歌词文档中的语言仍保留。损失列表只列出前者，Lite 输出中保留 lyricLanguage。"
+  },
+  "3拍子の2小節を図示し、導入済みの両SDKで展開と逆変換を実行した。復元した演奏データが一致し、Python CLIのレポートは入出力の実バイトに一致した。重複キー、丸められる数値、変更されたID、セクション外のノート長、曲の言語一覧と歌詞の言語の区別を含む追加の9ケースも各SDKで確認した。": {
+    "en": "Both installed SDKs expanded the illustrated 3/4 practice chart and recovered the same musical values. The Python CLI report matched the actual input and output bytes. Nine additional checks in each binding covered duplicate input keys, rounded numbers, edited IDs, timing beyond a section, and the distinction between song and lyric language.",
+    "ja": "3拍子の2小節を図示し、導入済みの両SDKで展開と逆変換を実行した。復元した演奏データが一致し、Python CLIのレポートは入出力の実バイトに一致した。重複キー、丸められる数値、変更されたID、セクション外のノート長、曲の言語一覧と歌詞の言語の区別を含む追加の9ケースも各SDKで確認した。",
+    "es": "Ambos SDK instalados expandieron los dos compases ilustrados en 3/4 y recuperaron los mismos datos musicales. El informe de la CLI de Python coincidió con los bytes de entrada y salida. Nueve casos por implementación cubrieron claves duplicadas, redondeo, ID modificados, notas que sobrepasan la sección y las diferencias entre el idioma de la canción y el de la letra.",
+    "zh": "两种安装后的 SDK 均展开了图示的两个 3/4 拍小节，并还原了相同的音乐数据。Python CLI 报告与实际输入输出字节一致。每种 SDK 还验证了九个用例，涉及重复键、数值舍入、修改 ID、超出段落的音符时值，以及歌曲语言与歌词语言的区别。"
+  },
+  "次のネイティブプレビューでは、選択したスコア区間の秒数を扱う。C++の既存例には3つのテンポと長さゼロの区間がある。Rustで同じ区間、開始時のテンポ未解決、不正な順序、数値の限界を検証する。": {
+    "en": "Compare the elapsed time of a selected score range in the native previews. The C++ reference covers three tempo changes and an empty range. For Rust, verify the same ranges, an unresolved first tempo, invalid order and numerical limits before exposing a display-time helper.",
+    "ja": "次のネイティブプレビューでは、選択したスコア区間の秒数を扱う。C++の既存例には3つのテンポと長さゼロの区間がある。Rustで同じ区間、開始時のテンポ未解決、不正な順序、数値の限界を検証する。",
+    "es": "En las vistas previas nativas, comparar la duración en segundos de una selección del score. La referencia C++ cubre tres tempos y un intervalo vacío. En Rust comprobar los mismos intervalos, la falta de tempo inicial, los tempos desordenados y los límites numéricos.",
+    "zh": "下一步在原生预览中比较所选 Score 区间的秒数。C++ 参考用例包括三个速度和空区间。Rust 将检查相同区间、起点无可用速度、速度顺序错误和数值边界。"
+  },
+  "Both installed SDKs expanded the illustrated 3/4 practice chart and recovered the same musical values. The Python CLI report matched the actual input and output bytes. Nine additional checks in each binding covered duplicate input keys, rounded numbers, edited IDs, timing beyond a section, and the distinction between song and lyric language.": {
+    "en": "Both installed SDKs expanded the illustrated 3/4 practice chart and recovered the same musical values. The Python CLI report matched the actual input and output bytes. Nine additional checks in each binding covered duplicate input keys, rounded numbers, edited IDs, timing beyond a section, and the distinction between song and lyric language.",
+    "ja": "3拍子の2小節を図示し、導入済みの両SDKで展開と逆変換を実行した。復元した演奏データが一致し、Python CLIのレポートは入出力の実バイトに一致した。重複キー、丸められる数値、変更されたID、セクション外のノート長、曲の言語一覧と歌詞の言語の区別を含む追加の9ケースも各SDKで確認した。",
+    "es": "Ambos SDK instalados expandieron los dos compases ilustrados en 3/4 y recuperaron los mismos datos musicales. El informe de la CLI de Python coincidió con los bytes de entrada y salida. Nueve casos por implementación cubrieron claves duplicadas, redondeo, ID modificados, notas que sobrepasan la sección y las diferencias entre el idioma de la canción y el de la letra.",
+    "zh": "两种安装后的 SDK 均展开了图示的两个 3/4 拍小节，并还原了相同的音乐数据。Python CLI 报告与实际输入输出字节一致。每种 SDK 还验证了九个用例，涉及重复键、数值舍入、修改 ID、超出段落的音符时值，以及歌曲语言与歌词语言的区别。"
   }
 }

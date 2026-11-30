@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="198" viewBox="0 0 800 198" role="img" aria-labelledby="title desc" xml:lang="ja">
+  <title id="title">practice.ostfl.json · 3/4 · 960 PPQ</title>
+  <desc id="desc">PPQ 960の2小節。最初のノートは1拍目の3分の1を過ぎた位置から4分の1拍続きます。コードがあるのは最初の小節だけです。</desc>
+  <rect width="800" height="198" rx="12" fill="#f8f8f2" />
+  <g font-family="Arial, sans-serif" fill="#163747">
+    <text x="26" y="33" font-size="19" font-weight="bold">practice.ostfl.json</text>
+    <text x="752" y="33" text-anchor="end" font-size="16">3/4 · 960 PPQ</text>
+    <rect x="64" y="52" width="324" height="31" rx="4" fill="#cfe9db" />
+    <text x="76" y="75" font-size="18" font-weight="bold">Am</text>
+    <rect x="64" y="92" width="648" height="42" fill="#e2eaf0" />
+    <path d="M64 88v52 M388 88v52 M712 88v52" stroke="#496472" stroke-width="2" />
+    <path d="M172 92v42 M280 92v42 M496 92v42 M604 92v42" stroke="#9aaeb8" stroke-dasharray="3 3" />
+    <rect x="100" y="103" width="27" height="19" rx="3" fill="#176757" />
+    <g font-size="15"><text x="140" y="119">A4 · MIDI 69</text>
+      <text x="64" y="157">0</text><text x="388" y="157" text-anchor="middle">2880</text>
+      <text x="712" y="157" text-anchor="end">5760 tick</text>
+      <text x="64" y="182">320 → 560 tick</text>
+    </g>
+  </g>
+</svg>

@@ -25,6 +25,13 @@ C++ 和 Rust 开发预览版支持核对独立 Core 5.4.0 和 6.0.0 的资源。
 
 JavaScript 和 Python SDK 开发版可渲染 Portable DSP 1.0.0 与 1.1.0 的静态 tanh 饱和。两个版本均验证了 11 组基准数据，覆盖传输曲线、独立声道、干湿混合及出错时的完整帧。本操作不含自动化及过采样。 [PCM](../../../guides/zh/audio.md#soft-saturation) · [JSON](../../../../sdk/fixtures/serial-tanh.json)
 
+<a id="try-a-two-bar-song-in-34"></a>
+## 试用两个 3/4 拍小节
+
+两种安装后的 SDK 均展开了图示的两个 3/4 拍小节，并还原了相同的音乐数据。Python CLI 报告与实际输入输出字节一致。每种 SDK 还验证了九个用例，涉及重复键、数值舍入、修改 ID、超出段落的音符时值，以及歌曲语言与歌词语言的区别。
+
+[practice.ostfl.json](../../../../examples/sdk/practice.ostfl.json)
+
 <a id="keep-the-source-uri-when-the-musician-switches-songs"></a>
 ## 切换歌曲后仍可识别转换来源
 

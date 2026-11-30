@@ -159,6 +159,8 @@ for claim in profile["claims"]:
 
 SDK 0.6.0 prints `lite 1.0.0 ['lite.expand', 'lite.collapse']`. This claim covers standalone Lite and Core. The example loads no OSTFP assets or singing engine.
 
+[Try a two-bar song in 3/4](../../read/en/examples/sdk/lite-expansion.md) · [practice.ostfl.json](../../../examples/sdk/practice.ostfl.json)
+
 <a name="lite-projection"></a>
 
 ### Keep the original song when a Lite export is refused

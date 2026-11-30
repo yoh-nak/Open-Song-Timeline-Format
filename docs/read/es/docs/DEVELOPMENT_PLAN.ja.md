@@ -7,6 +7,13 @@ Traducción de consulta asistida por máquina · para los requisitos normativos,
 
 
 
+<a id="3拍子の2小節を試す"></a>
+## Probar dos compases en 3/4
+
+Ambos SDK instalados expandieron los dos compases ilustrados en 3/4 y recuperaron los mismos datos musicales. El informe de la CLI de Python coincidió con los bytes de entrada y salida. Nueve casos por implementación cubrieron claves duplicadas, redondeo, ID modificados, notas que sobrepasan la sección y las diferencias entre el idioma de la canción y el de la letra.
+
+En las vistas previas nativas, comparar la duración en segundos de una selección del score. La referencia C++ cubre tres tempos y un intervalo vacío. En Rust comprobar los mismos intervalos, la falta de tempo inicial, los tempos desordenados y los límites numéricos.
+
 <a id="曲を切り替えても変換元を特定する"></a>
 ## Conservar el URI de origen al cambiar de canción
 

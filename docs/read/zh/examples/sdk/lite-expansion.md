@@ -7,25 +7,39 @@
 
 
 
+<a id="3拍子の2小節を試す"></a>
+## 试用两个 3/4 拍小节
+
+打开示例或复制下方 JSON。安装 Python SDK 后，在仓库根目录执行这些命令。请为输出的 Core、还原的 Lite 和转换报告选择新文件名。
+
+[practice.ostfl.json](../../../../../examples/sdk/practice.ostfl.json)
+
+```text
+ostf-lite expand examples/sdk/practice.ostfl.json practice.ostf --report expand-report.json
+ostf-lite collapse practice.ostf restored.ostfl.json
+```
+
 `expandLite(value, 16)` 又是 `expand_lite(value, 16)` 下面是JSON的逻辑值。
 
 ```json
 {"format":"OSTF-Lite","version":"1.0.0","title":"練習曲","meter":"3/4","sections":[{"name":"A","bars":2,"chords":["Am",null],"notes":[{"at":[1,3],"duration":0.25,"pitch":69}]}],"lyrics":""}
 ```
 
-预期输出是PPQ 960,总共5760 Tick,只为前线条代码 `lite.chord.1.1` 有 Core 5.4.0。笔记在Clip中延续320 Tick至240 Tick,速度被忽略。空的 lyrics 字符串也保留为一个 lyrics 句子。这个例子没有执行。
+![两个小节，960 PPQ。音符在第一小节第一拍的三分之一处开始，持续四分之一拍。只有第一小节有和弦。](../../../../images/workflows/zh/practice-chart.svg)
 
-UTF-8 的原始文件称为 expandLiteBytes 或 expand_lite_bytes。结果的原始保持下载的原始字符串,而核心则具有扩展的逻辑值。将取代笔记的长度为 0.2500000000001 的输入或同一 JSON 密钥两次描述的输入被拒绝。这个例子也没有实施。
+两个小节在 960 PPQ 下长 5760 tick。只有第一小节有 Am。音符在第 320 tick 开始，持续 240 tick，力度未指定。空歌词字符串保留为一个乐句。使用 Python CLI 和 JavaScript SDK 展开后再转回 Lite，得到相同的音乐数据。
 
-要保存为核心文件,请使用 convertLiteToCore 或 convert_lite_to_core。保存返回输出的副本,并将输出识别器的字符长和SHA-256相匹配。日本语在SDK中以UTF-8的形式输出。由于指数标记等差异可能存在,所以识别器从实际输出的字符串中获取。这个例子没有执行。
+expandLiteBytes 和 expand_lite_bytes 保留输入的 UTF-8 字节并返回展开的 Core 值。时值为 0.25000000000000001 或出现重复 JSON 键时会被拒绝。
 
-如果您将此展例的核心逻辑值转移到 collapseToLite 或 collapse_to_lite,则您将忽略默认速度,并希望 melodyName 包含 Melody 因为有旋律轨道。例如,如果您更改了 Core 的笔记 ID,则将被拒绝,因为您无法在重新部署中获得相同的 ID。这个例子没有执行。
+保存 convertLiteToCore 或 convert_lite_to_core 的输出副本。长度和 SHA-256 标识这份输出的确切字节。两个 SDK 均以 UTF-8 输出日文。序列化时数字的写法可能不同。
 
-要从独立的 Core 文件转换,请使用 convertCoreToLite 或 convert_core_to_lite。如果 BPM 标签为 120.10 ,则可以输入 Lite 作为相同十字值的 120.1。例如,如果120.10000000000000001在SDK的数字类型中转为120.1 ,则不会返回Lite输出。这个例子没有执行。
+转回 Lite 时，旋律轨道名为 Melody，默认速度省略。若修改了音符 ID，严格导出会指出该位置并拒绝转换，因为重新展开时会赋予原先的 ID。
 
-否认只改变核心笔记 ID 的例子中,LiteCollapseError 的 reason 是 different-value,pointer 是 /tracks/0/clips/0/notes/0/id。这个例子也没有实施。
+独立 Core 文件可用 convertCoreToLite 或 convert_core_to_lite 转换。速度 120.10 可写作 120.1。如果 120.10000000000000001 会被舍入为 120.1，转换将停止。
 
-如果您在最小OSTFP中存储相同的核心,请确保Manifest的曲名与Score相匹配,并且没有相同包装文件、资产、连接数据、 meta 扩展。如果 ProjectId 已被称为 Rapper 专用,则可以将该值转移到 convertOstfpToLite 或 convert_ostfp_to_lite。转换器的标识符不单个Score,而是整个档案。这个例子没有执行。
+只修改音符 ID 时，LiteCollapseError 在 /tracks/0/clips/0/notes/0/id 报告 different-value。
+
+仅封装 Score 的 OSTFP 必须满足清单标题与 Score 一致，且无附属文档、素材、绑定、元数据或扩展。只有在包装项目标识可舍弃时，才将 projectId 传给 convertOstfpToLite 或 convert_ostfp_to_lite。源指纹覆盖整个归档。
 
 5.4 官方例子 `03-musical-expression.ostfp` 将其交付到相同的API,并指定 I/O 的 URI 时,拒绝报告 `losses` 接下来的内容就来了。空的 `pointer` 指的是完整的表达文档。`04-portable-dsp.ostfp` 是的 `production.json`、`dsp.json`补充文件 `example.json` 以此顺序回来。可以从报告中获取转换器ZIP的SHA-256和Bit Manager。
 
@@ -41,25 +55,23 @@ ostf-convert collapse-package-lite reference/ostf-5.4.0/examples/03-musical-expr
 
 最小包装的分数单元,如果创作者可以使用项目 ID 来确认和放弃的拉普,最终 `--wrapper-project-id ID` 要指定。经过严格的转换,将Lite 输入到新文件中,并返回终端代码 0 和 I/O 的识别信息。
 
-如果需要转换报告,请在输入URI中指定 urn:example:lite-source 或输出URI中指定 urn:example:core-output。成功时的 report.source 和 report.output 符合返回的元字符串和输出的 SHA-256 字符串。这个例子没有执行。
+传入源和输出 URI 可获得报告，例如 urn:example:lite-source 和 urn:example:core-output。成功报告中包含每份数据的 SHA-256 和字节数。
 
-如果您将笔记 ID 和 clip ID 都更改,则在重定向后进行比较时, issues 将分别包含不同的值和原始位置。相同长度的序列内比较,可以独立检查多种变化。这个例子没有执行。
+如果音符和片段的 ID 都改变，issues 会分别记录 different-value 和对应的原始位置。
 
-如果在指定 I/O 识别 URI 的严格逆转中发现笔记 ID 的不一致性,则错误报告会导致状态被拒绝,并将该位置记录为 identity-change。原始文件中的SHA-256 包含,输出项目被忽略。这个例子没有执行。
+传入 URI 后，严格转换会将音符 ID 的更改标为 identity-change，状态为 rejected。报告包含原始文件的 SHA-256，不含 output 项。
 
-如果Manifest的曲名与Score不同,而Score的笔记 ID也与标准部署结果不同,则拒绝报告将包含 manifest.json 的 /title 和Score 成员的笔记 ID 的位置。这个例子没有执行。
+若清单标题与 Score 不同，且音符 ID 也与展开结果不同，报告会指出 manifest.json 中的 /title 和 Score 成员中的音符 ID。
 
-如果只延长核心的第一个笔记的长度,直到部分结束之前,则逆转将被拒绝以 /tracks/0/clips/0/notes/0/duration 指示,而转换报告中则将显示时间不代表。这个例子没有执行。
+如果第一个音符延伸到段落末尾之后，严格导出会在 /tracks/0/clips/0/notes/0/duration 报告 timing-not-representable。
 
-如果您只添加副标题到独立核心的歌曲,则在projectCoreToLite 或 project_core_to_lite 中将被忽略的标题显示为下标题,则成功报告的 policy 将成为 allow-loss 并在 losses 中输入 /song/subtitle。返回的原件中留下副标题。这个例子没有执行。
+如果只在 Song 中添加副标题，可在 projectCoreToLite 或 project_core_to_lite 中授权省略 subtitle。成功报告使用 allow-loss 并列出 /song/subtitle。返回的原件保留副标题。
 
-如果歌曲中有语言,而同一韩语文档中也有语言,则当语言被明确转换时,只有前者将被记录在损失列表中,后者将留在Lite的lyricLanguage中。这个例子没有执行。
+省略 Song.languages 时，歌词文档中的语言仍保留。损失列表只列出前者，Lite 输出中保留 lyricLanguage。
 
-兩個SDK的開發用於確認相同入口的資料 [饰 饰 JSON](../../../../../sdk/fixtures/lite-cases.json) 是的。将输入的 JSON 字符串保持在 UTF-8 中,可以保持指数标记和圆候选人的原始数字标记。预期结果已公布,实施未实现。
+共享转换用例检查数值精度、Unicode、字节数限制和拒绝报告。两个 SDK 各自通过了涵盖这些数据和仅含 Score 项目投影的四项针对性测试。
 
-在 Python CLI 中,ostf-lite expand song.lite.json song.ostf --report expand-report.json 以ostf-lite collapse song.ostf restored.lite.json 进行重定向。输出名称指定新文件。这个例子没有执行。
-
-逆转和报告的预期结果 [饰 饰 饰 饰 饰 JSON](../../../../../sdk/fixtures/lite-collapse-cases.json) 我也写了。在原始Core的笔记 ID 被更改的情况下,报告原始识别和拒绝原因,并不返回输出结果。数据未执行。
+[饰 饰 JSON](../../../../../sdk/fixtures/lite-cases.json) · [饰 饰 饰 饰 饰 JSON](../../../../../sdk/fixtures/lite-collapse-cases.json)
 
 Am、F、C、G 四个和弦都能用 Lite 表示。排练用的 Core 还含有副标题和歌曲语言列表。若音乐人只允许省略副标题，SDK 将在 /song/languages 处停止导出。报告记录原始 Core 的 URI、字节数和 SHA-256，策略为 allow-loss、状态为 rejected，且没有输出文件记录。音乐人决定可省略哪些信息前，仍可继续使用原始文件。
 

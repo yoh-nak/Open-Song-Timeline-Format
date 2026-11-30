@@ -159,6 +159,8 @@ for claim in profile["claims"]:
 
 SDK 0.6.0 的输出为 `lite 1.0.0 ['lite.expand', 'lite.collapse']`。这项声明适用于独立 Lite 与 Core 文件。示例无需加载 OSTFP 素材或歌声引擎。
 
+[试用两个 3/4 拍小节](../../read/zh/examples/sdk/lite-expansion.md) · [practice.ostfl.json](../../../examples/sdk/practice.ostfl.json)
+
 <a name="lite-projection"></a>
 
 ### Lite 导出被拒绝时保留原曲

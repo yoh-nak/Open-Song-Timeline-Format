@@ -159,6 +159,8 @@ for claim in profile["claims"]:
 
 SDK 0.6.0では `lite 1.0.0 ['lite.expand', 'lite.collapse']` と表示します。この宣言の対象は単体のLiteとCoreです。OSTFPの素材や歌唱エンジンは読み込みません。
 
+[3拍子の2小節を試す](../../read/ja/examples/sdk/lite-expansion.md) · [practice.ostfl.json](../../../examples/sdk/practice.ostfl.json)
+
 <a name="lite-projection"></a>
 
 ### Liteに書き出せないときに元の曲を残す
