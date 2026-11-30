@@ -1,5 +1,11 @@
 # 開発引き継ぎ記録
 
+## 2026-11-30　SDK 0.2.0 正式公開と規格・楽曲ライブラリ
+
+発行コミット `0b35ca83e6264ce060f213eda53320a97cf42434`、タグ `sdk-v0.2.0`。Windows・Ubuntu・macOSで両言語の配布パッケージとスキーマを検証し、Ubuntu・macOSのネイティブプレビューを含めたCI全5ジョブが成功した。Lite区間検索は共通入力13ケースと能力照会を各言語で検証。Windowsで発行対象npm・wheelを新規導入し、読譜例の音高列 `[60, 67, 64]` と再生成図のバイト一致を確認した。規格本文は6.0.0を継承する。
+
+ソースZIPに規格案内、図解、5.4の原例13点、6.0の譜面・プロジェクト、Daybreakの試聴音源を収録。5.4の13点は旧公式リポジトリのGit blobとも一致した。公開URLから全5ファイルを再取得し、検証済みファイルとのバイト一致・長さ・SHA-256を確認した。次はCoreの複数トラックと有効Takeをまたぐ区間検索の契約・共通入力を作る。 [公開版](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v0.2.0) · [CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46331487998) · [公開ファイルの照合記録](releases/receipts/SDK-0.2.0.json)
+
 ## 2026-11-30　正式規格・デモ曲をリポジトリの入口に配置
 
 4言語のトップから6.0.0本文、正式規格ZIP、楽曲一覧、試聴音源へ直接進める。5.4と同じ `docs/SPECIFICATION.md` には版別の読み順と継承資料を掲載した。旧公式リポジトリの `examples/` と固定配布ZIPを照合し、13ファイルを `examples/5.4/` に原本のまま収録した。旧デモ曲「A path into the chorus」はSDKの移行経路で6.0.0に変換し、単体Scoreと同一のScoreを内包するManifest 2.0.0のプロジェクトを `examples/6.0/` に収録した。「Daybreak」では元譜と部分編曲の違いを2本のWAVで聴き比べられる。規格とSDKの機能変更はない。 [規格案内](SPECIFICATION.md) · [デモ曲](../examples/README.md)
