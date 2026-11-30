@@ -186,6 +186,22 @@ Am、F、C、G 四个和弦都能用 Lite 表示。排练用的 Core 还含有�
 
 在 JavaScript 编辑器中，用户可以在导出 Lite 时打开另一首歌。报告保留导出开始时的输入和输出 URI，包括宿主通过 getter 提供 URI 的情况。可用报告中的源文件指纹确认导出的和弦进行属于哪首歌。
 
+### 在 Rust 编辑器中显示选区时长
+
+示例文件每四分音符有 960 tick。第一拍为 62.5 BPM，时长 0.96 秒；下一拍为 125 BPM，时长 0.48 秒。Rust 预览中选择这两拍会得到 1.44 秒。计算使用源 Score 的 tick。演奏计划中反复段落每次播放的位置单独计算。
+
+```sh
+cargo run --offline --manifest-path sdk/rust/Cargo.toml --example selection_time -- examples/sdk/decimal-clocks.candidate.ostf 0 1920
+```
+
+```text
+1.440000 s
+```
+
+![两拍各占 960 tick。第一拍为 62.5 BPM，时长是 125 BPM 下一拍的两倍。](../../images/workflows/zh/selection-time.svg)
+
+[selection_time.rs](../../../sdk/rust/examples/selection_time.rs) · [Core](../../../examples/sdk/decimal-clocks.candidate.ostf)
+
 <a name="harmony"></a>
 
 ## 让吉他和钢琴共享同一套和声

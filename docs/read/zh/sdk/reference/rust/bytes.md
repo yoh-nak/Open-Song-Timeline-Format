@@ -41,7 +41,7 @@ pub enum ByteError
 - `CryptoUnavailable`
 - `pub fn code(self) -> &'static str` — 通过应用程序识别错误代码获取处理失败的原因。
 
-**使用的** [decode_ostfp_manifest_json](archive.md#decode_ostfp_manifest_json) · [inspect_ostfp_manifest_bindings](archive.md#inspect_ostfp_manifest_bindings) · [inspect_ostfp_prefix](archive.md#inspect_ostfp_prefix) · [inspect_ostfp_stored_zip](archive.md#inspect_ostfp_stored_zip) · [inspect_ostfp_zip](archive.md#inspect_ostfp_zip)
+**使用的** [decode_ostfp_manifest_json](archive.md#decode_ostfp_manifest_json) · [elapsed_score_seconds](score.md#elapsed_score_seconds) · [inspect_ostfp_manifest_bindings](archive.md#inspect_ostfp_manifest_bindings) · [inspect_ostfp_prefix](archive.md#inspect_ostfp_prefix) · [inspect_ostfp_stored_zip](archive.md#inspect_ostfp_stored_zip)
 
 [声明](../../../../../../sdk/rust/src/lib.rs#L29)
 

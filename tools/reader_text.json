@@ -8050,5 +8050,53 @@
     "ja": "3拍子の2小節を図示し、導入済みの両SDKで展開と逆変換を実行した。復元した演奏データが一致し、Python CLIのレポートは入出力の実バイトに一致した。重複キー、丸められる数値、変更されたID、セクション外のノート長、曲の言語一覧と歌詞の言語の区別を含む追加の9ケースも各SDKで確認した。",
     "es": "Ambos SDK instalados expandieron los dos compases ilustrados en 3/4 y recuperaron los mismos datos musicales. El informe de la CLI de Python coincidió con los bytes de entrada y salida. Nueve casos por implementación cubrieron claves duplicadas, redondeo, ID modificados, notas que sobrepasan la sección y las diferencias entre el idioma de la canción y el de la letra.",
     "zh": "两种安装后的 SDK 均展开了图示的两个 3/4 拍小节，并还原了相同的音乐数据。Python CLI 报告与实际输入输出字节一致。每种 SDK 还验证了九个用例，涉及重复键、数值舍入、修改 ID、超出段落的音符时值，以及歌曲语言与歌词语言的区别。"
+  },
+  "Show the duration of a selection in a Rust editor": {
+    "en": "Show the duration of a selection in a Rust editor",
+    "ja": "Rustエディターで選択区間の秒数を表示する",
+    "es": "Mostrar la duración de una selección en un editor Rust",
+    "zh": "在 Rust 编辑器中显示选区时长"
+  },
+  "The example file has 960 ticks per quarter note. The first beat at 62.5 BPM lasts 0.96 seconds. The next beat at 125 BPM lasts 0.48 seconds. The Rust preview reports 1.44 seconds when you select both beats. The calculation follows source score ticks. A repeated passage in a performance plan has its own playback positions.": {
+    "en": "The example file has 960 ticks per quarter note. The first beat at 62.5 BPM lasts 0.96 seconds. The next beat at 125 BPM lasts 0.48 seconds. The Rust preview reports 1.44 seconds when you select both beats. The calculation follows source score ticks. A repeated passage in a performance plan has its own playback positions.",
+    "ja": "この例は4分音符あたり960 tickです。最初の1拍は62.5 BPMで0.96秒、次の1拍は125 BPMで0.48秒です。Rustプレビューで2拍を選択すると1.44秒と表示できます。この計算で使う位置は元のスコアのtickです。演奏プランで同じ小節を繰り返した場合、各回の再生位置は別に扱います。",
+    "es": "El archivo usa 960 ticks por negra. El primer pulso a 62,5 BPM dura 0,96 segundos y el siguiente a 125 BPM dura 0,48 segundos. Al seleccionar ambos, la vista previa de Rust devuelve 1,44 segundos. El cálculo utiliza posiciones del score de origen. Las repeticiones del plan tienen posiciones de reproducción propias.",
+    "zh": "示例文件每四分音符有 960 tick。第一拍为 62.5 BPM，时长 0.96 秒；下一拍为 125 BPM，时长 0.48 秒。Rust 预览中选择这两拍会得到 1.44 秒。计算使用源 Score 的 tick。演奏计划中反复段落每次播放的位置单独计算。"
+  },
+  "Pass a parsed ScoreOverview and a start and end tick. A tempo change at the start applies immediately. A change at the end belongs to the following selection. An empty range yields zero. A nonempty range needs an active tempo at its start. Reversed ranges, invalid tempo maps and results outside finite floating-point seconds return diagnostics.": {
+    "en": "Pass a parsed ScoreOverview and a start and end tick. A tempo change at the start applies immediately. A change at the end belongs to the following selection. An empty range yields zero. A nonempty range needs an active tempo at its start. Reversed ranges, invalid tempo maps and results outside finite floating-point seconds return diagnostics.",
+    "ja": "読み込んだScoreOverviewと開始・終了tickを渡します。開始位置のテンポ変更は選択範囲に含まれ、終了位置の変更は次の範囲に適用されます。空の範囲は0秒です。長さがある範囲では開始位置に有効なテンポが必要です。開始と終了の逆転、テンポ列の不正、秒数が有限値に収まらない場合はエラーを返します。",
+    "es": "Indica un ScoreOverview leído y los ticks de inicio y fin. El cambio de tempo en el inicio se aplica de inmediato y el del final corresponde a la siguiente selección. Un intervalo vacío dura cero. Si el intervalo tiene longitud, debe haber un tempo activo al inicio. Los intervalos invertidos, las tablas inválidas y los resultados no finitos producen un diagnóstico.",
+    "zh": "传入解析后的 ScoreOverview 和起止 tick。起点的速度变更立即生效，终点的变更属于下一个区间。空区间返回零秒。非空区间的起点需要有已生效的速度。区间颠倒、速度表无效或秒数超出有限浮点数范围时返回错误。"
+  },
+  "Two beats across a tempo change": {
+    "en": "Two beats across a tempo change",
+    "ja": "テンポが変わる2拍の長さ",
+    "es": "Dos pulsos con un cambio de tempo",
+    "zh": "变速前后的两拍"
+  },
+  "Each beat spans 960 ticks. At 62.5 BPM the first lasts twice as long as the second beat at 125 BPM.": {
+    "en": "Each beat spans 960 ticks. At 62.5 BPM the first lasts twice as long as the second beat at 125 BPM.",
+    "ja": "どちらも長さは960 tickです。62.5 BPMの最初の1拍は125 BPMの次の1拍の2倍の時間がかかります。",
+    "es": "Cada pulso ocupa 960 ticks. El primero a 62,5 BPM dura el doble que el siguiente a 125 BPM.",
+    "zh": "两拍各占 960 tick。第一拍为 62.5 BPM，时长是 125 BPM 下一拍的两倍。"
+  },
+  "Rustで選択区間の秒数を読む": {
+    "en": "Time a selection in the Rust preview",
+    "ja": "Rustで選択区間の秒数を読む",
+    "es": "Medir una selección con la versión preliminar de Rust",
+    "zh": "在 Rust 预览版中计算选区时长"
+  },
+  "Rustプレビューで、62.5 BPMと125 BPMにまたがる2拍を1.44秒と計測した。Windowsのライブラリ試験は20件合格し、別途フィクスチャを要する10件はスキップした。": {
+    "en": "The Rust preview measured 1.44 seconds across two beats at 62.5 and 125 BPM. The Windows library suite passed 20 tests and skipped ten that require external fixtures.",
+    "ja": "Rustプレビューで、62.5 BPMと125 BPMにまたがる2拍を1.44秒と計測した。Windowsのライブラリ試験は20件合格し、別途フィクスチャを要する10件はスキップした。",
+    "es": "La versión preliminar de Rust midió 1,44 segundos para dos pulsos a 62,5 y 125 BPM. En Windows pasaron 20 pruebas de biblioteca y se omitieron diez que requieren archivos de prueba externos.",
+    "zh": "Rust 预览版测得跨越 62.5 和 125 BPM 的两拍共 1.44 秒。Windows 库测试通过 20 项，跳过 10 项需要外部测试样本的用例。"
+  },
+  "Elapsed seconds for a display selection over the half-open source-tick range [start_tick, end_tick). Uses the authored tempo in effect at each tick. Performance-plan repeats are outside this clock.": {
+    "en": "Elapsed seconds for a display selection over the half-open source-tick range [start_tick, end_tick). Uses the authored tempo in effect at each tick. Performance-plan repeats are outside this clock.",
+    "ja": "選択したスコア区間 [start_tick, end_tick) の秒数を、各tickで有効なテンポから求めます。演奏プランの反復は含みません。",
+    "es": "Calcula los segundos de la selección [start_tick, end_tick) con el tempo vigente en cada tick del original. Este reloj excluye las repeticiones del plan de interpretación.",
+    "zh": "按每个源 tick 的有效速度计算选区 [start_tick, end_tick) 的秒数。此时钟不计演奏计划中的重复。"
   }
 }

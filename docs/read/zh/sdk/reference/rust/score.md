@@ -11,6 +11,30 @@
 
 [当前编程语言索引](README.md)
 
+## elapsed_score_seconds
+
+[EN](../../../../en/sdk/reference/rust/score.md#elapsed_score_seconds) · [JA](../../../../ja/sdk/reference/rust/score.md#elapsed_score_seconds) · [ES](../../../../es/sdk/reference/rust/score.md#elapsed_score_seconds)
+
+**使用场景**　显示所选乐段的演奏时长。
+
+**可以获得什么**　返回两个乐谱 tick 之间的秒数，并计入速度变化。在 480 PPQ 下，一拍 120 BPM 加一拍 60 BPM 共 1.5 秒。
+
+**所属规范领域**　[Core](../../../../../OVERVIEW.zh.md#core)
+
+![相同 480 tick 的 2 區域 tempo 改變前後的秒數與比較](../../../../../images/api/zh/tempo.svg)
+
+在 120 BPM 时一拍为 0.5 秒，在 60 BPM 时一拍为 1 秒。选区内两拍的总播放时长为 1.5 秒。
+
+按每个源 tick 的有效速度计算选区 [start_tick, end_tick) 的秒数。此时钟不计演奏计划中的重复。
+
+~~~rust
+pub fn elapsed_score_seconds(score: &ScoreOverview, start_tick: u64, end_tick: u64) -> Result<f64, ByteError>
+~~~
+
+**返回值** `Result<f64, ByteError>`
+
+[声明](../../../../../../sdk/rust/src/score.rs#L280) · [操作约定](../../API_REFERENCE.md#show-the-duration-of-a-selection-in-a-rust-editor) · [调用示例](../../../../../../sdk/rust/examples/selection_time.rs#L22)
+
 ## inspect_score_overview
 
 [EN](../../../../en/sdk/reference/rust/score.md#inspect_score_overview) · [JA](../../../../ja/sdk/reference/rust/score.md#inspect_score_overview) · [ES](../../../../es/sdk/reference/rust/score.md#inspect_score_overview)
@@ -29,7 +53,7 @@ pub fn inspect_score_overview(score: &ByteSequence) -> Result<ScoreOverview, Byt
 
 **返回值** `Result<ScoreOverview, ByteError>`
 
-[声明](../../../../../../sdk/rust/src/score.rs#L274) · [调用示例](../../../../../../sdk/rust/examples/song_summary.rs#L13)
+[声明](../../../../../../sdk/rust/src/score.rs#L274) · [调用示例](../../../../../../sdk/rust/examples/selection_time.rs#L21)
 
 ## inspect_score_performance_plan_route
 
@@ -269,9 +293,9 @@ pub struct ScoreOverview
 - `bar_origin_tick: Option<u64>`
 - `tracks: Vec<ScoreTrackOverview>`
 
-**使用的** [inspect_score_overview](score.md#inspect_score_overview)
+**使用的** [elapsed_score_seconds](score.md#elapsed_score_seconds) · [inspect_score_overview](score.md#inspect_score_overview)
 
-[声明](../../../../../../sdk/rust/src/score.rs#L160)
+[声明](../../../../../../sdk/rust/src/score.rs#L160) · [操作约定](../../API_REFERENCE.md#show-the-duration-of-a-selection-in-a-rust-editor)
 
 ## ScorePerformancePlanRoute
 

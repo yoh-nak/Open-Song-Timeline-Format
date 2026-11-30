@@ -2,6 +2,12 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/DEVELOPMENT_PLAN.ja.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/DEVELOPMENT_PLAN.ja.md) [![Español](images/nav/lang-es.svg)](read/es/docs/DEVELOPMENT_PLAN.ja.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/DEVELOPMENT_PLAN.ja.md)
 
+## Rustで選択区間の秒数を読む
+
+Rustプレビューで、62.5 BPMと125 BPMにまたがる2拍を1.44秒と計測した。Windowsのライブラリ試験は20件合格し、別途フィクスチャを要する10件はスキップした。
+
+`sdk/rust/examples/selection_time.rs` · `examples/sdk/decimal-clocks.candidate.ostf`
+
 ## 3拍子の2小節を試す
 
 3拍子の2小節を図示し、導入済みの両SDKで展開と逆変換を実行した。復元した演奏データが一致し、Python CLIのレポートは入出力の実バイトに一致した。重複キー、丸められる数値、変更されたID、セクション外のノート長、曲の言語一覧と歌詞の言語の区別を含む追加の9ケースも各SDKで確認した。

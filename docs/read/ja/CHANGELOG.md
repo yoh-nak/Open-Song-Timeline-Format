@@ -7,6 +7,17 @@
 
 
 
+<a id="show-the-duration-of-a-selection-in-a-rust-editor"></a>
+## Rustエディターで選択区間の秒数を表示する
+
+この例は4分音符あたり960 tickです。最初の1拍は62.5 BPMで0.96秒、次の1拍は125 BPMで0.48秒です。Rustプレビューで2拍を選択すると1.44秒と表示できます。この計算で使う位置は元のスコアのtickです。演奏プランで同じ小節を繰り返した場合、各回の再生位置は別に扱います。
+
+`elapsed_score_seconds(&score, start_tick, end_tick)`
+
+読み込んだScoreOverviewと開始・終了tickを渡します。開始位置のテンポ変更は選択範囲に含まれ、終了位置の変更は次の範囲に適用されます。空の範囲は0秒です。長さがある範囲では開始位置に有効なテンポが必要です。開始と終了の逆転、テンポ列の不正、秒数が有限値に収まらない場合はエラーを返します。
+
+[selection_time.rs](../../../sdk/rust/examples/selection_time.rs)
+
 <a id="keep-the-source-uri-when-the-musician-switches-songs"></a>
 ## 曲を切り替えても変換元を特定する
 

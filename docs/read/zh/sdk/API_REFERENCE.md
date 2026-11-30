@@ -9,6 +9,17 @@
 
 [生态系统地图和API区域](../../../OVERVIEW.zh.md)
 
+<a id="show-the-duration-of-a-selection-in-a-rust-editor"></a>
+## 在 Rust 编辑器中显示选区时长
+
+示例文件每四分音符有 960 tick。第一拍为 62.5 BPM，时长 0.96 秒；下一拍为 125 BPM，时长 0.48 秒。Rust 预览中选择这两拍会得到 1.44 秒。计算使用源 Score 的 tick。演奏计划中反复段落每次播放的位置单独计算。
+
+`elapsed_score_seconds(&score, start_tick, end_tick)`
+
+传入解析后的 ScoreOverview 和起止 tick。起点的速度变更立即生效，终点的变更属于下一个区间。空区间返回零秒。非空区间的起点需要有已生效的速度。区间颠倒、速度表无效或秒数超出有限浮点数范围时返回错误。
+
+[selection_time.rs](../../../../sdk/rust/examples/selection_time.rs)
+
 <a id="migrate-a-standalone-score-with-its-recordings"></a>
 ## 连同录音迁移独立 Core 文件
 

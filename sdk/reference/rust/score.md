@@ -6,6 +6,28 @@
 
 [言語別索引 / Index](README.md)
 
+## elapsed_score_seconds
+
+**使う場面 / When to use**　選択した小節が再生時間にして何秒か、タイムラインに表示したい。
+
+**得られるもの / Outcome**　譜面のPPQと区間内のテンポ変更を使い、開始tickから終了tickの手前までに経過する秒数を返す。480 PPQで前半1拍が120 BPM、後半1拍が60 BPMなら、2拍の長さは1.5秒。
+
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
+
+![同じ480 tickの2区間をテンポ変更前後の秒数と比較](../music/tempo.svg)
+
+120 BPMの1拍は0.5秒、60 BPMの1拍は1秒。選択範囲全体の再生時間は1.5秒です。 Two equal-length score beats take 0.5 and 1 second respectively.
+
+Elapsed seconds for a display selection over the half-open source-tick range [start_tick, end_tick). Uses the authored tempo in effect at each tick. Performance-plan repeats are outside this clock.
+
+~~~rust
+pub fn elapsed_score_seconds(score: &ScoreOverview, start_tick: u64, end_tick: u64) -> Result<f64, ByteError>
+~~~
+
+**戻り値 / Returns** `Result<f64, ByteError>`
+
+[宣言 / Source](../../../sdk/rust/src/score.rs#L280) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#show-the-duration-of-a-selection-in-a-rust-editor) · [実際の呼び出し / Example](../../../sdk/rust/examples/selection_time.rs#L22)
+
 ## inspect_score_overview
 
 **使う場面 / When to use**　Rustで譜面を開き、曲の構成と各トラックのノートを一覧にしたい。
@@ -22,7 +44,7 @@ pub fn inspect_score_overview(score: &ByteSequence) -> Result<ScoreOverview, Byt
 
 **戻り値 / Returns** `Result<ScoreOverview, ByteError>`
 
-[宣言 / Source](../../../sdk/rust/src/score.rs#L274) · [実際の呼び出し / Example](../../../sdk/rust/examples/song_summary.rs#L13)
+[宣言 / Source](../../../sdk/rust/src/score.rs#L274) · [実際の呼び出し / Example](../../../sdk/rust/examples/selection_time.rs#L21)
 
 ## inspect_score_performance_plan_route
 
@@ -242,9 +264,9 @@ pub struct ScoreOverview
 - `bar_origin_tick: Option<u64>`
 - `tracks: Vec<ScoreTrackOverview>`
 
-**この型を使う操作 / Used by** [inspect_score_overview](score.md#inspect_score_overview)
+**この型を使う操作 / Used by** [elapsed_score_seconds](score.md#elapsed_score_seconds) · [inspect_score_overview](score.md#inspect_score_overview)
 
-[宣言 / Source](../../../sdk/rust/src/score.rs#L160)
+[宣言 / Source](../../../sdk/rust/src/score.rs#L160) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#show-the-duration-of-a-selection-in-a-rust-editor)
 
 ## ScorePerformancePlanRoute
 

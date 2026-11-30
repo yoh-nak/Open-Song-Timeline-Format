@@ -5,7 +5,13 @@
 
 機械翻訳を含む閲覧用資料です。規範上の記述は原文を参照してください · [原文](../../../PROGRESS.md)
 
-[記録一覧](PROGRESS.md) · 1301–1308
+[記録一覧](PROGRESS.md) · 1301–1309
+
+## Rustで選択区間の秒数を読む
+
+Rustプレビューで、62.5 BPMと125 BPMにまたがる2拍を1.44秒と計測した。Windowsのライブラリ試験は20件合格し、別途フィクスチャを要する10件はスキップした。
+
+`sdk/rust/examples/selection_time.rs` · `examples/sdk/decimal-clocks.candidate.ostf`
 
 ## 3拍子の2小節を試す
 

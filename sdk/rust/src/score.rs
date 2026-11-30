@@ -275,6 +275,44 @@ pub fn inspect_score_overview(score: &ByteSequence) -> Result<ScoreOverview, Byt
     inspect_score_bytes(score.as_bytes())
 }
 
+/// Elapsed seconds for a display selection over the half-open source-tick range [start_tick, end_tick).
+/// Uses the authored tempo in effect at each tick. Performance-plan repeats are outside this clock.
+pub fn elapsed_score_seconds(score: &ScoreOverview, start_tick: u64, end_tick: u64) -> Result<f64, ByteError> {
+    if start_tick > end_tick || end_tick > MAX_SAFE_COUNT {
+        return Err(ByteError::InvalidArgument);
+    }
+    if !(1..=960_000).contains(&score.ppq) {
+        return Err(ByteError::InvalidStructure);
+    }
+    let mut previous_tick = None;
+    for tempo in &score.tempos {
+        if tempo.at_tick > MAX_SAFE_COUNT || previous_tick.is_some_and(|tick| tick >= tempo.at_tick)
+            || !(tempo.bpm > 0.0 && tempo.bpm <= 1000.0) {
+            return Err(ByteError::InvalidStructure);
+        }
+        previous_tick = Some(tempo.at_tick);
+    }
+    if start_tick == end_tick {
+        return Ok(0.0);
+    }
+
+    let next = score.tempos.partition_point(|tempo| tempo.at_tick <= start_tick);
+    let mut bpm = score.tempos[..next].last().ok_or(ByteError::UnresolvedResource)?.bpm;
+    let segment_seconds = |ticks: u64, bpm: f64| (60.0 * ticks as f64 / f64::from(score.ppq)) / bpm;
+    let mut cursor = start_tick;
+    let mut seconds = 0.0;
+    for tempo in score.tempos[next..].iter().take_while(|tempo| tempo.at_tick < end_tick) {
+        seconds += segment_seconds(tempo.at_tick - cursor, bpm);
+        cursor = tempo.at_tick;
+        bpm = tempo.bpm;
+    }
+    seconds += segment_seconds(end_tick - cursor, bpm);
+    if !seconds.is_finite() {
+        return Err(ByteError::ResourceLimit);
+    }
+    Ok(seconds)
+}
+
 pub(crate) fn inspect_score_bytes(bytes: &[u8]) -> Result<ScoreOverview, ByteError> {
     inspect(bytes).map_err(|error| match error {
         ByteError::InvalidManifest => INVALID,
@@ -380,6 +418,34 @@ mod tests {
             assert_eq!(check_vocal_event_refs(object(&value).unwrap(), &document, &units, &owned, &pitched,
                 &mut HashSet::new()), expected);
         }
+    }
+
+    #[test]
+    fn elapsed_seconds_follow_authored_tempos_at_selection_boundaries() {
+        let data = br#"{"format":"OSTF","version":"6.0.0","ppq":480,"song":{"title":"Three beats"},
+            "timeline":{"tempoChanges":[{"at":0,"bpm":120},{"at":480,"bpm":60},{"at":960,"bpm":240}],
+            "meterChanges":[{"at":0,"numerator":4,"denominator":4}],"sections":[]},
+            "tracks":[],"soundSlots":[],"lyrics":{"documents":[],"phrases":[],"units":[],"alignments":[]},"resources":[]}"#;
+        let mut score = inspect_score_overview(&ByteSequence::capture(data, 4096).unwrap()).unwrap();
+        for (start, end, seconds) in [(0, 1440, 1.75), (240, 720, 0.75), (480, 960, 1.0), (960, 960, 0.0)] {
+            assert_eq!(elapsed_score_seconds(&score, start, end), Ok(seconds));
+        }
+        assert_eq!(elapsed_score_seconds(&score, 480, 0), Err(ByteError::InvalidArgument));
+        assert_eq!(elapsed_score_seconds(&score, 0, MAX_SAFE_COUNT + 1), Err(ByteError::InvalidArgument));
+        score.tempos[0].at_tick = 120;
+        assert_eq!(elapsed_score_seconds(&score, 0, 480), Err(ByteError::UnresolvedResource));
+        score.tempos[2].at_tick = 480;
+        assert_eq!(elapsed_score_seconds(&score, 120, 120), Err(ByteError::InvalidStructure));
+        score.tempos.clear();
+        assert_eq!(elapsed_score_seconds(&score, 0, 0), Ok(0.0));
+        assert_eq!(elapsed_score_seconds(&score, 0, 1), Err(ByteError::UnresolvedResource));
+        score.tempos.push(ScoreTempoOverview { at_tick: 0, bpm: f64::from_bits(1) });
+        assert_eq!(elapsed_score_seconds(&score, 0, 480), Err(ByteError::ResourceLimit));
+        score.tempos[0].bpm = f64::NAN;
+        assert_eq!(elapsed_score_seconds(&score, 0, 480), Err(ByteError::InvalidStructure));
+        score.ppq = 0;
+        score.tempos.clear();
+        assert_eq!(elapsed_score_seconds(&score, 0, 0), Err(ByteError::InvalidStructure));
     }
 
     #[test]

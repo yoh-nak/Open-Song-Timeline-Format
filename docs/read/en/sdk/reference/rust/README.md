@@ -34,6 +34,7 @@ The source version. `sdk/rust` Select the cargo path dependency.`?` Returns the 
 
 | Task | Start with this API |
 |---|---|
+| Show a selected passage’s playing time. | [elapsed_score_seconds](score.md#elapsed_score_seconds) |
 | List a song's structure and track notes in Rust. | [inspect_score_overview](score.md#inspect_score_overview) |
 | Find the order of bars when a song repeats or jumps. | [inspect_score_performance_plan_route](score.md#inspect_score_performance_plan_route) |
 | Compare Manifest declarations with actual files before extraction or reuse. | [inspect_ostfp_manifest_bindings](archive.md#inspect_ostfp_manifest_bindings) |
@@ -42,7 +43,7 @@ The source version. `sdk/rust` Select the cargo path dependency.`?` Returns the 
 ### All entries by topic
 
 - [Open packages and resolve resources](archive.md) (17)
-- [Read scores, notes, timing and history](score.md) (19)
+- [Read scores, notes, timing and history](score.md) (20)
 - [Retain bytes and inspect diagnostics](bytes.md) (3)
 
 ## By area
@@ -53,6 +54,7 @@ You can find in the documents and interoperability contracts that the API deals 
 
 [See this area on the map](../../../../../OVERVIEW.md#core)
 
+- [elapsed_score_seconds](score.md#elapsed_score_seconds)
 - [inspect_score_overview](score.md#inspect_score_overview)
 - [inspect_score_performance_plan_route](score.md#inspect_score_performance_plan_route)
 - [inspect_supplied_core_resource](score.md#inspect_supplied_core_resource)
@@ -117,6 +119,7 @@ You can find in the documents and interoperability contracts that the API deals 
 - [ByteError](bytes.md#byteerror) — Handle read errors according to their cause.
 - [ByteSequence](bytes.md#bytesequence) — Keep the original bytes while inspecting or editing a document.
 - [decode_ostfp_manifest_json](archive.md#decode_ostfp_manifest_json) — Locate a score and its assets using the Manifest in a ZIP.
+- [elapsed_score_seconds](score.md#elapsed_score_seconds) — Show a selected passage’s playing time.
 - [inspect_ostfp_manifest_bindings](archive.md#inspect_ostfp_manifest_bindings) — Compare Manifest declarations with actual files before extraction or reuse.
 - [inspect_ostfp_prefix](archive.md#inspect_ostfp_prefix) — Recognize the leading entries of an OSTFP archive during file detection.
 - [inspect_ostfp_stored_zip](archive.md#inspect_ostfp_stored_zip) — Read scores and assets from a ZIP while checking their headers against their data.

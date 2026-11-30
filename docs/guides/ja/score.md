@@ -186,6 +186,22 @@ Am・F・C・Gの4つのコードはLiteで表せます。このリハーサル�
 
 JavaScriptのエディターで書き出し中に別の曲を開いても、レポートには書き出し開始時の入出力URIが残ります。ホストがgetterでURIを返す場合も同じです。返ってきたコード進行がどの曲のものかは、レポートの元ファイルのSHA-256で確認できます。
 
+### Rustエディターで選択区間の秒数を表示する
+
+この例は4分音符あたり960 tickです。最初の1拍は62.5 BPMで0.96秒、次の1拍は125 BPMで0.48秒です。Rustプレビューで2拍を選択すると1.44秒と表示できます。この計算で使う位置は元のスコアのtickです。演奏プランで同じ小節を繰り返した場合、各回の再生位置は別に扱います。
+
+```sh
+cargo run --offline --manifest-path sdk/rust/Cargo.toml --example selection_time -- examples/sdk/decimal-clocks.candidate.ostf 0 1920
+```
+
+```text
+1.440000 s
+```
+
+![どちらも長さは960 tickです。62.5 BPMの最初の1拍は125 BPMの次の1拍の2倍の時間がかかります。](../../images/workflows/ja/selection-time.svg)
+
+[selection_time.rs](../../../sdk/rust/examples/selection_time.rs) · [Core](../../../examples/sdk/decimal-clocks.candidate.ostf)
+
 <a name="harmony"></a>
 
 ## 同じ進行を鍵盤とギターで共有する

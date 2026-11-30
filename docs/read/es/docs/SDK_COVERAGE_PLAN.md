@@ -25,6 +25,17 @@ Las vistas previas de C++ y Rust identifican recursos independientes de Core 5.4
 
 Las versiones de desarrollo de los SDK de JavaScript y Python procesan saturación tanh estática en Portable DSP 1.0.0 y 1.1.0. Once casos de referencia cubren ambas ediciones, incluida la curva de transferencia, estéreo independiente, mezcla y salida parcial. La automatización y el sobremuestreo quedan fuera de esta operación. [PCM](../../../guides/es/audio.md#soft-saturation) · [JSON](../../../../sdk/fixtures/serial-tanh.json)
 
+<a id="show-the-duration-of-a-selection-in-a-rust-editor"></a>
+## Mostrar la duración de una selección en un editor Rust
+
+El archivo usa 960 ticks por negra. El primer pulso a 62,5 BPM dura 0,96 segundos y el siguiente a 125 BPM dura 0,48 segundos. Al seleccionar ambos, la vista previa de Rust devuelve 1,44 segundos. El cálculo utiliza posiciones del score de origen. Las repeticiones del plan tienen posiciones de reproducción propias.
+
+`elapsed_score_seconds(&score, start_tick, end_tick)`
+
+Indica un ScoreOverview leído y los ticks de inicio y fin. El cambio de tempo en el inicio se aplica de inmediato y el del final corresponde a la siguiente selección. Un intervalo vacío dura cero. Si el intervalo tiene longitud, debe haber un tempo activo al inicio. Los intervalos invertidos, las tablas inválidas y los resultados no finitos producen un diagnóstico.
+
+[selection_time.rs](../../../../sdk/rust/examples/selection_time.rs)
+
 <a id="try-a-two-bar-song-in-34"></a>
 ## Probar dos compases en 3/4
 

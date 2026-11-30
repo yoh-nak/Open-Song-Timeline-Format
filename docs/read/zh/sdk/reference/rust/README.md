@@ -35,6 +35,7 @@ fn main() -> Result<(), ByteError> {
 
 | 目标 | 首先调用的 API |
 |---|---|
+| 显示所选乐段的演奏时长。 | [elapsed_score_seconds](score.md#elapsed_score_seconds) |
 | 用 Rust 打开乐谱并列出曲式与各轨音符。 | [inspect_score_overview](score.md#inspect_score_overview) |
 | 查看有反复和跳转的歌曲中各小节的演奏顺序。 | [inspect_score_performance_plan_route](score.md#inspect_score_performance_plan_route) |
 | 提取或复用前核对 Manifest 声明与实际文件。 | [inspect_ostfp_manifest_bindings](archive.md#inspect_ostfp_manifest_bindings) |
@@ -43,7 +44,7 @@ fn main() -> Result<(), ByteError> {
 ### 按主题列出所有条目
 
 - [打开工程并解析资源](archive.md) (17)
-- [读取乐谱、音符、时间与编辑历史](score.md) (19)
+- [读取乐谱、音符、时间与编辑历史](score.md) (20)
 - [保留原始字节并查看诊断](bytes.md) (3)
 
 <a id="by-area"></a>
@@ -55,6 +56,7 @@ fn main() -> Result<(), ByteError> {
 
 [查看该领域在全景图中的位置](../../../../../OVERVIEW.zh.md#core)
 
+- [elapsed_score_seconds](score.md#elapsed_score_seconds)
 - [inspect_score_overview](score.md#inspect_score_overview)
 - [inspect_score_performance_plan_route](score.md#inspect_score_performance_plan_route)
 - [inspect_supplied_core_resource](score.md#inspect_supplied_core_resource)
@@ -121,6 +123,7 @@ fn main() -> Result<(), ByteError> {
 - [ByteError](bytes.md#byteerror) — 按读取失败原因分别处理错误。
 - [ByteSequence](bytes.md#bytesequence) — 检查或编辑文档时保留原始字节。
 - [decode_ostfp_manifest_json](archive.md#decode_ostfp_manifest_json) — 从 ZIP 的 Manifest 找到乐谱与素材。
+- [elapsed_score_seconds](score.md#elapsed_score_seconds) — 显示所选乐段的演奏时长。
 - [inspect_ostfp_manifest_bindings](archive.md#inspect_ostfp_manifest_bindings) — 提取或复用前核对 Manifest 声明与实际文件。
 - [inspect_ostfp_prefix](archive.md#inspect_ostfp_prefix) — 在文件类型识别阶段检查 OSTFP 的起始布局。
 - [inspect_ostfp_stored_zip](archive.md#inspect_ostfp_stored_zip) — 读取 ZIP 中的乐谱和素材，并核对文件头与数据。

@@ -9,6 +9,16 @@ Machine-assisted reader translation · consult the original for normative wordin
 
 [Ecosystem map and API areas](../../../OVERVIEW.md)
 
+## Show the duration of a selection in a Rust editor
+
+The example file has 960 ticks per quarter note. The first beat at 62.5 BPM lasts 0.96 seconds. The next beat at 125 BPM lasts 0.48 seconds. The Rust preview reports 1.44 seconds when you select both beats. The calculation follows source score ticks. A repeated passage in a performance plan has its own playback positions.
+
+`elapsed_score_seconds(&score, start_tick, end_tick)`
+
+Pass a parsed ScoreOverview and a start and end tick. A tempo change at the start applies immediately. A change at the end belongs to the following selection. An empty range yields zero. A nonempty range needs an active tempo at its start. Reversed ranges, invalid tempo maps and results outside finite floating-point seconds return diagnostics.
+
+[selection_time.rs](../../../../sdk/rust/examples/selection_time.rs)
+
 ## Migrate a standalone score with its recordings
 
 An editor opening an older song can keep the original take beside the upgraded score. This development API accepts standalone Core 5.4.0 and produces Core 6.0.0 for songs supported by the converter.

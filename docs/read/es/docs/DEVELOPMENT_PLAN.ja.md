@@ -7,6 +7,13 @@ Traducción de consulta asistida por máquina · para los requisitos normativos,
 
 
 
+<a id="rustで選択区間の秒数を読む"></a>
+## Medir una selección con la versión preliminar de Rust
+
+La versión preliminar de Rust midió 1,44 segundos para dos pulsos a 62,5 y 125 BPM. En Windows pasaron 20 pruebas de biblioteca y se omitieron diez que requieren archivos de prueba externos.
+
+`sdk/rust/examples/selection_time.rs` · `examples/sdk/decimal-clocks.candidate.ostf`
+
 <a id="3拍子の2小節を試す"></a>
 ## Probar dos compases en 3/4
 

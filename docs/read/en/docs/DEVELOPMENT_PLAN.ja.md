@@ -7,6 +7,13 @@ Machine-assisted reader translation · consult the original for normative wordin
 
 
 
+<a id="rustで選択区間の秒数を読む"></a>
+## Time a selection in the Rust preview
+
+The Rust preview measured 1.44 seconds across two beats at 62.5 and 125 BPM. The Windows library suite passed 20 tests and skipped ten that require external fixtures.
+
+`sdk/rust/examples/selection_time.rs` · `examples/sdk/decimal-clocks.candidate.ostf`
+
 <a id="3拍子の2小節を試す"></a>
 ## Try a two-bar song in 3/4
 

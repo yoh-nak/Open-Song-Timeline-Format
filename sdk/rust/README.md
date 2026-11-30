@@ -4,6 +4,26 @@
 
 Read the title and track names of an OSTF score for a Rust song catalog.
 
+## Show the duration of a selection in a Rust editor
+
+The example file has 960 ticks per quarter note. The first beat at 62.5 BPM lasts 0.96 seconds. The next beat at 125 BPM lasts 0.48 seconds. The Rust preview reports 1.44 seconds when you select both beats. The calculation follows source score ticks. A repeated passage in a performance plan has its own playback positions.
+
+```sh
+cargo run --offline --manifest-path sdk/rust/Cargo.toml --example selection_time -- examples/sdk/decimal-clocks.candidate.ostf 0 1920
+```
+
+```text
+1.440000 s
+```
+
+`elapsed_score_seconds(&score, start_tick, end_tick)`
+
+Pass a parsed ScoreOverview and a start and end tick. A tempo change at the start applies immediately. A change at the end belongs to the following selection. An empty range yields zero. A nonempty range needs an active tempo at its start. Reversed ranges, invalid tempo maps and results outside finite floating-point seconds return diagnostics.
+
+![Each beat spans 960 ticks. At 62.5 BPM the first lasts twice as long as the second beat at 125 BPM.](../../docs/images/workflows/selection-time.svg)
+
+[selection_time.rs](examples/selection_time.rs) · [Core](../../examples/sdk/decimal-clocks.candidate.ostf)
+
 ## Identify a recording chosen by the user
 
 A musician reconnects a missing take in a song library. Daybreak and its alternate take are both 15 seconds long. Choose the score, its resource ID and a file. The Rust preview measures the selected bytes and checks the saved SHA-256 before the host marks the take as available.

@@ -5,7 +5,14 @@
 
 本阅读版含机器翻译，规范性措辞请以原文为准 · [原文](../../../PROGRESS.md)
 
-[全部记录](PROGRESS.md) · 1301–1308
+[全部记录](PROGRESS.md) · 1301–1309
+
+<a id="rustで選択区間の秒数を読む"></a>
+## 在 Rust 预览版中计算选区时长
+
+Rust 预览版测得跨越 62.5 和 125 BPM 的两拍共 1.44 秒。Windows 库测试通过 20 项，跳过 10 项需要外部测试样本的用例。
+
+`sdk/rust/examples/selection_time.rs` · `examples/sdk/decimal-clocks.candidate.ostf`
 
 <a id="3拍子の2小節を試す"></a>
 ## 试用两个 3/4 拍小节

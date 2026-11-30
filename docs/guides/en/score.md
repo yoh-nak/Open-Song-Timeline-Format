@@ -186,6 +186,22 @@ Before showing an export action, read the local SDK capability profile. Choose t
 
 In a JavaScript editor the musician can open another song while a Lite conversion is running. Its report keeps the input and output URIs supplied when that export started, including when the host exposes them through getters. Match the completed chart to the source fingerprint in that report.
 
+### Show the duration of a selection in a Rust editor
+
+The example file has 960 ticks per quarter note. The first beat at 62.5 BPM lasts 0.96 seconds. The next beat at 125 BPM lasts 0.48 seconds. The Rust preview reports 1.44 seconds when you select both beats. The calculation follows source score ticks. A repeated passage in a performance plan has its own playback positions.
+
+```sh
+cargo run --offline --manifest-path sdk/rust/Cargo.toml --example selection_time -- examples/sdk/decimal-clocks.candidate.ostf 0 1920
+```
+
+```text
+1.440000 s
+```
+
+![Each beat spans 960 ticks. At 62.5 BPM the first lasts twice as long as the second beat at 125 BPM.](../../images/workflows/selection-time.svg)
+
+[selection_time.rs](../../../sdk/rust/examples/selection_time.rs) · [Core](../../../examples/sdk/decimal-clocks.candidate.ostf)
+
 <a name="harmony"></a>
 
 ## Share the harmony between guitar and piano

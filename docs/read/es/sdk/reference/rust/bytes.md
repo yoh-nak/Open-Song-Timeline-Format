@@ -41,7 +41,7 @@ pub enum ByteError
 - `CryptoUnavailable`
 - `pub fn code(self) -> &'static str` — Obtenga la razón por la que se ha fallado el procesamiento con un código de error que puede ser identificado por la aplicación.
 
-**Usado por** [decode_ostfp_manifest_json](archive.md#decode_ostfp_manifest_json) · [inspect_ostfp_manifest_bindings](archive.md#inspect_ostfp_manifest_bindings) · [inspect_ostfp_prefix](archive.md#inspect_ostfp_prefix) · [inspect_ostfp_stored_zip](archive.md#inspect_ostfp_stored_zip) · [inspect_ostfp_zip](archive.md#inspect_ostfp_zip)
+**Usado por** [decode_ostfp_manifest_json](archive.md#decode_ostfp_manifest_json) · [elapsed_score_seconds](score.md#elapsed_score_seconds) · [inspect_ostfp_manifest_bindings](archive.md#inspect_ostfp_manifest_bindings) · [inspect_ostfp_prefix](archive.md#inspect_ostfp_prefix) · [inspect_ostfp_stored_zip](archive.md#inspect_ostfp_stored_zip)
 
 [Declaración](../../../../../../sdk/rust/src/lib.rs#L29)
 

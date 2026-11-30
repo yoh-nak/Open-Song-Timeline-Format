@@ -1,4 +1,12 @@
 {
+  "rustSelectionSeconds": {
+    "branch": "develop",
+    "parent": "a104de0d",
+    "api": "elapsed_score_seconds",
+    "verification": "Windows Rust 1.85.1, 20 library tests passed, 10 external-fixture tests ignored. Example: decimal-clocks.candidate.ostf ticks [0,1920) = 1.440000 s.",
+    "scope": "Source tick display duration with authored constant tempo segments. Sample frames require a separate exact conversion.",
+    "next": "OSTF Lite filename amendment on develop; native CI runs on push."
+  },
   "liteProjectionDevelopment": {
     "branch": "develop",
     "baseCommit": "50329c68d0b4109ec9e783446480d2a85db77d4f",

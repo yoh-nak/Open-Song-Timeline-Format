@@ -1228,5 +1228,15 @@
     "ja": "PPQ 960の2小節。最初のノートは1拍目の3分の1を過ぎた位置から4分の1拍続きます。コードがあるのは最初の小節だけです。",
     "es": "Dos compases a 960 PPQ. La nota empieza a un tercio del primer pulso y dura un cuarto de pulso. Solo el primer compás tiene acorde.",
     "zh": "两个小节，960 PPQ。音符在第一小节第一拍的三分之一处开始，持续四分之一拍。只有第一小节有和弦。"
+  },
+  "Two beats across a tempo change": {
+    "ja": "テンポが変わる2拍の長さ",
+    "es": "Dos pulsos con un cambio de tempo",
+    "zh": "变速前后的两拍"
+  },
+  "Each beat spans 960 ticks. At 62.5 BPM the first lasts twice as long as the second beat at 125 BPM.": {
+    "ja": "どちらも長さは960 tickです。62.5 BPMの最初の1拍は125 BPMの次の1拍の2倍の時間がかかります。",
+    "es": "Cada pulso ocupa 960 ticks. El primero a 62,5 BPM dura el doble que el siguiente a 125 BPM.",
+    "zh": "两拍各占 960 tick。第一拍为 62.5 BPM，时长是 125 BPM 下一拍的两倍。"
   }
 }

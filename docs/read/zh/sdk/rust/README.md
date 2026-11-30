@@ -9,6 +9,27 @@
 
 为 Rust 曲库读取 OSTF 乐谱的曲名和轨道名。
 
+<a id="show-the-duration-of-a-selection-in-a-rust-editor"></a>
+## 在 Rust 编辑器中显示选区时长
+
+示例文件每四分音符有 960 tick。第一拍为 62.5 BPM，时长 0.96 秒；下一拍为 125 BPM，时长 0.48 秒。Rust 预览中选择这两拍会得到 1.44 秒。计算使用源 Score 的 tick。演奏计划中反复段落每次播放的位置单独计算。
+
+```sh
+cargo run --offline --manifest-path sdk/rust/Cargo.toml --example selection_time -- examples/sdk/decimal-clocks.candidate.ostf 0 1920
+```
+
+```text
+1.440000 s
+```
+
+`elapsed_score_seconds(&score, start_tick, end_tick)`
+
+传入解析后的 ScoreOverview 和起止 tick。起点的速度变更立即生效，终点的变更属于下一个区间。空区间返回零秒。非空区间的起点需要有已生效的速度。区间颠倒、速度表无效或秒数超出有限浮点数范围时返回错误。
+
+![两拍各占 960 tick。第一拍为 62.5 BPM，时长是 125 BPM 下一拍的两倍。](../../../../images/workflows/zh/selection-time.svg)
+
+[selection_time.rs](../../../../../sdk/rust/examples/selection_time.rs) · [Core](../../../../../examples/sdk/decimal-clocks.candidate.ostf)
+
 <a id="identify-a-recording-chosen-by-the-user"></a>
 ## 核对用户选定的录音
 

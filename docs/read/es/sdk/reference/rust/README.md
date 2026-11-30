@@ -35,6 +35,7 @@ Versión de la SORS. `sdk/rust` Se debe indicar la dependencia de Cargo.`?` Devo
 
 | Tarea | Primera API que conviene usar |
 |---|---|
+| Mostrar la duración de un pasaje seleccionado. | [elapsed_score_seconds](score.md#elapsed_score_seconds) |
 | Muestra la estructura de una canción y las notas de sus pistas en Rust. | [inspect_score_overview](score.md#inspect_score_overview) |
 | Consulta el orden de los compases en una canción con repeticiones o saltos. | [inspect_score_performance_plan_route](score.md#inspect_score_performance_plan_route) |
 | Coteja las declaraciones del Manifest con los archivos antes de extraerlos o reutilizarlos. | [inspect_ostfp_manifest_bindings](archive.md#inspect_ostfp_manifest_bindings) |
@@ -43,7 +44,7 @@ Versión de la SORS. `sdk/rust` Se debe indicar la dependencia de Cargo.`?` Devo
 ### Todas las entradas por tema
 
 - [Abrir proyectos y resolver recursos](archive.md) (17)
-- [Consultar partituras, notas, tiempos e historial](score.md) (19)
+- [Consultar partituras, notas, tiempos e historial](score.md) (20)
 - [Conservar los bytes originales y consultar diagnósticos](bytes.md) (3)
 
 <a id="by-area"></a>
@@ -55,6 +56,7 @@ Se puede encontrar en los documentos y contratos de interconexión tratados por 
 
 [Ver el área en el mapa](../../../../../OVERVIEW.es.md#core)
 
+- [elapsed_score_seconds](score.md#elapsed_score_seconds)
 - [inspect_score_overview](score.md#inspect_score_overview)
 - [inspect_score_performance_plan_route](score.md#inspect_score_performance_plan_route)
 - [inspect_supplied_core_resource](score.md#inspect_supplied_core_resource)
@@ -121,6 +123,7 @@ Se puede encontrar en los documentos y contratos de interconexión tratados por 
 - [ByteError](bytes.md#byteerror) — Trata los errores de lectura según su causa.
 - [ByteSequence](bytes.md#bytesequence) — Conservar los bytes originales al analizar o editar un documento.
 - [decode_ostfp_manifest_json](archive.md#decode_ostfp_manifest_json) — Localiza una partitura y sus recursos mediante el Manifest del ZIP.
+- [elapsed_score_seconds](score.md#elapsed_score_seconds) — Mostrar la duración de un pasaje seleccionado.
 - [inspect_ostfp_manifest_bindings](archive.md#inspect_ostfp_manifest_bindings) — Coteja las declaraciones del Manifest con los archivos antes de extraerlos o reutilizarlos.
 - [inspect_ostfp_prefix](archive.md#inspect_ostfp_prefix) — Reconoce las primeras entradas de OSTFP al detectar el tipo de archivo.
 - [inspect_ostfp_stored_zip](archive.md#inspect_ostfp_stored_zip) — Lee partituras y recursos de un ZIP y comprueba que los datos coinciden con sus cabeceras.

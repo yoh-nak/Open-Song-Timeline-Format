@@ -10,6 +10,30 @@ Read scores, notes, timing and history
 
 [Binding index](README.md)
 
+## elapsed_score_seconds
+
+[JA](../../../../ja/sdk/reference/rust/score.md#elapsed_score_seconds) · [ES](../../../../es/sdk/reference/rust/score.md#elapsed_score_seconds) · [ZH](../../../../zh/sdk/reference/rust/score.md#elapsed_score_seconds)
+
+**When to use**　Show a selected passage’s playing time.
+
+**What you get**　Display the seconds elapsed between two score ticks, including tempo changes. At 480 PPQ, one beat at 120 BPM plus one at 60 BPM lasts 1.5 seconds.
+
+**Relevant part of OSTF**　[Core](../../../../../OVERVIEW.md#core)
+
+![2 intervals of the same 480 tick tempo compared to the number of seconds before change](../../../../../../sdk/reference/music/tempo.svg)
+
+One beat lasts 0.5 seconds at 120 BPM and 1 second at 60 BPM. The two beats fill the selection and take 1.5 seconds to play.
+
+Elapsed seconds for a display selection over the half-open source-tick range [start_tick, end_tick). Uses the authored tempo in effect at each tick. Performance-plan repeats are outside this clock.
+
+~~~rust
+pub fn elapsed_score_seconds(score: &ScoreOverview, start_tick: u64, end_tick: u64) -> Result<f64, ByteError>
+~~~
+
+**Returns** `Result<f64, ByteError>`
+
+[Declaration](../../../../../../sdk/rust/src/score.rs#L280) · [Operation contract](../../API_REFERENCE.md#show-the-duration-of-a-selection-in-a-rust-editor) · [Usage example](../../../../../../sdk/rust/examples/selection_time.rs#L22)
+
 ## inspect_score_overview
 
 [JA](../../../../ja/sdk/reference/rust/score.md#inspect_score_overview) · [ES](../../../../es/sdk/reference/rust/score.md#inspect_score_overview) · [ZH](../../../../zh/sdk/reference/rust/score.md#inspect_score_overview)
@@ -28,7 +52,7 @@ pub fn inspect_score_overview(score: &ByteSequence) -> Result<ScoreOverview, Byt
 
 **Returns** `Result<ScoreOverview, ByteError>`
 
-[Declaration](../../../../../../sdk/rust/src/score.rs#L274) · [Usage example](../../../../../../sdk/rust/examples/song_summary.rs#L13)
+[Declaration](../../../../../../sdk/rust/src/score.rs#L274) · [Usage example](../../../../../../sdk/rust/examples/selection_time.rs#L21)
 
 ## inspect_score_performance_plan_route
 
@@ -268,9 +292,9 @@ pub struct ScoreOverview
 - `bar_origin_tick: Option<u64>`
 - `tracks: Vec<ScoreTrackOverview>`
 
-**Used by** [inspect_score_overview](score.md#inspect_score_overview)
+**Used by** [elapsed_score_seconds](score.md#elapsed_score_seconds) · [inspect_score_overview](score.md#inspect_score_overview)
 
-[Declaration](../../../../../../sdk/rust/src/score.rs#L160)
+[Declaration](../../../../../../sdk/rust/src/score.rs#L160) · [Operation contract](../../API_REFERENCE.md#show-the-duration-of-a-selection-in-a-rust-editor)
 
 ## ScorePerformancePlanRoute
 

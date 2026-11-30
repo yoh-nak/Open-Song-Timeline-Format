@@ -67,7 +67,7 @@ PLATES = [
      "横軸は譜面上のtick、点はenergyの評価値です。最初の0.25をこの曲の規則で変換するとベロシティ案は60。譜面に保存された値は80です。 The sampled energy drives a velocity proposal while the original note keeps its saved velocity."),
     ("renderPortableDspSerial", "../music/serial-delay.svg", "直列ゲインとディレイを通した左チャンネルの入力・出力サンプル",
      "横軸はフレーム番号。入力の +1 と +0.25 が2フレーム後に −2 と −0.5 になります。図はテールを含む生のレンダー出力です。 The raw output inverts and doubles the input two frames later, including the tail."),
-    ("ostfElapsedScoreSeconds", "../music/tempo.svg", "同じ480 tickの2区間をテンポ変更前後の秒数と比較",
+    ("ostfElapsedScoreSeconds elapsed_score_seconds", "../music/tempo.svg", "同じ480 tickの2区間をテンポ変更前後の秒数と比較",
      "120 BPMの1拍は0.5秒、60 BPMの1拍は1秒。選択範囲全体の再生時間は1.5秒です。 Two equal-length score beats take 0.5 and 1 second respectively."),
     ("OstfHarmonySpan expandLite", "../music/chord-chart.svg", "4小節のコード進行を譜面上のtickに配置したコード譜",
      "Liteの4小節をCoreに展開した例です。Am・F・C・Gが各3840 tick続きます。区間の開始と長さを使ってコード名を表示できます。 Each chord in this Lite song occupies one bar of the expanded score."),
@@ -79,7 +79,7 @@ TASKS = [
     "readCorePhonemeWindow",
     "readCoreLyricWindow",
     "readCoreNoteWindow", "readCoreVisitNoteWindow", "readLiteNoteWindow", "writeDraftCoreNoteSplits", "writeDraftCoreNoteVelocities",
-    "renderPortableDspSerial", "sampleExpressionSourceLane", "expandLite", "ostfElapsedScoreSeconds", "inspectOstfScoreOverview",
+    "renderPortableDspSerial", "sampleExpressionSourceLane", "expandLite", "ostfElapsedScoreSeconds", "elapsed_score_seconds", "inspectOstfScoreOverview",
     "inspectScoreOverview", "inspectScorePerformancePlanRoute", "inspectOstfpManifestBindings", "openProject",
     "projectOstfpMusicalSnapshot", "verifyDraftGenerationNoteScope",
 ]

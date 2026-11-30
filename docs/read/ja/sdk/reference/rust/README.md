@@ -35,6 +35,7 @@ fn main() -> Result<(), ByteError> {
 
 | したいこと | 最初に呼ぶAPI |
 |---|---|
+| 選択した小節が再生時間にして何秒か、タイムラインに表示したい | [elapsed_score_seconds](score.md#elapsed_score_seconds) |
 | Rustで譜面を開き、曲の構成と各トラックのノートを一覧にしたい。 | [inspect_score_overview](score.md#inspect_score_overview) |
 | リピートやジャンプのある曲で、どの小節をどんな順番で通るか確認したい。 | [inspect_score_performance_plan_route](score.md#inspect_score_performance_plan_route) |
 | 抽出や再利用の前に、Manifestの宣言が実ファイルに合うか確認したい。 | [inspect_ostfp_manifest_bindings](archive.md#inspect_ostfp_manifest_bindings) |
@@ -43,7 +44,7 @@ fn main() -> Result<(), ByteError> {
 ### 分野別の全項目
 
 - [プロジェクトを開き、宣言・素材・参照をたどる](archive.md) (17)
-- [譜面・ノート・時間軸・編集履歴を調べる](score.md) (19)
+- [譜面・ノート・時間軸・編集履歴を調べる](score.md) (20)
 - [原本のバイト・版・診断を扱う](bytes.md) (3)
 
 <a id="by-area"></a>
@@ -55,6 +56,7 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 
 [全体図での位置](../../../../../OVERVIEW.ja.md#core)
 
+- [elapsed_score_seconds](score.md#elapsed_score_seconds)
 - [inspect_score_overview](score.md#inspect_score_overview)
 - [inspect_score_performance_plan_route](score.md#inspect_score_performance_plan_route)
 - [inspect_supplied_core_resource](score.md#inspect_supplied_core_resource)
@@ -121,6 +123,7 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 - [ByteError](bytes.md#byteerror) — 読み込みに失敗したとき、上限超過・不正な入力などの原因に応じて処理を変えたい。
 - [ByteSequence](bytes.md#bytesequence) — 編集で入力バッファーが変わっても、読込時の原本を再利用したい
 - [decode_ostfp_manifest_json](archive.md#decode_ostfp_manifest_json) — ZIP内のManifestからScoreや素材の所在を取り出したい。
+- [elapsed_score_seconds](score.md#elapsed_score_seconds) — 選択した小節が再生時間にして何秒か、タイムラインに表示したい
 - [inspect_ostfp_manifest_bindings](archive.md#inspect_ostfp_manifest_bindings) — 抽出や再利用の前に、Manifestの宣言が実ファイルに合うか確認したい。
 - [inspect_ostfp_prefix](archive.md#inspect_ostfp_prefix) — ファイル種別を調べる初期段階でOSTFPの先頭配置を識別したい。
 - [inspect_ostfp_stored_zip](archive.md#inspect_ostfp_stored_zip) — ZIPに収まった譜面や素材を、ヘッダーとデータの対応を確かめて読みたい。
