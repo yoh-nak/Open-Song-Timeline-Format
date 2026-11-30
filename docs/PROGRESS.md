@@ -1,5 +1,13 @@
 # 開発引き継ぎ記録
 
+## 2026-11-30　SDK 0.3.0 正式公開と図解リファレンスの検証
+
+発行コミット `34e9873cfacbd09ce21e701a5977a63fda7b70a5`、タグ `sdk-v0.3.0`。TypeScript 381宣言、JavaScript 272実行時エクスポート、Python 477公開名、C++プレビュー89宣言（オーバーロードを含む）、Rustプレビュー37公開項目を掲載。42ページのリンク5,994件と参照SVG 1,142点を検査した。宣言との再生成比較を3環境の配布CIで実施。C++の型と同じ綴りを含む関数にも別の画像・節を割り当てた。 [言語別リファレンス](../sdk/reference/README.md)
+
+Windows・Ubuntu・macOSの配布と、Ubuntu・macOSのネイティブ検証の計5ジョブが成功。Windowsでも発行用npm・wheelを新規導入し、掲載したTypeScript・JavaScript・Pythonの入門例、Coreの24ケース・Liteの13ケースを両実装で確認。区間図の再生成結果はコミットと同一。C++17・Rust 1.85.1の入門例もコンパイル・実行した。GitHub Releasesの全5ファイルを公開URLから再取得し、配布前の長さ・SHA-256・全バイトと一致した。 [検証記録](releases/receipts/SDK-0.3.0.json) · [CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46335619232)
+
+次回は、同じ区間を繰り返す有限VisitとVisit別Compを含む譜面で、演奏順とSource Tickの対応を決める。規格は6.0.0。高度な音声処理・外部エンジン連携等はSDK対応表で継続する。
+
 ## 2026-11-30　SDK 0.3.0 発行候補と全公開APIの図解
 
 単体Coreの区間検索を両言語で実装し、境界・スコープ・採用Comp・打楽器・不正値等を共通24ケースで確認。5言語のAPI索引に宣言、利用例、入出力図を対応付けた。候補コミットで配布検証を行い、発行後に公開物を照合する。 [図解リファレンス](../sdk/reference/README.md) · [使用例](../examples/sdk/core-note-window/)
