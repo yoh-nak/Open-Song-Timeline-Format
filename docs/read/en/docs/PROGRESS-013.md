@@ -5,7 +5,14 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 1201–1285
+[All entries](PROGRESS.md) · 1201–1286
+
+<a id="sdk-080候補の配布物を検証"></a>
+## SDK 0.8.0 candidate packages verified
+
+All five CI jobs passed for the same commit. The three operating systems recorded clean checkouts. The npm archive, wheel, source ZIP, verification report and checksums are staged locally. A separate offline install passed the MIDI, resource and migration cases, the peer transfer and strict TypeScript compilation. The public SDK is still 0.6.0. Publication of the two later SDK versions awaits version-specific authorization.
+
+`develop @ 06c2a8948be4b9f8d0c188ff0a3828fb86330a98` · [CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46411938875) · [SDK 0.8.0](releases/SDK-0.8.0.md)
 
 <a id="上限ぴったりのスコアを移行する"></a>
 ## Migrate a score exactly at the byte limit

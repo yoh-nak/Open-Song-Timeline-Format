@@ -2,6 +2,12 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## SDK 0.8.0候補の配布物を検証
+
+同一コミットのCI全5ジョブが成功し、3 OSの配布試験がクリーンなチェックアウトを記録した。npmパッケージ、wheel、ソースZIP、検証記録、チェックサムをローカルに準備した。別環境へのオフライン導入でMIDI、素材照合、移行、双方向転送、TypeScriptのstrict型検査が成功した。公開中のSDKは0.6.0で、後続2版は対象版を指定した公開承認待ち。
+
+`develop @ 06c2a8948be4b9f8d0c188ff0a3828fb86330a98` · [CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46411938875) · [SDK 0.8.0](releases/SDK-0.8.0.md)
+
 ## 上限ぴったりのスコアを移行する
 
 開発版の両SDKで、6,288バイトのDaybreakを上限6,288で移行できた。上限6,287では両方がエラーになり、成功時には360,044バイトのWAVが元のまま返った。入力と最終出力を指定上限で検査し、中間の草案に必要な領域は入力サイズから計算する。次は同じ候補コミットから作られた配布物、ソース、CIの記録を照合する。

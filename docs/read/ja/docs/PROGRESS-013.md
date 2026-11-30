@@ -5,7 +5,13 @@
 
 機械翻訳を含む閲覧用資料です。規範上の記述は原文を参照してください · [原文](../../../PROGRESS.md)
 
-[記録一覧](PROGRESS.md) · 1201–1285
+[記録一覧](PROGRESS.md) · 1201–1286
+
+## SDK 0.8.0候補の配布物を検証
+
+同一コミットのCI全5ジョブが成功し、3 OSの配布試験がクリーンなチェックアウトを記録した。npmパッケージ、wheel、ソースZIP、検証記録、チェックサムをローカルに準備した。別環境へのオフライン導入でMIDI、素材照合、移行、双方向転送、TypeScriptのstrict型検査が成功した。公開中のSDKは0.6.0で、後続2版は対象版を指定した公開承認待ち。
+
+`develop @ 06c2a8948be4b9f8d0c188ff0a3828fb86330a98` · [CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46411938875) · [SDK 0.8.0](releases/SDK-0.8.0.md)
 
 ## 上限ぴったりのスコアを移行する
 

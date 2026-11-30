@@ -1,4 +1,46 @@
 {
+  "sdk080": {
+    "version": "0.8.0",
+    "specification": "6.0.0",
+    "branch": "develop",
+    "state": "verified-release-candidate-unpublished",
+    "candidateCommit": "06c2a8948be4b9f8d0c188ff0a3828fb86330a98",
+    "ciRun": "https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46411938875",
+    "jobs": {
+      "native-candidate (ubuntu-24.04)": "success",
+      "distribution (ubuntu-24.04)": "success",
+      "distribution (windows-2022)": "success",
+      "distribution (macos-15)": "success",
+      "native-candidate (macos-15)": "success"
+    },
+    "scope": "Stored MIDI source-window queries, checking one supplied Core resource by ID, and migration of eligible standalone Core 5.4 scores with every declared resource. Cross-language project transfers use existing APIs.",
+    "assets": {
+      "Open-Song-Timeline-Format-6.0.0-source-06c2a8948be4.zip": {
+        "byteLength": 18309865,
+        "sha256": "273158a5b929709e1da0dd2b3cb1afdfb89e73d42501b03bfd79f7e362675488"
+      },
+      "ostf-sdk-development-0.8.0.tgz": {
+        "byteLength": 529574,
+        "sha256": "ce0066889c8a273415c48cad76d84a8babfba1d16943a1675a69ca8d49afc538"
+      },
+      "ostf_sdk_development-0.8.0-py3-none-any.whl": {
+        "byteLength": 322735,
+        "sha256": "bc8dfb3335bd7fe136713e4532b99b1762bfd55ad4995946134fa78eeaaca772"
+      },
+      "SDK-0.8.0-verification.json": {
+        "byteLength": 2605,
+        "sha256": "32fb9311ade9c3604b2d41520774c052bb9028c7865f9853d4501c6afc459921"
+      },
+      "SHA256SUMS.txt": {
+        "byteLength": 423,
+        "sha256": "53b6501c058bddf26f8a3f89bef62f33bcbceeb013de6a37bd8c117c743eecdd"
+      }
+    },
+    "verification": "Compared all three CI reports with the exact SHA and clean checkout; verified the Ubuntu distribution artifacts and the source receipt. Fresh offline installation on Windows passed 50 MIDI, 50 resource and 22 migration fixtures per binding, Daybreak exact limit, revision-isolated two-way transfer and strict TS consumption.",
+    "public": "Latest verified public SDK 0.6.0. No tag, GitHub Release or registry entry published for this candidate.",
+    "releaseBlocker": "The automatic review of the earlier 0.7.0 atomic main/tag push required new, version-specific authorization; no such instruction has arrived for either 0.7.0 or 0.8.0.",
+    "next": "Continue static hard-clip DSP from the pinned Portable DSP chapter §§5 and 8.3. A valid isolated stereo graph was schema-checked; both installed 0.8.0 bindings report SDK.UNSUPPORTED_FORMAT. Compare the normalized PCM outputs and the first failed frame before advertising a broader capability."
+  },
   "exchangePeerTransfer": {
     "branch": "develop",
     "base": "98803f005cfb51cb41d04fa4ef2ae578f546f8e2",

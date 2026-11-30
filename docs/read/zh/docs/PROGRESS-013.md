@@ -5,7 +5,14 @@
 
 本阅读版含机器翻译，规范性措辞请以原文为准 · [原文](../../../PROGRESS.md)
 
-[全部记录](PROGRESS.md) · 1201–1285
+[全部记录](PROGRESS.md) · 1201–1286
+
+<a id="sdk-080候補の配布物を検証"></a>
+## SDK 0.8.0 候选分发包验证
+
+同一提交的五个 CI 作业全部成功，三个操作系统都记录了干净的检出。npm 包、wheel、源码 ZIP、验证记录和校验清单已在本地备妥。另一次离线安装通过 MIDI、素材核对、迁移、双向传输和 TypeScript 严格类型检查。当前正式 SDK 为 0.6.0，后续两个版本等待逐版发布授权。
+
+`develop @ 06c2a8948be4b9f8d0c188ff0a3828fb86330a98` · [CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46411938875) · [SDK 0.8.0](releases/SDK-0.8.0.md)
 
 <a id="上限ぴったりのスコアを移行する"></a>
 ## 迁移恰好达到字节上限的歌曲文件

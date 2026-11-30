@@ -5,7 +5,14 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 1201–1285
+[Todos los registros](PROGRESS.md) · 1201–1286
+
+<a id="sdk-080候補の配布物を検証"></a>
+## Verificación de los paquetes candidatos del SDK 0.8.0
+
+Las cinco tareas de CI pasaron para el mismo commit y los tres sistemas registraron copias limpias. Se prepararon localmente el paquete npm, el wheel, el ZIP fuente, el informe y las sumas de verificación. Una instalación sin conexión pasó MIDI, recursos, migración, transferencia entre pares y compilación TypeScript estricta. La versión pública sigue siendo 0.6.0. Las dos posteriores esperan autorización específica.
+
+`develop @ 06c2a8948be4b9f8d0c188ff0a3828fb86330a98` · [CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46411938875) · [SDK 0.8.0](releases/SDK-0.8.0.md)
 
 <a id="上限ぴったりのスコアを移行する"></a>
 ## Migrar un archivo Core justo en el límite de bytes

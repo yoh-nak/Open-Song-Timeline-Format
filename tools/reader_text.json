@@ -6886,5 +6886,17 @@
     "ja": "Core 5.4 → 6.0",
     "es": "Core 5.4 → 6.0",
     "zh": "Core 5.4 → 6.0"
+  },
+  "SDK 0.8.0候補の配布物を検証": {
+    "en": "SDK 0.8.0 candidate packages verified",
+    "ja": "SDK 0.8.0候補の配布物を検証",
+    "es": "Verificación de los paquetes candidatos del SDK 0.8.0",
+    "zh": "SDK 0.8.0 候选分发包验证"
+  },
+  "同一コミットのCI全5ジョブが成功し、3 OSの配布試験がクリーンなチェックアウトを記録した。npmパッケージ、wheel、ソースZIP、検証記録、チェックサムをローカルに準備した。別環境へのオフライン導入でMIDI、素材照合、移行、双方向転送、TypeScriptのstrict型検査が成功した。公開中のSDKは0.6.0で、後続2版は対象版を指定した公開承認待ち。": {
+    "en": "All five CI jobs passed for the same commit. The three operating systems recorded clean checkouts. The npm archive, wheel, source ZIP, verification report and checksums are staged locally. A separate offline install passed the MIDI, resource and migration cases, the peer transfer and strict TypeScript compilation. The public SDK is still 0.6.0. Publication of the two later SDK versions awaits version-specific authorization.",
+    "ja": "同一コミットのCI全5ジョブが成功し、3 OSの配布試験がクリーンなチェックアウトを記録した。npmパッケージ、wheel、ソースZIP、検証記録、チェックサムをローカルに準備した。別環境へのオフライン導入でMIDI、素材照合、移行、双方向転送、TypeScriptのstrict型検査が成功した。公開中のSDKは0.6.0で、後続2版は対象版を指定した公開承認待ち。",
+    "es": "Las cinco tareas de CI pasaron para el mismo commit y los tres sistemas registraron copias limpias. Se prepararon localmente el paquete npm, el wheel, el ZIP fuente, el informe y las sumas de verificación. Una instalación sin conexión pasó MIDI, recursos, migración, transferencia entre pares y compilación TypeScript estricta. La versión pública sigue siendo 0.6.0. Las dos posteriores esperan autorización específica.",
+    "zh": "同一提交的五个 CI 作业全部成功，三个操作系统都记录了干净的检出。npm 包、wheel、源码 ZIP、验证记录和校验清单已在本地备妥。另一次离线安装通过 MIDI、素材核对、迁移、双向传输和 TypeScript 严格类型检查。当前正式 SDK 为 0.6.0，后续两个版本等待逐版发布授权。"
   }
 }
