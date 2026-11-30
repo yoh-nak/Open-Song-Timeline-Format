@@ -28,7 +28,7 @@ pub fn inspect_score_overview(score: &ByteSequence) -> Result<ScoreOverview, Byt
 
 **Returns** `Result<ScoreOverview, ByteError>`
 
-[Declaration](../../../../../../sdk/rust/src/score.rs#L274)
+[Declaration](../../../../../../sdk/rust/src/score.rs#L274) · [Usage example](../../../../../../sdk/rust/examples/song_summary.rs#L13)
 
 ## inspect_score_performance_plan_route
 
@@ -49,6 +49,30 @@ pub fn inspect_score_performance_plan_route(score: &ByteSequence, plan_id: &str)
 **Returns** `Result<ScorePerformancePlanRoute, ByteError>`
 
 [Declaration](../../../../../../sdk/rust/src/score.rs#L27) · [Operation contract](../../API_REFERENCE.md#generation-exchange-11-project-artifacts)
+
+## inspect_supplied_core_resource
+
+[JA](../../../../ja/sdk/reference/rust/score.md#inspect_supplied_core_resource) · [ES](../../../../es/sdk/reference/rust/score.md#inspect_supplied_core_resource) · [ZH](../../../../zh/sdk/reference/rust/score.md#inspect_supplied_core_resource)
+
+**When to use**　Check a received file against a standalone score resource by ID.
+
+**What you get**　Read the saved URI and the digest of the supplied bytes. A pin mismatch raises a diagnostic.
+
+**Relevant part of OSTF**　[Core](../../../../../OVERVIEW.md#core)
+
+![Compare two WAV files of the same length](../../../../../images/workshop/recording-identity.svg)
+
+Both Daybreak takes run for 15 seconds. The fourth bar differs, and only the original matches the saved digest.
+
+Check host-selected bytes against a Core 5.4.0 or 6.0.0 resource ID. Both snapshots retain their original bytes. The declared URI is returned verbatim. The caller chooses whether and how to obtain a file. No media decoding is performed.
+
+~~~rust
+pub fn inspect_supplied_core_resource( score: &ByteSequence, resource_id: &str, supplied: &ByteSequence, ) -> Result<SuppliedCoreResource, ByteError>
+~~~
+
+**Returns** `Result<SuppliedCoreResource, ByteError>`
+
+[Declaration](../../../../../../sdk/rust/src/score_resource.rs#L23) · [Operation contract](../../API_REFERENCE.md#check-a-supplied-core-resource-by-id) · [Usage example](../../../../../../sdk/rust/examples/check_recording.rs#L34)
 
 ## ScoreClipOverview
 
@@ -411,3 +435,34 @@ pub struct ScoreVisitPart
 - `replaces_direction_ids: Option<Vec<String>>`
 
 [Declaration](../../../../../../sdk/rust/src/score.rs#L18)
+
+## SuppliedCoreResource
+
+[JA](../../../../ja/sdk/reference/rust/score.md#suppliedcoreresource) · [ES](../../../../es/sdk/reference/rust/score.md#suppliedcoreresource) · [ZH](../../../../zh/sdk/reference/rust/score.md#suppliedcoreresource)
+
+**When to use**　Check a received file against a standalone score resource by ID.
+
+**What you get**　Read the saved URI and the digest of the supplied bytes. A pin mismatch raises a diagnostic.
+
+**Relevant part of OSTF**　[Core](../../../../../OVERVIEW.md#core)
+
+Identity of a recording or other file explicitly supplied for one standalone score.
+
+~~~rust
+pub struct SuppliedCoreResource
+~~~
+
+**Public members**
+
+- `resource_id: String`
+- `kind: String`
+- `uri: String`
+- `declared_sha256: Option<[u8; 32]>`
+- `score_sha256: [u8; 32]`
+- `score_byte_length: u64`
+- `resource_sha256: [u8; 32]`
+- `resource_byte_length: u64`
+
+**Used by** [inspect_supplied_core_resource](score.md#inspect_supplied_core_resource)
+
+[Declaration](../../../../../../sdk/rust/src/score_resource.rs#L8)

@@ -5,7 +5,16 @@
 
 本阅读版含机器翻译，规范性措辞请以原文为准 · [原文](../../../PROGRESS.md)
 
-[全部记录](PROGRESS.md) · 1201–1291
+[全部记录](PROGRESS.md) · 1201–1292
+
+<a id="rustで選択した録音を単体スコアと照合"></a>
+## Rust 核对明确选定的录音
+
+在 Windows 上，Rust 预览版通过了与 JavaScript 和 Python 共用的 50 项资源测试及 4 项 Daybreak 测试。两版歌曲均能识别原始 WAV 并检测出等长的不同录音。文件由宿主选择。若歌曲没有已保存摘要，API 仍会返回实测标识。
+
+下一步在 Linux 和 macOS 运行同一组测试，并用 C++ 预览版核对这两个 Daybreak 录音。
+
+`develop` · `4f5e69c30b68c30bfa177d0d25d6dc4ef33b5ced` · [Rust](../sdk/rust/README.md) · [check_native_core_resource.py](../../../../tools/check_native_core_resource.py)
 
 <a id="sdk-090候補の配布物を照合"></a>
 ## SDK 0.9.0 候选版分发文件已核验

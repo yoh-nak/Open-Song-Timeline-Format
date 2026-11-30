@@ -42,7 +42,7 @@ The source version. `sdk/rust` Select the cargo path dependency.`?` Returns the 
 ### All entries by topic
 
 - [Open packages and resolve resources](archive.md) (17)
-- [Read scores, notes, timing and history](score.md) (17)
+- [Read scores, notes, timing and history](score.md) (19)
 - [Retain bytes and inspect diagnostics](bytes.md) (3)
 
 ## By area
@@ -55,6 +55,7 @@ You can find in the documents and interoperability contracts that the API deals 
 
 - [inspect_score_overview](score.md#inspect_score_overview)
 - [inspect_score_performance_plan_route](score.md#inspect_score_performance_plan_route)
+- [inspect_supplied_core_resource](score.md#inspect_supplied_core_resource)
 - [OstfpPreparedSegment](archive.md#ostfppreparedsegment)
 - [OstfpPreparedVisit](archive.md#ostfppreparedvisit)
 - [ScoreClipOverview](score.md#scoreclipoverview)
@@ -72,6 +73,7 @@ You can find in the documents and interoperability contracts that the API deals 
 - [ScoreTempoOverview](score.md#scoretempooverview)
 - [ScoreTrackOverview](score.md#scoretrackoverview)
 - [ScoreVisitPart](score.md#scorevisitpart)
+- [SuppliedCoreResource](score.md#suppliedcoreresource)
 
 ### OSTFP
 
@@ -122,6 +124,7 @@ You can find in the documents and interoperability contracts that the API deals 
 - [inspect_ostfp_zip32](archive.md#inspect_ostfp_zip32) — Read scores and assets from a ZIP while checking their headers against their data.
 - [inspect_score_overview](score.md#inspect_score_overview) — List a song's structure and track notes in Rust.
 - [inspect_score_performance_plan_route](score.md#inspect_score_performance_plan_route) — Find the order of bars when a song repeats or jumps.
+- [inspect_supplied_core_resource](score.md#inspect_supplied_core_resource) — Check that a received file matches a standalone score resource by ID
 - [OstfpManifestProjection](archive.md#ostfpmanifestprojection) — Locate a score and its assets using the Manifest in a ZIP.
 - [OstfpMemberDeclaration](archive.md#ostfpmemberdeclaration) — Locate one member in a ZIP and inspect its size.
 - [OstfpPrefixInspection](archive.md#ostfpprefixinspection) — Recognize the leading entries of an OSTFP archive during file detection.
@@ -148,4 +151,5 @@ You can find in the documents and interoperability contracts that the API deals 
 - [ScoreTrackOverview](score.md#scoretrackoverview) — Find the clips belonging to one part in the track list.
 - [ScoreVisitPart](score.md#scorevisitpart) — Inspect a part that changes playing instructions on the second pass.
 - [sha256](bytes.md#sha256) — Compute a digest in Rust to compare original asset bytes.
+- [SuppliedCoreResource](score.md#suppliedcoreresource) — Check that a received file matches a standalone score resource by ID
 - [verify_ostfp_manifest_members](archive.md#verify_ostfp_manifest_members) — Compare Manifest declarations with actual files before extraction or reuse.

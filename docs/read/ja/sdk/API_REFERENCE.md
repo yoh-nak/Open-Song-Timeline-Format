@@ -56,6 +56,8 @@ DAWで録音を差し替える前に、選んだファイルが曲で指定し�
 
 [JavaScript](../../../../examples/sdk/workshop/inspect-resource.mjs) · [Python](../../../../examples/sdk/workshop/inspect-resource.py) · [Daybreak](../../../OVERVIEW.ja.md#standalone-media)
 
+[Rust](rust/README.md) · [check_recording.rs](../../../../sdk/rust/examples/check_recording.rs)
+
 <a id="check-a-wav-delivered-with-a-core-file"></a>
 ## Coreと一緒に受け取ったWAVの照合
 
@@ -1200,3 +1202,12 @@ const updated = await writeCandidateAudioCompSelection(
 固定OSTFP 1.4.0／Core 5.4.0には `writeOstfpAudioCompSelection(source, expected, limits, groupId, compId)` または `write_ostfp_audio_comp_selection(source, expected, limits, group_id, comp_id)` を使用する。戻り値は同じ版のOSTFPの `ByteSequence`。Audio Modelを含む場合は固定版Validatorで入出力を照合する。保存Renderに影響する変更とRender退役はこのAPIの対応範囲外。
 
 固定版で保存前の検査を行うには、`inspectOstfpAudioCompSelection(source, limits, groupId, compId)` または `inspect_ostfp_audio_comp_selection(source, limits, group_id, comp_id)` を使用する。返されるRender参照と元ZIP識別子は固定版の書込判定に対応する。候補版と同様に、この検査は保存済みパッケージを変更しない。
+
+<a id="identify-a-recording-chosen-by-the-user"></a>
+## 利用者が選んだ録音を照合する
+
+`let info = inspect_supplied_core_resource(&score, resource_id, &supplied)?;`
+
+スコアと選択したファイルをそれぞれ上限付きでByteSequenceに取り込み、素材IDを指定します。元のバイトは呼び出し側で保持できます。戻り値には双方のバイト数とSHA-256（各32バイト）、宣言されたID・種類・URI・任意のハッシュが入ります。未登録のIDはSDK.UNRESOLVED_RESOURCE、宣言の不備やIDの重複はSDK.INVALID_STRUCTURE、ハッシュ不一致はSDK.STALE_ARTIFACTです。
+
+[Rust](rust/README.md) · [check_recording.rs](../../../../sdk/rust/examples/check_recording.rs)

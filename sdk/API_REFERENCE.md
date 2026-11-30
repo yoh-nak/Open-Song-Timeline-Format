@@ -49,6 +49,8 @@ The result includes the selected ID, kind and URI. A non-null declared digest ma
 
 [JavaScript](../examples/sdk/workshop/inspect-resource.mjs) · [Python](../examples/sdk/workshop/inspect-resource.py) · [Daybreak](../docs/OVERVIEW.md#standalone-media)
 
+[Rust](rust/README.md) · [check_recording.rs](rust/examples/check_recording.rs)
+
 ## Check a WAV delivered with a Core file
 
 Use the byte identity operation on the WAV selected by the host. Compare its SHA-256 with the selected audio resource in the score. The caller chooses the file and interprets an absent digest as unpinned. The Daybreak example also shows two recordings of equal size with different audio.
@@ -1149,3 +1151,11 @@ const updated = await writeCandidateAudioCompSelection(
 固定OSTFP 1.4.0／Core 5.4.0には `writeOstfpAudioCompSelection(source, expected, limits, groupId, compId)` または `write_ostfp_audio_comp_selection(source, expected, limits, group_id, comp_id)` を使用する。戻り値は同じ版のOSTFPの `ByteSequence`。Audio Modelを含む場合は固定版Validatorで入出力を照合する。保存Renderに影響する変更とRender退役はこのAPIの対応範囲外。
 
 固定版で保存前の検査を行うには、`inspectOstfpAudioCompSelection(source, limits, groupId, compId)` または `inspect_ostfp_audio_comp_selection(source, limits, group_id, comp_id)` を使用する。返されるRender参照と元ZIP識別子は固定版の書込判定に対応する。候補版と同様に、この検査は保存済みパッケージを変更しない。
+
+## Identify a recording chosen by the user
+
+`let info = inspect_supplied_core_resource(&score, resource_id, &supplied)?;`
+
+Pass two ByteSequence snapshots with separate byte limits and the exact resource ID. Each snapshot remains available to the caller. The result identifies the score and the selected file by byte length and SHA-256 (32 bytes each). It also returns the declared ID, kind, literal URI and optional digest. An absent ID yields SDK.UNRESOLVED_RESOURCE, malformed or duplicate declarations yield SDK.INVALID_STRUCTURE, and a digest mismatch yields SDK.STALE_ARTIFACT.
+
+[Rust](rust/README.md) · [check_recording.rs](rust/examples/check_recording.rs)

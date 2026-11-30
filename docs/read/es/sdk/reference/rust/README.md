@@ -43,7 +43,7 @@ Versión de la SORS. `sdk/rust` Se debe indicar la dependencia de Cargo.`?` Devo
 ### Todas las entradas por tema
 
 - [Abrir proyectos y resolver recursos](archive.md) (17)
-- [Consultar partituras, notas, tiempos e historial](score.md) (17)
+- [Consultar partituras, notas, tiempos e historial](score.md) (19)
 - [Conservar los bytes originales y consultar diagnósticos](bytes.md) (3)
 
 <a id="by-area"></a>
@@ -57,6 +57,7 @@ Se puede encontrar en los documentos y contratos de interconexión tratados por 
 
 - [inspect_score_overview](score.md#inspect_score_overview)
 - [inspect_score_performance_plan_route](score.md#inspect_score_performance_plan_route)
+- [inspect_supplied_core_resource](score.md#inspect_supplied_core_resource)
 - [OstfpPreparedSegment](archive.md#ostfppreparedsegment)
 - [OstfpPreparedVisit](archive.md#ostfppreparedvisit)
 - [ScoreClipOverview](score.md#scoreclipoverview)
@@ -74,6 +75,7 @@ Se puede encontrar en los documentos y contratos de interconexión tratados por 
 - [ScoreTempoOverview](score.md#scoretempooverview)
 - [ScoreTrackOverview](score.md#scoretrackoverview)
 - [ScoreVisitPart](score.md#scorevisitpart)
+- [SuppliedCoreResource](score.md#suppliedcoreresource)
 
 ### OSTFP
 
@@ -126,6 +128,7 @@ Se puede encontrar en los documentos y contratos de interconexión tratados por 
 - [inspect_ostfp_zip32](archive.md#inspect_ostfp_zip32) — Lee partituras y recursos de un ZIP y comprueba que los datos coinciden con sus cabeceras.
 - [inspect_score_overview](score.md#inspect_score_overview) — Muestra la estructura de una canción y las notas de sus pistas en Rust.
 - [inspect_score_performance_plan_route](score.md#inspect_score_performance_plan_route) — Consulta el orden de los compases en una canción con repeticiones o saltos.
+- [inspect_supplied_core_resource](score.md#inspect_supplied_core_resource) — Comprobar por ID si el archivo recibido coincide con un recurso del archivo Core
 - [OstfpManifestProjection](archive.md#ostfpmanifestprojection) — Localiza una partitura y sus recursos mediante el Manifest del ZIP.
 - [OstfpMemberDeclaration](archive.md#ostfpmemberdeclaration) — Localiza un miembro de un ZIP y consulta su tamaño.
 - [OstfpPrefixInspection](archive.md#ostfpprefixinspection) — Reconoce las primeras entradas de OSTFP al detectar el tipo de archivo.
@@ -152,4 +155,5 @@ Se puede encontrar en los documentos y contratos de interconexión tratados por 
 - [ScoreTrackOverview](score.md#scoretrackoverview) — Localiza los clips de una parte desde la lista de pistas.
 - [ScoreVisitPart](score.md#scorevisitpart) — Examina una parte cuyas indicaciones cambian en la segunda pasada.
 - [sha256](bytes.md#sha256) — Calcula una huella en Rust para comparar los bytes originales de un recurso.
+- [SuppliedCoreResource](score.md#suppliedcoreresource) — Comprobar por ID si el archivo recibido coincide con un recurso del archivo Core
 - [verify_ostfp_manifest_members](archive.md#verify_ostfp_manifest_members) — Coteja las declaraciones del Manifest con los archivos antes de extraerlos o reutilizarlos.

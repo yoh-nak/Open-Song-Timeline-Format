@@ -9,6 +9,21 @@
 
 Rust製の曲目管理ツール向けに、OSTFの楽譜から曲名とトラック名を取得できます。
 
+<a id="identify-a-recording-chosen-by-the-user"></a>
+## 利用者が選んだ録音を照合する
+
+ライブラリで見つからなくなった録音を選び直す例です。Daybreakの元テイクと別テイクはどちらも15秒です。スコア、素材ID、録音ファイルを指定すると、Rustプレビューが実バイトと保存済みのSHA-256を照合し、ホストが元テイクを特定できます。
+
+![Daybreakの2つのテイク](../../../../images/workshop/ja/recording-identity.svg)
+
+```sh
+cargo run --offline --manifest-path sdk/rust/Cargo.toml --example check_recording -- examples/sdk/workshop/daybreak-with-audio.ostf daybreak.preview examples/sdk/workshop/song/base.wav
+```
+
+録音にvariation.wavを指定すると、サンプルはSDK.STALE_ARTIFACTを返します。スコアにハッシュがない場合は、実測値と「No saved SHA-256」を表示します。URIはスコアに書かれた値をそのまま表示し、開くファイルはコマンドで指定した2つだけです。
+
+[check_recording.rs](../../../../../sdk/rust/examples/check_recording.rs)
+
 <a id="list-a-song-while-its-recording-is-offline"></a>
 ## 録音が手元にない曲を一覧に載せる
 

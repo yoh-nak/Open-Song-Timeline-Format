@@ -29,7 +29,7 @@ pub fn inspect_score_overview(score: &ByteSequence) -> Result<ScoreOverview, Byt
 
 **返回值** `Result<ScoreOverview, ByteError>`
 
-[声明](../../../../../../sdk/rust/src/score.rs#L274)
+[声明](../../../../../../sdk/rust/src/score.rs#L274) · [调用示例](../../../../../../sdk/rust/examples/song_summary.rs#L13)
 
 ## inspect_score_performance_plan_route
 
@@ -50,6 +50,30 @@ pub fn inspect_score_performance_plan_route(score: &ByteSequence, plan_id: &str)
 **返回值** `Result<ScorePerformancePlanRoute, ByteError>`
 
 [声明](../../../../../../sdk/rust/src/score.rs#L27) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts)
+
+## inspect_supplied_core_resource
+
+[EN](../../../../en/sdk/reference/rust/score.md#inspect_supplied_core_resource) · [JA](../../../../ja/sdk/reference/rust/score.md#inspect_supplied_core_resource) · [ES](../../../../es/sdk/reference/rust/score.md#inspect_supplied_core_resource)
+
+**使用场景**　按 ID 检查收到的文件是否匹配独立 Core 资源。
+
+**可以获得什么**　读取保存的 URI 与所供字节的哈希；不匹配时返回诊断。
+
+**所属规范领域**　[Core](../../../../../OVERVIEW.zh.md#core)
+
+![核对两个时长相同的 WAV](../../../../../images/workshop/zh/recording-identity.svg)
+
+两段 Daybreak 录音均长 15 秒。第四小节不同，只有原始录音匹配保存的哈希。
+
+根据 Core 5.4.0 或 6.0.0 的资源 ID 核对宿主选定的字节。两个快照均保留原始字节，声明中的 URI 原样返回。调用方决定是否及如何获取文件。核对过程不解码音频。
+
+~~~rust
+pub fn inspect_supplied_core_resource( score: &ByteSequence, resource_id: &str, supplied: &ByteSequence, ) -> Result<SuppliedCoreResource, ByteError>
+~~~
+
+**返回值** `Result<SuppliedCoreResource, ByteError>`
+
+[声明](../../../../../../sdk/rust/src/score_resource.rs#L23) · [操作约定](../../API_REFERENCE.md#check-a-supplied-core-resource-by-id) · [调用示例](../../../../../../sdk/rust/examples/check_recording.rs#L34)
 
 ## ScoreClipOverview
 
@@ -412,3 +436,34 @@ pub struct ScoreVisitPart
 - `replaces_direction_ids: Option<Vec<String>>`
 
 [声明](../../../../../../sdk/rust/src/score.rs#L18)
+
+## SuppliedCoreResource
+
+[EN](../../../../en/sdk/reference/rust/score.md#suppliedcoreresource) · [JA](../../../../ja/sdk/reference/rust/score.md#suppliedcoreresource) · [ES](../../../../es/sdk/reference/rust/score.md#suppliedcoreresource)
+
+**使用场景**　按 ID 检查收到的文件是否匹配独立 Core 资源。
+
+**可以获得什么**　读取保存的 URI 与所供字节的哈希；不匹配时返回诊断。
+
+**所属规范领域**　[Core](../../../../../OVERVIEW.zh.md#core)
+
+为独立歌曲文件明确选定的录音或其他文件的标识信息。
+
+~~~rust
+pub struct SuppliedCoreResource
+~~~
+
+**公开成员**
+
+- `resource_id: String`
+- `kind: String`
+- `uri: String`
+- `declared_sha256: Option<[u8; 32]>`
+- `score_sha256: [u8; 32]`
+- `score_byte_length: u64`
+- `resource_sha256: [u8; 32]`
+- `resource_byte_length: u64`
+
+**使用的** [inspect_supplied_core_resource](score.md#inspect_supplied_core_resource)
+
+[声明](../../../../../../sdk/rust/src/score_resource.rs#L8)

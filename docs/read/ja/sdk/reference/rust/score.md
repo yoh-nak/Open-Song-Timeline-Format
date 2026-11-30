@@ -29,7 +29,7 @@ pub fn inspect_score_overview(score: &ByteSequence) -> Result<ScoreOverview, Byt
 
 **戻り値** `Result<ScoreOverview, ByteError>`
 
-[宣言](../../../../../../sdk/rust/src/score.rs#L274)
+[宣言](../../../../../../sdk/rust/src/score.rs#L274) · [実際の呼び出し](../../../../../../sdk/rust/examples/song_summary.rs#L13)
 
 ## inspect_score_performance_plan_route
 
@@ -50,6 +50,30 @@ pub fn inspect_score_performance_plan_route(score: &ByteSequence, plan_id: &str)
 **戻り値** `Result<ScorePerformancePlanRoute, ByteError>`
 
 [宣言](../../../../../../sdk/rust/src/score.rs#L27) · [操作の契約](../../API_REFERENCE.md#generation-exchange-11-project-artifacts)
+
+## inspect_supplied_core_resource
+
+[EN](../../../../en/sdk/reference/rust/score.md#inspect_supplied_core_resource) · [ES](../../../../es/sdk/reference/rust/score.md#inspect_supplied_core_resource) · [ZH](../../../../zh/sdk/reference/rust/score.md#inspect_supplied_core_resource)
+
+**使う場面**　単体スコアに記録した素材IDと受け取ったファイルを照合したい。
+
+**得られるもの**　指定した素材のURIと実バイトのハッシュを取得できる。保存済みのハッシュと異なるファイルは診断で識別できる。
+
+**関連する仕様分野**　[Core](../../../../../OVERVIEW.ja.md#core)
+
+![同じ長さの2つのWAVを照合する](../../../../../images/workshop/ja/recording-identity.svg)
+
+Daybreakの2つの録音はどちらも15秒。第4小節の演奏が異なり、スコアに記録されたハッシュと一致するのは元テイクです。
+
+ホストが選んだファイルの実バイトを、Core 5.4.0または6.0.0の素材IDと照合します。スコアと素材の両方で元のバイトを保持し、URIは記録どおりに返します。ファイルの取得は呼び出し側が行います。照合時に音声のデコードは行いません。
+
+~~~rust
+pub fn inspect_supplied_core_resource( score: &ByteSequence, resource_id: &str, supplied: &ByteSequence, ) -> Result<SuppliedCoreResource, ByteError>
+~~~
+
+**戻り値** `Result<SuppliedCoreResource, ByteError>`
+
+[宣言](../../../../../../sdk/rust/src/score_resource.rs#L23) · [操作の契約](../../API_REFERENCE.md#check-a-supplied-core-resource-by-id) · [実際の呼び出し](../../../../../../sdk/rust/examples/check_recording.rs#L34)
 
 ## ScoreClipOverview
 
@@ -412,3 +436,34 @@ pub struct ScoreVisitPart
 - `replaces_direction_ids: Option<Vec<String>>`
 
 [宣言](../../../../../../sdk/rust/src/score.rs#L18)
+
+## SuppliedCoreResource
+
+[EN](../../../../en/sdk/reference/rust/score.md#suppliedcoreresource) · [ES](../../../../es/sdk/reference/rust/score.md#suppliedcoreresource) · [ZH](../../../../zh/sdk/reference/rust/score.md#suppliedcoreresource)
+
+**使う場面**　単体スコアに記録した素材IDと受け取ったファイルを照合したい。
+
+**得られるもの**　指定した素材のURIと実バイトのハッシュを取得できる。保存済みのハッシュと異なるファイルは診断で識別できる。
+
+**関連する仕様分野**　[Core](../../../../../OVERVIEW.ja.md#core)
+
+単体スコアの素材として選択された録音やファイルの識別情報です。
+
+~~~rust
+pub struct SuppliedCoreResource
+~~~
+
+**公開メンバー**
+
+- `resource_id: String`
+- `kind: String`
+- `uri: String`
+- `declared_sha256: Option<[u8; 32]>`
+- `score_sha256: [u8; 32]`
+- `score_byte_length: u64`
+- `resource_sha256: [u8; 32]`
+- `resource_byte_length: u64`
+
+**この型を使う操作** [inspect_supplied_core_resource](score.md#inspect_supplied_core_resource)
+
+[宣言](../../../../../../sdk/rust/src/score_resource.rs#L8)

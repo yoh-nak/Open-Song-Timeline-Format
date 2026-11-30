@@ -7066,5 +7066,71 @@
     "ja": "RustのCI",
     "es": "CI de Rust",
     "zh": "Rust CI"
+  },
+  "Identify a recording chosen by the user": {
+    "en": "Identify a recording chosen by the user",
+    "ja": "利用者が選んだ録音を照合する",
+    "es": "Identificar una grabación elegida por el usuario",
+    "zh": "核对用户选定的录音"
+  },
+  "A musician reconnects a missing take in a song library. Daybreak and its alternate take are both 15 seconds long. Choose the score, its resource ID and a file. The Rust preview measures the selected bytes and checks the saved SHA-256 before the host marks the take as available.": {
+    "en": "A musician reconnects a missing take in a song library. Daybreak and its alternate take are both 15 seconds long. Choose the score, its resource ID and a file. The Rust preview measures the selected bytes and checks the saved SHA-256 before the host marks the take as available.",
+    "ja": "ライブラリで見つからなくなった録音を選び直す例です。Daybreakの元テイクと別テイクはどちらも15秒です。スコア、素材ID、録音ファイルを指定すると、Rustプレビューが実バイトと保存済みのSHA-256を照合し、ホストが元テイクを特定できます。",
+    "es": "Al volver a vincular una toma en la biblioteca, tanto la original de Daybreak como la alternativa duran 15 segundos. Elige el archivo de la canción, el ID del recurso y una grabación. La vista previa en Rust contrasta sus bytes con el SHA-256 guardado antes de que la aplicación dé la toma por disponible.",
+    "zh": "在曲库中重新关联丢失的录音时，Daybreak 的原版和备选录音都长达 15 秒。指定歌曲文件、资源 ID 和录音文件后，Rust 预览版将所选文件的实际字节与保存的 SHA-256 核对，宿主即可识别原始录音。"
+  },
+  "Try variation.wav as the selected file. The example exits with SDK.STALE_ARTIFACT. A declaration without a digest yields a measured identity and the message “No saved SHA-256”. The saved URI is displayed for reference. Only the two paths passed on the command line are opened.": {
+    "en": "Try variation.wav as the selected file. The example exits with SDK.STALE_ARTIFACT. A declaration without a digest yields a measured identity and the message “No saved SHA-256”. The saved URI is displayed for reference. Only the two paths passed on the command line are opened.",
+    "ja": "録音にvariation.wavを指定すると、サンプルはSDK.STALE_ARTIFACTを返します。スコアにハッシュがない場合は、実測値と「No saved SHA-256」を表示します。URIはスコアに書かれた値をそのまま表示し、開くファイルはコマンドで指定した2つだけです。",
+    "es": "Prueba variation.wav como archivo elegido. El ejemplo termina con SDK.STALE_ARTIFACT. Si falta el resumen en la declaración, muestra el valor medido y «No saved SHA-256». El URI se muestra como referencia. Solo se abren las dos rutas de la línea de comandos.",
+    "zh": "改选 variation.wav，示例将返回 SDK.STALE_ARTIFACT。若声明中没有摘要，示例会显示实测值和“No saved SHA-256”。保存的 URI 供参考，示例只打开命令行指定的两个文件。"
+  },
+  "Daybreak takes": {
+    "en": "Daybreak takes",
+    "ja": "Daybreakの2つのテイク",
+    "es": "Tomas de Daybreak",
+    "zh": "Daybreak 的两个录音版本"
+  },
+  "Pass two ByteSequence snapshots with separate byte limits and the exact resource ID. Each snapshot remains available to the caller. The result identifies the score and the selected file by byte length and SHA-256 (32 bytes each). It also returns the declared ID, kind, literal URI and optional digest. An absent ID yields SDK.UNRESOLVED_RESOURCE, malformed or duplicate declarations yield SDK.INVALID_STRUCTURE, and a digest mismatch yields SDK.STALE_ARTIFACT.": {
+    "en": "Pass two ByteSequence snapshots with separate byte limits and the exact resource ID. Each snapshot remains available to the caller. The result identifies the score and the selected file by byte length and SHA-256 (32 bytes each). It also returns the declared ID, kind, literal URI and optional digest. An absent ID yields SDK.UNRESOLVED_RESOURCE, malformed or duplicate declarations yield SDK.INVALID_STRUCTURE, and a digest mismatch yields SDK.STALE_ARTIFACT.",
+    "ja": "スコアと選択したファイルをそれぞれ上限付きでByteSequenceに取り込み、素材IDを指定します。元のバイトは呼び出し側で保持できます。戻り値には双方のバイト数とSHA-256（各32バイト）、宣言されたID・種類・URI・任意のハッシュが入ります。未登録のIDはSDK.UNRESOLVED_RESOURCE、宣言の不備やIDの重複はSDK.INVALID_STRUCTURE、ハッシュ不一致はSDK.STALE_ARTIFACTです。",
+    "es": "Pasa dos instantáneas ByteSequence con límites de bytes independientes y el ID exacto del recurso. El llamador conserva ambas. El resultado identifica la canción y el archivo por longitud y SHA-256 (32 bytes cada uno), e incluye el ID, el tipo, el URI literal y el resumen opcional. Un ID ausente da SDK.UNRESOLVED_RESOURCE, una declaración incorrecta o duplicada da SDK.INVALID_STRUCTURE y una discrepancia de resumen da SDK.STALE_ARTIFACT.",
+    "zh": "分别按各自的字节上限创建两个 ByteSequence 快照，再传入准确的资源 ID。调用方保留快照。结果给出歌曲和选定文件各自的字节数及 SHA-256（各 32 字节），以及声明中的 ID、类型、URI 原文和可选摘要。ID 缺失返回 SDK.UNRESOLVED_RESOURCE，声明格式错误或 ID 重复返回 SDK.INVALID_STRUCTURE，摘要不符返回 SDK.STALE_ARTIFACT。"
+  },
+  "Standalone Core 5.4.0 and 6.0.0 resource identification is available in the Rust development preview. A host can compare a user-selected recording with a saved digest or retain its measured identity when the digest is absent.": {
+    "en": "Standalone Core 5.4.0 and 6.0.0 resource identification is available in the Rust development preview. A host can compare a user-selected recording with a saved digest or retain its measured identity when the digest is absent.",
+    "ja": "Rust開発プレビューでは単体Core 5.4.0と6.0.0の素材を照合できます。ホストは利用者が選んだ録音と保存済みのハッシュを比較し、ハッシュが省略された場合は実測値を記録できます。",
+    "es": "La vista previa de Rust identifica recursos independientes de Core 5.4.0 y 6.0.0. El host puede contrastar la grabación elegida con el resumen guardado o conservar la identidad medida cuando falta el resumen.",
+    "zh": "Rust 开发预览版支持核对独立 Core 5.4.0 和 6.0.0 的资源。宿主可将用户选择的录音与保存的摘要比对，若未保存摘要，可记录实测的标识。"
+  },
+  "Rustで選択した録音を単体スコアと照合": {
+    "en": "Rust checks an explicitly selected recording",
+    "ja": "Rustで選択した録音を単体スコアと照合",
+    "es": "Rust comprueba una grabación elegida explícitamente",
+    "zh": "Rust 核对明确选定的录音"
+  },
+  "WindowsのRustプレビューでJavaScript・Pythonと共通の素材照合50ケースとDaybreakの4ケースが成功した。両方のスコア版で元のWAVを特定し、同じ長さの別テイクを検出した。ファイルはホストが選択する。スコアにハッシュがない場合は実測値を返す。": {
+    "en": "On Windows the Rust preview passed the same 50 standalone resource cases used by JavaScript and Python, plus four Daybreak checks. Both score editions recognized the original WAV and rejected the equal-length alternate. The host selects the file. The API reports measured identities even when the score has no saved digest.",
+    "ja": "WindowsのRustプレビューでJavaScript・Pythonと共通の素材照合50ケースとDaybreakの4ケースが成功した。両方のスコア版で元のWAVを特定し、同じ長さの別テイクを検出した。ファイルはホストが選択する。スコアにハッシュがない場合は実測値を返す。",
+    "es": "En Windows, la vista previa de Rust superó los mismos 50 casos de recursos que JavaScript y Python y cuatro pruebas de Daybreak. Ambas ediciones identificaron el WAV original y rechazaron la toma alternativa de igual longitud. El host elige el archivo. Si falta el resumen, la API devuelve las identidades medidas.",
+    "zh": "在 Windows 上，Rust 预览版通过了与 JavaScript 和 Python 共用的 50 项资源测试及 4 项 Daybreak 测试。两版歌曲均能识别原始 WAV 并检测出等长的不同录音。文件由宿主选择。若歌曲没有已保存摘要，API 仍会返回实测标识。"
+  },
+  "次はLinux・macOSで同じ試験を実行し、C++プレビューでも同じDaybreakの2つの録音を照合する。": {
+    "en": "Next, run the same native fixtures on Linux and macOS and check the C++ preview against the same Daybreak pair.",
+    "ja": "次はLinux・macOSで同じ試験を実行し、C++プレビューでも同じDaybreakの2つの録音を照合する。",
+    "es": "A continuación, ejecutar los mismos casos en Linux y macOS y comprobar el par de grabaciones de Daybreak con la vista previa de C++.",
+    "zh": "下一步在 Linux 和 macOS 运行同一组测试，并用 C++ 预览版核对这两个 Daybreak 录音。"
+  },
+  "Check host-selected bytes against a Core 5.4.0 or 6.0.0 resource ID. Both snapshots retain their original bytes. The declared URI is returned verbatim. The caller chooses whether and how to obtain a file. No media decoding is performed.": {
+    "en": "Check host-selected bytes against a Core 5.4.0 or 6.0.0 resource ID. Both snapshots retain their original bytes. The declared URI is returned verbatim. The caller chooses whether and how to obtain a file. No media decoding is performed.",
+    "ja": "ホストが選んだファイルの実バイトを、Core 5.4.0または6.0.0の素材IDと照合します。スコアと素材の両方で元のバイトを保持し、URIは記録どおりに返します。ファイルの取得は呼び出し側が行います。照合時に音声のデコードは行いません。",
+    "es": "Comprueba los bytes elegidos por el host con el ID de recurso de Core 5.4.0 o 6.0.0. Se conservan los bytes originales de ambas instantáneas y el URI se devuelve tal como está escrito. El llamador decide si obtiene el archivo y cómo hacerlo. La comprobación no decodifica el audio.",
+    "zh": "根据 Core 5.4.0 或 6.0.0 的资源 ID 核对宿主选定的字节。两个快照均保留原始字节，声明中的 URI 原样返回。调用方决定是否及如何获取文件。核对过程不解码音频。"
+  },
+  "Identity of a recording or other file explicitly supplied for one standalone score.": {
+    "en": "Identity of a recording or other file explicitly supplied for one standalone score.",
+    "ja": "単体スコアの素材として選択された録音やファイルの識別情報です。",
+    "es": "Identidad de una grabación u otro archivo elegido expresamente para una canción independiente.",
+    "zh": "为独立歌曲文件明确选定的录音或其他文件的标识信息。"
   }
 }

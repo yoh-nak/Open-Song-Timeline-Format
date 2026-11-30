@@ -15,6 +15,8 @@ pub use score::{inspect_score_overview, inspect_score_performance_plan_route, Sc
     ScoreMeterOverview, ScoreNoteOverview, ScoreNoteTarget, ScoreOverview, ScorePerformancePlanRoute,
     ScoreSectionOverview, ScoreSpecialTrackOverview, ScoreSpecialTrackTarget, ScoreTempoOverview, ScoreTrackOverview,
     ScoreVisitPart};
+mod score_resource;
+pub use score_resource::{inspect_supplied_core_resource, SuppliedCoreResource};
 mod sha256;
 pub use sha256::sha256;
 mod stored_zip;

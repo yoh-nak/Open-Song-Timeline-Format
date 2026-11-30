@@ -236,12 +236,12 @@ pub(crate) fn string(fields: &HashMap<String, Json<'_>>, key: &str) -> Result<St
     }
 }
 
-fn valid_identifier(id: &str) -> bool {
+pub(crate) fn valid_identifier(id: &str) -> bool {
     id.as_bytes().first().is_some_and(u8::is_ascii_alphanumeric) && id.len() <= 128 &&
         id.bytes().all(|byte| byte.is_ascii_alphanumeric() || b"._:-".contains(&byte))
 }
 
-fn digest(hex: &str) -> Result<[u8; 32], ByteError> {
+pub(crate) fn digest(hex: &str) -> Result<[u8; 32], ByteError> {
     if hex.len() != 64 || !hex.bytes().all(|c| matches!(c, b'0'..=b'9' | b'a'..=b'f')) {
         return Err(INVALID);
     }

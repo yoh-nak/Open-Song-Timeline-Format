@@ -5,7 +5,15 @@
 
 機械翻訳を含む閲覧用資料です。規範上の記述は原文を参照してください · [原文](../../../PROGRESS.md)
 
-[記録一覧](PROGRESS.md) · 1201–1291
+[記録一覧](PROGRESS.md) · 1201–1292
+
+## Rustで選択した録音を単体スコアと照合
+
+WindowsのRustプレビューでJavaScript・Pythonと共通の素材照合50ケースとDaybreakの4ケースが成功した。両方のスコア版で元のWAVを特定し、同じ長さの別テイクを検出した。ファイルはホストが選択する。スコアにハッシュがない場合は実測値を返す。
+
+次はLinux・macOSで同じ試験を実行し、C++プレビューでも同じDaybreakの2つの録音を照合する。
+
+`develop` · `4f5e69c30b68c30bfa177d0d25d6dc4ef33b5ced` · [Rust](../sdk/rust/README.md) · [check_native_core_resource.py](../../../../tools/check_native_core_resource.py)
 
 ## SDK 0.9.0候補の配布物を照合
 

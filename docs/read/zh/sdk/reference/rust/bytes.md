@@ -43,7 +43,7 @@ pub enum ByteError
 
 **使用的** [decode_ostfp_manifest_json](archive.md#decode_ostfp_manifest_json) · [inspect_ostfp_manifest_bindings](archive.md#inspect_ostfp_manifest_bindings) · [inspect_ostfp_prefix](archive.md#inspect_ostfp_prefix) · [inspect_ostfp_stored_zip](archive.md#inspect_ostfp_stored_zip) · [inspect_ostfp_zip](archive.md#inspect_ostfp_zip)
 
-[声明](../../../../../../sdk/rust/src/lib.rs#L27)
+[声明](../../../../../../sdk/rust/src/lib.rs#L29)
 
 ## ByteSequence
 
@@ -68,9 +68,9 @@ pub struct ByteSequence(Vec<u8>)
 - `pub fn as_bytes(&self) -> &[u8]` — 将保留的内容视为用于叙利亚列或比较的字符串。所有权遵守宣言。 借用准确的原始比特,而无需提供可变的访问。
 - `pub fn copy_range( &self, offset: u64, length: u64, max_result_bytes: u64, ) -> Result<Vec<u8>, ByteError>` — 取出原件指定范围,用来部分阅读和转让资产。 复制半开放间隔,无粘贴或折叠。
 
-**使用的** [inspect_score_overview](score.md#inspect_score_overview) · [inspect_score_performance_plan_route](score.md#inspect_score_performance_plan_route)
+**使用的** [inspect_score_overview](score.md#inspect_score_overview) · [inspect_score_performance_plan_route](score.md#inspect_score_performance_plan_route) · [inspect_supplied_core_resource](score.md#inspect_supplied_core_resource)
 
-[声明](../../../../../../sdk/rust/src/lib.rs#L67) · [操作约定](../../API_REFERENCE.md#byte-and-identity-apis)
+[声明](../../../../../../sdk/rust/src/lib.rs#L69) · [操作约定](../../API_REFERENCE.md#byte-and-identity-apis)
 
 ## sha256
 

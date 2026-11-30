@@ -43,7 +43,7 @@ pub enum ByteError
 
 **Usado por** [decode_ostfp_manifest_json](archive.md#decode_ostfp_manifest_json) · [inspect_ostfp_manifest_bindings](archive.md#inspect_ostfp_manifest_bindings) · [inspect_ostfp_prefix](archive.md#inspect_ostfp_prefix) · [inspect_ostfp_stored_zip](archive.md#inspect_ostfp_stored_zip) · [inspect_ostfp_zip](archive.md#inspect_ostfp_zip)
 
-[Declaración](../../../../../../sdk/rust/src/lib.rs#L27)
+[Declaración](../../../../../../sdk/rust/src/lib.rs#L29)
 
 ## ByteSequence
 
@@ -68,9 +68,9 @@ pub struct ByteSequence(Vec<u8>)
 - `pub fn as_bytes(&self) -> &[u8]` — Consulte los contenidos conservados como líneas de bajos utilizadas para la serie o comparación. La propiedad se cumple con la Declaración. Lea los bajos originales exactos sin dar acceso mutable.
 - `pub fn copy_range( &self, offset: u64, length: u64, max_result_bytes: u64, ) -> Result<Vec<u8>, ByteError>` — Se extrae el rango indicado del original y se utiliza para la lectura y transferencia parcial de los activos. Copiar un intervalo medio abierto sin clamping o truncation.
 
-**Usado por** [inspect_score_overview](score.md#inspect_score_overview) · [inspect_score_performance_plan_route](score.md#inspect_score_performance_plan_route)
+**Usado por** [inspect_score_overview](score.md#inspect_score_overview) · [inspect_score_performance_plan_route](score.md#inspect_score_performance_plan_route) · [inspect_supplied_core_resource](score.md#inspect_supplied_core_resource)
 
-[Declaración](../../../../../../sdk/rust/src/lib.rs#L67) · [Contrato de la operación](../../API_REFERENCE.md#byte-and-identity-apis)
+[Declaración](../../../../../../sdk/rust/src/lib.rs#L69) · [Contrato de la operación](../../API_REFERENCE.md#byte-and-identity-apis)
 
 ## sha256
 

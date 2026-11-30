@@ -54,6 +54,8 @@ The result includes the selected ID, kind and URI. A non-null declared digest ma
 
 [JavaScript](../../../../examples/sdk/workshop/inspect-resource.mjs) · [Python](../../../../examples/sdk/workshop/inspect-resource.py) · [Daybreak](../../../OVERVIEW.md#standalone-media)
 
+[Rust](rust/README.md) · [check_recording.rs](../../../../sdk/rust/examples/check_recording.rs)
+
 ## Check a WAV delivered with a Core file
 
 Use the byte identity operation on the WAV selected by the host. Compare its SHA-256 with the selected audio resource in the score. The caller chooses the file and interprets an absent digest as unpinned. The Daybreak example also shows two recordings of equal size with different audio.
@@ -1166,3 +1168,11 @@ If you deactivate the impacted Save Render, TypeScript will get to the 6th argum
 Fixed OSTFP 1.4.0/Core 5.4.0 `writeOstfpAudioCompSelection(source, expected, limits, groupId, compId)` or `write_ostfp_audio_comp_selection(source, expected, limits, group_id, comp_id)` to use. The return value is the same version of OSTFP. `ByteSequence`and If Audio Model is included, I/O is attached to the fixed version of Validator. The changes affecting the Save Render and the Render withdrawal are outside this API’s range of responsibility.
 
 To make a fixed version of the test before storage,`inspectOstfpAudioCompSelection(source, limits, groupId, compId)` or `inspect_ostfp_audio_comp_selection(source, limits, group_id, comp_id)` to use. The returned Render reference and the former ZIP ID correspond to the written judgment of a fixed version. Like the candidate version, this test does not change the stored package.
+
+## Identify a recording chosen by the user
+
+`let info = inspect_supplied_core_resource(&score, resource_id, &supplied)?;`
+
+Pass two ByteSequence snapshots with separate byte limits and the exact resource ID. Each snapshot remains available to the caller. The result identifies the score and the selected file by byte length and SHA-256 (32 bytes each). It also returns the declared ID, kind, literal URI and optional digest. An absent ID yields SDK.UNRESOLVED_RESOURCE, malformed or duplicate declarations yield SDK.INVALID_STRUCTURE, and a digest mismatch yields SDK.STALE_ARTIFACT.
+
+[Rust](rust/README.md) · [check_recording.rs](../../../../sdk/rust/examples/check_recording.rs)

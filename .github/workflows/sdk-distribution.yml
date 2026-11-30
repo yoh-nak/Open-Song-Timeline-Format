@@ -204,7 +204,8 @@ jobs:
       - name: Test the Rust preview and cross-SDK candidate reader
         run: |
           cargo +1.85.1 test --offline --manifest-path sdk/rust/Cargo.toml
-          cargo +1.85.1 build --offline --manifest-path sdk/rust/Cargo.toml --example song_summary
+          cargo +1.85.1 build --offline --manifest-path sdk/rust/Cargo.toml --example song_summary --example check_recording
+          python3 tools/check_native_core_resource.py sdk/rust/target/debug/examples/check_recording
           python3 tools/check_native_score_summary.py sdk/rust/target/debug/examples/song_summary
           OSTF_TEST_SDK_CANDIDATE="$RUNNER_TEMP/ostf-candidate.ostfp" \
             cargo +1.85.1 test --offline --manifest-path sdk/rust/Cargo.toml reads_typescript_prepared_session_and_evidence -- --ignored

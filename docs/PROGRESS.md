@@ -2,6 +2,14 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## Rustで選択した録音を単体スコアと照合
+
+WindowsのRustプレビューでJavaScript・Pythonと共通の素材照合50ケースとDaybreakの4ケースが成功した。両方のスコア版で元のWAVを特定し、同じ長さの別テイクを検出した。ファイルはホストが選択する。スコアにハッシュがない場合は実測値を返す。
+
+次はLinux・macOSで同じ試験を実行し、C++プレビューでも同じDaybreakの2つの録音を照合する。
+
+`develop` · `4f5e69c30b68c30bfa177d0d25d6dc4ef33b5ced` · [Rust](../sdk/rust/README.md) · [check_native_core_resource.py](../tools/check_native_core_resource.py)
+
 ## SDK 0.9.0候補の配布物を照合
 
 候補版のCI全5ジョブが成功した。3 OSの記録が同じクリーンなコミットを指し、npmとwheelから実行したサンプルの左右出力も一致した。npmパッケージ、wheel、ソースZIP、検証記録、チェックサムの5点を準備し、Windows上の新しいフォルダに導入して音声出力、MIDI、素材移行、双方向転送を再確認した。公開中のSDKは0.6.0。後続のRustカタログ試験はLinuxとmacOSでも成功した。

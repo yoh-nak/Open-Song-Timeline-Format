@@ -56,6 +56,8 @@ DAW 可在替换录音前确认所选文件是否为曲中指定的录音。按�
 
 [JavaScript](../../../../examples/sdk/workshop/inspect-resource.mjs) · [Python](../../../../examples/sdk/workshop/inspect-resource.py) · [Daybreak](../../../OVERVIEW.zh.md#standalone-media)
 
+[Rust](rust/README.md) · [check_recording.rs](../../../../sdk/rust/examples/check_recording.rs)
+
 <a id="check-a-wav-delivered-with-a-core-file"></a>
 ## 核对随 Core 文件收到的 WAV
 
@@ -1212,3 +1214,12 @@ const updated = await writeCandidateAudioCompSelection(
 固定OSTFP 1.4.0/Core 5.4.0 `writeOstfpAudioCompSelection(source, expected, limits, groupId, compId)` 又是 `write_ostfp_audio_comp_selection(source, expected, limits, group_id, comp_id)` 使用它。返回值是同一版本的OSTFP。 `ByteSequence`是的。如果包含音频模型,则将 I/O 与固定版本 Validator 相匹配。保存 Render 影响的更改和 Render 退出不属于此 API 的适用范围。
 
 要在固定版本保存之前进行检查,`inspectOstfpAudioCompSelection(source, limits, groupId, compId)` 又是 `inspect_ostfp_audio_comp_selection(source, limits, group_id, comp_id)` 使用它。返回的Render参考和旧ZIP识别符符合固定版本的书面判断。就像候选版本一样,这项测试不会改变保存的包装。
+
+<a id="identify-a-recording-chosen-by-the-user"></a>
+## 核对用户选定的录音
+
+`let info = inspect_supplied_core_resource(&score, resource_id, &supplied)?;`
+
+分别按各自的字节上限创建两个 ByteSequence 快照，再传入准确的资源 ID。调用方保留快照。结果给出歌曲和选定文件各自的字节数及 SHA-256（各 32 字节），以及声明中的 ID、类型、URI 原文和可选摘要。ID 缺失返回 SDK.UNRESOLVED_RESOURCE，声明格式错误或 ID 重复返回 SDK.INVALID_STRUCTURE，摘要不符返回 SDK.STALE_ARTIFACT。
+
+[Rust](rust/README.md) · [check_recording.rs](../../../../sdk/rust/examples/check_recording.rs)

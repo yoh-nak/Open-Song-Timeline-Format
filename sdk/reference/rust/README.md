@@ -35,7 +35,7 @@ fn main() -> Result<(), ByteError> {
 ### 分野別の全項目 / All entries by topic
 
 - [プロジェクトを開き、宣言・素材・参照をたどる / Open packages and resolve resources](archive.md) (17)
-- [譜面・ノート・時間軸・編集履歴を調べる / Read scores, notes, timing and history](score.md) (17)
+- [譜面・ノート・時間軸・編集履歴を調べる / Read scores, notes, timing and history](score.md) (19)
 - [原本のバイト・版・診断を扱う / Retain bytes and inspect diagnostics](bytes.md) (3)
 
 ## By area
@@ -48,6 +48,7 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 
 - [inspect_score_overview](score.md#inspect_score_overview)
 - [inspect_score_performance_plan_route](score.md#inspect_score_performance_plan_route)
+- [inspect_supplied_core_resource](score.md#inspect_supplied_core_resource)
 - [OstfpPreparedSegment](archive.md#ostfppreparedsegment)
 - [OstfpPreparedVisit](archive.md#ostfppreparedvisit)
 - [ScoreClipOverview](score.md#scoreclipoverview)
@@ -65,6 +66,7 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 - [ScoreTempoOverview](score.md#scoretempooverview)
 - [ScoreTrackOverview](score.md#scoretrackoverview)
 - [ScoreVisitPart](score.md#scorevisitpart)
+- [SuppliedCoreResource](score.md#suppliedcoreresource)
 
 ### OSTFP
 
@@ -114,6 +116,7 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 - [inspect_ostfp_zip32](archive.md#inspect_ostfp_zip32) — ZIPに収まった譜面や素材を、ヘッダーとデータの対応を確かめて読みたい
 - [inspect_score_overview](score.md#inspect_score_overview) — Rustで譜面を開き、曲の構成と各トラックのノートを一覧にしたい
 - [inspect_score_performance_plan_route](score.md#inspect_score_performance_plan_route) — リピートやジャンプのある曲で、どの小節をどんな順番で通るか確認したい
+- [inspect_supplied_core_resource](score.md#inspect_supplied_core_resource) — 単体スコアに記録した素材IDと受け取ったファイルを照合したい
 - [OstfpManifestProjection](archive.md#ostfpmanifestprojection) — ZIP内のManifestからScoreや素材の所在を取り出したい
 - [OstfpMemberDeclaration](archive.md#ostfpmemberdeclaration) — ZIP内の1ファイルの所在や大きさを調べたい
 - [OstfpPrefixInspection](archive.md#ostfpprefixinspection) — ファイル種別を調べる初期段階でOSTFPの先頭配置を識別したい
@@ -140,4 +143,5 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 - [ScoreTrackOverview](score.md#scoretrackoverview) — トラック一覧から特定パートのクリップをたどりたい
 - [ScoreVisitPart](score.md#scorevisitpart) — 繰り返しの2回目だけ違う演奏指示を使うパートを確認したい
 - [sha256](bytes.md#sha256) — 素材の原本をRustで照合するため、ダイジェストだけを計算したい
+- [SuppliedCoreResource](score.md#suppliedcoreresource) — 単体スコアに記録した素材IDと受け取ったファイルを照合したい
 - [verify_ostfp_manifest_members](archive.md#verify_ostfp_manifest_members) — 抽出や再利用の前に、Manifestの宣言が実ファイルに合うか確認したい

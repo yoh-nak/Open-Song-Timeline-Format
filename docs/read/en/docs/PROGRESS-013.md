@@ -5,7 +5,16 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 1201–1291
+[All entries](PROGRESS.md) · 1201–1292
+
+<a id="rustで選択した録音を単体スコアと照合"></a>
+## Rust checks an explicitly selected recording
+
+On Windows the Rust preview passed the same 50 standalone resource cases used by JavaScript and Python, plus four Daybreak checks. Both score editions recognized the original WAV and rejected the equal-length alternate. The host selects the file. The API reports measured identities even when the score has no saved digest.
+
+Next, run the same native fixtures on Linux and macOS and check the C++ preview against the same Daybreak pair.
+
+`develop` · `4f5e69c30b68c30bfa177d0d25d6dc4ef33b5ced` · [Rust](../sdk/rust/README.md) · [check_native_core_resource.py](../../../../tools/check_native_core_resource.py)
 
 <a id="sdk-090候補の配布物を照合"></a>
 ## SDK 0.9.0 candidate artifacts verified

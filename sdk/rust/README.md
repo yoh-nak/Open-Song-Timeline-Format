@@ -4,6 +4,20 @@
 
 Read the title and track names of an OSTF score for a Rust song catalog.
 
+## Identify a recording chosen by the user
+
+A musician reconnects a missing take in a song library. Daybreak and its alternate take are both 15 seconds long. Choose the score, its resource ID and a file. The Rust preview measures the selected bytes and checks the saved SHA-256 before the host marks the take as available.
+
+![Daybreak takes](../../docs/images/workshop/recording-identity.svg)
+
+```sh
+cargo run --offline --manifest-path sdk/rust/Cargo.toml --example check_recording -- examples/sdk/workshop/daybreak-with-audio.ostf daybreak.preview examples/sdk/workshop/song/base.wav
+```
+
+Try variation.wav as the selected file. The example exits with SDK.STALE_ARTIFACT. A declaration without a digest yields a measured identity and the message “No saved SHA-256”. The saved URI is displayed for reference. Only the two paths passed on the command line are opened.
+
+[check_recording.rs](examples/check_recording.rs)
+
 ## List a song while its recording is offline
 
 The Rust preview reads the title and track names from the standalone score. Daybreak produces the same listing when the recording is missing, when the same-length alternate take is present, and when the original recording is present. A library can display that listing immediately. To mark audio as available and verified, check the selected recording against its resource declaration separately.

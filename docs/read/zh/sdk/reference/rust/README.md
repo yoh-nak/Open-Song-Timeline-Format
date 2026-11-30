@@ -43,7 +43,7 @@ fn main() -> Result<(), ByteError> {
 ### 按主题列出所有条目
 
 - [打开工程并解析资源](archive.md) (17)
-- [读取乐谱、音符、时间与编辑历史](score.md) (17)
+- [读取乐谱、音符、时间与编辑历史](score.md) (19)
 - [保留原始字节并查看诊断](bytes.md) (3)
 
 <a id="by-area"></a>
@@ -57,6 +57,7 @@ fn main() -> Result<(), ByteError> {
 
 - [inspect_score_overview](score.md#inspect_score_overview)
 - [inspect_score_performance_plan_route](score.md#inspect_score_performance_plan_route)
+- [inspect_supplied_core_resource](score.md#inspect_supplied_core_resource)
 - [OstfpPreparedSegment](archive.md#ostfppreparedsegment)
 - [OstfpPreparedVisit](archive.md#ostfppreparedvisit)
 - [ScoreClipOverview](score.md#scoreclipoverview)
@@ -74,6 +75,7 @@ fn main() -> Result<(), ByteError> {
 - [ScoreTempoOverview](score.md#scoretempooverview)
 - [ScoreTrackOverview](score.md#scoretrackoverview)
 - [ScoreVisitPart](score.md#scorevisitpart)
+- [SuppliedCoreResource](score.md#suppliedcoreresource)
 
 ### OSTFP
 
@@ -126,6 +128,7 @@ fn main() -> Result<(), ByteError> {
 - [inspect_ostfp_zip32](archive.md#inspect_ostfp_zip32) — 读取 ZIP 中的乐谱和素材，并核对文件头与数据。
 - [inspect_score_overview](score.md#inspect_score_overview) — 用 Rust 打开乐谱并列出曲式与各轨音符。
 - [inspect_score_performance_plan_route](score.md#inspect_score_performance_plan_route) — 查看有反复和跳转的歌曲中各小节的演奏顺序。
+- [inspect_supplied_core_resource](score.md#inspect_supplied_core_resource) — 按 ID 检查收到的文件是否匹配独立 Core 资源
 - [OstfpManifestProjection](archive.md#ostfpmanifestprojection) — 从 ZIP 的 Manifest 找到乐谱与素材。
 - [OstfpMemberDeclaration](archive.md#ostfpmemberdeclaration) — 查找 ZIP 中某个文件的位置和大小。
 - [OstfpPrefixInspection](archive.md#ostfpprefixinspection) — 在文件类型识别阶段检查 OSTFP 的起始布局。
@@ -152,4 +155,5 @@ fn main() -> Result<(), ByteError> {
 - [ScoreTrackOverview](score.md#scoretrackoverview) — 从轨道列表中查找某个声部所属的片段。
 - [ScoreVisitPart](score.md#scorevisitpart) — 检查仅在第二遍反复时更改演奏指令的声部。
 - [sha256](bytes.md#sha256) — 在 Rust 中计算摘要以核对原始素材。
+- [SuppliedCoreResource](score.md#suppliedcoreresource) — 按 ID 检查收到的文件是否匹配独立 Core 资源
 - [verify_ostfp_manifest_members](archive.md#verify_ostfp_manifest_members) — 提取或复用前核对 Manifest 声明与实际文件。

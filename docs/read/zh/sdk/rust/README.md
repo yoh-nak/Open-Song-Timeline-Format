@@ -9,6 +9,21 @@
 
 为 Rust 曲库读取 OSTF 乐谱的曲名和轨道名。
 
+<a id="identify-a-recording-chosen-by-the-user"></a>
+## 核对用户选定的录音
+
+在曲库中重新关联丢失的录音时，Daybreak 的原版和备选录音都长达 15 秒。指定歌曲文件、资源 ID 和录音文件后，Rust 预览版将所选文件的实际字节与保存的 SHA-256 核对，宿主即可识别原始录音。
+
+![Daybreak 的两个录音版本](../../../../images/workshop/zh/recording-identity.svg)
+
+```sh
+cargo run --offline --manifest-path sdk/rust/Cargo.toml --example check_recording -- examples/sdk/workshop/daybreak-with-audio.ostf daybreak.preview examples/sdk/workshop/song/base.wav
+```
+
+改选 variation.wav，示例将返回 SDK.STALE_ARTIFACT。若声明中没有摘要，示例会显示实测值和“No saved SHA-256”。保存的 URI 供参考，示例只打开命令行指定的两个文件。
+
+[check_recording.rs](../../../../../sdk/rust/examples/check_recording.rs)
+
 <a id="list-a-song-while-its-recording-is-offline"></a>
 ## 录音离线时仍可编目歌曲
 

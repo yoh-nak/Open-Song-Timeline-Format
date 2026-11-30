@@ -22,7 +22,7 @@ pub fn inspect_score_overview(score: &ByteSequence) -> Result<ScoreOverview, Byt
 
 **戻り値 / Returns** `Result<ScoreOverview, ByteError>`
 
-[宣言 / Source](../../../sdk/rust/src/score.rs#L274)
+[宣言 / Source](../../../sdk/rust/src/score.rs#L274) · [実際の呼び出し / Example](../../../sdk/rust/examples/song_summary.rs#L13)
 
 ## inspect_score_performance_plan_route
 
@@ -41,6 +41,28 @@ pub fn inspect_score_performance_plan_route(score: &ByteSequence, plan_id: &str)
 **戻り値 / Returns** `Result<ScorePerformancePlanRoute, ByteError>`
 
 [宣言 / Source](../../../sdk/rust/src/score.rs#L27) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generation-exchange-11-project-artifacts)
+
+## inspect_supplied_core_resource
+
+**使う場面 / When to use**　単体スコアに記録した素材IDと受け取ったファイルを照合したい。
+
+**得られるもの / Outcome**　指定した素材のURIと実バイトのハッシュを取得できる。保存済みのハッシュと異なるファイルは診断で識別できる。
+
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
+
+![同じ長さの2つのWAVを照合する](../../../docs/images/workshop/recording-identity.svg)
+
+Daybreakの2つの録音はどちらも15秒。第4小節の演奏が異なり、スコアに記録されたハッシュと一致するのは元テイクです。
+
+Check host-selected bytes against a Core 5.4.0 or 6.0.0 resource ID. Both snapshots retain their original bytes. The declared URI is returned verbatim. The caller chooses whether and how to obtain a file. No media decoding is performed.
+
+~~~rust
+pub fn inspect_supplied_core_resource( score: &ByteSequence, resource_id: &str, supplied: &ByteSequence, ) -> Result<SuppliedCoreResource, ByteError>
+~~~
+
+**戻り値 / Returns** `Result<SuppliedCoreResource, ByteError>`
+
+[宣言 / Source](../../../sdk/rust/src/score_resource.rs#L23) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#check-a-supplied-core-resource-by-id) · [実際の呼び出し / Example](../../../sdk/rust/examples/check_recording.rs#L34)
 
 ## ScoreClipOverview
 
@@ -373,3 +395,32 @@ pub struct ScoreVisitPart
 - `replaces_direction_ids: Option<Vec<String>>`
 
 [宣言 / Source](../../../sdk/rust/src/score.rs#L18)
+
+## SuppliedCoreResource
+
+**使う場面 / When to use**　単体スコアに記録した素材IDと受け取ったファイルを照合したい。
+
+**得られるもの / Outcome**　指定した素材のURIと実バイトのハッシュを取得できる。保存済みのハッシュと異なるファイルは診断で識別できる。
+
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
+
+Identity of a recording or other file explicitly supplied for one standalone score.
+
+~~~rust
+pub struct SuppliedCoreResource
+~~~
+
+**公開メンバー / Members**
+
+- `resource_id: String`
+- `kind: String`
+- `uri: String`
+- `declared_sha256: Option<[u8; 32]>`
+- `score_sha256: [u8; 32]`
+- `score_byte_length: u64`
+- `resource_sha256: [u8; 32]`
+- `resource_byte_length: u64`
+
+**この型を使う操作 / Used by** [inspect_supplied_core_resource](score.md#inspect_supplied_core_resource)
+
+[宣言 / Source](../../../sdk/rust/src/score_resource.rs#L8)

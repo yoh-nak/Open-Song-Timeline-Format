@@ -5,7 +5,16 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 1201–1291
+[Todos los registros](PROGRESS.md) · 1201–1292
+
+<a id="rustで選択した録音を単体スコアと照合"></a>
+## Rust comprueba una grabación elegida explícitamente
+
+En Windows, la vista previa de Rust superó los mismos 50 casos de recursos que JavaScript y Python y cuatro pruebas de Daybreak. Ambas ediciones identificaron el WAV original y rechazaron la toma alternativa de igual longitud. El host elige el archivo. Si falta el resumen, la API devuelve las identidades medidas.
+
+A continuación, ejecutar los mismos casos en Linux y macOS y comprobar el par de grabaciones de Daybreak con la vista previa de C++.
+
+`develop` · `4f5e69c30b68c30bfa177d0d25d6dc4ef33b5ced` · [Rust](../sdk/rust/README.md) · [check_native_core_resource.py](../../../../tools/check_native_core_resource.py)
 
 <a id="sdk-090候補の配布物を照合"></a>
 ## Artefactos verificados del candidato SDK 0.9.0

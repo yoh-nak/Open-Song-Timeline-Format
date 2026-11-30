@@ -118,7 +118,7 @@ def examples(language):
     extensions = {"cpp": ["cpp", "cc"], "rust": ["rs"], "python": ["py"]}.get(language, ["mjs", "ts"])
     found = {}
     tests = {"typescript": "typescript", "javascript": "typescript"}.get(language, language)
-    for base in [ROOT / "examples/sdk", ROOT / f"sdk/{tests}/tests"]:
+    for base in [ROOT / "examples/sdk", ROOT / f"sdk/{tests}/examples", ROOT / f"sdk/{tests}/tests"]:
         for ext in extensions:
             for path in sorted(base.rglob("*." + ext), key=lambda p: p.as_posix()):
                 for i, line in enumerate(path.read_text("utf8").splitlines(), 1):

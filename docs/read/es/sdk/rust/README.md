@@ -9,6 +9,21 @@ Traducción de consulta asistida por máquina · para los requisitos normativos,
 
 Lee el título y las pistas de una partitura OSTF para crear un catálogo escrito en Rust.
 
+<a id="identify-a-recording-chosen-by-the-user"></a>
+## Identificar una grabación elegida por el usuario
+
+Al volver a vincular una toma en la biblioteca, tanto la original de Daybreak como la alternativa duran 15 segundos. Elige el archivo de la canción, el ID del recurso y una grabación. La vista previa en Rust contrasta sus bytes con el SHA-256 guardado antes de que la aplicación dé la toma por disponible.
+
+![Tomas de Daybreak](../../../../images/workshop/es/recording-identity.svg)
+
+```sh
+cargo run --offline --manifest-path sdk/rust/Cargo.toml --example check_recording -- examples/sdk/workshop/daybreak-with-audio.ostf daybreak.preview examples/sdk/workshop/song/base.wav
+```
+
+Prueba variation.wav como archivo elegido. El ejemplo termina con SDK.STALE_ARTIFACT. Si falta el resumen en la declaración, muestra el valor medido y «No saved SHA-256». El URI se muestra como referencia. Solo se abren las dos rutas de la línea de comandos.
+
+[check_recording.rs](../../../../../sdk/rust/examples/check_recording.rs)
+
 <a id="list-a-song-while-its-recording-is-offline"></a>
 ## Incluir una canción en el catálogo sin su grabación
 

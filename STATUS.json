@@ -1,4 +1,20 @@
 {
+  "rustSuppliedResource": {
+    "branch": "develop",
+    "baseCommit": "4f5e69c30b68c30bfa177d0d25d6dc4ef33b5ced",
+    "status": "Rust source preview verified locally; cross-platform CI pending",
+    "operations": [
+      "inspect_supplied_core_resource",
+      "SuppliedCoreResource"
+    ],
+    "verification": "Fresh offline build with Rust 1.85.1 on Windows. 25 common cases on each of Core 5.4.0 and 6.0.0, then four Daybreak checks against original and equal-length alternate WAV. All 54 passed; files retained exact bytes. Rust library tests: 19 passed, 10 with external fixtures skipped in this local invocation. The existing six offline catalog checks passed.",
+    "sample": "sdk/rust/examples/check_recording.rs",
+    "check": "python tools/check_native_core_resource.py <compiled check_recording executable>",
+    "coverage": "Explicit select-by-ID only; independent bounded snapshots, optional authored pin, measured SHA-256 and byte lengths. No automatic URI resolution, decoding or media migration.",
+    "publication": "Develop-only native preview; current public SDK 0.6.0. JS/Python 0.7.0–0.9.0 candidates still await version-specific approval.",
+    "next": "Check native interoperability CI for this change, then test a C++ host against the same two recordings.",
+    "documentation": "Rust 39 indexed API entries, 5144 localized entries across all bindings. Reader links validated across 488 pages. Guide link check: 610 files, 1290 destinations."
+  },
   "nativeStandaloneMedia": {
     "branch": "develop",
     "baseCommit": "6b8e6d23b2698a26e3863dca76f75ca1b1b60e32",

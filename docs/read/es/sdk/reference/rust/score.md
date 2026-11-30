@@ -29,7 +29,7 @@ pub fn inspect_score_overview(score: &ByteSequence) -> Result<ScoreOverview, Byt
 
 **Devuelve** `Result<ScoreOverview, ByteError>`
 
-[Declaración](../../../../../../sdk/rust/src/score.rs#L274)
+[Declaración](../../../../../../sdk/rust/src/score.rs#L274) · [Ejemplo de uso](../../../../../../sdk/rust/examples/song_summary.rs#L13)
 
 ## inspect_score_performance_plan_route
 
@@ -50,6 +50,30 @@ pub fn inspect_score_performance_plan_route(score: &ByteSequence, plan_id: &str)
 **Devuelve** `Result<ScorePerformancePlanRoute, ByteError>`
 
 [Declaración](../../../../../../sdk/rust/src/score.rs#L27) · [Contrato de la operación](../../API_REFERENCE.md#generation-exchange-11-project-artifacts)
+
+## inspect_supplied_core_resource
+
+[EN](../../../../en/sdk/reference/rust/score.md#inspect_supplied_core_resource) · [JA](../../../../ja/sdk/reference/rust/score.md#inspect_supplied_core_resource) · [ZH](../../../../zh/sdk/reference/rust/score.md#inspect_supplied_core_resource)
+
+**Cuándo usarla**　Comprobar por ID si el archivo recibido coincide con un recurso del archivo Core.
+
+**Qué se obtiene**　Obtén la URI y el hash de los bytes recibidos. Un hash distinto del declarado genera un diagnóstico.
+
+**Área de OSTF**　[Core](../../../../../OVERVIEW.es.md#core)
+
+![Comprobar dos WAV de la misma duración](../../../../../images/workshop/es/recording-identity.svg)
+
+Las dos tomas de Daybreak duran 15 segundos. Difieren en el cuarto compás y solo la original coincide con el hash guardado.
+
+Comprueba los bytes elegidos por el host con el ID de recurso de Core 5.4.0 o 6.0.0. Se conservan los bytes originales de ambas instantáneas y el URI se devuelve tal como está escrito. El llamador decide si obtiene el archivo y cómo hacerlo. La comprobación no decodifica el audio.
+
+~~~rust
+pub fn inspect_supplied_core_resource( score: &ByteSequence, resource_id: &str, supplied: &ByteSequence, ) -> Result<SuppliedCoreResource, ByteError>
+~~~
+
+**Devuelve** `Result<SuppliedCoreResource, ByteError>`
+
+[Declaración](../../../../../../sdk/rust/src/score_resource.rs#L23) · [Contrato de la operación](../../API_REFERENCE.md#check-a-supplied-core-resource-by-id) · [Ejemplo de uso](../../../../../../sdk/rust/examples/check_recording.rs#L34)
 
 ## ScoreClipOverview
 
@@ -412,3 +436,34 @@ pub struct ScoreVisitPart
 - `replaces_direction_ids: Option<Vec<String>>`
 
 [Declaración](../../../../../../sdk/rust/src/score.rs#L18)
+
+## SuppliedCoreResource
+
+[EN](../../../../en/sdk/reference/rust/score.md#suppliedcoreresource) · [JA](../../../../ja/sdk/reference/rust/score.md#suppliedcoreresource) · [ZH](../../../../zh/sdk/reference/rust/score.md#suppliedcoreresource)
+
+**Cuándo usarla**　Comprobar por ID si el archivo recibido coincide con un recurso del archivo Core.
+
+**Qué se obtiene**　Obtén la URI y el hash de los bytes recibidos. Un hash distinto del declarado genera un diagnóstico.
+
+**Área de OSTF**　[Core](../../../../../OVERVIEW.es.md#core)
+
+Identidad de una grabación u otro archivo elegido expresamente para una canción independiente.
+
+~~~rust
+pub struct SuppliedCoreResource
+~~~
+
+**Miembros públicos**
+
+- `resource_id: String`
+- `kind: String`
+- `uri: String`
+- `declared_sha256: Option<[u8; 32]>`
+- `score_sha256: [u8; 32]`
+- `score_byte_length: u64`
+- `resource_sha256: [u8; 32]`
+- `resource_byte_length: u64`
+
+**Usado por** [inspect_supplied_core_resource](score.md#inspect_supplied_core_resource)
+
+[Declaración](../../../../../../sdk/rust/src/score_resource.rs#L8)

@@ -56,6 +56,8 @@ El resultado incluye ID, tipo y URI. Un hash declarado no nulo indica que se com
 
 [JavaScript](../../../../examples/sdk/workshop/inspect-resource.mjs) · [Python](../../../../examples/sdk/workshop/inspect-resource.py) · [Daybreak](../../../OVERVIEW.es.md#standalone-media)
 
+[Rust](rust/README.md) · [check_recording.rs](../../../../sdk/rust/examples/check_recording.rs)
+
 <a id="check-a-wav-delivered-with-a-core-file"></a>
 ## Comprobar un WAV recibido con un archivo Core
 
@@ -1212,3 +1214,12 @@ Si se desactivan los Render de almacenamiento afectados, en TypeScript, el argum
 OSTFP 1.4.0/Core 5.4.0 para `writeOstfpAudioCompSelection(source, expected, limits, groupId, compId)` O el `write_ostfp_audio_comp_selection(source, expected, limits, group_id, comp_id)` Se usa. El valor de retorno es de la misma versión de OSTFP. `ByteSequence`y Si incluye un modelo de audio, el I/O se combina con la versión fija de Validator. Los cambios que afectan al Render de almacenamiento y la retirada del Render están fuera del alcance de esta API.
 
 Para realizar una prueba previa a la versión fija,`inspectOstfpAudioCompSelection(source, limits, groupId, compId)` O el `inspect_ostfp_audio_comp_selection(source, limits, group_id, comp_id)` Se usa. Las referencias Render devueltas y los antiguos identificadores ZIP corresponden a las opiniones escritas de la versión fija. Al igual que la versión candidata, este test no cambia el paquete almacenado.
+
+<a id="identify-a-recording-chosen-by-the-user"></a>
+## Identificar una grabación elegida por el usuario
+
+`let info = inspect_supplied_core_resource(&score, resource_id, &supplied)?;`
+
+Pasa dos instantáneas ByteSequence con límites de bytes independientes y el ID exacto del recurso. El llamador conserva ambas. El resultado identifica la canción y el archivo por longitud y SHA-256 (32 bytes cada uno), e incluye el ID, el tipo, el URI literal y el resumen opcional. Un ID ausente da SDK.UNRESOLVED_RESOURCE, una declaración incorrecta o duplicada da SDK.INVALID_STRUCTURE y una discrepancia de resumen da SDK.STALE_ARTIFACT.
+
+[Rust](rust/README.md) · [check_recording.rs](../../../../sdk/rust/examples/check_recording.rs)
