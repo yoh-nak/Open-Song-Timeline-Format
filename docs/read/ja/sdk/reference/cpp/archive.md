@@ -311,6 +311,30 @@ OstfScoreOverview inspectOstfScoreOverview(const ByteSequence& score)
 
 [宣言](../../../../../../sdk/cpp/include/ostf/ostfp_manifest_json.hpp#L241) · [実際の呼び出し](../../../../../../sdk/cpp/tests/ostfp_manifest_json_win.cpp#L90)
 
+## inspectSuppliedCoreResource
+
+[EN](../../../../en/sdk/reference/cpp/archive.md#inspectsuppliedcoreresource) · [ES](../../../../es/sdk/reference/cpp/archive.md#inspectsuppliedcoreresource) · [ZH](../../../../zh/sdk/reference/cpp/archive.md#inspectsuppliedcoreresource)
+
+**使う場面**　単体スコアに記録した素材IDと受け取ったファイルを照合したい。
+
+**得られるもの**　指定した素材のURIと実バイトのハッシュを取得できる。保存済みのハッシュと異なるファイルは診断で識別できる。
+
+**関連する仕様分野**　[Core](../../../../../OVERVIEW.ja.md#core)
+
+![同じ長さの2つのWAVを照合する](../../../../../images/workshop/ja/recording-identity.svg)
+
+Daybreakの2つの録音はどちらも15秒。第4小節の演奏が異なり、スコアに記録されたハッシュと一致するのは元テイクです。
+
+ホストが選んだバイト列を単体Coreの素材に照合し、URIはそのまま保持します。
+
+~~~cpp
+SuppliedCoreResource inspectSuppliedCoreResource(const ByteSequence& score, std::string_view resourceId, const ByteSequence& supplied)
+~~~
+
+**戻り値** `SuppliedCoreResource`
+
+[宣言](../../../../../../sdk/cpp/include/ostf/ostfp_manifest_json.hpp#L309) · [操作の契約](../../API_REFERENCE.md#check-a-supplied-core-resource-by-id) · [実際の呼び出し](../../../../../../examples/sdk/check_recording.cpp#L39)
+
 ## OstfChordVoicing
 
 [EN](../../../../en/sdk/reference/cpp/archive.md#ostfchordvoicing) · [ES](../../../../es/sdk/reference/cpp/archive.md#ostfchordvoicing) · [ZH](../../../../zh/sdk/reference/cpp/archive.md#ostfchordvoicing)
@@ -1510,6 +1534,35 @@ OstfpReadOnlyInspection readOstfpReadOnly(std::uint64_t byteLength, const ReadOs
 **戻り値** `OstfpReadOnlyInspection`
 
 [宣言](../../../../../../sdk/cpp/include/ostf/ostfp_read_only.hpp#L29) · [実際の呼び出し](../../../../../../sdk/cpp/tests/cmake_consumer/smoke.cpp#L20)
+
+## SuppliedCoreResource
+
+[EN](../../../../en/sdk/reference/cpp/archive.md#suppliedcoreresource) · [ES](../../../../es/sdk/reference/cpp/archive.md#suppliedcoreresource) · [ZH](../../../../zh/sdk/reference/cpp/archive.md#suppliedcoreresource)
+
+**使う場面**　単体スコアに記録した素材IDと受け取ったファイルを照合したい。
+
+**得られるもの**　指定した素材のURIと実バイトのハッシュを取得できる。保存済みのハッシュと異なるファイルは診断で識別できる。
+
+**関連する仕様分野**　[Core](../../../../../OVERVIEW.ja.md#core)
+
+単体スコアとホストが選んだファイル、それぞれの実バイトから得た識別情報です。
+
+~~~cpp
+struct SuppliedCoreResource final
+~~~
+
+**公開メンバー**
+
+- `std::string resourceId`
+- `std::string kind`
+- `std::string uri`
+- `std::optional<std::string> declaredSha256`
+- `ArtifactIdentity scoreIdentity`
+- `ArtifactIdentity identity`
+
+**この型を使う操作** [inspectSuppliedCoreResource](archive.md#inspectsuppliedcoreresource)
+
+[宣言](../../../../../../sdk/cpp/include/ostf/ostfp_manifest_json.hpp#L299)
 
 ## verifyCandidateCompanionScorePins
 

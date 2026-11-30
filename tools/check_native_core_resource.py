@@ -1,4 +1,4 @@
-"""Check the Rust preview against the same standalone resource cases as JS and Python."""
+"""Check a native preview against the same standalone resource cases as JS and Python."""
 from hashlib import sha256
 import json
 from pathlib import Path
@@ -59,7 +59,7 @@ def main():
                 selected.write_bytes((workshop / "song" / take).read_bytes())
                 check(reader, score, row["id"], selected, (), error)
                 count += 1
-    print(f"Rust standalone resource checks passed: {count} cases.")
+    print(f"Standalone resource checks passed: {count} cases.")
 
 
 if __name__ == "__main__":

@@ -16,7 +16,7 @@ SDK 0.2.0では両言語が単体Lite 1.0.0の指定区間に重なるノート�
 
 6.0の分散0.8、生成1.2.0、再現性1.1.0の一般読込では、役割・版・Scoreとの結合、生成のアクティブIDと素材宣言、Snapshotの権限者、明示的な素材束縛を確認する。両Validatorの `--auto` と `--candidate` は新しい役割の組み合わせを開き、履歴のない生成用ZIPの音楽状態と再現性の参照グラフを確認する。全イベントを適用するセッションエンジン、生成モデルの実行、全主張の実測はこの読込結果から表明できない。[独立した作成例](../examples/sdk/full_companions.py)
 
-Standalone Core 5.4.0 and 6.0.0 resource identification is available in the Rust development preview. A host can compare a user-selected recording with a saved digest or retain its measured identity when the digest is absent. [Rust](../sdk/rust/README.md)
+Standalone Core 5.4.0 and 6.0.0 resource identification is available in the C++ and Rust development previews. A host can compare a user-selected recording with a saved digest or retain its measured identity when the digest is absent. [C++](../sdk/cpp/README.md) · [Rust](../sdk/rust/README.md)
 
 ## 開発版SDKでハードクリップをレンダリング
 

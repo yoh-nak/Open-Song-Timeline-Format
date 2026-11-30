@@ -43,7 +43,7 @@ int main() {
 ### Todas las entradas por tema
 
 - [Descubrir herramientas y proponer ediciones](tools.md) (18)
-- [Abrir proyectos y resolver recursos](archive.md) (68)
+- [Abrir proyectos y resolver recursos](archive.md) (70)
 - [Conservar los bytes originales y consultar diagnósticos](bytes.md) (3)
 
 <a id="by-area"></a>
@@ -57,6 +57,7 @@ Se puede encontrar en los documentos y contratos de interconexión tratados por 
 
 - [identifyOstfScoreVersion](archive.md#identifyostfscoreversion)
 - [inspectOstfScoreOverview](archive.md#inspectostfscoreoverview)
+- [inspectSuppliedCoreResource](archive.md#inspectsuppliedcoreresource)
 - [OstfChordVoicing](archive.md#ostfchordvoicing)
 - [OstfClipOverview](archive.md#ostfclipoverview)
 - [OstfDirectionOverview](archive.md#ostfdirectionoverview)
@@ -90,6 +91,7 @@ Se puede encontrar en los documentos y contratos de interconexión tratados por 
 - [OstfVisitSegmentOverview](archive.md#ostfvisitsegmentoverview)
 - [OstfVocalFreedomOverview](archive.md#ostfvocalfreedomoverview)
 - [prepareOstfpReadOnlyScore](archive.md#prepareostfpreadonlyscore)
+- [SuppliedCoreResource](archive.md#suppliedcoreresource)
 - [verifyCandidateCompanionScorePins](archive.md#verifycandidatecompanionscorepins)
 
 ### OSTFP
@@ -196,6 +198,7 @@ Se puede encontrar en los documentos y contratos de interconexión tratados por 
 - [inspectOstfpZip](archive.md#inspectostfpzip-1) — Lee partituras y recursos de un ZIP y comprueba que los datos coinciden con sus cabeceras.
 - [inspectOstfpZip32](archive.md#inspectostfpzip32) — Lee partituras y recursos de un ZIP y comprueba que los datos coinciden con sus cabeceras.
 - [inspectOstfScoreOverview](archive.md#inspectostfscoreoverview) — Crea una primera vista de línea temporal o de acordes en un anfitrión C++.
+- [inspectSuppliedCoreResource](archive.md#inspectsuppliedcoreresource) — Comprobar por ID si el archivo recibido coincide con un recurso del archivo Core
 - [IScaleProposal](tools.md#iscaleproposal) — Solicita a una herramienta VST3 una escala que encaje con la progresión de acordes.
 - [IToolDiscovery](tools.md#itooldiscovery) — Descubre una herramienta OSTF mediante su identificador público de interfaz.
 - [IToolProposal](tools.md#itoolproposal) — Solicita propuestas de edición a herramientas distintas con el mismo contrato.
@@ -259,6 +262,7 @@ Se puede encontrar en los documentos y contratos de interconexión tratados por 
 - [readToolProposal](tools.md#readtoolproposal) — Solicita propuestas de edición a herramientas distintas con el mismo contrato.
 - [readVelocityProposal](tools.md#readvelocityproposal) — Solicita a una herramienta VST3 que ajuste las velocidades de las notas seleccionadas.
 - [scale_proposal_iid](tools.md#scale_proposal_iid) — Solicita a una herramienta VST3 una escala que encaje con la progresión de acordes.
+- [SuppliedCoreResource](archive.md#suppliedcoreresource) — Comprobar por ID si el archivo recibido coincide con un recurso del archivo Core
 - [tool_proposal_iid](tools.md#tool_proposal_iid) — Solicita propuestas de edición a herramientas distintas con el mismo contrato.
 - [velocity_proposal_iid](tools.md#velocity_proposal_iid) — Solicita a una herramienta VST3 que ajuste las velocidades de las notas seleccionadas.
 - [verifyCandidateCompanionScorePins](archive.md#verifycandidatecompanionscorepins) — Comprueba si los documentos auxiliares siguen apuntando a una partitura anterior.

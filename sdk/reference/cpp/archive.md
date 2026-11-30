@@ -276,6 +276,28 @@ OstfScoreOverview inspectOstfScoreOverview(const ByteSequence& score)
 
 [宣言 / Source](../../../sdk/cpp/include/ostf/ostfp_manifest_json.hpp#L241) · [実際の呼び出し / Example](../../../sdk/cpp/tests/ostfp_manifest_json_win.cpp#L90)
 
+## inspectSuppliedCoreResource
+
+**使う場面 / When to use**　単体スコアに記録した素材IDと受け取ったファイルを照合したい。
+
+**得られるもの / Outcome**　指定した素材のURIと実バイトのハッシュを取得できる。保存済みのハッシュと異なるファイルは診断で識別できる。
+
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
+
+![同じ長さの2つのWAVを照合する](../../../docs/images/workshop/recording-identity.svg)
+
+Daybreakの2つの録音はどちらも15秒。第4小節の演奏が異なり、スコアに記録されたハッシュと一致するのは元テイクです。
+
+Match host-supplied bytes to one standalone Core resource without opening its URI.
+
+~~~cpp
+SuppliedCoreResource inspectSuppliedCoreResource(const ByteSequence& score, std::string_view resourceId, const ByteSequence& supplied)
+~~~
+
+**戻り値 / Returns** `SuppliedCoreResource`
+
+[宣言 / Source](../../../sdk/cpp/include/ostf/ostfp_manifest_json.hpp#L309) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#check-a-supplied-core-resource-by-id) · [実際の呼び出し / Example](../../../examples/sdk/check_recording.cpp#L39)
+
 ## OstfChordVoicing
 
 **使う場面 / When to use**　同じコード名でも、実際に指定された音の積み方を鍵盤に表示したい。
@@ -1373,6 +1395,33 @@ OstfpReadOnlyInspection readOstfpReadOnly(std::uint64_t byteLength, const ReadOs
 **戻り値 / Returns** `OstfpReadOnlyInspection`
 
 [宣言 / Source](../../../sdk/cpp/include/ostf/ostfp_read_only.hpp#L29) · [実際の呼び出し / Example](../../../sdk/cpp/tests/cmake_consumer/smoke.cpp#L20)
+
+## SuppliedCoreResource
+
+**使う場面 / When to use**　単体スコアに記録した素材IDと受け取ったファイルを照合したい。
+
+**得られるもの / Outcome**　指定した素材のURIと実バイトのハッシュを取得できる。保存済みのハッシュと異なるファイルは診断で識別できる。
+
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
+
+Measured identities for the standalone score and the file selected by its host.
+
+~~~cpp
+struct SuppliedCoreResource final
+~~~
+
+**公開メンバー / Members**
+
+- `std::string resourceId`
+- `std::string kind`
+- `std::string uri`
+- `std::optional<std::string> declaredSha256`
+- `ArtifactIdentity scoreIdentity`
+- `ArtifactIdentity identity`
+
+**この型を使う操作 / Used by** [inspectSuppliedCoreResource](archive.md#inspectsuppliedcoreresource)
+
+[宣言 / Source](../../../sdk/cpp/include/ostf/ostfp_manifest_json.hpp#L299)
 
 ## verifyCandidateCompanionScorePins
 

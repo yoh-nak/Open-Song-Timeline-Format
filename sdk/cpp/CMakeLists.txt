@@ -2,7 +2,7 @@ cmake_minimum_required(VERSION 3.20)
 project(ostf_cpp LANGUAGES CXX)
 
 option(OSTF_CPP_BUILD_PACKAGE_READER "Build the JSON and Deflate package reader" OFF)
-option(OSTF_CPP_BUILD_READ_ONLY_EXAMPLE "Build the standalone read-only OSTFP host example" OFF)
+option(OSTF_CPP_BUILD_READ_ONLY_EXAMPLE "Build the read-only project and recording examples" OFF)
 
 add_library(ostf_cpp_zip STATIC
     src/ostfp_stored_zip.cpp
@@ -38,6 +38,9 @@ if(OSTF_CPP_BUILD_PACKAGE_READER OR OSTF_CPP_BUILD_READ_ONLY_EXAMPLE)
 endif()
 
 if(OSTF_CPP_BUILD_READ_ONLY_EXAMPLE)
+    add_executable(check_recording ../../examples/sdk/check_recording.cpp)
+    target_include_directories(check_recording SYSTEM PRIVATE "${OSTF_CPP_JSONCONS_INCLUDE_DIR}")
+    target_link_libraries(check_recording PRIVATE ostf::package)
     add_executable(inspect_ostfp_read_only ../../examples/sdk/inspect_ostfp_read_only.cpp)
     target_include_directories(inspect_ostfp_read_only SYSTEM PRIVATE "${OSTF_CPP_JSONCONS_INCLUDE_DIR}")
     target_link_libraries(inspect_ostfp_read_only PRIVATE ostf::package)

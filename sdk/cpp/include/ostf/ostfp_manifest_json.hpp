@@ -295,6 +295,20 @@ ByteSequence readOstfpDeclaredResource(const OstfpStoredZipInspection& archive, 
     std::string_view resourceKind, std::string_view resourceId,
     std::uint64_t maxManifestBytes, std::uint64_t maxMemberBytes);
 
+/// Measured identities for the standalone score and the file selected by its host.
+struct SuppliedCoreResource final {
+    std::string resourceId;
+    std::string kind;
+    std::string uri;
+    std::optional<std::string> declaredSha256;
+    ArtifactIdentity scoreIdentity;
+    ArtifactIdentity identity;
+};
+
+/// Match host-supplied bytes to one standalone Core resource without opening its URI.
+SuppliedCoreResource inspectSuppliedCoreResource(const ByteSequence& score, std::string_view resourceId,
+    const ByteSequence& supplied);
+
 } // namespace ostf
 
 #endif

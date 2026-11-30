@@ -35,7 +35,7 @@ int main() {
 ### 分野別の全項目 / All entries by topic
 
 - [ツールを発見し、編集を提案する / Discover tools and propose edits](tools.md) (18)
-- [プロジェクトを開き、宣言・素材・参照をたどる / Open packages and resolve resources](archive.md) (68)
+- [プロジェクトを開き、宣言・素材・参照をたどる / Open packages and resolve resources](archive.md) (70)
 - [原本のバイト・版・診断を扱う / Retain bytes and inspect diagnostics](bytes.md) (3)
 
 ## By area
@@ -48,6 +48,7 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 
 - [identifyOstfScoreVersion](archive.md#identifyostfscoreversion)
 - [inspectOstfScoreOverview](archive.md#inspectostfscoreoverview)
+- [inspectSuppliedCoreResource](archive.md#inspectsuppliedcoreresource)
 - [OstfChordVoicing](archive.md#ostfchordvoicing)
 - [OstfClipOverview](archive.md#ostfclipoverview)
 - [OstfDirectionOverview](archive.md#ostfdirectionoverview)
@@ -81,6 +82,7 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 - [OstfVisitSegmentOverview](archive.md#ostfvisitsegmentoverview)
 - [OstfVocalFreedomOverview](archive.md#ostfvocalfreedomoverview)
 - [prepareOstfpReadOnlyScore](archive.md#prepareostfpreadonlyscore)
+- [SuppliedCoreResource](archive.md#suppliedcoreresource)
 - [verifyCandidateCompanionScorePins](archive.md#verifycandidatecompanionscorepins)
 
 ### OSTFP
@@ -183,6 +185,7 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 - [inspectOstfpZip](archive.md#inspectostfpzip-1) — ZIPに収まった譜面や素材を、ヘッダーとデータの対応を確かめて読みたい
 - [inspectOstfpZip32](archive.md#inspectostfpzip32) — ZIPに収まった譜面や素材を、ヘッダーとデータの対応を確かめて読みたい
 - [inspectOstfScoreOverview](archive.md#inspectostfscoreoverview) — C++ホストで譜面を開き、タイムラインとコード譜の初期画面を作りたい
+- [inspectSuppliedCoreResource](archive.md#inspectsuppliedcoreresource) — 単体スコアに記録した素材IDと受け取ったファイルを照合したい
 - [IScaleProposal](tools.md#iscaleproposal) — VST3ツールにコード進行に合うスケールを提案してほしい
 - [IToolDiscovery](tools.md#itooldiscovery) — プラグイン名に頼らず、OSTFツールに対応しているかを発見したい
 - [IToolProposal](tools.md#itoolproposal) — 異なるツールへ同じ契約で編集案を依頼したい
@@ -246,6 +249,7 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 - [readToolProposal](tools.md#readtoolproposal) — 異なるツールへ同じ契約で編集案を依頼したい
 - [readVelocityProposal](tools.md#readvelocityproposal) — VST3ツールに選択ノートの強弱変更を提案してほしい
 - [scale_proposal_iid](tools.md#scale_proposal_iid) — VST3ツールにコード進行に合うスケールを提案してほしい
+- [SuppliedCoreResource](archive.md#suppliedcoreresource) — 単体スコアに記録した素材IDと受け取ったファイルを照合したい
 - [tool_proposal_iid](tools.md#tool_proposal_iid) — 異なるツールへ同じ契約で編集案を依頼したい
 - [velocity_proposal_iid](tools.md#velocity_proposal_iid) — VST3ツールに選択ノートの強弱変更を提案してほしい
 - [verifyCandidateCompanionScorePins](archive.md#verifycandidatecompanionscorepins) — 付属文書が別版の譜面に結び付いたままになっていないか確認したい

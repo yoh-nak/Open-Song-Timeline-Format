@@ -5,7 +5,16 @@
 
 本阅读版含机器翻译，规范性措辞请以原文为准 · [原文](../../../PROGRESS.md)
 
-[全部记录](PROGRESS.md) · 1201–1292
+[全部记录](PROGRESS.md) · 1201–1293
+
+<a id="cとrustで同じ単体スコアの録音を照合"></a>
+## C++ 和 Rust 核对同一独立歌曲的录音
+
+Windows C++17 宿主通过了与 Rust 共用的 54 项测试。Daybreak 的原始 WAV（360,044 字节）与歌曲匹配，等长的备选录音返回 SDK.STALE_ARTIFACT。两个调用均保留原文件。之前的 Rust 提交也通过了 Linux 和 macOS 的原生 CI。
+
+下一步验证 Linux 和 macOS 上的 C++ 宿主，同时准备静态 tanh 饱和器的基准 PCM，并按 Portable DSP 公布的误差界限测量。
+
+`develop` · `be83812e4b6ae87d46ca696eaff6461e3172de78` · [C++](../sdk/cpp/README.md) · [Rust CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46423114115)
 
 <a id="rustで選択した録音を単体スコアと照合"></a>
 ## Rust 核对明确选定的录音

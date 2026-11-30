@@ -43,7 +43,7 @@ int main() {
 ### 按主题列出所有条目
 
 - [发现工具并提出编辑建议](tools.md) (18)
-- [打开工程并解析资源](archive.md) (68)
+- [打开工程并解析资源](archive.md) (70)
 - [保留原始字节并查看诊断](bytes.md) (3)
 
 <a id="by-area"></a>
@@ -57,6 +57,7 @@ int main() {
 
 - [identifyOstfScoreVersion](archive.md#identifyostfscoreversion)
 - [inspectOstfScoreOverview](archive.md#inspectostfscoreoverview)
+- [inspectSuppliedCoreResource](archive.md#inspectsuppliedcoreresource)
 - [OstfChordVoicing](archive.md#ostfchordvoicing)
 - [OstfClipOverview](archive.md#ostfclipoverview)
 - [OstfDirectionOverview](archive.md#ostfdirectionoverview)
@@ -90,6 +91,7 @@ int main() {
 - [OstfVisitSegmentOverview](archive.md#ostfvisitsegmentoverview)
 - [OstfVocalFreedomOverview](archive.md#ostfvocalfreedomoverview)
 - [prepareOstfpReadOnlyScore](archive.md#prepareostfpreadonlyscore)
+- [SuppliedCoreResource](archive.md#suppliedcoreresource)
 - [verifyCandidateCompanionScorePins](archive.md#verifycandidatecompanionscorepins)
 
 ### OSTFP
@@ -196,6 +198,7 @@ int main() {
 - [inspectOstfpZip](archive.md#inspectostfpzip-1) — 读取 ZIP 中的乐谱和素材，并核对文件头与数据。
 - [inspectOstfpZip32](archive.md#inspectostfpzip32) — 读取 ZIP 中的乐谱和素材，并核对文件头与数据。
 - [inspectOstfScoreOverview](archive.md#inspectostfscoreoverview) — 在 C++ 宿主中建立时间线或和弦谱的初始视图。
+- [inspectSuppliedCoreResource](archive.md#inspectsuppliedcoreresource) — 按 ID 检查收到的文件是否匹配独立 Core 资源
 - [IScaleProposal](tools.md#iscaleproposal) — 请 VST3 工具为和弦进行提出合适的音阶。
 - [IToolDiscovery](tools.md#itooldiscovery) — 通过公共接口 ID 发现支持 OSTF 的工具。
 - [IToolProposal](tools.md#itoolproposal) — 使用同一约定向不同工具请求编辑提案。
@@ -259,6 +262,7 @@ int main() {
 - [readToolProposal](tools.md#readtoolproposal) — 使用同一约定向不同工具请求编辑提案。
 - [readVelocityProposal](tools.md#readvelocityproposal) — 请 VST3 工具为选中音符提出力度修改。
 - [scale_proposal_iid](tools.md#scale_proposal_iid) — 请 VST3 工具为和弦进行提出合适的音阶。
+- [SuppliedCoreResource](archive.md#suppliedcoreresource) — 按 ID 检查收到的文件是否匹配独立 Core 资源
 - [tool_proposal_iid](tools.md#tool_proposal_iid) — 使用同一约定向不同工具请求编辑提案。
 - [velocity_proposal_iid](tools.md#velocity_proposal_iid) — 请 VST3 工具为选中音符提出力度修改。
 - [verifyCandidateCompanionScorePins](archive.md#verifycandidatecompanionscorepins) — 检查附属文档是否仍绑定着旧版乐谱。

@@ -2,6 +2,12 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/DEVELOPMENT_PLAN.ja.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/DEVELOPMENT_PLAN.ja.md) [![Español](images/nav/lang-es.svg)](read/es/docs/DEVELOPMENT_PLAN.ja.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/DEVELOPMENT_PLAN.ja.md)
 
+## 固定設定のソフトサチュレーションを検証する
+
+無音、小さい振幅、ceilingを超える振幅を含む短い入力を使い、両SDKから独立して期待サンプルを計算する。両DSP文書版、ステレオ、ドライ・ウェット混合、数値エラー発生時の完了フレーム、tanhの絶対誤差を検証する。特定の版でバイト一致を示すには実行環境ごとの測定が必要。
+
+[Portable DSP §5, §8.3](../baseline/OSTF_5.4.0_GitHub_Release.zip) · `docs/PORTABLE_DSP.md`
+
 ## SDK 0.9.0の検証範囲
 
 候補版は各CI環境に導入したJavaScript・Pythonパッケージで同じステレオの例を実行し、図に示した値と照合する。npmパッケージとwheelを各環境のハッシュ記録に照らし、ソースZIPにグラフ・試験値・サンプル・図・各言語のマニュアルが揃うことを確認する。

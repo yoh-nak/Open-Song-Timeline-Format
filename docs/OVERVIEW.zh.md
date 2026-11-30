@@ -99,7 +99,7 @@ python check-recording.py daybreak-with-audio.ostf daybreak.preview song/base.wa
 
 原始录音返回 `match`。另一个录音返回 `mismatch`，退出码为 1。若 Core 文件省略可选的哈希值，示例会返回 `unpinned`，表示已计算 WAV 的哈希，但无法与作者指定的录音核对。找不到文件时会报告读取错误。
 
-[JavaScript](../examples/sdk/workshop/check-recording.mjs) · [Python](../examples/sdk/workshop/check-recording.py)
+[JavaScript](../examples/sdk/workshop/check-recording.mjs) · [Python](../examples/sdk/workshop/check-recording.py) · [C++](read/zh/sdk/cpp/README.md) · [Rust](read/zh/sdk/rust/README.md)
 
 要修改曲名并继续使用原录音，可在原 Core 文件旁另存一个文件。运行以下任一命令，再用上面的核对命令检查 `night.ostf`，结果仍为 `match`。只有曲名发生变化；如目标文件已存在，示例会报错。
 

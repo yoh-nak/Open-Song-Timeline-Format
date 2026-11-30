@@ -310,6 +310,30 @@ OstfScoreOverview inspectOstfScoreOverview(const ByteSequence& score)
 
 [Declaration](../../../../../../sdk/cpp/include/ostf/ostfp_manifest_json.hpp#L241) · [Usage example](../../../../../../sdk/cpp/tests/ostfp_manifest_json_win.cpp#L90)
 
+## inspectSuppliedCoreResource
+
+[JA](../../../../ja/sdk/reference/cpp/archive.md#inspectsuppliedcoreresource) · [ES](../../../../es/sdk/reference/cpp/archive.md#inspectsuppliedcoreresource) · [ZH](../../../../zh/sdk/reference/cpp/archive.md#inspectsuppliedcoreresource)
+
+**When to use**　Check a received file against a standalone score resource by ID.
+
+**What you get**　Read the saved URI and the digest of the supplied bytes. A pin mismatch raises a diagnostic.
+
+**Relevant part of OSTF**　[Core](../../../../../OVERVIEW.md#core)
+
+![Compare two WAV files of the same length](../../../../../images/workshop/recording-identity.svg)
+
+Both Daybreak takes run for 15 seconds. The fourth bar differs, and only the original matches the saved digest.
+
+Match host-supplied bytes to one standalone Core resource without opening its URI.
+
+~~~cpp
+SuppliedCoreResource inspectSuppliedCoreResource(const ByteSequence& score, std::string_view resourceId, const ByteSequence& supplied)
+~~~
+
+**Returns** `SuppliedCoreResource`
+
+[Declaration](../../../../../../sdk/cpp/include/ostf/ostfp_manifest_json.hpp#L309) · [Operation contract](../../API_REFERENCE.md#check-a-supplied-core-resource-by-id) · [Usage example](../../../../../../examples/sdk/check_recording.cpp#L39)
+
 ## OstfChordVoicing
 
 [JA](../../../../ja/sdk/reference/cpp/archive.md#ostfchordvoicing) · [ES](../../../../es/sdk/reference/cpp/archive.md#ostfchordvoicing) · [ZH](../../../../zh/sdk/reference/cpp/archive.md#ostfchordvoicing)
@@ -1509,6 +1533,35 @@ OstfpReadOnlyInspection readOstfpReadOnly(std::uint64_t byteLength, const ReadOs
 **Returns** `OstfpReadOnlyInspection`
 
 [Declaration](../../../../../../sdk/cpp/include/ostf/ostfp_read_only.hpp#L29) · [Usage example](../../../../../../sdk/cpp/tests/cmake_consumer/smoke.cpp#L20)
+
+## SuppliedCoreResource
+
+[JA](../../../../ja/sdk/reference/cpp/archive.md#suppliedcoreresource) · [ES](../../../../es/sdk/reference/cpp/archive.md#suppliedcoreresource) · [ZH](../../../../zh/sdk/reference/cpp/archive.md#suppliedcoreresource)
+
+**When to use**　Check a received file against a standalone score resource by ID.
+
+**What you get**　Read the saved URI and the digest of the supplied bytes. A pin mismatch raises a diagnostic.
+
+**Relevant part of OSTF**　[Core](../../../../../OVERVIEW.md#core)
+
+Measured identities for the standalone score and the file selected by its host.
+
+~~~cpp
+struct SuppliedCoreResource final
+~~~
+
+**Public members**
+
+- `std::string resourceId`
+- `std::string kind`
+- `std::string uri`
+- `std::optional<std::string> declaredSha256`
+- `ArtifactIdentity scoreIdentity`
+- `ArtifactIdentity identity`
+
+**Used by** [inspectSuppliedCoreResource](archive.md#inspectsuppliedcoreresource)
+
+[Declaration](../../../../../../sdk/cpp/include/ostf/ostfp_manifest_json.hpp#L299)
 
 ## verifyCandidateCompanionScorePins
 

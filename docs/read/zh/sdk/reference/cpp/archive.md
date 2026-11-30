@@ -311,6 +311,30 @@ OstfScoreOverview inspectOstfScoreOverview(const ByteSequence& score)
 
 [声明](../../../../../../sdk/cpp/include/ostf/ostfp_manifest_json.hpp#L241) · [调用示例](../../../../../../sdk/cpp/tests/ostfp_manifest_json_win.cpp#L90)
 
+## inspectSuppliedCoreResource
+
+[EN](../../../../en/sdk/reference/cpp/archive.md#inspectsuppliedcoreresource) · [JA](../../../../ja/sdk/reference/cpp/archive.md#inspectsuppliedcoreresource) · [ES](../../../../es/sdk/reference/cpp/archive.md#inspectsuppliedcoreresource)
+
+**使用场景**　按 ID 检查收到的文件是否匹配独立 Core 资源。
+
+**可以获得什么**　读取保存的 URI 与所供字节的哈希；不匹配时返回诊断。
+
+**所属规范领域**　[Core](../../../../../OVERVIEW.zh.md#core)
+
+![核对两个时长相同的 WAV](../../../../../images/workshop/zh/recording-identity.svg)
+
+两段 Daybreak 录音均长 15 秒。第四小节不同，只有原始录音匹配保存的哈希。
+
+将宿主提供的字节与独立 Core 资源核对，并保留原 URI。
+
+~~~cpp
+SuppliedCoreResource inspectSuppliedCoreResource(const ByteSequence& score, std::string_view resourceId, const ByteSequence& supplied)
+~~~
+
+**返回值** `SuppliedCoreResource`
+
+[声明](../../../../../../sdk/cpp/include/ostf/ostfp_manifest_json.hpp#L309) · [操作约定](../../API_REFERENCE.md#check-a-supplied-core-resource-by-id) · [调用示例](../../../../../../examples/sdk/check_recording.cpp#L39)
+
 ## OstfChordVoicing
 
 [EN](../../../../en/sdk/reference/cpp/archive.md#ostfchordvoicing) · [JA](../../../../ja/sdk/reference/cpp/archive.md#ostfchordvoicing) · [ES](../../../../es/sdk/reference/cpp/archive.md#ostfchordvoicing)
@@ -1510,6 +1534,35 @@ OstfpReadOnlyInspection readOstfpReadOnly(std::uint64_t byteLength, const ReadOs
 **返回值** `OstfpReadOnlyInspection`
 
 [声明](../../../../../../sdk/cpp/include/ostf/ostfp_read_only.hpp#L29) · [调用示例](../../../../../../sdk/cpp/tests/cmake_consumer/smoke.cpp#L20)
+
+## SuppliedCoreResource
+
+[EN](../../../../en/sdk/reference/cpp/archive.md#suppliedcoreresource) · [JA](../../../../ja/sdk/reference/cpp/archive.md#suppliedcoreresource) · [ES](../../../../es/sdk/reference/cpp/archive.md#suppliedcoreresource)
+
+**使用场景**　按 ID 检查收到的文件是否匹配独立 Core 资源。
+
+**可以获得什么**　读取保存的 URI 与所供字节的哈希；不匹配时返回诊断。
+
+**所属规范领域**　[Core](../../../../../OVERVIEW.zh.md#core)
+
+独立歌曲文件和宿主选定文件各自的实测标识。
+
+~~~cpp
+struct SuppliedCoreResource final
+~~~
+
+**公开成员**
+
+- `std::string resourceId`
+- `std::string kind`
+- `std::string uri`
+- `std::optional<std::string> declaredSha256`
+- `ArtifactIdentity scoreIdentity`
+- `ArtifactIdentity identity`
+
+**使用的** [inspectSuppliedCoreResource](archive.md#inspectsuppliedcoreresource)
+
+[声明](../../../../../../sdk/cpp/include/ostf/ostfp_manifest_json.hpp#L299)
 
 ## verifyCandidateCompanionScorePins
 

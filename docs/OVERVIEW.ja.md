@@ -99,7 +99,7 @@ python check-recording.py daybreak-with-audio.ostf daybreak.preview song/base.wa
 
 元テイクなら `match`、別テイクなら `mismatch` と終了コード1を返します。スコアで任意のハッシュを省いた場合は `unpinned` になります。この場合もWAVのハッシュは計算できますが、作者が指定したテイクと一致するかは判定できません。ファイルが見つからない場合は読み込みエラーになります。
 
-[JavaScript](../examples/sdk/workshop/check-recording.mjs) · [Python](../examples/sdk/workshop/check-recording.py)
+[JavaScript](../examples/sdk/workshop/check-recording.mjs) · [Python](../examples/sdk/workshop/check-recording.py) · [C++](read/ja/sdk/cpp/README.md) · [Rust](read/ja/sdk/rust/README.md)
 
 曲名を変えて同じ録音を使うには、元のスコアと同じフォルダに別名で保存します。次のどちらかを実行し、先ほどの照合コマンドの入力を `night.ostf` に替えると、引き続き `match` になります。書き換わるのは曲名だけです。同名の出力が既にある場合、サンプルはエラーを返します。
 

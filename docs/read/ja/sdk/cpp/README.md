@@ -27,6 +27,23 @@ c++ -std=c++17 -I sdk/cpp/include -isystem "$VST3_SDK_ROOT" \
 
 プラグインアダプターを表示するには、 `IToolDiscovery` オーディオコンポーネントから `queryInterface` 使用する `discovery_iid` コンポーネントの参照所有権に関する条約実施 `getToolDescription` 返すことによって `writeToolDescription(stableJson, buffer, capacity, size)`」プラグインが実際に実行する操作に安定したUTF-8 JSONを供給します。助手はバイトに仕え、バッファー契約を執行します。ホストは、宣言された業務を別々に交渉する。
 
+<a id="identify-a-recording-chosen-by-the-user"></a>
+## 利用者が選んだ録音を照合する
+
+C++製DAWで単体スコアの録音を再リンクする例です。Daybreakの元テイクと別テイクはファイルサイズが同じです。利用者が選んだ録音を、スコアに保存されたSHA-256で照合できます。SDKには上限付きで取り込んだスコアと録音のバイト列、素材IDを渡し、どのファイルを開くかはDAWが決めます。
+
+![Daybreakの2つのテイク](../../../../images/workshop/ja/recording-identity.svg)
+
+リポジトリのルートで、後述のCMake設定を使って読み取り専用サンプルを構成します。生成した実行ファイルで次の2つを試せます。2回目の別テイクではSDK.STALE_ARTIFACTが返ります。スコアにハッシュがなければ、実測値と「No saved SHA-256」が表示されます。
+
+```sh
+cmake --build artifacts/cpp-host --target check_recording
+artifacts/cpp-host/check_recording examples/sdk/workshop/daybreak-with-audio.ostf daybreak.preview examples/sdk/workshop/song/base.wav
+artifacts/cpp-host/check_recording examples/sdk/workshop/daybreak-with-audio.ostf daybreak.preview examples/sdk/workshop/song/variation.wav
+```
+
+[check_recording.cpp](../../../../../examples/sdk/check_recording.cpp)
+
 <a id="original-byte-storage"></a>
 ## オリジナルバイトストレージ
 

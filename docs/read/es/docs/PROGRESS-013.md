@@ -5,7 +5,16 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 1201–1292
+[Todos los registros](PROGRESS.md) · 1201–1293
+
+<a id="cとrustで同じ単体スコアの録音を照合"></a>
+## C++ y Rust identifican la misma grabación independiente
+
+El host C++17 en Windows superó las mismas 54 pruebas que Rust. El WAV original de Daybreak de 360 044 bytes coincidió con el archivo de la canción. La toma alternativa del mismo tamaño produjo SDK.STALE_ARTIFACT. Ambas llamadas conservaron los archivos. El commit anterior de Rust superó también las pruebas nativas en Linux y macOS.
+
+A continuación se comprobará el host C++ en Linux y macOS. En paralelo se prepararán muestras PCM de referencia para el saturador tanh estático y se medirán frente a la tolerancia publicada de Portable DSP.
+
+`develop` · `be83812e4b6ae87d46ca696eaff6461e3172de78` · [C++](../sdk/cpp/README.md) · [CI de Rust](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46423114115)
 
 <a id="rustで選択した録音を単体スコアと照合"></a>
 ## Rust comprueba una grabación elegida explícitamente

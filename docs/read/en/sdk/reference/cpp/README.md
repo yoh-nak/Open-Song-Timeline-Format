@@ -42,7 +42,7 @@ int main() {
 ### All entries by topic
 
 - [Discover tools and propose edits](tools.md) (18)
-- [Open packages and resolve resources](archive.md) (68)
+- [Open packages and resolve resources](archive.md) (70)
 - [Retain bytes and inspect diagnostics](bytes.md) (3)
 
 ## By area
@@ -55,6 +55,7 @@ You can find in the documents and interoperability contracts that the API deals 
 
 - [identifyOstfScoreVersion](archive.md#identifyostfscoreversion)
 - [inspectOstfScoreOverview](archive.md#inspectostfscoreoverview)
+- [inspectSuppliedCoreResource](archive.md#inspectsuppliedcoreresource)
 - [OstfChordVoicing](archive.md#ostfchordvoicing)
 - [OstfClipOverview](archive.md#ostfclipoverview)
 - [OstfDirectionOverview](archive.md#ostfdirectionoverview)
@@ -88,6 +89,7 @@ You can find in the documents and interoperability contracts that the API deals 
 - [OstfVisitSegmentOverview](archive.md#ostfvisitsegmentoverview)
 - [OstfVocalFreedomOverview](archive.md#ostfvocalfreedomoverview)
 - [prepareOstfpReadOnlyScore](archive.md#prepareostfpreadonlyscore)
+- [SuppliedCoreResource](archive.md#suppliedcoreresource)
 - [verifyCandidateCompanionScorePins](archive.md#verifycandidatecompanionscorepins)
 
 ### OSTFP
@@ -191,6 +193,7 @@ You can find in the documents and interoperability contracts that the API deals 
 - [inspectOstfpZip](archive.md#inspectostfpzip-1) — Read scores and assets from a ZIP while checking their headers against their data.
 - [inspectOstfpZip32](archive.md#inspectostfpzip32) — Read scores and assets from a ZIP while checking their headers against their data.
 - [inspectOstfScoreOverview](archive.md#inspectostfscoreoverview) — Build the first timeline or chord-chart view in a C++ host.
+- [inspectSuppliedCoreResource](archive.md#inspectsuppliedcoreresource) — Check that a received file matches a standalone score resource by ID
 - [IScaleProposal](tools.md#iscaleproposal) — Ask a VST3 tool for a scale that fits a chord progression.
 - [IToolDiscovery](tools.md#itooldiscovery) — Discover an OSTF tool by its public interface ID.
 - [IToolProposal](tools.md#itoolproposal) — Request an edit proposal from different tools through the same contract.
@@ -254,6 +257,7 @@ You can find in the documents and interoperability contracts that the API deals 
 - [readToolProposal](tools.md#readtoolproposal) — Request an edit proposal from different tools through the same contract.
 - [readVelocityProposal](tools.md#readvelocityproposal) — Ask a VST3 tool to shape velocities for selected notes.
 - [scale_proposal_iid](tools.md#scale_proposal_iid) — Ask a VST3 tool for a scale that fits a chord progression.
+- [SuppliedCoreResource](archive.md#suppliedcoreresource) — Check that a received file matches a standalone score resource by ID
 - [tool_proposal_iid](tools.md#tool_proposal_iid) — Request an edit proposal from different tools through the same contract.
 - [velocity_proposal_iid](tools.md#velocity_proposal_iid) — Ask a VST3 tool to shape velocities for selected notes.
 - [verifyCandidateCompanionScorePins](archive.md#verifycandidatecompanionscorepins) — Check whether sidecars still reference an older score.

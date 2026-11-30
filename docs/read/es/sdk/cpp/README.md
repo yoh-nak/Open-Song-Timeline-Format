@@ -27,6 +27,23 @@ El anfitrión valida y negocia el JSON descifrado por separado. La fijación nat
 
 Para un adaptador de plug-in, exponer `IToolDiscovery` El componente de audio `queryInterface` Uso de `discovery_iid` y la Convención de propiedad de referencia del componente. Implementación `getToolDescription` Por el regreso `writeToolDescription(stableJson, buffer, capacity, size)`. Suministrar UTF-8 JSON estable para las operaciones que el plug-in realmente implementa. El ayudante sirve los bajetas y realiza el contrato de buffer. El host negocia las operaciones declaradas por separado.
 
+<a id="identify-a-recording-chosen-by-the-user"></a>
+## Identificar una grabación elegida por el usuario
+
+En un DAW en C++, el músico puede elegir la grabación que desea volver a vincular a la canción. Las dos tomas de Daybreak tienen el mismo tamaño. El SHA-256 guardado identifica la original. El SDK recibe dos instantáneas de bytes con sus límites y el ID del recurso. El DAW decide qué archivo abrir.
+
+![Tomas de Daybreak](../../../../images/workshop/es/recording-identity.svg)
+
+Desde la raíz del repositorio, configura los ejemplos de lectura con CMake como se describe más abajo. Usa el ejecutable generado. La segunda llamada prueba la toma alternativa y termina con SDK.STALE_ARTIFACT. Si la declaración carece de resumen, se muestra la huella medida y «No saved SHA-256».
+
+```sh
+cmake --build artifacts/cpp-host --target check_recording
+artifacts/cpp-host/check_recording examples/sdk/workshop/daybreak-with-audio.ostf daybreak.preview examples/sdk/workshop/song/base.wav
+artifacts/cpp-host/check_recording examples/sdk/workshop/daybreak-with-audio.ostf daybreak.preview examples/sdk/workshop/song/variation.wav
+```
+
+[check_recording.cpp](../../../../../examples/sdk/check_recording.cpp)
+
 <a id="original-byte-storage"></a>
 ## Bajo el almacenamiento original
 

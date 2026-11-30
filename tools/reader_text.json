@@ -7132,5 +7132,71 @@
     "ja": "単体スコアの素材として選択された録音やファイルの識別情報です。",
     "es": "Identidad de una grabación u otro archivo elegido expresamente para una canción independiente.",
     "zh": "为独立歌曲文件明确选定的录音或其他文件的标识信息。"
+  },
+  "In a C++ DAW, let the musician choose a recording to reconnect to a standalone score. Daybreak and its alternate recording have the same size. The saved SHA-256 identifies the original take. The SDK accepts two bounded byte snapshots and a resource ID, so the DAW keeps control of which file is opened.": {
+    "en": "In a C++ DAW, let the musician choose a recording to reconnect to a standalone score. Daybreak and its alternate recording have the same size. The saved SHA-256 identifies the original take. The SDK accepts two bounded byte snapshots and a resource ID, so the DAW keeps control of which file is opened.",
+    "ja": "C++製DAWで単体スコアの録音を再リンクする例です。Daybreakの元テイクと別テイクはファイルサイズが同じです。利用者が選んだ録音を、スコアに保存されたSHA-256で照合できます。SDKには上限付きで取り込んだスコアと録音のバイト列、素材IDを渡し、どのファイルを開くかはDAWが決めます。",
+    "es": "En un DAW en C++, el músico puede elegir la grabación que desea volver a vincular a la canción. Las dos tomas de Daybreak tienen el mismo tamaño. El SHA-256 guardado identifica la original. El SDK recibe dos instantáneas de bytes con sus límites y el ID del recurso. El DAW decide qué archivo abrir.",
+    "zh": "在 C++ DAW 中重新关联独立歌曲的录音时，音乐人可以自行选取文件。Daybreak 的两个录音大小相同，可通过保存的 SHA-256 识别原版。SDK 接收两个按上限读取的字节快照及资源 ID，由 DAW 决定打开哪个文件。"
+  },
+  "From the repository root, configure the read-only examples with CMake as described below. Run the executable from that build directory. The second invocation tries the alternate take and exits with SDK.STALE_ARTIFACT. A declaration without a digest reports the measured hash and “No saved SHA-256”.": {
+    "en": "From the repository root, configure the read-only examples with CMake as described below. Run the executable from that build directory. The second invocation tries the alternate take and exits with SDK.STALE_ARTIFACT. A declaration without a digest reports the measured hash and “No saved SHA-256”.",
+    "ja": "リポジトリのルートで、後述のCMake設定を使って読み取り専用サンプルを構成します。生成した実行ファイルで次の2つを試せます。2回目の別テイクではSDK.STALE_ARTIFACTが返ります。スコアにハッシュがなければ、実測値と「No saved SHA-256」が表示されます。",
+    "es": "Desde la raíz del repositorio, configura los ejemplos de lectura con CMake como se describe más abajo. Usa el ejecutable generado. La segunda llamada prueba la toma alternativa y termina con SDK.STALE_ARTIFACT. Si la declaración carece de resumen, se muestra la huella medida y «No saved SHA-256».",
+    "zh": "在仓库根目录按下文的 CMake 步骤配置只读示例，再使用生成的可执行文件。第二条命令选择备选录音并返回 SDK.STALE_ARTIFACT。若声明中没有摘要，将显示实测摘要和“No saved SHA-256”。"
+  },
+  "C++ returns the two byte counts and lowercase hexadecimal digests as ArtifactIdentity values. An absent declared digest is represented by std::nullopt. Capture each input with its own limit before calling the operation.": {
+    "en": "C++ returns the two byte counts and lowercase hexadecimal digests as ArtifactIdentity values. An absent declared digest is represented by std::nullopt. Capture each input with its own limit before calling the operation.",
+    "ja": "C++はスコアと素材それぞれのバイト数と小文字の16進ハッシュをArtifactIdentityで返します。スコアにハッシュがなければdeclaredSha256はstd::nulloptです。呼び出し前に各入力をそれぞれの上限で取り込みます。",
+    "es": "C++ devuelve las longitudes y los resúmenes hexadecimales en minúscula en dos valores ArtifactIdentity. Un resumen ausente se representa con std::nullopt. Captura cada entrada con su propio límite antes de llamar a la operación.",
+    "zh": "C++ 以两个 ArtifactIdentity 值返回各自的字节数及小写十六进制摘要。声明中缺少的摘要表示为 std::nullopt。调用前应按各自的上限读取两个输入。"
+  },
+  "Standalone Core 5.4.0 and 6.0.0 resource identification is available in the C++ and Rust development previews. A host can compare a user-selected recording with a saved digest or retain its measured identity when the digest is absent.": {
+    "en": "Standalone Core 5.4.0 and 6.0.0 resource identification is available in the C++ and Rust development previews. A host can compare a user-selected recording with a saved digest or retain its measured identity when the digest is absent.",
+    "ja": "C++とRustの開発プレビューでは単体Core 5.4.0と6.0.0の素材を照合できます。ホストは利用者が選んだ録音と保存済みのハッシュを比較し、ハッシュが省略された場合は実測値を記録できます。",
+    "es": "Las vistas previas de C++ y Rust identifican recursos independientes de Core 5.4.0 y 6.0.0. El host puede contrastar la grabación elegida con el resumen guardado o conservar la identidad medida cuando falta el resumen.",
+    "zh": "C++ 和 Rust 开发预览版支持核对独立 Core 5.4.0 和 6.0.0 的资源。宿主可将用户选择的录音与保存的摘要比对，若未保存摘要，可记录实测的标识。"
+  },
+  "C++とRustで同じ単体スコアの録音を照合": {
+    "en": "C++ and Rust identify the same standalone recording",
+    "ja": "C++とRustで同じ単体スコアの録音を照合",
+    "es": "C++ y Rust identifican la misma grabación independiente",
+    "zh": "C++ 和 Rust 核对同一独立歌曲的录音"
+  },
+  "WindowsのC++17ホストでRustと共通の54ケースが成功した。Daybreakの元テイク（360,044バイト）はスコアと一致し、同じ長さの別テイクはSDK.STALE_ARTIFACTになった。どちらの操作でも元ファイルは保持された。先行のRustコミットはLinux・macOS両方のネイティブCIにも合格した。": {
+    "en": "The Windows C++17 host passed the 54 tests used by Rust. Daybreak’s original 360,044-byte WAV matched the score, and the equal-length alternate take produced SDK.STALE_ARTIFACT. Both calls preserve the original files. The preceding Rust commit also passed both native CI jobs on Linux and macOS.",
+    "ja": "WindowsのC++17ホストでRustと共通の54ケースが成功した。Daybreakの元テイク（360,044バイト）はスコアと一致し、同じ長さの別テイクはSDK.STALE_ARTIFACTになった。どちらの操作でも元ファイルは保持された。先行のRustコミットはLinux・macOS両方のネイティブCIにも合格した。",
+    "es": "El host C++17 en Windows superó las mismas 54 pruebas que Rust. El WAV original de Daybreak de 360 044 bytes coincidió con el archivo de la canción. La toma alternativa del mismo tamaño produjo SDK.STALE_ARTIFACT. Ambas llamadas conservaron los archivos. El commit anterior de Rust superó también las pruebas nativas en Linux y macOS.",
+    "zh": "Windows C++17 宿主通过了与 Rust 共用的 54 项测试。Daybreak 的原始 WAV（360,044 字节）与歌曲匹配，等长的备选录音返回 SDK.STALE_ARTIFACT。两个调用均保留原文件。之前的 Rust 提交也通过了 Linux 和 macOS 的原生 CI。"
+  },
+  "次はC++ホストをLinux・macOSでも検証する。並行して固定設定のtanhサチュレーターの基準PCMを用意し、Portable DSP規格の許容誤差に照らして測定する。": {
+    "en": "Next, check the native C++ run on Linux and macOS. In parallel, prepare reference PCM for the static tanh saturator and measure it against the published Portable DSP error bound.",
+    "ja": "次はC++ホストをLinux・macOSでも検証する。並行して固定設定のtanhサチュレーターの基準PCMを用意し、Portable DSP規格の許容誤差に照らして測定する。",
+    "es": "A continuación se comprobará el host C++ en Linux y macOS. En paralelo se prepararán muestras PCM de referencia para el saturador tanh estático y se medirán frente a la tolerancia publicada de Portable DSP.",
+    "zh": "下一步验证 Linux 和 macOS 上的 C++ 宿主，同时准备静态 tanh 饱和器的基准 PCM，并按 Portable DSP 公布的误差界限测量。"
+  },
+  "固定設定のソフトサチュレーションを検証する": {
+    "en": "Measure a static soft-saturation curve",
+    "ja": "固定設定のソフトサチュレーションを検証する",
+    "es": "Medir una curva de saturación suave estática",
+    "zh": "测量静态软饱和曲线"
+  },
+  "無音、小さい振幅、ceilingを超える振幅を含む短い入力を使い、両SDKから独立して期待サンプルを計算する。両DSP文書版、ステレオ、ドライ・ウェット混合、数値エラー発生時の完了フレーム、tanhの絶対誤差を検証する。特定の版でバイト一致を示すには実行環境ごとの測定が必要。": {
+    "en": "Use a short signal with silence, small amplitudes and levels above the ceiling. Calculate reference samples independently of either SDK. Check both DSP editions, stereo channels, dry/wet mixing, complete-frame failure and the absolute error bound for tanh. Version-specific byte identity needs a measured runtime.",
+    "ja": "無音、小さい振幅、ceilingを超える振幅を含む短い入力を使い、両SDKから独立して期待サンプルを計算する。両DSP文書版、ステレオ、ドライ・ウェット混合、数値エラー発生時の完了フレーム、tanhの絶対誤差を検証する。特定の版でバイト一致を示すには実行環境ごとの測定が必要。",
+    "es": "Usar una señal breve con silencio, amplitudes pequeñas y valores por encima del techo. Calcular las muestras de referencia independientemente de ambos SDK. Comprobar las dos ediciones DSP, el estéreo, la mezcla seca y procesada, los fotogramas completos en caso de error y el límite de error absoluto de tanh. La identidad de bytes requiere medir el entorno concreto.",
+    "zh": "使用含静音、小振幅和超过上限振幅的短信号，独立于两个 SDK 计算基准采样。检查两个 DSP 版本、立体声、干湿混合、数值出错时的完整帧以及 tanh 绝对误差。对特定版本的字节一致性结论需要在具体环境中测量。"
+  },
+  "Measured identities for the standalone score and the file selected by its host.": {
+    "en": "Measured identities for the standalone score and the file selected by its host.",
+    "ja": "単体スコアとホストが選んだファイル、それぞれの実バイトから得た識別情報です。",
+    "es": "Identidades medidas del archivo de la canción y del archivo seleccionado por el host.",
+    "zh": "独立歌曲文件和宿主选定文件各自的实测标识。"
+  },
+  "Portable DSP §5, §8.3": {
+    "en": "Portable DSP §5, §8.3",
+    "ja": "Portable DSP 第5節・第8.3節",
+    "es": "Portable DSP, secciones 5 y 8.3",
+    "zh": "Portable DSP 第 5 节和第 8.3 节"
   }
 }

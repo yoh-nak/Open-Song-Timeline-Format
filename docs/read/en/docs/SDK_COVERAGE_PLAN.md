@@ -21,7 +21,7 @@ SDK 0.2.0 allows both languages to obtain multiple notes between the specified a
 
 6.0's distributed 0.8, generating 1.2.0, and reproductive 1.1.0's general downloads confirm the association with the role, version and score, the active ID and asset declaration of the generation, Snapshot's authorizers, and explicit asset bonds. The two validator. `--auto` and `--candidate` Open a combination of new roles and check the unhistoric ZIP production music status and reproductivity reference chart. The session engine that applies to all events, the execution of the production model, and the realisation of all claims cannot be shown from this download result.[Independent creation.](../../../../examples/sdk/full_companions.py)
 
-Standalone Core 5.4.0 and 6.0.0 resource identification is available in the Rust development preview. A host can compare a user-selected recording with a saved digest or retain its measured identity when the digest is absent. [Rust](../sdk/rust/README.md)
+Standalone Core 5.4.0 and 6.0.0 resource identification is available in the C++ and Rust development previews. A host can compare a user-selected recording with a saved digest or retain its measured identity when the digest is absent. [C++](../sdk/cpp/README.md) · [Rust](../sdk/rust/README.md)
 
 <a id="開発版sdkでハードクリップをレンダリング"></a>
 ## Static hard clipping in the development SDK

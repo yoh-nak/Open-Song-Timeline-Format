@@ -56,7 +56,7 @@ El resultado incluye ID, tipo y URI. Un hash declarado no nulo indica que se com
 
 [JavaScript](../../../../examples/sdk/workshop/inspect-resource.mjs) · [Python](../../../../examples/sdk/workshop/inspect-resource.py) · [Daybreak](../../../OVERVIEW.es.md#standalone-media)
 
-[Rust](rust/README.md) · [check_recording.rs](../../../../sdk/rust/examples/check_recording.rs)
+[C++](cpp/README.md) · [check_recording.cpp](../../../../examples/sdk/check_recording.cpp) · [Rust](rust/README.md) · [check_recording.rs](../../../../sdk/rust/examples/check_recording.rs)
 
 <a id="check-a-wav-delivered-with-a-core-file"></a>
 ## Comprobar un WAV recibido con un archivo Core
@@ -1218,8 +1218,12 @@ Para realizar una prueba previa a la versión fija,`inspectOstfpAudioCompSelecti
 <a id="identify-a-recording-chosen-by-the-user"></a>
 ## Identificar una grabación elegida por el usuario
 
+`auto info = ostf::inspectSuppliedCoreResource(score, resourceId, supplied);`
+
 `let info = inspect_supplied_core_resource(&score, resource_id, &supplied)?;`
 
 Pasa dos instantáneas ByteSequence con límites de bytes independientes y el ID exacto del recurso. El llamador conserva ambas. El resultado identifica la canción y el archivo por longitud y SHA-256 (32 bytes cada uno), e incluye el ID, el tipo, el URI literal y el resumen opcional. Un ID ausente da SDK.UNRESOLVED_RESOURCE, una declaración incorrecta o duplicada da SDK.INVALID_STRUCTURE y una discrepancia de resumen da SDK.STALE_ARTIFACT.
 
-[Rust](rust/README.md) · [check_recording.rs](../../../../sdk/rust/examples/check_recording.rs)
+C++ devuelve las longitudes y los resúmenes hexadecimales en minúscula en dos valores ArtifactIdentity. Un resumen ausente se representa con std::nullopt. Captura cada entrada con su propio límite antes de llamar a la operación.
+
+[C++](cpp/README.md) · [check_recording.cpp](../../../../examples/sdk/check_recording.cpp) · [Rust](rust/README.md) · [check_recording.rs](../../../../sdk/rust/examples/check_recording.rs)

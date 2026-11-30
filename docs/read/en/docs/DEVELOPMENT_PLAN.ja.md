@@ -7,6 +7,13 @@ Machine-assisted reader translation · consult the original for normative wordin
 
 
 
+<a id="固定設定のソフトサチュレーションを検証する"></a>
+## Measure a static soft-saturation curve
+
+Use a short signal with silence, small amplitudes and levels above the ceiling. Calculate reference samples independently of either SDK. Check both DSP editions, stereo channels, dry/wet mixing, complete-frame failure and the absolute error bound for tanh. Version-specific byte identity needs a measured runtime.
+
+[Portable DSP §5, §8.3](../../../../baseline/OSTF_5.4.0_GitHub_Release.zip) · `docs/PORTABLE_DSP.md`
+
 <a id="sdk-090の検証範囲"></a>
 ## SDK 0.9.0 verification scope
 

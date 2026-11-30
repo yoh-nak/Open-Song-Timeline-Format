@@ -1,8 +1,20 @@
 {
+  "cppSuppliedResource": {
+    "branch": "develop",
+    "baseCommit": "be83812e4b6ae87d46ca696eaff6461e3172de78",
+    "state": "Windows verified; native Linux/macOS CI pending",
+    "scope": "C++17 preview uses the existing package library and platform SHA-256 with explicitly bounded host-selected bytes. No changes to the wire formats or adoption requirement.",
+    "sample": "examples/sdk/check_recording.cpp",
+    "check": "python tools/check_native_core_resource.py <compiled check_recording executable>",
+    "verified": "CMake / clang++ Windows build. The same 50 shared-fixture cases and four original/alternate Daybreak WAV comparisons as Rust passed. Core 6.0.0 sample: 6288 score bytes, 360044 recording bytes, SHA-256 dcb7971c4475c3c5c5358ec2e4d88f66699cbfdce660e45413ecb784d03564d4.",
+    "next": "Verify native C++ jobs on Linux/macOS. Start independent static tanh PCM oracle and rendering verification per docs/DEVELOPMENT_PLAN.ja.md.",
+    "release": "Unpublished native preview. The npm/wheel candidates are unchanged.",
+    "documentation": "91 C++ and 39 Rust symbols. Reader validation: 488 pages, 5152 localized public API entries, 120 localized figures; local links from 610 manuals and examples."
+  },
   "rustSuppliedResource": {
     "branch": "develop",
     "baseCommit": "4f5e69c30b68c30bfa177d0d25d6dc4ef33b5ced",
-    "status": "Rust source preview verified locally; cross-platform CI pending",
+    "status": "Verified on Windows, Linux and macOS",
     "operations": [
       "inspect_supplied_core_resource",
       "SuppliedCoreResource"
@@ -12,8 +24,10 @@
     "check": "python tools/check_native_core_resource.py <compiled check_recording executable>",
     "coverage": "Explicit select-by-ID only; independent bounded snapshots, optional authored pin, measured SHA-256 and byte lengths. No automatic URI resolution, decoding or media migration.",
     "publication": "Develop-only native preview; current public SDK 0.6.0. JS/Python 0.7.0–0.9.0 candidates still await version-specific approval.",
-    "next": "Check native interoperability CI for this change, then test a C++ host against the same two recordings.",
-    "documentation": "Rust 39 indexed API entries, 5144 localized entries across all bindings. Reader links validated across 488 pages. Guide link check: 610 files, 1290 destinations."
+    "next": "Equivalent C++ host checked locally; see cppSuppliedResource.",
+    "documentation": "Rust 39 indexed API entries, 5144 localized entries across all bindings. Reader links validated across 488 pages. Guide link check: 610 files, 1290 destinations.",
+    "commit": "be83812e4b6ae87d46ca696eaff6461e3172de78",
+    "nativeCI": "https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46423114115"
   },
   "nativeStandaloneMedia": {
     "branch": "develop",

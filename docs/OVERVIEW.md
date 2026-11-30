@@ -99,7 +99,7 @@ python check-recording.py daybreak-with-audio.ostf daybreak.preview song/base.wa
 
 The original yields `match`. The alternate yields `mismatch` and exit code 1. If the score omits the optional digest, `unpinned` means the file was read and hashed but its identity cannot be checked against the score. A missing file produces a read error.
 
-[JavaScript](../examples/sdk/workshop/check-recording.mjs) · [Python](../examples/sdk/workshop/check-recording.py)
+[JavaScript](../examples/sdk/workshop/check-recording.mjs) · [Python](../examples/sdk/workshop/check-recording.py) · [C++](read/en/sdk/cpp/README.md) · [Rust](read/en/sdk/rust/README.md)
 
 To change the title and keep using the same recording, write a new Core file beside the original. Both commands below edit only the title. Run either command, then use the recording check above on `night.ostf`. It still returns `match`. The example creates a new file and reports an error if that name already exists.
 

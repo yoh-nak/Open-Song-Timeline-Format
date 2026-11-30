@@ -21,7 +21,7 @@ SDK 0.2.0 permite que ambas lenguas reciban notas repetidas entre las zonas espe
 
 En las descargas generales de 6.0 distribuidas 0.8, generadas 1.2.0 y reproducidas 1.1.0, se confirmará la conexión con los roles y las versiones y el resultado, la identificación activa de la generación y la declaración de activos, el autorizador de Snapshot y la vinculación del activo explícita. Los dos Validadores. `--auto` y `--candidate` Se abre una nueva combinación de roles y verifica el gráfico de referencia del estado musical y reproductividad de ZIP para la producción sin historia. El motor de sesión que aplica a todos los eventos, la ejecución de los modelos de generación, y la evaluación de todas las afirmaciones no se pueden mostrar en este resultado de descarga.[Un ejemplo independiente.](../../../../examples/sdk/full_companions.py)
 
-La vista previa de Rust identifica recursos independientes de Core 5.4.0 y 6.0.0. El host puede contrastar la grabación elegida con el resumen guardado o conservar la identidad medida cuando falta el resumen. [Rust](../sdk/rust/README.md)
+Las vistas previas de C++ y Rust identifican recursos independientes de Core 5.4.0 y 6.0.0. El host puede contrastar la grabación elegida con el resumen guardado o conservar la identidad medida cuando falta el resumen. [C++](../sdk/cpp/README.md) · [Rust](../sdk/rust/README.md)
 
 <a id="開発版sdkでハードクリップをレンダリング"></a>
 ## Recorte duro estático en el SDK en desarrollo

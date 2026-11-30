@@ -5,7 +5,15 @@
 
 機械翻訳を含む閲覧用資料です。規範上の記述は原文を参照してください · [原文](../../../PROGRESS.md)
 
-[記録一覧](PROGRESS.md) · 1201–1292
+[記録一覧](PROGRESS.md) · 1201–1293
+
+## C++とRustで同じ単体スコアの録音を照合
+
+WindowsのC++17ホストでRustと共通の54ケースが成功した。Daybreakの元テイク（360,044バイト）はスコアと一致し、同じ長さの別テイクはSDK.STALE_ARTIFACTになった。どちらの操作でも元ファイルは保持された。先行のRustコミットはLinux・macOS両方のネイティブCIにも合格した。
+
+次はC++ホストをLinux・macOSでも検証する。並行して固定設定のtanhサチュレーターの基準PCMを用意し、Portable DSP規格の許容誤差に照らして測定する。
+
+`develop` · `be83812e4b6ae87d46ca696eaff6461e3172de78` · [C++](../sdk/cpp/README.md) · [RustのCI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46423114115)
 
 ## Rustで選択した録音を単体スコアと照合
 

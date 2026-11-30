@@ -311,6 +311,30 @@ OstfScoreOverview inspectOstfScoreOverview(const ByteSequence& score)
 
 [Declaración](../../../../../../sdk/cpp/include/ostf/ostfp_manifest_json.hpp#L241) · [Ejemplo de uso](../../../../../../sdk/cpp/tests/ostfp_manifest_json_win.cpp#L90)
 
+## inspectSuppliedCoreResource
+
+[EN](../../../../en/sdk/reference/cpp/archive.md#inspectsuppliedcoreresource) · [JA](../../../../ja/sdk/reference/cpp/archive.md#inspectsuppliedcoreresource) · [ZH](../../../../zh/sdk/reference/cpp/archive.md#inspectsuppliedcoreresource)
+
+**Cuándo usarla**　Comprobar por ID si el archivo recibido coincide con un recurso del archivo Core.
+
+**Qué se obtiene**　Obtén la URI y el hash de los bytes recibidos. Un hash distinto del declarado genera un diagnóstico.
+
+**Área de OSTF**　[Core](../../../../../OVERVIEW.es.md#core)
+
+![Comprobar dos WAV de la misma duración](../../../../../images/workshop/es/recording-identity.svg)
+
+Las dos tomas de Daybreak duran 15 segundos. Difieren en el cuarto compás y solo la original coincide con el hash guardado.
+
+Coteja los bytes aportados por el anfitrión con un recurso de Core sin abrir su URI.
+
+~~~cpp
+SuppliedCoreResource inspectSuppliedCoreResource(const ByteSequence& score, std::string_view resourceId, const ByteSequence& supplied)
+~~~
+
+**Devuelve** `SuppliedCoreResource`
+
+[Declaración](../../../../../../sdk/cpp/include/ostf/ostfp_manifest_json.hpp#L309) · [Contrato de la operación](../../API_REFERENCE.md#check-a-supplied-core-resource-by-id) · [Ejemplo de uso](../../../../../../examples/sdk/check_recording.cpp#L39)
+
 ## OstfChordVoicing
 
 [EN](../../../../en/sdk/reference/cpp/archive.md#ostfchordvoicing) · [JA](../../../../ja/sdk/reference/cpp/archive.md#ostfchordvoicing) · [ZH](../../../../zh/sdk/reference/cpp/archive.md#ostfchordvoicing)
@@ -1510,6 +1534,35 @@ OstfpReadOnlyInspection readOstfpReadOnly(std::uint64_t byteLength, const ReadOs
 **Devuelve** `OstfpReadOnlyInspection`
 
 [Declaración](../../../../../../sdk/cpp/include/ostf/ostfp_read_only.hpp#L29) · [Ejemplo de uso](../../../../../../sdk/cpp/tests/cmake_consumer/smoke.cpp#L20)
+
+## SuppliedCoreResource
+
+[EN](../../../../en/sdk/reference/cpp/archive.md#suppliedcoreresource) · [JA](../../../../ja/sdk/reference/cpp/archive.md#suppliedcoreresource) · [ZH](../../../../zh/sdk/reference/cpp/archive.md#suppliedcoreresource)
+
+**Cuándo usarla**　Comprobar por ID si el archivo recibido coincide con un recurso del archivo Core.
+
+**Qué se obtiene**　Obtén la URI y el hash de los bytes recibidos. Un hash distinto del declarado genera un diagnóstico.
+
+**Área de OSTF**　[Core](../../../../../OVERVIEW.es.md#core)
+
+Identidades medidas del archivo de la canción y del archivo seleccionado por el host.
+
+~~~cpp
+struct SuppliedCoreResource final
+~~~
+
+**Miembros públicos**
+
+- `std::string resourceId`
+- `std::string kind`
+- `std::string uri`
+- `std::optional<std::string> declaredSha256`
+- `ArtifactIdentity scoreIdentity`
+- `ArtifactIdentity identity`
+
+**Usado por** [inspectSuppliedCoreResource](archive.md#inspectsuppliedcoreresource)
+
+[Declaración](../../../../../../sdk/cpp/include/ostf/ostfp_manifest_json.hpp#L299)
 
 ## verifyCandidateCompanionScorePins
 

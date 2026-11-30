@@ -257,6 +257,7 @@ jobs:
             -DOSTF_CPP_BUILD_READ_ONLY_EXAMPLE=ON \
             -DOSTF_CPP_JSONCONS_INCLUDE_DIR="$RUNNER_TEMP/jsoncons/include"
           cmake --build "$RUNNER_TEMP/ostf-cpp-build" --parallel 2
+          python3 tools/check_native_core_resource.py "$RUNNER_TEMP/ostf-cpp-build/check_recording"
           python3 - "$RUNNER_TEMP" <<'PY'
           import hashlib
           import json

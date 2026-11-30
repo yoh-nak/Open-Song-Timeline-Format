@@ -5,7 +5,16 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 1201–1292
+[All entries](PROGRESS.md) · 1201–1293
+
+<a id="cとrustで同じ単体スコアの録音を照合"></a>
+## C++ and Rust identify the same standalone recording
+
+The Windows C++17 host passed the 54 tests used by Rust. Daybreak’s original 360,044-byte WAV matched the score, and the equal-length alternate take produced SDK.STALE_ARTIFACT. Both calls preserve the original files. The preceding Rust commit also passed both native CI jobs on Linux and macOS.
+
+Next, check the native C++ run on Linux and macOS. In parallel, prepare reference PCM for the static tanh saturator and measure it against the published Portable DSP error bound.
+
+`develop` · `be83812e4b6ae87d46ca696eaff6461e3172de78` · [C++](../sdk/cpp/README.md) · [Rust CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46423114115)
 
 <a id="rustで選択した録音を単体スコアと照合"></a>
 ## Rust checks an explicitly selected recording

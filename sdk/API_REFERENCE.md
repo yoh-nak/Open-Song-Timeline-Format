@@ -49,7 +49,7 @@ The result includes the selected ID, kind and URI. A non-null declared digest ma
 
 [JavaScript](../examples/sdk/workshop/inspect-resource.mjs) · [Python](../examples/sdk/workshop/inspect-resource.py) · [Daybreak](../docs/OVERVIEW.md#standalone-media)
 
-[Rust](rust/README.md) · [check_recording.rs](rust/examples/check_recording.rs)
+[C++](cpp/README.md) · [check_recording.cpp](../examples/sdk/check_recording.cpp) · [Rust](rust/README.md) · [check_recording.rs](rust/examples/check_recording.rs)
 
 ## Check a WAV delivered with a Core file
 
@@ -1154,8 +1154,12 @@ const updated = await writeCandidateAudioCompSelection(
 
 ## Identify a recording chosen by the user
 
+`auto info = ostf::inspectSuppliedCoreResource(score, resourceId, supplied);`
+
 `let info = inspect_supplied_core_resource(&score, resource_id, &supplied)?;`
 
 Pass two ByteSequence snapshots with separate byte limits and the exact resource ID. Each snapshot remains available to the caller. The result identifies the score and the selected file by byte length and SHA-256 (32 bytes each). It also returns the declared ID, kind, literal URI and optional digest. An absent ID yields SDK.UNRESOLVED_RESOURCE, malformed or duplicate declarations yield SDK.INVALID_STRUCTURE, and a digest mismatch yields SDK.STALE_ARTIFACT.
 
-[Rust](rust/README.md) · [check_recording.rs](rust/examples/check_recording.rs)
+C++ returns the two byte counts and lowercase hexadecimal digests as ArtifactIdentity values. An absent declared digest is represented by std::nullopt. Capture each input with its own limit before calling the operation.
+
+[C++](cpp/README.md) · [check_recording.cpp](../examples/sdk/check_recording.cpp) · [Rust](rust/README.md) · [check_recording.rs](rust/examples/check_recording.rs)

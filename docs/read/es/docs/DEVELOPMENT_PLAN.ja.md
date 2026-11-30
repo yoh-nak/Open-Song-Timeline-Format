@@ -7,6 +7,13 @@ Traducción de consulta asistida por máquina · para los requisitos normativos,
 
 
 
+<a id="固定設定のソフトサチュレーションを検証する"></a>
+## Medir una curva de saturación suave estática
+
+Usar una señal breve con silencio, amplitudes pequeñas y valores por encima del techo. Calcular las muestras de referencia independientemente de ambos SDK. Comprobar las dos ediciones DSP, el estéreo, la mezcla seca y procesada, los fotogramas completos en caso de error y el límite de error absoluto de tanh. La identidad de bytes requiere medir el entorno concreto.
+
+[Portable DSP, secciones 5 y 8.3](../../../../baseline/OSTF_5.4.0_GitHub_Release.zip) · `docs/PORTABLE_DSP.md`
+
 <a id="sdk-090の検証範囲"></a>
 ## Alcance de la verificación del SDK 0.9.0
 

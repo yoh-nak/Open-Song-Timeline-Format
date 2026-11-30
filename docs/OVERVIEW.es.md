@@ -99,7 +99,7 @@ python check-recording.py daybreak-with-audio.ostf daybreak.preview song/base.wa
 
 La toma original devuelve `match`. La alternativa devuelve `mismatch` y el código de salida 1. Si el archivo Core omite el hash opcional, `unpinned` indica que se calculó el hash del WAV pero falta la referencia para comprobar la identidad. Si falta el archivo, se produce un error de lectura.
 
-[JavaScript](../examples/sdk/workshop/check-recording.mjs) · [Python](../examples/sdk/workshop/check-recording.py)
+[JavaScript](../examples/sdk/workshop/check-recording.mjs) · [Python](../examples/sdk/workshop/check-recording.py) · [C++](read/es/sdk/cpp/README.md) · [Rust](read/es/sdk/rust/README.md)
 
 Para cambiar el título y conservar la misma grabación, guarda un nuevo archivo Core junto al original. Ejecuta uno de estos comandos y repite la comprobación anterior con `night.ostf`. El resultado sigue siendo `match`. Solo cambia el título. Si ya existe el archivo de destino, el ejemplo da un error.
 

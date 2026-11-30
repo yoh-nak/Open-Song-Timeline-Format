@@ -27,6 +27,23 @@ c++ -std=c++17 -I sdk/cpp/include -isystem "$VST3_SDK_ROOT" \
 
 Plug-in 适配器,显示 `IToolDiscovery` 来自音频组件的 `queryInterface` 使用 `discovery_iid` 和组件的参考所有权公约。实施 `getToolDescription` 返回 `writeToolDescription(stableJson, buffer, capacity, size)`是的提供稳定的 UTF-8 JSON 为实际实施的插件操作。助理服务于比特,并执行布弗合同。主持人单独谈判所宣布的行动。
 
+<a id="identify-a-recording-chosen-by-the-user"></a>
+## 核对用户选定的录音
+
+在 C++ DAW 中重新关联独立歌曲的录音时，音乐人可以自行选取文件。Daybreak 的两个录音大小相同，可通过保存的 SHA-256 识别原版。SDK 接收两个按上限读取的字节快照及资源 ID，由 DAW 决定打开哪个文件。
+
+![Daybreak 的两个录音版本](../../../../images/workshop/zh/recording-identity.svg)
+
+在仓库根目录按下文的 CMake 步骤配置只读示例，再使用生成的可执行文件。第二条命令选择备选录音并返回 SDK.STALE_ARTIFACT。若声明中没有摘要，将显示实测摘要和“No saved SHA-256”。
+
+```sh
+cmake --build artifacts/cpp-host --target check_recording
+artifacts/cpp-host/check_recording examples/sdk/workshop/daybreak-with-audio.ostf daybreak.preview examples/sdk/workshop/song/base.wav
+artifacts/cpp-host/check_recording examples/sdk/workshop/daybreak-with-audio.ostf daybreak.preview examples/sdk/workshop/song/variation.wav
+```
+
+[check_recording.cpp](../../../../../examples/sdk/check_recording.cpp)
+
 <a id="original-byte-storage"></a>
 ## 原始Byte存储
 
