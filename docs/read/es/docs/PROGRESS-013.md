@@ -5,7 +5,16 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 1201–1295
+[Todos los registros](PROGRESS.md) · 1201–1296
+
+<a id="sdkの案内から公開済みのインストーラーを開く"></a>
+## Acceso al instalador publicado desde la guía del SDK
+
+La guía del SDK apuntaba a una etiqueta sin publicar y mostraba una versión anterior. Se verificaron los paquetes npm y wheel de SDK 0.6.0 en GitHub Releases y se corrigió el enlace. El alcance de desarrollo enlaza con su propia verificación y las guías identifican la rama a la que pertenece.
+
+En los tres sistemas de CI, ambos SDK cumplieron la tolerancia con las mismas 4098 muestras. Los bytes de JavaScript y Python coincidieron en Ubuntu; en Windows y macOS los hashes difirieron. Pasaron los cinco trabajos. El próximo paso es verificar los paquetes candidatos con su commit de origen.
+
+`develop` · `b66fa4661eafdbf8634eb304d8b9e7cda7ba3f89` · [SDK](../sdk/README.md) · [GitHub se lanza](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v0.6.0) · [CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46429663098)
 
 <a id="インストールしたsdkでソフトサチュレーションの精度を測定"></a>
 ## Medición de la curva de saturación suave en los SDK instalados

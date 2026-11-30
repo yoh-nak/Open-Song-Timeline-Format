@@ -289,4 +289,4 @@ print(result["status"], struct.unpack("<6d", result["output"].copy_bytes()))
 
 [![API 索引](../../images/nav/api-zh.svg)](../../read/zh/sdk/API_REFERENCE.md) [![下载](../../images/nav/download-zh.svg)](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v0.6.0)
 
-[OSTF 6.0.0](../../read/zh/spec/6.0/SPECIFICATION.md) · [SDK 0.6.0](../../../sdk/SCOPE.json)
+[OSTF 6.0.0](../../read/zh/spec/6.0/SPECIFICATION.md) · [本分支的 SDK 支持范围](../../../sdk/SCOPE.json)

@@ -5,7 +5,16 @@
 
 本阅读版含机器翻译，规范性措辞请以原文为准 · [原文](../../../PROGRESS.md)
 
-[全部记录](PROGRESS.md) · 1201–1295
+[全部记录](PROGRESS.md) · 1201–1296
+
+<a id="sdkの案内から公開済みのインストーラーを開く"></a>
+## 从 SDK 概览找到已发布的安装包
+
+SDK 概览原先链接到尚未发布的标签，并显示了旧版本。已在 GitHub Releases 确认 SDK 0.6.0 的 npm 包和 wheel 文件并修正链接。开发版的支持范围表现在指向本版验证记录，指南也注明了该表所属的分支。
+
+三个 CI 系统使用相同的 4,098 个样本验证了两个 SDK 的精度。JavaScript 和 Python 的输出字节在 Ubuntu 上一致，在 Windows 和 macOS 上哈希值不同。五项 CI 作业均已通过。下一步将对照源提交验证候选分发包。
+
+`develop` · `b66fa4661eafdbf8634eb304d8b9e7cda7ba3f89` · [SDK](../sdk/README.md) · [GitHub 发布](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v0.6.0) · [CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46429663098)
 
 <a id="インストールしたsdkでソフトサチュレーションの精度を測定"></a>
 ## 测量已安装 SDK 的软饱和曲线

@@ -5,7 +5,16 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 1201–1295
+[All entries](PROGRESS.md) · 1201–1296
+
+<a id="sdkの案内から公開済みのインストーラーを開く"></a>
+## Find the published installer from the SDK overview
+
+The SDK overview linked to an unpublished tag and displayed an older version. GitHub Releases confirmed SDK 0.6.0 and its npm and Python archives. The overview now links to that release. The development scope points to its own verification record, and the guide labels identify this branch’s capabilities.
+
+Across the three CI systems, both renderers met the tolerance on the same 4,098 samples. The JavaScript and Python output bytes matched on Ubuntu; on Windows and macOS the hashes differed. All five CI jobs passed. The next step is to verify the fixed candidate packages against their source commit.
+
+`develop` · `b66fa4661eafdbf8634eb304d8b9e7cda7ba3f89` · [SDK](../sdk/README.md) · [GitHub Releases](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v0.6.0) · [CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46429663098)
 
 <a id="インストールしたsdkでソフトサチュレーションの精度を測定"></a>
 ## Measure the soft saturation curve in installed SDKs

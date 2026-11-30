@@ -187,4 +187,4 @@ La persona puede empezar con «un piano tranquilo al amanecer». La aplicación 
 
 [![Índice de API](../../images/nav/api-es.svg)](../../read/es/sdk/API_REFERENCE.md) [![Descargar](../../images/nav/download-es.svg)](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v0.6.0)
 
-[OSTF 6.0.0](../../read/es/spec/6.0/SPECIFICATION.md) · [SDK 0.6.0](../../../sdk/SCOPE.json)
+[OSTF 6.0.0](../../read/es/spec/6.0/SPECIFICATION.md) · [Cobertura del SDK en esta rama](../../../sdk/SCOPE.json)

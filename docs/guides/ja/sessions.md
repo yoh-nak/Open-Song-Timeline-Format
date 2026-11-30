@@ -187,4 +187,4 @@ print(preview)
 
 [![API 索引](../../images/nav/api-ja.svg)](../../read/ja/sdk/API_REFERENCE.md) [![ダウンロード](../../images/nav/download-ja.svg)](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v0.6.0)
 
-[OSTF 6.0.0](../../read/ja/spec/6.0/SPECIFICATION.md) · [SDK 0.6.0](../../../sdk/SCOPE.json)
+[OSTF 6.0.0](../../read/ja/spec/6.0/SPECIFICATION.md) · [このブランチのSDK対応範囲](../../../sdk/SCOPE.json)

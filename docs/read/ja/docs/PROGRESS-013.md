@@ -5,7 +5,15 @@
 
 機械翻訳を含む閲覧用資料です。規範上の記述は原文を参照してください · [原文](../../../PROGRESS.md)
 
-[記録一覧](PROGRESS.md) · 1201–1295
+[記録一覧](PROGRESS.md) · 1201–1296
+
+## SDKの案内から公開済みのインストーラーを開く
+
+SDKの案内に未公開タグへのリンクと古い版の表示があった。GitHub ReleasesでSDK 0.6.0のnpmアーカイブとwheelを確認し、案内の配布先を修正した。開発版の対応範囲表にはその版の検証記録を結び、ガイドでもどのブランチの範囲表を開くか明記した。
+
+3つのCI環境で同じ4,098サンプルを照合し、両SDKが許容誤差を満たした。JavaScriptとPythonの出力バイトはUbuntuで一致し、WindowsとmacOSではハッシュが異なった。CI全5ジョブが成功した。次は候補版の配布物を対象コミットと照合する。
+
+`develop` · `b66fa4661eafdbf8634eb304d8b9e7cda7ba3f89` · [SDK](../sdk/README.md) · [GitHub リリース](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v0.6.0) · [CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46429663098)
 
 ## インストールしたSDKでソフトサチュレーションの精度を測定
 

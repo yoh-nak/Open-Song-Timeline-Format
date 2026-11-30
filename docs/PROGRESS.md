@@ -2,6 +2,14 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## SDKの案内から公開済みのインストーラーを開く
+
+SDKの案内に未公開タグへのリンクと古い版の表示があった。GitHub ReleasesでSDK 0.6.0のnpmアーカイブとwheelを確認し、案内の配布先を修正した。開発版の対応範囲表にはその版の検証記録を結び、ガイドでもどのブランチの範囲表を開くか明記した。
+
+3つのCI環境で同じ4,098サンプルを照合し、両SDKが許容誤差を満たした。JavaScriptとPythonの出力バイトはUbuntuで一致し、WindowsとmacOSではハッシュが異なった。CI全5ジョブが成功した。次は候補版の配布物を対象コミットと照合する。
+
+`develop` · `b66fa4661eafdbf8634eb304d8b9e7cda7ba3f89` · [SDK](../sdk/README.md) · [GitHub Releases](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v0.6.0) · [CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46429663098)
+
 ## インストールしたSDKでソフトサチュレーションの精度を測定
 
 Windowsで2,049ステレオフレームを処理し、100桁の十進演算で求めた基準値と照合した。最大絶対誤差はJavaScriptで1.39 × 10⁻¹⁶、Pythonで7.04 × 10⁻¹⁷。両者のPCMハッシュは異なり、どちらも許容誤差2⁻⁴⁸を満たした。
