@@ -7,6 +7,13 @@
 
 
 
+<a id="クリップに記録されたmidiメッセージを読む"></a>
+## 读取片段中写入的 MIDI 消息
+
+读取指定音轨与片段中保存的六种消息。用同一段持续 D4 在两个 SDK 中核对控制器、压力、程序编号、14 位弯音、提前事件、左闭右开区间及通道和顺序。
+
+[Core](../../../../examples/sdk/score-expression/hold-the-d.ostf) · [JSON](../../../../sdk/fixtures/core-midi-event-window.json)
+
 <a id="sdk-070の開発範囲"></a>
 ## SDK 0.7.0 开发范围
 

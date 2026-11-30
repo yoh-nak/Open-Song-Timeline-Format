@@ -6328,5 +6328,41 @@
     "ja": "指定した声部とクリップで、元のタイムラインの半開区間に重なる記録済み音素を読みます。",
     "es": "Lee los fonemas temporizados de una voz y un clip que se solapan con un intervalo semiabierto de ticks de origen.",
     "zh": "按源时间轴的半开区间读取指定声部和片段中的定时音素。"
+  },
+  "SDK 0.7.0 の配布検証": {
+    "en": "SDK 0.7.0 distribution verification",
+    "ja": "SDK 0.7.0 の配布検証",
+    "es": "Verificación de los paquetes del SDK 0.7.0",
+    "zh": "SDK 0.7.0 分发验证"
+  },
+  "初回のmacOS配布試験は、継承スキーマの検証中に15分の上限に達した。Windows・Ubuntuの配布試験と両ネイティブプレビュー試験は通過した。失敗したジョブのみ再実行した。": {
+    "en": "The first macOS run reached the 15-minute timeout in the inherited schema suite. The Windows and Ubuntu packages and both native preview jobs passed. Only the failed distribution job was restarted.",
+    "ja": "初回のmacOS配布試験は、継承スキーマの検証中に15分の上限に達した。Windows・Ubuntuの配布試験と両ネイティブプレビュー試験は通過した。失敗したジョブのみ再実行した。",
+    "es": "La primera ejecución de macOS alcanzó el límite de 15 minutos en los esquemas heredados. Pasaron las pruebas de distribución en Windows y Ubuntu y las dos pruebas nativas. Se reinició solo la tarea fallida.",
+    "zh": "首次 macOS 分发验证在检查继承的模式时达到 15 分钟上限。Windows、Ubuntu 分发和两项原生预览检查通过，仅重新运行失败的任务。"
+  },
+  "クリップに記録されたMIDIメッセージを読む": {
+    "en": "Read authored MIDI messages in one clip",
+    "ja": "クリップに記録されたMIDIメッセージを読む",
+    "es": "Leer los mensajes MIDI escritos en un clip",
+    "zh": "读取片段中写入的 MIDI 消息"
+  },
+  "指定のトラックとクリップから6種類のメッセージを読む。D4を伸ばした例で、CC・プレッシャー・プログラム・14ビットベンドの値、クリップ開始前のイベント、半開区間、チャンネルと順序指定を両SDKで検証する。": {
+    "en": "Read six stored message types in one track and clip. Verify controller, pressure, program and 14-bit bend values, offsets before the clip, half-open source windows, stored channels and explicit order. Compare both SDKs on a held D4.",
+    "ja": "指定のトラックとクリップから6種類のメッセージを読む。D4を伸ばした例で、CC・プレッシャー・プログラム・14ビットベンドの値、クリップ開始前のイベント、半開区間、チャンネルと順序指定を両SDKで検証する。",
+    "es": "Leer seis tipos de mensajes de una pista y un clip. Comprobar en ambos SDK los valores de controlador, presión, programa y bend de 14 bits, anticipaciones, intervalos semiabiertos, canal y orden con un re4 sostenido.",
+    "zh": "读取指定音轨与片段中保存的六种消息。用同一段持续 D4 在两个 SDK 中核对控制器、压力、程序编号、14 位弯音、提前事件、左闭右开区间及通道和顺序。"
+  },
+  "macOS再試験後にCI全5ジョブが成功し、配布物5点を照合してローカルタグを作成した。自動承認レビューがmainとタグのプッシュを拒否したため、SDK 0.7.0を明示した公開承認を待つ。": {
+    "en": "All five CI jobs passed after the macOS retry. Five release files were verified and the annotated tag exists locally. Automatic approval review blocked the main and tag push pending explicit authorization for SDK 0.7.0.",
+    "ja": "macOS再試験後にCI全5ジョブが成功し、配布物5点を照合してローカルタグを作成した。自動承認レビューがmainとタグのプッシュを拒否したため、SDK 0.7.0を明示した公開承認を待つ。",
+    "es": "Las cinco tareas de CI pasaron tras repetir macOS. Se verificaron cinco archivos y se creó la etiqueta local. La revisión automática bloqueó el envío a main y de la etiqueta hasta recibir autorización expresa para SDK 0.7.0.",
+    "zh": "macOS 重试后五项 CI 均已通过，五个发布文件已核对，已创建本地标签。自动审批阻止了向 main 和标签的推送，等待明确授权发布 SDK 0.7.0。"
+  },
+  "次工程では、保存されたMIDIメッセージのスキーマ28ケースと、持続音サンプルの元のスコア位置・選択区間の期待値7ケースを照合した。": {
+    "en": "Verified 28 schema cases for stored MIDI messages and seven expected source windows against the held-note example.",
+    "ja": "次工程では、保存されたMIDIメッセージのスキーマ28ケースと、持続音サンプルの元のスコア位置・選択区間の期待値7ケースを照合した。",
+    "es": "Se verificaron 28 casos del esquema MIDI y siete ventanas previstas de la línea temporal con el ejemplo de la nota sostenida.",
+    "zh": "下一阶段已用持续音示例核对 28 项 MIDI 消息模式和 7 项源时间轴区间的预期结果。"
   }
 }

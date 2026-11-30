@@ -1,0 +1,602 @@
+{
+  "source": "examples/sdk/score-expression/hold-the-d.ostf",
+  "trackId": "lite.melody",
+  "clipId": "lite.clip.2",
+  "shapeCases": [
+    {
+      "name": "programChange",
+      "event": {
+        "id": "patch",
+        "start": -120,
+        "type": "programChange",
+        "program": 0,
+        "channel": 1,
+        "order": -1
+      },
+      "valid": true
+    },
+    {
+      "name": "controlChange",
+      "event": {
+        "id": "swell",
+        "start": 0,
+        "type": "controlChange",
+        "controller": 11,
+        "value": 127,
+        "channel": 1,
+        "targetNoteId": "lite.note.2.1"
+      },
+      "valid": true
+    },
+    {
+      "name": "channelPressure",
+      "event": {
+        "id": "hand",
+        "start": 0,
+        "type": "channelPressure",
+        "value": 0
+      },
+      "valid": true
+    },
+    {
+      "name": "polyPressure",
+      "event": {
+        "id": "key",
+        "start": 0,
+        "type": "polyPressure",
+        "pitch": 62,
+        "value": 0,
+        "channel": 16,
+        "order": -2,
+        "targetNoteId": "lite.note.2.1"
+      },
+      "valid": true
+    },
+    {
+      "name": "pitchBend",
+      "event": {
+        "id": "wheel",
+        "start": 0,
+        "type": "pitchBend",
+        "value14": 16383
+      },
+      "valid": true
+    },
+    {
+      "name": "channelMode",
+      "event": {
+        "id": "release",
+        "start": 3600,
+        "type": "channelMode",
+        "controller": 123,
+        "value": 0,
+        "channel": 16
+      },
+      "valid": true
+    },
+    {
+      "name": "CC 119",
+      "event": {
+        "id": "swell",
+        "start": 0,
+        "type": "controlChange",
+        "controller": 119,
+        "value": 127,
+        "channel": 1,
+        "targetNoteId": "lite.note.2.1"
+      },
+      "valid": true
+    },
+    {
+      "name": "channel mode 120",
+      "event": {
+        "id": "release",
+        "start": 3600,
+        "type": "channelMode",
+        "controller": 120,
+        "value": 0,
+        "channel": 16
+      },
+      "valid": true
+    },
+    {
+      "name": "wire program 127",
+      "event": {
+        "id": "patch",
+        "start": -120,
+        "type": "programChange",
+        "program": 127,
+        "channel": 1,
+        "order": -1
+      },
+      "valid": true
+    },
+    {
+      "name": "minimum bend",
+      "event": {
+        "id": "wheel",
+        "start": 0,
+        "type": "pitchBend",
+        "value14": 0
+      },
+      "valid": true
+    },
+    {
+      "name": "CC in reserved bank",
+      "event": {
+        "id": "swell",
+        "start": 0,
+        "type": "controlChange",
+        "controller": 120,
+        "value": 127,
+        "channel": 1,
+        "targetNoteId": "lite.note.2.1"
+      },
+      "valid": false
+    },
+    {
+      "name": "mode in CC bank",
+      "event": {
+        "id": "release",
+        "start": 3600,
+        "type": "channelMode",
+        "controller": 119,
+        "value": 0,
+        "channel": 16
+      },
+      "valid": false
+    },
+    {
+      "name": "above controller range",
+      "event": {
+        "id": "release",
+        "start": 3600,
+        "type": "channelMode",
+        "controller": 128,
+        "value": 0,
+        "channel": 16
+      },
+      "valid": false
+    },
+    {
+      "name": "display program not wire program",
+      "event": {
+        "id": "patch",
+        "start": -120,
+        "type": "programChange",
+        "program": 128,
+        "channel": 1,
+        "order": -1
+      },
+      "valid": false
+    },
+    {
+      "name": "bend past 14 bits",
+      "event": {
+        "id": "wheel",
+        "start": 0,
+        "type": "pitchBend",
+        "value14": 16384
+      },
+      "valid": false
+    },
+    {
+      "name": "negative pressure",
+      "event": {
+        "id": "hand",
+        "start": 0,
+        "type": "channelPressure",
+        "value": -1
+      },
+      "valid": false
+    },
+    {
+      "name": "fractional key",
+      "event": {
+        "id": "key",
+        "start": 0,
+        "type": "polyPressure",
+        "pitch": 62.5,
+        "value": 0,
+        "channel": 16,
+        "order": -2,
+        "targetNoteId": "lite.note.2.1"
+      },
+      "valid": false
+    },
+    {
+      "name": "negative channel",
+      "event": {
+        "id": "swell",
+        "start": 0,
+        "type": "controlChange",
+        "controller": 11,
+        "value": 127,
+        "channel": -1,
+        "targetNoteId": "lite.note.2.1"
+      },
+      "valid": false
+    },
+    {
+      "name": "channel zero",
+      "event": {
+        "id": "swell",
+        "start": 0,
+        "type": "controlChange",
+        "controller": 11,
+        "value": 127,
+        "channel": 0,
+        "targetNoteId": "lite.note.2.1"
+      },
+      "valid": false
+    },
+    {
+      "name": "channel seventeen",
+      "event": {
+        "id": "swell",
+        "start": 0,
+        "type": "controlChange",
+        "controller": 11,
+        "value": 127,
+        "channel": 17,
+        "targetNoteId": "lite.note.2.1"
+      },
+      "valid": false
+    },
+    {
+      "name": "fractional order",
+      "event": {
+        "id": "swell",
+        "start": 0,
+        "type": "controlChange",
+        "controller": 11,
+        "value": 127,
+        "channel": 1,
+        "targetNoteId": "lite.note.2.1",
+        "order": 0.5
+      },
+      "valid": false
+    },
+    {
+      "name": "fractional offset",
+      "event": {
+        "id": "patch",
+        "start": -0.5,
+        "type": "programChange",
+        "program": 0,
+        "channel": 1,
+        "order": -1
+      },
+      "valid": false
+    },
+    {
+      "name": "program note target",
+      "event": {
+        "id": "patch",
+        "start": -120,
+        "type": "programChange",
+        "program": 0,
+        "channel": 1,
+        "order": -1,
+        "targetNoteId": "lite.note.2.1"
+      },
+      "valid": false
+    },
+    {
+      "name": "mode note target",
+      "event": {
+        "id": "release",
+        "start": 3600,
+        "type": "channelMode",
+        "controller": 123,
+        "value": 0,
+        "channel": 16,
+        "targetNoteId": "lite.note.2.1"
+      },
+      "valid": false
+    },
+    {
+      "name": "missing value14",
+      "event": {
+        "id": "wheel",
+        "start": 0,
+        "type": "pitchBend"
+      },
+      "valid": false
+    },
+    {
+      "name": "inapplicable wire value",
+      "event": {
+        "id": "patch",
+        "start": -120,
+        "type": "programChange",
+        "program": 0,
+        "channel": 1,
+        "order": -1,
+        "value": 3
+      },
+      "valid": false
+    },
+    {
+      "name": "explicit null channel",
+      "event": {
+        "id": "swell",
+        "start": 0,
+        "type": "controlChange",
+        "controller": 11,
+        "value": 127,
+        "channel": null,
+        "targetNoteId": "lite.note.2.1"
+      },
+      "valid": false
+    },
+    {
+      "name": "unknown event kind",
+      "event": {
+        "id": "hand",
+        "start": 0,
+        "type": "pressure",
+        "value": 0
+      },
+      "valid": false
+    }
+  ],
+  "windows": [
+    {
+      "name": "recorded phrase",
+      "range": [
+        3840,
+        6720
+      ],
+      "points": [
+        [
+          "expr.soft",
+          3840
+        ],
+        [
+          "expr.loud",
+          4800
+        ],
+        [
+          "pressure.ch",
+          5040
+        ],
+        [
+          "pressure.d",
+          5280
+        ],
+        [
+          "bend.up",
+          5760
+        ]
+      ]
+    },
+    {
+      "name": "end is exclusive",
+      "range": [
+        5760,
+        6720
+      ],
+      "points": [
+        [
+          "bend.up",
+          5760
+        ]
+      ]
+    },
+    {
+      "name": "point on left boundary",
+      "range": [
+        6720,
+        6721
+      ],
+      "points": [
+        [
+          "bend.center",
+          6720
+        ]
+      ]
+    },
+    {
+      "name": "empty selection",
+      "range": [
+        3840,
+        3840
+      ],
+      "points": []
+    },
+    {
+      "name": "before clip",
+      "range": [
+        0,
+        3840
+      ],
+      "points": []
+    },
+    {
+      "name": "pick-up program and channel mode",
+      "events": [
+        {
+          "id": "patch",
+          "start": -120,
+          "type": "programChange",
+          "program": 0,
+          "channel": 1,
+          "order": -1
+        },
+        {
+          "id": "release",
+          "start": 3600,
+          "type": "channelMode",
+          "controller": 123,
+          "value": 0,
+          "channel": 16
+        }
+      ],
+      "range": [
+        3720,
+        7441
+      ],
+      "points": [
+        [
+          "patch",
+          3720
+        ],
+        [
+          "release",
+          7440
+        ]
+      ]
+    },
+    {
+      "name": "overlapping channel messages",
+      "events": [
+        {
+          "id": "patch",
+          "start": -120,
+          "type": "programChange",
+          "program": 0,
+          "channel": 1,
+          "order": -1
+        },
+        {
+          "id": "swell",
+          "start": 0,
+          "type": "controlChange",
+          "controller": 11,
+          "value": 127,
+          "channel": 1,
+          "targetNoteId": "lite.note.2.1"
+        },
+        {
+          "id": "hand",
+          "start": 0,
+          "type": "channelPressure",
+          "value": 0
+        },
+        {
+          "id": "key",
+          "start": 0,
+          "type": "polyPressure",
+          "pitch": 62,
+          "value": 0,
+          "channel": 16,
+          "order": -2,
+          "targetNoteId": "lite.note.2.1"
+        },
+        {
+          "id": "wheel",
+          "start": 0,
+          "type": "pitchBend",
+          "value14": 16383
+        },
+        {
+          "id": "release",
+          "start": 3600,
+          "type": "channelMode",
+          "controller": 123,
+          "value": 0,
+          "channel": 16
+        }
+      ],
+      "range": [
+        3840,
+        3841
+      ],
+      "points": [
+        [
+          "key",
+          3840
+        ],
+        [
+          "swell",
+          3840
+        ],
+        [
+          "hand",
+          3840
+        ],
+        [
+          "wheel",
+          3840
+        ]
+      ]
+    }
+  ],
+  "diagnostics": [
+    {
+      "name": "wrong owner",
+      "track": "unknown",
+      "error": "SDK.UNRESOLVED_RESOURCE"
+    },
+    {
+      "name": "unknown clip",
+      "clip": "unknown",
+      "error": "SDK.UNRESOLVED_RESOURCE"
+    },
+    {
+      "name": "empty track selector",
+      "track": "",
+      "error": "SDK.INVALID_ARGUMENT"
+    },
+    {
+      "name": "invalid window",
+      "window": [
+        7000,
+        6999
+      ],
+      "error": "SDK.INVALID_ARGUMENT"
+    },
+    {
+      "name": "empty check budget",
+      "checks": 0,
+      "error": "SDK.RESOURCE_LIMIT"
+    },
+    {
+      "name": "byte bound",
+      "bytes": 1,
+      "error": "SDK.RESOURCE_LIMIT"
+    },
+    {
+      "name": "point before score",
+      "event": {
+        "id": "bad",
+        "start": -3841,
+        "type": "channelPressure",
+        "value": 1
+      },
+      "error": "SDK.INVALID_STRUCTURE"
+    },
+    {
+      "name": "point overflow",
+      "event": {
+        "id": "over",
+        "start": 9007199254740991,
+        "type": "channelPressure",
+        "value": 1
+      },
+      "error": "SDK.INVALID_STRUCTURE"
+    },
+    {
+      "name": "missing note",
+      "event": {
+        "id": "dangling",
+        "start": 0,
+        "type": "pitchBend",
+        "value14": 8192,
+        "targetNoteId": "absent"
+      },
+      "error": "SDK.UNRESOLVED_RESOURCE"
+    },
+    {
+      "name": "duplicate event",
+      "duplicate": true,
+      "error": "SDK.INVALID_STRUCTURE"
+    },
+    {
+      "name": "Clip Choices",
+      "clipChoices": true,
+      "error": "SDK.UNSUPPORTED_FORMAT"
+    }
+  ]
+}

@@ -7,6 +7,13 @@ Machine-assisted reader translation · consult the original for normative wordin
 
 
 
+<a id="クリップに記録されたmidiメッセージを読む"></a>
+## Read authored MIDI messages in one clip
+
+Read six stored message types in one track and clip. Verify controller, pressure, program and 14-bit bend values, offsets before the clip, half-open source windows, stored channels and explicit order. Compare both SDKs on a held D4.
+
+[Core](../../../../examples/sdk/score-expression/hold-the-d.ostf) · [JSON](../../../../sdk/fixtures/core-midi-event-window.json)
+
 <a id="sdk-070の開発範囲"></a>
 ## SDK 0.7.0 scope
 

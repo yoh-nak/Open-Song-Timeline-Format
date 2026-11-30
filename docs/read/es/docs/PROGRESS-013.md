@@ -5,7 +5,23 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 1201–1273
+[Todos los registros](PROGRESS.md) · 1201–1275
+
+<a id="クリップに記録されたmidiメッセージを読む"></a>
+## Leer los mensajes MIDI escritos en un clip
+
+Las cinco tareas de CI pasaron tras repetir macOS. Se verificaron cinco archivos y se creó la etiqueta local. La revisión automática bloqueó el envío a main y de la etiqueta hasta recibir autorización expresa para SDK 0.7.0.
+
+Se verificaron 28 casos del esquema MIDI y siete ventanas previstas de la línea temporal con el ejemplo de la nota sostenida.
+
+`develop @ 939b7eff69bf72608fc67f3c12c682296a213386` · [CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46389287698) · [JSON](../../../../sdk/fixtures/core-midi-event-window.json)
+
+<a id="sdk-070-の配布検証"></a>
+## Verificación de los paquetes del SDK 0.7.0
+
+La primera ejecución de macOS alcanzó el límite de 15 minutos en los esquemas heredados. Pasaron las pruebas de distribución en Windows y Ubuntu y las dos pruebas nativas. Se reinició solo la tarea fallida.
+
+`develop @ 939b7eff69bf72608fc67f3c12c682296a213386` · [CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46389287698)
 
 <a id="2026-11-30sdk-070-音素区間の実装と資料"></a>
 ## 2026-11-30 Ventana de fonemas del SDK 0.7.0

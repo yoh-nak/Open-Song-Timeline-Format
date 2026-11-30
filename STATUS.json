@@ -1,8 +1,17 @@
 {
+  "midiEventWindow": {
+    "branch": "develop",
+    "base": "939b7eff69bf72608fc67f3c12c682296a213386",
+    "state": "schema-and-window-expectations-verified",
+    "fixture": "sdk/fixtures/core-midi-event-window.json",
+    "scope": "Read six stored MIDI message types from one Core clip on the source clock and retain authored wire values.",
+    "verified": "28 schema cases and seven source-window expectations checked with the pinned Core schema.",
+    "next": "Verify readCoreMidiEventWindow and read_core_midi_event_window against the fixture and publish their illustrated API and language guides on develop."
+  },
   "sdk070": {
     "version": "0.7.0",
     "specification": "6.0.0",
-    "state": "candidate",
+    "state": "verified-awaiting-version-specific-publication-approval",
     "branch": "develop",
     "verifiedBaseCommit": "424ae04079db5be92cd8473c80e972fffd5b4cc4",
     "baseRelease": "sdk-v0.6.0",
@@ -20,9 +29,14 @@
     "crossBindingCases": 30,
     "figure": "sdk/reference/music/phoneme-window.svg",
     "example": "examples/sdk/phoneme-window/phrase.ostf",
-    "verification": "Shared cases and official Core schema passed locally. Distribution jobs pending.",
-    "blockers": [],
-    "next": "Run .github/workflows/sdk-distribution.yml on the source commit and compare public release bytes."
+    "verification": "All five CI jobs passed for the candidate after the isolated macOS retry. Five distribution files prepared and hash-checked. Independent Windows offline consumer passed.",
+    "blockers": [
+      "Automatic approval review rejected the atomic main/tag push. Awaiting explicit SDK 0.7.0 publication approval. Public downloads not yet verified."
+    ],
+    "candidateCommit": "939b7eff69bf72608fc67f3c12c682296a213386",
+    "next": "Upon explicit authorization push the verified candidate and existing annotated tag, publish the five prepared files and compare all public downloads.",
+    "ciRun": "https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46389287698",
+    "localTag": "sdk-v0.7.0"
   },
   "sdk060": {
     "version": "0.6.0",

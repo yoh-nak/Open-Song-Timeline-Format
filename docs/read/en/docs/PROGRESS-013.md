@@ -5,7 +5,23 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 1201–1273
+[All entries](PROGRESS.md) · 1201–1275
+
+<a id="クリップに記録されたmidiメッセージを読む"></a>
+## Read authored MIDI messages in one clip
+
+All five CI jobs passed after the macOS retry. Five release files were verified and the annotated tag exists locally. Automatic approval review blocked the main and tag push pending explicit authorization for SDK 0.7.0.
+
+Verified 28 schema cases for stored MIDI messages and seven expected source windows against the held-note example.
+
+`develop @ 939b7eff69bf72608fc67f3c12c682296a213386` · [CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46389287698) · [JSON](../../../../sdk/fixtures/core-midi-event-window.json)
+
+<a id="sdk-070-の配布検証"></a>
+## SDK 0.7.0 distribution verification
+
+The first macOS run reached the 15-minute timeout in the inherited schema suite. The Windows and Ubuntu packages and both native preview jobs passed. Only the failed distribution job was restarted.
+
+`develop @ 939b7eff69bf72608fc67f3c12c682296a213386` · [CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46389287698)
 
 <a id="2026-11-30sdk-070-音素区間の実装と資料"></a>
 ## 2026-11-30 SDK 0.7.0 phoneme window

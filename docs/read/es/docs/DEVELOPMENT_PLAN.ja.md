@@ -7,6 +7,13 @@ Traducción de consulta asistida por máquina · para los requisitos normativos,
 
 
 
+<a id="クリップに記録されたmidiメッセージを読む"></a>
+## Leer los mensajes MIDI escritos en un clip
+
+Leer seis tipos de mensajes de una pista y un clip. Comprobar en ambos SDK los valores de controlador, presión, programa y bend de 14 bits, anticipaciones, intervalos semiabiertos, canal y orden con un re4 sostenido.
+
+[Core](../../../../examples/sdk/score-expression/hold-the-d.ostf) · [JSON](../../../../sdk/fixtures/core-midi-event-window.json)
+
 <a id="sdk-070の開発範囲"></a>
 ## Alcance del SDK 0.7.0
 

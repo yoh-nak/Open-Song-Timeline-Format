@@ -5,7 +5,23 @@
 
 本阅读版含机器翻译，规范性措辞请以原文为准 · [原文](../../../PROGRESS.md)
 
-[全部记录](PROGRESS.md) · 1201–1273
+[全部记录](PROGRESS.md) · 1201–1275
+
+<a id="クリップに記録されたmidiメッセージを読む"></a>
+## 读取片段中写入的 MIDI 消息
+
+macOS 重试后五项 CI 均已通过，五个发布文件已核对，已创建本地标签。自动审批阻止了向 main 和标签的推送，等待明确授权发布 SDK 0.7.0。
+
+下一阶段已用持续音示例核对 28 项 MIDI 消息模式和 7 项源时间轴区间的预期结果。
+
+`develop @ 939b7eff69bf72608fc67f3c12c682296a213386` · [CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46389287698) · [JSON](../../../../sdk/fixtures/core-midi-event-window.json)
+
+<a id="sdk-070-の配布検証"></a>
+## SDK 0.7.0 分发验证
+
+首次 macOS 分发验证在检查继承的模式时达到 15 分钟上限。Windows、Ubuntu 分发和两项原生预览检查通过，仅重新运行失败的任务。
+
+`develop @ 939b7eff69bf72608fc67f3c12c682296a213386` · [CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46389287698)
 
 <a id="2026-11-30sdk-070-音素区間の実装と資料"></a>
 ## 2026-11-30 SDK 0.7.0 音素区间

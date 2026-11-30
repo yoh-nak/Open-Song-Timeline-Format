@@ -5,7 +5,21 @@
 
 機械翻訳を含む閲覧用資料です。規範上の記述は原文を参照してください · [原文](../../../PROGRESS.md)
 
-[記録一覧](PROGRESS.md) · 1201–1273
+[記録一覧](PROGRESS.md) · 1201–1275
+
+## クリップに記録されたMIDIメッセージを読む
+
+macOS再試験後にCI全5ジョブが成功し、配布物5点を照合してローカルタグを作成した。自動承認レビューがmainとタグのプッシュを拒否したため、SDK 0.7.0を明示した公開承認を待つ。
+
+次工程では、保存されたMIDIメッセージのスキーマ28ケースと、持続音サンプルの元のスコア位置・選択区間の期待値7ケースを照合した。
+
+`develop @ 939b7eff69bf72608fc67f3c12c682296a213386` · [CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46389287698) · [JSON](../../../../sdk/fixtures/core-midi-event-window.json)
+
+## SDK 0.7.0 の配布検証
+
+初回のmacOS配布試験は、継承スキーマの検証中に15分の上限に達した。Windows・Ubuntuの配布試験と両ネイティブプレビュー試験は通過した。失敗したジョブのみ再実行した。
+
+`develop @ 939b7eff69bf72608fc67f3c12c682296a213386` · [CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46389287698)
 
 ## 2026-11-30　SDK 0.7.0 音素区間の実装と資料
 
