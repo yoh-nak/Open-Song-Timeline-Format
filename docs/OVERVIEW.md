@@ -84,6 +84,23 @@ The WAV stays in its folder. The reference gives its location. Playback timing i
 
 [Standalone score](../examples/sdk/workshop/daybreak-with-audio.ostf) · [Referenced WAV](../examples/sdk/workshop/song/base.wav)
 
+**Did you receive the intended recording?**
+
+Both Daybreak recordings are 15 seconds long and occupy 360,044 bytes. Their PCM samples differ between 8.326 and 10.000 seconds. The score identifies the original take by its complete SHA-256. The WAV comparison below uses the audio you select. It never follows a URI automatically.
+
+![The two WAV files have equal lengths and different hashes. The fourth bar contains different audio.](images/workshop/recording-identity.svg)
+
+Copy the workshop folder into a project with the SDK installed. From that folder run either example. To try another take, replace the last argument with `song/variation.wav`.
+
+```sh
+node check-recording.mjs daybreak-with-audio.ostf daybreak.preview song/base.wav
+python check-recording.py daybreak-with-audio.ostf daybreak.preview song/base.wav
+```
+
+The original yields `match`. The alternate yields `mismatch` and exit code 1. If the score omits the optional digest, `unpinned` means the file was read and hashed but its identity cannot be checked against the score. A missing file produces a read error.
+
+[JavaScript](../examples/sdk/workshop/check-recording.mjs) · [Python](../examples/sdk/workshop/check-recording.py)
+
 ### The project directory inside an OSTFP
 
 ![The project directory inside an OSTFP](images/structure/project-members.svg)

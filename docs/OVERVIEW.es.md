@@ -84,6 +84,23 @@ El WAV permanece en su carpeta. La referencia indica la ubicación. El momento d
 
 [Archivo Core](../examples/sdk/workshop/daybreak-with-audio.ostf) · [WAV de referencia](../examples/sdk/workshop/song/base.wav)
 
+**¿Recibiste la toma que esperaba el autor?**
+
+Las dos grabaciones de Daybreak duran 15 segundos y ocupan 360 044 bytes. Sus muestras PCM difieren entre los segundos 8,326 y 10,000. El archivo Core identifica la toma original mediante el SHA-256 del WAV completo. En el ejemplo eliges el archivo de audio que quieres cotejar.
+
+![Los dos WAV tienen la misma longitud. Cambia el audio del cuarto compás y los hashes son distintos.](images/workshop/es/recording-identity.svg)
+
+Copia la carpeta workshop a un proyecto con el SDK instalado. Ejecuta uno de los ejemplos desde esa carpeta. Para probar la otra toma, cambia el último argumento a `song/variation.wav`.
+
+```sh
+node check-recording.mjs daybreak-with-audio.ostf daybreak.preview song/base.wav
+python check-recording.py daybreak-with-audio.ostf daybreak.preview song/base.wav
+```
+
+La toma original devuelve `match`. La alternativa devuelve `mismatch` y el código de salida 1. Si el archivo Core omite el hash opcional, `unpinned` indica que se calculó el hash del WAV pero falta la referencia para comprobar la identidad. Si falta el archivo, se produce un error de lectura.
+
+[JavaScript](../examples/sdk/workshop/check-recording.mjs) · [Python](../examples/sdk/workshop/check-recording.py)
+
 ### Archivos y carpetas dentro de un OSTFP
 
 ![Archivos y carpetas dentro de un OSTFP](images/structure/es/project-members.svg)

@@ -84,6 +84,23 @@ WAV 文件保存在文件夹中。引用给出文件位置，播放时机另行�
 
 [独立 Core 文件](../examples/sdk/workshop/daybreak-with-audio.ostf) · [引用的 WAV](../examples/sdk/workshop/song/base.wav)
 
+**收到的是指定的录音吗？**
+
+Daybreak 的两个 WAV 都长 15 秒，大小均为 360,044 字节，但两者在第 8.326 至 10.000 秒之间的 PCM 采样不同。Core 文件记录了原始录音整个 WAV 的 SHA-256。下面的示例会核对你选定的音频文件。
+
+![两个 WAV 长度相同。第四小节的录音有差异，整个文件的哈希也不同。](images/workshop/zh/recording-identity.svg)
+
+将 workshop 文件夹复制到已安装 SDK 的项目中，在该文件夹中运行以下任一示例。要检查另一个录音，请把最后一个参数换成 `song/variation.wav`。
+
+```sh
+node check-recording.mjs daybreak-with-audio.ostf daybreak.preview song/base.wav
+python check-recording.py daybreak-with-audio.ostf daybreak.preview song/base.wav
+```
+
+原始录音返回 `match`。另一个录音返回 `mismatch`，退出码为 1。若 Core 文件省略可选的哈希值，示例会返回 `unpinned`，表示已计算 WAV 的哈希，但无法与作者指定的录音核对。找不到文件时会报告读取错误。
+
+[JavaScript](../examples/sdk/workshop/check-recording.mjs) · [Python](../examples/sdk/workshop/check-recording.py)
+
 ### OSTFP 包内的文件与文件夹
 
 ![OSTFP 包内的文件与文件夹](images/structure/zh/project-members.svg)

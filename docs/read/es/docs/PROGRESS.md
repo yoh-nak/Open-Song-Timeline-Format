@@ -7,7 +7,7 @@ Traducción de consulta asistida por máquina · para los requisitos normativos,
 
 | Registros (1 = más antiguo) | Fechas | Primer título de la página |
 |---|---|---|
-| [1201–1277](PROGRESS-013.md) | 2026-11-30 | Pruebas de las CLI instaladas y de los esquemas |
+| [1201–1278](PROGRESS-013.md) | 2026-11-30 | Verificar una grabación entregada con un archivo Core |
 | [1101–1200](PROGRESS-012.md) | — | MIDI toma informado antes de la transición. |
 | [1001–1100](PROGRESS-011.md) | — | Distinguir la revisión de Render de almacenamiento y la extensión desconocida |
 | [901–1000](PROGRESS-010.md) | — | Con C++ Direction se puede obtener la configuración y el candidato de VocalFreedom. |

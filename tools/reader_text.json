@@ -6586,5 +6586,29 @@
     "ja": "MIDI区間読取はWindows、Ubuntu、macOSのCI全5ジョブで合格した。Windowsで同じ導入済みパッケージを使ってCLI試験も単独で完走した。素材参照試験でPythonの起動をまとめ、変更前後で208項目の合格と順序が一致した。次は単体Coreと一緒に受け渡すWAVを照合する。",
     "es": "La lectura de eventos MIDI pasó las cinco tareas de CI en Windows, Ubuntu y macOS. Las pruebas de las CLI de Windows también pasaron con los mismos paquetes instalados. Agrupar los casos de recursos en un solo intérprete de Python conservó los 208 resultados en el mismo orden. El próximo caso comprobará el WAV entregado junto con un archivo Core independiente.",
     "zh": "MIDI 区间读取通过 Windows、Ubuntu 和 macOS 上的全部五项 CI 作业。使用相同安装包单独重跑的 Windows CLI 检查也已通过。将资源绑定用例合并到一个 Python 解释器后，208 项检查的通过结果及顺序一致。下一步将核对随独立 Core 文件提供的 WAV。"
+  },
+  "単体Coreと一緒に届いた録音を照合": {
+    "en": "Verify a recording delivered alongside a standalone Core file",
+    "ja": "単体Coreと一緒に届いた録音を照合",
+    "es": "Verificar una grabación entregada con un archivo Core",
+    "zh": "核对随独立 Core 文件交付的录音"
+  },
+  "同じ長さの元テイクと別テイクを導入済みの両SDKで区別した。ハッシュ省略、ファイル欠落、存在しない素材IDを含む各5ケースを確認した。図解とサンプルは既存のバイト照合APIを使う。次はスコアだけを編集して保存したときのURIとハッシュの保持を確認する。": {
+    "en": "Both installed SDKs distinguished the original WAV from an alternate take of equal length. Each also reported an absent digest, a missing file and an unknown resource ID. The illustrated example uses the existing byte identity API. The next check covers the saved URI and digest during a score-only edit.",
+    "ja": "同じ長さの元テイクと別テイクを導入済みの両SDKで区別した。ハッシュ省略、ファイル欠落、存在しない素材IDを含む各5ケースを確認した。図解とサンプルは既存のバイト照合APIを使う。次はスコアだけを編集して保存したときのURIとハッシュの保持を確認する。",
+    "es": "Ambos SDK instalados distinguieron la grabación original de una toma alternativa de la misma longitud. También se comprobó la ausencia de hash o archivo y un ID desconocido. El ejemplo ilustrado usa la API de identidad existente. La próxima prueba comprobará que la URI y el hash sobreviven a una edición del archivo Core.",
+    "zh": "两个已安装的 SDK 均能区分等长的原始录音和另一录音。每种语言各验证五个用例，包括缺少哈希、文件缺失和未知资源 ID。图解示例使用已有的字节标识 API。下一步将检查仅编辑 Core 文件时是否保留 URI 和哈希。"
+  },
+  "Check a WAV delivered with a Core file": {
+    "en": "Check a WAV delivered with a Core file",
+    "ja": "Coreと一緒に受け取ったWAVの照合",
+    "es": "Comprobar un WAV recibido con un archivo Core",
+    "zh": "核对随 Core 文件收到的 WAV"
+  },
+  "Use the byte identity operation on the WAV selected by the host. Compare its SHA-256 with the selected audio resource in the score. The caller chooses the file and interprets an absent digest as unpinned. The Daybreak example also shows two recordings of equal size with different audio.": {
+    "en": "Use the byte identity operation on the WAV selected by the host. Compare its SHA-256 with the selected audio resource in the score. The caller chooses the file and interprets an absent digest as unpinned. The Daybreak example also shows two recordings of equal size with different audio.",
+    "ja": "ホストで選んだWAVのバイト列からSHA-256を取得し、スコアで選択した音声素材のハッシュと照合します。スコアのハッシュが省略されているときは照合先が未指定になります。Daybreakの例では、サイズが同じで音の異なる2つの録音を確認できます。",
+    "es": "Calcula la identidad de los bytes del WAV elegido por el anfitrión y compara su SHA-256 con el del recurso de audio seleccionado en el archivo Core. Si falta el hash declarado, no hay identidad de referencia. El ejemplo de Daybreak compara dos grabaciones del mismo tamaño cuyo audio es diferente.",
+    "zh": "对宿主选定的 WAV 字节计算 SHA-256，并与 Core 中选定音频资源的哈希比较。未声明哈希时没有可用于核对的基准。Daybreak 示例展示了文件大小相同但音频不同的两段录音。"
   }
 }

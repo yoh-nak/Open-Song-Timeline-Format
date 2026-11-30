@@ -9,6 +9,13 @@ Traducción de consulta asistida por máquina · para los requisitos normativos,
 
 [Mapa de Ecosistemas y áreas de API](../../../OVERVIEW.es.md)
 
+<a id="check-a-wav-delivered-with-a-core-file"></a>
+## Comprobar un WAV recibido con un archivo Core
+
+Calcula la identidad de los bytes del WAV elegido por el anfitrión y compara su SHA-256 con el del recurso de audio seleccionado en el archivo Core. Si falta el hash declarado, no hay identidad de referencia. El ejemplo de Daybreak compara dos grabaciones del mismo tamaño cuyo audio es diferente.
+
+`identifyBytes(source, maxByteLength)` · `identify_bytes(source, max_byte_length)` · [Daybreak](../../../OVERVIEW.es.md#standalone-media) · [JavaScript](../../../../examples/sdk/workshop/check-recording.mjs) · [Python](../../../../examples/sdk/workshop/check-recording.py)
+
 <a id="read-the-midi-messages-under-a-held-note"></a>
 ## Leer los mensajes MIDI durante una nota sostenida
 

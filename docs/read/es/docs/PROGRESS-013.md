@@ -5,7 +5,14 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 1201–1277
+[Todos los registros](PROGRESS.md) · 1201–1278
+
+<a id="単体coreと一緒に届いた録音を照合"></a>
+## Verificar una grabación entregada con un archivo Core
+
+Ambos SDK instalados distinguieron la grabación original de una toma alternativa de la misma longitud. También se comprobó la ausencia de hash o archivo y un ID desconocido. El ejemplo ilustrado usa la API de identidad existente. La próxima prueba comprobará que la URI y el hash sobreviven a una edición del archivo Core.
+
+`develop @ 625956fcf29cc61c065a9acd1732c09e2151b6ff` · [Daybreak](../../../OVERVIEW.es.md#standalone-media)
 
 <a id="インストール済みcliとスキーマの検証"></a>
 ## Pruebas de las CLI instaladas y de los esquemas

@@ -84,6 +84,23 @@ WAV本体はフォルダに残ります。参照が示すのはファイルの�
 
 [単体のCore](../examples/sdk/workshop/daybreak-with-audio.ostf) · [参照先のWAV](../examples/sdk/workshop/song/base.wav)
 
+**受け取ったWAVが指定のテイクか確かめる**
+
+Daybreakの2つの録音は、どちらも15秒・360,044バイトです。8.326秒から10.000秒の間でPCMサンプルが異なります。スコアには元テイクのWAV全体のSHA-256が記録されています。次の例では、自分で選んだWAVを照合します。
+
+![同じ長さの2つのWAV。第4小節の音が変わり、ファイル全体のハッシュが異なる。](images/workshop/ja/recording-identity.svg)
+
+SDKを導入したプロジェクトにworkshopフォルダをコピーし、その中でどちらかの例を実行します。別テイクを試すには、最後の引数を `song/variation.wav` に替えます。
+
+```sh
+node check-recording.mjs daybreak-with-audio.ostf daybreak.preview song/base.wav
+python check-recording.py daybreak-with-audio.ostf daybreak.preview song/base.wav
+```
+
+元テイクなら `match`、別テイクなら `mismatch` と終了コード1を返します。スコアで任意のハッシュを省いた場合は `unpinned` になります。この場合もWAVのハッシュは計算できますが、作者が指定したテイクと一致するかは判定できません。ファイルが見つからない場合は読み込みエラーになります。
+
+[JavaScript](../examples/sdk/workshop/check-recording.mjs) · [Python](../examples/sdk/workshop/check-recording.py)
+
 ### OSTFPの中のファイルとフォルダ
 
 ![OSTFPの中のファイルとフォルダ](images/structure/ja/project-members.svg)

@@ -1,5 +1,6 @@
 """Draw the workshop figures from the supplied Scores and 12 kHz listening files."""
 import argparse
+from hashlib import sha256
 import json
 import math
 from pathlib import Path
@@ -139,10 +140,45 @@ def voice():
     return svg
 
 
+def recording_identity():
+    files = ["song/base.wav", "song/variation.wav"]
+    score = json.loads((HERE / "daybreak-with-audio.ostf").read_bytes())
+    pin = next(r["sha256"] for r in score["resources"] if r["id"] == "daybreak.preview")
+    original, alternate = (pcm(path) for path in files)
+    assert len(original) == len(alternate)
+    changed = [i for i, (a, b) in enumerate(zip(original, alternate)) if a != b]
+    svg = panel("Daybreak · WAV · SHA-256", 235)
+    label(svg, 24, 32, "daybreak.preview", 23, weight=700)
+    label(svg, 303, 32, f"resources[].sha256  =  {pin[:12]}…", 17)
+    # Each bar is the peak difference between the two PCM streams in a 50 ms bin.
+    label(svg, 24, 187, "Δ PCM", 18, GOLD)
+    box(svg, 129, 182, 630, 1, MUTED)
+    for column in range(300):
+        start, end = column * len(original) // 300, (column + 1) * len(original) // 300
+        peak = max(abs(a - b) for a, b in zip(original[start:end], alternate[start:end]))
+        if peak:
+            height = max(1, peak * 30 / 32768)
+            box(svg, 129 + 2.1 * column, 182 - height, 2.1, height, GOLD)
+    for i, filename in enumerate(files):
+        raw = (HERE / filename).read_bytes()
+        digest = sha256(raw).hexdigest()
+        y = 76 + i * 42
+        label(svg, 24, y, filename, 18)
+        label(svg, 275, y, f"{len(raw)} B", 18, MUTED)
+        label(svg, 435, y, digest[:12] + "…", 18)
+        label(svg, 620, y, "match" if digest == pin else "mismatch", 19,
+              TEAL if digest == pin else GOLD, 700)
+    label(svg, 128, 213, "0 s", 15, MUTED)
+    label(svg, 415, 213, f"{changed[0]/12000:.3f}–{(changed[-1]+1)/12000:.3f} s", 16, GOLD)
+    label(svg, 725, 213, "15 s", 15, MUTED)
+    return svg
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("directory", type=Path, help="new output directory")
     destination = parser.parse_args().directory
     destination.mkdir()
-    for key, diagram in [("daybreak", roll()), ("components", audio()), ("syllables", voice())]:
+    for key, diagram in [("daybreak", roll()), ("components", audio()), ("syllables", voice()),
+                         ("recording-identity", recording_identity())]:
         ET.ElementTree(diagram).write(destination / (key + ".svg"), encoding="utf-8")

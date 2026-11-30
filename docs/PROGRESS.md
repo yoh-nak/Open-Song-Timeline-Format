@@ -2,6 +2,12 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 単体Coreと一緒に届いた録音を照合
+
+同じ長さの元テイクと別テイクを導入済みの両SDKで区別した。ハッシュ省略、ファイル欠落、存在しない素材IDを含む各5ケースを確認した。図解とサンプルは既存のバイト照合APIを使う。次はスコアだけを編集して保存したときのURIとハッシュの保持を確認する。
+
+`develop @ 625956fcf29cc61c065a9acd1732c09e2151b6ff` · [Daybreak](OVERVIEW.ja.md#standalone-media)
+
 ## インストール済みCLIとスキーマの検証
 
 MIDI区間読取はWindows、Ubuntu、macOSのCI全5ジョブで合格した。Windowsで同じ導入済みパッケージを使ってCLI試験も単独で完走した。素材参照試験でPythonの起動をまとめ、変更前後で208項目の合格と順序が一致した。次は単体Coreと一緒に受け渡すWAVを照合する。

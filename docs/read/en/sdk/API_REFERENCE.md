@@ -9,6 +9,12 @@ Machine-assisted reader translation · consult the original for normative wordin
 
 [Ecosystem map and API areas](../../../OVERVIEW.md)
 
+## Check a WAV delivered with a Core file
+
+Use the byte identity operation on the WAV selected by the host. Compare its SHA-256 with the selected audio resource in the score. The caller chooses the file and interprets an absent digest as unpinned. The Daybreak example also shows two recordings of equal size with different audio.
+
+`identifyBytes(source, maxByteLength)` · `identify_bytes(source, max_byte_length)` · [Daybreak](../../../OVERVIEW.md#standalone-media) · [JavaScript](../../../../examples/sdk/workshop/check-recording.mjs) · [Python](../../../../examples/sdk/workshop/check-recording.py)
+
 ## Read the MIDI messages under a held note
 
 Use the development SDK to draw control points for one saved Core clip. CC11 controls expression, channel pressure applies to the channel, and poly pressure carries a key number. A bend of 8192 is centered. The receiver sets the pitch range.

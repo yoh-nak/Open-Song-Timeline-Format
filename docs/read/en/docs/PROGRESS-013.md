@@ -5,7 +5,14 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 1201–1277
+[All entries](PROGRESS.md) · 1201–1278
+
+<a id="単体coreと一緒に届いた録音を照合"></a>
+## Verify a recording delivered alongside a standalone Core file
+
+Both installed SDKs distinguished the original WAV from an alternate take of equal length. Each also reported an absent digest, a missing file and an unknown resource ID. The illustrated example uses the existing byte identity API. The next check covers the saved URI and digest during a score-only edit.
+
+`develop @ 625956fcf29cc61c065a9acd1732c09e2151b6ff` · [Daybreak](../../../OVERVIEW.md#standalone-media)
 
 <a id="インストール済みcliとスキーマの検証"></a>
 ## Installed CLI and schema checks

@@ -9,6 +9,13 @@
 
 [全体図と仕様分野別API索引](../../../OVERVIEW.ja.md)
 
+<a id="check-a-wav-delivered-with-a-core-file"></a>
+## Coreと一緒に受け取ったWAVの照合
+
+ホストで選んだWAVのバイト列からSHA-256を取得し、スコアで選択した音声素材のハッシュと照合します。スコアのハッシュが省略されているときは照合先が未指定になります。Daybreakの例では、サイズが同じで音の異なる2つの録音を確認できます。
+
+`identifyBytes(source, maxByteLength)` · `identify_bytes(source, max_byte_length)` · [Daybreak](../../../OVERVIEW.ja.md#standalone-media) · [JavaScript](../../../../examples/sdk/workshop/check-recording.mjs) · [Python](../../../../examples/sdk/workshop/check-recording.py)
+
 <a id="read-the-midi-messages-under-a-held-note"></a>
 ## D4を伸ばしている間のMIDI操作を読む
 

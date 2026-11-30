@@ -1,13 +1,40 @@
 {
+  "standaloneRecording": {
+    "branch": "develop",
+    "base": "625956fcf29cc61c065a9acd1732c09e2151b6ff",
+    "state": "installed-examples-verified",
+    "api": [
+      "inspectNativeCoreCandidate",
+      "inspect_native_core_candidate",
+      "identifyBytes",
+      "identify_bytes"
+    ],
+    "score": "examples/sdk/workshop/daybreak-with-audio.ostf",
+    "guide": "docs/OVERVIEW.ja.md#standalone-media",
+    "checks": "Five cases in each installed binding: match, equal-length alternate, unpinned, absent WAV and unknown ID. Both WAVs contain 180000 mono 12 kHz PCM frames; 20089 frames differ. Original files remained intact.",
+    "scope": "Caller supplies the selected WAV. No playback, network access or automatic URI resolution.",
+    "next": "Verify preservation of the Core URI and digest during a scoped title edit in both installed SDKs.",
+    "release": "Development sample. Public SDK release remains 0.6.0.",
+    "documentationChecks": {
+      "languagePages": 480,
+      "apiEntries": 5112,
+      "links": 59452,
+      "figures": 114,
+      "manuals": 600,
+      "destinations": 1253
+    }
+  },
   "resourceBindingConformance": {
     "branch": "develop",
     "base": "e4658330ed65b43920336a0ce9428a32366ae484",
-    "state": "updated-harness-locally-verified",
+    "state": "multi-os-verified",
     "tool": "tools/check_native_draft_schemas.mjs",
     "worker": "tools/check_draft_resource_bindings.py",
     "verified": "Old and new harnesses passed the same 208 checks in the same order with the same installed SDKs. One Windows run each measured 56.1 and 39.8 seconds respectively.",
-    "next": "Run the revised harness in the distribution matrix and compare the standalone Daybreak Core resource with the supplied WAV.",
-    "release": "SDK 0.7.0 GitHub publication still requires version-specific authorization."
+    "next": "All three distribution jobs and both native preview jobs passed.",
+    "release": "SDK 0.7.0 GitHub publication still requires version-specific authorization.",
+    "verifiedSource": "625956fcf29cc61c065a9acd1732c09e2151b6ff",
+    "ci": "https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46400270060"
   },
   "midiEventWindow": {
     "branch": "develop",

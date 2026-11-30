@@ -9,6 +9,13 @@
 
 [生态系统地图和API区域](../../../OVERVIEW.zh.md)
 
+<a id="check-a-wav-delivered-with-a-core-file"></a>
+## 核对随 Core 文件收到的 WAV
+
+对宿主选定的 WAV 字节计算 SHA-256，并与 Core 中选定音频资源的哈希比较。未声明哈希时没有可用于核对的基准。Daybreak 示例展示了文件大小相同但音频不同的两段录音。
+
+`identifyBytes(source, maxByteLength)` · `identify_bytes(source, max_byte_length)` · [Daybreak](../../../OVERVIEW.zh.md#standalone-media) · [JavaScript](../../../../examples/sdk/workshop/check-recording.mjs) · [Python](../../../../examples/sdk/workshop/check-recording.py)
+
 <a id="read-the-midi-messages-under-a-held-note"></a>
 ## 读取持续音期间的 MIDI 消息
 
