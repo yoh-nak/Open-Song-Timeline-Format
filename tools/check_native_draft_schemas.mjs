@@ -1194,6 +1194,7 @@ const wrongScopeArchive = writeStoredOstfp(scopedProject.scorePath, mime, wrap(w
 for (const [label, descriptor] of [["actual", asset], ["wrong path", wrongAssetPath], ["wrong size", wrongAssetSize]]) {
   check(manifestSchema, { ...bareManifest, assets: [descriptor] }, `Asset descriptor shape: ${label}`);
 }
+const pythonBindingCases = [];
 for (const [label, archive, expectedCode, expectedPath = "", expectedResourceHex = "",
   ownerPath = expectedPath, ownerKind = "coreResource", resourceIds = [resource.id]] of [
   ...invalidRolePackages,
@@ -1241,32 +1242,20 @@ for (const [label, archive, expectedCode, expectedPath = "", expectedResourceHex
     if (expectedMessage && error.diagnostic.message !== expectedMessage) throw error;
   }
   if (python) {
-    const result = spawnSync(python, ["-I", "-c", `
-import json
-import sys
-sys.path.insert(0, sys.argv[1])
-from ostf_sdk import OstfpLimits, SdkError, inspect_native_ostfp_draft
-expected_code, expected_path, resource_ids, expected_resource, owner_path, owner_kind, expected_message = sys.argv[2:]
-try:
-    limits = OstfpLimits(max_archive_bytes=2000000, max_expanded_bytes=2000000, max_members=100)
-    inspection = inspect_native_ostfp_draft(sys.stdin.buffer.read(), limits)
-except SdkError as error:
-    if error.diagnostic.code != expected_code or (expected_message and error.diagnostic.message != expected_message):
-        raise
-else:
-    if expected_code or inspection.score_path != expected_path:
-        raise RuntimeError("Unexpected ZIP member reference acceptance")
-    for resource_id in json.loads(resource_ids) if expected_resource else []:
-        resolved = inspection.resolve_resource(owner_path, owner_kind, resource_id)
-        if resolved.copy_bytes().hex() != expected_resource:
-            raise RuntimeError("Incorrect binding bytes")
-`, pythonSdkPath, expectedCode, expectedPath, JSON.stringify(resourceIds),
-    expectedResourceHex, ownerPath, ownerKind, roleDiagnostics.get(label) ?? ""],
-    { input, encoding: "utf8" });
-    if (result.error) throw result.error;
-    if (result.status !== 0) throw new Error(`Python rejected-reference check failed (${label}): ${result.stderr}`);
+    pythonBindingCases.push({ label, archive: Buffer.from(input).toString("base64"), expectedCode, expectedPath,
+      expectedResourceHex, ownerPath, ownerKind, resourceIds, expectedMessage: roleDiagnostics.get(label) ?? "" });
+  } else {
+    console.log(`PASS ${label} (TypeScript)`);
   }
-  console.log(`PASS ${label} (${python ? "TypeScript and Python" : "TypeScript"})`);
+}
+if (pythonBindingCases.length) {
+  const script = fileURLToPath(new URL("./check_draft_resource_bindings.py", import.meta.url));
+  const result = spawnSync(python, ["-I", script, pythonSdkPath], {
+    input: JSON.stringify(pythonBindingCases), encoding: "utf8",
+  });
+  if (result.error) throw result.error;
+  if (result.status !== 0) throw new Error(`Python resource binding checks failed:\n${result.stdout}${result.stderr}`);
+  process.stdout.write(result.stdout);
 }
 const opaqueReviewCases = [];
 const supplementPath = "supplement.json";

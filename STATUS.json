@@ -1,10 +1,20 @@
 {
+  "resourceBindingConformance": {
+    "branch": "develop",
+    "base": "e4658330ed65b43920336a0ce9428a32366ae484",
+    "state": "updated-harness-locally-verified",
+    "tool": "tools/check_native_draft_schemas.mjs",
+    "worker": "tools/check_draft_resource_bindings.py",
+    "verified": "Old and new harnesses passed the same 208 checks in the same order with the same installed SDKs. One Windows run each measured 56.1 and 39.8 seconds respectively.",
+    "next": "Run the revised harness in the distribution matrix and compare the standalone Daybreak Core resource with the supplied WAV.",
+    "release": "SDK 0.7.0 GitHub publication still requires version-specific authorization."
+  },
   "midiEventWindow": {
     "branch": "develop",
     "version": "0.8.0",
     "specification": "6.0.0",
     "base": "9379a295d8c807719596e9e7e1d2d2ec633b5f4b",
-    "state": "two-bindings-locally-verified",
+    "state": "installed-and-multi-os-verified",
     "added": [
       "readCoreMidiEventWindow",
       "read_core_midi_event_window",
@@ -28,7 +38,7 @@
       "No Visit expansion, Clip Choices, inherited MIDI state or hardware playback",
       "C++ and Rust previews unchanged"
     ],
-    "next": "Run installed package conformance on develop and verify the documentation counts, then extend the conformance harness for the slow inherited schema suite.",
+    "next": "Check the standalone Core relative-resource use case against the published schema and Daybreak WAV sample.",
     "release": "Development candidate only; SDK 0.7.0 publication requires explicit version-specific approval.",
     "documentationChecks": {
       "languagePages": 480,
@@ -38,7 +48,9 @@
       "manuals": 600,
       "destinations": 1250
     },
-    "windowsPackageVerification": "Fresh isolated npm and wheel installs pass 50 MIDI cases per binding; published guide example reproduced from both development packages, strict TypeScript consumer compiled. Prior notes, Visit, lyric and phoneme window installed checks passed. Aggregate Windows run hit its 180 s timeout during the separate legacy CLI suite; retry on the installed artifacts and clean multi-OS CI pending."
+    "windowsPackageVerification": "Fresh isolated npm and wheel installs pass 50 MIDI cases per binding; published guide example reproduced from both development packages, strict TypeScript consumer compiled. Prior notes, Visit, lyric and phoneme window installed checks passed. The legacy CLI suite subsequently passed in isolation against the same installed packages.",
+    "verifiedSource": "e4658330ed65b43920336a0ce9428a32366ae484",
+    "ci": "https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46398574228"
   },
   "sdk070": {
     "version": "0.7.0",

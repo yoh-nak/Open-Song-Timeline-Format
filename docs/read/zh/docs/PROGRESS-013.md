@@ -5,7 +5,14 @@
 
 本阅读版含机器翻译，规范性措辞请以原文为准 · [原文](../../../PROGRESS.md)
 
-[全部记录](PROGRESS.md) · 1201–1276
+[全部记录](PROGRESS.md) · 1201–1277
+
+<a id="インストール済みcliとスキーマの検証"></a>
+## 已安装 CLI 与模式检查
+
+MIDI 区间读取通过 Windows、Ubuntu 和 macOS 上的全部五项 CI 作业。使用相同安装包单独重跑的 Windows CLI 检查也已通过。将资源绑定用例合并到一个 Python 解释器后，208 项检查的通过结果及顺序一致。下一步将核对随独立 Core 文件提供的 WAV。
+
+`develop @ e4658330ed65b43920336a0ce9428a32366ae484` · [CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46398574228)
 
 <a id="開発版sdkでmidiコントローラーレーンを表示"></a>
 ## 使用开发版 SDK 显示 MIDI 控制器轨

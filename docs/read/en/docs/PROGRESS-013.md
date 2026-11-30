@@ -5,7 +5,14 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 1201–1276
+[All entries](PROGRESS.md) · 1201–1277
+
+<a id="インストール済みcliとスキーマの検証"></a>
+## Installed CLI and schema checks
+
+The MIDI window passed all five CI jobs on Windows, Ubuntu and macOS. The Windows CLI checks also passed when rerun against the same installed packages. Running the Python binding cases in one interpreter preserved all 208 pass labels in order. The next case checks the WAV supplied with a standalone Core file.
+
+`develop @ e4658330ed65b43920336a0ce9428a32366ae484` · [CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46398574228)
 
 <a id="開発版sdkでmidiコントローラーレーンを表示"></a>
 ## MIDI controller lanes in the development SDK

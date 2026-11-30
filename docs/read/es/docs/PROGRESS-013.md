@@ -5,7 +5,14 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 1201–1276
+[Todos los registros](PROGRESS.md) · 1201–1277
+
+<a id="インストール済みcliとスキーマの検証"></a>
+## Pruebas de las CLI instaladas y de los esquemas
+
+La lectura de eventos MIDI pasó las cinco tareas de CI en Windows, Ubuntu y macOS. Las pruebas de las CLI de Windows también pasaron con los mismos paquetes instalados. Agrupar los casos de recursos en un solo intérprete de Python conservó los 208 resultados en el mismo orden. El próximo caso comprobará el WAV entregado junto con un archivo Core independiente.
+
+`develop @ e4658330ed65b43920336a0ce9428a32366ae484` · [CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46398574228)
 
 <a id="開発版sdkでmidiコントローラーレーンを表示"></a>
 ## Carriles de control MIDI en el SDK de desarrollo

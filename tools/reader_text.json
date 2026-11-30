@@ -6574,5 +6574,17 @@
     "ja": "作成したnpmパッケージとwheelを別環境にオフライン導入し、両言語で図の4イベントを再現した。TypeScriptのstrict型検査も成功した。各言語のインストール後の50ケースが通った後、ローカル一括試験は既存CLI試験で3分の上限に達し、CLIを個別に再検証中。",
     "es": "Ambos paquetes instalados sin conexión reprodujeron los cuatro eventos ilustrados y el consumidor TypeScript compiló en modo estricto. Tras pasar 50 casos por lenguaje, el proceso local conjunto agotó tres minutos en las pruebas CLI existentes. Se repiten por separado.",
     "zh": "离线安装的两个包都复现了图中的四条消息，TypeScript 严格类型检查通过。各语言安装后均通过 50 项测试。随后本地整体验证在既有 CLI 检查中达到三分钟上限，正单独复测。"
+  },
+  "インストール済みCLIとスキーマの検証": {
+    "en": "Installed CLI and schema checks",
+    "ja": "インストール済みCLIとスキーマの検証",
+    "es": "Pruebas de las CLI instaladas y de los esquemas",
+    "zh": "已安装 CLI 与模式检查"
+  },
+  "MIDI区間読取はWindows、Ubuntu、macOSのCI全5ジョブで合格した。Windowsで同じ導入済みパッケージを使ってCLI試験も単独で完走した。素材参照試験でPythonの起動をまとめ、変更前後で208項目の合格と順序が一致した。次は単体Coreと一緒に受け渡すWAVを照合する。": {
+    "en": "The MIDI window passed all five CI jobs on Windows, Ubuntu and macOS. The Windows CLI checks also passed when rerun against the same installed packages. Running the Python binding cases in one interpreter preserved all 208 pass labels in order. The next case checks the WAV supplied with a standalone Core file.",
+    "ja": "MIDI区間読取はWindows、Ubuntu、macOSのCI全5ジョブで合格した。Windowsで同じ導入済みパッケージを使ってCLI試験も単独で完走した。素材参照試験でPythonの起動をまとめ、変更前後で208項目の合格と順序が一致した。次は単体Coreと一緒に受け渡すWAVを照合する。",
+    "es": "La lectura de eventos MIDI pasó las cinco tareas de CI en Windows, Ubuntu y macOS. Las pruebas de las CLI de Windows también pasaron con los mismos paquetes instalados. Agrupar los casos de recursos en un solo intérprete de Python conservó los 208 resultados en el mismo orden. El próximo caso comprobará el WAV entregado junto con un archivo Core independiente.",
+    "zh": "MIDI 区间读取通过 Windows、Ubuntu 和 macOS 上的全部五项 CI 作业。使用相同安装包单独重跑的 Windows CLI 检查也已通过。将资源绑定用例合并到一个 Python 解释器后，208 项检查的通过结果及顺序一致。下一步将核对随独立 Core 文件提供的 WAV。"
   }
 }

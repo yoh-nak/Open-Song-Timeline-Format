@@ -2,6 +2,12 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## インストール済みCLIとスキーマの検証
+
+MIDI区間読取はWindows、Ubuntu、macOSのCI全5ジョブで合格した。Windowsで同じ導入済みパッケージを使ってCLI試験も単独で完走した。素材参照試験でPythonの起動をまとめ、変更前後で208項目の合格と順序が一致した。次は単体Coreと一緒に受け渡すWAVを照合する。
+
+`develop @ e4658330ed65b43920336a0ce9428a32366ae484` · [CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46398574228)
+
 ## 開発版SDKでMIDIコントローラーレーンを表示
 
 両SDKで6種のメッセージ、半開区間、クリップ開始前の位置、ベンドの保存値と診断を共通50ケースで確認した。既存の音素30ケースも両言語で合格した。D4を伸ばしたサンプルからCC・AT・ベンドを読み、図と実行例を整備した。API索引はTypeScript 390、JavaScript 276、Python 486、C++ 89、Rust 37項目。
