@@ -4,6 +4,16 @@
 
 Read the title and track names of an OSTF score for a Rust song catalog.
 
+## List a song while its recording is offline
+
+The Rust preview reads the title and track names from the standalone score. Daybreak produces the same listing when the recording is missing, when the same-length alternate take is present, and when the original recording is present. A library can display that listing immediately. To mark audio as available and verified, check the selected recording against its resource declaration separately.
+
+```sh
+cargo run --offline --manifest-path sdk/rust/Cargo.toml --example song_summary -- examples/sdk/workshop/daybreak-with-audio.ostf
+```
+
+[Daybreak](../../docs/OVERVIEW.md#standalone-media) · [Rust](examples/song_summary.rs) · [SHA-256](../../examples/sdk/workshop/check-recording.py)
+
 [Choose an SDK for your app and try the C++ and Rust examples](../../docs/OVERVIEW.md#choose-sdk)
 
 [図解APIリファレンス / Illustrated API reference](../reference/rust/README.md)

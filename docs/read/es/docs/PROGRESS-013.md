@@ -5,7 +5,14 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 1201–1289
+[Todos los registros](PROGRESS.md) · 1201–1290
+
+<a id="rustプレビューで単体スコアの曲名を確認"></a>
+## Metadatos de canciones independientes en Rust
+
+En Windows se comprobó el catálogo de Rust con Daybreak en Core 5.4 y 6.0, sin WAV, con otra toma del mismo tamaño y con la toma original. Las seis ejecuciones dieron el título y las pistas esperados y conservaron el archivo musical y el audio presente. Esto comprueba la catalogación sin conexión. La siguiente operación nativa por estudiar identifica una grabación aportada por el anfitrión a partir de su ID y su resumen.
+
+`develop @ 6b8e6d23b2698a26e3863dca76f75ca1b1b60e32` · [Rust](../sdk/rust/README.md) · [Daybreak](../../../OVERVIEW.es.md#standalone-media)
 
 <a id="3-osでハードクリップの出力が一致"></a>
 ## El recorte duro pasó las pruebas en tres sistemas

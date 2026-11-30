@@ -1,4 +1,14 @@
 {
+  "nativeStandaloneMedia": {
+    "branch": "develop",
+    "baseCommit": "6b8e6d23b2698a26e3863dca76f75ca1b1b60e32",
+    "area": "Rust development preview; standalone Core with separate recordings",
+    "verified": "Fresh offline build with Rust 1.85.1 on Windows. Six combinations: two score editions, absent/alternate/original WAV. Expected titles and track names, identical score and supplied WAV bytes after every run.",
+    "check": "tools/check_native_score_summary.py <path to compiled song_summary>",
+    "guide": "sdk/rust/README.md",
+    "scope": "Read-only catalog. The preview catalog example does not attest media integrity. Source format and public signatures unchanged; existing recording-identity illustration applies.",
+    "next": "Check native CI, then compare a native standalone resource-ID reader against the established JavaScript and Python Daybreak media identity fixtures. Do not resolve URIs implicitly."
+  },
   "sdk090": {
     "branch": "develop",
     "baseCommit": "8347f0cd70f1478de1bde24ae6784146b9e76d74",

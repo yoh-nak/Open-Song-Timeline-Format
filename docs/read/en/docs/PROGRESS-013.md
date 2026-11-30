@@ -5,7 +5,14 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 1201–1289
+[All entries](PROGRESS.md) · 1201–1290
+
+<a id="rustプレビューで単体スコアの曲名を確認"></a>
+## Standalone score metadata in the Rust preview
+
+On Windows the Rust catalog example read Daybreak in Core 5.4 and 6.0 with the WAV missing, replaced by an alternate take of the same length, or present and intact. All six runs returned the expected title and track list and preserved the score and available media. This confirms offline cataloging. The next native operation to investigate is identifying a host-supplied recording by resource ID and digest.
+
+`develop @ 6b8e6d23b2698a26e3863dca76f75ca1b1b60e32` · [Rust](../sdk/rust/README.md) · [Daybreak](../../../OVERVIEW.md#standalone-media)
 
 <a id="3-osでハードクリップの出力が一致"></a>
 ## Hard-clip render passed on three operating systems

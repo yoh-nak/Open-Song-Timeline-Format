@@ -2,6 +2,12 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## Rustプレビューで単体スコアの曲名を確認
+
+WindowsでRustの楽曲カタログ例を実行し、Core 5.4と6.0のDaybreakで、WAVなし・同サイズの別テイク・元のWAVの6ケースを確認した。すべてで曲名とトラック一覧が得られ、スコアと存在するWAVのバイトは保持された。録音がオフラインでも曲を一覧に載せられる。次は、ホストが選んだ録音を素材IDとハッシュで特定する操作をネイティブ環境で調べる。
+
+`develop @ 6b8e6d23b2698a26e3863dca76f75ca1b1b60e32` · [Rust](../sdk/rust/README.md) · [Daybreak](OVERVIEW.ja.md#standalone-media)
+
 ## 3 OSでハードクリップの出力が一致
 
 実装コミットのCIは全5ジョブが成功した。公開版0.6.0でもJavaScript・Pythonの両方が同じプロジェクトを開き、ハードクリップのレンダリングには未対応を返した。候補版の配布試験で両サンプルの出力をパッケージの識別情報と一緒に記録するようにした。次は配布物を候補コミットと照合する。

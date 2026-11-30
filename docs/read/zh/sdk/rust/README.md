@@ -9,6 +9,17 @@
 
 为 Rust 曲库读取 OSTF 乐谱的曲名和轨道名。
 
+<a id="list-a-song-while-its-recording-is-offline"></a>
+## 录音离线时仍可编目歌曲
+
+Rust 预览版从独立的歌曲文件中读取曲名和音轨名。无论缺少录音、存在相同长度的另一条录音还是找到原录音，Daybreak 都会显示相同的列表。音乐库可以立即列出这首歌。要标记录音可用并已验证，还需核对选定录音与文件中的素材声明。
+
+```sh
+cargo run --offline --manifest-path sdk/rust/Cargo.toml --example song_summary -- examples/sdk/workshop/daybreak-with-audio.ostf
+```
+
+[Daybreak](../../../../OVERVIEW.zh.md#standalone-media) · [Rust](../../../../../sdk/rust/examples/song_summary.rs) · [SHA-256](../../../../../examples/sdk/workshop/check-recording.py)
+
 [按应用用途选择 SDK，并运行 C++ 和 Rust 示例](../../../../OVERVIEW.zh.md#choose-sdk)
 
 [描述的 API 参考](../reference/rust/README.md)

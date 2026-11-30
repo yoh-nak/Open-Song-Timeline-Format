@@ -9,6 +9,17 @@ Traducción de consulta asistida por máquina · para los requisitos normativos,
 
 Lee el título y las pistas de una partitura OSTF para crear un catálogo escrito en Rust.
 
+<a id="list-a-song-while-its-recording-is-offline"></a>
+## Incluir una canción en el catálogo sin su grabación
+
+La vista previa de Rust lee el título y los nombres de pista del archivo de la canción. Daybreak muestra la misma lista si la grabación está ausente, si hay otra toma del mismo tamaño o si está la toma original. Una biblioteca puede mostrar la lista de inmediato. Para marcar el audio como disponible y verificado, coteja por separado la grabación seleccionada con la declaración del recurso.
+
+```sh
+cargo run --offline --manifest-path sdk/rust/Cargo.toml --example song_summary -- examples/sdk/workshop/daybreak-with-audio.ostf
+```
+
+[Daybreak](../../../../OVERVIEW.es.md#standalone-media) · [Rust](../../../../../sdk/rust/examples/song_summary.rs) · [SHA-256](../../../../../examples/sdk/workshop/check-recording.py)
+
 [Elige un SDK para tu aplicación y prueba los ejemplos de C++ y Rust](../../../../OVERVIEW.es.md#choose-sdk)
 
 [Ilustración de referencia API](../reference/rust/README.md)

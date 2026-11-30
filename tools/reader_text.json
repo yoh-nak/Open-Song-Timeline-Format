@@ -7024,5 +7024,29 @@
     "ja": "実装コミットのCIは全5ジョブが成功した。公開版0.6.0でもJavaScript・Pythonの両方が同じプロジェクトを開き、ハードクリップのレンダリングには未対応を返した。候補版の配布試験で両サンプルの出力をパッケージの識別情報と一緒に記録するようにした。次は配布物を候補コミットと照合する。",
     "es": "Los cinco trabajos de CI pasaron en el commit de implementación. Los dos paquetes públicos del SDK 0.6.0 abrieron el mismo proyecto e indicaron que el recorte duro no era compatible. La prueba del candidato ahora guarda el resultado de ambos ejemplos junto con las identidades de los paquetes. Falta cotejar los artefactos con el commit del candidato.",
     "zh": "实现提交的全部五项 CI 作业通过。已公开的 0.6.0 版 JavaScript 和 Python 包均可打开同一工程，并在渲染硬削波时报告暂不支持。候选版的分发检查现将两份已安装示例的输出与包标识一同记录。下一步是核对候选提交与归档产物。"
+  },
+  "List a song while its recording is offline": {
+    "en": "List a song while its recording is offline",
+    "ja": "録音が手元にない曲を一覧に載せる",
+    "es": "Incluir una canción en el catálogo sin su grabación",
+    "zh": "录音离线时仍可编目歌曲"
+  },
+  "The Rust preview reads the title and track names from the standalone score. Daybreak produces the same listing when the recording is missing, when the same-length alternate take is present, and when the original recording is present. A library can display that listing immediately. To mark audio as available and verified, check the selected recording against its resource declaration separately.": {
+    "en": "The Rust preview reads the title and track names from the standalone score. Daybreak produces the same listing when the recording is missing, when the same-length alternate take is present, and when the original recording is present. A library can display that listing immediately. To mark audio as available and verified, check the selected recording against its resource declaration separately.",
+    "ja": "Rustプレビューは単体スコアから曲名とトラック名を読みます。Daybreakでは、録音が手元にない場合、同じ長さの別テイクがある場合、元の録音がある場合のいずれも同じ一覧を表示できました。楽曲ライブラリはその場で曲を一覧に載せられます。「録音を確認済み」と表示するには、選んだ録音とスコアの素材宣言を別途照合します。",
+    "es": "La vista previa de Rust lee el título y los nombres de pista del archivo de la canción. Daybreak muestra la misma lista si la grabación está ausente, si hay otra toma del mismo tamaño o si está la toma original. Una biblioteca puede mostrar la lista de inmediato. Para marcar el audio como disponible y verificado, coteja por separado la grabación seleccionada con la declaración del recurso.",
+    "zh": "Rust 预览版从独立的歌曲文件中读取曲名和音轨名。无论缺少录音、存在相同长度的另一条录音还是找到原录音，Daybreak 都会显示相同的列表。音乐库可以立即列出这首歌。要标记录音可用并已验证，还需核对选定录音与文件中的素材声明。"
+  },
+  "Rustプレビューで単体スコアの曲名を確認": {
+    "en": "Standalone score metadata in the Rust preview",
+    "ja": "Rustプレビューで単体スコアの曲名を確認",
+    "es": "Metadatos de canciones independientes en Rust",
+    "zh": "Rust 预览版中的独立歌曲元数据"
+  },
+  "WindowsでRustの楽曲カタログ例を実行し、Core 5.4と6.0のDaybreakで、WAVなし・同サイズの別テイク・元のWAVの6ケースを確認した。すべてで曲名とトラック一覧が得られ、スコアと存在するWAVのバイトは保持された。録音がオフラインでも曲を一覧に載せられる。次は、ホストが選んだ録音を素材IDとハッシュで特定する操作をネイティブ環境で調べる。": {
+    "en": "On Windows the Rust catalog example read Daybreak in Core 5.4 and 6.0 with the WAV missing, replaced by an alternate take of the same length, or present and intact. All six runs returned the expected title and track list and preserved the score and available media. This confirms offline cataloging. The next native operation to investigate is identifying a host-supplied recording by resource ID and digest.",
+    "ja": "WindowsでRustの楽曲カタログ例を実行し、Core 5.4と6.0のDaybreakで、WAVなし・同サイズの別テイク・元のWAVの6ケースを確認した。すべてで曲名とトラック一覧が得られ、スコアと存在するWAVのバイトは保持された。録音がオフラインでも曲を一覧に載せられる。次は、ホストが選んだ録音を素材IDとハッシュで特定する操作をネイティブ環境で調べる。",
+    "es": "En Windows se comprobó el catálogo de Rust con Daybreak en Core 5.4 y 6.0, sin WAV, con otra toma del mismo tamaño y con la toma original. Las seis ejecuciones dieron el título y las pistas esperados y conservaron el archivo musical y el audio presente. Esto comprueba la catalogación sin conexión. La siguiente operación nativa por estudiar identifica una grabación aportada por el anfitrión a partir de su ID y su resumen.",
+    "zh": "在 Windows 上使用 Rust 音乐目录示例读取 Core 5.4 和 6.0 的 Daybreak，分别测试缺少 WAV、存在同等长度的另一条录音和存在原始 WAV。六次均得到预期曲名与音轨列表，歌曲文件和已有录音的字节保持原样。这证明可离线编目。下一项原生操作将考察如何按素材 ID 与摘要识别主机提供的录音。"
   }
 }

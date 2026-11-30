@@ -5,7 +5,14 @@
 
 本阅读版含机器翻译，规范性措辞请以原文为准 · [原文](../../../PROGRESS.md)
 
-[全部记录](PROGRESS.md) · 1201–1289
+[全部记录](PROGRESS.md) · 1201–1290
+
+<a id="rustプレビューで単体スコアの曲名を確認"></a>
+## Rust 预览版中的独立歌曲元数据
+
+在 Windows 上使用 Rust 音乐目录示例读取 Core 5.4 和 6.0 的 Daybreak，分别测试缺少 WAV、存在同等长度的另一条录音和存在原始 WAV。六次均得到预期曲名与音轨列表，歌曲文件和已有录音的字节保持原样。这证明可离线编目。下一项原生操作将考察如何按素材 ID 与摘要识别主机提供的录音。
+
+`develop @ 6b8e6d23b2698a26e3863dca76f75ca1b1b60e32` · [Rust](../sdk/rust/README.md) · [Daybreak](../../../OVERVIEW.zh.md#standalone-media)
 
 <a id="3-osでハードクリップの出力が一致"></a>
 ## 三种操作系统的硬削波输出一致

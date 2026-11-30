@@ -9,6 +9,17 @@
 
 Rust製の曲目管理ツール向けに、OSTFの楽譜から曲名とトラック名を取得できます。
 
+<a id="list-a-song-while-its-recording-is-offline"></a>
+## 録音が手元にない曲を一覧に載せる
+
+Rustプレビューは単体スコアから曲名とトラック名を読みます。Daybreakでは、録音が手元にない場合、同じ長さの別テイクがある場合、元の録音がある場合のいずれも同じ一覧を表示できました。楽曲ライブラリはその場で曲を一覧に載せられます。「録音を確認済み」と表示するには、選んだ録音とスコアの素材宣言を別途照合します。
+
+```sh
+cargo run --offline --manifest-path sdk/rust/Cargo.toml --example song_summary -- examples/sdk/workshop/daybreak-with-audio.ostf
+```
+
+[Daybreak](../../../../OVERVIEW.ja.md#standalone-media) · [Rust](../../../../../sdk/rust/examples/song_summary.rs) · [SHA-256](../../../../../examples/sdk/workshop/check-recording.py)
+
 [アプリの用途からSDKを選ぶ（C++・Rustの実行例付き）](../../../../OVERVIEW.ja.md#choose-sdk)
 
 [図解APIリファレンス](../reference/rust/README.md)
