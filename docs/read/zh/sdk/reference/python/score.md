@@ -469,6 +469,43 @@ CoreWindowNote
 
 [声明](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L1794) · [操作约定](../../API_REFERENCE.md#read-a-finite-visit-note-window)
 
+## CoreWindowPhoneme
+
+[EN](../../../../en/sdk/reference/python/score.md#corewindowphoneme) · [JA](../../../../ja/sdk/reference/python/score.md#corewindowphoneme) · [ES](../../../../es/sdk/reference/python/score.md#corewindowphoneme)
+
+**使用场景**　把作者写入的音素及原始时刻交给其他编辑器。
+
+**可以获得什么**　读取符号、音标体系、单元 ID、可选音符 ID、时间及指定的同刻顺序。
+
+**所属规范领域**　[Core](../../../../../OVERVIEW.zh.md#core)
+
+![读取提前进入的辅音](../../../../../images/api/zh/phoneme-window.svg)
+
+歌手在副歌强拍前发出“Sa”的辅音。片段始于 3840 tick。s 提前 120 tick，从 3720 延续到 3880。元音 a 的区间是 3880–4440。
+
+已写入的音素事件，包含原始片段偏移和完整的源时间区间。
+
+~~~python
+CoreWindowPhoneme
+~~~
+
+**公开成员**
+
+- `id: str`
+- `unit_id: str`
+- `alphabet: str`
+- `symbol: str`
+- `clip_offset_tick: int`
+- `start_tick: int`
+- `end_tick: int`
+- `note_id: str | None`
+- `namespace: str | None`
+- `order: int | None`
+
+**使用的** [read_core_phoneme_window](score.md#read_core_phoneme_window)
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L2041)
+
 ## DraftTimeMapEvaluation
 
 [EN](../../../../en/sdk/reference/python/score.md#drafttimemapevaluation) · [JA](../../../../ja/sdk/reference/python/score.md#drafttimemapevaluation) · [ES](../../../../es/sdk/reference/python/score.md#drafttimemapevaluation)
@@ -813,6 +850,32 @@ read_core_note_window(source: bytes | bytearray, start_tick: int, end_tick: int,
 **返回值** `list[CoreWindowNote]`
 
 [声明](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L1806) · [操作约定](../../API_REFERENCE.md#read-a-core-note-window) · [调用示例](../../../../../../examples/sdk/core-note-window/draw.py#L9)
+
+## read_core_phoneme_window
+
+[EN](../../../../en/sdk/reference/python/score.md#read_core_phoneme_window) · [JA](../../../../ja/sdk/reference/python/score.md#read_core_phoneme_window) · [ES](../../../../es/sdk/reference/python/score.md#read_core_phoneme_window)
+
+**使用场景**　在歌唱编辑器中显示提前发出的辅音。
+
+**可以获得什么**　获取各音素的完整区间、片段偏移和歌词单元。
+
+**所属规范领域**　[Core](../../../../../OVERVIEW.zh.md#core)
+
+![读取提前进入的辅音](../../../../../images/api/zh/phoneme-window.svg)
+
+歌手在副歌强拍前发出“Sa”的辅音。片段始于 3840 tick。s 提前 120 tick，从 3720 延续到 3880。元音 a 的区间是 3880–4440。
+
+按源时间轴的半开区间读取指定声部和片段中的定时音素。
+
+~~~python
+read_core_phoneme_window(source: bytes | bytearray, voice_id: str, clip_id: str, start_tick: int, end_tick: int, max_input_bytes: int, max_checks: int) -> list[CoreWindowPhoneme]
+~~~
+
+**调用方式** `read_core_phoneme_window(source, voice_id, clip_id, start_tick, end_tick, max_input_bytes, max_checks)`
+
+**返回值** `list[CoreWindowPhoneme]`
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L2056) · [操作约定](../../API_REFERENCE.md#read-the-consonant-before-a-note) · [调用示例](../../../../../../examples/sdk/phoneme-window/read.py#L5)
 
 ## read_core_visit_note_window
 

@@ -428,6 +428,41 @@ CoreWindowNote
 
 [宣言 / Source](../../../sdk/python/src/ostf_sdk/_validation.py#L1794) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#read-a-finite-visit-note-window)
 
+## CoreWindowPhoneme
+
+**使う場面 / When to use**　作者が記録した音素を、別のエディターへ時刻付きで渡したい。
+
+**得られるもの / Outcome**　記号と表記体系、ユニットID、任意のノートID、時刻、同時刻に指定された順序を読める。
+
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
+
+![ノートより先に始まる子音を読む](../music/phoneme-window.svg)
+
+「Sa」の子音をサビの頭より先に発音する例です。クリップの開始は3840 tick。子音 s は120 tick先行して3720から3880まで続き、母音 a は3880から4440まで続きます。
+
+A written phoneme gate with its original clip offset and complete interval on the score.
+
+~~~python
+CoreWindowPhoneme
+~~~
+
+**公開メンバー / Members**
+
+- `id: str`
+- `unit_id: str`
+- `alphabet: str`
+- `symbol: str`
+- `clip_offset_tick: int`
+- `start_tick: int`
+- `end_tick: int`
+- `note_id: str | None`
+- `namespace: str | None`
+- `order: int | None`
+
+**この型を使う操作 / Used by** [read_core_phoneme_window](score.md#read_core_phoneme_window)
+
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_validation.py#L2041)
+
 ## DraftTimeMapEvaluation
 
 **使う場面 / When to use**　草案の譜面またはプロジェクトで、指定した位置を別の時間座標で表したい。
@@ -742,6 +777,30 @@ read_core_note_window(source: bytes | bytearray, start_tick: int, end_tick: int,
 **戻り値 / Returns** `list[CoreWindowNote]`
 
 [宣言 / Source](../../../sdk/python/src/ostf_sdk/_validation.py#L1806) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#read-a-core-note-window) · [実際の呼び出し / Example](../../../examples/sdk/core-note-window/draw.py#L9)
+
+## read_core_phoneme_window
+
+**使う場面 / When to use**　歌唱エディターでノートに先行する子音の位置を表示したい。
+
+**得られるもの / Outcome**　音素ごとにスコア上の完全な区間、クリップからの位置、歌詞ユニットを取得できる。
+
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
+
+![ノートより先に始まる子音を読む](../music/phoneme-window.svg)
+
+「Sa」の子音をサビの頭より先に発音する例です。クリップの開始は3840 tick。子音 s は120 tick先行して3720から3880まで続き、母音 a は3880から4440まで続きます。
+
+Read explicitly timed phonemes in one voice and clip over a half-open Source Tick window.
+
+~~~python
+read_core_phoneme_window(source: bytes | bytearray, voice_id: str, clip_id: str, start_tick: int, end_tick: int, max_input_bytes: int, max_checks: int) -> list[CoreWindowPhoneme]
+~~~
+
+**呼び出し方 / Call** `read_core_phoneme_window(source, voice_id, clip_id, start_tick, end_tick, max_input_bytes, max_checks)`
+
+**戻り値 / Returns** `list[CoreWindowPhoneme]`
+
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_validation.py#L2056) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#read-the-consonant-before-a-note) · [実際の呼び出し / Example](../../../examples/sdk/phoneme-window/read.py#L5)
 
 ## read_core_visit_note_window
 

@@ -279,6 +279,30 @@ readCoreNoteWindow(source, startTick, endTick, maxInputBytes, maxChecks, trackId
 
 [Declaración](../../../../../../sdk/typescript/src/validation.ts#L1585) · [Contrato de la operación](../../API_REFERENCE.md#read-a-core-note-window) · [Ejemplo de uso](../../../../../../examples/sdk/core-note-window/read.mjs#L4)
 
+## readCorePhonemeWindow
+
+[EN](../../../../en/sdk/reference/javascript/score.md#readcorephonemewindow) · [JA](../../../../ja/sdk/reference/javascript/score.md#readcorephonemewindow) · [ZH](../../../../zh/sdk/reference/javascript/score.md#readcorephonemewindow)
+
+**Cuándo usarla**　Mostrar en un editor vocal dónde empieza una consonante antes de la nota.
+
+**Qué se obtiene**　Obtener el intervalo completo, el desplazamiento en el clip y la unidad de letra de cada fonema.
+
+**Área de OSTF**　[Core](../../../../../OVERVIEW.es.md#core)
+
+![Leer la consonante que precede a una nota](../../../../../images/api/es/phoneme-window.svg)
+
+En «Sa», la cantante inicia la s antes del primer pulso del estribillo. El clip empieza en el tick 3840. La s se adelanta 120 ticks y ocupa 3720–3880. La vocal a ocupa 3880–4440.
+
+Lee los fonemas temporizados de una voz y un clip que se solapan con un intervalo semiabierto de ticks de origen.
+
+~~~js
+readCorePhonemeWindow(source, voiceId, clipId, startTick, endTick, maxInputBytes, maxChecks)
+~~~
+
+**Devuelve** `CoreWindowPhoneme[]`
+
+[Declaración](../../../../../../sdk/typescript/src/validation.ts#L1831) · [Contrato de la operación](../../API_REFERENCE.md#read-the-consonant-before-a-note) · [Ejemplo de uso](../../../../../../examples/sdk/phoneme-window/read.mjs#L5)
+
 ## readCoreVisitNoteWindow
 
 [EN](../../../../en/sdk/reference/javascript/score.md#readcorevisitnotewindow) · [JA](../../../../ja/sdk/reference/javascript/score.md#readcorevisitnotewindow) · [ZH](../../../../zh/sdk/reference/javascript/score.md#readcorevisitnotewindow)

@@ -35,7 +35,7 @@ ArtifactIdentity
 
 **Usado por** [add_candidate_production_host_extension](archive.md#add_candidate_production_host_extension) · [add_core_subtitle](score.md#add_core_subtitle) · [add_ostfp_score_subtitle](archive.md#add_ostfp_score_subtitle) · [adopt_draft_dsp_fallback_replacement](generation.md#adopt_draft_dsp_fallback_replacement) · [assemble_efficient_blob](exchange.md#assemble_efficient_blob)
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/__init__.py#L87) · [Contrato de la operación](../../API_REFERENCE.md#identity-value)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/__init__.py#L88) · [Contrato de la operación](../../API_REFERENCE.md#identity-value)
 
 ## ByteSequence
 
@@ -68,7 +68,7 @@ ByteSequence
 
 **Usado por** [add_candidate_production_host_extension](archive.md#add_candidate_production_host_extension) · [add_core_subtitle](score.md#add_core_subtitle) · [add_ostfp_score_subtitle](archive.md#add_ostfp_score_subtitle) · [assemble_efficient_blob](exchange.md#assemble_efficient_blob) · [attach_draft_package_evidence](archive.md#attach_draft_package_evidence)
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/__init__.py#L107) · [Contrato de la operación](../../API_REFERENCE.md#byte-and-identity-apis)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/__init__.py#L108) · [Contrato de la operación](../../API_REFERENCE.md#byte-and-identity-apis)
 
 ## Diagnostic
 
@@ -91,7 +91,7 @@ Diagnostic
 - `code: str`
 - `message: str`
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/__init__.py#L72)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/__init__.py#L73)
 
 ## identify_bytes
 
@@ -113,7 +113,7 @@ identify_bytes(source: bytes | bytearray, max_byte_length: int) -> ArtifactIdent
 
 **Devuelve** `ArtifactIdentity`
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/__init__.py#L159) · [Contrato de la operación](../../API_REFERENCE.md#byte-and-identity-apis) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L3112)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/__init__.py#L160) · [Contrato de la operación](../../API_REFERENCE.md#byte-and-identity-apis) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L3112)
 
 ## SDK_VERSION
 
@@ -128,7 +128,7 @@ identify_bytes(source: bytes | bytearray, max_byte_length: int) -> ArtifactIdent
 Versión semántica de SDK, también se ha informado en el perfil de implementación de este vinculo.
 
 ~~~python
-SDK_VERSION = '0.6.0'
+SDK_VERSION = '0.7.0'
 ~~~
 
 [Declaración](../../../../../../sdk/python/src/ostf_sdk/__init__.py#L7) · [Contrato de la operación](../../API_REFERENCE.md#byte-and-identity-apis)
@@ -151,4 +151,4 @@ SdkError
 
 - `__init__(self, code: str, message: str, *, pointer: str | None=None) -> None`
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/__init__.py#L79) · [Contrato de la operación](../../API_REFERENCE.md#local-diagnostics)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/__init__.py#L80) · [Contrato de la operación](../../API_REFERENCE.md#local-diagnostics)

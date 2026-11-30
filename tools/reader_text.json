@@ -6184,5 +6184,149 @@
     "ja": "次期SDKでは、歌詞ユニットに記録済みの音素イベントを歌唱エディターへ渡す操作を検討する。最初に各時間軸と変換規則を規格で確認する。境界をまたぐイベント、参照先がない場合、音素が未入力の場合を共通サンプルにし、両言語で照合する。発音の推定と音声レンダリングは別工程とする。",
     "es": "Para la próxima versión, se estudiará la lectura de eventos fonéticos ya escritos para una unidad de letra. Primero se comprobarán los relojes y sus conversiones en la especificación. Ambos lenguajes compartirán ejemplos de límites, referencias ausentes y unidades sin fonemas. La inferencia y la síntesis quedarán para otra etapa.",
     "zh": "下一版将研究如何把歌词单元中已记录的音素事件传给歌唱编辑器。先按规范核对各时间轴及换算规则，再用同一组样例验证跨边界事件、缺失引用以及未填写音素的情况。发音推断和音频渲染另行开发。"
+  },
+  "SDK 0.7.0の開発範囲": {
+    "en": "SDK 0.7.0 scope",
+    "ja": "SDK 0.7.0の開発範囲",
+    "es": "Alcance del SDK 0.7.0",
+    "zh": "SDK 0.7.0 开发范围"
+  },
+  "Coreスコアの指定した声部とクリップから、元の時間軸の選択区間に重なる記録済み音素を読み取る。クリップ内の位置、歌詞ユニットと任意のノートへの参照、音素の表記体系、同時刻の順序を保つ。先行する子音、区間境界、タイミング未入力、不正参照を両言語で照合する。": {
+    "en": "Read explicitly timed phonemes in one saved clip and voice on the Core source timeline. Preserve their clip offsets, unit and optional note links, alphabets and same-tick order. Verify pickups, interval boundaries, missing timing and invalid references in both bindings.",
+    "ja": "Coreスコアの指定した声部とクリップから、元の時間軸の選択区間に重なる記録済み音素を読み取る。クリップ内の位置、歌詞ユニットと任意のノートへの参照、音素の表記体系、同時刻の順序を保つ。先行する子音、区間境界、タイミング未入力、不正参照を両言語で照合する。",
+    "es": "Leer los fonemas temporizados de una voz y un clip guardados según los ticks de origen de Core. Conservar desplazamientos, referencias a unidades y notas, alfabetos y orden en un mismo tick. Verificar anticipaciones, límites, tiempos ausentes y referencias incorrectas en ambos lenguajes.",
+    "zh": "按 Core 源时间轴读取指定声部和片段中已记录时刻的音素，保留片段偏移、歌词单元与可选音符引用、音标体系和同刻排序。在两种语言中核对提前发音、区间边界、无时间信息以及无效引用。"
+  },
+  "Read the consonant before a note": {
+    "en": "Read the consonant before a note",
+    "ja": "ノートより先に始まる子音を読む",
+    "es": "Leer la consonante que precede a una nota",
+    "zh": "读取提前进入的辅音"
+  },
+  "A singer starts the s of “Sa” before the chorus downbeat. The clip starts at tick 3840. The written s starts 120 ticks earlier, at 3720, and ends at 3880. The vowel a follows from 3880 to 4440.": {
+    "en": "A singer starts the s of “Sa” before the chorus downbeat. The clip starts at tick 3840. The written s starts 120 ticks earlier, at 3720, and ends at 3880. The vowel a follows from 3880 to 4440.",
+    "ja": "「Sa」の子音をサビの頭より先に発音する例です。クリップの開始は3840 tick。子音 s は120 tick先行して3720から3880まで続き、母音 a は3880から4440まで続きます。",
+    "es": "En «Sa», la cantante inicia la s antes del primer pulso del estribillo. El clip empieza en el tick 3840. La s se adelanta 120 ticks y ocupa 3720–3880. La vocal a ocupa 3880–4440.",
+    "zh": "歌手在副歌强拍前发出“Sa”的辅音。片段始于 3840 tick。s 提前 120 tick，从 3720 延续到 3880。元音 a 的区间是 3880–4440。"
+  },
+  "Supply standalone Core 6.0.0 bytes, a voice ID, a clip ID on its track, start and end in Source Ticks, a byte limit and a traversal budget. The query reads the specified saved clip, including an inactive take.": {
+    "en": "Supply standalone Core 6.0.0 bytes, a voice ID, a clip ID on its track, start and end in Source Ticks, a byte limit and a traversal budget. The query reads the specified saved clip, including an inactive take.",
+    "ja": "単体Core 6.0.0のバイト列、声部ID、その声部のトラックにあるクリップID、Source Tickの開始・終了、入力バイト数上限、探索回数上限を順に渡します。選んだ保存済みクリップを読み取るため、未採用のテイクも確認できます。",
+    "es": "Indique los bytes de Core 6.0.0, el ID de voz, el ID de un clip de su pista, inicio y fin en ticks de origen, límite de bytes y presupuesto de recorrido. Se lee el clip guardado elegido, incluso si es una toma inactiva.",
+    "zh": "依次传入独立 Core 6.0.0 的字节、声部 ID、所属轨道中的片段 ID、源时间轴起止 tick、字节上限和遍历预算。查询读取选定的已保存片段，包括未启用的备选录音。"
+  },
+  "Select [3800, 3960) to find both events. Each row keeps the full interval, the signed clip offset, the alphabet and symbol, the lyric unit ID and any written note ID, namespace and order. Add the clip start to the offset to obtain the score start.": {
+    "en": "Select [3800, 3960) to find both events. Each row keeps the full interval, the signed clip offset, the alphabet and symbol, the lyric unit ID and any written note ID, namespace and order. Add the clip start to the offset to obtain the score start.",
+    "ja": "[3800, 3960) を選ぶと両方の音素が返ります。各行には完全な区間、クリップからの符号付きオフセット、音素の表記体系と記号、歌詞ユニットIDが入り、記録されていればノートID・名前空間・順序も入ります。クリップ開始にオフセットを足した値がスコア上の開始位置です。",
+    "es": "Seleccione [3800, 3960) para encontrar ambos eventos. Cada fila conserva el intervalo completo, el desplazamiento con signo, el alfabeto, el símbolo, el ID de unidad y los datos opcionales de nota, espacio de nombres y orden. La posición en el score es el inicio del clip más el desplazamiento.",
+    "zh": "选择 [3800, 3960) 可找到两个事件。每行保留完整区间、相对片段的有符号偏移、音标体系、符号、歌词单元 ID，以及已写入的音符 ID、命名空间和顺序。片段起点加偏移量即为源时间轴上的起点。"
+  },
+  "Events are sorted by score start. At a shared start, explicit orders must be distinct and present on every event. If all omit order, the SDK retains file order for display and the pronunciation order is unresolved. A clip without timed events gives an empty list, even when a lyric has a written pronunciation.": {
+    "en": "Events are sorted by score start. At a shared start, explicit orders must be distinct and present on every event. If all omit order, the SDK retains file order for display and the pronunciation order is unresolved. A clip without timed events gives an empty list, even when a lyric has a written pronunciation.",
+    "ja": "結果はスコア上の開始順です。同じ開始位置に順序を指定する場合は、全イベントに異なる値が必要です。全件で省略した場合は表示用にファイル内の並びを保ち、発音順は未確定です。歌詞に読み方があっても、音素の時刻を記録していないクリップでは空の一覧が返ります。",
+    "es": "Los eventos se ordenan por su inicio. En un mismo tick, todos deben indicar órdenes distintos si alguno los indica. Si todos omiten el orden, se conserva la secuencia del archivo para mostrarla y el orden de pronunciación queda indeterminado. Sin eventos temporizados se recibe una lista vacía, aunque la letra tenga pronunciación escrita.",
+    "zh": "结果按源时间轴起点排序。同刻事件只要有一个指定顺序，其余也必须指定且互不重复。全部省略时保留文件顺序供显示，实际发音顺序未定。即使歌词有读音，片段未写入定时音素时也返回空列表。"
+  },
+  "The numeric window requires nonnegative safe integers and start ≤ end. The work and byte limits must be nonnegative safe integers. Diagnostics distinguish invalid arguments, invalid data or mixed tie orders, missing references, exhausted limits and unsupported Clip Choices. This query reads authored timing only.": {
+    "en": "The numeric window requires nonnegative safe integers and start ≤ end. The work and byte limits must be nonnegative safe integers. Diagnostics distinguish invalid arguments, invalid data or mixed tie orders, missing references, exhausted limits and unsupported Clip Choices. This query reads authored timing only.",
+    "ja": "区間は0以上の安全な整数で開始≦終了、探索回数とバイト数の上限も0以上の安全な整数です。引数不正、データ不正（同時刻順序の矛盾を含む）、参照先欠落、上限超過、未対応のClip Choicesは別々の診断になります。対象は作者が記録した音素時刻です。",
+    "es": "El intervalo requiere enteros seguros no negativos con inicio ≤ fin, al igual que los límites de trabajo y bytes. Los diagnósticos distinguen argumentos o datos inválidos, órdenes contradictorios, referencias ausentes, límites agotados y Clip Choices no admitidas. Solo se leen tiempos escritos.",
+    "zh": "区间和两项上限均须为非负安全整数，且起点不晚于终点。SDK 区分参数无效、数据无效或同刻排序矛盾、缺失引用、超过上限及不支持的 Clip Choices。查询仅读取作者写入的音素时刻。"
+  },
+  "SDK 0.7.0 adds one phoneme query and one event type to both bindings. Existing calls and files need no migration. OSTF 6.0.0 and the C++ and Rust previews retain their published scope.": {
+    "en": "SDK 0.7.0 adds one phoneme query and one event type to both bindings. Existing calls and files need no migration. OSTF 6.0.0 and the C++ and Rust previews retain their published scope.",
+    "ja": "SDK 0.7.0は両言語に音素の読み取り操作1件とイベント型1件を追加します。既存の呼び出しとファイルに移行作業はありません。規格はOSTF 6.0.0、C++・Rustは既刊のプレビュー範囲です。",
+    "es": "El SDK 0.7.0 añade una consulta de fonemas y un tipo de evento en ambos lenguajes. Los archivos y las llamadas existentes no requieren migración. OSTF 6.0.0 y las versiones preliminares de C++ y Rust conservan su alcance publicado.",
+    "zh": "SDK 0.7.0 为两种语言新增一个音素查询和一种事件类型。现有文件与调用无需迁移。规范沿用 OSTF 6.0.0，C++ 和 Rust 保持已发布的预览范围。"
+  },
+  "歌唱エディターでノートに先行する子音の位置を表示したい。": {
+    "en": "Show where a singer starts a consonant before the note.",
+    "ja": "歌唱エディターでノートに先行する子音の位置を表示したい。",
+    "es": "Mostrar en un editor vocal dónde empieza una consonante antes de la nota.",
+    "zh": "在歌唱编辑器中显示提前发出的辅音。"
+  },
+  "音素ごとにスコア上の完全な区間、クリップからの位置、歌詞ユニットを取得できる。": {
+    "en": "Get each written phoneme with its complete score interval, clip offset and lyric unit.",
+    "ja": "音素ごとにスコア上の完全な区間、クリップからの位置、歌詞ユニットを取得できる。",
+    "es": "Obtener el intervalo completo, el desplazamiento en el clip y la unidad de letra de cada fonema.",
+    "zh": "获取各音素的完整区间、片段偏移和歌词单元。"
+  },
+  "作者が記録した音素を、別のエディターへ時刻付きで渡したい。": {
+    "en": "Pass a timed phoneme to another editor without guessing its pronunciation.",
+    "ja": "作者が記録した音素を、別のエディターへ時刻付きで渡したい。",
+    "es": "Pasar un fonema escrito a otro editor con su tiempo original.",
+    "zh": "把作者写入的音素及原始时刻交给其他编辑器。"
+  },
+  "記号と表記体系、ユニットID、任意のノートID、時刻、同時刻に指定された順序を読める。": {
+    "en": "Inspect the symbol and alphabet alongside the unit ID, optional note ID, timing and authored tie order.",
+    "ja": "記号と表記体系、ユニットID、任意のノートID、時刻、同時刻に指定された順序を読める。",
+    "es": "Leer símbolo, alfabeto, ID de unidad, nota opcional, tiempo y orden en caso de empate.",
+    "zh": "读取符号、音标体系、单元 ID、可选音符 ID、时间及指定的同刻顺序。"
+  },
+  "歌唱エディターでノートに先行する子音の位置を表示したい": {
+    "en": "Show where a singer starts a consonant before the note.",
+    "ja": "歌唱エディターでノートに先行する子音の位置を表示したい。",
+    "es": "Mostrar en un editor vocal dónde empieza una consonante antes de la nota.",
+    "zh": "在歌唱编辑器中显示提前发出的辅音。"
+  },
+  "作者が記録した音素を、別のエディターへ時刻付きで渡したい": {
+    "en": "Pass a timed phoneme to another editor without guessing its pronunciation.",
+    "ja": "作者が記録した音素を、別のエディターへ時刻付きで渡したい。",
+    "es": "Pasar un fonema escrito a otro editor con su tiempo original.",
+    "zh": "把作者写入的音素及原始时刻交给其他编辑器。"
+  },
+  "ノートより先に始まる子音を読む": {
+    "en": "Read the consonant before a note",
+    "ja": "ノートより先に始まる子音を読む",
+    "es": "Leer la consonante que precede a una nota",
+    "zh": "读取提前进入的辅音"
+  },
+  "「Sa」の子音をサビの頭より先に発音する例です。クリップの開始は3840 tick。子音 s は120 tick先行して3720から3880まで続き、母音 a は3880から4440まで続きます。": {
+    "en": "A singer starts the s of “Sa” before the chorus downbeat. The clip starts at tick 3840. The written s starts 120 ticks earlier, at 3720, and ends at 3880. The vowel a follows from 3880 to 4440.",
+    "ja": "「Sa」の子音をサビの頭より先に発音する例です。クリップの開始は3840 tick。子音 s は120 tick先行して3720から3880まで続き、母音 a は3880から4440まで続きます。",
+    "es": "En «Sa», la cantante inicia la s antes del primer pulso del estribillo. El clip empieza en el tick 3840. La s se adelanta 120 ticks y ocupa 3720–3880. La vocal a ocupa 3880–4440.",
+    "zh": "歌手在副歌强拍前发出“Sa”的辅音。片段始于 3840 tick。s 提前 120 tick，从 3720 延续到 3880。元音 a 的区间是 3880–4440。"
+  },
+  "During an owner-authorized continuous development run, record the branch, verified commit, checks, blockers and next command at each milestone. Push the milestone to develop and verify the remote. After each authorized release, record the public evidence, select the next scope and start implementation or verification in the same session.": {
+    "en": "During an owner-authorized continuous development run, record the branch, verified commit, checks, blockers and next command at each milestone. Push the milestone to develop and verify the remote. After each authorized release, record the public evidence, select the next scope and start implementation or verification in the same session.",
+    "ja": "継続開発を指示された場合は、各工程でブランチ、確認済みコミット、検査結果、ブロッカー、次のコマンドを記録する。工程をdevelopにプッシュし、リモートへの反映を確認する。承認済みの公開後は公開結果を記録し、次の範囲を選んで同じセッションで実装または検証に着手する。",
+    "es": "En el desarrollo continuo autorizado, registre en cada hito la rama, el commit verificado, las comprobaciones, los bloqueos y el siguiente comando. Envíe el hito a develop y verifique el remoto. Tras cada publicación autorizada, registre los resultados públicos, elija el siguiente alcance e inicie su implementación o verificación en la misma sesión.",
+    "zh": "在获准的连续开发中，每一阶段记录分支、已验证提交、检查结果、阻碍及下一条命令。把阶段成果推送到 develop 并核实远端。每次获准发布后，记录公开验证结果，选定下一范围，在同一会话开始实现或验证。"
+  },
+  "2026-11-30　SDK 0.7.0 音素区間の実装と資料": {
+    "en": "2026-11-30 SDK 0.7.0 phoneme window",
+    "ja": "2026-11-30　SDK 0.7.0 音素区間の実装と資料",
+    "es": "2026-11-30 Ventana de fonemas del SDK 0.7.0",
+    "zh": "2026-11-30 SDK 0.7.0 音素区间"
+  },
+  "両SDKで共通30ケースに合格し、サンプルはCore 6.0.0正式スキーマに適合した。4言語の図解と実装由来のAPI索引を更新した。TypeScript 388、JavaScript 275、Python 484、C++ 89、Rust 37項目。次はCIでインストール後の検証を行い、公開ファイルを照合する。": {
+    "en": "Both bindings passed 30 shared cases. The sample passed the published Core 6.0.0 schema. The four illustrated guides and source-derived index cover 388 TypeScript, 275 JavaScript, 484 Python, 89 C++ and 37 Rust entries. The next step is to verify installed packages in CI and compare public downloads.",
+    "ja": "両SDKで共通30ケースに合格し、サンプルはCore 6.0.0正式スキーマに適合した。4言語の図解と実装由来のAPI索引を更新した。TypeScript 388、JavaScript 275、Python 484、C++ 89、Rust 37項目。次はCIでインストール後の検証を行い、公開ファイルを照合する。",
+    "es": "Ambos lenguajes pasaron 30 casos compartidos. El ejemplo pasó el esquema publicado de Core 6.0.0. Las cuatro guías ilustradas y el índice incluyen 388 entradas TypeScript, 275 JavaScript, 484 Python, 89 C++ y 37 Rust. Siguen las pruebas de paquetes instalados en CI y el cotejo de las descargas.",
+    "zh": "两个 SDK 均通过 30 个共享用例，示例通过 Core 6.0.0 正式模式验证。四种语言的图解和 API 索引已更新，包含 TypeScript 388 项、JavaScript 275 项、Python 484 项、C++ 89 项和 Rust 37 项。下一步是在 CI 中验证安装包，再核对公开下载。"
+  },
+  ".github/workflows/sdk-distribution.yml": {
+    "en": ".github/workflows/sdk-distribution.yml",
+    "ja": ".github/workflows/sdk-distribution.yml",
+    "es": ".github/workflows/sdk-distribution.yml",
+    "zh": ".github/workflows/sdk-distribution.yml"
+  },
+  "A written phoneme gate with its original clip offset and complete interval on the score.": {
+    "en": "A written phoneme gate with its original clip offset and complete interval on the score.",
+    "ja": "記録済み音素のクリップ内オフセットとスコア上の完全な発音区間です。",
+    "es": "Evento fonético escrito, con su desplazamiento original en el clip y su intervalo completo en el score.",
+    "zh": "已写入的音素事件，包含原始片段偏移和完整的源时间区间。"
+  },
+  "Download SDK 0.7.0": {
+    "en": "Download SDK 0.7.0",
+    "ja": "SDK 0.7.0をダウンロード",
+    "es": "Descargar el SDK 0.7.0",
+    "zh": "下载 SDK 0.7.0"
+  },
+  "Read explicitly timed phonemes in one voice and clip over a half-open Source Tick window.": {
+    "en": "Read explicitly timed phonemes in one voice and clip over a half-open Source Tick window.",
+    "ja": "指定した声部とクリップで、元のタイムラインの半開区間に重なる記録済み音素を読みます。",
+    "es": "Lee los fonemas temporizados de una voz y un clip que se solapan con un intervalo semiabierto de ticks de origen.",
+    "zh": "按源时间轴的半开区间读取指定声部和片段中的定时音素。"
   }
 }

@@ -7,7 +7,7 @@
 
 
 
-[读取所选唱段的音符和歌词](../../../guides/zh/score.md#lyric-window)
+[读取提前进入的辅音](../../../guides/zh/score.md#phoneme-window) · [读取所选唱段的音符和歌词](../../../guides/zh/score.md#lyric-window)
 
 [按应用用途选择 SDK，并运行 C++ 和 Rust 示例](../../../OVERVIEW.zh.md#choose-sdk)
 

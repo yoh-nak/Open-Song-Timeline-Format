@@ -31,6 +31,7 @@ The pitch notes. `pitch`The percussion slot. `sound_slot_id` I will read.[area s
 
 | Task | Start with this API |
 |---|---|
+| Show where a singer starts a consonant before the note. | [read_core_phoneme_window](score.md#read_core_phoneme_window) |
 | Display the selected track’s lyrics alongside its notes in a vocal editor. | [read_core_lyric_window](score.md#read_core_lyric_window) |
 | Find saved notes sounding in a piano-roll selection. | [read_core_note_window](score.md#read_core_note_window) |
 | Show the notes selected on each pass through a repeated bar. | [read_core_visit_note_window](score.md#read_core_visit_note_window) |
@@ -56,7 +57,7 @@ The pitch notes. `pitch`The percussion slot. `sound_slot_id` I will read.[area s
 - [Check capabilities and reproducibility](evidence.md) (21)
 - [Read Lite and convert formats](migrate.md) (91)
 - [Open packages and resolve resources](archive.md) (123)
-- [Read scores, notes, timing and history](score.md) (47)
+- [Read scores, notes, timing and history](score.md) (49)
 - [Retain bytes and inspect diagnostics](bytes.md) (6)
 
 ## By area
@@ -110,6 +111,7 @@ You can find in the documents and interoperability contracts that the API deals 
 - [CoreVocalReferenceInspection](score.md#corevocalreferenceinspection)
 - [CoreWindowAlignment](score.md#corewindowalignment)
 - [CoreWindowNote](score.md#corewindownote)
+- [CoreWindowPhoneme](score.md#corewindowphoneme)
 - [DraftClipVelocityEdit](tools.md#draftclipvelocityedit)
 - [DraftCoreBaselineProjection](migrate.md#draftcorebaselineprojection)
 - [DraftCoreNoteSplitOutput](tools.md#draftcorenotesplitoutput)
@@ -175,6 +177,7 @@ You can find in the documents and interoperability contracts that the API deals 
 - [project_ostfp_to_score](migrate.md#project_ostfp_to_score)
 - [read_core_lyric_window](score.md#read_core_lyric_window)
 - [read_core_note_window](score.md#read_core_note_window)
+- [read_core_phoneme_window](score.md#read_core_phoneme_window)
 - [read_core_visit_note_window](score.md#read_core_visit_note_window)
 - [read_draft_scale_context](tools.md#read_draft_scale_context)
 - [remove_core_subtitle](score.md#remove_core_subtitle)
@@ -822,6 +825,7 @@ You can find in the documents and interoperability contracts that the API deals 
 - [CoreVocalReferenceInspection](score.md#corevocalreferenceinspection) — Check lyrics, voices and notes before handing data to a singing application.
 - [CoreWindowAlignment](score.md#corewindowalignment) — Show where a singer sustains one syllable across several notes.
 - [CoreWindowNote](score.md#corewindownote) — Find saved notes sounding in a piano-roll selection.
+- [CoreWindowPhoneme](score.md#corewindowphoneme) — Pass a timed phoneme to another editor without guessing its pronunciation.
 - [correlate_generation_candidate](generation.md#correlate_generation_candidate) — Check that a candidate arrangement belongs to the expected job.
 - [correlate_generation_offer](generation.md#correlate_generation_offer) — Check a service's offer against a request.
 - [describe_capabilities](evidence.md#describe_capabilities) — Discover SDK capabilities when an application starts.
@@ -1111,6 +1115,7 @@ You can find in the documents and interoperability contracts that the API deals 
 - [read_blob_range](exchange.md#read_blob_range) — Send only the required part of a large asset.
 - [read_core_lyric_window](score.md#read_core_lyric_window) — Display the selected track’s lyrics alongside its notes in a vocal editor.
 - [read_core_note_window](score.md#read_core_note_window) — Find saved notes sounding in a piano-roll selection.
+- [read_core_phoneme_window](score.md#read_core_phoneme_window) — Show where a singer starts a consonant before the note.
 - [read_core_visit_note_window](score.md#read_core_visit_note_window) — Show the notes selected on each pass through a repeated bar.
 - [read_draft_adoption](generation.md#read_draft_adoption) — Track adoption of a generated candidate from its starting state.
 - [read_draft_scale_context](tools.md#read_draft_scale_context) — Send the chords and scales of selected bars to a tool.

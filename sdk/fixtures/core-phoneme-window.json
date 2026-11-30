@@ -1,0 +1,629 @@
+{
+  "source": "examples/sdk/phoneme-window/phrase.ostf",
+  "cases": [
+    {
+      "name": "pickup and vowel",
+      "window": [
+        3800,
+        3960
+      ],
+      "rows": [
+        [
+          "onset",
+          "unit.sa",
+          null,
+          "ipa",
+          null,
+          "s",
+          -120,
+          3720,
+          3880,
+          null
+        ],
+        [
+          "vowel",
+          "unit.sa",
+          "lead.d",
+          "ipa",
+          null,
+          "a",
+          40,
+          3880,
+          4440,
+          null
+        ]
+      ]
+    },
+    {
+      "name": "pickup before clip",
+      "window": [
+        3700,
+        3840
+      ],
+      "rows": [
+        [
+          "onset",
+          "unit.sa",
+          null,
+          "ipa",
+          null,
+          "s",
+          -120,
+          3720,
+          3880,
+          null
+        ]
+      ]
+    },
+    {
+      "name": "just consonant end",
+      "window": [
+        3879,
+        3880
+      ],
+      "rows": [
+        [
+          "onset",
+          "unit.sa",
+          null,
+          "ipa",
+          null,
+          "s",
+          -120,
+          3720,
+          3880,
+          null
+        ]
+      ]
+    },
+    {
+      "name": "vowel attack",
+      "window": [
+        3880,
+        3881
+      ],
+      "rows": [
+        [
+          "vowel",
+          "unit.sa",
+          "lead.d",
+          "ipa",
+          null,
+          "a",
+          40,
+          3880,
+          4440,
+          null
+        ]
+      ]
+    },
+    {
+      "name": "after release",
+      "window": [
+        4440,
+        4500
+      ],
+      "rows": []
+    },
+    {
+      "name": "empty window",
+      "window": [
+        3880,
+        3880
+      ],
+      "rows": []
+    },
+    {
+      "name": "no vocal performance",
+      "window": [
+        3800,
+        3960
+      ],
+      "clip": "lite.clip.1",
+      "rows": []
+    },
+    {
+      "name": "no timed events",
+      "window": [
+        3800,
+        3960
+      ],
+      "rows": [],
+      "patch": {
+        "tracks/0/clips/1/vocalPerformances/0/phonemeEvents": [],
+        "lyrics/units/0/pronunciation": "sa"
+      }
+    },
+    {
+      "name": "stored inactive clip",
+      "window": [
+        3800,
+        3960
+      ],
+      "rows": [
+        [
+          "onset",
+          "unit.sa",
+          null,
+          "ipa",
+          null,
+          "s",
+          -120,
+          3720,
+          3880,
+          null
+        ],
+        [
+          "vowel",
+          "unit.sa",
+          "lead.d",
+          "ipa",
+          null,
+          "a",
+          40,
+          3880,
+          4440,
+          null
+        ]
+      ],
+      "patch": {
+        "tracks/0/clips/1/enabled": false
+      }
+    },
+    {
+      "name": "explicit tie order",
+      "window": [
+        3800,
+        3960
+      ],
+      "rows": [
+        [
+          "vowel",
+          "unit.sa",
+          "lead.d",
+          "ipa",
+          null,
+          "a",
+          40,
+          3880,
+          4440,
+          -1
+        ],
+        [
+          "onset",
+          "unit.sa",
+          null,
+          "ipa",
+          null,
+          "s",
+          40,
+          3880,
+          4040,
+          2
+        ]
+      ],
+      "patch": {
+        "tracks/0/clips/1/vocalPerformances/0/phonemeEvents": [
+          {
+            "id": "onset",
+            "unitId": "unit.sa",
+            "alphabet": "ipa",
+            "symbol": "s",
+            "start": 40,
+            "duration": 160,
+            "order": 2
+          },
+          {
+            "id": "vowel",
+            "unitId": "unit.sa",
+            "noteId": "lead.d",
+            "alphabet": "ipa",
+            "symbol": "a",
+            "start": 40,
+            "duration": 560,
+            "order": -1
+          }
+        ]
+      }
+    },
+    {
+      "name": "unspecified tie order",
+      "window": [
+        3800,
+        3960
+      ],
+      "rows": [
+        [
+          "onset",
+          "unit.sa",
+          null,
+          "ipa",
+          null,
+          "s",
+          40,
+          3880,
+          4040,
+          null
+        ],
+        [
+          "vowel",
+          "unit.sa",
+          "lead.d",
+          "ipa",
+          null,
+          "a",
+          40,
+          3880,
+          4440,
+          null
+        ]
+      ],
+      "patch": {
+        "tracks/0/clips/1/vocalPerformances/0/phonemeEvents": [
+          {
+            "id": "onset",
+            "unitId": "unit.sa",
+            "alphabet": "ipa",
+            "symbol": "s",
+            "start": 40,
+            "duration": 160
+          },
+          {
+            "id": "vowel",
+            "unitId": "unit.sa",
+            "noteId": "lead.d",
+            "alphabet": "ipa",
+            "symbol": "a",
+            "start": 40,
+            "duration": 560
+          }
+        ]
+      }
+    },
+    {
+      "name": "custom alphabet",
+      "window": [
+        3800,
+        3960
+      ],
+      "rows": [
+        [
+          "onset",
+          "unit.sa",
+          null,
+          "other",
+          "example.singing",
+          "C1",
+          -120,
+          3720,
+          3880,
+          null
+        ]
+      ],
+      "patch": {
+        "tracks/0/clips/1/vocalPerformances/0/phonemeEvents": [
+          {
+            "id": "onset",
+            "unitId": "unit.sa",
+            "alphabet": "other",
+            "symbol": "C1",
+            "start": -120,
+            "duration": 160,
+            "namespace": "example.singing"
+          }
+        ]
+      }
+    },
+    {
+      "name": "mixed order",
+      "window": [
+        3800,
+        3960
+      ],
+      "error": "SDK.INVALID_STRUCTURE",
+      "patch": {
+        "tracks/0/clips/1/vocalPerformances/0/phonemeEvents": [
+          {
+            "id": "onset",
+            "unitId": "unit.sa",
+            "alphabet": "ipa",
+            "symbol": "s",
+            "start": 40,
+            "duration": 160,
+            "order": 1
+          },
+          {
+            "id": "vowel",
+            "unitId": "unit.sa",
+            "noteId": "lead.d",
+            "alphabet": "ipa",
+            "symbol": "a",
+            "start": 40,
+            "duration": 560
+          }
+        ]
+      }
+    },
+    {
+      "name": "duplicate order",
+      "window": [
+        3800,
+        3960
+      ],
+      "error": "SDK.INVALID_STRUCTURE",
+      "patch": {
+        "tracks/0/clips/1/vocalPerformances/0/phonemeEvents": [
+          {
+            "id": "onset",
+            "unitId": "unit.sa",
+            "alphabet": "ipa",
+            "symbol": "s",
+            "start": 40,
+            "duration": 160,
+            "order": 1
+          },
+          {
+            "id": "vowel",
+            "unitId": "unit.sa",
+            "noteId": "lead.d",
+            "alphabet": "ipa",
+            "symbol": "a",
+            "start": 40,
+            "duration": 560,
+            "order": 1
+          }
+        ]
+      }
+    },
+    {
+      "name": "empty symbol",
+      "window": [
+        3800,
+        3960
+      ],
+      "error": "SDK.INVALID_STRUCTURE",
+      "patch": {
+        "tracks/0/clips/1/vocalPerformances/0/phonemeEvents": [
+          {
+            "id": "onset",
+            "unitId": "unit.sa",
+            "alphabet": "ipa",
+            "symbol": "",
+            "start": -120,
+            "duration": 160
+          }
+        ]
+      }
+    },
+    {
+      "name": "no namespace",
+      "window": [
+        3800,
+        3960
+      ],
+      "error": "SDK.INVALID_STRUCTURE",
+      "patch": {
+        "tracks/0/clips/1/vocalPerformances/0/phonemeEvents": [
+          {
+            "id": "onset",
+            "unitId": "unit.sa",
+            "alphabet": "other",
+            "symbol": "s",
+            "start": -120,
+            "duration": 160
+          }
+        ]
+      }
+    },
+    {
+      "name": "invalid absolute time",
+      "window": [
+        3800,
+        3960
+      ],
+      "error": "SDK.INVALID_STRUCTURE",
+      "patch": {
+        "tracks/0/clips/1/vocalPerformances/0/phonemeEvents": [
+          {
+            "id": "onset",
+            "unitId": "unit.sa",
+            "alphabet": "ipa",
+            "symbol": "s",
+            "start": -3841,
+            "duration": 160
+          }
+        ]
+      }
+    },
+    {
+      "name": "invalid duration",
+      "window": [
+        3800,
+        3960
+      ],
+      "error": "SDK.INVALID_STRUCTURE",
+      "patch": {
+        "tracks/0/clips/1/vocalPerformances/0/phonemeEvents": [
+          {
+            "id": "vowel",
+            "unitId": "unit.sa",
+            "noteId": "lead.d",
+            "alphabet": "ipa",
+            "symbol": "a",
+            "start": 40,
+            "duration": 0
+          }
+        ]
+      }
+    },
+    {
+      "name": "end overflow",
+      "window": [
+        3800,
+        3960
+      ],
+      "error": "SDK.INVALID_STRUCTURE",
+      "patch": {
+        "tracks/0/clips/1/vocalPerformances/0/phonemeEvents": [
+          {
+            "id": "vowel",
+            "unitId": "unit.sa",
+            "noteId": "lead.d",
+            "alphabet": "ipa",
+            "symbol": "a",
+            "start": 40,
+            "duration": 9007199254740991
+          }
+        ]
+      }
+    },
+    {
+      "name": "invalid alphabet",
+      "window": [
+        3800,
+        3960
+      ],
+      "error": "SDK.INVALID_STRUCTURE",
+      "patch": {
+        "tracks/0/clips/1/vocalPerformances/0/phonemeEvents": [
+          {
+            "id": "vowel",
+            "unitId": "unit.sa",
+            "noteId": "lead.d",
+            "alphabet": "unknown",
+            "symbol": "a",
+            "start": 40,
+            "duration": 560
+          }
+        ]
+      }
+    },
+    {
+      "name": "invalid order",
+      "window": [
+        3800,
+        3960
+      ],
+      "error": "SDK.INVALID_STRUCTURE",
+      "patch": {
+        "tracks/0/clips/1/vocalPerformances/0/phonemeEvents": [
+          {
+            "id": "vowel",
+            "unitId": "unit.sa",
+            "noteId": "lead.d",
+            "alphabet": "ipa",
+            "symbol": "a",
+            "start": 40,
+            "duration": 560,
+            "order": null
+          }
+        ]
+      }
+    },
+    {
+      "name": "dangling unit",
+      "window": [
+        3800,
+        3960
+      ],
+      "error": "SDK.UNRESOLVED_RESOURCE",
+      "patch": {
+        "tracks/0/clips/1/vocalPerformances/0/phonemeEvents": [
+          {
+            "id": "onset",
+            "unitId": "absent",
+            "alphabet": "ipa",
+            "symbol": "s",
+            "start": -120,
+            "duration": 160
+          }
+        ]
+      }
+    },
+    {
+      "name": "dangling note",
+      "window": [
+        3800,
+        3960
+      ],
+      "error": "SDK.UNRESOLVED_RESOURCE",
+      "patch": {
+        "tracks/0/clips/1/vocalPerformances/0/phonemeEvents": [
+          {
+            "id": "vowel",
+            "unitId": "unit.sa",
+            "noteId": "absent",
+            "alphabet": "ipa",
+            "symbol": "a",
+            "start": 40,
+            "duration": 560
+          }
+        ]
+      }
+    },
+    {
+      "name": "unknown voice",
+      "window": [
+        3800,
+        3960
+      ],
+      "voice": "absent",
+      "error": "SDK.UNRESOLVED_RESOURCE"
+    },
+    {
+      "name": "unknown clip",
+      "window": [
+        3800,
+        3960
+      ],
+      "clip": "absent",
+      "error": "SDK.UNRESOLVED_RESOURCE"
+    },
+    {
+      "name": "invalid selector",
+      "window": [
+        3800,
+        3960
+      ],
+      "voice": "",
+      "error": "SDK.INVALID_ARGUMENT"
+    },
+    {
+      "name": "reversed",
+      "window": [
+        3,
+        2
+      ],
+      "error": "SDK.INVALID_ARGUMENT"
+    },
+    {
+      "name": "empty budget",
+      "window": [
+        3800,
+        3960
+      ],
+      "checks": 0,
+      "error": "SDK.RESOURCE_LIMIT"
+    },
+    {
+      "name": "input byte limit",
+      "window": [
+        3800,
+        3960
+      ],
+      "bytes": 1,
+      "error": "SDK.RESOURCE_LIMIT"
+    },
+    {
+      "name": "clip choices unavailable",
+      "window": [
+        3800,
+        3960
+      ],
+      "error": "SDK.UNSUPPORTED_FORMAT",
+      "patch": {
+        "clipChoices": {}
+      }
+    }
+  ]
+}

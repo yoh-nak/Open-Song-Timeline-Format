@@ -2,7 +2,7 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/SPECIFICATION.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/SPECIFICATION.md) [![Español](images/nav/lang-es.svg)](read/es/docs/SPECIFICATION.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/SPECIFICATION.md)
 
-[Read the lyrics for a selected vocal passage](guides/en/score.md#lyric-window)
+[Read the consonant before a note](guides/en/score.md#phoneme-window) · [Read the lyrics for a selected vocal passage](guides/en/score.md#lyric-window)
 
 [図で見るOSTFの全体像 / Ecosystem map](OVERVIEW.md)
 

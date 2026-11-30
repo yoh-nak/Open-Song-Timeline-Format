@@ -7,7 +7,7 @@
 
 
 
-[選んだ区間のノートと歌詞を読む](../../../guides/ja/score.md#lyric-window)
+[ノートより先に始まる子音を読む](../../../guides/ja/score.md#phoneme-window) · [選んだ区間のノートと歌詞を読む](../../../guides/ja/score.md#lyric-window)
 
 [2回目だけ伴奏を休ませるCoreファイル](../../../../examples/sdk/visit-note-window/rest-on-repeat.ostf) · [演奏図と実行方法](../../../guides/ja/score.md#visit-parts)
 

@@ -9,6 +9,23 @@ Traducción de consulta asistida por máquina · para los requisitos normativos,
 
 [Mapa de Ecosistemas y áreas de API](../../../OVERVIEW.es.md)
 
+<a id="read-the-consonant-before-a-note"></a>
+## Leer la consonante que precede a una nota
+
+El SDK 0.7.0 añade una consulta de fonemas y un tipo de evento en ambos lenguajes. Los archivos y las llamadas existentes no requieren migración. OSTF 6.0.0 y las versiones preliminares de C++ y Rust conservan su alcance publicado.
+
+`readCorePhonemeWindow(source, voiceId, clipId, startTick, endTick, maxInputBytes, maxChecks)` / `read_core_phoneme_window(source, voice_id, clip_id, start_tick, end_tick, max_input_bytes, max_checks)`
+
+Indique los bytes de Core 6.0.0, el ID de voz, el ID de un clip de su pista, inicio y fin en ticks de origen, límite de bytes y presupuesto de recorrido. Se lee el clip guardado elegido, incluso si es una toma inactiva.
+
+Seleccione [3800, 3960) para encontrar ambos eventos. Cada fila conserva el intervalo completo, el desplazamiento con signo, el alfabeto, el símbolo, el ID de unidad y los datos opcionales de nota, espacio de nombres y orden. La posición en el score es el inicio del clip más el desplazamiento.
+
+Los eventos se ordenan por su inicio. En un mismo tick, todos deben indicar órdenes distintos si alguno los indica. Si todos omiten el orden, se conserva la secuencia del archivo para mostrarla y el orden de pronunciación queda indeterminado. Sin eventos temporizados se recibe una lista vacía, aunque la letra tenga pronunciación escrita.
+
+El intervalo requiere enteros seguros no negativos con inicio ≤ fin, al igual que los límites de trabajo y bytes. Los diagnósticos distinguen argumentos o datos inválidos, órdenes contradictorios, referencias ausentes, límites agotados y Clip Choices no admitidas. Solo se leen tiempos escritos.
+
+[JavaScript](../../../../examples/sdk/phoneme-window/read.mjs) · [Python](../../../../examples/sdk/phoneme-window/read.py)
+
 <a id="read-the-lyrics-for-a-selected-vocal-passage"></a>
 ## Leer la letra de un pasaje vocal
 

@@ -1118,5 +1118,20 @@
     "ja": "元のスコア位置（tick）",
     "es": "Ticks de origen",
     "zh": "源时间轴（tick）"
+  },
+  "Read the consonant before a note": {
+    "ja": "ノートより先に始まる子音を読む",
+    "es": "Leer la consonante que precede a una nota",
+    "zh": "读取提前进入的辅音"
+  },
+  "Clip start": {
+    "ja": "クリップ開始",
+    "es": "Inicio del clip",
+    "zh": "片段起点"
+  },
+  "A consonant begins before the clip and continues into the vowel passage.": {
+    "ja": "子音はクリップ開始前に入り、その後に母音が続きます。",
+    "es": "La consonante empieza antes del clip y después entra la vocal.",
+    "zh": "辅音始于片段起点之前，随后进入元音。"
   }
 }

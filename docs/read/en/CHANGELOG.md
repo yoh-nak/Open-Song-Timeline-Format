@@ -7,6 +7,12 @@ Machine-assisted reader translation · consult the original for normative wordin
 
 
 
+## OSTF SDK 0.7.0
+
+SDK 0.7.0 adds one phoneme query and one event type to both bindings. Existing calls and files need no migration. OSTF 6.0.0 and the C++ and Rust previews retain their published scope.
+
+[Read the consonant before a note](docs/releases/SDK-0.7.0.md)
+
 ## OSTF SDK 0.6.0
 
 SDK 0.6.0 adds one read operation and two result types to both bindings. Existing callers can keep their current calls. The published OSTF 6.0.0 fields and the C++ and Rust previews are unchanged.

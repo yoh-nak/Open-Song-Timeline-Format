@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 740 236" role="img" aria-labelledby="title desc" font-family="sans-serif" fill="#183346" xml:lang="es"><title id="title">Leer la consonante que precede a una nota</title><desc id="desc">La consonante empieza antes del clip y después entra la vocal.</desc><rect width="740" height="236" rx="12" fill="#f4f8f7" /><text x="22" y="32" font-size="22" text-anchor="start">Leer la consonante que precede a una nota</text>
+<rect x="156.8" y="63" width="126.4" height="105" fill="#dfefe7" />
+<text x="156.8" y="57" font-size="15" text-anchor="start">Pasaje seleccionado</text>
+<rect x="188.4" y="84" width="2" height="84" fill="#5c7480" />
+<text x="193.4" y="98" font-size="15" text-anchor="start">Inicio del clip</text>
+<rect x="93.6" y="113" width="124.4" height="35" fill="#a5d5c8" />
+<text x="101.6" y="137" font-size="20" text-anchor="start">s</text>
+<rect x="220" y="113" width="440.4" height="35" fill="#a7c6df" />
+<text x="228.0" y="137" font-size="20" text-anchor="start">a</text>
+<text x="93.6" y="185" font-size="14" text-anchor="middle">3720</text>
+<text x="188.4" y="202" font-size="14" text-anchor="middle">3840</text>
+<text x="220.0" y="185" font-size="14" text-anchor="middle">3880</text>
+<text x="662.4" y="185" font-size="14" text-anchor="middle">4440</text>
+<text x="22" y="225" font-size="15" text-anchor="start">Ticks de origen</text>
+</svg>

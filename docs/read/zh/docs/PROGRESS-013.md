@@ -5,7 +5,14 @@
 
 本阅读版含机器翻译，规范性措辞请以原文为准 · [原文](../../../PROGRESS.md)
 
-[全部记录](PROGRESS.md) · 1201–1272
+[全部记录](PROGRESS.md) · 1201–1273
+
+<a id="2026-11-30sdk-070-音素区間の実装と資料"></a>
+## 2026-11-30 SDK 0.7.0 音素区间
+
+两个 SDK 均通过 30 个共享用例，示例通过 Core 6.0.0 正式模式验证。四种语言的图解和 API 索引已更新，包含 TypeScript 388 项、JavaScript 275 项、Python 484 项、C++ 89 项和 Rust 37 项。下一步是在 CI 中验证安装包，再核对公开下载。
+
+`develop @ 424ae04079db5be92cd8473c80e972fffd5b4cc4` · [.github/workflows/sdk-distribution.yml](../../../../.github/workflows/sdk-distribution.yml) · [API](../sdk/API_REFERENCE.md#read-the-consonant-before-a-note)
 
 <a id="2026-11-30sdk-060-正式公開"></a>
 ## 2026-11-30 SDK 0.6.0 正式发布

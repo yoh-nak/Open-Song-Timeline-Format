@@ -4,6 +4,22 @@
 
 [全体図と仕様分野別API索引 / Ecosystem map and API areas](../docs/OVERVIEW.md)
 
+## Read the consonant before a note
+
+SDK 0.7.0 adds one phoneme query and one event type to both bindings. Existing calls and files need no migration. OSTF 6.0.0 and the C++ and Rust previews retain their published scope.
+
+`readCorePhonemeWindow(source, voiceId, clipId, startTick, endTick, maxInputBytes, maxChecks)` / `read_core_phoneme_window(source, voice_id, clip_id, start_tick, end_tick, max_input_bytes, max_checks)`
+
+Supply standalone Core 6.0.0 bytes, a voice ID, a clip ID on its track, start and end in Source Ticks, a byte limit and a traversal budget. The query reads the specified saved clip, including an inactive take.
+
+Select [3800, 3960) to find both events. Each row keeps the full interval, the signed clip offset, the alphabet and symbol, the lyric unit ID and any written note ID, namespace and order. Add the clip start to the offset to obtain the score start.
+
+Events are sorted by score start. At a shared start, explicit orders must be distinct and present on every event. If all omit order, the SDK retains file order for display and the pronunciation order is unresolved. A clip without timed events gives an empty list, even when a lyric has a written pronunciation.
+
+The numeric window requires nonnegative safe integers and start ≤ end. The work and byte limits must be nonnegative safe integers. Diagnostics distinguish invalid arguments, invalid data or mixed tie orders, missing references, exhausted limits and unsupported Clip Choices. This query reads authored timing only.
+
+[JavaScript](../examples/sdk/phoneme-window/read.mjs) · [Python](../examples/sdk/phoneme-window/read.py)
+
 ## Read the lyrics for a selected vocal passage
 
 A vocal editor can open the chorus and show which notes share a syllable. In the example, one “Ah” spans D4 and F4. The next E4 has no lyric.

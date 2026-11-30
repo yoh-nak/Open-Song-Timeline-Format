@@ -24,6 +24,7 @@ console.log(identity.byteLength, [...snapshot.copyRange(1, 2, 2)]); // 3 [64, 67
 
 | したいこと | 最初に呼ぶAPI |
 |---|---|
+| 歌唱エディターでノートに先行する子音の位置を表示したい | [readCorePhonemeWindow](score.md#readcorephonemewindow) |
 | 歌唱エディターで選択したトラックの歌詞をノートに重ねたい | [readCoreLyricWindow](score.md#readcorelyricwindow) |
 | ピアノロールの選択範囲に鳴っている音を、保存済みのテイクから取り出したい | [readCoreNoteWindow](score.md#readcorenotewindow) |
 | 同じ小節を繰り返す曲で、2回目に選ばれたテイクの音を再生順に表示したい | [readCoreVisitNoteWindow](score.md#readcorevisitnotewindow) |
@@ -48,7 +49,7 @@ console.log(identity.byteLength, [...snapshot.copyRange(1, 2, 2)]); // 3 [64, 67
 - [対応能力・根拠・再現性を確かめる / Check capabilities and reproducibility](evidence.md) (27)
 - [Liteファイルを読み、版や形式を変換する / Read Lite and convert formats](migrate.md) (59)
 - [プロジェクトを開き、宣言・素材・参照をたどる / Open packages and resolve resources](archive.md) (102)
-- [譜面・ノート・時間軸・編集履歴を調べる / Read scores, notes, timing and history](score.md) (37)
+- [譜面・ノート・時間軸・編集履歴を調べる / Read scores, notes, timing and history](score.md) (39)
 - [原本のバイト・版・診断を扱う / Retain bytes and inspect diagnostics](bytes.md) (7)
 
 ## By area
@@ -92,6 +93,7 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 - [CoreVisitNote](score.md#corevisitnote)
 - [CoreWindowAlignment](score.md#corewindowalignment)
 - [CoreWindowNote](score.md#corewindownote)
+- [CoreWindowPhoneme](score.md#corewindowphoneme)
 - [DraftClipVelocityEdit](tools.md#draftclipvelocityedit)
 - [DraftNoteSplit](tools.md#draftnotesplit)
 - [DraftOwnedVelocityChange](tools.md#draftownedvelocitychange)
@@ -158,6 +160,7 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 - [projectOstfpToScore](migrate.md#projectostfptoscore)
 - [readCoreLyricWindow](score.md#readcorelyricwindow)
 - [readCoreNoteWindow](score.md#readcorenotewindow)
+- [readCorePhonemeWindow](score.md#readcorephonemewindow)
 - [readCoreVisitNoteWindow](score.md#readcorevisitnotewindow)
 - [readDraftScaleContext](tools.md#readdraftscalecontext)
 - [removeCoreSubtitle](score.md#removecoresubtitle)
@@ -667,6 +670,7 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 - [CoreVisitNote](score.md#corevisitnote) — 同じ元ノートの複数の演奏をピアノロール上で区別したい
 - [CoreWindowAlignment](score.md#corewindowalignment) — ひとつの音節を複数音で歌う場所を表示したい
 - [CoreWindowNote](score.md#corewindownote) — ピアノロールの選択範囲に鳴っている音を、保存済みのテイクから取り出したい
+- [CoreWindowPhoneme](score.md#corewindowphoneme) — 作者が記録した音素を、別のエディターへ時刻付きで渡したい
 - [correlateGenerationCandidate](generation.md#correlategenerationcandidate) — 受け取った編曲候補が、依頼していたジョブから来たものか知りたい
 - [correlateGenerationOffer](generation.md#correlategenerationoffer) — あるサービスの提示条件が依頼内容と対応するか確かめたい
 - [describeCapabilities](evidence.md#describecapabilities) — SDKがどの音楽編集・交換操作に対応しているかアプリの起動時に調べたい
@@ -883,6 +887,7 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 - [readBlobRange](exchange.md#readblobrange) — 大きな素材の必要箇所だけを送信したい
 - [readCoreLyricWindow](score.md#readcorelyricwindow) — 歌唱エディターで選択したトラックの歌詞をノートに重ねたい
 - [readCoreNoteWindow](score.md#readcorenotewindow) — ピアノロールの選択範囲に鳴っている音を、保存済みのテイクから取り出したい
+- [readCorePhonemeWindow](score.md#readcorephonemewindow) — 歌唱エディターでノートに先行する子音の位置を表示したい
 - [readCoreVisitNoteWindow](score.md#readcorevisitnotewindow) — 同じ小節を繰り返す曲で、2回目に選ばれたテイクの音を再生順に表示したい
 - [readDraftAdoption](generation.md#readdraftadoption) — 生成候補の採用を、元の状態から追跡したい
 - [readDraftScaleContext](tools.md#readdraftscalecontext) — 選択した小節のコードとスケールをツールへ渡したい

@@ -2035,3 +2035,78 @@ def read_core_lyric_window(source: bytes | bytearray, track_id: str, start_tick:
                 raise SdkError("SDK.INVALID_STRUCTURE", "Expected authored lyric unit text.")
             text[unit["id"]] = unit["text"]
     return CoreLyricWindow(notes, alignments, text)
+
+
+@dataclass(frozen=True, slots=True)
+class CoreWindowPhoneme:
+    """A written phoneme gate with its original clip offset and complete interval on the score."""
+
+    id: str
+    unit_id: str
+    alphabet: str
+    symbol: str
+    clip_offset_tick: int
+    start_tick: int
+    end_tick: int
+    note_id: str | None = None
+    namespace: str | None = None
+    order: int | None = None
+
+
+def read_core_phoneme_window(source: bytes | bytearray, voice_id: str, clip_id: str, start_tick: int,
+                             end_tick: int, max_input_bytes: int, max_checks: int) -> list[CoreWindowPhoneme]:
+    """Read explicitly timed phonemes in one voice and clip over a half-open Source Tick window."""
+    _require_count(start_tick, "start_tick")
+    _require_count(end_tick, "end_tick")
+    if not all(isinstance(key, str) and key for key in (voice_id, clip_id)) or end_tick < start_tick:
+        raise SdkError("SDK.INVALID_ARGUMENT", "Expected voice and clip IDs and ordered nonnegative source ticks.")
+    spend = _take_group_budget(max_checks)
+    root = _note_window_score(source, max_input_bytes, spend)
+
+    def select(rows, identifier):
+        matches = []
+        for row in _record_array(rows):
+            spend()
+            if row.get("id") == identifier:
+                matches.append(row)
+        if not matches:
+            raise SdkError("SDK.UNRESOLVED_RESOURCE", "Unknown voice, track or clip in this scope.")
+        if len(matches) > 1:
+            raise SdkError("SDK.INVALID_STRUCTURE", "Ambiguous voice, track or clip ID.")
+        return matches[0]
+
+    voice = select(root["lyrics"].get("voices", []), voice_id)
+    track = select(root["tracks"], voice["trackId"])
+    clip = select(track["clips"], clip_id)
+    if not _visit_integer_in(clip.get("start"), 0, MAX_SAFE_INTEGER):
+        raise SdkError("SDK.INVALID_STRUCTURE", "Invalid clip start.")
+    results = []
+    orders = {}
+    for performance in _record_array(clip.get("vocalPerformances", [])):
+        spend()
+        if performance["voiceId"] != voice_id:
+            continue
+        for event in _record_array(performance.get("phonemeEvents", [])):
+            spend()
+            offset, duration = event.get("start"), event.get("duration")
+            alphabet, symbol = event.get("alphabet"), event.get("symbol")
+            namespace, order = event.get("namespace"), event.get("order")
+            if (not _visit_integer_in(offset, -MAX_SAFE_INTEGER, MAX_SAFE_INTEGER)
+                    or not _visit_integer_in(duration, 1, MAX_SAFE_INTEGER)
+                    or alphabet not in ("ipa", "xsampa", "arpabet", "other") or not isinstance(symbol, str) or not symbol
+                    or (alphabet == "other" or "namespace" in event) and (not isinstance(namespace, str) or not namespace)
+                    or "order" in event and not _visit_integer_in(order, -MAX_SAFE_INTEGER, MAX_SAFE_INTEGER)):
+                raise SdkError("SDK.INVALID_STRUCTURE", "Invalid phoneme timing, alphabet, symbol, namespace or order.")
+            begin = int(clip["start"]) + int(offset)
+            end = begin + int(duration)
+            if begin < 0 or end > MAX_SAFE_INTEGER:
+                raise SdkError("SDK.INVALID_STRUCTURE", "Phoneme interval exceeds the supported source clock.")
+            order = int(order) if order is not None else None
+            seen = orders.setdefault(begin, set())
+            if seen and ((order is None) != (None in seen) or order is not None and order in seen):
+                raise SdkError("SDK.INVALID_STRUCTURE", "Same-tick orders must be all absent or all distinct.")
+            seen.add(order)
+            if start_tick < end_tick and begin < end_tick and end > start_tick:
+                results.append(CoreWindowPhoneme(event["id"], event["unitId"], alphabet, symbol, int(offset),
+                                                 begin, end, event.get("noteId"), namespace, order))
+    return sorted(results, key=lambda item: (item.start_tick, item.order or 0))

@@ -468,6 +468,43 @@ CoreWindowNote
 
 [Declaration](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L1794) · [Operation contract](../../API_REFERENCE.md#read-a-finite-visit-note-window)
 
+## CoreWindowPhoneme
+
+[JA](../../../../ja/sdk/reference/python/score.md#corewindowphoneme) · [ES](../../../../es/sdk/reference/python/score.md#corewindowphoneme) · [ZH](../../../../zh/sdk/reference/python/score.md#corewindowphoneme)
+
+**When to use**　Pass a timed phoneme to another editor without guessing its pronunciation.
+
+**What you get**　Inspect the symbol and alphabet alongside the unit ID, optional note ID, timing and authored tie order.
+
+**Relevant part of OSTF**　[Core](../../../../../OVERVIEW.md#core)
+
+![Read the consonant before a note](../../../../../../sdk/reference/music/phoneme-window.svg)
+
+A singer starts the s of “Sa” before the chorus downbeat. The clip starts at tick 3840. The written s starts 120 ticks earlier, at 3720, and ends at 3880. The vowel a follows from 3880 to 4440.
+
+A written phoneme gate with its original clip offset and complete interval on the score.
+
+~~~python
+CoreWindowPhoneme
+~~~
+
+**Public members**
+
+- `id: str`
+- `unit_id: str`
+- `alphabet: str`
+- `symbol: str`
+- `clip_offset_tick: int`
+- `start_tick: int`
+- `end_tick: int`
+- `note_id: str | None`
+- `namespace: str | None`
+- `order: int | None`
+
+**Used by** [read_core_phoneme_window](score.md#read_core_phoneme_window)
+
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L2041)
+
 ## DraftTimeMapEvaluation
 
 [JA](../../../../ja/sdk/reference/python/score.md#drafttimemapevaluation) · [ES](../../../../es/sdk/reference/python/score.md#drafttimemapevaluation) · [ZH](../../../../zh/sdk/reference/python/score.md#drafttimemapevaluation)
@@ -812,6 +849,32 @@ read_core_note_window(source: bytes | bytearray, start_tick: int, end_tick: int,
 **Returns** `list[CoreWindowNote]`
 
 [Declaration](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L1806) · [Operation contract](../../API_REFERENCE.md#read-a-core-note-window) · [Usage example](../../../../../../examples/sdk/core-note-window/draw.py#L9)
+
+## read_core_phoneme_window
+
+[JA](../../../../ja/sdk/reference/python/score.md#read_core_phoneme_window) · [ES](../../../../es/sdk/reference/python/score.md#read_core_phoneme_window) · [ZH](../../../../zh/sdk/reference/python/score.md#read_core_phoneme_window)
+
+**When to use**　Show where a singer starts a consonant before the note.
+
+**What you get**　Get each written phoneme with its complete score interval, clip offset and lyric unit.
+
+**Relevant part of OSTF**　[Core](../../../../../OVERVIEW.md#core)
+
+![Read the consonant before a note](../../../../../../sdk/reference/music/phoneme-window.svg)
+
+A singer starts the s of “Sa” before the chorus downbeat. The clip starts at tick 3840. The written s starts 120 ticks earlier, at 3720, and ends at 3880. The vowel a follows from 3880 to 4440.
+
+Read explicitly timed phonemes in one voice and clip over a half-open Source Tick window.
+
+~~~python
+read_core_phoneme_window(source: bytes | bytearray, voice_id: str, clip_id: str, start_tick: int, end_tick: int, max_input_bytes: int, max_checks: int) -> list[CoreWindowPhoneme]
+~~~
+
+**Call** `read_core_phoneme_window(source, voice_id, clip_id, start_tick, end_tick, max_input_bytes, max_checks)`
+
+**Returns** `list[CoreWindowPhoneme]`
+
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L2056) · [Operation contract](../../API_REFERENCE.md#read-the-consonant-before-a-note) · [Usage example](../../../../../../examples/sdk/phoneme-window/read.py#L5)
 
 ## read_core_visit_note_window
 

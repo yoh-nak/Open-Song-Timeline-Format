@@ -5,7 +5,14 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 1201–1272
+[All entries](PROGRESS.md) · 1201–1273
+
+<a id="2026-11-30sdk-070-音素区間の実装と資料"></a>
+## 2026-11-30 SDK 0.7.0 phoneme window
+
+Both bindings passed 30 shared cases. The sample passed the published Core 6.0.0 schema. The four illustrated guides and source-derived index cover 388 TypeScript, 275 JavaScript, 484 Python, 89 C++ and 37 Rust entries. The next step is to verify installed packages in CI and compare public downloads.
+
+`develop @ 424ae04079db5be92cd8473c80e972fffd5b4cc4` · [.github/workflows/sdk-distribution.yml](../../../../.github/workflows/sdk-distribution.yml) · [API](../sdk/API_REFERENCE.md#read-the-consonant-before-a-note)
 
 <a id="2026-11-30sdk-060-正式公開"></a>
 ## 2026-11-30 SDK 0.6.0 published

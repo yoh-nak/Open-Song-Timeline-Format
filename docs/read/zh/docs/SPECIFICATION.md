@@ -7,7 +7,7 @@
 
 
 
-[读取所选唱段的音符和歌词](../../../guides/zh/score.md#lyric-window)
+[读取提前进入的辅音](../../../guides/zh/score.md#phoneme-window) · [读取所选唱段的音符和歌词](../../../guides/zh/score.md#lyric-window)
 
 [OSTF 全景图](../../../OVERVIEW.zh.md)
 

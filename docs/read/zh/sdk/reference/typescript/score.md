@@ -273,6 +273,43 @@ CoreWindowNote
 
 [声明](../../../../../../sdk/typescript/src/validation.ts#L1572) · [操作约定](../../API_REFERENCE.md#read-a-finite-visit-note-window)
 
+## CoreWindowPhoneme
+
+[EN](../../../../en/sdk/reference/typescript/score.md#corewindowphoneme) · [JA](../../../../ja/sdk/reference/typescript/score.md#corewindowphoneme) · [ES](../../../../es/sdk/reference/typescript/score.md#corewindowphoneme)
+
+**使用场景**　把作者写入的音素及原始时刻交给其他编辑器。
+
+**可以获得什么**　读取符号、音标体系、单元 ID、可选音符 ID、时间及指定的同刻顺序。
+
+**所属规范领域**　[Core](../../../../../OVERVIEW.zh.md#core)
+
+![读取提前进入的辅音](../../../../../images/api/zh/phoneme-window.svg)
+
+歌手在副歌强拍前发出“Sa”的辅音。片段始于 3840 tick。s 提前 120 tick，从 3720 延续到 3880。元音 a 的区间是 3880–4440。
+
+已写入的音素事件，包含原始片段偏移和完整的源时间区间。
+
+~~~typescript
+CoreWindowPhoneme
+~~~
+
+**公开成员**
+
+- `id: string`
+- `unitId: string`
+- `noteId?: string`
+- `alphabet: "ipa" | "xsampa" | "arpabet" | "other"`
+- `namespace?: string`
+- `symbol: string`
+- `clipOffsetTick: number`
+- `startTick: number`
+- `endTick: number`
+- `order?: number`
+
+**使用的** [readCorePhonemeWindow](score.md#readcorephonemewindow)
+
+[声明](../../../../../../sdk/typescript/src/validation.ts#L1817)
+
 ## DraftTimeCoordinate
 
 [EN](../../../../en/sdk/reference/typescript/score.md#drafttimecoordinate) · [JA](../../../../ja/sdk/reference/typescript/score.md#drafttimecoordinate) · [ES](../../../../es/sdk/reference/typescript/score.md#drafttimecoordinate)
@@ -567,6 +604,32 @@ readCoreNoteWindow(source: Uint8Array, startTick: number, endTick: number, maxIn
 **返回值** `CoreWindowNote[]`
 
 [声明](../../../../../../sdk/typescript/src/validation.ts#L1585) · [操作约定](../../API_REFERENCE.md#read-a-core-note-window) · [调用示例](../../../../../../examples/sdk/core-note-window/read.mjs#L4)
+
+## readCorePhonemeWindow
+
+[EN](../../../../en/sdk/reference/typescript/score.md#readcorephonemewindow) · [JA](../../../../ja/sdk/reference/typescript/score.md#readcorephonemewindow) · [ES](../../../../es/sdk/reference/typescript/score.md#readcorephonemewindow)
+
+**使用场景**　在歌唱编辑器中显示提前发出的辅音。
+
+**可以获得什么**　获取各音素的完整区间、片段偏移和歌词单元。
+
+**所属规范领域**　[Core](../../../../../OVERVIEW.zh.md#core)
+
+![读取提前进入的辅音](../../../../../images/api/zh/phoneme-window.svg)
+
+歌手在副歌强拍前发出“Sa”的辅音。片段始于 3840 tick。s 提前 120 tick，从 3720 延续到 3880。元音 a 的区间是 3880–4440。
+
+按源时间轴的半开区间读取指定声部和片段中的定时音素。
+
+~~~typescript
+readCorePhonemeWindow(source: Uint8Array, voiceId: string, clipId: string, startTick: number, endTick: number, maxInputBytes: number, maxChecks: number): CoreWindowPhoneme[]
+~~~
+
+**调用方式** `readCorePhonemeWindow(source, voiceId, clipId, startTick, endTick, maxInputBytes, maxChecks)`
+
+**返回值** `CoreWindowPhoneme[]`
+
+[声明](../../../../../../sdk/typescript/src/validation.ts#L1831) · [操作约定](../../API_REFERENCE.md#read-the-consonant-before-a-note) · [调用示例](../../../../../../examples/sdk/phoneme-window/read.mjs#L5)
 
 ## readCoreVisitNoteWindow
 

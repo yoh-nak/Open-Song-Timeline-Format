@@ -67,6 +67,8 @@ Nunca convierte las expectativas autorizadas en observaciones medidas. Distingui
 <a id="completion-and-continuity"></a>
 ## Complementos y continuidad
 
+En el desarrollo continuo autorizado, registre en cada hito la rama, el commit verificado, las comprobaciones, los bloqueos y el siguiente comando. Envíe el hito a develop y verifique el remoto. Tras cada publicación autorizada, registre los resultados públicos, elija el siguiente alcance e inicie su implementación o verificación en la misma sesión.
+
 El repositorio oficial permanente para las versiones OSTF 6.0 y posteriores es `https://github.com/yoh-nak/Open-Song-Timeline-Format`. Después de cada milenio de desarrollo significativo, y antes de terminar o interrumpir una sesión cuando sea posible, actualizar los registros de progreso, llevar a cabo la fuente en el ámbito y la documentación sobre `develop`y empujando a `origin/develop`, y verifique la rama remota que contiene el compromiso. Push trabajan progresivamente con su estado de verificación y finalización real. Exclude credenciales, caches, archivos temporales y rendimiento de construcción regenerable. Conserva la historia de Git existente y nunca forza.
 
 Reservar `main` para las versiones oficiales. Utilice las etiquetas Git y las publicaciones de GitHub para publicaciones formales autorizadas. Los impulsos de desarrollo de rutina no autorizan las etiquetas de lanzamiento, los lanzamientos formales o los cambios en la visibilidad del repositorio.

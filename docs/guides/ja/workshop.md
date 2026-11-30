@@ -26,7 +26,7 @@ WAVは保存して普段のプレーヤーで聴けます。試聴とCoreファ�
 2. **1パートだけ編曲する**　`arrange.py` はSDKでLiteを展開・移行し、ホスト側でベースを加えます。別テイクで変更するのは `bass-bar-4` のクリップ内ノート、曲のTickで `[8640, 11520)` だけです。AIとの接続では同じ範囲で候補を比較し、演奏担当者が採用を決めます。試聴時だけ鳴らす手順は[自動アドリブ](sessions.md#adlib)にあります。
 3. **別のアプリへ渡す**　`package_score` で選んだCoreファイルを梱包し、`open_project` で開き直すと、確定した音符がScoreに残ります。全曲の依頼、部分編曲、同時編集の競合処理にはそれぞれ[全曲案](sessions.md#compose)・[部分アレンジ](sessions.md#arrange)・[共同制作](sessions.md#coedit)の図があります。
 
-Python SDK 0.6.0を導入し、リポジトリのルートで実行します。各例の出力先には新しいディレクトリ名を指定してください。 [導入手順](score.md#setup) · [arrange.py](../../../examples/sdk/workshop/arrange.py)
+Python SDK 0.7.0を導入し、リポジトリのルートで実行します。各例の出力先には新しいディレクトリ名を指定してください。 [導入手順](score.md#setup) · [arrange.py](../../../examples/sdk/workshop/arrange.py)
 
 ```sh
 python examples/sdk/workshop/arrange.py my-daybreak

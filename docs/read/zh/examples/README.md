@@ -7,7 +7,7 @@
 
 
 
-[读取所选唱段的音符和歌词](../../../guides/zh/score.md#lyric-window)
+[读取提前进入的辅音](../../../guides/zh/score.md#phoneme-window) · [读取所选唱段的音符和歌词](../../../guides/zh/score.md#lyric-window)
 
 [在重复中放松节奏](../../../../examples/sdk/visit-note-window/rest-on-repeat.ostf) · [演奏图与执行方式](../../../guides/zh/score.md#visit-parts)
 

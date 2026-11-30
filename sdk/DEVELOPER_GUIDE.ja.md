@@ -2,7 +2,7 @@
 
 [![English](../docs/images/nav/lang-en.svg)](../docs/read/en/sdk/DEVELOPER_GUIDE.ja.md) [![日本語](../docs/images/nav/lang-ja.svg)](../docs/read/ja/sdk/DEVELOPER_GUIDE.ja.md) [![Español](../docs/images/nav/lang-es.svg)](../docs/read/es/sdk/DEVELOPER_GUIDE.ja.md) [![简体中文](../docs/images/nav/lang-zh.svg)](../docs/read/zh/sdk/DEVELOPER_GUIDE.ja.md)
 
-[Read the lyrics for a selected vocal passage](../docs/guides/en/score.md#lyric-window)
+[Read the consonant before a note](../docs/guides/en/score.md#phoneme-window) · [Read the lyrics for a selected vocal passage](../docs/guides/en/score.md#lyric-window)
 
 [アプリの用途からSDKを選ぶ（C++・Rustの実行例付き）](../docs/OVERVIEW.ja.md#choose-sdk)
 

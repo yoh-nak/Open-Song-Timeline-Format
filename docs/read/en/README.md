@@ -90,3 +90,4 @@
 - [OSTF SDK 0.4.0](docs/releases/SDK-0.4.0.md)
 - [OSTF SDK 0.5.0](docs/releases/SDK-0.5.0.md)
 - [OSTF SDK 0.6.0](docs/releases/SDK-0.6.0.md)
+- [OSTF SDK 0.7.0](docs/releases/SDK-0.7.0.md)

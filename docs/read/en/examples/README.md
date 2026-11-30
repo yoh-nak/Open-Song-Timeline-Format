@@ -7,7 +7,7 @@ Machine-assisted reader translation · consult the original for normative wordin
 
 
 
-[Read the lyrics for a selected vocal passage](../../../guides/en/score.md#lyric-window)
+[Read the consonant before a note](../../../guides/en/score.md#phoneme-window) · [Read the lyrics for a selected vocal passage](../../../guides/en/score.md#lyric-window)
 
 [Rest the rhythm on the repeat](../../../../examples/sdk/visit-note-window/rest-on-repeat.ostf) · [Playing and how to perform.](../../../guides/en/score.md#visit-parts)
 

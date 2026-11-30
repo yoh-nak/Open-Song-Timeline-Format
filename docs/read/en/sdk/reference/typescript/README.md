@@ -30,6 +30,7 @@ console.log(identity.byteLength, [...snapshot.copyRange(1, 2, 2)]); // 3 [64, 67
 
 | Task | Start with this API |
 |---|---|
+| Show where a singer starts a consonant before the note. | [readCorePhonemeWindow](score.md#readcorephonemewindow) |
 | Display the selected track’s lyrics alongside its notes in a vocal editor. | [readCoreLyricWindow](score.md#readcorelyricwindow) |
 | Find saved notes sounding in a piano-roll selection. | [readCoreNoteWindow](score.md#readcorenotewindow) |
 | Show the notes selected on each pass through a repeated bar. | [readCoreVisitNoteWindow](score.md#readcorevisitnotewindow) |
@@ -55,7 +56,7 @@ console.log(identity.byteLength, [...snapshot.copyRange(1, 2, 2)]); // 3 [64, 67
 - [Check capabilities and reproducibility](evidence.md) (27)
 - [Read Lite and convert formats](migrate.md) (59)
 - [Open packages and resolve resources](archive.md) (102)
-- [Read scores, notes, timing and history](score.md) (37)
+- [Read scores, notes, timing and history](score.md) (39)
 - [Retain bytes and inspect diagnostics](bytes.md) (7)
 
 ## By area
@@ -99,6 +100,7 @@ You can find in the documents and interoperability contracts that the API deals 
 - [CoreVisitNote](score.md#corevisitnote)
 - [CoreWindowAlignment](score.md#corewindowalignment)
 - [CoreWindowNote](score.md#corewindownote)
+- [CoreWindowPhoneme](score.md#corewindowphoneme)
 - [DraftClipVelocityEdit](tools.md#draftclipvelocityedit)
 - [DraftNoteSplit](tools.md#draftnotesplit)
 - [DraftOwnedVelocityChange](tools.md#draftownedvelocitychange)
@@ -165,6 +167,7 @@ You can find in the documents and interoperability contracts that the API deals 
 - [projectOstfpToScore](migrate.md#projectostfptoscore)
 - [readCoreLyricWindow](score.md#readcorelyricwindow)
 - [readCoreNoteWindow](score.md#readcorenotewindow)
+- [readCorePhonemeWindow](score.md#readcorephonemewindow)
 - [readCoreVisitNoteWindow](score.md#readcorevisitnotewindow)
 - [readDraftScaleContext](tools.md#readdraftscalecontext)
 - [removeCoreSubtitle](score.md#removecoresubtitle)
@@ -675,6 +678,7 @@ You can find in the documents and interoperability contracts that the API deals 
 - [CoreVisitNote](score.md#corevisitnote) — Distinguish repeated appearances of one written note.
 - [CoreWindowAlignment](score.md#corewindowalignment) — Show where a singer sustains one syllable across several notes.
 - [CoreWindowNote](score.md#corewindownote) — Find saved notes sounding in a piano-roll selection.
+- [CoreWindowPhoneme](score.md#corewindowphoneme) — Pass a timed phoneme to another editor without guessing its pronunciation.
 - [correlateGenerationCandidate](generation.md#correlategenerationcandidate) — Check that a candidate arrangement belongs to the expected job.
 - [correlateGenerationOffer](generation.md#correlategenerationoffer) — Check a service's offer against a request.
 - [describeCapabilities](evidence.md#describecapabilities) — Discover SDK capabilities when an application starts.
@@ -891,6 +895,7 @@ You can find in the documents and interoperability contracts that the API deals 
 - [readBlobRange](exchange.md#readblobrange) — Send only the required part of a large asset.
 - [readCoreLyricWindow](score.md#readcorelyricwindow) — Display the selected track’s lyrics alongside its notes in a vocal editor.
 - [readCoreNoteWindow](score.md#readcorenotewindow) — Find saved notes sounding in a piano-roll selection.
+- [readCorePhonemeWindow](score.md#readcorephonemewindow) — Show where a singer starts a consonant before the note.
 - [readCoreVisitNoteWindow](score.md#readcorevisitnotewindow) — Show the notes selected on each pass through a repeated bar.
 - [readDraftAdoption](generation.md#readdraftadoption) — Track adoption of a generated candidate from its starting state.
 - [readDraftScaleContext](tools.md#readdraftscalecontext) — Send the chords and scales of selected bars to a tool.

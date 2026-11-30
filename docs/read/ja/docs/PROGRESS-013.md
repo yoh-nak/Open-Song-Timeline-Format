@@ -5,7 +5,13 @@
 
 機械翻訳を含む閲覧用資料です。規範上の記述は原文を参照してください · [原文](../../../PROGRESS.md)
 
-[記録一覧](PROGRESS.md) · 1201–1272
+[記録一覧](PROGRESS.md) · 1201–1273
+
+## 2026-11-30　SDK 0.7.0 音素区間の実装と資料
+
+両SDKで共通30ケースに合格し、サンプルはCore 6.0.0正式スキーマに適合した。4言語の図解と実装由来のAPI索引を更新した。TypeScript 388、JavaScript 275、Python 484、C++ 89、Rust 37項目。次はCIでインストール後の検証を行い、公開ファイルを照合する。
+
+`develop @ 424ae04079db5be92cd8473c80e972fffd5b4cc4` · [.github/workflows/sdk-distribution.yml](../../../../.github/workflows/sdk-distribution.yml) · [API](../sdk/API_REFERENCE.md#read-the-consonant-before-a-note)
 
 ## 2026-11-30　SDK 0.6.0 正式公開
 

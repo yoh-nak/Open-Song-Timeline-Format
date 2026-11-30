@@ -7,6 +7,11 @@ Machine-assisted reader translation · consult the original for normative wordin
 
 
 
+<a id="sdk-070の開発範囲"></a>
+## SDK 0.7.0 scope
+
+Read explicitly timed phonemes in one saved clip and voice on the Core source timeline. Preserve their clip offsets, unit and optional note links, alphabets and same-tick order. Verify pickups, interval boundaries, missing timing and invalid references in both bindings.
+
 <a id="sdk-060公開後の開発計画"></a>
 ## After SDK 0.6.0: authored phonemes
 

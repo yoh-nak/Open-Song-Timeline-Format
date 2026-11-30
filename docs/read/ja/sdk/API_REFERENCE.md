@@ -9,6 +9,23 @@
 
 [全体図と仕様分野別API索引](../../../OVERVIEW.ja.md)
 
+<a id="read-the-consonant-before-a-note"></a>
+## ノートより先に始まる子音を読む
+
+SDK 0.7.0は両言語に音素の読み取り操作1件とイベント型1件を追加します。既存の呼び出しとファイルに移行作業はありません。規格はOSTF 6.0.0、C++・Rustは既刊のプレビュー範囲です。
+
+`readCorePhonemeWindow(source, voiceId, clipId, startTick, endTick, maxInputBytes, maxChecks)` / `read_core_phoneme_window(source, voice_id, clip_id, start_tick, end_tick, max_input_bytes, max_checks)`
+
+単体Core 6.0.0のバイト列、声部ID、その声部のトラックにあるクリップID、Source Tickの開始・終了、入力バイト数上限、探索回数上限を順に渡します。選んだ保存済みクリップを読み取るため、未採用のテイクも確認できます。
+
+[3800, 3960) を選ぶと両方の音素が返ります。各行には完全な区間、クリップからの符号付きオフセット、音素の表記体系と記号、歌詞ユニットIDが入り、記録されていればノートID・名前空間・順序も入ります。クリップ開始にオフセットを足した値がスコア上の開始位置です。
+
+結果はスコア上の開始順です。同じ開始位置に順序を指定する場合は、全イベントに異なる値が必要です。全件で省略した場合は表示用にファイル内の並びを保ち、発音順は未確定です。歌詞に読み方があっても、音素の時刻を記録していないクリップでは空の一覧が返ります。
+
+区間は0以上の安全な整数で開始≦終了、探索回数とバイト数の上限も0以上の安全な整数です。引数不正、データ不正（同時刻順序の矛盾を含む）、参照先欠落、上限超過、未対応のClip Choicesは別々の診断になります。対象は作者が記録した音素時刻です。
+
+[JavaScript](../../../../examples/sdk/phoneme-window/read.mjs) · [Python](../../../../examples/sdk/phoneme-window/read.py)
+
 <a id="read-the-lyrics-for-a-selected-vocal-passage"></a>
 ## 選んだ区間のノートと歌詞を読む
 

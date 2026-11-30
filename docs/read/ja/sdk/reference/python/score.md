@@ -469,6 +469,43 @@ CoreWindowNote
 
 [宣言](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L1794) · [操作の契約](../../API_REFERENCE.md#read-a-finite-visit-note-window)
 
+## CoreWindowPhoneme
+
+[EN](../../../../en/sdk/reference/python/score.md#corewindowphoneme) · [ES](../../../../es/sdk/reference/python/score.md#corewindowphoneme) · [ZH](../../../../zh/sdk/reference/python/score.md#corewindowphoneme)
+
+**使う場面**　作者が記録した音素を、別のエディターへ時刻付きで渡したい。
+
+**得られるもの**　記号と表記体系、ユニットID、任意のノートID、時刻、同時刻に指定された順序を読める。
+
+**関連する仕様分野**　[Core](../../../../../OVERVIEW.ja.md#core)
+
+![ノートより先に始まる子音を読む](../../../../../images/api/ja/phoneme-window.svg)
+
+「Sa」の子音をサビの頭より先に発音する例です。クリップの開始は3840 tick。子音 s は120 tick先行して3720から3880まで続き、母音 a は3880から4440まで続きます。
+
+記録済み音素のクリップ内オフセットとスコア上の完全な発音区間です。
+
+~~~python
+CoreWindowPhoneme
+~~~
+
+**公開メンバー**
+
+- `id: str`
+- `unit_id: str`
+- `alphabet: str`
+- `symbol: str`
+- `clip_offset_tick: int`
+- `start_tick: int`
+- `end_tick: int`
+- `note_id: str | None`
+- `namespace: str | None`
+- `order: int | None`
+
+**この型を使う操作** [read_core_phoneme_window](score.md#read_core_phoneme_window)
+
+[宣言](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L2041)
+
 ## DraftTimeMapEvaluation
 
 [EN](../../../../en/sdk/reference/python/score.md#drafttimemapevaluation) · [ES](../../../../es/sdk/reference/python/score.md#drafttimemapevaluation) · [ZH](../../../../zh/sdk/reference/python/score.md#drafttimemapevaluation)
@@ -813,6 +850,32 @@ read_core_note_window(source: bytes | bytearray, start_tick: int, end_tick: int,
 **戻り値** `list[CoreWindowNote]`
 
 [宣言](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L1806) · [操作の契約](../../API_REFERENCE.md#read-a-core-note-window) · [実際の呼び出し](../../../../../../examples/sdk/core-note-window/draw.py#L9)
+
+## read_core_phoneme_window
+
+[EN](../../../../en/sdk/reference/python/score.md#read_core_phoneme_window) · [ES](../../../../es/sdk/reference/python/score.md#read_core_phoneme_window) · [ZH](../../../../zh/sdk/reference/python/score.md#read_core_phoneme_window)
+
+**使う場面**　歌唱エディターでノートに先行する子音の位置を表示したい。
+
+**得られるもの**　音素ごとにスコア上の完全な区間、クリップからの位置、歌詞ユニットを取得できる。
+
+**関連する仕様分野**　[Core](../../../../../OVERVIEW.ja.md#core)
+
+![ノートより先に始まる子音を読む](../../../../../images/api/ja/phoneme-window.svg)
+
+「Sa」の子音をサビの頭より先に発音する例です。クリップの開始は3840 tick。子音 s は120 tick先行して3720から3880まで続き、母音 a は3880から4440まで続きます。
+
+指定した声部とクリップで、元のタイムラインの半開区間に重なる記録済み音素を読みます。
+
+~~~python
+read_core_phoneme_window(source: bytes | bytearray, voice_id: str, clip_id: str, start_tick: int, end_tick: int, max_input_bytes: int, max_checks: int) -> list[CoreWindowPhoneme]
+~~~
+
+**呼び出し方** `read_core_phoneme_window(source, voice_id, clip_id, start_tick, end_tick, max_input_bytes, max_checks)`
+
+**戻り値** `list[CoreWindowPhoneme]`
+
+[宣言](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L2056) · [操作の契約](../../API_REFERENCE.md#read-the-consonant-before-a-note) · [実際の呼び出し](../../../../../../examples/sdk/phoneme-window/read.py#L5)
 
 ## read_core_visit_note_window
 

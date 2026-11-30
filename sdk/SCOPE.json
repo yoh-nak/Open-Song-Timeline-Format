@@ -2,8 +2,14 @@
   "format": "ostf-sdk-development-scope",
   "formatVersion": "1",
   "isNativeImplementationProfile": false,
-  "sdkVersion": "0.6.0",
-  "pythonPackageVersion": "0.6.0",
+  "sdkVersion": "0.7.0",
+  "pythonPackageVersion": "0.7.0",
+  "corePhonemeWindow": {
+    "typescript": "readCorePhonemeWindow", "python": "read_core_phoneme_window",
+    "input": "Standalone OSTF Core 6.0.0, explicit voice and clip", "queryClock": "source-ticks", "eventClock": "clip-relative ticks",
+    "fixture": "sdk/fixtures/core-phoneme-window.json", "example": "examples/sdk/phoneme-window/phrase.ostf",
+    "unsupported": ["Clip Choices", "phoneme inference", "audio synthesis"]
+  },
   "coreLyricWindow": {
     "typescript": "readCoreLyricWindow", "python": "read_core_lyric_window",
     "input": "Standalone OSTF Core 6.0.0", "clock": "source-ticks", "bounds": "half-open",

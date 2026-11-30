@@ -215,5 +215,23 @@ def lyric_window():
     return figure("One syllable across two notes", "D4 and F4 share “Ah”. E4 is unassigned.", marks)
 
 
+def phoneme_window():
+    score = (ROOT / "examples/sdk/phoneme-window/phrase.ostf").read_bytes()
+    events = sdk.read_core_phoneme_window(score, "voice.lead", "chorus", 3800, 3960, 65536, 2000)
+    assert [(e.symbol, e.clip_offset_tick, e.start_tick, e.end_tick) for e in events] == [
+        ("s", -120, 3720, 3880), ("a", 40, 3880, 4440)]
+    def x(tick):
+        return 62 + (tick - 3680) * 0.79
+    marks = [bar(x(3800), 63, x(3960)-x(3800), 105, "#dfefe7"), label(x(3800), 57, "Selected passage"),
+             bar(x(3840), 84, 2, 84, "#5c7480"), label(x(3840)+5, 98, "Clip start")]
+    for event, colour in zip(events, ("#a5d5c8", "#a7c6df")):
+        marks += [bar(x(event.start_tick), 113, x(event.end_tick)-x(event.start_tick)-2, 35, colour),
+                  label(x(event.start_tick)+8, 137, event.symbol, 20)]
+    for tick in (3720, 3840, 3880, 4440):
+        marks.append(label(x(tick), 185 if tick != 3840 else 202, tick, 14, "middle"))
+    marks.append(label(22, 225, "Source ticks"))
+    return figure("Read the consonant before a note", "A consonant begins before the clip and continues into the vowel passage.", marks)
+
+
 def figures():
-    return {**dict(edited_notes()), "serial-delay": dsp(), "chord-chart": harmony(), "tempo": tempo(), "expression": expression(), "visit-notes": visit_notes(), "visit-parts": visit_parts(), "lyric-window": lyric_window()}
+    return {**dict(edited_notes()), "serial-delay": dsp(), "chord-chart": harmony(), "tempo": tempo(), "expression": expression(), "visit-notes": visit_notes(), "visit-parts": visit_parts(), "lyric-window": lyric_window(), "phoneme-window": phoneme_window()}

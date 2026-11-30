@@ -279,6 +279,30 @@ readCoreNoteWindow(source, startTick, endTick, maxInputBytes, maxChecks, trackId
 
 [声明](../../../../../../sdk/typescript/src/validation.ts#L1585) · [操作约定](../../API_REFERENCE.md#read-a-core-note-window) · [调用示例](../../../../../../examples/sdk/core-note-window/read.mjs#L4)
 
+## readCorePhonemeWindow
+
+[EN](../../../../en/sdk/reference/javascript/score.md#readcorephonemewindow) · [JA](../../../../ja/sdk/reference/javascript/score.md#readcorephonemewindow) · [ES](../../../../es/sdk/reference/javascript/score.md#readcorephonemewindow)
+
+**使用场景**　在歌唱编辑器中显示提前发出的辅音。
+
+**可以获得什么**　获取各音素的完整区间、片段偏移和歌词单元。
+
+**所属规范领域**　[Core](../../../../../OVERVIEW.zh.md#core)
+
+![读取提前进入的辅音](../../../../../images/api/zh/phoneme-window.svg)
+
+歌手在副歌强拍前发出“Sa”的辅音。片段始于 3840 tick。s 提前 120 tick，从 3720 延续到 3880。元音 a 的区间是 3880–4440。
+
+按源时间轴的半开区间读取指定声部和片段中的定时音素。
+
+~~~js
+readCorePhonemeWindow(source, voiceId, clipId, startTick, endTick, maxInputBytes, maxChecks)
+~~~
+
+**返回值** `CoreWindowPhoneme[]`
+
+[声明](../../../../../../sdk/typescript/src/validation.ts#L1831) · [操作约定](../../API_REFERENCE.md#read-the-consonant-before-a-note) · [调用示例](../../../../../../examples/sdk/phoneme-window/read.mjs#L5)
+
 ## readCoreVisitNoteWindow
 
 [EN](../../../../en/sdk/reference/javascript/score.md#readcorevisitnotewindow) · [JA](../../../../ja/sdk/reference/javascript/score.md#readcorevisitnotewindow) · [ES](../../../../es/sdk/reference/javascript/score.md#readcorevisitnotewindow)

@@ -5,7 +5,14 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 1201–1272
+[Todos los registros](PROGRESS.md) · 1201–1273
+
+<a id="2026-11-30sdk-070-音素区間の実装と資料"></a>
+## 2026-11-30 Ventana de fonemas del SDK 0.7.0
+
+Ambos lenguajes pasaron 30 casos compartidos. El ejemplo pasó el esquema publicado de Core 6.0.0. Las cuatro guías ilustradas y el índice incluyen 388 entradas TypeScript, 275 JavaScript, 484 Python, 89 C++ y 37 Rust. Siguen las pruebas de paquetes instalados en CI y el cotejo de las descargas.
+
+`develop @ 424ae04079db5be92cd8473c80e972fffd5b4cc4` · [.github/workflows/sdk-distribution.yml](../../../../.github/workflows/sdk-distribution.yml) · [API](../sdk/API_REFERENCE.md#read-the-consonant-before-a-note)
 
 <a id="2026-11-30sdk-060-正式公開"></a>
 ## 2026-11-30 Publicación del SDK 0.6.0

@@ -7,7 +7,7 @@ Traducción de consulta asistida por máquina · para los requisitos normativos,
 
 
 
-[Leer la letra de un pasaje vocal](../../../guides/es/score.md#lyric-window)
+[Leer la consonante que precede a una nota](../../../guides/es/score.md#phoneme-window) · [Leer la letra de un pasaje vocal](../../../guides/es/score.md#lyric-window)
 
 SDK 0.5.0 extendió la búsqueda de orden de juego limitado de Core 6.0.0 a otro juego fija y sin sonido. Diagnóstico de las imágenes, incluido la parte abierta no resolvida, el track no especificado, los Clips Choices y la versión y el idioma correspondiente. [El contrato de API](../sdk/API_REFERENCE.md#read-a-finite-visit-note-window) · [Score y Descripción.](../../../guides/es/score.md#visit-parts)
 

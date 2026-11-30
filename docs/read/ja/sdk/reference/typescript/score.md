@@ -273,6 +273,43 @@ CoreWindowNote
 
 [宣言](../../../../../../sdk/typescript/src/validation.ts#L1572) · [操作の契約](../../API_REFERENCE.md#read-a-finite-visit-note-window)
 
+## CoreWindowPhoneme
+
+[EN](../../../../en/sdk/reference/typescript/score.md#corewindowphoneme) · [ES](../../../../es/sdk/reference/typescript/score.md#corewindowphoneme) · [ZH](../../../../zh/sdk/reference/typescript/score.md#corewindowphoneme)
+
+**使う場面**　作者が記録した音素を、別のエディターへ時刻付きで渡したい。
+
+**得られるもの**　記号と表記体系、ユニットID、任意のノートID、時刻、同時刻に指定された順序を読める。
+
+**関連する仕様分野**　[Core](../../../../../OVERVIEW.ja.md#core)
+
+![ノートより先に始まる子音を読む](../../../../../images/api/ja/phoneme-window.svg)
+
+「Sa」の子音をサビの頭より先に発音する例です。クリップの開始は3840 tick。子音 s は120 tick先行して3720から3880まで続き、母音 a は3880から4440まで続きます。
+
+記録済み音素のクリップ内オフセットとスコア上の完全な発音区間です。
+
+~~~typescript
+CoreWindowPhoneme
+~~~
+
+**公開メンバー**
+
+- `id: string`
+- `unitId: string`
+- `noteId?: string`
+- `alphabet: "ipa" | "xsampa" | "arpabet" | "other"`
+- `namespace?: string`
+- `symbol: string`
+- `clipOffsetTick: number`
+- `startTick: number`
+- `endTick: number`
+- `order?: number`
+
+**この型を使う操作** [readCorePhonemeWindow](score.md#readcorephonemewindow)
+
+[宣言](../../../../../../sdk/typescript/src/validation.ts#L1817)
+
 ## DraftTimeCoordinate
 
 [EN](../../../../en/sdk/reference/typescript/score.md#drafttimecoordinate) · [ES](../../../../es/sdk/reference/typescript/score.md#drafttimecoordinate) · [ZH](../../../../zh/sdk/reference/typescript/score.md#drafttimecoordinate)
@@ -567,6 +604,32 @@ readCoreNoteWindow(source: Uint8Array, startTick: number, endTick: number, maxIn
 **戻り値** `CoreWindowNote[]`
 
 [宣言](../../../../../../sdk/typescript/src/validation.ts#L1585) · [操作の契約](../../API_REFERENCE.md#read-a-core-note-window) · [実際の呼び出し](../../../../../../examples/sdk/core-note-window/read.mjs#L4)
+
+## readCorePhonemeWindow
+
+[EN](../../../../en/sdk/reference/typescript/score.md#readcorephonemewindow) · [ES](../../../../es/sdk/reference/typescript/score.md#readcorephonemewindow) · [ZH](../../../../zh/sdk/reference/typescript/score.md#readcorephonemewindow)
+
+**使う場面**　歌唱エディターでノートに先行する子音の位置を表示したい。
+
+**得られるもの**　音素ごとにスコア上の完全な区間、クリップからの位置、歌詞ユニットを取得できる。
+
+**関連する仕様分野**　[Core](../../../../../OVERVIEW.ja.md#core)
+
+![ノートより先に始まる子音を読む](../../../../../images/api/ja/phoneme-window.svg)
+
+「Sa」の子音をサビの頭より先に発音する例です。クリップの開始は3840 tick。子音 s は120 tick先行して3720から3880まで続き、母音 a は3880から4440まで続きます。
+
+指定した声部とクリップで、元のタイムラインの半開区間に重なる記録済み音素を読みます。
+
+~~~typescript
+readCorePhonemeWindow(source: Uint8Array, voiceId: string, clipId: string, startTick: number, endTick: number, maxInputBytes: number, maxChecks: number): CoreWindowPhoneme[]
+~~~
+
+**呼び出し方** `readCorePhonemeWindow(source, voiceId, clipId, startTick, endTick, maxInputBytes, maxChecks)`
+
+**戻り値** `CoreWindowPhoneme[]`
+
+[宣言](../../../../../../sdk/typescript/src/validation.ts#L1831) · [操作の契約](../../API_REFERENCE.md#read-the-consonant-before-a-note) · [実際の呼び出し](../../../../../../examples/sdk/phoneme-window/read.mjs#L5)
 
 ## readCoreVisitNoteWindow
 

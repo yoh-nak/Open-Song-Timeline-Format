@@ -2,6 +2,12 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 2026-11-30　SDK 0.7.0 音素区間の実装と資料
+
+両SDKで共通30ケースに合格し、サンプルはCore 6.0.0正式スキーマに適合した。4言語の図解と実装由来のAPI索引を更新した。TypeScript 388、JavaScript 275、Python 484、C++ 89、Rust 37項目。次はCIでインストール後の検証を行い、公開ファイルを照合する。
+
+`develop @ 424ae04079db5be92cd8473c80e972fffd5b4cc4` · [.github/workflows/sdk-distribution.yml](../.github/workflows/sdk-distribution.yml) · [API](../sdk/API_REFERENCE.md#read-the-consonant-before-a-note)
+
 ## 2026-11-30　SDK 0.6.0 正式公開
 
 Windows・macOS・Ubuntuで、インストール済みの両SDKが歌詞の共通16ケースに合格した。ネイティブプレビュー2ジョブも成功した。Windowsで配布物を別途オフライン導入し、掲載サンプルの出力とTypeScriptのstrict型検査を確認した。公開ファイル5点を再取得し、検証済み成果物と全バイトおよびSHA-256が一致した。

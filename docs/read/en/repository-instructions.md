@@ -61,6 +61,8 @@ Never convert authored expectations into measured observations. Distinguish impl
 
 ## Completion and continuity
 
+During an owner-authorized continuous development run, record the branch, verified commit, checks, blockers and next command at each milestone. Push the milestone to develop and verify the remote. After each authorized release, record the public evidence, select the next scope and start implementation or verification in the same session.
+
 The permanent official repository for OSTF 6.0 and later versions is `https://github.com/yoh-nak/Open-Song-Timeline-Format`. After each meaningful development milestone, and before ending or interrupting a session when possible, update the progress records, commit the in-scope source and documentation on `develop`, push to `origin/develop`, and verify the remote branch contains the commit. Push work in progress with its actual verification and completion status. Exclude credentials, caches, temporary files and regenerable build output. Preserve existing Git history and never force-push.
 
 Reserve `main` for official versions. Use Git tags and GitHub Releases for authorized formal releases. Routine development pushes do not authorize release tags, formal releases or repository visibility changes.

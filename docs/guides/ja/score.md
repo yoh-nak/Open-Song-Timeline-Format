@@ -16,6 +16,7 @@ OSTF Lite（`.ostfl.json`）には、セクション名や小節数、コード�
 - [同じ進行を鍵盤とギターで共有する](#harmony)
 - [歌詞とノートをボーカルソフトに渡す](#handoff)
 - [選んだ区間のノートと歌詞を読む](#lyric-window)
+- [ノートより先に始まる子音を読む](#phoneme-window)
 
 <a name="setup"></a>
 
@@ -23,18 +24,18 @@ OSTF Lite（`.ostfl.json`）には、セクション名や小節数、コード�
 
 初めてインストールする方は、配布物の選択、仮想環境、成功時の出力を図で確認できます。独立した `ostf-lab` で試す場合はそちらを、この章の `examples/sdk/` を使う場合は以下の作業コピーの手順を使います。 [画像付きインストール](start.md#download)
 
-使用する言語の配布ファイルを作業コピーのルートにダウンロードし、対応するコマンドを実行します。Node.jsは22以降、Pythonは3.11以降の仮想環境を使用します。 [配布ファイル](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v0.6.0)
+使用する言語の配布ファイルを作業コピーのルートにダウンロードし、対応するコマンドを実行します。Node.jsは22以降、Pythonは3.11以降の仮想環境を使用します。 [配布ファイル](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v0.7.0)
 
 **JavaScript / TypeScript**
 
 ```sh
-npm install --offline ./ostf-sdk-development-0.6.0.tgz
+npm install --offline ./ostf-sdk-development-0.7.0.tgz
 ```
 
 **Python**
 
 ```sh
-python -m pip install --no-index ./ostf_sdk_development-0.6.0-py3-none-any.whl
+python -m pip install --no-index ./ostf_sdk_development-0.7.0-py3-none-any.whl
 ```
 
 例は作業コピーのルートで実行します。JavaScriptの例は `.mjs` として保存します。各章の `ostf-validate` コマンドはPython版の導入後に使用できます。
@@ -155,7 +156,7 @@ for claim in profile["claims"]:
         print(claim["module"], claim["moduleVersion"], claim["featureIds"])
 ```
 
-SDK 0.6.0では `lite 1.0.0 ['lite.expand', 'lite.collapse']` と表示します。この宣言の対象は単体のLiteとCoreです。OSTFPの素材や歌唱エンジンは読み込みません。
+SDK 0.7.0では `lite 1.0.0 ['lite.expand', 'lite.collapse']` と表示します。この宣言の対象は単体のLiteとCoreです。OSTFPの素材や歌唱エンジンは読み込みません。
 
 <a name="harmony"></a>
 
@@ -227,9 +228,9 @@ for link in lyrics["alignments"]:
 
 ## 関連資料
 
-[![API 索引](../../images/nav/api-ja.svg)](../../read/ja/sdk/API_REFERENCE.md) [![ダウンロード](../../images/nav/download-ja.svg)](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v0.6.0)
+[![API 索引](../../images/nav/api-ja.svg)](../../read/ja/sdk/API_REFERENCE.md) [![ダウンロード](../../images/nav/download-ja.svg)](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v0.7.0)
 
-[OSTF 6.0.0](../../read/ja/spec/6.0/SPECIFICATION.md) · [SDK 0.6.0](../../../sdk/SCOPE.json)
+[OSTF 6.0.0](../../read/ja/spec/6.0/SPECIFICATION.md) · [SDK 0.7.0](../../../sdk/SCOPE.json)
 
 ## Coreの選択範囲を読む
 
@@ -292,3 +293,27 @@ print(part.unit_text[part.alignments[0].unit_ids[0]])  # Ah
 この読み取りは元のタイムラインの保存済みCompを使います。Clip Choicesは未対応です。不正な区間、参照先の欠落、上限超過はSDKの診断で区別できます。発音の推定と歌声の生成は歌唱エンジンが担当します。
 
 [chorus.ostf](../../../examples/sdk/lyric-window/chorus.ostf) · [JavaScript / TypeScript](../../../examples/sdk/lyric-window/read.mjs) · [Python](../../../examples/sdk/lyric-window/read.py)
+
+<a id="phoneme-window"></a>
+
+## ノートより先に始まる子音を読む
+
+「Sa」の子音をサビの頭より先に発音する例です。クリップの開始は3840 tick。子音 s は120 tick先行して3720から3880まで続き、母音 a は3880から4440まで続きます。
+
+![ノートより先に始まる子音を読む](../../images/api/ja/phoneme-window.svg)
+
+[3800, 3960) を選ぶと両方の音素が返ります。各行には完全な区間、クリップからの符号付きオフセット、音素の表記体系と記号、歌詞ユニットIDが入り、記録されていればノートID・名前空間・順序も入ります。クリップ開始にオフセットを足した値がスコア上の開始位置です。
+
+```js
+const events = readCorePhonemeWindow(score, "voice.lead", "chorus", 3800, 3960, 65536, 2000);
+console.log(events.map(e => [e.symbol, e.startTick]));  // [["s", 3720], ["a", 3880]]
+```
+
+```python
+events = read_core_phoneme_window(score, "voice.lead", "chorus", 3800, 3960, 65536, 2000)
+print([(e.symbol, e.start_tick) for e in events])  # [('s', 3720), ('a', 3880)]
+```
+
+結果はスコア上の開始順です。同じ開始位置に順序を指定する場合は、全イベントに異なる値が必要です。全件で省略した場合は表示用にファイル内の並びを保ち、発音順は未確定です。歌詞に読み方があっても、音素の時刻を記録していないクリップでは空の一覧が返ります。
+
+[phrase.ostf](../../../examples/sdk/phoneme-window/phrase.ostf) · [JavaScript](../../../examples/sdk/phoneme-window/read.mjs) · [Python](../../../examples/sdk/phoneme-window/read.py)

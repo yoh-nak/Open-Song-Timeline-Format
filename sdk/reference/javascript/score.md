@@ -248,6 +248,28 @@ readCoreNoteWindow(source, startTick, endTick, maxInputBytes, maxChecks, trackId
 
 [宣言 / Source](../../../sdk/typescript/src/validation.ts#L1585) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#read-a-core-note-window) · [実際の呼び出し / Example](../../../examples/sdk/core-note-window/read.mjs#L4)
 
+## readCorePhonemeWindow
+
+**使う場面 / When to use**　歌唱エディターでノートに先行する子音の位置を表示したい。
+
+**得られるもの / Outcome**　音素ごとにスコア上の完全な区間、クリップからの位置、歌詞ユニットを取得できる。
+
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
+
+![ノートより先に始まる子音を読む](../music/phoneme-window.svg)
+
+「Sa」の子音をサビの頭より先に発音する例です。クリップの開始は3840 tick。子音 s は120 tick先行して3720から3880まで続き、母音 a は3880から4440まで続きます。
+
+Read explicitly timed phonemes in one voice and clip over a half-open Source Tick window.
+
+~~~js
+readCorePhonemeWindow(source, voiceId, clipId, startTick, endTick, maxInputBytes, maxChecks)
+~~~
+
+**戻り値 / Returns** `CoreWindowPhoneme[]`
+
+[宣言 / Source](../../../sdk/typescript/src/validation.ts#L1831) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#read-the-consonant-before-a-note) · [実際の呼び出し / Example](../../../examples/sdk/phoneme-window/read.mjs#L5)
+
 ## readCoreVisitNoteWindow
 
 **使う場面 / When to use**　同じ小節を繰り返す曲で、2回目に選ばれたテイクの音を再生順に表示したい。

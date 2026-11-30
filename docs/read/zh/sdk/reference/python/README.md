@@ -31,6 +31,7 @@ print([(n.id, n.sound_slot_id) for n in notes])  # [('pickup', None), ('hit', 'b
 
 | 目标 | 首先调用的 API |
 |---|---|
+| 在歌唱编辑器中显示提前发出的辅音。 | [read_core_phoneme_window](score.md#read_core_phoneme_window) |
 | 在歌唱编辑器中把所选轨道的歌词显示在对应音符旁。 | [read_core_lyric_window](score.md#read_core_lyric_window) |
 | 查找钢琴卷帘选区中正在发声的已保存音符。 | [read_core_note_window](score.md#read_core_note_window) |
 | 显示每次经过同一小节时采用的音符。 | [read_core_visit_note_window](score.md#read_core_visit_note_window) |
@@ -56,7 +57,7 @@ print([(n.id, n.sound_slot_id) for n in notes])  # [('pickup', None), ('hit', 'b
 - [检查能力与可复现性](evidence.md) (21)
 - [读取 Lite 并转换格式](migrate.md) (91)
 - [打开工程并解析资源](archive.md) (123)
-- [读取乐谱、音符、时间与编辑历史](score.md) (47)
+- [读取乐谱、音符、时间与编辑历史](score.md) (49)
 - [保留原始字节并查看诊断](bytes.md) (6)
 
 <a id="by-area"></a>
@@ -111,6 +112,7 @@ print([(n.id, n.sound_slot_id) for n in notes])  # [('pickup', None), ('hit', 'b
 - [CoreVocalReferenceInspection](score.md#corevocalreferenceinspection)
 - [CoreWindowAlignment](score.md#corewindowalignment)
 - [CoreWindowNote](score.md#corewindownote)
+- [CoreWindowPhoneme](score.md#corewindowphoneme)
 - [DraftClipVelocityEdit](tools.md#draftclipvelocityedit)
 - [DraftCoreBaselineProjection](migrate.md#draftcorebaselineprojection)
 - [DraftCoreNoteSplitOutput](tools.md#draftcorenotesplitoutput)
@@ -176,6 +178,7 @@ print([(n.id, n.sound_slot_id) for n in notes])  # [('pickup', None), ('hit', 'b
 - [project_ostfp_to_score](migrate.md#project_ostfp_to_score)
 - [read_core_lyric_window](score.md#read_core_lyric_window)
 - [read_core_note_window](score.md#read_core_note_window)
+- [read_core_phoneme_window](score.md#read_core_phoneme_window)
 - [read_core_visit_note_window](score.md#read_core_visit_note_window)
 - [read_draft_scale_context](tools.md#read_draft_scale_context)
 - [remove_core_subtitle](score.md#remove_core_subtitle)
@@ -829,6 +832,7 @@ print([(n.id, n.sound_slot_id) for n in notes])  # [('pickup', None), ('hit', 'b
 - [CoreVocalReferenceInspection](score.md#corevocalreferenceinspection) — 向歌声软件交付数据前，核对歌词、声部与音符。
 - [CoreWindowAlignment](score.md#corewindowalignment) — 显示一个音节在哪几个音符上延唱。
 - [CoreWindowNote](score.md#corewindownote) — 查找钢琴卷帘选区中正在发声的已保存音符。
+- [CoreWindowPhoneme](score.md#corewindowphoneme) — 把作者写入的音素及原始时刻交给其他编辑器。
 - [correlate_generation_candidate](generation.md#correlate_generation_candidate) — 核对候选编曲是否来自预期的任务。
 - [correlate_generation_offer](generation.md#correlate_generation_offer) — 检查服务提供的条件是否符合请求。
 - [describe_capabilities](evidence.md#describe_capabilities) — 应用启动时查询 SDK 支持哪些音乐编辑或交换操作。
@@ -1118,6 +1122,7 @@ print([(n.id, n.sound_slot_id) for n in notes])  # [('pickup', None), ('hit', 'b
 - [read_blob_range](exchange.md#read_blob_range) — 只发送大型素材中所需的部分。
 - [read_core_lyric_window](score.md#read_core_lyric_window) — 在歌唱编辑器中把所选轨道的歌词显示在对应音符旁。
 - [read_core_note_window](score.md#read_core_note_window) — 查找钢琴卷帘选区中正在发声的已保存音符。
+- [read_core_phoneme_window](score.md#read_core_phoneme_window) — 在歌唱编辑器中显示提前发出的辅音。
 - [read_core_visit_note_window](score.md#read_core_visit_note_window) — 显示每次经过同一小节时采用的音符。
 - [read_draft_adoption](generation.md#read_draft_adoption) — 从初始状态开始跟踪生成候选的采纳过程。
 - [read_draft_scale_context](tools.md#read_draft_scale_context) — 把选中小节的和弦与音阶交给工具。

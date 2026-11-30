@@ -7,6 +7,12 @@ Traducción de consulta asistida por máquina · para los requisitos normativos,
 
 
 
+## OSTF SDK 0.7.0
+
+El SDK 0.7.0 añade una consulta de fonemas y un tipo de evento en ambos lenguajes. Los archivos y las llamadas existentes no requieren migración. OSTF 6.0.0 y las versiones preliminares de C++ y Rust conservan su alcance publicado.
+
+[Leer la consonante que precede a una nota](docs/releases/SDK-0.7.0.md)
+
 ## OSTF SDK 0.6.0
 
 El SDK 0.6.0 añade una consulta y dos tipos de resultado a ambos lenguajes. Las llamadas existentes siguen funcionando. Se conservan los campos publicados de OSTF 6.0.0 y el alcance de las versiones preliminares de C++ y Rust.

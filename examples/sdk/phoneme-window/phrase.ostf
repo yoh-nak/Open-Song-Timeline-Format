@@ -1,0 +1,198 @@
+{
+  "format": "OSTF",
+  "version": "6.0.0",
+  "ppq": 960,
+  "song": {
+    "title": "A consonant before the chorus",
+    "key": {
+      "state": "tonal",
+      "tonic": {
+        "step": "D",
+        "alter": 0
+      },
+      "mode": "minor",
+      "label": "Dm"
+    },
+    "primaryMelodyTrackId": "lead",
+    "melodyTrackIds": [
+      "lead"
+    ],
+    "primaryLyricDocumentId": "lite.lyrics"
+  },
+  "timeline": {
+    "sections": [
+      {
+        "id": "lite.section.1",
+        "name": "Intro",
+        "start": 0,
+        "duration": 3840
+      },
+      {
+        "id": "lite.section.2",
+        "name": "Chorus",
+        "start": 3840,
+        "duration": 3840
+      }
+    ],
+    "tempoChanges": [
+      {
+        "at": 0,
+        "bpm": 96
+      }
+    ],
+    "meterChanges": [
+      {
+        "at": 0,
+        "numerator": 4,
+        "denominator": 4
+      }
+    ],
+    "duration": 7680,
+    "barOrigin": 0
+  },
+  "harmony": {
+    "chords": [
+      {
+        "id": "lite.chord.1.1",
+        "start": 0,
+        "duration": 3840,
+        "label": "Dm"
+      },
+      {
+        "id": "lite.chord.2.1",
+        "start": 3840,
+        "duration": 3840,
+        "label": "Dm"
+      }
+    ],
+    "scales": [
+      {
+        "id": "chorus.dorian",
+        "start": 3840,
+        "duration": 3840,
+        "tonic": {
+          "step": "D",
+          "alter": 0
+        },
+        "intervals": [
+          0,
+          2,
+          3,
+          5,
+          7,
+          9,
+          10
+        ],
+        "label": "D Dorian"
+      }
+    ]
+  },
+  "tracks": [
+    {
+      "id": "lead",
+      "name": "Melody",
+      "trackType": "melodic",
+      "clips": [
+        {
+          "id": "lite.clip.1",
+          "start": 0,
+          "duration": 3840,
+          "notes": []
+        },
+        {
+          "id": "chorus",
+          "start": 3840,
+          "duration": 3840,
+          "notes": [
+            {
+              "id": "lead.d",
+              "start": 0,
+              "duration": 960,
+              "pitch": 62
+            },
+            {
+              "id": "lead.f",
+              "start": 960,
+              "duration": 960,
+              "pitch": 65
+            },
+            {
+              "id": "lead.e",
+              "start": 1920,
+              "duration": 960,
+              "pitch": 64
+            }
+          ],
+          "vocalPerformances": [
+            {
+              "id": "sung",
+              "voiceId": "voice.lead",
+              "phonemeEvents": [
+                {
+                  "id": "vowel",
+                  "unitId": "unit.sa",
+                  "noteId": "lead.d",
+                  "alphabet": "ipa",
+                  "symbol": "a",
+                  "start": 40,
+                  "duration": 560
+                },
+                {
+                  "id": "onset",
+                  "unitId": "unit.sa",
+                  "alphabet": "ipa",
+                  "symbol": "s",
+                  "start": -120,
+                  "duration": 160
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "soundSlots": [],
+  "lyrics": {
+    "documents": [
+      {
+        "id": "lite.lyrics"
+      }
+    ],
+    "phrases": [
+      {
+        "id": "lite.lyric.phrase",
+        "documentId": "lite.lyrics",
+        "text": "Sa"
+      }
+    ],
+    "units": [
+      {
+        "id": "unit.sa",
+        "phraseId": "lite.lyric.phrase",
+        "text": "Sa"
+      }
+    ],
+    "alignments": [
+      {
+        "id": "align.ah",
+        "noteIds": [
+          "lead.d",
+          "lead.f"
+        ],
+        "unitIds": [
+          "unit.sa"
+        ],
+        "voiceId": "voice.lead"
+      }
+    ],
+    "voices": [
+      {
+        "id": "voice.lead",
+        "trackId": "lead",
+        "documentId": "lite.lyrics"
+      }
+    ]
+  },
+  "resources": []
+}

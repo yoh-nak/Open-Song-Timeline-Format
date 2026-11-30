@@ -16,6 +16,7 @@
 - [让吉他和钢琴共享同一套和声](#harmony)
 - [把歌词和音符交给歌声编辑器](#handoff)
 - [读取所选唱段的音符和歌词](#lyric-window)
+- [读取提前进入的辅音](#phoneme-window)
 
 <a name="setup"></a>
 
@@ -23,18 +24,18 @@
 
 安装实习图解展示了在独立的 `ostf-lab` 文件夹中下载、创建虚拟环境和核对输出的过程。本章使用 `examples/sdk/` 路径的示例请按下方仓库工作副本的步骤运行。 [安装图解](start.md#download)
 
-将所用语言的发行包下载到仓库工作副本的根目录，在该目录执行对应的命令。使用 Node.js 22 或更高版本，或者使用 Python 3.11 或更高版本的虚拟环境。 [下载发行包](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v0.6.0)
+将所用语言的发行包下载到仓库工作副本的根目录，在该目录执行对应的命令。使用 Node.js 22 或更高版本，或者使用 Python 3.11 或更高版本的虚拟环境。 [下载发行包](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v0.7.0)
 
 **JavaScript / TypeScript**
 
 ```sh
-npm install --offline ./ostf-sdk-development-0.6.0.tgz
+npm install --offline ./ostf-sdk-development-0.7.0.tgz
 ```
 
 **Python**
 
 ```sh
-python -m pip install --no-index ./ostf_sdk_development-0.6.0-py3-none-any.whl
+python -m pip install --no-index ./ostf_sdk_development-0.7.0-py3-none-any.whl
 ```
 
 在工作副本的根目录运行示例。将 JavaScript 示例保存为 Node.js ES 模块（`.mjs`）。安装 Python 版即可使用本指南中的 `ostf-validate` 命令。
@@ -155,7 +156,7 @@ for claim in profile["claims"]:
         print(claim["module"], claim["moduleVersion"], claim["featureIds"])
 ```
 
-SDK 0.6.0 的输出为 `lite 1.0.0 ['lite.expand', 'lite.collapse']`。这项声明适用于独立 Lite 与 Core 文件。示例无需加载 OSTFP 素材或歌声引擎。
+SDK 0.7.0 的输出为 `lite 1.0.0 ['lite.expand', 'lite.collapse']`。这项声明适用于独立 Lite 与 Core 文件。示例无需加载 OSTFP 素材或歌声引擎。
 
 <a name="harmony"></a>
 
@@ -227,9 +228,9 @@ for link in lyrics["alignments"]:
 
 ## 参考资料
 
-[![API 索引](../../images/nav/api-zh.svg)](../../read/zh/sdk/API_REFERENCE.md) [![下载](../../images/nav/download-zh.svg)](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v0.6.0)
+[![API 索引](../../images/nav/api-zh.svg)](../../read/zh/sdk/API_REFERENCE.md) [![下载](../../images/nav/download-zh.svg)](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v0.7.0)
 
-[OSTF 6.0.0](../../read/zh/spec/6.0/SPECIFICATION.md) · [SDK 0.6.0](../../../sdk/SCOPE.json)
+[OSTF 6.0.0](../../read/zh/spec/6.0/SPECIFICATION.md) · [SDK 0.7.0](../../../sdk/SCOPE.json)
 
 ## 读取 Core 选区
 
@@ -292,3 +293,27 @@ print(part.unit_text[part.alignments[0].unit_ids[0]])  # Ah
 此只读查询使用源时间轴中保存的 Comp，暂不支持 Clip Choices。区间无效、引用缺失和超限会返回各自的 SDK 诊断。发音推断和歌声生成由歌唱引擎负责。
 
 [chorus.ostf](../../../examples/sdk/lyric-window/chorus.ostf) · [JavaScript / TypeScript](../../../examples/sdk/lyric-window/read.mjs) · [Python](../../../examples/sdk/lyric-window/read.py)
+
+<a id="phoneme-window"></a>
+
+## 读取提前进入的辅音
+
+歌手在副歌强拍前发出“Sa”的辅音。片段始于 3840 tick。s 提前 120 tick，从 3720 延续到 3880。元音 a 的区间是 3880–4440。
+
+![读取提前进入的辅音](../../images/api/zh/phoneme-window.svg)
+
+选择 [3800, 3960) 可找到两个事件。每行保留完整区间、相对片段的有符号偏移、音标体系、符号、歌词单元 ID，以及已写入的音符 ID、命名空间和顺序。片段起点加偏移量即为源时间轴上的起点。
+
+```js
+const events = readCorePhonemeWindow(score, "voice.lead", "chorus", 3800, 3960, 65536, 2000);
+console.log(events.map(e => [e.symbol, e.startTick]));  // [["s", 3720], ["a", 3880]]
+```
+
+```python
+events = read_core_phoneme_window(score, "voice.lead", "chorus", 3800, 3960, 65536, 2000)
+print([(e.symbol, e.start_tick) for e in events])  # [('s', 3720), ('a', 3880)]
+```
+
+结果按源时间轴起点排序。同刻事件只要有一个指定顺序，其余也必须指定且互不重复。全部省略时保留文件顺序供显示，实际发音顺序未定。即使歌词有读音，片段未写入定时音素时也返回空列表。
+
+[phrase.ostf](../../../examples/sdk/phoneme-window/phrase.ostf) · [JavaScript](../../../examples/sdk/phoneme-window/read.mjs) · [Python](../../../examples/sdk/phoneme-window/read.py)

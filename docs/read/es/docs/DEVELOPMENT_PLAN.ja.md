@@ -7,6 +7,11 @@ Traducción de consulta asistida por máquina · para los requisitos normativos,
 
 
 
+<a id="sdk-070の開発範囲"></a>
+## Alcance del SDK 0.7.0
+
+Leer los fonemas temporizados de una voz y un clip guardados según los ticks de origen de Core. Conservar desplazamientos, referencias a unidades y notas, alfabetos y orden en un mismo tick. Verificar anticipaciones, límites, tiempos ausentes y referencias incorrectas en ambos lenguajes.
+
 <a id="sdk-060公開後の開発計画"></a>
 ## Tras el SDK 0.6.0: fonemas escritos
 

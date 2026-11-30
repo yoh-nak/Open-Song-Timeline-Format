@@ -279,6 +279,30 @@ readCoreNoteWindow(source, startTick, endTick, maxInputBytes, maxChecks, trackId
 
 [宣言](../../../../../../sdk/typescript/src/validation.ts#L1585) · [操作の契約](../../API_REFERENCE.md#read-a-core-note-window) · [実際の呼び出し](../../../../../../examples/sdk/core-note-window/read.mjs#L4)
 
+## readCorePhonemeWindow
+
+[EN](../../../../en/sdk/reference/javascript/score.md#readcorephonemewindow) · [ES](../../../../es/sdk/reference/javascript/score.md#readcorephonemewindow) · [ZH](../../../../zh/sdk/reference/javascript/score.md#readcorephonemewindow)
+
+**使う場面**　歌唱エディターでノートに先行する子音の位置を表示したい。
+
+**得られるもの**　音素ごとにスコア上の完全な区間、クリップからの位置、歌詞ユニットを取得できる。
+
+**関連する仕様分野**　[Core](../../../../../OVERVIEW.ja.md#core)
+
+![ノートより先に始まる子音を読む](../../../../../images/api/ja/phoneme-window.svg)
+
+「Sa」の子音をサビの頭より先に発音する例です。クリップの開始は3840 tick。子音 s は120 tick先行して3720から3880まで続き、母音 a は3880から4440まで続きます。
+
+指定した声部とクリップで、元のタイムラインの半開区間に重なる記録済み音素を読みます。
+
+~~~js
+readCorePhonemeWindow(source, voiceId, clipId, startTick, endTick, maxInputBytes, maxChecks)
+~~~
+
+**戻り値** `CoreWindowPhoneme[]`
+
+[宣言](../../../../../../sdk/typescript/src/validation.ts#L1831) · [操作の契約](../../API_REFERENCE.md#read-the-consonant-before-a-note) · [実際の呼び出し](../../../../../../examples/sdk/phoneme-window/read.mjs#L5)
+
 ## readCoreVisitNoteWindow
 
 [EN](../../../../en/sdk/reference/javascript/score.md#readcorevisitnotewindow) · [ES](../../../../es/sdk/reference/javascript/score.md#readcorevisitnotewindow) · [ZH](../../../../zh/sdk/reference/javascript/score.md#readcorevisitnotewindow)

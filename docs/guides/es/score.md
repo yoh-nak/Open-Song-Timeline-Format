@@ -16,6 +16,7 @@ Un visor de acordes puede leer solo las etiquetas de Lite. Un editor de pronunci
 - [Compartir armonía entre piano y guitarra](#harmony)
 - [Enviar letra y notas a un editor de voz](#handoff)
 - [Leer la letra de un pasaje vocal](#lyric-window)
+- [Leer la consonante que precede a una nota](#phoneme-window)
 
 <a name="setup"></a>
 
@@ -23,18 +24,18 @@ Un visor de acordes puede leer solo las etiquetas de Lite. Un editor de pronunci
 
 El ejercicio ilustrado muestra la descarga, el entorno virtual y el resultado en una carpeta independiente llamada `ostf-lab`. Para los ejemplos de este capítulo que usan rutas bajo `examples/sdk/`, sigue las instrucciones de la copia del repositorio que aparecen abajo. [Instalación ilustrada](start.md#download)
 
-Descarga el paquete de tu lenguaje en la raíz de tu copia del repositorio y ejecuta allí el comando correspondiente. Usa Node.js 22 o posterior, o un entorno virtual con Python 3.11 o posterior. [Archivos de la versión](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v0.6.0)
+Descarga el paquete de tu lenguaje en la raíz de tu copia del repositorio y ejecuta allí el comando correspondiente. Usa Node.js 22 o posterior, o un entorno virtual con Python 3.11 o posterior. [Archivos de la versión](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v0.7.0)
 
 **JavaScript / TypeScript**
 
 ```sh
-npm install --offline ./ostf-sdk-development-0.6.0.tgz
+npm install --offline ./ostf-sdk-development-0.7.0.tgz
 ```
 
 **Python**
 
 ```sh
-python -m pip install --no-index ./ostf_sdk_development-0.6.0-py3-none-any.whl
+python -m pip install --no-index ./ostf_sdk_development-0.7.0-py3-none-any.whl
 ```
 
 Ejecuta los ejemplos desde la raíz del repositorio. Guarda los ejemplos de JavaScript como módulos ES de Node.js (`.mjs`). La instalación de Python proporciona el comando `ostf-validate` de estas guías.
@@ -155,7 +156,7 @@ for claim in profile["claims"]:
         print(claim["module"], claim["moduleVersion"], claim["featureIds"])
 ```
 
-El SDK 0.6.0 imprime `lite 1.0.0 ['lite.expand', 'lite.collapse']`. La declaración cubre Lite y Core independientes. El ejemplo no carga recursos OSTFP ni un motor de canto.
+El SDK 0.7.0 imprime `lite 1.0.0 ['lite.expand', 'lite.collapse']`. La declaración cubre Lite y Core independientes. El ejemplo no carga recursos OSTFP ni un motor de canto.
 
 <a name="harmony"></a>
 
@@ -227,9 +228,9 @@ El tempo del ejemplo es constante. La primera fila contiene あ, el fonema AFI `
 
 ## Más información
 
-[![Índice de API](../../images/nav/api-es.svg)](../../read/es/sdk/API_REFERENCE.md) [![Descargar](../../images/nav/download-es.svg)](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v0.6.0)
+[![Índice de API](../../images/nav/api-es.svg)](../../read/es/sdk/API_REFERENCE.md) [![Descargar](../../images/nav/download-es.svg)](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v0.7.0)
 
-[OSTF 6.0.0](../../read/es/spec/6.0/SPECIFICATION.md) · [SDK 0.6.0](../../../sdk/SCOPE.json)
+[OSTF 6.0.0](../../read/es/spec/6.0/SPECIFICATION.md) · [SDK 0.7.0](../../../sdk/SCOPE.json)
 
 ## Leer una selección Core
 
@@ -292,3 +293,27 @@ print(part.unit_text[part.alignments[0].unit_ids[0]])  # Ah
 La consulta lee la Comp guardada en la línea temporal de origen. No admite Clip Choices. El SDK distingue límites de intervalo erróneos, referencias ausentes y presupuestos agotados. La pronunciación y el audio corresponden al motor de canto.
 
 [chorus.ostf](../../../examples/sdk/lyric-window/chorus.ostf) · [JavaScript / TypeScript](../../../examples/sdk/lyric-window/read.mjs) · [Python](../../../examples/sdk/lyric-window/read.py)
+
+<a id="phoneme-window"></a>
+
+## Leer la consonante que precede a una nota
+
+En «Sa», la cantante inicia la s antes del primer pulso del estribillo. El clip empieza en el tick 3840. La s se adelanta 120 ticks y ocupa 3720–3880. La vocal a ocupa 3880–4440.
+
+![Leer la consonante que precede a una nota](../../images/api/es/phoneme-window.svg)
+
+Seleccione [3800, 3960) para encontrar ambos eventos. Cada fila conserva el intervalo completo, el desplazamiento con signo, el alfabeto, el símbolo, el ID de unidad y los datos opcionales de nota, espacio de nombres y orden. La posición en el score es el inicio del clip más el desplazamiento.
+
+```js
+const events = readCorePhonemeWindow(score, "voice.lead", "chorus", 3800, 3960, 65536, 2000);
+console.log(events.map(e => [e.symbol, e.startTick]));  // [["s", 3720], ["a", 3880]]
+```
+
+```python
+events = read_core_phoneme_window(score, "voice.lead", "chorus", 3800, 3960, 65536, 2000)
+print([(e.symbol, e.start_tick) for e in events])  # [('s', 3720), ('a', 3880)]
+```
+
+Los eventos se ordenan por su inicio. En un mismo tick, todos deben indicar órdenes distintos si alguno los indica. Si todos omiten el orden, se conserva la secuencia del archivo para mostrarla y el orden de pronunciación queda indeterminado. Sin eventos temporizados se recibe una lista vacía, aunque la letra tenga pronunciación escrita.
+
+[phrase.ostf](../../../examples/sdk/phoneme-window/phrase.ostf) · [JavaScript](../../../examples/sdk/phoneme-window/read.mjs) · [Python](../../../examples/sdk/phoneme-window/read.py)

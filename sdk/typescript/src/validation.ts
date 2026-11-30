@@ -1812,3 +1812,74 @@ export function readCoreLyricWindow(source: Uint8Array, trackId: string, startTi
   }
   return { notes, alignments, unitText: Object.fromEntries(text) };
 }
+
+/** A written phoneme gate with its original clip offset and complete interval on the score. */
+export interface CoreWindowPhoneme {
+  readonly id: string;
+  readonly unitId: string;
+  readonly noteId?: string;
+  readonly alphabet: "ipa" | "xsampa" | "arpabet" | "other";
+  readonly namespace?: string;
+  readonly symbol: string;
+  readonly clipOffsetTick: number;
+  readonly startTick: number;
+  readonly endTick: number;
+  readonly order?: number;
+}
+
+/** Read explicitly timed phonemes in one voice and clip over a half-open Source Tick window. */
+export function readCorePhonemeWindow(source: Uint8Array, voiceId: string, clipId: string, startTick: number,
+  endTick: number, maxInputBytes: number, maxChecks: number): CoreWindowPhoneme[] {
+  const max = Number.MAX_SAFE_INTEGER;
+  if (typeof voiceId !== "string" || !voiceId || typeof clipId !== "string" || !clipId ||
+      !visitIntegerIn(startTick, 0, max) || !visitIntegerIn(endTick, startTick, max)) {
+    throw new SdkError("SDK.INVALID_ARGUMENT", "Expected voice and clip IDs and ordered nonnegative source ticks.");
+  }
+  const spend = takeGroupBudget(maxChecks);
+  const root = noteWindowScore(source, maxInputBytes, spend);
+  function select(rows: unknown, id: unknown) {
+    const matches = recordArray(rows).filter(row => { spend(); return row.id === id; });
+    if (matches.length === 0) throw new SdkError("SDK.UNRESOLVED_RESOURCE", "Unknown voice, track or clip in this scope.");
+    if (matches.length > 1) throw new SdkError("SDK.INVALID_STRUCTURE", "Ambiguous voice, track or clip ID.");
+    return matches[0]!;
+  }
+  const voice = select(object(root.lyrics).voices ?? [], voiceId);
+  const track = select(root.tracks, voice.trackId);
+  const clip = select(track.clips, clipId);
+  if (!visitIntegerIn(clip.start, 0, max)) throw new SdkError("SDK.INVALID_STRUCTURE", "Invalid clip start.");
+  const results: CoreWindowPhoneme[] = [];
+  const orders = new Map<number, Set<number | undefined>>();
+  for (const performance of recordArray(clip.vocalPerformances ?? [])) {
+    spend();
+    if (performance.voiceId !== voiceId) continue;
+    for (const event of recordArray(performance.phonemeEvents ?? [])) {
+      spend();
+      const { start, duration, alphabet, symbol, namespace, order } = event;
+      if (!visitIntegerIn(start, -max, max) || !visitIntegerIn(duration, 1, max) ||
+          (alphabet !== "ipa" && alphabet !== "xsampa" && alphabet !== "arpabet" && alphabet !== "other") ||
+          typeof symbol !== "string" || !symbol ||
+          ((alphabet === "other" || namespace !== undefined) && (typeof namespace !== "string" || !namespace)) ||
+          (order !== undefined && !visitIntegerIn(order, -max, max))) {
+        throw new SdkError("SDK.INVALID_STRUCTURE", "Invalid phoneme timing, alphabet, symbol, namespace or order.");
+      }
+      const begin = clip.start + start;
+      const end = begin + duration;
+      if (!visitIntegerIn(begin, 0, max) || !visitIntegerIn(end, 1, max)) {
+        throw new SdkError("SDK.INVALID_STRUCTURE", "Phoneme interval exceeds the supported source clock.");
+      }
+      const seen = orders.get(start) ?? new Set<number | undefined>();
+      if (seen.size && (order === undefined ? !seen.has(undefined) : seen.has(undefined) || seen.has(order))) {
+        throw new SdkError("SDK.INVALID_STRUCTURE", "Same-tick orders must be all absent or all distinct.");
+      }
+      seen.add(order);
+      orders.set(start, seen);
+      if (startTick < endTick && begin < endTick && end > startTick) {
+        results.push({ id: event.id as string, unitId: event.unitId as string, alphabet, symbol,
+          clipOffsetTick: start, startTick: begin, endTick: end,
+          ...(event.noteId === undefined ? {} : { noteId: event.noteId as string }),
+          ...(typeof namespace === "string" ? { namespace } : {}), ...(order === undefined ? {} : { order }) });
+      }
+    }
+  }
+  return results.sort((a, b) => a.startTick - b.startTick || (a.order ?? 0) - (b.order ?? 0));
+}

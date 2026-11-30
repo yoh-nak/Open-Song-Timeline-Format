@@ -7,7 +7,7 @@
 
 
 
-[選んだ区間のノートと歌詞を読む](../../../guides/ja/score.md#lyric-window)
+[ノートより先に始まる子音を読む](../../../guides/ja/score.md#phoneme-window) · [選んだ区間のノートと歌詞を読む](../../../guides/ja/score.md#lyric-window)
 
 [図で見るOSTFの全体像](../../../OVERVIEW.ja.md)
 

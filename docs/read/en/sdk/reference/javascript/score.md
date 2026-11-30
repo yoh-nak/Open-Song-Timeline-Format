@@ -278,6 +278,30 @@ readCoreNoteWindow(source, startTick, endTick, maxInputBytes, maxChecks, trackId
 
 [Declaration](../../../../../../sdk/typescript/src/validation.ts#L1585) · [Operation contract](../../API_REFERENCE.md#read-a-core-note-window) · [Usage example](../../../../../../examples/sdk/core-note-window/read.mjs#L4)
 
+## readCorePhonemeWindow
+
+[JA](../../../../ja/sdk/reference/javascript/score.md#readcorephonemewindow) · [ES](../../../../es/sdk/reference/javascript/score.md#readcorephonemewindow) · [ZH](../../../../zh/sdk/reference/javascript/score.md#readcorephonemewindow)
+
+**When to use**　Show where a singer starts a consonant before the note.
+
+**What you get**　Get each written phoneme with its complete score interval, clip offset and lyric unit.
+
+**Relevant part of OSTF**　[Core](../../../../../OVERVIEW.md#core)
+
+![Read the consonant before a note](../../../../../../sdk/reference/music/phoneme-window.svg)
+
+A singer starts the s of “Sa” before the chorus downbeat. The clip starts at tick 3840. The written s starts 120 ticks earlier, at 3720, and ends at 3880. The vowel a follows from 3880 to 4440.
+
+Read explicitly timed phonemes in one voice and clip over a half-open Source Tick window.
+
+~~~js
+readCorePhonemeWindow(source, voiceId, clipId, startTick, endTick, maxInputBytes, maxChecks)
+~~~
+
+**Returns** `CoreWindowPhoneme[]`
+
+[Declaration](../../../../../../sdk/typescript/src/validation.ts#L1831) · [Operation contract](../../API_REFERENCE.md#read-the-consonant-before-a-note) · [Usage example](../../../../../../examples/sdk/phoneme-window/read.mjs#L5)
+
 ## readCoreVisitNoteWindow
 
 [JA](../../../../ja/sdk/reference/javascript/score.md#readcorevisitnotewindow) · [ES](../../../../es/sdk/reference/javascript/score.md#readcorevisitnotewindow) · [ZH](../../../../zh/sdk/reference/javascript/score.md#readcorevisitnotewindow)

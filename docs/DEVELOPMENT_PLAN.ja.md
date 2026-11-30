@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/DEVELOPMENT_PLAN.ja.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/DEVELOPMENT_PLAN.ja.md) [![Español](images/nav/lang-es.svg)](read/es/docs/DEVELOPMENT_PLAN.ja.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/DEVELOPMENT_PLAN.ja.md)
 
+## SDK 0.7.0の開発範囲
+
+Coreスコアの指定した声部とクリップから、元の時間軸の選択区間に重なる記録済み音素を読み取る。クリップ内の位置、歌詞ユニットと任意のノートへの参照、音素の表記体系、同時刻の順序を保つ。先行する子音、区間境界、タイミング未入力、不正参照を両言語で照合する。
+
 ## SDK 0.6.0公開後の開発計画
 
 次期SDKでは、歌詞ユニットに記録済みの音素イベントを歌唱エディターへ渡す操作を検討する。最初に各時間軸と変換規則を規格で確認する。境界をまたぐイベント、参照先がない場合、音素が未入力の場合を共通サンプルにし、両言語で照合する。発音の推定と音声レンダリングは別工程とする。

@@ -31,6 +31,7 @@ console.log(identity.byteLength, [...snapshot.copyRange(1, 2, 2)]); // 3 [64, 67
 
 | Tarea | Primera API que conviene usar |
 |---|---|
+| Mostrar en un editor vocal dónde empieza una consonante antes de la nota. | [readCorePhonemeWindow](score.md#readcorephonemewindow) |
 | Mostrar la letra de la pista seleccionada junto a sus notas en un editor vocal. | [readCoreLyricWindow](score.md#readcorelyricwindow) |
 | Buscar las notas guardadas que suenan en una selección del piano roll. | [readCoreNoteWindow](score.md#readcorenotewindow) |
 | Mostrar las notas elegidas en cada pasada por un compás repetido. | [readCoreVisitNoteWindow](score.md#readcorevisitnotewindow) |
@@ -56,7 +57,7 @@ console.log(identity.byteLength, [...snapshot.copyRange(1, 2, 2)]); // 3 [64, 67
 - [Comprobar capacidades y reproducibilidad](evidence.md) (27)
 - [Leer Lite y convertir formatos](migrate.md) (59)
 - [Abrir proyectos y resolver recursos](archive.md) (102)
-- [Consultar partituras, notas, tiempos e historial](score.md) (37)
+- [Consultar partituras, notas, tiempos e historial](score.md) (39)
 - [Conservar los bytes originales y consultar diagnósticos](bytes.md) (7)
 
 <a id="by-area"></a>
@@ -101,6 +102,7 @@ Se puede encontrar en los documentos y contratos de interconexión tratados por 
 - [CoreVisitNote](score.md#corevisitnote)
 - [CoreWindowAlignment](score.md#corewindowalignment)
 - [CoreWindowNote](score.md#corewindownote)
+- [CoreWindowPhoneme](score.md#corewindowphoneme)
 - [DraftClipVelocityEdit](tools.md#draftclipvelocityedit)
 - [DraftNoteSplit](tools.md#draftnotesplit)
 - [DraftOwnedVelocityChange](tools.md#draftownedvelocitychange)
@@ -167,6 +169,7 @@ Se puede encontrar en los documentos y contratos de interconexión tratados por 
 - [projectOstfpToScore](migrate.md#projectostfptoscore)
 - [readCoreLyricWindow](score.md#readcorelyricwindow)
 - [readCoreNoteWindow](score.md#readcorenotewindow)
+- [readCorePhonemeWindow](score.md#readcorephonemewindow)
 - [readCoreVisitNoteWindow](score.md#readcorevisitnotewindow)
 - [readDraftScaleContext](tools.md#readdraftscalecontext)
 - [removeCoreSubtitle](score.md#removecoresubtitle)
@@ -683,6 +686,7 @@ Se puede encontrar en los documentos y contratos de interconexión tratados por 
 - [CoreVisitNote](score.md#corevisitnote) — Distinguir las apariciones de una misma nota escrita.
 - [CoreWindowAlignment](score.md#corewindowalignment) — Mostrar dónde se sostiene una sílaba durante varias notas.
 - [CoreWindowNote](score.md#corewindownote) — Buscar las notas guardadas que suenan en una selección del piano roll.
+- [CoreWindowPhoneme](score.md#corewindowphoneme) — Pasar un fonema escrito a otro editor con su tiempo original.
 - [correlateGenerationCandidate](generation.md#correlategenerationcandidate) — Comprueba que un arreglo candidato procede del trabajo esperado.
 - [correlateGenerationOffer](generation.md#correlategenerationoffer) — Coteja las condiciones ofrecidas por un servicio con una solicitud.
 - [describeCapabilities](evidence.md#describecapabilities) — Descubre las capacidades del SDK al iniciar la aplicación.
@@ -899,6 +903,7 @@ Se puede encontrar en los documentos y contratos de interconexión tratados por 
 - [readBlobRange](exchange.md#readblobrange) — Envía solo la parte necesaria de un recurso grande.
 - [readCoreLyricWindow](score.md#readcorelyricwindow) — Mostrar la letra de la pista seleccionada junto a sus notas en un editor vocal.
 - [readCoreNoteWindow](score.md#readcorenotewindow) — Buscar las notas guardadas que suenan en una selección del piano roll.
+- [readCorePhonemeWindow](score.md#readcorephonemewindow) — Mostrar en un editor vocal dónde empieza una consonante antes de la nota.
 - [readCoreVisitNoteWindow](score.md#readcorevisitnotewindow) — Mostrar las notas elegidas en cada pasada por un compás repetido.
 - [readDraftAdoption](generation.md#readdraftadoption) — Sigue la adopción de un candidato generado desde el estado inicial.
 - [readDraftScaleContext](tools.md#readdraftscalecontext) — Envía a una herramienta los acordes y escalas de los compases seleccionados.

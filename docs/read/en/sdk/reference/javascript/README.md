@@ -30,6 +30,7 @@ Run from the Routes of Repository. The SDK returns the start and end of the orig
 
 | Task | Start with this API |
 |---|---|
+| Show where a singer starts a consonant before the note. | [readCorePhonemeWindow](score.md#readcorephonemewindow) |
 | Display the selected track’s lyrics alongside its notes in a vocal editor. | [readCoreLyricWindow](score.md#readcorelyricwindow) |
 | Find saved notes sounding in a piano-roll selection. | [readCoreNoteWindow](score.md#readcorenotewindow) |
 | Show the notes selected on each pass through a repeated bar. | [readCoreVisitNoteWindow](score.md#readcorevisitnotewindow) |
@@ -55,7 +56,7 @@ Run from the Routes of Repository. The SDK returns the start and end of the orig
 - [Check capabilities and reproducibility](evidence.md) (20)
 - [Read Lite and convert formats](migrate.md) (46)
 - [Open packages and resolve resources](archive.md) (56)
-- [Read scores, notes, timing and history](score.md) (27)
+- [Read scores, notes, timing and history](score.md) (28)
 - [Retain bytes and inspect diagnostics](bytes.md) (4)
 
 ## By area
@@ -121,6 +122,7 @@ You can find in the documents and interoperability contracts that the API deals 
 - [projectOstfpToScore](migrate.md#projectostfptoscore)
 - [readCoreLyricWindow](score.md#readcorelyricwindow)
 - [readCoreNoteWindow](score.md#readcorenotewindow)
+- [readCorePhonemeWindow](score.md#readcorephonemewindow)
 - [readCoreVisitNoteWindow](score.md#readcorevisitnotewindow)
 - [readDraftScaleContext](tools.md#readdraftscalecontext)
 - [removeCoreSubtitle](score.md#removecoresubtitle)
@@ -637,6 +639,7 @@ You can find in the documents and interoperability contracts that the API deals 
 - [readBlobRange](exchange.md#readblobrange) — Send only the required part of a large asset.
 - [readCoreLyricWindow](score.md#readcorelyricwindow) — Display the selected track’s lyrics alongside its notes in a vocal editor.
 - [readCoreNoteWindow](score.md#readcorenotewindow) — Find saved notes sounding in a piano-roll selection.
+- [readCorePhonemeWindow](score.md#readcorephonemewindow) — Show where a singer starts a consonant before the note.
 - [readCoreVisitNoteWindow](score.md#readcorevisitnotewindow) — Show the notes selected on each pass through a repeated bar.
 - [readDraftAdoption](generation.md#readdraftadoption) — Track adoption of a generated candidate from its starting state.
 - [readDraftScaleContext](tools.md#readdraftscalecontext) — Send the chords and scales of selected bars to a tool.

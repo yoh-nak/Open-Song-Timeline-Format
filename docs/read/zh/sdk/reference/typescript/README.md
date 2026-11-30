@@ -30,6 +30,7 @@ console.log(identity.byteLength, [...snapshot.copyRange(1, 2, 2)]); // 3 [64, 67
 
 | 目标 | 首先调用的 API |
 |---|---|
+| 在歌唱编辑器中显示提前发出的辅音。 | [readCorePhonemeWindow](score.md#readcorephonemewindow) |
 | 在歌唱编辑器中把所选轨道的歌词显示在对应音符旁。 | [readCoreLyricWindow](score.md#readcorelyricwindow) |
 | 查找钢琴卷帘选区中正在发声的已保存音符。 | [readCoreNoteWindow](score.md#readcorenotewindow) |
 | 显示每次经过同一小节时采用的音符。 | [readCoreVisitNoteWindow](score.md#readcorevisitnotewindow) |
@@ -55,7 +56,7 @@ console.log(identity.byteLength, [...snapshot.copyRange(1, 2, 2)]); // 3 [64, 67
 - [检查能力与可复现性](evidence.md) (27)
 - [读取 Lite 并转换格式](migrate.md) (59)
 - [打开工程并解析资源](archive.md) (102)
-- [读取乐谱、音符、时间与编辑历史](score.md) (37)
+- [读取乐谱、音符、时间与编辑历史](score.md) (39)
 - [保留原始字节并查看诊断](bytes.md) (7)
 
 <a id="by-area"></a>
@@ -100,6 +101,7 @@ console.log(identity.byteLength, [...snapshot.copyRange(1, 2, 2)]); // 3 [64, 67
 - [CoreVisitNote](score.md#corevisitnote)
 - [CoreWindowAlignment](score.md#corewindowalignment)
 - [CoreWindowNote](score.md#corewindownote)
+- [CoreWindowPhoneme](score.md#corewindowphoneme)
 - [DraftClipVelocityEdit](tools.md#draftclipvelocityedit)
 - [DraftNoteSplit](tools.md#draftnotesplit)
 - [DraftOwnedVelocityChange](tools.md#draftownedvelocitychange)
@@ -166,6 +168,7 @@ console.log(identity.byteLength, [...snapshot.copyRange(1, 2, 2)]); // 3 [64, 67
 - [projectOstfpToScore](migrate.md#projectostfptoscore)
 - [readCoreLyricWindow](score.md#readcorelyricwindow)
 - [readCoreNoteWindow](score.md#readcorenotewindow)
+- [readCorePhonemeWindow](score.md#readcorephonemewindow)
 - [readCoreVisitNoteWindow](score.md#readcorevisitnotewindow)
 - [readDraftScaleContext](tools.md#readdraftscalecontext)
 - [removeCoreSubtitle](score.md#removecoresubtitle)
@@ -682,6 +685,7 @@ console.log(identity.byteLength, [...snapshot.copyRange(1, 2, 2)]); // 3 [64, 67
 - [CoreVisitNote](score.md#corevisitnote) — 区分同一谱面音符的多次演奏。
 - [CoreWindowAlignment](score.md#corewindowalignment) — 显示一个音节在哪几个音符上延唱。
 - [CoreWindowNote](score.md#corewindownote) — 查找钢琴卷帘选区中正在发声的已保存音符。
+- [CoreWindowPhoneme](score.md#corewindowphoneme) — 把作者写入的音素及原始时刻交给其他编辑器。
 - [correlateGenerationCandidate](generation.md#correlategenerationcandidate) — 核对候选编曲是否来自预期的任务。
 - [correlateGenerationOffer](generation.md#correlategenerationoffer) — 检查服务提供的条件是否符合请求。
 - [describeCapabilities](evidence.md#describecapabilities) — 应用启动时查询 SDK 支持哪些音乐编辑或交换操作。
@@ -898,6 +902,7 @@ console.log(identity.byteLength, [...snapshot.copyRange(1, 2, 2)]); // 3 [64, 67
 - [readBlobRange](exchange.md#readblobrange) — 只发送大型素材中所需的部分。
 - [readCoreLyricWindow](score.md#readcorelyricwindow) — 在歌唱编辑器中把所选轨道的歌词显示在对应音符旁。
 - [readCoreNoteWindow](score.md#readcorenotewindow) — 查找钢琴卷帘选区中正在发声的已保存音符。
+- [readCorePhonemeWindow](score.md#readcorephonemewindow) — 在歌唱编辑器中显示提前发出的辅音。
 - [readCoreVisitNoteWindow](score.md#readcorevisitnotewindow) — 显示每次经过同一小节时采用的音符。
 - [readDraftAdoption](generation.md#readdraftadoption) — 从初始状态开始跟踪生成候选的采纳过程。
 - [readDraftScaleContext](tools.md#readdraftscalecontext) — 把选中小节的和弦与音阶交给工具。

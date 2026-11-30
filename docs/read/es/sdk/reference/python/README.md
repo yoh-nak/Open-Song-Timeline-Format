@@ -32,6 +32,7 @@ Pitch con nota. `pitch`El juego de percussion. `sound_slot_id` Lo leeré.[búsqu
 
 | Tarea | Primera API que conviene usar |
 |---|---|
+| Mostrar en un editor vocal dónde empieza una consonante antes de la nota. | [read_core_phoneme_window](score.md#read_core_phoneme_window) |
 | Mostrar la letra de la pista seleccionada junto a sus notas en un editor vocal. | [read_core_lyric_window](score.md#read_core_lyric_window) |
 | Buscar las notas guardadas que suenan en una selección del piano roll. | [read_core_note_window](score.md#read_core_note_window) |
 | Mostrar las notas elegidas en cada pasada por un compás repetido. | [read_core_visit_note_window](score.md#read_core_visit_note_window) |
@@ -57,7 +58,7 @@ Pitch con nota. `pitch`El juego de percussion. `sound_slot_id` Lo leeré.[búsqu
 - [Comprobar capacidades y reproducibilidad](evidence.md) (21)
 - [Leer Lite y convertir formatos](migrate.md) (91)
 - [Abrir proyectos y resolver recursos](archive.md) (123)
-- [Consultar partituras, notas, tiempos e historial](score.md) (47)
+- [Consultar partituras, notas, tiempos e historial](score.md) (49)
 - [Conservar los bytes originales y consultar diagnósticos](bytes.md) (6)
 
 <a id="by-area"></a>
@@ -112,6 +113,7 @@ Se puede encontrar en los documentos y contratos de interconexión tratados por 
 - [CoreVocalReferenceInspection](score.md#corevocalreferenceinspection)
 - [CoreWindowAlignment](score.md#corewindowalignment)
 - [CoreWindowNote](score.md#corewindownote)
+- [CoreWindowPhoneme](score.md#corewindowphoneme)
 - [DraftClipVelocityEdit](tools.md#draftclipvelocityedit)
 - [DraftCoreBaselineProjection](migrate.md#draftcorebaselineprojection)
 - [DraftCoreNoteSplitOutput](tools.md#draftcorenotesplitoutput)
@@ -177,6 +179,7 @@ Se puede encontrar en los documentos y contratos de interconexión tratados por 
 - [project_ostfp_to_score](migrate.md#project_ostfp_to_score)
 - [read_core_lyric_window](score.md#read_core_lyric_window)
 - [read_core_note_window](score.md#read_core_note_window)
+- [read_core_phoneme_window](score.md#read_core_phoneme_window)
 - [read_core_visit_note_window](score.md#read_core_visit_note_window)
 - [read_draft_scale_context](tools.md#read_draft_scale_context)
 - [remove_core_subtitle](score.md#remove_core_subtitle)
@@ -830,6 +833,7 @@ Se puede encontrar en los documentos y contratos de interconexión tratados por 
 - [CoreVocalReferenceInspection](score.md#corevocalreferenceinspection) — Comprueba letras, voces y notas antes de entregarlas a un programa de canto.
 - [CoreWindowAlignment](score.md#corewindowalignment) — Mostrar dónde se sostiene una sílaba durante varias notas.
 - [CoreWindowNote](score.md#corewindownote) — Buscar las notas guardadas que suenan en una selección del piano roll.
+- [CoreWindowPhoneme](score.md#corewindowphoneme) — Pasar un fonema escrito a otro editor con su tiempo original.
 - [correlate_generation_candidate](generation.md#correlate_generation_candidate) — Comprueba que un arreglo candidato procede del trabajo esperado.
 - [correlate_generation_offer](generation.md#correlate_generation_offer) — Coteja las condiciones ofrecidas por un servicio con una solicitud.
 - [describe_capabilities](evidence.md#describe_capabilities) — Descubre las capacidades del SDK al iniciar la aplicación.
@@ -1119,6 +1123,7 @@ Se puede encontrar en los documentos y contratos de interconexión tratados por 
 - [read_blob_range](exchange.md#read_blob_range) — Envía solo la parte necesaria de un recurso grande.
 - [read_core_lyric_window](score.md#read_core_lyric_window) — Mostrar la letra de la pista seleccionada junto a sus notas en un editor vocal.
 - [read_core_note_window](score.md#read_core_note_window) — Buscar las notas guardadas que suenan en una selección del piano roll.
+- [read_core_phoneme_window](score.md#read_core_phoneme_window) — Mostrar en un editor vocal dónde empieza una consonante antes de la nota.
 - [read_core_visit_note_window](score.md#read_core_visit_note_window) — Mostrar las notas elegidas en cada pasada por un compás repetido.
 - [read_draft_adoption](generation.md#read_draft_adoption) — Sigue la adopción de un candidato generado desde el estado inicial.
 - [read_draft_scale_context](tools.md#read_draft_scale_context) — Envía a una herramienta los acordes y escalas de los compases seleccionados.

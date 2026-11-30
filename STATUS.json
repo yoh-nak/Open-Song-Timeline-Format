@@ -1,4 +1,29 @@
 {
+  "sdk070": {
+    "version": "0.7.0",
+    "specification": "6.0.0",
+    "state": "candidate",
+    "branch": "develop",
+    "verifiedBaseCommit": "424ae04079db5be92cd8473c80e972fffd5b4cc4",
+    "baseRelease": "sdk-v0.6.0",
+    "baseCommit": "0258b7f5c0b54965588183e8330a7696a8a4578c",
+    "scope": "Authored phoneme events on the clip and source clocks for one selected voice and clip",
+    "added": [
+      "readCorePhonemeWindow",
+      "read_core_phoneme_window",
+      "CoreWindowPhoneme"
+    ],
+    "changed": [],
+    "removed": [],
+    "capabilityOffer": "core-phoneme-window",
+    "fixture": "sdk/fixtures/core-phoneme-window.json",
+    "crossBindingCases": 30,
+    "figure": "sdk/reference/music/phoneme-window.svg",
+    "example": "examples/sdk/phoneme-window/phrase.ostf",
+    "verification": "Shared cases and official Core schema passed locally. Distribution jobs pending.",
+    "blockers": [],
+    "next": "Run .github/workflows/sdk-distribution.yml on the source commit and compare public release bytes."
+  },
   "sdk060": {
     "version": "0.6.0",
     "specification": "6.0.0",

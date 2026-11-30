@@ -7,13 +7,13 @@ Traducción de consulta asistida por máquina · para los requisitos normativos,
 
 
 
-[Leer la letra de un pasaje vocal](https://github.com/yoh-nak/Open-Song-Timeline-Format/blob/sdk-v0.6.0/docs/guides/en/score.md#lyric-window)
+[Leer la consonante que precede a una nota](https://github.com/yoh-nak/Open-Song-Timeline-Format/blob/sdk-v0.7.0/docs/guides/en/score.md#phoneme-window) · [Leer la letra de un pasaje vocal](https://github.com/yoh-nak/Open-Song-Timeline-Format/blob/sdk-v0.7.0/docs/guides/en/score.md#lyric-window)
 
-[El lenguaje ilustrado de referencia](https://github.com/yoh-nak/Open-Song-Timeline-Format/blob/sdk-v0.6.0/sdk/reference/typescript/README.md)
+[El lenguaje ilustrado de referencia](https://github.com/yoh-nak/Open-Song-Timeline-Format/blob/sdk-v0.7.0/sdk/reference/typescript/README.md)
 
-El Node.js SDK **0.6.0** está disponible como un npm tarball en GitHub Releases. Lea los paquetes Core Scores y OSTFP, mantiene los bytes originales y proporciona la edición, validación y conversión. Un anfitrión puede consultar el SDK en funcionamiento para sus operaciones compatibles Lite, Expression, Portable DSP y Reproducibility. [Descargar el SDK 0.6.0](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v0.6.0) · [Especificaciones y alcance de SDK](https://github.com/yoh-nak/Open-Song-Timeline-Format/tree/sdk-v0.6.0)
+El Node.js SDK **0.7.0** está disponible como un npm tarball en GitHub Releases. Lea los paquetes Core Scores y OSTFP, mantiene los bytes originales y proporciona la edición, validación y conversión. Un anfitrión puede consultar el SDK en funcionamiento para sus operaciones compatibles Lite, Expression, Portable DSP y Reproducibility. [Descargar el SDK 0.7.0](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v0.7.0) · [Especificaciones y alcance de SDK](https://github.com/yoh-nak/Open-Song-Timeline-Format/tree/sdk-v0.7.0)
 
-Para mostrar barras repetidas en orden de rendimiento, llame `readCoreVisitNoteWindow`. Cada resultado mantiene su nota de fuente y la puerta se escucha en ese paso. [El ejemplo trabajado](https://github.com/yoh-nak/Open-Song-Timeline-Format/tree/sdk-v0.6.0/examples/sdk/visit-note-window) Una pista ahora puede descansar explícitamente en sólo un paso. [Exemplos de Per-track](https://github.com/yoh-nak/Open-Song-Timeline-Format/blob/sdk-v0.6.0/docs/guides/en/score.md#visit-parts)
+Para mostrar barras repetidas en orden de rendimiento, llame `readCoreVisitNoteWindow`. Cada resultado mantiene su nota de fuente y la puerta se escucha en ese paso. [El ejemplo trabajado](https://github.com/yoh-nak/Open-Song-Timeline-Format/tree/sdk-v0.7.0/examples/sdk/visit-note-window) Una pista ahora puede descansar explícitamente en sólo un paso. [Exemplos de Per-track](https://github.com/yoh-nak/Open-Song-Timeline-Format/blob/sdk-v0.7.0/docs/guides/en/score.md#visit-parts)
 
 <a id="install-and-inspect-the-local-package"></a>
 ## Instalar y inspeccionar el paquete local
@@ -21,7 +21,7 @@ Para mostrar barras repetidas en orden de rendimiento, llame `readCoreVisitNoteW
 De su directorio de aplicaciones, instale el archivo descargado.
 
 ```sh
-npm install --offline ./ostf-sdk-development-0.6.0.tgz
+npm install --offline ./ostf-sdk-development-0.7.0.tgz
 ```
 
 Ese ejemplo es como un módulo. Impresiona la versión SDK y los ID de oferta declarados por el enlace instalado.
@@ -42,4 +42,4 @@ En la raíz del repositorio, correr `python tools/bootstrap_baseline.py` para pr
 
 El SDK está bajo la licencia MIT. Ver `LICENSE` y `UNICODE-LICENSE` para las notificaciones incluidas.
 
-[SDK 0.2.0 ejemplo de ventana de nota y piano roll](https://github.com/yoh-nak/Open-Song-Timeline-Format/blob/sdk-v0.6.0/docs/guides/en/score.md#note-window)
+[SDK 0.2.0 ejemplo de ventana de nota y piano roll](https://github.com/yoh-nak/Open-Song-Timeline-Format/blob/sdk-v0.7.0/docs/guides/en/score.md#note-window)

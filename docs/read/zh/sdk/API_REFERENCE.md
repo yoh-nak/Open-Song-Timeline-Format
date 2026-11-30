@@ -9,6 +9,23 @@
 
 [生态系统地图和API区域](../../../OVERVIEW.zh.md)
 
+<a id="read-the-consonant-before-a-note"></a>
+## 读取提前进入的辅音
+
+SDK 0.7.0 为两种语言新增一个音素查询和一种事件类型。现有文件与调用无需迁移。规范沿用 OSTF 6.0.0，C++ 和 Rust 保持已发布的预览范围。
+
+`readCorePhonemeWindow(source, voiceId, clipId, startTick, endTick, maxInputBytes, maxChecks)` / `read_core_phoneme_window(source, voice_id, clip_id, start_tick, end_tick, max_input_bytes, max_checks)`
+
+依次传入独立 Core 6.0.0 的字节、声部 ID、所属轨道中的片段 ID、源时间轴起止 tick、字节上限和遍历预算。查询读取选定的已保存片段，包括未启用的备选录音。
+
+选择 [3800, 3960) 可找到两个事件。每行保留完整区间、相对片段的有符号偏移、音标体系、符号、歌词单元 ID，以及已写入的音符 ID、命名空间和顺序。片段起点加偏移量即为源时间轴上的起点。
+
+结果按源时间轴起点排序。同刻事件只要有一个指定顺序，其余也必须指定且互不重复。全部省略时保留文件顺序供显示，实际发音顺序未定。即使歌词有读音，片段未写入定时音素时也返回空列表。
+
+区间和两项上限均须为非负安全整数，且起点不晚于终点。SDK 区分参数无效、数据无效或同刻排序矛盾、缺失引用、超过上限及不支持的 Clip Choices。查询仅读取作者写入的音素时刻。
+
+[JavaScript](../../../../examples/sdk/phoneme-window/read.mjs) · [Python](../../../../examples/sdk/phoneme-window/read.py)
+
 <a id="read-the-lyrics-for-a-selected-vocal-passage"></a>
 ## 读取所选唱段的音符和歌词
 
