@@ -80,6 +80,8 @@ PCM 中的两个资产的样品率、频道数量和选项框数相匹配时进�
 
 固定 Reproducibility 继承 6.3 和 6.4 节。兩個SDK的實驗。 `ostf-sdk-riff-wave-s16le-v1` 指定的RIFF/WAVE的PCM方式1、符号16位英里印第安1或2频道处理。在比较之前,将两个资产的声明和实际数据相匹配。比较范围是整体、共通窗口或两者都明确的框窗口,使率频道数量和比较框数量相匹配。试用的RMS将以Binary64添加为框架顺序和频道顺序的二轮正规化差异。对于第8节的测量记录,将正规化振幅的值和比较框数、频道数与重新计算结果相匹配。
 
+[SDK · PCM 16/24](../../../../guides/zh/audio.md#pcm-depth) · [API](../../sdk/API_REFERENCE.md)
+
 <a id="generation-exchange-110-の開発検証範囲"></a>
 ### Generation Exchange 1.1.0 的开发验证范围
 

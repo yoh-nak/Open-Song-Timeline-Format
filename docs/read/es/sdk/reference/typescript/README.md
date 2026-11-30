@@ -54,7 +54,7 @@ console.log(identity.byteLength, [...snapshot.copyRange(1, 2, 2)]); // 3 [64, 67
 - [Inspeccionar y reanudar sesiones](sessions.md) (15)
 - [Seguir las entradas, propuestas y adopciones de una generación](generation.md) (52)
 - [Interpretar la expresión y procesar audio](audio.md) (6)
-- [Comprobar capacidades y reproducibilidad](evidence.md) (27)
+- [Comprobar capacidades y reproducibilidad](evidence.md) (28)
 - [Leer Lite y convertir formatos](migrate.md) (60)
 - [Abrir proyectos y resolver recursos](archive.md) (102)
 - [Consultar partituras, notas, tiempos e historial](score.md) (42)
@@ -603,6 +603,7 @@ Se puede encontrar en los documentos y contratos de interconexión tratados por 
 - [PackageEvidenceRole](evidence.md#packageevidencerole)
 - [PcmComparisonUnavailableError](evidence.md#pcmcomparisonunavailableerror)
 - [pcmWaveS16leDecoder](evidence.md#pcmwaves16ledecoder)
+- [pcmWaveS24leDecoder](evidence.md#pcmwaves24ledecoder)
 - [recomputeImplementationObservationEquality](evidence.md#recomputeimplementationobservationequality)
 - [recomputeImplementationObservationPcm](evidence.md#recomputeimplementationobservationpcm)
 - [recomputePackagedObservation](evidence.md#recomputepackagedobservation)
@@ -885,8 +886,9 @@ Se puede encontrar en los documentos y contratos de interconexión tratados por 
 - [parseDraftToolDescription](tools.md#parsedrafttooldescription) — Descubre una herramienta OSTF mediante su identificador público de interfaz.
 - [parseDraftToolProposalRequest](tools.md#parsedrafttoolproposalrequest) — Solicita propuestas de edición a herramientas distintas con el mismo contrato.
 - [parseDraftVelocityChanges](tools.md#parsedraftvelocitychanges) — Comprueba qué notas cambiaría una propuesta de velocidad MIDI.
-- [PcmComparisonUnavailableError](evidence.md#pcmcomparisonunavailableerror) — Verifica una observación con muestras WAVE de 16 bits con signo.
-- [pcmWaveS16leDecoder](evidence.md#pcmwaves16ledecoder) — Verifica una observación con muestras WAVE de 16 bits con signo.
+- [PcmComparisonUnavailableError](evidence.md#pcmcomparisonunavailableerror) — Explicar por qué no se pueden comparar dos grabaciones
+- [pcmWaveS16leDecoder](evidence.md#pcmwaves16ledecoder) — Identificar el decodificador usado para una grabación WAVE
+- [pcmWaveS24leDecoder](evidence.md#pcmwaves24ledecoder) — Identificar el decodificador usado para una grabación WAVE
 - [planDraftVelocityClipEdits](tools.md#plandraftvelocityclipedits) — Aplica cambios de velocidad MIDI en varios clips a la vez.
 - [planNativeOstfpMigration](migrate.md#plannativeostfpmigration) — Comprueba si un proyecto 5.4 cumple las condiciones de migración.
 - [planOstfpGenerationReissue](migrate.md#planostfpgenerationreissue) — Prepara la revinculación de solicitudes o documentos Context anteriores tras la migración.
@@ -918,7 +920,7 @@ Se puede encontrar en los documentos y contratos de interconexión tratados por 
 - [readLiteNoteWindow](migrate.md#readlitenotewindow) — Mostrar las notas de los compases visibles de una melodía Lite.
 - [readOstfpDocumentBytes](archive.md#readostfpdocumentbytes) — Extrae una partitura o documento auxiliar tal como se guardó.
 - [recomputeImplementationObservationEquality](evidence.md#recomputeimplementationobservationequality) — Contrasta un informe de reproducibilidad con datos reales.
-- [recomputeImplementationObservationPcm](evidence.md#recomputeimplementationobservationpcm) — Verifica una observación con muestras WAVE de 16 bits con signo.
+- [recomputeImplementationObservationPcm](evidence.md#recomputeimplementationobservationpcm) — Medir la diferencia entre grabaciones de distinta profundidad de bits
 - [recomputePackagedObservation](evidence.md#recomputepackagedobservation) — Reproduce una observación del paquete con las pruebas indicadas.
 - [reconstructEfficientBlobRecipe](exchange.md#reconstructefficientblobrecipe) — Reconstruye un recurso recibido por fragmentos.
 - [recordPackagedEqualityObservation](evidence.md#recordpackagedequalityobservation) — Registra si los recursos locales coinciden en la observación actual.

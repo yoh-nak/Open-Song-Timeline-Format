@@ -15,6 +15,8 @@ Traducción de consulta asistida por máquina · para los requisitos normativos,
 
 Abre OSTF Core (.ostf) para leer las notas y los acordes, u OSTFP (.ostfp) para abrir el proyecto y sus archivos. En GitHub, selecciona «Download raw file» para guardar una copia. Escucha los WAV en tu reproductor habitual. [OSTF 6.0.0 estándar](../spec/6.0/SPECIFICATION.md)
 
+[PCM 16/24](../../../guides/es/audio.md#pcm-depth) · [JavaScript](../../../../examples/sdk/pcm-depth/compare.mjs) · [Python](../../../../examples/sdk/pcm-depth/compare.py)
+
 <a id="ostf-600--ostfp-manifest-200"></a>
 ## OSTF 6.0.0 · OSTFP Manifiesto 2.0.0
 

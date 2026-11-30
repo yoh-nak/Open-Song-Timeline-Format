@@ -1,0 +1,56 @@
+{
+  "profile": "OSTF-Implementation-Profile",
+  "profileVersion": "1.0.0",
+  "id": "pcm-example",
+  "implementation": {
+    "id": "org.ostf.examples.pcm-peak",
+    "name": "Recording peak comparison example",
+    "version": "1.0.0"
+  },
+  "claims": [
+    {
+      "id": "read-measurement",
+      "module": "reproducibility",
+      "moduleVersion": "1.0.0",
+      "actions": [
+        "read"
+      ],
+      "families": [
+        {
+          "family": "OSTF-Reproducibility",
+          "versions": [
+            "1.0.0"
+          ]
+        }
+      ],
+      "scope": "bounded",
+      "limitations": [
+        "One two-frame comparison."
+      ],
+      "dependencyIds": [],
+      "basis": "reported-observation",
+      "evidence": [
+        {
+          "document": {
+            "sha256": "07b9754ffdb4ada83caddfcaf4ee72ce8d9e50eb3393f16141697dcda5a19d34",
+            "byteLength": 3077,
+            "mediaType": "application/json"
+          },
+          "recordType": "observation",
+          "recordId": "measured-peak"
+        }
+      ]
+    }
+  ],
+  "offers": [
+    {
+      "id": "compare-takes",
+      "claimIds": [
+        "read-measurement"
+      ],
+      "description": "Compare the pinned stereo recordings.",
+      "dependencyIds": []
+    }
+  ],
+  "dependencies": []
+}

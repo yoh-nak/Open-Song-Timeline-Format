@@ -2,6 +2,14 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 16ビットと24ビットのテイクの最小差を測定
+
+実例の2フレーム目の右チャンネルで、両SDKが1/8,388,608の最大誤差を再計算した。Windowsに導入したnpmとwheelでサンプルの出力はともに「unmet 2 1」だった。共有試験は2指標、正負の極値、モノラルのパディング、区間指定、異なるビット深度、デコーダー宣言の矛盾を扱う。図解には実測サンプル値を示した。
+
+次はLinuxとmacOSの導入済みSDKで出力を照合し、新しいデコーダーと対応宣言を両配布物から取得できることを確認する。先行するサチュレーション候補版のmacOS配布ジョブはランナーが工程を実行する前にキャンセルされたため、そのジョブだけを再実行した。
+
+`develop` · `31cc1a6fbdb6e44dc307cbf114674b1eb22d887f` · [PCM](guides/ja/audio.md#pcm-depth) · [JSON](../examples/sdk/pcm-depth/report.json)
+
 ## 24ビット録音と参照用PCMを比較する
 
 0.10.0候補版のソースでは7ケースを2指標で照会し、両SDKで未対応を確認した。期待値を持つ5ケースの最大誤差とRMSは有理数で独立検算した。次は既存のPCM比較操作の対応範囲を拡張する。サチュレーションの候補コミットは先にプッシュ済み。

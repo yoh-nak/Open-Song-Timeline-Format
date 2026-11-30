@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="236" viewBox="0 0 800 236" role="img" aria-labelledby="title desc" xml:lang="zh">
+  <title id="title">以相同的 24 位刻度比较两个立体声帧</title>
+  <desc id="desc">第一帧为静音。第二帧的左声道样本均为 256，右声道相差一步，由 −256 变为 −255。</desc>
+  <rect width="800" height="236" rx="14" fill="#f6f7f3" />
+  <g font-family="system-ui, sans-serif" fill="#163747">
+    <text x="24" y="36" font-size="20" font-weight="700">PCM · 48 kHz</text>
+    <g text-anchor="middle" font-size="16" font-weight="600">
+      <text x="387" y="36">0</text><text x="658" y="36">1</text>
+    </g>
+    <path d="M278 47h218 M548 47h219" stroke="#849ba4" />
+    <g text-anchor="middle" font-size="14">
+      <text x="333" y="70">L</text><text x="440" y="70">R</text>
+      <text x="601" y="70">L</text><text x="713" y="70">R</text>
+    </g>
+    <rect x="17" y="84" width="755" height="47" rx="6" fill="#e3eced" />
+    <rect x="17" y="138" width="755" height="47" rx="6" fill="#e4eee8" />
+    <g font-size="17" font-weight="600"><text x="31" y="113">reference-16.wav</text><text x="31" y="167">take-24.wav</text></g>
+    <g text-anchor="middle" font-size="19" font-family="ui-monospace,monospace">
+      <text x="333" y="113">0</text><text x="440" y="113">0</text><text x="601" y="113">256</text><text x="713" y="113">−256</text>
+      <text x="333" y="168">0</text><text x="440" y="168">0</text><text x="601" y="168">256</text><text x="713" y="168" font-weight="700" fill="#873715">−255</text>
+    </g>
+    <rect x="663" y="86" width="98" height="96" rx="6" stroke="#a44722" fill="none" stroke-dasharray="5 4" stroke-width="2" />
+    <text x="31" y="217" font-size="16">1 LSB (24 bit) = 1 / 8,388,608</text>
+    <text x="713" y="217" text-anchor="middle" font-size="18" font-weight="700" fill="#873715">Δ +1</text>
+  </g>
+</svg>

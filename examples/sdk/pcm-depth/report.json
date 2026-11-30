@@ -1,0 +1,113 @@
+{
+  "profile": "OSTF-Reproducibility",
+  "profileVersion": "1.0.0",
+  "id": "recording-depth-comparison",
+  "score": {
+    "formatVersion": "5.4.0",
+    "sha256": "6742594deab5d72ca4a74386726f2c601f29806b63f4b016f3314d2e858027df"
+  },
+  "resources": [
+    {
+      "id": "subject",
+      "kind": "source",
+      "uri": "take-24.wav",
+      "sha256": "dbea496066a626184f61770ddb122b860d50ce76c1b2167d801a350a98c2ee2a",
+      "byteLength": 56,
+      "mediaType": "audio/wav",
+      "decodedAudio": {
+        "sampleRateHz": 48000,
+        "audioChannels": 2,
+        "frameCount": 2,
+        "sampleConvention": "normalized-linear-amplitude",
+        "decoderDescription": "ostf-sdk-riff-wave-s24le-v1"
+      }
+    },
+    {
+      "id": "reference",
+      "kind": "reference",
+      "uri": "reference-16.wav",
+      "sha256": "e7ba0ae633775aca9a5b4429a125c8819b47b737706c5829b2d244cdff4fbf99",
+      "byteLength": 52,
+      "mediaType": "audio/wav",
+      "decodedAudio": {
+        "sampleRateHz": 48000,
+        "audioChannels": 2,
+        "frameCount": 2,
+        "sampleConvention": "normalized-linear-amplitude",
+        "decoderDescription": "ostf-sdk-riff-wave-s16le-v1"
+      }
+    }
+  ],
+  "environments": [
+    {
+      "id": "integer-reference",
+      "software": [
+        {
+          "id": "python",
+          "name": "CPython wave and fractions",
+          "version": "3.13.9"
+        }
+      ],
+      "platform": {
+        "operatingSystem": "Windows",
+        "architecture": "AMD64"
+      },
+      "limitations": [
+        "Measured on two stereo frames."
+      ]
+    }
+  ],
+  "claims": [
+    {
+      "id": "sample-difference",
+      "kind": "numerical-equivalence",
+      "assertion": "unknown",
+      "basis": "author-declaration",
+      "subject": {
+        "resourceId": "subject"
+      },
+      "reference": {
+        "resourceId": "reference"
+      },
+      "criterion": {
+        "kind": "pcm-max-absolute-error",
+        "alignment": "none",
+        "tolerance": 0
+      },
+      "requiredResourceIds": [
+        "subject",
+        "reference"
+      ],
+      "conditions": [],
+      "scopeDescription": "Compare both channels of both complete PCM recordings at 48000 Hz.",
+      "limitations": [
+        "Peak sample difference only."
+      ]
+    }
+  ],
+  "observations": [
+    {
+      "id": "measured-peak",
+      "claimId": "sample-difference",
+      "status": "unmet",
+      "basis": "independent-evaluation",
+      "observer": "PCM example author",
+      "observedAt": "2026-11-30T14:02:32Z",
+      "environmentId": "integer-reference",
+      "evidenceResourceIds": [
+        "subject",
+        "reference"
+      ],
+      "measurements": [
+        {
+          "metric": "pcm-max-absolute-error",
+          "value": 1.1920928955078125e-07,
+          "unit": "normalized-linear-amplitude",
+          "comparedFrames": 2,
+          "comparedChannels": 2
+        }
+      ],
+      "details": "Decoded both WAV files as signed integers and compared exact rational amplitudes. The last right-channel sample differs by one step at 24-bit precision."
+    }
+  ]
+}

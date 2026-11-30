@@ -15,6 +15,8 @@ Machine-assisted reader translation · consult the original for normative wordin
 
 Open an OSTF Core (.ostf) file for the notes and chords, or an OSTFP (.ostfp) for the project and its associated files. On GitHub, choose “Download raw file” to save a copy. Use your usual audio player to listen to the WAV files. [OSTF 6.0.0 standard](../spec/6.0/SPECIFICATION.md)
 
+[PCM 16/24](../../../guides/en/audio.md#pcm-depth) · [JavaScript](../../../../examples/sdk/pcm-depth/compare.mjs) · [Python](../../../../examples/sdk/pcm-depth/compare.py)
+
 ## OSTF 6.0.0 · OSTFP Manifest 2.0.0
 
 | Song / Songs | Score | Project | What to try / See |

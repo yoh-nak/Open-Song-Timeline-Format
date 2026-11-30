@@ -984,7 +984,15 @@ restoreDraftHistorySnapshot 和 restore_draft_history_snapshot 指定了测试OS
 
 结果是 `measurementConsistency` 检查观测的匹配尺寸分别从 `matchesReportedStatus`是的一个波莱恩测量可以产生 `match` 或 `mismatch` 其具体价值。其它结果是 `missing` (不符合地图) `invalid` (错误收集或错误单位或值类型),以及 `ambiguous` (多重相匹配的尺寸)相匹配的测量可以与矛盾的 ⁇ 状态相结合。
 
-`recomputeImplementationObservationPcm` / `recompute_implementation_observation_pcm` 采取强制性验证论点和一个积极的最大比较框数。提供完整的 RIFF/WAVE PCM 格式 1 位元与签署的 16 位元小型样品和设置 `decodedAudio.decoderDescription` 到出口的 `pcmWaveS16leDecoder` / `PCM_WAVE_S16LE_DECODER`是的该程序对每个完整的来源进行样品率、频道和框架声明的验证。使用完整的流,一个共享标准窗口或两个明确的音频框选项。比较的窗户必须在相同的样品率和频道数量上具有相同的尺寸。结果报告正常化 `computedValue`,比较框架,比较频道和样品率。他的 `measurementConsistency` 比较报告的值、单位和域,无论报告边界状态如何。
+`recomputeImplementationObservationPcm` / `recompute_implementation_observation_pcm`
+
+传入绑定校验参数和正数帧预算。为每个输入提供完整的格式 1 RIFF/WAVE 文件，并声明其有符号 16 位或紧凑 24 位小端解码器。两个输入的位深可以不同。采样率、声道数和比较帧数须相同。可通过公共窗口或各输入独立的帧选择器限制比较范围。
+
+`wave-pcm-comparison` · `decodedAudio.decoderDescription` · `pcmWaveS16leDecoder` / `PCM_WAVE_S16LE_DECODER` · `pcmWaveS24leDecoder` / `PCM_WAVE_S24LE_DECODER`
+
+结果给出归一化振幅的最大绝对误差或均方根误差、比较的帧数、声道数和采样率。一致性检查还会核对观测记录中的值、单位和比较范围。
+
+`computedValue` · `measurementConsistency` · [PCM](../../../guides/zh/audio.md#pcm-depth)
 
 共享的Stereo样本 `sdk/fixtures/pcm-observation-comparison.json` 两条框在48000Hz上比较。最大绝对错误为 0.5 和 RMS 错误约为 0.3535533905932738.最大错误宽容 0.5 个收益 `met`.
 

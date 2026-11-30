@@ -25,6 +25,13 @@ C++ 和 Rust 开发预览版支持核对独立 Core 5.4.0 和 6.0.0 的资源。
 
 JavaScript 和 Python SDK 开发版可渲染 Portable DSP 1.0.0 与 1.1.0 的静态 tanh 饱和。两个版本均验证了 11 组基准数据，覆盖传输曲线、独立声道、干湿混合及出错时的完整帧。本操作不含自动化及过采样。 [PCM](../../../guides/zh/audio.md#soft-saturation) · [JSON](../../../../sdk/fixtures/serial-tanh.json)
 
+<a id="2つの録音の振幅差を照合"></a>
+## 核对两段录音的振幅差
+
+传入绑定校验参数和正数帧预算。为每个输入提供完整的格式 1 RIFF/WAVE 文件，并声明其有符号 16 位或紧凑 24 位小端解码器。两个输入的位深可以不同。采样率、声道数和比较帧数须相同。可通过公共窗口或各输入独立的帧选择器限制比较范围。
+
+[PCM](../../../guides/zh/audio.md#pcm-depth) · [JSON](../../../../sdk/fixtures/pcm-depth-comparison.json)
+
 <a id="sdk-090のハードクリップ"></a>
 ## SDK 0.9.0 的硬削波
 

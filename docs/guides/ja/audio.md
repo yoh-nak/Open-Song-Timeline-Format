@@ -19,7 +19,7 @@
 - [音程とアタックを保って持続部を伸ばす](#warp)
 - [歌詞・音高・発音・表情から歌声を合成する](#singing)
 
-SDK 0.6.0のnpmアーカイブまたはwheelを導入し、このリポジトリの作業コピーのルートで例を実行します。JavaScriptはNode.jsのESモジュールで実行します。 [SDKの導入](score.md#setup)
+素材を読み取る例は公開版のSDK 0.6.0で試せます。ソフトサチュレーションには0.10.0候補版のserial-dsp-tanh、16・24ビットの比較には0.11.0開発版のwave-pcm-comparisonを使います。JavaScriptの例はNode.jsのESモジュールとして実行してください。 [SDKの導入](score.md#setup)
 
 第三者の単機能ツールでは、入力素材のID・ハッシュ・長さ・フレーム範囲を照合し、対応する操作だけをエンジンに渡します。未対応の要求や対象が未解決なら原本を保持し、理由を返します。出力は新しい素材として束縛し、試聴してから採用します。保存したプロジェクトは次のCLIで検査できます。
 
@@ -44,6 +44,18 @@ ostf-validate --audio-model --auto my-project.ostfp
 対応宣言 · `serial-dsp-hard-clip`
 
 [プロジェクト](../../../examples/sdk/serial-hard-clip.ostfp) · [処理グラフ](../../../examples/sdk/serial-hard-clip.dsp.json) · [試験値](../../../sdk/fixtures/serial-hard-clip.json) · [JavaScript](../../../examples/sdk/render-hard-clip.mjs) · [Python](../../../examples/sdk/render-hard-clip.py)
+
+<a name="pcm-depth"></a>
+
+## 24ビットのテイクと基準音の差を調べる
+
+![最後の右チャンネルだけが量子化の1段階ずれている](../../images/workshop/ja/pcm-depth.svg)
+
+図の各列は、ステレオの各フレームの左右チャンネルです。2つの録音を24ビットの目盛りにそろえると、フレーム1の左はどちらも256です。右は16ビットの基準音に保存された−1がこの目盛りで−256になり、テイクは−255です。最大差は24ビットの1段階で、正規化した振幅では1/8,388,608になります。
+
+開発版SDKで下のサンプルを実行すると、リソースIDに対応する2つのWAVを読み、ハッシュを確認してから比較します。表示される「unmet 2 1」は、許容誤差ゼロという条件を超えたこと、比較したのが2フレームであること、最大差が24ビットの1段階であることを順に示します。全フレーム・全チャンネルの差の二乗平均平方根を知りたい場合はRMSを選びます。
+
+[JavaScript](../../../examples/sdk/pcm-depth/compare.mjs) · [Python](../../../examples/sdk/pcm-depth/compare.py) · [report.json](../../../examples/sdk/pcm-depth/report.json)
 
 <a name="soft-saturation"></a>
 

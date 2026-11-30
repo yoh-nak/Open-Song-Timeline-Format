@@ -25,6 +25,13 @@ Standalone Core 5.4.0 and 6.0.0 resource identification is available in the C++ 
 
 The development builds of the JavaScript and Python SDKs render static tanh saturation in Portable DSP 1.0.0 and 1.1.0. Eleven reference cases cover both editions, including the transfer curve, separate stereo channels, dry/wet mixing and partial frames. Automation and oversampling remain outside this operation. [PCM](../../../guides/en/audio.md#soft-saturation) · [JSON](../../../../sdk/fixtures/serial-tanh.json)
 
+<a id="2つの録音の振幅差を照合"></a>
+## Check amplitude differences between two recordings
+
+Pass the binding verification arguments and a positive frame budget. Supply each complete format-1 RIFF/WAVE file and declare its signed 16- or packed 24-bit little-endian decoder. Both operands may use different bit depths. Compare equal numbers of frames at matching sample rates and channel counts. A shared criterion window or two explicit frame selectors can limit the comparison.
+
+[PCM](../../../guides/en/audio.md#pcm-depth) · [JSON](../../../../sdk/fixtures/pcm-depth-comparison.json)
+
 <a id="sdk-090のハードクリップ"></a>
 ## Hard clipping in SDK 0.9.0
 

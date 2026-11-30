@@ -26,7 +26,7 @@ Node.js SDK 编辑 **0.6.0** 在 GitHub 发布中,它可以作为一个 npm tarb
 npm install --offline ./ostf-sdk-development-0.6.0.tgz
 ```
 
-测试此分支构建的 0.10.0 候选包时，请在安装命令中使用实际候选包的文件名。安装后的 SDK 显示 0.10.0，并声明支持 serial-dsp-tanh。上方下载链接指向已发布的 SDK 0.6.0。
+测试从 develop 构建的包时，请在安装命令中使用实际文件名。使用下方示例查询已安装的 SDK 版本和能力。上方下载链接指向已发布的版本。
 
 使用此示例作为 ES 模块。它打印了 SDK 版本和由安装的连接所宣布的报价 ID。
 

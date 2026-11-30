@@ -5,7 +5,16 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 1201–1298
+[Todos los registros](PROGRESS.md) · 1201–1299
+
+<a id="16ビットと24ビットのテイクの最小差を測定"></a>
+## Medir una diferencia de un paso entre tomas de 16 y 24 bits
+
+Ambos SDK calcularon una diferencia máxima de 1/8 388 608 en la segunda muestra del canal derecho. Los ejemplos instalados desde npm y wheel en Windows imprimieron «unmet 2 1». Las pruebas compartidas cubren dos métricas, los extremos con signo, el relleno mono, una ventana de cuadros, la mezcla de profundidades y descripciones de decodificador incompatibles. La figura muestra los valores de las muestras reales.
+
+A continuación se contrastarán las salidas instaladas en Linux y macOS y se comprobarán el decodificador y la capacidad de ambos paquetes. El trabajo macOS de la versión candidata de saturación se canceló antes de ejecutar sus pasos; solo se solicitó la repetición de ese trabajo.
+
+`develop` · `31cc1a6fbdb6e44dc307cbf114674b1eb22d887f` · [PCM](../../../guides/es/audio.md#pcm-depth) · [JSON](../../../../examples/sdk/pcm-depth/report.json)
 
 <a id="24ビット録音と参照用pcmを比較する"></a>
 ## Comparar grabaciones de 24 bits con referencias PCM con signo

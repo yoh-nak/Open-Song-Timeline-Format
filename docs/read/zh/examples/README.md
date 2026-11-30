@@ -15,6 +15,8 @@
 
 用 OSTF Core（.ostf）读取音符与和弦，用 OSTFP（.ostfp）打开项目及相关文件。在 GitHub 上选择“Download raw file”保存副本。WAV 可以用常用播放器试听。 [OSTF 6.0.0 標準本文](../spec/6.0/SPECIFICATION.md)
 
+[PCM 16/24](../../../guides/zh/audio.md#pcm-depth) · [JavaScript](../../../../examples/sdk/pcm-depth/compare.mjs) · [Python](../../../../examples/sdk/pcm-depth/compare.py)
+
 <a id="ostf-600--ostfp-manifest-200"></a>
 ## OSTF 6.0.0 · OSTFP 宣言 2.0.0
 

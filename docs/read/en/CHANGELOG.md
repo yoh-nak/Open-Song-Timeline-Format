@@ -7,6 +7,14 @@ Machine-assisted reader translation · consult the original for normative wordin
 
 
 
+## Compare a 24-bit take with its reference
+
+`0.11.0-dev.0` · `0.11.0.dev0`
+
+The result gives the maximum absolute or RMS error in normalized amplitude, the frame and channel counts, and the sample rate. Measurement consistency checks the value, unit and comparison domain of the recorded observation.
+
+[PCM](../../guides/en/audio.md#pcm-depth) · [API](sdk/API_REFERENCE.md)
+
 ## SDK 0.10.0 release candidate
 
 [SDK 0.10.0](docs/releases/SDK-0.10.0.md)

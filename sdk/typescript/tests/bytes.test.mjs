@@ -1165,6 +1165,7 @@ test("SDK declares its bounded standalone Lite offer in a fresh profile", () => 
     ["serial-dsp", "portable-dsp", "render", "OSTF-Portable-DSP", ["1.0.0","1.1.0"]],
     ["serial-dsp-hard-clip", "portable-dsp", "render", "OSTF-Portable-DSP", ["1.0.0","1.1.0"]],
     ["serial-dsp-tanh", "portable-dsp", "render", "OSTF-Portable-DSP", ["1.0.0","1.1.0"]],
+    ["wave-pcm-comparison", "reproducibility", "read", "OSTF-Reproducibility", ["1.0.0"]],
     ["observed-equality", "reproducibility", "write", "OSTF-Reproducibility", ["1.0.0"]],
   ];
   for (const [id, module, action, family, versions] of expected) {
@@ -1588,7 +1589,15 @@ test("Implementation Profile evidence preserves the exact report and distinguish
     for (const kind of ["pcm-max-absolute-error", "pcm-root-mean-square-error"]) {
       document.claims[0].criterion = { kind, alignment: "none", tolerance: 0, ...(testCase.window && { window: testCase.window }) };
       const compare = () => comparePcm(testCase.subject.length / testCase.channels, document, resources);
-      await assert.rejects(compare, errorCode("SDK.UNSUPPORTED_FORMAT"), testCase.name);
+      if (testCase.error) {
+        await assert.rejects(compare, errorCode(testCase.error), testCase.name);
+      } else {
+        const result = await compare();
+        const steps = kind === "pcm-max-absolute-error" ? testCase.maxIn24BitSteps : testCase.rmsIn24BitSteps;
+        assert.equal(result.computedValue, steps / 8388608, testCase.name);
+        assert.equal(result.computedStatus, steps === 0 ? "met" : "unmet");
+        assert.equal(result.comparedFrames, testCase.window?.frameCount ?? testCase.subject.length / testCase.channels);
+      }
     }
   }
   const peak = await comparePcm();

@@ -3,8 +3,8 @@
 from dataclasses import dataclass
 from hashlib import sha256
 
-__version__ = "0.10.0"
-SDK_VERSION = "0.10.0"
+__version__ = "0.11.0.dev0"
+SDK_VERSION = "0.11.0-dev.0"
 MAX_SAFE_INTEGER = (1 << 53) - 1
 
 __all__ = [
@@ -28,7 +28,7 @@ __all__ = [
     "validate_reproducibility_graph",
     "verify_implementation_observation_bindings",
     "recompute_implementation_observation_equality",
-    "recompute_implementation_observation_pcm", "PCM_WAVE_S16LE_DECODER",
+    "recompute_implementation_observation_pcm", "PCM_WAVE_S16LE_DECODER", "PCM_WAVE_S24LE_DECODER",
     "check_implementation_offer",
     "project_draft_session_lifecycle_to_baseline",
     "inspect_baseline_session_state_event",
@@ -210,7 +210,7 @@ from ._native_session import BaselinePreparedSession, author_baseline_prepared_s
 from ._native_session import inspect_baseline_session_state_event, project_draft_session_lifecycle_to_baseline, verify_baseline_session_state_history
 from ._baseline_session_storage import commit_baseline_session_state_event, initialize_baseline_session_history, read_baseline_session_history
 from ._implementation_profile import check_implementation_offer, describe_capabilities, inspect_implementation_profile, inspect_implementation_profile_evidence, recompute_implementation_observation_equality, select_offer, verify_implementation_observation_bindings
-from ._implementation_profile import PCM_WAVE_S16LE_DECODER, PcmComparisonUnavailableError, recompute_implementation_observation_pcm, verify_packaged_pcm_audit, verify_packaged_pcm_audit_origins, verify_pcm_audit_record, verify_pcm_audit_scope
+from ._implementation_profile import PCM_WAVE_S16LE_DECODER, PCM_WAVE_S24LE_DECODER, PcmComparisonUnavailableError, recompute_implementation_observation_pcm, verify_packaged_pcm_audit, verify_packaged_pcm_audit_origins, verify_pcm_audit_record, verify_pcm_audit_scope
 from ._implementation_profile import inspect_packaged_observation_availability, recompute_packaged_observation, validate_reproducibility_graph
 from ._native_time_map import DraftTimeMapEvaluation, evaluate_draft_core_time_map, evaluate_draft_ostfp_time_map
 from ._native_generation import DraftGenerationRequestVerification, author_draft_generation_request, verify_draft_generation_request

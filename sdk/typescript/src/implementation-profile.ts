@@ -47,6 +47,8 @@ export function describeCapabilities(): Uint8Array {
       "org.ostf.sdk.serial-hard-clip.v1", "Serial mono/stereo hard-clip with static drive, ceiling and mix. May be combined with gain and integer delay. Float64le input at graph rate; no parameter streams or tanh."),
     claim("serial-dsp-tanh", "portable-dsp", "render", "OSTF-Portable-DSP", ["1.0.0","1.1.0"],
       "org.ostf.sdk.serial-tanh.v1", "Serial mono/stereo tanh saturation with static drive, ceiling and mix. Float64le PCM, reset state, no automation. Transcendental results use the specified tolerance."),
+    claim("wave-pcm-comparison", "reproducibility", "read", "OSTF-Reproducibility", ["1.0.0"],
+      "org.ostf.sdk.wave-pcm-comparison.v1", "Compare signed 16- and 24-bit PCM RIFF/WAVE at the same sampling rate and channel count. Maximum absolute error or RMS over equal-length frame windows."),
     claim("observed-equality", "reproducibility", "write", "OSTF-Reproducibility", ["1.0.0"],
       "org.ostf.sdk.equality-observation.v1", "Fixed OSTFP only. Unconditional preserved-result/bytes-equal or semantic-equivalence/json-value-equal against local bound resources. Emits independent-evaluation records with host-supplied observer and platform."),
   ];
@@ -920,6 +922,8 @@ function compareEqualitySelection(subject: Row, reference: Row | undefined, crit
 }
 
 export const pcmWaveS16leDecoder = "ostf-sdk-riff-wave-s16le-v1";
+/** Identifies packed signed 24-bit linear PCM in a format-1 RIFF/WAVE stream. */
+export const pcmWaveS24leDecoder = "ostf-sdk-riff-wave-s24le-v1";
 
 function pcmFrameWindow(value: unknown, total: number, path: string) {
   if (value === undefined) return { startFrame: 0, frameCount: total };
@@ -1147,7 +1151,7 @@ export async function verifyPcmAuditScope(audit: unknown, source: Uint8Array, ma
   return Object.freeze({ ...verified, scope: "pcm-audit-selected-identities" as const, evidenceScope });
 }
 
-/** Recompute the native PCM metrics for the explicitly identified signed-16-bit WAVE decoder. */
+/** Compare decoded amplitudes in bound signed 16- or 24-bit WAVE recordings on their declared frame clocks. */
 export async function recomputeImplementationObservationPcm(source: Uint8Array, maxProfileBytes: number,
   claimId: string, evidenceIndex: number, reportSource: Uint8Array, maxReportBytes: number,
   suppliedResources: ReadonlyMap<string, Uint8Array>, maxResourceBytes: number, maxTotalResourceBytes: number,
@@ -1180,9 +1184,10 @@ export async function recomputeImplementationObservationPcm(source: Uint8Array, 
     const row = (report.resources as Row[]).find(item => item.id === resourceId)!;
     const declared = object(row.decodedAudio, "/report/resources/decodedAudio");
     const wave = inspectPcmWave(bytes);
-    if (!wave || wave.bits !== 16 || declared.decoderDescription !== pcmWaveS16leDecoder ||
+    if (!wave || !(wave.bits === 16 && declared.decoderDescription === pcmWaveS16leDecoder ||
+                   wave.bits === 24 && declared.decoderDescription === pcmWaveS24leDecoder) ||
         declared.sampleConvention !== "normalized-linear-amplitude") {
-      throw new SdkError("SDK.UNSUPPORTED_FORMAT", "PCM operand requires the identified signed-16-bit RIFF/WAVE decoder.");
+      throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Expected the declared signed 16- or 24-bit RIFF/WAVE decoder to match the recording.");
     }
     if (wave.frameCount <= 0 || wave.sampleRate > 768000 || declared.sampleRateHz !== wave.sampleRate ||
         declared.audioChannels !== wave.channels || declared.frameCount !== wave.frameCount) {
@@ -1216,20 +1221,27 @@ export async function recomputeImplementationObservationPcm(source: Uint8Array, 
       Object.freeze({ field: "comparedFrames", subject: left.frameCount, reference: right.frameCount }));
   }
   if (left.frameCount > maxComparedFrames) throw new SdkError("SDK.RESOURCE_LIMIT", "PCM comparison exceeds its frame limit.");
-  const windowBytes = (operand: typeof left) => {
+  const sampleReader = (operand: typeof left) => {
     const { dataOffset, alignment } = operand.wave;
     const length = operand.frameCount * alignment;
     const bytes = operand.bytes.copyRange(dataOffset + operand.startFrame * alignment, length, maxResourceBytes);
-    return new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+    const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+    if (operand.wave.bits === 16) return (index: number) => view.getInt16(index * 2, true) / 32768;
+    return (index: number) => {
+      const offset = index * 3;
+      const signed = view.getInt8(offset + 2) * 65536 + view.getUint16(offset, true);
+      return signed / 8388608;
+    };
   };
-  const a = windowBytes(left), b = windowBytes(right);
+  const readLeft = sampleReader(left), readRight = sampleReader(right);
+  const samples = left.frameCount * left.wave.channels;
   let max = 0, sumSquares = 0;
-  for (let offset = 0; offset < a.byteLength; offset += 2) {
-    const delta = Math.abs(a.getInt16(offset, true) - b.getInt16(offset, true)) / 32768;
+  for (let index = 0; index < samples; index++) {
+    const delta = Math.abs(readLeft(index) - readRight(index));
     max = Math.max(max, delta);
     sumSquares += delta * delta;
   }
-  const computedValue = kind === "pcm-max-absolute-error" ? max : Math.sqrt(sumSquares / (a.byteLength / 2));
+  const computedValue = kind === "pcm-max-absolute-error" ? max : Math.sqrt(sumSquares / samples);
   const computedStatus = computedValue <= criterion.tolerance ? "met" as const : "unmet" as const;
   const observation = (report.observations as Row[]).find(row => row.id === verified.reference.recordId)!;
   const measurementConsistency = inspectMeasurement(observation, kind, computedValue,

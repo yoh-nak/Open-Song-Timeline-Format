@@ -1173,5 +1173,15 @@
     "ja": "復元したファイル",
     "es": "Archivo restaurado",
     "zh": "还原的文件"
+  },
+  "Two stereo frames compared on a common 24-bit amplitude scale": {
+    "ja": "ステレオの2フレームを24ビットの共通目盛りで比較",
+    "es": "Dos cuadros estéreo en una misma escala de 24 bits",
+    "zh": "以相同的 24 位刻度比较两个立体声帧"
+  },
+  "The first frame is silence. In the second frame the left samples agree at 256. The right samples differ by one step, from minus 256 to minus 255.": {
+    "ja": "最初のフレームは無音。次のフレームでは左が256で一致し、右だけが−256から−255へ1段階異なります。",
+    "es": "El primer cuadro contiene silencio. En el segundo, las muestras izquierdas coinciden en 256. Las derechas difieren en un paso, de −256 a −255.",
+    "zh": "第一帧为静音。第二帧的左声道样本均为 256，右声道相差一步，由 −256 变为 −255。"
   }
 }

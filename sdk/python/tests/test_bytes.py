@@ -1574,6 +1574,7 @@ class ByteContractTests(unittest.TestCase):
             ("serial-dsp", "portable-dsp", "render", "OSTF-Portable-DSP", ("1.0.0", "1.1.0")),
             ("serial-dsp-hard-clip", "portable-dsp", "render", "OSTF-Portable-DSP", ("1.0.0", "1.1.0")),
             ("serial-dsp-tanh", "portable-dsp", "render", "OSTF-Portable-DSP", ("1.0.0", "1.1.0")),
+            ("wave-pcm-comparison", "reproducibility", "read", "OSTF-Reproducibility", ("1.0.0",)),
             ("observed-equality", "reproducibility", "write", "OSTF-Reproducibility", ("1.0.0",)),
         )
         for identifier, module, action, family, versions in expected:
@@ -2031,9 +2032,17 @@ class ByteContractTests(unittest.TestCase):
                 if "window" in case:
                     criterion["window"] = case["window"]
                 document["claims"][0]["criterion"] = criterion
-                with self.assertRaises(SdkError, msg=case["name"]) as rejected_depth:
-                    compare_pcm(len(case["subject"]) // case["channels"], document, resources)
-                self.assertEqual(rejected_depth.exception.diagnostic.code, "SDK.UNSUPPORTED_FORMAT", case["name"])
+                frames = len(case["subject"]) // case["channels"]
+                if "error" in case:
+                    with self.assertRaises(SdkError, msg=case["name"]) as rejected_depth:
+                        compare_pcm(frames, document, resources)
+                    self.assertEqual(rejected_depth.exception.diagnostic.code, case["error"], case["name"])
+                else:
+                    result = compare_pcm(frames, document, resources)
+                    steps = case["maxIn24BitSteps"] if kind == "pcm-max-absolute-error" else case["rmsIn24BitSteps"]
+                    self.assertEqual(result["computedValue"], steps / 8388608, case["name"])
+                    self.assertEqual(result["computedStatus"], "met" if steps == 0 else "unmet")
+                    self.assertEqual(result["comparedFrames"], case.get("window", {}).get("frameCount", frames))
         peak = compare_pcm()
         self.assertEqual((peak["computedValue"], peak["computedStatus"]), (pcm["expectedMaximum"], "met"))
         mixed = pcm["mixedPackage"]

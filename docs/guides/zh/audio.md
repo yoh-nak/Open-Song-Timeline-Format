@@ -19,7 +19,7 @@
 - [保持音高和起音，延长持续段](#warp)
 - [从歌词、音高、发音和表情合成歌声](#singing)
 
-安装 SDK 0.6.0 的 npm 压缩包或 wheel，在当前仓库工作副本的根目录运行示例。JavaScript 使用 Node.js ES 模块。 [安装 SDK](score.md#setup)
+读取素材的示例可使用已发布的 SDK 0.6.0。软饱和示例需要 0.10.0 候选版的 serial-dsp-tanh，16/24 位比较示例需要 0.11.0 开发版的 wave-pcm-comparison。JavaScript 示例使用 Node.js ES 模块运行。 [安装 SDK](score.md#setup)
 
 单功能工具先检查素材 ID、哈希、长度和源帧范围，只向引擎提交它支持的操作。若目标未解析或功能不支持，保留原始素材并返回原因。将输出绑定为新素材，试听后再采纳。可用下方 CLI 检查已保存的项目。
 
@@ -44,6 +44,18 @@ ostf-validate --audio-model --auto my-project.ostfp
 能力声明 · `serial-dsp-hard-clip`
 
 [工程](../../../examples/sdk/serial-hard-clip.ostfp) · [处理图](../../../examples/sdk/serial-hard-clip.dsp.json) · [测试向量](../../../sdk/fixtures/serial-hard-clip.json) · [JavaScript](../../../examples/sdk/render-hard-clip.mjs) · [Python](../../../examples/sdk/render-hard-clip.py)
+
+<a name="pcm-depth"></a>
+
+## 比较 24 位录音与参考音频
+
+![只有右声道最后一个样本相差一个量化步长](../../images/workshop/zh/pcm-depth.svg)
+
+图中每列代表一个立体声帧中的声道。将 16 位参考音频换算到 24 位录音的刻度后，第 1 帧左声道都为 256。右声道中，16 位文件保存的 −1 相当于 −256，录音的值为 −255。最大差值为一个 24 位量化步长，即归一化振幅的 1/8,388,608。
+
+使用开发版 SDK 运行任一示例。程序按资源 ID 读取两个 WAV 文件，核对哈希值后比较两个帧。输出“unmet 2 1”依次表示超过零误差阈值、比较了两帧、最大差值为一个 24 位量化步长。要计算全部帧及声道的均方根误差，可选择 RMS 指标。
+
+[JavaScript](../../../examples/sdk/pcm-depth/compare.mjs) · [Python](../../../examples/sdk/pcm-depth/compare.py) · [report.json](../../../examples/sdk/pcm-depth/report.json)
 
 <a name="soft-saturation"></a>
 

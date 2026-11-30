@@ -47,7 +47,7 @@ print([(n.id, n.sound_slot_id) for n in notes])  # [('pickup', None), ('hit', 'b
 - [セッションの参加・同期・再開を扱う / Inspect and resume sessions](sessions.md) (14)
 - [生成の入力・候補・採用を追う / Track generation inputs, candidates and adoption](generation.md) (83)
 - [演奏表現と信号処理を扱う / Interpret expression and process audio](audio.md) (5)
-- [対応能力・根拠・再現性を確かめる / Check capabilities and reproducibility](evidence.md) (21)
+- [対応能力・根拠・再現性を確かめる / Check capabilities and reproducibility](evidence.md) (22)
 - [Liteファイルを読み、版や形式を変換する / Read Lite and convert formats](migrate.md) (92)
 - [プロジェクトを開き、宣言・素材・参照をたどる / Open packages and resolve resources](archive.md) (123)
 - [譜面・ノート・時間軸・編集履歴を調べる / Read scores, notes, timing and history](score.md) (52)
@@ -715,6 +715,7 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 - [OstfpMigrationEvidenceExtraction](migrate.md#ostfpmigrationevidenceextraction)
 - [OstfpMigrationEvidenceResource](migrate.md#ostfpmigrationevidenceresource)
 - [PCM_WAVE_S16LE_DECODER](evidence.md#pcm_wave_s16le_decoder)
+- [PCM_WAVE_S24LE_DECODER](evidence.md#pcm_wave_s24le_decoder)
 - [PcmComparisonUnavailableError](evidence.md#pcmcomparisonunavailableerror)
 - [recompute_implementation_observation_equality](evidence.md#recompute_implementation_observation_equality)
 - [recompute_implementation_observation_pcm](evidence.md#recompute_implementation_observation_pcm)
@@ -1088,8 +1089,9 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 - [parse_draft_tool_description](tools.md#parse_draft_tool_description) — プラグイン名に頼らず、OSTFツールに対応しているかを発見したい
 - [parse_draft_tool_proposal_request](tools.md#parse_draft_tool_proposal_request) — 異なるツールへ同じ契約で編集案を依頼したい
 - [parse_draft_velocity_changes](tools.md#parse_draft_velocity_changes) — ツールの強弱案がどのノートを変えるか確認したい
-- [PCM_WAVE_S16LE_DECODER](evidence.md#pcm_wave_s16le_decoder) — 符号付き16ビットWAVEの観測を音声サンプルで照合したい
-- [PcmComparisonUnavailableError](evidence.md#pcmcomparisonunavailableerror) — 符号付き16ビットWAVEの観測を音声サンプルで照合したい
+- [PCM_WAVE_S16LE_DECODER](evidence.md#pcm_wave_s16le_decoder) — WAVE録音をどのデコーダーで読んだか記録したい
+- [PCM_WAVE_S24LE_DECODER](evidence.md#pcm_wave_s24le_decoder) — WAVE録音をどのデコーダーで読んだか記録したい
+- [PcmComparisonUnavailableError](evidence.md#pcmcomparisonunavailableerror) — 2つの録音を比較できない理由を表示したい
 - [plan_draft_velocity_clip_edits](tools.md#plan_draft_velocity_clip_edits) — 複数クリップにまたがる強弱の変更をまとめて適用したい
 - [plan_native_ostfp_migration](migrate.md#plan_native_ostfp_migration) — 移行を始める前に、5.4プロジェクトが対象条件を満たすか調べたい
 - [plan_ostfp_generation_reissue](migrate.md#plan_ostfp_generation_reissue) — 古い生成依頼やContextを移行先に結び直す準備をしたい
@@ -1122,7 +1124,7 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 - [read_lite_note_window](migrate.md#read_lite_note_window) — 小さなLite譜面で、表示中の小節に重なる旋律だけを読みたい
 - [read_ostfp_document_bytes](archive.md#read_ostfp_document_bytes) — パッケージから特定のScoreや付属文書を原本のまま取り出したい
 - [recompute_implementation_observation_equality](evidence.md#recompute_implementation_observation_equality) — 再現性レポートの一致判定を実データで追試したい
-- [recompute_implementation_observation_pcm](evidence.md#recompute_implementation_observation_pcm) — 符号付き16ビットWAVEの観測を音声サンプルで照合したい
+- [recompute_implementation_observation_pcm](evidence.md#recompute_implementation_observation_pcm) — 異なるビット深度の録音にどれだけ差があるか調べたい
 - [recompute_packaged_observation](evidence.md#recompute_packaged_observation) — パッケージ内の観測結果を、指定した根拠資料を使って追試したい
 - [reconstruct_efficient_blob_recipe](exchange.md#reconstruct_efficient_blob_recipe) — 分割転送した素材を受信側で復元したい
 - [record_packaged_equality_observation](evidence.md#record_packaged_equality_observation) — ローカル素材の一致を検証し、今回の観測として記録したい

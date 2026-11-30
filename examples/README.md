@@ -10,6 +10,8 @@
 
 ノートやコード進行はOSTF Core（.ostf）、関連ファイルをまとめたプロジェクトはOSTFP（.ostfp）で開けます。保存するときはGitHubの「Download raw file」を選んでください。WAVは普段のオーディオプレーヤーで試聴できます。 [OSTF 6.0.0規格本文](../spec/6.0/SPECIFICATION.md)
 
+[PCM 16/24](../docs/guides/en/audio.md#pcm-depth) · [JavaScript](sdk/pcm-depth/compare.mjs) · [Python](sdk/pcm-depth/compare.py)
+
 ## OSTF 6.0.0 · OSTFP Manifest 2.0.0
 
 | Song / 曲 | Score | Project | What to try / 見どころ |

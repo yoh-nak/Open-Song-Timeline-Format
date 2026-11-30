@@ -25,7 +25,7 @@ From your application directory, install the downloaded archive.
 npm install --offline ./ostf-sdk-development-0.6.0.tgz
 ```
 
-If you are testing a 0.10.0 candidate archive from this checkout, use the filename of that archive in the install command. The installed SDK reports 0.10.0 and advertises serial-dsp-tanh. The download link above opens the published SDK 0.6.0.
+To test a package built from develop, use its actual filename in the installation command. Read the installed SDK version and offers with the example below. The download link above opens the published release.
 
 Run this example as an ES module. It prints the SDK version and the offer IDs declared by the installed binding.
 

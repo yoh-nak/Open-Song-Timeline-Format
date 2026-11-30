@@ -80,6 +80,8 @@ En el caso de la reproducción, los métodos externos y las evaluaciones humanas
 
 Reproducibilidad fija 6.3 y 6.4. En ambos casos, el SDK `ostf-sdk-riff-wave-s16le-v1` RIFF/WAVE que se especifica para el método PCM 1, 16-bit de indiano con símbolo, 1 o 2 canales. Antes de comparar, coincide con los datos reales y las declaraciones de ambos activos. El rango de comparación es una ventana de marco total, común o clara para ambos, que coincide con el número de canales de tasa y el número de cuadros de comparación. El RMS de la prueba añade dos líneas de diferencias de regularización en el marco y el canal en línea con binary 64. Para los registros de medición del capítulo 8, se ajustan los valores de la ampliación de la regularización y el número de cuadros y canales de comparación al resultado de la recaudación.
 
+[SDK · PCM 16/24](../../../../guides/es/audio.md#pcm-depth) · [API](../../sdk/API_REFERENCE.md)
+
 <a id="generation-exchange-110-の開発検証範囲"></a>
 ### Generación Exchange 1.1.0
 

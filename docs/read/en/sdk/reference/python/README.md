@@ -54,7 +54,7 @@ The pitch notes. `pitch`The percussion slot. `sound_slot_id` I will read.[area s
 - [Inspect and resume sessions](sessions.md) (14)
 - [Track generation inputs, candidates and adoption](generation.md) (83)
 - [Interpret expression and process audio](audio.md) (5)
-- [Check capabilities and reproducibility](evidence.md) (21)
+- [Check capabilities and reproducibility](evidence.md) (22)
 - [Read Lite and convert formats](migrate.md) (92)
 - [Open packages and resolve resources](archive.md) (123)
 - [Read scores, notes, timing and history](score.md) (52)
@@ -722,6 +722,7 @@ You can find in the documents and interoperability contracts that the API deals 
 - [OstfpMigrationEvidenceExtraction](migrate.md#ostfpmigrationevidenceextraction)
 - [OstfpMigrationEvidenceResource](migrate.md#ostfpmigrationevidenceresource)
 - [PCM_WAVE_S16LE_DECODER](evidence.md#pcm_wave_s16le_decoder)
+- [PCM_WAVE_S24LE_DECODER](evidence.md#pcm_wave_s24le_decoder)
 - [PcmComparisonUnavailableError](evidence.md#pcmcomparisonunavailableerror)
 - [recompute_implementation_observation_equality](evidence.md#recompute_implementation_observation_equality)
 - [recompute_implementation_observation_pcm](evidence.md#recompute_implementation_observation_pcm)
@@ -1096,8 +1097,9 @@ You can find in the documents and interoperability contracts that the API deals 
 - [parse_draft_tool_description](tools.md#parse_draft_tool_description) — Discover an OSTF tool by its public interface ID.
 - [parse_draft_tool_proposal_request](tools.md#parse_draft_tool_proposal_request) — Request an edit proposal from different tools through the same contract.
 - [parse_draft_velocity_changes](tools.md#parse_draft_velocity_changes) — See which notes a proposed velocity change would affect.
-- [PCM_WAVE_S16LE_DECODER](evidence.md#pcm_wave_s16le_decoder) — Verify an observation against signed 16-bit WAVE samples.
-- [PcmComparisonUnavailableError](evidence.md#pcmcomparisonunavailableerror) — Verify an observation against signed 16-bit WAVE samples.
+- [PCM_WAVE_S16LE_DECODER](evidence.md#pcm_wave_s16le_decoder) — Identify the decoder used for a WAVE recording
+- [PCM_WAVE_S24LE_DECODER](evidence.md#pcm_wave_s24le_decoder) — Identify the decoder used for a WAVE recording
+- [PcmComparisonUnavailableError](evidence.md#pcmcomparisonunavailableerror) — Explain why two recordings cannot be compared
 - [plan_draft_velocity_clip_edits](tools.md#plan_draft_velocity_clip_edits) — Apply note velocity edits across several clips together.
 - [plan_native_ostfp_migration](migrate.md#plan_native_ostfp_migration) — Check whether a 5.4 project meets migration requirements.
 - [plan_ostfp_generation_reissue](migrate.md#plan_ostfp_generation_reissue) — Prepare to rebind old generation requests or Context documents after migration.
@@ -1130,7 +1132,7 @@ You can find in the documents and interoperability contracts that the API deals 
 - [read_lite_note_window](migrate.md#read_lite_note_window) — Show the notes in the visible bars of a Lite melody.
 - [read_ostfp_document_bytes](archive.md#read_ostfp_document_bytes) — Extract a specific score or sidecar exactly as stored.
 - [recompute_implementation_observation_equality](evidence.md#recompute_implementation_observation_equality) — Recheck a reproducibility report against actual data.
-- [recompute_implementation_observation_pcm](evidence.md#recompute_implementation_observation_pcm) — Verify an observation against signed 16-bit WAVE samples.
+- [recompute_implementation_observation_pcm](evidence.md#recompute_implementation_observation_pcm) — Measure the difference between recordings of different bit depths
 - [recompute_packaged_observation](evidence.md#recompute_packaged_observation) — Recheck a package observation using specified evidence.
 - [reconstruct_efficient_blob_recipe](exchange.md#reconstruct_efficient_blob_recipe) — Reconstruct an asset received in fragments.
 - [record_packaged_equality_observation](evidence.md#record_packaged_equality_observation) — Record whether local assets match in the current observation.

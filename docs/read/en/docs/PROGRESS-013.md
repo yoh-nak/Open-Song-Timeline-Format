@@ -5,7 +5,16 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 1201–1298
+[All entries](PROGRESS.md) · 1201–1299
+
+<a id="16ビットと24ビットのテイクの最小差を測定"></a>
+## Measure a one-step difference between 16- and 24-bit takes
+
+Both bindings computed a peak difference of 1/8,388,608 at the second right-channel sample of the example. The installed Windows npm and wheel examples both printed “unmet 2 1”. Shared tests cover two metrics, signed extremes, mono padding, a frame window, mixed depths and mismatched decoder declarations. The illustrated guide shows the actual sample values.
+
+The next check is to compare the installed outputs on Linux and macOS and confirm the new decoder and capability appear in both packaged SDKs. The macOS distribution job for the earlier saturation candidate was cancelled before a runner executed its steps; that job alone was requested again.
+
+`develop` · `31cc1a6fbdb6e44dc307cbf114674b1eb22d887f` · [PCM](../../../guides/en/audio.md#pcm-depth) · [JSON](../../../../examples/sdk/pcm-depth/report.json)
 
 <a id="24ビット録音と参照用pcmを比較する"></a>
 ## Compare 24-bit recordings with signed PCM references

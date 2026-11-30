@@ -1,5 +1,5 @@
 /** SDK semantic version, also reported in this binding's Implementation Profile. */
-export const SDK_VERSION = "0.10.0" as const;
+export const SDK_VERSION = "0.11.0-dev.0" as const;
 export { openProject, packageScore } from "./package.js";
 export { describeCapabilities, selectOffer } from "./implementation-profile.js";
 export { readOstfpDocumentBytes } from "./package.js";
@@ -162,7 +162,7 @@ export { adoptDraftDspFallbackReplacement, adoptDraftGenerationCandidate, adoptD
 export { authorBaselinePreparedSession, attachDraftSessionSnapshot, authorDraftSessionSnapshot, inspectScorePerformancePlanRoute, verifyDraftSessionSnapshot, type BaselineSessionParticipant, type DraftSessionInput } from "./native-session.js";
 export { inspectBaselineSessionStateEvent, projectDraftSessionLifecycleToBaseline, verifyBaselineSessionStateHistory, verifyDraftSessionLifecycle, type BaselineSessionEventEvidence } from "./native-session.js";
 export { commitBaselineSessionStateEvent, initializeBaselineSessionHistory, readBaselineSessionHistory } from "./baseline-session-storage.js";
-export { checkImplementationOffer, inspectImplementationProfile, inspectImplementationProfileEvidence, inspectPackagedObservationAvailability, PcmComparisonUnavailableError, pcmWaveS16leDecoder, recomputeImplementationObservationEquality, recomputeImplementationObservationPcm, recomputePackagedObservation, validateReproducibilityGraph, verifyImplementationObservationBindings, verifyPackagedPcmAudit, verifyPackagedPcmAuditOrigins, verifyPcmAuditRecord, verifyPcmAuditScope, type ImplementationOfferRequest, type ImplementationOfferRequirement, type ObservationEvidenceOptions, type PackagedObservationEvidenceOptions } from "./implementation-profile.js";
+export { checkImplementationOffer, inspectImplementationProfile, inspectImplementationProfileEvidence, inspectPackagedObservationAvailability, PcmComparisonUnavailableError, pcmWaveS16leDecoder, pcmWaveS24leDecoder, recomputeImplementationObservationEquality, recomputeImplementationObservationPcm, recomputePackagedObservation, validateReproducibilityGraph, verifyImplementationObservationBindings, verifyPackagedPcmAudit, verifyPackagedPcmAuditOrigins, verifyPcmAuditRecord, verifyPcmAuditScope, type ImplementationOfferRequest, type ImplementationOfferRequirement, type ObservationEvidenceOptions, type PackagedObservationEvidenceOptions } from "./implementation-profile.js";
 export { evaluateDraftCoreTimeMap, evaluateDraftOstfpTimeMap, type DraftTimeCoordinate } from "./native-time-map.js";
 export { LiteCollapseError, collapseToLite, convertCoreToLite, convertLiteToCore, convertOstfpToLite, expandLite, expandLiteBytes, projectCoreToLite } from "./lite.js";
 export type { LiteCollapseIssue, LiteCollapseReason, LiteConversionLocations, LiteOmittedSongField } from "./lite.js";

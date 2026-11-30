@@ -26,7 +26,7 @@ De su directorio de aplicaciones, instale el archivo descargado.
 npm install --offline ./ostf-sdk-development-0.6.0.tgz
 ```
 
-Si pruebas un archivo candidato 0.10.0 creado desde esta rama, usa su nombre en el comando de instalación. El SDK instalado indica 0.10.0 y anuncia serial-dsp-tanh. El enlace de descarga anterior abre el SDK 0.6.0 publicado.
+Para probar un paquete construido desde develop, usa su nombre real en el comando de instalación. Consulta la versión y las capacidades del SDK instalado con el ejemplo siguiente. El enlace de descarga anterior abre la versión publicada.
 
 Ese ejemplo es como un módulo. Impresiona la versión SDK y los ID de oferta declarados por el enlace instalado.
 

@@ -7396,5 +7396,209 @@
     "ja": "0.10.0候補版のソースでは7ケースを2指標で照会し、両SDKで未対応を確認した。期待値を持つ5ケースの最大誤差とRMSは有理数で独立検算した。次は既存のPCM比較操作の対応範囲を拡張する。サチュレーションの候補コミットは先にプッシュ済み。",
     "es": "El código candidato 0.10.0 indicó formato no admitido en siete casos, con dos métricas, en ambos SDK. Se verificaron por separado los valores de pico y RMS de cinco casos con aritmética racional exacta. El siguiente cambio ampliará la operación existente de comparación PCM. La versión candidata de saturación ya tiene su propio commit.",
     "zh": "两个 0.10.0 候选 SDK 对七组输入的两种指标均报告不支持。对其中五组的最大误差和均方根期望值已用有理数独立核算。下一步将扩展现有 PCM 比较操作。饱和效果候选版已在单独的提交中推送。"
+  },
+  "Compare a 24-bit take with its reference": {
+    "en": "Compare a 24-bit take with its reference",
+    "ja": "24ビットのテイクと基準音の差を調べる",
+    "es": "Comparar una toma de 24 bits con su referencia",
+    "zh": "比较 24 位录音与参考音频"
+  },
+  "Each column is a channel in one stereo frame. The diagram puts the 16-bit reference on the same scale as the 24-bit take. In frame 1 the left channel matches at 256. On the right, −1 in the 16-bit file becomes −256 on this scale, while the take contains −255. The largest difference is one 24-bit step, or 1/8,388,608 in normalized amplitude.": {
+    "en": "Each column is a channel in one stereo frame. The diagram puts the 16-bit reference on the same scale as the 24-bit take. In frame 1 the left channel matches at 256. On the right, −1 in the 16-bit file becomes −256 on this scale, while the take contains −255. The largest difference is one 24-bit step, or 1/8,388,608 in normalized amplitude.",
+    "ja": "図の各列は、ステレオの各フレームの左右チャンネルです。2つの録音を24ビットの目盛りにそろえると、フレーム1の左はどちらも256です。右は16ビットの基準音に保存された−1がこの目盛りで−256になり、テイクは−255です。最大差は24ビットの1段階で、正規化した振幅では1/8,388,608になります。",
+    "es": "Cada columna representa un canal de un cuadro estéreo. La figura muestra la referencia de 16 bits en la escala de la toma de 24 bits. En el cuadro 1 ambos canales izquierdos valen 256. A la derecha, −1 en la referencia equivale a −256 en esta escala, mientras que la toma contiene −255. La diferencia máxima es un paso de 24 bits, es decir, 1/8 388 608 de amplitud normalizada.",
+    "zh": "图中每列代表一个立体声帧中的声道。将 16 位参考音频换算到 24 位录音的刻度后，第 1 帧左声道都为 256。右声道中，16 位文件保存的 −1 相当于 −256，录音的值为 −255。最大差值为一个 24 位量化步长，即归一化振幅的 1/8,388,608。"
+  },
+  "Run either example using the development SDK. It loads both WAV files by resource ID and checks their hashes before comparing the two frames. The output “unmet 2 1” means that the zero-error threshold was exceeded, two frames were compared, and the largest difference was one step on the 24-bit scale. Use the RMS criterion to average the squared differences across all channels and frames.": {
+    "en": "Run either example using the development SDK. It loads both WAV files by resource ID and checks their hashes before comparing the two frames. The output “unmet 2 1” means that the zero-error threshold was exceeded, two frames were compared, and the largest difference was one step on the 24-bit scale. Use the RMS criterion to average the squared differences across all channels and frames.",
+    "ja": "開発版SDKで下のサンプルを実行すると、リソースIDに対応する2つのWAVを読み、ハッシュを確認してから比較します。表示される「unmet 2 1」は、許容誤差ゼロという条件を超えたこと、比較したのが2フレームであること、最大差が24ビットの1段階であることを順に示します。全フレーム・全チャンネルの差の二乗平均平方根を知りたい場合はRMSを選びます。",
+    "es": "Ejecuta un ejemplo con el SDK en desarrollo. Carga los dos WAV por ID, verifica sus hashes y compara los dos cuadros. La salida «unmet 2 1» indica que se superó el umbral de error cero, que se compararon dos cuadros y que la diferencia máxima fue de un paso en la escala de 24 bits. Para obtener la raíz del promedio de los cuadrados sobre todos los cuadros y canales, elige RMS.",
+    "zh": "使用开发版 SDK 运行任一示例。程序按资源 ID 读取两个 WAV 文件，核对哈希值后比较两个帧。输出“unmet 2 1”依次表示超过零误差阈值、比较了两帧、最大差值为一个 24 位量化步长。要计算全部帧及声道的均方根误差，可选择 RMS 指标。"
+  },
+  "Pass the binding verification arguments and a positive frame budget. Supply each complete format-1 RIFF/WAVE file and declare its signed 16- or packed 24-bit little-endian decoder. Both operands may use different bit depths. Compare equal numbers of frames at matching sample rates and channel counts. A shared criterion window or two explicit frame selectors can limit the comparison.": {
+    "en": "Pass the binding verification arguments and a positive frame budget. Supply each complete format-1 RIFF/WAVE file and declare its signed 16- or packed 24-bit little-endian decoder. Both operands may use different bit depths. Compare equal numbers of frames at matching sample rates and channel counts. A shared criterion window or two explicit frame selectors can limit the comparison.",
+    "ja": "束縛の検証引数と比較フレーム数の上限を渡します。各入力にはPCM方式1のRIFF/WAVEファイル全体を渡し、符号付き16ビットまたは3バイト詰め24ビットのリトルエンディアンデコーダーを宣言します。左右のファイルはビット深度が異なっていても比較できます。サンプルレート・チャンネル数・比較フレーム数を一致させ、必要に応じて共通の窓または各入力のフレーム範囲を指定します。",
+    "es": "Proporciona los argumentos de verificación de enlaces y un límite positivo de cuadros. Entrega cada archivo RIFF/WAVE de formato 1 completo y declara el decodificador little-endian con signo de 16 o 24 bits empaquetados. Los operandos pueden tener profundidades distintas. Compara la misma cantidad de cuadros con idéntica frecuencia y número de canales. Usa una ventana común o dos selectores de cuadros para limitar la comparación.",
+    "zh": "传入绑定校验参数和正数帧预算。为每个输入提供完整的格式 1 RIFF/WAVE 文件，并声明其有符号 16 位或紧凑 24 位小端解码器。两个输入的位深可以不同。采样率、声道数和比较帧数须相同。可通过公共窗口或各输入独立的帧选择器限制比较范围。"
+  },
+  "The result gives the maximum absolute or RMS error in normalized amplitude, the frame and channel counts, and the sample rate. Measurement consistency checks the value, unit and comparison domain of the recorded observation.": {
+    "en": "The result gives the maximum absolute or RMS error in normalized amplitude, the frame and channel counts, and the sample rate. Measurement consistency checks the value, unit and comparison domain of the recorded observation.",
+    "ja": "結果は正規化振幅での最大絶対誤差またはRMS、比較したフレーム数・チャンネル数、サンプルレートです。測定記録の整合性検査では、記録済みの値・単位・比較範囲も照合します。",
+    "es": "El resultado incluye el error máximo absoluto o RMS en amplitud normalizada, las cantidades de cuadros y canales, y la frecuencia de muestreo. La comprobación de consistencia contrasta el valor, la unidad y el dominio de la observación registrada.",
+    "zh": "结果给出归一化振幅的最大绝对误差或均方根误差、比较的帧数、声道数和采样率。一致性检查还会核对观测记录中的值、单位和比较范围。"
+  },
+  "2つの録音の振幅差を照合": {
+    "en": "Check amplitude differences between two recordings",
+    "ja": "2つの録音の振幅差を照合",
+    "es": "Comprobar diferencias de amplitud entre dos grabaciones",
+    "zh": "核对两段录音的振幅差"
+  },
+  "Compare decoded amplitudes in bound signed 16- or 24-bit WAVE recordings on their declared frame clocks.": {
+    "en": "Compare decoded amplitudes in bound signed 16- or 24-bit WAVE recordings on their declared frame clocks.",
+    "ja": "対応付けた16・24ビットWAVEを、それぞれのフレーム位置でデコードして振幅を比較します。",
+    "es": "Compara las amplitudes decodificadas de grabaciones WAVE vinculadas de 16 o 24 bits con signo en sus posiciones de cuadro declaradas.",
+    "zh": "按照声明的帧位置比较已绑定的有符号 16 位或 24 位 WAVE 录音的解码振幅。"
+  },
+  "対応付けた16・24ビットWAVEを、それぞれのフレーム位置でデコードして振幅を比較します。": {
+    "en": "Compare decoded amplitudes in bound signed 16- or 24-bit WAVE recordings on their declared frame clocks.",
+    "ja": "対応付けた16・24ビットWAVEを、それぞれのフレーム位置でデコードして振幅を比較します。",
+    "es": "Compara las amplitudes decodificadas de grabaciones WAVE vinculadas de 16 o 24 bits con signo en sus posiciones de cuadro declaradas.",
+    "zh": "按照声明的帧位置比较已绑定的有符号 16 位或 24 位 WAVE 录音的解码振幅。"
+  },
+  "Compare normalized samples from bound signed 16- or 24-bit WAVE recordings.": {
+    "en": "Compare normalized samples from bound signed 16- or 24-bit WAVE recordings.",
+    "ja": "対応付けた16・24ビットWAVEのサンプルを正規化して照合します。",
+    "es": "Compara muestras normalizadas de grabaciones WAVE vinculadas de 16 o 24 bits con signo.",
+    "zh": "比较已绑定的有符号 16 位或 24 位 WAVE 录音的归一化样本。"
+  },
+  "対応付けた16・24ビットWAVEのサンプルを正規化して照合します。": {
+    "en": "Compare normalized samples from bound signed 16- or 24-bit WAVE recordings.",
+    "ja": "対応付けた16・24ビットWAVEのサンプルを正規化して照合します。",
+    "es": "Compara muestras normalizadas de grabaciones WAVE vinculadas de 16 o 24 bits con signo.",
+    "zh": "比较已绑定的有符号 16 位或 24 位 WAVE 录音的归一化样本。"
+  },
+  "Identifies packed signed 24-bit linear PCM in a format-1 RIFF/WAVE stream.": {
+    "en": "Identifies packed signed 24-bit linear PCM in a format-1 RIFF/WAVE stream.",
+    "ja": "PCM方式1のRIFF/WAVEで、符号付き24ビットを3バイトに格納するデコーダーを識別します。",
+    "es": "Identifica PCM lineal de 24 bits con signo empaquetado en un archivo RIFF/WAVE de formato 1.",
+    "zh": "标识格式 1 RIFF/WAVE 中以三字节存放的有符号 24 位线性 PCM。"
+  },
+  "PCM方式1のRIFF/WAVEで、符号付き24ビットを3バイトに格納するデコーダーを識別します。": {
+    "en": "Identifies packed signed 24-bit linear PCM in a format-1 RIFF/WAVE stream.",
+    "ja": "PCM方式1のRIFF/WAVEで、符号付き24ビットを3バイトに格納するデコーダーを識別します。",
+    "es": "Identifica PCM lineal de 24 bits con signo empaquetado en un archivo RIFF/WAVE de formato 1.",
+    "zh": "标识格式 1 RIFF/WAVE 中以三字节存放的有符号 24 位线性 PCM。"
+  },
+  "The second right-channel sample differs by one 24-bit step.": {
+    "en": "The second right-channel sample differs by one 24-bit step.",
+    "ja": "2つ目の右チャンネルのサンプルには24ビットの1段階分の差があります。",
+    "es": "La segunda muestra del canal derecho difiere en un paso de 24 bits.",
+    "zh": "右声道的第二个样本相差一个 24 位量化步长。"
+  },
+  "2つ目の右チャンネルのサンプルには24ビットの1段階分の差があります。": {
+    "en": "The second right-channel sample differs by one 24-bit step.",
+    "ja": "2つ目の右チャンネルのサンプルには24ビットの1段階分の差があります。",
+    "es": "La segunda muestra del canal derecho difiere en un paso de 24 bits.",
+    "zh": "右声道的第二个样本相差一个 24 位量化步长。"
+  },
+  "Compare 16- and 24-bit WAVE recordings on the same amplitude scale for peak or RMS error.": {
+    "en": "Compare 16- and 24-bit WAVE recordings on the same amplitude scale for peak or RMS error.",
+    "ja": "16・24ビットのWAVEを同じ振幅単位で比較し、最大誤差またはRMSを確認できる。",
+    "es": "Compara archivos WAVE de 16 y 24 bits en una misma escala de amplitud para calcular el error máximo o RMS.",
+    "zh": "以同一振幅刻度比较 16 位和 24 位 WAVE 录音，计算最大误差或均方根误差。"
+  },
+  "16・24ビットのWAVEを同じ振幅単位で比較し、最大誤差またはRMSを確認できる。": {
+    "en": "Compare 16- and 24-bit WAVE recordings on the same amplitude scale for peak or RMS error.",
+    "ja": "16・24ビットのWAVEを同じ振幅単位で比較し、最大誤差またはRMSを確認できる。",
+    "es": "Compara archivos WAVE de 16 y 24 bits en una misma escala de amplitud para calcular el error máximo o RMS.",
+    "zh": "以同一振幅刻度比较 16 位和 24 位 WAVE 录音，计算最大误差或均方根误差。"
+  },
+  "On the 24-bit scale only the second right-channel sample changes, from −256 to −255.": {
+    "en": "On the 24-bit scale only the second right-channel sample changes, from −256 to −255.",
+    "ja": "24ビットの目盛りにそろえると、2フレーム目の右だけが−256から−255に変わります。",
+    "es": "En la escala de 24 bits solo cambia la muestra derecha del segundo cuadro, de −256 a −255.",
+    "zh": "换算至 24 位刻度后，只有第二帧的右声道从 −256 变为 −255。"
+  },
+  "24ビットの目盛りにそろえると、2フレーム目の右だけが−256から−255に変わります。": {
+    "en": "On the 24-bit scale only the second right-channel sample changes, from −256 to −255.",
+    "ja": "24ビットの目盛りにそろえると、2フレーム目の右だけが−256から−255に変わります。",
+    "es": "En la escala de 24 bits solo cambia la muestra derecha del segundo cuadro, de −256 a −255.",
+    "zh": "换算至 24 位刻度后，只有第二帧的右声道从 −256 变为 −255。"
+  },
+  "Right-channel samples on the same amplitude scale": {
+    "en": "Right-channel samples on the same amplitude scale",
+    "ja": "同じ振幅単位でステレオ録音の右チャンネルを比較",
+    "es": "Muestras del canal derecho en la misma escala de amplitud",
+    "zh": "以同一振幅刻度比较右声道样本"
+  },
+  "同じ振幅単位でステレオ録音の右チャンネルを比較": {
+    "en": "Right-channel samples on the same amplitude scale",
+    "ja": "同じ振幅単位でステレオ録音の右チャンネルを比較",
+    "es": "Muestras del canal derecho en la misma escala de amplitud",
+    "zh": "以同一振幅刻度比较右声道样本"
+  },
+  "Measure the difference between recordings of different bit depths": {
+    "en": "Measure the difference between recordings of different bit depths",
+    "ja": "異なるビット深度の録音にどれだけ差があるか調べたい",
+    "es": "Medir la diferencia entre grabaciones de distinta profundidad de bits",
+    "zh": "测量不同位深录音之间的差异"
+  },
+  "異なるビット深度の録音にどれだけ差があるか調べたい": {
+    "en": "Measure the difference between recordings of different bit depths",
+    "ja": "異なるビット深度の録音にどれだけ差があるか調べたい",
+    "es": "Medir la diferencia entre grabaciones de distinta profundidad de bits",
+    "zh": "测量不同位深录音之间的差异"
+  },
+  "異なるビット深度の録音にどれだけ差があるか調べたい。": {
+    "en": "Measure the difference between recordings of different bit depths.",
+    "ja": "異なるビット深度の録音にどれだけ差があるか調べたい。",
+    "es": "Medir la diferencia entre grabaciones de distinta profundidad de bits.",
+    "zh": "测量不同位深录音之间的差异。"
+  },
+  "束縛の検証引数と比較フレーム数の上限を渡します。各入力にはPCM方式1のRIFF/WAVEファイル全体を渡し、符号付き16ビットまたは3バイト詰め24ビットのリトルエンディアンデコーダーを宣言します。左右のファイルはビット深度が異なっていても比較できます。サンプルレート・チャンネル数・比較フレーム数を一致させ、必要に応じて共通の窓または各入力のフレーム範囲を指定します。": {
+    "en": "Pass the binding verification arguments and a positive frame budget. Supply each complete format-1 RIFF/WAVE file and declare its signed 16- or packed 24-bit little-endian decoder. Both operands may use different bit depths. Compare equal numbers of frames at matching sample rates and channel counts. A shared criterion window or two explicit frame selectors can limit the comparison.",
+    "ja": "束縛の検証引数と比較フレーム数の上限を渡します。各入力にはPCM方式1のRIFF/WAVEファイル全体を渡し、符号付き16ビットまたは3バイト詰め24ビットのリトルエンディアンデコーダーを宣言します。左右のファイルはビット深度が異なっていても比較できます。サンプルレート・チャンネル数・比較フレーム数を一致させ、必要に応じて共通の窓または各入力のフレーム範囲を指定します。",
+    "es": "Proporciona los argumentos de verificación de enlaces y un límite positivo de cuadros. Entrega cada archivo RIFF/WAVE de formato 1 completo y declara el decodificador little-endian con signo de 16 o 24 bits empaquetados. Los operandos pueden tener profundidades distintas. Compara la misma cantidad de cuadros con idéntica frecuencia y número de canales. Usa una ventana común o dos selectores de cuadros para limitar la comparación.",
+    "zh": "传入绑定校验参数和正数帧预算。为每个输入提供完整的格式 1 RIFF/WAVE 文件，并声明其有符号 16 位或紧凑 24 位小端解码器。两个输入的位深可以不同。采样率、声道数和比较帧数须相同。可通过公共窗口或各输入独立的帧选择器限制比较范围。"
+  },
+  "16ビットと24ビットのテイクの最小差を測定": {
+    "en": "Measure a one-step difference between 16- and 24-bit takes",
+    "ja": "16ビットと24ビットのテイクの最小差を測定",
+    "es": "Medir una diferencia de un paso entre tomas de 16 y 24 bits",
+    "zh": "测量 16 位与 24 位录音间的一个量化步长"
+  },
+  "実例の2フレーム目の右チャンネルで、両SDKが1/8,388,608の最大誤差を再計算した。Windowsに導入したnpmとwheelでサンプルの出力はともに「unmet 2 1」だった。共有試験は2指標、正負の極値、モノラルのパディング、区間指定、異なるビット深度、デコーダー宣言の矛盾を扱う。図解には実測サンプル値を示した。": {
+    "en": "Both bindings computed a peak difference of 1/8,388,608 at the second right-channel sample of the example. The installed Windows npm and wheel examples both printed “unmet 2 1”. Shared tests cover two metrics, signed extremes, mono padding, a frame window, mixed depths and mismatched decoder declarations. The illustrated guide shows the actual sample values.",
+    "ja": "実例の2フレーム目の右チャンネルで、両SDKが1/8,388,608の最大誤差を再計算した。Windowsに導入したnpmとwheelでサンプルの出力はともに「unmet 2 1」だった。共有試験は2指標、正負の極値、モノラルのパディング、区間指定、異なるビット深度、デコーダー宣言の矛盾を扱う。図解には実測サンプル値を示した。",
+    "es": "Ambos SDK calcularon una diferencia máxima de 1/8 388 608 en la segunda muestra del canal derecho. Los ejemplos instalados desde npm y wheel en Windows imprimieron «unmet 2 1». Las pruebas compartidas cubren dos métricas, los extremos con signo, el relleno mono, una ventana de cuadros, la mezcla de profundidades y descripciones de decodificador incompatibles. La figura muestra los valores de las muestras reales.",
+    "zh": "两个 SDK 在示例右声道的第二个样本上测得最大误差 1/8,388,608。Windows 上从 npm 包和 wheel 安装后，两个示例均输出“unmet 2 1”。共用测试覆盖两种指标、正负极值、单声道填充、帧窗口、不同位深以及不匹配的解码器声明。图中展示了实际样本值。"
+  },
+  "次はLinuxとmacOSの導入済みSDKで出力を照合し、新しいデコーダーと対応宣言を両配布物から取得できることを確認する。先行するサチュレーション候補版のmacOS配布ジョブはランナーが工程を実行する前にキャンセルされたため、そのジョブだけを再実行した。": {
+    "en": "The next check is to compare the installed outputs on Linux and macOS and confirm the new decoder and capability appear in both packaged SDKs. The macOS distribution job for the earlier saturation candidate was cancelled before a runner executed its steps; that job alone was requested again.",
+    "ja": "次はLinuxとmacOSの導入済みSDKで出力を照合し、新しいデコーダーと対応宣言を両配布物から取得できることを確認する。先行するサチュレーション候補版のmacOS配布ジョブはランナーが工程を実行する前にキャンセルされたため、そのジョブだけを再実行した。",
+    "es": "A continuación se contrastarán las salidas instaladas en Linux y macOS y se comprobarán el decodificador y la capacidad de ambos paquetes. El trabajo macOS de la versión candidata de saturación se canceló antes de ejecutar sus pasos; solo se solicitó la repetición de ese trabajo.",
+    "zh": "下一步是在 Linux 与 macOS 上核对安装后的输出，并确认两个分发包均提供新增的解码器与能力声明。先前饱和效果候选版的 macOS 分发作业在运行步骤前被取消，已单独请求重跑该项。"
+  },
+  "WAVE録音をどのデコーダーで読んだか記録したい": {
+    "en": "Identify the decoder used for a WAVE recording",
+    "ja": "WAVE録音をどのデコーダーで読んだか記録したい",
+    "es": "Identificar el decodificador usado para una grabación WAVE",
+    "zh": "标记读取 WAVE 录音所用的解码器"
+  },
+  "WAVE録音をどのデコーダーで読んだか記録したい。": {
+    "en": "Identify the decoder used for a WAVE recording.",
+    "ja": "WAVE録音をどのデコーダーで読んだか記録したい。",
+    "es": "Identificar el decodificador usado para una grabación WAVE.",
+    "zh": "标记读取 WAVE 录音所用的解码器。"
+  },
+  "対象のビット深度に合う識別子をdecodedAudio.decoderDescriptionに記録できる。": {
+    "en": "Store this identifier in decodedAudio.decoderDescription for the corresponding bit depth.",
+    "ja": "対象のビット深度に合う識別子をdecodedAudio.decoderDescriptionに記録できる。",
+    "es": "Guarda este identificador en decodedAudio.decoderDescription para la profundidad de bits correspondiente.",
+    "zh": "将对应位深的标识符写入 decodedAudio.decoderDescription。"
+  },
+  "2つの録音を比較できない理由を表示したい": {
+    "en": "Explain why two recordings cannot be compared",
+    "ja": "2つの録音を比較できない理由を表示したい",
+    "es": "Explicar por qué no se pueden comparar dos grabaciones",
+    "zh": "说明两段录音无法比较的原因"
+  },
+  "2つの録音を比較できない理由を表示したい。": {
+    "en": "Explain why two recordings cannot be compared.",
+    "ja": "2つの録音を比較できない理由を表示したい。",
+    "es": "Explicar por qué no se pueden comparar dos grabaciones.",
+    "zh": "说明两段录音无法比较的原因。"
+  },
+  "サンプルレート、チャンネル数、比較フレーム数のどれが異なるかと、両入力の値を取得できる。": {
+    "en": "Inspect the mismatched sample rates, channel counts or frame counts of the two operands.",
+    "ja": "サンプルレート、チャンネル数、比較フレーム数のどれが異なるかと、両入力の値を取得できる。",
+    "es": "Consulta qué difiere entre la frecuencia de muestreo, el número de canales o la cantidad de cuadros, junto con ambos valores.",
+    "zh": "可查看采样率、声道数或比较帧数的哪一项不一致，以及两个输入的各自取值。"
+  },
+  "To test a package built from develop, use its actual filename in the installation command. Read the installed SDK version and offers with the example below. The download link above opens the published release.": {
+    "en": "To test a package built from develop, use its actual filename in the installation command. Read the installed SDK version and offers with the example below. The download link above opens the published release.",
+    "ja": "開発ブランチから作ったパッケージを試す場合は、インストールコマンドに手元のファイル名を指定してください。導入したSDKの版と対応機能は下の例で確認できます。上のダウンロード先は公開版です。",
+    "es": "Para probar un paquete construido desde develop, usa su nombre real en el comando de instalación. Consulta la versión y las capacidades del SDK instalado con el ejemplo siguiente. El enlace de descarga anterior abre la versión publicada.",
+    "zh": "测试从 develop 构建的包时，请在安装命令中使用实际文件名。使用下方示例查询已安装的 SDK 版本和能力。上方下载链接指向已发布的版本。"
   }
 }

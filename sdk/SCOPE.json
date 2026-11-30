@@ -2,8 +2,18 @@
   "format": "ostf-sdk-development-scope",
   "formatVersion": "1",
   "isNativeImplementationProfile": false,
-  "sdkVersion": "0.10.0",
-  "pythonPackageVersion": "0.10.0",
+  "sdkVersion": "0.11.0-dev.0",
+  "pythonPackageVersion": "0.11.0.dev0",
+  "pcmRecordingComparison": {
+    "capability": "wave-pcm-comparison",
+    "reportVersion": "1.0.0",
+    "container": "RIFF/WAVE format 1",
+    "signedLittleEndianBits": [16, 24],
+    "channels": [1, 2],
+    "criteria": ["pcm-max-absolute-error", "pcm-root-mean-square-error"],
+    "example": "examples/sdk/pcm-depth/report.json",
+    "fixture": "sdk/fixtures/pcm-depth-comparison.json"
+  },
   "coreSuppliedResourceMigration": {
     "typescript": "migrateCoreWithSuppliedResources", "python": "migrate_core_with_supplied_resources",
     "input": "Core 5.4.0 plus every declared file by resource ID",
@@ -450,6 +460,6 @@
   "boundedConversions": [
     "OSTFP 1.4.0 with Core 5.4.0 to exact existing Core 5.4.0 bytes, with omitted member paths"
   ],
-  "releaseEvidence": "../STATUS.json#/sdk0100Candidate",
+  "releaseEvidence": "../STATUS.json#/pcm24Conformance",
   "releaseReady": false
 }

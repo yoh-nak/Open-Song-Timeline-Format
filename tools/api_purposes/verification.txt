@@ -4,7 +4,9 @@ checkImplementationOffer ImplementationOfferRequest ImplementationOfferRequireme
 inspectImplementationProfileEvidence validateReproducibilityGraph | assurance | 対応宣言を支える根拠の構造や参照を確認したい | グラフ検査は文書内の関係を扱う。プロファイルの根拠検査には照合対象の外部資料を渡す。
 verifyImplementationObservationBindings inspectPackagedObservationAvailability | assurance | 再現性の観測に使われた素材がそろっているか確認したい | 観測の参照と資料の対応や、パッケージから取得できる素材を確認できる。
 recomputeImplementationObservationEquality EqualityObserver | assurance | 再現性レポートの一致判定を実データで追試したい | 検証した参照先を使い、対象の一致条件を評価できる。
-recomputeImplementationObservationPcm PCM_WAVE_S16LE_DECODER PcmComparisonUnavailableError | assurance | 符号付き16ビットWAVEの観測を音声サンプルで照合したい | 対応デコーダーでPCMの比較指標を再計算できる。比較できない条件はエラーから識別する。
+recomputeImplementationObservationPcm | assurance | 異なるビット深度の録音にどれだけ差があるか調べたい | 16・24ビットのWAVEを同じ振幅単位で比較し、最大誤差またはRMSを確認できる。
+PCM_WAVE_S16LE_DECODER PCM_WAVE_S24LE_DECODER | assurance | WAVE録音をどのデコーダーで読んだか記録したい | 対象のビット深度に合う識別子をdecodedAudio.decoderDescriptionに記録できる。
+PcmComparisonUnavailableError | assurance | 2つの録音を比較できない理由を表示したい | サンプルレート、チャンネル数、比較フレーム数のどれが異なるかと、両入力の値を取得できる。
 recomputePackagedObservation ObservationEvidenceOptions PackagedObservationEvidenceOptions | assurance project | パッケージ内の観測結果を、指定した根拠資料を使って追試したい | パッケージの参照と明示的に渡した外部資料に基づく再計算結果を得られる。
 recordPackagedEqualityObservation | assurance project | ローカル素材の一致を検証し、今回の観測として記録したい | 固定版の対応条件について比較を実行し、その結果を記録できる。
 authorDraftEvidence DraftEvidenceInput PackageEvidenceRole | assurance | どの資料についての根拠かを記録し、プロジェクトと一緒に渡したい | 指定した資料への束縛を作成できる。添付する場合は対象の役割を指定し、パッケージへ加える。

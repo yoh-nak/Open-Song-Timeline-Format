@@ -2,11 +2,29 @@
   "pcm24Conformance": {
     "branch": "develop",
     "baseCommit": "99f62ce7979d5e2dae3bdc07cd1462c9fcbe5983",
-    "state": "Baseline witnessed; implementation pending.",
+    "state": "Public comparison functions extended, source tests and Windows installation examples verified.",
     "criterion": "Inherited Reproducibility sections 6.3 and 6.4. Normalized signed 24-bit PCM is integer / 8388608. Preserve each operand’s frame clock and exact stored bytes.",
     "fixture": "sdk/fixtures/pcm-depth-comparison.json",
     "checks": "Five exact rational peak and squared-RMS expectations. Seven fixture cases × both native PCM criteria rejected by both 0.10.0 source bindings as SDK.UNSUPPORTED_FORMAT. Existing signed-16-bit reference checks passed.",
-    "next": "Extend recomputeImplementationObservationPcm and recompute_implementation_observation_pcm. Re-run the shared signed 16-/24-bit fixtures; document decoder identity and usable source encodings."
+    "next": "Inspect installed outputs and the wave-pcm-comparison declaration on CI. Next compare an external take with a package-bound reference using the existing packaged observation API.",
+    "sdkVersion": "0.11.0-dev.0",
+    "pythonPackageVersion": "0.11.0.dev0",
+    "implementationBase": "31cc1a6fbdb6e44dc307cbf114674b1eb22d887f",
+    "verification": {
+      "sharedCases": "Five matching numerical cases and two rejected formats under both metrics in both bindings; legacy 16-bit evidence tests passed.",
+      "examples": "Two stereo frames at 48000 Hz. Exact peak of 1/8388608, frame 1 right channel. Windows installed JS and Python both returned unmet 2 1.",
+      "schema": "Ajv 2020 with local 5.4 catalog: sample Implementation Profile and Reproducibility report both valid.",
+      "windowsReport": "artifacts/sdk-distribution-8uU5HZ/verification.json (sample and packed decoding; final capability declaration checked separately in source).",
+      "localSchemaBundle": "The optional complete schema suite was omitted from the local distribution run.",
+      "apiIndex": {
+        "typescript": 393,
+        "javascript": 279,
+        "python": 489,
+        "cppPreview": 91,
+        "rustPreview": 39
+      },
+      "manuals": "492 reader pages, 5164 localized API entries and 126 translated figures; 615 manuals/examples and 1311 unique local destinations."
+    }
   },
   "sdk0100Candidate": {
     "branch": "develop",
@@ -29,7 +47,10 @@
       },
       "docs": "492 localized reader pages; 5152 API entries; 123 illustrated translations; 615 manuals and example pages, 1303 local destinations.",
       "oracle": "11 independent fixture cases passed."
-    }
+    },
+    "ciRun": "https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46432159756",
+    "candidateCommit": "99f62ce7979d5e2dae3bdc07cd1462c9fcbe5983",
+    "ciProgress": "Ubuntu and Windows distribution and both native jobs passed. macOS distribution job 141894466600 was cancelled without steps or assigned runner; reran just that job."
   },
   "sdk0100Development": {
     "branch": "develop",

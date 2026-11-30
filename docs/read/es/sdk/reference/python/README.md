@@ -55,7 +55,7 @@ Pitch con nota. `pitch`El juego de percussion. `sound_slot_id` Lo leeré.[búsqu
 - [Inspeccionar y reanudar sesiones](sessions.md) (14)
 - [Seguir las entradas, propuestas y adopciones de una generación](generation.md) (83)
 - [Interpretar la expresión y procesar audio](audio.md) (5)
-- [Comprobar capacidades y reproducibilidad](evidence.md) (21)
+- [Comprobar capacidades y reproducibilidad](evidence.md) (22)
 - [Leer Lite y convertir formatos](migrate.md) (92)
 - [Abrir proyectos y resolver recursos](archive.md) (123)
 - [Consultar partituras, notas, tiempos e historial](score.md) (52)
@@ -729,6 +729,7 @@ Se puede encontrar en los documentos y contratos de interconexión tratados por 
 - [OstfpMigrationEvidenceExtraction](migrate.md#ostfpmigrationevidenceextraction)
 - [OstfpMigrationEvidenceResource](migrate.md#ostfpmigrationevidenceresource)
 - [PCM_WAVE_S16LE_DECODER](evidence.md#pcm_wave_s16le_decoder)
+- [PCM_WAVE_S24LE_DECODER](evidence.md#pcm_wave_s24le_decoder)
 - [PcmComparisonUnavailableError](evidence.md#pcmcomparisonunavailableerror)
 - [recompute_implementation_observation_equality](evidence.md#recompute_implementation_observation_equality)
 - [recompute_implementation_observation_pcm](evidence.md#recompute_implementation_observation_pcm)
@@ -1104,8 +1105,9 @@ Se puede encontrar en los documentos y contratos de interconexión tratados por 
 - [parse_draft_tool_description](tools.md#parse_draft_tool_description) — Descubre una herramienta OSTF mediante su identificador público de interfaz.
 - [parse_draft_tool_proposal_request](tools.md#parse_draft_tool_proposal_request) — Solicita propuestas de edición a herramientas distintas con el mismo contrato.
 - [parse_draft_velocity_changes](tools.md#parse_draft_velocity_changes) — Comprueba qué notas cambiaría una propuesta de velocidad MIDI.
-- [PCM_WAVE_S16LE_DECODER](evidence.md#pcm_wave_s16le_decoder) — Verifica una observación con muestras WAVE de 16 bits con signo.
-- [PcmComparisonUnavailableError](evidence.md#pcmcomparisonunavailableerror) — Verifica una observación con muestras WAVE de 16 bits con signo.
+- [PCM_WAVE_S16LE_DECODER](evidence.md#pcm_wave_s16le_decoder) — Identificar el decodificador usado para una grabación WAVE
+- [PCM_WAVE_S24LE_DECODER](evidence.md#pcm_wave_s24le_decoder) — Identificar el decodificador usado para una grabación WAVE
+- [PcmComparisonUnavailableError](evidence.md#pcmcomparisonunavailableerror) — Explicar por qué no se pueden comparar dos grabaciones
 - [plan_draft_velocity_clip_edits](tools.md#plan_draft_velocity_clip_edits) — Aplica cambios de velocidad MIDI en varios clips a la vez.
 - [plan_native_ostfp_migration](migrate.md#plan_native_ostfp_migration) — Comprueba si un proyecto 5.4 cumple las condiciones de migración.
 - [plan_ostfp_generation_reissue](migrate.md#plan_ostfp_generation_reissue) — Prepara la revinculación de solicitudes o documentos Context anteriores tras la migración.
@@ -1138,7 +1140,7 @@ Se puede encontrar en los documentos y contratos de interconexión tratados por 
 - [read_lite_note_window](migrate.md#read_lite_note_window) — Mostrar las notas de los compases visibles de una melodía Lite.
 - [read_ostfp_document_bytes](archive.md#read_ostfp_document_bytes) — Extrae una partitura o documento auxiliar tal como se guardó.
 - [recompute_implementation_observation_equality](evidence.md#recompute_implementation_observation_equality) — Contrasta un informe de reproducibilidad con datos reales.
-- [recompute_implementation_observation_pcm](evidence.md#recompute_implementation_observation_pcm) — Verifica una observación con muestras WAVE de 16 bits con signo.
+- [recompute_implementation_observation_pcm](evidence.md#recompute_implementation_observation_pcm) — Medir la diferencia entre grabaciones de distinta profundidad de bits
 - [recompute_packaged_observation](evidence.md#recompute_packaged_observation) — Reproduce una observación del paquete con las pruebas indicadas.
 - [reconstruct_efficient_blob_recipe](exchange.md#reconstruct_efficient_blob_recipe) — Reconstruye un recurso recibido por fragmentos.
 - [record_packaged_equality_observation](evidence.md#record_packaged_equality_observation) — Registra si los recursos locales coinciden en la observación actual.

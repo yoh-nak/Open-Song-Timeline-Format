@@ -984,7 +984,15 @@ La igualdad y la recomputación de PCM pueden requerir verificación adicional d
 
 El resultado es `measurementConsistency` comprobar la metrica de la observación de acuerdo separadamente de `matchesReportedStatus`. Una medida de boolean puede dar `match` o `mismatch` con su valor particular. Los otros resultados son `missing` (No se puede utilizar la metáfora) `invalid` (colección malformada o unidad o tipo de valor equivocado), y `ambiguous` (Múltiplos métodos de combinación) Una medición que se ajusta puede coexistir con un estado informado contradictorio.
 
-`recomputeImplementationObservationPcm` / `recompute_implementation_observation_pcm` toma los argumentos de verificación vinculantes y un cuadro de comparación máximo positivo. Suministrar completo formato RIFF/WAVE PCM de 1 byte con muestras de 16 bits firmadas y set `decodedAudio.decoderDescription` Para los exportados `pcmWaveS16leDecoder` / `PCM_WAVE_S16LE_DECODER`. El programa verifica la tasa de muestra, los canales y las declaraciones de marco contra cada fuente completa. Utilice flujos completos, una ventana de criterio compartida o dos selectores de audio-frame explícitos. Las ventanas comparadas deben tener el mismo tamaño a la misma tasa de muestra y número de canales. Los resultados de los informes se normalizan `computedValue`, comparar los cuadros, comparar los canales y la tasa de muestra. Y su `measurementConsistency` Compara el valor, la unidad y el dominio del informe independientemente del estado de límite especificado.
+`recomputeImplementationObservationPcm` / `recompute_implementation_observation_pcm`
+
+Proporciona los argumentos de verificación de enlaces y un límite positivo de cuadros. Entrega cada archivo RIFF/WAVE de formato 1 completo y declara el decodificador little-endian con signo de 16 o 24 bits empaquetados. Los operandos pueden tener profundidades distintas. Compara la misma cantidad de cuadros con idéntica frecuencia y número de canales. Usa una ventana común o dos selectores de cuadros para limitar la comparación.
+
+`wave-pcm-comparison` · `decodedAudio.decoderDescription` · `pcmWaveS16leDecoder` / `PCM_WAVE_S16LE_DECODER` · `pcmWaveS24leDecoder` / `PCM_WAVE_S24LE_DECODER`
+
+El resultado incluye el error máximo absoluto o RMS en amplitud normalizada, las cantidades de cuadros y canales, y la frecuencia de muestreo. La comprobación de consistencia contrasta el valor, la unidad y el dominio de la observación registrada.
+
+`computedValue` · `measurementConsistency` · [PCM](../../../guides/es/audio.md#pcm-depth)
 
 La muestra estereó compartida en `sdk/fixtures/pcm-observation-comparison.json` Comparar dos cuadros en 48000 Hz. El resultado es el máximo error absoluto 0.5 y el error RMS aproximadamente 0.3535533905932738. Una tolerancia de error máxima de 0.5 rendimientos `met`.
 

@@ -53,7 +53,7 @@ console.log(notes.map(n => n.id)); // ["second-out-note", "pickup", "hit"]
 - [セッションの参加・同期・再開を扱う](sessions.md) (12)
 - [生成の入力・候補・採用を追う](generation.md) (47)
 - [演奏表現と信号処理を扱う](audio.md) (4)
-- [対応能力・根拠・再現性を確かめる](evidence.md) (20)
+- [対応能力・根拠・再現性を確かめる](evidence.md) (21)
 - [Liteファイルを読み、版や形式を変換する](migrate.md) (47)
 - [プロジェクトを開き、宣言・素材・参照をたどる](archive.md) (56)
 - [譜面・ノート・時間軸・編集履歴を調べる](score.md) (30)
@@ -456,6 +456,7 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 - [inspectPackagedObservationAvailability](evidence.md#inspectpackagedobservationavailability)
 - [PcmComparisonUnavailableError](evidence.md#pcmcomparisonunavailableerror)
 - [pcmWaveS16leDecoder](evidence.md#pcmwaves16ledecoder)
+- [pcmWaveS24leDecoder](evidence.md#pcmwaves24ledecoder)
 - [recomputeImplementationObservationEquality](evidence.md#recomputeimplementationobservationequality)
 - [recomputeImplementationObservationPcm](evidence.md#recomputeimplementationobservationpcm)
 - [recomputePackagedObservation](evidence.md#recomputepackagedobservation)
@@ -626,8 +627,9 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 - [parseDraftToolDescription](tools.md#parsedrafttooldescription) — プラグイン名に頼らず、OSTFツールに対応しているかを発見したい。
 - [parseDraftToolProposalRequest](tools.md#parsedrafttoolproposalrequest) — 異なるツールへ同じ契約で編集案を依頼したい。
 - [parseDraftVelocityChanges](tools.md#parsedraftvelocitychanges) — ツールの強弱案がどのノートを変えるか確認したい。
-- [PcmComparisonUnavailableError](evidence.md#pcmcomparisonunavailableerror) — 符号付き16ビットWAVEの観測を音声サンプルで照合したい。
-- [pcmWaveS16leDecoder](evidence.md#pcmwaves16ledecoder) — 符号付き16ビットWAVEの観測を音声サンプルで照合したい。
+- [PcmComparisonUnavailableError](evidence.md#pcmcomparisonunavailableerror) — 2つの録音を比較できない理由を表示したい
+- [pcmWaveS16leDecoder](evidence.md#pcmwaves16ledecoder) — WAVE録音をどのデコーダーで読んだか記録したい
+- [pcmWaveS24leDecoder](evidence.md#pcmwaves24ledecoder) — WAVE録音をどのデコーダーで読んだか記録したい
 - [planDraftVelocityClipEdits](tools.md#plandraftvelocityclipedits) — 複数クリップにまたがる強弱の変更をまとめて適用したい。
 - [planNativeOstfpMigration](migrate.md#plannativeostfpmigration) — 移行を始める前に、5.4プロジェクトが対象条件を満たすか調べたい。
 - [planOstfpGenerationReissue](migrate.md#planostfpgenerationreissue) — 古い生成依頼やContextを移行先に結び直す準備をしたい。
@@ -659,7 +661,7 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 - [readLiteNoteWindow](migrate.md#readlitenotewindow) — Liteファイルで、表示中の小節に重なる旋律だけを読みたい
 - [readOstfpDocumentBytes](archive.md#readostfpdocumentbytes) — パッケージから特定のScoreや付属文書を原本のまま取り出したい。
 - [recomputeImplementationObservationEquality](evidence.md#recomputeimplementationobservationequality) — 再現性レポートの一致判定を実データで追試したい。
-- [recomputeImplementationObservationPcm](evidence.md#recomputeimplementationobservationpcm) — 符号付き16ビットWAVEの観測を音声サンプルで照合したい。
+- [recomputeImplementationObservationPcm](evidence.md#recomputeimplementationobservationpcm) — 異なるビット深度の録音にどれだけ差があるか調べたい
 - [recomputePackagedObservation](evidence.md#recomputepackagedobservation) — パッケージ内の観測結果を、指定した根拠資料を使って追試したい。
 - [reconstructEfficientBlobRecipe](exchange.md#reconstructefficientblobrecipe) — 分割転送した素材を受信側で復元したい。
 - [recordPackagedEqualityObservation](evidence.md#recordpackagedequalityobservation) — ローカル素材の一致を検証し、今回の観測として記録したい。

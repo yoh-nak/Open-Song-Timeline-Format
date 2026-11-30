@@ -7,6 +7,15 @@
 
 
 
+<a id="compare-a-24-bit-take-with-its-reference"></a>
+## 24ビットのテイクと基準音の差を調べる
+
+`0.11.0-dev.0` · `0.11.0.dev0`
+
+結果は正規化振幅での最大絶対誤差またはRMS、比較したフレーム数・チャンネル数、サンプルレートです。測定記録の整合性検査では、記録済みの値・単位・比較範囲も照合します。
+
+[PCM](../../guides/ja/audio.md#pcm-depth) · [API](sdk/API_REFERENCE.md)
+
 <a id="sdk-0100-release-candidate"></a>
 ## SDK 0.10.0 リリース候補
 

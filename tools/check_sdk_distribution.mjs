@@ -125,6 +125,15 @@ const installedHardClip = {
 console.log(installedHardClip.javascript);
 console.log(installedHardClip.python);
 const clipExamples = join(root, "examples", "sdk");
+const pcmDepthDir = join(npmTarget, "pcm-depth");
+await cp(join(clipExamples, "pcm-depth"), pcmDepthDir, { recursive: true });
+const pcmDepthExamples = {
+  javascript: run(process.execPath, [join(pcmDepthDir, "compare.mjs")]),
+  python: run(python, ["-I", "-c", "import runpy,sys; sys.path.insert(0,sys.argv[1]); runpy.run_path(sys.argv[2])",
+    pythonTarget, join(pcmDepthDir, "compare.py")]),
+};
+for (const value of Object.values(pcmDepthExamples)) assert.equal(value, "unmet 2 1");
+console.log("PASS installed mixed-depth PCM examples: one 24-bit step in two stereo frames");
 for (const file of ["render-hard-clip.mjs", "serial-hard-clip.ostfp", "render-tanh.mjs", "serial-tanh.ostfp"]) {
   await cp(join(clipExamples, file), join(npmTarget, file));
 }
@@ -171,6 +180,7 @@ for (const [binding, bytes] of [["typescript", describeCapabilities()], ["python
   const profile = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes));
   assert.equal(profile.implementation.id, "org.ostf.sdk." + binding);
   assert.equal(profile.implementation.version, metadata.version);
+  assert.ok(profile.claims.some(claim => claim.id === "wave-pcm-comparison"), "Missing signed 16/24-bit WAVE comparison declaration");
   installedDeclarations.push({claims: profile.claims, offers: profile.offers, dependencies: profile.dependencies});
   const filename = binding + "-implementation-profile.json";
   const path = join(work, filename);
@@ -449,7 +459,7 @@ const verification = {
   sourceCheckout: { started: sourceCheckoutStarted, finished: observeSourceCheckout() },
   nodeVersion: process.version, typescriptVersion, pythonVersion, setuptoolsVersion,
   npmArchive: await identify(tarball), pythonWheel: await identify(wheel), installedCliSmoke: "passed",
-  standaloneResources, installedExchangePeers: exchangePeers, installedHardClip, tanhExamples, tanhMeasurement,
+  standaloneResources, installedExchangePeers: exchangePeers, installedHardClip, tanhExamples, tanhMeasurement, pcmDepthExamples,
   installedCliLog: { filename: cliLogName, ...await identify(cliLogPath) },
   installedPreparedSessionRouteCli: "passed",
   nativeToolInputs,

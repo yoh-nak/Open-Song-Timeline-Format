@@ -7,6 +7,15 @@ Traducción de consulta asistida por máquina · para los requisitos normativos,
 
 
 
+<a id="compare-a-24-bit-take-with-its-reference"></a>
+## Comparar una toma de 24 bits con su referencia
+
+`0.11.0-dev.0` · `0.11.0.dev0`
+
+El resultado incluye el error máximo absoluto o RMS en amplitud normalizada, las cantidades de cuadros y canales, y la frecuencia de muestreo. La comprobación de consistencia contrasta el valor, la unidad y el dominio de la observación registrada.
+
+[PCM](../../guides/es/audio.md#pcm-depth) · [API](sdk/API_REFERENCE.md)
+
 <a id="sdk-0100-release-candidate"></a>
 ## Versión candidata del SDK 0.10.0
 

@@ -19,7 +19,7 @@ A practice app that turns down the drums can implement just the stem workflow an
 - [Lengthen a sustain while protecting pitch and attack](#warp)
 - [Synthesize singing from lyrics, pitch, pronunciation and expression](#singing)
 
-Install the SDK 0.6.0 npm archive or wheel, then run the examples from the root of this repository checkout. Run JavaScript as a Node.js ES module. [Install the SDK](score.md#setup)
+Use the published SDK 0.6.0 for the asset-inspection examples. The soft saturation example requires serial-dsp-tanh (0.10.0 candidate), and the 16/24-bit example requires wave-pcm-comparison (0.11.0 development). Run JavaScript examples as Node.js ES modules. [Install the SDK](score.md#setup)
 
 A single-purpose tool checks the input identity, digest, length and frame range, then submits only the supported operation to its engine. Keep the original and report unresolved targets or unsupported features. Bind output as a new asset and audition before adoption. Audit a saved project with the CLI below.
 
@@ -44,6 +44,18 @@ The development SDK now produces the curve shown here. Read the hard-clip offer 
 Capability · `serial-dsp-hard-clip`
 
 [Project](../../../examples/sdk/serial-hard-clip.ostfp) · [Graph](../../../examples/sdk/serial-hard-clip.dsp.json) · [Test vectors](../../../sdk/fixtures/serial-hard-clip.json) · [JavaScript](../../../examples/sdk/render-hard-clip.mjs) · [Python](../../../examples/sdk/render-hard-clip.py)
+
+<a name="pcm-depth"></a>
+
+## Compare a 24-bit take with its reference
+
+![The last right-channel sample differs by one quantization step](../../images/workshop/pcm-depth.svg)
+
+Each column is a channel in one stereo frame. The diagram puts the 16-bit reference on the same scale as the 24-bit take. In frame 1 the left channel matches at 256. On the right, −1 in the 16-bit file becomes −256 on this scale, while the take contains −255. The largest difference is one 24-bit step, or 1/8,388,608 in normalized amplitude.
+
+Run either example using the development SDK. It loads both WAV files by resource ID and checks their hashes before comparing the two frames. The output “unmet 2 1” means that the zero-error threshold was exceeded, two frames were compared, and the largest difference was one step on the 24-bit scale. Use the RMS criterion to average the squared differences across all channels and frames.
+
+[JavaScript](../../../examples/sdk/pcm-depth/compare.mjs) · [Python](../../../examples/sdk/pcm-depth/compare.py) · [report.json](../../../examples/sdk/pcm-depth/report.json)
 
 <a name="soft-saturation"></a>
 

@@ -19,7 +19,7 @@ Una aplicación de práctica que baja la batería puede implementar solo la sepa
 - [Alargar el sonido conservando altura y ataque](#warp)
 - [Sintetizar canto con letra, altura, pronunciación y expresión](#singing)
 
-Instala el archivo npm o el wheel del SDK 0.6.0. Ejecuta los ejemplos desde la raíz de esta copia del repositorio. Usa un módulo ES de Node.js para JavaScript. [Instalar el SDK](score.md#setup)
+Usa el SDK 0.6.0 publicado para los ejemplos de inspección de recursos. La saturación suave requiere serial-dsp-tanh (versión candidata 0.10.0) y la comparación de 16/24 bits requiere wave-pcm-comparison (en desarrollo para 0.11.0). Ejecuta los ejemplos JavaScript como módulos ES de Node.js. [Instalar el SDK](score.md#setup)
 
 Comprueba identidad, hash, longitud y rango de frames. Envía al motor solo la operación que admite. Conserva el original e informa de objetivos sin resolver o funciones incompatibles. Vincula la salida como recurso nuevo y escúchala antes de aceptarla. Puedes comprobar el proyecto guardado con la CLI.
 
@@ -44,6 +44,18 @@ El SDK en desarrollo produce la curva mostrada. Consulta la oferta de recorte du
 Capacidad · `serial-dsp-hard-clip`
 
 [Proyecto](../../../examples/sdk/serial-hard-clip.ostfp) · [Grafo](../../../examples/sdk/serial-hard-clip.dsp.json) · [Vectores de prueba](../../../sdk/fixtures/serial-hard-clip.json) · [JavaScript](../../../examples/sdk/render-hard-clip.mjs) · [Python](../../../examples/sdk/render-hard-clip.py)
+
+<a name="pcm-depth"></a>
+
+## Comparar una toma de 24 bits con su referencia
+
+![La última muestra del canal derecho difiere en un paso de cuantización](../../images/workshop/es/pcm-depth.svg)
+
+Cada columna representa un canal de un cuadro estéreo. La figura muestra la referencia de 16 bits en la escala de la toma de 24 bits. En el cuadro 1 ambos canales izquierdos valen 256. A la derecha, −1 en la referencia equivale a −256 en esta escala, mientras que la toma contiene −255. La diferencia máxima es un paso de 24 bits, es decir, 1/8 388 608 de amplitud normalizada.
+
+Ejecuta un ejemplo con el SDK en desarrollo. Carga los dos WAV por ID, verifica sus hashes y compara los dos cuadros. La salida «unmet 2 1» indica que se superó el umbral de error cero, que se compararon dos cuadros y que la diferencia máxima fue de un paso en la escala de 24 bits. Para obtener la raíz del promedio de los cuadrados sobre todos los cuadros y canales, elige RMS.
+
+[JavaScript](../../../examples/sdk/pcm-depth/compare.mjs) · [Python](../../../examples/sdk/pcm-depth/compare.py) · [report.json](../../../examples/sdk/pcm-depth/report.json)
 
 <a name="soft-saturation"></a>
 

@@ -53,7 +53,7 @@ console.log(identity.byteLength, [...snapshot.copyRange(1, 2, 2)]); // 3 [64, 67
 - [检查与恢复会话](sessions.md) (15)
 - [跟踪生成输入、候选与采用](generation.md) (52)
 - [解释演奏表情与处理音频](audio.md) (6)
-- [检查能力与可复现性](evidence.md) (27)
+- [检查能力与可复现性](evidence.md) (28)
 - [读取 Lite 并转换格式](migrate.md) (60)
 - [打开工程并解析资源](archive.md) (102)
 - [读取乐谱、音符、时间与编辑历史](score.md) (42)
@@ -602,6 +602,7 @@ console.log(identity.byteLength, [...snapshot.copyRange(1, 2, 2)]); // 3 [64, 67
 - [PackageEvidenceRole](evidence.md#packageevidencerole)
 - [PcmComparisonUnavailableError](evidence.md#pcmcomparisonunavailableerror)
 - [pcmWaveS16leDecoder](evidence.md#pcmwaves16ledecoder)
+- [pcmWaveS24leDecoder](evidence.md#pcmwaves24ledecoder)
 - [recomputeImplementationObservationEquality](evidence.md#recomputeimplementationobservationequality)
 - [recomputeImplementationObservationPcm](evidence.md#recomputeimplementationobservationpcm)
 - [recomputePackagedObservation](evidence.md#recomputepackagedobservation)
@@ -884,8 +885,9 @@ console.log(identity.byteLength, [...snapshot.copyRange(1, 2, 2)]); // 3 [64, 67
 - [parseDraftToolDescription](tools.md#parsedrafttooldescription) — 通过公共接口 ID 发现支持 OSTF 的工具。
 - [parseDraftToolProposalRequest](tools.md#parsedrafttoolproposalrequest) — 使用同一约定向不同工具请求编辑提案。
 - [parseDraftVelocityChanges](tools.md#parsedraftvelocitychanges) — 查看工具的力度提案将改变哪些音符。
-- [PcmComparisonUnavailableError](evidence.md#pcmcomparisonunavailableerror) — 使用有符号 16 位 WAVE 的采样值核对观测结果。
-- [pcmWaveS16leDecoder](evidence.md#pcmwaves16ledecoder) — 使用有符号 16 位 WAVE 的采样值核对观测结果。
+- [PcmComparisonUnavailableError](evidence.md#pcmcomparisonunavailableerror) — 说明两段录音无法比较的原因
+- [pcmWaveS16leDecoder](evidence.md#pcmwaves16ledecoder) — 标记读取 WAVE 录音所用的解码器
+- [pcmWaveS24leDecoder](evidence.md#pcmwaves24ledecoder) — 标记读取 WAVE 录音所用的解码器
 - [planDraftVelocityClipEdits](tools.md#plandraftvelocityclipedits) — 一次修改多个片段中的音符力度。
 - [planNativeOstfpMigration](migrate.md#plannativeostfpmigration) — 开始迁移前核对 5.4 项目是否满足条件。
 - [planOstfpGenerationReissue](migrate.md#planostfpgenerationreissue) — 准备将旧生成请求或 Context 重新绑定到迁移结果。
@@ -917,7 +919,7 @@ console.log(identity.byteLength, [...snapshot.copyRange(1, 2, 2)]); // 3 [64, 67
 - [readLiteNoteWindow](migrate.md#readlitenotewindow) — 显示 Lite 旋律可见小节中的音符。
 - [readOstfpDocumentBytes](archive.md#readostfpdocumentbytes) — 从包中按原样提取指定乐谱或附属文档。
 - [recomputeImplementationObservationEquality](evidence.md#recomputeimplementationobservationequality) — 用实际数据复核可复现性报告的匹配结论。
-- [recomputeImplementationObservationPcm](evidence.md#recomputeimplementationobservationpcm) — 使用有符号 16 位 WAVE 的采样值核对观测结果。
+- [recomputeImplementationObservationPcm](evidence.md#recomputeimplementationobservationpcm) — 测量不同位深录音之间的差异
 - [recomputePackagedObservation](evidence.md#recomputepackagedobservation) — 使用指定证据重新验证包内观测。
 - [reconstructEfficientBlobRecipe](exchange.md#reconstructefficientblobrecipe) — 在接收端重建分片传输的素材。
 - [recordPackagedEqualityObservation](evidence.md#recordpackagedequalityobservation) — 验证本地素材是否一致，并记录本次观测。

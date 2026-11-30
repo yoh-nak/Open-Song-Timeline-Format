@@ -80,6 +80,8 @@ The external methods and human assessment of fixed Reproducibility 7 and 8 are:`
 
 Fixed Reproducibility 6.3 and 6.4 verses. In both SDK tests. `ostf-sdk-riff-wave-s16le-v1` The indicated RIFF/WAVE's PCM mode 1 and 16-bit-litre Indian with symbols, one or two channels. Compare both asset declarations and actual data before comparison. The comparative range is a whole, common window, or both of the clear frame windows, matching the rate channel number and the comparative frame number. The test RMS adds two rounds of standardization difference to the frame order and channel order with binary64. For the measurement record in Section 8, the value of the normalized stretch and the comparison number of frame and number of channels shall be matched with the re-calculation result.
 
+[SDK · PCM 16/24](../../../../guides/en/audio.md#pcm-depth) · [API](../../sdk/API_REFERENCE.md)
+
 <a id="generation-exchange-110-の開発検証範囲"></a>
 ### Generation Exchange 1.1.0 development verification range
 

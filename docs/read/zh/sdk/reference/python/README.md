@@ -54,7 +54,7 @@ print([(n.id, n.sound_slot_id) for n in notes])  # [('pickup', None), ('hit', 'b
 - [检查与恢复会话](sessions.md) (14)
 - [跟踪生成输入、候选与采用](generation.md) (83)
 - [解释演奏表情与处理音频](audio.md) (5)
-- [检查能力与可复现性](evidence.md) (21)
+- [检查能力与可复现性](evidence.md) (22)
 - [读取 Lite 并转换格式](migrate.md) (92)
 - [打开工程并解析资源](archive.md) (123)
 - [读取乐谱、音符、时间与编辑历史](score.md) (52)
@@ -728,6 +728,7 @@ print([(n.id, n.sound_slot_id) for n in notes])  # [('pickup', None), ('hit', 'b
 - [OstfpMigrationEvidenceExtraction](migrate.md#ostfpmigrationevidenceextraction)
 - [OstfpMigrationEvidenceResource](migrate.md#ostfpmigrationevidenceresource)
 - [PCM_WAVE_S16LE_DECODER](evidence.md#pcm_wave_s16le_decoder)
+- [PCM_WAVE_S24LE_DECODER](evidence.md#pcm_wave_s24le_decoder)
 - [PcmComparisonUnavailableError](evidence.md#pcmcomparisonunavailableerror)
 - [recompute_implementation_observation_equality](evidence.md#recompute_implementation_observation_equality)
 - [recompute_implementation_observation_pcm](evidence.md#recompute_implementation_observation_pcm)
@@ -1103,8 +1104,9 @@ print([(n.id, n.sound_slot_id) for n in notes])  # [('pickup', None), ('hit', 'b
 - [parse_draft_tool_description](tools.md#parse_draft_tool_description) — 通过公共接口 ID 发现支持 OSTF 的工具。
 - [parse_draft_tool_proposal_request](tools.md#parse_draft_tool_proposal_request) — 使用同一约定向不同工具请求编辑提案。
 - [parse_draft_velocity_changes](tools.md#parse_draft_velocity_changes) — 查看工具的力度提案将改变哪些音符。
-- [PCM_WAVE_S16LE_DECODER](evidence.md#pcm_wave_s16le_decoder) — 使用有符号 16 位 WAVE 的采样值核对观测结果。
-- [PcmComparisonUnavailableError](evidence.md#pcmcomparisonunavailableerror) — 使用有符号 16 位 WAVE 的采样值核对观测结果。
+- [PCM_WAVE_S16LE_DECODER](evidence.md#pcm_wave_s16le_decoder) — 标记读取 WAVE 录音所用的解码器
+- [PCM_WAVE_S24LE_DECODER](evidence.md#pcm_wave_s24le_decoder) — 标记读取 WAVE 录音所用的解码器
+- [PcmComparisonUnavailableError](evidence.md#pcmcomparisonunavailableerror) — 说明两段录音无法比较的原因
 - [plan_draft_velocity_clip_edits](tools.md#plan_draft_velocity_clip_edits) — 一次修改多个片段中的音符力度。
 - [plan_native_ostfp_migration](migrate.md#plan_native_ostfp_migration) — 开始迁移前核对 5.4 项目是否满足条件。
 - [plan_ostfp_generation_reissue](migrate.md#plan_ostfp_generation_reissue) — 准备将旧生成请求或 Context 重新绑定到迁移结果。
@@ -1137,7 +1139,7 @@ print([(n.id, n.sound_slot_id) for n in notes])  # [('pickup', None), ('hit', 'b
 - [read_lite_note_window](migrate.md#read_lite_note_window) — 显示 Lite 旋律可见小节中的音符。
 - [read_ostfp_document_bytes](archive.md#read_ostfp_document_bytes) — 从包中按原样提取指定乐谱或附属文档。
 - [recompute_implementation_observation_equality](evidence.md#recompute_implementation_observation_equality) — 用实际数据复核可复现性报告的匹配结论。
-- [recompute_implementation_observation_pcm](evidence.md#recompute_implementation_observation_pcm) — 使用有符号 16 位 WAVE 的采样值核对观测结果。
+- [recompute_implementation_observation_pcm](evidence.md#recompute_implementation_observation_pcm) — 测量不同位深录音之间的差异
 - [recompute_packaged_observation](evidence.md#recompute_packaged_observation) — 使用指定证据重新验证包内观测。
 - [reconstruct_efficient_blob_recipe](exchange.md#reconstruct_efficient_blob_recipe) — 在接收端重建分片传输的素材。
 - [record_packaged_equality_observation](evidence.md#record_packaged_equality_observation) — 验证本地素材是否一致，并记录本次观测。

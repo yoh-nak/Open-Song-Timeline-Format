@@ -944,7 +944,15 @@ Equality and PCM recomputation can request additional evidence verification befo
 
 The result's `measurementConsistency` checks the observation's matching metric separately from `matchesReportedStatus`. One boolean Measurement can yield `match` or `mismatch` with its reported value. The other outcomes are `missing` (no matching metric), `invalid` (malformed collection or wrong unit or value type), and `ambiguous` (multiple matching metrics). A matching Measurement can coexist with a contradictory reported status.
 
-`recomputeImplementationObservationPcm` / `recompute_implementation_observation_pcm` takes the binding verification arguments and a positive maximum comparison frame count. Supply complete RIFF/WAVE PCM format 1 bytes with signed 16-bit little-endian samples and set `decodedAudio.decoderDescription` to the exported `pcmWaveS16leDecoder` / `PCM_WAVE_S16LE_DECODER`. The program verifies the sample-rate, channel and frame declarations against each complete source. Use complete streams, one shared criterion window or two explicit audio-frame selectors. The compared windows must have equal size at the same sample rate and channel count. The result reports normalized `computedValue`, compared frames, compared channels and sample rate. Its `measurementConsistency` compares the report's value, unit and domain independently of reported threshold status.
+`recomputeImplementationObservationPcm` / `recompute_implementation_observation_pcm`
+
+Pass the binding verification arguments and a positive frame budget. Supply each complete format-1 RIFF/WAVE file and declare its signed 16- or packed 24-bit little-endian decoder. Both operands may use different bit depths. Compare equal numbers of frames at matching sample rates and channel counts. A shared criterion window or two explicit frame selectors can limit the comparison.
+
+`wave-pcm-comparison` · `decodedAudio.decoderDescription` · `pcmWaveS16leDecoder` / `PCM_WAVE_S16LE_DECODER` · `pcmWaveS24leDecoder` / `PCM_WAVE_S24LE_DECODER`
+
+The result gives the maximum absolute or RMS error in normalized amplitude, the frame and channel counts, and the sample rate. Measurement consistency checks the value, unit and comparison domain of the recorded observation.
+
+`computedValue` · `measurementConsistency` · [PCM](../../../guides/en/audio.md#pcm-depth)
 
 The shared stereo sample in `sdk/fixtures/pcm-observation-comparison.json` compares two frames at 48000 Hz. It yields maximum absolute error 0.5 and RMS error approximately 0.3535533905932738. A maximum-error tolerance of 0.5 yields `met`.
 

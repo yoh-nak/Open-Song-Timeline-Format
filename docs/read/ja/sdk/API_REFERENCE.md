@@ -975,7 +975,15 @@ restoreDraftHistorySnapshot と restore_draft_history_snapshot は試作OSTFPの
 
 結果は `measurementConsistency` 観測の合計メトリックを別々にチェックする `matchesReportedStatus`」1 ボーレンの測定が可能 `match` あるいは `mismatch` 具体的な価値をもって他の結果は、 `missing` (メトリックに合わない) `invalid` (誤った収集または誤った単位または価値タイプ) `ambiguous` (複数のマッチメトリック)合致する測定は、矛盾する ⁇ の状態と共存することができる。
 
-`recomputeImplementationObservationPcm` / `recompute_implementation_observation_pcm` 強制的な検証論点とポジティブな最大比較フレーム数を取る。完全なRIFF/WAVE PCMフォーマットを1ビットで提供し、16ビットの小型サンプルとセットをサインします。 `decodedAudio.decoderDescription` 輸出者へ `pcmWaveS16leDecoder` / `PCM_WAVE_S16LE_DECODER`」プログラムは、各完全なソースに対してサンプルレート、チャンネルおよびフレーム宣言を確認します。完全なストリーム、1つの共有基準ウィンドウまたは2つの明確なオーディオフレームセレクターを使用します。比較されたウィンドウは、同じサンプル率とチャンネル数と同じサイズでなければなりません。結果報告が正常化 `computedValue`フレームを比較し、チャンネルを比較し、サンプル率を比較します。彼女の `measurementConsistency` 報告書の価値、単位およびドメインを、特定の限界状態に関係なく比較する。
+`recomputeImplementationObservationPcm` / `recompute_implementation_observation_pcm`
+
+束縛の検証引数と比較フレーム数の上限を渡します。各入力にはPCM方式1のRIFF/WAVEファイル全体を渡し、符号付き16ビットまたは3バイト詰め24ビットのリトルエンディアンデコーダーを宣言します。左右のファイルはビット深度が異なっていても比較できます。サンプルレート・チャンネル数・比較フレーム数を一致させ、必要に応じて共通の窓または各入力のフレーム範囲を指定します。
+
+`wave-pcm-comparison` · `decodedAudio.decoderDescription` · `pcmWaveS16leDecoder` / `PCM_WAVE_S16LE_DECODER` · `pcmWaveS24leDecoder` / `PCM_WAVE_S24LE_DECODER`
+
+結果は正規化振幅での最大絶対誤差またはRMS、比較したフレーム数・チャンネル数、サンプルレートです。測定記録の整合性検査では、記録済みの値・単位・比較範囲も照合します。
+
+`computedValue` · `measurementConsistency` · [PCM](../../../guides/ja/audio.md#pcm-depth)
 
 シェアステレオサンプル `sdk/fixtures/pcm-observation-comparison.json` 2つのフレームを48000Hzで比較する。最大絶対エラー 0.5 と RMS エラー 約 0.3535533905932738 を表示します。最大エラー容量 0.5 収益 `met`.
 

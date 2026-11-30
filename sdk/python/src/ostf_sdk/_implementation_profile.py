@@ -53,6 +53,8 @@ def describe_capabilities() -> bytes:
               "org.ostf.sdk.serial-hard-clip.v1", "Serial mono/stereo hard-clip with static drive, ceiling and mix. May be combined with gain and integer delay. Float64le input at graph rate; no parameter streams or tanh."),
         claim("serial-dsp-tanh", "portable-dsp", "render", "OSTF-Portable-DSP", ["1.0.0","1.1.0"],
               "org.ostf.sdk.serial-tanh.v1", "Serial mono/stereo tanh saturation with static drive, ceiling and mix. Float64le PCM, reset state, no automation. Transcendental results use the specified tolerance."),
+        claim("wave-pcm-comparison", "reproducibility", "read", "OSTF-Reproducibility", ["1.0.0"],
+              "org.ostf.sdk.wave-pcm-comparison.v1", "Compare signed 16- and 24-bit PCM RIFF/WAVE at the same sampling rate and channel count. Maximum absolute error or RMS over equal-length frame windows."),
         claim("observed-equality", "reproducibility", "write", "OSTF-Reproducibility", ["1.0.0"],
               "org.ostf.sdk.equality-observation.v1", "Fixed OSTFP only. Unconditional preserved-result/bytes-equal or semantic-equivalence/json-value-equal against local bound resources. Emits independent-evaluation records with host-supplied observer and platform."),
     ]
@@ -973,6 +975,7 @@ def record_packaged_equality_observation(project: OstfpInspection, claim_id: str
 
 
 PCM_WAVE_S16LE_DECODER = "ostf-sdk-riff-wave-s16le-v1"
+PCM_WAVE_S24LE_DECODER = "ostf-sdk-riff-wave-s24le-v1"
 
 
 def _pcm_frame_window(window, total, path):
@@ -1202,7 +1205,7 @@ def recompute_implementation_observation_pcm(
     *, include_dependencies: bool = False, include_process_resources: bool = False,
     include_observation_environment_resources: bool = False,
 ) -> dict[str, object]:
-    """Recompute native PCM metrics for the identified signed-16-bit WAVE decoder."""
+    """Compare normalized samples from bound signed 16- or 24-bit WAVE recordings."""
     if type(max_compared_frames) is not int or not 1 <= max_compared_frames <= MAX_SAFE_INTEGER:
         raise SdkError("SDK.INVALID_ARGUMENT", "Expected a positive compared frame limit.")
     verified = verify_implementation_observation_bindings(source, max_profile_bytes, claim_id, evidence_index,
@@ -1237,10 +1240,12 @@ def recompute_implementation_observation_pcm(
         descriptor = next(row for row in report["resources"] if row["id"] == resource_id)
         declared = _object(descriptor.get("decodedAudio"), "/report/resources/decodedAudio")
         wave = _inspect_pcm_wave(original)
-        if (wave is None or wave[3] != 16 or declared.get("decoderDescription") != PCM_WAVE_S16LE_DECODER
+        if (wave is None or (wave[3], declared.get("decoderDescription")) not in
+                ((16, PCM_WAVE_S16LE_DECODER), (24, PCM_WAVE_S24LE_DECODER))
                 or declared.get("sampleConvention") != "normalized-linear-amplitude"):
-            raise SdkError("SDK.UNSUPPORTED_FORMAT", "PCM operand requires the identified signed-16-bit RIFF/WAVE decoder.")
-        frame_count, channels, rate, _, offset = wave
+            raise SdkError("SDK.UNSUPPORTED_FORMAT", "Expected the declared signed 16- or 24-bit RIFF/WAVE decoder to match the recording.")
+        frame_count, channels, rate, bits, offset = wave
+        width = bits // 8
         if (frame_count <= 0 or rate > 768000 or any(type(declared.get(key)) is not float or declared[key] != actual
                 for key, actual in (("sampleRateHz", rate), ("audioChannels", channels), ("frameCount", frame_count)))):
             raise SdkError("SDK.STALE_ARTIFACT", "Decoded PCM metadata differs from the bound WAVE bytes.")
@@ -1255,10 +1260,10 @@ def recompute_implementation_observation_pcm(
             requested = selector["window"]
             path = f"/report/claims/{claim_index}/{role}/selector/window"
         start, selected_count = _pcm_frame_window(requested, frame_count, path)
-        return original, rate, channels, selected_count, offset + start * channels * 2
+        return original, rate, channels, selected_count, offset + start * channels * width, width
 
-    first, rate, channels, frames, first_offset = read(verified["subjectId"], subject, "subject")
-    second, second_rate, second_channels, second_frames, second_offset = read(verified["referenceId"], reference, "reference")
+    first, rate, channels, frames, first_offset, first_width = read(verified["subjectId"], subject, "subject")
+    second, second_rate, second_channels, second_frames, second_offset, second_width = read(verified["referenceId"], reference, "reference")
     if rate != second_rate:
         raise PcmComparisonUnavailableError(f"PCM sample rates differ: subject {rate} Hz, reference {second_rate} Hz.",
                                             verified, "sampleRateHz", rate, second_rate)
@@ -1270,12 +1275,18 @@ def recompute_implementation_observation_pcm(
                                             verified, "comparedFrames", frames, second_frames)
     if frames > max_compared_frames:
         raise SdkError("SDK.RESOURCE_LIMIT", "PCM comparison exceeds its frame limit.")
-    size = frames * channels * 2
-    first_samples = iter_unpack("<h", first.copy_range(first_offset, size, max_resource_bytes))
-    second_samples = iter_unpack("<h", second.copy_range(second_offset, size, max_resource_bytes))
+
+    def samples(source, offset, width):
+        data = source.copy_range(offset, frames * channels * width, max_resource_bytes)
+        if width == 2:
+            return (value / 32768 for (value,) in iter_unpack("<h", data))
+        return ((high * 65536 + low) / 8388608 for low, high in iter_unpack("<Hb", data))
+
+    first_samples = samples(first, first_offset, first_width)
+    second_samples = samples(second, second_offset, second_width)
     maximum, squares = 0.0, 0.0
-    for (a,), (b,) in zip(first_samples, second_samples, strict=True):
-        delta = abs(a - b) / 32768
+    for a, b in zip(first_samples, second_samples, strict=True):
+        delta = abs(a - b)
         maximum = max(maximum, delta)
         squares += delta * delta
     computed = maximum if kind == "pcm-max-absolute-error" else sqrt(squares / (frames * channels))
