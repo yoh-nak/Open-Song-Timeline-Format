@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" xml:lang="es" width="880" height="471" viewBox="0 0 880 471" role="img" aria-labelledby="title desc">
+<title id="title">Dentro de dos archivos de canción</title><desc id="desc">Lite guarda cuatro acordes en sections. En Core la primera nota está en un clip de una pista.</desc>
+<style>text{font-family:Arial,'Yu Gothic','Microsoft YaHei',sans-serif;fill:#153c46}.head{font-size:24px;font-weight:700}.sub{font-size:15px;fill:#385863}.label{font-size:16px;font-weight:700}.body{font-size:15px}.small{font-size:13px}.mono{font:14px Consolas,monospace}.code{font:600 15px Consolas,monospace;fill:#134e4a}.white{font-size:16px;font-weight:700;fill:#fff}</style>
+<rect x="0" y="0" width="880" height="471" rx="14" fill="#f8faf7" />
+<text x="22" y="36" class="head" text-anchor="start">Dentro de dos archivos de canción</text>
+<text x="22" y="62" class="sub" text-anchor="start">Campos JSON de dos ejemplos distintos</text>
+<rect x="20" y="82" width="394" height="365" rx="7" fill="#f7ecd1" />
+<rect x="426" y="82" width="434" height="365" rx="7" fill="#e0efe8" />
+<text x="37" y="113" class="label" text-anchor="start">OSTF Lite 1.0.0</text>
+<text x="37" y="139" class="mono" text-anchor="start">four-bars.ostfl.json</text>
+<text x="444" y="113" class="label" text-anchor="start">OSTF Core 6.0.0</text>
+<text x="444" y="139" class="mono" text-anchor="start">a-path-into-the-chorus.ostf</text>
+<path d="M36 152 L397 152" stroke="#9caeab" stroke-width="1.5" fill="none" />
+<path d="M444 152 L842 152" stroke="#9caeab" stroke-width="1.5" fill="none" />
+<text x="38" y="178" class="code" text-anchor="start">{ }</text>
+<path d="M45 185 L45 312" stroke="#9caeab" stroke-width="1.5" fill="none" />
+<path d="M45 204 L58 204" stroke="#9caeab" stroke-width="1.5" fill="none" />
+<path d="M45 231 L58 231" stroke="#9caeab" stroke-width="1.5" fill="none" />
+<path d="M45 258 L58 258" stroke="#9caeab" stroke-width="1.5" fill="none" />
+<path d="M45 285 L58 285" stroke="#9caeab" stroke-width="1.5" fill="none" />
+<path d="M45 312 L58 312" stroke="#9caeab" stroke-width="1.5" fill="none" />
+<text x="64" y="209" class="mono" text-anchor="start">format: "OSTF-Lite"</text>
+<text x="64" y="236" class="mono" text-anchor="start">title: "Four bars"</text>
+<text x="64" y="263" class="mono" text-anchor="start">tempo: 96</text>
+<text x="64" y="290" class="mono" text-anchor="start">meter: "4/4"</text>
+<text x="64" y="317" class="mono" text-anchor="start">sections[0]</text>
+<path d="M72 323 L72 366" stroke="#9caeab" stroke-width="1.5" fill="none" />
+<path d="M72 339 L85 339" stroke="#9caeab" stroke-width="1.5" fill="none" />
+<path d="M72 366 L85 366" stroke="#9caeab" stroke-width="1.5" fill="none" />
+<text x="90" y="344" class="mono" text-anchor="start">bars: 4</text>
+<text x="90" y="371" class="mono" text-anchor="start">chords: ["Am", "F", "C", "G"]</text>
+<text x="38" y="421" class="body" text-anchor="start">Un acorde por compás en este ejemplo.</text>
+<text x="444" y="178" class="code" text-anchor="start">{ }</text>
+<path d="M451 185 L451 312" stroke="#9caeab" stroke-width="1.5" fill="none" />
+<path d="M451 204 L464 204" stroke="#9caeab" stroke-width="1.5" fill="none" />
+<path d="M451 231 L464 231" stroke="#9caeab" stroke-width="1.5" fill="none" />
+<path d="M451 258 L464 258" stroke="#9caeab" stroke-width="1.5" fill="none" />
+<path d="M451 285 L464 285" stroke="#9caeab" stroke-width="1.5" fill="none" />
+<path d="M451 312 L464 312" stroke="#9caeab" stroke-width="1.5" fill="none" />
+<text x="470" y="209" class="mono" text-anchor="start">format: "OSTF"  ·  ppq: 960</text>
+<text x="470" y="236" class="mono" text-anchor="start">song.title: "A path into the chorus"</text>
+<text x="470" y="263" class="mono" text-anchor="start">timeline.tempoChanges[0].bpm: 128</text>
+<text x="470" y="290" class="mono" text-anchor="start">harmony.chords[0].label: "Am"</text>
+<text x="470" y="317" class="mono" text-anchor="start">tracks[0]</text>
+<path d="M479 323 L479 339" stroke="#9caeab" stroke-width="1.5" fill="none" />
+<path d="M479 339 L492 339" stroke="#9caeab" stroke-width="1.5" fill="none" />
+<text x="498" y="344" class="mono" text-anchor="start">clips[0]</text>
+<path d="M505 351 L505 366" stroke="#9caeab" stroke-width="1.5" fill="none" />
+<path d="M505 366 L518 366" stroke="#9caeab" stroke-width="1.5" fill="none" />
+<text x="523" y="371" class="mono" text-anchor="start">notes[0]</text>
+<path d="M530 379 L530 393" stroke="#9caeab" stroke-width="1.5" fill="none" />
+<path d="M530 393 L543 393" stroke="#9caeab" stroke-width="1.5" fill="none" />
+<text x="550" y="398" class="code" text-anchor="start">pitch: 69  ·  velocity: 80</text>
+<text x="444" y="428" class="small" text-anchor="start">[0] indica el primer elemento de una lista.</text>
+</svg>

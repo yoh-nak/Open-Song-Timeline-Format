@@ -2,27 +2,30 @@
 
 [![English](docs/images/nav/lang-en.svg)](README.md) [![日本語](docs/images/nav/lang-ja.svg)](README.ja.md) [![Español](docs/images/nav/lang-es.svg)](docs/locales/es.md) [![简体中文](docs/images/nav/lang-zh.svg)](docs/locales/zh.md)
 
-[日本語で読む資料一覧](docs/read/ja/README.md)
+Open Song Timeline Format（OSTF）は、楽曲のタイムライン、ノート、和声、歌詞、演奏・制作情報を記述し、DAWや音楽ツールの間で交換するためのオープン規格です。この公式リポジトリで、OSTFの仕様、スキーマ、SDK、検証・変換ツール、使用例を管理しています。
 
-[図で見るOSTFの全体像 · Lite・Core・OSTFP・Toolsの使い分け](docs/OVERVIEW.ja.md)
+[![OSTFの全体像](docs/images/nav/overview-ja.svg)](docs/OVERVIEW.ja.md) [![ファイル構造と実行](docs/images/nav/structure-ja.svg)](docs/OVERVIEW.ja.md#file-structure) [![APIリファレンス](docs/images/nav/api-ja.svg)](sdk/reference/README.ja.md) [![資料一覧](docs/images/nav/library-ja.svg)](docs/read/ja/README.md)
 
-**[言語別・全公開APIの図解リファレンス](sdk/reference/README.ja.md)** · TypeScript / JavaScript / Python / C++ / Rust
+<details>
+<summary>LiteとCoreのJSONの中身を見る</summary>
 
-SDK 0.5.0では、同じ小節の2回目だけ伴奏を休ませたときに、どの音が残るかを調べられます。 [図解 / Piano roll](docs/guides/ja/score.md#visit-parts)
+![LiteとCoreのJSONの中身を見る](docs/images/structure/ja/song-json.svg)
+
+</details>
 
 ## 正式規格とデモ曲
 
-**[OSTF 6.0.0 規格本文](docs/read/ja/spec/6.0/SPECIFICATION.md)** · [規格の読み方](docs/read/ja/docs/SPECIFICATION.md) · [規格書一式（ZIP）](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/download/ostf-v6.0.0/OSTF-6.0.0-specification.zip) · [楽曲・プロジェクトの一覧](docs/read/ja/examples/README.md) · [Daybreakを試聴](examples/sdk/workshop/song/base.wav)
+[![OSTF 6.0.0 規格本文](docs/images/nav/standard-ja.svg)](docs/read/ja/spec/6.0/SPECIFICATION.md) [![規格の読み方](docs/images/nav/reading-ja.svg)](docs/read/ja/docs/SPECIFICATION.md) [![規格書一式（ZIP）](docs/images/nav/bundle-ja.svg)](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/download/ostf-v6.0.0/OSTF-6.0.0-specification.zip)
 
-[.ostf · A path into the chorus](examples/6.0/a-path-into-the-chorus.ostf) · [.ostfp · A path into the chorus](examples/6.0/a-path-into-the-chorus.ostfp)
+[![楽曲・プロジェクトの一覧](docs/images/nav/songs-ja.svg)](docs/read/ja/examples/README.md) [![Daybreakを試聴](docs/images/nav/listen-ja.svg)](examples/sdk/workshop/song/base.wav)
+
+*A path into the chorus*
+
+[![.ostf · A path into the chorus](docs/images/nav/scorefile-ja.svg)](examples/6.0/a-path-into-the-chorus.ostf) [![.ostfp · A path into the chorus](docs/images/nav/projectfile-ja.svg)](examples/6.0/a-path-into-the-chorus.ostfp)
 
 **OSTF 6.0.0規格とTypeScript／JavaScript・Python SDK 0.5.0を正式公開しました。**
 
 [![ダウンロード](docs/images/nav/download-ja.svg)](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v0.5.0) [![リリースノート](docs/images/nav/notes-ja.svg)](docs/read/ja/docs/releases/SDK-0.5.0.md)
-
-[SDK 0.2.0 · 小節線をまたぐ選択範囲のノートを読む](docs/guides/ja/score.md#note-window)
-
-Open Song Timeline Format（OSTF）は、楽曲のタイムライン、ノート、和声、歌詞、演奏・制作情報を記述し、DAWや音楽ツールの間で交換するためのオープン規格です。この公式リポジトリで、OSTFの仕様、スキーマ、SDK、検証・変換ツール、使用例を管理しています。
 
 初めて使う方は、4小節のコード譜を表示するところから始められます。 [目的別に選ぶ](docs/guides/ja/start.md#choose)
 
@@ -34,9 +37,13 @@ Open Song Timeline Format（OSTF）は、楽曲のタイムライン、ノート
 
 ![4小節のコードと歌のテイクを共有し、ベースだけ第4小節を選んで別案を試す制作例。](docs/images/workflows/band-ja.svg)
 
-[コード譜だけ渡す](docs/guides/ja/score.md#lite) · [遠隔で同じ位置に戻る](docs/guides/ja/sessions.md#session) · [AIに1パートを頼む](docs/guides/ja/sessions.md#arrange) · [一言から全曲案を作る](docs/guides/ja/sessions.md#compose)
+[![コード譜だけ渡す](docs/images/nav/chords-ja.svg)](docs/guides/ja/score.md#lite) [![遠隔で同じ位置に戻る](docs/images/nav/cue-ja.svg)](docs/guides/ja/sessions.md#session) [![AIに1パートを頼む](docs/images/nav/arrange-ja.svg)](docs/guides/ja/sessions.md#arrange) [![一言から全曲案を作る](docs/images/nav/compose-ja.svg)](docs/guides/ja/sessions.md#compose)
 
-[![楽譜・歌声](docs/images/nav/score-ja.svg)](docs/guides/ja/score.md) [![セッション・AI](docs/images/nav/sessions-ja.svg)](docs/guides/ja/sessions.md) [![音声編集](docs/images/nav/audio-ja.svg)](docs/guides/ja/audio.md) [![API 索引](docs/images/nav/api-ja.svg)](sdk/reference/README.ja.md) [![音で試す](docs/images/nav/lab-ja.svg)](docs/guides/ja/workshop.md)
+[![楽譜・歌声](docs/images/nav/score-ja.svg)](docs/guides/ja/score.md) [![セッション・AI](docs/images/nav/sessions-ja.svg)](docs/guides/ja/sessions.md) [![音声編集](docs/images/nav/audio-ja.svg)](docs/guides/ja/audio.md) [![音で試す](docs/images/nav/lab-ja.svg)](docs/guides/ja/workshop.md)
+
+小節線をまたぐノートの例と、SDK 0.5.0で反復時の伴奏を休ませる例をピアノロールで比較できます。
+
+[![SDK 0.2.0 · 小節線をまたぐ選択範囲のノートを読む](docs/images/nav/window-ja.svg)](docs/guides/ja/score.md#note-window) [![2回目の演奏をピアノロールで見る](docs/images/nav/repeat-ja.svg)](docs/guides/ja/score.md#visit-parts)
 
 [![Buy Me a Coffeeで開発を支援する](docs/images/buy-me-a-coffee.svg)](https://buymeacoffee.com/yohsukenak) [![お問い合わせ・提案](docs/images/nav/contact-ja.svg)](https://github.com/yoh-nak/Open-Song-Timeline-Format/issues)
 

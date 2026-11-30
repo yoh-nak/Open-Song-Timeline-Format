@@ -18,6 +18,44 @@
 | [修改副歌的重音](read/zh/spec/6.0/OSTF_TOOLS_DRAFT.ja.md) | 工具提交编辑建议，宿主检查目标与当前状态，确认编辑并保存乐谱。 |
 | [让 AI 只改编一个段落的贝斯](guides/zh/sessions.md#arrange) | 发送允许编辑的区间，比较生成引擎返回的候选结果，并选择一个采用。 |
 
+<a id="file-structure"></a>
+
+## 文件结构、运行时与 SDK
+
+### 两种 JSON 文档
+
+![两种 JSON 文档](images/structure/zh/song-json.svg)
+
+Lite 和弦表与 Core 乐谱各有独立的 JSON 根对象。在 Lite 示例中，`sections[0].chords[0]` 是第一小节的和弦（`"Am"`）。Core 示例的 `harmony.chords[0]` 以 tick 表示和弦起点和时长，`tracks[0].clips[0].notes[0]` 则是第一枚旋律音符。SDK 会将 Lite 1.0.0 展开为 Core 5.4.0，之后可单独迁移至 Core 6.0.0。
+
+[four-bars.ostfl.json](../examples/sdk/four-bars.ostfl.json) · [a-path-into-the-chorus.ostf](../examples/6.0/a-path-into-the-chorus.ostf)
+
+### OSTFP 包内的文件与文件夹
+
+![OSTFP 包内的文件与文件夹](images/structure/zh/project-members.svg)
+
+在 6.0 示例中，`manifest.json` 的 `score.path` 指向 `score.ostf`，可用 `score.sha256` 核对内容。在较大的 5.4 示例中，`documents[]` 列出制作及 DSP 文档，`assets[]` 列出 WAV 和滤波系数，`bindings[]` 将文档内的资源 ID 与声明的素材关联起来。打开其他项目时，也应按清单中的声明定位文件。
+
+[a-path-into-the-chorus.ostfp](../examples/6.0/a-path-into-the-chorus.ostfp) · [04-portable-dsp.ostfp](../examples/5.4/04-portable-dsp.ostfp)
+
+### 跟踪一次音符编辑与音频渲染
+
+![跟踪一次音符编辑与音频渲染](images/structure/zh/host-and-storage.svg)
+
+假设工具将一个音符的力度从 80 调为 96。试听只改变播放事件。保存编辑时，宿主核对项目、选区和修订版本，以可撤销的事务接受提案，将 96 写入乐谱。接收方即使没有安装该工具，也可以按保存的力度播放。
+
+*恢复工具链*时，可选的 Tools 草案复用 Production Session 可表达的设备顺序、实例 ID、旁通和设置。宿主保留缺失设备的状态，并报告无法执行的环节。对于乐器之前的附加音符处理链，部分表示方式仍在讨论中。在 5.4 DSP 示例中，`devices[0].portableDspGraphId` 指向 `dsp.json` 中的图。图中保存的是处理步骤。兼容的渲染器接收 PCM 并输出采样，可按需将结果保存为音频素材。
+
+[Tools 契约（草案）](read/zh/spec/6.0/OSTF_TOOLS_DRAFT.ja.md) · [renderPortableDspSerial](read/zh/sdk/reference/typescript/audio.md#renderportabledspserial) · [render_portable_dsp_serial](read/zh/sdk/reference/python/audio.md#render_portable_dsp_serial)
+
+### 每项操作应选择哪种语言的 API？
+
+![每项操作应选择哪种语言的 API？](images/structure/zh/sdk-operations.svg)
+
+TypeScript 和 JavaScript 共享同一个 npm 包。Python 通过独立的软件包提供对应的音乐操作。C++ 和 Rust 的预览版仅覆盖部分原生用途。在 Tools 一行中，C++ 负责发现 VST3 接口，TypeScript/JavaScript 与 Python 则和已知工具协商操作。DSP 一行展示对受支持串行图的渲染。
+
+[TypeScript · expandLite](read/zh/sdk/reference/typescript/migrate.md#expandlite) · [JavaScript · openProject](read/zh/sdk/reference/javascript/archive.md#openproject) · [Python · negotiate_draft_tool](read/zh/sdk/reference/python/tools.md#negotiate_draft_tool) · [C++ · IToolDiscovery](read/zh/sdk/reference/cpp/tools.md#itooldiscovery) · [Rust · inspect_score_overview](read/zh/sdk/reference/rust/score.md#inspect_score_overview)
+
 <a id="apiを仕様分野から引く--find-apis-by-area"></a>
 
 ## 按规范领域查找 API

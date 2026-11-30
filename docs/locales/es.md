@@ -2,25 +2,30 @@
 
 [![English](../images/nav/lang-en.svg)](../../README.md) [![日本語](../images/nav/lang-ja.svg)](../../README.ja.md) [![Español](../images/nav/lang-es.svg)](es.md) [![简体中文](../images/nav/lang-zh.svg)](zh.md)
 
-[Mapa de OSTF · Lite, Core, OSTFP y Tools](../OVERVIEW.es.md)
+Open Song Timeline Format (OSTF) es un estándar abierto para intercambiar entre herramientas musicales la estructura de una canción, notas, armonía, letra, interpretación y datos de producción. Este repositorio oficial contiene las especificaciones, esquemas, SDK, herramientas de validación y conversión, y ejemplos.
 
-[Toda la documentación en español](../read/es/README.md)
+[![Mapa de OSTF](../images/nav/overview-es.svg)](../OVERVIEW.es.md) [![Archivos y ejecución](../images/nav/structure-es.svg)](../OVERVIEW.es.md#file-structure) [![Referencia de API](../images/nav/api-es.svg)](../../sdk/reference/README.es.md) [![Documentación](../images/nav/library-es.svg)](../read/es/README.md)
 
-**[Referencia visual de API por lenguaje](../../sdk/reference/README.es.md)** · TypeScript / JavaScript / Python / C++ / Rust
+<details>
+<summary>Ver por dentro un archivo Lite y una partitura Core</summary>
+
+![Ver por dentro un archivo Lite y una partitura Core](../images/structure/es/song-json.svg)
+
+</details>
 
 ## Especificación y canciones de demostración
 
-**[Leer OSTF 6.0.0](../read/es/spec/6.0/SPECIFICATION.md)** · [Guía de lectura](../read/es/docs/SPECIFICATION.md) · [Especificación (ZIP)](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/download/ostf-v6.0.0/OSTF-6.0.0-specification.zip) · [Canciones y proyectos](../read/es/examples/README.md) · [Escuchar Daybreak](../../examples/sdk/workshop/song/base.wav)
+[![Leer OSTF 6.0.0](../images/nav/standard-es.svg)](../read/es/spec/6.0/SPECIFICATION.md) [![Guía de lectura](../images/nav/reading-es.svg)](../read/es/docs/SPECIFICATION.md) [![Especificación (ZIP)](../images/nav/bundle-es.svg)](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/download/ostf-v6.0.0/OSTF-6.0.0-specification.zip)
 
-[.ostf · A path into the chorus](../../examples/6.0/a-path-into-the-chorus.ostf) · [.ostfp · A path into the chorus](../../examples/6.0/a-path-into-the-chorus.ostfp)
+[![Canciones y proyectos](../images/nav/songs-es.svg)](../read/es/examples/README.md) [![Escuchar Daybreak](../images/nav/listen-es.svg)](../../examples/sdk/workshop/song/base.wav)
+
+*A path into the chorus*
+
+[![.ostf · A path into the chorus](../images/nav/scorefile-es.svg)](../../examples/6.0/a-path-into-the-chorus.ostf) [![.ostfp · A path into the chorus](../images/nav/projectfile-es.svg)](../../examples/6.0/a-path-into-the-chorus.ostfp)
 
 **OSTF 6.0.0 y los SDK de TypeScript/JavaScript y Python 0.5.0 ya están disponibles en GitHub Releases.**
 
 [![Descargar](../images/nav/download-es.svg)](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v0.5.0) [![Notas de versión](../images/nav/notes-es.svg)](../read/es/docs/releases/SDK-0.5.0.md)
-
-[SDK 0.2.0 · Leer notas de una selección](../guides/es/score.md#note-window)
-
-Open Song Timeline Format (OSTF) es un estándar abierto para intercambiar entre herramientas musicales la estructura de una canción, notas, armonía, letra, interpretación y datos de producción. Este repositorio oficial contiene las especificaciones, esquemas, SDK, herramientas de validación y conversión, y ejemplos.
 
 Empieza mostrando cuatro compases en tu propio proyecto. [Elegir una función](../guides/es/start.md#choose)
 
@@ -32,9 +37,13 @@ Una compositora envía cuatro compases de Am, F, C y G. Un cantante graba una to
 
 ![Cuatro compases comparten acordes y voz; solo está seleccionado el bajo del cuarto para probar un adorno.](../images/workflows/band-es.svg)
 
-[Enviar solo los acordes](../guides/es/score.md#lite) · [Volver al mismo punto](../guides/es/sessions.md#session) · [Pedir una parte a la IA](../guides/es/sessions.md#arrange) · [Componer desde una idea](../guides/es/sessions.md#compose)
+[![Enviar solo los acordes](../images/nav/chords-es.svg)](../guides/es/score.md#lite) [![Volver al mismo punto](../images/nav/cue-es.svg)](../guides/es/sessions.md#session) [![Pedir una parte a la IA](../images/nav/arrange-es.svg)](../guides/es/sessions.md#arrange) [![Componer desde una idea](../images/nav/compose-es.svg)](../guides/es/sessions.md#compose)
 
-[![Partitura y voz](../images/nav/score-es.svg)](../guides/es/score.md) [![Sesiones e IA](../images/nav/sessions-es.svg)](../guides/es/sessions.md) [![Editar audio](../images/nav/audio-es.svg)](../guides/es/audio.md) [![Índice de API](../images/nav/api-es.svg)](../read/es/sdk/API_REFERENCE.md) [![Taller de escucha](../images/nav/lab-es.svg)](../guides/es/workshop.md)
+[![Partitura y voz](../images/nav/score-es.svg)](../guides/es/score.md) [![Sesiones e IA](../images/nav/sessions-es.svg)](../guides/es/sessions.md) [![Editar audio](../images/nav/audio-es.svg)](../guides/es/audio.md) [![Taller de escucha](../images/nav/lab-es.svg)](../guides/es/workshop.md)
+
+Compara las notas que cruzan una barra de compás con las que suenan en una repetición en el SDK 0.5.0.
+
+[![SDK 0.2.0 · Leer notas de una selección](../images/nav/window-es.svg)](../guides/es/score.md#note-window) [![Segunda pasada en el piano roll](../images/nav/repeat-es.svg)](../guides/es/score.md#visit-parts)
 
 [![Apoyar el proyecto en Buy Me a Coffee](../images/buy-me-a-coffee.svg)](https://buymeacoffee.com/yohsukenak) [![Contacto y sugerencias](../images/nav/contact-es.svg)](https://github.com/yoh-nak/Open-Song-Timeline-Format/issues)
 

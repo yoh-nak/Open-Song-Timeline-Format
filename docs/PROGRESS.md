@@ -2,6 +2,12 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 2026-11-30　JSON・プロジェクト構成と実行時の全体図
+
+4言語のREADMEで主要な資料とサンプルをボタンから開けるようにした。全体図にLiteとCoreのJSON、2つの実在するOSTFPの構成、Toolsの試聴・確定とDSPレンダー、SDK 0.5.0の言語別の操作例を追加した。6.0デモのパッケージ内の楽譜は単体のファイルとバイト単位で一致する。
+
+実例のJSONパス、ZIP内のファイルとSHA-256、デバイスからDSPグラフへの参照を照合した。ブラウザーで新しい図16点とボタン64点を含むSVGを描画し、文字が枠に収まることを確認した。
+
 ## 2026-11-30　GitHub 資料の多言語化
 
 READMEで選んだ言語のまま、OSTFの全体図、使い方、規格の閲覧版、プログラミング言語別のAPI項目に進めるようにした。英語・日本語・スペイン語・簡体字中国語の全体図では図中の説明も切り替わる。API項目の言語リンクは同じ識別子を指し、各版から共通の宣言とサンプルに移動できる。 [資料一覧](read/ja/README.md) · [全体像](OVERVIEW.ja.md) · [APIリファレンス](../sdk/reference/README.ja.md)

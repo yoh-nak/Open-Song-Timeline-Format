@@ -18,6 +18,44 @@
 | [サビのアクセントを変える](read/ja/spec/6.0/OSTF_TOOLS_DRAFT.ja.md) | ツールが変更を提案し、ホストが対象と現在状態を確認して確定し、編集済みのScoreを保存します。 |
 | [サビのベースだけAIに編曲してもらう](guides/ja/sessions.md#arrange) | 編集を許す範囲を送信し、生成エンジンが返した候補を比較して採用します。 |
 
+<a id="file-structure"></a>
+
+## ファイル構造・実行時の処理・SDK
+
+### 2種類のJSON文書
+
+![2種類のJSON文書](images/structure/ja/song-json.svg)
+
+LiteとCoreはそれぞれ独立したJSON文書です。Liteの例では1小節目のコードを `sections[0].chords[0]`（`"Am"`）で読めます。Coreの例では `harmony.chords[0]` にコードの開始位置と長さがtickで入り、メロディーの最初の音は `tracks[0].clips[0].notes[0]` にあります。SDKでLite 1.0.0を展開するとCore 5.4.0になります。Core 6.0.0を作るには続けて移行します。
+
+[four-bars.ostfl.json](../examples/sdk/four-bars.ostfl.json) · [a-path-into-the-chorus.ostf](../examples/6.0/a-path-into-the-chorus.ostf)
+
+### OSTFPの中のファイルとフォルダ
+
+![OSTFPの中のファイルとフォルダ](images/structure/ja/project-members.svg)
+
+6.0の例では `manifest.json` の `score.path` が `score.ostf` を指し、`score.sha256` で中身を照合できます。右側の5.4の例では `documents[]` に制作・DSP文書、`assets[]` にWAVとフィルター係数が載ります。`bindings[]` は文書内の資源IDを素材のIDに結び付けます。別のプロジェクトを開くときも、ファイル名を決め打ちせずManifestの宣言をたどります。
+
+[a-path-into-the-chorus.ostfp](../examples/6.0/a-path-into-the-chorus.ostfp) · [04-portable-dsp.ostfp](../examples/5.4/04-portable-dsp.ostfp)
+
+### ノートの編集と音声レンダリングを追う
+
+![ノートの編集と音声レンダリングを追う](images/structure/ja/host-and-storage.svg)
+
+ツールでノートの強さを80から96にする例です。試聴では再生イベントだけが変わります。保存するには、ホストがプロジェクト・選択範囲・改訂を照合し、提案をUndo可能な編集として確定して、楽譜に96を書き込みます。受け手は同じツールを持っていなくても、保存済みの強さで演奏できます。
+
+*ツール構成を再現する*場合は、任意のOSTF Tools草案に従い、Production Sessionで表せるデバイスの順序、インスタンスID、バイパス、設定を保存します。ホストは未設置の機器の状態を保持し、実行できない段を知らせます。音源より前の追加ノート処理チェーンには、表現方法が引き続き検討中の部分があります。DSPの5.4の例では `devices[0].portableDspGraphId` が `dsp.json` のグラフを指定します。ここに保存するのは処理手順です。対応レンダラーにPCMを入力するとサンプルが得られ、必要なら音声素材として保存できます。
+
+[Toolsの契約（草案）](read/ja/spec/6.0/OSTF_TOOLS_DRAFT.ja.md) · [renderPortableDspSerial](read/ja/sdk/reference/typescript/audio.md#renderportabledspserial) · [render_portable_dsp_serial](read/ja/sdk/reference/python/audio.md#render_portable_dsp_serial)
+
+### どの言語のAPIを使うか
+
+![どの言語のAPIを使うか](images/structure/ja/sdk-operations.svg)
+
+TypeScriptとJavaScriptは同じnpmパッケージを使います。Pythonには対応する音楽操作を備えた別パッケージがあります。C++とRustのプレビューは一部のネイティブ用途に対応します。図のTools行では、C++はVST3インターフェースの発見を、TypeScript／JavaScriptとPythonは発見済みツールとの操作の合意を担います。DSP行は対応する直列グラフのレンダリング例です。
+
+[TypeScript · expandLite](read/ja/sdk/reference/typescript/migrate.md#expandlite) · [JavaScript · openProject](read/ja/sdk/reference/javascript/archive.md#openproject) · [Python · negotiate_draft_tool](read/ja/sdk/reference/python/tools.md#negotiate_draft_tool) · [C++ · IToolDiscovery](read/ja/sdk/reference/cpp/tools.md#itooldiscovery) · [Rust · inspect_score_overview](read/ja/sdk/reference/rust/score.md#inspect_score_overview)
+
 <a id="apiを仕様分野から引く--find-apis-by-area"></a>
 
 ## APIを仕様分野から引く

@@ -18,6 +18,44 @@ To send four bars of chords to a bandmate, start with **Lite**. To exchange the 
 | [Change the accents in a chorus](read/en/spec/6.0/OSTF_TOOLS_DRAFT.ja.md) | A tool proposes a change. The host checks the target and current state, commits it and saves the edited score. |
 | [Ask AI for a bass fill in one section](guides/en/sessions.md#arrange) | Send the allowed range, compare the returned candidates and adopt one. The selected generation engine produces the music. |
 
+<a id="file-structure"></a>
+
+## Files, runtime and SDKs
+
+### Two JSON documents
+
+![Two JSON documents](images/structure/song-json.svg)
+
+The Lite chart and the Core score are separate JSON roots. In the Lite example, the first bar’s chord is `sections[0].chords[0]` (`"Am"`). In the Core example, `harmony.chords[0]` gives the chord’s position and duration in ticks. `tracks[0].clips[0].notes[0]` contains the first melody note. The SDK expands Lite 1.0.0 to Core 5.4.0. A separate migration produces Core 6.0.0.
+
+[four-bars.ostfl.json](../examples/sdk/four-bars.ostfl.json) · [a-path-into-the-chorus.ostf](../examples/6.0/a-path-into-the-chorus.ostf)
+
+### The project directory inside an OSTFP
+
+![The project directory inside an OSTFP](images/structure/project-members.svg)
+
+In the 6.0 example, `manifest.json` points to `score.ostf` through `score.path` and records its SHA-256. In the larger 5.4 fixture, `documents[]` lists the production and DSP documents, `assets[]` lists the WAV and filter coefficients, and `bindings[]` connects a document’s resource ID to a declared asset. Follow those declarations when opening another project.
+
+[a-path-into-the-chorus.ostfp](../examples/6.0/a-path-into-the-chorus.ostfp) · [04-portable-dsp.ostfp](../examples/5.4/04-portable-dsp.ostfp)
+
+### Follow a note edit and an audio render
+
+![Follow a note edit and an audio render](images/structure/host-and-storage.svg)
+
+Suppose a tool raises a note’s velocity from 80 to 96. Audition changes the playback event. To save the edit, the host checks the project, selection and revision, accepts the proposal in an undoable transaction and writes 96 into the score. Another reader can play the saved note even if the tool is missing.
+
+Reopening the *tool chain* is a different operation. The optional Tools draft reuses Production Session device order, instance IDs, bypass and supported settings. The host preserves a missing device’s state and reports the unavailable stage. Representation of additional pre-instrument note chains is still under discussion. For DSP, the 5.4 example’s `devices[0].portableDspGraphId` selects a graph in `dsp.json`. The graph describes signal processing. A compatible renderer consumes PCM and produces samples that can be saved as an audio asset.
+
+[Tools contract (draft)](read/en/spec/6.0/OSTF_TOOLS_DRAFT.ja.md) · [renderPortableDspSerial](read/en/sdk/reference/typescript/audio.md#renderportabledspserial) · [render_portable_dsp_serial](read/en/sdk/reference/python/audio.md#render_portable_dsp_serial)
+
+### Which language API should I use?
+
+![Which language API should I use?](images/structure/sdk-operations.svg)
+
+TypeScript and JavaScript use the same npm package. Python exposes corresponding music operations through its own package. The C++ and Rust previews cover narrower native use cases. In the Tools row, C++ discovers a VST3 interface while the TypeScript/JavaScript and Python APIs negotiate operations with a known tool. The DSP example renders supported serial graphs.
+
+[TypeScript · expandLite](read/en/sdk/reference/typescript/migrate.md#expandlite) · [JavaScript · openProject](read/en/sdk/reference/javascript/archive.md#openproject) · [Python · negotiate_draft_tool](read/en/sdk/reference/python/tools.md#negotiate_draft_tool) · [C++ · IToolDiscovery](read/en/sdk/reference/cpp/tools.md#itooldiscovery) · [Rust · inspect_score_overview](read/en/sdk/reference/rust/score.md#inspect_score_overview)
+
 <a id="apiを仕様分野から引く--find-apis-by-area"></a>
 
 ## Find APIs by area

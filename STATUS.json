@@ -969,8 +969,10 @@
     "validation": "python tools/check_reader_editions.py",
     "verifiedPages": 472,
     "publicApiEntriesPerLanguage": 1261,
-    "verifiedLocalLinks": 58185,
+    "verifiedLocalLinks": 58319,
     "overviewMaps": 4,
-    "translatedApiAndGuideFigures": 87
+    "structureAndRuntimeViews": "docs/OVERVIEW.md#file-structure",
+    "structureAndRuntimeFigures": 16,
+    "translatedApiAndGuideFigures": 99
   }
 }

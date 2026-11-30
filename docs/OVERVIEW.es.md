@@ -18,6 +18,44 @@ Para pasar cuatro compases de acordes a tu grupo, usa **Lite**. Para intercambia
 | [Cambiar los acentos del estribillo](read/es/spec/6.0/OSTF_TOOLS_DRAFT.ja.md) | La herramienta propone el cambio. El anfitrión comprueba el destino y su estado, confirma la edición y guarda la partitura. |
 | [Pedir un arreglo de bajo para un pasaje](guides/es/sessions.md#arrange) | Envía el intervalo editable, compara las propuestas del motor de generación y adopta una. |
 
+<a id="file-structure"></a>
+
+## Archivos, ejecución y SDK
+
+### Dos documentos JSON
+
+![Dos documentos JSON](images/structure/es/song-json.svg)
+
+La hoja Lite y la partitura Core son documentos JSON independientes. En el ejemplo Lite, `sections[0].chords[0]` contiene el acorde del primer compás (`"Am"`). En Core, `harmony.chords[0]` sitúa el acorde y expresa su duración en ticks. `tracks[0].clips[0].notes[0]` contiene la primera nota de la melodía. El SDK expande Lite 1.0.0 a Core 5.4.0. La migración a Core 6.0.0 es un paso posterior.
+
+[four-bars.ostfl.json](../examples/sdk/four-bars.ostfl.json) · [a-path-into-the-chorus.ostf](../examples/6.0/a-path-into-the-chorus.ostf)
+
+### Archivos y carpetas dentro de un OSTFP
+
+![Archivos y carpetas dentro de un OSTFP](images/structure/es/project-members.svg)
+
+En el ejemplo 6.0, `score.path` en `manifest.json` apunta a `score.ostf`, y `score.sha256` permite cotejar su contenido. En el ejemplo 5.4, `documents[]` enumera los documentos de producción y DSP, `assets[]` el WAV y los coeficientes, y `bindings[]` vincula el ID de un recurso del documento con el archivo declarado. Sigue esas declaraciones al abrir otro proyecto.
+
+[a-path-into-the-chorus.ostfp](../examples/6.0/a-path-into-the-chorus.ostfp) · [04-portable-dsp.ostfp](../examples/5.4/04-portable-dsp.ostfp)
+
+### Seguir una edición de nota y una renderización
+
+![Seguir una edición de nota y una renderización](images/structure/es/host-and-storage.svg)
+
+Imagina que una herramienta sube de 80 a 96 la velocidad de una nota. Durante la escucha cambia el evento de reproducción. Para guardar, el anfitrión verifica proyecto, selección y revisión, acepta la propuesta en una operación que se puede deshacer y escribe 96 en la partitura. Otro lector puede reproducir la nota guardada aunque no tenga la herramienta.
+
+Al *reabrir la cadena de herramientas*, el borrador opcional de Tools reutiliza el orden, los ID de instancia, la anulación de efectos y los ajustes representables en Production Session. El anfitrión conserva el estado de los dispositivos ausentes e indica qué etapa no puede ejecutar. La representación de cadenas adicionales de notas anteriores al instrumento sigue en estudio. En el ejemplo DSP 5.4, `devices[0].portableDspGraphId` selecciona un grafo de `dsp.json`. El grafo describe el procesamiento. Un motor compatible recibe PCM y produce muestras que se pueden guardar como recurso de audio.
+
+[Contrato de Tools (borrador)](read/es/spec/6.0/OSTF_TOOLS_DRAFT.ja.md) · [renderPortableDspSerial](read/es/sdk/reference/typescript/audio.md#renderportabledspserial) · [render_portable_dsp_serial](read/es/sdk/reference/python/audio.md#render_portable_dsp_serial)
+
+### ¿Qué API conviene para cada tarea?
+
+![¿Qué API conviene para cada tarea?](images/structure/es/sdk-operations.svg)
+
+TypeScript y JavaScript comparten el paquete npm. Python ofrece las operaciones musicales correspondientes en su propio paquete. Las versiones preliminares de C++ y Rust cubren una selección de usos nativos. En la fila Tools, C++ descubre una interfaz VST3. TypeScript/JavaScript y Python negocian operaciones con una herramienta conocida. La fila DSP representa la renderización de grafos en serie compatibles.
+
+[TypeScript · expandLite](read/es/sdk/reference/typescript/migrate.md#expandlite) · [JavaScript · openProject](read/es/sdk/reference/javascript/archive.md#openproject) · [Python · negotiate_draft_tool](read/es/sdk/reference/python/tools.md#negotiate_draft_tool) · [C++ · IToolDiscovery](read/es/sdk/reference/cpp/tools.md#itooldiscovery) · [Rust · inspect_score_overview](read/es/sdk/reference/rust/score.md#inspect_score_overview)
+
 <a id="apiを仕様分野から引く--find-apis-by-area"></a>
 
 ## Buscar API por área

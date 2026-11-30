@@ -5,7 +5,14 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 1201–1263
+[Todos los registros](PROGRESS.md) · 1201–1264
+
+<a id="2026-11-30jsonプロジェクト構成と実行時の全体図"></a>
+## 2026-11-30　Diagramas de JSON, proyectos y ejecución
+
+Los cuatro README ofrecen botones para abrir documentos y ejemplos. Los diagramas muestran el JSON de Lite y Core, los miembros reales de dos proyectos OSTFP, la escucha y la confirmación de ediciones con Tools, la renderización DSP y operaciones por lenguaje del SDK 0.5.0. La partitura del proyecto 6.0 coincide byte a byte con el archivo independiente.
+
+Se comprobaron las rutas JSON, los archivos del ZIP, las sumas SHA-256 y la referencia del dispositivo al grafo DSP en los ejemplos. Se verificó en el navegador que el texto cabe en los 16 diagramas y los 64 botones nuevos.
 
 <a id="2026-11-30github-資料の多言語化"></a>
 ## 2026-11-30 · Documentación de GitHub en cuatro idiomas

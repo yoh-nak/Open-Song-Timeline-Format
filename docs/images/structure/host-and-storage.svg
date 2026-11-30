@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" xml:lang="en" width="880" height="522" viewBox="0 0 880 522" role="img" aria-labelledby="title desc">
+<title id="title">What runs, and what gets saved?</title><desc id="desc">Auditioning leaves the score unchanged. A committed edit writes the note. Production describes reusable device state. A DSP renderer processes incoming samples.</desc>
+<style>text{font-family:Arial,'Yu Gothic','Microsoft YaHei',sans-serif;fill:#153c46}.head{font-size:24px;font-weight:700}.sub{font-size:15px;fill:#385863}.label{font-size:16px;font-weight:700}.body{font-size:15px}.small{font-size:13px}.mono{font:14px Consolas,monospace}.code{font:600 15px Consolas,monospace;fill:#134e4a}.white{font-size:16px;font-weight:700;fill:#fff}</style>
+<rect x="0" y="0" width="880" height="522" rx="14" fill="#f8faf7"/>
+<text x="22" y="36" class="head" text-anchor="start">What runs, and what gets saved?</text>
+<text x="22" y="62" class="sub" text-anchor="start">A velocity edit illustrates the optional Tools draft. The DSP row follows a separate audio path.</text>
+<text x="23" y="101" class="label" text-anchor="start">Audition a note</text>
+<rect x="22" y="111" width="261" height="58" rx="6" fill="#e1edf2"/>
+<text x="34" y="134" class="body" text-anchor="start">score.ostf</text>
+<text x="34" y="155" class="small" text-anchor="start">velocity: 80</text>
+<rect x="309" y="111" width="261" height="58" rx="6" fill="#e2e6f5"/>
+<text x="321" y="134" class="body" text-anchor="start">Host + tool</text>
+<text x="321" y="155" class="small" text-anchor="start">Transform the playback event</text>
+<rect x="596" y="111" width="261" height="58" rx="6" fill="#dceee4"/>
+<text x="608" y="134" class="body" text-anchor="start">Playback velocity: 96</text>
+<text x="608" y="155" class="small" text-anchor="start">Saved note: 80</text>
+<path d="M286 140 L304 140" stroke="#45656b" stroke-width="2" fill="none"/>
+<path d="M298 135 L304 140" stroke="#45656b" stroke-width="2" fill="none"/>
+<path d="M298 145 L304 140" stroke="#45656b" stroke-width="2" fill="none"/>
+<path d="M573 140 L591 140" stroke="#45656b" stroke-width="2" fill="none"/>
+<path d="M585 135 L591 140" stroke="#45656b" stroke-width="2" fill="none"/>
+<path d="M585 145 L591 140" stroke="#45656b" stroke-width="2" fill="none"/>
+<text x="23" y="201" class="label" text-anchor="start">Commit the same edit</text>
+<rect x="22" y="211" width="261" height="58" rx="6" fill="#e1edf2"/>
+<text x="34" y="234" class="body" text-anchor="start">Edit proposal</text>
+<text x="34" y="255" class="small" text-anchor="start">80 → 96</text>
+<rect x="309" y="211" width="261" height="58" rx="6" fill="#e2e6f5"/>
+<text x="321" y="234" class="body" text-anchor="start">Host checks the revision</text>
+<text x="321" y="255" class="small" text-anchor="start">Commit with undo support</text>
+<rect x="596" y="211" width="261" height="58" rx="6" fill="#dceee4"/>
+<text x="608" y="234" class="body" text-anchor="start">score.ostf</text>
+<text x="608" y="255" class="small" text-anchor="start">velocity: 96</text>
+<path d="M286 240 L304 240" stroke="#45656b" stroke-width="2" fill="none"/>
+<path d="M298 235 L304 240" stroke="#45656b" stroke-width="2" fill="none"/>
+<path d="M298 245 L304 240" stroke="#45656b" stroke-width="2" fill="none"/>
+<path d="M573 240 L591 240" stroke="#45656b" stroke-width="2" fill="none"/>
+<path d="M585 235 L591 240" stroke="#45656b" stroke-width="2" fill="none"/>
+<path d="M585 245 L591 240" stroke="#45656b" stroke-width="2" fill="none"/>
+<text x="23" y="301" class="label" text-anchor="start">Reopen a tool chain</text>
+<rect x="22" y="311" width="261" height="58" rx="6" fill="#e1edf2"/>
+<text x="34" y="334" class="body" text-anchor="start">Production Session</text>
+<text x="34" y="355" class="small" text-anchor="start">deviceIds[]  ·  bypass</text>
+<rect x="309" y="311" width="261" height="58" rx="6" fill="#e2e6f5"/>
+<text x="321" y="334" class="body" text-anchor="start">Host restores supported state</text>
+<text x="321" y="355" class="small" text-anchor="start">VST3  ·  queryInterface</text>
+<rect x="596" y="311" width="261" height="58" rx="6" fill="#dceee4"/>
+<text x="608" y="334" class="body" text-anchor="start">Available tool</text>
+<text x="608" y="355" class="small" text-anchor="start">Negotiate supported operations</text>
+<path d="M286 340 L304 340" stroke="#45656b" stroke-width="2" fill="none"/>
+<path d="M298 335 L304 340" stroke="#45656b" stroke-width="2" fill="none"/>
+<path d="M298 345 L304 340" stroke="#45656b" stroke-width="2" fill="none"/>
+<path d="M573 340 L591 340" stroke="#45656b" stroke-width="2" fill="none"/>
+<path d="M585 335 L591 340" stroke="#45656b" stroke-width="2" fill="none"/>
+<path d="M585 345 L591 340" stroke="#45656b" stroke-width="2" fill="none"/>
+<text x="23" y="401" class="label" text-anchor="start">Render a DSP graph</text>
+<rect x="22" y="411" width="261" height="58" rx="6" fill="#e1edf2"/>
+<text x="34" y="434" class="body" text-anchor="start">Portable DSP</text>
+<text x="34" y="455" class="small" text-anchor="start">graphs[]  ·  nodes[]  ·  connections[]</text>
+<rect x="309" y="411" width="261" height="58" rx="6" fill="#e2e6f5"/>
+<text x="321" y="434" class="body" text-anchor="start">Compatible renderer</text>
+<text x="321" y="455" class="small" text-anchor="start">Input PCM + graph</text>
+<rect x="596" y="411" width="261" height="58" rx="6" fill="#dceee4"/>
+<text x="608" y="434" class="body" text-anchor="start">Output PCM</text>
+<text x="608" y="455" class="small" text-anchor="start">Optionally retain rendered audio</text>
+<path d="M286 440 L304 440" stroke="#45656b" stroke-width="2" fill="none"/>
+<path d="M298 435 L304 440" stroke="#45656b" stroke-width="2" fill="none"/>
+<path d="M298 445 L304 440" stroke="#45656b" stroke-width="2" fill="none"/>
+<path d="M573 440 L591 440" stroke="#45656b" stroke-width="2" fill="none"/>
+<path d="M585 435 L591 440" stroke="#45656b" stroke-width="2" fill="none"/>
+<path d="M585 445 L591 440" stroke="#45656b" stroke-width="2" fill="none"/>
+</svg>

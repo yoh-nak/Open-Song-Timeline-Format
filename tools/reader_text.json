@@ -5668,5 +5668,23 @@
     "en": "Across 472 reader pages in four languages, the checks covered 5,044 API entries (1,261 per language), 58,185 local links and 87 translated figures. A browser rendered all 91 figures, including the four ecosystem maps, with no text extending outside the canvas.",
     "es": "En 472 páginas de cuatro idiomas se verificaron 5.044 entradas de API (1.261 por idioma), 58.185 enlaces locales y 87 diagramas traducidos. Se renderizaron en el navegador 91 imágenes, incluidos los cuatro mapas de OSTF, y se comprobó que el texto cabe en los límites de cada imagen.",
     "zh": "四种语言共 472 个阅读页面，检查覆盖 5,044 个 API 条目（每种语言 1,261 个）、58,185 个本地链接及 87 张翻译插图。另在浏览器中渲染了包括四张 OSTF 全景图在内的 91 张图，确认文字均在图像边界内。"
+  },
+  "2026-11-30　JSON・プロジェクト構成と実行時の全体図": {
+    "ja": "2026-11-30　JSON・プロジェクト構成と実行時の全体図",
+    "en": "2026-11-30　JSON, project layout and runtime diagrams",
+    "es": "2026-11-30　Diagramas de JSON, proyectos y ejecución",
+    "zh": "2026-11-30　JSON、项目结构与运行时图解"
+  },
+  "4言語のREADMEで主要な資料とサンプルをボタンから開けるようにした。全体図にLiteとCoreのJSON、2つの実在するOSTFPの構成、Toolsの試聴・確定とDSPレンダー、SDK 0.5.0の言語別の操作例を追加した。6.0デモのパッケージ内の楽譜は単体のファイルとバイト単位で一致する。": {
+    "ja": "4言語のREADMEで主要な資料とサンプルをボタンから開けるようにした。全体図にLiteとCoreのJSON、2つの実在するOSTFPの構成、Toolsの試聴・確定とDSPレンダー、SDK 0.5.0の言語別の操作例を追加した。6.0デモのパッケージ内の楽譜は単体のファイルとバイト単位で一致する。",
+    "en": "Buttons on the four landing pages now open the main documents and examples. The overview illustrates Lite and Core JSON, the actual members of two OSTFP projects, Tools auditioning and commits, DSP rendering and example operations in the SDK 0.5.0 language bindings. The score in the 6.0 demo package is byte-identical to its standalone file.",
+    "es": "Los cuatro README ofrecen botones para abrir documentos y ejemplos. Los diagramas muestran el JSON de Lite y Core, los miembros reales de dos proyectos OSTFP, la escucha y la confirmación de ediciones con Tools, la renderización DSP y operaciones por lenguaje del SDK 0.5.0. La partitura del proyecto 6.0 coincide byte a byte con el archivo independiente.",
+    "zh": "四种语言的 README 现在可通过按钮打开主要文档与示例。全景图展示 Lite 与 Core 的 JSON、两个实际 OSTFP 项目的成员、Tools 的试听与提交、DSP 渲染及 SDK 0.5.0 各语言的操作示例。6.0 演示项目中的乐谱与独立文件逐字节一致。"
+  },
+  "実例のJSONパス、ZIP内のファイルとSHA-256、デバイスからDSPグラフへの参照を照合した。ブラウザーで新しい図16点とボタン64点を含むSVGを描画し、文字が枠に収まることを確認した。": {
+    "ja": "実例のJSONパス、ZIP内のファイルとSHA-256、デバイスからDSPグラフへの参照を照合した。ブラウザーで新しい図16点とボタン64点を含むSVGを描画し、文字が枠に収まることを確認した。",
+    "en": "Checked the JSON paths, ZIP members, SHA-256 digests and device-to-DSP-graph reference against the examples. Browser rendering confirmed that text fits within the diagrams and buttons, including all 16 new diagrams and 64 new buttons.",
+    "es": "Se comprobaron las rutas JSON, los archivos del ZIP, las sumas SHA-256 y la referencia del dispositivo al grafo DSP en los ejemplos. Se verificó en el navegador que el texto cabe en los 16 diagramas y los 64 botones nuevos.",
+    "zh": "已对照示例核对 JSON 路径、ZIP 成员、SHA-256 摘要及设备对 DSP 图的引用。已在浏览器中渲染全部 16 张新增图解和 64 个新增按钮，并确认文字均在各自的边框内。"
   }
 }

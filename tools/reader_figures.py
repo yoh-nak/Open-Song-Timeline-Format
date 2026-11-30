@@ -13,7 +13,7 @@ PLOTS += [
     Path(f"docs/images/workshop/{name}-note-window.svg") for name in ("core", "lite")
 ]
 API_PLOTS = set(PLOTS)
-for folder in ("workflows", "workshop"):
+for folder in ("workflows", "workshop", "structure"):
     for path in sorted((ROOT / "docs/images" / folder).glob("*.svg")):
         source = path.relative_to(ROOT)
         if source not in API_PLOTS and not path.stem.startswith("band-"):

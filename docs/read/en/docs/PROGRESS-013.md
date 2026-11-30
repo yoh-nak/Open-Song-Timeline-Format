@@ -5,7 +5,14 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 1201–1263
+[All entries](PROGRESS.md) · 1201–1264
+
+<a id="2026-11-30jsonプロジェクト構成と実行時の全体図"></a>
+## 2026-11-30　JSON, project layout and runtime diagrams
+
+Buttons on the four landing pages now open the main documents and examples. The overview illustrates Lite and Core JSON, the actual members of two OSTFP projects, Tools auditioning and commits, DSP rendering and example operations in the SDK 0.5.0 language bindings. The score in the 6.0 demo package is byte-identical to its standalone file.
+
+Checked the JSON paths, ZIP members, SHA-256 digests and device-to-DSP-graph reference against the examples. Browser rendering confirmed that text fits within the diagrams and buttons, including all 16 new diagrams and 64 new buttons.
 
 <a id="2026-11-30github-資料の多言語化"></a>
 ## 2026-11-30 · GitHub documentation in four languages

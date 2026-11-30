@@ -643,5 +643,235 @@
     "ja": "トラックIDとtick範囲 ／ 固定した文脈 ／ プレビュー後に採用",
     "es": "ID de pista e intervalo de ticks / contexto fijado / revisar y aceptar",
     "zh": "轨道 ID 与 tick 区间 / 固定上下文 / 预览并采纳"
+  },
+  "Inside two song files": {
+    "ja": "2種類の楽曲ファイルを開く",
+    "es": "Dentro de dos archivos de canción",
+    "zh": "打开两种歌曲文件"
+  },
+  "Selected JSON fields from two separate examples": {
+    "ja": "別々のサンプルから、実際のJSONフィールドを抜粋",
+    "es": "Campos JSON de dos ejemplos distintos",
+    "zh": "摘自两个独立示例的 JSON 字段"
+  },
+  "One chord per bar in this example.": {
+    "ja": "この例では1小節に1つのコード。",
+    "es": "Un acorde por compás en este ejemplo.",
+    "zh": "本例每个小节对应一个和弦。"
+  },
+  "[0] selects the first item in an array.": {
+    "ja": "[0] は配列の先頭の項目です。",
+    "es": "[0] indica el primer elemento de una lista.",
+    "zh": "[0] 表示数组中的第一项。"
+  },
+  "Lite stores four chord names under sections. Core stores the first note inside a clip on a track.": {
+    "ja": "Liteはsectionsに4つのコード名を持ち、Coreの最初のノートはトラック内のクリップにあります。",
+    "es": "Lite guarda cuatro acordes en sections. En Core la primera nota está en un clip de una pista.",
+    "zh": "Lite 的 sections 保存四个和弦名称，Core 的首个音符位于轨道内的片段中。"
+  },
+  "Open the project as a ZIP": {
+    "ja": "プロジェクトをZIPとして開く",
+    "es": "Abrir el proyecto como ZIP",
+    "zh": "将项目作为 ZIP 打开"
+  },
+  "Actual member paths in two distributed projects": {
+    "ja": "配布済みの2つのプロジェクトに実在するメンバーパス",
+    "es": "Rutas reales en dos proyectos distribuidos",
+    "zh": "两个已分发项目中的实际成员路径"
+  },
+  "6.0 score package": {
+    "ja": "6.0の楽譜パッケージ",
+    "es": "Proyecto con partitura 6.0",
+    "zh": "6.0 乐谱包"
+  },
+  "5.4 project with audio and DSP": {
+    "ja": "音声素材とDSPを含む5.4プロジェクト",
+    "es": "Proyecto 5.4 con audio y DSP",
+    "zh": "带音频素材和 DSP 的 5.4 项目"
+  },
+  "Follow the manifest to resolve documents and assets. The directory names shown belong to these examples.": {
+    "ja": "文書・素材の場所はManifestから解決します。図のディレクトリ名はこの例での配置です。",
+    "es": "El Manifest indica dónde están los documentos y recursos. Las carpetas mostradas son las de estos ejemplos.",
+    "zh": "根据 Manifest 定位文档和素材。图中的目录名取自这些示例。"
+  },
+  "The 6.0 example has three ZIP members. The 5.4 example also contains production and DSP documents, a WAV and filter coefficients.": {
+    "ja": "6.0の例は3メンバーです。5.4の例には制作・DSP文書、WAV、フィルター係数も入っています。",
+    "es": "El ejemplo 6.0 tiene tres miembros. El de 5.4 incluye documentos de producción y DSP, audio WAV y coeficientes de filtro.",
+    "zh": "6.0 示例包含三个成员。5.4 示例还包含制作与 DSP 文档、WAV 和滤波系数。"
+  },
+  "What runs, and what gets saved?": {
+    "ja": "どこで動き、何が保存される？",
+    "es": "¿Qué se ejecuta y qué se guarda?",
+    "zh": "在哪里运行，哪些内容会保存？"
+  },
+  "A velocity edit illustrates the optional Tools draft. The DSP row follows a separate audio path.": {
+    "ja": "任意のTools草案をベロシティ編集で説明します。最下段は別の音声処理経路です。",
+    "es": "La edición de velocidad ilustra el borrador opcional de Tools. La última fila sigue la ruta de audio.",
+    "zh": "用力度编辑说明可选的 Tools 草案。最下方为独立的音频处理路径。"
+  },
+  "Audition a note": {
+    "ja": "ノートを試聴する",
+    "es": "Escuchar una nota",
+    "zh": "试听音符"
+  },
+  "Host + tool": {
+    "ja": "ホストとツール",
+    "es": "Anfitrión y herramienta",
+    "zh": "宿主与工具"
+  },
+  "Transform the playback event": {
+    "ja": "再生時のイベントを変換",
+    "es": "Transforman el evento al reproducir",
+    "zh": "转换播放事件"
+  },
+  "Playback velocity: 96": {
+    "ja": "再生時の強さ：96",
+    "es": "Velocidad al reproducir: 96",
+    "zh": "播放力度：96"
+  },
+  "Saved note: 80": {
+    "ja": "保存済みのノート：80",
+    "es": "Valor guardado: 80",
+    "zh": "已保存的音符力度：80"
+  },
+  "Commit the same edit": {
+    "ja": "同じ編集を確定する",
+    "es": "Confirmar la misma edición",
+    "zh": "提交同一项编辑"
+  },
+  "Edit proposal": {
+    "ja": "編集提案",
+    "es": "Propuesta de edición",
+    "zh": "编辑提案"
+  },
+  "Host checks the revision": {
+    "ja": "ホストが改訂を確認",
+    "es": "El anfitrión verifica la revisión",
+    "zh": "宿主核对修订版本"
+  },
+  "Commit with undo support": {
+    "ja": "Undo可能な編集として確定",
+    "es": "Confirma con opción de deshacer",
+    "zh": "作为可撤销的编辑提交"
+  },
+  "Reopen a tool chain": {
+    "ja": "ツール構成を再度開く",
+    "es": "Reabrir una cadena de herramientas",
+    "zh": "重新打开工具链"
+  },
+  "Host restores supported state": {
+    "ja": "ホストが対応する状態を復元",
+    "es": "Restaura el estado compatible",
+    "zh": "宿主恢复支持的状态"
+  },
+  "Available tool": {
+    "ja": "利用可能なツール",
+    "es": "Herramienta disponible",
+    "zh": "可用工具"
+  },
+  "Negotiate supported operations": {
+    "ja": "対応する操作を合意",
+    "es": "Acuerda las operaciones admitidas",
+    "zh": "协商双方支持的操作"
+  },
+  "Render a DSP graph": {
+    "ja": "DSPグラフをレンダリングする",
+    "es": "Renderizar un grafo DSP",
+    "zh": "渲染 DSP 图"
+  },
+  "Compatible renderer": {
+    "ja": "対応レンダラー",
+    "es": "Motor compatible",
+    "zh": "兼容的渲染器"
+  },
+  "Input PCM + graph": {
+    "ja": "入力PCMとグラフ",
+    "es": "PCM de entrada + grafo",
+    "zh": "输入 PCM 与处理图"
+  },
+  "Output PCM": {
+    "ja": "出力PCM",
+    "es": "PCM de salida",
+    "zh": "输出 PCM"
+  },
+  "Optionally retain rendered audio": {
+    "ja": "必要ならレンダー音声を保存",
+    "es": "Se puede guardar el audio generado",
+    "zh": "可按需保存渲染音频"
+  },
+  "Auditioning leaves the score unchanged. A committed edit writes the note. Production describes reusable device state. A DSP renderer processes incoming samples.": {
+    "ja": "試聴では楽譜の値を保ち、確定するとノートに書き込みます。Productionは再利用するデバイス状態を記録し、DSPレンダラーは入力サンプルを処理します。",
+    "es": "Escuchar conserva la partitura. Al confirmar se guarda la nota. Production describe los dispositivos y un motor DSP procesa las muestras de entrada.",
+    "zh": "试听保留谱面原值，提交后写入音符。Production 描述可恢复的设备状态，DSP 渲染器处理输入采样。"
+  },
+  "Choose an SDK for the operation": {
+    "ja": "操作からSDKの言語を選ぶ",
+    "es": "Elegir un SDK según la operación",
+    "zh": "按操作选择 SDK 语言"
+  },
+  "Examples from SDK 0.5.0 and its native previews": {
+    "ja": "SDK 0.5.0とネイティブプレビューにある操作の例",
+    "es": "Ejemplos del SDK 0.5.0 y de sus versiones nativas preliminares",
+    "zh": "SDK 0.5.0 及其原生预览版中的操作示例"
+  },
+  "Data or contract": {
+    "ja": "データ・契約",
+    "es": "Datos o contrato",
+    "zh": "数据或契约"
+  },
+  "Expand": {
+    "ja": "展開",
+    "es": "Expandir",
+    "zh": "展开"
+  },
+  "Read notes": {
+    "ja": "ノートを読む",
+    "es": "Leer notas",
+    "zh": "读取音符"
+  },
+  "Inspect score": {
+    "ja": "譜面を検査",
+    "es": "Inspeccionar",
+    "zh": "检查乐谱"
+  },
+  "Open project": {
+    "ja": "開く",
+    "es": "Abrir proyecto",
+    "zh": "打开项目"
+  },
+  "Verify members": {
+    "ja": "メンバー検証",
+    "es": "Verificar archivos",
+    "zh": "验证包成员"
+  },
+  "Negotiate": {
+    "ja": "操作を合意",
+    "es": "Negociar",
+    "zh": "协商操作"
+  },
+  "VST3 discovery": {
+    "ja": "VST3発見",
+    "es": "Detectar VST3",
+    "zh": "发现 VST3"
+  },
+  "Serial render": {
+    "ja": "直列レンダー",
+    "es": "Render en serie",
+    "zh": "串行渲染"
+  },
+  "C++ and Rust are previews. A dash means this example operation is not offered in that binding.": {
+    "ja": "C++とRustはプレビュー。横棒は、その列のSDKに該当する例の操作がないことを示します。",
+    "es": "C++ y Rust son preliminares. Un guion indica que ese SDK no ofrece la operación del ejemplo.",
+    "zh": "C++ 和 Rust 是预览版。横线表示该 SDK 未提供示例所指的操作。"
+  },
+  "Any language can implement the format. Use the API reference for exact versions and limits.": {
+    "ja": "形式はどの言語でも実装できます。個別の対応バージョン・制限はAPIリファレンスで確認できます。",
+    "es": "El formato se puede implementar en cualquier lenguaje. Consulta las versiones y límites de cada API.",
+    "zh": "任何语言都可以实现这些格式。各 API 的具体版本和限制见参考文档。"
+  },
+  "TypeScript, JavaScript and Python cover the five example areas. Native previews cover selected score and package operations. C++ also exposes VST3 discovery.": {
+    "ja": "TypeScript・JavaScriptとPythonは図の5分野に対応します。ネイティブプレビューは一部の譜面・パッケージ操作を扱い、C++ではVST3発見も扱います。",
+    "es": "TypeScript, JavaScript y Python cubren las cinco áreas ilustradas. Las versiones nativas ofrecen algunas operaciones de partitura y paquete. C++ también expone detección VST3.",
+    "zh": "TypeScript、JavaScript 和 Python 覆盖图中五个领域。原生预览支持部分乐谱及项目包操作，C++ 还支持 VST3 发现。"
   }
 }

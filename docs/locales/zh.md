@@ -2,25 +2,30 @@
 
 [![English](../images/nav/lang-en.svg)](../../README.md) [![日本語](../images/nav/lang-ja.svg)](../../README.ja.md) [![Español](../images/nav/lang-es.svg)](es.md) [![简体中文](../images/nav/lang-zh.svg)](zh.md)
 
-[OSTF 全景图 · Lite、Core、OSTFP 与 Tools](../OVERVIEW.zh.md)
+Open Song Timeline Format（OSTF）是一个开放标准，用来在 DAW 和音乐工具之间交换歌曲时间线、音符、和声、歌词、演奏与制作信息。本仓库维护正式规范、模式、SDK、验证与转换工具以及示例。
 
-[简体中文文档目录](../read/zh/README.md)
+[![OSTF 全景图](../images/nav/overview-zh.svg)](../OVERVIEW.zh.md) [![文件结构与运行](../images/nav/structure-zh.svg)](../OVERVIEW.zh.md#file-structure) [![API 参考](../images/nav/api-zh.svg)](../../sdk/reference/README.zh.md) [![文档目录](../images/nav/library-zh.svg)](../read/zh/README.md)
 
-**[按编程语言浏览图解 API 参考](../../sdk/reference/README.zh.md)** · TypeScript / JavaScript / Python / C++ / Rust
+<details>
+<summary>查看 Lite 与 Core 的 JSON 结构</summary>
+
+![查看 Lite 与 Core 的 JSON 结构](../images/structure/zh/song-json.svg)
+
+</details>
 
 ## 正式规范与示范曲
 
-**[阅读 OSTF 6.0.0 规范](../read/zh/spec/6.0/SPECIFICATION.md)** · [规范阅读指南](../read/zh/docs/SPECIFICATION.md) · [规范文档（ZIP）](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/download/ostf-v6.0.0/OSTF-6.0.0-specification.zip) · [示例乐曲与工程](../read/zh/examples/README.md) · [试听 Daybreak](../../examples/sdk/workshop/song/base.wav)
+[![阅读 OSTF 6.0.0 规范](../images/nav/standard-zh.svg)](../read/zh/spec/6.0/SPECIFICATION.md) [![规范阅读指南](../images/nav/reading-zh.svg)](../read/zh/docs/SPECIFICATION.md) [![规范文档（ZIP）](../images/nav/bundle-zh.svg)](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/download/ostf-v6.0.0/OSTF-6.0.0-specification.zip)
 
-[.ostf · A path into the chorus](../../examples/6.0/a-path-into-the-chorus.ostf) · [.ostfp · A path into the chorus](../../examples/6.0/a-path-into-the-chorus.ostfp)
+[![示例乐曲与工程](../images/nav/songs-zh.svg)](../read/zh/examples/README.md) [![试听 Daybreak](../images/nav/listen-zh.svg)](../../examples/sdk/workshop/song/base.wav)
+
+*A path into the chorus*
+
+[![.ostf · A path into the chorus](../images/nav/scorefile-zh.svg)](../../examples/6.0/a-path-into-the-chorus.ostf) [![.ostfp · A path into the chorus](../images/nav/projectfile-zh.svg)](../../examples/6.0/a-path-into-the-chorus.ostfp)
 
 **OSTF 6.0.0 和 TypeScript／JavaScript、Python SDK 0.5.0 已在 GitHub Releases 正式发布。**
 
 [![下载](../images/nav/download-zh.svg)](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v0.5.0) [![发行说明](../images/nav/notes-zh.svg)](../read/zh/docs/releases/SDK-0.5.0.md)
-
-[SDK 0.2.0 · 读取选区内的音符](../guides/zh/score.md#note-window)
-
-Open Song Timeline Format（OSTF）是一个开放标准，用来在 DAW 和音乐工具之间交换歌曲时间线、音符、和声、歌词、演奏与制作信息。本仓库维护正式规范、模式、SDK、验证与转换工具以及示例。
 
 可以先在自己的应用中显示一份四小节和弦谱。 [按用途选功能](../guides/zh/start.md#choose)
 
@@ -32,9 +37,13 @@ Open Song Timeline Format（OSTF）是一个开放标准，用来在 DAW 和音�
 
 ![四小节共用和弦谱与人声录音，只选中第 4 小节的贝斯来试奏加花。](../images/workflows/band-zh.svg)
 
-[只发送和弦谱](../guides/zh/score.md#lite) · [在同一拍重新加入](../guides/zh/sessions.md#session) · [让 AI 只改一轨](../guides/zh/sessions.md#arrange) · [从一句描述开始作曲](../guides/zh/sessions.md#compose)
+[![只发送和弦谱](../images/nav/chords-zh.svg)](../guides/zh/score.md#lite) [![在同一拍重新加入](../images/nav/cue-zh.svg)](../guides/zh/sessions.md#session) [![让 AI 只改一轨](../images/nav/arrange-zh.svg)](../guides/zh/sessions.md#arrange) [![从一句描述开始作曲](../images/nav/compose-zh.svg)](../guides/zh/sessions.md#compose)
 
-[![乐谱与歌声](../images/nav/score-zh.svg)](../guides/zh/score.md) [![协作与 AI](../images/nav/sessions-zh.svg)](../guides/zh/sessions.md) [![音频编辑](../images/nav/audio-zh.svg)](../guides/zh/audio.md) [![API 索引](../images/nav/api-zh.svg)](../read/zh/sdk/API_REFERENCE.md) [![动手试听](../images/nav/lab-zh.svg)](../guides/zh/workshop.md)
+[![乐谱与歌声](../images/nav/score-zh.svg)](../guides/zh/score.md) [![协作与 AI](../images/nav/sessions-zh.svg)](../guides/zh/sessions.md) [![音频编辑](../images/nav/audio-zh.svg)](../guides/zh/audio.md) [![动手试听](../images/nav/lab-zh.svg)](../guides/zh/workshop.md)
+
+通过钢琴卷帘示例，可以比较跨小节的音符与 SDK 0.5.0 中反复演奏时实际发声的音符。
+
+[![SDK 0.2.0 · 读取选区内的音符](../images/nav/window-zh.svg)](../guides/zh/score.md#note-window) [![在钢琴卷帘中查看第二次演奏](../images/nav/repeat-zh.svg)](../guides/zh/score.md#visit-parts)
 
 [![在 Buy Me a Coffee 支持开发](../images/buy-me-a-coffee.svg)](https://buymeacoffee.com/yohsukenak) [![联系与反馈](../images/nav/contact-zh.svg)](https://github.com/yoh-nak/Open-Song-Timeline-Format/issues)
 

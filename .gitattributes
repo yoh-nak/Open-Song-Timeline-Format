@@ -22,3 +22,4 @@ docs/images/ostf-overview-*.svg text eol=lf
 docs/images/api/**/*.svg text eol=lf
 docs/images/workflows/*/*.svg text eol=lf
 docs/images/workshop/*/*.svg text eol=lf
+docs/images/structure/**/*.svg text eol=lf
