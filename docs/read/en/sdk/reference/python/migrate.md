@@ -338,7 +338,7 @@ convert_core_to_lite(source: bytes | bytearray, max_input_bytes: int, max_output
 
 **Returns** `LiteCoreConversion`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_lite.py#L53) · [Operation contract](../../API_REFERENCE.md#lite-expansion) · [Usage example](../../../../../../sdk/python/tests/test_bytes.py#L3253)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_lite.py#L53) · [Operation contract](../../API_REFERENCE.md#lite-expansion) · [Usage example](../../../../../../sdk/python/tests/test_bytes.py#L3291)
 
 ## convert_lite_to_core
 
@@ -382,7 +382,7 @@ convert_ostfp_to_lite(source: bytes | bytearray, limits: OstfpLimits, wrapper_pr
 
 **Returns** `LiteCoreConversion`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_lite.py#L111) · [Operation contract](../../API_REFERENCE.md#lite-expansion) · [Usage example](../../../../../../sdk/python/tests/test_bytes.py#L3350)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_lite.py#L111) · [Operation contract](../../API_REFERENCE.md#lite-expansion) · [Usage example](../../../../../../sdk/python/tests/test_bytes.py#L3388)
 
 ## DraftAudioRenderMigrationDiagnostic
 
@@ -865,7 +865,7 @@ extract_ostfp_migration_review_companions(source: bytes | bytearray, limits: Ost
 
 **Returns** `DraftOstfpBlockedCompanionExtraction[MigrationBlocker]`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L1457) · [Operation contract](../../API_REFERENCE.md#extract-baseline-companions-for-migration-review) · [Usage example](../../../../../../sdk/python/tests/test_bytes.py#L2943)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L1457) · [Operation contract](../../API_REFERENCE.md#extract-baseline-companions-for-migration-review) · [Usage example](../../../../../../sdk/python/tests/test_bytes.py#L2944)
 
 ## HistoricalGenerationCandidate
 
@@ -1746,7 +1746,7 @@ project_core_to_lite(source: bytes | bytearray, max_input_bytes: int, max_output
 
 **Returns** `LiteCoreConversion`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_lite.py#L68) · [Operation contract](../../API_REFERENCE.md#lite-expansion) · [Usage example](../../../../../../sdk/python/tests/test_bytes.py#L3414)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_lite.py#L68) · [Operation contract](../../API_REFERENCE.md#lite-expansion) · [Usage example](../../../../../../sdk/python/tests/test_bytes.py#L3452)
 
 ## project_draft_core_to_baseline
 
@@ -1882,7 +1882,7 @@ restore_candidate_migration_source(source: bytes | bytearray, limits: OstfpLimit
 
 **Returns** `RestoredDraftMigrationSource`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L443) · [Operation contract](../../API_REFERENCE.md#extract-baseline-companions-for-migration-review) · [Usage example](../../../../../../sdk/python/tests/test_bytes.py#L2972)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L443) · [Operation contract](../../API_REFERENCE.md#extract-baseline-companions-for-migration-review) · [Usage example](../../../../../../sdk/python/tests/test_bytes.py#L2973)
 
 ## restore_draft_history_snapshot
 

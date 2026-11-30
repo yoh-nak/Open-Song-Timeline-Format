@@ -1685,7 +1685,7 @@ project_ostfp_musical_snapshot(source: bytes | bytearray, limits: OstfpLimits) -
 
 **Returns** `MusicalSnapshotProjection`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_musical_snapshot.py#L30) · [Operation contract](../../API_REFERENCE.md#efficient-exchange-request-inspection) · [Usage example](../../../../../../sdk/python/tests/test_bytes.py#L3522)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_musical_snapshot.py#L30) · [Operation contract](../../API_REFERENCE.md#efficient-exchange-request-inspection) · [Usage example](../../../../../../sdk/python/tests/test_bytes.py#L3560)
 
 ## read_draft_adoption
 

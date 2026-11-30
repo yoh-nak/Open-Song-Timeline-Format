@@ -45,6 +45,22 @@ Capacidad · `serial-dsp-hard-clip`
 
 [Proyecto](../../../examples/sdk/serial-hard-clip.ostfp) · [Grafo](../../../examples/sdk/serial-hard-clip.dsp.json) · [Vectores de prueba](../../../sdk/fixtures/serial-hard-clip.json) · [JavaScript](../../../examples/sdk/render-hard-clip.mjs) · [Python](../../../examples/sdk/render-hard-clip.py)
 
+<a name="soft-saturation"></a>
+
+## Cómo redondea un pico la saturación suave
+
+![Amplitudes de salida y entrada para tanh y recorte duro](../../images/workshop/tanh.svg)
+
+Sigue la curva verde desde una entrada de 1 hasta una salida de aproximadamente 0,761594. El recorte duro de la línea discontinua alcanza su techo en 1. La curva suave ya se dobla antes de ese nivel y se acerca al techo de forma gradual. Una trama estéreo con +1 y −1 sigue la misma curva con signos opuestos.
+
+El ejemplo usa drive, ceiling y mix iguales a 1. Elige el grafo soft y pasa muestras ya decodificadas a 48 kHz. Ambos ejemplos imprimen las amplitudes con seis decimales. Antes de renderizar, comprueba que el SDK de desarrollo ofrece serial-dsp-tanh.
+
+```text
+0.761594 -0.761594
+```
+
+[OSTFP](../../../examples/sdk/serial-tanh.ostfp) · [JSON](../../../examples/sdk/serial-tanh.dsp.json) · [JavaScript](../../../examples/sdk/render-tanh.mjs) · [Python](../../../examples/sdk/render-tanh.py)
+
 <a name="pitch"></a>
 
 ## Afinar una sola nota de un acorde grabado

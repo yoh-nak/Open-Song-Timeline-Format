@@ -2,6 +2,14 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## インストールした両SDKでtanhサチュレーションを検証
+
+Windowsで開発版npmとwheelを隔離導入し、両SDKでDSPの2つの文書版それぞれについて独立計算した基準11ケースに合格した。サンプルが表示する左右の値は小数点以下6桁で一致した。検証済みの0.9.0配布物では同じグラフに対して未対応の診断を確認した。規格と公開版は従来どおり。
+
+次は入力範囲を広げて入出力曲線の最大絶対誤差を実測し、実行環境とともに記録する。先行のC++工程はLinux・macOSの録音照合を含むCI全5ジョブが成功した。
+
+`develop` · `671934f0f2e8406e6236d7d289f3a1038bf2fc56` · [PCM](guides/ja/audio.md#soft-saturation) · [JSON](../sdk/fixtures/serial-tanh.json) · [C++ CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46424876437)
+
 ## C++とRustで同じ単体スコアの録音を照合
 
 WindowsのC++17ホストでRustと共通の54ケースが成功した。Daybreakの元テイク（360,044バイト）はスコアと一致し、同じ長さの別テイクはSDK.STALE_ARTIFACTになった。どちらの操作でも元ファイルは保持された。先行のRustコミットはLinux・macOS両方のネイティブCIにも合格した。

@@ -7198,5 +7198,107 @@
     "ja": "Portable DSP 第5節・第8.3節",
     "es": "Portable DSP, secciones 5 y 8.3",
     "zh": "Portable DSP 第 5 节和第 8.3 节"
+  },
+  "Output amplitude versus input amplitude for tanh and hard clipping": {
+    "en": "Output amplitude versus input amplitude for tanh and hard clipping",
+    "ja": "入力振幅と出力振幅の関係を示すソフトサチュレーションとハードクリップの比較",
+    "es": "Amplitudes de salida y entrada para tanh y recorte duro",
+    "zh": "tanh 软饱和与硬削波的输入输出振幅对比"
+  },
+  "Follow the green curve from an input of 1 to an output of about 0.761594. The dashed hard clip reaches its ceiling at 1. The soft curve already bends below that level and approaches the ceiling gradually. A stereo frame with inputs +1 and −1 produces the same curve on each channel with opposite signs.": {
+    "en": "Follow the green curve from an input of 1 to an output of about 0.761594. The dashed hard clip reaches its ceiling at 1. The soft curve already bends below that level and approaches the ceiling gradually. A stereo frame with inputs +1 and −1 produces the same curve on each channel with opposite signs.",
+    "ja": "横軸の入力1から緑の曲線をたどると、出力は約0.761594です。破線のハードクリップは入力1で上限に達します。ソフトサチュレーションはそれより手前から緩やかに曲がり、少しずつ上限に近づきます。ステレオの左右に+1と−1を入れると、同じ曲線に沿って符号が逆の出力になります。",
+    "es": "Sigue la curva verde desde una entrada de 1 hasta una salida de aproximadamente 0,761594. El recorte duro de la línea discontinua alcanza su techo en 1. La curva suave ya se dobla antes de ese nivel y se acerca al techo de forma gradual. Una trama estéreo con +1 y −1 sigue la misma curva con signos opuestos.",
+    "zh": "从横轴输入 1 沿绿色曲线可读出约 0.761594 的输出。虚线表示的硬削波在 1 处达到上限。软饱和在此之前已开始弯曲，随后逐渐趋近上限。立体声一帧中左右输入 +1 和 −1 时，两声道沿同一条曲线输出，符号相反。"
+  },
+  "The example sets drive, ceiling and mix to 1. Select the soft graph and pass decoded samples at 48 kHz. Run either example to print the two output amplitudes to six decimal places. Check the development SDK for the serial-dsp-tanh offer before requesting this render.": {
+    "en": "The example sets drive, ceiling and mix to 1. Select the soft graph and pass decoded samples at 48 kHz. Run either example to print the two output amplitudes to six decimal places. Check the development SDK for the serial-dsp-tanh offer before requesting this render.",
+    "ja": "この例ではdrive・ceiling・mixをすべて1にします。softグラフに48 kHzのデコード済みサンプルを渡すと、どちらのサンプルプログラムも左右の出力振幅を小数点以下6桁で表示します。レンダリングの前に開発版SDKの対応宣言serial-dsp-tanhを確認してください。",
+    "es": "El ejemplo usa drive, ceiling y mix iguales a 1. Elige el grafo soft y pasa muestras ya decodificadas a 48 kHz. Ambos ejemplos imprimen las amplitudes con seis decimales. Antes de renderizar, comprueba que el SDK de desarrollo ofrece serial-dsp-tanh.",
+    "zh": "示例将 drive、ceiling 和 mix 均设为 1。选择 soft 图并传入 48 kHz 的已解码采样。两个示例均以六位小数显示左右输出振幅。请求渲染前请检查开发版 SDK 是否声明支持 serial-dsp-tanh。"
+  },
+  "With static tanh saturation the wet signal equals ceiling times tanh of the driven input divided by the ceiling. Drive ranges from 0 to 64, ceiling is positive and at most 16, and mix ranges from 0 to 1. A nonfinite quotient fails at its frame and channel, even for a fully dry mix. The bound on the tanh function is an absolute error of 2⁻⁴⁸. Exact PCM bytes depend on the math runtime.": {
+    "en": "With static tanh saturation the wet signal equals ceiling times tanh of the driven input divided by the ceiling. Drive ranges from 0 to 64, ceiling is positive and at most 16, and mix ranges from 0 to 1. A nonfinite quotient fails at its frame and channel, even for a fully dry mix. The bound on the tanh function is an absolute error of 2⁻⁴⁸. Exact PCM bytes depend on the math runtime.",
+    "ja": "固定設定のtanhでは、driveを掛けた入力をceilingで割り、tanhに通してからceilingを掛けた値がウェット信号です。driveは0〜64、ceilingは0より大きく16以下、mixは0〜1です。除算が非有限値になると、mixが0でも該当フレーム・チャンネルで失敗します。tanh関数の許容絶対誤差は2⁻⁴⁸で、PCMの最下位ビットは数学ライブラリに依存します。",
+    "es": "En la saturación tanh estática, la señal procesada es el techo por la tanh de la entrada amplificada dividida por el techo. Drive va de 0 a 64, ceiling es positivo y como máximo 16, y mix va de 0 a 1. Un cociente no finito falla en su trama y canal aunque la mezcla sea totalmente seca. El límite de error absoluto de tanh es 2⁻⁴⁸. Los bytes exactos dependen de la biblioteca matemática.",
+    "zh": "静态 tanh 饱和的湿声为 ceiling 乘以 tanh，其自变量是经 drive 放大的输入除以 ceiling。drive 范围为 0 至 64，ceiling 大于 0 且不超过 16，mix 范围为 0 至 1。即使全干混合，非有限商也会导致对应帧及声道失败。tanh 函数的绝对误差上限为 2⁻⁴⁸，准确的 PCM 字节取决于数学运行库。"
+  },
+  "Render a static tanh saturator and mix its wet output with the original signal.": {
+    "en": "Render a static tanh saturator and mix its wet output with the original signal.",
+    "ja": "固定設定のtanhサチュレーターで処理した信号と原音を混ぜます。",
+    "es": "Procesar con un saturador tanh estático y mezclar la salida con la señal original.",
+    "zh": "使用静态 tanh 饱和器渲染，并将湿声与原始信号混合。"
+  },
+  "The development builds of the JavaScript and Python SDKs render static tanh saturation in Portable DSP 1.0.0 and 1.1.0. Eleven reference cases cover both editions, including the transfer curve, separate stereo channels, dry/wet mixing and partial frames. Automation and oversampling remain outside this operation.": {
+    "en": "The development builds of the JavaScript and Python SDKs render static tanh saturation in Portable DSP 1.0.0 and 1.1.0. Eleven reference cases cover both editions, including the transfer curve, separate stereo channels, dry/wet mixing and partial frames. Automation and oversampling remain outside this operation.",
+    "ja": "JavaScript・Python SDKの開発版ではPortable DSP 1.0.0と1.1.0の固定設定tanhサチュレーションに対応した。両文書版で基準11ケースを検証し、入出力曲線、左右独立処理、ドライ・ウェット混合、途中終了時の完了フレームを確認した。オートメーションとオーバーサンプリングはこの操作の対象外。",
+    "es": "Las versiones de desarrollo de los SDK de JavaScript y Python procesan saturación tanh estática en Portable DSP 1.0.0 y 1.1.0. Once casos de referencia cubren ambas ediciones, incluida la curva de transferencia, estéreo independiente, mezcla y salida parcial. La automatización y el sobremuestreo quedan fuera de esta operación.",
+    "zh": "JavaScript 和 Python SDK 开发版可渲染 Portable DSP 1.0.0 与 1.1.0 的静态 tanh 饱和。两个版本均验证了 11 组基准数据，覆盖传输曲线、独立声道、干湿混合及出错时的完整帧。本操作不含自动化及过采样。"
+  },
+  "See how soft saturation rounds a peak": {
+    "en": "See how soft saturation rounds a peak",
+    "ja": "ソフトサチュレーションでピークが丸くなる仕組み",
+    "es": "Cómo redondea un pico la saturación suave",
+    "zh": "软饱和如何平滑峰值"
+  },
+  ". The graph has one main input. Connect static gain, integer delay, hard-clip and tanh saturator nodes in series. The caller supplies decoded frames at the graph rate.": {
+    "en": ". The graph has one main input. Connect static gain, integer delay, hard-clip and tanh saturator nodes in series. The caller supplies decoded frames at the graph rate.",
+    "ja": "。グラフの主入力は1つです。固定ゲイン、整数フレームのディレイ、ハードクリップ・tanhサチュレーターを直列につなぎます。呼び出し側はグラフのレートに合わせてデコードしたフレームを渡します。",
+    "es": ". El grafo tiene una entrada principal. Conecta en serie ganancia fija, retardo en fotogramas enteros, recorte duro y saturación tanh. Suministra muestras decodificadas a la frecuencia del grafo.",
+    "zh": "。处理图使用一个主输入，可串联固定增益、整数帧延迟、硬削波和 tanh 饱和节点。调用方提供与图采样率一致的解码采样。"
+  },
+  "音声に保存済みのゲイン、ディレイ、ハードクリップ、ソフトサチュレーションをかけたい": {
+    "en": "Apply saved gain, delay, hard clipping or soft saturation to audio",
+    "ja": "音声に保存済みのゲイン、ディレイ、ハードクリップ、ソフトサチュレーションをかけたい",
+    "es": "Aplicar ganancia, retardo, recorte duro o saturación suave guardados al audio",
+    "zh": "对音频应用已保存的增益、延迟、硬削波或软饱和"
+  },
+  "音声に保存済みのゲイン、ディレイ、ハードクリップ、ソフトサチュレーションをかけたい。": {
+    "en": "Apply saved gain, delay, hard clipping or soft saturation to audio.",
+    "ja": "音声に保存済みのゲイン、ディレイ、ハードクリップ、ソフトサチュレーションをかけたい。",
+    "es": "Aplicar ganancia, retardo, recorte duro o saturación suave guardados al audio.",
+    "zh": "对音频应用已保存的增益、延迟、硬削波或软饱和。"
+  },
+  "From reset, render static gain, integer delay, hard clipping or tanh saturation in series on the supplied mono or stereo float64le frames at the graph rate.": {
+    "en": "From reset, render static gain, integer delay, hard clipping or tanh saturation in series on the supplied mono or stereo float64le frames at the graph rate.",
+    "ja": "リセット状態から、グラフと同じレートのモノラルまたはステレオfloat64leフレームに、固定ゲイン・整数ディレイ・ハードクリップ・tanhサチュレーションを直列で適用します。",
+    "es": "Desde el estado inicial, aplica en serie ganancia fija, retardo entero, recorte duro o saturación tanh a las tramas mono o estéreo float64le suministradas a la frecuencia del grafo.",
+    "zh": "从复位状态开始，以图的采样率对传入的单声道或立体声 float64le 帧串联应用固定增益、整数延迟、硬削波或 tanh 饱和。"
+  },
+  "SDK 0.9.0のハードクリップ": {
+    "en": "Hard clipping in SDK 0.9.0",
+    "ja": "SDK 0.9.0のハードクリップ",
+    "es": "Recorte duro en el SDK 0.9.0",
+    "zh": "SDK 0.9.0 的硬削波"
+  },
+  "Static soft saturation in the development SDK": {
+    "en": "Static soft saturation in the development SDK",
+    "ja": "開発版SDKで固定設定のソフトサチュレーションに対応",
+    "es": "Saturación suave estática en el SDK de desarrollo",
+    "zh": "开发版 SDK 支持静态软饱和"
+  },
+  "TypeScript/JavaScript and Python hosts can select the serial-dsp-tanh offer to process a mono or stereo signal. With drive, ceiling and mix set to one, a stereo frame of +1 and −1 yields approximately +0.761594 and −0.761594. The existing call and Portable DSP document formats are unchanged.": {
+    "en": "TypeScript/JavaScript and Python hosts can select the serial-dsp-tanh offer to process a mono or stereo signal. With drive, ceiling and mix set to one, a stereo frame of +1 and −1 yields approximately +0.761594 and −0.761594. The existing call and Portable DSP document formats are unchanged.",
+    "ja": "TypeScript／JavaScriptとPythonのホストでserial-dsp-tanhを選び、モノラル・ステレオ信号を処理できます。drive・ceiling・mixを1にした場合、左右の+1と−1から約+0.761594と−0.761594が得られます。既存の呼び出し方とPortable DSP文書形式を引き継ぎます。",
+    "es": "Los hosts TypeScript/JavaScript y Python pueden elegir serial-dsp-tanh para procesar señales mono o estéreo. Con drive, ceiling y mix iguales a uno, la trama +1 y −1 produce aproximadamente +0,761594 y −0,761594. Se conservan la llamada y los formatos Portable DSP existentes.",
+    "zh": "TypeScript/JavaScript 和 Python 宿主可选择 serial-dsp-tanh 处理单声道及立体声信号。drive、ceiling 和 mix 均为 1 时，+1 与 −1 的一帧输出约为 +0.761594 和 −0.761594。沿用已有的调用方式及 Portable DSP 文档格式。"
+  },
+  "インストールした両SDKでtanhサチュレーションを検証": {
+    "en": "Verify static tanh saturation in the installed SDKs",
+    "ja": "インストールした両SDKでtanhサチュレーションを検証",
+    "es": "Verificar la saturación tanh en los dos SDK instalados",
+    "zh": "在已安装的两个 SDK 中验证 tanh 饱和"
+  },
+  "Windowsで開発版npmとwheelを隔離導入し、両SDKでDSPの2つの文書版それぞれについて独立計算した基準11ケースに合格した。サンプルが表示する左右の値は小数点以下6桁で一致した。検証済みの0.9.0配布物では同じグラフに対して未対応の診断を確認した。規格と公開版は従来どおり。": {
+    "en": "Both development packages passed 11 independently calculated PCM cases on each of two DSP editions on Windows. The npm and wheel examples printed the same six-decimal stereo result. The earlier 0.9.0 artifacts returned the expected unsupported-format diagnostic for the same graph. The specification and the public release are unchanged.",
+    "ja": "Windowsで開発版npmとwheelを隔離導入し、両SDKでDSPの2つの文書版それぞれについて独立計算した基準11ケースに合格した。サンプルが表示する左右の値は小数点以下6桁で一致した。検証済みの0.9.0配布物では同じグラフに対して未対応の診断を確認した。規格と公開版は従来どおり。",
+    "es": "En Windows, los dos paquetes de desarrollo instalados superaron 11 casos PCM calculados de forma independiente para cada una de dos ediciones DSP. Los ejemplos npm y wheel dieron los mismos valores estéreo con seis decimales. Los artefactos 0.9.0 devolvieron el diagnóstico de formato no compatible esperado para ese mismo grafo. Se conservan la especificación y la versión pública.",
+    "zh": "在 Windows 上隔离安装两个开发包后，两个 SDK 在两个 DSP 文档版本上各通过 11 组独立计算的 PCM 基准测试。npm 与 wheel 示例输出的立体声结果一致至六位小数。此前验证的 0.9.0 分发文件对同一张图返回预期的不支持格式诊断。规范及公开版本维持原状。"
+  },
+  "次は入力範囲を広げて入出力曲線の最大絶対誤差を実測し、実行環境とともに記録する。先行のC++工程はLinux・macOSの録音照合を含むCI全5ジョブが成功した。": {
+    "en": "Next, measure the maximum absolute error of the transfer curve across a wider signal range and record the runtime with the result. The preceding C++ milestone passed all five CI jobs, including the native Linux and macOS recording checks.",
+    "ja": "次は入力範囲を広げて入出力曲線の最大絶対誤差を実測し、実行環境とともに記録する。先行のC++工程はLinux・macOSの録音照合を含むCI全5ジョブが成功した。",
+    "es": "A continuación se medirá el error absoluto máximo de la curva en un intervalo de entrada más amplio y se registrará el entorno de ejecución. El hito anterior de C++ superó los cinco trabajos de CI, incluidas las pruebas nativas de grabaciones en Linux y macOS.",
+    "zh": "下一步扩大输入范围，实测传输曲线的最大绝对误差并一并记录运行环境。先前的 C++ 里程碑已通过全部五项 CI，包括 Linux 和 macOS 的原生录音核对测试。"
   }
 }

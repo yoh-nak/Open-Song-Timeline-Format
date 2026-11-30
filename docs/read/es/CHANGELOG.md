@@ -7,6 +7,15 @@ Traducción de consulta asistida por máquina · para los requisitos normativos,
 
 
 
+<a id="static-soft-saturation-in-the-development-sdk"></a>
+## Saturación suave estática en el SDK de desarrollo
+
+`0.10.0-dev.0` · `0.10.0.dev0`
+
+Los hosts TypeScript/JavaScript y Python pueden elegir serial-dsp-tanh para procesar señales mono o estéreo. Con drive, ceiling y mix iguales a uno, la trama +1 y −1 produce aproximadamente +0,761594 y −0,761594. Se conservan la llamada y los formatos Portable DSP existentes.
+
+[PCM](../../guides/es/audio.md#soft-saturation) · [API](sdk/API_REFERENCE.md#render-a-serial-portable-dsp-graph)
+
 <a id="sdk-090-in-development"></a>
 ## SDK 0.9.0 en desarrollo
 

@@ -7,6 +7,15 @@
 
 
 
+<a id="static-soft-saturation-in-the-development-sdk"></a>
+## 開発版SDKで固定設定のソフトサチュレーションに対応
+
+`0.10.0-dev.0` · `0.10.0.dev0`
+
+TypeScript／JavaScriptとPythonのホストでserial-dsp-tanhを選び、モノラル・ステレオ信号を処理できます。drive・ceiling・mixを1にした場合、左右の+1と−1から約+0.761594と−0.761594が得られます。既存の呼び出し方とPortable DSP文書形式を引き継ぎます。
+
+[PCM](../../guides/ja/audio.md#soft-saturation) · [API](sdk/API_REFERENCE.md#render-a-serial-portable-dsp-graph)
+
 <a id="sdk-090-in-development"></a>
 ## SDK 0.9.0 開発中
 

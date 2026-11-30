@@ -2,6 +2,14 @@
 
 [![English](docs/images/nav/lang-en.svg)](docs/read/en/CHANGELOG.md) [![日本語](docs/images/nav/lang-ja.svg)](docs/read/ja/CHANGELOG.md) [![Español](docs/images/nav/lang-es.svg)](docs/read/es/CHANGELOG.md) [![简体中文](docs/images/nav/lang-zh.svg)](docs/read/zh/CHANGELOG.md)
 
+## Static soft saturation in the development SDK
+
+`0.10.0-dev.0` · `0.10.0.dev0`
+
+TypeScript/JavaScript and Python hosts can select the serial-dsp-tanh offer to process a mono or stereo signal. With drive, ceiling and mix set to one, a stereo frame of +1 and −1 yields approximately +0.761594 and −0.761594. The existing call and Portable DSP document formats are unchanged.
+
+[PCM](docs/guides/en/audio.md#soft-saturation) · [API](sdk/API_REFERENCE.md#render-a-serial-portable-dsp-graph)
+
 ## SDK 0.9.0 in development
 
 The serial DSP renderer can apply a static hard clip to decoded audio. Existing gain and delay calls keep their signatures. Hosts can check the new offer before choosing this effect.

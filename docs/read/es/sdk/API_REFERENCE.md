@@ -180,13 +180,19 @@ El límite de byte se aplica antes de la selección de formato. Una entrada que 
 <a id="render-a-serial-portable-dsp-graph"></a>
 ### Render un gráfico portátil DSP
 
-`renderPortableDspSerial(project, graphId, inputF64le, options)` (Async) y `render_portable_dsp_serial(project, graph_id, input_f64le, options)` ejecutar un gráfico explicitamente elegido del compañero activo Portable DSP 1.0.0 o 1.1.0. Cada llamada comienza con reset, activado y inadecuado. suministro interleaved float64 pequeños bajos, la exacta `sampleRateHz`Una o dos `channels`y el boolean `includeTail`. El grafo tiene una entrada principal. Conecta en serie ganancia fija, retardo en fotogramas enteros y recorte duro. Suministra muestras decodificadas a la frecuencia del grafo.
+`renderPortableDspSerial(project, graphId, inputF64le, options)` (Async) y `render_portable_dsp_serial(project, graph_id, input_f64le, options)` ejecutar un gráfico explicitamente elegido del compañero activo Portable DSP 1.0.0 o 1.1.0. Cada llamada comienza con reset, activado y inadecuado. suministro interleaved float64 pequeños bajos, la exacta `sampleRateHz`Una o dos `channels`y el boolean `includeTail`. El grafo tiene una entrada principal. Conecta en serie ganancia fija, retardo en fotogramas enteros, recorte duro y saturación tanh. Suministra muestras decodificadas a la frecuencia del grafo.
 
 `algorithm: "hard-clip"` · `drive` · `ceiling` · `mix`
 
 Drive multiplica la amplitud de entrada (de 0 a 64). El techo limita la señal procesada (mayor que 0 y hasta 16). La mezcla define su proporción en la salida (0 para el original y 1 para la señal recortada). La suma puede superar el techo. Un desbordamiento detiene el renderizado en el último fotograma completo incluso si la mezcla vale cero.
 
 [PCM](../../../guides/es/audio.md#hard-clip) · [OSTFP](../../../../examples/sdk/serial-hard-clip.ostfp) · [JavaScript](../../../../examples/sdk/render-hard-clip.mjs) · [Python](../../../../examples/sdk/render-hard-clip.py) · [Portable DSP, sección 8.3](https://github.com/yoh-nak/Open-Song-Timeline-Format-5.4/blob/10cb3a405a2369315631d470aac0f1eafa3c50cb/docs/PORTABLE_DSP.md#83-saturator)
+
+`algorithm: "tanh"` · `serial-dsp-tanh`
+
+En la saturación tanh estática, la señal procesada es el techo por la tanh de la entrada amplificada dividida por el techo. Drive va de 0 a 64, ceiling es positivo y como máximo 16, y mix va de 0 a 1. Un cociente no finito falla en su trama y canal aunque la mezcla sea totalmente seca. El límite de error absoluto de tanh es 2⁻⁴⁸. Los bytes exactos dependen de la biblioteca matemática.
+
+[PCM](../../../guides/es/audio.md#soft-saturation) · [OSTFP](../../../../examples/sdk/serial-tanh.ostfp) · [JavaScript](../../../../examples/sdk/render-tanh.mjs) · [Python](../../../../examples/sdk/render-tanh.py)
 
 `maxFrames` Limita el resultado crudo, incluido el cuello seleccionado. `maxNodeSamples` Los límites de los cuadros × canales × nódulos. `maxDelaySamples` Los anillos de retraso combinados. La entrada, la salida y el almacenamiento total de retrasos se limitan cada uno a 8.388.608 muestras de escala. Un gráfico no soportado o el presupuesto excedido fallan antes de rendir. El resultado incluye las identidades de entrada y archivo, el digesto DSP, los cuentos de marco crudo, la compensación y el inmutable float64le `output`. Coloca el marco n en el marco de presentación n−compensaciónFrames. Los fallos numéricos regresan `status: "partial"`, el marco / canal y nodo fallido (nulo para la entrada), y sólo los cuadros completados. Esta operación hace que el gráfico seleccionado sea independiente de la mezcla de producción o de la automatización del dispositivo. [Proyecto vinculado](../../../../examples/sdk/serial-delay.ostfp) y [gráfico leído](../../../../examples/sdk/serial-delay.dsp.json)
 
@@ -246,6 +252,7 @@ Las siguientes ofertas cada uno lleva una reivindicación limitada autodeclarada
 | `expression-velocity` | `velocity-proposal.v1` | Musical Expression 1.0.0, 1.1.0 | Enviar una propuesta de velocidad desactivada o un informe de conflicto. |
 | `serial-dsp` | `serial-gain-delay.v1` | DSP portátil 1.0.0, 1.1.0 | Render muestras para una cadena estática de ganancias y retraso integral. |
 | `serial-dsp-hard-clip` | `serial-hard-clip.v1` | DSP portátil 1.0.0, 1.1.0 | Renderiza un recorte duro fijo, solo o en serie con ganancia y retardo. |
+| `serial-dsp-tanh` | `serial-tanh.v1` | DSP portátil 1.0.0, 1.1.0 | Procesar con un saturador tanh estático y mezclar la salida con la señal original. |
 | `observed-equality` | `equality-observation.v1` | Reproducibilidad 1.0.0 | Escribe una observación independiente de los bajos almacenados o la igualdad de valor JSON en un OSTFP fijo. |
 
 <a id="selecting-a-declared-offer"></a>
@@ -450,7 +457,7 @@ La tabla describe el trabajo observable disponible en TypeScript y Python. Los g
 | `expandLite` | Exacta extensión de tiempo/default/ID para las versiones Lite/Core seleccionadas. |
 | `collapseToLite` | Explicar los informes de proyección y pérdida para los datos más allá del subset Lite. |
 | `interpretExpression` | Evalua una nota-vélabilidad que se mapeó en el reloj de puntuación. Retorna un informe de ejecución vinculado al proyecto evaluado, incluyendo las líneas contribuyentes y los conflictos no resueltos. |
-| `renderPortableDsp` | Desde el estado inicial, aplica ganancia, retardo entero y recorte duro en serie a las muestras float64le mono o estéreo que se suministran a la frecuencia del grafo. |
+| `renderPortableDsp` | Desde el estado inicial, aplica en serie ganancia fija, retardo entero, recorte duro o saturación tanh a las tramas mono o estéreo float64le suministradas a la frecuencia del grafo. |
 | `submitGeneration` | Fixed Generation Exchange 1.1 Submit inspección y proveedor punto de verificación APIs admitir, replay y cancelar empleos y publicar candidatos. El alojador proporciona transporte autenticado y el generador. |
 | `recordObservation` | Los autores tienen observaciones nativas de conservación de byte y equivalencia JSON para reclamaciones 1.0.0 fixas incondicionales con vinculaciones de recursos locales. |
 

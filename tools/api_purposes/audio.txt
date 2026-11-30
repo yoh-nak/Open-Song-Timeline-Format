@@ -1,4 +1,4 @@
-renderPortableDspSerial | sound | デコード済みの音声に保存したゲイン、ディレイ、ハードクリップをかけたい | サンプルレート・チャンネル数を合わせた浮動小数点PCMから、処理後のPCMと補正・テール長を得られる。部分出力の場合は完了フレーム数も確認する。
+renderPortableDspSerial | sound | 音声に保存済みのゲイン、ディレイ、ハードクリップ、ソフトサチュレーションをかけたい | サンプルレート・チャンネル数を合わせた浮動小数点PCMから、処理後のPCMと補正・テール長を得られる。部分出力の場合は完了フレーム数も確認する。
 sampleExpressionSourceLane | sound | あるtickで表情カーブが指している値を読みたい | 対応するレーンを保存された補間規則で評価し、演奏先へ適用する前の値を得られる。
 interpretExpressionVelocity ExpressionVelocityReview | sound core | 譜面に書かれた強さと表情指定を合わせて、ノートの発音の強さを決めたい | 対応するExpressionの条件でベロシティを評価できる。元ノートの値を編集する場合は別の書込操作を使う。
 inspectCandidateAudioCompSelection inspectOstfpAudioCompSelection CandidateAudioCompSelectionInspection CandidateAudioCompRenderReference | production | 別の歌テイクを採用する前に、今の選択に依存するレンダーを調べたい | 保存済みCompのIDと、変更に際してレビューが必要なレンダー参照を追える。

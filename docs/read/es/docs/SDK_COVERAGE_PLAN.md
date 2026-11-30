@@ -23,8 +23,10 @@ En las descargas generales de 6.0 distribuidas 0.8, generadas 1.2.0 y reproducid
 
 Las vistas previas de C++ y Rust identifican recursos independientes de Core 5.4.0 y 6.0.0. El host puede contrastar la grabación elegida con el resumen guardado o conservar la identidad medida cuando falta el resumen. [C++](../sdk/cpp/README.md) · [Rust](../sdk/rust/README.md)
 
-<a id="開発版sdkでハードクリップをレンダリング"></a>
-## Recorte duro estático en el SDK en desarrollo
+Las versiones de desarrollo de los SDK de JavaScript y Python procesan saturación tanh estática en Portable DSP 1.0.0 y 1.1.0. Once casos de referencia cubren ambas ediciones, incluida la curva de transferencia, estéreo independiente, mezcla y salida parcial. La automatización y el sobremuestreo quedan fuera de esta operación. [PCM](../../../guides/es/audio.md#soft-saturation) · [JSON](../../../../sdk/fixtures/serial-tanh.json)
+
+<a id="sdk-090のハードクリップ"></a>
+## Recorte duro en el SDK 0.9.0
 
 JavaScript y Python produjeron los bytes PCM esperados con las dos ediciones de DSP. Cada implementación pasó ocho casos de señal y diecisiete de parámetros o encadenamiento, con mono, estéreo y un retardo después del recorte. Los fallos numéricos conservan solo fotogramas completos. La nueva oferta abarca el recorte duro fijo. La automatización y tanh quedan pendientes.
 

@@ -339,7 +339,7 @@ convert_core_to_lite(source: bytes | bytearray, max_input_bytes: int, max_output
 
 **返回值** `LiteCoreConversion`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_lite.py#L53) · [操作约定](../../API_REFERENCE.md#lite-expansion) · [调用示例](../../../../../../sdk/python/tests/test_bytes.py#L3253)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_lite.py#L53) · [操作约定](../../API_REFERENCE.md#lite-expansion) · [调用示例](../../../../../../sdk/python/tests/test_bytes.py#L3291)
 
 ## convert_lite_to_core
 
@@ -383,7 +383,7 @@ convert_ostfp_to_lite(source: bytes | bytearray, limits: OstfpLimits, wrapper_pr
 
 **返回值** `LiteCoreConversion`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_lite.py#L111) · [操作约定](../../API_REFERENCE.md#lite-expansion) · [调用示例](../../../../../../sdk/python/tests/test_bytes.py#L3350)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_lite.py#L111) · [操作约定](../../API_REFERENCE.md#lite-expansion) · [调用示例](../../../../../../sdk/python/tests/test_bytes.py#L3388)
 
 ## DraftAudioRenderMigrationDiagnostic
 
@@ -866,7 +866,7 @@ extract_ostfp_migration_review_companions(source: bytes | bytearray, limits: Ost
 
 **返回值** `DraftOstfpBlockedCompanionExtraction[MigrationBlocker]`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L1457) · [操作约定](../../API_REFERENCE.md#extract-baseline-companions-for-migration-review) · [调用示例](../../../../../../sdk/python/tests/test_bytes.py#L2943)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L1457) · [操作约定](../../API_REFERENCE.md#extract-baseline-companions-for-migration-review) · [调用示例](../../../../../../sdk/python/tests/test_bytes.py#L2944)
 
 ## HistoricalGenerationCandidate
 
@@ -1747,7 +1747,7 @@ project_core_to_lite(source: bytes | bytearray, max_input_bytes: int, max_output
 
 **返回值** `LiteCoreConversion`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_lite.py#L68) · [操作约定](../../API_REFERENCE.md#lite-expansion) · [调用示例](../../../../../../sdk/python/tests/test_bytes.py#L3414)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_lite.py#L68) · [操作约定](../../API_REFERENCE.md#lite-expansion) · [调用示例](../../../../../../sdk/python/tests/test_bytes.py#L3452)
 
 ## project_draft_core_to_baseline
 
@@ -1883,7 +1883,7 @@ restore_candidate_migration_source(source: bytes | bytearray, limits: OstfpLimit
 
 **返回值** `RestoredDraftMigrationSource`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L443) · [操作约定](../../API_REFERENCE.md#extract-baseline-companions-for-migration-review) · [调用示例](../../../../../../sdk/python/tests/test_bytes.py#L2972)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L443) · [操作约定](../../API_REFERENCE.md#extract-baseline-companions-for-migration-review) · [调用示例](../../../../../../sdk/python/tests/test_bytes.py#L2973)
 
 ## restore_draft_history_snapshot
 

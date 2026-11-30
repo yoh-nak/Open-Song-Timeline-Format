@@ -48,7 +48,7 @@ evaluateDraftCoreTimeMap(source, maxByteLength, mapId, input)
 
 **Returns** `Readonly<{ mapId: string; fromClockId: string; toClockId: string; coordinate: Readonly<{ numerator: bigint; denominator: bigint; }>; }>`
 
-[Declaration](../../../../../../sdk/typescript/src/native-time-map.ts#L52) · [Operation contract](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L3943)
+[Declaration](../../../../../../sdk/typescript/src/native-time-map.ts#L52) · [Operation contract](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L3944)
 
 ## evaluateDraftOstfpTimeMap
 
@@ -68,7 +68,7 @@ await evaluateDraftOstfpTimeMap(source, limits, mapId, input)
 
 **Returns** `Promise<Readonly<{ mapId: string; fromClockId: string; toClockId: string; coordinate: Readonly<{ numerator: bigint; denominator: bigint; }>; }>>`
 
-[Declaration](../../../../../../sdk/typescript/src/native-time-map.ts#L57) · [Operation contract](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L3983)
+[Declaration](../../../../../../sdk/typescript/src/native-time-map.ts#L57) · [Operation contract](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L3984)
 
 ## inspectCore
 
@@ -148,7 +148,7 @@ inspectNativeCoreDraft(source, maxByteLength)
 
 **Returns** `CoreInspection<"6.0.0-draft.1">`
 
-[Declaration](../../../../../../sdk/typescript/src/validation.ts#L159) · [Operation contract](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L3900)
+[Declaration](../../../../../../sdk/typescript/src/validation.ts#L159) · [Operation contract](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L3901)
 
 ## inspectSuppliedCoreResource
 
@@ -572,7 +572,7 @@ validateCoreSpecialTrackReferences(source, maxByteLength)
 
 **Returns** `Readonly<{ scope: "core-special-track-references"; core: CoreInspection<"5.4.0">; }>`
 
-[Declaration](../../../../../../sdk/typescript/src/validation.ts#L69) · [Operation contract](../../API_REFERENCE.md#manifest-and-member-inspection-scoped-validation-and-projection) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L2126)
+[Declaration](../../../../../../sdk/typescript/src/validation.ts#L69) · [Operation contract](../../API_REFERENCE.md#manifest-and-member-inspection-scoped-validation-and-projection) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L2127)
 
 ## validateCoreTakeGroups
 
@@ -612,7 +612,7 @@ validateCoreVocalReferences(source, maxByteLength)
 
 **Returns** `Readonly<{ scope: "core-vocal-references"; core: CoreInspection<"6.0.0" | "5.4.0" | "6.0.0-draft.1">; documentIds: readonly string[]; voiceIds: readonly string[]; }>`
 
-[Declaration](../../../../../../sdk/typescript/src/validation.ts#L55) · [Operation contract](../../API_REFERENCE.md#manifest-and-member-inspection-scoped-validation-and-projection) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L2104)
+[Declaration](../../../../../../sdk/typescript/src/validation.ts#L55) · [Operation contract](../../API_REFERENCE.md#manifest-and-member-inspection-scoped-validation-and-projection) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L2105)
 
 ## validateNativeOstfpHistory
 
@@ -632,4 +632,4 @@ await validateNativeOstfpHistory(manifest, members, activePaths)
 
 **Returns** `Promise<Readonly<{ entries: readonly Readonly<{ id: string; path: string; kind: string; formatVersion: string; sha256: string; byteLength: number; }>[]; sourceHistoryId: string | null; }>>`
 
-[Declaration](../../../../../../sdk/typescript/src/native-history.ts#L20) · [Operation contract](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L4034)
+[Declaration](../../../../../../sdk/typescript/src/native-history.ts#L20) · [Operation contract](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L4035)

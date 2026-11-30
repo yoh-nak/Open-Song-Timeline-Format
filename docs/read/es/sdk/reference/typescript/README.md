@@ -38,7 +38,7 @@ console.log(identity.byteLength, [...snapshot.copyRange(1, 2, 2)]); // 3 [64, 67
 | Mostrar las notas de los compases visibles de una melodía Lite. | [readLiteNoteWindow](migrate.md#readlitenotewindow) |
 | Dividir una nota escrita en una partitura independiente. | [writeDraftCoreNoteSplits](tools.md#writedraftcorenotesplits) |
 | Ajustar los acentos de las notas seleccionadas en una partitura independiente. | [writeDraftCoreNoteVelocities](tools.md#writedraftcorenotevelocities) |
-| Aplicar ganancia, retardo o recorte duro guardados a audio decodificado | [renderPortableDspSerial](audio.md#renderportabledspserial) |
+| Aplicar ganancia, retardo, recorte duro o saturación suave guardados al audio | [renderPortableDspSerial](audio.md#renderportabledspserial) |
 | Leer un carril de expresión en una posición de la partitura. | [sampleExpressionSourceLane](audio.md#sampleexpressionsourcelane) |
 | Usar un cifrado de acordes o melodía Lite en una aplicación que lee Core. | [expandLite](migrate.md#expandlite) |
 | Consulta el orden de los compases en una canción con repeticiones o saltos. | [inspectScorePerformancePlanRoute](sessions.md#inspectscoreperformanceplanroute) |
@@ -925,7 +925,7 @@ Se puede encontrar en los documentos y contratos de interconexión tratados por 
 - [removeCandidateProductionHostExtension](archive.md#removecandidateproductionhostextension) — Elimina del proyecto una extensión concreta del anfitrión.
 - [removeCoreSubtitle](score.md#removecoresubtitle) — Elimina un subtítulo guardado.
 - [removeOstfpScoreSubtitle](archive.md#removeostfpscoresubtitle) — Elimina un subtítulo guardado.
-- [renderPortableDspSerial](audio.md#renderportabledspserial) — Aplicar ganancia, retardo o recorte duro guardados a audio decodificado
+- [renderPortableDspSerial](audio.md#renderportabledspserial) — Aplicar ganancia, retardo, recorte duro o saturación suave guardados al audio
 - [replaceCandidateCoreTitle](score.md#replacecandidatecoretitle) — Cambia el título de la canción en la partitura.
 - [replaceCandidatePackageTitleAndReissueEvidence](archive.md#replacecandidatepackagetitleandreissueevidence) — Mantén las pruebas vinculadas al Manifest actual después de renombrar un proyecto.
 - [replaceCandidateProductionHostExtension](archive.md#replacecandidateproductionhostextension) — Aplica al proyecto la configuración revisada de una extensión del anfitrión.

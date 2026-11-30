@@ -2307,7 +2307,7 @@ replace_candidate_score_title(source: bytes | bytearray, limits: OstfpLimits, ti
 
 **Call** `replace_candidate_score_title(source, limits, title)`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L3531) · [Operation contract](../../API_REFERENCE.md#extract-baseline-companions-for-migration-review) · [Usage example](../../../../../../sdk/python/tests/test_bytes.py#L2984)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L3531) · [Operation contract](../../API_REFERENCE.md#extract-baseline-companions-for-migration-review) · [Usage example](../../../../../../sdk/python/tests/test_bytes.py#L2985)
 
 ## replace_draft_package_title_and_reissue_evidence
 

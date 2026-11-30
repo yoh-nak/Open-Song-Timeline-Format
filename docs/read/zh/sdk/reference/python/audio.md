@@ -68,7 +68,7 @@ interpret_expression_velocity(project: OstfpInspection, interpretation_id: str, 
 
 [EN](../../../../en/sdk/reference/python/audio.md#render_portable_dsp_serial) · [JA](../../../../ja/sdk/reference/python/audio.md#render_portable_dsp_serial) · [ES](../../../../es/sdk/reference/python/audio.md#render_portable_dsp_serial)
 
-**使用场景**　对解码后的音频应用已保存的增益、延迟或硬削波。
+**使用场景**　对音频应用已保存的增益、延迟、硬削波或软饱和。
 
 **可以获得什么**　提供采样率、通道数匹配的浮点 PCM，取得处理后 PCM、补偿量和尾部长度。部分输出还需核对已完成帧数。
 
@@ -86,7 +86,7 @@ render_portable_dsp_serial(project, graph_id, input_f64le, options)
 
 **调用方式** `render_portable_dsp_serial(project, graph_id, input_f64le, options)`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_dsp_render.py#L143) · [操作约定](../../API_REFERENCE.md#render-a-serial-portable-dsp-graph) · [调用示例](../../../../../../examples/sdk/render-hard-clip.py#L9)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_dsp_render.py#L148) · [操作约定](../../API_REFERENCE.md#render-a-serial-portable-dsp-graph) · [调用示例](../../../../../../examples/sdk/render-hard-clip.py#L9)
 
 ## sample_expression_source_lane
 

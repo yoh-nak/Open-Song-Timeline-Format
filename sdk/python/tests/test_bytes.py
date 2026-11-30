@@ -1573,6 +1573,7 @@ class ByteContractTests(unittest.TestCase):
             ("expression-velocity", "expression", "render", "OSTF-Musical-Expression", ("1.0.0", "1.1.0")),
             ("serial-dsp", "portable-dsp", "render", "OSTF-Portable-DSP", ("1.0.0", "1.1.0")),
             ("serial-dsp-hard-clip", "portable-dsp", "render", "OSTF-Portable-DSP", ("1.0.0", "1.1.0")),
+            ("serial-dsp-tanh", "portable-dsp", "render", "OSTF-Portable-DSP", ("1.0.0", "1.1.0")),
             ("observed-equality", "reproducibility", "write", "OSTF-Reproducibility", ("1.0.0",)),
         )
         for identifier, module, action, family, versions in expected:
@@ -3183,6 +3184,43 @@ class ByteContractTests(unittest.TestCase):
         self.assert_code("SDK.OUT_OF_BOUNDS", sequence.copy_range, 2, 2, 2)
         self.assert_code("SDK.OUT_OF_BOUNDS", sequence.copy_range, 4, 0, 0)
         self.assert_code("SDK.RESOURCE_LIMIT", sequence.copy_range, 0, 3, 2)
+
+    def test_serial_tanh(self):
+        root = Path(__file__).resolve().parents[3]
+        fixture = json.loads((root / "sdk/fixtures/serial-tanh.json").read_bytes())
+        limits = OstfpLimits(max_archive_bytes=65536, max_expanded_bytes=65536, max_members=8)
+        source = inspect_ostfp((root / fixture["project"]).read_bytes(), limits)
+        template = source.read_member("dsp.json").copy_bytes()
+        self.assertEqual(template, (root / "examples/sdk/serial-tanh.dsp.json").read_bytes())
+        special = {"-0": -0.0, "min-normal": sys.float_info.min, "-min-normal": -sys.float_info.min,
+                   "max-finite": sys.float_info.max, "-max-finite": -sys.float_info.max, "infinity": float("inf")}
+        for case in fixture["cases"]:
+            with self.subTest(case=case["name"]):
+                doc = json.loads(template)
+                graph = doc["graphs"][0]
+                node = graph["nodes"][0]
+                channels = case.get("channels", 2)
+                graph["channels"] = graph["inputs"][0]["channels"] = node["channels"] = channels
+                node.update(case.get("set", {}))
+                fixed = self._rebind_test_companion(source, doc, limits, "dsp")
+                draft = migrate_ostfp_to_native_draft(fixed.original.copy_bytes(), limits)
+                candidate = ostf_sdk.migrate_draft_ostfp_to_candidate(draft.output.copy_bytes(), limits)
+                current = ostf_sdk.inspect_native_ostfp_candidate(candidate.output.copy_bytes(), limits)
+                values = [special[v] if isinstance(v, str) else v for v in case["input"]]
+                samples = struct.pack(f"<{len(values)}d", *values)
+                options = dict(sampleRateHz=48000, channels=channels, includeTail=False,
+                               maxFrames=len(values) // channels, maxNodeSamples=len(values), maxDelaySamples=0)
+                for project in (fixed, current):
+                    result = ostf_sdk.render_portable_dsp_serial(project, fixture["graph"], samples, options)
+                    self.assertEqual(result["status"], "partial" if case["failure"] else "complete")
+                    self.assertEqual(result["failure"], case["failure"])
+                    self.assertEqual(result["completedFrames"], len(case["output"]) // channels)
+                    output = struct.unpack(f"<{len(case['output'])}d", result["output"].copy_bytes())
+                    for actual, expected in zip(output, case["output"]):
+                        if abs(expected) <= sys.float_info.min or node["mix"] == 0:
+                            self.assertEqual(struct.pack("<d", actual), struct.pack("<d", expected))
+                        else:
+                            self.assertLessEqual(abs(actual - expected), 2**-48 * node["ceiling"] * node["mix"])
 
 
 class LiteConversionTests(unittest.TestCase):

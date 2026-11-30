@@ -700,7 +700,7 @@ inspect_native_core_draft(source: bytes | bytearray, max_byte_length: int) -> Co
 
 **返回值** `CoreInspection`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L188) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/python/tests/test_bytes.py#L3133)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L188) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/python/tests/test_bytes.py#L3134)
 
 ## inspect_supplied_core_resource
 
@@ -1212,7 +1212,7 @@ validate_core_special_track_references(source: bytes | bytearray, max_byte_lengt
 
 **返回值** `CoreSpecialTrackReferenceInspection`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L97) · [操作约定](../../API_REFERENCE.md#manifest-and-member-inspection-scoped-validation-and-projection) · [调用示例](../../../../../../sdk/python/tests/test_bytes.py#L2891)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L97) · [操作约定](../../API_REFERENCE.md#manifest-and-member-inspection-scoped-validation-and-projection) · [调用示例](../../../../../../sdk/python/tests/test_bytes.py#L2892)
 
 ## validate_core_take_groups
 
@@ -1256,7 +1256,7 @@ validate_core_vocal_references(source: bytes | bytearray, max_byte_length: int) 
 
 **返回值** `CoreVocalReferenceInspection`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L79) · [操作约定](../../API_REFERENCE.md#manifest-and-member-inspection-scoped-validation-and-projection) · [调用示例](../../../../../../sdk/python/tests/test_bytes.py#L2868)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L79) · [操作约定](../../API_REFERENCE.md#manifest-and-member-inspection-scoped-validation-and-projection) · [调用示例](../../../../../../sdk/python/tests/test_bytes.py#L2869)
 
 ## validate_native_ostfp_history
 

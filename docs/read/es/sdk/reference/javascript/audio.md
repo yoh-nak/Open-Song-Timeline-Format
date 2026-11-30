@@ -39,7 +39,7 @@ await interpretExpressionVelocity(project, interpretationId, reportId, maxPoints
 
 [EN](../../../../en/sdk/reference/javascript/audio.md#renderportabledspserial) · [JA](../../../../ja/sdk/reference/javascript/audio.md#renderportabledspserial) · [ZH](../../../../zh/sdk/reference/javascript/audio.md#renderportabledspserial)
 
-**Cuándo usarla**　Aplicar ganancia, retardo o recorte duro guardados a audio decodificado.
+**Cuándo usarla**　Aplicar ganancia, retardo, recorte duro o saturación suave guardados al audio.
 
 **Qué se obtiene**　Aporta PCM en coma flotante con frecuencia y canales compatibles. Obtén el PCM procesado, la compensación, la cola y, en salidas parciales, los frames completados.
 
@@ -57,7 +57,7 @@ await renderPortableDspSerial(project, graphId, inputF64le, options)
 
 **Devuelve** `Promise<{ status: "partial" | "complete"; failure: { frame: number; channel: number; nodeId: string | null; } | null; archiveIdentity: Readonly<ArtifactIdentity>; ... 9 more ...; output: ByteSequence; }>`
 
-[Declaración](../../../../../../sdk/typescript/src/dsp-render.ts#L114) · [Contrato de la operación](../../API_REFERENCE.md#render-a-serial-portable-dsp-graph) · [Ejemplo de uso](../../../../../../examples/sdk/render-hard-clip.mjs#L9)
+[Declaración](../../../../../../sdk/typescript/src/dsp-render.ts#L120) · [Contrato de la operación](../../API_REFERENCE.md#render-a-serial-portable-dsp-graph) · [Ejemplo de uso](../../../../../../examples/sdk/render-hard-clip.mjs#L9)
 
 ## sampleExpressionSourceLane
 

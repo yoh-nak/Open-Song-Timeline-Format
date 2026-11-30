@@ -180,13 +180,19 @@ OSTFP 2.0.0 マニュアルを参照 `inspectEditionOstfp` / `inspect_edition_os
 <a id="render-a-serial-portable-dsp-graph"></a>
 ### シリアルポータブル DSP グラフをリリース
 
-`renderPortableDspSerial(project, graphId, inputF64le, options)` (アシンク)と `render_portable_dsp_serial(project, graph_id, input_f64le, options)` アクティブなポータブル DSP 1.0.0 または 1.1.0 の同伴から明示的に選択されたグラフを実行します。すべての呼び出しは、再設定、有効、無回転で始まります。供給中間フラット64小エディアンバイト、正確な `sampleRateHz`1か2か `channels`そしてボレアン `includeTail`。グラフの主入力は1つです。固定ゲイン、整数フレームのディレイ、ハードクリップを直列につなぎます。呼び出し側はグラフのレートに合わせてデコードしたフレームを渡します。
+`renderPortableDspSerial(project, graphId, inputF64le, options)` (アシンク)と `render_portable_dsp_serial(project, graph_id, input_f64le, options)` アクティブなポータブル DSP 1.0.0 または 1.1.0 の同伴から明示的に選択されたグラフを実行します。すべての呼び出しは、再設定、有効、無回転で始まります。供給中間フラット64小エディアンバイト、正確な `sampleRateHz`1か2か `channels`そしてボレアン `includeTail`。グラフの主入力は1つです。固定ゲイン、整数フレームのディレイ、ハードクリップ・tanhサチュレーターを直列につなぎます。呼び出し側はグラフのレートに合わせてデコードしたフレームを渡します。
 
 `algorithm: "hard-clip"` · `drive` · `ceiling` · `mix`
 
 driveは入力振幅の倍率（0～64）、ceilingは処理音の振幅上限（0より大きく16以下）です。mixは処理音を混ぜる割合で、0が原音、1が処理音だけです。原音を混ぜると出力がceilingを超えることがあります。mixが0でも計算がオーバーフローすると、直前の完全なフレームまでを返します。
 
 [PCM](../../../guides/ja/audio.md#hard-clip) · [OSTFP](../../../../examples/sdk/serial-hard-clip.ostfp) · [JavaScript](../../../../examples/sdk/render-hard-clip.mjs) · [Python](../../../../examples/sdk/render-hard-clip.py) · [Portable DSP 第8.3節](https://github.com/yoh-nak/Open-Song-Timeline-Format-5.4/blob/10cb3a405a2369315631d470aac0f1eafa3c50cb/docs/PORTABLE_DSP.md#83-saturator)
+
+`algorithm: "tanh"` · `serial-dsp-tanh`
+
+固定設定のtanhでは、driveを掛けた入力をceilingで割り、tanhに通してからceilingを掛けた値がウェット信号です。driveは0〜64、ceilingは0より大きく16以下、mixは0〜1です。除算が非有限値になると、mixが0でも該当フレーム・チャンネルで失敗します。tanh関数の許容絶対誤差は2⁻⁴⁸で、PCMの最下位ビットは数学ライブラリに依存します。
+
+[PCM](../../../guides/ja/audio.md#soft-saturation) · [OSTFP](../../../../examples/sdk/serial-tanh.ostfp) · [JavaScript](../../../../examples/sdk/render-tanh.mjs) · [Python](../../../../examples/sdk/render-tanh.py)
 
 `maxFrames` 原料の結果を制限し、選ばれた尾も含む。 `maxNodeSamples` チャンネル × ノード × ノード `maxDelaySamples` 遅延指輪を組み合わせる。入力、出力、および合計遅延ストレージはそれぞれ8388,608スカラーサンプルに制限されています。サポートされていないグラフまたは過剰な予算は、引き出し前に失敗します。結果には、入力とアーカイブのアイデンティティ、DSPの消化、原料フレームの計算、補償および不変な float64leが含まれています。 `output`」原料フレーム n をプレゼンテーションフレーム n−補償フレームに置く。数値失敗の回復 `status: "partial"`失敗したフレーム/チャンネルとノード(入力のためのゼロ)、完成したフレームのみ。この操作は、生産混合またはデバイス自動化に関係なく選択されたグラフを提供します。 [結合プロジェクト](../../../../examples/sdk/serial-delay.ostfp) そして、 [読みやすいグラフ](../../../../examples/sdk/serial-delay.dsp.json)
 
@@ -246,6 +252,7 @@ driveは入力振幅の倍率（0～64）、ceilingは処理音の振幅上限�
 | `expression-velocity` | `velocity-proposal.v1` | Musical Expression 1.0.0, 1.1.0 | 離脱速度提案または紛争報告書を提出する。 |
 | `serial-dsp` | `serial-gain-delay.v1` | ポータブル DSP 1.0.0、1.1.0 | 静的な利益チェーンと完全な遅延のためのレンダーサンプル。 |
 | `serial-dsp-hard-clip` | `serial-hard-clip.v1` | ポータブル DSP 1.0.0、1.1.0 | 固定ハードクリップを単独で、またはゲイン・ディレイと直列にレンダリングする。 |
+| `serial-dsp-tanh` | `serial-tanh.v1` | ポータブル DSP 1.0.0、1.1.0 | 固定設定のtanhサチュレーターで処理した信号と原音を混ぜます。 |
 | `observed-equality` | `equality-observation.v1` | 再生可能 1.0.0 | 固定 OSTFP に保存されたバイトまたは JSON 値等式の独立した観察を書く。 |
 
 <a id="selecting-a-declared-offer"></a>
@@ -450,7 +457,7 @@ Pythonはサポートされていないバッファーエクスポートを拒�
 | `expandLite` | 選択した Lite/Core バージョンの正確なタイミング/デフォルト/ID 拡張。 |
 | `collapseToLite` | Lite サブセットを超えるデータに対する明確なプロジェクションおよび損失レポート。 |
 | `interpretExpression` | スコア時計に1つのノートスピードマッピングを評価します。評価されたプロジェクトに結びついた実施報告書を返し、関与線と未解決の紛争を含む。 |
-| `renderPortableDsp` | 初期状態から、グラフのサンプルレートで渡したfloat64leのモノラルまたはステレオ音声に、ゲイン、整数ディレイ、ハードクリップを直列に適用する。 |
+| `renderPortableDsp` | リセット状態から、グラフと同じレートのモノラルまたはステレオfloat64leフレームに、固定ゲイン・整数ディレイ・ハードクリップ・tanhサチュレーションを直列で適用します。 |
 | `submitGeneration` | Fixed Generation Exchange 1.1 インスペクションを提出し、プロバイダーチェックポイントのAPIsは、仕事を認め、再生し、キャンセルし、候補者を公開します。ホストは、認証された輸送と発電機を提供します。 |
 | `recordObservation` | 著者は、地元のリソースリンクを含む無条件の固定 1.0.0 請求のための本物の測定バイト保存および JSON 同等性の観察。 |
 

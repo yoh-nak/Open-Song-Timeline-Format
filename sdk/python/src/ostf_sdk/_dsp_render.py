@@ -54,7 +54,8 @@ def _normalized(value):
 
 
 @dataclass(frozen=True)
-class _HardClip:
+class _Saturator:
+    algorithm: str
     drive: float
     ceiling: float
     mix: float
@@ -63,7 +64,13 @@ class _HardClip:
         driven = _normalized(self.drive * value)
         if not math.isfinite(driven):
             return driven
-        wet = min(self.ceiling, max(-self.ceiling, driven))
+        if self.algorithm == "tanh":
+            argument = _normalized(driven / self.ceiling)
+            if not math.isfinite(argument):
+                return argument
+            wet = _normalized(self.ceiling * _normalized(math.tanh(argument)))
+        else:
+            wet = min(self.ceiling, max(-self.ceiling, driven))
         dry_part = _normalized(_normalized(1.0 - self.mix) * value)
         wet_part = _normalized(self.mix * wet)
         return _normalized(dry_part + wet_part)
@@ -97,15 +104,13 @@ def _order_stages(graph, channels, main_id, max_delay_samples):
             stages[key] = (key, None, length)
         elif node.get("kind") == "saturator":
             _fields_only(node, ("id", "kind", "channels", "algorithm", "drive", "ceiling", "mix"))
-            if node.get("algorithm") == "tanh":
-                _unsupported("The tanh saturator is unsupported.")
             drive, ceiling, mix = node.get("drive"), node.get("ceiling"), node.get("mix")
-            if (node.get("algorithm") != "hard-clip" or not _in_range(drive, 64)
+            if (node.get("algorithm") not in ("hard-clip", "tanh") or not _in_range(drive, 64)
                     or not _in_range(ceiling, 16) or ceiling == 0 or not _in_range(mix, 1)):
-                _invalid("Invalid hard-clip algorithm or parameters.")
-            stages[key] = (key, _HardClip(drive, ceiling, mix), 0)
+                _invalid("Invalid saturator algorithm or parameters.")
+            stages[key] = (key, _Saturator(node["algorithm"], drive, ceiling, mix), 0)
         else:
-            _unsupported("Expected a static gain, delay or hard-clip node.")
+            _unsupported("Expected a static gain, delay or saturator node.")
     if not stages:
         _invalid("A graph requires at least one node.")
     incoming = {}
@@ -203,7 +208,7 @@ def render_portable_dsp_serial(project, graph_id, input_f64le, options):
                 failure = dict(frame=frame, channel=channel, nodeId=None)
                 break
             for key, operation, ring in chain:
-                if isinstance(operation, _HardClip):
+                if isinstance(operation, _Saturator):
                     value = operation.process(value)
                 elif operation is not None:
                     value *= operation

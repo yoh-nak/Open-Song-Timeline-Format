@@ -45,6 +45,22 @@ ostf-validate --audio-model --auto my-project.ostfp
 
 [プロジェクト](../../../examples/sdk/serial-hard-clip.ostfp) · [処理グラフ](../../../examples/sdk/serial-hard-clip.dsp.json) · [試験値](../../../sdk/fixtures/serial-hard-clip.json) · [JavaScript](../../../examples/sdk/render-hard-clip.mjs) · [Python](../../../examples/sdk/render-hard-clip.py)
 
+<a name="soft-saturation"></a>
+
+## ソフトサチュレーションでピークが丸くなる仕組み
+
+![入力振幅と出力振幅の関係を示すソフトサチュレーションとハードクリップの比較](../../images/workshop/tanh.svg)
+
+横軸の入力1から緑の曲線をたどると、出力は約0.761594です。破線のハードクリップは入力1で上限に達します。ソフトサチュレーションはそれより手前から緩やかに曲がり、少しずつ上限に近づきます。ステレオの左右に+1と−1を入れると、同じ曲線に沿って符号が逆の出力になります。
+
+この例ではdrive・ceiling・mixをすべて1にします。softグラフに48 kHzのデコード済みサンプルを渡すと、どちらのサンプルプログラムも左右の出力振幅を小数点以下6桁で表示します。レンダリングの前に開発版SDKの対応宣言serial-dsp-tanhを確認してください。
+
+```text
+0.761594 -0.761594
+```
+
+[OSTFP](../../../examples/sdk/serial-tanh.ostfp) · [JSON](../../../examples/sdk/serial-tanh.dsp.json) · [JavaScript](../../../examples/sdk/render-tanh.mjs) · [Python](../../../examples/sdk/render-tanh.py)
+
 <a name="pitch"></a>
 
 ## 和音の中の1音だけを移調する

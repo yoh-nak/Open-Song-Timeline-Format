@@ -216,11 +216,18 @@
       "error": "SDK.INVALID_STRUCTURE"
     },
     {
-      "name": "tanh",
+      "name": "tanh-silence",
       "set": {
         "algorithm": "tanh"
       },
-      "error": "SDK.UNSUPPORTED_FORMAT"
+      "input": [
+        0,
+        0
+      ],
+      "output": [
+        0,
+        0
+      ]
     },
     {
       "name": "all-dry-drive-overflow",

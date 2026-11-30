@@ -7,6 +7,15 @@
 
 
 
+<a id="static-soft-saturation-in-the-development-sdk"></a>
+## 开发版 SDK 支持静态软饱和
+
+`0.10.0-dev.0` · `0.10.0.dev0`
+
+TypeScript/JavaScript 和 Python 宿主可选择 serial-dsp-tanh 处理单声道及立体声信号。drive、ceiling 和 mix 均为 1 时，+1 与 −1 的一帧输出约为 +0.761594 和 −0.761594。沿用已有的调用方式及 Portable DSP 文档格式。
+
+[PCM](../../guides/zh/audio.md#soft-saturation) · [API](sdk/API_REFERENCE.md#render-a-serial-portable-dsp-graph)
+
 <a id="sdk-090-in-development"></a>
 ## 开发中的 SDK 0.9.0
 

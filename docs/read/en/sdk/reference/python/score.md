@@ -699,7 +699,7 @@ inspect_native_core_draft(source: bytes | bytearray, max_byte_length: int) -> Co
 
 **Returns** `CoreInspection`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L188) · [Operation contract](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Usage example](../../../../../../sdk/python/tests/test_bytes.py#L3133)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L188) · [Operation contract](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Usage example](../../../../../../sdk/python/tests/test_bytes.py#L3134)
 
 ## inspect_supplied_core_resource
 
@@ -1211,7 +1211,7 @@ validate_core_special_track_references(source: bytes | bytearray, max_byte_lengt
 
 **Returns** `CoreSpecialTrackReferenceInspection`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L97) · [Operation contract](../../API_REFERENCE.md#manifest-and-member-inspection-scoped-validation-and-projection) · [Usage example](../../../../../../sdk/python/tests/test_bytes.py#L2891)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L97) · [Operation contract](../../API_REFERENCE.md#manifest-and-member-inspection-scoped-validation-and-projection) · [Usage example](../../../../../../sdk/python/tests/test_bytes.py#L2892)
 
 ## validate_core_take_groups
 
@@ -1255,7 +1255,7 @@ validate_core_vocal_references(source: bytes | bytearray, max_byte_length: int) 
 
 **Returns** `CoreVocalReferenceInspection`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L79) · [Operation contract](../../API_REFERENCE.md#manifest-and-member-inspection-scoped-validation-and-projection) · [Usage example](../../../../../../sdk/python/tests/test_bytes.py#L2868)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L79) · [Operation contract](../../API_REFERENCE.md#manifest-and-member-inspection-scoped-validation-and-projection) · [Usage example](../../../../../../sdk/python/tests/test_bytes.py#L2869)
 
 ## validate_native_ostfp_history
 

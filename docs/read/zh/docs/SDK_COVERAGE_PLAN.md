@@ -23,8 +23,10 @@ SDK 0.2.0 允许两种语言在单一 Lite 1.0.0 的指定区域之间获得重�
 
 C++ 和 Rust 开发预览版支持核对独立 Core 5.4.0 和 6.0.0 的资源。宿主可将用户选择的录音与保存的摘要比对，若未保存摘要，可记录实测的标识。 [C++](../sdk/cpp/README.md) · [Rust](../sdk/rust/README.md)
 
-<a id="開発版sdkでハードクリップをレンダリング"></a>
-## 开发版 SDK 的静态硬削波
+JavaScript 和 Python SDK 开发版可渲染 Portable DSP 1.0.0 与 1.1.0 的静态 tanh 饱和。两个版本均验证了 11 组基准数据，覆盖传输曲线、独立声道、干湿混合及出错时的完整帧。本操作不含自动化及过采样。 [PCM](../../../guides/zh/audio.md#soft-saturation) · [JSON](../../../../sdk/fixtures/serial-tanh.json)
+
+<a id="sdk-090のハードクリップ"></a>
+## SDK 0.9.0 的硬削波
 
 JavaScript 和 Python 在两种 DSP 文档版本中均生成了预期的 PCM 字节。每个实现均通过八组信号和十七组参数或连接测试，涵盖单声道、立体声以及削波后的延迟。数值出错时只保留完整帧。新能力声明仅涵盖固定参数硬削波，自动化与 tanh 暂不支持。
 

@@ -23,8 +23,10 @@ SDK 0.2.0 allows both languages to obtain multiple notes between the specified a
 
 Standalone Core 5.4.0 and 6.0.0 resource identification is available in the C++ and Rust development previews. A host can compare a user-selected recording with a saved digest or retain its measured identity when the digest is absent. [C++](../sdk/cpp/README.md) · [Rust](../sdk/rust/README.md)
 
-<a id="開発版sdkでハードクリップをレンダリング"></a>
-## Static hard clipping in the development SDK
+The development builds of the JavaScript and Python SDKs render static tanh saturation in Portable DSP 1.0.0 and 1.1.0. Eleven reference cases cover both editions, including the transfer curve, separate stereo channels, dry/wet mixing and partial frames. Automation and oversampling remain outside this operation. [PCM](../../../guides/en/audio.md#soft-saturation) · [JSON](../../../../sdk/fixtures/serial-tanh.json)
+
+<a id="sdk-090のハードクリップ"></a>
+## Hard clipping in SDK 0.9.0
 
 JavaScript and Python rendered the same expected PCM bytes in both DSP editions. Each passed eight signal cases and seventeen parameter or signal-chain cases, including mono, stereo and a delay after the clip. Numerical failures retain only complete frames. The new offer covers fixed hard clipping. Automation and tanh remain outside its scope.
 

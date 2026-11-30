@@ -5,7 +5,16 @@
 
 本阅读版含机器翻译，规范性措辞请以原文为准 · [原文](../../../PROGRESS.md)
 
-[全部记录](PROGRESS.md) · 1201–1293
+[全部记录](PROGRESS.md) · 1201–1294
+
+<a id="インストールした両sdkでtanhサチュレーションを検証"></a>
+## 在已安装的两个 SDK 中验证 tanh 饱和
+
+在 Windows 上隔离安装两个开发包后，两个 SDK 在两个 DSP 文档版本上各通过 11 组独立计算的 PCM 基准测试。npm 与 wheel 示例输出的立体声结果一致至六位小数。此前验证的 0.9.0 分发文件对同一张图返回预期的不支持格式诊断。规范及公开版本维持原状。
+
+下一步扩大输入范围，实测传输曲线的最大绝对误差并一并记录运行环境。先前的 C++ 里程碑已通过全部五项 CI，包括 Linux 和 macOS 的原生录音核对测试。
+
+`develop` · `671934f0f2e8406e6236d7d289f3a1038bf2fc56` · [PCM](../../../guides/zh/audio.md#soft-saturation) · [JSON](../../../../sdk/fixtures/serial-tanh.json) · [C++ CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46424876437)
 
 <a id="cとrustで同じ単体スコアの録音を照合"></a>
 ## C++ 和 Rust 核对同一独立歌曲的录音

@@ -58,7 +58,7 @@ interpretExpressionVelocity(project: OstfpInspection<CoreReadVersion>, interpret
 
 [JA](../../../../ja/sdk/reference/typescript/audio.md#renderportabledspserial) · [ES](../../../../es/sdk/reference/typescript/audio.md#renderportabledspserial) · [ZH](../../../../zh/sdk/reference/typescript/audio.md#renderportabledspserial)
 
-**When to use**　Apply stored gain, delay or hard clipping to decoded audio.
+**When to use**　Apply saved gain, delay, hard clipping or soft saturation to audio.
 
 **What you get**　Supply matching floating-point PCM, rate and channel count. Read the processed PCM, compensation, tail length and frames completed for partial output.
 
@@ -78,7 +78,7 @@ renderPortableDspSerial(project: OstfpInspection<CoreReadVersion>, graphId: stri
 
 **Returns** `Promise<{ status: "partial" | "complete"; failure: { frame: number; channel: number; nodeId: string | null; } | null; archiveIdentity: Readonly<ArtifactIdentity>; ... 9 more ...; output: ByteSequence; }>`
 
-[Declaration](../../../../../../sdk/typescript/src/dsp-render.ts#L114) · [Operation contract](../../API_REFERENCE.md#render-a-serial-portable-dsp-graph) · [Usage example](../../../../../../examples/sdk/render-hard-clip.mjs#L9)
+[Declaration](../../../../../../sdk/typescript/src/dsp-render.ts#L120) · [Operation contract](../../API_REFERENCE.md#render-a-serial-portable-dsp-graph) · [Usage example](../../../../../../examples/sdk/render-hard-clip.mjs#L9)
 
 ## sampleExpressionSourceLane
 
@@ -131,7 +131,7 @@ SerialDspInvocation
 
 **Used by** [renderPortableDspSerial](audio.md#renderportabledspserial)
 
-[Declaration](../../../../../../sdk/typescript/src/dsp-render.ts#L104)
+[Declaration](../../../../../../sdk/typescript/src/dsp-render.ts#L110)
 
 ## verifyDraftDspFallbackReplacement
 

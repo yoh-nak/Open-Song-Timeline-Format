@@ -1164,6 +1164,7 @@ test("SDK declares its bounded standalone Lite offer in a fresh profile", () => 
     ["expression-velocity", "expression", "render", "OSTF-Musical-Expression", ["1.0.0","1.1.0"]],
     ["serial-dsp", "portable-dsp", "render", "OSTF-Portable-DSP", ["1.0.0","1.1.0"]],
     ["serial-dsp-hard-clip", "portable-dsp", "render", "OSTF-Portable-DSP", ["1.0.0","1.1.0"]],
+    ["serial-dsp-tanh", "portable-dsp", "render", "OSTF-Portable-DSP", ["1.0.0","1.1.0"]],
     ["observed-equality", "reproducibility", "write", "OSTF-Reproducibility", ["1.0.0"]],
   ];
   for (const [id, module, action, family, versions] of expected) {
@@ -5738,5 +5739,49 @@ test("SQLite checkpoint CAS survives a reopen and reconciles uncertain acknowled
     storage?.close();
     await unlink(path);
     await rmdir(directory);
+  }
+});
+
+test("static tanh renders the declared transfer curve and stops at the first failing frame", async () => {
+  const root = new URL("../../../", import.meta.url);
+  const fixture = JSON.parse(await readFile(new URL("sdk/fixtures/serial-tanh.json", root)));
+  const limits = {maxArchiveBytes: 65536, maxExpandedBytes: 65536, maxMembers: 8};
+  const source = await sdk.inspectOstfp(await readFile(new URL(fixture.project, root)), limits);
+  const template = source.readMember("dsp.json").copyBytes();
+  assert.deepEqual(Buffer.from(template), await readFile(new URL("examples/sdk/serial-tanh.dsp.json", root)));
+  const values = {"-0": -0, "min-normal": 2 ** -1022, "-min-normal": -(2 ** -1022),
+    "max-finite": Number.MAX_VALUE, "-max-finite": -Number.MAX_VALUE, infinity: Infinity};
+  for (const sample of fixture.cases) {
+    const channels = sample.channels ?? 2;
+    const doc = JSON.parse(Buffer.from(template));
+    const graph = doc.graphs[0], node = graph.nodes[0];
+    graph.channels = graph.inputs[0].channels = node.channels = channels;
+    Object.assign(node, sample.set);
+    const fixed = await rebindTestCompanion(source, doc, limits, "dsp");
+    const draft = await sdk.migrateOstfpToNativeDraft(fixed.original.copyBytes(), limits);
+    const candidate = await sdk.migrateDraftOstfpToCandidate(draft.output.copyBytes(), limits);
+    const current = await sdk.inspectNativeOstfpCandidate(candidate.output.copyBytes(), limits);
+    const input = Buffer.alloc(sample.input.length * 8);
+    sample.input.forEach((value, i) => input.writeDoubleLE(typeof value === "string" ? values[value] : value, i * 8));
+    for (const project of [fixed, current]) {
+      const result = await sdk.renderPortableDspSerial(project, fixture.graph, input, {
+        sampleRateHz: 48000, channels, includeTail: false, maxFrames: sample.input.length / channels,
+        maxNodeSamples: sample.input.length, maxDelaySamples: 0,
+      });
+      assert.equal(result.status, sample.failure ? "partial" : "complete", sample.name);
+      assert.deepEqual(result.failure, sample.failure, sample.name);
+      assert.equal(result.completedFrames, sample.output.length / channels, sample.name);
+      const output = Buffer.from(result.output.copyBytes());
+      assert.equal(output.length, sample.output.length * 8, sample.name);
+      sample.output.forEach((expected, i) => {
+        const actual = output.readDoubleLE(i * 8);
+        if (expected === 0 || Math.abs(expected) <= 2 ** -1022 || node.mix === 0) {
+          assert.equal(actual, expected, sample.name);
+        } else {
+          const tolerance = 2 ** -48 * node.ceiling * node.mix;
+          assert.ok(Math.abs(actual - expected) <= tolerance, sample.name);
+        }
+      });
+    }
   }
 });

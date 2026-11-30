@@ -1,15 +1,49 @@
 {
+  "sdk0100Development": {
+    "branch": "develop",
+    "baseCommit": "671934f0f2e8406e6236d7d289f3a1038bf2fc56",
+    "state": "Unreleased development build, isolated install verified on Windows",
+    "sdkVersion": "0.10.0-dev.0",
+    "pythonPackageVersion": "0.10.0.dev0",
+    "specification": "OSTF 6.0.0",
+    "scope": "Static tanh in the existing serial DSP renderer: two document editions, mono/stereo, optional dry/wet mix, subnormal normalization and complete-frame numerical failure. No new wire fields or public signatures.",
+    "baseline": "Both hash-checked SDK 0.9.0 candidate packages reject the same tanh graph with SDK.UNSUPPORTED_FORMAT. Public SDK remains 0.6.0.",
+    "verification": {
+      "scope": "Eleven independently computed reference cases on each of two DSP editions in each installed binding. Hard clip and gain/delay regression checks passed. Local run omitted optional draft schema bundle; multi-OS results pending.",
+      "oracle": "python tools/check_tanh_reference.py",
+      "installedReport": "artifacts/sdk-distribution-7L2HdW/verification.json",
+      "artifacts": [
+        {
+          "byteLength": 530487,
+          "sha256": "3522e3cc2a0eb1c23bf42c204e4c157132abe828f2c97f9637f744c6eb608ad2"
+        },
+        {
+          "byteLength": 323851,
+          "sha256": "ecf7e88f4e509c275d24e7c086adea778aaacd2c2d9ec51b6e9ceb65070148fd"
+        }
+      ],
+      "exampleOutputs": {
+        "javascript": "0.761594 -0.761594",
+        "python": "0.761594 -0.761594"
+      }
+    },
+    "next": "Use examples/sdk/serial-tanh.ostfp to measure peak absolute error across a dense signal sweep, identify the runtime and check CI on Linux and macOS.",
+    "release": "Development only. SDK 0.7.0–0.9.0 release candidates remain separately pinned pending publication authorization.",
+    "reference": "Four reader editions validated: 488 pages, 5152 API entries, 123 localized illustrations; 610 manual and example pages with 1297 unique linked destinations."
+  },
   "cppSuppliedResource": {
     "branch": "develop",
     "baseCommit": "be83812e4b6ae87d46ca696eaff6461e3172de78",
-    "state": "Windows verified; native Linux/macOS CI pending",
+    "state": "Verified on Windows, Linux and macOS",
     "scope": "C++17 preview uses the existing package library and platform SHA-256 with explicitly bounded host-selected bytes. No changes to the wire formats or adoption requirement.",
     "sample": "examples/sdk/check_recording.cpp",
     "check": "python tools/check_native_core_resource.py <compiled check_recording executable>",
     "verified": "CMake / clang++ Windows build. The same 50 shared-fixture cases and four original/alternate Daybreak WAV comparisons as Rust passed. Core 6.0.0 sample: 6288 score bytes, 360044 recording bytes, SHA-256 dcb7971c4475c3c5c5358ec2e4d88f66699cbfdce660e45413ecb784d03564d4.",
-    "next": "Verify native C++ jobs on Linux/macOS. Start independent static tanh PCM oracle and rendering verification per docs/DEVELOPMENT_PLAN.ja.md.",
+    "next": "Native recording checks complete on all three planned platforms; see sdk0100Development for the ongoing DSP work.",
     "release": "Unpublished native preview. The npm/wheel candidates are unchanged.",
-    "documentation": "91 C++ and 39 Rust symbols. Reader validation: 488 pages, 5152 localized public API entries, 120 localized figures; local links from 610 manuals and examples."
+    "documentation": "91 C++ and 39 Rust symbols. Reader validation: 488 pages, 5152 localized public API entries, 120 localized figures; local links from 610 manuals and examples.",
+    "commit": "671934f0f2e8406e6236d7d289f3a1038bf2fc56",
+    "ci": "https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46424876437"
   },
   "rustSuppliedResource": {
     "branch": "develop",

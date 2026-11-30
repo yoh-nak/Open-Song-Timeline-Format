@@ -39,7 +39,7 @@ await interpretExpressionVelocity(project, interpretationId, reportId, maxPoints
 
 [EN](../../../../en/sdk/reference/javascript/audio.md#renderportabledspserial) · [ES](../../../../es/sdk/reference/javascript/audio.md#renderportabledspserial) · [ZH](../../../../zh/sdk/reference/javascript/audio.md#renderportabledspserial)
 
-**使う場面**　デコード済みの音声に保存したゲイン、ディレイ、ハードクリップをかけたい。
+**使う場面**　音声に保存済みのゲイン、ディレイ、ハードクリップ、ソフトサチュレーションをかけたい。
 
 **得られるもの**　サンプルレート・チャンネル数を合わせた浮動小数点PCMから、処理後のPCMと補正・テール長を得られる。部分出力の場合は完了フレーム数も確認する。
 
@@ -57,7 +57,7 @@ await renderPortableDspSerial(project, graphId, inputF64le, options)
 
 **戻り値** `Promise<{ status: "partial" | "complete"; failure: { frame: number; channel: number; nodeId: string | null; } | null; archiveIdentity: Readonly<ArtifactIdentity>; ... 9 more ...; output: ByteSequence; }>`
 
-[宣言](../../../../../../sdk/typescript/src/dsp-render.ts#L114) · [操作の契約](../../API_REFERENCE.md#render-a-serial-portable-dsp-graph) · [実際の呼び出し](../../../../../../examples/sdk/render-hard-clip.mjs#L9)
+[宣言](../../../../../../sdk/typescript/src/dsp-render.ts#L120) · [操作の契約](../../API_REFERENCE.md#render-a-serial-portable-dsp-graph) · [実際の呼び出し](../../../../../../examples/sdk/render-hard-clip.mjs#L9)
 
 ## sampleExpressionSourceLane
 

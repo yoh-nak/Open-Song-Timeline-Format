@@ -39,7 +39,7 @@ Pitch con nota. `pitch`El juego de percussion. `sound_slot_id` Lo leeré.[búsqu
 | Mostrar las notas de los compases visibles de una melodía Lite. | [read_lite_note_window](migrate.md#read_lite_note_window) |
 | Dividir una nota escrita en una partitura independiente. | [write_draft_core_note_splits](tools.md#write_draft_core_note_splits) |
 | Ajustar los acentos de las notas seleccionadas en una partitura independiente. | [write_draft_core_note_velocities](tools.md#write_draft_core_note_velocities) |
-| Aplicar ganancia, retardo o recorte duro guardados a audio decodificado | [render_portable_dsp_serial](audio.md#render_portable_dsp_serial) |
+| Aplicar ganancia, retardo, recorte duro o saturación suave guardados al audio | [render_portable_dsp_serial](audio.md#render_portable_dsp_serial) |
 | Leer un carril de expresión en una posición de la partitura. | [sample_expression_source_lane](audio.md#sample_expression_source_lane) |
 | Usar un cifrado de acordes o melodía Lite en una aplicación que lee Core. | [expand_lite](migrate.md#expand_lite) |
 | Consulta el orden de los compases en una canción con repeticiones o saltos. | [inspect_score_performance_plan_route](sessions.md#inspect_score_performance_plan_route) |
@@ -1145,7 +1145,7 @@ Se puede encontrar en los documentos y contratos de interconexión tratados por 
 - [remove_candidate_production_host_extension](archive.md#remove_candidate_production_host_extension) — Elimina del proyecto una extensión concreta del anfitrión.
 - [remove_core_subtitle](score.md#remove_core_subtitle) — Elimina un subtítulo guardado.
 - [remove_ostfp_score_subtitle](archive.md#remove_ostfp_score_subtitle) — Elimina un subtítulo guardado.
-- [render_portable_dsp_serial](audio.md#render_portable_dsp_serial) — Aplicar ganancia, retardo o recorte duro guardados a audio decodificado
+- [render_portable_dsp_serial](audio.md#render_portable_dsp_serial) — Aplicar ganancia, retardo, recorte duro o saturación suave guardados al audio
 - [replace_candidate_core_title](score.md#replace_candidate_core_title) — Cambia el título de la canción en la partitura.
 - [replace_candidate_package_title_and_reissue_evidence](archive.md#replace_candidate_package_title_and_reissue_evidence) — Mantén las pruebas vinculadas al Manifest actual después de renombrar un proyecto.
 - [replace_candidate_production_host_extension](archive.md#replace_candidate_production_host_extension) — Aplica al proyecto la configuración revisada de una extensión del anfitrión.

@@ -45,6 +45,22 @@ Capability · `serial-dsp-hard-clip`
 
 [Project](../../../examples/sdk/serial-hard-clip.ostfp) · [Graph](../../../examples/sdk/serial-hard-clip.dsp.json) · [Test vectors](../../../sdk/fixtures/serial-hard-clip.json) · [JavaScript](../../../examples/sdk/render-hard-clip.mjs) · [Python](../../../examples/sdk/render-hard-clip.py)
 
+<a name="soft-saturation"></a>
+
+## See how soft saturation rounds a peak
+
+![Output amplitude versus input amplitude for tanh and hard clipping](../../images/workshop/tanh.svg)
+
+Follow the green curve from an input of 1 to an output of about 0.761594. The dashed hard clip reaches its ceiling at 1. The soft curve already bends below that level and approaches the ceiling gradually. A stereo frame with inputs +1 and −1 produces the same curve on each channel with opposite signs.
+
+The example sets drive, ceiling and mix to 1. Select the soft graph and pass decoded samples at 48 kHz. Run either example to print the two output amplitudes to six decimal places. Check the development SDK for the serial-dsp-tanh offer before requesting this render.
+
+```text
+0.761594 -0.761594
+```
+
+[OSTFP](../../../examples/sdk/serial-tanh.ostfp) · [JSON](../../../examples/sdk/serial-tanh.dsp.json) · [JavaScript](../../../examples/sdk/render-tanh.mjs) · [Python](../../../examples/sdk/render-tanh.py)
+
 <a name="pitch"></a>
 
 ## Retune one note inside a recorded chord

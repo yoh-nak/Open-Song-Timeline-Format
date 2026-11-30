@@ -68,7 +68,7 @@ interpret_expression_velocity(project: OstfpInspection, interpretation_id: str, 
 
 [EN](../../../../en/sdk/reference/python/audio.md#render_portable_dsp_serial) · [JA](../../../../ja/sdk/reference/python/audio.md#render_portable_dsp_serial) · [ZH](../../../../zh/sdk/reference/python/audio.md#render_portable_dsp_serial)
 
-**Cuándo usarla**　Aplicar ganancia, retardo o recorte duro guardados a audio decodificado.
+**Cuándo usarla**　Aplicar ganancia, retardo, recorte duro o saturación suave guardados al audio.
 
 **Qué se obtiene**　Aporta PCM en coma flotante con frecuencia y canales compatibles. Obtén el PCM procesado, la compensación, la cola y, en salidas parciales, los frames completados.
 
@@ -86,7 +86,7 @@ render_portable_dsp_serial(project, graph_id, input_f64le, options)
 
 **Llamada** `render_portable_dsp_serial(project, graph_id, input_f64le, options)`
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/_dsp_render.py#L143) · [Contrato de la operación](../../API_REFERENCE.md#render-a-serial-portable-dsp-graph) · [Ejemplo de uso](../../../../../../examples/sdk/render-hard-clip.py#L9)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_dsp_render.py#L148) · [Contrato de la operación](../../API_REFERENCE.md#render-a-serial-portable-dsp-graph) · [Ejemplo de uso](../../../../../../examples/sdk/render-hard-clip.py#L9)
 
 ## sample_expression_source_lane
 

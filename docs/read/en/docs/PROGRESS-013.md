@@ -5,7 +5,16 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 1201–1293
+[All entries](PROGRESS.md) · 1201–1294
+
+<a id="インストールした両sdkでtanhサチュレーションを検証"></a>
+## Verify static tanh saturation in the installed SDKs
+
+Both development packages passed 11 independently calculated PCM cases on each of two DSP editions on Windows. The npm and wheel examples printed the same six-decimal stereo result. The earlier 0.9.0 artifacts returned the expected unsupported-format diagnostic for the same graph. The specification and the public release are unchanged.
+
+Next, measure the maximum absolute error of the transfer curve across a wider signal range and record the runtime with the result. The preceding C++ milestone passed all five CI jobs, including the native Linux and macOS recording checks.
+
+`develop` · `671934f0f2e8406e6236d7d289f3a1038bf2fc56` · [PCM](../../../guides/en/audio.md#soft-saturation) · [JSON](../../../../sdk/fixtures/serial-tanh.json) · [C++ CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46424876437)
 
 <a id="cとrustで同じ単体スコアの録音を照合"></a>
 ## C++ and Rust identify the same standalone recording

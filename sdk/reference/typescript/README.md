@@ -31,7 +31,7 @@ console.log(identity.byteLength, [...snapshot.copyRange(1, 2, 2)]); // 3 [64, 67
 | 小さなLite譜面で、表示中の小節に重なる旋律だけを読みたい | [readLiteNoteWindow](migrate.md#readlitenotewindow) |
 | 単体の.ostf譜面で、長い1音を刻んで途中に休符を入れたい | [writeDraftCoreNoteSplits](tools.md#writedraftcorenotesplits) |
 | 単体の.ostf譜面で、選択した音だけアクセントを強めたり弱めたりしたい | [writeDraftCoreNoteVelocities](tools.md#writedraftcorenotevelocities) |
-| デコード済みの音声に保存したゲイン、ディレイ、ハードクリップをかけたい | [renderPortableDspSerial](audio.md#renderportabledspserial) |
+| 音声に保存済みのゲイン、ディレイ、ハードクリップ、ソフトサチュレーションをかけたい | [renderPortableDspSerial](audio.md#renderportabledspserial) |
 | あるtickで表情カーブが指している値を読みたい | [sampleExpressionSourceLane](audio.md#sampleexpressionsourcelane) |
 | 小節数やコード名で書いたLite曲を通常の譜面として扱いたい | [expandLite](migrate.md#expandlite) |
 | リピートやジャンプのある曲で、どの小節をどんな順番で通るか確認したい | [inspectScorePerformancePlanRoute](sessions.md#inspectscoreperformanceplanroute) |
@@ -909,7 +909,7 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 - [removeCandidateProductionHostExtension](archive.md#removecandidateproductionhostextension) — プロジェクトから指定したホスト拡張だけを外したい
 - [removeCoreSubtitle](score.md#removecoresubtitle) — 保存済みの副題を取り除きたい
 - [removeOstfpScoreSubtitle](archive.md#removeostfpscoresubtitle) — 保存済みの副題を取り除きたい
-- [renderPortableDspSerial](audio.md#renderportabledspserial) — デコード済みの音声に保存したゲイン、ディレイ、ハードクリップをかけたい
+- [renderPortableDspSerial](audio.md#renderportabledspserial) — 音声に保存済みのゲイン、ディレイ、ハードクリップ、ソフトサチュレーションをかけたい
 - [replaceCandidateCoreTitle](score.md#replacecandidatecoretitle) — 譜面の曲名を書き換えて保存したい
 - [replaceCandidatePackageTitleAndReissueEvidence](archive.md#replacecandidatepackagetitleandreissueevidence) — プロジェクト名を変えた後も検証資料が更新後のManifestを指すようにしたい
 - [replaceCandidateProductionHostExtension](archive.md#replacecandidateproductionhostextension) — レビューしたホスト拡張の設定をプロジェクトに反映したい

@@ -25,17 +25,24 @@ function id(v: unknown): string {
 function fieldsOnly(value: Row, fields: string[]) {
   if (Object.keys(value).some(key => !fields.includes(key))) unsupported("Unrecognized fields on an executed DSP object.");
 }
-type HardClip = {id: string; drive: number; ceiling: number; mix: number};
-type Stage = {id: string; gain: number} | {id: string; delaySamples: number} | HardClip;
+type Saturator = {id: string; algorithm: "hard-clip" | "tanh"; drive: number; ceiling: number; mix: number};
+type Stage = {id: string; gain: number} | {id: string; delaySamples: number} | Saturator;
 
 function normalized(value: number): number {
   return Math.abs(value) < 2 ** -1022 ? 0 : value;
 }
 
-function hardClip(value: number, stage: HardClip): number {
+function saturate(value: number, stage: Saturator): number {
   const driven = normalized(stage.drive * value);
   if (!Number.isFinite(driven)) return driven;
-  const wet = Math.min(stage.ceiling, Math.max(-stage.ceiling, driven));
+  let wet: number;
+  if (stage.algorithm === "tanh") {
+    const argument = normalized(driven / stage.ceiling);
+    if (!Number.isFinite(argument)) return argument;
+    wet = normalized(stage.ceiling * normalized(Math.tanh(argument)));
+  } else {
+    wet = Math.min(stage.ceiling, Math.max(-stage.ceiling, driven));
+  }
   const dryPart = normalized(normalized(1 - stage.mix) * value);
   const wetPart = normalized(stage.mix * wet);
   return normalized(dryPart + wetPart);
@@ -64,13 +71,12 @@ function orderStages(graph: Row, channels: number, mainId: string, maxDelaySampl
       stages.set(key, {id: key, delaySamples: length});
     } else if (node.kind === "saturator") {
       fieldsOnly(node, ["id", "kind", "channels", "algorithm", "drive", "ceiling", "mix"]);
-      if (node.algorithm === "tanh") unsupported("The tanh saturator is unsupported.");
-      if (node.algorithm !== "hard-clip" || !inRange(node.drive, 64) ||
+      if ((node.algorithm !== "hard-clip" && node.algorithm !== "tanh") || !inRange(node.drive, 64) ||
           !inRange(node.ceiling, 16) || node.ceiling === 0 || !inRange(node.mix, 1)) {
-        invalid("Invalid hard-clip algorithm or parameters.");
+        invalid("Invalid saturator algorithm or parameters.");
       }
-      stages.set(key, {id: key, drive: node.drive, ceiling: node.ceiling, mix: node.mix});
-    } else unsupported("Expected a static gain, delay or hard-clip node.");
+      stages.set(key, {id: key, algorithm: node.algorithm, drive: node.drive, ceiling: node.ceiling, mix: node.mix});
+    } else unsupported("Expected a static gain, delay or saturator node.");
   }
   if (!stages.size) invalid("A graph requires at least one node.");
   const incoming = new Map<string, Row>();
@@ -165,7 +171,7 @@ export async function renderPortableDspSerial(project: OstfpInspection<CoreReadV
       if (!Number.isFinite(value)) { failure = {frame: completedFrames, channel, nodeId: null}; break render; }
       for (const stage of chain) {
         if ("gain" in stage) value *= stage.gain;
-        else if ("drive" in stage) value = hardClip(value, stage);
+        else if ("drive" in stage) value = saturate(value, stage);
         else {
           const old = stage.ring[stage.cursor]!;
           stage.ring[stage.cursor] = value;

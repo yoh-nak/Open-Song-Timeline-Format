@@ -45,6 +45,22 @@ ostf-validate --audio-model --auto my-project.ostfp
 
 [工程](../../../examples/sdk/serial-hard-clip.ostfp) · [处理图](../../../examples/sdk/serial-hard-clip.dsp.json) · [测试向量](../../../sdk/fixtures/serial-hard-clip.json) · [JavaScript](../../../examples/sdk/render-hard-clip.mjs) · [Python](../../../examples/sdk/render-hard-clip.py)
 
+<a name="soft-saturation"></a>
+
+## 软饱和如何平滑峰值
+
+![tanh 软饱和与硬削波的输入输出振幅对比](../../images/workshop/tanh.svg)
+
+从横轴输入 1 沿绿色曲线可读出约 0.761594 的输出。虚线表示的硬削波在 1 处达到上限。软饱和在此之前已开始弯曲，随后逐渐趋近上限。立体声一帧中左右输入 +1 和 −1 时，两声道沿同一条曲线输出，符号相反。
+
+示例将 drive、ceiling 和 mix 均设为 1。选择 soft 图并传入 48 kHz 的已解码采样。两个示例均以六位小数显示左右输出振幅。请求渲染前请检查开发版 SDK 是否声明支持 serial-dsp-tanh。
+
+```text
+0.761594 -0.761594
+```
+
+[OSTFP](../../../examples/sdk/serial-tanh.ostfp) · [JSON](../../../examples/sdk/serial-tanh.dsp.json) · [JavaScript](../../../examples/sdk/render-tanh.mjs) · [Python](../../../examples/sdk/render-tanh.py)
+
 <a name="pitch"></a>
 
 ## 只校正录音和弦中的一个音

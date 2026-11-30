@@ -125,7 +125,7 @@ const installedHardClip = {
 console.log(installedHardClip.javascript);
 console.log(installedHardClip.python);
 const clipExamples = join(root, "examples", "sdk");
-for (const file of ["render-hard-clip.mjs", "serial-hard-clip.ostfp"]) {
+for (const file of ["render-hard-clip.mjs", "serial-hard-clip.ostfp", "render-tanh.mjs", "serial-tanh.ostfp"]) {
   await cp(join(clipExamples, file), join(npmTarget, file));
 }
 const sampleOutput = "0.625 -0.625";
@@ -134,6 +134,13 @@ assert.equal(installedHardClip.javascriptExample, sampleOutput);
 installedHardClip.pythonExample = run(python, ["-I", "-c", "import runpy,sys; sys.path.insert(0,sys.argv[1]); runpy.run_path(sys.argv[2])",
   pythonTarget, join(clipExamples, "render-hard-clip.py")]);
 assert.equal(installedHardClip.pythonExample, sampleOutput);
+const tanhExamples = {
+  javascript: run(process.execPath, [join(npmTarget, "render-tanh.mjs")]),
+  python: run(python, ["-I", "-c", "import runpy,sys; sys.path.insert(0,sys.argv[1]); runpy.run_path(sys.argv[2])",
+    pythonTarget, join(clipExamples, "render-tanh.py")]),
+};
+for (const output of Object.values(tanhExamples)) assert.equal(output, "0.761594 -0.761594");
+console.log("PASS static tanh PCM examples in both installed SDKs");
 const standaloneResources = {
   migrationJavascript: run(process.execPath, [join(root, "tools", "check_supplied_core_migration.mjs"), join(installed, "dist", "index.js")]),
   migrationPython: run(python, ["-I", join(root, "tools", "check_supplied_core_migration.py"), pythonTarget]),
@@ -222,6 +229,7 @@ const installedTests = ["strict Lite collapse reports actual output and bounded 
   "Expression lane samples retain the declared source clock and bound vocabulary",
   "Expression velocity reports compute proposals and preserve unresolved conflicts",
   "bound equality claims yield fresh measured Reproducibility observations",
+  "static tanh renders the declared transfer curve and stops at the first failing frame",
   "serial hard clip checks parameter limits and retains the first numerical failure",
   "serial Portable DSP renders stereo gains, reset delays, tail and partial output"];
 const installedLog = run(process.execPath, ["--test", "--test-name-pattern", `^(${installedTests.join("|")})$`,
@@ -239,6 +247,7 @@ run(python, ["-I", join(pythonSource, "tests", "test_bytes.py"),
   "ByteContractTests.test_record_equality_observation",
   "ByteContractTests.test_render_portable_dsp_serial",
   "ByteContractTests.test_serial_hard_clip_parameters",
+  "ByteContractTests.test_serial_tanh",
   "EfficientBlobTests.test_authorized_blob_range",
   "EfficientBlobTests.test_full_project_inventory",
   "EfficientBlobTests.test_musical_snapshot_inventory",
@@ -436,7 +445,7 @@ const verification = {
   sourceCheckout: { started: sourceCheckoutStarted, finished: observeSourceCheckout() },
   nodeVersion: process.version, typescriptVersion, pythonVersion, setuptoolsVersion,
   npmArchive: await identify(tarball), pythonWheel: await identify(wheel), installedCliSmoke: "passed",
-  standaloneResources, installedExchangePeers: exchangePeers, installedHardClip,
+  standaloneResources, installedExchangePeers: exchangePeers, installedHardClip, tanhExamples,
   installedCliLog: { filename: cliLogName, ...await identify(cliLogPath) },
   installedPreparedSessionRouteCli: "passed",
   nativeToolInputs,

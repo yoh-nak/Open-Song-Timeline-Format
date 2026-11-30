@@ -48,7 +48,7 @@ interpretExpressionVelocity(project: OstfpInspection<CoreReadVersion>, interpret
 
 ## renderPortableDspSerial
 
-**使う場面 / When to use**　デコード済みの音声に保存したゲイン、ディレイ、ハードクリップをかけたい。
+**使う場面 / When to use**　音声に保存済みのゲイン、ディレイ、ハードクリップ、ソフトサチュレーションをかけたい。
 
 **得られるもの / Outcome**　サンプルレート・チャンネル数を合わせた浮動小数点PCMから、処理後のPCMと補正・テール長を得られる。部分出力の場合は完了フレーム数も確認する。
 
@@ -68,7 +68,7 @@ renderPortableDspSerial(project: OstfpInspection<CoreReadVersion>, graphId: stri
 
 **戻り値 / Returns** `Promise<{ status: "partial" | "complete"; failure: { frame: number; channel: number; nodeId: string | null; } | null; archiveIdentity: Readonly<ArtifactIdentity>; ... 9 more ...; output: ByteSequence; }>`
 
-[宣言 / Source](../../../sdk/typescript/src/dsp-render.ts#L114) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#render-a-serial-portable-dsp-graph) · [実際の呼び出し / Example](../../../examples/sdk/render-hard-clip.mjs#L9)
+[宣言 / Source](../../../sdk/typescript/src/dsp-render.ts#L120) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#render-a-serial-portable-dsp-graph) · [実際の呼び出し / Example](../../../examples/sdk/render-hard-clip.mjs#L9)
 
 ## sampleExpressionSourceLane
 
@@ -117,7 +117,7 @@ SerialDspInvocation
 
 **この型を使う操作 / Used by** [renderPortableDspSerial](audio.md#renderportabledspserial)
 
-[宣言 / Source](../../../sdk/typescript/src/dsp-render.ts#L104)
+[宣言 / Source](../../../sdk/typescript/src/dsp-render.ts#L110)
 
 ## verifyDraftDspFallbackReplacement
 
