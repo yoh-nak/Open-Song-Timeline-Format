@@ -12,7 +12,7 @@ Para pasar cuatro compases de acordes a tu grupo, usa **Lite**. Para intercambia
 
 | Tarea | Qué usar |
 |---|---|
-| [Compartir Am–F–C–G](guides/es/score.md#lite) | Lite conserva los nombres y las posiciones de los acordes. Lite 1.0.0 se expande a Core 5.4.0. Si necesitas Core 6.0.0, migra el resultado. |
+| [Compartir Am–F–C–G](guides/es/score.md#lite) | Lite conserva los nombres y las posiciones de los acordes. |
 | [Usar otra toma en la repetición](guides/es/score.md#visit-note-window) | Core vincula cada visita a un compás con su posición de reproducción y la toma elegida. |
 | [Abrir una grabación vocal en otro DAW](read/es/examples/README.md) | OSTFP reúne la partitura, los documentos de producción y los recursos declarados. El manifiesto indica dónde encontrarlos. |
 | [Cambiar los acentos del estribillo](read/es/spec/6.0/OSTF_TOOLS_DRAFT.ja.md) | La herramienta propone el cambio. El anfitrión comprueba el destino y su estado, confirma la edición y guarda la partitura. |
@@ -22,11 +22,36 @@ Para pasar cuatro compases de acordes a tu grupo, usa **Lite**. Para intercambia
 
 ## Archivos, ejecución y SDK
 
+<a id="edition-and-file-versions"></a>
+
+### ¿A qué se refiere «OSTF 6.0»?
+
+**OSTF 6.0 es el nombre de la edición completa.** Para compartir música, elige Lite, Core u OSTFP según lo que necesite el destinatario. Los números de cada documento sirven al implementar la lectura o escritura y al intercambiar archivos con aplicaciones anteriores.
+
+- **Añadido o ampliado en OSTF 6.0** — Por ejemplo, la edición define cuándo dos nombres de archivo entran en conflicto al resolver sus rutas dentro del proyecto (D6-111). Aquí se agrupan los cambios adoptados en 6.0.
+- **Heredado de OSTF 5.4** — Por ejemplo, se puede seguir enviando una progresión de acordes con Lite. Se conserva su significado anterior. Una aplicación antigua puede realizar esa operación y aun así carecer de soporte para un proyecto 6.0 completo.
+
+Las propuestas pendientes de adopción, como OSTF Tools, se indican como borradores.
+
+<details>
+<summary>Para implementar la lectura y escritura: identificadores y migración</summary>
+
+| Archivo o tarea | Valores que se leen del archivo | Qué decide el lector |
+|---|---|---|
+| Acordes en Lite | `format: "OSTF-Lite"`, `version: "1.0.0"` | Cómo leer la hoja de acordes |
+| Partitura Core independiente | `format: "OSTF"`, `version: "6.0.0"` | Qué estructura y significado aplicar a la partitura |
+| Proyecto OSTFP de 6.0 | `packageVersion: "2.0.0"`, `score.version: "6.0.0"` | Cómo leer la lista de archivos y la partitura declarada |
+| Abrir un proyecto antiguo de 5.4 | `packageVersion: "1.4.0"`, `score.version: "5.4.0"` | Cómo leer un proyecto existente con sus reglas originales |
+
+Los identificadores independientes permiten que la lista de archivos evolucione sin cambiar cómo se interpreta la partitura. Para llevar una hoja Lite 1.0.0 a un proyecto 6.0, expándela a Core 5.4.0 y migra después la partitura a Core 6.0.0. Cambiar solo el número haría que se aplicaran reglas equivocadas al contenido. La versión del SDK identifica la biblioteca. [Norma publicada](read/es/spec/6.0/SPECIFICATION.md) · [Tabla de compatibilidad](read/es/spec/6.0/CONFORMANCE_AND_VERSIONING.md)
+
+</details>
+
 ### Dos documentos JSON
 
 ![Dos documentos JSON](images/structure/es/song-json.svg)
 
-La hoja Lite y la partitura Core son documentos JSON independientes. En el ejemplo Lite, `sections[0].chords[0]` contiene el acorde del primer compás (`"Am"`). En Core, `harmony.chords[0]` sitúa el acorde y expresa su duración en ticks. `tracks[0].clips[0].notes[0]` contiene la primera nota de la melodía. El SDK expande Lite 1.0.0 a Core 5.4.0. La migración a Core 6.0.0 es un paso posterior.
+La hoja Lite y la partitura Core son documentos JSON independientes. En el ejemplo Lite, `sections[0].chords[0]` contiene el acorde del primer compás (`"Am"`). En Core, `harmony.chords[0]` sitúa el acorde y expresa su duración en ticks. `tracks[0].clips[0].notes[0]` contiene la primera nota de la melodía.
 
 [four-bars.ostfl.json](../examples/sdk/four-bars.ostfl.json) · [a-path-into-the-chorus.ostf](../examples/6.0/a-path-into-the-chorus.ostf)
 
@@ -34,7 +59,7 @@ La hoja Lite y la partitura Core son documentos JSON independientes. En el ejemp
 
 ![Archivos y carpetas dentro de un OSTFP](images/structure/es/project-members.svg)
 
-En el ejemplo 6.0, `score.path` en `manifest.json` apunta a `score.ostf`, y `score.sha256` permite cotejar su contenido. En el ejemplo 5.4, `documents[]` enumera los documentos de producción y DSP, `assets[]` el WAV y los coeficientes, y `bindings[]` vincula el ID de un recurso del documento con el archivo declarado. Sigue esas declaraciones al abrir otro proyecto.
+En el ejemplo que solo contiene la partitura, `score.path` en `manifest.json` apunta a `score.ostf`, y `score.sha256` permite cotejar su contenido. En el ejemplo histórico con recursos, `documents[]` enumera los documentos de producción y DSP, `assets[]` el WAV y los coeficientes, y `bindings[]` vincula el ID de un recurso del documento con el archivo declarado. Sigue esas declaraciones al abrir otro proyecto.
 
 [a-path-into-the-chorus.ostfp](../examples/6.0/a-path-into-the-chorus.ostfp) · [04-portable-dsp.ostfp](../examples/5.4/04-portable-dsp.ostfp)
 

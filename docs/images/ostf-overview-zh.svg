@@ -21,7 +21,7 @@
   <path d="M553 98 H625" class="edge" />
   <text x="286" y="85" text-anchor="middle" class="small">展开</text>
   <text x="591" y="85" text-anchor="middle" class="small">封装</text>
-  <text x="22" y="169" class="small">Lite 1.0 展开为 Core 5.4.0；需要 Core 6.0.0 时再显式迁移。</text>
+  <text x="22" y="169" class="small">用 Lite 传递和弦，用 Core 记录音符和歌词，用 OSTFP 将乐谱与制作素材一起打包。</text>
   <path d="M22 189 H858" stroke="#c4d4d9" />
   <text x="22" y="219" class="band">可选的制作文档</text>
   <rect x="22" y="235" width="398" height="88" rx="9" fill="#e2edf4" />

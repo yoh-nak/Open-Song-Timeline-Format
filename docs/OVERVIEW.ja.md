@@ -2,7 +2,7 @@
 
 [![English](images/nav/lang-en.svg)](OVERVIEW.md) [![日本語](images/nav/lang-ja.svg)](OVERVIEW.ja.md) [![Español](images/nav/lang-es.svg)](OVERVIEW.es.md) [![简体中文](images/nav/lang-zh.svg)](OVERVIEW.zh.md)
 
-バンドに4小節のコード進行を渡すなら **Lite**、音符や歌詞の正確な位置を渡すなら **Core** を使います。同じ曲を別のDAWで録音やミキサー設定と一緒に開くには **OSTFP** を渡します。**OSTF Tools** は、ホストが外部エディターを発見し、選択範囲の編集を提案・確定するための任意の契約です。
+バンドに4小節のコード進行を渡すなら **OSTF Lite**、音符や歌詞の正確な位置を渡すなら **Core** を使います。同じ曲を別のDAWで録音やミキサー設定と一緒に開くには **OSTFP** を渡します。**OSTF Tools** は、ホストが外部エディターを発見し、選択範囲の編集を提案・確定するための任意の契約です。
 
 ![楽曲文書・制作情報・アプリ間契約の関係](images/ostf-overview-ja.svg)
 
@@ -12,7 +12,7 @@
 
 | やりたいこと | 使うもの |
 |---|---|
-| [Am・F・C・Gを渡す](guides/ja/score.md#lite) | Liteでコード名と位置を渡します。Lite 1.0.0の展開先はCore 5.4.0です。Core 6.0.0が必要なら展開後に移行します。 |
+| [Am・F・C・Gを渡す](guides/ja/score.md#lite) | Liteでコード名と位置を渡します。 |
 | [反復の2回目に別テイクを選ぶ](guides/ja/score.md#visit-note-window) | Coreでは同じ小節への各Visitに演奏位置と採用テイクが対応します。 |
 | [別のDAWで歌の録音と伴奏を開く](read/ja/examples/README.md) | OSTFPでScore、制作文書、宣言済みの素材を渡します。受け手はManifestで素材の場所を調べます。 |
 | [サビのアクセントを変える](read/ja/spec/6.0/OSTF_TOOLS_DRAFT.ja.md) | ツールが変更を提案し、ホストが対象と現在状態を確認して確定し、編集済みのScoreを保存します。 |
@@ -22,11 +22,36 @@
 
 ## ファイル構造・実行時の処理・SDK
 
+<a id="edition-and-file-versions"></a>
+
+### 「OSTF 6.0」はどの版を指す？
+
+**OSTF 6.0は規格一式の名前です。** 楽曲を作る人は、渡したい内容に合わせてLite、Core、OSTFPを選べます。版番号を意識するのは、主に読み書きするソフトを実装するときや、古いソフトと交換するときです。
+
+- **OSTF 6.0で追加・拡張** — たとえば、プロジェクト内のファイル名を照合し、同じパスとして衝突する組み合わせを検出する規則を定めました（D6-111）。6.0で採用した変更はこの区分に掲載します。
+- **OSTF 5.4から継承** — たとえば、Liteでコード進行を渡す方法は6.0でも使えます。旧版で定めた意味を保つ項目です。これだけで5.4のアプリが6.0のプロジェクト全体を開ける保証にはなりません。
+
+OSTF Toolsのように正式採用前の提案には「草案」と表示します。
+
+<details>
+<summary>ファイルを読み書きする人向け：実ファイルに入る番号と移行手順</summary>
+
+| ファイル／用途 | 実ファイルで照合する値 | 何を判断するか |
+|---|---|---|
+| OSTF Lite（.ostfl.json） | `format: "OSTF-Lite"`, `version: "1.0.0"` | Liteの読み取り規則を選ぶ |
+| 単体のOSTF Coreファイル | `format: "OSTF"`, `version: "6.0.0"` | Coreの構造と意味を選ぶ |
+| 6.0のOSTFPプロジェクト | `packageVersion: "2.0.0"`, `score.version: "6.0.0"` | 梱包目録と、中に入るCoreファイルの読み取り規則をそれぞれ選ぶ |
+| 旧5.4のOSTFPを開く場合 | `packageVersion: "1.4.0"`, `score.version: "5.4.0"` | 既存プロジェクトを従来の規則で読む |
+
+番号を分けているのは、たとえば梱包目録だけが変わったときにも、ノートやコードの解釈や以前のファイルとの交換を保つためです。6.0のプロジェクトへ書き出す場合は、SDKでLite 1.0.0を展開してCore 5.4.0を得たあと、Core 6.0.0へ明示的に移行します。JSONの数字だけを変えると、内容と読み取り規則が食い違います。SDKのリリース番号はライブラリの配布版を表します。 [正式規格](read/ja/spec/6.0/SPECIFICATION.md) · [文書ごとの対応表](read/ja/spec/6.0/CONFORMANCE_AND_VERSIONING.md)
+
+</details>
+
 ### 2種類のJSON文書
 
 ![2種類のJSON文書](images/structure/ja/song-json.svg)
 
-LiteとCoreはそれぞれ独立したJSON文書です。Liteの例では1小節目のコードを `sections[0].chords[0]`（`"Am"`）で読めます。Coreの例では `harmony.chords[0]` にコードの開始位置と長さがtickで入り、メロディーの最初の音は `tracks[0].clips[0].notes[0]` にあります。SDKでLite 1.0.0を展開するとCore 5.4.0になります。Core 6.0.0を作るには続けて移行します。
+LiteとCoreはそれぞれ独立したJSON文書です。Liteの例では1小節目のコードを `sections[0].chords[0]`（`"Am"`）で読めます。Coreの例では `harmony.chords[0]` にコードの開始位置と長さがtickで入り、メロディーの最初の音は `tracks[0].clips[0].notes[0]` にあります。
 
 [four-bars.ostfl.json](../examples/sdk/four-bars.ostfl.json) · [a-path-into-the-chorus.ostf](../examples/6.0/a-path-into-the-chorus.ostf)
 
@@ -34,7 +59,7 @@ LiteとCoreはそれぞれ独立したJSON文書です。Liteの例では1小節
 
 ![OSTFPの中のファイルとフォルダ](images/structure/ja/project-members.svg)
 
-6.0の例では `manifest.json` の `score.path` が `score.ostf` を指し、`score.sha256` で中身を照合できます。右側の5.4の例では `documents[]` に制作・DSP文書、`assets[]` にWAVとフィルター係数が載ります。`bindings[]` は文書内の資源IDを素材のIDに結び付けます。別のプロジェクトを開くときも、ファイル名を決め打ちせずManifestの宣言をたどります。
+Coreファイルだけを梱包した例では `manifest.json` の `score.path` が `score.ostf` を指し、`score.sha256` で中身を照合できます。右の旧版サンプルでは `documents[]` に制作・DSP文書、`assets[]` にWAVとフィルター係数が載ります。`bindings[]` は文書内の資源IDを素材のIDに結び付けます。別のプロジェクトを開くときも、ファイル名を決め打ちせずManifestの宣言をたどります。
 
 [a-path-into-the-chorus.ostfp](../examples/6.0/a-path-into-the-chorus.ostfp) · [04-portable-dsp.ostfp](../examples/5.4/04-portable-dsp.ostfp)
 
@@ -42,7 +67,7 @@ LiteとCoreはそれぞれ独立したJSON文書です。Liteの例では1小節
 
 ![ノートの編集と音声レンダリングを追う](images/structure/ja/host-and-storage.svg)
 
-ツールでノートの強さを80から96にする例です。試聴では再生イベントだけが変わります。保存するには、ホストがプロジェクト・選択範囲・改訂を照合し、提案をUndo可能な編集として確定して、楽譜に96を書き込みます。受け手は同じツールを持っていなくても、保存済みの強さで演奏できます。
+ツールでノートの強さを80から96にする例です。試聴では再生イベントだけが変わります。保存するには、ホストがプロジェクト・選択範囲・改訂を照合し、提案をUndo可能な編集として確定して、Coreのノートに96を書き込みます。受け手は同じツールを持っていなくても、保存済みの強さで演奏できます。
 
 *ツール構成を再現する*場合は、任意のOSTF Tools草案に従い、Production Sessionで表せるデバイスの順序、インスタンスID、バイパス、設定を保存します。ホストは未設置の機器の状態を保持し、実行できない段を知らせます。音源より前の追加ノート処理チェーンには、表現方法が引き続き検討中の部分があります。DSPの5.4の例では `devices[0].portableDspGraphId` が `dsp.json` のグラフを指定します。ここに保存するのは処理手順です。対応レンダラーにPCMを入力するとサンプルが得られ、必要なら音声素材として保存できます。
 
@@ -61,13 +86,13 @@ LiteとCoreはそれぞれ独立したJSON文書です。Liteの例では1小節
 | 選択した小節のノートをエディターに表示する | **TypeScript／JavaScript**。Node.js 22以上で指定区間の音を読み、開始位置と音高をアプリのピアノロールに描きます。ブラウザーだけで動かしたい場合、現行の配布版が対応を宣言しているのはNode.jsです。 |
 | 選んだ小節のノートを一覧にして編曲者へ渡す | **Python**。Python 3.11以上で同じ区間の音を読み、必要な項目を自分のスクリプトで出力します。手元のPCでもサーバーでも実行できます。 |
 | C++製DAWで、開く前に曲名とトラックを見せる | **C++プレビュー**。プロジェクト選択画面から `.ostfp` を読み、取得した名前を画面に並べます。ホストで外部のOSTF Tools対応VST3も見つけたい場合は、同じC++版に発見用のインターフェースがあります。 |
-| Rust製の曲目管理ツールで、曲を検索できるようにする | **Rustプレビュー**。`.ostf` から曲名とトラック名を取り出し、自分のアプリの検索索引に登録します。SDKが受け持つのは譜面の読み取りです。 |
+| Rust製の曲目管理ツールで、曲を検索できるようにする | **Rustプレビュー**。`.ostf` から曲名とトラック名を取り出し、自分のアプリの検索索引に登録します。SDKが受け持つのはCoreファイルの読み取りです。 |
 
 [区間の音を読む・JavaScript](../examples/sdk/core-note-window/read.mjs) · [同じ処理・Python](../examples/sdk/core-note-window/read.py)
 
 #### C++とRustで同じ曲を開いてみる
 
-デモ曲のフォルダーには、単体の楽譜 `.ostf` と、それを梱包したプロジェクト `.ostfp` があります。今回は、この2つの入口から曲名とトラック名を取り出します。両プレビューにはOSTFP内のファイルをManifestの宣言と照合するAPIもあります。 以下は、このリポジトリの最新版を取得して、ルートフォルダーで実行します。
+デモ曲のフォルダーには、単体のCoreファイル `.ostf` と、それを梱包したプロジェクト `.ostfp` があります。今回は、この2つの入口から曲名とトラック名を取り出します。両プレビューにはOSTFP内のファイルをManifestの宣言と照合するAPIもあります。 以下は、このリポジトリの最新版を取得して、ルートフォルダーで実行します。
 
 **C++でプロジェクト選択画面に使う情報を読む**
 
@@ -124,15 +149,15 @@ A path into the chorus
 
 <a id="lite"></a>
 
-### Lite
+### コード進行とメロディー（OSTF Lite）
 
-小節、コード、短い旋律を軽量なJSONで交換します。コード譜を表示するだけならLiteを直接読めます。 [詳しく読む](read/ja/sdk/reference/python/migrate.md#read_lite_note_window)
+セクション名、小節数、コード進行、メロディーをJSONで交換します。コード進行を表示するだけならLiteを直接読めます。 [詳しく読む](read/ja/sdk/reference/python/migrate.md#read_lite_note_window)
 
 <a id="core"></a>
 
 ### Core
 
-ノート、和声、テンポ、記譜、歌詞・歌唱・コーラスのトラック、演奏順をScoreに記録します。譜面上の位置と、各回の演奏位置を区別できます。 [詳しく読む](read/ja/sdk/reference/python/score.md#read_core_visit_note_window)
+ノート、和声、テンポ、記譜、歌詞・歌唱・コーラスのトラック、演奏順をScoreに記録します。曲中の位置（演奏順に展開する前の位置）と、各回の演奏位置を区別できます。 [詳しく読む](read/ja/sdk/reference/python/score.md#read_core_visit_note_window)
 
 <a id="project"></a>
 
@@ -150,7 +175,7 @@ ZIPを開き、ManifestでScore、付随文書、素材を特定します。Scor
 
 ### Musical Expression · Portable DSP
 
-譜面上の位置で表情カーブを読んだり、対応するDSPグラフをデコード済みPCMに適用したりします。グラフは処理内容を記述し、レンダラーがサンプルを生成します。 [詳しく読む](read/ja/sdk/reference/python/audio.md#render_portable_dsp_serial)
+曲中の位置（演奏順に展開する前の位置）で表情カーブを読んだり、対応するDSPグラフをデコード済みPCMに適用したりします。グラフは処理内容を記述し、レンダラーがサンプルを生成します。 [詳しく読む](read/ja/sdk/reference/python/audio.md#render_portable_dsp_serial)
 
 <a id="session"></a>
 

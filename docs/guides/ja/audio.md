@@ -8,7 +8,7 @@
 
 たとえばドラムだけを小さくできる練習アプリなら、「ステムを推定する」の入力・解析・試聴を実装すれば始められます。歌声合成やピッチ編集を一緒に搭載する必要はありません。各図の後には、その機能を組み込む開発者向けの処理図があります。
 
-[![楽譜・歌声](../../images/nav/score-ja.svg)](score.md) [![セッション・AI](../../images/nav/sessions-ja.svg)](sessions.md) [![音で試す](../../images/nav/lab-ja.svg)](workshop.md#sound)
+[![ノート・歌声](../../images/nav/score-ja.svg)](score.md) [![セッション・AI](../../images/nav/sessions-ja.svg)](sessions.md) [![音で試す](../../images/nav/lab-ja.svg)](workshop.md#sound)
 
 ## 目的を選ぶ
 

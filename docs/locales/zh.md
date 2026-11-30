@@ -53,7 +53,7 @@ Open Song Timeline Format（OSTF）是一个开放标准，用来在 DAW 和音�
 
 | 组件 | 当前状态 |
 |---|---|
-| OSTF 6.0 规范 | Core 6.0.0 与 Manifest 2.0.0 固定了 19 个格式族的继承与迁移规则，并提供离线模式目录。 |
+| OSTF 6.0 规范 | 正式版定义 Core、项目打包及 19 个格式族的兼容规则。 [规范版本与文件标识](../OVERVIEW.zh.md#edition-and-file-versions) |
 | TypeScript 与 Python SDK | 0.5.0 可读取 Score 与 OSTFP 项目、保留原始字节、解析素材引用，并在指定范围内编辑、保存和迁移。C++ 和 Rust 为预览版。 |
 | Validator 与 Converter | 两个语言版本的命令行工具均可对支持的文档组合执行验证、提取与迁移。 |
 | OSTF Tools | 可选的互操作契约仍在开发中。已在 Windows 最小主机中用测试模块验证 VST3 发现流程。 |

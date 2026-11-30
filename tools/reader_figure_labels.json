@@ -800,7 +800,7 @@
     "zh": "可按需保存渲染音频"
   },
   "Auditioning leaves the score unchanged. A committed edit writes the note. Production describes reusable device state. A DSP renderer processes incoming samples.": {
-    "ja": "試聴では楽譜の値を保ち、確定するとノートに書き込みます。Productionは再利用するデバイス状態を記録し、DSPレンダラーは入力サンプルを処理します。",
+    "ja": "試聴では保存済みの値を保ち、確定するとノートに書き込みます。Productionは再利用するデバイス状態を記録し、DSPレンダラーは入力サンプルを処理します。",
     "es": "Escuchar conserva la partitura. Al confirmar se guarda la nota. Production describe los dispositivos y un motor DSP procesa las muestras de entrada.",
     "zh": "试听保留谱面原值，提交后写入音符。Production 描述可恢复的设备状态，DSP 渲染器处理输入采样。"
   },
@@ -830,7 +830,7 @@
     "zh": "读取音符"
   },
   "Inspect score": {
-    "ja": "譜面を検査",
+    "ja": "Coreを検査",
     "es": "Inspeccionar",
     "zh": "检查乐谱"
   },
@@ -870,7 +870,7 @@
     "zh": "任何语言都可以实现这些格式。各 API 的具体版本和限制见参考文档。"
   },
   "TypeScript, JavaScript and Python cover the five example areas. Native previews cover selected score and package operations. C++ also exposes VST3 discovery.": {
-    "ja": "TypeScript・JavaScriptとPythonは図の5分野に対応します。ネイティブプレビューは一部の譜面・パッケージ操作を扱い、C++ではVST3発見も扱います。",
+    "ja": "TypeScript・JavaScriptとPythonは図の5分野に対応します。ネイティブプレビューは一部のCore・パッケージの操作を扱い、C++ではVST3発見も扱います。",
     "es": "TypeScript, JavaScript y Python cubren las cinco áreas ilustradas. Las versiones nativas ofrecen algunas operaciones de partitura y paquete. C++ también expone detección VST3.",
     "zh": "TypeScript、JavaScript 和 Python 覆盖图中五个领域。原生预览支持部分乐谱及项目包操作，C++ 还支持 VST3 发现。"
   },
@@ -958,5 +958,25 @@
     "ja": "Node.js製のエディターとPythonスクリプトは同じ区間の音を読み取れます。C++製DAWとRust製の曲目一覧は同じ曲名とトラック名を読み取れます。",
     "es": "Un editor Node.js y un script Python leen las mismas notas. Una estación C++ y un catálogo Rust pueden leer el mismo título y las pistas.",
     "zh": "Node.js 编辑器和 Python 脚本可读取同一片段的音符。C++ 工作站和 Rust 曲库都可读取同一首歌的曲名和轨道名。"
+  },
+  "Chord chart · OSTF Lite": {
+    "ja": "コード進行とメロディー（OSTF Lite）",
+    "es": "Hoja de acordes · OSTF Lite",
+    "zh": "传递和弦表 · OSTF Lite"
+  },
+  "Score · OSTF Core": {
+    "ja": "ノート・歌詞・トラック（OSTF Core）",
+    "es": "Partitura · OSTF Core",
+    "zh": "传递音符和歌词 · OSTF Core"
+  },
+  "Score-only project": {
+    "ja": "Coreだけを含むプロジェクト",
+    "es": "Proyecto con la partitura",
+    "zh": "仅含乐谱的项目"
+  },
+  "Legacy example with audio and DSP": {
+    "ja": "音声素材とDSPを含む旧版サンプル",
+    "es": "Ejemplo anterior con audio y DSP",
+    "zh": "含音频与 DSP 的旧版示例"
   }
 }

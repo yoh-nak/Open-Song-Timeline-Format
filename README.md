@@ -53,7 +53,7 @@ Questions, specification proposals, and bug reports are welcome in [GitHub Issue
 
 | Area | Current status |
 |---|---|
-| OSTF 6.0 specification | Core 6.0.0, Manifest 2.0.0, inheritance across 19 format families and the offline schema catalog are defined in the published edition. |
+| OSTF 6.0 specification | The published edition defines Core, project packaging and compatibility across 19 format families. [Edition and file versions](docs/OVERVIEW.md#edition-and-file-versions) |
 | TypeScript and Python SDKs | SDK 0.5.0 provides Core and OSTFP reading, byte preservation, asset resolution, and scoped editing, saving and migration. The packages can be installed locally. |
 | Validator and Converter | Both SDKs have development CLIs for validation, extraction, and migration of supported formats and document combinations. |
 | OSTF Tools | The optional interoperability contract is in development. VST3 discovery was verified with a test module in a minimal Windows host. |

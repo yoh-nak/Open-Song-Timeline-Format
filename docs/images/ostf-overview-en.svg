@@ -21,7 +21,7 @@
   <path d="M553 98 H625" class="edge" />
   <text x="286" y="85" text-anchor="middle" class="small">Expand</text>
   <text x="591" y="85" text-anchor="middle" class="small">Pack</text>
-  <text x="22" y="169" class="small">Lite 1.0 expands to Core 5.4.0. Migrate explicitly if Core 6.0.0 is required.</text>
+  <text x="22" y="169" class="small">Use Lite for chords, Core for notes and lyrics, and OSTFP to send the score and its production assets together.</text>
   <path d="M22 189 H858" stroke="#c4d4d9" />
   <text x="22" y="219" class="band">Optional production documents</text>
   <rect x="22" y="235" width="398" height="88" rx="9" fill="#e2edf4" />

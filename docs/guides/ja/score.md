@@ -1,18 +1,18 @@
-# コード譜と歌声データを渡す
+# コード進行と歌声データを渡す
 
 [![English](../../images/nav/lang-en.svg)](../en/score.md) [![日本語](../../images/nav/lang-ja.svg)](score.md) [![Español](../../images/nav/lang-es.svg)](../es/score.md) [![简体中文](../../images/nav/lang-zh.svg)](../zh/score.md)
 
 [![SDKを入れる](../../images/nav/install-ja.svg)](start.md) [![AIで開発](../../images/nav/build-ja.svg)](build.md)
 
-鍵盤アプリには四小節のコード譜、歌声エディターには音素と音符を結んだScoreを渡します。用途に応じて、下の例を一つ選んでください。
+OSTF Lite（`.ostfl.json`）には、セクション名や小節数、コード進行、メロディーを記録できます。この実習では鍵盤アプリに4小節のコード進行を渡します。歌声エディターには音素とノートを結んだOSTF Coreファイルを渡します。用途に応じて、下の例を一つ選んでください。
 
-コード譜ビューアならLiteのコード名まで、発音エディターなら歌詞とノートの対応までで始められます。この2つの用途に録音素材を用意する必要はありません。
+コード進行の表示ならLiteのコード名まで、発音エディターなら歌詞とノートの対応までで始められます。この2つの用途に録音素材を用意する必要はありません。
 
 [![セッション・AI](../../images/nav/sessions-ja.svg)](sessions.md) [![音声編集](../../images/nav/audio-ja.svg)](audio.md) [![音で試す](../../images/nav/lab-ja.svg)](workshop.md#song)
 
 ## 目的を選ぶ
 
-- [コード譜だけを配る](#lite)
+- [コード進行だけを共有する](#lite)
 - [同じ進行を鍵盤とギターで共有する](#harmony)
 - [歌詞とノートをボーカルソフトに渡す](#handoff)
 
@@ -66,11 +66,11 @@ print([n.pitch for n in notes])
 
 <a name="first-chart"></a>
 
-### 任意の実習：4小節のコード譜を読む
+### 任意の実習：4小節のコード進行を読む
 
-SDKの導入後に、Node.jsまたはPythonでコード進行を読み取る例です。`ostf-lab` に、下のリンクから4小節のコード譜と使う言語のサンプルプログラムを保存します。GitHubでは各ファイルの **Download raw file** を選んでください。
+SDKの導入後に、Node.jsまたはPythonでコード進行を読み取る例です。`ostf-lab` に、下のリンクから4小節のLiteファイルと使う言語のサンプルプログラムを保存します。GitHubでは各ファイルの **Download raw file** を選んでください。
 
-[4小節のLite譜](../../../examples/sdk/four-bars.ostfl.json) · [JavaScriptの見本](../../../examples/sdk/first-chart/chart.mjs) · [Pythonの見本](../../../examples/sdk/first-chart/chart.py)
+[OSTF Lite（.ostfl.json）· 4小節のコード進行](../../../examples/sdk/four-bars.ostfl.json) · [JavaScriptの見本](../../../examples/sdk/first-chart/chart.mjs) · [Pythonの見本](../../../examples/sdk/first-chart/chart.py)
 
 **Node.js**
 
@@ -90,11 +90,11 @@ node chart.mjs four-bars.ostfl.json
 .venv/bin/python chart.py four-bars.ostfl.json
 ```
 
-実行すると、最後の行に `11520 G` と表示されます。コード譜を別の場所に置いた場合は、コマンドの `four-bars.ostfl.json` をそのファイルへのパスに置き換えてください。
+実行すると、最後の行に `11520 G` と表示されます。Liteファイルを別の場所に置いた場合は、コマンドの `four-bars.ostfl.json` をそのファイルへのパスに置き換えてください。
 
 <a name="lite"></a>
 
-## コード譜だけを配る
+## コード進行とメロディー（OSTF Lite）
 
 リハーサル前に4小節だけ送りたいときは、曲名、拍子、小節数、コードをLiteに書けば、相手は小節ごとのコードを表示できます。
 
@@ -104,9 +104,9 @@ node chart.mjs four-bars.ostfl.json
 
 **実装**　例の `sections[0].chords` を読みます。時刻付きのデータが要るときは `expandLite`／`expand_lite` に展開上限を渡します。Lite 1.0.0の展開先はCore 5.4.0です。6.0への変換は別の明示的な移行操作です。逆変換で表現しきれない内容は損失報告で確認します。
 
-![4小節のLite譜 → sections\[\].chords → コード譜アプリでそのまま表示 / SDKで時刻付きCoreへ展開](../../images/implementation/ja/lite.svg)
+![4小節のLiteファイル → sections\[\].chords → コード進行ビューアでそのまま表示 / SDKで時刻付きCoreへ展開](../../images/implementation/ja/lite.svg)
 
-[6小節のLiteと変換後の曲譜を開く](workshop.md#song)
+[6小節のLiteと変換後のCoreファイルを開く](workshop.md#song)
 
 ### 試す · JavaScript / Python
 
@@ -141,7 +141,7 @@ print([(c["start"], c["label"]) for c in core["harmony"]["chords"]])
 
 ### Lite変換だけを組み込む
 
-コード譜をそのまま表示するアプリは `sections[].chords` を読めます。時刻付きのノートやコードが必要なアプリは、SDKが宣言するLite変換の対応範囲を次のように確認できます。
+コード進行をそのまま表示するアプリは `sections[].chords` を読めます。時刻付きのノートやコードが必要なアプリは、SDKが宣言するLite変換の対応範囲を次のように確認できます。
 
 ```python
 import json

@@ -73,4 +73,6 @@ Write a concrete use case and outcome for each new public API. Use figures selec
 
 For public API changes, classify each entry by the documents or interoperability contracts it handles in the illustrated ecosystem guide. Keep multi-area conversions visible from each relevant area.
 
+In Japanese guides, keep public format and API names in English and describe what musicians exchange in natural Japanese. Introduce OSTF Lite with chord progressions, melodies and song sections. Use musical notation terms for actual notation displays.
+
 Maintain the English, Japanese, Spanish and Simplified Chinese reader editions together. Keep the language selector on the same document and link API names to the same declaration in every language. Treat translations as reading aids, preserve the published specification bytes, and label machine-assisted prose. Verify the localized links, diagrams, example code and API anchors whenever the source changes.

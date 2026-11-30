@@ -79,4 +79,6 @@ Escribe un caso de uso concreto y el resultado para cada nueva API pública. Uti
 
 Para los cambios de API públicos, clasifique cada entrada por los documentos o contratos de interoperabilidad que gestiona en la guía de ecosistemas ilustrada. Mantenga las conversiones multi-area visibles desde cada área relevante.
 
+En las guías japonesas, conserva los nombres públicos de los formatos y las API en inglés y explica en japonés qué intercambian los músicos. Presenta OSTF Lite con progresiones de acordes, melodías y secciones. Reserva los términos de notación para la notación que se muestra en pantalla.
+
 Mantén juntas las ediciones en inglés, japonés, español y chino simplificado. El selector debe abrir el mismo documento y cada nombre de API debe apuntar a la misma declaración en todos los idiomas. Identifica las traducciones como ayudas de lectura, conserva los bytes publicados de la especificación e indica cuándo se ha empleado traducción automática. Al cambiar el original, comprueba enlaces, diagramas, ejemplos y anclas de la API.

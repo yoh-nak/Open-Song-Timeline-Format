@@ -12,7 +12,7 @@ To send four bars of chords to a bandmate, start with **Lite**. To exchange the 
 
 | Task | What to use |
 |---|---|
-| [Send Am–F–C–G](guides/en/score.md#lite) | Lite carries the chord names and their positions. Expand Lite 1.0.0 to Core 5.4.0; explicitly migrate if the host needs Core 6.0.0. |
+| [Send Am–F–C–G](guides/en/score.md#lite) | Lite carries the chord names and their positions. |
 | [Hear a different take on the repeat](guides/en/score.md#visit-note-window) | Core associates each visit to a bar with its playback position and the selected take. |
 | [Open a vocal recording in another DAW](read/en/examples/README.md) | OSTFP carries the score, companion documents and declared assets. Look up their locations in the manifest. |
 | [Change the accents in a chorus](read/en/spec/6.0/OSTF_TOOLS_DRAFT.ja.md) | A tool proposes a change. The host checks the target and current state, commits it and saves the edited score. |
@@ -22,11 +22,36 @@ To send four bars of chords to a bandmate, start with **Lite**. To exchange the 
 
 ## Files, runtime and SDKs
 
+<a id="edition-and-file-versions"></a>
+
+### What does “OSTF 6.0” refer to?
+
+**OSTF 6.0 names the whole edition.** When sharing music, choose Lite, Core or OSTFP according to what the recipient needs. The individual version fields matter when implementing a reader or writer, or exchanging files with older software.
+
+- **Added or revised in OSTF 6.0** — For example, the project rules specify when two filenames resolve to conflicting paths inside a package (D6-111). Changes adopted in this edition belong here.
+- **Inherited from OSTF 5.4** — For example, you can still share a chord progression in Lite. Its earlier meaning carries forward. An older application may support that operation while being unable to open an entire 6.0 project.
+
+Proposals awaiting adoption, including OSTF Tools, carry a draft label.
+
+<details>
+<summary>For reader and writer developers: file identifiers and migration</summary>
+
+| File or task | Values to read from the file | What the reader decides |
+|---|---|---|
+| Lite chord chart | `format: "OSTF-Lite"`, `version: "1.0.0"` | How to read the chart |
+| Standalone Core score | `format: "OSTF"`, `version: "6.0.0"` | Which score structure and semantics apply |
+| OSTFP project for 6.0 | `packageVersion: "2.0.0"`, `score.version: "6.0.0"` | How to read the packing list and the score it declares |
+| Opening a legacy 5.4 project | `packageVersion: "1.4.0"`, `score.version: "5.4.0"` | How to open an existing package under its original rules |
+
+Separate identifiers let the packing list evolve while the score keeps its own interpretation. To take a Lite 1.0.0 chart into a 6.0 project, expand it to Core 5.4.0, then explicitly migrate the score to Core 6.0.0. Editing a version string alone would label the contents with the wrong reading rules. The SDK release number identifies the software library. [Published specification](read/en/spec/6.0/SPECIFICATION.md) · [Document compatibility table](read/en/spec/6.0/CONFORMANCE_AND_VERSIONING.md)
+
+</details>
+
 ### Two JSON documents
 
 ![Two JSON documents](images/structure/song-json.svg)
 
-The Lite chart and the Core score are separate JSON roots. In the Lite example, the first bar’s chord is `sections[0].chords[0]` (`"Am"`). In the Core example, `harmony.chords[0]` gives the chord’s position and duration in ticks. `tracks[0].clips[0].notes[0]` contains the first melody note. The SDK expands Lite 1.0.0 to Core 5.4.0. A separate migration produces Core 6.0.0.
+The Lite chart and the Core score are separate JSON roots. In the Lite example, the first bar’s chord is `sections[0].chords[0]` (`"Am"`). In the Core example, `harmony.chords[0]` gives the chord’s position and duration in ticks. `tracks[0].clips[0].notes[0]` contains the first melody note.
 
 [four-bars.ostfl.json](../examples/sdk/four-bars.ostfl.json) · [a-path-into-the-chorus.ostf](../examples/6.0/a-path-into-the-chorus.ostf)
 
@@ -34,7 +59,7 @@ The Lite chart and the Core score are separate JSON roots. In the Lite example, 
 
 ![The project directory inside an OSTFP](images/structure/project-members.svg)
 
-In the 6.0 example, `manifest.json` points to `score.ostf` through `score.path` and records its SHA-256. In the larger 5.4 fixture, `documents[]` lists the production and DSP documents, `assets[]` lists the WAV and filter coefficients, and `bindings[]` connects a document’s resource ID to a declared asset. Follow those declarations when opening another project.
+In the score-only example, `manifest.json` points to `score.ostf` through `score.path` and records its SHA-256. In the larger legacy example, `documents[]` lists the production and DSP documents, `assets[]` lists the WAV and filter coefficients, and `bindings[]` connects a document’s resource ID to a declared asset. Follow those declarations when opening another project.
 
 [a-path-into-the-chorus.ostfp](../examples/6.0/a-path-into-the-chorus.ostfp) · [04-portable-dsp.ostfp](../examples/5.4/04-portable-dsp.ostfp)
 

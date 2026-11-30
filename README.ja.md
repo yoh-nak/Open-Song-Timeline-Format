@@ -6,6 +6,8 @@ Open Song Timeline Format（OSTF）は、楽曲のタイムライン、ノート
 
 [![OSTFの全体像](docs/images/nav/overview-ja.svg)](docs/OVERVIEW.ja.md) [![ファイル構造と実行](docs/images/nav/structure-ja.svg)](docs/OVERVIEW.ja.md#file-structure) [![APIリファレンス](docs/images/nav/api-ja.svg)](sdk/reference/README.ja.md) [![資料一覧](docs/images/nav/library-ja.svg)](docs/read/ja/README.md)
 
+**コード進行とメロディー（OSTF Lite）** をアプリ間で共有できます。Aメロ・サビなどのセクション名と小節数も記録できます。 [コード進行のサンプル（.ostfl.json）](examples/sdk/four-bars.ostfl.json)
+
 <details>
 <summary>LiteとCoreのJSONの中身を見る</summary>
 
@@ -21,13 +23,13 @@ Open Song Timeline Format（OSTF）は、楽曲のタイムライン、ノート
 
 *A path into the chorus*
 
-[![.ostf · A path into the chorus](docs/images/nav/scorefile-ja.svg)](examples/6.0/a-path-into-the-chorus.ostf) [![.ostfp · A path into the chorus](docs/images/nav/projectfile-ja.svg)](examples/6.0/a-path-into-the-chorus.ostfp)
+[![スコア · .ostf（A path into the chorus）](docs/images/nav/scorefile-ja.svg)](examples/6.0/a-path-into-the-chorus.ostf) [![プロジェクト · .ostfp（A path into the chorus）](docs/images/nav/projectfile-ja.svg)](examples/6.0/a-path-into-the-chorus.ostfp)
 
 **OSTF 6.0.0規格とTypeScript／JavaScript・Python SDK 0.5.0を正式公開しました。**
 
 [![ダウンロード](docs/images/nav/download-ja.svg)](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v0.5.0) [![リリースノート](docs/images/nav/notes-ja.svg)](docs/read/ja/docs/releases/SDK-0.5.0.md)
 
-初めて使う方は、4小節のコード譜を表示するところから始められます。 [目的別に選ぶ](docs/guides/ja/start.md#choose)
+初めて使う方は、4小節のコード進行を表示するところから始められます。 [目的別に選ぶ](docs/guides/ja/start.md#choose)
 
 [![SDKの選び方](docs/images/nav/choose-sdk-ja.svg)](docs/OVERVIEW.ja.md#choose-sdk) [![SDKを入れる](docs/images/nav/install-ja.svg)](docs/guides/ja/start.md) [![AIで開発](docs/images/nav/build-ja.svg)](docs/guides/ja/build.md)
 
@@ -37,9 +39,9 @@ Open Song Timeline Format（OSTF）は、楽曲のタイムライン、ノート
 
 ![4小節のコードと歌のテイクを共有し、ベースだけ第4小節を選んで別案を試す制作例。](docs/images/workflows/band-ja.svg)
 
-[![コード譜だけ渡す](docs/images/nav/chords-ja.svg)](docs/guides/ja/score.md#lite) [![遠隔で同じ位置に戻る](docs/images/nav/cue-ja.svg)](docs/guides/ja/sessions.md#session) [![AIに1パートを頼む](docs/images/nav/arrange-ja.svg)](docs/guides/ja/sessions.md#arrange) [![一言から全曲案を作る](docs/images/nav/compose-ja.svg)](docs/guides/ja/sessions.md#compose)
+[![コード進行を渡す](docs/images/nav/chords-ja.svg)](docs/guides/ja/score.md#lite) [![遠隔で同じ位置に戻る](docs/images/nav/cue-ja.svg)](docs/guides/ja/sessions.md#session) [![AIに1パートを頼む](docs/images/nav/arrange-ja.svg)](docs/guides/ja/sessions.md#arrange) [![一言から全曲案を作る](docs/images/nav/compose-ja.svg)](docs/guides/ja/sessions.md#compose)
 
-[![楽譜・歌声](docs/images/nav/score-ja.svg)](docs/guides/ja/score.md) [![セッション・AI](docs/images/nav/sessions-ja.svg)](docs/guides/ja/sessions.md) [![音声編集](docs/images/nav/audio-ja.svg)](docs/guides/ja/audio.md) [![音で試す](docs/images/nav/lab-ja.svg)](docs/guides/ja/workshop.md)
+[![ノート・歌声](docs/images/nav/score-ja.svg)](docs/guides/ja/score.md) [![セッション・AI](docs/images/nav/sessions-ja.svg)](docs/guides/ja/sessions.md) [![音声編集](docs/images/nav/audio-ja.svg)](docs/guides/ja/audio.md) [![音で試す](docs/images/nav/lab-ja.svg)](docs/guides/ja/workshop.md)
 
 小節線をまたぐノートの例と、SDK 0.5.0で反復時の伴奏を休ませる例をピアノロールで比較できます。
 
@@ -53,7 +55,7 @@ Open Song Timeline Format（OSTF）は、楽曲のタイムライン、ノート
 
 | 対象 | 現在の状況 |
 |---|---|
-| OSTF 6.0規格 | 正式版でCore 6.0.0、Manifest 2.0.0、全19系列の継承・移行規則、オフラインのスキーマ目録を定めています。 |
+| OSTF 6.0規格 | 正式版はCore、プロジェクトの梱包、19系列の形式との互換性を定めています。 [6.0で変わった点とファイル内の版番号](docs/OVERVIEW.ja.md#edition-and-file-versions) |
 | TypeScript / Python SDK | SDK 0.5.0でCoreとOSTFPの読込・原本保持、素材解決、対応範囲を限定した編集・保存・移行を提供します。配布物はローカルで導入できます。 |
 | Validator / Converter | 両言語のCLIで、対応する形式と構成の検証・抽出・移行を開発しています。 |
 | OSTF Tools | DAWとツール間の任意の相互運用契約を策定中です。最小Windowsホストと試験用モジュールでVST3の発見を検証済みです。 |

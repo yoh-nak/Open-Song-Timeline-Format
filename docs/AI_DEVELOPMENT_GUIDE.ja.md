@@ -40,4 +40,4 @@ DAWの音声エンジン、再生、画面、Undoなどはアプリ側で実装�
 
 ## 実装を試す
 
-CodexまたはClaude Codeで、同じLite譜から和音の開始・終了Tickを表示するツールを作れます。実習には依頼文、元の譜面・変更したコピー・不正入力の3ケースと期待結果があります。 [AI開発の図解実習](guides/ja/build.md) · [目的別の実装と検証](guides/ja/start.md#choose)
+CodexまたはClaude Codeで、同じLiteファイルから和音の開始・終了Tickを表示するツールを作れます。実習には依頼文、元のLiteファイル・変更したコピー・不正入力の3ケースと期待結果があります。 [AI開発の図解実習](guides/ja/build.md) · [目的別の実装と検証](guides/ja/start.md#choose)

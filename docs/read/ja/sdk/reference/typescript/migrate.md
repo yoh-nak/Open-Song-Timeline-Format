@@ -1,5 +1,5 @@
 <a id="typescript--read-lite-and-convert-formats"></a>
-# TypeScript · Liteの譜面を読み、版や形式を変換する
+# TypeScript · Liteファイルを読み、版や形式を変換する
 
 [![English](../../../../../images/nav/lang-en.svg)](../../../../en/sdk/reference/typescript/migrate.md) [![日本語](../../../../../images/nav/lang-ja.svg)](migrate.md) [![Español](../../../../../images/nav/lang-es.svg)](../../../../es/sdk/reference/typescript/migrate.md) [![简体中文](../../../../../images/nav/lang-zh.svg)](../../../../zh/sdk/reference/typescript/migrate.md)
 
@@ -7,7 +7,7 @@
 
 
 
-Liteの譜面を読み、版や形式を変換する
+Liteファイルを読み、版や形式を変換する
 
 [この言語の索引](README.md)
 
@@ -170,7 +170,7 @@ BaselinePreparedSessionProjection
 
 [EN](../../../../en/sdk/reference/typescript/migrate.md#collapsetolite) · [ES](../../../../es/sdk/reference/typescript/migrate.md#collapsetolite) · [ZH](../../../../zh/sdk/reference/typescript/migrate.md#collapsetolite)
 
-**使う場面**　通常の譜面を小さなLiteファイルにして共有したい。
+**使う場面**　通常の譜面をLiteファイルに変換して共有したい。
 
 **得られるもの**　再展開で元の論理内容に戻せる譜面からLiteを得る。Coreの値とファイルのバイト列にはそれぞれの入口を使う。
 
@@ -192,7 +192,7 @@ collapseToLite(value: unknown, maxEvents: number): Record<string, unknown>
 
 [EN](../../../../en/sdk/reference/typescript/migrate.md#convertcoretolite) · [ES](../../../../es/sdk/reference/typescript/migrate.md#convertcoretolite) · [ZH](../../../../zh/sdk/reference/typescript/migrate.md#convertcoretolite)
 
-**使う場面**　通常の譜面を小さなLiteファイルにして共有したい。
+**使う場面**　通常の譜面をLiteファイルに変換して共有したい。
 
 **得られるもの**　再展開で元の論理内容に戻せる譜面からLiteを得る。Coreの値とファイルのバイト列にはそれぞれの入口を使う。
 
@@ -697,7 +697,7 @@ type LiteOmittedSongField = "subtitle" | "description" | "languages"
 
 [EN](../../../../en/sdk/reference/typescript/migrate.md#litewindownote) · [ES](../../../../es/sdk/reference/typescript/migrate.md#litewindownote) · [ZH](../../../../zh/sdk/reference/typescript/migrate.md#litewindownote)
 
-**使う場面**　小さなLite譜面で、表示中の小節に重なる旋律だけを読みたい。
+**使う場面**　Liteファイルで、表示中の小節に重なる旋律だけを読みたい。
 
 **得られるもの**　960 PPQで展開したノートの元の開始・終了、音高、指定されたベロシティを取得できる。
 
@@ -1034,13 +1034,13 @@ projectOstfpToScore(packageView: OstfpInspection): Readonly<{ direction: "OSTFP 
 
 [EN](../../../../en/sdk/reference/typescript/migrate.md#readlitenotewindow) · [ES](../../../../es/sdk/reference/typescript/migrate.md#readlitenotewindow) · [ZH](../../../../zh/sdk/reference/typescript/migrate.md#readlitenotewindow)
 
-**使う場面**　小さなLite譜面で、表示中の小節に重なる旋律だけを読みたい。
+**使う場面**　Liteファイルで、表示中の小節に重なる旋律だけを読みたい。
 
 **得られるもの**　960 PPQで展開したノートの元の開始・終了、音高、指定されたベロシティを取得できる。
 
 **関連する仕様分野**　[Lite](../../../../../OVERVIEW.ja.md#lite)
 
-![Lite譜面で選択した範囲と、境界をまたぐメロディーのノート](../../../../../images/api/ja/lite-note-window.svg)
+![Liteファイルで選択した範囲と、境界をまたぐメロディーのノート](../../../../../images/api/ja/lite-note-window.svg)
 
 横棒は各ノートが鳴る区間です。小節線をまたぐ選択範囲と重なる音を探し、元の開始位置と長さを読み取れます。
 

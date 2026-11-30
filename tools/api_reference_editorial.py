@@ -47,7 +47,7 @@ PLATES = [
      "ピアノロールの選択範囲に重なるメロディーと打楽器",
      "色の付いた360〜600 tickが選択範囲。左端より前から鳴っている音も、元の開始位置と長さで読み取れます。 Notes crossing the selection keep their original gates."),
     ("readLiteNoteWindow", "../../../docs/images/workshop/lite-note-window.svg",
-     "Lite譜面で選択した範囲と、境界をまたぐメロディーのノート",
+     "Liteファイルで選択した範囲と、境界をまたぐメロディーのノート",
      "横棒がノートの発音区間です。選択範囲と重なる音を探し、元の長さを読み取れます。 The window crosses a bar line and includes overlapping notes."),
     ("writeDraftCoreNoteSplits writeOstfpNoteSplits", "../music/note-split.svg",
      "音高60の持続音を同じ高さの2音に分割したピアノロール",

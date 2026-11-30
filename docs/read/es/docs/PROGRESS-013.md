@@ -5,7 +5,17 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 1201–1265
+[Todos los registros](PROGRESS.md) · 1201–1267
+
+<a id="2026-11-30日本語ガイドでのファイル名と用途の表記"></a>
+## 2026-11-30　Nombres de archivos y contenido musical en japonés
+
+Los botones japoneses indican formato y extensión. Las guías presentan OSTF Lite a partir de las progresiones de acordes, la melodía y las secciones. Los identificadores JSON y ejemplos conservan sus valores publicados.
+
+<a id="2026-11-30規格全体の版とファイルに記録する番号の案内"></a>
+## 2026-11-30　La edición y las versiones en los archivos de música
+
+Las ilustraciones iniciales presentan tareas musicales y distinguen los cambios adoptados en 6.0 de las reglas heredadas de 5.4. Las cuatro guías incluyen una tabla de identificadores de Lite, Core y OSTFP y los pasos de migración. Los identificadores se cotejaron con los archivos JSON y manifiestos distribuidos.
 
 <a id="2026-11-30作りたいアプリから選ぶsdk入門"></a>
 ## 2026-11-30　Elegir un SDK para una aplicación musical

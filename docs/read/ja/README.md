@@ -12,8 +12,8 @@
 ## 図解マニュアル
 
 - [音声編集機能を一つだけ組み込む](../../guides/ja/audio.md)
-- [Codex・Claude Codeでコード譜ツールを作る](../../guides/ja/build.md)
-- [コード譜と歌声データを渡す](../../guides/ja/score.md)
+- [Codex・Claude Codeでコード進行ビューアを作る](../../guides/ja/build.md)
+- [コード進行と歌声データを渡す](../../guides/ja/score.md)
 - [共同制作とAIを組み込む](../../guides/ja/sessions.md)
 - [OSTF SDKをインストールする](../../guides/ja/start.md)
 - [聴いて組み込むOSTF制作実習](../../guides/ja/workshop.md)

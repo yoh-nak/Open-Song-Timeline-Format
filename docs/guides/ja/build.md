@@ -1,4 +1,4 @@
-# Codex・Claude Codeでコード譜ツールを作る
+# Codex・Claude Codeでコード進行ビューアを作る
 
 [![English](../../images/nav/lang-en.svg)](../en/build.md) [![日本語](../../images/nav/lang-ja.svg)](../ja/build.md) [![Español](../../images/nav/lang-es.svg)](../es/build.md) [![简体中文](../../images/nav/lang-zh.svg)](../zh/build.md)
 
@@ -8,7 +8,7 @@
 
 ## 始める前に
 
-[SDKをインストール](start.md)してから、[4小節のコード譜を読む実習](score.md#first-chart)で入力ファイルと見本のプログラムを用意します。次の2つの資料も `ostf-lab` に `API_REFERENCE.md`、`SCOPE.json` の名前で保存してください。
+[SDKをインストール](start.md)してから、[4小節のコード進行を読む実習](score.md#first-chart)で入力ファイルと見本のプログラムを用意します。次の2つの資料も `ostf-lab` に `API_REFERENCE.md`、`SCOPE.json` の名前で保存してください。
 
 [インストール実習](start.md) · [APIリファレンス](../../read/ja/sdk/API_REFERENCE.md) · [SDKの対応範囲](../../../sdk/SCOPE.json)
 
@@ -16,7 +16,7 @@
 
 ## Codexで作る
 
-![Codexをostf-labで起動し、配布版APIとLite譜を読み、コードの終了Tickを追加する作業を依頼する図。](../../images/onboarding/codex-ja.svg)
+![Codexをostf-labで起動し、配布版APIとLiteファイルを読み、コードの終了Tickを追加する作業を依頼する図。](../../images/onboarding/codex-ja.svg)
 
 ターミナルを `ostf-lab` で開いた状態で次を実行し、初回は画面に従ってサインインします。下の依頼文を入力し、提案された変更では、入力ファイル名が引数から渡され、終了Tickを `start + duration` から計算している箇所を確認します。 [Codex CLIの導入・起動（公式）](https://developers.openai.com/codex/cli/)
 
@@ -48,7 +48,7 @@ claude
 
 ## 自分のターミナルで結果を確認する
 
-実装に使った言語のコマンドを1つ実行します。`[開始,終了)` の終了は次のコードへ切り替わる位置です。この譜面では四分音符が960 Tickで、4/4の1小節は3840 Tickになります。
+実装に使った言語のコマンドを1つ実行します。`[開始,終了)` の終了は次のコードへ切り替わる位置です。この変換例では四分音符が960 Tickで、4/4の1小節は3840 Tickになります。
 
 **Node.js**
 

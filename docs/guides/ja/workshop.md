@@ -4,27 +4,27 @@
 
 [![SDKを入れる](../../images/nav/install-ja.svg)](start.md) [![AIで開発](../../images/nav/build-ja.svg)](build.md)
 
-「夜明けの静かなピアノ曲を」と頼まれたら、コード譜を渡す人、伴奏を変える人、試聴版を配る人で同じ曲を扱えます。このページでは、完成した譜面を開き、実際の音を聴き、担当したい工程だけを手元で再現できます。
+「夜明けの静かなピアノ曲を」と頼まれたら、コード進行を渡す人、伴奏を変える人、試聴版を配る人で同じ曲を扱えます。このページでは、デモのCoreファイルを開き、実際の音を聴き、担当したい工程だけを手元で再現できます。
 
 [曲と部分編曲](#song) · [遠隔で曲を開き直す](#exchange) · [和音・修復・伸縮](#sound) · [歌声の受け渡し](#voice)
 
-WAVは保存して普段のプレーヤーで聴けます。試聴と譜面の閲覧にはSDKの導入は不要です。
+WAVは保存して普段のプレーヤーで聴けます。試聴とCoreファイルの閲覧にはSDKの導入は不要です。
 
 <a name="song"></a>
 
 ## 6小節の曲を持ち寄り、第4小節だけを弾き替える
 
-元の曲はA・B・A′の3部、6/8拍子、四分音符＝72。「夜明け」の一言から外部の作曲エンジンが譜面を返す場面を、人が書いた固定の曲例「Daybreak」でたどります。モデルを呼び出さず、同じ曲を何度でも比較できます。
+元の曲はA・B・A′の3部、6/8拍子、四分音符＝72。「夜明け」の一言から外部の作曲エンジンが曲の構成とノートを返す場面を、人が書いた固定の曲例「Daybreak」でたどります。モデルを呼び出さず、同じ曲を何度でも比較できます。
 
 ![6小節のコードとピアノロール。AとBのベースは4小節目のGだけ異なる。](../../images/workshop/ja/daybreak.svg)
 
 2つのWAVを7.5秒から聴いてください。AはGを伸ばし、Bではベースがソ・シ・レ・シと動きます。10秒から再び同じ演奏です。図の横軸は秒、横棒の長さは音価です。最上段にあるA・B・A′は曲のセクション名です。
 
-[元の演奏 A（WAV）](../../../examples/sdk/workshop/song/base.wav) · [部分編曲 B（WAV）](../../../examples/sdk/workshop/song/variation.wav) · [コード譜（Lite）](../../../examples/sdk/workshop/daybreak.ostfl.json) · [元のScore（OSTF）](../../../examples/sdk/workshop/song/base.ostf) · [編曲後のプロジェクト（OSTFP）](../../../examples/sdk/workshop/song/variation.ostfp)
+[元の演奏 A（WAV）](../../../examples/sdk/workshop/song/base.wav) · [部分編曲 B（WAV）](../../../examples/sdk/workshop/song/variation.wav) · [OSTF Lite（.ostfl.json）](../../../examples/sdk/workshop/daybreak.ostfl.json) · [元のScore（OSTF）](../../../examples/sdk/workshop/song/base.ostf) · [編曲後のプロジェクト（OSTFP）](../../../examples/sdk/workshop/song/variation.ostfp)
 
 1. **コード表だけ表示する**　Liteの `sections[].name` と `chords` を順番に並べると、Am・F｜C・G｜F・Amになります。鍵盤やギターのボイシングは受け手が選べます。正確な旋律を渡す場合は `notes` も読みます。
 2. **1パートだけ編曲する**　`arrange.py` はSDKでLiteを展開・移行し、ホスト側でベースを加えます。別テイクで変更するのは `bass-bar-4` のクリップ内ノート、曲のTickで `[8640, 11520)` だけです。AIとの接続では同じ範囲で候補を比較し、演奏担当者が採用を決めます。試聴時だけ鳴らす手順は[自動アドリブ](sessions.md#adlib)にあります。
-3. **別のアプリへ渡す**　`package_score` で選んだ譜面を包み、`open_project` で開き直すと、確定した音符がScoreに残ります。全曲の依頼、部分編曲、同時編集の競合処理にはそれぞれ[全曲案](sessions.md#compose)・[部分アレンジ](sessions.md#arrange)・[共同制作](sessions.md#coedit)の図があります。
+3. **別のアプリへ渡す**　`package_score` で選んだCoreファイルを梱包し、`open_project` で開き直すと、確定した音符がScoreに残ります。全曲の依頼、部分編曲、同時編集の競合処理にはそれぞれ[全曲案](sessions.md#compose)・[部分アレンジ](sessions.md#arrange)・[共同制作](sessions.md#coedit)の図があります。
 
 Python SDK 0.5.0を導入し、リポジトリのルートで実行します。各例の出力先には新しいディレクトリ名を指定してください。 [導入手順](score.md#setup) · [arrange.py](../../../examples/sdk/workshop/arrange.py)
 

@@ -28,7 +28,7 @@
 - [表情からベロシティを提案する](../../docs/read/ja/sdk/reference/python/audio.md#interpret_expression_velocity)
 - [テンポ変更をまたぐ2拍を秒で表示する](../../docs/read/ja/sdk/reference/cpp/archive.md#ostfelapsedscoreseconds)
 - [コード区間をタイムラインに表示する](../../docs/read/ja/sdk/reference/cpp/archive.md#ostfharmonyspan)
-- [Liteのコード譜をScoreに展開する](../../docs/read/ja/sdk/reference/python/migrate.md#expand_lite)
+- [LiteファイルをScoreに展開する](../../docs/read/ja/sdk/reference/python/migrate.md#expand_lite)
 - [PCMに対応するゲインとディレイを掛ける](../../docs/read/ja/sdk/reference/python/audio.md#render_portable_dsp_serial)
 
 <a id="譜面の選択範囲を読む例"></a>

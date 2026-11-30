@@ -53,7 +53,7 @@ Las consultas, propuestas y notificaciones de errores se reciben en GitHub Issue
 
 | Componente | Estado |
 |---|---|
-| Especificación OSTF 6.0 | Core 6.0.0 y Manifest 2.0.0 incorporan las reglas de compatibilidad de 19 familias y un catálogo de esquemas que se puede consultar sin conexión. |
+| Especificación OSTF 6.0 | La edición publicada define Core, el empaquetado de proyectos y la compatibilidad de 19 familias de formatos. [Edición e identificadores de los archivos](../OVERVIEW.es.md#edition-and-file-versions) |
 | SDK de TypeScript y Python | La versión 0.5.0 abre Scores y proyectos OSTFP, conserva los bytes originales, resuelve recursos y admite operaciones delimitadas de edición, guardado y migración. C++ y Rust están disponibles como versiones preliminares. |
 | Validator y Converter | Las dos CLI permiten validar, extraer y migrar las combinaciones de documentos admitidas. |
 | OSTF Tools | El contrato opcional de interoperabilidad está en desarrollo. Se ha verificado la detección VST3 con un módulo de prueba en un anfitrión mínimo de Windows. |

@@ -11,9 +11,7 @@ Machine-assisted reader translation · consult the original for normative wordin
 
 **Repeated phrase** — The same score position is re-visited in another take. [The single core](../../../../examples/sdk/visit-note-window/repeat.ostf) · [The design.](../../../guides/en/score.md#visit-note-window) · [Python](../../../../examples/sdk/visit-note-window/read.py) · [JavaScript](../../../../examples/sdk/visit-note-window/read.mjs)
 
-Open a score (`.ostf`) to read its notes and chords, or a project (`.ostfp`) to inspect the manifest and its embedded score. To save a file from its GitHub page, choose **Download raw file**. The WAV previews play in an ordinary audio player.
-
-When you want to read the score. **OSTF**When you want to check the project. **OSTFP** Please choose it. WAV can be listened without introducing SDK. [OSTF 6.0.0 standard](../spec/6.0/SPECIFICATION.md)
+Open an OSTF Core (.ostf) file for the notes and chords, or an OSTFP (.ostfp) for the project and its associated files. On GitHub, choose “Download raw file” to save a copy. Use your usual audio player to listen to the WAV files. [OSTF 6.0.0 standard](../spec/6.0/SPECIFICATION.md)
 
 ## OSTF 6.0.0 · OSTFP Manifest 2.0.0
 
@@ -22,7 +20,7 @@ When you want to read the score. **OSTF**When you want to check the project. **O
 | **A path into the chorus** | [OSTF](../../../../examples/6.0/a-path-into-the-chorus.ostf) | [OSTFP](../../../../examples/6.0/a-path-into-the-chorus.ostfp) | Verse and Horus each 8 bar chord progression, melody and Japanese lyrics. The single score and the score within the package are the same byte line. Compare any form with the [5.4 score](../../../../examples/5.4/02-expanded-song.ostf). |
 | **Daybreak** | [The original play A · OSTF](../../../../examples/sdk/workshop/song/base.ostf) | [Change the base to play B · OSTFP](../../../../examples/sdk/workshop/song/variation.ostfp) | 6/8 time signature, 6 bar. The 4th bar is changing. Compare [A · WAV](../../../../examples/sdk/workshop/song/base.wav) and [B · WAV](../../../../examples/sdk/workshop/song/variation.wav) from 7.5 seconds. |
 
-The Daybreak.[Code spacecraft (Lite 1.0.0)](../../../../examples/sdk/workshop/daybreak.ostfl.json)I will open it too. The procedure and chart to reproduce the sound is here. [Japanese practice.](../../../guides/en/workshop.md#song) · [English walkthrough](../../../guides/en/workshop.md#song)
+The Daybreak.[Code spacecraft (Lite 1.0.0)](../../../../examples/sdk/workshop/daybreak.ostfl.json)I will open it too. The procedure and chart to reproduce the sound is here. [Open the walkthrough](../../../guides/en/workshop.md#song)
 
 <a id="ostf-540--original-examples--旧版の実例"></a>
 ## OSTF 5.4.0 · Original examples / Examples of the old version

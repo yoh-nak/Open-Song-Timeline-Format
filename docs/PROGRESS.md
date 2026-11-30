@@ -2,6 +2,14 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 2026-11-30　日本語ガイドでのファイル名と用途の表記
+
+日本語のダウンロードボタンに形式名と拡張子を併記した。OSTF Liteはコード進行・メロディー・セクションを扱う形式として紹介し、入門図、SDKガイド、サンプル一覧の用語をそろえた。
+
+## 2026-11-30　規格全体の版とファイルに記録する番号の案内
+
+入門図を用途中心に変更し、6.0で追加・拡張した規則と5.4から継承した規則を実例で説明した。Lite・Core・OSTFPのファイル識別値と移行手順は4言語の全体図から参照できる。識別値を配布サンプルのJSONとManifestに照合した。
+
 ## 2026-11-30　作りたいアプリから選ぶSDK入門
 
 言語選択の図を、作りたいアプリから選べる4例に改めた。WindowsでC++のプロジェクト読み込み例とRustの楽譜読み込み例を実行し、同じデモ曲の曲名とトラック名を取得した。インストールガイドとAPIリファレンスから手順と出力例を開けるようにした。

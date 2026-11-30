@@ -11,19 +11,17 @@
 
 **重复的句子** — 例如,在另一个 take 中重新访问相同的 score 位置。 [单身核心](../../../../examples/sdk/visit-note-window/repeat.ostf) · [描述](../../../guides/zh/score.md#visit-note-window) · [Python](../../../../examples/sdk/visit-note-window/read.py) · [JavaScript](../../../../examples/sdk/visit-note-window/read.mjs)
 
-开启一个分数(`.ostf`( ) 阅读其笔记和记录,或项目(`.ostfp`( )检查示范和其内置分数。要从 GitHub 页面中保存文件,请选择 **下载原始文件**是的WAV预览在普通音频播放器中播放。
-
-如果你想读Score **OSTF**当你想检查项目的内部时 **OSTFP** 请选择。WAV 可在不引入 SDK 的情况下听。 [OSTF 6.0.0 標準本文](../spec/6.0/SPECIFICATION.md)
+用 OSTF Core（.ostf）读取音符与和弦，用 OSTFP（.ostfp）打开项目及相关文件。在 GitHub 上选择“Download raw file”保存副本。WAV 可以用常用播放器试听。 [OSTF 6.0.0 標準本文](../spec/6.0/SPECIFICATION.md)
 
 <a id="ostf-600--ostfp-manifest-200"></a>
 ## OSTF 6.0.0 · OSTFP 宣言 2.0.0
 
 | Song / 歌曲 | Score | 项目 | What to try / 看 |
 |---|---|---|---|
-| **一条路走进大教堂** | [OSTF](../../../../examples/6.0/a-path-into-the-chorus.ostf) | [OSTFP](../../../../examples/6.0/a-path-into-the-chorus.ostfp) | Verse 和 Chorus 的 8 bar 的 chord progression ・旋律 ・ 日本语 lyrics .单个分数和包中的分数是相同的字符串。比较或形状与 [5.4 分数](../../../../examples/5.4/02-expanded-song.ostf). |
+| **A path into the chorus** | [OSTF](../../../../examples/6.0/a-path-into-the-chorus.ostf) | [OSTFP](../../../../examples/6.0/a-path-into-the-chorus.ostfp) | Verse 和 Chorus 的 8 bar 的 chord progression ・旋律 ・ 日本语 lyrics .单个分数和包中的分数是相同的字符串。比较或形状与 [5.4 分数](../../../../examples/5.4/02-expanded-song.ostf). |
 | **Daybreak** | [原演 A · OSTF](../../../../examples/sdk/workshop/song/base.ostf) | [改變基礎的演奏 B · OSTFP](../../../../examples/sdk/workshop/song/variation.ostfp) | 6/8 time signature, 6 bar 等。在第4bar中,基础会改变。比较 [A · WAV](../../../../examples/sdk/workshop/song/base.wav) 和 [B · WAV](../../../../examples/sdk/workshop/song/variation.wav) 7、5秒。 |
 
-Daybreak的意思[代码列表(Lite 1.0.0)](../../../../examples/sdk/workshop/daybreak.ostfl.json)我也打开。点击此处的音频和图表。 [日本语练习](../../../guides/zh/workshop.md#song) · [英格兰行走](../../../guides/zh/workshop.md#song)
+Daybreak的意思[代码列表(Lite 1.0.0)](../../../../examples/sdk/workshop/daybreak.ostfl.json)我也打开。点击此处的音频和图表。 [查看制作步骤](../../../guides/zh/workshop.md#song)
 
 <a id="ostf-540--original-examples--旧版の実例"></a>
 ## OSTF 5.4.0 · Original examples / 旧版本的例子

@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" xml:lang="ja" width="880" height="361" viewBox="0 0 880 361" role="img" aria-labelledby="title desc">
-<title id="title">操作からSDKの言語を選ぶ</title><desc id="desc">TypeScript・JavaScriptとPythonは図の5分野に対応します。ネイティブプレビューは一部の譜面・パッケージ操作を扱い、C++ではVST3発見も扱います。</desc>
+<title id="title">操作からSDKの言語を選ぶ</title><desc id="desc">TypeScript・JavaScriptとPythonは図の5分野に対応します。ネイティブプレビューは一部のCore・パッケージの操作を扱い、C++ではVST3発見も扱います。</desc>
 <style>text{font-family:Arial,'Yu Gothic','Microsoft YaHei',sans-serif;fill:#153c46}.head{font-size:24px;font-weight:700}.sub{font-size:15px;fill:#385863}.label{font-size:16px;font-weight:700}.body{font-size:15px}.small{font-size:13px}.mono{font:14px Consolas,monospace}.code{font:600 15px Consolas,monospace;fill:#134e4a}.white{font-size:16px;font-weight:700;fill:#fff}</style>
 <rect x="0" y="0" width="880" height="361" rx="14" fill="#f8faf7" />
 <text x="22" y="36" class="head" text-anchor="start">操作からSDKの言語を選ぶ</text>
@@ -31,9 +31,9 @@
 <rect x="380" y="160" width="158" height="31" rx="2" fill="#dbede3" />
 <text x="460" y="181" class="body" text-anchor="middle">ノートを読む</text>
 <rect x="540" y="160" width="158" height="31" rx="2" fill="#e2e8f4" />
-<text x="620" y="181" class="body" text-anchor="middle">譜面を検査</text>
+<text x="620" y="181" class="body" text-anchor="middle">Coreを検査</text>
 <rect x="700" y="160" width="156" height="31" rx="2" fill="#e2e8f4" />
-<text x="779" y="181" class="body" text-anchor="middle">譜面を検査</text>
+<text x="779" y="181" class="body" text-anchor="middle">Coreを検査</text>
 <rect x="20" y="194" width="195" height="31" rx="2" fill="#e6ece9" />
 <text x="31" y="215" class="label" text-anchor="start">OSTFP</text>
 <rect x="217" y="194" width="161" height="31" rx="2" fill="#dbede3" />

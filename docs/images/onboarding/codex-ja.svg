@@ -1,12 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="784" height="209" viewBox="0 0 784 209" role="img" aria-labelledby="title desc">
-<title id="title">コードの終わりを表示する</title><desc id="desc">Codexをostf-labで起動し、配布版APIとLite譜を読み、コードの終了Tickを追加する作業を依頼する図。</desc>
+<title id="title">コードの終わりを表示する</title><desc id="desc">Codexをostf-labで起動し、配布版APIとLiteファイルを読み、コードの終了Tickを追加する作業を依頼する図。</desc>
 <rect x="0" y="0" width="784" height="209" rx="12" fill="#132936"/>
 <text x="22" y="36" fill="#f1f4f7" font-family="Segoe UI, Meiryo, Arial, sans-serif" font-size="22" font-weight="650">コードの終わりを表示する</text>
 <rect x="590" y="12" width="169" height="30" rx="15" fill="#2c4351"/>
 <text x="610" y="32" fill="#8de3d2" font-family="Segoe UI, Meiryo, Arial, sans-serif" font-size="17" font-weight="600">Codex CLI</text>
 <rect x="21" y="58" width="234" height="128" rx="8" fill="#203b49"/>
 <text x="34" y="83" fill="#bdcdd6" font-family="Segoe UI, Meiryo, Arial, sans-serif" font-size="14" font-weight="500">作業場所</text>
-<text x="34" y="114" fill="#f1f4f7" font-family="Segoe UI, Meiryo, Arial, sans-serif" font-size="16" font-weight="600">API と譜面を読む</text>
+<text x="34" y="114" fill="#f1f4f7" font-family="Segoe UI, Meiryo, Arial, sans-serif" font-size="16" font-weight="600">API と Lite を読む</text>
 <text x="34" y="149" fill="#8de3d2" font-family="Consolas, Menlo, monospace" font-size="17" font-weight="600">$ codex</text>
 <text x="34" y="171" fill="#bdcdd6" font-family="Consolas, Menlo, monospace" font-size="13" font-weight="450">ostf-lab/</text>
 <rect x="275" y="58" width="234" height="128" rx="8" fill="#203b49"/>

@@ -11,19 +11,17 @@ Traducción de consulta asistida por máquina · para los requisitos normativos,
 
 **Frases repetidas** — Por ejemplo, volver a la misma posición de puntuación con otra toma. [Un solo core](../../../../examples/sdk/visit-note-window/repeat.ostf) · [Descripción](../../../guides/es/score.md#visit-note-window) · [Python](../../../../examples/sdk/visit-note-window/read.py) · [JavaScript](../../../../examples/sdk/visit-note-window/read.mjs)
 
-Se trata de una puntuación (`.ostf`para leer sus notas y códigos, o un proyecto (`.ostfp`para inspeccionar el manifiesto y su puntuación incorporada. Para guardar un archivo de su página GitHub, seleccione **Descargar archivo crudo**. La previsión de WAV se juega en un reproductor de audio ordinario.
-
-Si quieres leer el score. **OSTF**Si quieres ver el proyecto dentro de ti **OSTFP** Por favor escoge. WAV puede escuchar sin introducir SDK. [OSTF 6.0.0 estándar](../spec/6.0/SPECIFICATION.md)
+Abre OSTF Core (.ostf) para leer las notas y los acordes, u OSTFP (.ostfp) para abrir el proyecto y sus archivos. En GitHub, selecciona «Download raw file» para guardar una copia. Escucha los WAV en tu reproductor habitual. [OSTF 6.0.0 estándar](../spec/6.0/SPECIFICATION.md)
 
 <a id="ostf-600--ostfp-manifest-200"></a>
 ## OSTF 6.0.0 · OSTFP Manifiesto 2.0.0
 
 | Canción / Canción | Score | Proyecto | Lo que hay que probar / ver |
 |---|---|---|---|
-| **Un camino hacia el coro** | [OSTF](../../../../examples/6.0/a-path-into-the-chorus.ostf) | [OSTFP](../../../../examples/6.0/a-path-into-the-chorus.ostfp) | Verse y Horus de cada 8 bar chord progresión, melodía y lyrics en japonés. El puntuación individual y el puntuación en el paquete son las mismas líneas de bajos. Comparar la forma con el [5.4 El resultado](../../../../examples/5.4/02-expanded-song.ostf). |
+| **A path into the chorus** | [OSTF](../../../../examples/6.0/a-path-into-the-chorus.ostf) | [OSTFP](../../../../examples/6.0/a-path-into-the-chorus.ostfp) | Verse y Horus de cada 8 bar chord progresión, melodía y lyrics en japonés. El puntuación individual y el puntuación en el paquete son las mismas líneas de bajos. Comparar la forma con el [5.4 El resultado](../../../../examples/5.4/02-expanded-song.ostf). |
 | **Daybreak** | [El juego original de A · OSTF](../../../../examples/sdk/workshop/song/base.ostf) | [El juego que cambió la base B · OSTFP](../../../../examples/sdk/workshop/song/variation.ostfp) | 6/8 Time Signature, 6 bar. En el 4o bar, la base cambia. Comparación [A · WAV](../../../../examples/sdk/workshop/song/base.wav) y [B · WAV](../../../../examples/sdk/workshop/song/variation.wav) de 7,5 segundos. |
 
-El Daybreak[Especificaciones (Lite 1.0.0)](../../../../examples/sdk/workshop/daybreak.ostfl.json)También se abre. Aquí están los procedimientos y gráficos para reproducir el sonido. [Practicar en japonés.](../../../guides/es/workshop.md#song) · [Inglés Walkthrough](../../../guides/es/workshop.md#song)
+El Daybreak[Especificaciones (Lite 1.0.0)](../../../../examples/sdk/workshop/daybreak.ostfl.json)También se abre. Aquí están los procedimientos y gráficos para reproducir el sonido. [Ver el tutorial](../../../guides/es/workshop.md#song)
 
 <a id="ostf-540--original-examples--旧版の実例"></a>
 ## OSTF 5.4.0 · Exemplos originales / Exemplos de la versión anterior

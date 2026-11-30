@@ -46,7 +46,7 @@ print([(n.id, n.sound_slot_id) for n in notes])  # [('pickup', None), ('hit', 'b
 - [生成の入力・候補・採用を追う / Track generation inputs, candidates and adoption](generation.md) (83)
 - [演奏表現と信号処理を扱う / Interpret expression and process audio](audio.md) (5)
 - [対応能力・根拠・再現性を確かめる / Check capabilities and reproducibility](evidence.md) (21)
-- [Liteの譜面を読み、版や形式を変換する / Read Lite and convert formats](migrate.md) (91)
+- [Liteファイルを読み、版や形式を変換する / Read Lite and convert formats](migrate.md) (91)
 - [プロジェクトを開き、宣言・素材・参照をたどる / Open packages and resolve resources](archive.md) (123)
 - [譜面・ノート・時間軸・編集履歴を調べる / Read scores, notes, timing and history](score.md) (44)
 - [原本のバイト・版・診断を扱う / Retain bytes and inspect diagnostics](bytes.md) (6)

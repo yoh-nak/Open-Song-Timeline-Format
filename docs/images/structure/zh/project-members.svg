@@ -6,9 +6,9 @@
 <text x="22" y="62" class="sub" text-anchor="start">两个已分发项目中的实际成员路径</text>
 <rect x="20" y="82" width="395" height="363" rx="7" fill="#e4edf3" />
 <rect x="427" y="82" width="433" height="363" rx="7" fill="#e0efe8" />
-<text x="38" y="113" class="label" text-anchor="start">6.0 乐谱包</text>
+<text x="38" y="113" class="label" text-anchor="start">仅含乐谱的项目</text>
 <text x="38" y="139" class="mono" text-anchor="start">a-path-into-the-chorus.ostfp</text>
-<text x="446" y="113" class="label" text-anchor="start">带音频素材和 DSP 的 5.4 项目</text>
+<text x="446" y="113" class="label" text-anchor="start">含音频与 DSP 的旧版示例</text>
 <text x="446" y="139" class="mono" text-anchor="start">04-portable-dsp.ostfp</text>
 <path d="M36 152 L397 152" stroke="#9caeab" stroke-width="1.5" fill="none" />
 <path d="M444 152 L842 152" stroke="#9caeab" stroke-width="1.5" fill="none" />
@@ -20,7 +20,7 @@
 <text x="66" y="210" class="code" text-anchor="start">manifest.json</text>
 <text x="66" y="237" class="mono" text-anchor="start">score.ostf</text>
 <text x="39" y="292" class="code" text-anchor="start">manifest.json</text>
-<text x="39" y="321" class="mono" text-anchor="start">packageVersion: "2.0.0"</text>
+<text x="39" y="321" class="mono" text-anchor="start">packageFormat: "OSTFP"</text>
 <text x="39" y="347" class="mono" text-anchor="start">score.path: "score.ostf"</text>
 <text x="39" y="373" class="mono" text-anchor="start">documents: []   assets: []</text>
 <text x="39" y="399" class="mono" text-anchor="start">bindings: []</text>
@@ -47,6 +47,6 @@
 <path d="M482 379 L482 391" stroke="#9caeab" stroke-width="1.5" fill="none" />
 <path d="M482 391 L495 391" stroke="#9caeab" stroke-width="1.5" fill="none" />
 <text x="503" y="396" class="mono" text-anchor="start">two-tap.f64le</text>
-<text x="446" y="426" class="small" text-anchor="start">manifest.json  ·  packageVersion: "1.4.0"</text>
+<text x="446" y="426" class="small" text-anchor="start">manifest.json → documents[], assets[], bindings[]</text>
 <text x="22" y="468" class="small" text-anchor="start">根据 Manifest 定位文档和素材。图中的目录名取自这些示例。</text>
 </svg>

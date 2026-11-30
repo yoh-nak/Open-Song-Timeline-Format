@@ -7,23 +7,21 @@
 
 
 
-[2回目だけ伴奏を休ませるCore譜面](../../../../examples/sdk/visit-note-window/rest-on-repeat.ostf) · [演奏図と実行方法](../../../guides/ja/score.md#visit-parts)
+[2回目だけ伴奏を休ませるCoreファイル](../../../../examples/sdk/visit-note-window/rest-on-repeat.ostf) · [演奏図と実行方法](../../../guides/ja/score.md#visit-parts)
 
 **演奏順と別テイク** — 同じ譜面位置を別のテイクで再訪する例。 [単体Core](../../../../examples/sdk/visit-note-window/repeat.ostf) · [図解](../../../guides/ja/score.md#visit-note-window) · [Python](../../../../examples/sdk/visit-note-window/read.py) · [JavaScript](../../../../examples/sdk/visit-note-window/read.mjs)
 
-スコアをオープン(`.ostf`文書や文書を書き込む(`.ostfp`) マニュアルとその組み込まれたスコアを検証するために。GitHub ページからファイルを保存するには、選択してください。 **原材料ファイルをダウンロード**」WAVは通常のオーディオプレーヤーでプレーする予定です。
-
-譜面を読みたいときは **OSTF**、プロジェクトの中身を確かめたいときは **OSTFP** を選んでください。WAVはSDKを導入せずに試聴できます。 [OSTF 6.0.0規格本文](../spec/6.0/SPECIFICATION.md)
+ノートやコード進行はOSTF Core（.ostf）、関連ファイルをまとめたプロジェクトはOSTFP（.ostfp）で開けます。保存するときはGitHubの「Download raw file」を選んでください。WAVは普段のオーディオプレーヤーで試聴できます。 [OSTF 6.0.0規格本文](../spec/6.0/SPECIFICATION.md)
 
 <a id="ostf-600--ostfp-manifest-200"></a>
 ## OSTF 6.0.0 · OSTFP マニフェスト 2.0.0
 
 | Song / 曲 | Score | プロジェクト | What to try / 見どころ |
 |---|---|---|---|
-| **コルスへの道** | [OSTF](../../../../examples/6.0/a-path-into-the-chorus.ostf) | [OSTFP](../../../../examples/6.0/a-path-into-the-chorus.ostfp) | VerseとChorus各8小節のコード進行・旋律・日本語歌詞。単体譜面とパッケージ内の譜面は同じバイト列です。Compare either form with the [5.4 スコア](../../../../examples/5.4/02-expanded-song.ostf). |
+| **A path into the chorus** | [OSTF](../../../../examples/6.0/a-path-into-the-chorus.ostf) | [OSTFP](../../../../examples/6.0/a-path-into-the-chorus.ostfp) | VerseとChorus各8小節のコード進行・旋律・日本語歌詞。単体のCoreファイルとプロジェクト内のCoreファイルは同じバイト列です。Compare either form with the [5.4 スコア](../../../../examples/5.4/02-expanded-song.ostf). |
 | **Daybreak** | [元の演奏 A · OSTF](../../../../examples/sdk/workshop/song/base.ostf) | [ベースを変えた演奏 B · OSTFP](../../../../examples/sdk/workshop/song/variation.ostfp) | 6/8拍子、6小節。第4小節でベースが変わります。Compare [A · WAV](../../../../examples/sdk/workshop/song/base.wav) そして、 [B · WAV](../../../../examples/sdk/workshop/song/variation.wav) 7.5 秒間 |
 
-Daybreakの[コード譜（Lite 1.0.0）](../../../../examples/sdk/workshop/daybreak.ostfl.json)も開けます。譜面・音声を再現する手順と図はこちらです。 [日本語の実習](../../../guides/ja/workshop.md#song) · [イギリス歩道](../../../guides/ja/workshop.md#song)
+Daybreakの[コード進行とメロディー（OSTF Lite 1.0.0）](../../../../examples/sdk/workshop/daybreak.ostfl.json)も開けます。曲のデータと音声を再現する手順と図はこちらです。 [制作手順を見る](../../../guides/ja/workshop.md#song)
 
 ## OSTF 5.4.0 · Original examples / 旧版の実例
 

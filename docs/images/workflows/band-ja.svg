@@ -18,7 +18,7 @@
 <path d="M628 80v163" stroke="#b6cbc2" stroke-dasharray="3 3"/>
 <rect x="632" y="84" width="140" height="38" rx="4" fill="#dbeae1"/>
 <text x="644" y="110" text-anchor="start" font-family="Arial, sans-serif" font-size="22" font-weight="700" fill="#134a3c">G</text>
-<text x="22" y="102" text-anchor="start" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#1c3d47">コード譜</text>
+<text x="22" y="102" text-anchor="start" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#1c3d47">コード進行</text>
 <text x="22" y="120" text-anchor="start" font-family="Arial, sans-serif" font-size="13" font-weight="400" fill="#526b69">作曲者が共有</text>
 <text x="22" y="159" text-anchor="start" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#1c3d47">歌のテイク</text>
 <text x="22" y="177" text-anchor="start" font-family="Arial, sans-serif" font-size="13" font-weight="400" fill="#526b69">歌手が録音</text>

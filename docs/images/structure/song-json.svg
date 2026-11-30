@@ -6,9 +6,9 @@
 <text x="22" y="62" class="sub" text-anchor="start">Selected JSON fields from two separate examples</text>
 <rect x="20" y="82" width="394" height="365" rx="7" fill="#f7ecd1"/>
 <rect x="426" y="82" width="434" height="365" rx="7" fill="#e0efe8"/>
-<text x="37" y="113" class="label" text-anchor="start">OSTF Lite 1.0.0</text>
+<text x="37" y="113" class="label" text-anchor="start">Chord chart · OSTF Lite</text>
 <text x="37" y="139" class="mono" text-anchor="start">four-bars.ostfl.json</text>
-<text x="444" y="113" class="label" text-anchor="start">OSTF Core 6.0.0</text>
+<text x="444" y="113" class="label" text-anchor="start">Score · OSTF Core</text>
 <text x="444" y="139" class="mono" text-anchor="start">a-path-into-the-chorus.ostf</text>
 <path d="M36 152 L397 152" stroke="#9caeab" stroke-width="1.5" fill="none"/>
 <path d="M444 152 L842 152" stroke="#9caeab" stroke-width="1.5" fill="none"/>

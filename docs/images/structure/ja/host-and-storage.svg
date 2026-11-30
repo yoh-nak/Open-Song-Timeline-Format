@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" xml:lang="ja" width="880" height="522" viewBox="0 0 880 522" role="img" aria-labelledby="title desc">
-<title id="title">どこで動き、何が保存される？</title><desc id="desc">試聴では楽譜の値を保ち、確定するとノートに書き込みます。Productionは再利用するデバイス状態を記録し、DSPレンダラーは入力サンプルを処理します。</desc>
+<title id="title">どこで動き、何が保存される？</title><desc id="desc">試聴では保存済みの値を保ち、確定するとノートに書き込みます。Productionは再利用するデバイス状態を記録し、DSPレンダラーは入力サンプルを処理します。</desc>
 <style>text{font-family:Arial,'Yu Gothic','Microsoft YaHei',sans-serif;fill:#153c46}.head{font-size:24px;font-weight:700}.sub{font-size:15px;fill:#385863}.label{font-size:16px;font-weight:700}.body{font-size:15px}.small{font-size:13px}.mono{font:14px Consolas,monospace}.code{font:600 15px Consolas,monospace;fill:#134e4a}.white{font-size:16px;font-weight:700;fill:#fff}</style>
 <rect x="0" y="0" width="880" height="522" rx="14" fill="#f8faf7" />
 <text x="22" y="36" class="head" text-anchor="start">どこで動き、何が保存される？</text>

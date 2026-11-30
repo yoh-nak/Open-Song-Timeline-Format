@@ -33,7 +33,7 @@ print([(n.id, n.sound_slot_id) for n in notes])  # [('pickup', None), ('hit', 'b
 |---|---|
 | ピアノロールの選択範囲に鳴っている音を、保存済みのテイクから取り出したい | [read_core_note_window](score.md#read_core_note_window) |
 | 同じ小節を繰り返す曲で、2回目に選ばれたテイクの音を再生順に表示したい | [read_core_visit_note_window](score.md#read_core_visit_note_window) |
-| 小さなLite譜面で、表示中の小節に重なる旋律だけを読みたい | [read_lite_note_window](migrate.md#read_lite_note_window) |
+| Liteファイルで、表示中の小節に重なる旋律だけを読みたい | [read_lite_note_window](migrate.md#read_lite_note_window) |
 | 単体の.ostf譜面で、長い1音を刻んで途中に休符を入れたい | [write_draft_core_note_splits](tools.md#write_draft_core_note_splits) |
 | 単体の.ostf譜面で、選択した音だけアクセントを強めたり弱めたりしたい | [write_draft_core_note_velocities](tools.md#write_draft_core_note_velocities) |
 | 保存した直列ゲイン・ディレイを、自分でデコードした音声にかけたい | [render_portable_dsp_serial](audio.md#render_portable_dsp_serial) |
@@ -53,7 +53,7 @@ print([(n.id, n.sound_slot_id) for n in notes])  # [('pickup', None), ('hit', 'b
 - [生成の入力・候補・採用を追う](generation.md) (83)
 - [演奏表現と信号処理を扱う](audio.md) (5)
 - [対応能力・根拠・再現性を確かめる](evidence.md) (21)
-- [Liteの譜面を読み、版や形式を変換する](migrate.md) (91)
+- [Liteファイルを読み、版や形式を変換する](migrate.md) (91)
 - [プロジェクトを開き、宣言・素材・参照をたどる](archive.md) (123)
 - [譜面・ノート・時間軸・編集履歴を調べる](score.md) (44)
 - [原本のバイト・版・診断を扱う](bytes.md) (6)
@@ -797,7 +797,7 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 - [CandidateRenderDependency](generation.md#candidaterenderdependency) — 生成したレンダーの採用前に、どの素材や文書に依存するか調べたい。
 - [check_efficient_proposal_resources](exchange.md#check_efficient_proposal_resources) — 変更を採用する前に必要な素材がそろっているか知りたい。
 - [check_implementation_offer](evidence.md#check_implementation_offer) — 必要な操作と条件に合う実装を選びたい。
-- [collapse_to_lite](migrate.md#collapse_to_lite) — 通常の譜面を小さなLiteファイルにして共有したい。
+- [collapse_to_lite](migrate.md#collapse_to_lite) — 通常の譜面をLiteファイルに変換して共有したい。
 - [commit_baseline_session_state_event](sessions.md#commit_baseline_session_state_event) — セッションの状態変更を記録し、再開時に読み直したい。
 - [commit_generation_provider_candidate](generation.md#commit_generation_provider_candidate) — サービスから返す生成候補をジョブに記録したい。
 - [commit_generation_provider_job_state](generation.md#commit_generation_provider_job_state) — 生成サービスで進捗や終了状態を確定したい。
@@ -805,7 +805,7 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 - [compare_candidate_frame_duration_limit](generation.md#compare_candidate_frame_duration_limit) — 長さ制限のある生成依頼に演奏区間が収まるか調べたい。
 - [compare_candidate_source_duration_limit](generation.md#compare_candidate_source_duration_limit) — 長さ制限のある生成依頼に演奏区間が収まるか調べたい。
 - [compare_draft_visit_duration_limit](generation.md#compare_draft_visit_duration_limit) — 長さ制限のある生成依頼に演奏区間が収まるか調べたい。
-- [convert_core_to_lite](migrate.md#convert_core_to_lite) — 通常の譜面を小さなLiteファイルにして共有したい。
+- [convert_core_to_lite](migrate.md#convert_core_to_lite) — 通常の譜面をLiteファイルに変換して共有したい。
 - [convert_lite_to_core](migrate.md#convert_lite_to_core) — Liteの曲をCoreファイルとして他のDAWへ渡したい。
 - [convert_ostfp_to_lite](migrate.md#convert_ostfp_to_lite) — パッケージの譜面をLiteで渡せるか調べたい。
 - [CoreInspection](score.md#coreinspection) — 単体譜面の基本情報を表示し、読み込んだ原本も保持したい。
@@ -990,7 +990,7 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 - [LiteCoreConversion](migrate.md#litecoreconversion) — Liteの曲をCoreファイルとして他のDAWへ渡したい。
 - [LiteExpansion](migrate.md#liteexpansion) — 小節数やコード名で書いたLite曲を通常の譜面として扱いたい
 - [LiteOmittedSongField](migrate.md#liteomittedsongfield) — 曲情報の一部を省略してLiteで交換したい。
-- [LiteWindowNote](migrate.md#litewindownote) — 小さなLite譜面で、表示中の小節に重なる旋律だけを読みたい
+- [LiteWindowNote](migrate.md#litewindownote) — Liteファイルで、表示中の小節に重なる旋律だけを読みたい
 - [make_efficient_blob_chunk](exchange.md#make_efficient_blob_chunk) — 大きな素材の必要箇所だけを送信したい。
 - [make_efficient_commit_result](exchange.md#make_efficient_commit_result) — 編集の確定要求に対する結果を呼び出し側に返したい。
 - [make_efficient_proposal](exchange.md#make_efficient_proposal) — 曲への変更案を共同制作者と交換したい。
@@ -1114,7 +1114,7 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 - [read_core_visit_note_window](score.md#read_core_visit_note_window) — 同じ小節を繰り返す曲で、2回目に選ばれたテイクの音を再生順に表示したい
 - [read_draft_adoption](generation.md#read_draft_adoption) — 生成候補の採用を、元の状態から追跡したい。
 - [read_draft_scale_context](tools.md#read_draft_scale_context) — 選択した小節のコードとスケールをツールへ渡したい。
-- [read_lite_note_window](migrate.md#read_lite_note_window) — 小さなLite譜面で、表示中の小節に重なる旋律だけを読みたい
+- [read_lite_note_window](migrate.md#read_lite_note_window) — Liteファイルで、表示中の小節に重なる旋律だけを読みたい
 - [read_ostfp_document_bytes](archive.md#read_ostfp_document_bytes) — パッケージから特定のScoreや付属文書を原本のまま取り出したい。
 - [recompute_implementation_observation_equality](evidence.md#recompute_implementation_observation_equality) — 再現性レポートの一致判定を実データで追試したい。
 - [recompute_implementation_observation_pcm](evidence.md#recompute_implementation_observation_pcm) — 符号付き16ビットWAVEの観測を音声サンプルで照合したい。

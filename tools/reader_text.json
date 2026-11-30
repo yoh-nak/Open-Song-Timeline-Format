@@ -373,13 +373,13 @@
   },
   "小さなLite譜面で、表示中の小節に重なる旋律だけを読みたい": {
     "en": "Show the notes in the visible bars of a Lite melody.",
-    "ja": "小さなLite譜面で、表示中の小節に重なる旋律だけを読みたい",
+    "ja": "Liteファイルで、表示中の小節に重なる旋律だけを読みたい",
     "es": "Mostrar las notas de los compases visibles de una melodía Lite.",
     "zh": "显示 Lite 旋律可见小节中的音符。"
   },
   "小さなLite譜面で、表示中の小節に重なる旋律だけを読みたい。": {
     "en": "Read just the melody notes overlapping the displayed bars of a Lite score.",
-    "ja": "小さなLite譜面で、表示中の小節に重なる旋律だけを読みたい。",
+    "ja": "Liteファイルで、表示中の小節に重なる旋律だけを読みたい。",
     "es": "Lee solo las notas melódicas que se solapan con los compases visibles de una partitura Lite.",
     "zh": "只读取与 Lite 乐谱当前所示小节相交的旋律音符。"
   },
@@ -1189,55 +1189,55 @@
   },
   "Liteの譜面を読み、版や形式を変換する": {
     "en": "Read Lite and convert formats",
-    "ja": "Liteの譜面を読み、版や形式を変換する",
+    "ja": "Liteファイルを読み、版や形式を変換する",
     "es": "Leer Lite y convertir formatos",
     "zh": "读取 Lite 并转换格式"
   },
   "Liteの譜面を読み、版や形式を変換する。": {
     "en": "Read Lite and convert formats",
-    "ja": "Liteの譜面を読み、版や形式を変換する",
+    "ja": "Liteファイルを読み、版や形式を変換する",
     "es": "Leer Lite y convertir formatos",
     "zh": "读取 Lite 并转换格式"
   },
   "Read Lite and convert formats": {
     "en": "Read Lite and convert formats",
-    "ja": "Liteの譜面を読み、版や形式を変換する",
+    "ja": "Liteファイルを読み、版や形式を変換する",
     "es": "Leer Lite y convertir formatos",
     "zh": "读取 Lite 并转换格式"
   },
   "Liteの譜面を読み、版や形式を変換する / Read Lite and convert formats": {
     "en": "Read Lite and convert formats",
-    "ja": "Liteの譜面を読み、版や形式を変換する",
+    "ja": "Liteファイルを読み、版や形式を変換する",
     "es": "Leer Lite y convertir formatos",
     "zh": "读取 Lite 并转换格式"
   },
   "TypeScript · Read Lite and convert formats": {
     "en": "TypeScript · Read Lite and convert formats",
-    "ja": "TypeScript · Liteの譜面を読み、版や形式を変換する",
+    "ja": "TypeScript · Liteファイルを読み、版や形式を変換する",
     "es": "TypeScript · Leer Lite y convertir formatos",
     "zh": "TypeScript · 读取 Lite 并转换格式"
   },
   "JavaScript · Read Lite and convert formats": {
     "en": "JavaScript · Read Lite and convert formats",
-    "ja": "JavaScript · Liteの譜面を読み、版や形式を変換する",
+    "ja": "JavaScript · Liteファイルを読み、版や形式を変換する",
     "es": "JavaScript · Leer Lite y convertir formatos",
     "zh": "JavaScript · 读取 Lite 并转换格式"
   },
   "Python · Read Lite and convert formats": {
     "en": "Python · Read Lite and convert formats",
-    "ja": "Python · Liteの譜面を読み、版や形式を変換する",
+    "ja": "Python · Liteファイルを読み、版や形式を変換する",
     "es": "Python · Leer Lite y convertir formatos",
     "zh": "Python · 读取 Lite 并转换格式"
   },
   "C++ · preview · Read Lite and convert formats": {
     "en": "C++ · preview · Read Lite and convert formats",
-    "ja": "C++（プレビュー） · Liteの譜面を読み、版や形式を変換する",
+    "ja": "C++（プレビュー） · Liteファイルを読み、版や形式を変換する",
     "es": "C++ · preliminar · Leer Lite y convertir formatos",
     "zh": "C++（预览） · 读取 Lite 并转换格式"
   },
   "Rust · preview · Read Lite and convert formats": {
     "en": "Rust · preview · Read Lite and convert formats",
-    "ja": "Rust（プレビュー） · Liteの譜面を読み、版や形式を変換する",
+    "ja": "Rust（プレビュー） · Liteファイルを読み、版や形式を変換する",
     "es": "Rust · preliminar · Leer Lite y convertir formatos",
     "zh": "Rust（预览） · 读取 Lite 并转换格式"
   },
@@ -2413,7 +2413,7 @@
   },
   "通常の譜面を小さなLiteファイルにして共有したい。": {
     "en": "Share a regular score as a smaller Lite file.",
-    "ja": "通常の譜面を小さなLiteファイルにして共有したい。",
+    "ja": "通常の譜面をLiteファイルに変換して共有したい。",
     "es": "Comparte una partitura normal como archivo Lite más pequeño.",
     "zh": "把常规乐谱转成较小的 Lite 文件来分享。"
   },
@@ -5728,5 +5728,149 @@
     "ja": "アプリの用途からSDKを選ぶ（C++・Rustの実行例付き）",
     "es": "Elige un SDK para tu aplicación y prueba los ejemplos de C++ y Rust",
     "zh": "按应用用途选择 SDK，并运行 C++ 和 Rust 示例"
+  },
+  "2026-11-30　規格全体の版とファイルに記録する番号の案内": {
+    "en": "2026-11-30　Edition labels and the versions inside music files",
+    "ja": "2026-11-30　規格全体の版とファイルに記録する番号の案内",
+    "es": "2026-11-30　La edición y las versiones en los archivos de música",
+    "zh": "2026-11-30　规范版本与音乐文件中的版本标识"
+  },
+  "入門図を用途中心に変更し、6.0で追加・拡張した規則と5.4から継承した規則を実例で説明した。Lite・Core・OSTFPのファイル識別値と移行手順は4言語の全体図から参照できる。識別値を配布サンプルのJSONとManifestに照合した。": {
+    "en": "The introductory figures now use musical tasks as labels. Examples distinguish changes adopted in 6.0 from inherited 5.4 rules. The four overview pages include a lookup table for Lite, Core and OSTFP identifiers and the migration steps. The identifiers were checked against the distributed JSON and Manifests.",
+    "ja": "入門図を用途中心に変更し、6.0で追加・拡張した規則と5.4から継承した規則を実例で説明した。Lite・Core・OSTFPのファイル識別値と移行手順は4言語の全体図から参照できる。識別値を配布サンプルのJSONとManifestに照合した。",
+    "es": "Las ilustraciones iniciales presentan tareas musicales y distinguen los cambios adoptados en 6.0 de las reglas heredadas de 5.4. Las cuatro guías incluyen una tabla de identificadores de Lite, Core y OSTFP y los pasos de migración. Los identificadores se cotejaron con los archivos JSON y manifiestos distribuidos.",
+    "zh": "入门图改用音乐用途作为标签，并通过示例区分 6.0 的新增或扩展规则与继承自 5.4 的规则。四种语言的总览均提供 Lite、Core 和 OSTFP 文件标识对照表及迁移步骤。已对照发布的 JSON 和清单核实标识。"
+  },
+  "OSTF 6.0には、この版で追加・拡張した規則と、OSTF 5.4から意味を保って継承した規則が含まれます。": {
+    "en": "OSTF 6.0 includes the changes adopted for this edition and the rules it carries forward from OSTF 5.4.",
+    "ja": "OSTF 6.0には、この版で追加・拡張した規則と、OSTF 5.4から意味を保って継承した規則が含まれます。",
+    "es": "OSTF 6.0 incluye los cambios adoptados en esta edición y las reglas heredadas de OSTF 5.4.",
+    "zh": "OSTF 6.0 包括本版新增或扩展的规则，以及从 OSTF 5.4 继承并保留原意的规则。"
+  },
+  "OSTF 6.0で追加・拡張した機能と、5.4から継承した機能の読み方": {
+    "en": "Changes in OSTF 6.0 and rules inherited from 5.4",
+    "ja": "OSTF 6.0で追加・拡張した機能と、5.4から継承した機能の読み方",
+    "es": "Cambios de OSTF 6.0 y reglas heredadas de 5.4",
+    "zh": "了解 OSTF 6.0 的新增或扩展内容与继承自 5.4 的规则"
+  },
+  "Liteファイルで、表示中の小節に重なる旋律だけを読みたい": {
+    "en": "Show the notes in the visible bars of a Lite melody.",
+    "ja": "Liteファイルで、表示中の小節に重なる旋律だけを読みたい",
+    "es": "Mostrar las notas de los compases visibles de una melodía Lite.",
+    "zh": "显示 Lite 旋律可见小节中的音符。"
+  },
+  "Liteファイルで、表示中の小節に重なる旋律だけを読みたい。": {
+    "en": "Read just the melody notes overlapping the displayed bars of a Lite score.",
+    "ja": "Liteファイルで、表示中の小節に重なる旋律だけを読みたい。",
+    "es": "Lee solo las notas melódicas que se solapan con los compases visibles de una partitura Lite.",
+    "zh": "只读取与 Lite 乐谱当前所示小节相交的旋律音符。"
+  },
+  "Liteファイルを読み、版や形式を変換する": {
+    "en": "Read Lite and convert formats",
+    "ja": "Liteファイルを読み、版や形式を変換する",
+    "es": "Leer Lite y convertir formatos",
+    "zh": "读取 Lite 并转换格式"
+  },
+  "Liteファイルを読み、版や形式を変換する。": {
+    "en": "Read Lite and convert formats",
+    "ja": "Liteファイルを読み、版や形式を変換する",
+    "es": "Leer Lite y convertir formatos",
+    "zh": "读取 Lite 并转换格式"
+  },
+  "Liteファイルを読み、版や形式を変換する / Read Lite and convert formats": {
+    "en": "Read Lite and convert formats",
+    "ja": "Liteファイルを読み、版や形式を変換する",
+    "es": "Leer Lite y convertir formatos",
+    "zh": "读取 Lite 并转换格式"
+  },
+  "通常の譜面をLiteファイルに変換して共有したい。": {
+    "en": "Share a regular score as a smaller Lite file.",
+    "ja": "通常の譜面をLiteファイルに変換して共有したい。",
+    "es": "Comparte una partitura normal como archivo Lite más pequeño.",
+    "zh": "把常规乐谱转成较小的 Lite 文件来分享。"
+  },
+  "VerseとChorus各8小節のコード進行・旋律・日本語歌詞。単体のCoreファイルとプロジェクト内のCoreファイルは同じバイト列です。Compare either form with the": {
+    "en": "Verse and Horus each 8 bar chord progression, melody and Japanese lyrics. The single score and the score within the package are the same byte line. Compare any form with the",
+    "ja": "VerseとChorus各8小節のコード進行・旋律・日本語歌詞。単体のCoreファイルとプロジェクト内のCoreファイルは同じバイト列です。Compare either form with the",
+    "es": "Verse y Horus de cada 8 bar chord progresión, melodía y lyrics en japonés. El puntuación individual y el puntuación en el paquete son las mismas líneas de bajos. Comparar la forma con el",
+    "zh": "Verse 和 Chorus 的 8 bar 的 chord progression ・旋律 ・ 日本语 lyrics .单个分数和包中的分数是相同的字符串。比较或形状与"
+  },
+  "コード進行とメロディー（OSTF Lite 1.0.0）": {
+    "en": "Code spacecraft (Lite 1.0.0)",
+    "ja": "コード進行とメロディー（OSTF Lite 1.0.0）",
+    "es": "Especificaciones (Lite 1.0.0)",
+    "zh": "代码列表(Lite 1.0.0)"
+  },
+  "Liteファイルで選択した範囲と、境界をまたぐメロディーのノート": {
+    "en": "The range chosen in Lite score and the note of the melody crossing the boundaries.",
+    "ja": "Liteファイルで選択した範囲と、境界をまたぐメロディーのノート",
+    "es": "La nota de la melodía y el rango elegido en el score Lite.",
+    "zh": "Lite score 选择的范围和跨界旋律的笔记"
+  },
+  "CodexまたはClaude Codeで、同じLiteファイルから和音の開始・終了Tickを表示するツールを作れます。実習には依頼文、元のLiteファイル・変更したコピー・不正入力の3ケースと期待結果があります。": {
+    "en": "In Codex or Claude Code, you can create a tool to display the start and end Tick of the same Lite spectator. The practice has three cases of request, original score, modified copy and false input and expected results.",
+    "ja": "CodexまたはClaude Codeで、同じLiteファイルから和音の開始・終了Tickを表示するツールを作れます。実習には依頼文、元のLiteファイル・変更したコピー・不正入力の3ケースと期待結果があります。",
+    "es": "En Codex o Claude Code, se puede crear una herramienta para mostrar el inicio y fin de Tick de la misma letra Lite. En la práctica hay tres casos de solicitud, puntuación original, copia modificada y entrada incorrecta y resultados esperados.",
+    "zh": "使用 Codex 或 Claude Code,您可以创建一个工具,从相同的 Lite 字符串中显示和音的开始和结束Tick。练习中有请求文、原点得分、修改复制、错误输入的3个案例和预期结果。"
+  },
+  "も開けます。曲のデータと音声を再現する手順と図はこちらです。": {
+    "en": "I will open it too. The procedure and chart to reproduce the sound is here.",
+    "ja": "も開けます。曲のデータと音声を再現する手順と図はこちらです。",
+    "es": "También se abre. Aquí están los procedimientos y gráficos para reproducir el sonido.",
+    "zh": "我也打开。点击此处的音频和图表。"
+  },
+  "ノートやコード進行を読みたいときは": {
+    "en": "When you want to read the score.",
+    "ja": "ノートやコード進行を読みたいときは",
+    "es": "Si quieres leer el score.",
+    "zh": "如果你想读Score"
+  },
+  "日本語ガイドでのファイル名と用途の表記": {
+    "en": "Japanese names for files and musical content",
+    "ja": "日本語ガイドでのファイル名と用途の表記",
+    "es": "Nombres de archivos y contenido musical en japonés",
+    "zh": "日语指南中的文件名称与音乐内容"
+  },
+  "日本語のダウンロードボタンに形式名と拡張子を併記した。OSTF Liteはコード進行・メロディー・セクションを扱う形式として紹介し、入門図、SDKガイド、サンプル一覧の用語をそろえた。": {
+    "en": "Japanese download buttons identify the format and extension. The guides introduce OSTF Lite through chord progressions, melody and song sections. The JSON identifiers and examples retain their published values.",
+    "ja": "日本語のダウンロードボタンに形式名と拡張子を併記した。OSTF Liteはコード進行・メロディー・セクションを扱う形式として紹介し、入門図、SDKガイド、サンプル一覧の用語をそろえた。",
+    "es": "Los botones japoneses indican formato y extensión. Las guías presentan OSTF Lite a partir de las progresiones de acordes, la melodía y las secciones. Los identificadores JSON y ejemplos conservan sus valores publicados.",
+    "zh": "日语下载按钮标明格式名称与扩展名。指南通过和弦进行、旋律与段落介绍 OSTF Lite。JSON 标识符和示例仍使用已发布的值。"
+  },
+  "2026-11-30　日本語ガイドでのファイル名と用途の表記": {
+    "en": "2026-11-30　Japanese names for files and musical content",
+    "ja": "2026-11-30　日本語ガイドでのファイル名と用途の表記",
+    "es": "2026-11-30　Nombres de archivos y contenido musical en japonés",
+    "zh": "2026-11-30　日语指南中的文件名称与音乐内容"
+  },
+  "In Japanese guides, keep public format and API names in English and describe what musicians exchange in natural Japanese. Introduce OSTF Lite with chord progressions, melodies and song sections. Use musical notation terms for actual notation displays.": {
+    "en": "In Japanese guides, keep public format and API names in English and describe what musicians exchange in natural Japanese. Introduce OSTF Lite with chord progressions, melodies and song sections. Use musical notation terms for actual notation displays.",
+    "ja": "日本語の案内では、形式名やAPI名には公式の英語表記を使い、やり取りする内容は自然な日本語で説明する。OSTF Liteはコード進行・メロディー・曲のセクションを例に紹介する。「楽譜」「譜面」は五線譜など実際の表示を指すときに使う。",
+    "es": "En las guías japonesas, conserva los nombres públicos de los formatos y las API en inglés y explica en japonés qué intercambian los músicos. Presenta OSTF Lite con progresiones de acordes, melodías y secciones. Reserva los términos de notación para la notación que se muestra en pantalla.",
+    "zh": "日语指南保留公开格式和 API 的英文名称，用自然的日语说明音乐人交换的内容。以和弦进行、旋律和歌曲段落介绍 OSTF Lite。只有在描述实际的记谱显示时才使用乐谱术语。"
+  },
+  "ノートやコード進行はOSTF Core（.ostf）、関連ファイルをまとめたプロジェクトはOSTFP（.ostfp）で開けます。保存するときはGitHubの「Download raw file」を選んでください。WAVは普段のオーディオプレーヤーで試聴できます。": {
+    "en": "Open an OSTF Core (.ostf) file for the notes and chords, or an OSTFP (.ostfp) for the project and its associated files. On GitHub, choose “Download raw file” to save a copy. Use your usual audio player to listen to the WAV files.",
+    "ja": "ノートやコード進行はOSTF Core（.ostf）、関連ファイルをまとめたプロジェクトはOSTFP（.ostfp）で開けます。保存するときはGitHubの「Download raw file」を選んでください。WAVは普段のオーディオプレーヤーで試聴できます。",
+    "es": "Abre OSTF Core (.ostf) para leer las notas y los acordes, u OSTFP (.ostfp) para abrir el proyecto y sus archivos. En GitHub, selecciona «Download raw file» para guardar una copia. Escucha los WAV en tu reproductor habitual.",
+    "zh": "用 OSTF Core（.ostf）读取音符与和弦，用 OSTFP（.ostfp）打开项目及相关文件。在 GitHub 上选择“Download raw file”保存副本。WAV 可以用常用播放器试听。"
+  },
+  "制作手順を見る": {
+    "en": "Open the walkthrough",
+    "ja": "制作手順を見る",
+    "es": "Ver el tutorial",
+    "zh": "查看制作步骤"
+  },
+  "A path into the chorus": {
+    "en": "A path into the chorus",
+    "ja": "A path into the chorus",
+    "es": "A path into the chorus",
+    "zh": "A path into the chorus"
+  },
+  "Open the walkthrough": {
+    "en": "Open the walkthrough",
+    "ja": "制作手順を見る",
+    "es": "Ver el tutorial",
+    "zh": "查看制作步骤"
   }
 }

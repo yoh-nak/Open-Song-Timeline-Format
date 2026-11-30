@@ -11,7 +11,7 @@ Traducción de consulta asistida por máquina · para los requisitos normativos,
 
 **Edición oficial vigente · [OSTF 6.0.0](../spec/6.0/SPECIFICATION.md)**
 
-La partitura independiente usa Core 6.0.0 (`.ostf`). El contenedor de proyectos usa OSTFP Manifest 2.0.0 (`.ostfp`).
+OSTF 6.0 incluye los cambios adoptados en esta edición y las reglas heredadas de OSTF 5.4. [Cambios de OSTF 6.0 y reglas heredadas de 5.4](../../../OVERVIEW.es.md#edition-and-file-versions)
 
 El orden de reproducción de los Visit de Core y las elecciones fijas o silenciosas por pista siguen la decisión D6-104 publicada en 6.0.0 y las reglas heredadas de Performance Plan. El ejemplo del SDK 0.5.0 muestra la diferencia entre dos pasadas de la misma canción. [Normas y dibujos de juego.](../../../guides/es/score.md#visit-parts)
 

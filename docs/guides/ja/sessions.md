@@ -8,7 +8,7 @@
 
 曲の原案があるときは、演奏者の位置をそろえ、同じサビを編集した人にどのテイクを採用するか返します。原案がまだないときは、作曲エンジンへ曲のイメージを渡して候補を受け取れます。下から担当する仕事を一つ選んでください。
 
-[![楽譜・歌声](../../images/nav/score-ja.svg)](score.md) [![音声編集](../../images/nav/audio-ja.svg)](audio.md) [![音で試す](../../images/nav/lab-ja.svg)](workshop.md#exchange)
+[![ノート・歌声](../../images/nav/score-ja.svg)](score.md) [![音声編集](../../images/nav/audio-ja.svg)](audio.md) [![音で試す](../../images/nav/lab-ja.svg)](workshop.md#exchange)
 
 ## 目的を選ぶ
 
@@ -118,7 +118,7 @@ print(state["sessionId"], state["sessionStatus"], state["authorityParticipantId"
 
 ### 4小節目でフィルを試す
 
-下の小さな生成器は、LiteをSDKで読み、第4小節がG・4拍のときだけ、コードトーンのソ・シ・レ・シ・ソを返します。出力は試聴用の「曲頭からのTick、長さ、MIDI音高」です。元の譜面はそのまま使えます。
+下の小さな生成器は、LiteをSDKで読み、第4小節がG・4拍のときだけ、コードトーンのソ・シ・レ・シ・ソを返します。出力は試聴用の「曲頭からのTick、長さ、MIDI音高」です。元のノートはそのまま使えます。
 
 ```python
 from pathlib import Path

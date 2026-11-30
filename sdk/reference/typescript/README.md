@@ -45,7 +45,7 @@ console.log(identity.byteLength, [...snapshot.copyRange(1, 2, 2)]); // 3 [64, 67
 - [生成の入力・候補・採用を追う / Track generation inputs, candidates and adoption](generation.md) (52)
 - [演奏表現と信号処理を扱う / Interpret expression and process audio](audio.md) (6)
 - [対応能力・根拠・再現性を確かめる / Check capabilities and reproducibility](evidence.md) (27)
-- [Liteの譜面を読み、版や形式を変換する / Read Lite and convert formats](migrate.md) (59)
+- [Liteファイルを読み、版や形式を変換する / Read Lite and convert formats](migrate.md) (59)
 - [プロジェクトを開き、宣言・素材・参照をたどる / Open packages and resolve resources](archive.md) (102)
 - [譜面・ノート・時間軸・編集履歴を調べる / Read scores, notes, timing and history](score.md) (34)
 - [原本のバイト・版・診断を扱う / Retain bytes and inspect diagnostics](bytes.md) (7)

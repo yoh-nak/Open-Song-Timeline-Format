@@ -2,7 +2,7 @@
 
 [![English](../../../docs/images/nav/lang-en.svg)](../../../docs/read/en/sdk/reference/javascript/migrate.md) [![日本語](../../../docs/images/nav/lang-ja.svg)](../../../docs/read/ja/sdk/reference/javascript/migrate.md) [![Español](../../../docs/images/nav/lang-es.svg)](../../../docs/read/es/sdk/reference/javascript/migrate.md) [![简体中文](../../../docs/images/nav/lang-zh.svg)](../../../docs/read/zh/sdk/reference/javascript/migrate.md)
 
-Liteの譜面を読み、版や形式を変換する。
+Liteファイルを読み、版や形式を変換する。
 
 [言語別索引 / Index](README.md)
 
@@ -614,7 +614,7 @@ projectOstfpToScore(packageView)
 
 **仕様分野 / Area**　[Lite](../../../docs/OVERVIEW.md#lite)
 
-![Lite譜面で選択した範囲と、境界をまたぐメロディーのノート](../../../docs/images/workshop/lite-note-window.svg)
+![Liteファイルで選択した範囲と、境界をまたぐメロディーのノート](../../../docs/images/workshop/lite-note-window.svg)
 
 横棒がノートの発音区間です。選択範囲と重なる音を探し、元の長さを読み取れます。 The window crosses a bar line and includes overlapping notes.
 

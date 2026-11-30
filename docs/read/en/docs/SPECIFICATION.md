@@ -11,7 +11,7 @@ Machine-assisted reader translation · consult the original for normative wordin
 
 **Current published edition · [OSTF 6.0.0](../spec/6.0/SPECIFICATION.md)**
 
-Standalone score: Core 6.0.0 (`.ostf`). Project container: OSTFP Manifest 2.0.0 (`.ostfp`).
+OSTF 6.0 includes the changes adopted for this edition and the rules it carries forward from OSTF 5.4. [Changes in OSTF 6.0 and rules inherited from 5.4](../../../OVERVIEW.md#edition-and-file-versions)
 
 Core Visit playback order and per-track pinned or silent choices follow published 6.0.0 decision D6-104 and the inherited Performance Plan rules. The SDK 0.5.0 example shows how the two passes of one song differ. [Standards and Playing Charts.](../../../guides/en/score.md#visit-parts)
 

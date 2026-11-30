@@ -6,7 +6,7 @@
 
 **Current published edition / 最新正式版　[OSTF 6.0.0](../spec/6.0/SPECIFICATION.md)**
 
-Standalone score: Core 6.0.0 (`.ostf`). Project container: OSTFP Manifest 2.0.0 (`.ostfp`).
+OSTF 6.0には、この版で追加・拡張した規則と、OSTF 5.4から意味を保って継承した規則が含まれます。 [OSTF 6.0で追加・拡張した機能と、5.4から継承した機能の読み方](OVERVIEW.ja.md#edition-and-file-versions)
 
 CoreのVisitによる演奏順とトラック別の固定・無音は、既刊6.0.0のD6-104と継承するPerformance Planの規則で読めます。SDK 0.5.0の実行例に、同じ曲を2回演奏したときの違いを示しました。 [規格と演奏図](guides/ja/score.md#visit-parts)
 

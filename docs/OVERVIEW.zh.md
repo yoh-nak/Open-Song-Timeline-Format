@@ -12,7 +12,7 @@
 
 | 目标 | 选择与原因 |
 |---|---|
-| [分享 Am–F–C–G](guides/zh/score.md#lite) | Lite 保存和弦名称及位置。Lite 1.0.0 展开为 Core 5.4.0；需要 Core 6.0.0 时再显式迁移。 |
+| [分享 Am–F–C–G](guides/zh/score.md#lite) | Lite 保存和弦名称及位置。 |
 | [反复时选用另一条录制片段](guides/zh/score.md#visit-note-window) | Core 将对同一小节的每次访问与演奏位置及选中的录制片段关联起来。 |
 | [在另一款 DAW 中打开人声录音](read/zh/examples/README.md) | OSTFP 封装乐谱、制作文档和已声明的素材，接收方可从清单中查找其位置。 |
 | [修改副歌的重音](read/zh/spec/6.0/OSTF_TOOLS_DRAFT.ja.md) | 工具提交编辑建议，宿主检查目标与当前状态，确认编辑并保存乐谱。 |
@@ -22,11 +22,36 @@
 
 ## 文件结构、运行时与 SDK
 
+<a id="edition-and-file-versions"></a>
+
+### “OSTF 6.0”指哪个版本？
+
+**OSTF 6.0 是整套规范的版本。** 交换音乐时，按对方需要的内容选择 Lite、Core 或 OSTFP。编写读写程序或与旧软件交换文件时，才需要查看各个文档的版本字段。
+
+- **OSTF 6.0 新增或扩展** — 例如，本版规定如何判定项目中两个文件名解析后是否发生路径冲突（D6-111）。6.0 正式采纳的变更归入这一类。
+- **继承自 OSTF 5.4** — 例如，在 6.0 中仍可用 Lite 传递和弦进行，并保留原有含义。旧应用可能支持这一操作，但不能因此推定它能打开整个 6.0 项目。
+
+OSTF Tools 等尚待正式采纳的提案标记为“草案”。
+
+<details>
+<summary>供读写程序开发者查阅：文件标识和迁移步骤</summary>
+
+| 文件或用途 | 从文件读取的值 | 读取程序据此决定什么 |
+|---|---|---|
+| Lite 和弦表 | `format: "OSTF-Lite"`, `version: "1.0.0"` | 如何读取和弦表 |
+| 独立 Core 乐谱 | `format: "OSTF"`, `version: "6.0.0"` | 采用哪套乐谱结构与语义 |
+| 6.0 的 OSTFP 项目 | `packageVersion: "2.0.0"`, `score.version: "6.0.0"` | 如何分别读取打包清单及其声明的乐谱 |
+| 打开旧版 5.4 项目 | `packageVersion: "1.4.0"`, `score.version: "5.4.0"` | 按原有规则读取既有项目 |
+
+使用独立标识后，打包清单可以更新，而乐谱本身的解释方式仍能保留。要把 Lite 1.0.0 和弦表放入 6.0 项目，先展开为 Core 5.4.0，再显式迁移到 Core 6.0.0。只改版本字符串会让读取规则与实际内容不符。SDK 的版本号标识软件库的发行版。 [正式规范](read/zh/spec/6.0/SPECIFICATION.md) · [文档兼容性对照表](read/zh/spec/6.0/CONFORMANCE_AND_VERSIONING.md)
+
+</details>
+
 ### 两种 JSON 文档
 
 ![两种 JSON 文档](images/structure/zh/song-json.svg)
 
-Lite 和弦表与 Core 乐谱各有独立的 JSON 根对象。在 Lite 示例中，`sections[0].chords[0]` 是第一小节的和弦（`"Am"`）。Core 示例的 `harmony.chords[0]` 以 tick 表示和弦起点和时长，`tracks[0].clips[0].notes[0]` 则是第一枚旋律音符。SDK 会将 Lite 1.0.0 展开为 Core 5.4.0，之后可单独迁移至 Core 6.0.0。
+Lite 和弦表与 Core 乐谱各有独立的 JSON 根对象。在 Lite 示例中，`sections[0].chords[0]` 是第一小节的和弦（`"Am"`）。Core 示例的 `harmony.chords[0]` 以 tick 表示和弦起点和时长，`tracks[0].clips[0].notes[0]` 则是第一枚旋律音符。
 
 [four-bars.ostfl.json](../examples/sdk/four-bars.ostfl.json) · [a-path-into-the-chorus.ostf](../examples/6.0/a-path-into-the-chorus.ostf)
 
@@ -34,7 +59,7 @@ Lite 和弦表与 Core 乐谱各有独立的 JSON 根对象。在 Lite 示例中
 
 ![OSTFP 包内的文件与文件夹](images/structure/zh/project-members.svg)
 
-在 6.0 示例中，`manifest.json` 的 `score.path` 指向 `score.ostf`，可用 `score.sha256` 核对内容。在较大的 5.4 示例中，`documents[]` 列出制作及 DSP 文档，`assets[]` 列出 WAV 和滤波系数，`bindings[]` 将文档内的资源 ID 与声明的素材关联起来。打开其他项目时，也应按清单中的声明定位文件。
+在仅含乐谱的示例中，`manifest.json` 的 `score.path` 指向 `score.ostf`，可用 `score.sha256` 核对内容。在包含素材的旧版示例中，`documents[]` 列出制作及 DSP 文档，`assets[]` 列出 WAV 和滤波系数，`bindings[]` 将文档内的资源 ID 与声明的素材关联起来。打开其他项目时，也应按清单中的声明定位文件。
 
 [a-path-into-the-chorus.ostfp](../examples/6.0/a-path-into-the-chorus.ostfp) · [04-portable-dsp.ostfp](../examples/5.4/04-portable-dsp.ostfp)
 

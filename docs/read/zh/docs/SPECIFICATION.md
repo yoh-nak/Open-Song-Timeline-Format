@@ -11,7 +11,7 @@
 
 **当前正式版本 · [OSTF 6.0.0](../spec/6.0/SPECIFICATION.md)**
 
-独立乐谱使用 Core 6.0.0（`.ostf`），项目容器使用 OSTFP Manifest 2.0.0（`.ostfp`）。
+OSTF 6.0 包括本版新增或扩展的规则，以及从 OSTF 5.4 继承并保留原意的规则。 [了解 OSTF 6.0 的新增或扩展内容与继承自 5.4 的规则](../../../OVERVIEW.zh.md#edition-and-file-versions)
 
 Core Visit 的演奏顺序以及每条轨道的固定选择或静音，遵循已发布的 6.0.0 决议 D6-104 和继承的 Performance Plan 规则。SDK 0.5.0 的运行示例展示了同一首歌两次演奏的差异。 [规格与演奏图](../../../guides/zh/score.md#visit-parts)
 
