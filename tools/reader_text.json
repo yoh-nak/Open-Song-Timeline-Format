@@ -6814,5 +6814,17 @@
     "ja": "公開版と開発版の全4組み合わせで、インストール済みのJavaScriptとPythonが同じ7,116バイトのプロジェクトを双方向に復元した。逆順到着と同一区間の再送に成功し、区間欠落、別の要求への応答、内容改変はエラーになった。今回の検証はローカルのパイプでメッセージを受け渡す範囲。実ネットワーク、認証、切断からの復帰は別途検証する。",
     "es": "Las cuatro combinaciones de los SDK instalados, público y en desarrollo, restauraron el mismo proyecto de 7116 bytes en ambos sentidos. Cada receptor aceptó orden inverso y una retransmisión idéntica. Detectó un intervalo ausente, una respuesta para otra solicitud y un contenido modificado. La prueba usa una tubería local. El transporte en red y la autenticación se verifican por separado.",
     "zh": "已安装的正式版和开发版共四种搭配都能双向还原同一个 7116 字节工程。接收端接受逆序传输和原样重发；区间缺失、回复与请求不匹配或内容被修改时均报错。此次使用本地管道交换消息。真实网络、身份验证和断线恢复另行验证。"
+  },
+  "プロジェクト更新後に転送を再開する": {
+    "en": "Resume a transfer after the project changes",
+    "ja": "プロジェクト更新後に転送を再開する",
+    "es": "Reanudar la transferencia de un proyecto actualizado",
+    "zh": "工程更新后继续传输"
+  },
+  "両言語の受信側が、バイト数の同じ旧版プロジェクトの区間を拒否し、新しい応答から更新版を復元した。公開版0.6.0と開発版0.8.0の全組み合わせで合格した。別の境界試験で、6,288バイトの単体Coreを移行する際に内部草案のため上限に余分な8バイトを要することが判明した。次はこの境界を修正し、上限ぴったりと1バイト超過を検証する。": {
+    "en": "Both receivers rejected a retained range from an earlier project revision of the same size and restored the updated project from new replies. The test passed with every pairing of the public 0.6.0 and development 0.8.0 packages. A separate boundary check found that a 6,288-byte standalone Core migration required an extra eight bytes in the score limit for the internal draft. The next step is to correct that boundary and test both sides of it.",
+    "ja": "両言語の受信側が、バイト数の同じ旧版プロジェクトの区間を拒否し、新しい応答から更新版を復元した。公開版0.6.0と開発版0.8.0の全組み合わせで合格した。別の境界試験で、6,288バイトの単体Coreを移行する際に内部草案のため上限に余分な8バイトを要することが判明した。次はこの境界を修正し、上限ぴったりと1バイト超過を検証する。",
+    "es": "Ambos receptores rechazaron un intervalo de una revisión anterior del mismo tamaño y restauraron la revisión actual con respuestas nuevas. Pasaron todas las combinaciones de 0.6.0 público y 0.8.0 en desarrollo. Otra comprobación mostró que migrar un Core de 6288 bytes requería ocho bytes de margen para el borrador interno. Lo siguiente es corregir el límite y probarlo por ambos lados.",
+    "zh": "两种语言的接收端都能拒绝来自同样大小旧工程的保留区间，并用新响应恢复更新后的工程。正式版 0.6.0 与开发版 0.8.0 的所有组合均通过。另一项边界测试发现：迁移一个 6288 字节的独立歌曲文件时，内部草案会额外占用 8 字节限额。下一步是修正边界，并测试恰好达到上限及超出 1 字节两种情况。"
   }
 }

@@ -5,7 +5,14 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 1201–1283
+[Todos los registros](PROGRESS.md) · 1201–1284
+
+<a id="プロジェクト更新後に転送を再開する"></a>
+## Reanudar la transferencia de un proyecto actualizado
+
+Ambos receptores rechazaron un intervalo de una revisión anterior del mismo tamaño y restauraron la revisión actual con respuestas nuevas. Pasaron todas las combinaciones de 0.6.0 público y 0.8.0 en desarrollo. Otra comprobación mostró que migrar un Core de 6288 bytes requería ocho bytes de margen para el borrador interno. Lo siguiente es corregir el límite y probarlo por ambos lados.
+
+`develop @ 6091bb440a0dadf1d38859a700b507d24d131e92` · [Daybreak](../../../guides/es/workshop.md#exchange)
 
 <a id="javascriptとpythonでプロジェクトを受け渡す"></a>
 ## Intercambiar un proyecto entre JavaScript y Python

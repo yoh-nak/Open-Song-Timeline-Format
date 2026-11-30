@@ -79,6 +79,8 @@ python exchange-pair.py
 
 [Python](../../../examples/sdk/workshop/exchange-pair.py) · [JavaScript](../../../examples/sdk/workshop/exchange-peer.mjs)
 
+Before resuming, compare the SHA-256 and byte length in the selected project identity with those in the retained ranges. Changing the score title from Daybreak to Daylight gives another valid 7,116-byte project. Even if the offset and request ID match, each receiver rejects ranges from the previous revision. Request the missing ranges for the new identity to finish the transfer.
+
 <a name="sound"></a>
 
 ## Listen for the effect of one audio operation

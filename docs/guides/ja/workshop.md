@@ -79,6 +79,8 @@ python exchange-pair.py
 
 [Python](../../../examples/sdk/workshop/exchange-pair.py) · [JavaScript](../../../examples/sdk/workshop/exchange-peer.mjs)
 
+受信を再開するときは、選択したプロジェクトのSHA-256とバイト数を、保持している区間の識別情報と照合します。スコアの曲名をDaybreakからDaylightに変更した例では、どちらも7,116バイトです。位置と要求IDが同じでも、両SDKは旧版の区間を拒否します。新版の識別情報を指定して必要な区間を取り直すと復元できます。
+
 <a name="sound"></a>
 
 ## 録音の一部を処理するなら、どこを聴き比べるか

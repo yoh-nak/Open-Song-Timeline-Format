@@ -79,6 +79,8 @@ python exchange-pair.py
 
 [Python](../../../examples/sdk/workshop/exchange-pair.py) · [JavaScript](../../../examples/sdk/workshop/exchange-peer.mjs)
 
+继续接收前，将所选工程的 SHA-256 和字节数与保留区间中的标识比较。把歌曲标题从 Daybreak 改为 Daylight 后，新旧两个有效工程均为 7116 字节。即便偏移和请求 ID 相同，两个 SDK 都会拒绝旧版本的区间。使用新标识重新请求所需区间后，即可恢复新工程。
+
 <a name="sound"></a>
 
 ## 听出一次音频处理改动了什么

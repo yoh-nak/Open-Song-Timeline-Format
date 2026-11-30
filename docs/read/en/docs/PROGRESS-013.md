@@ -5,7 +5,14 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 1201–1283
+[All entries](PROGRESS.md) · 1201–1284
+
+<a id="プロジェクト更新後に転送を再開する"></a>
+## Resume a transfer after the project changes
+
+Both receivers rejected a retained range from an earlier project revision of the same size and restored the updated project from new replies. The test passed with every pairing of the public 0.6.0 and development 0.8.0 packages. A separate boundary check found that a 6,288-byte standalone Core migration required an extra eight bytes in the score limit for the internal draft. The next step is to correct that boundary and test both sides of it.
+
+`develop @ 6091bb440a0dadf1d38859a700b507d24d131e92` · [Daybreak](../../../guides/en/workshop.md#exchange)
 
 <a id="javascriptとpythonでプロジェクトを受け渡す"></a>
 ## Transfer a project between JavaScript and Python

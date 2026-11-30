@@ -24,7 +24,9 @@
     "verified": "All four installed package pairings, both directions, passed exact reverse-order assembly and duplicate delivery. Missing, wrong-request, and corrupt replies produced SDK.INVALID_STRUCTURE; no partial return. The public archives matched their release receipt before offline installation.",
     "priorCi": "https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46407575316",
     "limits": "Local subprocess transport. Authentication, network service, reconnect and playback were not exercised.",
-    "next": "Verify identity isolation when a receiver resumes with a retained valid chunk from a different project revision of identical byte length. Extend tools/check_exchange_peer_transfer.py."
+    "next": "Correct intermediate draft overhead leaking into the standalone media migration score limit. Daybreak input and output are 6288 bytes, but maxScoreBytes 6288 currently yields SDK.RESOURCE_LIMIT and 6296 succeeds. Add strict boundary checks to tools/check_supplied_core_migration.mjs and .py.",
+    "latestCheckpoint": "6091bb440a0dadf1d38859a700b507d24d131e92",
+    "revisionIsolation": "Old and new projects are both 7116 bytes. Retained old pairs and cross-paired stale replies were rejected by both receivers; fresh replies restored the SDK-authored revision c75ada6095fac579a1d69971d967666c935f81f4a6795ef65fe7adc857ee07d1. All four public/development pairings passed."
   },
   "standaloneMigrationMedia": {
     "branch": "develop",

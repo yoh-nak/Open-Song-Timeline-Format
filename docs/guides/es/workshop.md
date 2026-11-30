@@ -79,6 +79,8 @@ python exchange-pair.py
 
 [Python](../../../examples/sdk/workshop/exchange-pair.py) · [JavaScript](../../../examples/sdk/workshop/exchange-peer.mjs)
 
+Antes de reanudar, compara el SHA-256 y el tamaño del proyecto seleccionado con los de los intervalos guardados. Cambiar el título de Daybreak a Daylight produce otro proyecto válido de 7116 bytes. Aunque coincidan la posición y el ID de solicitud, ambos receptores rechazan intervalos de la revisión anterior. Pide los intervalos necesarios usando la identidad nueva para terminar.
+
 <a name="sound"></a>
 
 ## Escuchar el resultado de una sola operación de audio
