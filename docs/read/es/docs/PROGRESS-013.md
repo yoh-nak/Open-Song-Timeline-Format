@@ -5,7 +5,14 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 1201–1297
+[Todos los registros](PROGRESS.md) · 1201–1298
+
+<a id="24ビット録音と参照用pcmを比較する"></a>
+## Comparar grabaciones de 24 bits con referencias PCM con signo
+
+El código candidato 0.10.0 indicó formato no admitido en siete casos, con dos métricas, en ambos SDK. Se verificaron por separado los valores de pico y RMS de cinco casos con aritmética racional exacta. El siguiente cambio ampliará la operación existente de comparación PCM. La versión candidata de saturación ya tiene su propio commit.
+
+`develop` · `99f62ce7979d5e2dae3bdc07cd1462c9fcbe5983` · [JSON](../../../../sdk/fixtures/pcm-depth-comparison.json) · [CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46432159756)
 
 <a id="sdk-0100候補版の配布物を検証する"></a>
 ## Verificación de los paquetes candidatos del SDK 0.10.0

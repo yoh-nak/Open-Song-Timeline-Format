@@ -1538,9 +1538,9 @@ test("Implementation Profile evidence preserves the exact report and distinguish
   delete target.subject.selector;
   assert.equal((await recompute(executed, localResources)).computedStatus, "met");
   const pcm = JSON.parse(await readFile(new URL("../../fixtures/pcm-observation-comparison.json", import.meta.url), "utf8"));
-  const wave = (samples, rate = pcm.sampleRateHz, channels = pcm.audioChannels) => {
-    const size = samples.length * 2, alignment = channels * 2;
-    const bytes = Buffer.alloc(44 + size);
+  const wave = (samples, rate = pcm.sampleRateHz, channels = pcm.audioChannels, bits = 16) => {
+    const width = bits / 8, size = samples.length * width, alignment = channels * width;
+    const bytes = Buffer.alloc(44 + size + size % 2);
     bytes.write("RIFF", 0);
     bytes.writeUInt32LE(bytes.length - 8, 4);
     bytes.write("WAVEfmt ", 8);
@@ -1550,10 +1550,10 @@ test("Implementation Profile evidence preserves the exact report and distinguish
     bytes.writeUInt32LE(rate, 24);
     bytes.writeUInt32LE(rate * alignment, 28);
     bytes.writeUInt16LE(alignment, 32);
-    bytes.writeUInt16LE(16, 34);
+    bytes.writeUInt16LE(bits, 34);
     bytes.write("data", 36);
     bytes.writeUInt32LE(size, 40);
-    samples.forEach((sample, index) => bytes.writeInt16LE(sample, 44 + index * 2));
+    samples.forEach((sample, index) => bytes.writeIntLE(sample, 44 + index * width, width));
     return bytes;
   };
   const audio = new Map([["reference-a", wave(pcm.subjectSamples)], ["reference-b", wave(pcm.referenceSamples)]]);
@@ -1565,11 +1565,32 @@ test("Implementation Profile evidence preserves the exact report and distinguish
   }
   target.reference = { resourceId: "reference-b" };
   target.criterion = { kind: "pcm-max-absolute-error", alignment: "none", tolerance: 0.5 };
-  const comparePcm = async (maxFrames = 2) => {
-    const bytes = encode(executed);
+  const comparePcm = async (maxFrames = 2, document = executed, resources = audio) => {
+    const bytes = encode(document);
     claim.evidence[0] = await reference(bytes, "observation", "expected-retention");
-    return recomputeImplementationObservationPcm(encode(profile), 16384, claim.id, 0, bytes, 65536, audio, 65536, 65536, maxFrames);
+    return recomputeImplementationObservationPcm(encode(profile), 16384, claim.id, 0, bytes, 65536, resources, 65536, 65536, maxFrames);
   };
+  const depths = JSON.parse(await readFile(new URL("../../fixtures/pcm-depth-comparison.json", import.meta.url), "utf8"));
+  for (const testCase of depths.cases) {
+    const document = structuredClone(executed);
+    const resources = new Map();
+    for (const [role, id] of [["subject", "reference-a"], ["reference", "reference-b"]]) {
+      const bits = testCase[role + "Bits"];
+      const samples = testCase[role];
+      const bytes = wave(samples, depths.sampleRateHz, testCase.channels, bits);
+      resources.set(id, bytes);
+      const descriptor = document.resources.find(row => row.id === id);
+      Object.assign(descriptor, await identifyBytes(bytes, 65536));
+      const declaredBits = role === "subject" ? testCase.declaredSubjectBits ?? bits : bits;
+      Object.assign(descriptor.decodedAudio, { audioChannels: testCase.channels, frameCount: samples.length / testCase.channels,
+        decoderDescription: `ostf-sdk-riff-wave-s${declaredBits}le-v1` });
+    }
+    for (const kind of ["pcm-max-absolute-error", "pcm-root-mean-square-error"]) {
+      document.claims[0].criterion = { kind, alignment: "none", tolerance: 0, ...(testCase.window && { window: testCase.window }) };
+      const compare = () => comparePcm(testCase.subject.length / testCase.channels, document, resources);
+      await assert.rejects(compare, errorCode("SDK.UNSUPPORTED_FORMAT"), testCase.name);
+    }
+  }
   const peak = await comparePcm();
   assert.equal(peak.computedValue, pcm.expectedMaximum);
   assert.equal(peak.computedStatus, "met");

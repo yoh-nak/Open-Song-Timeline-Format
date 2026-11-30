@@ -2,6 +2,12 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 24ビット録音と参照用PCMを比較する
+
+0.10.0候補版のソースでは7ケースを2指標で照会し、両SDKで未対応を確認した。期待値を持つ5ケースの最大誤差とRMSは有理数で独立検算した。次は既存のPCM比較操作の対応範囲を拡張する。サチュレーションの候補コミットは先にプッシュ済み。
+
+`develop` · `99f62ce7979d5e2dae3bdc07cd1462c9fcbe5983` · [JSON](../sdk/fixtures/pcm-depth-comparison.json) · [CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46432159756)
+
 ## SDK 0.10.0候補版の配布物を検証する
 
 候補版のパッケージ番号を確定した。npmアーカイブとwheelを導入して実行時の版とDSPの対応宣言を照合し、ステレオの精度を再測定する。ソースZIPを再度開いてサンプル、試験値、マニュアル、API索引の収録も確かめる。比較の基準となる公開版はSDK 0.6.0。

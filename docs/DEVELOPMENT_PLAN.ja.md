@@ -2,6 +2,12 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/DEVELOPMENT_PLAN.ja.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/DEVELOPMENT_PLAN.ja.md) [![Español](images/nav/lang-es.svg)](read/es/docs/DEVELOPMENT_PLAN.ja.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/DEVELOPMENT_PLAN.ja.md)
 
+## 24ビット録音と参照用PCMを比較する
+
+見た目が同じ波形でも録音と基準音に最下位1ビットの差がある場合がある。符号付き24ビットRIFF/WAVEの比較を準備し、16ビットの基準音、正負の最大振幅、データ長が奇数のモノラル、指定フレーム区間を含める。正規化振幅から最大誤差とRMSを求める。デコーダー宣言とWAVEヘッダーが矛盾する入力は拒否する。
+
+[JSON](../sdk/fixtures/pcm-depth-comparison.json)
+
 ## SDK 0.10.0候補版の配布物を検証する
 
 候補版のパッケージ番号を確定した。npmアーカイブとwheelを導入して実行時の版とDSPの対応宣言を照合し、ステレオの精度を再測定する。ソースZIPを再度開いてサンプル、試験値、マニュアル、API索引の収録も確かめる。比較の基準となる公開版はSDK 0.6.0。

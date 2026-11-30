@@ -5,7 +5,14 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 1201–1297
+[All entries](PROGRESS.md) · 1201–1298
+
+<a id="24ビット録音と参照用pcmを比較する"></a>
+## Compare 24-bit recordings with signed PCM references
+
+The 0.10.0 source correctly reported an unsupported format for seven cases under both metrics in both bindings. Five numerical expectations were independently checked with exact rational arithmetic. The next implementation extends the existing comparison operation; the candidate renderer has already been pushed with its original scope.
+
+`develop` · `99f62ce7979d5e2dae3bdc07cd1462c9fcbe5983` · [JSON](../../../../sdk/fixtures/pcm-depth-comparison.json) · [CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46432159756)
 
 <a id="sdk-0100候補版の配布物を検証する"></a>
 ## Verify the SDK 0.10.0 candidate packages

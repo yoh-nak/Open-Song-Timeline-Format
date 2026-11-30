@@ -1,0 +1,124 @@
+{
+  "sampleRateHz": 48000,
+  "cases": [
+    {
+      "name": "one-24-bit-step",
+      "channels": 1,
+      "subjectBits": 24,
+      "referenceBits": 24,
+      "subject": [
+        1
+      ],
+      "reference": [
+        0
+      ],
+      "maxIn24BitSteps": 1,
+      "rmsIn24BitSteps": 1
+    },
+    {
+      "name": "full-signed-range",
+      "channels": 2,
+      "subjectBits": 24,
+      "referenceBits": 24,
+      "subject": [
+        -8388608,
+        8388607
+      ],
+      "reference": [
+        8388607,
+        -8388608
+      ],
+      "maxIn24BitSteps": 16777215,
+      "rmsIn24BitSteps": 16777215
+    },
+    {
+      "name": "equal-levels-16-to-24",
+      "channels": 2,
+      "subjectBits": 16,
+      "referenceBits": 24,
+      "subject": [
+        -32768,
+        32767,
+        1,
+        -1
+      ],
+      "reference": [
+        -8388608,
+        8388352,
+        256,
+        -256
+      ],
+      "maxIn24BitSteps": 0,
+      "rmsIn24BitSteps": 0
+    },
+    {
+      "name": "one-low-bit-in-right-channel",
+      "channels": 2,
+      "subjectBits": 24,
+      "referenceBits": 16,
+      "subject": [
+        0,
+        0,
+        256,
+        -255
+      ],
+      "reference": [
+        0,
+        0,
+        1,
+        -1
+      ],
+      "maxIn24BitSteps": 1,
+      "rmsIn24BitSteps": 0.5
+    },
+    {
+      "name": "selected-mono-frames",
+      "channels": 1,
+      "subjectBits": 24,
+      "referenceBits": 24,
+      "subject": [
+        -8388608,
+        -256,
+        256
+      ],
+      "reference": [
+        8388607,
+        -254,
+        254
+      ],
+      "window": {
+        "startFrame": 1,
+        "frameCount": 2
+      },
+      "maxIn24BitSteps": 2,
+      "rmsIn24BitSteps": 2
+    },
+    {
+      "name": "wrong-decoder",
+      "channels": 1,
+      "subjectBits": 24,
+      "referenceBits": 16,
+      "subject": [
+        0
+      ],
+      "reference": [
+        0
+      ],
+      "declaredSubjectBits": 16,
+      "error": "SDK.UNSUPPORTED_FORMAT"
+    },
+    {
+      "name": "unsupported-32-bit",
+      "channels": 1,
+      "subjectBits": 32,
+      "referenceBits": 24,
+      "subject": [
+        0
+      ],
+      "reference": [
+        0
+      ],
+      "error": "SDK.UNSUPPORTED_FORMAT"
+    }
+  ]
+}

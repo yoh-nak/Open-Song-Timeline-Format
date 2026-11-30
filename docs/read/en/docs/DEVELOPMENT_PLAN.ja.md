@@ -7,6 +7,13 @@ Machine-assisted reader translation · consult the original for normative wordin
 
 
 
+<a id="24ビット録音と参照用pcmを比較する"></a>
+## Compare 24-bit recordings with signed PCM references
+
+A recording can differ from a reference by one low bit, even when the waveforms look alike. Prepare a signed 24-bit RIFF/WAVE comparison, including a 16-bit reference, signed extremes, an odd-length mono chunk and a selected frame window. Derive peak and RMS from normalized amplitudes. A decoder description that conflicts with the WAVE header must fail.
+
+[JSON](../../../../sdk/fixtures/pcm-depth-comparison.json)
+
 <a id="sdk-0100候補版の配布物を検証する"></a>
 ## Verify the SDK 0.10.0 candidate packages
 

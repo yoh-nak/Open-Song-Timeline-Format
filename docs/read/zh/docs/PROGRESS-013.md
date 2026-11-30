@@ -5,7 +5,14 @@
 
 本阅读版含机器翻译，规范性措辞请以原文为准 · [原文](../../../PROGRESS.md)
 
-[全部记录](PROGRESS.md) · 1201–1297
+[全部记录](PROGRESS.md) · 1201–1298
+
+<a id="24ビット録音と参照用pcmを比較する"></a>
+## 比较 24 位录音与有符号 PCM 参考数据
+
+两个 0.10.0 候选 SDK 对七组输入的两种指标均报告不支持。对其中五组的最大误差和均方根期望值已用有理数独立核算。下一步将扩展现有 PCM 比较操作。饱和效果候选版已在单独的提交中推送。
+
+`develop` · `99f62ce7979d5e2dae3bdc07cd1462c9fcbe5983` · [JSON](../../../../sdk/fixtures/pcm-depth-comparison.json) · [CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46432159756)
 
 <a id="sdk-0100候補版の配布物を検証する"></a>
 ## 验证 SDK 0.10.0 候选分发包

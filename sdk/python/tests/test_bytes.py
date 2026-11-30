@@ -1988,12 +1988,14 @@ class ByteContractTests(unittest.TestCase):
         pcm = json.loads(fixture_path.read_bytes())
         rate, channels = pcm["sampleRateHz"], pcm["audioChannels"]
 
-        def wave(samples, rate=rate, channels=channels):
-            data = struct.pack(f"<{len(samples)}h", *samples)
-            alignment = channels * 2
-            header = struct.pack("<4sI4s4sIHHIIHH4sI", b"RIFF", 36 + len(data), b"WAVE", b"fmt ", 16, 1,
-                                 channels, rate, rate * alignment, alignment, 16, b"data", len(data))
-            return header + data
+        def wave(samples, rate=rate, channels=channels, bits=16):
+            width = bits // 8
+            data = b"".join(value.to_bytes(width, "little", signed=True) for value in samples)
+            alignment = channels * width
+            padding = bytes(len(data) % 2)
+            header = struct.pack("<4sI4s4sIHHIIHH4sI", b"RIFF", 36 + len(data) + len(padding), b"WAVE", b"fmt ", 16, 1,
+                                 channels, rate, rate * alignment, alignment, bits, b"data", len(data))
+            return header + data + padding
 
         audio = {"reference-a": wave(pcm["subjectSamples"]), "reference-b": wave(pcm["referenceSamples"])}
         for resource in executed["resources"]:
@@ -2005,12 +2007,33 @@ class ByteContractTests(unittest.TestCase):
         target["reference"] = {"resourceId": "reference-b"}
         target["criterion"] = {"kind": "pcm-max-absolute-error", "alignment": "none", "tolerance": 0.5}
 
-        def compare_pcm(max_frames=2):
-            encoded = json.dumps(executed).encode()
+        def compare_pcm(max_frames=2, document=executed, resources=audio):
+            encoded = json.dumps(document).encode()
             claim["evidence"][0] = reference(encoded, "observation", "expected-retention")
             return recompute_implementation_observation_pcm(json.dumps(profile).encode(), 16384, claim["id"], 0,
-                                                           encoded, 65536, audio, 65536, 65536, max_frames)
+                                                           encoded, 65536, resources, 65536, 65536, max_frames)
 
+        depths = json.loads(fixture_path.with_name("pcm-depth-comparison.json").read_bytes())
+        for case in depths["cases"]:
+            document = json.loads(json.dumps(executed))
+            resources = {}
+            for role, resource_id in (("subject", "reference-a"), ("reference", "reference-b")):
+                bits, samples = case[role + "Bits"], case[role]
+                source = wave(samples, depths["sampleRateHz"], case["channels"], bits)
+                resources[resource_id] = source
+                descriptor = next(row for row in document["resources"] if row["id"] == resource_id)
+                descriptor.update(ByteSequence.capture(source, 65536).identify().as_dict())
+                declared_bits = case.get("declaredSubjectBits", bits) if role == "subject" else bits
+                descriptor["decodedAudio"].update(audioChannels=case["channels"], frameCount=len(samples) // case["channels"],
+                                                  decoderDescription=f"ostf-sdk-riff-wave-s{declared_bits}le-v1")
+            for kind in ("pcm-max-absolute-error", "pcm-root-mean-square-error"):
+                criterion = dict(kind=kind, alignment="none", tolerance=0)
+                if "window" in case:
+                    criterion["window"] = case["window"]
+                document["claims"][0]["criterion"] = criterion
+                with self.assertRaises(SdkError, msg=case["name"]) as rejected_depth:
+                    compare_pcm(len(case["subject"]) // case["channels"], document, resources)
+                self.assertEqual(rejected_depth.exception.diagnostic.code, "SDK.UNSUPPORTED_FORMAT", case["name"])
         peak = compare_pcm()
         self.assertEqual((peak["computedValue"], peak["computedStatus"]), (pcm["expectedMaximum"], "met"))
         mixed = pcm["mixedPackage"]

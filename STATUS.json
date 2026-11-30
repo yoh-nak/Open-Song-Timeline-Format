@@ -1,4 +1,13 @@
 {
+  "pcm24Conformance": {
+    "branch": "develop",
+    "baseCommit": "99f62ce7979d5e2dae3bdc07cd1462c9fcbe5983",
+    "state": "Baseline witnessed; implementation pending.",
+    "criterion": "Inherited Reproducibility sections 6.3 and 6.4. Normalized signed 24-bit PCM is integer / 8388608. Preserve each operand’s frame clock and exact stored bytes.",
+    "fixture": "sdk/fixtures/pcm-depth-comparison.json",
+    "checks": "Five exact rational peak and squared-RMS expectations. Seven fixture cases × both native PCM criteria rejected by both 0.10.0 source bindings as SDK.UNSUPPORTED_FORMAT. Existing signed-16-bit reference checks passed.",
+    "next": "Extend recomputeImplementationObservationPcm and recompute_implementation_observation_pcm. Re-run the shared signed 16-/24-bit fixtures; document decoder identity and usable source encodings."
+  },
   "sdk0100Candidate": {
     "branch": "develop",
     "baseCommit": "4bfceefc92678d64d3ff5d63944cbddd0231dbc0",

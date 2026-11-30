@@ -7378,5 +7378,23 @@
     "ja": "このブランチから作成した0.10.0候補版を試す場合は、インストールコマンドに手元の候補版ファイル名を指定してください。導入したSDKは0.10.0と表示され、serial-dsp-tanhの対応を確認できます。上のダウンロード先は公開版のSDK 0.6.0です。",
     "es": "Si pruebas un archivo candidato 0.10.0 creado desde esta rama, usa su nombre en el comando de instalación. El SDK instalado indica 0.10.0 y anuncia serial-dsp-tanh. El enlace de descarga anterior abre el SDK 0.6.0 publicado.",
     "zh": "测试此分支构建的 0.10.0 候选包时，请在安装命令中使用实际候选包的文件名。安装后的 SDK 显示 0.10.0，并声明支持 serial-dsp-tanh。上方下载链接指向已发布的 SDK 0.6.0。"
+  },
+  "24ビット録音と参照用PCMを比較する": {
+    "en": "Compare 24-bit recordings with signed PCM references",
+    "ja": "24ビット録音と参照用PCMを比較する",
+    "es": "Comparar grabaciones de 24 bits con referencias PCM con signo",
+    "zh": "比较 24 位录音与有符号 PCM 参考数据"
+  },
+  "見た目が同じ波形でも録音と基準音に最下位1ビットの差がある場合がある。符号付き24ビットRIFF/WAVEの比較を準備し、16ビットの基準音、正負の最大振幅、データ長が奇数のモノラル、指定フレーム区間を含める。正規化振幅から最大誤差とRMSを求める。デコーダー宣言とWAVEヘッダーが矛盾する入力は拒否する。": {
+    "en": "A recording can differ from a reference by one low bit, even when the waveforms look alike. Prepare a signed 24-bit RIFF/WAVE comparison, including a 16-bit reference, signed extremes, an odd-length mono chunk and a selected frame window. Derive peak and RMS from normalized amplitudes. A decoder description that conflicts with the WAVE header must fail.",
+    "ja": "見た目が同じ波形でも録音と基準音に最下位1ビットの差がある場合がある。符号付き24ビットRIFF/WAVEの比較を準備し、16ビットの基準音、正負の最大振幅、データ長が奇数のモノラル、指定フレーム区間を含める。正規化振幅から最大誤差とRMSを求める。デコーダー宣言とWAVEヘッダーが矛盾する入力は拒否する。",
+    "es": "Dos formas de onda pueden parecer iguales aunque difieran en el bit menos significativo. Se prepara la comparación RIFF/WAVE de 24 bits con signo con una referencia de 16 bits, extremos positivos y negativos, un bloque mono de longitud impar y una ventana de cuadros. Se calculan el error máximo y el RMS a partir de amplitudes normalizadas. Una descripción de decodificador incompatible con la cabecera WAVE debe rechazarse.",
+    "zh": "即使波形看起来相同，录音与参考信号仍可能相差一个最低有效位。准备比较有符号 24 位 RIFF/WAVE，涵盖 16 位参考音频、正负极值、奇数长度的单声道数据块和指定帧窗口。用归一化振幅求最大误差及均方根。解码器声明与 WAVE 头不符时应拒绝比较。"
+  },
+  "0.10.0候補版のソースでは7ケースを2指標で照会し、両SDKで未対応を確認した。期待値を持つ5ケースの最大誤差とRMSは有理数で独立検算した。次は既存のPCM比較操作の対応範囲を拡張する。サチュレーションの候補コミットは先にプッシュ済み。": {
+    "en": "The 0.10.0 source correctly reported an unsupported format for seven cases under both metrics in both bindings. Five numerical expectations were independently checked with exact rational arithmetic. The next implementation extends the existing comparison operation; the candidate renderer has already been pushed with its original scope.",
+    "ja": "0.10.0候補版のソースでは7ケースを2指標で照会し、両SDKで未対応を確認した。期待値を持つ5ケースの最大誤差とRMSは有理数で独立検算した。次は既存のPCM比較操作の対応範囲を拡張する。サチュレーションの候補コミットは先にプッシュ済み。",
+    "es": "El código candidato 0.10.0 indicó formato no admitido en siete casos, con dos métricas, en ambos SDK. Se verificaron por separado los valores de pico y RMS de cinco casos con aritmética racional exacta. El siguiente cambio ampliará la operación existente de comparación PCM. La versión candidata de saturación ya tiene su propio commit.",
+    "zh": "两个 0.10.0 候选 SDK 对七组输入的两种指标均报告不支持。对其中五组的最大误差和均方根期望值已用有理数独立核算。下一步将扩展现有 PCM 比较操作。饱和效果候选版已在单独的提交中推送。"
   }
 }

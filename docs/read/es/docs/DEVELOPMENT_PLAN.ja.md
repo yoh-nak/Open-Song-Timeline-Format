@@ -7,6 +7,13 @@ Traducción de consulta asistida por máquina · para los requisitos normativos,
 
 
 
+<a id="24ビット録音と参照用pcmを比較する"></a>
+## Comparar grabaciones de 24 bits con referencias PCM con signo
+
+Dos formas de onda pueden parecer iguales aunque difieran en el bit menos significativo. Se prepara la comparación RIFF/WAVE de 24 bits con signo con una referencia de 16 bits, extremos positivos y negativos, un bloque mono de longitud impar y una ventana de cuadros. Se calculan el error máximo y el RMS a partir de amplitudes normalizadas. Una descripción de decodificador incompatible con la cabecera WAVE debe rechazarse.
+
+[JSON](../../../../sdk/fixtures/pcm-depth-comparison.json)
+
 <a id="sdk-0100候補版の配布物を検証する"></a>
 ## Verificación de los paquetes candidatos del SDK 0.10.0
 
