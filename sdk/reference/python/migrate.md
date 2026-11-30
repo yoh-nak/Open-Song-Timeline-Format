@@ -1,0 +1,1624 @@
+# Python · Read Lite and convert formats
+
+Liteの譜面を読み、版や形式を変換する。
+
+[言語別索引 / Index](README.md)
+
+## append_candidate_history_snapshot
+
+![append_candidate_history_snapshot · function](../figures/python/api-append_candidate_history_snapshot.svg)
+
+Append the input candidate ZIP itself as a named checkpoint.
+
+~~~python
+append_candidate_history_snapshot(source: bytes | bytearray, limits: OstfpLimits, history_id: str, path: str) -> RestoredDraftMigrationSource
+~~~
+
+**呼び出し方 / Call** `append_candidate_history_snapshot(source, limits, history_id, path)`
+
+**戻り値 / Returns** `RestoredDraftMigrationSource`
+
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_conversion.py#L484) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#candidate-ostfp-history-snapshot)
+
+## author_baseline_projection_provenance
+
+![author_baseline_projection_provenance · function](../figures/python/api-author_baseline_projection_provenance.svg)
+
+Author an external 5.4 exact-byte provenance report after replaying the projection.
+
+~~~python
+author_baseline_projection_provenance(baseline_source: bytes | bytearray, baseline_limits: OstfpLimits, draft_source: bytes | bytearray, draft_limits: OstfpLimits, *, identifier: str, draft_uri: str, baseline_uri: str, max_document_bytes: int, prepared_session: BaselinePreparedSessionProjection | None=None, max_archived_evidence_bytes: int | None=None) -> BaselineProjectionProvenance
+~~~
+
+**呼び出し方 / Call** `author_baseline_projection_provenance(baseline_source, baseline_limits, draft_source, draft_limits, identifier=identifier, draft_uri=draft_uri, baseline_uri=baseline_uri, max_document_bytes=max_document_bytes, prepared_session=prepared_session, max_archived_evidence_bytes=max_archived_evidence_bytes)`
+
+**戻り値 / Returns** `BaselineProjectionProvenance`
+
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_conversion.py#L1717) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#draft-ostfp-to-54)
+
+## author_migrated_generation_context
+
+![author_migrated_generation_context · function](../figures/python/api-author_migrated_generation_context.svg)
+
+Migrate a verified historical musical snapshot and author a new external draft Context.
+
+~~~python
+author_migrated_generation_context(source: bytes | bytearray, limits: OstfpLimits, snapshot_limits: OstfpLimits, *, source_context_id: str, context_id: str, max_document_bytes: int) -> MigratedGenerationContext
+~~~
+
+**呼び出し方 / Call** `author_migrated_generation_context(source, limits, snapshot_limits, source_context_id=source_context_id, context_id=context_id, max_document_bytes=max_document_bytes)`
+
+**戻り値 / Returns** `MigratedGenerationContext`
+
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_conversion.py#L263) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#ostfp-interchange原本の抽出) · [実際の呼び出し / Example](../../../sdk/python/tests/test_bytes.py#L1132)
+
+## author_migrated_generation_request
+
+![author_migrated_generation_request · function](../figures/python/api-author_migrated_generation_request.svg)
+
+Author a new request from the verified migrated Context and return lineage separately.
+
+~~~python
+author_migrated_generation_request(source: bytes | bytearray, limits: OstfpLimits, draft: bytes | bytearray, draft_limits: OstfpLimits, context: bytes | bytearray, max_document_bytes: int, *, candidate_id: str, context_role: str, snapshot_limits: OstfpLimits, identifier: str, track_id: str, start_tick: int, duration_ticks: int, instruction: str) -> MigratedGenerationRequest
+~~~
+
+**呼び出し方 / Call** `author_migrated_generation_request(source, limits, draft, draft_limits, context, max_document_bytes, candidate_id=candidate_id, context_role=context_role, snapshot_limits=snapshot_limits, identifier=identifier, track_id=track_id, start_tick=start_tick, duration_ticks=duration_ticks, instruction=instruction)`
+
+**戻り値 / Returns** `MigratedGenerationRequest`
+
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_conversion.py#L352) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#ostfp-interchange原本の抽出) · [実際の呼び出し / Example](../../../sdk/python/tests/test_bytes.py#L1166)
+
+## author_migrated_reproducibility_subject
+
+![author_migrated_reproducibility_subject · function](../figures/python/api-author_migrated_reproducibility_subject.svg)
+
+Preserve baseline observations in history and author an unknown assertion for the migrated subject.
+
+~~~python
+author_migrated_reproducibility_subject(source: bytes | bytearray, limits: OstfpLimits, *, document_path: str, claim_id: str, max_document_bytes: int) -> MigratedReproducibilitySubject
+~~~
+
+**呼び出し方 / Call** `author_migrated_reproducibility_subject(source, limits, document_path=document_path, claim_id=claim_id, max_document_bytes=max_document_bytes)`
+
+**戻り値 / Returns** `MigratedReproducibilitySubject`
+
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_conversion.py#L1280) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#ostfp-interchange原本の抽出) · [実際の呼び出し / Example](../../../sdk/python/tests/test_bytes.py#L1018)
+
+## BaselineAudioRenderProjectionValidation
+
+![BaselineAudioRenderProjectionValidation · class](../figures/python/api-BaselineAudioRenderProjectionValidation.svg)
+
+~~~python
+BaselineAudioRenderProjectionValidation
+~~~
+
+**公開メンバー / Members**
+
+- `verified: tuple[BaselineAudioRenderProjectionVerification, ...]`
+- `diagnostics: tuple[DraftAudioRenderMigrationDiagnostic, ...]`
+- `scope: str`
+
+**この型を使う操作 / Used by** [validate_baseline_audio_render_projections](migrate.md#validate_baseline_audio_render_projections)
+
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_conversion.py#L1595)
+
+## BaselineAudioRenderProjectionVerification
+
+![BaselineAudioRenderProjectionVerification · class](../figures/python/api-BaselineAudioRenderProjectionVerification.svg)
+
+~~~python
+BaselineAudioRenderProjectionVerification
+~~~
+
+**公開メンバー / Members**
+
+- `render_id: str`
+- `source_render_id: str`
+- `draft_identity: ArtifactIdentity`
+- `baseline_identity: ArtifactIdentity`
+- `production_path: str`
+
+**この型を使う操作 / Used by** [verify_baseline_audio_render_projection](migrate.md#verify_baseline_audio_render_projection)
+
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_conversion.py#L1586)
+
+## BaselinePreparedSessionProjection
+
+![BaselinePreparedSessionProjection · class](../figures/python/api-BaselinePreparedSessionProjection.svg)
+
+~~~python
+BaselinePreparedSessionProjection
+~~~
+
+**公開メンバー / Members**
+
+- `participants: Sequence[dict[str, object]]`
+- `max_document_bytes: int`
+
+**この型を使う操作 / Used by** [author_baseline_projection_provenance](migrate.md#author_baseline_projection_provenance) · [project_candidate_ostfp_to_baseline](migrate.md#project_candidate_ostfp_to_baseline) · [project_draft_ostfp_to_baseline](migrate.md#project_draft_ostfp_to_baseline) · [validate_baseline_audio_render_projections](migrate.md#validate_baseline_audio_render_projections) · [verify_baseline_audio_render_projection](migrate.md#verify_baseline_audio_render_projection)
+
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_conversion.py#L1445) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#draft-ostfp-to-54)
+
+## BaselinePreparedSessionProjectionVerification
+
+![BaselinePreparedSessionProjectionVerification · class](../figures/python/api-BaselinePreparedSessionProjectionVerification.svg)
+
+~~~python
+BaselinePreparedSessionProjectionVerification
+~~~
+
+**公開メンバー / Members**
+
+- `baseline_identity: ArtifactIdentity`
+- `draft_identity: ArtifactIdentity`
+- `session_identity: ArtifactIdentity`
+- `source_session_identity: ArtifactIdentity`
+- `score_identity: ArtifactIdentity`
+- `anchor: dict[str, object]`
+
+**この型を使う操作 / Used by** [verify_baseline_prepared_session_projection](migrate.md#verify_baseline_prepared_session_projection)
+
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_conversion.py#L1684)
+
+## BaselineProjectionProvenance
+
+![BaselineProjectionProvenance · class](../figures/python/api-BaselineProjectionProvenance.svg)
+
+~~~python
+BaselineProjectionProvenance
+~~~
+
+**公開メンバー / Members**
+
+- `report: ByteSequence`
+- `report_identity: ArtifactIdentity`
+- `draft_identity: ArtifactIdentity`
+- `baseline_identity: ArtifactIdentity`
+- `score_identity: ArtifactIdentity`
+
+**この型を使う操作 / Used by** [author_baseline_projection_provenance](migrate.md#author_baseline_projection_provenance)
+
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_conversion.py#L1709)
+
+## CandidateAudioRenderMigrationVerification
+
+![CandidateAudioRenderMigrationVerification · class](../figures/python/api-CandidateAudioRenderMigrationVerification.svg)
+
+~~~python
+CandidateAudioRenderMigrationVerification
+~~~
+
+**公開メンバー / Members**
+
+- `source_history_id: str`
+- `source_identity: ArtifactIdentity`
+- `output_identity: ArtifactIdentity`
+
+**この型を使う操作 / Used by** [verify_candidate_audio_render_migration](migrate.md#verify_candidate_audio_render_migration)
+
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_conversion.py#L1247)
+
+## CandidateOstfpMigration
+
+![CandidateOstfpMigration · class](../figures/python/api-CandidateOstfpMigration.svg)
+
+~~~python
+CandidateOstfpMigration
+~~~
+
+**公開メンバー / Members**
+
+- `original: ByteSequence`
+- `original_identity: ArtifactIdentity`
+- `output: ByteSequence`
+- `output_identity: ArtifactIdentity`
+- `inspection: OstfpInspection`
+
+**この型を使う操作 / Used by** [migrate_draft_ostfp_to_candidate](migrate.md#migrate_draft_ostfp_to_candidate)
+
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_conversion.py#L1125)
+
+## collapse_to_lite
+
+![collapse_to_lite · function](../figures/python/api-collapse_to_lite.svg)
+
+Collapse a standalone Core JSON value only if re-expansion reproduces it completely.
+
+**用途**　to lite — 対応範囲を確認して簡略表現にまとめる。
+
+~~~python
+collapse_to_lite(value: object, max_events: int) -> dict[str, object]
+~~~
+
+**呼び出し方 / Call** `collapse_to_lite(value, max_events)`
+
+**戻り値 / Returns** `dict[str, object]`
+
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_lite.py#L459) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#lite-expansion)
+
+## convert_core_to_lite
+
+![convert_core_to_lite · function](../figures/python/api-convert_core_to_lite.svg)
+
+Convert standalone Core bytes to Lite after exact logical round-trip validation.
+
+~~~python
+convert_core_to_lite(source: bytes | bytearray, max_input_bytes: int, max_output_bytes: int, max_events: int, *, locations: LiteConversionLocations | None=None) -> LiteCoreConversion
+~~~
+
+**呼び出し方 / Call** `convert_core_to_lite(source, max_input_bytes, max_output_bytes, max_events, locations=locations)`
+
+**戻り値 / Returns** `LiteCoreConversion`
+
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_lite.py#L53) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#lite-expansion) · [実際の呼び出し / Example](../../../sdk/python/tests/test_bytes.py#L3212)
+
+## convert_lite_to_core
+
+![convert_lite_to_core · function](../figures/python/api-convert_lite_to_core.svg)
+
+Serialize a Lite expansion and identify both exact artifacts.
+
+~~~python
+convert_lite_to_core(source: bytes | bytearray, max_input_bytes: int, max_output_bytes: int, max_events: int, *, locations: LiteConversionLocations | None=None) -> LiteCoreConversion
+~~~
+
+**呼び出し方 / Call** `convert_lite_to_core(source, max_input_bytes, max_output_bytes, max_events, locations=locations)`
+
+**戻り値 / Returns** `LiteCoreConversion`
+
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_lite.py#L42) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#lite-expansion) · [実際の呼び出し / Example](../../../examples/sdk/workshop/arrange.py#L27)
+
+## convert_ostfp_to_lite
+
+![convert_ostfp_to_lite · function](../figures/python/api-convert_ostfp_to_lite.svg)
+
+Pass None to retain the project identity, or explicitly identify a dispensable wrapper.
+
+~~~python
+convert_ostfp_to_lite(source: bytes | bytearray, limits: OstfpLimits, wrapper_project_id: str | None, max_output_bytes: int, max_events: int, *, locations: LiteConversionLocations | None=None) -> LiteCoreConversion
+~~~
+
+**呼び出し方 / Call** `convert_ostfp_to_lite(source, limits, wrapper_project_id, max_output_bytes, max_events, locations=locations)`
+
+**戻り値 / Returns** `LiteCoreConversion`
+
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_lite.py#L111) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#lite-expansion) · [実際の呼び出し / Example](../../../sdk/python/tests/test_bytes.py#L3309)
+
+## DraftAudioRenderMigrationDiagnostic
+
+![DraftAudioRenderMigrationDiagnostic · class](../figures/python/api-DraftAudioRenderMigrationDiagnostic.svg)
+
+~~~python
+DraftAudioRenderMigrationDiagnostic
+~~~
+
+**公開メンバー / Members**
+
+- `code: str`
+- `message: str`
+- `document_path: str`
+- `pointer: str`
+
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_conversion.py#L565)
+
+## DraftAudioRenderMigrationValidation
+
+![DraftAudioRenderMigrationValidation · class](../figures/python/api-DraftAudioRenderMigrationValidation.svg)
+
+~~~python
+DraftAudioRenderMigrationValidation
+~~~
+
+**公開メンバー / Members**
+
+- `verified: tuple[DraftAudioRenderMigrationVerification, ...]`
+- `diagnostics: tuple[DraftAudioRenderMigrationDiagnostic, ...]`
+- `scope: str`
+
+**この型を使う操作 / Used by** [validate_draft_audio_render_migrations](migrate.md#validate_draft_audio_render_migrations) · [validate_draft_audio_render_score_edits](migrate.md#validate_draft_audio_render_score_edits)
+
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_conversion.py#L573)
+
+## DraftAudioRenderMigrationVerification
+
+![DraftAudioRenderMigrationVerification · class](../figures/python/api-DraftAudioRenderMigrationVerification.svg)
+
+~~~python
+DraftAudioRenderMigrationVerification
+~~~
+
+**公開メンバー / Members**
+
+- `render_id: str`
+- `original_render_id: str`
+- `source_history_id: str`
+- `production_path: str`
+- `history_identity: ArtifactIdentity`
+- `output_identity: ArtifactIdentity`
+
+**この型を使う操作 / Used by** [verify_draft_audio_render_migration](migrate.md#verify_draft_audio_render_migration) · [verify_draft_audio_render_score_edit](migrate.md#verify_draft_audio_render_score_edit)
+
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_conversion.py#L533)
+
+## DraftAudioRenderProvenanceDiagnostic
+
+![DraftAudioRenderProvenanceDiagnostic · class](../figures/python/api-DraftAudioRenderProvenanceDiagnostic.svg)
+
+~~~python
+DraftAudioRenderProvenanceDiagnostic
+~~~
+
+**公開メンバー / Members**
+
+- `hop_index: int`
+- `render_id: str`
+
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_conversion.py#L813)
+
+## DraftAudioRenderProvenanceHop
+
+![DraftAudioRenderProvenanceHop · class](../figures/python/api-DraftAudioRenderProvenanceHop.svg)
+
+~~~python
+DraftAudioRenderProvenanceHop
+~~~
+
+**公開メンバー / Members**
+
+- `kind: str`
+
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_conversion.py#L808)
+
+## DraftAudioRenderProvenanceInspection
+
+![DraftAudioRenderProvenanceInspection · class](../figures/python/api-DraftAudioRenderProvenanceInspection.svg)
+
+~~~python
+DraftAudioRenderProvenanceInspection
+~~~
+
+**公開メンバー / Members**
+
+- `status: str`
+- `hops: tuple[DraftAudioRenderProvenanceHop, ...]`
+- `render_id: str`
+- `history_archive_bytes: int`
+- `history_expanded_bytes: int`
+- `diagnostic: DraftAudioRenderProvenanceDiagnostic | None`
+
+**この型を使う操作 / Used by** [inspect_draft_audio_render_provenance](migrate.md#inspect_draft_audio_render_provenance)
+
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_conversion.py#L819)
+
+## DraftAudioRenderProvenanceLimits
+
+![DraftAudioRenderProvenanceLimits · class](../figures/python/api-DraftAudioRenderProvenanceLimits.svg)
+
+~~~python
+DraftAudioRenderProvenanceLimits
+~~~
+
+**公開メンバー / Members**
+
+- `history_limits: OstfpLimits`
+- `max_hops: int`
+- `max_total_archive_bytes: int`
+- `max_total_expanded_bytes: int`
+
+**この型を使う操作 / Used by** [inspect_draft_audio_render_provenance](migrate.md#inspect_draft_audio_render_provenance)
+
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_conversion.py#L800)
+
+## DraftCoreBaselineProjection
+
+![DraftCoreBaselineProjection · class](../figures/python/api-DraftCoreBaselineProjection.svg)
+
+~~~python
+DraftCoreBaselineProjection
+~~~
+
+**公開メンバー / Members**
+
+- `original: ByteSequence`
+- `original_identity: ArtifactIdentity`
+- `output: ByteSequence`
+- `output_identity: ArtifactIdentity`
+- `inspection: CoreInspection`
+
+**この型を使う操作 / Used by** [project_candidate_core_to_baseline](migrate.md#project_candidate_core_to_baseline) · [project_draft_core_to_baseline](migrate.md#project_draft_core_to_baseline)
+
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_conversion.py#L959)
+
+## DraftHistoryProjectInspection
+
+![DraftHistoryProjectInspection · class](../figures/python/api-DraftHistoryProjectInspection.svg)
+
+~~~python
+DraftHistoryProjectInspection
+~~~
+
+**公開メンバー / Members**
+
+- `entry: NativeHistoryEntry`
+- `project: OstfpMigrationSource`
+- `evidence_profiles: tuple[MigrationProfileDeclaration, ...]`
+
+**この型を使う操作 / Used by** [inspect_draft_history_project](migrate.md#inspect_draft_history_project)
+
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_conversion.py#L410)
+
+## DraftHistorySnapshotInspection
+
+![DraftHistorySnapshotInspection · class](../figures/python/api-DraftHistorySnapshotInspection.svg)
+
+~~~python
+DraftHistorySnapshotInspection
+~~~
+
+**公開メンバー / Members**
+
+- `entry: NativeHistoryEntry`
+- `project: OstfpInspection`
+
+**この型を使う操作 / Used by** [inspect_draft_history_snapshot](migrate.md#inspect_draft_history_snapshot)
+
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_conversion.py#L461)
+
+## DraftOstfpBaselineCompanionBlocker
+
+![DraftOstfpBaselineCompanionBlocker · class](../figures/python/api-DraftOstfpBaselineCompanionBlocker.svg)
+
+~~~python
+DraftOstfpBaselineCompanionBlocker
+~~~
+
+**公開メンバー / Members**
+
+- `code: str`
+- `path: str`
+- `role: str`
+- `version: str`
+- `document_path: str`
+- `pointer: str`
+
+**この型を使う操作 / Used by** [extract_draft_ostfp_baseline_blocked_companions](migrate.md#extract_draft_ostfp_baseline_blocked_companions)
+
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_conversion.py#L1333)
+
+## DraftOstfpBaselineCompanionInspection
+
+![DraftOstfpBaselineCompanionInspection · class](../figures/python/api-DraftOstfpBaselineCompanionInspection.svg)
+
+~~~python
+DraftOstfpBaselineCompanionInspection
+~~~
+
+**公開メンバー / Members**
+
+- `original: ByteSequence`
+- `original_identity: ArtifactIdentity`
+- `blockers: tuple[DraftOstfpBaselineCompanionBlocker, ...]`
+- `scope: str`
+
+**この型を使う操作 / Used by** [inspect_draft_ostfp_baseline_companions](migrate.md#inspect_draft_ostfp_baseline_companions)
+
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_conversion.py#L1343)
+
+## DraftOstfpBaselineProjection
+
+![DraftOstfpBaselineProjection · class](../figures/python/api-DraftOstfpBaselineProjection.svg)
+
+~~~python
+DraftOstfpBaselineProjection
+~~~
+
+**公開メンバー / Members**
+
+- `original: ByteSequence`
+- `original_identity: ArtifactIdentity`
+- `output: ByteSequence`
+- `output_identity: ArtifactIdentity`
+- `inspection: OstfpInspection`
+- `omitted_history_ids: tuple[str, ...]`
+- `prepared_session: BaselinePreparedSession | None`
+- `archived_evidence: tuple['DraftOstfpBlockedCompanion', ...]`
+
+**この型を使う操作 / Used by** [project_candidate_ostfp_to_baseline](migrate.md#project_candidate_ostfp_to_baseline) · [project_draft_ostfp_to_baseline](migrate.md#project_draft_ostfp_to_baseline)
+
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_conversion.py#L1321)
+
+## DraftOstfpBlockedCompanion
+
+![DraftOstfpBlockedCompanion · class](../figures/python/api-DraftOstfpBlockedCompanion.svg)
+
+~~~python
+DraftOstfpBlockedCompanion
+~~~
+
+**公開メンバー / Members**
+
+- `blocker: _CompanionBlocker`
+- `bytes: ByteSequence`
+- `identity: ArtifactIdentity`
+
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_conversion.py#L1385)
+
+## DraftOstfpBlockedCompanionExtraction
+
+![DraftOstfpBlockedCompanionExtraction · class](../figures/python/api-DraftOstfpBlockedCompanionExtraction.svg)
+
+~~~python
+DraftOstfpBlockedCompanionExtraction
+~~~
+
+**公開メンバー / Members**
+
+- `original: ByteSequence`
+- `original_identity: ArtifactIdentity`
+- `entries: tuple[DraftOstfpBlockedCompanion[_CompanionBlocker], ...]`
+- `extracted_bytes: int`
+- `scope: str`
+
+**この型を使う操作 / Used by** [extract_draft_ostfp_baseline_blocked_companions](migrate.md#extract_draft_ostfp_baseline_blocked_companions) · [extract_ostfp_migration_review_companions](migrate.md#extract_ostfp_migration_review_companions)
+
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_conversion.py#L1392)
+
+## expand_lite
+
+![expand_lite · function](../figures/python/api-expand_lite.svg)
+
+Expand a JSON logical value under a caller-selected output event limit.
+
+**用途**　lite — 簡略表現を展開する。
+
+~~~python
+expand_lite(value: object, max_events: int) -> dict[str, object]
+~~~
+
+**呼び出し方 / Call** `expand_lite(value, max_events)`
+
+**戻り値 / Returns** `dict[str, object]`
+
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_lite.py#L321) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#lite-expansion)
+
+## expand_lite_bytes
+
+![expand_lite_bytes · function](../figures/python/api-expand_lite_bytes.svg)
+
+Expand bounded Lite UTF-8 bytes while retaining the exact original artifact.
+
+**用途**　lite bytes — 簡略表現を展開する。
+
+~~~python
+expand_lite_bytes(source: bytes | bytearray, max_byte_length: int, max_events: int) -> LiteExpansion
+~~~
+
+**呼び出し方 / Call** `expand_lite_bytes(source, max_byte_length, max_events)`
+
+**戻り値 / Returns** `LiteExpansion`
+
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_lite.py#L21) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#lite-expansion) · [実際の呼び出し / Example](../../../examples/sdk/first-chart/chart.py#L11)
+
+## extract_draft_ostfp_baseline_blocked_companions
+
+![extract_draft_ostfp_baseline_blocked_companions · function](../figures/python/api-extract_draft_ostfp_baseline_blocked_companions.svg)
+
+Preserve blocked companion bytes alongside their exact source ZIP identity.
+
+~~~python
+extract_draft_ostfp_baseline_blocked_companions(source: bytes | bytearray, limits: OstfpLimits, max_extracted_bytes: int) -> DraftOstfpBlockedCompanionExtraction[DraftOstfpBaselineCompanionBlocker]
+~~~
+
+**呼び出し方 / Call** `extract_draft_ostfp_baseline_blocked_companions(source, limits, max_extracted_bytes)`
+
+**戻り値 / Returns** `DraftOstfpBlockedCompanionExtraction[DraftOstfpBaselineCompanionBlocker]`
+
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_conversion.py#L1400) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#draft-ostfp-to-54)
+
+## extract_ostfp_migration_evidence
+
+![extract_ostfp_migration_evidence · function](../figures/python/api-extract_ostfp_migration_evidence.svg)
+
+Read exact baseline evidence members requiring explicit reissue for draft migration.
+
+~~~python
+extract_ostfp_migration_evidence(source: bytes | bytearray, limits: OstfpLimits) -> OstfpMigrationEvidenceExtraction
+~~~
+
+**呼び出し方 / Call** `extract_ostfp_migration_evidence(source, limits)`
+
+**戻り値 / Returns** `OstfpMigrationEvidenceExtraction`
+
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_conversion.py#L107) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#ostfp-interchange原本の抽出) · [実際の呼び出し / Example](../../../sdk/python/tests/test_bytes.py#L996)
+
+## extract_ostfp_migration_review_companions
+
+![extract_ostfp_migration_review_companions · function](../figures/python/api-extract_ostfp_migration_review_companions.svg)
+
+Extract exact baseline members that need review before draft rebinding.
+
+~~~python
+extract_ostfp_migration_review_companions(source: bytes | bytearray, limits: OstfpLimits, max_extracted_bytes: int) -> DraftOstfpBlockedCompanionExtraction[MigrationBlocker]
+~~~
+
+**呼び出し方 / Call** `extract_ostfp_migration_review_companions(source, limits, max_extracted_bytes)`
+
+**戻り値 / Returns** `DraftOstfpBlockedCompanionExtraction[MigrationBlocker]`
+
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_conversion.py#L1410) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#extract-baseline-companions-for-migration-review) · [実際の呼び出し / Example](../../../sdk/python/tests/test_bytes.py#L2902)
+
+## HistoricalGenerationCandidate
+
+![HistoricalGenerationCandidate · class](../figures/python/api-HistoricalGenerationCandidate.svg)
+
+~~~python
+HistoricalGenerationCandidate
+~~~
+
+**公開メンバー / Members**
+
+- `document_path: str`
+- `candidate_id: str`
+- `request_id: str | None`
+- `base: HistoricalGenerationContext | None`
+- `output: HistoricalGenerationContext | None`
+- `diagnostic: Diagnostic | None`
+
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_conversion.py#L156)
+
+## HistoricalGenerationContext
+
+![HistoricalGenerationContext · class](../figures/python/api-HistoricalGenerationContext.svg)
+
+~~~python
+HistoricalGenerationContext
+~~~
+
+**公開メンバー / Members**
+
+- `document_path: str`
+- `context_id: str`
+- `was_active: bool`
+- `project_resource_id: str`
+- `snapshot_identity: ArtifactIdentity | None`
+- `diagnostic: Diagnostic | None`
+
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_conversion.py#L138)
+
+## HistoricalGenerationRequest
+
+![HistoricalGenerationRequest · class](../figures/python/api-HistoricalGenerationRequest.svg)
+
+~~~python
+HistoricalGenerationRequest
+~~~
+
+**公開メンバー / Members**
+
+- `document_path: str`
+- `request_id: str`
+- `base: HistoricalGenerationContext | None`
+- `diagnostic: Diagnostic | None`
+
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_conversion.py#L148)
+
+## inspect_draft_audio_render_provenance
+
+![inspect_draft_audio_render_provenance · function](../figures/python/api-inspect_draft_audio_render_provenance.svg)
+
+Follow one render's declared chain under independent and cumulative history limits.
+
+**用途**　draft audio render provenance — 保存状態を調べ、対象の情報を取り出す。
+
+~~~python
+inspect_draft_audio_render_provenance(draft: OstfpInspection, render_id: str, limits: DraftAudioRenderProvenanceLimits) -> DraftAudioRenderProvenanceInspection
+~~~
+
+**呼び出し方 / Call** `inspect_draft_audio_render_provenance(draft, render_id, limits)`
+
+**戻り値 / Returns** `DraftAudioRenderProvenanceInspection`
+
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_conversion.py#L828) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generation-exchange-11-project-artifacts)
+
+## inspect_draft_history_project
+
+![inspect_draft_history_project · function](../figures/python/api-inspect_draft_history_project.svg)
+
+Explicitly open one historical baseline project under independent ZIP limits.
+
+**用途**　draft history project — 保存状態を調べ、対象の情報を取り出す。
+
+~~~python
+inspect_draft_history_project(draft: OstfpInspection, history_id: str, limits: OstfpLimits) -> DraftHistoryProjectInspection
+~~~
+
+**呼び出し方 / Call** `inspect_draft_history_project(draft, history_id, limits)`
+
+**戻り値 / Returns** `DraftHistoryProjectInspection`
+
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_conversion.py#L416) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generation-exchange-11-project-artifacts)
+
+## inspect_draft_history_snapshot
+
+![inspect_draft_history_snapshot · function](../figures/python/api-inspect_draft_history_snapshot.svg)
+
+Explicitly open one recorded pre-edit draft project under independent ZIP limits.
+
+**用途**　draft history snapshot — 保存状態を調べ、対象の情報を取り出す。
+
+~~~python
+inspect_draft_history_snapshot(draft: OstfpInspection, history_id: str, limits: OstfpLimits) -> DraftHistorySnapshotInspection
+~~~
+
+**呼び出し方 / Call** `inspect_draft_history_snapshot(draft, history_id, limits)`
+
+**戻り値 / Returns** `DraftHistorySnapshotInspection`
+
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_conversion.py#L466) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generation-exchange-11-project-artifacts)
+
+## inspect_draft_ostfp_baseline_companions
+
+![inspect_draft_ostfp_baseline_companions · function](../figures/python/api-inspect_draft_ostfp_baseline_companions.svg)
+
+Inspect companion compatibility without constructing a baseline package.
+
+**用途**　draft ostfp baseline companions — 保存状態を調べ、対象の情報を取り出す。
+
+~~~python
+inspect_draft_ostfp_baseline_companions(source: bytes | bytearray, limits: OstfpLimits) -> DraftOstfpBaselineCompanionInspection
+~~~
+
+**呼び出し方 / Call** `inspect_draft_ostfp_baseline_companions(source, limits)`
+
+**戻り値 / Returns** `DraftOstfpBaselineCompanionInspection`
+
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_conversion.py#L1374) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#draft-ostfp-to-54)
+
+## inspect_migrated_generation_lineage
+
+![inspect_migrated_generation_lineage · function](../figures/python/api-inspect_migrated_generation_lineage.svg)
+
+Associate fresh draft Context evidence with one explicitly selected historical candidate.
+
+**用途**　migrated generation lineage — 保存状態を調べ、対象の情報を取り出す。
+
+~~~python
+inspect_migrated_generation_lineage(source: bytes | bytearray, limits: OstfpLimits, draft: bytes | bytearray, draft_limits: OstfpLimits, context: bytes | bytearray, max_context_bytes: int, *, candidate_id: str, context_role: str, snapshot_limits: OstfpLimits) -> dict[str, object]
+~~~
+
+**呼び出し方 / Call** `inspect_migrated_generation_lineage(source, limits, draft, draft_limits, context, max_context_bytes, candidate_id=candidate_id, context_role=context_role, snapshot_limits=snapshot_limits)`
+
+**戻り値 / Returns** `dict[str, object]`
+
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_conversion.py#L289) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#ostfp-interchange原本の抽出) · [実際の呼び出し / Example](../../../sdk/python/tests/test_bytes.py#L1144)
+
+## LiteCollapseError
+
+![LiteCollapseError · class](../figures/python/api-LiteCollapseError.svg)
+
+~~~python
+LiteCollapseError
+~~~
+
+**公開メンバー / Members**
+
+- `__init__(self, pointer: str, reason: LiteCollapseReason, document_path: str | None=None, issues: tuple[LiteCollapseIssue, ...] | None=None, truncated: bool=False) -> None`
+
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_lite.py#L438) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#lite-expansion)
+
+## LiteCollapseIssue
+
+![LiteCollapseIssue · class](../figures/python/api-LiteCollapseIssue.svg)
+
+~~~python
+LiteCollapseIssue
+~~~
+
+**公開メンバー / Members**
+
+- `pointer: str`
+- `reason: LiteCollapseReason`
+- `document_path: str | None`
+
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_lite.py#L429)
+
+## LiteCollapseReason
+
+![LiteCollapseReason · value](../figures/python/api-LiteCollapseReason.svg)
+
+~~~python
+LiteCollapseReason = Literal['outside-subset', 'source-member', 'missing-member', 'array-length', 'different-value']
+~~~
+
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_lite.py#L425)
+
+## LiteConversionLocations
+
+![LiteConversionLocations · class](../figures/python/api-LiteConversionLocations.svg)
+
+~~~python
+LiteConversionLocations
+~~~
+
+**公開メンバー / Members**
+
+- `source_uri: str`
+- `output_uri: str`
+
+**この型を使う操作 / Used by** [convert_core_to_lite](migrate.md#convert_core_to_lite) · [convert_lite_to_core](migrate.md#convert_lite_to_core) · [convert_ostfp_to_lite](migrate.md#convert_ostfp_to_lite) · [project_core_to_lite](migrate.md#project_core_to_lite)
+
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_lite.py#L28) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#lite-expansion)
+
+## LiteCoreConversion
+
+![LiteCoreConversion · class](../figures/python/api-LiteCoreConversion.svg)
+
+~~~python
+LiteCoreConversion
+~~~
+
+**公開メンバー / Members**
+
+- `original: ByteSequence`
+- `output: ByteSequence`
+- `source_identity: ArtifactIdentity`
+- `output_identity: ArtifactIdentity`
+- `report: dict[str, object] | None`
+
+**この型を使う操作 / Used by** [convert_core_to_lite](migrate.md#convert_core_to_lite) · [convert_lite_to_core](migrate.md#convert_lite_to_core) · [convert_ostfp_to_lite](migrate.md#convert_ostfp_to_lite) · [project_core_to_lite](migrate.md#project_core_to_lite)
+
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_lite.py#L34)
+
+## LiteExpansion
+
+![LiteExpansion · class](../figures/python/api-LiteExpansion.svg)
+
+~~~python
+LiteExpansion
+~~~
+
+**公開メンバー / Members**
+
+- `original: ByteSequence`
+- `core: dict[str, object]`
+
+**この型を使う操作 / Used by** [expand_lite_bytes](migrate.md#expand_lite_bytes)
+
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_lite.py#L16)
+
+## LiteOmittedSongField
+
+![LiteOmittedSongField · value](../figures/python/api-LiteOmittedSongField.svg)
+
+~~~python
+LiteOmittedSongField = Literal['subtitle', 'description', 'languages']
+~~~
+
+**この型を使う操作 / Used by** [project_core_to_lite](migrate.md#project_core_to_lite)
+
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_lite.py#L65)
+
+## LiteWindowNote
+
+![LiteWindowNote · class](../figures/python/api-LiteWindowNote.svg)
+
+~~~python
+LiteWindowNote
+~~~
+
+**公開メンバー / Members**
+
+- `id: str`
+- `clip_id: str`
+- `start_tick: int`
+- `end_tick: int`
+- `pitch: int`
+- `velocity: int | None`
+
+**この型を使う操作 / Used by** [read_lite_note_window](migrate.md#read_lite_note_window)
+
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_lite_note_window.py#L8)
+
+## matches_migration_history_member
+
+![matches_migration_history_member · function](../figures/python/api-matches_migration_history_member.svg)
+
+Compare an already bounded history member to its declared exact identity.
+
+~~~python
+matches_migration_history_member(member: ByteSequence, expected: ArtifactIdentity) -> bool
+~~~
+
+**呼び出し方 / Call** `matches_migration_history_member(member, expected)`
+
+**戻り値 / Returns** `bool`
+
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_conversion.py#L403) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generation-exchange-11-project-artifacts)
+
+## migrate_core_to_native_draft
+
+![migrate_core_to_native_draft · function](../figures/python/api-migrate_core_to_native_draft.svg)
+
+Migrate standalone 5.4 Core and return both exact artifacts.
+
+**用途**　core to native draft — 対応する版へデータを移行する。
+
+~~~python
+migrate_core_to_native_draft(source: bytes | bytearray, max_byte_length: int) -> NativeCoreMigration
+~~~
+
+**呼び出し方 / Call** `migrate_core_to_native_draft(source, max_byte_length)`
+
+**戻り値 / Returns** `NativeCoreMigration`
+
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_conversion.py#L916) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し / Example](../../../examples/sdk/workshop/arrange.py#L28)
+
+## migrate_draft_core_to_candidate
+
+![migrate_draft_core_to_candidate · function](../figures/python/api-migrate_draft_core_to_candidate.svg)
+
+Convert a standalone draft Core in the verified baseline-compatible subset.
+
+**用途**　draft core to candidate — 対応する版へデータを移行する。
+
+~~~python
+migrate_draft_core_to_candidate(source: bytes | bytearray, max_byte_length: int) -> NativeCoreMigration
+~~~
+
+**呼び出し方 / Call** `migrate_draft_core_to_candidate(source, max_byte_length)`
+
+**戻り値 / Returns** `NativeCoreMigration`
+
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_conversion.py#L944) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#standalone-core-migration-and-transaction-receipts) · [実際の呼び出し / Example](../../../examples/sdk/workshop/arrange.py#L29)
+
+## migrate_draft_ostfp_to_candidate
+
+![migrate_draft_ostfp_to_candidate · function](../figures/python/api-migrate_draft_ostfp_to_candidate.svg)
+
+Convert a scoped draft OSTFP, retaining its original ZIP and unchanged member bytes.
+
+**用途**　draft ostfp to candidate — 対応する版へデータを移行する。
+
+~~~python
+migrate_draft_ostfp_to_candidate(source: bytes | bytearray, limits: OstfpLimits, *, reissue_audio_renders: bool=False) -> CandidateOstfpMigration
+~~~
+
+**呼び出し方 / Call** `migrate_draft_ostfp_to_candidate(source, limits, reissue_audio_renders=reissue_audio_renders)`
+
+**戻り値 / Returns** `CandidateOstfpMigration`
+
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_conversion.py#L1133) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#extract-baseline-companions-for-migration-review) · [実際の呼び出し / Example](../../../sdk/python/tests/test_bytes.py#L92)
+
+## migrate_ostfp_to_native_draft
+
+![migrate_ostfp_to_native_draft · function](../figures/python/api-migrate_ostfp_to_native_draft.svg)
+
+Write and re-open the draft-1 migration of an eligible baseline package.
+
+**用途**　ostfp to native draft — 対応する版へデータを移行する。
+
+~~~python
+migrate_ostfp_to_native_draft(source: bytes | bytearray, limits: OstfpLimits, *, reissue_audio_renders: bool=False, archive_reproducibility_path: str | None=None, archive_generation_path: str | None=None, archive_optional_supplement_path: str | None=None) -> NativeOstfpMigration
+~~~
+
+**呼び出し方 / Call** `migrate_ostfp_to_native_draft(source, limits, reissue_audio_renders=reissue_audio_renders, archive_reproducibility_path=archive_reproducibility_path, archive_generation_path=archive_generation_path, archive_optional_supplement_path=archive_optional_supplement_path)`
+
+**戻り値 / Returns** `NativeOstfpMigration`
+
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_conversion.py#L1041) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し / Example](../../../sdk/python/tests/test_bytes.py#L91)
+
+## MigratedGenerationContext
+
+![MigratedGenerationContext · class](../figures/python/api-MigratedGenerationContext.svg)
+
+~~~python
+MigratedGenerationContext
+~~~
+
+**公開メンバー / Members**
+
+- `historical: HistoricalGenerationContext`
+- `migration: 'NativeOstfpMigration'`
+- `context: ByteSequence`
+- `context_identity: ArtifactIdentity`
+
+**この型を使う操作 / Used by** [author_migrated_generation_context](migrate.md#author_migrated_generation_context)
+
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_conversion.py#L256)
+
+## MigratedGenerationRequest
+
+![MigratedGenerationRequest · class](../figures/python/api-MigratedGenerationRequest.svg)
+
+~~~python
+MigratedGenerationRequest
+~~~
+
+**公開メンバー / Members**
+
+- `lineage: dict[str, object]`
+- `binding: dict[str, object]`
+- `request: ByteSequence`
+- `request_identity: ArtifactIdentity`
+
+**この型を使う操作 / Used by** [author_migrated_generation_request](migrate.md#author_migrated_generation_request)
+
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_conversion.py#L345)
+
+## MigratedReproducibilitySubject
+
+![MigratedReproducibilitySubject · class](../figures/python/api-MigratedReproducibilitySubject.svg)
+
+~~~python
+MigratedReproducibilitySubject
+~~~
+
+**公開メンバー / Members**
+
+- `migration: NativeOstfpMigration`
+- `evidence: ByteSequence`
+- `evidence_identity: ArtifactIdentity`
+- `historical_document_identity: ArtifactIdentity`
+
+**この型を使う操作 / Used by** [author_migrated_reproducibility_subject](migrate.md#author_migrated_reproducibility_subject)
+
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_conversion.py#L1273)
+
+## NativeCoreMigration
+
+![NativeCoreMigration · class](../figures/python/api-NativeCoreMigration.svg)
+
+~~~python
+NativeCoreMigration
+~~~
+
+**公開メンバー / Members**
+
+- `original: ByteSequence`
+- `original_identity: ArtifactIdentity`
+- `output: ByteSequence`
+- `output_identity: ArtifactIdentity`
+- `inspection: CoreInspection`
+
+**この型を使う操作 / Used by** [migrate_core_to_native_draft](migrate.md#migrate_core_to_native_draft) · [migrate_draft_core_to_candidate](migrate.md#migrate_draft_core_to_candidate)
+
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_conversion.py#L908)
+
+## NativeOstfpMigration
+
+![NativeOstfpMigration · class](../figures/python/api-NativeOstfpMigration.svg)
+
+~~~python
+NativeOstfpMigration
+~~~
+
+**公開メンバー / Members**
+
+- `plan: NativeOstfpMigrationPlan`
+- `output: ByteSequence`
+- `output_identity: ArtifactIdentity`
+- `inspection: OstfpInspection`
+
+**この型を使う操作 / Used by** [migrate_ostfp_to_native_draft](migrate.md#migrate_ostfp_to_native_draft)
+
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_conversion.py#L1001)
+
+## NativeOstfpMigrationPlan
+
+![NativeOstfpMigrationPlan · class](../figures/python/api-NativeOstfpMigrationPlan.svg)
+
+~~~python
+NativeOstfpMigrationPlan
+~~~
+
+**公開メンバー / Members**
+
+- `original: ByteSequence`
+- `history_identity: ArtifactIdentity`
+- `eligible: bool`
+- `blockers: tuple[MigrationBlocker, ...]`
+- `reissue_audio_renders: bool`
+- `archive_reproducibility_path: str | None`
+- `archive_generation_path: str | None`
+- `archive_optional_supplement_path: str | None`
+- `target_score_version: str`
+- `target_package_version: str`
+
+**この型を使う操作 / Used by** [plan_native_ostfp_migration](migrate.md#plan_native_ostfp_migration)
+
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_conversion.py#L39)
+
+## OstfpGenerationReissuePlan
+
+![OstfpGenerationReissuePlan · class](../figures/python/api-OstfpGenerationReissuePlan.svg)
+
+~~~python
+OstfpGenerationReissuePlan
+~~~
+
+**公開メンバー / Members**
+
+- `plan: NativeOstfpMigrationPlan`
+- `contexts: tuple[HistoricalGenerationContext, ...]`
+- `requests: tuple[HistoricalGenerationRequest, ...]`
+- `candidates: tuple[HistoricalGenerationCandidate, ...]`
+
+**この型を使う操作 / Used by** [plan_ostfp_generation_reissue](migrate.md#plan_ostfp_generation_reissue)
+
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_conversion.py#L166)
+
+## OstfpMigrationEvidence
+
+![OstfpMigrationEvidence · class](../figures/python/api-OstfpMigrationEvidence.svg)
+
+~~~python
+OstfpMigrationEvidence
+~~~
+
+**公開メンバー / Members**
+
+- `path: str`
+- `original: ByteSequence`
+- `identity: ArtifactIdentity`
+- `resources: tuple[OstfpMigrationEvidenceResource, ...]`
+
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_conversion.py#L94)
+
+## OstfpMigrationEvidenceBinding
+
+![OstfpMigrationEvidenceBinding · class](../figures/python/api-OstfpMigrationEvidenceBinding.svg)
+
+~~~python
+OstfpMigrationEvidenceBinding
+~~~
+
+**公開メンバー / Members**
+
+- `asset_id: str`
+- `asset_path: str`
+- `original: ByteSequence`
+
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_conversion.py#L75)
+
+## OstfpMigrationEvidenceExtraction
+
+![OstfpMigrationEvidenceExtraction · class](../figures/python/api-OstfpMigrationEvidenceExtraction.svg)
+
+~~~python
+OstfpMigrationEvidenceExtraction
+~~~
+
+**公開メンバー / Members**
+
+- `plan: NativeOstfpMigrationPlan`
+- `evidence: tuple[OstfpMigrationEvidence, ...]`
+
+**この型を使う操作 / Used by** [extract_ostfp_migration_evidence](migrate.md#extract_ostfp_migration_evidence)
+
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_conversion.py#L102)
+
+## OstfpMigrationEvidenceResource
+
+![OstfpMigrationEvidenceResource · class](../figures/python/api-OstfpMigrationEvidenceResource.svg)
+
+~~~python
+OstfpMigrationEvidenceResource
+~~~
+
+**公開メンバー / Members**
+
+- `resource_id: str`
+- `resource_kind: str`
+- `kind: str`
+- `uri: str`
+- `identity: ArtifactIdentity`
+- `media_type: str`
+- `dependencies: tuple[str, ...]`
+- `binding: OstfpMigrationEvidenceBinding | None`
+
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_conversion.py#L82)
+
+## plan_native_ostfp_migration
+
+![plan_native_ostfp_migration · function](../figures/python/api-plan_native_ostfp_migration.svg)
+
+Determine eligibility for the package prototype without writing or rebinding it.
+
+~~~python
+plan_native_ostfp_migration(source: OstfpMigrationSource, *, reissue_audio_renders: bool=False, archive_reproducibility_path: str | None=None, archive_generation_path: str | None=None, archive_optional_supplement_path: str | None=None) -> NativeOstfpMigrationPlan
+~~~
+
+**呼び出し方 / Call** `plan_native_ostfp_migration(source, reissue_audio_renders=reissue_audio_renders, archive_reproducibility_path=archive_reproducibility_path, archive_generation_path=archive_generation_path, archive_optional_supplement_path=archive_optional_supplement_path)`
+
+**戻り値 / Returns** `NativeOstfpMigrationPlan`
+
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_conversion.py#L52) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#candidate-midi-take-group-validation) · [実際の呼び出し / Example](../../../sdk/python/tests/test_bytes.py#L440)
+
+## plan_ostfp_generation_reissue
+
+![plan_ostfp_generation_reissue · function](../figures/python/api-plan_ostfp_generation_reissue.svg)
+
+Inspect historical Generation contexts before any draft evidence is reissued.
+
+~~~python
+plan_ostfp_generation_reissue(source: bytes | bytearray, limits: OstfpLimits, snapshot_limits: OstfpLimits) -> OstfpGenerationReissuePlan
+~~~
+
+**呼び出し方 / Call** `plan_ostfp_generation_reissue(source, limits, snapshot_limits)`
+
+**戻り値 / Returns** `OstfpGenerationReissuePlan`
+
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_conversion.py#L191) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#ostfp-interchange原本の抽出) · [実際の呼び出し / Example](../../../sdk/python/tests/test_bytes.py#L1016)
+
+## project_candidate_core_to_baseline
+
+![project_candidate_core_to_baseline · function](../figures/python/api-project_candidate_core_to_baseline.svg)
+
+Project a candidate Core to 5.4 when version-only replay reproduces the exact candidate bytes.
+
+**用途**　candidate core to baseline — 目的に必要なデータを取り出す。
+
+~~~python
+project_candidate_core_to_baseline(source: bytes | bytearray, max_byte_length: int) -> DraftCoreBaselineProjection
+~~~
+
+**呼び出し方 / Call** `project_candidate_core_to_baseline(source, max_byte_length)`
+
+**戻り値 / Returns** `DraftCoreBaselineProjection`
+
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_conversion.py#L983) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#extract-baseline-companions-for-migration-review) · [実際の呼び出し / Example](../../../sdk/python/tests/test_bytes.py#L420)
+
+## project_candidate_ostfp_to_baseline
+
+![project_candidate_ostfp_to_baseline · function](../figures/python/api-project_candidate_ostfp_to_baseline.svg)
+
+Project a candidate package with supported active companions into fixed 5.4.
+
+**用途**　candidate ostfp to baseline — 目的に必要なデータを取り出す。
+
+~~~python
+project_candidate_ostfp_to_baseline(source: bytes | bytearray, limits: OstfpLimits, *, prepared_session: BaselinePreparedSessionProjection | None=None, max_archived_evidence_bytes: int | None=None) -> DraftOstfpBaselineProjection
+~~~
+
+**呼び出し方 / Call** `project_candidate_ostfp_to_baseline(source, limits, prepared_session=prepared_session, max_archived_evidence_bytes=max_archived_evidence_bytes)`
+
+**戻り値 / Returns** `DraftOstfpBaselineProjection`
+
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_conversion.py#L1457) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#extract-baseline-companions-for-migration-review) · [実際の呼び出し / Example](../../../sdk/python/tests/test_tool_negotiation.py#L1677)
+
+## project_core_to_lite
+
+![project_core_to_lite · function](../figures/python/api-project_core_to_lite.svg)
+
+Project standalone Core to Lite with explicitly authorized Song metadata omissions.
+
+**用途**　core to lite — 目的に必要なデータを取り出す。
+
+~~~python
+project_core_to_lite(source: bytes | bytearray, max_input_bytes: int, max_output_bytes: int, max_events: int, omit_song_fields: list[LiteOmittedSongField] | tuple[LiteOmittedSongField, ...], locations: LiteConversionLocations) -> LiteCoreConversion
+~~~
+
+**呼び出し方 / Call** `project_core_to_lite(source, max_input_bytes, max_output_bytes, max_events, omit_song_fields, locations)`
+
+**戻り値 / Returns** `LiteCoreConversion`
+
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_lite.py#L68) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#lite-expansion) · [実際の呼び出し / Example](../../../sdk/python/tests/test_bytes.py#L3373)
+
+## project_draft_core_to_baseline
+
+![project_draft_core_to_baseline · function](../figures/python/api-project_draft_core_to_baseline.svg)
+
+Project standalone draft Core when baseline migration reproduces the exact input.
+
+**用途**　draft core to baseline — 目的に必要なデータを取り出す。
+
+~~~python
+project_draft_core_to_baseline(source: bytes | bytearray, max_byte_length: int) -> DraftCoreBaselineProjection
+~~~
+
+**呼び出し方 / Call** `project_draft_core_to_baseline(source, max_byte_length)`
+
+**戻り値 / Returns** `DraftCoreBaselineProjection`
+
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_conversion.py#L967) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#standalone-draft-core-to-54) · [実際の呼び出し / Example](../../../sdk/python/tests/test_bytes.py#L991)
+
+## project_draft_ostfp_to_baseline
+
+![project_draft_ostfp_to_baseline · function](../figures/python/api-project_draft_ostfp_to_baseline.svg)
+
+Project active members into a newly bound 5.4 OSTFP.
+
+**用途**　draft ostfp to baseline — 目的に必要なデータを取り出す。
+
+~~~python
+project_draft_ostfp_to_baseline(source: bytes | bytearray, limits: OstfpLimits, *, prepared_session: BaselinePreparedSessionProjection | None=None, max_archived_evidence_bytes: int | None=None) -> DraftOstfpBaselineProjection
+~~~
+
+**呼び出し方 / Call** `project_draft_ostfp_to_baseline(source, limits, prepared_session=prepared_session, max_archived_evidence_bytes=max_archived_evidence_bytes)`
+
+**戻り値 / Returns** `DraftOstfpBaselineProjection`
+
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_conversion.py#L1450) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#draft-ostfp-to-54) · [実際の呼び出し / Example](../../../sdk/python/tests/test_bytes.py#L1290)
+
+## project_ostfp_to_score
+
+![project_ostfp_to_score · function](../figures/python/api-project_ostfp_to_score.svg)
+
+Project the existing Score and retain the original package separately.
+
+**用途**　ostfp to score — 目的に必要なデータを取り出す。
+
+~~~python
+project_ostfp_to_score(package_view: OstfpInspection) -> ScoreProjection
+~~~
+
+**呼び出し方 / Call** `project_ostfp_to_score(package_view)`
+
+**戻り値 / Returns** `ScoreProjection`
+
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_conversion.py#L1307) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#manifest-and-member-inspection-scoped-validation-and-projection) · [実際の呼び出し / Example](../../../examples/sdk/inspect_ostfp.py#L25)
+
+## read_lite_note_window
+
+![read_lite_note_window · function](../figures/python/api-read_lite_note_window.svg)
+
+Read full note gates intersecting [start_tick, end_tick) in 960-PPQ song coordinates.
+
+**用途**　lite note window — 指定した入力から保存済みの情報を読み取る。
+
+~~~python
+read_lite_note_window(source: bytes | bytearray, start_tick: int, end_tick: int, max_input_bytes: int, max_events: int) -> list[LiteWindowNote]
+~~~
+
+**呼び出し方 / Call** `read_lite_note_window(source, start_tick, end_tick, max_input_bytes, max_events)`
+
+**戻り値 / Returns** `list[LiteWindowNote]`
+
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_lite_note_window.py#L17) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#read-a-lite-note-window) · [実際の呼び出し / Example](../../../examples/sdk/note-window/draw.py#L9)
+
+## restore_candidate_history_snapshot
+
+![restore_candidate_history_snapshot · function](../figures/python/api-restore_candidate_history_snapshot.svg)
+
+Restore the exact bytes of a selected candidate project history member.
+
+~~~python
+restore_candidate_history_snapshot(source: bytes | bytearray, limits: OstfpLimits, history_id: str, history_limits: OstfpLimits) -> RestoredDraftMigrationSource
+~~~
+
+**呼び出し方 / Call** `restore_candidate_history_snapshot(source, limits, history_id, history_limits)`
+
+**戻り値 / Returns** `RestoredDraftMigrationSource`
+
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_conversion.py#L507) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#candidate-ostfp-history-snapshot)
+
+## restore_candidate_migration_source
+
+![restore_candidate_migration_source · function](../figures/python/api-restore_candidate_migration_source.svg)
+
+Return the exact baseline migration source from a candidate package.
+
+~~~python
+restore_candidate_migration_source(source: bytes | bytearray, limits: OstfpLimits, history_limits: OstfpLimits) -> RestoredDraftMigrationSource
+~~~
+
+**呼び出し方 / Call** `restore_candidate_migration_source(source, limits, history_limits)`
+
+**戻り値 / Returns** `RestoredDraftMigrationSource`
+
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_conversion.py#L443) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#extract-baseline-companions-for-migration-review) · [実際の呼び出し / Example](../../../sdk/python/tests/test_bytes.py#L2931)
+
+## restore_draft_history_snapshot
+
+![restore_draft_history_snapshot · function](../figures/python/api-restore_draft_history_snapshot.svg)
+
+Return a selected draft project history member without replaying or applying it.
+
+~~~python
+restore_draft_history_snapshot(source: bytes | bytearray, limits: OstfpLimits, history_id: str, history_limits: OstfpLimits) -> RestoredDraftMigrationSource
+~~~
+
+**呼び出し方 / Call** `restore_draft_history_snapshot(source, limits, history_id, history_limits)`
+
+**戻り値 / Returns** `RestoredDraftMigrationSource`
+
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_conversion.py#L474) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#ostfp-interchange原本の抽出)
+
+## restore_draft_migration_source
+
+![restore_draft_migration_source · function](../figures/python/api-restore_draft_migration_source.svg)
+
+Return the exact baseline migration source, independently bounded and re-inspected.
+
+~~~python
+restore_draft_migration_source(source: bytes | bytearray, limits: OstfpLimits, history_limits: OstfpLimits) -> RestoredDraftMigrationSource
+~~~
+
+**呼び出し方 / Call** `restore_draft_migration_source(source, limits, history_limits)`
+
+**戻り値 / Returns** `RestoredDraftMigrationSource`
+
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_conversion.py#L436) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#ostfp-interchange原本の抽出) · [実際の呼び出し / Example](../../../sdk/python/tests/test_bytes.py#L1031)
+
+## RestoredDraftMigrationSource
+
+![RestoredDraftMigrationSource · class](../figures/python/api-RestoredDraftMigrationSource.svg)
+
+~~~python
+RestoredDraftMigrationSource
+~~~
+
+**公開メンバー / Members**
+
+- `original: ByteSequence`
+- `history_id: str`
+- `output: ByteSequence`
+- `output_identity: ArtifactIdentity`
+
+**この型を使う操作 / Used by** [append_candidate_history_snapshot](migrate.md#append_candidate_history_snapshot) · [restore_candidate_history_snapshot](migrate.md#restore_candidate_history_snapshot) · [restore_candidate_migration_source](migrate.md#restore_candidate_migration_source) · [restore_draft_history_snapshot](migrate.md#restore_draft_history_snapshot) · [restore_draft_migration_source](migrate.md#restore_draft_migration_source)
+
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_conversion.py#L429)
+
+## ScoreProjection
+
+![ScoreProjection · class](../figures/python/api-ScoreProjection.svg)
+
+~~~python
+ScoreProjection
+~~~
+
+**公開メンバー / Members**
+
+- `original_package: ByteSequence`
+- `output: ByteSequence`
+- `omitted_member_paths: tuple[str, ...]`
+- `unresolved_external_asset_ids: tuple[str, ...]`
+- `direction: str`
+
+**この型を使う操作 / Used by** [project_ostfp_to_score](migrate.md#project_ostfp_to_score)
+
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_conversion.py#L1299)
+
+## validate_baseline_audio_render_projections
+
+![validate_baseline_audio_render_projections · function](../figures/python/api-validate_baseline_audio_render_projections.svg)
+
+Audit declared Render projections with one replay of the supplied draft.
+
+**用途**　baseline audio render projections — 対象範囲を検査し、診断を得る。
+
+~~~python
+validate_baseline_audio_render_projections(baseline_source: bytes | bytearray, baseline_limits: OstfpLimits, draft_source: bytes | bytearray, draft_limits: OstfpLimits, *, prepared_session: BaselinePreparedSessionProjection | None=None, max_archived_evidence_bytes: int | None=None, candidate_source: bool=False) -> BaselineAudioRenderProjectionValidation
+~~~
+
+**呼び出し方 / Call** `validate_baseline_audio_render_projections(baseline_source, baseline_limits, draft_source, draft_limits, prepared_session=prepared_session, max_archived_evidence_bytes=max_archived_evidence_bytes, candidate_source=candidate_source)`
+
+**戻り値 / Returns** `BaselineAudioRenderProjectionValidation`
+
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_conversion.py#L1615) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#draft-ostfp-to-54)
+
+## validate_draft_audio_render_migrations
+
+![validate_draft_audio_render_migrations · function](../figures/python/api-validate_draft_audio_render_migrations.svg)
+
+Audit all declared render migration claims with one bounded read of source history.
+
+**用途**　draft audio render migrations — 対象範囲を検査し、診断を得る。
+
+~~~python
+validate_draft_audio_render_migrations(source: bytes | bytearray, limits: OstfpLimits, history_limits: OstfpLimits) -> DraftAudioRenderMigrationValidation
+~~~
+
+**呼び出し方 / Call** `validate_draft_audio_render_migrations(source, limits, history_limits)`
+
+**戻り値 / Returns** `DraftAudioRenderMigrationValidation`
+
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_conversion.py#L754) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generation-exchange-11-project-artifacts)
+
+## validate_draft_audio_render_score_edits
+
+![validate_draft_audio_render_score_edits · function](../figures/python/api-validate_draft_audio_render_score_edits.svg)
+
+Audit declared Score metadata render reissues with one bounded read of pre-edit history.
+
+**用途**　draft audio render score edits — 対象範囲を検査し、診断を得る。
+
+~~~python
+validate_draft_audio_render_score_edits(source: bytes | bytearray, limits: OstfpLimits, history_limits: OstfpLimits) -> DraftAudioRenderMigrationValidation
+~~~
+
+**呼び出し方 / Call** `validate_draft_audio_render_score_edits(source, limits, history_limits)`
+
+**戻り値 / Returns** `DraftAudioRenderMigrationValidation`
+
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_conversion.py#L762) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generation-exchange-11-project-artifacts)
+
+## verify_baseline_audio_render_projection
+
+![verify_baseline_audio_render_projection · function](../figures/python/api-verify_baseline_audio_render_projection.svg)
+
+Verify a selected baseline Render and all members reproduced by projection.
+
+**用途**　baseline audio render projection — 参照・識別情報・条件の一致を確認する。
+
+~~~python
+verify_baseline_audio_render_projection(baseline_source: bytes | bytearray, baseline_limits: OstfpLimits, render_id: str, draft_source: bytes | bytearray, draft_limits: OstfpLimits, *, prepared_session: BaselinePreparedSessionProjection | None=None, max_archived_evidence_bytes: int | None=None, candidate_source: bool=False) -> BaselineAudioRenderProjectionVerification
+~~~
+
+**呼び出し方 / Call** `verify_baseline_audio_render_projection(baseline_source, baseline_limits, render_id, draft_source, draft_limits, prepared_session=prepared_session, max_archived_evidence_bytes=max_archived_evidence_bytes, candidate_source=candidate_source)`
+
+**戻り値 / Returns** `BaselineAudioRenderProjectionVerification`
+
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_conversion.py#L1601) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#draft-ostfp-to-54) · [実際の呼び出し / Example](../../../sdk/python/tests/test_bytes.py#L1307)
+
+## verify_baseline_prepared_session_projection
+
+![verify_baseline_prepared_session_projection · function](../figures/python/api-verify_baseline_prepared_session_projection.svg)
+
+Reproduce a baseline prepared session using an independently supplied participant roster.
+
+**用途**　baseline prepared session projection — 参照・識別情報・条件の一致を確認する。
+
+~~~python
+verify_baseline_prepared_session_projection(baseline_source: bytes | bytearray, baseline_limits: OstfpLimits, draft_source: bytes | bytearray, draft_limits: OstfpLimits, prepared_session: BaselinePreparedSessionProjection, *, max_archived_evidence_bytes: int | None=None) -> BaselinePreparedSessionProjectionVerification
+~~~
+
+**呼び出し方 / Call** `verify_baseline_prepared_session_projection(baseline_source, baseline_limits, draft_source, draft_limits, prepared_session, max_archived_evidence_bytes=max_archived_evidence_bytes)`
+
+**戻り値 / Returns** `BaselinePreparedSessionProjectionVerification`
+
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_conversion.py#L1693) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#draft-ostfp-to-54)
+
+## verify_candidate_audio_render_migration
+
+![verify_candidate_audio_render_migration · function](../figures/python/api-verify_candidate_audio_render_migration.svg)
+
+Verify exact candidate ZIP bytes by replaying a selected archived draft Render migration.
+
+**用途**　candidate audio render migration — 参照・識別情報・条件の一致を確認する。
+
+~~~python
+verify_candidate_audio_render_migration(source: bytes | bytearray, limits: OstfpLimits, history_id: str, history_limits: OstfpLimits) -> CandidateAudioRenderMigrationVerification
+~~~
+
+**呼び出し方 / Call** `verify_candidate_audio_render_migration(source, limits, history_id, history_limits)`
+
+**戻り値 / Returns** `CandidateAudioRenderMigrationVerification`
+
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_conversion.py#L1253) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#extract-baseline-companions-for-migration-review)
+
+## verify_draft_audio_render_migration
+
+![verify_draft_audio_render_migration · function](../figures/python/api-verify_draft_audio_render_migration.svg)
+
+Verify one reissue against the exact historical project and checked active bindings.
+
+**用途**　draft audio render migration — 参照・識別情報・条件の一致を確認する。
+
+~~~python
+verify_draft_audio_render_migration(draft: OstfpInspection, render_id: str, history_limits: OstfpLimits) -> DraftAudioRenderMigrationVerification
+~~~
+
+**呼び出し方 / Call** `verify_draft_audio_render_migration(draft, render_id, history_limits)`
+
+**戻り値 / Returns** `DraftAudioRenderMigrationVerification`
+
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_conversion.py#L724) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generation-exchange-11-project-artifacts)
+
+## verify_draft_audio_render_score_edit
+
+![verify_draft_audio_render_score_edit · function](../figures/python/api-verify_draft_audio_render_score_edit.svg)
+
+Verify a Score metadata render reissue against its bounded pre-edit snapshot.
+
+**用途**　draft audio render score edit — 参照・識別情報・条件の一致を確認する。
+
+~~~python
+verify_draft_audio_render_score_edit(draft: OstfpInspection, render_id: str, history_limits: OstfpLimits) -> DraftAudioRenderMigrationVerification
+~~~
+
+**呼び出し方 / Call** `verify_draft_audio_render_score_edit(draft, render_id, history_limits)`
+
+**戻り値 / Returns** `DraftAudioRenderMigrationVerification`
+
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_conversion.py#L732) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generation-exchange-11-project-artifacts)

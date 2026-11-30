@@ -1,5 +1,7 @@
 # OSTF Tools VST3 discovery draft
 
+[図解APIリファレンス / Illustrated API reference](../reference/cpp/README.md)
+
 `include/ostf/tools_vst3_draft.hpp` declares the draft discovery interface and a bounded reader for a host that has obtained a VST3 component. Build against the host's Steinberg VST3 SDK headers. The header uses the SDK's TUID layout and calling convention. The header itself does not load a VST3 binary.
 
 The independent fixture uses an in-process C++ component mock. Run it with a C++17 compiler and the include root that contains `pluginterfaces/`.

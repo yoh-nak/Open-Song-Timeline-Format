@@ -1,12 +1,12 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="784" height="294" viewBox="0 0 784 294" role="img" aria-labelledby="title desc"><title id="title">OSTF SDK 0.2.0 · installation commands and results</title><desc id="desc">Windows installation commands followed by recorded output from fresh Node.js and Python installs, SDK version checks.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="784" height="294" viewBox="0 0 784 294" role="img" aria-labelledby="title desc"><title id="title">OSTF SDK 0.3.0 · installation commands and results</title><desc id="desc">Windows installation commands followed by recorded output from fresh Node.js and Python installs, SDK version checks.</desc>
 <rect x="0" y="0" width="784" height="294" fill="#142c39" rx="12"/>
-<text x="23" y="35" fill="#edf4f7" font-family="Segoe UI,Arial,sans-serif" font-size="22" font-weight="650">OSTF SDK 0.2.0</text>
-<text x="24" y="68" fill="#90e8d5" font-family="Consolas, Menlo, monospace" font-size="15" font-weight="500">npm install --offline ./ostf-sdk-development-0.2.0.tgz</text>
+<text x="23" y="35" fill="#edf4f7" font-family="Segoe UI,Arial,sans-serif" font-size="22" font-weight="650">OSTF SDK 0.3.0</text>
+<text x="24" y="68" fill="#90e8d5" font-family="Consolas, Menlo, monospace" font-size="15" font-weight="500">npm install --offline ./ostf-sdk-development-0.3.0.tgz</text>
 <text x="24" y="91" fill="#edf4f7" font-family="Consolas, Menlo, monospace" font-size="14" font-weight="500">added 1 package</text>
-<text x="24" y="126" fill="#ffda9c" font-family="Consolas, Menlo, monospace" font-size="12.5" font-weight="500">.\.venv\Scripts\python.exe -m pip install --no-index ./ostf_sdk_development-0.2.0-py3-none-any.whl</text>
-<text x="24" y="148" fill="#edf4f7" font-family="Consolas, Menlo, monospace" font-size="14" font-weight="500">Successfully installed ostf-sdk-development-0.2.0</text>
+<text x="24" y="126" fill="#ffda9c" font-family="Consolas, Menlo, monospace" font-size="12.5" font-weight="500">.\.venv\Scripts\python.exe -m pip install --no-index ./ostf_sdk_development-0.3.0-py3-none-any.whl</text>
+<text x="24" y="148" fill="#edf4f7" font-family="Consolas, Menlo, monospace" font-size="14" font-weight="500">Successfully installed ostf-sdk-development-0.3.0</text>
 <text x="24" y="184" fill="#edf4f7" font-family="Consolas, Menlo, monospace" font-size="11.5">node --input-type=module -e "import {SDK_VERSION} from 'ostf-sdk-development'; console.log(SDK_VERSION)"</text>
-<text x="24" y="208" fill="#90e8d5" font-family="Consolas, Menlo, monospace" font-size="17">0.2.0</text>
+<text x="24" y="208" fill="#90e8d5" font-family="Consolas, Menlo, monospace" font-size="17">0.3.0</text>
 <text x="24" y="247" fill="#edf4f7" font-family="Consolas, Menlo, monospace" font-size="11.5">.\.venv\Scripts\python.exe -c "from ostf_sdk import SDK_VERSION; print(SDK_VERSION)"</text>
-<text x="24" y="271" fill="#90e8d5" font-family="Consolas, Menlo, monospace" font-size="17">0.2.0</text>
+<text x="24" y="271" fill="#90e8d5" font-family="Consolas, Menlo, monospace" font-size="17">0.3.0</text>
 </svg>

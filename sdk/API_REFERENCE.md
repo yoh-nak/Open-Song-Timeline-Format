@@ -1,5 +1,13 @@
 # OSTF SDK API reference
 
+[言語別の図解APIリファレンス / Illustrated language reference](reference/README.md)
+
+## Read a Core note window
+
+Pass standalone Core 6.0.0 Score bytes to `readCoreNoteWindow` or `read_core_note_window`. Use the Score’s own PPQ and an ordered half-open source-tick range. Supply independent byte and work limits, then optional track and clip IDs. A clip filter requires its owning track. Unresolved filters raise `SDK.UNRESOLVED_RESOURCE`. An empty interval still validates the input.
+
+The reader checks the saved MIDI Take Groups and uses enabled tracks, clips and notes, including the materialized output of the active Comp. A note with probability zero is skipped. Other probabilities are returned without drawing a random value. Results preserve track/clip/note order and the full gate, including pickups. A row identifies a MIDI pitch or a sound slot. Live Take selection, separate Clip Choices and performance-order rendering are outside this query. [Score and runnable examples](../examples/sdk/core-note-window/) · [Illustrated selection](reference/README.md)
+
 ## Read a Lite note window
 
 `readLiteNoteWindow(source, startTick, endTick, maxInputBytes, maxEvents)` / `read_lite_note_window(source, start_tick, end_tick, max_input_bytes, max_events)` (SDK 0.2.0). The input is standalone Lite 1.0.0 UTF-8 bytes. The whole document passes the existing bounded Lite expansion before any result is returned. The event budget counts sections, emitted chord events and notes across the song.

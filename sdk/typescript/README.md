@@ -1,13 +1,15 @@
 # Open Song Timeline Format SDK for TypeScript and JavaScript
 
-The Node.js SDK **0.2.0** is available as an npm tarball on GitHub Releases. It reads Core Scores and OSTFP packages, retains original bytes, and provides scoped editing, validation and conversion. A host can query the running SDK for its supported Lite, Expression, Portable DSP and Reproducibility operations. [Download SDK 0.2.0](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v0.2.0) · [Specification and SDK scope](https://github.com/yoh-nak/Open-Song-Timeline-Format/tree/sdk-v0.2.0)
+[Illustrated language reference](https://github.com/yoh-nak/Open-Song-Timeline-Format/blob/sdk-v0.3.0/sdk/reference/typescript/README.md)
+
+The Node.js SDK **0.3.0** is available as an npm tarball on GitHub Releases. It reads Core Scores and OSTFP packages, retains original bytes, and provides scoped editing, validation and conversion. A host can query the running SDK for its supported Lite, Expression, Portable DSP and Reproducibility operations. [Download SDK 0.3.0](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v0.3.0) · [Specification and SDK scope](https://github.com/yoh-nak/Open-Song-Timeline-Format/tree/sdk-v0.3.0)
 
 ## Install and inspect the local package
 
 From your application directory, install the downloaded archive.
 
 ```sh
-npm install --offline ./ostf-sdk-development-0.2.0.tgz
+npm install --offline ./ostf-sdk-development-0.3.0.tgz
 ```
 
 Run this example as an ES module. It prints the SDK version and the offer IDs declared by the installed binding.
@@ -27,4 +29,4 @@ At the repository root, run `python tools/bootstrap_baseline.py` to prepare the 
 
 The SDK is under the MIT license. See `LICENSE` and `UNICODE-LICENSE` for the included notices.
 
-[SDK 0.2.0 note-window example and piano roll](https://github.com/yoh-nak/Open-Song-Timeline-Format/blob/sdk-v0.2.0/docs/guides/en/score.md#note-window)
+[SDK 0.2.0 note-window example and piano roll](https://github.com/yoh-nak/Open-Song-Timeline-Format/blob/sdk-v0.3.0/docs/guides/en/score.md#note-window)

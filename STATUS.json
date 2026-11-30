@@ -1,4 +1,11 @@
 {
+  "sdk030": {
+    "version": "0.3.0", "specification": "6.0.0", "state": "release-candidate",
+    "scope": "Standalone source-tick Core note window with saved Comp, track and clip selection",
+    "sourceCasesPerBinding": 24, "capabilityOffer": "core-note-window",
+    "illustratedPublicApi": "sdk/reference/README.md", "example": "examples/sdk/core-note-window/selection.ostf",
+    "next": "Verify packages on the candidate commit and compare public release bytes."
+  },
   "specificationLibrary": {"edition": "6.0.0", "entry": "docs/SPECIFICATION.md", "songs": "examples/README.md", "inheritedExampleFiles": 13},
   "sdk020": {
     "version": "0.2.0", "specification": "6.0.0", "state": "published-github-releases",
@@ -16,7 +23,7 @@
   "illustratedGuides": {
     "updatedOn": "2026-11-30",
     "specification": "6.0.0",
-    "sdk": "0.2.0",
+    "sdk": "0.3.0",
     "languages": [
       "en",
       "ja",
@@ -72,7 +79,7 @@
         "Codex CLI workflow",
         "Claude Code workflow"
       ],
-      "installationCompletion": "Import SDK_VERSION after installing the selected 0.2.0 package. The installation check needs no music file or sample script.",
+      "installationCompletion": "Import SDK_VERSION after installing the selected 0.3.0 package. The installation check needs no music file or sample script.",
       "optionalChartExercise": "docs/guides/ja/score.md#first-chart",
       "sharedTranscriptFigure": "install-output.svg",
       "featureRoutesPerLanguage": 15,

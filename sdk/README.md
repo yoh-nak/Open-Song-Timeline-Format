@@ -1,6 +1,8 @@
 # OSTF SDK
 
-**OSTF SDK 0.2.0 正式版**　TypeScriptとPythonの配布物は同じSDK版を使います。規格の文書版とSDKの版は独立して管理します。
+[図解APIリファレンス / Illustrated API reference](reference/README.md)
+
+**OSTF SDK 0.3.0 正式版**　TypeScriptとPythonの配布物は同じSDK版を使います。規格の文書版とSDKの版は独立して管理します。
 
 ## 目的別の図解
 
@@ -10,7 +12,7 @@
 
 ## 利用を始める
 
-GitHub Releasesのnpmアーカイブまたはwheelをダウンロードしてローカルに導入できます。 [GitHub Releases](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v0.2.0) · [TypeScript／JavaScript](typescript/README.md) · [Python](python/README.md)
+GitHub Releasesのnpmアーカイブまたはwheelをダウンロードしてローカルに導入できます。 [GitHub Releases](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v0.3.0) · [TypeScript／JavaScript](typescript/README.md) · [Python](python/README.md)
 
 TypeScriptとPythonの両方で `.ostf` と `.ostfp` の読込、原本保持、素材参照の検査、範囲を限定した編集・保存・移行を提供します。アプリは `describeCapabilities` または `describe_capabilities` から具体的なofferと制限を取得できます。Validatorは実際に検査した範囲を、Converterは変換した対象と拒否理由を返します。[APIリファレンス](API_REFERENCE.md)・[開発者ガイド](DEVELOPER_GUIDE.ja.md)・[試験した範囲](SCOPE.json)
 
@@ -59,7 +61,7 @@ python -m unittest discover -s sdk/python/tests -p "test_*.py"
 python examples/sdk/byte_identity.py
 ```
 
-Pythonを開発環境へインストールするときは、作業用の仮想環境内で `python -m pip install -e sdk/python` を使用できます。公開済み0.2.0の利用側では上記の配布アーカイブを使えます。
+Pythonを開発環境へインストールするときは、作業用の仮想環境内で `python -m pip install -e sdk/python` を使用できます。公開済み0.3.0の利用側では上記の配布アーカイブを使えます。
 
 ## 5. 次に実装する順序
 

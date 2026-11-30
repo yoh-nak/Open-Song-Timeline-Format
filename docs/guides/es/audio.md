@@ -4,7 +4,7 @@
 
 [![Instalar SDK](../../images/nav/install-es.svg)](start.md) [![Crear con IA](../../images/nav/build-es.svg)](build.md)
 
-Estos seis diseños utilizan motores de audio externos. Las formas de onda son esquemáticas. El SDK 0.2.0 lee y conserva los recursos y comprueba los vínculos, planes de edición y renderizaciones guardadas que admite. Evalúa la calidad y la separación con el motor elegido.
+Estos seis diseños utilizan motores de audio externos. Las formas de onda son esquemáticas. El SDK 0.3.0 lee y conserva los recursos y comprueba los vínculos, planes de edición y renderizaciones guardadas que admite. Evalúa la calidad y la separación con el motor elegido.
 
 Una aplicación de práctica que baja la batería puede implementar solo la separación de pistas y la escucha. La síntesis vocal y la edición de altura son independientes. Tras cada ilustración encontrarás el diagrama de integración de esa operación.
 
@@ -19,7 +19,7 @@ Una aplicación de práctica que baja la batería puede implementar solo la sepa
 - [Alargar el sonido conservando altura y ataque](#warp)
 - [Sintetizar canto con letra, altura, pronunciación y expresión](#singing)
 
-Instala el archivo npm o el wheel del SDK 0.2.0. Ejecuta los ejemplos desde la raíz de esta copia del repositorio. Usa un módulo ES de Node.js para JavaScript. [Instalar el SDK](score.md#setup)
+Instala el archivo npm o el wheel del SDK 0.3.0. Ejecuta los ejemplos desde la raíz de esta copia del repositorio. Usa un módulo ES de Node.js para JavaScript. [Instalar el SDK](score.md#setup)
 
 Comprueba identidad, hash, longitud y rango de frames. Envía al motor solo la operación que admite. Conserva el original e informa de objetivos sin resolver o funciones incompatibles. Vincula la salida como recurso nuevo y escúchala antes de aceptarla. Puedes comprobar el proyecto guardado con la CLI.
 
@@ -255,6 +255,6 @@ print(result["status"], struct.unpack("<6d", result["output"].copy_bytes()))
 
 ## Más información
 
-[![Índice de API](../../images/nav/api-es.svg)](../../../sdk/API_REFERENCE.md) [![Descargar](../../images/nav/download-es.svg)](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v0.2.0)
+[![Índice de API](../../images/nav/api-es.svg)](../../../sdk/API_REFERENCE.md) [![Descargar](../../images/nav/download-es.svg)](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v0.3.0)
 
-[OSTF 6.0.0](../../../spec/6.0/SPECIFICATION.md) · [SDK 0.2.0](../../../sdk/SCOPE.json)
+[OSTF 6.0.0](../../../spec/6.0/SPECIFICATION.md) · [SDK 0.3.0](../../../sdk/SCOPE.json)

@@ -22,18 +22,18 @@
 
 安装实习图解展示了在独立的 `ostf-lab` 文件夹中下载、创建虚拟环境和核对输出的过程。本章使用 `examples/sdk/` 路径的示例请按下方仓库工作副本的步骤运行。 [安装图解](start.md#download)
 
-将所用语言的发行包下载到仓库工作副本的根目录，在该目录执行对应的命令。使用 Node.js 22 或更高版本，或者使用 Python 3.11 或更高版本的虚拟环境。 [下载发行包](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v0.2.0)
+将所用语言的发行包下载到仓库工作副本的根目录，在该目录执行对应的命令。使用 Node.js 22 或更高版本，或者使用 Python 3.11 或更高版本的虚拟环境。 [下载发行包](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v0.3.0)
 
 **JavaScript / TypeScript**
 
 ```sh
-npm install --offline ./ostf-sdk-development-0.2.0.tgz
+npm install --offline ./ostf-sdk-development-0.3.0.tgz
 ```
 
 **Python**
 
 ```sh
-python -m pip install --no-index ./ostf_sdk_development-0.2.0-py3-none-any.whl
+python -m pip install --no-index ./ostf_sdk_development-0.3.0-py3-none-any.whl
 ```
 
 在工作副本的根目录运行示例。将 JavaScript 示例保存为 Node.js ES 模块（`.mjs`）。安装 Python 版即可使用本指南中的 `ostf-validate` 命令。
@@ -154,7 +154,7 @@ for claim in profile["claims"]:
         print(claim["module"], claim["moduleVersion"], claim["featureIds"])
 ```
 
-SDK 0.2.0 的输出为 `lite 1.0.0 ['lite.expand', 'lite.collapse']`。这项声明适用于独立 Lite 与 Core 文件。示例无需加载 OSTFP 素材或歌声引擎。
+SDK 0.3.0 的输出为 `lite 1.0.0 ['lite.expand', 'lite.collapse']`。这项声明适用于独立 Lite 与 Core 文件。示例无需加载 OSTFP 素材或歌声引擎。
 
 <a name="harmony"></a>
 
@@ -226,6 +226,14 @@ for link in lyrics["alignments"]:
 
 ## 参考资料
 
-[![API 索引](../../images/nav/api-zh.svg)](../../../sdk/API_REFERENCE.md) [![下载](../../images/nav/download-zh.svg)](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v0.2.0)
+[![API 索引](../../images/nav/api-zh.svg)](../../../sdk/API_REFERENCE.md) [![下载](../../images/nav/download-zh.svg)](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v0.3.0)
 
-[OSTF 6.0.0](../../../spec/6.0/SPECIFICATION.md) · [SDK 0.2.0](../../../sdk/SCOPE.json)
+[OSTF 6.0.0](../../../spec/6.0/SPECIFICATION.md) · [SDK 0.3.0](../../../sdk/SCOPE.json)
+
+## 读取 Core 选区
+
+在两轨 Core 6.0.0 乐谱中查询 [360, 600)。已选 Comp 的旋律音符从 240 延续至 720，结果还包含两个节奏音符。
+
+![原始音符范围与选区](../../images/workshop/core-note-window.svg)
+
+[JavaScript](../../../examples/sdk/core-note-window/read.mjs) · [Python](../../../examples/sdk/core-note-window/read.py) · [API](../../../sdk/reference/README.md)

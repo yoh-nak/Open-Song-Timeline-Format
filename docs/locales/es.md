@@ -2,15 +2,17 @@
 
 [![English](../images/nav/lang-en.svg)](../../README.md) [![日本語](../images/nav/lang-ja.svg)](../../README.ja.md) [![Español](../images/nav/lang-es.svg)](es.md) [![简体中文](../images/nav/lang-zh.svg)](zh.md)
 
+**[Referencia visual de API por lenguaje](../../sdk/reference/README.md)** · TypeScript / JavaScript / Python / C++ / Rust
+
 ## Especificación y canciones de demostración
 
 **[Leer OSTF 6.0.0](../../spec/6.0/SPECIFICATION.md)** · [Guía de lectura](../../docs/SPECIFICATION.md) · [Especificación (ZIP)](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/download/ostf-v6.0.0/OSTF-6.0.0-specification.zip) · [Canciones y proyectos](../../examples/README.md) · [Escuchar Daybreak](../../examples/sdk/workshop/song/base.wav)
 
 [.ostf · A path into the chorus](../../examples/6.0/a-path-into-the-chorus.ostf) · [.ostfp · A path into the chorus](../../examples/6.0/a-path-into-the-chorus.ostfp)
 
-**OSTF 6.0.0 y los SDK de TypeScript/JavaScript y Python 0.2.0 ya están disponibles en GitHub Releases.**
+**OSTF 6.0.0 y los SDK de TypeScript/JavaScript y Python 0.3.0 ya están disponibles en GitHub Releases.**
 
-[![Descargar](../images/nav/download-es.svg)](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v0.2.0) [![Notas de versión](../images/nav/notes-es.svg)](../releases/SDK-0.2.0.md)
+[![Descargar](../images/nav/download-es.svg)](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v0.3.0) [![Notas de versión](../images/nav/notes-es.svg)](../releases/SDK-0.3.0.md)
 
 [SDK 0.2.0 · Leer notas de una selección](../guides/es/score.md#note-window)
 
@@ -39,7 +41,7 @@ Las consultas, propuestas y notificaciones de errores se reciben en GitHub Issue
 | Componente | Estado |
 |---|---|
 | Especificación OSTF 6.0 | Core 6.0.0 y Manifest 2.0.0 incorporan las reglas de compatibilidad de 19 familias y un catálogo de esquemas que se puede consultar sin conexión. |
-| SDK de TypeScript y Python | La versión 0.2.0 abre Scores y proyectos OSTFP, conserva los bytes originales, resuelve recursos y admite operaciones delimitadas de edición, guardado y migración. C++ y Rust están disponibles como versiones preliminares. |
+| SDK de TypeScript y Python | La versión 0.3.0 abre Scores y proyectos OSTFP, conserva los bytes originales, resuelve recursos y admite operaciones delimitadas de edición, guardado y migración. C++ y Rust están disponibles como versiones preliminares. |
 | Validator y Converter | Las dos CLI permiten validar, extraer y migrar las combinaciones de documentos admitidas. |
 | OSTF Tools | El contrato opcional de interoperabilidad está en desarrollo. Se ha verificado la detección VST3 con un módulo de prueba en un anfitrión mínimo de Windows. |
 

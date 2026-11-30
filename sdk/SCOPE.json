@@ -2,8 +2,14 @@
   "format": "ostf-sdk-development-scope",
   "formatVersion": "1",
   "isNativeImplementationProfile": false,
-  "sdkVersion": "0.2.0",
-  "pythonPackageVersion": "0.2.0",
+  "sdkVersion": "0.3.0",
+  "pythonPackageVersion": "0.3.0",
+  "coreNoteWindow": {
+    "typescript": "readCoreNoteWindow", "python": "read_core_note_window",
+    "input": "Standalone OSTF Core 6.0.0", "clock": "source-ticks at Score PPQ",
+    "scope": "Saved notes and materialized active Comp, optional track and clip filters",
+    "fixture": "sdk/fixtures/core-note-window.json", "example": "examples/sdk/core-note-window/selection.ostf"
+  },
   "liteNoteWindow": {
     "typescript": "readLiteNoteWindow", "python": "read_lite_note_window",
     "input": "Standalone OSTF-Lite 1.0.0", "clock": "source-ticks", "ppq": 960,

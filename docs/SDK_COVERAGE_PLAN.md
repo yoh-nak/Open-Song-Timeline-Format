@@ -1,5 +1,7 @@
 # SDK coverage plan / SDK対応範囲計画
 
+SDK 0.3.0のTypeScript・Pythonは単体Core 6.0.0の保存済みノートをSource Tickで抽出する。共通譜面で24ケース。C++・Rustのプレビューはそれぞれ独立した対応範囲を持つ。 [言語別API](../sdk/reference/README.md) · [契約](../sdk/API_REFERENCE.md#read-a-core-note-window)
+
 SDK 0.2.0では両言語が単体Lite 1.0.0の指定区間に重なるノートを取得できる。全曲を有界に展開し、Source Tickの開始・終了、クリップID、ノートID、MIDIピッチ、任意ベロシティを返す。Core複数トラック・Comp選択・演奏順は今回の対象外。 [図解](guides/ja/score.md#note-window) · [API](../sdk/API_REFERENCE.md#read-a-lite-note-window)
 
 6.0の分散0.8、生成1.2.0、再現性1.1.0の一般読込では、役割・版・Scoreとの結合、生成のアクティブIDと素材宣言、Snapshotの権限者、明示的な素材束縛を確認する。両Validatorの `--auto` と `--candidate` は新しい役割の組み合わせを開き、履歴のない生成用ZIPの音楽状態と再現性の参照グラフを確認する。全イベントを適用するセッションエンジン、生成モデルの実行、全主張の実測はこの読込結果から表明できない。[独立した作成例](../examples/sdk/full_companions.py)

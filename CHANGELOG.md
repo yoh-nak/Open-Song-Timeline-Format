@@ -1,5 +1,9 @@
 # Changelog
 
+## SDK 0.3.0
+
+Added bounded source-tick note selection across Core 6.0.0 tracks and active materialized Comps in JavaScript/TypeScript and Python. Added illustrated public API references for all five language views, with native preview scope. [Release notes](docs/releases/SDK-0.3.0.md)
+
 ## SDK 0.2.0 · 2026-11-30 (Japan)
 
 - Read standalone Lite 1.0.0 melody notes overlapping a song-tick interval with `readLiteNoteWindow` or `read_lite_note_window`. The example and piano-roll diagram use the same two-bar input.

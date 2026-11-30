@@ -19,6 +19,8 @@ export function describeCapabilities(): Uint8Array {
       featureIds: [feature], scope: "bounded", limitations: [limitation], dependencyIds: [], basis: "self-declared", evidence: []};
   }
   const measured = [
+    claim("core-note-window", "midi", "read", "OSTF", ["6.0.0"],
+      "org.ostf.sdk.core-note-window.v1", "Standalone saved Core notes in a source-tick window. Optional track/clip scope. Clip Choices and Visit/live selection excluded."),
     claim("lite-note-window", "lite", "read", "OSTF-Lite", ["1.0.0"],
       "org.ostf.sdk.lite-note-window.v1", "Standalone Lite melody notes intersecting a half-open song-tick interval at 960 PPQ. Caller supplies byte and event limits."),
     claim("expression-source", "expression", "read", "OSTF-Musical-Expression", ["1.0.0","1.1.0"],

@@ -108,6 +108,8 @@ pip(["install", "--no-index", "--no-deps", "--target", pythonTarget, wheel]);
 const installed = join(npmTarget, "node_modules", metadata.name);
 console.log(run(process.execPath, [join(root, "tools", "check_lite_note_window.mjs"), join(installed, "dist", "index.js")]));
 console.log(run(python, ["-I", join(root, "tools", "check_lite_note_window.py"), pythonTarget]));
+console.log(run(process.execPath, [join(root, "tools", "check_core_note_window.mjs"), join(installed, "dist", "index.js")]));
+console.log(run(python, ["-I", join(root, "tools", "check_core_note_window.py"), pythonTarget]));
 const { describeCapabilities } = await import(pathToFileURL(join(installed, "dist", "index.js")));
 const pythonProfile = run(python, ["-I", "-c", [
   "import base64,sys,tomllib", "from pathlib import Path", "from importlib import metadata",

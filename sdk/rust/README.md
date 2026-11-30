@@ -1,5 +1,7 @@
 # Rust SDK development preview
 
+[図解APIリファレンス / Illustrated API reference](../reference/rust/README.md)
+
 This dependency-free crate provides the original-byte storage needed by readers and editors. It captures a private copy within a caller-supplied byte limit and supports bounded half-open range copies. Counts use the same nonnegative safe-integer bound and error precedence as the TypeScript and Python SDKs.
 
 ```text

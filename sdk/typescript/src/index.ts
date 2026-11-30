@@ -1,5 +1,5 @@
 /** SDK semantic version, also reported in this binding's Implementation Profile. */
-export const SDK_VERSION = "0.2.0" as const;
+export const SDK_VERSION = "0.3.0" as const;
 export { openProject, packageScore } from "./package.js";
 export { describeCapabilities, selectOffer } from "./implementation-profile.js";
 export { readOstfpDocumentBytes } from "./package.js";
@@ -205,3 +205,4 @@ export type { OstfpProductionDeviceSlot } from "./package.js";
 export type { OstfpVelocityEditReview } from "./package.js";
 
 export { readLiteNoteWindow, type LiteWindowNote } from "./lite-note-window.js";
+export { readCoreNoteWindow, type CoreWindowNote } from "./validation.js";

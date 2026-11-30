@@ -1372,6 +1372,10 @@ export function inspectCoreTakeGroups<Version extends CoreReadVersion>(core: Cor
 }
 
 export function auditCoreTakeGroups(root: Record<string, unknown>, maxChecks: number) {
+  return collectTakeDiagnostics(root, takeGroupBudget(maxChecks));
+}
+
+function takeGroupBudget(maxChecks: number) {
   if (!Number.isSafeInteger(maxChecks) || maxChecks < 0) {
     throw new SdkError("SDK.INVALID_ARGUMENT", "Expected a nonnegative safe Take Group check limit.");
   }
@@ -1380,6 +1384,10 @@ export function auditCoreTakeGroups(root: Record<string, unknown>, maxChecks: nu
     if (checks >= maxChecks) throw new SdkError("SDK.RESOURCE_LIMIT", "Take Group validation limit exceeded.");
     checks++;
   }
+  return spend;
+}
+
+function collectTakeDiagnostics(root: Record<string, unknown>, spend: () => void) {
   const diagnostics: CoreTakeGroupDiagnostic[] = [];
   inspectCoreTakeGroupIdentities(root, index(root.tracks, spend), (item) => diagnostics.push(Object.freeze(item)), spend, true);
   auditTakeIntervals(root, false, spend, (code, pointer) => diagnostics.push(Object.freeze({ code, pointer })));
@@ -1558,3 +1566,91 @@ export function savedVisitCompOverrides(
   return overrides;
 }
 
+
+
+export interface CoreWindowNote {
+  readonly trackId: string;
+  readonly clipId: string;
+  readonly id: string;
+  readonly startTick: number;
+  readonly endTick: number;
+  readonly pitch?: number;
+  readonly soundSlotId?: string;
+  readonly velocity?: number;
+  readonly probability: number;
+}
+
+/** Read eligible saved Score notes on the source clock, in track/clip/note order. */
+export function readCoreNoteWindow(source: Uint8Array, startTick: number, endTick: number,
+  maxInputBytes: number, maxChecks: number, trackId: string | null = null, clipId: string | null = null): CoreWindowNote[] {
+  const max = Number.MAX_SAFE_INTEGER;
+  if (!visitIntegerIn(startTick, 0, max) || !visitIntegerIn(endTick, startTick, max) ||
+      (trackId !== null && (typeof trackId !== "string" || !trackId.length)) ||
+      (clipId !== null && (typeof clipId !== "string" || !clipId.length || trackId === null))) {
+    throw new SdkError("SDK.INVALID_ARGUMENT", "Expected an ordered source-tick range and optional track/clip IDs.");
+  }
+  const spend = takeGroupBudget(maxChecks);
+  const original = ByteSequence.capture(source, maxInputBytes);
+  const root = object(parseJson(original.copyBytes()));
+  inspectNativeCoreValue(original, root, "6.0.0");
+  if (root.clipChoices !== undefined) throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Clip Choices are outside this query.");
+  const [issue] = collectTakeDiagnostics(root, spend);
+  if (issue) throw new SdkError("SDK.INVALID_STRUCTURE", issue.code, issue.pointer);
+  const slots = index(root.soundSlots, spend);
+  const seenClips = new Set<string>(), seenNotes = new Set<string>();
+  function unique(value: unknown, seen: Set<string>): string {
+    if (typeof value !== "string" || !value.length || seen.has(value)) {
+      throw new SdkError("SDK.INVALID_STRUCTURE", "Missing or duplicate Core Clip or Note ID.");
+    }
+    seen.add(value);
+    return value;
+  }
+  function enabled(row: Record<string, unknown>) {
+    if (row.enabled !== undefined && typeof row.enabled !== "boolean") throw new SdkError("SDK.INVALID_STRUCTURE", "Invalid enabled flag.");
+    return row.enabled !== false;
+  }
+  let foundTrack = trackId === null, foundClip = clipId === null;
+  const result: CoreWindowNote[] = [];
+  for (const track of recordArray(root.tracks)) {
+    spend();
+    const owner = visitIdString(track.id);
+    const matchTrack = trackId === null || trackId === owner;
+    foundTrack ||= matchTrack;
+    const trackEnabled = enabled(track);
+    for (const clip of recordArray(track.clips)) {
+      spend();
+      const clipKey = unique(clip.id, seenClips);
+      const matchClip = matchTrack && (clipId === null || clipId === clipKey);
+      foundClip ||= matchClip;
+      const clipEnabled = enabled(clip);
+      const range = takeRange(clip.start, clip.duration);
+      if (!range) throw new SdkError("SDK.INVALID_STRUCTURE", "Invalid Core Clip interval.");
+      for (const note of recordArray(clip.notes)) {
+        spend();
+        const id = unique(note.id, seenNotes);
+        const noteEnabled = enabled(note);
+        if (!visitIntegerIn(note.start, -range[0], max - range[0])) throw new SdkError("SDK.INVALID_STRUCTURE", "Invalid note onset.");
+        const start = range[0] + note.start;
+        if (!visitIntegerIn(note.duration, 1, max - start)) throw new SdkError("SDK.INVALID_STRUCTURE", "Invalid note duration.");
+        const end = start + note.duration;
+        const { pitch, soundSlotId, velocity } = note;
+        const probability = note.probability === undefined ? 1 : note.probability;
+        if ((pitch === undefined) === (soundSlotId === undefined) ||
+            (pitch !== undefined && !visitIntegerIn(pitch, 0, 127)) ||
+            (soundSlotId !== undefined && (typeof soundSlotId !== "string" || !slots.has(soundSlotId))) ||
+            (velocity !== undefined && !visitIntegerIn(velocity, 1, 127)) ||
+            typeof probability !== "number" || !(probability >= 0 && probability <= 1)) {
+          throw new SdkError("SDK.INVALID_STRUCTURE", "Invalid note destination, velocity or probability.");
+        }
+        if (matchClip && trackEnabled && clipEnabled && noteEnabled && probability > 0 &&
+            startTick < endTick && start < endTick && end > startTick) {
+          result.push({ trackId: owner, clipId: clipKey, id, startTick: start, endTick: end, probability,
+            ...(pitch === undefined ? {} : { pitch }), ...(soundSlotId === undefined ? {} : { soundSlotId }),
+            ...(velocity === undefined ? {} : { velocity }) });
+        }
+      }
+    }
+  }
+  if (!foundTrack || !foundClip) throw new SdkError("SDK.UNRESOLVED_RESOURCE", "Track or Clip does not resolve in the requested scope.");
+  return result;
+}

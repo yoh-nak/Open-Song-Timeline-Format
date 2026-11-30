@@ -6,7 +6,7 @@ import re
 
 from typing import Callable, Literal
 
-from . import ArtifactIdentity, ByteSequence, Diagnostic, MAX_SAFE_INTEGER, SdkError
+from . import _require_count, ArtifactIdentity, ByteSequence, Diagnostic, MAX_SAFE_INTEGER, SdkError
 from ._core import CoreInspection, _inspect_core_value, inspect_core
 from ._core_references import (_inspect_notation, inspect_core_vocal_references, inspect_draft_entity_refs,
                                inspect_interchange, inspect_interchange_targets)
@@ -1592,6 +1592,10 @@ def _inspect_core_take_groups(core: CoreInspection, max_checks: int) -> CoreTake
 
 
 def _audit_core_take_groups(root: dict[str, object], max_checks: int) -> tuple[CoreTakeGroupDiagnostic, ...]:
+    return _collect_take_diagnostics(root, _take_group_budget(max_checks))
+
+
+def _take_group_budget(max_checks: int) -> Callable[[], None]:
     if type(max_checks) is not int or not 0 <= max_checks <= MAX_SAFE_INTEGER:
         raise SdkError("SDK.INVALID_ARGUMENT", "Expected a nonnegative safe Take Group check limit.")
     checks = 0
@@ -1602,6 +1606,10 @@ def _audit_core_take_groups(root: dict[str, object], max_checks: int) -> tuple[C
             raise SdkError("SDK.RESOURCE_LIMIT", "Take Group validation limit exceeded.")
         checks += 1
 
+    return spend
+
+
+def _collect_take_diagnostics(root: dict[str, object], spend: Callable[[], None]) -> tuple[CoreTakeGroupDiagnostic, ...]:
     diagnostics: list[CoreTakeGroupDiagnostic] = []
     _inspect_core_take_group_identities(root, _index(root.get("tracks"), spend), diagnostics.append, spend, audit_selection=True)
     _audit_take_intervals(root, False, spend, lambda code, pointer: diagnostics.append(CoreTakeGroupDiagnostic(code, pointer)))
@@ -1626,7 +1634,7 @@ def _visit_id_string(value: object) -> str:
 
 
 def _visit_integer_in(value: float, minimum: int, maximum: int) -> bool:
-    return value.is_integer() and minimum <= value <= maximum
+    return (type(value) is int or type(value) is float and value.is_integer()) and minimum <= value <= maximum
 
 def _unique_visit_record(
     values: object, identifier: str, spend: Callable[[], None] | None = None,
@@ -1780,3 +1788,93 @@ def _saved_visit_comp_overrides(
     return overrides
 
 
+
+
+@dataclass(frozen=True, slots=True)
+class CoreWindowNote:
+    track_id: str
+    clip_id: str
+    id: str
+    start_tick: int
+    end_tick: int
+    pitch: int | None
+    sound_slot_id: str | None
+    velocity: int | None
+    probability: float
+
+
+def read_core_note_window(source: bytes | bytearray, start_tick: int, end_tick: int, max_input_bytes: int,
+                          max_checks: int, track_id: str | None = None, clip_id: str | None = None) -> list[CoreWindowNote]:
+    """Read eligible saved Score notes on the source clock, in track/clip/note order."""
+    _require_count(start_tick, "start_tick")
+    _require_count(end_tick, "end_tick")
+    if (end_tick < start_tick or track_id is not None and (not isinstance(track_id, str) or not track_id)
+            or clip_id is not None and (not isinstance(clip_id, str) or not clip_id or track_id is None)):
+        raise SdkError("SDK.INVALID_ARGUMENT", "Expected an ordered source-tick range and optional track/clip IDs.")
+    spend = _take_group_budget(max_checks)
+    original = ByteSequence.capture(source, max_input_bytes)
+    root = _object(parse_json(original.copy_bytes()))
+    _inspect_native_core_value(original, root, "6.0.0")
+    if "clipChoices" in root:
+        raise SdkError("SDK.UNSUPPORTED_FORMAT", "Clip Choices are outside this query.")
+    issues = _collect_take_diagnostics(root, spend)
+    if issues:
+        raise SdkError("SDK.INVALID_STRUCTURE", issues[0].code, pointer=issues[0].pointer)
+    slots = _index(root["soundSlots"], spend)
+    seen_clips, seen_notes = set(), set()
+
+    def unique(value, seen):
+        if not isinstance(value, str) or not value or value in seen:
+            raise SdkError("SDK.INVALID_STRUCTURE", "Missing or duplicate Core Clip or Note ID.")
+        seen.add(value)
+        return value
+
+    def enabled(row):
+        value = row.get("enabled", True)
+        if type(value) is not bool:
+            raise SdkError("SDK.INVALID_STRUCTURE", "Invalid enabled flag.")
+        return value
+
+    found_track, found_clip = track_id is None, clip_id is None
+    result = []
+    for track in _record_array(root["tracks"]):
+        spend()
+        owner = track["id"]
+        match_track = track_id is None or track_id == owner
+        found_track |= match_track
+        track_enabled = enabled(track)
+        for clip in _record_array(track.get("clips")):
+            spend()
+            clip_key = unique(clip.get("id"), seen_clips)
+            match_clip = match_track and (clip_id is None or clip_id == clip_key)
+            found_clip |= match_clip
+            clip_enabled = enabled(clip)
+            span = _take_range(clip.get("start"), clip.get("duration"))
+            if span is None:
+                raise SdkError("SDK.INVALID_STRUCTURE", "Invalid Core Clip interval.")
+            for note in _record_array(clip.get("notes")):
+                spend()
+                identifier = unique(note.get("id"), seen_notes)
+                note_enabled = enabled(note)
+                if not _visit_integer_in(note.get("start"), -span[0], MAX_SAFE_INTEGER - span[0]):
+                    raise SdkError("SDK.INVALID_STRUCTURE", "Invalid note onset.")
+                start = int(span[0] + note["start"])
+                if not _visit_integer_in(note.get("duration"), 1, MAX_SAFE_INTEGER - start):
+                    raise SdkError("SDK.INVALID_STRUCTURE", "Invalid note duration.")
+                end = start + int(note["duration"])
+                pitch, slot, velocity = note.get("pitch"), note.get("soundSlotId"), note.get("velocity")
+                probability = note.get("probability", 1)
+                if (("pitch" in note) == ("soundSlotId" in note)
+                        or "pitch" in note and not _visit_integer_in(pitch, 0, 127)
+                        or "soundSlotId" in note and (not isinstance(slot, str) or slot not in slots)
+                        or "velocity" in note and not _visit_integer_in(velocity, 1, 127)
+                        or type(probability) not in (float, int) or not 0 <= probability <= 1):
+                    raise SdkError("SDK.INVALID_STRUCTURE", "Invalid note destination, velocity or probability.")
+                if (match_clip and track_enabled and clip_enabled and note_enabled and probability > 0
+                        and start_tick < end_tick and start < end_tick and end > start_tick):
+                    result.append(CoreWindowNote(owner, clip_key, identifier, start, end,
+                                                 None if pitch is None else int(pitch), slot,
+                                                 None if velocity is None else int(velocity), probability))
+    if not found_track or not found_clip:
+        raise SdkError("SDK.UNRESOLVED_RESOURCE", "Track or Clip does not resolve in the requested scope.")
+    return result
