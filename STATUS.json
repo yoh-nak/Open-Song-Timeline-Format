@@ -2,6 +2,7 @@
   "sdk020": {
     "version": "0.2.0", "specification": "6.0.0", "state": "awaiting-distribution-verification",
     "baseCommit": "fd938ea428444fc7b024800ae4cb32c70afd91de",
+    "packagingCheck": "Corrected offline-manual audit to identify the official specification release hyperlink. The three-platform distribution suite is required on the corrected commit.",
     "scope": "Read overlapping standalone Lite notes in song ticks in the JavaScript and Python bindings.",
     "capabilityOffer": "lite-note-window", "sourceCasesPerBinding": 13, "example": "examples/sdk/note-window/phrase.ostfl.json",
     "guide": "docs/guides/ja/score.md#note-window", "figure": "docs/images/workshop/lite-note-window.svg",

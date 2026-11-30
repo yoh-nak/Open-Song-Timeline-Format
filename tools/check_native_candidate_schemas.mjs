@@ -121,6 +121,8 @@ if (stagedSchemas) {
       const localPaths = new Set([catalog.baselineArchive, ...catalog.normativeSources.map(item => "normative/" + item.path)]
         .map(path => resolve(fixture, path)));
       for (const [, link] of master.matchAll(/\]\(([^)#]+)(?:#[^)]*)?\)/gu)) {
+        // The published edition cites its release page for provenance. All reading dependencies stay offline.
+        if (link === `https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/ostf-v${wire.score.version}`) continue;
         assert.ok(localPaths.has(resolve(masterPath, "..", link)), `Unbundled specification link: ${link}`);
       }
     }
