@@ -5,7 +5,13 @@
 
 機械翻訳を含む閲覧用資料です。規範上の記述は原文を参照してください · [原文](../../../PROGRESS.md)
 
-[記録一覧](PROGRESS.md) · 1201–1290
+[記録一覧](PROGRESS.md) · 1201–1291
+
+## SDK 0.9.0候補の配布物を照合
+
+候補版のCI全5ジョブが成功した。3 OSの記録が同じクリーンなコミットを指し、npmとwheelから実行したサンプルの左右出力も一致した。npmパッケージ、wheel、ソースZIP、検証記録、チェックサムの5点を準備し、Windows上の新しいフォルダに導入して音声出力、MIDI、素材移行、双方向転送を再確認した。公開中のSDKは0.6.0。後続のRustカタログ試験はLinuxとmacOSでも成功した。
+
+`6b8e6d23b2698a26e3863dca76f75ca1b1b60e32` · [CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46418855954) · [SDK 0.9.0](releases/SDK-0.9.0.md) · [RustのCI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46420105408)
 
 ## Rustプレビューで単体スコアの曲名を確認
 

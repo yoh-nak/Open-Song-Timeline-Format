@@ -5,7 +5,14 @@
 
 本阅读版含机器翻译，规范性措辞请以原文为准 · [原文](../../../PROGRESS.md)
 
-[全部记录](PROGRESS.md) · 1201–1290
+[全部记录](PROGRESS.md) · 1201–1291
+
+<a id="sdk-090候補の配布物を照合"></a>
+## SDK 0.9.0 候选版分发文件已核验
+
+候选版全部五项 CI 作业通过。三个系统的记录对应同一干净提交，并记录两份已安装示例的实测输出。已备妥 npm 包、wheel、源码 ZIP、验证记录及校验和。在另一套 Windows 安装中复核了音频输出以及 MIDI、迁移与双向传输结果。当前公开 SDK 仍为 0.6.0。后续的 Rust 目录测试也在 Linux 和 macOS 通过。
+
+`6b8e6d23b2698a26e3863dca76f75ca1b1b60e32` · [CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46418855954) · [SDK 0.9.0](releases/SDK-0.9.0.md) · [Rust CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46420105408)
 
 <a id="rustプレビューで単体スコアの曲名を確認"></a>
 ## Rust 预览版中的独立歌曲元数据

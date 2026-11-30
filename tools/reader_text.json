@@ -7048,5 +7048,23 @@
     "ja": "WindowsでRustの楽曲カタログ例を実行し、Core 5.4と6.0のDaybreakで、WAVなし・同サイズの別テイク・元のWAVの6ケースを確認した。すべてで曲名とトラック一覧が得られ、スコアと存在するWAVのバイトは保持された。録音がオフラインでも曲を一覧に載せられる。次は、ホストが選んだ録音を素材IDとハッシュで特定する操作をネイティブ環境で調べる。",
     "es": "En Windows se comprobó el catálogo de Rust con Daybreak en Core 5.4 y 6.0, sin WAV, con otra toma del mismo tamaño y con la toma original. Las seis ejecuciones dieron el título y las pistas esperados y conservaron el archivo musical y el audio presente. Esto comprueba la catalogación sin conexión. La siguiente operación nativa por estudiar identifica una grabación aportada por el anfitrión a partir de su ID y su resumen.",
     "zh": "在 Windows 上使用 Rust 音乐目录示例读取 Core 5.4 和 6.0 的 Daybreak，分别测试缺少 WAV、存在同等长度的另一条录音和存在原始 WAV。六次均得到预期曲名与音轨列表，歌曲文件和已有录音的字节保持原样。这证明可离线编目。下一项原生操作将考察如何按素材 ID 与摘要识别主机提供的录音。"
+  },
+  "SDK 0.9.0候補の配布物を照合": {
+    "en": "SDK 0.9.0 candidate artifacts verified",
+    "ja": "SDK 0.9.0候補の配布物を照合",
+    "es": "Artefactos verificados del candidato SDK 0.9.0",
+    "zh": "SDK 0.9.0 候选版分发文件已核验"
+  },
+  "候補版のCI全5ジョブが成功した。3 OSの記録が同じクリーンなコミットを指し、npmとwheelから実行したサンプルの左右出力も一致した。npmパッケージ、wheel、ソースZIP、検証記録、チェックサムの5点を準備し、Windows上の新しいフォルダに導入して音声出力、MIDI、素材移行、双方向転送を再確認した。公開中のSDKは0.6.0。後続のRustカタログ試験はLinuxとmacOSでも成功した。": {
+    "en": "The five candidate jobs passed. The three platform receipts identify the same clean source commit and retain the measured outputs of both installed examples. The npm archive, wheel, source ZIP, verification record and checksums are ready. A separate Windows installation reproduced both audio outputs and the existing MIDI, migration and exchange results. The public SDK remains 0.6.0. The independent Rust catalog test also passed on Linux and macOS.",
+    "ja": "候補版のCI全5ジョブが成功した。3 OSの記録が同じクリーンなコミットを指し、npmとwheelから実行したサンプルの左右出力も一致した。npmパッケージ、wheel、ソースZIP、検証記録、チェックサムの5点を準備し、Windows上の新しいフォルダに導入して音声出力、MIDI、素材移行、双方向転送を再確認した。公開中のSDKは0.6.0。後続のRustカタログ試験はLinuxとmacOSでも成功した。",
+    "es": "Pasaron los cinco trabajos del candidato. Los informes de tres sistemas indican el mismo commit limpio y los resultados medidos de ambos ejemplos instalados. Están preparados el archivo npm, el wheel, el ZIP de fuentes, el informe y las sumas de comprobación. Otra instalación en Windows reprodujo el audio y las pruebas de MIDI, migración e intercambio. La versión pública sigue siendo la 0.6.0. La prueba del catálogo de Rust pasó también en Linux y macOS.",
+    "zh": "候选版全部五项 CI 作业通过。三个系统的记录对应同一干净提交，并记录两份已安装示例的实测输出。已备妥 npm 包、wheel、源码 ZIP、验证记录及校验和。在另一套 Windows 安装中复核了音频输出以及 MIDI、迁移与双向传输结果。当前公开 SDK 仍为 0.6.0。后续的 Rust 目录测试也在 Linux 和 macOS 通过。"
+  },
+  "Rust CI": {
+    "en": "Rust CI",
+    "ja": "RustのCI",
+    "es": "CI de Rust",
+    "zh": "Rust CI"
   }
 }

@@ -5,7 +5,14 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 1201–1290
+[All entries](PROGRESS.md) · 1201–1291
+
+<a id="sdk-090候補の配布物を照合"></a>
+## SDK 0.9.0 candidate artifacts verified
+
+The five candidate jobs passed. The three platform receipts identify the same clean source commit and retain the measured outputs of both installed examples. The npm archive, wheel, source ZIP, verification record and checksums are ready. A separate Windows installation reproduced both audio outputs and the existing MIDI, migration and exchange results. The public SDK remains 0.6.0. The independent Rust catalog test also passed on Linux and macOS.
+
+`6b8e6d23b2698a26e3863dca76f75ca1b1b60e32` · [CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46418855954) · [SDK 0.9.0](releases/SDK-0.9.0.md) · [Rust CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46420105408)
 
 <a id="rustプレビューで単体スコアの曲名を確認"></a>
 ## Standalone score metadata in the Rust preview

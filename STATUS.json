@@ -7,25 +7,62 @@
     "check": "tools/check_native_score_summary.py <path to compiled song_summary>",
     "guide": "sdk/rust/README.md",
     "scope": "Read-only catalog. The preview catalog example does not attest media integrity. Source format and public signatures unchanged; existing recording-identity illustration applies.",
-    "next": "Check native CI, then compare a native standalone resource-ID reader against the established JavaScript and Python Daybreak media identity fixtures. Do not resolve URIs implicitly."
+    "next": "Check native CI, then compare a native standalone resource-ID reader against the established JavaScript and Python Daybreak media identity fixtures. Do not resolve URIs implicitly.",
+    "commit": "ef64408563364cab82b4118101acafc5a465831c",
+    "nativeCiRun": "https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46420105408",
+    "nativeCi": "Both Linux and macOS native jobs passed the catalog test."
   },
   "sdk090": {
     "branch": "develop",
     "baseCommit": "8347f0cd70f1478de1bde24ae6784146b9e76d74",
     "version": "0.9.0",
     "specification": "OSTF 6.0.0",
-    "state": "release-candidate-under-verification",
+    "state": "verified-release-candidate-awaiting-publication",
     "scope": "Static hard-clip rendering in the existing serial DSP call; no wire or public signature change.",
     "verification": [
       "Source builds and tests: eight PCM cases on each of two DSP editions per language; seventeen node parameter/chain variations per language including mono, stereo, mixed chains, partial output and honest rejection of tanh.",
       "Windows isolated npm and wheel passed the distribution suite (schema bundle not selected for this local run); both published-source example scripts returned left 0.625 and right -0.625 using those installations.",
       "API index verified for 392 TypeScript, 278 JavaScript, 488 Python, 89 C++ preview and 37 Rust preview entries; 5136 localized API entries, 120 translated figures.",
-      "Implementation commit passed all five distribution and native-preview CI jobs. Both installed public SDK 0.6.0 bindings explicitly reject the same graphs on both DSP editions."
+      "Implementation commit passed all five distribution and native-preview CI jobs. Both installed public SDK 0.6.0 bindings explicitly reject the same graphs on both DSP editions.",
+      "All five candidate CI jobs passed. All three platforms recorded the same clean source commit before and after packaging. Both bindings on each platform returned 0.625 and -0.625 from the example; verified the npm and wheel bytes against each platform receipt and the source ZIP against its clean commit and included guides, examples, vectors and diagram.",
+      "A separate Windows installation from the canonical CI npm and wheel passed exact checksums, both CLI examples, both DSP editions, MIDI, supplied-resource and migration vectors, bidirectional exchange and strict TypeScript consumer compilation."
     ],
     "public": false,
-    "next": "Verify the next clean candidate distribution reports, exact source ZIP, npm, wheel and checksum list, including installedHardClip and both measured example outputs.",
+    "next": "If publication for this version is confirmed, use the exact candidate commit and asset identities recorded here. Independent work on the native standalone media comparison is tracked in nativeStandaloneMedia.",
     "implementationCommit": "9c0ab617708649d0a30986203e4dbab36b959bbe",
-    "implementationCiRun": "https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46417660895"
+    "implementationCiRun": "https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46417660895",
+    "candidateCommit": "6b8e6d23b2698a26e3863dca76f75ca1b1b60e32",
+    "ciRun": "https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46418855954",
+    "jobs": {
+      "distribution (macos-15)": "success",
+      "distribution (windows-2022)": "success",
+      "distribution (ubuntu-24.04)": "success",
+      "native-candidate (macos-15)": "success",
+      "native-candidate (ubuntu-24.04)": "success"
+    },
+    "assets": {
+      "Open-Song-Timeline-Format-6.0.0-source-6b8e6d23b269.zip": {
+        "byteLength": 18349595,
+        "sha256": "6c0e53fc7d758bdee0d8b04b776f6e6d47ea9ce0222a3bb339122688c25fd9a5"
+      },
+      "ostf-sdk-development-0.9.0.tgz": {
+        "byteLength": 530197,
+        "sha256": "0171280e49c970db0d880648a53b664fa59016e34fc88a217568bc28ab50be5a"
+      },
+      "ostf_sdk_development-0.9.0-py3-none-any.whl": {
+        "byteLength": 323210,
+        "sha256": "2a9d2fb040da4fa99fa7cf9344ce2ce4fe62244e4855f8c7c41ae281bd12f1ab"
+      },
+      "SDK-0.9.0-verification.json": {
+        "byteLength": 3545,
+        "sha256": "22a609e07a20e7fdddca86c9f4ee68066bc91c2fb17ada1287c9e74eb345cb56"
+      },
+      "SHA256SUMS.txt": {
+        "byteLength": 423,
+        "sha256": "bf5ad1162e1df3c25406133a819a71923be030dd00faa89ad7a515f082ff45e9"
+      }
+    },
+    "releaseBlocker": "The earlier main/tag operation for 0.7.0 was declined by automatic approval review pending version-specific publication authorization. The candidate assets are prepared locally. No release/tag was published for 0.9.0. Do not repeat published tags."
   },
   "serialHardClipConformance": {
     "branch": "develop",

@@ -2,6 +2,12 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## SDK 0.9.0候補の配布物を照合
+
+候補版のCI全5ジョブが成功した。3 OSの記録が同じクリーンなコミットを指し、npmとwheelから実行したサンプルの左右出力も一致した。npmパッケージ、wheel、ソースZIP、検証記録、チェックサムの5点を準備し、Windows上の新しいフォルダに導入して音声出力、MIDI、素材移行、双方向転送を再確認した。公開中のSDKは0.6.0。後続のRustカタログ試験はLinuxとmacOSでも成功した。
+
+`6b8e6d23b2698a26e3863dca76f75ca1b1b60e32` · [CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46418855954) · [SDK 0.9.0](releases/SDK-0.9.0.md) · [Rust CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46420105408)
+
 ## Rustプレビューで単体スコアの曲名を確認
 
 WindowsでRustの楽曲カタログ例を実行し、Core 5.4と6.0のDaybreakで、WAVなし・同サイズの別テイク・元のWAVの6ケースを確認した。すべてで曲名とトラック一覧が得られ、スコアと存在するWAVのバイトは保持された。録音がオフラインでも曲を一覧に載せられる。次は、ホストが選んだ録音を素材IDとハッシュで特定する操作をネイティブ環境で調べる。
