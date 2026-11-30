@@ -5,7 +5,18 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 1301–1302
+[All entries](PROGRESS.md) · 1301–1303
+
+<a id="候補版の回帰試験でインストール先のvalidatorを使う"></a>
+## Use the installed Validator throughout candidate verification
+
+The mixed-depth example and the exchange of audit records passed all five CI jobs at d15fae7c. The new candidate test at 9b6edad0 attempted to launch the source-tree Validator during the isolated package check. The Linux runner had no source build. The corrected test launches the Validator from the same npm installation for both graph and audit checks.
+
+The complete local Windows package check passed with the corrected test. The owner selected develop-only for this execution. Work proceeds on the branch; publication is deferred.
+
+For the next Lite milestone, a standalone score containing both subtitle and languages reproduced a missing rejection report. The requested omission covered only the subtitle. The SDK returned the languages pointer but no report identifying the source. The next check will assert the exact input identity, requested policy, refusal reason and absence of a Lite output.
+
+`develop` · `9b6edad0e4ed9ebae31e96e31db6348b0e4b2523` · [CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46442330128) · [SDK 0.11.0](releases/SDK-0.11.0.md)
 
 <a id="rmsで小さな差を保持し候補版の配布範囲を確定"></a>
 ## Preserve quiet errors in RMS and freeze the SDK candidate

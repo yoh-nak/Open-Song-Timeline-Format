@@ -5,7 +5,18 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 1301–1302
+[Todos los registros](PROGRESS.md) · 1301–1303
+
+<a id="候補版の回帰試験でインストール先のvalidatorを使う"></a>
+## Usar el validador instalado durante toda la verificación
+
+El ejemplo PCM mixto y el intercambio de auditorías pasaron los cinco trabajos en d15fae7c. En 9b6edad0 la nueva prueba aislada intentó ejecutar el validador del árbol fuente, sin compilar en Linux. La prueba corregida usa el validador de la instalación npm para comprobar tanto el grafo como la auditoría.
+
+Con la prueba corregida pasó la verificación local de los paquetes en Windows. El titular ha limitado esta ejecución al desarrollo en develop. La publicación queda aplazada.
+
+Para el siguiente hito de Lite se reprodujo la falta del informe de rechazo: se pidió omitir solo el subtítulo de una canción que también tenía idiomas. Se obtuvo la ruta de idiomas, pero ningún informe identificó la entrada. La siguiente prueba comprobará la identidad de entrada, la política solicitada, la causa del rechazo y la ausencia de salida Lite.
+
+`develop` · `9b6edad0e4ed9ebae31e96e31db6348b0e4b2523` · [CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46442330128) · [SDK 0.11.0](releases/SDK-0.11.0.md)
 
 <a id="rmsで小さな差を保持し候補版の配布範囲を確定"></a>
 ## Conservar diferencias pequeñas en el RMS y preparar el candidato

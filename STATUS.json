@@ -8,13 +8,37 @@
     "scope": "Unsigned and float WAVE decoders outside this operation. Signed integer WAVE 16/24 comparison, package or host-supplied evidence, cross-binding audit.",
     "preflight": "Both baseline bindings failed the loud-first witness. After correcting integer accumulation, source evidence regression passed for TypeScript and Python; both sample orders match the Decimal oracle at 1.4036199695328022.",
     "criterion": "Three clean distribution receipts; npm and wheel archives and wave-pcm-comparison offer. Two PCM example results and audit exchange on three OSes. Edition source includes samples, API reference and four-language guides.",
-    "next": "Read candidate workflow results, validate checksums and stage candidate assets without a public release.",
+    "next": "Verify the fixed develop checkout in CI, then continue Lite conversion work on develop. Publication is outside the current request.",
     "preflightDocs": {
       "readerPages": 500,
       "translatedApiEntries": 5164,
       "translatedFigures": 129,
       "manualPages": 624,
       "uniqueDestinations": 1327
+    },
+    "previousAttempt": {
+      "commit": "9b6edad0e4ed9ebae31e96e31db6348b0e4b2523",
+      "ci": "https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46444263433",
+      "failure": "Newly selected installed observation regression invoked the source-tree Validator. A clean checkout has no source dist/index.js. The test now resolves its Validator from the same installation as the SDK."
+    },
+    "priorAuditCi": {
+      "commit": "d15fae7cbd2784ecee85140c40f5e756a5c8617b",
+      "run": "https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46442330128",
+      "result": "All five passed, including npm/Python cross-audit and the packaged mixed-depth examples on three OSes."
+    },
+    "followOn": {
+      "subject": "Explicit Lite projections, OSTF Lite 1.0 sections 9–10",
+      "witness": "With a source Song containing both subtitle and languages, requesting omission of subtitle alone yields /song/languages without a rejected ConversionReport in project_core_to_lite. Keep the full source identity, policy and failure location; a rejected result has no output.",
+      "nextFiles": [
+        "sdk/typescript/src/lite.ts",
+        "sdk/python/src/ostf_sdk/_lite.py",
+        "sdk/fixtures/lite-collapse-cases.json"
+      ]
+    },
+    "publication": "Owner selected develop-only for this execution. No main update, release tag, GitHub release or registry publication.",
+    "localCorrection": {
+      "receipt": "artifacts/sdk-distribution-sg313f/verification.json",
+      "result": "Windows installed npm and wheel, both mixed-depth examples, both audit directions, order-independent RMS regression, CLI and distribution smoke passed. Local optional schema bundle omitted; clean three-OS CI remains distinct."
     }
   },
   "pcm24Conformance": {

@@ -1366,14 +1366,15 @@ test("Implementation Profile evidence preserves the exact report and distinguish
   assert.equal(externalResult.evidenceAvailability.unbound.length, 32);
   assert.equal(externalResult.evidenceAvailability.truncated, true);
   assert.equal(externalResult.evidenceAvailability.unbound[0].resourceId, "retained-0");
+  const validator = installedSdk
+    ? [resolve(installedSdk, "bin", "ostf-validate.mjs")]
+    : process.features.typescript === "transform"
+      ? ["--experimental-transform-types", fileURLToPath(new URL("../../../tools/check_typescript_sdk_source.mjs", import.meta.url)), "--validator"]
+      : [fileURLToPath(new URL("../bin/ostf-validate.mjs", import.meta.url))];
   const graphDirectory = await mkdtemp(join(tmpdir(), "ostf-reproducibility-"));
   const graphInput = join(graphDirectory, "broken.ostfp");
   try {
     await writeFile(graphInput, brokenZip);
-    const sourceRunner = process.features.typescript === "transform";
-    const validator = sourceRunner
-      ? ["--experimental-transform-types", fileURLToPath(new URL("../../../tools/check_typescript_sdk_source.mjs", import.meta.url)), "--validator"]
-      : [fileURLToPath(new URL("../bin/ostf-validate.mjs", import.meta.url))];
     const cli = spawnSync(process.execPath, [...validator, graphInput], { encoding: "utf8" });
     assert.equal(cli.status, 1, cli.stderr);
     assert.deepEqual(JSON.parse(cli.stdout).diagnostics, brokenResult.diagnostics);
@@ -1832,11 +1833,8 @@ test("Implementation Profile evidence preserves the exact report and distinguish
     const cliArgs = ["--pcm-audit", auditPath, profilePath, claim.id, "0", packagePath, reportDescriptor.path];
     const externalPairs = [];
     for (const [id, bytes] of externalScopeBytes) externalPairs.push(id, await store(`${id}.bin`, bytes));
-    const command = process.features.typescript === "transform"
-      ? ["--experimental-transform-types", fileURLToPath(new URL("../../../tools/check_typescript_sdk_source.mjs", import.meta.url)), "--validator"]
-      : [fileURLToPath(new URL("../bin/ostf-validate.mjs", import.meta.url))];
     const runAudit = (pairs, options = [], selectedAudit = auditPath) =>
-      spawnSync(process.execPath, [...command, "--pcm-audit", ...options, selectedAudit, ...cliArgs.slice(2), ...pairs],
+      spawnSync(process.execPath, [...validator, "--pcm-audit", ...options, selectedAudit, ...cliArgs.slice(2), ...pairs],
         { encoding: "utf8" });
     const passed = runAudit(externalPairs);
     assert.equal(passed.status, 0, passed.stderr || passed.stdout);

@@ -2,6 +2,16 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 候補版の回帰試験でインストール先のValidatorを使う
+
+混在PCMの例と監査記録の交換はd15fae7cで全5ジョブに合格した。9b6edad0では候補版に追加した隔離試験がソース側のValidatorを呼び出し、ソースをビルドしていないLinux環境で停止した。グラフと監査記録の両方を、検証対象のnpmパッケージが提供するValidatorで調べるように修正した。
+
+修正後のWindows配布試験では、npmとwheelの隔離インストールから回帰試験まで完了した。今回は所有者の指定によりdevelopでの開発を継続し、正式公開は保留する。
+
+次のLite工程に向け、曲の副題と言語一覧を両方持つスコアで、副題だけを省略するよう指定した。言語一覧の位置は返ったが、入力を識別する拒否レポートは得られなかった。次は入力の識別情報、省略方針、拒否理由、Lite出力がないことを両SDKで検証する。
+
+`develop` · `9b6edad0e4ed9ebae31e96e31db6348b0e4b2523` · [CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46442330128) · [SDK 0.11.0](releases/SDK-0.11.0.md)
+
 ## RMSで小さな差を保持し、候補版の配布範囲を確定
 
 d15fae7cでは、最大振幅差33個の後に最小差34個を並べると、RMSが1.4036199695327995に丸められた。許容値1.4036199695328では、サンプル対を逆順にするだけで合否が変わった。修正後の両SDKはどちらの順序でも1.4036199695328022を返し、整数とDecimalによる独立計算と一致した。観測の回帰試験をパッケージ導入後にも実行するようにした。

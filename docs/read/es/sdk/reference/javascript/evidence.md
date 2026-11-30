@@ -109,7 +109,7 @@ await inspectImplementationProfileEvidence(source, maxProfileBytes, claimId, evi
 
 **Devuelve** `Promise<Readonly<{ status: "artifact-only"; original: ByteSequence; report: ByteSequence; reportIdentity: Readonly<ArtifactIdentity>; reference: Readonly<...>; }> | Readonly<...> | Readonly<...>>`
 
-[Declaración](../../../../../../sdk/typescript/src/implementation-profile.ts#L264) · [Contrato de la operación](../../API_REFERENCE.md#implementation-profile-10-declarations) · [Ejemplo de uso](../../../../../../sdk/typescript/tests/bytes.test.mjs#L1391)
+[Declaración](../../../../../../sdk/typescript/src/implementation-profile.ts#L264) · [Contrato de la operación](../../API_REFERENCE.md#implementation-profile-10-declarations) · [Ejemplo de uso](../../../../../../sdk/typescript/tests/bytes.test.mjs#L1392)
 
 ## inspectPackagedObservationAvailability
 
@@ -129,7 +129,7 @@ await inspectPackagedObservationAvailability(source, maxProfileBytes, claimId, e
 
 **Devuelve** `Promise<Readonly<{ scope: "packaged-observation-availability"; memberPath: string; criterionKind: unknown; resources: readonly (Readonly<{ resourceId: string; status: "bound"; }> | Readonly<{ resourceId: string; status: "unbound"; }>)[]; ... 16 more ...; reference: Readonly<...>; }>>`
 
-[Declaración](../../../../../../sdk/typescript/src/implementation-profile.ts#L352) · [Contrato de la operación](../../API_REFERENCE.md#implementation-profile-10-declarations) · [Ejemplo de uso](../../../../../../sdk/typescript/tests/bytes.test.mjs#L1444)
+[Declaración](../../../../../../sdk/typescript/src/implementation-profile.ts#L352) · [Contrato de la operación](../../API_REFERENCE.md#implementation-profile-10-declarations) · [Ejemplo de uso](../../../../../../sdk/typescript/tests/bytes.test.mjs#L1445)
 
 ## PcmComparisonUnavailableError
 
@@ -206,7 +206,7 @@ await recomputeImplementationObservationEquality(source, maxProfileBytes, claimI
 
 **Devuelve** `Promise<Readonly<{ scope: "implementation-observation-equality"; criterion: "bytes-equal" | "json-value-equal"; equal: boolean; computedStatus: "met" | "unmet"; matchesReportedStatus: boolean; ... 18 more ...; reference: Readonly<...>; }>>`
 
-[Declaración](../../../../../../sdk/typescript/src/implementation-profile.ts#L813) · [Contrato de la operación](../../API_REFERENCE.md#implementation-profile-10-declarations) · [Ejemplo de uso](../../../../../../sdk/typescript/tests/bytes.test.mjs#L1484)
+[Declaración](../../../../../../sdk/typescript/src/implementation-profile.ts#L813) · [Contrato de la operación](../../API_REFERENCE.md#implementation-profile-10-declarations) · [Ejemplo de uso](../../../../../../sdk/typescript/tests/bytes.test.mjs#L1485)
 
 ## recomputeImplementationObservationPcm
 
@@ -350,7 +350,7 @@ await verifyImplementationObservationBindings(source, maxProfileBytes, claimId, 
 
 **Devuelve** `Promise<Readonly<{ bindings: readonly Readonly<{ dependencies?: readonly string[]; resourceId: string; original: ByteSequence; identity: Readonly<ArtifactIdentity>; }>[]; ... 17 more ...; reference: Readonly<...>; }>>`
 
-[Declaración](../../../../../../sdk/typescript/src/implementation-profile.ts#L310) · [Contrato de la operación](../../API_REFERENCE.md#implementation-profile-10-declarations) · [Ejemplo de uso](../../../../../../sdk/typescript/tests/bytes.test.mjs#L1417)
+[Declaración](../../../../../../sdk/typescript/src/implementation-profile.ts#L310) · [Contrato de la operación](../../API_REFERENCE.md#implementation-profile-10-declarations) · [Ejemplo de uso](../../../../../../sdk/typescript/tests/bytes.test.mjs#L1418)
 
 ## verifyPackagedPcmAudit
 
@@ -370,7 +370,7 @@ await verifyPackagedPcmAudit(audit, source, maxProfileBytes, claimId, evidenceIn
 
 **Devuelve** `Promise<Readonly<{ scope: "pcm-audit-package-evidence"; origins: Readonly<{ resources: readonly Readonly<{ resourceId: string; status: "bound" | "unbound"; }>[]; packageIdentity?: Readonly<ArtifactIdentity>; ... 4 more ...; claimId: string; }>; ... 4 more ...; verifiedResources: readonly Readonly<...>[]; }>>`
 
-[Declaración](../../../../../../sdk/typescript/src/implementation-profile.ts#L1090) · [Contrato de la operación](../../API_REFERENCE.md#implementation-profile-10-declarations) · [Ejemplo de uso](../../../../../../sdk/typescript/tests/bytes.test.mjs#L1814)
+[Declaración](../../../../../../sdk/typescript/src/implementation-profile.ts#L1090) · [Contrato de la operación](../../API_REFERENCE.md#implementation-profile-10-declarations) · [Ejemplo de uso](../../../../../../sdk/typescript/tests/bytes.test.mjs#L1815)
 
 ## verifyPackagedPcmAuditOrigins
 
@@ -390,7 +390,7 @@ await verifyPackagedPcmAuditOrigins(audit, project, memberPath, maxReportBytes)
 
 **Devuelve** `Promise<Readonly<{ resources: readonly Readonly<{ resourceId: string; status: "bound" | "unbound"; }>[]; packageIdentity?: Readonly<ArtifactIdentity>; scope: "pcm-audit-package-origins"; memberPath: string; reportIdentity: Readonly<...>; observationId: string; claimId: string; }>>`
 
-[Declaración](../../../../../../sdk/typescript/src/implementation-profile.ts#L1053) · [Contrato de la operación](../../API_REFERENCE.md#implementation-profile-10-declarations) · [Ejemplo de uso](../../../../../../sdk/typescript/tests/bytes.test.mjs#L1808)
+[Declaración](../../../../../../sdk/typescript/src/implementation-profile.ts#L1053) · [Contrato de la operación](../../API_REFERENCE.md#implementation-profile-10-declarations) · [Ejemplo de uso](../../../../../../sdk/typescript/tests/bytes.test.mjs#L1809)
 
 ## verifyPcmAuditRecord
 
@@ -410,7 +410,7 @@ await verifyPcmAuditRecord(audit, reportSource, maxReportBytes, suppliedResource
 
 **Devuelve** `Promise<Readonly<{ scope: "pcm-audit-listed-identities"; reportIdentity: Readonly<ArtifactIdentity>; observationId: string; claimId: string; verifiedResources: readonly Readonly<{ ...; }>[]; }>>`
 
-[Declaración](../../../../../../sdk/typescript/src/implementation-profile.ts#L1025) · [Contrato de la operación](../../API_REFERENCE.md#implementation-profile-10-declarations) · [Ejemplo de uso](../../../../../../sdk/typescript/tests/bytes.test.mjs#L1740)
+[Declaración](../../../../../../sdk/typescript/src/implementation-profile.ts#L1025) · [Contrato de la operación](../../API_REFERENCE.md#implementation-profile-10-declarations) · [Ejemplo de uso](../../../../../../sdk/typescript/tests/bytes.test.mjs#L1741)
 
 ## verifyPcmAuditScope
 
@@ -430,4 +430,4 @@ await verifyPcmAuditScope(audit, source, maxProfileBytes, claimId, evidenceIndex
 
 **Devuelve** `Promise<Readonly<{ scope: "pcm-audit-selected-identities"; evidenceScope: Readonly<{ includeDependencies: boolean; includeProcessResources: boolean; includeObservationEnvironmentResources: boolean; }>; reportIdentity: Readonly<...>; observationId: string; claimId: string; verifiedResources: readonly Readonly<...>[];...`
 
-[Declaración](../../../../../../sdk/typescript/src/implementation-profile.ts#L1108) · [Contrato de la operación](../../API_REFERENCE.md#implementation-profile-10-declarations) · [Ejemplo de uso](../../../../../../sdk/typescript/tests/bytes.test.mjs#L1743)
+[Declaración](../../../../../../sdk/typescript/src/implementation-profile.ts#L1108) · [Contrato de la operación](../../API_REFERENCE.md#implementation-profile-10-declarations) · [Ejemplo de uso](../../../../../../sdk/typescript/tests/bytes.test.mjs#L1744)

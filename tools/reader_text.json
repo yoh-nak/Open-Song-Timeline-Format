@@ -7696,5 +7696,29 @@
     "ja": "候補版SDK 0.11.0はクリーンなコミットに対して検証する。3つのCI環境でインストール後の版・対応宣言、単体とプロジェクトのPCM例、監査記録の双方向交換を確認し、配布用ソースZIPの収録内容とチェックサムを照合する。候補版の収録内容を固定した後は、残っている共通操作の開発に進む。",
     "es": "Verifica el candidato SDK 0.11.0 desde el commit limpio. Coteja las identidades, capacidades, ambos ejemplos PCM y la auditoría bidireccional en los tres sistemas de CI. Inspecciona el ZIP fuente y sus sumas. Una vez fijado el candidato, continúa con una operación pendiente del plan.",
     "zh": "从干净提交验证 SDK 0.11.0 候选版。在三个 CI 环境核对安装包身份、能力声明、两个 PCM 示例和双向审计交换，检查源码 ZIP 及校验和。固定候选版内容后继续开发计划内的下一项通用操作。"
+  },
+  "候補版の回帰試験でインストール先のValidatorを使う": {
+    "en": "Use the installed Validator throughout candidate verification",
+    "ja": "候補版の回帰試験でインストール先のValidatorを使う",
+    "es": "Usar el validador instalado durante toda la verificación",
+    "zh": "候选版测试统一使用已安装的验证器"
+  },
+  "混在PCMの例と監査記録の交換はd15fae7cで全5ジョブに合格した。9b6edad0では候補版に追加した隔離試験がソース側のValidatorを呼び出し、ソースをビルドしていないLinux環境で停止した。グラフと監査記録の両方を、検証対象のnpmパッケージが提供するValidatorで調べるように修正した。": {
+    "en": "The mixed-depth example and the exchange of audit records passed all five CI jobs at d15fae7c. The new candidate test at 9b6edad0 attempted to launch the source-tree Validator during the isolated package check. The Linux runner had no source build. The corrected test launches the Validator from the same npm installation for both graph and audit checks.",
+    "ja": "混在PCMの例と監査記録の交換はd15fae7cで全5ジョブに合格した。9b6edad0では候補版に追加した隔離試験がソース側のValidatorを呼び出し、ソースをビルドしていないLinux環境で停止した。グラフと監査記録の両方を、検証対象のnpmパッケージが提供するValidatorで調べるように修正した。",
+    "es": "El ejemplo PCM mixto y el intercambio de auditorías pasaron los cinco trabajos en d15fae7c. En 9b6edad0 la nueva prueba aislada intentó ejecutar el validador del árbol fuente, sin compilar en Linux. La prueba corregida usa el validador de la instalación npm para comprobar tanto el grafo como la auditoría.",
+    "zh": "在 d15fae7c，混合位深示例与双向审计交换通过全部五项 CI。9b6edad0 新增的隔离测试调用了源码树中的验证器，但 Linux 环境未编译源码。修正后，图和审计检查均使用待验证 npm 安装包中的验证器。"
+  },
+  "次のLite工程に向け、曲の副題と言語一覧を両方持つスコアで、副題だけを省略するよう指定した。言語一覧の位置は返ったが、入力を識別する拒否レポートは得られなかった。次は入力の識別情報、省略方針、拒否理由、Lite出力がないことを両SDKで検証する。": {
+    "en": "For the next Lite milestone, a standalone score containing both subtitle and languages reproduced a missing rejection report. The requested omission covered only the subtitle. The SDK returned the languages pointer but no report identifying the source. The next check will assert the exact input identity, requested policy, refusal reason and absence of a Lite output.",
+    "ja": "次のLite工程に向け、曲の副題と言語一覧を両方持つスコアで、副題だけを省略するよう指定した。言語一覧の位置は返ったが、入力を識別する拒否レポートは得られなかった。次は入力の識別情報、省略方針、拒否理由、Lite出力がないことを両SDKで検証する。",
+    "es": "Para el siguiente hito de Lite se reprodujo la falta del informe de rechazo: se pidió omitir solo el subtítulo de una canción que también tenía idiomas. Se obtuvo la ruta de idiomas, pero ningún informe identificó la entrada. La siguiente prueba comprobará la identidad de entrada, la política solicitada, la causa del rechazo y la ausencia de salida Lite.",
+    "zh": "下一个 Lite 里程碑已复现一个问题：输入同时含副标题和语言列表，但调用方只允许省略副标题。SDK 返回了语言列表的位置，却没有提供能标识输入的拒绝报告。下一项检查将核对输入身份、请求策略、拒绝原因以及没有生成 Lite 输出。"
+  },
+  "修正後のWindows配布試験では、npmとwheelの隔離インストールから回帰試験まで完了した。今回は所有者の指定によりdevelopでの開発を継続し、正式公開は保留する。": {
+    "en": "The complete local Windows package check passed with the corrected test. The owner selected develop-only for this execution. Work proceeds on the branch; publication is deferred.",
+    "ja": "修正後のWindows配布試験では、npmとwheelの隔離インストールから回帰試験まで完了した。今回は所有者の指定によりdevelopでの開発を継続し、正式公開は保留する。",
+    "es": "Con la prueba corregida pasó la verificación local de los paquetes en Windows. El titular ha limitado esta ejecución al desarrollo en develop. La publicación queda aplazada.",
+    "zh": "修正测试后，Windows 本地安装包验证已通过。根据维护者的选择，本次仅在 develop 分支开发，正式发布暂缓。"
   }
 }
