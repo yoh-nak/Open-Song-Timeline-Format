@@ -2,9 +2,11 @@
 
 [![English](../images/nav/lang-en.svg)](../../README.md) [![日本語](../images/nav/lang-ja.svg)](../../README.ja.md) [![Español](../images/nav/lang-es.svg)](es.md) [![简体中文](../images/nav/lang-zh.svg)](zh.md)
 
-**OSTF 6.0.0 和 TypeScript／JavaScript、Python SDK 0.1.0 已在 GitHub Releases 正式发布。**
+**OSTF 6.0.0 和 TypeScript／JavaScript、Python SDK 0.2.0 已在 GitHub Releases 正式发布。**
 
-[![下载](../images/nav/download-zh.svg)](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/ostf-v6.0.0) [![发行说明](../images/nav/notes-zh.svg)](../releases/OSTF-6.0.0-SDK-0.1.0.md)
+[![下载](../images/nav/download-zh.svg)](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v0.2.0) [![发行说明](../images/nav/notes-zh.svg)](../releases/SDK-0.2.0.md)
+
+[SDK 0.2.0 · 读取选区内的音符](../guides/zh/score.md#note-window)
 
 Open Song Timeline Format（OSTF）是一个开放标准，用来在 DAW 和音乐工具之间交换歌曲时间线、音符、和声、歌词、演奏与制作信息。本仓库维护正式规范、模式、SDK、验证与转换工具以及示例。
 
@@ -31,7 +33,7 @@ Open Song Timeline Format（OSTF）是一个开放标准，用来在 DAW 和音�
 | 组件 | 当前状态 |
 |---|---|
 | OSTF 6.0 规范 | Core 6.0.0 与 Manifest 2.0.0 固定了 19 个格式族的继承与迁移规则，并提供离线模式目录。 |
-| TypeScript 与 Python SDK | 0.1.0 可读取 Score 与 OSTFP 项目、保留原始字节、解析素材引用，并在指定范围内编辑、保存和迁移。C++ 和 Rust 为预览版。 |
+| TypeScript 与 Python SDK | 0.2.0 可读取 Score 与 OSTFP 项目、保留原始字节、解析素材引用，并在指定范围内编辑、保存和迁移。C++ 和 Rust 为预览版。 |
 | Validator 与 Converter | 两个语言版本的命令行工具均可对支持的文档组合执行验证、提取与迁移。 |
 | OSTF Tools | 可选的互操作契约仍在开发中。已在 Windows 最小主机中用测试模块验证 VST3 发现流程。 |
 

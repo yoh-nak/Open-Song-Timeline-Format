@@ -1,5 +1,7 @@
 # OSTF SDK 開発者マニュアル
 
+[SDK 0.2.0でノートの区間検索を試す](../docs/guides/ja/score.md#note-window) · [APIの引数と戻り値](API_REFERENCE.md#read-a-lite-note-window)
+
 配布版を新しいアプリに組み込む場合は、[画像付きインストール手順](../docs/guides/ja/start.md)または[Codex・Claude Codeの実習](../docs/guides/ja/build.md)から始められます。
 
 [コード譜・ボーカルの受け渡し](../docs/guides/ja/score.md) · [共同制作と生成](../docs/guides/ja/sessions.md) · [音声処理の部分導入](../docs/guides/ja/audio.md)

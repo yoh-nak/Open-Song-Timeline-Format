@@ -2,8 +2,14 @@
   "format": "ostf-sdk-development-scope",
   "formatVersion": "1",
   "isNativeImplementationProfile": false,
-  "sdkVersion": "0.1.0",
-  "pythonPackageVersion": "0.1.0",
+  "sdkVersion": "0.2.0",
+  "pythonPackageVersion": "0.2.0",
+  "liteNoteWindow": {
+    "typescript": "readLiteNoteWindow", "python": "read_lite_note_window",
+    "input": "Standalone OSTF-Lite 1.0.0", "clock": "source-ticks", "ppq": 960,
+    "selection": "Notes whose full gates intersect [startTick, endTick), in authored order",
+    "example": "examples/sdk/note-window/phrase.ostfl.json"
+  },
   "specificationTarget": "6.0.0",
   "specificationTargetStatus": "published",
   "implementationBasis": "bounded-source-and-distribution-checks",

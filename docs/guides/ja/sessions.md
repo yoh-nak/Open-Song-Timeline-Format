@@ -19,7 +19,7 @@
 - [AIにサビのベースだけを頼む](#arrange)
 - [曲のイメージから全曲案を作る](#compose)
 
-SDK 0.1.0のnpmアーカイブまたはwheelを導入し、このリポジトリの作業コピーのルートで例を実行します。JavaScriptはNode.jsのESモジュールで実行します。 [SDKの導入](score.md#setup)
+SDK 0.2.0のnpmアーカイブまたはwheelを導入し、このリポジトリの作業コピーのルートで例を実行します。JavaScriptはNode.jsのESモジュールで実行します。 [SDKの導入](score.md#setup)
 
 リンク先の草案例は、その例に明記された版で実行します。
 
@@ -185,6 +185,6 @@ print(preview)
 
 ## 関連資料
 
-[![API 索引](../../images/nav/api-ja.svg)](../../../sdk/API_REFERENCE.md) [![ダウンロード](../../images/nav/download-ja.svg)](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/ostf-v6.0.0)
+[![API 索引](../../images/nav/api-ja.svg)](../../../sdk/API_REFERENCE.md) [![ダウンロード](../../images/nav/download-ja.svg)](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v0.2.0)
 
-[OSTF 6.0.0](../../../spec/6.0/SPECIFICATION.md) · [SDK 0.1.0](../../../sdk/SCOPE.json)
+[OSTF 6.0.0](../../../spec/6.0/SPECIFICATION.md) · [SDK 0.2.0](../../../sdk/SCOPE.json)

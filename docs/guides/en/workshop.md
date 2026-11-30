@@ -26,7 +26,7 @@ Start both recordings at 7.5 s. Take A holds G. In B the bass plays G–B–D–
 2. **Arrange a single part.** `arrange.py` expands and migrates Lite with the SDK, then adds a bass line in host code. The second take changes only the notes in `bass-bar-4`, covering song ticks `[8640, 11520)`. Use this same window to review an AI candidate before the player accepts it. For a fill played only during playback, see [automatic improvisation](sessions.md#adlib).
 3. **Hand over the chosen take.** `package_score` stores the selected Score. `open_project` reopens its exact bytes so another editor can use the committed notes. Follow the diagrams for [full-song generation](sessions.md#compose), [scoped AI arrangement](sessions.md#arrange) and [concurrent edits](sessions.md#coedit).
 
-With Python SDK 0.1.0 installed, run these commands at the repository root. Give each exercise a fresh output directory. [Install the SDK](score.md#setup) · [arrange.py](../../../examples/sdk/workshop/arrange.py)
+With Python SDK 0.2.0 installed, run these commands at the repository root. Give each exercise a fresh output directory. [Install the SDK](score.md#setup) · [arrange.py](../../../examples/sdk/workshop/arrange.py)
 
 ```sh
 python examples/sdk/workshop/arrange.py my-daybreak

@@ -1,5 +1,10 @@
 # Changelog
 
+## SDK 0.2.0 · 2026-11-30 (Japan)
+
+- Read standalone Lite 1.0.0 melody notes overlapping a song-tick interval with `readLiteNoteWindow` or `read_lite_note_window`. The example and piano-roll diagram use the same two-bar input.
+- OSTF 6.0.0 and all interchange schemas retain their published versions. [SDK release notes](docs/releases/SDK-0.2.0.md)
+
 ## OSTF 6.0.0 and SDK 0.1.0 · 2026-11-30 (Japan)
 
 - Core 6.0.0 pairs with OSTFP Manifest 2.0.0. The edition incorporates the pinned 5.4.0 written release, documents 19 families and defines nine active companion combinations across six roles. The offline catalog contains 18 schemas and a field reference.

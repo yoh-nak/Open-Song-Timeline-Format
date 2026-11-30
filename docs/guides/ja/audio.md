@@ -4,7 +4,7 @@
 
 [![SDKを入れる](../../images/nav/install-ja.svg)](start.md) [![AIで開発](../../images/nav/build-ja.svg)](build.md)
 
-以下の6例は外部エンジンを組み合わせる実装設計です。図の波形は模式図です。SDK 0.1.0が担うのは原本・素材の読込、束縛・音声編集計画・保存済みRenderの限定検査です。処理結果の音質・分離精度は、使うエンジンで確認します。
+以下の6例は外部エンジンを組み合わせる実装設計です。図の波形は模式図です。SDK 0.2.0が担うのは原本・素材の読込、束縛・音声編集計画・保存済みRenderの限定検査です。処理結果の音質・分離精度は、使うエンジンで確認します。
 
 たとえばドラムだけを小さくできる練習アプリなら、「ステムを推定する」の入力・解析・試聴を実装すれば始められます。歌声合成やピッチ編集を一緒に搭載する必要はありません。各図の後には、その機能を組み込む開発者向けの処理図があります。
 
@@ -19,7 +19,7 @@
 - [音程とアタックを保って持続部を伸ばす](#warp)
 - [歌詞・音高・発音・表情から歌声を合成する](#singing)
 
-SDK 0.1.0のnpmアーカイブまたはwheelを導入し、このリポジトリの作業コピーのルートで例を実行します。JavaScriptはNode.jsのESモジュールで実行します。 [SDKの導入](score.md#setup)
+SDK 0.2.0のnpmアーカイブまたはwheelを導入し、このリポジトリの作業コピーのルートで例を実行します。JavaScriptはNode.jsのESモジュールで実行します。 [SDKの導入](score.md#setup)
 
 第三者の単機能ツールでは、入力素材のID・ハッシュ・長さ・フレーム範囲を照合し、対応する操作だけをエンジンに渡します。未対応の要求や対象が未解決なら原本を保持し、理由を返します。出力は新しい素材として束縛し、試聴してから採用します。保存したプロジェクトは次のCLIで検査できます。
 
@@ -255,6 +255,6 @@ print(result["status"], struct.unpack("<6d", result["output"].copy_bytes()))
 
 ## 関連資料
 
-[![API 索引](../../images/nav/api-ja.svg)](../../../sdk/API_REFERENCE.md) [![ダウンロード](../../images/nav/download-ja.svg)](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/ostf-v6.0.0)
+[![API 索引](../../images/nav/api-ja.svg)](../../../sdk/API_REFERENCE.md) [![ダウンロード](../../images/nav/download-ja.svg)](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v0.2.0)
 
-[OSTF 6.0.0](../../../spec/6.0/SPECIFICATION.md) · [SDK 0.1.0](../../../sdk/SCOPE.json)
+[OSTF 6.0.0](../../../spec/6.0/SPECIFICATION.md) · [SDK 0.2.0](../../../sdk/SCOPE.json)

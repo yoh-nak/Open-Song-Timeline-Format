@@ -2,9 +2,11 @@
 
 [![English](docs/images/nav/lang-en.svg)](README.md) [![日本語](docs/images/nav/lang-ja.svg)](README.ja.md) [![Español](docs/images/nav/lang-es.svg)](docs/locales/es.md) [![简体中文](docs/images/nav/lang-zh.svg)](docs/locales/zh.md)
 
-**OSTF 6.0.0 and the TypeScript/JavaScript and Python SDKs 0.1.0 are available on GitHub Releases.**
+**OSTF 6.0.0 and the TypeScript/JavaScript and Python SDKs 0.2.0 are available on GitHub Releases.**
 
-[![Download](docs/images/nav/download-en.svg)](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/ostf-v6.0.0) [![Release notes](docs/images/nav/notes-en.svg)](docs/releases/OSTF-6.0.0-SDK-0.1.0.md)
+[![Download](docs/images/nav/download-en.svg)](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v0.2.0) [![Release notes](docs/images/nav/notes-en.svg)](docs/releases/SDK-0.2.0.md)
+
+[SDK 0.2.0 · Read notes across a bar line](docs/guides/en/score.md#note-window)
 
 Open Song Timeline Format (OSTF) is an open standard for describing and exchanging song timelines, notes, harmony, lyrics, and performance and production information across DAWs and music tools. This is the official repository for the specification, schemas, SDKs, validation and conversion tools, and examples.
 
@@ -31,7 +33,7 @@ Questions, specification proposals, and bug reports are welcome in [GitHub Issue
 | Area | Current status |
 |---|---|
 | OSTF 6.0 specification | Core 6.0.0, Manifest 2.0.0, inheritance across 19 format families and the offline schema catalog are defined in the published edition. |
-| TypeScript and Python SDKs | SDK 0.1.0 provides Core and OSTFP reading, byte preservation, asset resolution, and scoped editing, saving and migration. The packages can be installed locally. |
+| TypeScript and Python SDKs | SDK 0.2.0 provides Core and OSTFP reading, byte preservation, asset resolution, and scoped editing, saving and migration. The packages can be installed locally. |
 | Validator and Converter | Both SDKs have development CLIs for validation, extraction, and migration of supported formats and document combinations. |
 | OSTF Tools | The optional interoperability contract is in development. VST3 discovery was verified with a test module in a minimal Windows host. |
 

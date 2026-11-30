@@ -3,6 +3,9 @@ name: SDK distribution conformance
 on:
   push:
     branches: [develop]
+    paths-ignore:
+      - docs/PROGRESS.md
+      - docs/releases/receipts/**
   workflow_dispatch:
 
 permissions:

@@ -1,13 +1,13 @@
 # Open Song Timeline Format SDK for Python
 
-The Python SDK **0.1.0** is available as a wheel on GitHub Releases. It reads Core Scores and OSTFP packages, retains original bytes, and provides scoped editing, validation and conversion. Runtime operations use the Python standard library. [Download SDK 0.1.0](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/ostf-v6.0.0) · [Specification and SDK scope](https://github.com/yoh-nak/Open-Song-Timeline-Format/tree/sdk-v0.1.0)
+The Python SDK **0.2.0** is available as a wheel on GitHub Releases. It reads Core Scores and OSTFP packages, retains original bytes, and provides scoped editing, validation and conversion. Runtime operations use the Python standard library. [Download SDK 0.2.0](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v0.2.0) · [Specification and SDK scope](https://github.com/yoh-nak/Open-Song-Timeline-Format/tree/sdk-v0.2.0)
 
 ## Install and inspect the local wheel
 
 Use a project virtual environment with Python 3.11 or later. Install the downloaded wheel.
 
 ```sh
-python -m pip install --no-index ./ostf_sdk_development-0.1.0-py3-none-any.whl
+python -m pip install --no-index ./ostf_sdk_development-0.2.0-py3-none-any.whl
 ```
 
 The following example lists the offers declared by the installed binding.
@@ -36,3 +36,5 @@ ostf-lite collapse song.ostf recovered.lite.json --report collapse-report.json
 At the repository root run `python tools/bootstrap_baseline.py`, then `python -m unittest discover -s sdk/python/tests`. To use the source binding in a virtual environment, run `python -m pip install -e sdk/python`. The build backend is pinned to setuptools 77.0.3.
 
 The SDK is under the MIT license. See `LICENSE` and `UNICODE-LICENSE` for the included notices.
+
+[SDK 0.2.0 note-window example and piano roll](https://github.com/yoh-nak/Open-Song-Timeline-Format/blob/sdk-v0.2.0/docs/guides/en/score.md#note-window)

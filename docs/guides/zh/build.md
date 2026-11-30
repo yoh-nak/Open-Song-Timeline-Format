@@ -42,7 +42,7 @@ claude
 
 ## 可直接粘贴的任务
 
-> 请阅读当前目录的 API_REFERENCE.md、SCOPE.json 和 chart 示例。使用已安装的 OSTF SDK 0.1.0，沿用该示例的语言，保留原示例，新建 rehearsal.mjs 或 rehearsal.py。通过参数接收 Lite 1.0.0 文件，用 SDK 展开，按全曲 Tick 逐行打印“[起点,终点) 和弦标签”。沿用 65536 字节、128 个事件的上限。输入只读。对 four-bars.ostfl.json、最后一个 G 改为 Dm 的副本以及无效输入分别运行。报告改动的文件、命令、标准输出和退出码。
+> 请阅读当前目录的 API_REFERENCE.md、SCOPE.json 和 chart 示例。使用已安装的 OSTF SDK 0.2.0，沿用该示例的语言，保留原示例，新建 rehearsal.mjs 或 rehearsal.py。通过参数接收 Lite 1.0.0 文件，用 SDK 展开，按全曲 Tick 逐行打印“[起点,终点) 和弦标签”。沿用 65536 字节、128 个事件的上限。输入只读。对 four-bars.ostfl.json、最后一个 G 改为 Dm 的副本以及无效输入分别运行。报告改动的文件、命令、标准输出和退出码。
 
 <a name="check"></a>
 

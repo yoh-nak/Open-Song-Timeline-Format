@@ -71,6 +71,7 @@ Select a name to read its declaration, parameters, return type and source commen
 | `LiteCollapseReason` | [lite.ts](typescript/src/lite.ts#L432) |
 | `LiteConversionLocations` | [lite.ts](typescript/src/lite.ts#L14) |
 | `LiteOmittedSongField` | [lite.ts](typescript/src/lite.ts#L40) |
+| `LiteWindowNote` | [lite-note-window.ts](typescript/src/lite-note-window.ts#L4) |
 | `MigratedGenerationSelection` | [conversion.ts](typescript/src/conversion.ts#L182) |
 | `ObservationEvidenceOptions` | [implementation-profile.ts](typescript/src/implementation-profile.ts#L715) |
 | `OstfpAudioCropCheck` | [package.ts](typescript/src/package.ts#L235) |
@@ -277,6 +278,7 @@ Select a name to read its declaration, parameters, return type and source commen
 | `readBlobRange` | [efficient_exchange.ts](typescript/src/efficient_exchange.ts#L503) |
 | `readDraftAdoption` | [native-adoption.ts](typescript/src/native-adoption.ts#L32) |
 | `readDraftScaleContext` | [tool-scale.ts](typescript/src/tool-scale.ts#L20) |
+| `readLiteNoteWindow` | [lite-note-window.ts](typescript/src/lite-note-window.ts#L14) |
 | `readOstfpDocumentBytes` | [package.ts](typescript/src/package.ts#L3969) |
 | `recomputeImplementationObservationEquality` | [implementation-profile.ts](typescript/src/implementation-profile.ts#L789) |
 | `recomputeImplementationObservationPcm` | [implementation-profile.ts](typescript/src/implementation-profile.ts#L1129) |
@@ -523,6 +525,7 @@ Select a name to read its declaration, parameters, return type and source commen
 | `LiteCoreConversion` | [_lite.py](python/src/ostf_sdk/_lite.py#L34) |
 | `LiteExpansion` | [_lite.py](python/src/ostf_sdk/_lite.py#L16) |
 | `LiteOmittedSongField` | [_lite.py](python/src/ostf_sdk/_lite.py#L65) |
+| `LiteWindowNote` | [_lite_note_window.py](python/src/ostf_sdk/_lite_note_window.py#L8) |
 | `MigratedGenerationContext` | [_conversion.py](python/src/ostf_sdk/_conversion.py#L256) |
 | `MigratedGenerationRequest` | [_conversion.py](python/src/ostf_sdk/_conversion.py#L345) |
 | `MigratedReproducibilitySubject` | [_conversion.py](python/src/ostf_sdk/_conversion.py#L1273) |
@@ -761,6 +764,7 @@ Select a name to read its declaration, parameters, return type and source commen
 | `read_blob_range` | [_efficient_exchange.py](python/src/ostf_sdk/_efficient_exchange.py#L575) |
 | `read_draft_adoption` | [_native_adoption.py](python/src/ostf_sdk/_native_adoption.py#L32) |
 | `read_draft_scale_context` | [_tool_scale.py](python/src/ostf_sdk/_tool_scale.py#L29) |
+| `read_lite_note_window` | [_lite_note_window.py](python/src/ostf_sdk/_lite_note_window.py#L17) |
 | `read_ostfp_document_bytes` | [_package.py](python/src/ostf_sdk/_package.py#L4374) |
 | `recompute_implementation_observation_equality` | [_implementation_profile.py](python/src/ostf_sdk/_implementation_profile.py#L839) |
 | `recompute_implementation_observation_pcm` | [_implementation_profile.py](python/src/ostf_sdk/_implementation_profile.py#L1176) |

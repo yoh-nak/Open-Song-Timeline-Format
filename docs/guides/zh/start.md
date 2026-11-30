@@ -2,7 +2,7 @@
 
 [![English](../../images/nav/lang-en.svg)](../en/start.md) [![日本語](../../images/nav/lang-ja.svg)](../ja/start.md) [![Español](../../images/nav/lang-es.svg)](../es/start.md) [![简体中文](../../images/nav/lang-zh.svg)](../zh/start.md)
 
-选择 Node.js（JavaScript 或 TypeScript）或 Python，安装 SDK 0.1.0，然后核对已安装的版本。
+选择 Node.js（JavaScript 或 TypeScript）或 Python，安装 SDK 0.2.0，然后核对已安装的版本。
 
 [选择安装包](#download) · [Node.js](#node) · [Python](#python) · [按用途选功能](#choose) · [使用 Codex 或 Claude Code 开发](build.md)
 
@@ -16,14 +16,14 @@
 
 | 运行环境 | 在 Assets 中选择的文件 |
 | --- | --- |
-| Node.js 22+ | [`ostf-sdk-development-0.1.0.tgz`](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/download/ostf-v6.0.0/ostf-sdk-development-0.1.0.tgz) |
-| Python 3.11+ | [`ostf_sdk_development-0.1.0-py3-none-any.whl`](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/download/ostf-v6.0.0/ostf_sdk_development-0.1.0-py3-none-any.whl) |
+| Node.js 22+ | [`ostf-sdk-development-0.2.0.tgz`](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/download/sdk-v0.2.0/ostf-sdk-development-0.2.0.tgz) |
+| Python 3.11+ | [`ostf_sdk_development-0.2.0-py3-none-any.whl`](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/download/sdk-v0.2.0/ostf_sdk_development-0.2.0-py3-none-any.whl) |
 
 若尚未安装运行环境，请从对应语言的官方下载页获取。在 Windows 中若找不到 `py`，但 `python --version` 为 3.11 或更高版本，第一条 Python 命令可用 `python -m venv .venv`。 [Node.js](https://nodejs.org/en/download) · [Python](https://www.python.org/downloads/)
 
-[发布文件](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/ostf-v6.0.0)
+[发布文件](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v0.2.0)
 
-如需校验下载文件，将其哈希与同一版本 [SHA256SUMS.txt](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/download/ostf-v6.0.0/SHA256SUMS.txt) 中同名文件的记录比较。Windows 使用 `Get-FileHash 文件名`，macOS 使用 `shasum -a 256 文件名`，Linux 使用 `sha256sum 文件名`。
+如需校验下载文件，将其哈希与同一版本 [SHA256SUMS.txt](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/download/sdk-v0.2.0/SHA256SUMS.txt) 中同名文件的记录比较。Windows 使用 `Get-FileHash 文件名`，macOS 使用 `shasum -a 256 文件名`，Linux 使用 `sha256sum 文件名`。
 
 <a name="node"></a>
 
@@ -33,7 +33,7 @@
 
 ```sh
 npm init -y
-npm install --offline ./ostf-sdk-development-0.1.0.tgz
+npm install --offline ./ostf-sdk-development-0.2.0.tgz
 node --input-type=module -e "import {SDK_VERSION} from 'ostf-sdk-development'; console.log(SDK_VERSION)"
 ```
 
@@ -47,7 +47,7 @@ node --input-type=module -e "import {SDK_VERSION} from 'ostf-sdk-development'; c
 
 ```powershell
 py -3 -m venv .venv
-.\.venv\Scripts\python.exe -m pip install --no-index ./ostf_sdk_development-0.1.0-py3-none-any.whl
+.\.venv\Scripts\python.exe -m pip install --no-index ./ostf_sdk_development-0.2.0-py3-none-any.whl
 .\.venv\Scripts\python.exe -c "from ostf_sdk import SDK_VERSION; print(SDK_VERSION)"
 ```
 
@@ -55,15 +55,15 @@ py -3 -m venv .venv
 
 ```sh
 python3 -m venv .venv
-.venv/bin/python -m pip install --no-index ./ostf_sdk_development-0.1.0-py3-none-any.whl
+.venv/bin/python -m pip install --no-index ./ostf_sdk_development-0.2.0-py3-none-any.whl
 .venv/bin/python -c "from ostf_sdk import SDK_VERSION; print(SDK_VERSION)"
 ```
 
 ## 确认安装成功
 
-![Node.js 和 Python 安装包的安装记录，两个 SDK 的版本检查均显示 0.1.0。](../../images/onboarding/install-output.svg)
+![Node.js 和 Python 安装包的安装记录，两个 SDK 的版本检查均显示 0.2.0。](../../images/onboarding/install-output.svg)
 
-最后一条命令会导入 SDK。如果输出 `0.1.0`，即表示安装完成。
+最后一条命令会导入 SDK。如果输出 `0.2.0`，即表示安装完成。
 
 [选做练习：读取四小节和弦谱](score.md#first-chart)
 

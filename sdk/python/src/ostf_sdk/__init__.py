@@ -3,12 +3,12 @@
 from dataclasses import dataclass
 from hashlib import sha256
 
-__version__ = "0.1.0"
-SDK_VERSION = "0.1.0"
+__version__ = "0.2.0"
+SDK_VERSION = "0.2.0"
 MAX_SAFE_INTEGER = (1 << 53) - 1
 
 __all__ = [
-    "open_project",
+    "LiteWindowNote", "read_lite_note_window", "open_project",
     "package_score",
     "describe_capabilities",
     "select_offer",
@@ -368,3 +368,5 @@ __all__ += ["DraftCoreVelocityOutput", "DraftVelocityChange", "parse_draft_veloc
             "write_ostfp_scale_additions", "write_ostfp_velocity_batch", "OstfpProductionHostExtension",
             "inspect_ostfp_production_host_extension", "add_candidate_production_host_extension",
             "CandidateAudioCompRenderReference", "CandidateAudioCompSelectionInspection", "inspect_candidate_audio_comp_selection", "inspect_ostfp_audio_comp_selection", "write_candidate_audio_comp_selection", "write_ostfp_audio_comp_selection", "remove_candidate_production_host_extension", "replace_candidate_production_host_extension", "transfer_reviewed_production_host_extension", "write_ostfp_comp_output_velocities", "write_ostfp_note_splits"]
+
+from ._lite_note_window import LiteWindowNote, read_lite_note_window

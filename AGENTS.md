@@ -46,6 +46,8 @@ Use the actual commands in `sdk/README.md` and the language package metadata. Ad
 
 At preparation time all build/test/engine execution is **not run**. During later development follow the user's current verification instructions. If checks are permitted, use focused tests for the changed behavior and actual risk; broaden only for a specific reason. If checks are excluded or unavailable, record that fact and continue authorized work. Do not impose a new testing or confirmation gate on the owner's authorized written-specification publication.
 
+Ship the illustrated manual, API reference and runnable examples with each feature. Prefer small, reproducible figures from measured outputs and supply relative links, alt text and matching Japanese/English explanations. Check links and sample results. For internal changes record why existing figures still apply. Scope each SDK release before implementation and track remaining work separately.
+
 Never convert authored expectations into measured observations. Distinguish implemented-unverified from verified and incomplete. Match claims to actual supported module/action/version combinations. A schema parser is not a complete semantic validator.
 
 ## Completion and continuity

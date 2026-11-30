@@ -1,4 +1,12 @@
 {
+  "sdk020": {
+    "version": "0.2.0", "specification": "6.0.0", "state": "awaiting-distribution-verification",
+    "baseCommit": "fd938ea428444fc7b024800ae4cb32c70afd91de",
+    "scope": "Read overlapping standalone Lite notes in song ticks in the JavaScript and Python bindings.",
+    "sourceCasesPerBinding": 13, "example": "examples/sdk/note-window/phrase.ostfl.json",
+    "guide": "docs/guides/ja/score.md#note-window", "figure": "docs/images/workshop/lite-note-window.svg",
+    "next": "Verify installed distributions on all three platforms, publish and compare downloaded bytes. Next cycle: Core multi-track and active-take selection."
+  },
   "illustratedGuides": {
     "updatedOn": "2026-11-30",
     "specification": "6.0.0",
@@ -401,9 +409,9 @@
     "draftVersionAudit": "19 baseline families, 89 exact extracted members, generated Core/OSTFP and six active companion roles verified; an Expression version mismatch was rejected."
   },
   "sdk": {
-    "version": "0.1.0",
-    "pythonPackageVersion": "0.1.0",
-    "state": "published-github-releases",
+    "version": "0.2.0",
+    "pythonPackageVersion": "0.2.0",
+    "state": "awaiting-distribution-verification",
     "authoredPrimitives": [
       "bounded-byte-capture",
       "original-byte-sha256-and-length",
@@ -418,7 +426,7 @@
       "openProject", "describeCapabilities", "selectOffer", "makeInventory", "readBlobRange", "readFragment", "makeProposal",
       "stageProposal", "queryTransaction", "commitProposal", "discardProposal", "expandLite", "collapseToLite", "interpretExpression", "renderPortableDsp", "submitGeneration", "recordObservation"
     ],
-    "releaseReady": true,
+    "releaseReady": false,
     "authoredBoundedOperations": [
       "ZIP32 and bounded ZIP64, with signed and unsigned data descriptors, original OSTFP preservation",
       "Core 5.4.0 song reference validation",

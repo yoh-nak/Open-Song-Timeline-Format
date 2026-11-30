@@ -1,5 +1,13 @@
 # OSTF SDK API reference
 
+## Read a Lite note window
+
+`readLiteNoteWindow(source, startTick, endTick, maxInputBytes, maxEvents)` / `read_lite_note_window(source, start_tick, end_tick, max_input_bytes, max_events)` (SDK 0.2.0). The input is standalone Lite 1.0.0 UTF-8 bytes. The whole document passes the existing bounded Lite expansion before any result is returned. The event budget counts sections, emitted chord events and notes across the song.
+
+Supply ordered, nonnegative safe-integer source ticks at 960 PPQ. A note matches a nonempty window when its start is before the window end and its end is after the window start. Empty windows, silent spans and windows beyond the song return an empty list. Each matching row carries its full absolute start and exclusive end, expanded note and clip IDs, MIDI pitch and optional velocity (absent in JavaScript, `None` in Python). Results retain authored note order. IDs are local to this specific expansion. The operation reads stored gates before performance processing. Range errors use `SDK.INVALID_ARGUMENT`; malformed or oversized documents retain the Lite reader's diagnostics.
+
+[JavaScript example](../examples/sdk/note-window/read.mjs) · [Python example](../examples/sdk/note-window/read.py) · [Illustrated example](../docs/guides/en/score.md#note-window)
+
 **SDK 0.1.0** · [Verification by operation](../docs/SDK_COVERAGE_PLAN.md)
 
 [Alphabetical index of all public names and source declarations](PUBLIC_API_INDEX.md)

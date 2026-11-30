@@ -2,9 +2,11 @@
 
 [![English](../images/nav/lang-en.svg)](../../README.md) [![日本語](../images/nav/lang-ja.svg)](../../README.ja.md) [![Español](../images/nav/lang-es.svg)](es.md) [![简体中文](../images/nav/lang-zh.svg)](zh.md)
 
-**OSTF 6.0.0 y los SDK de TypeScript/JavaScript y Python 0.1.0 ya están disponibles en GitHub Releases.**
+**OSTF 6.0.0 y los SDK de TypeScript/JavaScript y Python 0.2.0 ya están disponibles en GitHub Releases.**
 
-[![Descargar](../images/nav/download-es.svg)](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/ostf-v6.0.0) [![Notas de versión](../images/nav/notes-es.svg)](../releases/OSTF-6.0.0-SDK-0.1.0.md)
+[![Descargar](../images/nav/download-es.svg)](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v0.2.0) [![Notas de versión](../images/nav/notes-es.svg)](../releases/SDK-0.2.0.md)
+
+[SDK 0.2.0 · Leer notas de una selección](../guides/es/score.md#note-window)
 
 Open Song Timeline Format (OSTF) es un estándar abierto para intercambiar entre herramientas musicales la estructura de una canción, notas, armonía, letra, interpretación y datos de producción. Este repositorio oficial contiene las especificaciones, esquemas, SDK, herramientas de validación y conversión, y ejemplos.
 
@@ -31,7 +33,7 @@ Las consultas, propuestas y notificaciones de errores se reciben en GitHub Issue
 | Componente | Estado |
 |---|---|
 | Especificación OSTF 6.0 | Core 6.0.0 y Manifest 2.0.0 incorporan las reglas de compatibilidad de 19 familias y un catálogo de esquemas que se puede consultar sin conexión. |
-| SDK de TypeScript y Python | La versión 0.1.0 abre Scores y proyectos OSTFP, conserva los bytes originales, resuelve recursos y admite operaciones delimitadas de edición, guardado y migración. C++ y Rust están disponibles como versiones preliminares. |
+| SDK de TypeScript y Python | La versión 0.2.0 abre Scores y proyectos OSTFP, conserva los bytes originales, resuelve recursos y admite operaciones delimitadas de edición, guardado y migración. C++ y Rust están disponibles como versiones preliminares. |
 | Validator y Converter | Las dos CLI permiten validar, extraer y migrar las combinaciones de documentos admitidas. |
 | OSTF Tools | El contrato opcional de interoperabilidad está en desarrollo. Se ha verificado la detección VST3 con un módulo de prueba en un anfitrión mínimo de Windows. |
 

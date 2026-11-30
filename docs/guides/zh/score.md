@@ -22,21 +22,47 @@
 
 安装实习图解展示了在独立的 `ostf-lab` 文件夹中下载、创建虚拟环境和核对输出的过程。本章使用 `examples/sdk/` 路径的示例请按下方仓库工作副本的步骤运行。 [安装图解](start.md#download)
 
-将所用语言的发行包下载到仓库工作副本的根目录，在该目录执行对应的命令。使用 Node.js 22 或更高版本，或者使用 Python 3.11 或更高版本的虚拟环境。 [下载发行包](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/ostf-v6.0.0)
+将所用语言的发行包下载到仓库工作副本的根目录，在该目录执行对应的命令。使用 Node.js 22 或更高版本，或者使用 Python 3.11 或更高版本的虚拟环境。 [下载发行包](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v0.2.0)
 
 **JavaScript / TypeScript**
 
 ```sh
-npm install --offline ./ostf-sdk-development-0.1.0.tgz
+npm install --offline ./ostf-sdk-development-0.2.0.tgz
 ```
 
 **Python**
 
 ```sh
-python -m pip install --no-index ./ostf_sdk_development-0.1.0-py3-none-any.whl
+python -m pip install --no-index ./ostf_sdk_development-0.2.0-py3-none-any.whl
 ```
 
 在工作副本的根目录运行示例。将 JavaScript 示例保存为 Node.js ES 模块（`.mjs`）。安装 Python 版即可使用本指南中的 `ostf-validate` 命令。
+
+<a name="note-window"></a>
+
+### 读取钢琴卷帘选区内的音符
+
+在两个小节交界处选择一段旋律。SDK 按原始顺序返回 MIDI 音高 60、67、64。55 在选区起点结束，72 在选区终点开始，因此均未选中。在仓库根目录运行以下示例。返回的起止位置从乐曲起点计算，并保留音符的完整时值。
+
+![绿色的三个音符与 3600 至 4320 tick 的选区重叠。](../../images/workshop/lite-note-window.svg)
+
+```js
+import { readFileSync } from 'node:fs';
+import { readLiteNoteWindow } from 'ostf-sdk-development';
+const data = readFileSync('examples/sdk/note-window/phrase.ostfl.json');
+const notes = readLiteNoteWindow(data, 3600, 4320, 65536, 128);
+console.log(notes.map(n => n.pitch));
+```
+
+```python
+from pathlib import Path
+from ostf_sdk import read_lite_note_window
+data = Path('examples/sdk/note-window/phrase.ostfl.json').read_bytes()
+notes = read_lite_note_window(data, 3600, 4320, 65536, 128)
+print([n.pitch for n in notes])
+```
+
+[Lite JSON](../../../examples/sdk/note-window/phrase.ostfl.json) · [SVG / Python](../../../examples/sdk/note-window/draw.py) · [API](../../../sdk/API_REFERENCE.md#read-a-lite-note-window)
 
 <a name="first-chart"></a>
 
@@ -128,7 +154,7 @@ for claim in profile["claims"]:
         print(claim["module"], claim["moduleVersion"], claim["featureIds"])
 ```
 
-SDK 0.1.0 的输出为 `lite 1.0.0 ['lite.expand', 'lite.collapse']`。这项声明适用于独立 Lite 与 Core 文件。示例无需加载 OSTFP 素材或歌声引擎。
+SDK 0.2.0 的输出为 `lite 1.0.0 ['lite.expand', 'lite.collapse']`。这项声明适用于独立 Lite 与 Core 文件。示例无需加载 OSTFP 素材或歌声引擎。
 
 <a name="harmony"></a>
 
@@ -200,6 +226,6 @@ for link in lyrics["alignments"]:
 
 ## 参考资料
 
-[![API 索引](../../images/nav/api-zh.svg)](../../../sdk/API_REFERENCE.md) [![下载](../../images/nav/download-zh.svg)](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/ostf-v6.0.0)
+[![API 索引](../../images/nav/api-zh.svg)](../../../sdk/API_REFERENCE.md) [![下载](../../images/nav/download-zh.svg)](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v0.2.0)
 
-[OSTF 6.0.0](../../../spec/6.0/SPECIFICATION.md) · [SDK 0.1.0](../../../sdk/SCOPE.json)
+[OSTF 6.0.0](../../../spec/6.0/SPECIFICATION.md) · [SDK 0.2.0](../../../sdk/SCOPE.json)

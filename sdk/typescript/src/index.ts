@@ -1,5 +1,5 @@
 /** SDK semantic version, also reported in this binding's Implementation Profile. */
-export const SDK_VERSION = "0.1.0" as const;
+export const SDK_VERSION = "0.2.0" as const;
 export { openProject, packageScore } from "./package.js";
 export { describeCapabilities, selectOffer } from "./implementation-profile.js";
 export { readOstfpDocumentBytes } from "./package.js";
@@ -203,3 +203,5 @@ export type { DraftScaleAddition, DraftScalePlacement } from "./tool-scale.js";
 export { inspectCandidateAudioCompSelection, inspectOstfpAudioCompSelection, writeCandidateAudioCompSelection, writeOstfpAudioCompSelection, transferReviewedProductionHostExtension, addCandidateProductionHostExtension, removeCandidateProductionHostExtension, replaceCandidateProductionHostExtension, inspectOstfpProductionHostExtension, inspectOstfpVelocityEditScope, OstfpVelocityEditReviewError, writeOstfpCompOutputVelocities, writeOstfpNoteSplits, writeOstfpNoteVelocities, writeOstfpScaleAdditions, writeOstfpVelocityBatch } from "./package.js";
 export type { OstfpProductionDeviceSlot } from "./package.js";
 export type { OstfpVelocityEditReview } from "./package.js";
+
+export { readLiteNoteWindow, type LiteWindowNote } from "./lite-note-window.js";

@@ -22,21 +22,47 @@
 
 初めてインストールする方は、配布物の選択、仮想環境、成功時の出力を図で確認できます。独立した `ostf-lab` で試す場合はそちらを、この章の `examples/sdk/` を使う場合は以下の作業コピーの手順を使います。 [画像付きインストール](start.md#download)
 
-使用する言語の配布ファイルを作業コピーのルートにダウンロードし、対応するコマンドを実行します。Node.jsは22以降、Pythonは3.11以降の仮想環境を使用します。 [配布ファイル](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/ostf-v6.0.0)
+使用する言語の配布ファイルを作業コピーのルートにダウンロードし、対応するコマンドを実行します。Node.jsは22以降、Pythonは3.11以降の仮想環境を使用します。 [配布ファイル](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v0.2.0)
 
 **JavaScript / TypeScript**
 
 ```sh
-npm install --offline ./ostf-sdk-development-0.1.0.tgz
+npm install --offline ./ostf-sdk-development-0.2.0.tgz
 ```
 
 **Python**
 
 ```sh
-python -m pip install --no-index ./ostf_sdk_development-0.1.0-py3-none-any.whl
+python -m pip install --no-index ./ostf_sdk_development-0.2.0-py3-none-any.whl
 ```
 
 例は作業コピーのルートで実行します。JavaScriptの例は `.mjs` として保存します。各章の `ostf-validate` コマンドはPython版の導入後に使用できます。
+
+<a name="note-window"></a>
+
+### ピアノロールの選択範囲に重なるノートを読む
+
+2小節の旋律から、小節線をまたぐ範囲を選びます。下図の緑はMIDIピッチ60、67、64です。55は選択開始と同時に終わり、72は選択終了と同時に始まるため、どちらも範囲外です。リポジトリのルートで次の例を実行すると、両言語ともこの3音を入力順に返します。音の開始・終了は曲頭からのTickで、選択前に始まった音も元の長さで取得できます。
+
+![選択範囲3600〜4320 Tickに重なる3音を緑で表示。端に接するだけの2音は灰色。](../../images/workshop/lite-note-window.svg)
+
+```js
+import { readFileSync } from 'node:fs';
+import { readLiteNoteWindow } from 'ostf-sdk-development';
+const data = readFileSync('examples/sdk/note-window/phrase.ostfl.json');
+const notes = readLiteNoteWindow(data, 3600, 4320, 65536, 128);
+console.log(notes.map(n => n.pitch));
+```
+
+```python
+from pathlib import Path
+from ostf_sdk import read_lite_note_window
+data = Path('examples/sdk/note-window/phrase.ostfl.json').read_bytes()
+notes = read_lite_note_window(data, 3600, 4320, 65536, 128)
+print([n.pitch for n in notes])
+```
+
+[Lite JSON](../../../examples/sdk/note-window/phrase.ostfl.json) · [SVG / Python](../../../examples/sdk/note-window/draw.py) · [API](../../../sdk/API_REFERENCE.md#read-a-lite-note-window)
 
 <a name="first-chart"></a>
 
@@ -128,7 +154,7 @@ for claim in profile["claims"]:
         print(claim["module"], claim["moduleVersion"], claim["featureIds"])
 ```
 
-SDK 0.1.0では `lite 1.0.0 ['lite.expand', 'lite.collapse']` と表示します。この宣言の対象は単体のLiteとCoreです。OSTFPの素材や歌唱エンジンは読み込みません。
+SDK 0.2.0では `lite 1.0.0 ['lite.expand', 'lite.collapse']` と表示します。この宣言の対象は単体のLiteとCoreです。OSTFPの素材や歌唱エンジンは読み込みません。
 
 <a name="harmony"></a>
 
@@ -200,6 +226,6 @@ for link in lyrics["alignments"]:
 
 ## 関連資料
 
-[![API 索引](../../images/nav/api-ja.svg)](../../../sdk/API_REFERENCE.md) [![ダウンロード](../../images/nav/download-ja.svg)](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/ostf-v6.0.0)
+[![API 索引](../../images/nav/api-ja.svg)](../../../sdk/API_REFERENCE.md) [![ダウンロード](../../images/nav/download-ja.svg)](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v0.2.0)
 
-[OSTF 6.0.0](../../../spec/6.0/SPECIFICATION.md) · [SDK 0.1.0](../../../sdk/SCOPE.json)
+[OSTF 6.0.0](../../../spec/6.0/SPECIFICATION.md) · [SDK 0.2.0](../../../sdk/SCOPE.json)

@@ -22,21 +22,47 @@ A chord viewer can stop at the Lite chord labels. A pronunciation editor can sto
 
 The illustrated installation exercise shows the download, virtual environment and successful output in a standalone `ostf-lab` folder. For the examples in this chapter that use paths under `examples/sdk/`, use the checkout instructions below. [Illustrated installation](start.md#download)
 
-Download the package for your language into your checkout and run its command there. Use Node.js 22 or later, or a virtual environment with Python 3.11 or later. [Release downloads](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/ostf-v6.0.0)
+Download the package for your language into your checkout and run its command there. Use Node.js 22 or later, or a virtual environment with Python 3.11 or later. [Release downloads](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v0.2.0)
 
 **JavaScript / TypeScript**
 
 ```sh
-npm install --offline ./ostf-sdk-development-0.1.0.tgz
+npm install --offline ./ostf-sdk-development-0.2.0.tgz
 ```
 
 **Python**
 
 ```sh
-python -m pip install --no-index ./ostf_sdk_development-0.1.0-py3-none-any.whl
+python -m pip install --no-index ./ostf_sdk_development-0.2.0-py3-none-any.whl
 ```
 
 Run examples from the checkout root. Save JavaScript examples as a Node.js ES module (`.mjs`). The Python installation provides the `ostf-validate` command used in these guides.
+
+<a name="note-window"></a>
+
+### Read the notes under a piano-roll selection
+
+Select a window across the bar line of this two-bar melody. The green notes have MIDI pitches 60, 67 and 64. Pitch 55 ends exactly at the left edge; pitch 72 starts at the right edge. Both fall outside the window. Run these snippets at the checkout root. Both return the three pitches in authored order, with full note gates measured from the start of the song.
+
+![Three green notes overlap ticks 3600–4320. The two gray notes only touch a selection boundary.](../../images/workshop/lite-note-window.svg)
+
+```js
+import { readFileSync } from 'node:fs';
+import { readLiteNoteWindow } from 'ostf-sdk-development';
+const data = readFileSync('examples/sdk/note-window/phrase.ostfl.json');
+const notes = readLiteNoteWindow(data, 3600, 4320, 65536, 128);
+console.log(notes.map(n => n.pitch));
+```
+
+```python
+from pathlib import Path
+from ostf_sdk import read_lite_note_window
+data = Path('examples/sdk/note-window/phrase.ostfl.json').read_bytes()
+notes = read_lite_note_window(data, 3600, 4320, 65536, 128)
+print([n.pitch for n in notes])
+```
+
+[Lite JSON](../../../examples/sdk/note-window/phrase.ostfl.json) · [SVG / Python](../../../examples/sdk/note-window/draw.py) · [API](../../../sdk/API_REFERENCE.md#read-a-lite-note-window)
 
 <a name="first-chart"></a>
 
@@ -128,7 +154,7 @@ for claim in profile["claims"]:
         print(claim["module"], claim["moduleVersion"], claim["featureIds"])
 ```
 
-SDK 0.1.0 prints `lite 1.0.0 ['lite.expand', 'lite.collapse']`. This claim covers standalone Lite and Core. The example loads no OSTFP assets or singing engine.
+SDK 0.2.0 prints `lite 1.0.0 ['lite.expand', 'lite.collapse']`. This claim covers standalone Lite and Core. The example loads no OSTFP assets or singing engine.
 
 <a name="harmony"></a>
 
@@ -200,6 +226,6 @@ This fixture has a constant tempo. Its first row gives あ, IPA `a`, MIDI 60, on
 
 ## Further reading
 
-[![API reference](../../images/nav/api-en.svg)](../../../sdk/API_REFERENCE.md) [![Download](../../images/nav/download-en.svg)](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/ostf-v6.0.0)
+[![API reference](../../images/nav/api-en.svg)](../../../sdk/API_REFERENCE.md) [![Download](../../images/nav/download-en.svg)](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v0.2.0)
 
-[OSTF 6.0.0](../../../spec/6.0/SPECIFICATION.md) · [SDK 0.1.0](../../../sdk/SCOPE.json)
+[OSTF 6.0.0](../../../spec/6.0/SPECIFICATION.md) · [SDK 0.2.0](../../../sdk/SCOPE.json)
