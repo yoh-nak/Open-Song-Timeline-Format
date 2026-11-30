@@ -19,6 +19,8 @@ export function describeCapabilities(): Uint8Array {
       featureIds: [feature], scope: "bounded", limitations: [limitation], dependencyIds: [], basis: "self-declared", evidence: []};
   }
   const measured = [
+    claim("core-media-migration", "basic", "convert", "OSTF", ["5.4.0"],
+      "org.ostf.sdk.core-media-migration.v1", "Standalone 5.4.0 to 6.0.0 with complete host-supplied resources. Preserves saved URIs. No filesystem operations."),
     claim("core-supplied-resource", "basic", "read", "OSTF", ["5.4.0", "6.0.0"],
       "org.ostf.sdk.core-supplied-resource.v1", "Check complete host-supplied bytes for one declared Core resource. No URI fetching or media decoding."),
     claim("core-note-window", "midi", "read", "OSTF", ["6.0.0"],

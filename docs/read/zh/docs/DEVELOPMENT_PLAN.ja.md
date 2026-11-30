@@ -7,6 +7,13 @@
 
 
 
+<a id="daybreakのスコアと録音を一緒に移行する"></a>
+## 连同 WAV 迁移 Daybreak 歌曲文件
+
+开发版 JavaScript、TypeScript 和 Python SDK 支持按素材 ID 提供完整字节，将独立 Core 5.4 文件迁移到 Core 6.0。转换后宿主仍可使用原素材 URI。
+
+[Daybreak](../../../OVERVIEW.zh.md#edition-and-file-versions) · [JSON](../../../../sdk/fixtures/standalone-media-migration.json)
+
 <a id="単体coreと録音の受け渡し"></a>
 ## 传递独立 Core 和录音文件
 

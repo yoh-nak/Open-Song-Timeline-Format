@@ -55,7 +55,7 @@ print([(n.id, n.sound_slot_id) for n in notes])  # [('pickup', None), ('hit', 'b
 - [生成の入力・候補・採用を追う](generation.md) (83)
 - [演奏表現と信号処理を扱う](audio.md) (5)
 - [対応能力・根拠・再現性を確かめる](evidence.md) (21)
-- [Liteファイルを読み、版や形式を変換する](migrate.md) (91)
+- [Liteファイルを読み、版や形式を変換する](migrate.md) (92)
 - [プロジェクトを開き、宣言・素材・参照をたどる](archive.md) (123)
 - [譜面・ノート・時間軸・編集履歴を調べる](score.md) (52)
 - [原本のバイト・版・診断を扱う](bytes.md) (6)
@@ -140,6 +140,7 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 - [LiteExpansion](migrate.md#liteexpansion)
 - [LiteOmittedSongField](migrate.md#liteomittedsongfield)
 - [migrate_core_to_native_draft](migrate.md#migrate_core_to_native_draft)
+- [migrate_core_with_supplied_resources](migrate.md#migrate_core_with_supplied_resources)
 - [migrate_draft_core_to_candidate](migrate.md#migrate_draft_core_to_candidate)
 - [NativeCoreMigration](migrate.md#nativecoremigration)
 - [open_project](archive.md#open_project)
@@ -1014,6 +1015,7 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 - [make_musical_snapshot_inventory](exchange.md#make_musical_snapshot_inventory) — 生成や共同作業へ渡す楽曲スナップショットの構成を共有したい。
 - [matches_migration_history_member](migrate.md#matches_migration_history_member) — 取り出した履歴ファイルが記録どおりの原本か確かめたい。
 - [migrate_core_to_native_draft](migrate.md#migrate_core_to_native_draft) — 5.4の単体譜面を6.0草案の対応形式へ移したい。
+- [migrate_core_with_supplied_resources](migrate.md#migrate_core_with_supplied_resources) — 旧版のスコアと手元の録音を一緒に移行したい
 - [migrate_draft_core_to_candidate](migrate.md#migrate_draft_core_to_candidate) — 草案形式の譜面やパッケージを後続の候補形式へ移したい。
 - [migrate_draft_ostfp_to_candidate](migrate.md#migrate_draft_ostfp_to_candidate) — 草案形式の譜面やパッケージを後続の候補形式へ移したい。
 - [migrate_ostfp_to_native_draft](migrate.md#migrate_ostfp_to_native_draft) — 5.4プロジェクトから草案形式のパッケージを作りたい。

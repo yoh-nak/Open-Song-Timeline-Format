@@ -55,7 +55,7 @@ Ejecutar desde la ruta del repositorio. El inicio y el final de SDK es el lugar 
 - [Seguir las entradas, propuestas y adopciones de una generación](generation.md) (47)
 - [Interpretar la expresión y procesar audio](audio.md) (4)
 - [Comprobar capacidades y reproducibilidad](evidence.md) (20)
-- [Leer Lite y convertir formatos](migrate.md) (46)
+- [Leer Lite y convertir formatos](migrate.md) (47)
 - [Abrir proyectos y resolver recursos](archive.md) (56)
 - [Consultar partituras, notas, tiempos e historial](score.md) (30)
 - [Conservar los bytes originales y consultar diagnósticos](bytes.md) (4)
@@ -103,6 +103,7 @@ Se puede encontrar en los documentos y contratos de interconexión tratados por 
 - [inspectSuppliedCoreResource](score.md#inspectsuppliedcoreresource)
 - [interpretExpressionVelocity](audio.md#interpretexpressionvelocity)
 - [migrateCoreToNativeDraft](migrate.md#migratecoretonativedraft)
+- [migrateCoreWithSuppliedResources](migrate.md#migratecorewithsuppliedresources)
 - [migrateDraftCoreToCandidate](migrate.md#migratedraftcoretocandidate)
 - [openProject](archive.md#openproject)
 - [OstfpVelocityEditReviewError](archive.md#ostfpvelocityeditreviewerror)
@@ -613,6 +614,7 @@ Se puede encontrar en los documentos y contratos de interconexión tratados por 
 - [makeMusicalSnapshotInventory](exchange.md#makemusicalsnapshotinventory) — Comparte la composición de una instantánea musical para generación o colaboración.
 - [matchesMigrationHistoryMember](migrate.md#matchesmigrationhistorymember) — Verifica que un archivo del historial sea el original registrado.
 - [migrateCoreToNativeDraft](migrate.md#migratecoretonativedraft) — Migra una partitura 5.4 suelta a un formato de borrador 6.0 compatible.
+- [migrateCoreWithSuppliedResources](migrate.md#migratecorewithsuppliedresources) — Migrar un archivo antiguo con las grabaciones disponibles
 - [migrateDraftCoreToCandidate](migrate.md#migratedraftcoretocandidate) — Migra una partitura o paquete de borrador al formato candidato posterior.
 - [migrateDraftOstfpToCandidate](migrate.md#migratedraftostfptocandidate) — Migra una partitura o paquete de borrador al formato candidato posterior.
 - [migrateOstfpToNativeDraft](migrate.md#migrateostfptonativedraft) — Crea un paquete de borrador a partir de un proyecto 5.4.

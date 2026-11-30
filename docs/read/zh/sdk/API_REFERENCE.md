@@ -9,6 +9,30 @@
 
 [生态系统地图和API区域](../../../OVERVIEW.zh.md)
 
+<a id="migrate-a-standalone-score-with-its-recordings"></a>
+## 连同录音迁移独立 Core 文件
+
+编辑器打开旧歌曲时，可以把原录音保留在新文件旁边。此开发版 API 对转换器支持的独立 Core 5.4.0 歌曲返回 Core 6.0.0。
+
+`migrateCoreWithSuppliedResources(source, suppliedResources, maxScoreBytes, maxResourceBytes, maxTotalResourceBytes)` · `migrate_core_with_supplied_resources(source, supplied_resources, max_score_bytes, max_resource_bytes, max_total_resource_bytes)`
+
+传入完整的歌曲文件，以及从每个声明的素材 ID 到对应文件全部字节的映射。最后三个必填参数依次限制歌曲、单个素材和全部素材的字节数。共用 URI 的各个 ID 分别计入总数。
+
+迁移结果保留原文件与新文件的字节及二者的标识。素材按声明顺序排列，每项包含原 URI、可选的声明 SHA-256、实测标识和收到的字节快照。未声明哈希时，计算值标识本次收到的录音。宿主负责选择文件并将结果保存到能保持相对 URI 的位置。
+
+`migration`, `resources[]` · `resourceId`, `uri`, `declaredSha256`, `identity`, `bytes`
+
+缺少素材、多出 ID、超限或录音与声明的哈希不符都会中止迁移。两个 ID 的 URI 字符串完全相同时，提供的内容必须一致。歌曲文件本身仍须通过原有迁移检查。
+
+- `SDK.UNRESOLVED_RESOURCE` — `resourceId`
+- `SDK.INVALID_ARGUMENT` — `suppliedResources`
+- `SDK.STALE_ARTIFACT` — `sha256`, `uri`
+- `SDK.RESOURCE_LIMIT` — `maxScoreBytes`, `maxResourceBytes`, `maxTotalResourceBytes`
+- `SDK.INVALID_STRUCTURE` — `resources[]`
+- `SDK.UNSUPPORTED_FORMAT` — `version`
+
+[JavaScript](../../../../examples/sdk/workshop/upgrade-with-media.mjs) · [Python](../../../../examples/sdk/workshop/upgrade-with-media.py) · [Daybreak](../../../OVERVIEW.zh.md#standalone-media)
+
 <a id="check-a-supplied-core-resource-by-id"></a>
 ## 按 ID 核对独立 Core 引用的资源
 

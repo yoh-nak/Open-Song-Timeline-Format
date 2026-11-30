@@ -107,7 +107,7 @@ CoreLyricWindow
 
 **この型を使う操作** [read_core_lyric_window](score.md#read_core_lyric_window)
 
-[宣言](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L2020)
+[宣言](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L2026)
 
 ## CoreMigrationSource
 
@@ -138,7 +138,7 @@ CoreMigrationSource
 
 **この型を使う操作** [inspect_core_migration_source](score.md#inspect_core_migration_source)
 
-[宣言](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L750)
+[宣言](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L756)
 
 ## CoreResourceStructureDiagnostic
 
@@ -302,7 +302,7 @@ CoreTakeGroupDiagnostic
 - `code: Literal['invalid-id', 'duplicate-id', 'unresolved-track', 'unresolved-active-comp'] | TakeSelectionDiagnosticCode | TakeGroupReferenceCode | TakeIntervalCode | VisitOverrideCode | ClipChoiceDiagnosticCode`
 - `pointer: str`
 
-[宣言](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L1520)
+[宣言](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L1526)
 
 ## CoreTakeGroupInspection
 
@@ -326,7 +326,7 @@ CoreTakeGroupInspection
 
 **この型を使う操作** [validate_candidate_core_take_groups](score.md#validate_candidate_core_take_groups) · [validate_core_take_groups](score.md#validate_core_take_groups)
 
-[宣言](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L1526)
+[宣言](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L1532)
 
 ## CoreTitleEditPreview
 
@@ -383,7 +383,7 @@ CoreVisitNote
 
 **この型を使う操作** [read_core_visit_note_window](score.md#read_core_visit_note_window)
 
-[宣言](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L1920) · [操作の契約](../../API_REFERENCE.md#read-a-finite-visit-note-window)
+[宣言](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L1926) · [操作の契約](../../API_REFERENCE.md#read-a-finite-visit-note-window)
 
 ## CoreVocalReferenceInspection
 
@@ -437,7 +437,7 @@ CoreWindowAlignment
 - `note_ids: tuple[str, ...]`
 - `voice_id: str | None`
 
-[宣言](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L2010)
+[宣言](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L2016)
 
 ## CoreWindowMidiEvent
 
@@ -476,7 +476,7 @@ CoreWindowMidiEvent
 
 **この型を使う操作** [read_core_midi_event_window](score.md#read_core_midi_event_window)
 
-[宣言](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L2144)
+[宣言](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L2150)
 
 ## CoreWindowNote
 
@@ -506,7 +506,7 @@ CoreWindowNote
 
 **この型を使う操作** [read_core_note_window](score.md#read_core_note_window)
 
-[宣言](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L1821) · [操作の契約](../../API_REFERENCE.md#read-a-finite-visit-note-window)
+[宣言](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L1827) · [操作の契約](../../API_REFERENCE.md#read-a-finite-visit-note-window)
 
 ## CoreWindowPhoneme
 
@@ -543,7 +543,7 @@ CoreWindowPhoneme
 
 **この型を使う操作** [read_core_phoneme_window](score.md#read_core_phoneme_window)
 
-[宣言](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L2068)
+[宣言](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L2074)
 
 ## DraftTimeMapEvaluation
 
@@ -656,7 +656,7 @@ inspect_core_migration_source(source: bytes | bytearray, max_byte_length: int) -
 
 **戻り値** `CoreMigrationSource`
 
-[宣言](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L763) · [操作の契約](../../API_REFERENCE.md#candidate-midi-take-group-validation) · [実際の呼び出し](../../../../../../sdk/python/tests/test_bytes.py#L431)
+[宣言](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L769) · [操作の契約](../../API_REFERENCE.md#candidate-midi-take-group-validation) · [実際の呼び出し](../../../../../../sdk/python/tests/test_bytes.py#L431)
 
 ## inspect_native_core_candidate
 
@@ -726,7 +726,7 @@ inspect_supplied_core_resource(source: bytes | bytearray, resource_id: str, supp
 
 **戻り値** `dict[str, object]`
 
-[宣言](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L243) · [操作の契約](../../API_REFERENCE.md#check-a-supplied-core-resource-by-id) · [実際の呼び出し](../../../../../../examples/sdk/workshop/inspect-resource.py#L7)
+[宣言](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L253) · [操作の契約](../../API_REFERENCE.md#check-a-supplied-core-resource-by-id) · [実際の呼び出し](../../../../../../examples/sdk/workshop/inspect-resource.py#L7)
 
 ## NativeHistoryEntry
 
@@ -888,7 +888,7 @@ read_core_lyric_window(source: bytes | bytearray, track_id: str, start_tick: int
 
 **戻り値** `CoreLyricWindow`
 
-[宣言](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L2028) · [操作の契約](../../API_REFERENCE.md#read-the-lyrics-for-a-selected-vocal-passage) · [実際の呼び出し](../../../../../../examples/sdk/lyric-window/read.py#L5)
+[宣言](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L2034) · [操作の契約](../../API_REFERENCE.md#read-the-lyrics-for-a-selected-vocal-passage) · [実際の呼び出し](../../../../../../examples/sdk/lyric-window/read.py#L5)
 
 ## read_core_midi_event_window
 
@@ -914,7 +914,7 @@ read_core_midi_event_window(source: bytes | bytearray, track_id: str, clip_id: s
 
 **戻り値** `list[CoreWindowMidiEvent]`
 
-[宣言](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L2171) · [操作の契約](../../API_REFERENCE.md#read-the-midi-messages-under-a-held-note) · [実際の呼び出し](../../../../../../examples/sdk/score-expression/read-midi.py#L5)
+[宣言](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L2177) · [操作の契約](../../API_REFERENCE.md#read-the-midi-messages-under-a-held-note) · [実際の呼び出し](../../../../../../examples/sdk/score-expression/read-midi.py#L5)
 
 ## read_core_note_window
 
@@ -940,7 +940,7 @@ read_core_note_window(source: bytes | bytearray, start_tick: int, end_tick: int,
 
 **戻り値** `list[CoreWindowNote]`
 
-[宣言](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L1833) · [操作の契約](../../API_REFERENCE.md#read-a-core-note-window) · [実際の呼び出し](../../../../../../examples/sdk/core-note-window/draw.py#L9)
+[宣言](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L1839) · [操作の契約](../../API_REFERENCE.md#read-a-core-note-window) · [実際の呼び出し](../../../../../../examples/sdk/core-note-window/draw.py#L9)
 
 ## read_core_phoneme_window
 
@@ -966,7 +966,7 @@ read_core_phoneme_window(source: bytes | bytearray, voice_id: str, clip_id: str,
 
 **戻り値** `list[CoreWindowPhoneme]`
 
-[宣言](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L2083) · [操作の契約](../../API_REFERENCE.md#read-the-consonant-before-a-note) · [実際の呼び出し](../../../../../../examples/sdk/phoneme-window/read.py#L5)
+[宣言](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L2089) · [操作の契約](../../API_REFERENCE.md#read-the-consonant-before-a-note) · [実際の呼び出し](../../../../../../examples/sdk/phoneme-window/read.py#L5)
 
 ## read_core_visit_note_window
 
@@ -992,7 +992,7 @@ read_core_visit_note_window(source: bytes | bytearray, plan_id: str, start_tick:
 
 **戻り値** `list[CoreVisitNote]`
 
-[宣言](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L1928) · [操作の契約](../../API_REFERENCE.md#read-a-finite-visit-note-window) · [実際の呼び出し](../../../../../../examples/sdk/visit-note-window/read.py#L6)
+[宣言](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L1934) · [操作の契約](../../API_REFERENCE.md#read-a-finite-visit-note-window) · [実際の呼び出し](../../../../../../examples/sdk/visit-note-window/read.py#L6)
 
 ## remove_core_subtitle
 
@@ -1124,7 +1124,7 @@ validate_candidate_core_take_groups(source: bytes | bytearray, max_byte_length: 
 
 **戻り値** `CoreTakeGroupInspection`
 
-[宣言](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L1611) · [操作の契約](../../API_REFERENCE.md#candidate-midi-take-group-validation) · [実際の呼び出し](../../../../../../sdk/python/tests/test_bytes.py#L399)
+[宣言](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L1617) · [操作の契約](../../API_REFERENCE.md#candidate-midi-take-group-validation) · [実際の呼び出し](../../../../../../sdk/python/tests/test_bytes.py#L399)
 
 ## validate_core_interchange
 
@@ -1168,7 +1168,7 @@ validate_core_resource_structure(source: bytes | bytearray, max_byte_length: int
 
 **戻り値** `CoreResourceStructureInspection`
 
-[宣言](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L270) · [操作の契約](../../API_REFERENCE.md#core-54-資源行の構造診断) · [実際の呼び出し](../../../../../../sdk/python/tests/test_bytes.py#L466)
+[宣言](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L276) · [操作の契約](../../API_REFERENCE.md#core-54-資源行の構造診断) · [実際の呼び出し](../../../../../../sdk/python/tests/test_bytes.py#L466)
 
 ## validate_core_song_references
 
@@ -1234,7 +1234,7 @@ validate_core_take_groups(source: bytes | bytearray, max_byte_length: int, max_c
 
 **戻り値** `CoreTakeGroupInspection`
 
-[宣言](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L1605) · [操作の契約](../../API_REFERENCE.md#manifest-and-member-inspection-scoped-validation-and-projection)
+[宣言](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L1611) · [操作の契約](../../API_REFERENCE.md#manifest-and-member-inspection-scoped-validation-and-projection)
 
 ## validate_core_vocal_references
 

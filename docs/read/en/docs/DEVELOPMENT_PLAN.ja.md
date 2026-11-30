@@ -7,6 +7,13 @@ Machine-assisted reader translation · consult the original for normative wordin
 
 
 
+<a id="daybreakのスコアと録音を一緒に移行する"></a>
+## Migrate the Daybreak score with its WAV
+
+In the development SDK, JavaScript, TypeScript and Python can migrate a standalone Core 5.4 file to Core 6.0 with complete resource bytes supplied by ID. The resource URI remains available to the host after conversion.
+
+[Daybreak](../../../OVERVIEW.md#edition-and-file-versions) · [JSON](../../../../sdk/fixtures/standalone-media-migration.json)
+
 <a id="単体coreと録音の受け渡し"></a>
 ## Standalone Core media handoff
 

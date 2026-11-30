@@ -9,6 +9,30 @@
 
 [全体図と仕様分野別API索引](../../../OVERVIEW.ja.md)
 
+<a id="migrate-a-standalone-score-with-its-recordings"></a>
+## 録音を添えて単体スコアを移行する
+
+旧版の曲を開くエディターは、移行後も同じ録音をスコアの横に置けます。開発版のこのAPIは、変換に対応する曲について、単体のCore 5.4.0を読み取り、Core 6.0.0を返します。
+
+`migrateCoreWithSuppliedResources(source, suppliedResources, maxScoreBytes, maxResourceBytes, maxTotalResourceBytes)` · `migrate_core_with_supplied_resources(source, supplied_resources, max_score_bytes, max_resource_bytes, max_total_resource_bytes)`
+
+スコアの全バイトと、宣言された各素材IDにファイル全体のバイト列を対応させたマップを渡します。末尾の3引数はスコア、素材1件、全素材の順の上限バイト数で、すべて必須です。同じURIを共有するIDも1件ずつ合計します。
+
+移行結果には、元のスコアと変換後のスコアのバイト列、および両方の識別情報が入ります。素材は宣言順に並び、各行に元のURI、任意の宣言SHA-256、実測した識別情報、受け取ったバイト列のコピーが入ります。ハッシュ未指定なら、実測値は今回受け取ったテイクを識別します。ファイルの選択と、相対URIを保てる場所への保存はホストが行います。
+
+`migration`, `resources[]` · `resourceId`, `uri`, `declaredSha256`, `identity`, `bytes`
+
+素材の欠落、余分なID、上限超過、ハッシュを指定した録音の不一致は、移行エラーになります。同じURI文字列を持つ2つのIDには同じ内容が必要です。スコア自体にも既存の移行条件が適用されます。
+
+- `SDK.UNRESOLVED_RESOURCE` — `resourceId`
+- `SDK.INVALID_ARGUMENT` — `suppliedResources`
+- `SDK.STALE_ARTIFACT` — `sha256`, `uri`
+- `SDK.RESOURCE_LIMIT` — `maxScoreBytes`, `maxResourceBytes`, `maxTotalResourceBytes`
+- `SDK.INVALID_STRUCTURE` — `resources[]`
+- `SDK.UNSUPPORTED_FORMAT` — `version`
+
+[JavaScript](../../../../examples/sdk/workshop/upgrade-with-media.mjs) · [Python](../../../../examples/sdk/workshop/upgrade-with-media.py) · [Daybreak](../../../OVERVIEW.ja.md#standalone-media)
+
 <a id="check-a-supplied-core-resource-by-id"></a>
 ## 素材IDを指定して単体Coreの参照を照合する
 

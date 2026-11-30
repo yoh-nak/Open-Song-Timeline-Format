@@ -26,6 +26,12 @@ with TemporaryDirectory(dir=npm_consumer) as directory:
     (tmp / "song").mkdir()
     local_audio = tmp / "song/base.wav"
     shutil.copyfile(base, local_audio)
+    shutil.copy(workshop / "daybreak-legacy.ostf", tmp)
+    upgrade_js = shutil.copy(workshop / "upgrade-with-media.mjs", tmp)
+    expected = f"6.0.0 song/base.wav {base.stat().st_size} {pin}"
+    for program in ([node, upgrade_js], [*python, workshop / "upgrade-with-media.py"]):
+        upgraded = subprocess.run(program, capture_output=True, text=True, check=True)
+        assert upgraded.stdout.strip() == expected, upgraded.stdout
     source = local_score.read_bytes()
     old_title = b'"title": "Daybreak"'
     assert source.count(old_title) == 1

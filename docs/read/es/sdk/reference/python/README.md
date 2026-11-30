@@ -56,7 +56,7 @@ Pitch con nota. `pitch`El juego de percussion. `sound_slot_id` Lo leeré.[búsqu
 - [Seguir las entradas, propuestas y adopciones de una generación](generation.md) (83)
 - [Interpretar la expresión y procesar audio](audio.md) (5)
 - [Comprobar capacidades y reproducibilidad](evidence.md) (21)
-- [Leer Lite y convertir formatos](migrate.md) (91)
+- [Leer Lite y convertir formatos](migrate.md) (92)
 - [Abrir proyectos y resolver recursos](archive.md) (123)
 - [Consultar partituras, notas, tiempos e historial](score.md) (52)
 - [Conservar los bytes originales y consultar diagnósticos](bytes.md) (6)
@@ -141,6 +141,7 @@ Se puede encontrar en los documentos y contratos de interconexión tratados por 
 - [LiteExpansion](migrate.md#liteexpansion)
 - [LiteOmittedSongField](migrate.md#liteomittedsongfield)
 - [migrate_core_to_native_draft](migrate.md#migrate_core_to_native_draft)
+- [migrate_core_with_supplied_resources](migrate.md#migrate_core_with_supplied_resources)
 - [migrate_draft_core_to_candidate](migrate.md#migrate_draft_core_to_candidate)
 - [NativeCoreMigration](migrate.md#nativecoremigration)
 - [open_project](archive.md#open_project)
@@ -1015,6 +1016,7 @@ Se puede encontrar en los documentos y contratos de interconexión tratados por 
 - [make_musical_snapshot_inventory](exchange.md#make_musical_snapshot_inventory) — Comparte la composición de una instantánea musical para generación o colaboración.
 - [matches_migration_history_member](migrate.md#matches_migration_history_member) — Verifica que un archivo del historial sea el original registrado.
 - [migrate_core_to_native_draft](migrate.md#migrate_core_to_native_draft) — Migra una partitura 5.4 suelta a un formato de borrador 6.0 compatible.
+- [migrate_core_with_supplied_resources](migrate.md#migrate_core_with_supplied_resources) — Migrar un archivo antiguo con las grabaciones disponibles
 - [migrate_draft_core_to_candidate](migrate.md#migrate_draft_core_to_candidate) — Migra una partitura o paquete de borrador al formato candidato posterior.
 - [migrate_draft_ostfp_to_candidate](migrate.md#migrate_draft_ostfp_to_candidate) — Migra una partitura o paquete de borrador al formato candidato posterior.
 - [migrate_ostfp_to_native_draft](migrate.md#migrate_ostfp_to_native_draft) — Crea un paquete de borrador a partir de un proyecto 5.4.

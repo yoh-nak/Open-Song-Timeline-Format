@@ -6,6 +6,12 @@
 
 
 
+## Daybreakのスコアと録音を一緒に移行する
+
+開発版のJavaScript・TypeScript・Python SDKは、素材IDごとに全バイトを渡すことで、単体Core 5.4をCore 6.0へ移行できます。変換後もホストは元の素材URIを使えます。
+
+[Daybreak](../../../OVERVIEW.ja.md#edition-and-file-versions) · [JSON](../../../../sdk/fixtures/standalone-media-migration.json)
+
 ## 単体Coreと録音の受け渡し
 
 ホストで選択したバイト列と素材の任意のハッシュを照合し、曲名を変更した後も宣言を保持する。同じ元テイクと別テイクを両SDKで検証する。続いて、複数素材の中からホストがIDで1件を指定する場合を確認する。未指定のハッシュ、未知のID、重複IDを含める。

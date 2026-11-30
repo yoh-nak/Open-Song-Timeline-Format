@@ -4,6 +4,29 @@
 
 [全体図と仕様分野別API索引 / Ecosystem map and API areas](../docs/OVERVIEW.md)
 
+## Migrate a standalone score with its recordings
+
+An editor opening an older song can keep the original take beside the upgraded score. This development API accepts standalone Core 5.4.0 and produces Core 6.0.0 for songs supported by the converter.
+
+`migrateCoreWithSuppliedResources(source, suppliedResources, maxScoreBytes, maxResourceBytes, maxTotalResourceBytes)` · `migrate_core_with_supplied_resources(source, supplied_resources, max_score_bytes, max_resource_bytes, max_total_resource_bytes)`
+
+Pass the complete score and a map from each declared resource ID to its file bytes. The last three arguments are required byte limits for the score, one resource and the sum of all resources. Each ID counts towards the total, including IDs that share a URI.
+
+The migration result retains the original and converted score bytes and both identities. Resources follow declaration order. Each row retains the saved URI, the optional declared SHA-256, the measured identity and a snapshot of the supplied bytes. For an unpinned file the digest identifies the received take. The host chooses the files and saves the result at locations that preserve the relative URIs.
+
+`migration`, `resources[]` · `resourceId`, `uri`, `declaredSha256`, `identity`, `bytes`
+
+A missing resource, an extra ID, an exceeded limit or a changed pinned recording stops the migration. Two IDs with exactly the same URI must supply identical content. Other score migration checks still apply.
+
+- `SDK.UNRESOLVED_RESOURCE` — `resourceId`
+- `SDK.INVALID_ARGUMENT` — `suppliedResources`
+- `SDK.STALE_ARTIFACT` — `sha256`, `uri`
+- `SDK.RESOURCE_LIMIT` — `maxScoreBytes`, `maxResourceBytes`, `maxTotalResourceBytes`
+- `SDK.INVALID_STRUCTURE` — `resources[]`
+- `SDK.UNSUPPORTED_FORMAT` — `version`
+
+[JavaScript](../examples/sdk/workshop/upgrade-with-media.mjs) · [Python](../examples/sdk/workshop/upgrade-with-media.py) · [Daybreak](../docs/OVERVIEW.md#standalone-media)
+
 ## Check a supplied Core resource by ID
 
 A DAW can check a replacement recording before attaching it to a song. Select one resource by its saved ID and supply the complete bytes the user chose. The operation supports standalone Core 5.4.0 and 6.0.0 and reads all four resource kinds. The URI is returned as written. The host controls access to files and the network.

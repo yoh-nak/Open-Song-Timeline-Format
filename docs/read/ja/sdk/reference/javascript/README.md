@@ -54,7 +54,7 @@ console.log(notes.map(n => n.id)); // ["second-out-note", "pickup", "hit"]
 - [生成の入力・候補・採用を追う](generation.md) (47)
 - [演奏表現と信号処理を扱う](audio.md) (4)
 - [対応能力・根拠・再現性を確かめる](evidence.md) (20)
-- [Liteファイルを読み、版や形式を変換する](migrate.md) (46)
+- [Liteファイルを読み、版や形式を変換する](migrate.md) (47)
 - [プロジェクトを開き、宣言・素材・参照をたどる](archive.md) (56)
 - [譜面・ノート・時間軸・編集履歴を調べる](score.md) (30)
 - [原本のバイト・版・診断を扱う](bytes.md) (4)
@@ -102,6 +102,7 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 - [inspectSuppliedCoreResource](score.md#inspectsuppliedcoreresource)
 - [interpretExpressionVelocity](audio.md#interpretexpressionvelocity)
 - [migrateCoreToNativeDraft](migrate.md#migratecoretonativedraft)
+- [migrateCoreWithSuppliedResources](migrate.md#migratecorewithsuppliedresources)
 - [migrateDraftCoreToCandidate](migrate.md#migratedraftcoretocandidate)
 - [openProject](archive.md#openproject)
 - [OstfpVelocityEditReviewError](archive.md#ostfpvelocityeditreviewerror)
@@ -612,6 +613,7 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 - [makeMusicalSnapshotInventory](exchange.md#makemusicalsnapshotinventory) — 生成や共同作業へ渡す楽曲スナップショットの構成を共有したい。
 - [matchesMigrationHistoryMember](migrate.md#matchesmigrationhistorymember) — 取り出した履歴ファイルが記録どおりの原本か確かめたい。
 - [migrateCoreToNativeDraft](migrate.md#migratecoretonativedraft) — 5.4の単体譜面を6.0草案の対応形式へ移したい。
+- [migrateCoreWithSuppliedResources](migrate.md#migratecorewithsuppliedresources) — 旧版のスコアと手元の録音を一緒に移行したい
 - [migrateDraftCoreToCandidate](migrate.md#migratedraftcoretocandidate) — 草案形式の譜面やパッケージを後続の候補形式へ移したい。
 - [migrateDraftOstfpToCandidate](migrate.md#migratedraftostfptocandidate) — 草案形式の譜面やパッケージを後続の候補形式へ移したい。
 - [migrateOstfpToNativeDraft](migrate.md#migrateostfptonativedraft) — 5.4プロジェクトから草案形式のパッケージを作りたい。

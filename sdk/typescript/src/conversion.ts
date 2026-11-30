@@ -1,12 +1,12 @@
 import { ByteSequence, type ArtifactIdentity } from "./index.js";
-import { inspectCore } from "./core.js";
+import { inspectCore, inspectCoreValue } from "./core.js";
 import { SdkError } from "./errors.js";
 import type { Diagnostic, DiagnosticCode } from "./errors.js";
 import type { OstfpInspection } from "./package.js";
 import { companionNeedsDraftMigrationReview, draftAuthoredDspExample, draftCompanionVersions, inspectDeclaredResourceRegistry, inspectNativeOstfpDraft, inspectOstfp, inspectOstfpMigrationSource, isDraftAuthoredDspExample } from "./package.js";
 import { renderScoreEditNamespace, rewriteDraftScoreEditProduction, rewriteDraftScoreMetadata } from "./package.js";
 import { appendValidatedRootArrayMember, insertValidatedNestedString, omitValidatedRootArrayItems, parseJson, removeValidatedObjectField, replaceValidatedNestedString, rewriteValidatedObjectArray } from "./json.js";
-import { inspectCoreMigrationSource, inspectNativeCoreCandidate, inspectNativeCoreDraft, validateCoreSongReferences, validateCoreSpecialTrackReferences } from "./validation.js";
+import { coreResourceDeclarations, inspectCoreMigrationSource, inspectNativeCoreCandidate, inspectNativeCoreDraft, validateCoreSongReferences, validateCoreSpecialTrackReferences } from "./validation.js";
 import { inspectNativeOstfpCandidate } from "./package.js";
 import { writeStoredOstfp, type OstfpLimits } from "./zip.js";
 import { authorBoundBaselinePreparedSession, migratePreparedSessionSnapshot, preparedSessionCandidateFamily,
@@ -417,6 +417,59 @@ async function readNativeHistoryProject(draft: OstfpInspection<"6.0.0-draft.1" |
 export async function matchesMigrationHistoryMember(member: ByteSequence, expected: ArtifactIdentity) {
   const actual = await member.identify();
   return actual.byteLength === expected.byteLength && actual.sha256 === expected.sha256;
+}
+
+/** Migrate a standalone 5.4 score to 6.0 with the host-selected bytes for every declared resource. */
+export async function migrateCoreWithSuppliedResources(
+  source: Uint8Array, suppliedResources: ReadonlyMap<string, Uint8Array>,
+  maxScoreBytes: number, maxResourceBytes: number, maxTotalResourceBytes: number,
+) {
+  if ([maxResourceBytes, maxTotalResourceBytes].some(v => !Number.isSafeInteger(v) || v < 0)) {
+    throw new SdkError("SDK.INVALID_ARGUMENT", "Expected nonnegative resource byte limits.");
+  }
+  const score = ByteSequence.capture(source, maxScoreBytes);
+  const root = parseJson(score.copyBytes());
+  inspectCoreValue(score, root);
+  const declarations = coreResourceDeclarations((root as { resources: unknown[] }).resources);
+  if (!suppliedResources || typeof suppliedResources.keys !== "function" || typeof suppliedResources.get !== "function") {
+    throw new SdkError("SDK.INVALID_ARGUMENT", "Expected a resource map keyed by Core ID.");
+  }
+  for (const id of suppliedResources.keys()) {
+    if (!declarations.has(id)) throw new SdkError("SDK.INVALID_ARGUMENT", "Supplied an undeclared Core resource.");
+  }
+  // Own every input before the first asynchronous digest or conversion.
+  const captured = new Map<string, ByteSequence>();
+  let remaining = maxTotalResourceBytes;
+  for (const id of declarations.keys()) {
+    const input = suppliedResources.get(id);
+    if (input === undefined) throw new SdkError("SDK.UNRESOLVED_RESOURCE", `Missing Core resource: ${id}.`);
+    const bytes = ByteSequence.capture(input, Math.min(remaining, maxResourceBytes));
+    remaining -= bytes.byteLength;
+    captured.set(id, bytes);
+  }
+  const byUri = new Map<string, string>();
+  const resources = [];
+  for (const [id, bytes] of captured) {
+    const { uri, sha256 } = declarations.get(id)!;
+    const identity = await bytes.identify();
+    if (sha256 !== undefined && identity.sha256 !== sha256) {
+      throw new SdkError("SDK.STALE_ARTIFACT", `Supplied bytes differ from the declared SHA-256 for ${id}.`);
+    }
+    if (byUri.has(uri) && byUri.get(uri) !== identity.sha256) {
+      throw new SdkError("SDK.STALE_ARTIFACT", "Different supplied bytes for the same saved Core URI.");
+    }
+    byUri.set(uri, identity.sha256);
+    resources.push(Object.freeze({ resourceId: id, uri, declaredSha256: sha256 ?? null, identity, bytes }));
+  }
+  const resolve = (id: string) => {
+    const bytes = captured.get(id);
+    if (bytes === undefined) throw new SdkError("SDK.UNRESOLVED_RESOURCE", `Missing Core resource: ${id}.`);
+    return bytes;
+  };
+  const draft = await migrateCoreToDraft(score.copyBytes(), maxScoreBytes, resolve);
+  const edition = await migrateDraftCoreForCandidate(draft.output.copyBytes(), maxScoreBytes, resolve);
+  const migration = Object.freeze({ ...edition, original: draft.original, originalIdentity: draft.originalIdentity });
+  return Object.freeze({ migration, resources: Object.freeze(resources) });
 }
 
 /** Migrate standalone 5.4 Core and return both exact artifacts. */

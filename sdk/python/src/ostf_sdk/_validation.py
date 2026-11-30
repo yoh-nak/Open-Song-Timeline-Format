@@ -240,6 +240,16 @@ class CoreResourceStructureInspection:
     scope: str = field(default="core-resource-structure", init=False)
 
 
+def _core_resource_declarations(rows: list) -> dict[str, dict]:
+    problems = _inspect_resource_rows(rows, "core")
+    if problems:
+        raise SdkError("SDK.INVALID_STRUCTURE", f"Invalid Core resource at {problems[0].pointer}: {problems[0].keyword}.")
+    by_id = {row["id"]: row for row in rows}
+    if len(rows) != len(by_id):
+        raise SdkError("SDK.INVALID_STRUCTURE", "Ambiguous Core resource ID.")
+    return by_id
+
+
 def inspect_supplied_core_resource(
     source: bytes | bytearray, resource_id: str, supplied: bytes | bytearray, max_score_bytes: int, max_resource_bytes: int,
 ) -> dict[str, object]:
@@ -249,14 +259,10 @@ def inspect_supplied_core_resource(
     if root.get("version") not in ("5.4.0", "6.0.0"):
         raise SdkError("SDK.UNSUPPORTED_FORMAT", "Expected standalone OSTF Core 5.4.0 or 6.0.0.")
     _inspect_core_value(score, root, root["version"])
-    resources = root["resources"]
-    problems = _inspect_resource_rows(resources, "core")
-    if problems:
-        raise SdkError("SDK.INVALID_STRUCTURE", f"Invalid Core resource at {problems[0].pointer}: {problems[0].keyword}.")
-    ids = _index(resources)
-    if not isinstance(resource_id, str) or resource_id not in ids:
+    declarations = _core_resource_declarations(root["resources"])
+    if not isinstance(resource_id, str) or resource_id not in declarations:
         raise SdkError("SDK.UNRESOLVED_RESOURCE", "Expected a declared Core resource ID.")
-    declaration = next(row for row in resources if row["id"] == resource_id)
+    declaration = declarations[resource_id]
     declared_sha256 = declaration.get("sha256")
     captured = ByteSequence.capture(supplied, max_resource_bytes)
     identity = captured.identify()

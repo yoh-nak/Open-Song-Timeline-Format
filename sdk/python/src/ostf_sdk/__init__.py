@@ -8,7 +8,7 @@ SDK_VERSION = "0.8.0"
 MAX_SAFE_INTEGER = (1 << 53) - 1
 
 __all__ = [
-    "inspect_supplied_core_resource",
+    "migrate_core_with_supplied_resources", "inspect_supplied_core_resource",
     "CoreWindowMidiEvent", "read_core_midi_event_window",
     "CoreWindowPhoneme", "read_core_phoneme_window",
     "CoreWindowAlignment", "CoreLyricWindow", "read_core_lyric_window",
@@ -376,4 +376,5 @@ __all__ += ["DraftCoreVelocityOutput", "DraftVelocityChange", "parse_draft_veloc
 from ._lite_note_window import LiteWindowNote, read_lite_note_window
 from ._validation import CoreWindowNote, read_core_note_window, CoreVisitNote, read_core_visit_note_window
 from ._validation import CoreLyricWindow, CoreWindowAlignment, read_core_lyric_window
+from ._conversion import migrate_core_with_supplied_resources
 from ._validation import inspect_supplied_core_resource, CoreWindowMidiEvent, read_core_midi_event_window, CoreWindowPhoneme, read_core_phoneme_window

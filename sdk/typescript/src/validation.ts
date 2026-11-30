@@ -191,6 +191,19 @@ function inspectNativeCoreValue<Version extends CoreReadVersion>(original: ByteS
   return inspection;
 }
 
+type CoreResourceRow = { id: string; kind: string; uri: string; name?: string; sha256?: string };
+
+export function coreResourceDeclarations(rows: unknown[]) {
+  const [problem] = inspectResourceRows(rows, "core");
+  if (problem) throw new SdkError("SDK.INVALID_STRUCTURE", `Invalid Core resource at ${problem.pointer}: ${problem.keyword}.`);
+  const byId = new Map<string, CoreResourceRow>();
+  for (const row of rows as CoreResourceRow[]) {
+    if (byId.has(row.id)) throw new SdkError("SDK.INVALID_STRUCTURE", "Ambiguous Core resource ID.");
+    byId.set(row.id, row);
+  }
+  return byId;
+}
+
 /** Match host-supplied bytes to one standalone Core resource without opening its URI. */
 export async function inspectSuppliedCoreResource(
   source: Uint8Array, resourceId: string, supplied: Uint8Array, maxScoreBytes: number, maxResourceBytes: number,
@@ -201,18 +214,15 @@ export async function inspectSuppliedCoreResource(
     throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Expected standalone OSTF Core 5.4.0 or 6.0.0.");
   }
   inspectCoreVersion(score, root, root.version);
-  const resources = root.resources as Record<string, unknown>[];
-  const [problem] = inspectResourceRows(resources, "core");
-  if (problem) throw new SdkError("SDK.INVALID_STRUCTURE", `Invalid Core resource at ${problem.pointer}: ${problem.keyword}.`);
-  if (!index(resources).has(resourceId)) throw new SdkError("SDK.UNRESOLVED_RESOURCE", "Expected a declared Core resource ID.");
-  const declaration = resources.find(row => row.id === resourceId)!;
-  const declaredSha256 = (declaration.sha256 as string | undefined) ?? null;
+  const declaration = coreResourceDeclarations(root.resources as unknown[]).get(resourceId);
+  if (!declaration) throw new SdkError("SDK.UNRESOLVED_RESOURCE", "Expected a declared Core resource ID.");
+  const declaredSha256 = declaration.sha256 ?? null;
   const bytes = ByteSequence.capture(supplied, maxResourceBytes);
   const identity = await bytes.identify();
   if (declaredSha256 !== null && identity.sha256 !== declaredSha256) {
     throw new SdkError("SDK.STALE_ARTIFACT", "Supplied bytes differ from the declared Core resource SHA-256.");
   }
-  return Object.freeze({ resourceId, uri: declaration.uri as string, kind: declaration.kind as string, declaredSha256,
+  return Object.freeze({ resourceId, uri: declaration.uri, kind: declaration.kind, declaredSha256,
     scoreIdentity: await score.identify(), identity, bytes });
 }
 

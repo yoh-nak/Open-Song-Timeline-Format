@@ -79,4 +79,4 @@ pub fn sha256(bytes: &[u8]) -> Result<[u8; 32], ByteError>
 
 **戻り値 / Returns** `Result<[u8; 32], ByteError>`
 
-[宣言 / Source](../../../sdk/rust/src/sha256.rs#L47) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#check-a-supplied-core-resource-by-id)
+[宣言 / Source](../../../sdk/rust/src/sha256.rs#L47) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#migrate-a-standalone-score-with-its-recordings)

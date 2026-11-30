@@ -54,7 +54,7 @@ console.log(identity.byteLength, [...snapshot.copyRange(1, 2, 2)]); // 3 [64, 67
 - [跟踪生成输入、候选与采用](generation.md) (52)
 - [解释演奏表情与处理音频](audio.md) (6)
 - [检查能力与可复现性](evidence.md) (27)
-- [读取 Lite 并转换格式](migrate.md) (59)
+- [读取 Lite 并转换格式](migrate.md) (60)
 - [打开工程并解析资源](archive.md) (102)
 - [读取乐谱、音符、时间与编辑历史](score.md) (42)
 - [保留原始字节并查看诊断](bytes.md) (7)
@@ -136,6 +136,7 @@ console.log(identity.byteLength, [...snapshot.copyRange(1, 2, 2)]); // 3 [64, 67
 - [LiteConversionLocations](migrate.md#liteconversionlocations)
 - [LiteOmittedSongField](migrate.md#liteomittedsongfield)
 - [migrateCoreToNativeDraft](migrate.md#migratecoretonativedraft)
+- [migrateCoreWithSuppliedResources](migrate.md#migratecorewithsuppliedresources)
 - [migrateDraftCoreToCandidate](migrate.md#migratedraftcoretocandidate)
 - [openProject](archive.md#openproject)
 - [OstfpFixedVisitEvents](archive.md#ostfpfixedvisitevents)
@@ -824,6 +825,7 @@ console.log(identity.byteLength, [...snapshot.copyRange(1, 2, 2)]); // 3 [64, 67
 - [makeMusicalSnapshotInventory](exchange.md#makemusicalsnapshotinventory) — 共享供生成或协作使用的音乐快照组成。
 - [matchesMigrationHistoryMember](migrate.md#matchesmigrationhistorymember) — 核对提取的历史文件是否就是记录的原件。
 - [migrateCoreToNativeDraft](migrate.md#migratecoretonativedraft) — 将独立 5.4 乐谱迁移到受支持的 6.0 草案格式。
+- [migrateCoreWithSuppliedResources](migrate.md#migratecorewithsuppliedresources) — 连同本地录音迁移旧歌曲文件
 - [MigratedGenerationSelection](migrate.md#migratedgenerationselection) — 追溯当前生成 Context 源自哪个请求和候选。
 - [migrateDraftCoreToCandidate](migrate.md#migratedraftcoretocandidate) — 将草案格式的乐谱或项目包迁移到后续候选格式。
 - [migrateDraftOstfpToCandidate](migrate.md#migratedraftostfptocandidate) — 将草案格式的乐谱或项目包迁移到后续候选格式。

@@ -21,6 +21,12 @@ SDK 0.2.0では両言語が単体Lite 1.0.0の指定区間に重なるノート�
 
 6.0の分散0.8、生成1.2.0、再現性1.1.0の一般読込では、役割・版・Scoreとの結合、生成のアクティブIDと素材宣言、Snapshotの権限者、明示的な素材束縛を確認する。両Validatorの `--auto` と `--candidate` は新しい役割の組み合わせを開き、履歴のない生成用ZIPの音楽状態と再現性の参照グラフを確認する。全イベントを適用するセッションエンジン、生成モデルの実行、全主張の実測はこの読込結果から表明できない。[独立した作成例](../../../../examples/sdk/full_companions.py)
 
+## Daybreakのスコアと録音を一緒に移行する
+
+開発版のJavaScript・TypeScript・Python SDKは、素材IDごとに全バイトを渡すことで、単体Core 5.4をCore 6.0へ移行できます。変換後もホストは元の素材URIを使えます。
+
+[API](../sdk/API_REFERENCE.md#migrate-a-standalone-score-with-its-recordings) · [Daybreak](../../../OVERVIEW.ja.md#standalone-media)
+
 <a id="check-a-supplied-core-resource-by-id"></a>
 ## 素材IDを指定して単体Coreの参照を照合する
 

@@ -295,6 +295,10 @@ Core 5.3、5.4 和 6.0 都有这个引用字段。 在迁移独立 Core 文件�
 
 核对 WAV 与迁移 Core 是两项独立操作。若独立 Core 5.4 声明了录音，即使宿主已经核对 WAV，只接收 Core 字节的迁移 API 仍会在 `/resources/0` 报告 `standalone-resource-unverified`。原文件与音频文件夹仍可一起打开。没有资源声明的文件可按已支持的路径迁移。
 
+开发版 SDK 也可以同时接收旧版独立歌曲文件和录音并执行迁移。以 Daybreak 为例，传入 5.4 文件及素材 ID `daybreak.preview` 对应的 WAV 字节。返回的 Core 6.0 文件仍引用 `song/base.wav`。可将新歌曲文件保存在原文件旁边，或将歌曲和录音文件夹一起复制到新位置。示例在内存中检查结果。
+
+[Daybreak · Core 5.4](../examples/sdk/workshop/daybreak-legacy.ostf) · [JavaScript](../examples/sdk/workshop/upgrade-with-media.mjs) · [Python](../examples/sdk/workshop/upgrade-with-media.py)
+
 <details>
 <summary>供读写程序开发者查阅：文件标识和迁移步骤</summary>
 

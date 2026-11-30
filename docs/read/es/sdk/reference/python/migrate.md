@@ -53,7 +53,7 @@ author_baseline_projection_provenance(baseline_source: bytes | bytearray, baseli
 
 **Devuelve** `BaselineProjectionProvenance`
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L1717) · [Contrato de la operación](../../API_REFERENCE.md#draft-ostfp-to-54)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L1760) · [Contrato de la operación](../../API_REFERENCE.md#draft-ostfp-to-54)
 
 ## author_migrated_generation_context
 
@@ -119,7 +119,7 @@ author_migrated_reproducibility_subject(source: bytes | bytearray, limits: Ostfp
 
 **Devuelve** `MigratedReproducibilitySubject`
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L1280) · [Contrato de la operación](../../API_REFERENCE.md#ostfp-interchange原本の抽出) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L1018)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L1323) · [Contrato de la operación](../../API_REFERENCE.md#ostfp-interchange原本の抽出) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L1018)
 
 ## BaselineAudioRenderProjectionValidation
 
@@ -143,7 +143,7 @@ BaselineAudioRenderProjectionValidation
 
 **Usado por** [validate_baseline_audio_render_projections](migrate.md#validate_baseline_audio_render_projections)
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L1595)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L1638)
 
 ## BaselineAudioRenderProjectionVerification
 
@@ -169,7 +169,7 @@ BaselineAudioRenderProjectionVerification
 
 **Usado por** [verify_baseline_audio_render_projection](migrate.md#verify_baseline_audio_render_projection)
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L1586)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L1629)
 
 ## BaselinePreparedSessionProjection
 
@@ -192,7 +192,7 @@ BaselinePreparedSessionProjection
 
 **Usado por** [author_baseline_projection_provenance](migrate.md#author_baseline_projection_provenance) · [project_candidate_ostfp_to_baseline](migrate.md#project_candidate_ostfp_to_baseline) · [project_draft_ostfp_to_baseline](migrate.md#project_draft_ostfp_to_baseline) · [validate_baseline_audio_render_projections](migrate.md#validate_baseline_audio_render_projections) · [verify_baseline_audio_render_projection](migrate.md#verify_baseline_audio_render_projection)
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L1445) · [Contrato de la operación](../../API_REFERENCE.md#draft-ostfp-to-54)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L1488) · [Contrato de la operación](../../API_REFERENCE.md#draft-ostfp-to-54)
 
 ## BaselinePreparedSessionProjectionVerification
 
@@ -219,7 +219,7 @@ BaselinePreparedSessionProjectionVerification
 
 **Usado por** [verify_baseline_prepared_session_projection](migrate.md#verify_baseline_prepared_session_projection)
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L1684)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L1727)
 
 ## BaselineProjectionProvenance
 
@@ -245,7 +245,7 @@ BaselineProjectionProvenance
 
 **Usado por** [author_baseline_projection_provenance](migrate.md#author_baseline_projection_provenance)
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L1709)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L1752)
 
 ## CandidateAudioRenderMigrationVerification
 
@@ -269,7 +269,7 @@ CandidateAudioRenderMigrationVerification
 
 **Usado por** [verify_candidate_audio_render_migration](migrate.md#verify_candidate_audio_render_migration)
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L1247)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L1290)
 
 ## CandidateOstfpMigration
 
@@ -295,7 +295,7 @@ CandidateOstfpMigration
 
 **Usado por** [migrate_draft_ostfp_to_candidate](migrate.md#migrate_draft_ostfp_to_candidate)
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L1125)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L1168)
 
 ## collapse_to_lite
 
@@ -576,7 +576,7 @@ DraftCoreBaselineProjection
 
 **Usado por** [project_candidate_core_to_baseline](migrate.md#project_candidate_core_to_baseline) · [project_draft_core_to_baseline](migrate.md#project_draft_core_to_baseline)
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L959)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L1002)
 
 ## DraftHistoryProjectInspection
 
@@ -650,7 +650,7 @@ DraftOstfpBaselineCompanionBlocker
 
 **Usado por** [extract_draft_ostfp_baseline_blocked_companions](migrate.md#extract_draft_ostfp_baseline_blocked_companions)
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L1333)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L1376)
 
 ## DraftOstfpBaselineCompanionInspection
 
@@ -675,7 +675,7 @@ DraftOstfpBaselineCompanionInspection
 
 **Usado por** [inspect_draft_ostfp_baseline_companions](migrate.md#inspect_draft_ostfp_baseline_companions)
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L1343)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L1386)
 
 ## DraftOstfpBaselineProjection
 
@@ -704,7 +704,7 @@ DraftOstfpBaselineProjection
 
 **Usado por** [project_candidate_ostfp_to_baseline](migrate.md#project_candidate_ostfp_to_baseline) · [project_draft_ostfp_to_baseline](migrate.md#project_draft_ostfp_to_baseline)
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L1321)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L1364)
 
 ## DraftOstfpBlockedCompanion
 
@@ -726,7 +726,7 @@ DraftOstfpBlockedCompanion
 - `bytes: ByteSequence`
 - `identity: ArtifactIdentity`
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L1385)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L1428)
 
 ## DraftOstfpBlockedCompanionExtraction
 
@@ -752,7 +752,7 @@ DraftOstfpBlockedCompanionExtraction
 
 **Usado por** [extract_draft_ostfp_baseline_blocked_companions](migrate.md#extract_draft_ostfp_baseline_blocked_companions) · [extract_ostfp_migration_review_companions](migrate.md#extract_ostfp_migration_review_companions)
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L1392)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L1435)
 
 ## expand_lite
 
@@ -822,7 +822,7 @@ extract_draft_ostfp_baseline_blocked_companions(source: bytes | bytearray, limit
 
 **Devuelve** `DraftOstfpBlockedCompanionExtraction[DraftOstfpBaselineCompanionBlocker]`
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L1400) · [Contrato de la operación](../../API_REFERENCE.md#draft-ostfp-to-54)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L1443) · [Contrato de la operación](../../API_REFERENCE.md#draft-ostfp-to-54)
 
 ## extract_ostfp_migration_evidence
 
@@ -866,7 +866,7 @@ extract_ostfp_migration_review_companions(source: bytes | bytearray, limits: Ost
 
 **Devuelve** `DraftOstfpBlockedCompanionExtraction[MigrationBlocker]`
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L1410) · [Contrato de la operación](../../API_REFERENCE.md#extract-baseline-companions-for-migration-review) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L2902)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L1453) · [Contrato de la operación](../../API_REFERENCE.md#extract-baseline-companions-for-migration-review) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L2902)
 
 ## HistoricalGenerationCandidate
 
@@ -1027,7 +1027,7 @@ inspect_draft_ostfp_baseline_companions(source: bytes | bytearray, limits: Ostfp
 
 **Devuelve** `DraftOstfpBaselineCompanionInspection`
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L1374) · [Contrato de la operación](../../API_REFERENCE.md#draft-ostfp-to-54)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L1417) · [Contrato de la operación](../../API_REFERENCE.md#draft-ostfp-to-54)
 
 ## inspect_migrated_generation_lineage
 
@@ -1268,7 +1268,33 @@ migrate_core_to_native_draft(source: bytes | bytearray, max_byte_length: int) ->
 
 **Devuelve** `NativeCoreMigration`
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L916) · [Contrato de la operación](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Ejemplo de uso](../../../../../../examples/sdk/workshop/arrange.py#L28)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L959) · [Contrato de la operación](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Ejemplo de uso](../../../../../../examples/sdk/workshop/arrange.py#L28)
+
+## migrate_core_with_supplied_resources
+
+[EN](../../../../en/sdk/reference/python/migrate.md#migrate_core_with_supplied_resources) · [JA](../../../../ja/sdk/reference/python/migrate.md#migrate_core_with_supplied_resources) · [ZH](../../../../zh/sdk/reference/python/migrate.md#migrate_core_with_supplied_resources)
+
+**Cuándo usarla**　Migrar un archivo antiguo con las grabaciones disponibles
+
+**Qué se obtiene**　Comprueba cada recurso por ID y recupera el archivo convertido con sus URI relativas y los archivos comprobados.
+
+**Área de OSTF**　[Core](../../../../../OVERVIEW.es.md#core)
+
+![Comprobar dos WAV de la misma duración](../../../../../images/workshop/es/recording-identity.svg)
+
+Las dos tomas de Daybreak duran 15 segundos. Difieren en el cuarto compás y solo la original coincide con el hash guardado.
+
+Migra un archivo Core 5.4 independiente a 6.0 con los bytes elegidos por el anfitrión para cada recurso.
+
+~~~python
+migrate_core_with_supplied_resources(source: bytes | bytearray, supplied_resources: dict[str, bytes | bytearray], max_score_bytes: int, max_resource_bytes: int, max_total_resource_bytes: int) -> dict[str, object]
+~~~
+
+**Llamada** `migrate_core_with_supplied_resources(source, supplied_resources, max_score_bytes, max_resource_bytes, max_total_resource_bytes)`
+
+**Devuelve** `dict[str, object]`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L916) · [Contrato de la operación](../../API_REFERENCE.md#migrate-a-standalone-score-with-its-recordings) · [Ejemplo de uso](../../../../../../examples/sdk/workshop/upgrade-with-media.py#L9)
 
 ## migrate_draft_core_to_candidate
 
@@ -1290,7 +1316,7 @@ migrate_draft_core_to_candidate(source: bytes | bytearray, max_byte_length: int)
 
 **Devuelve** `NativeCoreMigration`
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L944) · [Contrato de la operación](../../API_REFERENCE.md#standalone-core-migration-and-transaction-receipts) · [Ejemplo de uso](../../../../../../examples/sdk/workshop/arrange.py#L29)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L987) · [Contrato de la operación](../../API_REFERENCE.md#standalone-core-migration-and-transaction-receipts) · [Ejemplo de uso](../../../../../../examples/sdk/workshop/arrange.py#L29)
 
 ## migrate_draft_ostfp_to_candidate
 
@@ -1312,7 +1338,7 @@ migrate_draft_ostfp_to_candidate(source: bytes | bytearray, limits: OstfpLimits,
 
 **Devuelve** `CandidateOstfpMigration`
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L1133) · [Contrato de la operación](../../API_REFERENCE.md#extract-baseline-companions-for-migration-review) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L92)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L1176) · [Contrato de la operación](../../API_REFERENCE.md#extract-baseline-companions-for-migration-review) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L92)
 
 ## migrate_ostfp_to_native_draft
 
@@ -1334,7 +1360,7 @@ migrate_ostfp_to_native_draft(source: bytes | bytearray, limits: OstfpLimits, *,
 
 **Devuelve** `NativeOstfpMigration`
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L1041) · [Contrato de la operación](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L91)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L1084) · [Contrato de la operación](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L91)
 
 ## MigratedGenerationContext
 
@@ -1409,7 +1435,7 @@ MigratedReproducibilitySubject
 
 **Usado por** [author_migrated_reproducibility_subject](migrate.md#author_migrated_reproducibility_subject)
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L1273)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L1316)
 
 ## NativeCoreMigration
 
@@ -1460,7 +1486,7 @@ NativeOstfpMigration
 
 **Usado por** [migrate_ostfp_to_native_draft](migrate.md#migrate_ostfp_to_native_draft)
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L1001)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L1044)
 
 ## NativeOstfpMigrationPlan
 
@@ -1677,7 +1703,7 @@ project_candidate_core_to_baseline(source: bytes | bytearray, max_byte_length: i
 
 **Devuelve** `DraftCoreBaselineProjection`
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L983) · [Contrato de la operación](../../API_REFERENCE.md#extract-baseline-companions-for-migration-review) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L420)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L1026) · [Contrato de la operación](../../API_REFERENCE.md#extract-baseline-companions-for-migration-review) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L420)
 
 ## project_candidate_ostfp_to_baseline
 
@@ -1699,7 +1725,7 @@ project_candidate_ostfp_to_baseline(source: bytes | bytearray, limits: OstfpLimi
 
 **Devuelve** `DraftOstfpBaselineProjection`
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L1457) · [Contrato de la operación](../../API_REFERENCE.md#extract-baseline-companions-for-migration-review) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_tool_negotiation.py#L1677)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L1500) · [Contrato de la operación](../../API_REFERENCE.md#extract-baseline-companions-for-migration-review) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_tool_negotiation.py#L1677)
 
 ## project_core_to_lite
 
@@ -1743,7 +1769,7 @@ project_draft_core_to_baseline(source: bytes | bytearray, max_byte_length: int) 
 
 **Devuelve** `DraftCoreBaselineProjection`
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L967) · [Contrato de la operación](../../API_REFERENCE.md#standalone-draft-core-to-54) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L991)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L1010) · [Contrato de la operación](../../API_REFERENCE.md#standalone-draft-core-to-54) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L991)
 
 ## project_draft_ostfp_to_baseline
 
@@ -1765,7 +1791,7 @@ project_draft_ostfp_to_baseline(source: bytes | bytearray, limits: OstfpLimits, 
 
 **Devuelve** `DraftOstfpBaselineProjection`
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L1450) · [Contrato de la operación](../../API_REFERENCE.md#draft-ostfp-to-54) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L1290)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L1493) · [Contrato de la operación](../../API_REFERENCE.md#draft-ostfp-to-54) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L1290)
 
 ## project_ostfp_to_score
 
@@ -1787,7 +1813,7 @@ project_ostfp_to_score(package_view: OstfpInspection) -> ScoreProjection
 
 **Devuelve** `ScoreProjection`
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L1307) · [Contrato de la operación](../../API_REFERENCE.md#manifest-and-member-inspection-scoped-validation-and-projection) · [Ejemplo de uso](../../../../../../examples/sdk/inspect_ostfp.py#L25)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L1350) · [Contrato de la operación](../../API_REFERENCE.md#manifest-and-member-inspection-scoped-validation-and-projection) · [Ejemplo de uso](../../../../../../examples/sdk/inspect_ostfp.py#L25)
 
 ## read_lite_note_window
 
@@ -1952,7 +1978,7 @@ ScoreProjection
 
 **Usado por** [project_ostfp_to_score](migrate.md#project_ostfp_to_score)
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L1299)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L1342)
 
 ## validate_baseline_audio_render_projections
 
@@ -1974,7 +2000,7 @@ validate_baseline_audio_render_projections(baseline_source: bytes | bytearray, b
 
 **Devuelve** `BaselineAudioRenderProjectionValidation`
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L1615) · [Contrato de la operación](../../API_REFERENCE.md#draft-ostfp-to-54)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L1658) · [Contrato de la operación](../../API_REFERENCE.md#draft-ostfp-to-54)
 
 ## validate_draft_audio_render_migrations
 
@@ -2040,7 +2066,7 @@ verify_baseline_audio_render_projection(baseline_source: bytes | bytearray, base
 
 **Devuelve** `BaselineAudioRenderProjectionVerification`
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L1601) · [Contrato de la operación](../../API_REFERENCE.md#draft-ostfp-to-54) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L1307)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L1644) · [Contrato de la operación](../../API_REFERENCE.md#draft-ostfp-to-54) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L1307)
 
 ## verify_baseline_prepared_session_projection
 
@@ -2062,7 +2088,7 @@ verify_baseline_prepared_session_projection(baseline_source: bytes | bytearray, 
 
 **Devuelve** `BaselinePreparedSessionProjectionVerification`
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L1693) · [Contrato de la operación](../../API_REFERENCE.md#draft-ostfp-to-54)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L1736) · [Contrato de la operación](../../API_REFERENCE.md#draft-ostfp-to-54)
 
 ## verify_candidate_audio_render_migration
 
@@ -2084,7 +2110,7 @@ verify_candidate_audio_render_migration(source: bytes | bytearray, limits: Ostfp
 
 **Devuelve** `CandidateAudioRenderMigrationVerification`
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L1253) · [Contrato de la operación](../../API_REFERENCE.md#extract-baseline-companions-for-migration-review)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L1296) · [Contrato de la operación](../../API_REFERENCE.md#extract-baseline-companions-for-migration-review)
 
 ## verify_draft_audio_render_migration
 

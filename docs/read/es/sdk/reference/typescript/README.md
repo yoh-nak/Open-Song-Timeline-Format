@@ -55,7 +55,7 @@ console.log(identity.byteLength, [...snapshot.copyRange(1, 2, 2)]); // 3 [64, 67
 - [Seguir las entradas, propuestas y adopciones de una generación](generation.md) (52)
 - [Interpretar la expresión y procesar audio](audio.md) (6)
 - [Comprobar capacidades y reproducibilidad](evidence.md) (27)
-- [Leer Lite y convertir formatos](migrate.md) (59)
+- [Leer Lite y convertir formatos](migrate.md) (60)
 - [Abrir proyectos y resolver recursos](archive.md) (102)
 - [Consultar partituras, notas, tiempos e historial](score.md) (42)
 - [Conservar los bytes originales y consultar diagnósticos](bytes.md) (7)
@@ -137,6 +137,7 @@ Se puede encontrar en los documentos y contratos de interconexión tratados por 
 - [LiteConversionLocations](migrate.md#liteconversionlocations)
 - [LiteOmittedSongField](migrate.md#liteomittedsongfield)
 - [migrateCoreToNativeDraft](migrate.md#migratecoretonativedraft)
+- [migrateCoreWithSuppliedResources](migrate.md#migratecorewithsuppliedresources)
 - [migrateDraftCoreToCandidate](migrate.md#migratedraftcoretocandidate)
 - [openProject](archive.md#openproject)
 - [OstfpFixedVisitEvents](archive.md#ostfpfixedvisitevents)
@@ -825,6 +826,7 @@ Se puede encontrar en los documentos y contratos de interconexión tratados por 
 - [makeMusicalSnapshotInventory](exchange.md#makemusicalsnapshotinventory) — Comparte la composición de una instantánea musical para generación o colaboración.
 - [matchesMigrationHistoryMember](migrate.md#matchesmigrationhistorymember) — Verifica que un archivo del historial sea el original registrado.
 - [migrateCoreToNativeDraft](migrate.md#migratecoretonativedraft) — Migra una partitura 5.4 suelta a un formato de borrador 6.0 compatible.
+- [migrateCoreWithSuppliedResources](migrate.md#migratecorewithsuppliedresources) — Migrar un archivo antiguo con las grabaciones disponibles
 - [MigratedGenerationSelection](migrate.md#migratedgenerationselection) — Rastrea la solicitud y el candidato que dieron origen al Context de generación.
 - [migrateDraftCoreToCandidate](migrate.md#migratedraftcoretocandidate) — Migra una partitura o paquete de borrador al formato candidato posterior.
 - [migrateDraftOstfpToCandidate](migrate.md#migratedraftostfptocandidate) — Migra una partitura o paquete de borrador al formato candidato posterior.

@@ -106,7 +106,7 @@ CoreLyricWindow
 
 **Used by** [read_core_lyric_window](score.md#read_core_lyric_window)
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L2020)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L2026)
 
 ## CoreMigrationSource
 
@@ -137,7 +137,7 @@ CoreMigrationSource
 
 **Used by** [inspect_core_migration_source](score.md#inspect_core_migration_source)
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L750)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L756)
 
 ## CoreResourceStructureDiagnostic
 
@@ -301,7 +301,7 @@ CoreTakeGroupDiagnostic
 - `code: Literal['invalid-id', 'duplicate-id', 'unresolved-track', 'unresolved-active-comp'] | TakeSelectionDiagnosticCode | TakeGroupReferenceCode | TakeIntervalCode | VisitOverrideCode | ClipChoiceDiagnosticCode`
 - `pointer: str`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L1520)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L1526)
 
 ## CoreTakeGroupInspection
 
@@ -325,7 +325,7 @@ CoreTakeGroupInspection
 
 **Used by** [validate_candidate_core_take_groups](score.md#validate_candidate_core_take_groups) · [validate_core_take_groups](score.md#validate_core_take_groups)
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L1526)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L1532)
 
 ## CoreTitleEditPreview
 
@@ -382,7 +382,7 @@ CoreVisitNote
 
 **Used by** [read_core_visit_note_window](score.md#read_core_visit_note_window)
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L1920) · [Operation contract](../../API_REFERENCE.md#read-a-finite-visit-note-window)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L1926) · [Operation contract](../../API_REFERENCE.md#read-a-finite-visit-note-window)
 
 ## CoreVocalReferenceInspection
 
@@ -436,7 +436,7 @@ CoreWindowAlignment
 - `note_ids: tuple[str, ...]`
 - `voice_id: str | None`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L2010)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L2016)
 
 ## CoreWindowMidiEvent
 
@@ -475,7 +475,7 @@ CoreWindowMidiEvent
 
 **Used by** [read_core_midi_event_window](score.md#read_core_midi_event_window)
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L2144)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L2150)
 
 ## CoreWindowNote
 
@@ -505,7 +505,7 @@ CoreWindowNote
 
 **Used by** [read_core_note_window](score.md#read_core_note_window)
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L1821) · [Operation contract](../../API_REFERENCE.md#read-a-finite-visit-note-window)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L1827) · [Operation contract](../../API_REFERENCE.md#read-a-finite-visit-note-window)
 
 ## CoreWindowPhoneme
 
@@ -542,7 +542,7 @@ CoreWindowPhoneme
 
 **Used by** [read_core_phoneme_window](score.md#read_core_phoneme_window)
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L2068)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L2074)
 
 ## DraftTimeMapEvaluation
 
@@ -655,7 +655,7 @@ inspect_core_migration_source(source: bytes | bytearray, max_byte_length: int) -
 
 **Returns** `CoreMigrationSource`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L763) · [Operation contract](../../API_REFERENCE.md#candidate-midi-take-group-validation) · [Usage example](../../../../../../sdk/python/tests/test_bytes.py#L431)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L769) · [Operation contract](../../API_REFERENCE.md#candidate-midi-take-group-validation) · [Usage example](../../../../../../sdk/python/tests/test_bytes.py#L431)
 
 ## inspect_native_core_candidate
 
@@ -725,7 +725,7 @@ inspect_supplied_core_resource(source: bytes | bytearray, resource_id: str, supp
 
 **Returns** `dict[str, object]`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L243) · [Operation contract](../../API_REFERENCE.md#check-a-supplied-core-resource-by-id) · [Usage example](../../../../../../examples/sdk/workshop/inspect-resource.py#L7)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L253) · [Operation contract](../../API_REFERENCE.md#check-a-supplied-core-resource-by-id) · [Usage example](../../../../../../examples/sdk/workshop/inspect-resource.py#L7)
 
 ## NativeHistoryEntry
 
@@ -887,7 +887,7 @@ read_core_lyric_window(source: bytes | bytearray, track_id: str, start_tick: int
 
 **Returns** `CoreLyricWindow`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L2028) · [Operation contract](../../API_REFERENCE.md#read-the-lyrics-for-a-selected-vocal-passage) · [Usage example](../../../../../../examples/sdk/lyric-window/read.py#L5)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L2034) · [Operation contract](../../API_REFERENCE.md#read-the-lyrics-for-a-selected-vocal-passage) · [Usage example](../../../../../../examples/sdk/lyric-window/read.py#L5)
 
 ## read_core_midi_event_window
 
@@ -913,7 +913,7 @@ read_core_midi_event_window(source: bytes | bytearray, track_id: str, clip_id: s
 
 **Returns** `list[CoreWindowMidiEvent]`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L2171) · [Operation contract](../../API_REFERENCE.md#read-the-midi-messages-under-a-held-note) · [Usage example](../../../../../../examples/sdk/score-expression/read-midi.py#L5)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L2177) · [Operation contract](../../API_REFERENCE.md#read-the-midi-messages-under-a-held-note) · [Usage example](../../../../../../examples/sdk/score-expression/read-midi.py#L5)
 
 ## read_core_note_window
 
@@ -939,7 +939,7 @@ read_core_note_window(source: bytes | bytearray, start_tick: int, end_tick: int,
 
 **Returns** `list[CoreWindowNote]`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L1833) · [Operation contract](../../API_REFERENCE.md#read-a-core-note-window) · [Usage example](../../../../../../examples/sdk/core-note-window/draw.py#L9)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L1839) · [Operation contract](../../API_REFERENCE.md#read-a-core-note-window) · [Usage example](../../../../../../examples/sdk/core-note-window/draw.py#L9)
 
 ## read_core_phoneme_window
 
@@ -965,7 +965,7 @@ read_core_phoneme_window(source: bytes | bytearray, voice_id: str, clip_id: str,
 
 **Returns** `list[CoreWindowPhoneme]`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L2083) · [Operation contract](../../API_REFERENCE.md#read-the-consonant-before-a-note) · [Usage example](../../../../../../examples/sdk/phoneme-window/read.py#L5)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L2089) · [Operation contract](../../API_REFERENCE.md#read-the-consonant-before-a-note) · [Usage example](../../../../../../examples/sdk/phoneme-window/read.py#L5)
 
 ## read_core_visit_note_window
 
@@ -991,7 +991,7 @@ read_core_visit_note_window(source: bytes | bytearray, plan_id: str, start_tick:
 
 **Returns** `list[CoreVisitNote]`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L1928) · [Operation contract](../../API_REFERENCE.md#read-a-finite-visit-note-window) · [Usage example](../../../../../../examples/sdk/visit-note-window/read.py#L6)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L1934) · [Operation contract](../../API_REFERENCE.md#read-a-finite-visit-note-window) · [Usage example](../../../../../../examples/sdk/visit-note-window/read.py#L6)
 
 ## remove_core_subtitle
 
@@ -1123,7 +1123,7 @@ validate_candidate_core_take_groups(source: bytes | bytearray, max_byte_length: 
 
 **Returns** `CoreTakeGroupInspection`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L1611) · [Operation contract](../../API_REFERENCE.md#candidate-midi-take-group-validation) · [Usage example](../../../../../../sdk/python/tests/test_bytes.py#L399)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L1617) · [Operation contract](../../API_REFERENCE.md#candidate-midi-take-group-validation) · [Usage example](../../../../../../sdk/python/tests/test_bytes.py#L399)
 
 ## validate_core_interchange
 
@@ -1167,7 +1167,7 @@ validate_core_resource_structure(source: bytes | bytearray, max_byte_length: int
 
 **Returns** `CoreResourceStructureInspection`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L270) · [Operation contract](../../API_REFERENCE.md#core-54-資源行の構造診断) · [Usage example](../../../../../../sdk/python/tests/test_bytes.py#L466)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L276) · [Operation contract](../../API_REFERENCE.md#core-54-資源行の構造診断) · [Usage example](../../../../../../sdk/python/tests/test_bytes.py#L466)
 
 ## validate_core_song_references
 
@@ -1233,7 +1233,7 @@ validate_core_take_groups(source: bytes | bytearray, max_byte_length: int, max_c
 
 **Returns** `CoreTakeGroupInspection`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L1605) · [Operation contract](../../API_REFERENCE.md#manifest-and-member-inspection-scoped-validation-and-projection)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L1611) · [Operation contract](../../API_REFERENCE.md#manifest-and-member-inspection-scoped-validation-and-projection)
 
 ## validate_core_vocal_references
 

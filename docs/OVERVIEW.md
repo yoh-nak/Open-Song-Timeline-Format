@@ -295,6 +295,10 @@ Core 5.3, 5.4 and 6.0 all have this resource field. For standalone migration, th
 
 Checking the WAV and migrating the score are separate operations. For standalone Core 5.4 with a recording, the existing score-only migration reports `standalone-resource-unverified` at `/resources/0` even after the host has matched the WAV. That migration takes only the score bytes. The original score and its folder can still be opened together. A score with no resource declarations can take the supported migration route.
 
+The development SDK can also migrate an older standalone score with its recordings in one call. For Daybreak, give the converter the 5.4 score and the bytes of the chosen WAV under the ID `daybreak.preview`. It returns a Core 6.0 score whose URI still points to `song/base.wav`. Save the new score beside the original, or copy both the score and its recording folder together. The sample keeps its result in memory.
+
+[Daybreak · Core 5.4](../examples/sdk/workshop/daybreak-legacy.ostf) · [JavaScript](../examples/sdk/workshop/upgrade-with-media.mjs) · [Python](../examples/sdk/workshop/upgrade-with-media.py)
+
 <details>
 <summary>For reader and writer developers: file identifiers and migration</summary>
 

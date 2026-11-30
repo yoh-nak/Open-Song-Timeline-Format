@@ -54,7 +54,7 @@ console.log(identity.byteLength, [...snapshot.copyRange(1, 2, 2)]); // 3 [64, 67
 - [Track generation inputs, candidates and adoption](generation.md) (52)
 - [Interpret expression and process audio](audio.md) (6)
 - [Check capabilities and reproducibility](evidence.md) (27)
-- [Read Lite and convert formats](migrate.md) (59)
+- [Read Lite and convert formats](migrate.md) (60)
 - [Open packages and resolve resources](archive.md) (102)
 - [Read scores, notes, timing and history](score.md) (42)
 - [Retain bytes and inspect diagnostics](bytes.md) (7)
@@ -135,6 +135,7 @@ You can find in the documents and interoperability contracts that the API deals 
 - [LiteConversionLocations](migrate.md#liteconversionlocations)
 - [LiteOmittedSongField](migrate.md#liteomittedsongfield)
 - [migrateCoreToNativeDraft](migrate.md#migratecoretonativedraft)
+- [migrateCoreWithSuppliedResources](migrate.md#migratecorewithsuppliedresources)
 - [migrateDraftCoreToCandidate](migrate.md#migratedraftcoretocandidate)
 - [openProject](archive.md#openproject)
 - [OstfpFixedVisitEvents](archive.md#ostfpfixedvisitevents)
@@ -817,6 +818,7 @@ You can find in the documents and interoperability contracts that the API deals 
 - [makeMusicalSnapshotInventory](exchange.md#makemusicalsnapshotinventory) — Share the contents of a musical snapshot for generation or collaboration.
 - [matchesMigrationHistoryMember](migrate.md#matchesmigrationhistorymember) — Verify that a history file is the recorded original.
 - [migrateCoreToNativeDraft](migrate.md#migratecoretonativedraft) — Migrate a standalone 5.4 score to a supported 6.0 draft format.
+- [migrateCoreWithSuppliedResources](migrate.md#migratecorewithsuppliedresources) — Upgrade an older score together with locally supplied recordings
 - [MigratedGenerationSelection](migrate.md#migratedgenerationselection) — Find the previous request and candidate behind a generation Context.
 - [migrateDraftCoreToCandidate](migrate.md#migratedraftcoretocandidate) — Migrate a draft score or package to the subsequent candidate format.
 - [migrateDraftOstfpToCandidate](migrate.md#migratedraftostfptocandidate) — Migrate a draft score or package to the subsequent candidate format.

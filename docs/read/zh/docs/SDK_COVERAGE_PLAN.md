@@ -21,6 +21,13 @@ SDK 0.2.0 允许两种语言在单一 Lite 1.0.0 的指定区域之间获得重�
 
 6.0 分散0.8、生成1.2.0、再生性1.1.0的通用下载,确认与角色、版本和Score的连接、生成的活跃ID和资产声明、Snapshot的授权人、明确的资产链接。兩個Validator `--auto` 和 `--candidate` 打开一个新的角色组合,并查看无历史的生成ZIP的音乐状态和播放性参考图。适用于所有事件的会议引擎、生成模型的运行以及所有声明的实质性,无法从此下载结果中显示。[独立制作例子](../../../../examples/sdk/full_companions.py)
 
+<a id="daybreakのスコアと録音を一緒に移行する"></a>
+## 连同 WAV 迁移 Daybreak 歌曲文件
+
+开发版 JavaScript、TypeScript 和 Python SDK 支持按素材 ID 提供完整字节，将独立 Core 5.4 文件迁移到 Core 6.0。转换后宿主仍可使用原素材 URI。
+
+[API](../sdk/API_REFERENCE.md#migrate-a-standalone-score-with-its-recordings) · [Daybreak](../../../OVERVIEW.zh.md#standalone-media)
+
 <a id="check-a-supplied-core-resource-by-id"></a>
 ## 按 ID 核对独立 Core 引用的资源
 

@@ -1,19 +1,33 @@
 {
   "standaloneMigrationMedia": {
     "branch": "develop",
-    "base": "3c6445e9da03143c8cea9a1ae4888589807fc9fe",
-    "state": "existing-migration-boundary-verified",
+    "base": "14ccc0407b49cdb81e97d3dcc960d9e511363b1e",
+    "state": "installed-sample-and-conformance-verified",
+    "sdk": "0.8.0 development",
     "formats": [
       "OSTF Core 5.4.0",
-      "6.0.0-draft.1"
+      "OSTF Core 6.0.0"
     ],
-    "verified": "Both installed bindings retain the original bytes and report the resource pointer on the existing score-only migration path for pinned and unpinned WAVs; the resource-free baseline reaches the draft. Independently checking the resource does not mutate the migration state.",
-    "tests": [
-      "tools/check_core_supplied_resource.mjs",
-      "tools/check_core_supplied_resource.py"
+    "added": [
+      "migrateCoreWithSuppliedResources",
+      "migrate_core_with_supplied_resources"
     ],
-    "next": "Evaluate an explicit bounded host-supplied resource map for standalone Core 5.4 to 6.0. Keep the existing score-only entry point and untouched extra fields. Reuse package migration checks and test missing, unpinned, stale, duplicate, excess and unrelated resources.",
-    "release": "No remote SDK 0.7.0 tag at the latest check; main remains at 424ae04079db5be92cd8473c80e972fffd5b4cc4."
+    "changed": [],
+    "removed": [],
+    "checks": "22 migration cases, 50 resource checks and the score-only migration boundary per installed SDK. Migrated Daybreak is byte-identical to the shipped 6.0 score; the 360044-byte WAV retains its original URI and hash. Both official Core schemas passed. Strict TypeScript consumer compiled.",
+    "fixture": "sdk/fixtures/standalone-media-migration.json",
+    "guide": "sdk/API_REFERENCE.md#migrate-a-standalone-score-with-its-recordings",
+    "priorCi": "https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46404963276",
+    "next": "Test two-way Efficient Exchange blob transfer between installed JavaScript and Python using examples/sdk/workshop/song/variation.ostfp. Verify out-of-order chunks and no partial adoption on a missing or changed chunk.",
+    "release": "0.6.0 is the latest verified public SDK. Production publication of SDK 0.7.0 awaits version-specific approval.",
+    "installedDistribution": "Local isolated npm and wheel distribution suite passed, including converters, session, MIDI, vocal references and PCM checks. Actual artifacts/sdk-distribution-upcDfq was produced from the develop working tree, not published.",
+    "documentation": {
+      "readerPages": 480,
+      "localizedApiEntries": 5136,
+      "internalLinks": 59816,
+      "translatedFigures": 114,
+      "manualAndExampleDestinations": 1265
+    }
   },
   "suppliedCoreResource": {
     "branch": "develop",

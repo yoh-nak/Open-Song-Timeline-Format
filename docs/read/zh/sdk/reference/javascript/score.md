@@ -109,7 +109,7 @@ await inspectCoreMigrationSource(source, maxByteLength)
 
 **返回值** `Promise<Readonly<{ original: ByteSequence; identity: Readonly<ArtifactIdentity>; format: "OSTF"; version: string; inventoryStatus: "declared-only" | "core-metadata"; ... 4 more ...; blockers: readonly Readonly<...>[]; }>>`
 
-[声明](../../../../../../sdk/typescript/src/validation.ts#L607) · [操作约定](../../API_REFERENCE.md#candidate-midi-take-group-validation) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L474)
+[声明](../../../../../../sdk/typescript/src/validation.ts#L617) · [操作约定](../../API_REFERENCE.md#candidate-midi-take-group-validation) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L474)
 
 ## inspectNativeCoreCandidate
 
@@ -173,7 +173,7 @@ await inspectSuppliedCoreResource(source, resourceId, supplied, maxScoreBytes, m
 
 **返回值** `Promise<Readonly<{ resourceId: string; uri: string; kind: string; declaredSha256: string | null; scoreIdentity: Readonly<ArtifactIdentity>; identity: Readonly<ArtifactIdentity>; bytes: ByteSequence; }>>`
 
-[声明](../../../../../../sdk/typescript/src/validation.ts#L195) · [操作约定](../../API_REFERENCE.md#check-a-supplied-core-resource-by-id) · [调用示例](../../../../../../examples/sdk/workshop/inspect-resource.mjs#L6)
+[声明](../../../../../../sdk/typescript/src/validation.ts#L208) · [操作约定](../../API_REFERENCE.md#check-a-supplied-core-resource-by-id) · [调用示例](../../../../../../examples/sdk/workshop/inspect-resource.mjs#L6)
 
 ## previewCoreSubtitleAddition
 
@@ -277,7 +277,7 @@ readCoreLyricWindow(source, trackId, startTick, endTick, maxInputBytes, maxCheck
 
 **返回值** `CoreLyricWindow`
 
-[声明](../../../../../../sdk/typescript/src/validation.ts#L1800) · [操作约定](../../API_REFERENCE.md#read-the-lyrics-for-a-selected-vocal-passage) · [调用示例](../../../../../../examples/sdk/lyric-window/read.mjs#L5)
+[声明](../../../../../../sdk/typescript/src/validation.ts#L1810) · [操作约定](../../API_REFERENCE.md#read-the-lyrics-for-a-selected-vocal-passage) · [调用示例](../../../../../../examples/sdk/lyric-window/read.mjs#L5)
 
 ## readCoreMidiEventWindow
 
@@ -301,7 +301,7 @@ readCoreMidiEventWindow(source, trackId, clipId, startTick, endTick, maxInputByt
 
 **返回值** `CoreWindowMidiEvent[]`
 
-[声明](../../../../../../sdk/typescript/src/validation.ts#L1930) · [操作约定](../../API_REFERENCE.md#read-the-midi-messages-under-a-held-note) · [调用示例](../../../../../../examples/sdk/score-expression/read-midi.mjs#L5)
+[声明](../../../../../../sdk/typescript/src/validation.ts#L1940) · [操作约定](../../API_REFERENCE.md#read-the-midi-messages-under-a-held-note) · [调用示例](../../../../../../examples/sdk/score-expression/read-midi.mjs#L5)
 
 ## readCoreNoteWindow
 
@@ -325,7 +325,7 @@ readCoreNoteWindow(source, startTick, endTick, maxInputBytes, maxChecks, trackId
 
 **返回值** `CoreWindowNote[]`
 
-[声明](../../../../../../sdk/typescript/src/validation.ts#L1610) · [操作约定](../../API_REFERENCE.md#read-a-core-note-window) · [调用示例](../../../../../../examples/sdk/core-note-window/read.mjs#L4)
+[声明](../../../../../../sdk/typescript/src/validation.ts#L1620) · [操作约定](../../API_REFERENCE.md#read-a-core-note-window) · [调用示例](../../../../../../examples/sdk/core-note-window/read.mjs#L4)
 
 ## readCorePhonemeWindow
 
@@ -349,7 +349,7 @@ readCorePhonemeWindow(source, voiceId, clipId, startTick, endTick, maxInputBytes
 
 **返回值** `CoreWindowPhoneme[]`
 
-[声明](../../../../../../sdk/typescript/src/validation.ts#L1856) · [操作约定](../../API_REFERENCE.md#read-the-consonant-before-a-note) · [调用示例](../../../../../../examples/sdk/phoneme-window/read.mjs#L5)
+[声明](../../../../../../sdk/typescript/src/validation.ts#L1866) · [操作约定](../../API_REFERENCE.md#read-the-consonant-before-a-note) · [调用示例](../../../../../../examples/sdk/phoneme-window/read.mjs#L5)
 
 ## readCoreVisitNoteWindow
 
@@ -373,7 +373,7 @@ readCoreVisitNoteWindow(source, planId, startTick, endTick, maxInputBytes, maxCh
 
 **返回值** `CoreVisitNote[]`
 
-[声明](../../../../../../sdk/typescript/src/validation.ts#L1704) · [操作约定](../../API_REFERENCE.md#read-a-finite-visit-note-window) · [调用示例](../../../../../../examples/sdk/visit-note-window/read.mjs#L5)
+[声明](../../../../../../sdk/typescript/src/validation.ts#L1714) · [操作约定](../../API_REFERENCE.md#read-a-finite-visit-note-window) · [调用示例](../../../../../../examples/sdk/visit-note-window/read.mjs#L5)
 
 ## removeCoreSubtitle
 
@@ -493,7 +493,7 @@ validateCandidateCoreTakeGroups(source, maxByteLength, maxChecks)
 
 **返回值** `Readonly<{ scope: "core-take-group-identities"; core: CoreInspection<"6.0.0">; diagnostics: readonly CoreTakeGroupDiagnostic[]; }>`
 
-[声明](../../../../../../sdk/typescript/src/validation.ts#L1391) · [操作约定](../../API_REFERENCE.md#candidate-midi-take-group-validation) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L109)
+[声明](../../../../../../sdk/typescript/src/validation.ts#L1401) · [操作约定](../../API_REFERENCE.md#candidate-midi-take-group-validation) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L109)
 
 ## validateCoreInterchange
 
@@ -533,7 +533,7 @@ validateCoreResourceStructure(source, maxByteLength)
 
 **返回值** `Readonly<{ scope: "core-resource-structure"; core: CoreInspection<"5.4.0">; diagnostics: readonly Readonly<{ pointer: string; keyword: string; }>[]; }>`
 
-[声明](../../../../../../sdk/typescript/src/validation.ts#L220) · [操作约定](../../API_REFERENCE.md#core-54-資源行の構造診断) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L822)
+[声明](../../../../../../sdk/typescript/src/validation.ts#L230) · [操作约定](../../API_REFERENCE.md#core-54-資源行の構造診断) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L822)
 
 ## validateCoreSongReferences
 
@@ -593,7 +593,7 @@ validateCoreTakeGroups(source, maxByteLength, maxChecks)
 
 **返回值** `Readonly<{ scope: "core-take-group-identities"; core: CoreInspection<"5.4.0">; diagnostics: readonly CoreTakeGroupDiagnostic[]; }>`
 
-[声明](../../../../../../sdk/typescript/src/validation.ts#L1385) · [操作约定](../../API_REFERENCE.md#manifest-and-member-inspection-scoped-validation-and-projection)
+[声明](../../../../../../sdk/typescript/src/validation.ts#L1395) · [操作约定](../../API_REFERENCE.md#manifest-and-member-inspection-scoped-validation-and-projection)
 
 ## validateCoreVocalReferences
 

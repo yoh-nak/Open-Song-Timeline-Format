@@ -5,7 +5,13 @@
 
 機械翻訳を含む閲覧用資料です。規範上の記述は原文を参照してください · [原文](../../../PROGRESS.md)
 
-[記録一覧](PROGRESS.md) · 1201–1281
+[記録一覧](PROGRESS.md) · 1201–1282
+
+## 録音フォルダを保ってスコアを移行
+
+インストール済みの両SDKでDaybreakをCore 5.4から6.0へ移行した。スコアは配布済みの例とバイト単位で一致し、360,044バイトのWAVも一致した。各言語で移行22ケースと既存の素材照合50ケースが合格した。両スコアはそれぞれの公式スキーマに適合し、TypeScriptのstrict型検査も通過した。次は2分割したプロジェクトをJavaScriptとPythonで双方向に受け渡す。
+
+`develop @ 14ccc0407b49cdb81e97d3dcc960d9e511363b1e` · [CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46404963276) · [API](../sdk/API_REFERENCE.md#migrate-a-standalone-score-with-its-recordings)
 
 ## 録音を参照する単体Coreの移行条件
 

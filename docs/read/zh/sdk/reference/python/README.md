@@ -55,7 +55,7 @@ print([(n.id, n.sound_slot_id) for n in notes])  # [('pickup', None), ('hit', 'b
 - [跟踪生成输入、候选与采用](generation.md) (83)
 - [解释演奏表情与处理音频](audio.md) (5)
 - [检查能力与可复现性](evidence.md) (21)
-- [读取 Lite 并转换格式](migrate.md) (91)
+- [读取 Lite 并转换格式](migrate.md) (92)
 - [打开工程并解析资源](archive.md) (123)
 - [读取乐谱、音符、时间与编辑历史](score.md) (52)
 - [保留原始字节并查看诊断](bytes.md) (6)
@@ -140,6 +140,7 @@ print([(n.id, n.sound_slot_id) for n in notes])  # [('pickup', None), ('hit', 'b
 - [LiteExpansion](migrate.md#liteexpansion)
 - [LiteOmittedSongField](migrate.md#liteomittedsongfield)
 - [migrate_core_to_native_draft](migrate.md#migrate_core_to_native_draft)
+- [migrate_core_with_supplied_resources](migrate.md#migrate_core_with_supplied_resources)
 - [migrate_draft_core_to_candidate](migrate.md#migrate_draft_core_to_candidate)
 - [NativeCoreMigration](migrate.md#nativecoremigration)
 - [open_project](archive.md#open_project)
@@ -1014,6 +1015,7 @@ print([(n.id, n.sound_slot_id) for n in notes])  # [('pickup', None), ('hit', 'b
 - [make_musical_snapshot_inventory](exchange.md#make_musical_snapshot_inventory) — 共享供生成或协作使用的音乐快照组成。
 - [matches_migration_history_member](migrate.md#matches_migration_history_member) — 核对提取的历史文件是否就是记录的原件。
 - [migrate_core_to_native_draft](migrate.md#migrate_core_to_native_draft) — 将独立 5.4 乐谱迁移到受支持的 6.0 草案格式。
+- [migrate_core_with_supplied_resources](migrate.md#migrate_core_with_supplied_resources) — 连同本地录音迁移旧歌曲文件
 - [migrate_draft_core_to_candidate](migrate.md#migrate_draft_core_to_candidate) — 将草案格式的乐谱或项目包迁移到后续候选格式。
 - [migrate_draft_ostfp_to_candidate](migrate.md#migrate_draft_ostfp_to_candidate) — 将草案格式的乐谱或项目包迁移到后续候选格式。
 - [migrate_ostfp_to_native_draft](migrate.md#migrate_ostfp_to_native_draft) — 从 5.4 项目创建草案格式的包。

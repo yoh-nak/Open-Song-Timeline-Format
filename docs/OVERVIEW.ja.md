@@ -295,6 +295,10 @@ OSTF Toolsのように正式採用前の提案には「草案」と表示しま�
 
 WAVの照合とスコアの移行は別の操作です。録音を参照する5.4の単体CoreでWAVの一致を確かめても、スコアだけを受け取る既存の移行APIでは `/resources/0` に `standalone-resource-unverified` が残ります。元のスコアと録音フォルダは引き続き一緒に開けます。素材宣言のないスコアは、対応範囲内で既存の移行経路を使えます。
 
+開発版SDKでは、旧版の単体スコアと録音を一緒に渡して移行することもできます。Daybreakなら、5.4のスコアと、素材ID `daybreak.preview` に対応するWAVを渡します。変換後のCore 6.0も同じ `song/base.wav` を参照します。新しいスコアを元と同じフォルダに保存するか、別の場所に渡すときは録音フォルダも一緒にコピーします。サンプルは結果をメモリ上で確認します。
+
+[Daybreak · Core 5.4](../examples/sdk/workshop/daybreak-legacy.ostf) · [JavaScript](../examples/sdk/workshop/upgrade-with-media.mjs) · [Python](../examples/sdk/workshop/upgrade-with-media.py)
+
 <details>
 <summary>ファイルを読み書きする人向け：実ファイルに入る番号と移行手順</summary>
 

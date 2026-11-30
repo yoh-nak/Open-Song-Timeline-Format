@@ -5,7 +5,14 @@
 
 本阅读版含机器翻译，规范性措辞请以原文为准 · [原文](../../../PROGRESS.md)
 
-[全部记录](PROGRESS.md) · 1201–1281
+[全部记录](PROGRESS.md) · 1201–1282
+
+<a id="録音フォルダを保ってスコアを移行"></a>
+## 迁移歌曲文件并保留原录音
+
+两个已安装的 SDK 将 Daybreak 从 Core 5.4 迁移到 6.0。歌曲文件与已分发示例逐字节一致，360,044 字节的 WAV 也保持一致。每种语言通过 22 个迁移用例和 50 个现有素材检查。两个歌曲文件均通过相应官方 schema，TypeScript 使用方通过严格类型检查。接下来检验 JavaScript 和 Python 双向交换分为两段的工程文件。
+
+`develop @ 14ccc0407b49cdb81e97d3dcc960d9e511363b1e` · [CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46404963276) · [API](../sdk/API_REFERENCE.md#migrate-a-standalone-score-with-its-recordings)
 
 <a id="録音を参照する単体coreの移行条件"></a>
 ## 含外部录音的独立 Core 迁移条件

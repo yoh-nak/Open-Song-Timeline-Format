@@ -55,7 +55,7 @@ CoreInspection
 - `title: string`
 - `ppq: number`
 
-**使用的** [inspectCore](score.md#inspectcore) · [inspectNativeCoreCandidate](score.md#inspectnativecorecandidate) · [inspectNativeCoreDraft](score.md#inspectnativecoredraft) · [migrateCoreToNativeDraft](migrate.md#migratecoretonativedraft) · [migrateDraftCoreToCandidate](migrate.md#migratedraftcoretocandidate)
+**使用的** [inspectCore](score.md#inspectcore) · [inspectNativeCoreCandidate](score.md#inspectnativecorecandidate) · [inspectNativeCoreDraft](score.md#inspectnativecoredraft) · [migrateCoreToNativeDraft](migrate.md#migratecoretonativedraft) · [migrateCoreWithSuppliedResources](migrate.md#migratecorewithsuppliedresources)
 
 [声明](../../../../../../sdk/typescript/src/core.ts#L16) · [操作约定](../../API_REFERENCE.md#open-a-score-or-project)
 
@@ -83,7 +83,7 @@ CoreLyricWindow
 
 **使用的** [readCoreLyricWindow](score.md#readcorelyricwindow)
 
-[声明](../../../../../../sdk/typescript/src/validation.ts#L1793)
+[声明](../../../../../../sdk/typescript/src/validation.ts#L1803)
 
 ## CoreSubtitleEditPreview
 
@@ -155,7 +155,7 @@ CoreTakeGroupDiagnostic
 
 **使用的** [validateCandidateCoreTakeGroups](score.md#validatecandidatecoretakegroups) · [validateCoreTakeGroups](score.md#validatecoretakegroups)
 
-[声明](../../../../../../sdk/typescript/src/validation.ts#L1314)
+[声明](../../../../../../sdk/typescript/src/validation.ts#L1324)
 
 ## CoreTitleEditPreview
 
@@ -212,7 +212,7 @@ CoreVisitNote
 
 **使用的** [readCoreVisitNoteWindow](score.md#readcorevisitnotewindow)
 
-[声明](../../../../../../sdk/typescript/src/validation.ts#L1696) · [操作约定](../../API_REFERENCE.md#read-a-finite-visit-note-window)
+[声明](../../../../../../sdk/typescript/src/validation.ts#L1706) · [操作约定](../../API_REFERENCE.md#read-a-finite-visit-note-window)
 
 ## CoreWindowAlignment
 
@@ -241,7 +241,7 @@ CoreWindowAlignment
 - `noteIds: readonly string[]`
 - `voiceId?: string`
 
-[声明](../../../../../../sdk/typescript/src/validation.ts#L1785)
+[声明](../../../../../../sdk/typescript/src/validation.ts#L1795)
 
 ## CoreWindowMidiEvent
 
@@ -265,7 +265,7 @@ type CoreWindowMidiEvent = { readonly id: string; readonly clipOffsetTick: numbe
 
 **使用的** [readCoreMidiEventWindow](score.md#readcoremidieventwindow)
 
-[声明](../../../../../../sdk/typescript/src/validation.ts#L1914)
+[声明](../../../../../../sdk/typescript/src/validation.ts#L1924)
 
 ## CoreWindowNote
 
@@ -295,7 +295,7 @@ CoreWindowNote
 
 **使用的** [readCoreNoteWindow](score.md#readcorenotewindow)
 
-[声明](../../../../../../sdk/typescript/src/validation.ts#L1597) · [操作约定](../../API_REFERENCE.md#read-a-finite-visit-note-window)
+[声明](../../../../../../sdk/typescript/src/validation.ts#L1607) · [操作约定](../../API_REFERENCE.md#read-a-finite-visit-note-window)
 
 ## CoreWindowPhoneme
 
@@ -332,7 +332,7 @@ CoreWindowPhoneme
 
 **使用的** [readCorePhonemeWindow](score.md#readcorephonemewindow)
 
-[声明](../../../../../../sdk/typescript/src/validation.ts#L1842)
+[声明](../../../../../../sdk/typescript/src/validation.ts#L1852)
 
 ## DraftTimeCoordinate
 
@@ -443,7 +443,7 @@ inspectCoreMigrationSource(source: Uint8Array, maxByteLength: number): Promise<R
 
 **返回值** `Promise<Readonly<{ original: ByteSequence; identity: Readonly<ArtifactIdentity>; format: "OSTF"; version: string; inventoryStatus: "declared-only" | "core-metadata"; ... 4 more ...; blockers: readonly Readonly<...>[]; }>>`
 
-[声明](../../../../../../sdk/typescript/src/validation.ts#L607) · [操作约定](../../API_REFERENCE.md#candidate-midi-take-group-validation) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L474)
+[声明](../../../../../../sdk/typescript/src/validation.ts#L617) · [操作约定](../../API_REFERENCE.md#candidate-midi-take-group-validation) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L474)
 
 ## inspectNativeCoreCandidate
 
@@ -513,7 +513,7 @@ inspectSuppliedCoreResource(source: Uint8Array, resourceId: string, supplied: Ui
 
 **返回值** `Promise<Readonly<{ resourceId: string; uri: string; kind: string; declaredSha256: string | null; scoreIdentity: Readonly<ArtifactIdentity>; identity: Readonly<ArtifactIdentity>; bytes: ByteSequence; }>>`
 
-[声明](../../../../../../sdk/typescript/src/validation.ts#L195) · [操作约定](../../API_REFERENCE.md#check-a-supplied-core-resource-by-id) · [调用示例](../../../../../../examples/sdk/workshop/inspect-resource.mjs#L6)
+[声明](../../../../../../sdk/typescript/src/validation.ts#L208) · [操作约定](../../API_REFERENCE.md#check-a-supplied-core-resource-by-id) · [调用示例](../../../../../../examples/sdk/workshop/inspect-resource.mjs#L6)
 
 ## previewCoreSubtitleAddition
 
@@ -627,7 +627,7 @@ readCoreLyricWindow(source: Uint8Array, trackId: string, startTick: number, endT
 
 **返回值** `CoreLyricWindow`
 
-[声明](../../../../../../sdk/typescript/src/validation.ts#L1800) · [操作约定](../../API_REFERENCE.md#read-the-lyrics-for-a-selected-vocal-passage) · [调用示例](../../../../../../examples/sdk/lyric-window/read.mjs#L5)
+[声明](../../../../../../sdk/typescript/src/validation.ts#L1810) · [操作约定](../../API_REFERENCE.md#read-the-lyrics-for-a-selected-vocal-passage) · [调用示例](../../../../../../examples/sdk/lyric-window/read.mjs#L5)
 
 ## readCoreMidiEventWindow
 
@@ -653,7 +653,7 @@ readCoreMidiEventWindow(source: Uint8Array, trackId: string, clipId: string, sta
 
 **返回值** `CoreWindowMidiEvent[]`
 
-[声明](../../../../../../sdk/typescript/src/validation.ts#L1930) · [操作约定](../../API_REFERENCE.md#read-the-midi-messages-under-a-held-note) · [调用示例](../../../../../../examples/sdk/score-expression/read-midi.mjs#L5)
+[声明](../../../../../../sdk/typescript/src/validation.ts#L1940) · [操作约定](../../API_REFERENCE.md#read-the-midi-messages-under-a-held-note) · [调用示例](../../../../../../examples/sdk/score-expression/read-midi.mjs#L5)
 
 ## readCoreNoteWindow
 
@@ -679,7 +679,7 @@ readCoreNoteWindow(source: Uint8Array, startTick: number, endTick: number, maxIn
 
 **返回值** `CoreWindowNote[]`
 
-[声明](../../../../../../sdk/typescript/src/validation.ts#L1610) · [操作约定](../../API_REFERENCE.md#read-a-core-note-window) · [调用示例](../../../../../../examples/sdk/core-note-window/read.mjs#L4)
+[声明](../../../../../../sdk/typescript/src/validation.ts#L1620) · [操作约定](../../API_REFERENCE.md#read-a-core-note-window) · [调用示例](../../../../../../examples/sdk/core-note-window/read.mjs#L4)
 
 ## readCorePhonemeWindow
 
@@ -705,7 +705,7 @@ readCorePhonemeWindow(source: Uint8Array, voiceId: string, clipId: string, start
 
 **返回值** `CoreWindowPhoneme[]`
 
-[声明](../../../../../../sdk/typescript/src/validation.ts#L1856) · [操作约定](../../API_REFERENCE.md#read-the-consonant-before-a-note) · [调用示例](../../../../../../examples/sdk/phoneme-window/read.mjs#L5)
+[声明](../../../../../../sdk/typescript/src/validation.ts#L1866) · [操作约定](../../API_REFERENCE.md#read-the-consonant-before-a-note) · [调用示例](../../../../../../examples/sdk/phoneme-window/read.mjs#L5)
 
 ## readCoreVisitNoteWindow
 
@@ -731,7 +731,7 @@ readCoreVisitNoteWindow(source: Uint8Array, planId: string, startTick: number, e
 
 **返回值** `CoreVisitNote[]`
 
-[声明](../../../../../../sdk/typescript/src/validation.ts#L1704) · [操作约定](../../API_REFERENCE.md#read-a-finite-visit-note-window) · [调用示例](../../../../../../examples/sdk/visit-note-window/read.mjs#L5)
+[声明](../../../../../../sdk/typescript/src/validation.ts#L1714) · [操作约定](../../API_REFERENCE.md#read-a-finite-visit-note-window) · [调用示例](../../../../../../examples/sdk/visit-note-window/read.mjs#L5)
 
 ## removeCoreSubtitle
 
@@ -863,7 +863,7 @@ validateCandidateCoreTakeGroups(source: Uint8Array, maxByteLength: number, maxCh
 
 **返回值** `Readonly<{ scope: "core-take-group-identities"; core: CoreInspection<"6.0.0">; diagnostics: readonly CoreTakeGroupDiagnostic[]; }>`
 
-[声明](../../../../../../sdk/typescript/src/validation.ts#L1391) · [操作约定](../../API_REFERENCE.md#candidate-midi-take-group-validation) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L109)
+[声明](../../../../../../sdk/typescript/src/validation.ts#L1401) · [操作约定](../../API_REFERENCE.md#candidate-midi-take-group-validation) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L109)
 
 ## validateCoreInterchange
 
@@ -907,7 +907,7 @@ validateCoreResourceStructure(source: Uint8Array, maxByteLength: number): Readon
 
 **返回值** `Readonly<{ scope: "core-resource-structure"; core: CoreInspection<"5.4.0">; diagnostics: readonly Readonly<{ pointer: string; keyword: string; }>[]; }>`
 
-[声明](../../../../../../sdk/typescript/src/validation.ts#L220) · [操作约定](../../API_REFERENCE.md#core-54-資源行の構造診断) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L822)
+[声明](../../../../../../sdk/typescript/src/validation.ts#L230) · [操作约定](../../API_REFERENCE.md#core-54-資源行の構造診断) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L822)
 
 ## validateCoreSongReferences
 
@@ -973,7 +973,7 @@ validateCoreTakeGroups(source: Uint8Array, maxByteLength: number, maxChecks: num
 
 **返回值** `Readonly<{ scope: "core-take-group-identities"; core: CoreInspection<"5.4.0">; diagnostics: readonly CoreTakeGroupDiagnostic[]; }>`
 
-[声明](../../../../../../sdk/typescript/src/validation.ts#L1385) · [操作约定](../../API_REFERENCE.md#manifest-and-member-inspection-scoped-validation-and-projection)
+[声明](../../../../../../sdk/typescript/src/validation.ts#L1395) · [操作约定](../../API_REFERENCE.md#manifest-and-member-inspection-scoped-validation-and-projection)
 
 ## validateCoreVocalReferences
 

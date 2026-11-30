@@ -55,7 +55,7 @@ The pitch notes. `pitch`The percussion slot. `sound_slot_id` I will read.[area s
 - [Track generation inputs, candidates and adoption](generation.md) (83)
 - [Interpret expression and process audio](audio.md) (5)
 - [Check capabilities and reproducibility](evidence.md) (21)
-- [Read Lite and convert formats](migrate.md) (91)
+- [Read Lite and convert formats](migrate.md) (92)
 - [Open packages and resolve resources](archive.md) (123)
 - [Read scores, notes, timing and history](score.md) (52)
 - [Retain bytes and inspect diagnostics](bytes.md) (6)
@@ -139,6 +139,7 @@ You can find in the documents and interoperability contracts that the API deals 
 - [LiteExpansion](migrate.md#liteexpansion)
 - [LiteOmittedSongField](migrate.md#liteomittedsongfield)
 - [migrate_core_to_native_draft](migrate.md#migrate_core_to_native_draft)
+- [migrate_core_with_supplied_resources](migrate.md#migrate_core_with_supplied_resources)
 - [migrate_draft_core_to_candidate](migrate.md#migrate_draft_core_to_candidate)
 - [NativeCoreMigration](migrate.md#nativecoremigration)
 - [open_project](archive.md#open_project)
@@ -1007,6 +1008,7 @@ You can find in the documents and interoperability contracts that the API deals 
 - [make_musical_snapshot_inventory](exchange.md#make_musical_snapshot_inventory) — Share the contents of a musical snapshot for generation or collaboration.
 - [matches_migration_history_member](migrate.md#matches_migration_history_member) — Verify that a history file is the recorded original.
 - [migrate_core_to_native_draft](migrate.md#migrate_core_to_native_draft) — Migrate a standalone 5.4 score to a supported 6.0 draft format.
+- [migrate_core_with_supplied_resources](migrate.md#migrate_core_with_supplied_resources) — Upgrade an older score together with locally supplied recordings
 - [migrate_draft_core_to_candidate](migrate.md#migrate_draft_core_to_candidate) — Migrate a draft score or package to the subsequent candidate format.
 - [migrate_draft_ostfp_to_candidate](migrate.md#migrate_draft_ostfp_to_candidate) — Migrate a draft score or package to the subsequent candidate format.
 - [migrate_ostfp_to_native_draft](migrate.md#migrate_ostfp_to_native_draft) — Create a draft-format package from a 5.4 project.

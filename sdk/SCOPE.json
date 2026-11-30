@@ -4,6 +4,15 @@
   "isNativeImplementationProfile": false,
   "sdkVersion": "0.8.0",
   "pythonPackageVersion": "0.8.0",
+  "coreSuppliedResourceMigration": {
+    "typescript": "migrateCoreWithSuppliedResources", "python": "migrate_core_with_supplied_resources",
+    "input": "Core 5.4.0 plus every declared file by resource ID",
+    "output": "Core 6.0.0 and supplied resource snapshots in declaration order",
+    "capability": "core-media-migration",
+    "fixture": "sdk/fixtures/standalone-media-migration.json",
+    "example": "examples/sdk/workshop/daybreak-legacy.ostf",
+    "unsupported": ["URI fetching", "writing or relocating files", "migration of earlier editions"]
+  },
   "coreSuppliedResource": {
     "typescript": "inspectSuppliedCoreResource", "python": "inspect_supplied_core_resource",
     "versions": ["5.4.0", "6.0.0"], "family": "OSTF",

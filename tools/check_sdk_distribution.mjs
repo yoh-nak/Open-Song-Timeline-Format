@@ -119,6 +119,8 @@ console.log(run(python, ["-I", join(root, "tools", "check_core_phoneme_window.py
 console.log(run(process.execPath, [join(root, "tools", "check_core_midi_event_window.mjs"), join(installed, "dist", "index.js")]));
 console.log(run(python, ["-I", join(root, "tools", "check_core_midi_event_window.py"), pythonTarget]));
 const standaloneResources = {
+  migrationJavascript: run(process.execPath, [join(root, "tools", "check_supplied_core_migration.mjs"), join(installed, "dist", "index.js")]),
+  migrationPython: run(python, ["-I", join(root, "tools", "check_supplied_core_migration.py"), pythonTarget]),
   javascript: run(process.execPath, [join(root, "tools", "check_core_supplied_resource.mjs"), join(installed, "dist", "index.js")]),
   python: run(python, ["-I", join(root, "tools", "check_core_supplied_resource.py"), pythonTarget]),
   recording: run(python, ["-I", join(root, "tools", "check_standalone_recording.py"), process.execPath, npmTarget, pythonTarget]),

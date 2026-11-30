@@ -295,6 +295,10 @@ Core 5.3, 5.4 y 6.0 incluyen este campo. Para migrar un archivo Core independien
 
 Comprobar el WAV y migrar el archivo Core son operaciones independientes. Para un Core 5.4 que declara una grabación, el conversor que solo recibe el archivo Core informa de `standalone-resource-unverified` en `/resources/0`, incluso si el anfitrión ya comprobó el WAV. El archivo original y su carpeta siguen abriéndose juntos. Los archivos sin recursos declarados pueden seguir la ruta de migración admitida.
 
+El SDK en desarrollo también puede migrar un archivo Core independiente junto con sus grabaciones. Para Daybreak, pasa el archivo 5.4 y los bytes del WAV elegido bajo el ID `daybreak.preview`. El archivo Core 6.0 conserva la URI `song/base.wav`. Guarda el nuevo archivo junto al original o copia tanto el archivo como la carpeta de audio a su nuevo destino. El ejemplo muestra el resultado en memoria.
+
+[Daybreak · Core 5.4](../examples/sdk/workshop/daybreak-legacy.ostf) · [JavaScript](../examples/sdk/workshop/upgrade-with-media.mjs) · [Python](../examples/sdk/workshop/upgrade-with-media.py)
+
 <details>
 <summary>Para implementar la lectura y escritura: identificadores y migración</summary>
 

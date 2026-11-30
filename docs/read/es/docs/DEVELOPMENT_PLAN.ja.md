@@ -7,6 +7,13 @@ Traducción de consulta asistida por máquina · para los requisitos normativos,
 
 
 
+<a id="daybreakのスコアと録音を一緒に移行する"></a>
+## Migrar Daybreak con su WAV
+
+En desarrollo, JavaScript, TypeScript y Python pueden migrar un Core 5.4 independiente a Core 6.0 si reciben todos los archivos por ID. El anfitrión conserva las URI de los recursos.
+
+[Daybreak](../../../OVERVIEW.es.md#edition-and-file-versions) · [JSON](../../../../sdk/fixtures/standalone-media-migration.json)
+
 <a id="単体coreと録音の受け渡し"></a>
 ## Entregar un archivo Core junto con su grabación
 

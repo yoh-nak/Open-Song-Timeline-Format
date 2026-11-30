@@ -5,7 +5,14 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 1201–1281
+[Todos los registros](PROGRESS.md) · 1201–1282
+
+<a id="録音フォルダを保ってスコアを移行"></a>
+## Actualizar el archivo Core y conservar la toma
+
+Los dos SDK instalados migraron Daybreak de Core 5.4 a 6.0. Los bytes coincidieron con el ejemplo distribuido y se conservó el WAV de 360 044 bytes. Cada lenguaje pasó 22 casos de migración y 50 de comprobación de recursos. Ambos archivos cumplieron sus esquemas oficiales y el ejemplo TypeScript compiló en modo estricto. El siguiente paso es intercambiar un proyecto en dos partes entre JavaScript y Python en ambas direcciones.
+
+`develop @ 14ccc0407b49cdb81e97d3dcc960d9e511363b1e` · [CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46404963276) · [API](../sdk/API_REFERENCE.md#migrate-a-standalone-score-with-its-recordings)
 
 <a id="録音を参照する単体coreの移行条件"></a>
 ## Migración de Core con audio externo

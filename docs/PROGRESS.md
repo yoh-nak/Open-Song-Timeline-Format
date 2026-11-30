@@ -2,6 +2,12 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 録音フォルダを保ってスコアを移行
+
+インストール済みの両SDKでDaybreakをCore 5.4から6.0へ移行した。スコアは配布済みの例とバイト単位で一致し、360,044バイトのWAVも一致した。各言語で移行22ケースと既存の素材照合50ケースが合格した。両スコアはそれぞれの公式スキーマに適合し、TypeScriptのstrict型検査も通過した。次は2分割したプロジェクトをJavaScriptとPythonで双方向に受け渡す。
+
+`develop @ 14ccc0407b49cdb81e97d3dcc960d9e511363b1e` · [CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46404963276) · [API](../sdk/API_REFERENCE.md#migrate-a-standalone-score-with-its-recordings)
+
 ## 録音を参照する単体Coreの移行条件
 
 5.4のスコア単体移行を導入済みの両SDKで確認した。ハッシュ付きとハッシュなしのWAVのどちらでも、素材宣言があれば移行は未検証の参照を報告した。別操作の素材照合は成功し、スコアの元バイトは保持された。素材を持たない基準例は既存の経路で移行できた。次の対象は、移行時に素材を明示的に渡し、欠落や変更を変換前に診断する経路。

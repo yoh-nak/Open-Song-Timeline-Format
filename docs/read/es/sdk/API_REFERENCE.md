@@ -9,6 +9,30 @@ Traducción de consulta asistida por máquina · para los requisitos normativos,
 
 [Mapa de Ecosistemas y áreas de API](../../../OVERVIEW.es.md)
 
+<a id="migrate-a-standalone-score-with-its-recordings"></a>
+## Migrar un archivo Core junto con sus grabaciones
+
+Un editor que abre una canción antigua puede conservar la toma junto al archivo actualizado. Esta API en desarrollo convierte archivos Core 5.4.0 independientes a Core 6.0.0 dentro del alcance del conversor.
+
+`migrateCoreWithSuppliedResources(source, suppliedResources, maxScoreBytes, maxResourceBytes, maxTotalResourceBytes)` · `migrate_core_with_supplied_resources(source, supplied_resources, max_score_bytes, max_resource_bytes, max_total_resource_bytes)`
+
+Pasa el archivo Core completo y un mapa de cada ID de recurso a los bytes de su archivo. Los tres límites obligatorios, en bytes, corresponden al archivo Core, a cada recurso y a la suma de todos. Cada ID cuenta en el total, incluso si comparte URI.
+
+El resultado conserva los bytes y las identidades del archivo original y del convertido. Los recursos siguen el orden de declaración. Cada fila conserva la URI, el SHA-256 declarado si existe, la identidad medida y una copia de los bytes recibidos. Sin hash declarado, el calculado identifica la toma recibida. El anfitrión elige los archivos y guarda el resultado respetando las URI relativas.
+
+`migration`, `resources[]` · `resourceId`, `uri`, `declaredSha256`, `identity`, `bytes`
+
+La migración se detiene si falta un recurso, sobra un ID, se supera un límite o cambia una grabación con hash declarado. Dos ID con la misma URI literal deben aportar el mismo contenido. También se comprueban las condiciones de migración del archivo Core.
+
+- `SDK.UNRESOLVED_RESOURCE` — `resourceId`
+- `SDK.INVALID_ARGUMENT` — `suppliedResources`
+- `SDK.STALE_ARTIFACT` — `sha256`, `uri`
+- `SDK.RESOURCE_LIMIT` — `maxScoreBytes`, `maxResourceBytes`, `maxTotalResourceBytes`
+- `SDK.INVALID_STRUCTURE` — `resources[]`
+- `SDK.UNSUPPORTED_FORMAT` — `version`
+
+[JavaScript](../../../../examples/sdk/workshop/upgrade-with-media.mjs) · [Python](../../../../examples/sdk/workshop/upgrade-with-media.py) · [Daybreak](../../../OVERVIEW.es.md#standalone-media)
+
 <a id="check-a-supplied-core-resource-by-id"></a>
 ## Comprobar por ID un recurso recibido con un archivo Core
 

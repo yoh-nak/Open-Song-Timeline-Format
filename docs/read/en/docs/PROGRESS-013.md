@@ -5,7 +5,14 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 1201–1281
+[All entries](PROGRESS.md) · 1201–1282
+
+<a id="録音フォルダを保ってスコアを移行"></a>
+## Upgrade the score and keep the same take
+
+Both installed SDKs migrated Daybreak from Core 5.4 to 6.0. The score bytes matched the distributed example and the 360,044-byte WAV remained identical. Each language passed 22 migration cases and 50 existing resource checks. The two example scores passed their respective official schemas. A strict TypeScript consumer compiled. Next, check a two-part project transfer between JavaScript and Python in both directions.
+
+`develop @ 14ccc0407b49cdb81e97d3dcc960d9e511363b1e` · [CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46404963276) · [API](../sdk/API_REFERENCE.md#migrate-a-standalone-score-with-its-recordings)
 
 <a id="録音を参照する単体coreの移行条件"></a>
 ## Standalone migration with external media

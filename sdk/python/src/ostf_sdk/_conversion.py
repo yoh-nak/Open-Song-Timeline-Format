@@ -20,11 +20,11 @@ from ._package import (
     _rewrite_draft_score_edit_production, _rewrite_draft_score_metadata,
 )
 from ._json import _append_validated_root_array_member, _insert_validated_nested_string, _omit_validated_root_array_items, _replace_validated_nested_string, _remove_validated_object_field, _rewrite_validated_object_array, parse_json
-from ._core import CoreInspection, inspect_core
+from ._core import CoreInspection, _inspect_core_value, inspect_core
 from ._native_history import NativeHistoryEntry
 from ._native_session import (BaselinePreparedSession, _author_bound_baseline_prepared_session, _migrate_prepared_session_snapshot,
                               _PREPARED_SESSION_CANDIDATE_FAMILY, _PREPARED_SESSION_CANDIDATE_VERSION)
-from ._validation import (inspect_core_migration_source, inspect_native_core_candidate, inspect_native_core_draft,
+from ._validation import (_core_resource_declarations, inspect_core_migration_source, inspect_native_core_candidate, inspect_native_core_draft,
                           validate_core_song_references)
 from ._validation import validate_core_special_track_references
 from ._zip import OstfpLimits, _write_stored_ostfp
@@ -911,6 +911,49 @@ class NativeCoreMigration:
     output: ByteSequence
     output_identity: ArtifactIdentity
     inspection: CoreInspection
+
+
+def migrate_core_with_supplied_resources(
+    source: bytes | bytearray, supplied_resources: dict[str, bytes | bytearray],
+    max_score_bytes: int, max_resource_bytes: int, max_total_resource_bytes: int,
+) -> dict[str, object]:
+    """Migrate a standalone 5.4 score to 6.0 with host-selected bytes for every declared resource."""
+    _require_count(max_resource_bytes, "max_resource_bytes")
+    _require_count(max_total_resource_bytes, "max_total_resource_bytes")
+    score = ByteSequence.capture(source, max_score_bytes)
+    root = parse_json(score.copy_bytes())
+    _inspect_core_value(score, root)
+    declarations = _core_resource_declarations(root["resources"])
+    if not isinstance(supplied_resources, dict):
+        raise SdkError("SDK.INVALID_ARGUMENT", "Expected a resource map keyed by Core ID.")
+    if any(key not in declarations for key in supplied_resources):
+        raise SdkError("SDK.INVALID_ARGUMENT", "Supplied an undeclared Core resource.")
+    remaining = max_total_resource_bytes
+    captured = {}
+    for resource_id in declarations:
+        if resource_id not in supplied_resources:
+            raise SdkError("SDK.UNRESOLVED_RESOURCE", f"Missing Core resource: {resource_id}.")
+        data = ByteSequence.capture(supplied_resources[resource_id], min(remaining, max_resource_bytes))
+        remaining -= data.byte_length
+        captured[resource_id] = data
+    by_uri = {}
+    resources = []
+    for resource_id, data in captured.items():
+        declaration = declarations[resource_id]
+        uri, pin = declaration["uri"], declaration.get("sha256")
+        identity = data.identify()
+        if pin is not None and identity.sha256 != pin:
+            raise SdkError("SDK.STALE_ARTIFACT", f"Supplied bytes differ from the declared SHA-256 for {resource_id}.")
+        if uri in by_uri and by_uri[uri] != identity.sha256:
+            raise SdkError("SDK.STALE_ARTIFACT", "Different supplied bytes for the same saved Core URI.")
+        by_uri[uri] = identity.sha256
+        resources.append({"resourceId": resource_id, "uri": uri, "declaredSha256": pin,
+                          "identity": identity.as_dict(), "bytes": data})
+    draft = _migrate_core_to_draft(score.copy_bytes(), max_score_bytes, captured.__getitem__)
+    edition = _migrate_draft_core_for_candidate(draft.output.copy_bytes(), max_score_bytes, captured.__getitem__)
+    migration = NativeCoreMigration(draft.original, draft.original_identity, edition.output,
+                                    edition.output_identity, edition.inspection)
+    return {"migration": migration, "resources": tuple(resources)}
 
 
 def migrate_core_to_native_draft(source: bytes | bytearray, max_byte_length: int) -> NativeCoreMigration:

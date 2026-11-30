@@ -1,0 +1,418 @@
+{
+  "source": "examples/5.4/02-expanded-song.ostf",
+  "cases": [
+    {
+      "name": "pinned-and-unpinned",
+      "rows": [
+        {
+          "id": "take",
+          "kind": "audio",
+          "uri": "song/base.wav",
+          "sha256": "6512ba4c51621169094b82e121ec6246acd2e0d01d3f4298ab2ebd1de452da4a"
+        },
+        {
+          "id": "notes",
+          "kind": "text",
+          "uri": "notes/session.txt"
+        }
+      ],
+      "supplied": {
+        "take": "4f535446",
+        "notes": "ab"
+      }
+    },
+    {
+      "name": "map-order-is-independent",
+      "rows": [
+        {
+          "id": "take",
+          "kind": "audio",
+          "uri": "song/base.wav",
+          "sha256": "6512ba4c51621169094b82e121ec6246acd2e0d01d3f4298ab2ebd1de452da4a"
+        },
+        {
+          "id": "notes",
+          "kind": "text",
+          "uri": "notes/session.txt"
+        }
+      ],
+      "supplied": {
+        "notes": "ab",
+        "take": "4f535446"
+      }
+    },
+    {
+      "name": "no-resources",
+      "rows": [],
+      "supplied": {}
+    },
+    {
+      "name": "empty-resource",
+      "rows": [
+        {
+          "id": "notes",
+          "kind": "text",
+          "uri": "notes/session.txt"
+        }
+      ],
+      "supplied": {
+        "notes": ""
+      },
+      "each": 0,
+      "total": 0
+    },
+    {
+      "name": "aliases-with-same-bytes",
+      "rows": [
+        {
+          "id": "take",
+          "kind": "audio",
+          "uri": "song/base.wav",
+          "sha256": "6512ba4c51621169094b82e121ec6246acd2e0d01d3f4298ab2ebd1de452da4a"
+        },
+        {
+          "id": "notes",
+          "kind": "text",
+          "uri": "song/base.wav"
+        }
+      ],
+      "supplied": {
+        "take": "4f535446",
+        "notes": "4f535446"
+      }
+    },
+    {
+      "name": "exact-budgets",
+      "rows": [
+        {
+          "id": "take",
+          "kind": "audio",
+          "uri": "song/base.wav",
+          "sha256": "6512ba4c51621169094b82e121ec6246acd2e0d01d3f4298ab2ebd1de452da4a"
+        },
+        {
+          "id": "notes",
+          "kind": "text",
+          "uri": "notes/session.txt"
+        }
+      ],
+      "supplied": {
+        "take": "4f535446",
+        "notes": "ab"
+      },
+      "each": 4,
+      "total": 5
+    },
+    {
+      "name": "missing",
+      "rows": [
+        {
+          "id": "take",
+          "kind": "audio",
+          "uri": "song/base.wav",
+          "sha256": "6512ba4c51621169094b82e121ec6246acd2e0d01d3f4298ab2ebd1de452da4a"
+        },
+        {
+          "id": "notes",
+          "kind": "text",
+          "uri": "notes/session.txt"
+        }
+      ],
+      "supplied": {
+        "take": "4f535446"
+      },
+      "error": "SDK.UNRESOLVED_RESOURCE"
+    },
+    {
+      "name": "missing-all",
+      "rows": [
+        {
+          "id": "take",
+          "kind": "audio",
+          "uri": "song/base.wav",
+          "sha256": "6512ba4c51621169094b82e121ec6246acd2e0d01d3f4298ab2ebd1de452da4a"
+        },
+        {
+          "id": "notes",
+          "kind": "text",
+          "uri": "notes/session.txt"
+        }
+      ],
+      "supplied": {},
+      "error": "SDK.UNRESOLVED_RESOURCE"
+    },
+    {
+      "name": "unused",
+      "rows": [
+        {
+          "id": "take",
+          "kind": "audio",
+          "uri": "song/base.wav",
+          "sha256": "6512ba4c51621169094b82e121ec6246acd2e0d01d3f4298ab2ebd1de452da4a"
+        },
+        {
+          "id": "notes",
+          "kind": "text",
+          "uri": "notes/session.txt"
+        }
+      ],
+      "supplied": {
+        "take": "4f535446",
+        "notes": "ab",
+        "other": ""
+      },
+      "error": "SDK.INVALID_ARGUMENT"
+    },
+    {
+      "name": "stale",
+      "rows": [
+        {
+          "id": "take",
+          "kind": "audio",
+          "uri": "song/base.wav",
+          "sha256": "6512ba4c51621169094b82e121ec6246acd2e0d01d3f4298ab2ebd1de452da4a"
+        },
+        {
+          "id": "notes",
+          "kind": "text",
+          "uri": "notes/session.txt"
+        }
+      ],
+      "supplied": {
+        "take": "00000000",
+        "notes": "ab"
+      },
+      "error": "SDK.STALE_ARTIFACT"
+    },
+    {
+      "name": "ambiguous-uri",
+      "rows": [
+        {
+          "id": "take",
+          "kind": "audio",
+          "uri": "song/base.wav",
+          "sha256": "6512ba4c51621169094b82e121ec6246acd2e0d01d3f4298ab2ebd1de452da4a"
+        },
+        {
+          "id": "notes",
+          "kind": "text",
+          "uri": "song/base.wav"
+        }
+      ],
+      "supplied": {
+        "take": "4f535446",
+        "notes": "ab"
+      },
+      "error": "SDK.STALE_ARTIFACT"
+    },
+    {
+      "name": "duplicate-id",
+      "rows": [
+        {
+          "id": "take",
+          "kind": "audio",
+          "uri": "song/base.wav",
+          "sha256": "6512ba4c51621169094b82e121ec6246acd2e0d01d3f4298ab2ebd1de452da4a"
+        },
+        {
+          "id": "take",
+          "kind": "text",
+          "uri": "notes/session.txt"
+        }
+      ],
+      "supplied": {
+        "take": "4f535446",
+        "notes": "ab"
+      },
+      "error": "SDK.INVALID_STRUCTURE"
+    },
+    {
+      "name": "invalid-declaration",
+      "rows": [
+        {
+          "id": "take",
+          "kind": "audio",
+          "uri": "song/base.wav",
+          "sha256": "6512ba4c51621169094b82e121ec6246acd2e0d01d3f4298ab2ebd1de452da4a"
+        },
+        {
+          "id": "notes",
+          "kind": "text",
+          "uri": "notes/session.txt",
+          "sha256": ""
+        }
+      ],
+      "supplied": {
+        "take": "4f535446",
+        "notes": "ab"
+      },
+      "error": "SDK.INVALID_STRUCTURE"
+    },
+    {
+      "name": "one-byte-over-per-file",
+      "rows": [
+        {
+          "id": "take",
+          "kind": "audio",
+          "uri": "song/base.wav",
+          "sha256": "6512ba4c51621169094b82e121ec6246acd2e0d01d3f4298ab2ebd1de452da4a"
+        },
+        {
+          "id": "notes",
+          "kind": "text",
+          "uri": "notes/session.txt"
+        }
+      ],
+      "supplied": {
+        "take": "4f535446",
+        "notes": "ab"
+      },
+      "each": 3,
+      "error": "SDK.RESOURCE_LIMIT"
+    },
+    {
+      "name": "one-byte-over-total",
+      "rows": [
+        {
+          "id": "take",
+          "kind": "audio",
+          "uri": "song/base.wav",
+          "sha256": "6512ba4c51621169094b82e121ec6246acd2e0d01d3f4298ab2ebd1de452da4a"
+        },
+        {
+          "id": "notes",
+          "kind": "text",
+          "uri": "notes/session.txt"
+        }
+      ],
+      "supplied": {
+        "take": "4f535446",
+        "notes": "ab"
+      },
+      "total": 4,
+      "error": "SDK.RESOURCE_LIMIT"
+    },
+    {
+      "name": "negative-budget",
+      "rows": [],
+      "supplied": {},
+      "each": -1,
+      "error": "SDK.INVALID_ARGUMENT"
+    },
+    {
+      "name": "negative-total",
+      "rows": [],
+      "supplied": {},
+      "total": -1,
+      "error": "SDK.INVALID_ARGUMENT"
+    },
+    {
+      "name": "small-score-budget",
+      "rows": [
+        {
+          "id": "take",
+          "kind": "audio",
+          "uri": "song/base.wav",
+          "sha256": "6512ba4c51621169094b82e121ec6246acd2e0d01d3f4298ab2ebd1de452da4a"
+        },
+        {
+          "id": "notes",
+          "kind": "text",
+          "uri": "notes/session.txt"
+        }
+      ],
+      "supplied": {
+        "take": "4f535446",
+        "notes": "ab"
+      },
+      "scoreLimit": 10,
+      "error": "SDK.RESOURCE_LIMIT"
+    },
+    {
+      "name": "invalid-song-reference",
+      "rows": [
+        {
+          "id": "take",
+          "kind": "audio",
+          "uri": "song/base.wav",
+          "sha256": "6512ba4c51621169094b82e121ec6246acd2e0d01d3f4298ab2ebd1de452da4a"
+        },
+        {
+          "id": "notes",
+          "kind": "text",
+          "uri": "notes/session.txt"
+        }
+      ],
+      "supplied": {
+        "take": "4f535446",
+        "notes": "ab"
+      },
+      "unresolvedSong": true,
+      "error": "SDK.UNSUPPORTED_FORMAT"
+    },
+    {
+      "name": "published-source-already-current",
+      "rows": [
+        {
+          "id": "take",
+          "kind": "audio",
+          "uri": "song/base.wav",
+          "sha256": "6512ba4c51621169094b82e121ec6246acd2e0d01d3f4298ab2ebd1de452da4a"
+        },
+        {
+          "id": "notes",
+          "kind": "text",
+          "uri": "notes/session.txt"
+        }
+      ],
+      "supplied": {
+        "take": "4f535446",
+        "notes": "ab"
+      },
+      "version": "6.0.0",
+      "error": "SDK.UNSUPPORTED_FORMAT"
+    },
+    {
+      "name": "old-unsupported-source",
+      "rows": [
+        {
+          "id": "take",
+          "kind": "audio",
+          "uri": "song/base.wav",
+          "sha256": "6512ba4c51621169094b82e121ec6246acd2e0d01d3f4298ab2ebd1de452da4a"
+        },
+        {
+          "id": "notes",
+          "kind": "text",
+          "uri": "notes/session.txt"
+        }
+      ],
+      "supplied": {
+        "take": "4f535446",
+        "notes": "ab"
+      },
+      "version": "5.3.0",
+      "error": "SDK.UNSUPPORTED_FORMAT"
+    },
+    {
+      "name": "missing-before-pin-evaluation",
+      "rows": [
+        {
+          "id": "take",
+          "kind": "audio",
+          "uri": "song/base.wav",
+          "sha256": "6512ba4c51621169094b82e121ec6246acd2e0d01d3f4298ab2ebd1de452da4a"
+        },
+        {
+          "id": "notes",
+          "kind": "text",
+          "uri": "notes/session.txt"
+        }
+      ],
+      "supplied": {
+        "take": "ff"
+      },
+      "error": "SDK.UNRESOLVED_RESOURCE"
+    }
+  ]
+}

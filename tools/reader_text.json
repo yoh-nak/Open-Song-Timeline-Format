@@ -6718,5 +6718,89 @@
     "ja": "5.4のスコア単体移行を導入済みの両SDKで確認した。ハッシュ付きとハッシュなしのWAVのどちらでも、素材宣言があれば移行は未検証の参照を報告した。別操作の素材照合は成功し、スコアの元バイトは保持された。素材を持たない基準例は既存の経路で移行できた。次の対象は、移行時に素材を明示的に渡し、欠落や変更を変換前に診断する経路。",
     "es": "Ambas bibliotecas instaladas informaron de un recurso sin verificar al migrar solo el archivo Core 5.4, con hash o sin él. La comprobación independiente del WAV conservó el original. El ejemplo sin recursos siguió la ruta existente. El próximo paso es permitir que el anfitrión aporte los archivos al migrar y detectar ausencias o cambios antes de la conversión.",
     "zh": "两个已安装的 SDK 在仅迁移 Core 5.4 时，不论 WAV 是否声明哈希，都会报告一个未验证的资源。独立的素材检查成功并保留原始 Core 字节。无资源的基准样例可按现有路径迁移。下一步拟支持迁移时显式提供素材，并在转换前诊断缺失或变动。"
+  },
+  "Migrate a standalone score with its recordings": {
+    "en": "Migrate a standalone score with its recordings",
+    "ja": "録音を添えて単体スコアを移行する",
+    "es": "Migrar un archivo Core junto con sus grabaciones",
+    "zh": "连同录音迁移独立 Core 文件"
+  },
+  "An editor opening an older song can keep the original take beside the upgraded score. This development API accepts standalone Core 5.4.0 and produces Core 6.0.0 for songs supported by the converter.": {
+    "en": "An editor opening an older song can keep the original take beside the upgraded score. This development API accepts standalone Core 5.4.0 and produces Core 6.0.0 for songs supported by the converter.",
+    "ja": "旧版の曲を開くエディターは、移行後も同じ録音をスコアの横に置けます。開発版のこのAPIは、変換に対応する曲について、単体のCore 5.4.0を読み取り、Core 6.0.0を返します。",
+    "es": "Un editor que abre una canción antigua puede conservar la toma junto al archivo actualizado. Esta API en desarrollo convierte archivos Core 5.4.0 independientes a Core 6.0.0 dentro del alcance del conversor.",
+    "zh": "编辑器打开旧歌曲时，可以把原录音保留在新文件旁边。此开发版 API 对转换器支持的独立 Core 5.4.0 歌曲返回 Core 6.0.0。"
+  },
+  "Pass the complete score and a map from each declared resource ID to its file bytes. The last three arguments are required byte limits for the score, one resource and the sum of all resources. Each ID counts towards the total, including IDs that share a URI.": {
+    "en": "Pass the complete score and a map from each declared resource ID to its file bytes. The last three arguments are required byte limits for the score, one resource and the sum of all resources. Each ID counts towards the total, including IDs that share a URI.",
+    "ja": "スコアの全バイトと、宣言された各素材IDにファイル全体のバイト列を対応させたマップを渡します。末尾の3引数はスコア、素材1件、全素材の順の上限バイト数で、すべて必須です。同じURIを共有するIDも1件ずつ合計します。",
+    "es": "Pasa el archivo Core completo y un mapa de cada ID de recurso a los bytes de su archivo. Los tres límites obligatorios, en bytes, corresponden al archivo Core, a cada recurso y a la suma de todos. Cada ID cuenta en el total, incluso si comparte URI.",
+    "zh": "传入完整的歌曲文件，以及从每个声明的素材 ID 到对应文件全部字节的映射。最后三个必填参数依次限制歌曲、单个素材和全部素材的字节数。共用 URI 的各个 ID 分别计入总数。"
+  },
+  "The migration result retains the original and converted score bytes and both identities. Resources follow declaration order. Each row retains the saved URI, the optional declared SHA-256, the measured identity and a snapshot of the supplied bytes. For an unpinned file the digest identifies the received take. The host chooses the files and saves the result at locations that preserve the relative URIs.": {
+    "en": "The migration result retains the original and converted score bytes and both identities. Resources follow declaration order. Each row retains the saved URI, the optional declared SHA-256, the measured identity and a snapshot of the supplied bytes. For an unpinned file the digest identifies the received take. The host chooses the files and saves the result at locations that preserve the relative URIs.",
+    "ja": "移行結果には、元のスコアと変換後のスコアのバイト列、および両方の識別情報が入ります。素材は宣言順に並び、各行に元のURI、任意の宣言SHA-256、実測した識別情報、受け取ったバイト列のコピーが入ります。ハッシュ未指定なら、実測値は今回受け取ったテイクを識別します。ファイルの選択と、相対URIを保てる場所への保存はホストが行います。",
+    "es": "El resultado conserva los bytes y las identidades del archivo original y del convertido. Los recursos siguen el orden de declaración. Cada fila conserva la URI, el SHA-256 declarado si existe, la identidad medida y una copia de los bytes recibidos. Sin hash declarado, el calculado identifica la toma recibida. El anfitrión elige los archivos y guarda el resultado respetando las URI relativas.",
+    "zh": "迁移结果保留原文件与新文件的字节及二者的标识。素材按声明顺序排列，每项包含原 URI、可选的声明 SHA-256、实测标识和收到的字节快照。未声明哈希时，计算值标识本次收到的录音。宿主负责选择文件并将结果保存到能保持相对 URI 的位置。"
+  },
+  "A missing resource, an extra ID, an exceeded limit or a changed pinned recording stops the migration. Two IDs with exactly the same URI must supply identical content. Other score migration checks still apply.": {
+    "en": "A missing resource, an extra ID, an exceeded limit or a changed pinned recording stops the migration. Two IDs with exactly the same URI must supply identical content. Other score migration checks still apply.",
+    "ja": "素材の欠落、余分なID、上限超過、ハッシュを指定した録音の不一致は、移行エラーになります。同じURI文字列を持つ2つのIDには同じ内容が必要です。スコア自体にも既存の移行条件が適用されます。",
+    "es": "La migración se detiene si falta un recurso, sobra un ID, se supera un límite o cambia una grabación con hash declarado. Dos ID con la misma URI literal deben aportar el mismo contenido. También se comprueban las condiciones de migración del archivo Core.",
+    "zh": "缺少素材、多出 ID、超限或录音与声明的哈希不符都会中止迁移。两个 ID 的 URI 字符串完全相同时，提供的内容必须一致。歌曲文件本身仍须通过原有迁移检查。"
+  },
+  "旧版のスコアと手元の録音を一緒に移行したい": {
+    "en": "Upgrade an older score together with locally supplied recordings",
+    "ja": "旧版のスコアと手元の録音を一緒に移行したい",
+    "es": "Migrar un archivo antiguo con las grabaciones disponibles",
+    "zh": "连同本地录音迁移旧歌曲文件"
+  },
+  "すべての素材をIDで照合し、相対URIを保ったスコアと照合した素材を受け取れる。": {
+    "en": "Match every resource by ID and recover the converted score with its original relative URIs and the checked files.",
+    "ja": "すべての素材をIDで照合し、相対URIを保ったスコアと照合した素材を受け取れる。",
+    "es": "Comprueba cada recurso por ID y recupera el archivo convertido con sus URI relativas y los archivos comprobados.",
+    "zh": "按 ID 核对所有素材，获得保留原相对 URI 的歌曲文件和已核对的素材。"
+  },
+  "Daybreakのスコアと録音を一緒に移行する": {
+    "en": "Migrate the Daybreak score with its WAV",
+    "ja": "Daybreakのスコアと録音を一緒に移行する",
+    "es": "Migrar Daybreak con su WAV",
+    "zh": "连同 WAV 迁移 Daybreak 歌曲文件"
+  },
+  "開発版のJavaScript・TypeScript・Python SDKは、素材IDごとに全バイトを渡すことで、単体Core 5.4をCore 6.0へ移行できます。変換後もホストは元の素材URIを使えます。": {
+    "en": "In the development SDK, JavaScript, TypeScript and Python can migrate a standalone Core 5.4 file to Core 6.0 with complete resource bytes supplied by ID. The resource URI remains available to the host after conversion.",
+    "ja": "開発版のJavaScript・TypeScript・Python SDKは、素材IDごとに全バイトを渡すことで、単体Core 5.4をCore 6.0へ移行できます。変換後もホストは元の素材URIを使えます。",
+    "es": "En desarrollo, JavaScript, TypeScript y Python pueden migrar un Core 5.4 independiente a Core 6.0 si reciben todos los archivos por ID. El anfitrión conserva las URI de los recursos.",
+    "zh": "开发版 JavaScript、TypeScript 和 Python SDK 支持按素材 ID 提供完整字节，将独立 Core 5.4 文件迁移到 Core 6.0。转换后宿主仍可使用原素材 URI。"
+  },
+  "Migrate a standalone 5.4 score to 6.0 with host-selected bytes for every declared resource.": {
+    "en": "Migrate a standalone 5.4 score to 6.0 with host-selected bytes for every declared resource.",
+    "ja": "宣言された全素材をホストから受け取り、単体の5.4スコアを6.0へ移行します。",
+    "es": "Migra un archivo Core 5.4 independiente a 6.0 con los bytes elegidos por el anfitrión para cada recurso.",
+    "zh": "由宿主提供每个已声明素材的字节，将独立的 5.4 歌曲文件迁移到 6.0。"
+  },
+  "Migrate a standalone 5.4 score to 6.0 with the host-selected bytes for every declared resource.": {
+    "en": "Migrate a standalone 5.4 score to 6.0 with the host-selected bytes for every declared resource.",
+    "ja": "宣言された全素材をホストから受け取り、単体の5.4スコアを6.0へ移行します。",
+    "es": "Migra un archivo Core 5.4 independiente a 6.0 con los bytes elegidos por el anfitrión para cada recurso.",
+    "zh": "由宿主提供每个已声明素材的字节，将独立的 5.4 歌曲文件迁移到 6.0。"
+  },
+  "旧版のスコアと手元の録音を一緒に移行したい。": {
+    "en": "Upgrade an older score together with locally supplied recordings",
+    "ja": "旧版のスコアと手元の録音を一緒に移行したい。",
+    "es": "Migrar un archivo antiguo con las grabaciones disponibles",
+    "zh": "连同本地录音迁移旧歌曲文件"
+  },
+  "録音フォルダを保ってスコアを移行": {
+    "en": "Upgrade the score and keep the same take",
+    "ja": "録音フォルダを保ってスコアを移行",
+    "es": "Actualizar el archivo Core y conservar la toma",
+    "zh": "迁移歌曲文件并保留原录音"
+  },
+  "インストール済みの両SDKでDaybreakをCore 5.4から6.0へ移行した。スコアは配布済みの例とバイト単位で一致し、360,044バイトのWAVも一致した。各言語で移行22ケースと既存の素材照合50ケースが合格した。両スコアはそれぞれの公式スキーマに適合し、TypeScriptのstrict型検査も通過した。次は2分割したプロジェクトをJavaScriptとPythonで双方向に受け渡す。": {
+    "en": "Both installed SDKs migrated Daybreak from Core 5.4 to 6.0. The score bytes matched the distributed example and the 360,044-byte WAV remained identical. Each language passed 22 migration cases and 50 existing resource checks. The two example scores passed their respective official schemas. A strict TypeScript consumer compiled. Next, check a two-part project transfer between JavaScript and Python in both directions.",
+    "ja": "インストール済みの両SDKでDaybreakをCore 5.4から6.0へ移行した。スコアは配布済みの例とバイト単位で一致し、360,044バイトのWAVも一致した。各言語で移行22ケースと既存の素材照合50ケースが合格した。両スコアはそれぞれの公式スキーマに適合し、TypeScriptのstrict型検査も通過した。次は2分割したプロジェクトをJavaScriptとPythonで双方向に受け渡す。",
+    "es": "Los dos SDK instalados migraron Daybreak de Core 5.4 a 6.0. Los bytes coincidieron con el ejemplo distribuido y se conservó el WAV de 360 044 bytes. Cada lenguaje pasó 22 casos de migración y 50 de comprobación de recursos. Ambos archivos cumplieron sus esquemas oficiales y el ejemplo TypeScript compiló en modo estricto. El siguiente paso es intercambiar un proyecto en dos partes entre JavaScript y Python en ambas direcciones.",
+    "zh": "两个已安装的 SDK 将 Daybreak 从 Core 5.4 迁移到 6.0。歌曲文件与已分发示例逐字节一致，360,044 字节的 WAV 也保持一致。每种语言通过 22 个迁移用例和 50 个现有素材检查。两个歌曲文件均通过相应官方 schema，TypeScript 使用方通过严格类型检查。接下来检验 JavaScript 和 Python 双向交换分为两段的工程文件。"
   }
 }
