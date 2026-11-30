@@ -1,4 +1,5 @@
 import { SdkError } from "./errors.js";
+import { indexPlanTracks, inspectPlanParts } from "./native-session.js";
 import { inspectCore, inspectCoreValue, inspectCoreVersion } from "./core.js";
 import type { CoreInspection, CoreReadVersion } from "./core.js";
 import { ByteSequence } from "./index.js";
@@ -1674,7 +1675,7 @@ export interface CoreVisitNote {
   readonly performanceEndTick: number;
 }
 
-/** Find gates overlapping a half-open performance window in a fixed, part-free finite plan. */
+/** Find gates overlapping a half-open performance window for fixed tracks in a resolved finite plan. */
 export function readCoreVisitNoteWindow(source: Uint8Array, planId: string, startTick: number, endTick: number,
   maxInputBytes: number, maxChecks: number): CoreVisitNote[] {
   const max = Number.MAX_SAFE_INTEGER;
@@ -1684,9 +1685,12 @@ export function readCoreVisitNoteWindow(source: Uint8Array, planId: string, star
   const spend = takeGroupBudget(maxChecks);
   const root = noteWindowScore(source, maxInputBytes, spend);
   const plan = uniqueVisitRecord(root.performancePlans ?? [], planId, spend);
-  if (plan.mode !== "orderedFinite" || plan.defaultRealization !== "fixed") {
-    throw new SdkError("SDK.UNSUPPORTED_FORMAT", "A fixed orderedFinite plan is required.");
+  const fallback = plan.defaultRealization;
+  if (plan.mode !== "orderedFinite") throw new SdkError("SDK.UNSUPPORTED_FORMAT", "An orderedFinite plan is required.");
+  if (fallback !== "fixed" && fallback !== "silent" && fallback !== "unspecified") {
+    invalidVisit("Unknown default realization.");
   }
+  let tracks: ReturnType<typeof indexPlanTracks> | undefined;
   const visits = orderedFiniteVisits(plan, spend);
   if (!visits.length) invalidVisit("Expected at least one Visit.");
   const outputs = new Map<string, { comp: string; saved: unknown; selections: Map<string, unknown> }>();
@@ -1713,10 +1717,20 @@ export function readCoreVisitNoteWindow(source: Uint8Array, planId: string, star
     const visitId = visitIdString(visit.id);
     if (seen.has(visitId)) invalidVisit("Duplicate Visit ID.");
     seen.add(visitId);
-    if (recordArray(visit.parts).length) {
-      throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Visit Part overrides are outside this query.");
-    }
     const ranges = visitSourceRanges(root, visit, spend);
+    const overrides = new Map<string, "fixed" | "silent">();
+    if (!Array.isArray(visit.parts)) invalidVisit("Expected a Visit Parts array.");
+    if (visit.parts.length || fallback === "unspecified") {
+      tracks ??= indexPlanTracks(root.tracks, spend);
+      const segments = ranges.map(([start, end]) => ({ sourceStartTick: start, durationTicks: end - start }));
+      for (const part of inspectPlanParts(visit, segments, tracks, spend)) {
+        if (part.realization === "open") throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Open Visit Part requires an external realization.");
+        overrides.set(part.trackId, part.realization);
+      }
+      if (fallback === "unspecified" && overrides.size !== tracks.size) {
+        throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Visit leaves a track realization unspecified.");
+      }
+    }
     for (let i = 0; i < ranges.length; i++) {
       const start = ranges[i]![0];
       let end = ranges[i]![1];
@@ -1726,7 +1740,7 @@ export function readCoreVisitNoteWindow(source: Uint8Array, planId: string, star
       if (position < endTick && startTick < next && startTick < endTick) {
         for (const note of notes) {
           spend();
-          if (note.startTick < start || note.startTick >= end) continue;
+          if ((overrides.get(note.trackId) ?? fallback) !== "fixed" || note.startTick < start || note.startTick >= end) continue;
           const rule = outputs.get(note.clipId);
           if (rule && (rule.selections.has(visitId) ? rule.selections.get(visitId) : rule.saved) !== rule.comp) continue;
           const attack = position + (note.startTick - start);

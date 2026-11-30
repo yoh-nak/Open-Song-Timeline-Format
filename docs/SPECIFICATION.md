@@ -6,6 +6,8 @@
 
 Standalone score: Core 6.0.0 (`.ostf`). Project container: OSTFP Manifest 2.0.0 (`.ostfp`).
 
+CoreのVisitによる演奏順とトラック別の固定・無音は、既刊6.0.0のD6-104と継承するPerformance Planの規則で読めます。SDK 0.5.0の実行例に、同じ曲を2回演奏したときの違いを示しました。 [規格と演奏図](guides/ja/score.md#visit-parts)
+
 | 用途 / Purpose | 読む資料 / Open |
 |---|---|
 | 規格本文 / Read the standard | [OSTF 6.0.0](../spec/6.0/SPECIFICATION.md) — 6.0採用条項、原典との優先順位、実装時の読み方。 |

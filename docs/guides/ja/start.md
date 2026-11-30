@@ -4,7 +4,7 @@
 
 [![English](../../images/nav/lang-en.svg)](../en/start.md) [![日本語](../../images/nav/lang-ja.svg)](../ja/start.md) [![Español](../../images/nav/lang-es.svg)](../es/start.md) [![简体中文](../../images/nav/lang-zh.svg)](../zh/start.md)
 
-Node.js（JavaScript／TypeScript）またはPythonを選び、SDK 0.4.0をインストールします。最後に、インストールしたSDKのバージョンを確認します。
+Node.js（JavaScript／TypeScript）またはPythonを選び、SDK 0.5.0をインストールします。最後に、インストールしたSDKのバージョンを確認します。
 
 [パッケージを選ぶ](#download) · [Node.js](#node) · [Python](#python) · [目的別に選ぶ](#choose) · [Codex・Claude Codeで開発](build.md)
 
@@ -18,14 +18,14 @@ SDKを使うアプリのフォルダーを開きます。初めて試す場合�
 
 | 使う環境 | Assetsで選ぶファイル |
 | --- | --- |
-| Node.js 22+ | [`ostf-sdk-development-0.4.0.tgz`](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/download/sdk-v0.4.0/ostf-sdk-development-0.4.0.tgz) |
-| Python 3.11+ | [`ostf_sdk_development-0.4.0-py3-none-any.whl`](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/download/sdk-v0.4.0/ostf_sdk_development-0.4.0-py3-none-any.whl) |
+| Node.js 22+ | [`ostf-sdk-development-0.5.0.tgz`](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/download/sdk-v0.5.0/ostf-sdk-development-0.5.0.tgz) |
+| Python 3.11+ | [`ostf_sdk_development-0.5.0-py3-none-any.whl`](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/download/sdk-v0.5.0/ostf_sdk_development-0.5.0-py3-none-any.whl) |
 
 ランタイムが未導入なら、選んだ言語の公式配布先から用意してください。Windowsで `py` が見つからず `python --version` が3.11以上なら、最初の行は `python -m venv .venv` でも実行できます。 [Node.js](https://nodejs.org/en/download) · [Python](https://www.python.org/downloads/)
 
-[リリース配布物](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v0.4.0)
+[リリース配布物](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v0.5.0)
 
-同じリリースの [SHA256SUMS.txt](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/download/sdk-v0.4.0/SHA256SUMS.txt) でダウンロードを照合できます。Windowsでは `Get-FileHash ファイル名`、macOSでは `shasum -a 256 ファイル名`、Linuxでは `sha256sum ファイル名` の結果を、同じ名前の行と比べてください。
+同じリリースの [SHA256SUMS.txt](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/download/sdk-v0.5.0/SHA256SUMS.txt) でダウンロードを照合できます。Windowsでは `Get-FileHash ファイル名`、macOSでは `shasum -a 256 ファイル名`、Linuxでは `sha256sum ファイル名` の結果を、同じ名前の行と比べてください。
 
 <a name="node"></a>
 
@@ -35,7 +35,7 @@ SDKを使うアプリのフォルダーを開きます。初めて試す場合�
 
 ```sh
 npm init -y
-npm install --offline ./ostf-sdk-development-0.4.0.tgz
+npm install --offline ./ostf-sdk-development-0.5.0.tgz
 node --input-type=module -e "import {SDK_VERSION} from 'ostf-sdk-development'; console.log(SDK_VERSION)"
 ```
 
@@ -49,7 +49,7 @@ Python 3.11以上を使用します。作業フォルダーに仮想環境を作
 
 ```powershell
 py -3 -m venv .venv
-.\.venv\Scripts\python.exe -m pip install --no-index ./ostf_sdk_development-0.4.0-py3-none-any.whl
+.\.venv\Scripts\python.exe -m pip install --no-index ./ostf_sdk_development-0.5.0-py3-none-any.whl
 .\.venv\Scripts\python.exe -c "from ostf_sdk import SDK_VERSION; print(SDK_VERSION)"
 ```
 
@@ -57,15 +57,15 @@ py -3 -m venv .venv
 
 ```sh
 python3 -m venv .venv
-.venv/bin/python -m pip install --no-index ./ostf_sdk_development-0.4.0-py3-none-any.whl
+.venv/bin/python -m pip install --no-index ./ostf_sdk_development-0.5.0-py3-none-any.whl
 .venv/bin/python -c "from ostf_sdk import SDK_VERSION; print(SDK_VERSION)"
 ```
 
 ## インストールの完了を確認する
 
-![Node.jsとPythonで配布パッケージを導入し、SDKのバージョン0.4.0を確認した実行例。](../../images/onboarding/install-output.svg)
+![Node.jsとPythonで配布パッケージを導入し、SDKのバージョン0.5.0を確認した実行例。](../../images/onboarding/install-output.svg)
 
-最後のコマンドでSDKを読み込み、`0.4.0` と表示されればインストールは完了です。
+最後のコマンドでSDKを読み込み、`0.5.0` と表示されればインストールは完了です。
 
 [任意の実習：4小節のコード譜を読む](score.md#first-chart)
 

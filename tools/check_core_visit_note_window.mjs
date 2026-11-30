@@ -7,8 +7,10 @@ const { readCoreVisitNoteWindow, describeCapabilities } = await import(pathToFil
 const fixture = JSON.parse(await readFile(new URL("../sdk/fixtures/core-visit-note-window.json", import.meta.url)));
 const score = await readFile(new URL("../" + fixture.source, import.meta.url));
 assert.ok(JSON.parse(new TextDecoder().decode(describeCapabilities())).offers.some(o => o.id === "core-visit-note-window"));
+assert.ok(JSON.parse(new TextDecoder().decode(describeCapabilities())).offers.some(o => o.id === "core-visit-part-note-window"));
 for (const test of fixture.cases) {
-  const data = JSON.parse(score);
+  const input = test.source ? await readFile(new URL("../" + test.source, import.meta.url)) : score;
+  const data = JSON.parse(input);
   for (const [path, value] of Object.entries(test.patch ?? {})) {
     const parts = path.split("/");
     const key = parts.pop();

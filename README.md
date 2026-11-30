@@ -6,7 +6,7 @@
 
 **[Illustrated API reference by language](sdk/reference/README.md)** · TypeScript / JavaScript / Python / C++ / Rust
 
-Follow each pass of a repeated phrase, including its selected take and performed note lengths. [See the piano roll](docs/guides/en/score.md#visit-note-window)
+SDK 0.5.0 can show which notes remain when the rhythm track rests on the second pass. [図解 / Piano roll](docs/guides/en/score.md#visit-parts)
 
 ## Specification and demo songs
 
@@ -14,9 +14,9 @@ Follow each pass of a repeated phrase, including its selected take and performed
 
 [.ostf · A path into the chorus](examples/6.0/a-path-into-the-chorus.ostf) · [.ostfp · A path into the chorus](examples/6.0/a-path-into-the-chorus.ostfp)
 
-**OSTF 6.0.0 and the TypeScript/JavaScript and Python SDKs 0.4.0 are available on GitHub Releases.**
+**OSTF 6.0.0 and the TypeScript/JavaScript and Python SDKs 0.5.0 are available on GitHub Releases.**
 
-[![Download](docs/images/nav/download-en.svg)](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v0.4.0) [![Release notes](docs/images/nav/notes-en.svg)](docs/releases/SDK-0.4.0.md)
+[![Download](docs/images/nav/download-en.svg)](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v0.5.0) [![Release notes](docs/images/nav/notes-en.svg)](docs/releases/SDK-0.5.0.md)
 
 [SDK 0.2.0 · Read notes across a bar line](docs/guides/en/score.md#note-window)
 
@@ -45,7 +45,7 @@ Questions, specification proposals, and bug reports are welcome in [GitHub Issue
 | Area | Current status |
 |---|---|
 | OSTF 6.0 specification | Core 6.0.0, Manifest 2.0.0, inheritance across 19 format families and the offline schema catalog are defined in the published edition. |
-| TypeScript and Python SDKs | SDK 0.4.0 provides Core and OSTFP reading, byte preservation, asset resolution, and scoped editing, saving and migration. The packages can be installed locally. |
+| TypeScript and Python SDKs | SDK 0.5.0 provides Core and OSTFP reading, byte preservation, asset resolution, and scoped editing, saving and migration. The packages can be installed locally. |
 | Validator and Converter | Both SDKs have development CLIs for validation, extraction, and migration of supported formats and document combinations. |
 | OSTF Tools | The optional interoperability contract is in development. VST3 discovery was verified with a test module in a minimal Windows host. |
 

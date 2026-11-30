@@ -1,5 +1,11 @@
 # 開発引き継ぎ記録
 
+## 2026-11-30　SDK 0.5.0 発行候補
+
+Core 6.0.0 の有限演奏プランで、各 Visit の Part がトラックの固定演奏・無音を切り替える例を追加した。演奏順検索のシグネチャを維持し、TypeScript／JavaScript と Python の両方で同じ43ケース、従来の譜面位置検索24ケースを確認。外部演奏が必要な場合と未指定のトラックが残る場合は、範囲外の Visit も含めて診断する。 [変更したAPI](../sdk/API_REFERENCE.md#read-a-finite-visit-note-window) · [共通ケース](../sdk/fixtures/core-visit-note-window.json)
+
+SDK出力から、反復時に伴奏が休み、メロディーの別テイクが鳴る図を生成した。4言語の操作例・導入ガイド・配布名を更新。API宣言と索引を照合し、42ページ・1,261項目・内部リンク7,902件・音楽図10点と、マニュアル・サンプル135ページの545の参照先を確認した。規格・フィールド定義は6.0.0の既存のPart規則で足りる。次に発行候補コミットの隔離配布試験を行う。 [図解と操作例](guides/ja/score.md#visit-parts) · [リリースノート](releases/SDK-0.5.0.md)
+
 ## 2026-11-30　SDK 0.4.0 正式公開
 
 発行コミットは `e5d1349362e521b0b485b79b09baf6e4d7215999`、タグは `sdk-v0.4.0`。Windows・Ubuntu・macOSの配布試験とUbuntu・macOSのネイティブ検証が成功した。macOSの配布試験は初回にスキーマ検査が15分でタイムアウトし、同一コミットの該当ジョブを再実行した。両言語のインストール済みSDKで、新しい演奏順検索27ケース、既存の譜面位置検索24ケース、Lite検索13ケースが通った。言語別APIリファレンス42ページの1,261項目、内部リンク7,899件、音楽的な挙動を示す9図の参照を確認した。 [CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46344595467) · [サンプル譜面と読み込み例](../examples/sdk/visit-note-window)

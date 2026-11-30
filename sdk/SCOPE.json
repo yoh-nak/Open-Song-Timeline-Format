@@ -2,13 +2,14 @@
   "format": "ostf-sdk-development-scope",
   "formatVersion": "1",
   "isNativeImplementationProfile": false,
-  "sdkVersion": "0.4.0",
-  "pythonPackageVersion": "0.4.0",
+  "sdkVersion": "0.5.0",
+  "pythonPackageVersion": "0.5.0",
   "coreVisitNoteWindow": {
     "typescript": "readCoreVisitNoteWindow", "python": "read_core_visit_note_window",
-    "input": "Standalone OSTF Core 6.0.0 with a fixed orderedFinite plan and no Visit Parts",
+    "input": "Standalone OSTF Core 6.0.0 orderedFinite plan with fixed/silent tracks and resolved defaults",
     "queryClock": "performance-ticks", "sourceClock": "source-ticks", "bounds": "half-open",
-    "fixture": "sdk/fixtures/core-visit-note-window.json", "example": "examples/sdk/visit-note-window/repeat.ostf"
+    "fixture": "sdk/fixtures/core-visit-note-window.json", "example": "examples/sdk/visit-note-window/repeat.ostf", "perTrackExample": "examples/sdk/visit-note-window/rest-on-repeat.ostf",
+    "unsupported": ["open Part", "uncovered track with unspecified default", "Clip Choices"]
   },
   "coreNoteWindow": {
     "typescript": "readCoreNoteWindow", "python": "read_core_note_window",

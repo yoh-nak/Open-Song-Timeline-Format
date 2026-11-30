@@ -126,16 +126,21 @@ export function inspectBoundScorePerformancePlanRoute(source: ByteSequence, plan
   }
   const { visits, visitSegments } = projectFiniteVisitRoute(score, plan, spend);
   if (!visits.length) throw new SdkError("SDK.INVALID_STRUCTURE", "Expected at least one Visit.");
+  const tracks = indexPlanTracks(score.tracks, spend);
+  const visitParts = orderedFiniteVisits(plan, spend).map((visit, ordinal) =>
+    inspectPlanParts(visit, visitSegments[ordinal]!.segments, tracks, spend));
+  return Object.freeze({ planId, defaultRealization, visits, visitSegments, visitParts: Object.freeze(visitParts) });
+}
+
+export function indexPlanTracks(value: unknown, spend: () => void) {
   const tracks = new Map<string, Record<string, unknown>>();
-  for (const track of planRows(score.tracks)) {
+  for (const track of planRows(value)) {
     spend();
     const id = planIdString(track.id);
     if (tracks.has(id)) throw invalidPlanParts();
     tracks.set(id, track);
   }
-  const visitParts = orderedFiniteVisits(plan, spend).map((visit, ordinal) =>
-    inspectPlanParts(visit, visitSegments[ordinal]!.segments, tracks, spend));
-  return Object.freeze({ planId, defaultRealization, visits, visitSegments, visitParts: Object.freeze(visitParts) });
+  return tracks;
 }
 
 function invalidPlanParts() {
@@ -187,7 +192,10 @@ export function inspectPlanParts(visit: Record<string, unknown>,
     owners.add(trackId);
     const role = part.role === undefined ? undefined : planIdString(part.role);
     if (part.replacesDirectionIds !== undefined && !Array.isArray(part.replacesDirectionIds)) throw invalidPlanParts();
-    const replacementIds = part.replacesDirectionIds?.map(planIdString);
+    const replacementIds = part.replacesDirectionIds?.map(value => {
+      spend();
+      return planIdString(value);
+    });
     const replacements = new Set<string>(replacementIds);
     if (replacements.size !== (replacementIds?.length ?? 0)) throw invalidPlanParts();
     if (role !== undefined) {

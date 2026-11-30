@@ -1900,7 +1900,7 @@ class CoreVisitNote:
 
 def read_core_visit_note_window(source: bytes | bytearray, plan_id: str, start_tick: int, end_tick: int,
                                 max_input_bytes: int, max_checks: int) -> list[CoreVisitNote]:
-    """Find gates overlapping a half-open performance window in a fixed, part-free finite plan."""
+    """Find gates overlapping a half-open performance window for fixed tracks in a resolved finite plan."""
     _require_count(start_tick, "start_tick")
     _require_count(end_tick, "end_tick")
     if not isinstance(plan_id, str) or not plan_id or end_tick < start_tick:
@@ -1908,8 +1908,13 @@ def read_core_visit_note_window(source: bytes | bytearray, plan_id: str, start_t
     spend = _take_group_budget(max_checks)
     root = _note_window_score(source, max_input_bytes, spend)
     plan = _unique_visit_record(root.get("performancePlans", []), plan_id, spend)
-    if plan.get("mode") != "orderedFinite" or plan.get("defaultRealization") != "fixed":
-        raise SdkError("SDK.UNSUPPORTED_FORMAT", "A fixed orderedFinite plan is required.")
+    from ._native_session import _index_plan_tracks, _inspect_plan_parts
+    fallback = plan.get("defaultRealization")
+    if plan.get("mode") != "orderedFinite":
+        raise SdkError("SDK.UNSUPPORTED_FORMAT", "An orderedFinite plan is required.")
+    if fallback not in ("fixed", "silent", "unspecified"):
+        raise SdkError("SDK.INVALID_STRUCTURE", "Unknown default realization.")
+    tracks = None
     visits = _ordered_finite_visits(plan, spend)
     if not visits:
         raise SdkError("SDK.INVALID_STRUCTURE", "Expected at least one Visit.")
@@ -1933,9 +1938,20 @@ def read_core_visit_note_window(source: bytes | bytearray, plan_id: str, start_t
         if visit_id in seen:
             raise SdkError("SDK.INVALID_STRUCTURE", "Duplicate Visit ID.")
         seen.add(visit_id)
-        if _record_array(visit.get("parts")):
-            raise SdkError("SDK.UNSUPPORTED_FORMAT", "Visit Part overrides are outside this query.")
         ranges = _visit_source_ranges(root, visit, spend)
+        overrides = {}
+        if not isinstance(visit.get("parts"), list):
+            raise SdkError("SDK.INVALID_STRUCTURE", "Expected a Visit Parts array.")
+        if visit["parts"] or fallback == "unspecified":
+            if tracks is None:
+                tracks = _index_plan_tracks(root.get("tracks"), spend)
+            segments = [{"sourceStartTick": start, "durationTicks": end - start} for start, end in ranges]
+            for part in _inspect_plan_parts(visit, segments, tracks, spend):
+                if part["realization"] == "open":
+                    raise SdkError("SDK.UNSUPPORTED_FORMAT", "Open Visit Part requires an external realization.")
+                overrides[part["trackId"]] = part["realization"]
+            if fallback == "unspecified" and len(overrides) != len(tracks):
+                raise SdkError("SDK.UNSUPPORTED_FORMAT", "Visit leaves a track realization unspecified.")
         i = 0
         while i < len(ranges):
             start, end = ranges[i]
@@ -1949,7 +1965,7 @@ def read_core_visit_note_window(source: bytes | bytearray, plan_id: str, start_t
             if position < end_tick and start_tick < next_position and start_tick < end_tick:
                 for note in notes:
                     spend()
-                    if not start <= note.start_tick < end:
+                    if overrides.get(note.track_id, fallback) != "fixed" or not start <= note.start_tick < end:
                         continue
                     if note.clip_id in outputs:
                         comp, saved, selections = outputs[note.clip_id]

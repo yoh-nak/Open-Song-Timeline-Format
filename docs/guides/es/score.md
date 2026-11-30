@@ -22,18 +22,18 @@ Un visor de acordes puede leer solo las etiquetas de Lite. Un editor de pronunci
 
 El ejercicio ilustrado muestra la descarga, el entorno virtual y el resultado en una carpeta independiente llamada `ostf-lab`. Para los ejemplos de este capítulo que usan rutas bajo `examples/sdk/`, sigue las instrucciones de la copia del repositorio que aparecen abajo. [Instalación ilustrada](start.md#download)
 
-Descarga el paquete de tu lenguaje en la raíz de tu copia del repositorio y ejecuta allí el comando correspondiente. Usa Node.js 22 o posterior, o un entorno virtual con Python 3.11 o posterior. [Archivos de la versión](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v0.4.0)
+Descarga el paquete de tu lenguaje en la raíz de tu copia del repositorio y ejecuta allí el comando correspondiente. Usa Node.js 22 o posterior, o un entorno virtual con Python 3.11 o posterior. [Archivos de la versión](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v0.5.0)
 
 **JavaScript / TypeScript**
 
 ```sh
-npm install --offline ./ostf-sdk-development-0.4.0.tgz
+npm install --offline ./ostf-sdk-development-0.5.0.tgz
 ```
 
 **Python**
 
 ```sh
-python -m pip install --no-index ./ostf_sdk_development-0.4.0-py3-none-any.whl
+python -m pip install --no-index ./ostf_sdk_development-0.5.0-py3-none-any.whl
 ```
 
 Ejecuta los ejemplos desde la raíz del repositorio. Guarda los ejemplos de JavaScript como módulos ES de Node.js (`.mjs`). La instalación de Python proporciona el comando `ostf-validate` de estas guías.
@@ -154,7 +154,7 @@ for claim in profile["claims"]:
         print(claim["module"], claim["moduleVersion"], claim["featureIds"])
 ```
 
-El SDK 0.4.0 imprime `lite 1.0.0 ['lite.expand', 'lite.collapse']`. La declaración cubre Lite y Core independientes. El ejemplo no carga recursos OSTFP ni un motor de canto.
+El SDK 0.5.0 imprime `lite 1.0.0 ['lite.expand', 'lite.collapse']`. La declaración cubre Lite y Core independientes. El ejemplo no carga recursos OSTFP ni un motor de canto.
 
 <a name="harmony"></a>
 
@@ -226,9 +226,9 @@ El tempo del ejemplo es constante. La primera fila contiene あ, el fonema AFI `
 
 ## Más información
 
-[![Índice de API](../../images/nav/api-es.svg)](../../../sdk/API_REFERENCE.md) [![Descargar](../../images/nav/download-es.svg)](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v0.4.0)
+[![Índice de API](../../images/nav/api-es.svg)](../../../sdk/API_REFERENCE.md) [![Descargar](../../images/nav/download-es.svg)](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v0.5.0)
 
-[OSTF 6.0.0](../../../spec/6.0/SPECIFICATION.md) · [SDK 0.4.0](../../../sdk/SCOPE.json)
+[OSTF 6.0.0](../../../spec/6.0/SPECIFICATION.md) · [SDK 0.5.0](../../../sdk/SCOPE.json)
 
 ## Leer una selección Core
 
@@ -247,3 +247,18 @@ Ambas notas empiezan en el tick 240 de la partitura. En la primera pasada suena 
 ![Notas de las dos pasadas en el tiempo de interpretación](../../../sdk/reference/music/visit-notes.svg)
 
 [JavaScript](../../../examples/sdk/visit-note-window/read.mjs) · [Python](../../../examples/sdk/visit-note-window/read.py) · [Core](../../../examples/sdk/visit-note-window/repeat.ostf) · [API](../../../sdk/API_REFERENCE.md#read-a-finite-visit-note-window)
+
+<a id="visit-parts"></a>
+
+## Silenciar el ritmo en la repetición
+
+La primera pasada contiene una nota de melodía y dos notas rítmicas posibles. La Parte `silent` de la segunda visita silencia el ritmo. La otra toma de la melodía sigue entre los ticks 960 y 1200. El golpe más claro tiene una probabilidad de 0,5.
+
+![Silencio rítmico en la segunda pasada](../../../sdk/reference/music/visit-parts.svg)
+
+~~~sh
+node examples/sdk/visit-note-window/read.mjs examples/sdk/visit-note-window/rest-on-repeat.ostf
+python examples/sdk/visit-note-window/read.py examples/sdk/visit-note-window/rest-on-repeat.ostf
+~~~
+
+[Score](../../../examples/sdk/visit-note-window/rest-on-repeat.ostf) · [API](../../../sdk/API_REFERENCE.md#read-a-finite-visit-note-window)

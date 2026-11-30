@@ -169,5 +169,29 @@ def visit_notes():
     return figure("The same phrase on two passes", "A saved G4 gives way to an alternate C4 on the second pass.", shapes)
 
 
+def visit_parts():
+    source = (ROOT / "examples/sdk/visit-note-window/rest-on-repeat.ostf").read_bytes()
+    gates = sdk.read_core_visit_note_window(source, "repeat", 0, 1200, 65536, 2000)
+    rows = [(g.note.track_id, g.performance_start_tick, g.performance_end_tick) for g in gates]
+    assert rows == [("melody", 240, 720), ("rhythm", 360, 480), ("rhythm", 480, 600), ("melody", 960, 1200)]
+    def x(tick):
+        return 120 + tick * 0.48
+
+    shapes = [label(22, 60, "Performance ticks"), label(x(200), 82, "First visit"),
+              label(x(770), 82, "Second visit"), label(22, 114, "Melody"), label(22, 161, "Rhythm"),
+              bar(x(720), 88, 2, 87, "#7892a0"), bar(x(720) + 2, 136, x(1200) - x(720) - 2, 33, "#e2e7eb"),
+              label(x(795), 158, "silent Part: rest", 14)]
+    for g in gates:
+        y = 95 if g.note.track_id == "melody" else 141
+        color = "#21766e" if g.note.track_id == "melody" else "#49679a"
+        if g.note.probability < 1:
+            color = "#9fafcb"
+        shapes.append(bar(x(g.performance_start_tick), y, x(g.performance_end_tick) - x(g.performance_start_tick), 22, color))
+    for tick in (0, 240, 480, 720, 960, 1200):
+        shapes.append(label(x(tick), 193, tick, 13, "middle"))
+    shapes.append(label(22, 221, "The rhythm rests on the repeat. The lighter first-pass hit has probability 0.5."))
+    return figure("Rest one track on the repeat", "First pass: melody and two rhythm gates. Second pass: alternate melody alone.", shapes)
+
+
 def figures():
-    return {**dict(edited_notes()), "serial-delay": dsp(), "chord-chart": harmony(), "tempo": tempo(), "expression": expression(), "visit-notes": visit_notes()}
+    return {**dict(edited_notes()), "serial-delay": dsp(), "chord-chart": harmony(), "tempo": tempo(), "expression": expression(), "visit-notes": visit_notes(), "visit-parts": visit_parts()}

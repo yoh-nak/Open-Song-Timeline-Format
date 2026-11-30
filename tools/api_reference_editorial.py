@@ -39,6 +39,8 @@ METHODS = load_notes([HERE / "api_reference_methods.txt"], 1)
 
 # Each plate supports the specific claim in its caption. Other entries are text only.
 PLATES = [
+    ("CoreVisitNote", "../music/visit-parts.svg", "2回目だけ伴奏が休む2トラックの演奏区間",
+     "1回目のリズム2音は候補に入り、2回目のsilent Partではメロディーだけが残ります。 The second pass keeps the melody and rests the rhythm track."),
     ("readCoreVisitNoteWindow", "../music/visit-notes.svg", "2回の演奏で採用されるテイクと発音区間",
      "同じ元位置のメロディーが、1回目はMIDI 67、2回目は60。横軸は演奏順で、2回目はVisit末尾で音を切ります。 The repeat selects a different take and ends its gate early."),
     ("readCoreNoteWindow", "../../../docs/images/workshop/core-note-window.svg",

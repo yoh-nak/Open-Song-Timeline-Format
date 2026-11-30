@@ -1,5 +1,7 @@
 # Songs and example files / デモ曲とサンプルファイル
 
+[2回目だけ伴奏を休ませるCore譜面 / Rest the rhythm on the repeat](sdk/visit-note-window/rest-on-repeat.ostf) · [演奏図と実行方法](../docs/guides/ja/score.md#visit-parts)
+
 **演奏順と別テイク / Repeated phrase** — 同じ譜面位置を別のテイクで再訪する例。 [単体Core](sdk/visit-note-window/repeat.ostf) · [図解](../docs/guides/ja/score.md#visit-note-window) · [Python](sdk/visit-note-window/read.py) · [JavaScript](sdk/visit-note-window/read.mjs)
 
 Open a score (`.ostf`) to read its notes and chords, or a project (`.ostfp`) to inspect the manifest and its embedded score. To save a file from its GitHub page, choose **Download raw file**. The WAV previews play in an ordinary audio player.

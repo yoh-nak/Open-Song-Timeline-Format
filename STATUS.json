@@ -1,4 +1,30 @@
 {
+  "sdk050": {
+    "version": "0.5.0",
+    "specification": "6.0.0",
+    "state": "candidate",
+    "baseRelease": "sdk-v0.4.0",
+    "baseCommit": "27406862435321d80d97d9f3b847c02f3689f005",
+    "scope": "Effective fixed and silent track Parts in standalone orderedFinite Core Visit note windows",
+    "changed": [
+      "readCoreVisitNoteWindow",
+      "read_core_visit_note_window"
+    ],
+    "added": [],
+    "removed": [],
+    "capabilityOffer": "core-visit-part-note-window",
+    "fixture": "sdk/fixtures/core-visit-note-window.json",
+    "example": "examples/sdk/visit-note-window/rest-on-repeat.ostf",
+    "figure": "sdk/reference/music/visit-parts.svg",
+    "crossBindingCases": 43,
+    "referenceChecks": {
+      "pages": 42,
+      "entries": 1261,
+      "localLinks": 7902,
+      "musicalFigures": 10
+    },
+    "next": "Evaluate a bounded, source-tick handoff of authored Core lyrics and linked notes for singing applications."
+  },
   "sdk040": {
     "version": "0.4.0", "specification": "6.0.0", "state": "published-github-releases",
     "sourceCommit": "e5d1349362e521b0b485b79b09baf6e4d7215999", "ciRun": "https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46344595467",
@@ -12,7 +38,7 @@
     "crossBindingCases": 27, "next": "Support fixed and silent per-track Visit Parts with explicit diagnostics for open realization."
   },
   "maintainedApiReference": {
-    "forSdkVersion": "0.4.0",
+    "forSdkVersion": "0.5.0",
     "guide": "sdk/reference/README.md",
     "scope": "Use cases and outcomes for all indexed entries. Shared musical illustrations accompany selected operations.",
     "languages": [
@@ -24,7 +50,7 @@
     ],
     "publicEntries": 1261,
     "pages": 42,
-    "distinctMusicalFigures": 9,
+    "distinctMusicalFigures": 10,
     "verification": [
       "compared generated guides with the declarations",
       "checked local links, reference anchors and SVG destinations",

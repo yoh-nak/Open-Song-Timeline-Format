@@ -303,6 +303,10 @@ CoreTitleEditPreview
 
 **仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
 
+![2回目だけ伴奏が休む2トラックの演奏区間](../music/visit-parts.svg)
+
+1回目のリズム2音は候補に入り、2回目のsilent Partではメロディーだけが残ります。 The second pass keeps the melody and rests the rhythm track.
+
 An authored note occurrence in one finite Visit. The source note keeps its full gate.
 
 ~~~python
@@ -666,7 +670,7 @@ read_core_note_window(source: bytes | bytearray, start_tick: int, end_tick: int,
 
 **使う場面 / When to use**　同じ小節を繰り返す曲で、2回目に選ばれたテイクの音を再生順に表示したい。
 
-**得られるもの / Outcome**　演奏区間に重なるノートについて、Visit ID、元の譜面位置・音高または打楽器スロットと、カットを反映した演奏上の開始・終了tickを得られる。
+**得られるもの / Outcome**　演奏区間に重なるノートについて、Visit ID、元の譜面位置・音高または打楽器スロットと、トラック別の固定演奏・無音とカットを反映した演奏上の開始・終了tickを得られる。
 
 **仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
 
@@ -674,7 +678,7 @@ read_core_note_window(source: bytes | bytearray, start_tick: int, end_tick: int,
 
 同じ元位置のメロディーが、1回目はMIDI 67、2回目は60。横軸は演奏順で、2回目はVisit末尾で音を切ります。 The repeat selects a different take and ends its gate early.
 
-Find gates overlapping a half-open performance window in a fixed, part-free finite plan.
+Find gates overlapping a half-open performance window for fixed tracks in a resolved finite plan.
 
 ~~~python
 read_core_visit_note_window(source: bytes | bytearray, plan_id: str, start_tick: int, end_tick: int, max_input_bytes: int, max_checks: int) -> list[CoreVisitNote]
@@ -684,7 +688,7 @@ read_core_visit_note_window(source: bytes | bytearray, plan_id: str, start_tick:
 
 **戻り値 / Returns** `list[CoreVisitNote]`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_validation.py#L1901) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#read-a-finite-visit-note-window) · [実際の呼び出し / Example](../../../examples/sdk/visit-note-window/read.py#L5)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_validation.py#L1901) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#read-a-finite-visit-note-window) · [実際の呼び出し / Example](../../../examples/sdk/visit-note-window/read.py#L6)
 
 ## remove_core_subtitle
 

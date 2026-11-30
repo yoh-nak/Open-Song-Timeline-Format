@@ -146,17 +146,22 @@ def _inspect_bound_score_performance_plan_route(source: ByteSequence, plan_id: s
     visits, segments, _ = _project_finite_visit_route(score, plan, spend)
     if not visits:
         raise SdkError("SDK.INVALID_STRUCTURE", "Expected at least one Visit.")
+    tracks = _index_plan_tracks(score.get("tracks"), spend)
+    parts = tuple(_inspect_plan_parts(visit, segment["segments"], tracks, spend)
+                  for visit, segment in zip(_ordered_finite_visits(plan, spend), segments, strict=True))
+    return {"planId": plan_id, "defaultRealization": default_realization, "visits": visits,
+            "visitSegments": segments, "visitParts": parts}
+
+
+def _index_plan_tracks(values, spend):
     tracks = {}
-    for track in _plan_rows(score.get("tracks")):
+    for track in _plan_rows(values):
         spend()
         track_id = _plan_id_string(track.get("id"))
         if track_id in tracks:
             raise _invalid_plan_parts()
         tracks[track_id] = track
-    parts = tuple(_inspect_plan_parts(visit, segment["segments"], tracks, spend)
-                  for visit, segment in zip(_ordered_finite_visits(plan, spend), segments, strict=True))
-    return {"planId": plan_id, "defaultRealization": default_realization, "visits": visits,
-            "visitSegments": segments, "visitParts": parts}
+    return tracks
 
 
 def _invalid_plan_parts():
@@ -213,7 +218,10 @@ def _inspect_plan_parts(visit, segments, tracks, spend):
         raw_ids = part.get("replacesDirectionIds", [])
         if not isinstance(raw_ids, list):
             raise _invalid_plan_parts()
-        ids = tuple(_plan_id_string(value) for value in raw_ids)
+        ids = []
+        for value in raw_ids:
+            spend()
+            ids.append(_plan_id_string(value))
         replacements = set(ids)
         if len(replacements) != len(ids):
             raise _invalid_plan_parts()
@@ -234,7 +242,7 @@ def _inspect_plan_parts(visit, segments, tracks, spend):
         if role is not None:
             row["role"] = role
         if "replacesDirectionIds" in part:
-            row["replacesDirectionIds"] = ids
+            row["replacesDirectionIds"] = tuple(ids)
         result.append(row)
     return tuple(result)
 

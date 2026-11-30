@@ -26,7 +26,7 @@ Escucha ambas tomas desde 7,5 s. A sostiene el sol. En B, el bajo toca sol–si�
 2. **Arreglar una parte.** `arrange.py` expande y migra Lite con el SDK. El anfitrión añade el bajo. La segunda toma solo cambia las notas de `bass-bar-4` en el intervalo `[8640, 11520)` de ticks de la canción. Usa el mismo límite al revisar una propuesta de IA antes de aceptarla. Para tocar un adorno solo durante la reproducción, consulta la [improvisación](sessions.md#adlib).
 3. **Entregar la toma elegida.** `package_score` guarda la partitura y `open_project` vuelve a leer sus bytes. Otro editor puede usar las notas guardadas. Consulta los diagramas de [composición completa](sessions.md#compose), [arreglo parcial](sessions.md#arrange) y [edición conjunta](sessions.md#coedit).
 
-Instala el SDK Python 0.4.0 y ejecuta los comandos desde la raíz del repositorio. Usa un directorio de salida nuevo para cada ejercicio. [Instalación](score.md#setup) · [arrange.py](../../../examples/sdk/workshop/arrange.py)
+Instala el SDK Python 0.5.0 y ejecuta los comandos desde la raíz del repositorio. Usa un directorio de salida nuevo para cada ejercicio. [Instalación](score.md#setup) · [arrange.py](../../../examples/sdk/workshop/arrange.py)
 
 ```sh
 python examples/sdk/workshop/arrange.py my-daybreak

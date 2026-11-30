@@ -4,7 +4,7 @@
 
 [![安装 SDK](../../images/nav/install-zh.svg)](start.md) [![用 AI 开发](../../images/nav/build-zh.svg)](build.md)
 
-这六种设计都需要外部音频引擎。图中的波形是示意图。SDK 0.4.0 可以读取和保留原始素材，并检查其支持的绑定、编辑计划和已保存的渲染。音质和分离效果需要用选定的引擎评估。
+这六种设计都需要外部音频引擎。图中的波形是示意图。SDK 0.5.0 可以读取和保留原始素材，并检查其支持的绑定、编辑计划和已保存的渲染。音质和分离效果需要用选定的引擎评估。
 
 例如，只想调低鼓声的练习应用可以单独实现分轨估计和试听。人声合成与音高编辑都可独立选择。每幅音乐示意图之后都有相应的开发流程图。
 
@@ -19,7 +19,7 @@
 - [保持音高和起音，延长持续段](#warp)
 - [从歌词、音高、发音和表情合成歌声](#singing)
 
-安装 SDK 0.4.0 的 npm 压缩包或 wheel，在当前仓库工作副本的根目录运行示例。JavaScript 使用 Node.js ES 模块。 [安装 SDK](score.md#setup)
+安装 SDK 0.5.0 的 npm 压缩包或 wheel，在当前仓库工作副本的根目录运行示例。JavaScript 使用 Node.js ES 模块。 [安装 SDK](score.md#setup)
 
 单功能工具先检查素材 ID、哈希、长度和源帧范围，只向引擎提交它支持的操作。若目标未解析或功能不支持，保留原始素材并返回原因。将输出绑定为新素材，试听后再采纳。可用下方 CLI 检查已保存的项目。
 
@@ -255,6 +255,6 @@ print(result["status"], struct.unpack("<6d", result["output"].copy_bytes()))
 
 ## 参考资料
 
-[![API 索引](../../images/nav/api-zh.svg)](../../../sdk/API_REFERENCE.md) [![下载](../../images/nav/download-zh.svg)](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v0.4.0)
+[![API 索引](../../images/nav/api-zh.svg)](../../../sdk/API_REFERENCE.md) [![下载](../../images/nav/download-zh.svg)](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v0.5.0)
 
-[OSTF 6.0.0](../../../spec/6.0/SPECIFICATION.md) · [SDK 0.4.0](../../../sdk/SCOPE.json)
+[OSTF 6.0.0](../../../spec/6.0/SPECIFICATION.md) · [SDK 0.5.0](../../../sdk/SCOPE.json)

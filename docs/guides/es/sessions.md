@@ -19,7 +19,7 @@ Cuando la canción ya existe, el grupo necesita acordar el punto de entrada y la
 - [Pedir a la IA solo el bajo del estribillo](#arrange)
 - [Componer una canción a partir de una imagen](#compose)
 
-Instala el archivo npm o el wheel del SDK 0.4.0. Ejecuta los ejemplos desde la raíz de esta copia del repositorio. Usa un módulo ES de Node.js para JavaScript. [Instalar el SDK](score.md#setup)
+Instala el archivo npm o el wheel del SDK 0.5.0. Ejecuta los ejemplos desde la raíz de esta copia del repositorio. Usa un módulo ES de Node.js para JavaScript. [Instalar el SDK](score.md#setup)
 
 Los ejemplos de borrador utilizan las versiones que indican.
 
@@ -185,6 +185,6 @@ La persona puede empezar con «un piano tranquilo al amanecer». La aplicación 
 
 ## Más información
 
-[![Índice de API](../../images/nav/api-es.svg)](../../../sdk/API_REFERENCE.md) [![Descargar](../../images/nav/download-es.svg)](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v0.4.0)
+[![Índice de API](../../images/nav/api-es.svg)](../../../sdk/API_REFERENCE.md) [![Descargar](../../images/nav/download-es.svg)](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v0.5.0)
 
-[OSTF 6.0.0](../../../spec/6.0/SPECIFICATION.md) · [SDK 0.4.0](../../../sdk/SCOPE.json)
+[OSTF 6.0.0](../../../spec/6.0/SPECIFICATION.md) · [SDK 0.5.0](../../../sdk/SCOPE.json)

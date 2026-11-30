@@ -22,7 +22,7 @@ attach_draft_session_snapshot(source: bytes | bytearray, limits: OstfpLimits, sn
 
 **戻り値 / Returns** `ByteSequence`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_native_session.py#L316) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generation-exchange-11-project-artifacts)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_native_session.py#L324) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generation-exchange-11-project-artifacts)
 
 ## author_baseline_prepared_session
 
@@ -42,7 +42,7 @@ author_baseline_prepared_session(source: bytes | bytearray, limits: OstfpLimits,
 
 **戻り値 / Returns** `BaselinePreparedSession`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_native_session.py#L747) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#draft-ostfp-to-54)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_native_session.py#L755) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#draft-ostfp-to-54)
 
 ## author_draft_session_snapshot
 
@@ -86,7 +86,7 @@ BaselinePreparedSession
 
 **この型を使う操作 / Used by** [author_baseline_prepared_session](sessions.md#author_baseline_prepared_session)
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_native_session.py#L434)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_native_session.py#L442)
 
 ## commit_baseline_session_state_event
 
@@ -126,7 +126,7 @@ DraftSessionSnapshotVerification
 
 **この型を使う操作 / Used by** [verify_draft_session_snapshot](sessions.md#verify_draft_session_snapshot)
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_native_session.py#L243)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_native_session.py#L251)
 
 ## initialize_baseline_session_history
 
@@ -162,7 +162,7 @@ inspect_baseline_session_state_event(baseline_score: bytes | bytearray, snapshot
 
 **戻り値 / Returns** `dict[str, object]`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_native_session.py#L444) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#draft-ostfp-to-54) · [実際の呼び出し / Example](../../../sdk/python/tests/test_bytes.py#L2673)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_native_session.py#L452) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#draft-ostfp-to-54) · [実際の呼び出し / Example](../../../sdk/python/tests/test_bytes.py#L2673)
 
 ## inspect_score_performance_plan_route
 
@@ -202,7 +202,7 @@ project_draft_session_lifecycle_to_baseline(source: bytes | bytearray, limits: O
 
 **戻り値 / Returns** `dict[str, object]`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_native_session.py#L679) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#draft-ostfp-to-54) · [実際の呼び出し / Example](../../../sdk/python/tests/test_bytes.py#L2661)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_native_session.py#L687) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#draft-ostfp-to-54) · [実際の呼び出し / Example](../../../sdk/python/tests/test_bytes.py#L2661)
 
 ## read_baseline_session_history
 
@@ -238,7 +238,7 @@ verify_baseline_session_state_history(baseline_score: bytes | bytearray, snapsho
 
 **戻り値 / Returns** `dict[str, object]`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_native_session.py#L533) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#draft-ostfp-to-54) · [実際の呼び出し / Example](../../../examples/sdk/workshop/exchange.py#L17)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_native_session.py#L541) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#draft-ostfp-to-54) · [実際の呼び出し / Example](../../../examples/sdk/workshop/exchange.py#L17)
 
 ## verify_draft_session_lifecycle
 
@@ -258,7 +258,7 @@ verify_draft_session_lifecycle(source: bytes | bytearray, limits: OstfpLimits, s
 
 **戻り値 / Returns** `dict[str, object]`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_native_session.py#L342) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し / Example](../../../sdk/python/tests/test_bytes.py#L2627)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_native_session.py#L350) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し / Example](../../../sdk/python/tests/test_bytes.py#L2627)
 
 ## verify_draft_session_snapshot
 
@@ -276,4 +276,4 @@ verify_draft_session_snapshot(source: bytes | bytearray, limits: OstfpLimits, sn
 
 **戻り値 / Returns** `DraftSessionSnapshotVerification`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_native_session.py#L252) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し / Example](../../../sdk/python/tests/test_bytes.py#L2616)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_native_session.py#L260) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し / Example](../../../sdk/python/tests/test_bytes.py#L2616)

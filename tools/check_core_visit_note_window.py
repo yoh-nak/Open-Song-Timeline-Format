@@ -10,8 +10,9 @@ root = Path(__file__).resolve().parents[1]
 fixture = json.loads((root / "sdk/fixtures/core-visit-note-window.json").read_bytes())
 score = (root / fixture["source"]).read_bytes()
 assert any(o["id"] == "core-visit-note-window" for o in json.loads(describe_capabilities())["offers"])
+assert any(o["id"] == "core-visit-part-note-window" for o in json.loads(describe_capabilities())["offers"])
 for test in fixture["cases"]:
-    data = json.loads(score)
+    data = json.loads((root / test["source"]).read_bytes() if "source" in test else score)
     for path, value in test.get("patch", {}).items():
         *steps, key = path.split("/")
         owner = data

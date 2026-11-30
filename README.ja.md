@@ -6,7 +6,7 @@
 
 **[言語別・全公開APIの図解リファレンス](sdk/reference/README.md)** · TypeScript / JavaScript / Python / C++ / Rust
 
-同じフレーズを2回演奏するとき、2回目に選んだテイクと発音の長さを確認できます。[演奏順のピアノロール](docs/guides/ja/score.md#visit-note-window)
+SDK 0.5.0では、同じ小節の2回目だけ伴奏を休ませたときに、どの音が残るかを調べられます。 [図解 / Piano roll](docs/guides/ja/score.md#visit-parts)
 
 ## 正式規格とデモ曲
 
@@ -14,9 +14,9 @@
 
 [.ostf · A path into the chorus](examples/6.0/a-path-into-the-chorus.ostf) · [.ostfp · A path into the chorus](examples/6.0/a-path-into-the-chorus.ostfp)
 
-**OSTF 6.0.0規格とTypeScript／JavaScript・Python SDK 0.4.0を正式公開しました。**
+**OSTF 6.0.0規格とTypeScript／JavaScript・Python SDK 0.5.0を正式公開しました。**
 
-[![ダウンロード](docs/images/nav/download-ja.svg)](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v0.4.0) [![リリースノート](docs/images/nav/notes-ja.svg)](docs/releases/SDK-0.4.0.md)
+[![ダウンロード](docs/images/nav/download-ja.svg)](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v0.5.0) [![リリースノート](docs/images/nav/notes-ja.svg)](docs/releases/SDK-0.5.0.md)
 
 [SDK 0.2.0 · 小節線をまたぐ選択範囲のノートを読む](docs/guides/ja/score.md#note-window)
 
@@ -45,7 +45,7 @@ Open Song Timeline Format（OSTF）は、楽曲のタイムライン、ノート
 | 対象 | 現在の状況 |
 |---|---|
 | OSTF 6.0規格 | 正式版でCore 6.0.0、Manifest 2.0.0、全19系列の継承・移行規則、オフラインのスキーマ目録を定めています。 |
-| TypeScript / Python SDK | SDK 0.4.0でCoreとOSTFPの読込・原本保持、素材解決、対応範囲を限定した編集・保存・移行を提供します。配布物はローカルで導入できます。 |
+| TypeScript / Python SDK | SDK 0.5.0でCoreとOSTFPの読込・原本保持、素材解決、対応範囲を限定した編集・保存・移行を提供します。配布物はローカルで導入できます。 |
 | Validator / Converter | 両言語のCLIで、対応する形式と構成の検証・抽出・移行を開発しています。 |
 | OSTF Tools | DAWとツール間の任意の相互運用契約を策定中です。最小Windowsホストと試験用モジュールでVST3の発見を検証済みです。 |
 

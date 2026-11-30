@@ -1,5 +1,9 @@
 # Changelog
 
+## SDK 0.5.0
+
+The existing performance-window query in TypeScript/JavaScript and Python now follows fixed and silent per-track Visit Parts. Earlier callers keep the same six parameters and result type. Callers that treat a silent default as unsupported can now receive a successful empty list. Use the `core-visit-part-note-window` offer to detect this behavior. The public symbol set is unchanged. [Release notes](docs/releases/SDK-0.5.0.md)
+
 ## SDK 0.4.0
 
 Added `readCoreVisitNoteWindow` / `read_core_visit_note_window` and the `CoreVisitNote` result type. Read repeated bars and Visit-specific materialized Comp notes on the performance clock. Existing Core and Lite source-window APIs keep their original behavior. Existing callers need no migration. No public API was removed or renamed. OSTF remains 6.0.0. [Release notes](docs/releases/SDK-0.4.0.md)

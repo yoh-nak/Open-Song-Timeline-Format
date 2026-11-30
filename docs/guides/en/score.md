@@ -22,18 +22,18 @@ A chord viewer can stop at the Lite chord labels. A pronunciation editor can sto
 
 The illustrated installation exercise shows the download, virtual environment and successful output in a standalone `ostf-lab` folder. For the examples in this chapter that use paths under `examples/sdk/`, use the checkout instructions below. [Illustrated installation](start.md#download)
 
-Download the package for your language into your checkout and run its command there. Use Node.js 22 or later, or a virtual environment with Python 3.11 or later. [Release downloads](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v0.4.0)
+Download the package for your language into your checkout and run its command there. Use Node.js 22 or later, or a virtual environment with Python 3.11 or later. [Release downloads](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v0.5.0)
 
 **JavaScript / TypeScript**
 
 ```sh
-npm install --offline ./ostf-sdk-development-0.4.0.tgz
+npm install --offline ./ostf-sdk-development-0.5.0.tgz
 ```
 
 **Python**
 
 ```sh
-python -m pip install --no-index ./ostf_sdk_development-0.4.0-py3-none-any.whl
+python -m pip install --no-index ./ostf_sdk_development-0.5.0-py3-none-any.whl
 ```
 
 Run examples from the checkout root. Save JavaScript examples as a Node.js ES module (`.mjs`). The Python installation provides the `ostf-validate` command used in these guides.
@@ -154,7 +154,7 @@ for claim in profile["claims"]:
         print(claim["module"], claim["moduleVersion"], claim["featureIds"])
 ```
 
-SDK 0.4.0 prints `lite 1.0.0 ['lite.expand', 'lite.collapse']`. This claim covers standalone Lite and Core. The example loads no OSTFP assets or singing engine.
+SDK 0.5.0 prints `lite 1.0.0 ['lite.expand', 'lite.collapse']`. This claim covers standalone Lite and Core. The example loads no OSTFP assets or singing engine.
 
 <a name="harmony"></a>
 
@@ -226,9 +226,9 @@ This fixture has a constant tempo. Its first row gives あ, IPA `a`, MIDI 60, on
 
 ## Further reading
 
-[![API reference](../../images/nav/api-en.svg)](../../../sdk/API_REFERENCE.md) [![Download](../../images/nav/download-en.svg)](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v0.4.0)
+[![API reference](../../images/nav/api-en.svg)](../../../sdk/API_REFERENCE.md) [![Download](../../images/nav/download-en.svg)](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v0.5.0)
 
-[OSTF 6.0.0](../../../spec/6.0/SPECIFICATION.md) · [SDK 0.4.0](../../../sdk/SCOPE.json)
+[OSTF 6.0.0](../../../spec/6.0/SPECIFICATION.md) · [SDK 0.5.0](../../../sdk/SCOPE.json)
 
 ## Read a Core selection
 
@@ -247,3 +247,18 @@ Both melody notes start at source tick 240. On the first pass MIDI 67 plays from
 ![Two passes of a phrase on a performance-tick piano roll](../../../sdk/reference/music/visit-notes.svg)
 
 [JavaScript](../../../examples/sdk/visit-note-window/read.mjs) · [Python](../../../examples/sdk/visit-note-window/read.py) · [Core](../../../examples/sdk/visit-note-window/repeat.ostf) · [API](../../../sdk/API_REFERENCE.md#read-a-finite-visit-note-window)
+
+<a id="visit-parts"></a>
+
+## Rest the rhythm track on the repeat
+
+The first pass has one melody gate and two eligible rhythm notes. A `{"trackId":"rhythm","realization":"silent"}` Part on the second Visit rests the rhythm while the alternate melody still starts at tick 960 and ends at 1200. The lighter percussion hit has a probability of 0.5.
+
+![The second pass rests the rhythm and keeps the alternate melody in time](../../../sdk/reference/music/visit-parts.svg)
+
+~~~sh
+node examples/sdk/visit-note-window/read.mjs examples/sdk/visit-note-window/rest-on-repeat.ostf
+python examples/sdk/visit-note-window/read.py examples/sdk/visit-note-window/rest-on-repeat.ostf
+~~~
+
+[Score](../../../examples/sdk/visit-note-window/rest-on-repeat.ostf) · [API](../../../sdk/API_REFERENCE.md#read-a-finite-visit-note-window)
