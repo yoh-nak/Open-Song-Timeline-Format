@@ -133,6 +133,12 @@ const pcmDepthExamples = {
     pythonTarget, join(pcmDepthDir, "compare.py")]),
 };
 for (const value of Object.values(pcmDepthExamples)) assert.equal(value, "unmet 2 1");
+const packagedPcmDepthExamples = {
+  javascript: run(process.execPath, [join(pcmDepthDir, "compare-project.mjs")]),
+  python: run(python, ["-I", "-c", "import runpy,sys; sys.path.insert(0,sys.argv[1]); runpy.run_path(sys.argv[2])",
+    pythonTarget, join(pcmDepthDir, "compare-project.py")]),
+};
+for (const value of Object.values(packagedPcmDepthExamples)) assert.equal(value, "subject unmet 2 1");
 console.log("PASS installed mixed-depth PCM examples: one 24-bit step in two stereo frames");
 for (const file of ["render-hard-clip.mjs", "serial-hard-clip.ostfp", "render-tanh.mjs", "serial-tanh.ostfp"]) {
   await cp(join(clipExamples, file), join(npmTarget, file));
@@ -459,7 +465,7 @@ const verification = {
   sourceCheckout: { started: sourceCheckoutStarted, finished: observeSourceCheckout() },
   nodeVersion: process.version, typescriptVersion, pythonVersion, setuptoolsVersion,
   npmArchive: await identify(tarball), pythonWheel: await identify(wheel), installedCliSmoke: "passed",
-  standaloneResources, installedExchangePeers: exchangePeers, installedHardClip, tanhExamples, tanhMeasurement, pcmDepthExamples,
+  standaloneResources, installedExchangePeers: exchangePeers, installedHardClip, tanhExamples, tanhMeasurement, pcmDepthExamples, packagedPcmDepthExamples,
   installedCliLog: { filename: cliLogName, ...await identify(cliLogPath) },
   installedPreparedSessionRouteCli: "passed",
   nativeToolInputs,

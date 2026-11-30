@@ -57,6 +57,10 @@ Ejecuta un ejemplo con el SDK en desarrollo. Carga los dos WAV por ID, verifica 
 
 [JavaScript](../../../examples/sdk/pcm-depth/compare.mjs) · [Python](../../../examples/sdk/pcm-depth/compare.py) · [report.json](../../../examples/sdk/pcm-depth/report.json)
 
+Para comparar una toma con la referencia guardada en el proyecto, abre reference-project.ostfp. El manifiesto vincula la referencia con audio/reference-16.wav. Entrega solo la toma con el ID de recurso subject. Ambos ejemplos muestran «subject unmet 2 1». La primera palabra identifica la grabación entregada por el anfitrión. La diferencia de pico sigue siendo la de la figura.
+
+[reference-project.ostfp](../../../examples/sdk/pcm-depth/reference-project.ostfp) · [JavaScript](../../../examples/sdk/pcm-depth/compare-project.mjs) · [Python](../../../examples/sdk/pcm-depth/compare-project.py)
+
 <a name="soft-saturation"></a>
 
 ## Cómo redondea un pico la saturación suave

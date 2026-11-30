@@ -5,7 +5,18 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 1201–1299
+[All entries](PROGRESS.md) · 1201–1300
+
+<a id="プロジェクト内の基準音と外部テイクを照合"></a>
+## Check a take against an audio reference inside the project
+
+The SDK 0.10.0 candidate at 99f62ce7 passed all five CI jobs across two attempts. Three installed builds reproduced the saturation sweep within tolerance. The npm archive, wheel, source ZIP, verification report and checksums are staged in artifacts/sdk0100-preflight/assets. The source archive matches the clean checkout receipt. The candidate awaits version-specific publication approval.
+
+For development SDK 0.11.0 the project contains the 16-bit reference. The host supplies the 24-bit take. The installed Windows packages both measured one quantization step across two frames and identified subject as the only external resource. Each passed six checks for missing or changed evidence, limits, and an attempted replacement of the bound reference. The four guides reuse the measured stereo figure because the recordings are identical to the standalone example. Next, verify CI installations and replay the saved audit with its package and external evidence.
+
+At f255e85f the five CI jobs passed. The Windows, Ubuntu and macOS artifacts all record clean matching checkouts, the same result for the standalone sample and the wave-pcm-comparison declaration in both installed SDKs.
+
+`develop` · [CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46438199951) · `f255e85fb657ee14473ae59cfebbcf50f036a7d3` · [0.10.0 CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46432159756) · [PCM](../../../guides/en/audio.md#pcm-depth) · [OSTFP](../../../../examples/sdk/pcm-depth/reference-project.ostfp)
 
 <a id="16ビットと24ビットのテイクの最小差を測定"></a>
 ## Measure a one-step difference between 16- and 24-bit takes

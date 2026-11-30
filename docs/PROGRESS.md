@@ -2,6 +2,16 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## プロジェクト内の基準音と外部テイクを照合
+
+SDK 0.10.0候補の99f62ce7はmacOS配布ジョブの再試行を含め全5ジョブに合格した。3環境でインストールしたSDKのサチュレーション測定は許容範囲内だった。npmパッケージ、wheel、対象コミットのソースZIP、検証記録、チェックサムをartifacts/sdk0100-preflight/assetsに準備した。ソースZIPはクリーンな作業ツリーの生成記録と一致した。候補版の正式公開は対象版の承認待ち。
+
+0.11.0開発版では、16ビットの基準音をOSTFPに収録し、24ビットのテイクだけをホストから渡した。Windowsに導入した両SDKで2フレームの最大差は量子化の1段階、外部素材のIDはsubjectだった。素材の欠落・変更、3種類の上限、同梱素材の置換の計6ケースも両言語で確認した。音声が単体サンプルと同じなので、4言語のガイドでは実測済みのステレオ図を共用した。次はCIで配布物を確認し、同じプロジェクトと外部素材で保存済みの監査記録を再検証する。
+
+f255e85fのCIは全5ジョブに合格した。Windows・Ubuntu・macOSの各配布記録で、検証開始・終了時のクリーンなコミット、単体サンプルの出力、両SDKのwave-pcm-comparison対応宣言を確認した。
+
+`develop` · [CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46438199951) · `f255e85fb657ee14473ae59cfebbcf50f036a7d3` · [0.10.0 CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46432159756) · [PCM](guides/ja/audio.md#pcm-depth) · [OSTFP](../examples/sdk/pcm-depth/reference-project.ostfp)
+
 ## 16ビットと24ビットのテイクの最小差を測定
 
 実例の2フレーム目の右チャンネルで、両SDKが1/8,388,608の最大誤差を再計算した。Windowsに導入したnpmとwheelでサンプルの出力はともに「unmet 2 1」だった。共有試験は2指標、正負の極値、モノラルのパディング、区間指定、異なるビット深度、デコーダー宣言の矛盾を扱う。図解には実測サンプル値を示した。

@@ -966,7 +966,7 @@ restoreDraftHistorySnapshot 和 restore_draft_history_snapshot 指定了测试OS
 
 `inspectPackagedObservationAvailability(profileBytes, maxProfileBytes, claimId, evidenceIndex, project, memberPath, maxReportBytes, options?)` / `inspect_packaged_observation_availability` 报告 `bound` 或 `unbound` 每个选择的资源。它使用所命名的包成员的粘贴观察,并默认情况下跟踪资源依赖。只需直接检查使用 `{ includeDependencies: false }` 以 TypeScript 或 `include_dependencies=False` 在Python。过程和观测环境资源仍然保持入口。A `bound` 结果确定了解决的宣言强制性。
 
-`recomputePackagedObservation` / `recompute_packaged_observation` 采取相同的包和报告选择,加上每个资源和集成比特限制。它支持本地比特和JSON平等,以及支持的两个16位PCM比较。为PCM提供一个积极的比较框架限制。当一个选择的资源没有 Manifest 连接时,提供其完整的比特使用 `externalResources` 在 TypeScript 选项或 `external_resources` 作为Python的关键词。地图仅接受选定的,无链接的资源ID。包和外部字节共享两种限制,并对报告的保存身份进行检查。结果列出消耗的外部ID `externallySuppliedResourceIds`是的直接比较,设置 `includeDependencies: false` 或 `include_dependencies=False`.
+`recomputePackagedObservation` / `recompute_packaged_observation` 接收同一项目和报告选择，以及单个资源和合计字节上限。支持比较字节、JSON 值，或计算有符号 16 位及紧凑 24 位 PCM WAVE 录音的最大绝对误差和均方根误差。两份输入可分别采用受支持的位深。比较 PCM 时须指定正数帧上限。若清单未绑定所选资源，请使用以下参数提供完整字节 `externalResources` 在 TypeScript 选项或 `external_resources` 作为Python的关键词。地图仅接受选定的,无链接的资源ID。包和外部字节共享两种限制,并对报告的保存身份进行检查。结果列出消耗的外部ID `externallySuppliedResourceIds`是的直接比较,设置 `includeDependencies: false` 或 `include_dependencies=False`.
 
 收集模式报告每个不合格依赖输入的位置,如: `/resources/0/dependencies/0` 和 `/processes/1/dependsOnProcessIds/0`是的有效的边缘仍在为周期进行检查。包含一个循环的每个密切连接的组件都会产生一个发现,最多有16个会员ID。周期结果与参考结果相同的预算。返回的过程行只涵盖本地检查成功的输入。一个不满的发现列表仍然表明一个无效的图表。
 

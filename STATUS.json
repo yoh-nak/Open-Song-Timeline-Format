@@ -2,11 +2,11 @@
   "pcm24Conformance": {
     "branch": "develop",
     "baseCommit": "99f62ce7979d5e2dae3bdc07cd1462c9fcbe5983",
-    "state": "Public comparison functions extended, source tests and Windows installation examples verified.",
+    "state": "Development package and PCM operation verified on Windows, Ubuntu and macOS; packaged mixed-origin example verified locally.",
     "criterion": "Inherited Reproducibility sections 6.3 and 6.4. Normalized signed 24-bit PCM is integer / 8388608. Preserve each operand’s frame clock and exact stored bytes.",
     "fixture": "sdk/fixtures/pcm-depth-comparison.json",
     "checks": "Five exact rational peak and squared-RMS expectations. Seven fixture cases × both native PCM criteria rejected by both 0.10.0 source bindings as SDK.UNSUPPORTED_FORMAT. Existing signed-16-bit reference checks passed.",
-    "next": "Inspect installed outputs and the wave-pcm-comparison declaration on CI. Next compare an external take with a package-bound reference using the existing packaged observation API.",
+    "next": "Verify the packaged reference example from the clean develop checkout in the three distribution CI jobs. Then exercise persisted PCM audit records for this mixed-depth comparison.",
     "sdkVersion": "0.11.0-dev.0",
     "pythonPackageVersion": "0.11.0.dev0",
     "implementationBase": "31cc1a6fbdb6e44dc307cbf114674b1eb22d887f",
@@ -24,6 +24,47 @@
         "rustPreview": 39
       },
       "manuals": "492 reader pages, 5164 localized API entries and 126 translated figures; 615 manuals/examples and 1311 unique local destinations."
+    },
+    "mixedOrigin": {
+      "baseCommit": "f255e85fb657ee14473ae59cfebbcf50f036a7d3",
+      "package": "examples/sdk/pcm-depth/reference-project.ostfp",
+      "projectApi": [
+        "recomputePackagedObservation",
+        "recompute_packaged_observation"
+      ],
+      "verification": "Installed Windows 0.11.0 development npm and wheel each printed subject unmet 2 1. Six diagnostic cases passed in each: missing take, same-size changed take, per-file limit, total byte limit, frame limit, and overriding the bound reference.",
+      "pending": "Clean packaged-example CI for this change. SDK 0.10.0 candidate assets verified separately in sdk0100Candidate."
+    },
+    "installedCi": {
+      "run": "https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46438199951",
+      "commit": "f255e85fb657ee14473ae59cfebbcf50f036a7d3",
+      "outcome": "All five jobs passed. Checked receipts, example output and both capability declarations on all three distribution runners.",
+      "platforms": {
+        "macos-15": {
+          "artifactSha256": "492966d7cd4f8a3120e61f726c2f93e2385aa3663e1e6f9d0876b88977cc7e68",
+          "pcmExample": {
+            "javascript": "unmet 2 1",
+            "python": "unmet 2 1"
+          },
+          "declaration": "wave-pcm-comparison"
+        },
+        "ubuntu-24.04": {
+          "artifactSha256": "9dfc1a2a5c215b321152cb3351fb66dd115eb5ae39cd5e84b7ce5794fcf4c121",
+          "pcmExample": {
+            "javascript": "unmet 2 1",
+            "python": "unmet 2 1"
+          },
+          "declaration": "wave-pcm-comparison"
+        },
+        "windows-2022": {
+          "artifactSha256": "16389b1cc8b8bc15c9e005a4387955404a2a9e8e8c0a58cd39774c2888683277",
+          "pcmExample": {
+            "javascript": "unmet 2 1",
+            "python": "unmet 2 1"
+          },
+          "declaration": "wave-pcm-comparison"
+        }
+      }
     }
   },
   "sdk0100Candidate": {
@@ -31,11 +72,11 @@
     "baseCommit": "4bfceefc92678d64d3ff5d63944cbddd0231dbc0",
     "sdkVersion": "0.10.0",
     "specification": "6.0.0",
-    "state": "Unpublished; final package versions awaiting clean candidate CI.",
+    "state": "Clean candidate verified; five assets prepared locally. Unpublished.",
     "scope": "Static serial tanh in TypeScript/JavaScript and Python; C++ and Rust resource verification remains preview.",
     "developmentEvidence": "#/sdk0100Development",
     "acceptance": "Install matching npm and wheel in all three CI environments, inspect offers and independent PCM measurements, verify the clean source archive includes example graphs, both runnable examples and illustrated documentation.",
-    "next": "Read the per-platform verification.json and edition source receipt for the pushed candidate commit.",
+    "next": "Use the pinned candidate receipt and checksums if publication of SDK 0.10.0 is authorized. Current development continues independently.",
     "preflight": {
       "packageVersions": "npm metadata, lockfile, SCOPE, Python project and semantic version matched.",
       "apiIndex": {
@@ -50,7 +91,30 @@
     },
     "ciRun": "https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46432159756",
     "candidateCommit": "99f62ce7979d5e2dae3bdc07cd1462c9fcbe5983",
-    "ciProgress": "Ubuntu and Windows distribution and both native jobs passed. macOS distribution job 141894466600 was cancelled without steps or assigned runner; reran just that job."
+    "ciProgress": "All five jobs passed across two attempts. Only the previously cancelled macOS distribution job was retried.",
+    "assets": {
+      "Open-Song-Timeline-Format-6.0.0-source-99f62ce7979d.zip": {
+        "sha256": "5bd505ea93a6bf84ae855b6a1db88a8c8bfeaa747427f888266bb78dcd88f4fa",
+        "bytes": 18436741
+      },
+      "ostf-sdk-development-0.10.0.tgz": {
+        "sha256": "c6ad64bdd8ecf89813d8d54ed37342a51258fcedadc93fd2b07114f106fa5ba7",
+        "bytes": 530461
+      },
+      "ostf_sdk_development-0.10.0-py3-none-any.whl": {
+        "sha256": "d1967d4a2ab8f4472ae69a33bc3d5fb05775a31625433744bb549ff7c3d2f60f",
+        "bytes": 323454
+      },
+      "SDK-0.10.0-verification.json": {
+        "sha256": "7cabb5ddc21c78ca48f13aa40a25aa4637d60a7affdcdf6680b35d6e04d56657",
+        "bytes": 6551
+      },
+      "SHA256SUMS.txt": {
+        "sha256": "19662b3d8490fe6ee05b270c317616d8b446e8f392b7326c9b2784d3205dc7ab",
+        "bytes": 426
+      }
+    },
+    "assetDirectory": "artifacts/sdk0100-preflight/assets"
   },
   "sdk0100Development": {
     "branch": "develop",

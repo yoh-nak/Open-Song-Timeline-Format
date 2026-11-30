@@ -5,7 +5,18 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 1201–1299
+[Todos los registros](PROGRESS.md) · 1201–1300
+
+<a id="プロジェクト内の基準音と外部テイクを照合"></a>
+## Comparar una toma con el audio de referencia del proyecto
+
+El candidato 0.10.0 de 99f62ce7 superó los cinco trabajos de CI tras reintentar el de distribución en macOS. En los tres entornos, los SDK instalados reprodujeron el barrido dentro de la tolerancia. El paquete npm, la rueda, el ZIP fuente, las mediciones y las sumas están en artifacts/sdk0100-preflight/assets. El ZIP coincide con el recibo del código limpio. La publicación espera autorización para esta versión.
+
+En el SDK 0.11.0 en desarrollo, el proyecto contiene la referencia de 16 bits y el anfitrión entrega la toma de 24 bits. Ambos paquetes instalados en Windows midieron un paso en dos cuadros e identificaron subject como único recurso externo. Cada uno superó seis pruebas de recursos ausentes o modificados, límites y sustitución de la referencia vinculada. Las guías en cuatro idiomas reutilizan la figura estéreo porque los audios son los mismos. Sigue verificar las instalaciones de CI y volver a comprobar el registro de auditoría con el proyecto y la toma externa.
+
+Los cinco trabajos de CI pasaron en f255e85f. Los registros de Windows, Ubuntu y macOS confirman el mismo código limpio al inicio y al final, el resultado del ejemplo independiente y la declaración wave-pcm-comparison en los dos SDK instalados.
+
+`develop` · [CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46438199951) · `f255e85fb657ee14473ae59cfebbcf50f036a7d3` · [0.10.0 CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46432159756) · [PCM](../../../guides/es/audio.md#pcm-depth) · [OSTFP](../../../../examples/sdk/pcm-depth/reference-project.ostfp)
 
 <a id="16ビットと24ビットのテイクの最小差を測定"></a>
 ## Medir una diferencia de un paso entre tomas de 16 y 24 bits

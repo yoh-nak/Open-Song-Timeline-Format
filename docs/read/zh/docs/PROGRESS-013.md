@@ -5,7 +5,18 @@
 
 本阅读版含机器翻译，规范性措辞请以原文为准 · [原文](../../../PROGRESS.md)
 
-[全部记录](PROGRESS.md) · 1201–1299
+[全部记录](PROGRESS.md) · 1201–1300
+
+<a id="プロジェクト内の基準音と外部テイクを照合"></a>
+## 将录音与项目内的参考音频比较
+
+提交 99f62ce7 的 SDK 0.10.0 候选版在重试 macOS 分发任务后通过了全部五项 CI 任务。三个环境中安装的 SDK 均在容差内完成饱和度扫描。npm 包、wheel、源码 ZIP、验证报告和校验和已备于 artifacts/sdk0100-preflight/assets。源码 ZIP 与干净工作树的生成记录一致。正式发布仍待该版本授权。
+
+在开发版 SDK 0.11.0 中，项目内含 16 位参考音频，宿主仅提供 24 位录音。Windows 安装的两种 SDK 在两个帧上均测得一个量化步长的最大差值，并将 subject 识别为唯一的外部资源。两种语言均通过六项检查，涵盖资源缺失或变更、三类上限及替换已绑定参考音频。四种语言的指南复用实测立体声图，因为录音与独立示例相同。下一步是在 CI 中验证安装包，并用项目和外部录音复核保存的审计记录。
+
+提交 f255e85f 的五项 CI 任务全部通过。Windows、Ubuntu 和 macOS 的分发记录均证实运行前后使用同一干净提交、独立示例结果一致，且两种已安装的 SDK 均声明 wave-pcm-comparison。
+
+`develop` · [CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46438199951) · `f255e85fb657ee14473ae59cfebbcf50f036a7d3` · [0.10.0 CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46432159756) · [PCM](../../../guides/zh/audio.md#pcm-depth) · [OSTFP](../../../../examples/sdk/pcm-depth/reference-project.ostfp)
 
 <a id="16ビットと24ビットのテイクの最小差を測定"></a>
 ## 测量 16 位与 24 位录音间的一个量化步长

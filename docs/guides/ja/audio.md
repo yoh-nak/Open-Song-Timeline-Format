@@ -57,6 +57,10 @@ ostf-validate --audio-model --auto my-project.ostfp
 
 [JavaScript](../../../examples/sdk/pcm-depth/compare.mjs) · [Python](../../../examples/sdk/pcm-depth/compare.py) · [report.json](../../../examples/sdk/pcm-depth/report.json)
 
+基準音をプロジェクトに収録する場合は、reference-project.ostfp を開きます。Manifest は基準音を audio/reference-16.wav に結び付けています。ホストからは録音したテイクだけをリソースID subject で渡します。どちらのサンプルも「subject unmet 2 1」と表示します。先頭の subject がホストから渡した録音を示し、図の右チャンネルで測った差は同じです。
+
+[reference-project.ostfp](../../../examples/sdk/pcm-depth/reference-project.ostfp) · [JavaScript](../../../examples/sdk/pcm-depth/compare-project.mjs) · [Python](../../../examples/sdk/pcm-depth/compare-project.py)
+
 <a name="soft-saturation"></a>
 
 ## ソフトサチュレーションでピークが丸くなる仕組み

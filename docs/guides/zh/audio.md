@@ -57,6 +57,10 @@ ostf-validate --audio-model --auto my-project.ostfp
 
 [JavaScript](../../../examples/sdk/pcm-depth/compare.mjs) · [Python](../../../examples/sdk/pcm-depth/compare.py) · [report.json](../../../examples/sdk/pcm-depth/report.json)
 
+要对照项目内的参考音频检查录音，请打开 reference-project.ostfp。清单将参考音频绑定到 audio/reference-16.wav。宿主只需按资源 ID subject 提供录音。两个示例均输出“subject unmet 2 1”，其中 subject 标明宿主提供的录音。图中右声道的峰值差保持一致。
+
+[reference-project.ostfp](../../../examples/sdk/pcm-depth/reference-project.ostfp) · [JavaScript](../../../examples/sdk/pcm-depth/compare-project.mjs) · [Python](../../../examples/sdk/pcm-depth/compare-project.py)
+
 <a name="soft-saturation"></a>
 
 ## 软饱和如何平滑峰值

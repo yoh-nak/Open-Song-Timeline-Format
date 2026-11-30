@@ -57,6 +57,10 @@ Run either example using the development SDK. It loads both WAV files by resourc
 
 [JavaScript](../../../examples/sdk/pcm-depth/compare.mjs) · [Python](../../../examples/sdk/pcm-depth/compare.py) · [report.json](../../../examples/sdk/pcm-depth/report.json)
 
+To check a take against a reference stored in a project, open reference-project.ostfp. Its Manifest binds the reference to audio/reference-16.wav. Supply only the take, under the resource ID subject. Both examples print “subject unmet 2 1”. The first word identifies the recording supplied by the host. The peak difference in the diagram stays the same.
+
+[reference-project.ostfp](../../../examples/sdk/pcm-depth/reference-project.ostfp) · [JavaScript](../../../examples/sdk/pcm-depth/compare-project.mjs) · [Python](../../../examples/sdk/pcm-depth/compare-project.py)
+
 <a name="soft-saturation"></a>
 
 ## See how soft saturation rounds a peak
