@@ -3,7 +3,14 @@ import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
-const { readLiteNoteWindow } = await import(pathToFileURL(resolve(process.argv[2])));
+const { describeCapabilities, readLiteNoteWindow, checkImplementationOffer } = await import(pathToFileURL(resolve(process.argv[2])));
+const requirement = { module: "lite", action: "read", family: "OSTF-Lite", version: "1.0.0",
+  featureIds: ["org.ostf.sdk.lite-note-window.v1"] };
+const profile = describeCapabilities();
+const assess = family => checkImplementationOffer(profile, profile.length, "lite-note-window",
+  { requirements: [{ ...requirement, family }] });
+assert.deepEqual(assess("OSTF-Lite").findings.map(f => f.code), ["bounded-claim-scope", "feature-semantics-unchecked"]);
+assert.equal(assess("OSTF").status, "unsupported");
 const path = new URL("../sdk/fixtures/lite-note-window.json", import.meta.url);
 const { cases, rows, source } = JSON.parse(await readFile(path, "utf8"));
 const original = await readFile(new URL(source, path));

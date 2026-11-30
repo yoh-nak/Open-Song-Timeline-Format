@@ -4,7 +4,16 @@ from pathlib import Path
 import sys
 
 sys.path.insert(0, str(Path(sys.argv[1]).resolve()))
-from ostf_sdk import SdkError, read_lite_note_window
+from ostf_sdk import SdkError, check_implementation_offer, describe_capabilities, read_lite_note_window
+
+profile = describe_capabilities()
+requirement = dict(module="lite", action="read", family="OSTF-Lite", version="1.0.0",
+                   featureIds=["org.ostf.sdk.lite-note-window.v1"])
+def assess(family):
+    return check_implementation_offer(profile, len(profile), "lite-note-window",
+                                      {"requirements": [{**requirement, "family": family}]})
+assert [f["code"] for f in assess("OSTF-Lite")["findings"]] == ["bounded-claim-scope", "feature-semantics-unchecked"]
+assert assess("OSTF")["status"] == "unsupported"
 
 path = Path(__file__).resolve().parents[1] / "sdk/fixtures/lite-note-window.json"
 fixture = json.loads(path.read_bytes())

@@ -4,6 +4,8 @@
 
 `readLiteNoteWindow(source, startTick, endTick, maxInputBytes, maxEvents)` / `read_lite_note_window(source, start_tick, end_tick, max_input_bytes, max_events)` (SDK 0.2.0). The input is standalone Lite 1.0.0 UTF-8 bytes. The whole document passes the existing bounded Lite expansion before any result is returned. The event budget counts sections, emitted chord events and notes across the song.
 
+The bounded `lite-note-window` offer declares `org.ostf.sdk.lite-note-window.v1`. Hosts inspect its limits before use. The generic offer checker returns `unknown` for this bounded claim and `unsupported` for a Core request.
+
 Supply ordered, nonnegative safe-integer source ticks at 960 PPQ. A note matches a nonempty window when its start is before the window end and its end is after the window start. Empty windows, silent spans and windows beyond the song return an empty list. Each matching row carries its full absolute start and exclusive end, expanded note and clip IDs, MIDI pitch and optional velocity (absent in JavaScript, `None` in Python). Results retain authored note order. IDs are local to this specific expansion. The operation reads stored gates before performance processing. Range errors use `SDK.INVALID_ARGUMENT`; malformed or oversized documents retain the Lite reader's diagnostics.
 
 [JavaScript example](../examples/sdk/note-window/read.mjs) · [Python example](../examples/sdk/note-window/read.py) · [Illustrated example](../docs/guides/en/score.md#note-window)
@@ -84,6 +86,7 @@ The following offers each carry one self-declared bounded claim. The feature IDs
 
 | Offer | Feature after prefix | Family and versions | Action and observable output |
 |---|---|---|---|
+| `lite-note-window` | `lite-note-window.v1` | OSTF-Lite 1.0.0 | Read overlapping melody notes in source ticks. |
 | `expression-source` | `source-lane.v1` | Musical Expression 1.0.0, 1.1.0 | Read a source-clock lane value at one Tick. |
 | `expression-velocity` | `velocity-proposal.v1` | Musical Expression 1.0.0, 1.1.0 | Render a detached velocity proposal or a conflict report. |
 | `serial-dsp` | `serial-gain-delay.v1` | Portable DSP 1.0.0, 1.1.0 | Render samples for a static chain of gain and integer delay. |
@@ -268,7 +271,7 @@ The table describes the observable work available in TypeScript and Python. The 
 | Conceptual operation from the 5.4 SDK Contract | Available path or remaining work |
 |---|---|
 | `openProject` | Core and OSTFP readers retain original bytes and inspect declared members, supported roles and bindings. Supported version combinations and validation depth vary by entry point. |
-| `describeCapabilities` | Declares five bounded offers for Lite, Expression, Portable DSP and Reproducibility. Other operations require separate capability evidence. |
+| `describeCapabilities` | Declares six bounded offers for Lite, Expression, Portable DSP and Reproducibility. Other operations require separate capability evidence. |
 | `selectOffer` | Checks exact declared requirements within one offer. Runtime dependencies, private vocabularies and generation-offer resolution remain host responsibilities. |
 | `makeInventory` | Authors a closed `full-project` or `musical-snapshot` inventory from the corresponding fixed 5.4 OSTFP. |
 | `readBlobRange` | Implements the Efficient Exchange 1.0.0 request/reply path with host-authorized immutable full blobs. The host supplies its access policy and storage adapter. |
