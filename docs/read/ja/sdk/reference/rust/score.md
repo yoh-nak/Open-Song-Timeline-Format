@@ -11,6 +11,30 @@
 
 [この言語の索引](README.md)
 
+## elapsed_sample_frames
+
+[EN](../../../../en/sdk/reference/rust/score.md#elapsed_sample_frames) · [ES](../../../../es/sdk/reference/rust/score.md#elapsed_sample_frames) · [ZH](../../../../zh/sdk/reference/rust/score.md#elapsed_sample_frames)
+
+**使う場面**　譜面の区間を音声バッファーの長さに換算したい。
+
+**得られるもの**　指定サンプルレートでの経過フレーム数を既約分数で扱える。端数の丸め方をホストで決められる。
+
+**関連する仕様分野**　[Core](../../../../../OVERVIEW.ja.md#core)
+
+![44.1 kHzで2拍の長さをフレーム数に換算](../../../../../images/workflows/ja/selection-time.svg)
+
+この曲を44,100 Hzで扱うと、最初の1拍は42,336フレーム、次の1拍は21,168フレーム、合わせて63,504フレームです。最初の1 tickだけなら441/10フレーム（44.1）です。波形上の位置やバッファーの長さを整数で決める時点まで、ホストは端数を保持できます。
+
+元のJSONの十進BPMと指定したサンプルレートを使い、開始tickから終了tickの手前までのフレーム数を既約分数で返します。丸め方はホストが選べます。
+
+~~~rust
+pub fn elapsed_sample_frames( score: &ByteSequence, start_tick: u64, end_tick: u64, sample_rate_hz: u32, ) -> Result<SampleFrameFraction, ByteError>
+~~~
+
+**戻り値** `Result<SampleFrameFraction, ByteError>`
+
+[宣言](../../../../../../sdk/rust/src/score_frames.rs#L68) · [操作の契約](../../API_REFERENCE.md#place-a-selection-on-the-audio-sample-grid) · [実際の呼び出し](../../../../../../sdk/rust/examples/selection_time.rs#L26)
+
 ## elapsed_score_seconds
 
 [EN](../../../../en/sdk/reference/rust/score.md#elapsed_score_seconds) · [ES](../../../../es/sdk/reference/rust/score.md#elapsed_score_seconds) · [ZH](../../../../zh/sdk/reference/rust/score.md#elapsed_score_seconds)
@@ -33,7 +57,7 @@ pub fn elapsed_score_seconds(score: &ScoreOverview, start_tick: u64, end_tick: u
 
 **戻り値** `Result<f64, ByteError>`
 
-[宣言](../../../../../../sdk/rust/src/score.rs#L280) · [操作の契約](../../API_REFERENCE.md#show-the-duration-of-a-selection-in-a-rust-editor) · [実際の呼び出し](../../../../../../sdk/rust/examples/selection_time.rs#L22)
+[宣言](../../../../../../sdk/rust/src/score.rs#L280) · [操作の契約](../../API_REFERENCE.md#show-the-duration-of-a-selection-in-a-rust-editor) · [実際の呼び出し](../../../../../../sdk/rust/examples/selection_time.rs#L30)
 
 ## inspect_score_overview
 
@@ -53,7 +77,7 @@ pub fn inspect_score_overview(score: &ByteSequence) -> Result<ScoreOverview, Byt
 
 **戻り値** `Result<ScoreOverview, ByteError>`
 
-[宣言](../../../../../../sdk/rust/src/score.rs#L274) · [実際の呼び出し](../../../../../../sdk/rust/examples/selection_time.rs#L21)
+[宣言](../../../../../../sdk/rust/src/score.rs#L274) · [実際の呼び出し](../../../../../../sdk/rust/examples/selection_time.rs#L29)
 
 ## inspect_score_performance_plan_route
 
@@ -98,6 +122,31 @@ pub fn inspect_supplied_core_resource( score: &ByteSequence, resource_id: &str, 
 **戻り値** `Result<SuppliedCoreResource, ByteError>`
 
 [宣言](../../../../../../sdk/rust/src/score_resource.rs#L23) · [操作の契約](../../API_REFERENCE.md#check-a-supplied-core-resource-by-id) · [実際の呼び出し](../../../../../../sdk/rust/examples/check_recording.rs#L34)
+
+## SampleFrameFraction
+
+[EN](../../../../en/sdk/reference/rust/score.md#sampleframefraction) · [ES](../../../../es/sdk/reference/rust/score.md#sampleframefraction) · [ZH](../../../../zh/sdk/reference/rust/score.md#sampleframefraction)
+
+**使う場面**　譜面の区間を音声バッファーの長さに換算したい。
+
+**得られるもの**　指定サンプルレートでの経過フレーム数を既約分数で扱える。端数の丸め方をホストで決められる。
+
+**関連する仕様分野**　[Core](../../../../../OVERVIEW.ja.md#core)
+
+ホストが整数の境界に丸める前の長さをオーディオのフレーム数で表します。
+
+~~~rust
+pub struct SampleFrameFraction
+~~~
+
+**公開メンバー**
+
+- `numerator: u64`
+- `denominator: u64`
+
+**この型を使う操作** [elapsed_sample_frames](score.md#elapsed_sample_frames)
+
+[宣言](../../../../../../sdk/rust/src/score_frames.rs#L7)
 
 ## ScoreClipOverview
 

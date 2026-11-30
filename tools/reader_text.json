@@ -8176,5 +8176,101 @@
     "ja": "改名した5曲と5.4の原典例1曲を両SDKで展開し、曲の内容が一致した。6曲ともPython CLIでLiteに書き戻して再展開し、同じ内容を確認した。改名した5ファイルのSHA-256は元の値と一致した。",
     "es": "Ambos SDK expandieron los cinco ejemplos renombrados y el de 5.4 con el mismo contenido musical. En los seis casos, la CLI de Python conservó ese contenido en la ida y vuelta. Los cinco archivos renombrados conservaron su SHA-256.",
     "zh": "两个 SDK 展开了五个重命名样例和一个 5.4 原版样例，得到相同的歌曲内容。六个样例用 Python CLI 往返转换后内容一致。五个重命名文件的 SHA-256 均保持原值。"
+  },
+  "Place a selection on the audio sample grid": {
+    "en": "Place a selection on the audio sample grid",
+    "ja": "選択区間の長さをオーディオのフレーム数で読む",
+    "es": "Medir una selección en tramas de audio",
+    "zh": "以音频帧数衡量选区"
+  },
+  "選択区間の長さをオーディオのフレーム数で読む": {
+    "en": "Place a selection on the audio sample grid",
+    "ja": "選択区間の長さをオーディオのフレーム数で読む",
+    "es": "Medir una selección en tramas de audio",
+    "zh": "以音频帧数衡量选区"
+  },
+  "At 44,100 Hz the first beat in this file spans 42,336 frames and the second spans 21,168. Together they occupy 63,504 frames. Selecting only the first tick yields 441/10 frames (44.1). A host can keep the fraction until it needs an integer boundary for a waveform or buffer.": {
+    "en": "At 44,100 Hz the first beat in this file spans 42,336 frames and the second spans 21,168. Together they occupy 63,504 frames. Selecting only the first tick yields 441/10 frames (44.1). A host can keep the fraction until it needs an integer boundary for a waveform or buffer.",
+    "ja": "この曲を44,100 Hzで扱うと、最初の1拍は42,336フレーム、次の1拍は21,168フレーム、合わせて63,504フレームです。最初の1 tickだけなら441/10フレーム（44.1）です。波形上の位置やバッファーの長さを整数で決める時点まで、ホストは端数を保持できます。",
+    "es": "A 44.100 Hz el primer pulso de este archivo dura 42.336 tramas y el segundo 21.168. Juntos ocupan 63.504 tramas. El primer tick abarca 441/10 tramas (44,1). El anfitrión puede conservar la fracción hasta que necesite un límite entero para la forma de onda o el búfer.",
+    "zh": "在 44,100 Hz 下，此文件的第一拍占 42,336 帧，第二拍占 21,168 帧，共计 63,504 帧。仅选择第一个 tick 得到 441/10 帧（44.1 帧）。宿主可以保留分数，直到需要确定波形或缓冲区的整数边界。"
+  },
+  "この曲を44,100 Hzで扱うと、最初の1拍は42,336フレーム、次の1拍は21,168フレーム、合わせて63,504フレームです。最初の1 tickだけなら441/10フレーム（44.1）です。波形上の位置やバッファーの長さを整数で決める時点まで、ホストは端数を保持できます。": {
+    "en": "At 44,100 Hz the first beat in this file spans 42,336 frames and the second spans 21,168. Together they occupy 63,504 frames. Selecting only the first tick yields 441/10 frames (44.1). A host can keep the fraction until it needs an integer boundary for a waveform or buffer.",
+    "ja": "この曲を44,100 Hzで扱うと、最初の1拍は42,336フレーム、次の1拍は21,168フレーム、合わせて63,504フレームです。最初の1 tickだけなら441/10フレーム（44.1）です。波形上の位置やバッファーの長さを整数で決める時点まで、ホストは端数を保持できます。",
+    "es": "A 44.100 Hz el primer pulso de este archivo dura 42.336 tramas y el segundo 21.168. Juntos ocupan 63.504 tramas. El primer tick abarca 441/10 tramas (44,1). El anfitrión puede conservar la fracción hasta que necesite un límite entero para la forma de onda o el búfer.",
+    "zh": "在 44,100 Hz 下，此文件的第一拍占 42,336 帧，第二拍占 21,168 帧，共计 63,504 帧。仅选择第一个 tick 得到 441/10 帧（44.1 帧）。宿主可以保留分数，直到需要确定波形或缓冲区的整数边界。"
+  },
+  "Pass the original Core bytes, the inclusive start tick, the exclusive end tick and the sample rate in Hz (1–768000). The Rust preview reads the original decimal tempo numbers for Core 5.4.0 and 6.0.0. The reduced numerator and denominator must each fit in an unsigned 64-bit integer. Decimal coefficients, powers of ten and intermediate products are bounded by unsigned 128-bit arithmetic. The calculation checks the score clock and uses source positions, including when a performance plan repeats a passage.": {
+    "en": "Pass the original Core bytes, the inclusive start tick, the exclusive end tick and the sample rate in Hz (1–768000). The Rust preview reads the original decimal tempo numbers for Core 5.4.0 and 6.0.0. The reduced numerator and denominator must each fit in an unsigned 64-bit integer. Decimal coefficients, powers of ten and intermediate products are bounded by unsigned 128-bit arithmetic. The calculation checks the score clock and uses source positions, including when a performance plan repeats a passage.",
+    "ja": "Coreの原本バイト、開始tick（含む）、終了tick（含まない）、サンプルレート（1～768000 Hz）を渡します。RustプレビューはCore 5.4.0と6.0.0のJSONに書かれた十進テンポを直接読みます。既約分数の分子と分母は各64ビット符号なし整数に収まる必要があります。十進係数、10の累乗、中間の積は128ビット符号なし演算の範囲で扱います。検査対象はスコアの時計です。演奏プランで区間を反復する場合も元のスコア上の位置を使います。",
+    "es": "Pasa los bytes originales de Core, el tick inicial inclusivo, el tick final exclusivo y la frecuencia en Hz (1–768000). La versión preliminar de Rust lee los tempos decimales originales de Core 5.4.0 y 6.0.0. El numerador y el denominador reducidos deben caber en enteros sin signo de 64 bits. Coeficientes decimales, potencias de diez y productos intermedios se limitan a 128 bits sin signo. Se comprueba el reloj de la partitura y se usan posiciones de origen, incluso si el plan de interpretación repite el pasaje.",
+    "zh": "传入 Core 原始字节、起始 tick（含）、结束 tick（不含）和采样率（1–768000 Hz）。Rust 预览版直接读取 Core 5.4.0 和 6.0.0 中原始的十进制速度值。约分后的分子和分母各须在 64 位无符号整数内；十进制系数、十的幂和中间乘积受 128 位无符号运算限制。此计算检查乐曲时钟，并使用源位置，即使演奏计划重复该段也是如此。"
+  },
+  "Coreの原本バイト、開始tick（含む）、終了tick（含まない）、サンプルレート（1～768000 Hz）を渡します。RustプレビューはCore 5.4.0と6.0.0のJSONに書かれた十進テンポを直接読みます。既約分数の分子と分母は各64ビット符号なし整数に収まる必要があります。十進係数、10の累乗、中間の積は128ビット符号なし演算の範囲で扱います。検査対象はスコアの時計です。演奏プランで区間を反復する場合も元のスコア上の位置を使います。": {
+    "en": "Pass the original Core bytes, the inclusive start tick, the exclusive end tick and the sample rate in Hz (1–768000). The Rust preview reads the original decimal tempo numbers for Core 5.4.0 and 6.0.0. The reduced numerator and denominator must each fit in an unsigned 64-bit integer. Decimal coefficients, powers of ten and intermediate products are bounded by unsigned 128-bit arithmetic. The calculation checks the score clock and uses source positions, including when a performance plan repeats a passage.",
+    "ja": "Coreの原本バイト、開始tick（含む）、終了tick（含まない）、サンプルレート（1～768000 Hz）を渡します。RustプレビューはCore 5.4.0と6.0.0のJSONに書かれた十進テンポを直接読みます。既約分数の分子と分母は各64ビット符号なし整数に収まる必要があります。十進係数、10の累乗、中間の積は128ビット符号なし演算の範囲で扱います。検査対象はスコアの時計です。演奏プランで区間を反復する場合も元のスコア上の位置を使います。",
+    "es": "Pasa los bytes originales de Core, el tick inicial inclusivo, el tick final exclusivo y la frecuencia en Hz (1–768000). La versión preliminar de Rust lee los tempos decimales originales de Core 5.4.0 y 6.0.0. El numerador y el denominador reducidos deben caber en enteros sin signo de 64 bits. Coeficientes decimales, potencias de diez y productos intermedios se limitan a 128 bits sin signo. Se comprueba el reloj de la partitura y se usan posiciones de origen, incluso si el plan de interpretación repite el pasaje.",
+    "zh": "传入 Core 原始字节、起始 tick（含）、结束 tick（不含）和采样率（1–768000 Hz）。Rust 预览版直接读取 Core 5.4.0 和 6.0.0 中原始的十进制速度值。约分后的分子和分母各须在 64 位无符号整数内；十进制系数、十的幂和中间乘积受 128 位无符号运算限制。此计算检查乐曲时钟，并使用源位置，即使演奏计划重复该段也是如此。"
+  },
+  "An empty valid selection yields 0/1. A reversed range or invalid sample rate gives SDK.INVALID_ARGUMENT. An unordered clock or a tempo outside (0,1000] gives SDK.INVALID_STRUCTURE. A valid clock beyond the arithmetic bounds gives SDK.RESOURCE_LIMIT.": {
+    "en": "An empty valid selection yields 0/1. A reversed range or invalid sample rate gives SDK.INVALID_ARGUMENT. An unordered clock or a tempo outside (0,1000] gives SDK.INVALID_STRUCTURE. A valid clock beyond the arithmetic bounds gives SDK.RESOURCE_LIMIT.",
+    "ja": "正当な空区間は0/1になります。区間の逆転や不正なサンプルレートはSDK.INVALID_ARGUMENT、テンポ位置の順序違反や範囲外のテンポ（0以下または1000超）はSDK.INVALID_STRUCTURE、計算の上限超過はSDK.RESOURCE_LIMITです。",
+    "es": "Una selección vacía válida da 0/1. Un intervalo invertido o una frecuencia inválida da SDK.INVALID_ARGUMENT. Un mapa desordenado o un tempo fuera de (0,1000] da SDK.INVALID_STRUCTURE. Si se superan los límites aritméticos se obtiene SDK.RESOURCE_LIMIT.",
+    "zh": "有效空区间返回 0/1。反向区间或无效采样率返回 SDK.INVALID_ARGUMENT。速度位置无序或速度超出 (0,1000] 返回 SDK.INVALID_STRUCTURE。超出运算范围返回 SDK.RESOURCE_LIMIT。"
+  },
+  "正当な空区間は0/1になります。区間の逆転や不正なサンプルレートはSDK.INVALID_ARGUMENT、テンポ位置の順序違反や範囲外のテンポ（0以下または1000超）はSDK.INVALID_STRUCTURE、計算の上限超過はSDK.RESOURCE_LIMITです。": {
+    "en": "An empty valid selection yields 0/1. A reversed range or invalid sample rate gives SDK.INVALID_ARGUMENT. An unordered clock or a tempo outside (0,1000] gives SDK.INVALID_STRUCTURE. A valid clock beyond the arithmetic bounds gives SDK.RESOURCE_LIMIT.",
+    "ja": "正当な空区間は0/1になります。区間の逆転や不正なサンプルレートはSDK.INVALID_ARGUMENT、テンポ位置の順序違反や範囲外のテンポ（0以下または1000超）はSDK.INVALID_STRUCTURE、計算の上限超過はSDK.RESOURCE_LIMITです。",
+    "es": "Una selección vacía válida da 0/1. Un intervalo invertido o una frecuencia inválida da SDK.INVALID_ARGUMENT. Un mapa desordenado o un tempo fuera de (0,1000] da SDK.INVALID_STRUCTURE. Si se superan los límites aritméticos se obtiene SDK.RESOURCE_LIMIT.",
+    "zh": "有效空区间返回 0/1。反向区间或无效采样率返回 SDK.INVALID_ARGUMENT。速度位置无序或速度超出 (0,1000] 返回 SDK.INVALID_STRUCTURE。超出运算范围返回 SDK.RESOURCE_LIMIT。"
+  },
+  "Two beats in frames at 44.1 kHz": {
+    "en": "Two beats in frames at 44.1 kHz",
+    "ja": "44.1 kHzで2拍の長さをフレーム数に換算",
+    "es": "Dos pulsos en tramas a 44,1 kHz",
+    "zh": "44.1 kHz 下两拍的音频帧数"
+  },
+  "Duration in sample frames before the host chooses an integer frame boundary.": {
+    "en": "Duration in sample frames before the host chooses an integer frame boundary.",
+    "ja": "ホストが整数の境界に丸める前の長さをオーディオのフレーム数で表します。",
+    "es": "Duración en tramas de audio antes de que el anfitrión elija un límite entero.",
+    "zh": "宿主选择整数边界之前，以音频帧数表示的时长。"
+  },
+  "オーディオの選択境界で端数フレームを保持する": {
+    "en": "Keep fractional frames at an audio selection boundary",
+    "ja": "オーディオの選択境界で端数フレームを保持する",
+    "es": "Conservar las fracciones de trama al seleccionar audio",
+    "zh": "在音频选区边界保留帧的小数部分"
+  },
+  "Rustで原本の十進テンポを読み、44100 Hzで最初の1 tickが441/10フレーム、2拍全体が63504/1フレームになることを確認した。Windowsのライブラリ試験は22件合格し、外部フィクスチャ用の10件をスキップした。実行例はC++用の参照ベクトル112件と、独立に分数計算した72件に一致した。": {
+    "en": "Rust read the original decimal tempos and measured 441/10 frames for one source tick and 63504/1 for two beats at 44100 Hz. The Windows library suite passed 22 tests and skipped ten external-fixture tests. The executable matched 112 C++ reference vectors and 72 independently calculated rational durations.",
+    "ja": "Rustで原本の十進テンポを読み、44100 Hzで最初の1 tickが441/10フレーム、2拍全体が63504/1フレームになることを確認した。Windowsのライブラリ試験は22件合格し、外部フィクスチャ用の10件をスキップした。実行例はC++用の参照ベクトル112件と、独立に分数計算した72件に一致した。",
+    "es": "Rust leyó los tempos decimales originales y midió 441/10 tramas para un tick y 63504/1 para dos pulsos a 44100 Hz. En Windows pasaron 22 pruebas de biblioteca y se omitieron diez que requieren archivos externos. El ejecutable coincidió con 112 vectores de referencia de C++ y 72 duraciones calculadas independientemente con fracciones.",
+    "zh": "Rust 读取原始十进制速度，在 44100 Hz 下测得首个源 tick 为 441/10 帧、两拍为 63504/1 帧。Windows 库测试通过 22 项，跳过 10 项需要外部样例的测试。示例程序的结果符合 112 个 C++ 参考向量和 72 个独立计算的分数时长。"
+  },
+  "Lite拡張子改訂のCIはWindows・Linux・macOSで全5ジョブが合格した。": {
+    "en": "The five CI jobs for the Lite filename amendment passed on Windows, Linux and macOS.",
+    "ja": "Lite拡張子改訂のCIはWindows・Linux・macOSで全5ジョブが合格した。",
+    "es": "Los cinco trabajos de CI de la enmienda de extensiones Lite pasaron en Windows, Linux y macOS.",
+    "zh": "Lite 扩展名修订的五个 CI 作业已在 Windows、Linux 和 macOS 上全部通过。"
+  },
+  "Measure a half-open source tick selection at a given sample rate using the original decimal BPM tokens. Returns a reduced fraction of sample frames. The host chooses how to round it.": {
+    "en": "Measure a half-open source tick selection at a given sample rate using the original decimal BPM tokens. Returns a reduced fraction of sample frames. The host chooses how to round it.",
+    "ja": "元のJSONの十進BPMと指定したサンプルレートを使い、開始tickから終了tickの手前までのフレーム数を既約分数で返します。丸め方はホストが選べます。",
+    "es": "Mide un intervalo semiabierto de ticks de origen a la frecuencia indicada usando los BPM decimales originales. Devuelve una fracción reducida de tramas de audio y el anfitrión elige el redondeo.",
+    "zh": "按指定采样率和原始十进制 BPM 计算源 tick 半开区间的音频帧数，返回最简分数，舍入方式由宿主选择。"
+  },
+  "The C++ overview stores BPM as a double. Its frame fraction is exact for that stored value. At 480 PPQ and 44100 Hz, one tick at 120.1 BPM gives 64651283713228800/1408547695956241 through the C++ overview and 55125/1201 through the Rust source-byte query. At 120 BPM both give 735/16.": {
+    "en": "The C++ overview stores BPM as a double. Its frame fraction is exact for that stored value. At 480 PPQ and 44100 Hz, one tick at 120.1 BPM gives 64651283713228800/1408547695956241 through the C++ overview and 55125/1201 through the Rust source-byte query. At 120 BPM both give 735/16.",
+    "ja": "C++の概要APIはBPMをdoubleで保持し、その格納値に対する正確なフレーム数を返します。480 PPQ・44100 Hz・120.1 BPMの1 tickでは、C++の概要からは64651283713228800/1408547695956241、Rustで原本を読むと55125/1201です。120 BPMならどちらも735/16です。",
+    "es": "El resumen de C++ guarda el tempo como double y calcula la fracción exacta para ese valor. A 480 PPQ y 44100 Hz, un tick a 120.1 BPM da 64651283713228800/1408547695956241 con el resumen de C++ y 55125/1201 al leer los bytes originales en Rust. A 120 BPM ambos dan 735/16.",
+    "zh": "C++ 概览以 double 保存 BPM，帧数分数精确对应此存储值。在 480 PPQ 和 44100 Hz 下，120.1 BPM 的一个 tick 在 C++ 概览中为 64651283713228800/1408547695956241，Rust 从源文件读取则为 55125/1201。120 BPM 时两者都是 735/16。"
+  },
+  "C++の概要APIはBPMをdoubleで保持し、その格納値に対する正確なフレーム数を返します。480 PPQ・44100 Hz・120.1 BPMの1 tickでは、C++の概要からは64651283713228800/1408547695956241、Rustで原本を読むと55125/1201です。120 BPMならどちらも735/16です。": {
+    "en": "The C++ overview stores BPM as a double. Its frame fraction is exact for that stored value. At 480 PPQ and 44100 Hz, one tick at 120.1 BPM gives 64651283713228800/1408547695956241 through the C++ overview and 55125/1201 through the Rust source-byte query. At 120 BPM both give 735/16.",
+    "ja": "C++の概要APIはBPMをdoubleで保持し、その格納値に対する正確なフレーム数を返します。480 PPQ・44100 Hz・120.1 BPMの1 tickでは、C++の概要からは64651283713228800/1408547695956241、Rustで原本を読むと55125/1201です。120 BPMならどちらも735/16です。",
+    "es": "El resumen de C++ guarda el tempo como double y calcula la fracción exacta para ese valor. A 480 PPQ y 44100 Hz, un tick a 120.1 BPM da 64651283713228800/1408547695956241 con el resumen de C++ y 55125/1201 al leer los bytes originales en Rust. A 120 BPM ambos dan 735/16.",
+    "zh": "C++ 概览以 double 保存 BPM，帧数分数精确对应此存储值。在 480 PPQ 和 44100 Hz 下，120.1 BPM 的一个 tick 在 C++ 概览中为 64651283713228800/1408547695956241，Rust 从源文件读取则为 55125/1201。120 BPM 时两者都是 735/16。"
   }
 }

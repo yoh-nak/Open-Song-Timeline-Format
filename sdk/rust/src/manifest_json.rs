@@ -16,7 +16,7 @@ pub(crate) enum Json<'a> {
     Literal,
 }
 
-fn decimal_parts(token: &str) -> Option<(bool, String, i64)> {
+pub(crate) fn decimal_parts(token: &str) -> Option<(bool, String, i64)> {
     let (negative, unsigned) = token.strip_prefix('-').map_or((false, token), |value| (true, value));
     let (mantissa, exponent) = unsigned.split_once(['e', 'E']).unwrap_or((unsigned, "0"));
     let (integer, fraction) = mantissa.split_once('.').unwrap_or((mantissa, ""));

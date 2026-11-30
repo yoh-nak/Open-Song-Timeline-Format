@@ -7,6 +7,11 @@ Traducción de consulta asistida por máquina · para los requisitos normativos,
 
 
 
+<a id="place-a-selection-on-the-audio-sample-grid"></a>
+## Medir una selección en tramas de audio
+
+A 44.100 Hz el primer pulso de este archivo dura 42.336 tramas y el segundo 21.168. Juntos ocupan 63.504 tramas. El primer tick abarca 441/10 tramas (44,1). El anfitrión puede conservar la fracción hasta que necesite un límite entero para la forma de onda o el búfer.
+
 <a id="save-a-lite-song-as-ostfl"></a>
 ## Guardar una canción Lite como .ostfl
 

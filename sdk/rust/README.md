@@ -4,6 +4,24 @@
 
 Read the title and track names of an OSTF score for a Rust song catalog.
 
+## Place a selection on the audio sample grid
+
+At 44,100 Hz the first beat in this file spans 42,336 frames and the second spans 21,168. Together they occupy 63,504 frames. Selecting only the first tick yields 441/10 frames (44.1). A host can keep the fraction until it needs an integer boundary for a waveform or buffer.
+
+`elapsed_sample_frames(&song, start_tick, end_tick, sample_rate_hz)`
+
+Pass the original Core bytes, the inclusive start tick, the exclusive end tick and the sample rate in Hz (1–768000). The Rust preview reads the original decimal tempo numbers for Core 5.4.0 and 6.0.0. The reduced numerator and denominator must each fit in an unsigned 64-bit integer. Decimal coefficients, powers of ten and intermediate products are bounded by unsigned 128-bit arithmetic. The calculation checks the score clock and uses source positions, including when a performance plan repeats a passage.
+
+An empty valid selection yields 0/1. A reversed range or invalid sample rate gives SDK.INVALID_ARGUMENT. An unordered clock or a tempo outside (0,1000] gives SDK.INVALID_STRUCTURE. A valid clock beyond the arithmetic bounds gives SDK.RESOURCE_LIMIT.
+
+```sh
+cargo run --offline --manifest-path sdk/rust/Cargo.toml --example selection_time -- examples/sdk/decimal-clocks.candidate.ostf 0 1 44100
+```
+
+```text
+441/10 frames
+```
+
 ## Show the duration of a selection in a Rust editor
 
 The example file has 960 ticks per quarter note. The first beat at 62.5 BPM lasts 0.96 seconds. The next beat at 125 BPM lasts 0.48 seconds. The Rust preview reports 1.44 seconds when you select both beats. The calculation follows source score ticks. A repeated passage in a performance plan has its own playback positions.

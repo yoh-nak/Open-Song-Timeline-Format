@@ -44,7 +44,7 @@ fn main() -> Result<(), ByteError> {
 ### 按主题列出所有条目
 
 - [打开工程并解析资源](archive.md) (17)
-- [读取乐谱、音符、时间与编辑历史](score.md) (20)
+- [读取乐谱、音符、时间与编辑历史](score.md) (22)
 - [保留原始字节并查看诊断](bytes.md) (3)
 
 <a id="by-area"></a>
@@ -56,12 +56,14 @@ fn main() -> Result<(), ByteError> {
 
 [查看该领域在全景图中的位置](../../../../../OVERVIEW.zh.md#core)
 
+- [elapsed_sample_frames](score.md#elapsed_sample_frames)
 - [elapsed_score_seconds](score.md#elapsed_score_seconds)
 - [inspect_score_overview](score.md#inspect_score_overview)
 - [inspect_score_performance_plan_route](score.md#inspect_score_performance_plan_route)
 - [inspect_supplied_core_resource](score.md#inspect_supplied_core_resource)
 - [OstfpPreparedSegment](archive.md#ostfppreparedsegment)
 - [OstfpPreparedVisit](archive.md#ostfppreparedvisit)
+- [SampleFrameFraction](score.md#sampleframefraction)
 - [ScoreClipOverview](score.md#scoreclipoverview)
 - [ScoreKeyChangeOverview](score.md#scorekeychangeoverview)
 - [ScoreKeyOverview](score.md#scorekeyoverview)
@@ -123,6 +125,7 @@ fn main() -> Result<(), ByteError> {
 - [ByteError](bytes.md#byteerror) — 按读取失败原因分别处理错误。
 - [ByteSequence](bytes.md#bytesequence) — 检查或编辑文档时保留原始字节。
 - [decode_ostfp_manifest_json](archive.md#decode_ostfp_manifest_json) — 从 ZIP 的 Manifest 找到乐谱与素材。
+- [elapsed_sample_frames](score.md#elapsed_sample_frames) — 将乐谱区间换算为缓冲区长度。
 - [elapsed_score_seconds](score.md#elapsed_score_seconds) — 显示所选乐段的演奏时长。
 - [inspect_ostfp_manifest_bindings](archive.md#inspect_ostfp_manifest_bindings) — 提取或复用前核对 Manifest 声明与实际文件。
 - [inspect_ostfp_prefix](archive.md#inspect_ostfp_prefix) — 在文件类型识别阶段检查 OSTFP 的起始布局。
@@ -142,6 +145,7 @@ fn main() -> Result<(), ByteError> {
 - [OstfpStoredMember](archive.md#ostfpstoredmember) — 查找 ZIP 中某个文件的位置和大小。
 - [OstfpStoredZipInspection](archive.md#ostfpstoredzipinspection) — 读取 ZIP 中的乐谱和素材，并核对文件头与数据。
 - [OstfpVerifiedBindings](archive.md#ostfpverifiedbindings) — 提取或复用前核对 Manifest 声明与实际文件。
+- [SampleFrameFraction](score.md#sampleframefraction) — 将乐谱区间换算为缓冲区长度。
 - [ScoreClipOverview](score.md#scoreclipoverview) — 在编曲界面放置片段并列出其中音符。
 - [ScoreKeyChangeOverview](score.md#scorekeychangeoverview) — 在时间线显示歌曲中途的转调。
 - [ScoreKeyOverview](score.md#scorekeyoverview) — 查看歌曲的调性是否已确定。

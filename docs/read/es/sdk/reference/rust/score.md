@@ -11,6 +11,30 @@ Consultar partituras, notas, tiempos e historial
 
 [Índice del lenguaje](README.md)
 
+## elapsed_sample_frames
+
+[EN](../../../../en/sdk/reference/rust/score.md#elapsed_sample_frames) · [JA](../../../../ja/sdk/reference/rust/score.md#elapsed_sample_frames) · [ZH](../../../../zh/sdk/reference/rust/score.md#elapsed_sample_frames)
+
+**Cuándo usarla**　Convierte un intervalo de la partitura en duración de búfer de audio.
+
+**Qué se obtiene**　Obtén los frames transcurridos a la frecuencia indicada como fracción irreducible. El anfitrión decide el redondeo.
+
+**Área de OSTF**　[Core](../../../../../OVERVIEW.es.md#core)
+
+![Dos pulsos en tramas a 44,1 kHz](../../../../../images/workflows/es/selection-time.svg)
+
+A 44.100 Hz el primer pulso de este archivo dura 42.336 tramas y el segundo 21.168. Juntos ocupan 63.504 tramas. El primer tick abarca 441/10 tramas (44,1). El anfitrión puede conservar la fracción hasta que necesite un límite entero para la forma de onda o el búfer.
+
+Mide un intervalo semiabierto de ticks de origen a la frecuencia indicada usando los BPM decimales originales. Devuelve una fracción reducida de tramas de audio y el anfitrión elige el redondeo.
+
+~~~rust
+pub fn elapsed_sample_frames( score: &ByteSequence, start_tick: u64, end_tick: u64, sample_rate_hz: u32, ) -> Result<SampleFrameFraction, ByteError>
+~~~
+
+**Devuelve** `Result<SampleFrameFraction, ByteError>`
+
+[Declaración](../../../../../../sdk/rust/src/score_frames.rs#L68) · [Contrato de la operación](../../API_REFERENCE.md#place-a-selection-on-the-audio-sample-grid) · [Ejemplo de uso](../../../../../../sdk/rust/examples/selection_time.rs#L26)
+
 ## elapsed_score_seconds
 
 [EN](../../../../en/sdk/reference/rust/score.md#elapsed_score_seconds) · [JA](../../../../ja/sdk/reference/rust/score.md#elapsed_score_seconds) · [ZH](../../../../zh/sdk/reference/rust/score.md#elapsed_score_seconds)
@@ -33,7 +57,7 @@ pub fn elapsed_score_seconds(score: &ScoreOverview, start_tick: u64, end_tick: u
 
 **Devuelve** `Result<f64, ByteError>`
 
-[Declaración](../../../../../../sdk/rust/src/score.rs#L280) · [Contrato de la operación](../../API_REFERENCE.md#show-the-duration-of-a-selection-in-a-rust-editor) · [Ejemplo de uso](../../../../../../sdk/rust/examples/selection_time.rs#L22)
+[Declaración](../../../../../../sdk/rust/src/score.rs#L280) · [Contrato de la operación](../../API_REFERENCE.md#show-the-duration-of-a-selection-in-a-rust-editor) · [Ejemplo de uso](../../../../../../sdk/rust/examples/selection_time.rs#L30)
 
 ## inspect_score_overview
 
@@ -53,7 +77,7 @@ pub fn inspect_score_overview(score: &ByteSequence) -> Result<ScoreOverview, Byt
 
 **Devuelve** `Result<ScoreOverview, ByteError>`
 
-[Declaración](../../../../../../sdk/rust/src/score.rs#L274) · [Ejemplo de uso](../../../../../../sdk/rust/examples/selection_time.rs#L21)
+[Declaración](../../../../../../sdk/rust/src/score.rs#L274) · [Ejemplo de uso](../../../../../../sdk/rust/examples/selection_time.rs#L29)
 
 ## inspect_score_performance_plan_route
 
@@ -98,6 +122,31 @@ pub fn inspect_supplied_core_resource( score: &ByteSequence, resource_id: &str, 
 **Devuelve** `Result<SuppliedCoreResource, ByteError>`
 
 [Declaración](../../../../../../sdk/rust/src/score_resource.rs#L23) · [Contrato de la operación](../../API_REFERENCE.md#check-a-supplied-core-resource-by-id) · [Ejemplo de uso](../../../../../../sdk/rust/examples/check_recording.rs#L34)
+
+## SampleFrameFraction
+
+[EN](../../../../en/sdk/reference/rust/score.md#sampleframefraction) · [JA](../../../../ja/sdk/reference/rust/score.md#sampleframefraction) · [ZH](../../../../zh/sdk/reference/rust/score.md#sampleframefraction)
+
+**Cuándo usarla**　Convierte un intervalo de la partitura en duración de búfer de audio.
+
+**Qué se obtiene**　Obtén los frames transcurridos a la frecuencia indicada como fracción irreducible. El anfitrión decide el redondeo.
+
+**Área de OSTF**　[Core](../../../../../OVERVIEW.es.md#core)
+
+Duración en tramas de audio antes de que el anfitrión elija un límite entero.
+
+~~~rust
+pub struct SampleFrameFraction
+~~~
+
+**Miembros públicos**
+
+- `numerator: u64`
+- `denominator: u64`
+
+**Usado por** [elapsed_sample_frames](score.md#elapsed_sample_frames)
+
+[Declaración](../../../../../../sdk/rust/src/score_frames.rs#L7)
 
 ## ScoreClipOverview
 

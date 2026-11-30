@@ -202,6 +202,19 @@ cargo run --offline --manifest-path sdk/rust/Cargo.toml --example selection_time
 
 [selection_time.rs](../../../sdk/rust/examples/selection_time.rs) · [Core](../../../examples/sdk/decimal-clocks.candidate.ostf)
 
+#### 以音频帧数衡量选区
+
+在 44,100 Hz 下，此文件的第一拍占 42,336 帧，第二拍占 21,168 帧，共计 63,504 帧。仅选择第一个 tick 得到 441/10 帧（44.1 帧）。宿主可以保留分数，直到需要确定波形或缓冲区的整数边界。
+
+```sh
+cargo run --offline --manifest-path sdk/rust/Cargo.toml --example selection_time -- examples/sdk/decimal-clocks.candidate.ostf 0 1 44100
+```
+
+```text
+441/10 frames
+```
+
+
 <a name="harmony"></a>
 
 ## 让吉他和钢琴共享同一套和声

@@ -2,6 +2,10 @@
 
 [![English](docs/images/nav/lang-en.svg)](docs/read/en/CHANGELOG.md) [![日本語](docs/images/nav/lang-ja.svg)](docs/read/ja/CHANGELOG.md) [![Español](docs/images/nav/lang-es.svg)](docs/read/es/CHANGELOG.md) [![简体中文](docs/images/nav/lang-zh.svg)](docs/read/zh/CHANGELOG.md)
 
+## Place a selection on the audio sample grid
+
+At 44,100 Hz the first beat in this file spans 42,336 frames and the second spans 21,168. Together they occupy 63,504 frames. Selecting only the first tick yields 441/10 frames (44.1). A host can keep the fraction until it needs an integer boundary for a waveform or buffer.
+
 ## Save a Lite song as .ostfl
 
 The 6.0 develop branch uses `.ostfl` for new Lite songs. Files from the 5.4 examples (`.ostfl.json`) still open. The extension changes the filename only.

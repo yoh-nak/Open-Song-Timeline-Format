@@ -7,6 +7,11 @@
 
 
 
+<a id="place-a-selection-on-the-audio-sample-grid"></a>
+## 以音频帧数衡量选区
+
+在 44,100 Hz 下，此文件的第一拍占 42,336 帧，第二拍占 21,168 帧，共计 63,504 帧。仅选择第一个 tick 得到 441/10 帧（44.1 帧）。宿主可以保留分数，直到需要确定波形或缓冲区的整数边界。
+
 <a id="save-a-lite-song-as-ostfl"></a>
 ## 将 Lite 歌曲保存为 .ostfl
 

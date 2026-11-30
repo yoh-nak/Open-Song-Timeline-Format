@@ -1,4 +1,17 @@
 {
+  "rustSampleFrameDuration": {
+    "branch": "develop",
+    "parent": "ffef765b4659ed8ebb192a5fec094bb333142174",
+    "scope": "Core 5.4.0 and 6.0.0 source-tick clock. Exact decimal BPM tokens from supplied ByteSequence, reduced unsigned 64-bit sample-frame duration. Rust native preview only.",
+    "files": [
+      "sdk/rust/src/score_frames.rs",
+      "sdk/rust/examples/selection_time.rs",
+      "docs/guides/ja/score.md"
+    ],
+    "verification": "Windows Rust 1.85.1: 22 library tests passed, 10 external-fixture tests skipped. Display path remains 1.440000 s; original bytes at 44100 Hz produce 441/10 and 63504/1. CLI matched all 112 existing C++ fixture values plus 72 independent Python Fraction cases.",
+    "release": "Develop only. No release artifact or version change.",
+    "next": "A Windows probe reading the same 120.1 BPM Core file measured 64651283713228800/1408547695956241 from the C++ display overview and 55125/1201 from Rust source bytes. Investigate a C++ source-token path while preserving the existing overview API."
+  },
   "standaloneLiteFileNaming": {
     "branch": "develop",
     "parent": "b0d36f63e38c92b5ec251581c8f2fa0f3247ba87",
@@ -9,7 +22,10 @@
     "tests": "JavaScript/Python: all five renamed samples plus the pinned 5.4 example yield equal Core content; Python CLI collapse/re-expand preserves it. All five source digests unchanged. Core payload under a Lite filename and an unsupported Lite version rejected.",
     "release": "Unpublished. Development branch only.",
     "next": "For the next native milestone use the verified sample-frame oracle under rustSelectionSeconds.",
-    "localVerification": "Windows: installed npm package passed both focused tests; a freshly built and installed wheel passed all four focused tests. Reader validation: 500 pages, 61240 local links and 138 localized illustrations. Public API index unchanged."
+    "localVerification": "Windows: installed npm package passed both focused tests; a freshly built and installed wheel passed all four focused tests. Reader validation: 500 pages, 61240 local links and 138 localized illustrations. Public API index unchanged.",
+    "sourceCommit": "ffef765b4659ed8ebb192a5fec094bb333142174",
+    "ci": "https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46464967447",
+    "ciResult": "All five jobs succeeded on Windows/Linux/macOS."
   },
   "rustSelectionSeconds": {
     "branch": "develop",

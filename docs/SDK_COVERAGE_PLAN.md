@@ -20,6 +20,10 @@ Standalone Core 5.4.0 and 6.0.0 resource identification is available in the C++ 
 
 The development builds of the JavaScript and Python SDKs render static tanh saturation in Portable DSP 1.0.0 and 1.1.0. Eleven reference cases cover both editions, including the transfer curve, separate stereo channels, dry/wet mixing and partial frames. Automation and oversampling remain outside this operation. [PCM](guides/en/audio.md#soft-saturation) · [JSON](../sdk/fixtures/serial-tanh.json)
 
+## Place a selection on the audio sample grid
+
+At 44,100 Hz the first beat in this file spans 42,336 frames and the second spans 21,168. Together they occupy 63,504 frames. Selecting only the first tick yields 441/10 frames (44.1). A host can keep the fraction until it needs an integer boundary for a waveform or buffer.
+
 ## Liteの曲を .ostfl で保存する
 
 6.0系のdevelopでは、新規Liteの曲を `.ostfl` で保存します。5.4の例で使われた `.ostfl.json` も引き続き開けます。変わるのはファイル名だけです。

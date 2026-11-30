@@ -202,6 +202,19 @@ cargo run --offline --manifest-path sdk/rust/Cargo.toml --example selection_time
 
 [selection_time.rs](../../../sdk/rust/examples/selection_time.rs) · [Core](../../../examples/sdk/decimal-clocks.candidate.ostf)
 
+#### Place a selection on the audio sample grid
+
+At 44,100 Hz the first beat in this file spans 42,336 frames and the second spans 21,168. Together they occupy 63,504 frames. Selecting only the first tick yields 441/10 frames (44.1). A host can keep the fraction until it needs an integer boundary for a waveform or buffer.
+
+```sh
+cargo run --offline --manifest-path sdk/rust/Cargo.toml --example selection_time -- examples/sdk/decimal-clocks.candidate.ostf 0 1 44100
+```
+
+```text
+441/10 frames
+```
+
+
 <a name="harmony"></a>
 
 ## Share the harmony between guitar and piano

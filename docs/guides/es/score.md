@@ -202,6 +202,19 @@ cargo run --offline --manifest-path sdk/rust/Cargo.toml --example selection_time
 
 [selection_time.rs](../../../sdk/rust/examples/selection_time.rs) · [Core](../../../examples/sdk/decimal-clocks.candidate.ostf)
 
+#### Medir una selección en tramas de audio
+
+A 44.100 Hz el primer pulso de este archivo dura 42.336 tramas y el segundo 21.168. Juntos ocupan 63.504 tramas. El primer tick abarca 441/10 tramas (44,1). El anfitrión puede conservar la fracción hasta que necesite un límite entero para la forma de onda o el búfer.
+
+```sh
+cargo run --offline --manifest-path sdk/rust/Cargo.toml --example selection_time -- examples/sdk/decimal-clocks.candidate.ostf 0 1 44100
+```
+
+```text
+441/10 frames
+```
+
+
 <a name="harmony"></a>
 
 ## Compartir armonía entre piano y guitarra

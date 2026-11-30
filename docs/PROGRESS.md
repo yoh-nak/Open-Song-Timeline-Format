@@ -2,6 +2,16 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## オーディオの選択境界で端数フレームを保持する
+
+Rustで原本の十進テンポを読み、44100 Hzで最初の1 tickが441/10フレーム、2拍全体が63504/1フレームになることを確認した。Windowsのライブラリ試験は22件合格し、外部フィクスチャ用の10件をスキップした。実行例はC++用の参照ベクトル112件と、独立に分数計算した72件に一致した。
+
+Lite拡張子改訂のCIはWindows・Linux・macOSで全5ジョブが合格した。 [CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46464967447)
+
+`sdk/rust/src/score_frames.rs` · [selection_time.rs](../sdk/rust/examples/selection_time.rs)
+
+C++の概要APIはBPMをdoubleで保持し、その格納値に対する正確なフレーム数を返します。480 PPQ・44100 Hz・120.1 BPMの1 tickでは、C++の概要からは64651283713228800/1408547695956241、Rustで原本を読むと55125/1201です。120 BPMならどちらも735/16です。
+
 ## Liteの曲を .ostfl で保存する
 
 6.0系のdevelopでは、新規Liteの曲を `.ostfl` で保存します。5.4の例で使われた `.ostfl.json` も引き続き開けます。変わるのはファイル名だけです。

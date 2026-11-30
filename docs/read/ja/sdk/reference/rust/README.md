@@ -44,7 +44,7 @@ fn main() -> Result<(), ByteError> {
 ### 分野別の全項目
 
 - [プロジェクトを開き、宣言・素材・参照をたどる](archive.md) (17)
-- [譜面・ノート・時間軸・編集履歴を調べる](score.md) (20)
+- [譜面・ノート・時間軸・編集履歴を調べる](score.md) (22)
 - [原本のバイト・版・診断を扱う](bytes.md) (3)
 
 <a id="by-area"></a>
@@ -56,12 +56,14 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 
 [全体図での位置](../../../../../OVERVIEW.ja.md#core)
 
+- [elapsed_sample_frames](score.md#elapsed_sample_frames)
 - [elapsed_score_seconds](score.md#elapsed_score_seconds)
 - [inspect_score_overview](score.md#inspect_score_overview)
 - [inspect_score_performance_plan_route](score.md#inspect_score_performance_plan_route)
 - [inspect_supplied_core_resource](score.md#inspect_supplied_core_resource)
 - [OstfpPreparedSegment](archive.md#ostfppreparedsegment)
 - [OstfpPreparedVisit](archive.md#ostfppreparedvisit)
+- [SampleFrameFraction](score.md#sampleframefraction)
 - [ScoreClipOverview](score.md#scoreclipoverview)
 - [ScoreKeyChangeOverview](score.md#scorekeychangeoverview)
 - [ScoreKeyOverview](score.md#scorekeyoverview)
@@ -123,6 +125,7 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 - [ByteError](bytes.md#byteerror) — 読み込みに失敗したとき、上限超過・不正な入力などの原因に応じて処理を変えたい。
 - [ByteSequence](bytes.md#bytesequence) — 編集で入力バッファーが変わっても、読込時の原本を再利用したい
 - [decode_ostfp_manifest_json](archive.md#decode_ostfp_manifest_json) — ZIP内のManifestからScoreや素材の所在を取り出したい。
+- [elapsed_sample_frames](score.md#elapsed_sample_frames) — 譜面の区間を音声バッファーの長さに換算したい
 - [elapsed_score_seconds](score.md#elapsed_score_seconds) — 選択した小節が再生時間にして何秒か、タイムラインに表示したい
 - [inspect_ostfp_manifest_bindings](archive.md#inspect_ostfp_manifest_bindings) — 抽出や再利用の前に、Manifestの宣言が実ファイルに合うか確認したい。
 - [inspect_ostfp_prefix](archive.md#inspect_ostfp_prefix) — ファイル種別を調べる初期段階でOSTFPの先頭配置を識別したい。
@@ -142,6 +145,7 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 - [OstfpStoredMember](archive.md#ostfpstoredmember) — ZIP内の1ファイルの所在や大きさを調べたい。
 - [OstfpStoredZipInspection](archive.md#ostfpstoredzipinspection) — ZIPに収まった譜面や素材を、ヘッダーとデータの対応を確かめて読みたい。
 - [OstfpVerifiedBindings](archive.md#ostfpverifiedbindings) — 抽出や再利用の前に、Manifestの宣言が実ファイルに合うか確認したい。
+- [SampleFrameFraction](score.md#sampleframefraction) — 譜面の区間を音声バッファーの長さに換算したい
 - [ScoreClipOverview](score.md#scoreclipoverview) — アレンジ画面にクリップを配置し、中のノートを一覧にしたい。
 - [ScoreKeyChangeOverview](score.md#scorekeychangeoverview) — 途中の転調をタイムラインに表示したい。
 - [ScoreKeyOverview](score.md#scorekeyoverview) — 曲の調の情報が確定しているかを確認したい。

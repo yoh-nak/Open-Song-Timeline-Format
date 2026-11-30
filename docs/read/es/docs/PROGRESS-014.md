@@ -5,7 +5,18 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 1301–1310
+[Todos los registros](PROGRESS.md) · 1301–1311
+
+<a id="オーディオの選択境界で端数フレームを保持する"></a>
+## Conservar las fracciones de trama al seleccionar audio
+
+Rust leyó los tempos decimales originales y midió 441/10 tramas para un tick y 63504/1 para dos pulsos a 44100 Hz. En Windows pasaron 22 pruebas de biblioteca y se omitieron diez que requieren archivos externos. El ejecutable coincidió con 112 vectores de referencia de C++ y 72 duraciones calculadas independientemente con fracciones.
+
+Los cinco trabajos de CI de la enmienda de extensiones Lite pasaron en Windows, Linux y macOS. [CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46464967447)
+
+`sdk/rust/src/score_frames.rs` · [selection_time.rs](../../../../sdk/rust/examples/selection_time.rs)
+
+El resumen de C++ guarda el tempo como double y calcula la fracción exacta para ese valor. A 480 PPQ y 44100 Hz, un tick a 120.1 BPM da 64651283713228800/1408547695956241 con el resumen de C++ y 55125/1201 al leer los bytes originales en Rust. A 120 BPM ambos dan 735/16.
 
 <a id="liteの曲を-ostfl-で保存する"></a>
 ## Guardar una canción Lite como .ostfl

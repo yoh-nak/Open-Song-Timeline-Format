@@ -67,6 +67,8 @@ PLATES = [
      "横軸は譜面上のtick、点はenergyの評価値です。最初の0.25をこの曲の規則で変換するとベロシティ案は60。譜面に保存された値は80です。 The sampled energy drives a velocity proposal while the original note keeps its saved velocity."),
     ("renderPortableDspSerial", "../music/serial-delay.svg", "直列ゲインとディレイを通した左チャンネルの入力・出力サンプル",
      "横軸はフレーム番号。入力の +1 と +0.25 が2フレーム後に −2 と −0.5 になります。図はテールを含む生のレンダー出力です。 The raw output inverts and doubles the input two frames later, including the tail."),
+    ("elapsed_sample_frames", "../../../docs/images/workflows/selection-time.svg", "Two beats in frames at 44.1 kHz",
+     "At 44,100 Hz the first beat in this file spans 42,336 frames and the second spans 21,168. Together they occupy 63,504 frames. Selecting only the first tick yields 441/10 frames (44.1). A host can keep the fraction until it needs an integer boundary for a waveform or buffer."),
     ("ostfElapsedScoreSeconds elapsed_score_seconds", "../music/tempo.svg", "同じ480 tickの2区間をテンポ変更前後の秒数と比較",
      "120 BPMの1拍は0.5秒、60 BPMの1拍は1秒。選択範囲全体の再生時間は1.5秒です。 Two equal-length score beats take 0.5 and 1 second respectively."),
     ("OstfHarmonySpan expandLite", "../music/chord-chart.svg", "4小節のコード進行を譜面上のtickに配置したコード譜",

@@ -5,7 +5,18 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 1301–1310
+[All entries](PROGRESS.md) · 1301–1311
+
+<a id="オーディオの選択境界で端数フレームを保持する"></a>
+## Keep fractional frames at an audio selection boundary
+
+Rust read the original decimal tempos and measured 441/10 frames for one source tick and 63504/1 for two beats at 44100 Hz. The Windows library suite passed 22 tests and skipped ten external-fixture tests. The executable matched 112 C++ reference vectors and 72 independently calculated rational durations.
+
+The five CI jobs for the Lite filename amendment passed on Windows, Linux and macOS. [CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46464967447)
+
+`sdk/rust/src/score_frames.rs` · [selection_time.rs](../../../../sdk/rust/examples/selection_time.rs)
+
+The C++ overview stores BPM as a double. Its frame fraction is exact for that stored value. At 480 PPQ and 44100 Hz, one tick at 120.1 BPM gives 64651283713228800/1408547695956241 through the C++ overview and 55125/1201 through the Rust source-byte query. At 120 BPM both give 735/16.
 
 <a id="liteの曲を-ostfl-で保存する"></a>
 ## Save a Lite song as .ostfl

@@ -15,6 +15,8 @@ pub use score::{elapsed_score_seconds, inspect_score_overview, inspect_score_per
     ScoreMeterOverview, ScoreNoteOverview, ScoreNoteTarget, ScoreOverview, ScorePerformancePlanRoute,
     ScoreSectionOverview, ScoreSpecialTrackOverview, ScoreSpecialTrackTarget, ScoreTempoOverview, ScoreTrackOverview,
     ScoreVisitPart};
+mod score_frames;
+pub use score_frames::{elapsed_sample_frames, SampleFrameFraction};
 mod score_resource;
 pub use score_resource::{inspect_supplied_core_resource, SuppliedCoreResource};
 mod sha256;

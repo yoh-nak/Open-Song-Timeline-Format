@@ -10,6 +10,30 @@ Read scores, notes, timing and history
 
 [Binding index](README.md)
 
+## elapsed_sample_frames
+
+[JA](../../../../ja/sdk/reference/rust/score.md#elapsed_sample_frames) · [ES](../../../../es/sdk/reference/rust/score.md#elapsed_sample_frames) · [ZH](../../../../zh/sdk/reference/rust/score.md#elapsed_sample_frames)
+
+**When to use**　Convert a score interval into an audio-buffer duration.
+
+**What you get**　Get elapsed frames at the specified sample rate as a reduced fraction. The host chooses rounding.
+
+**Relevant part of OSTF**　[Core](../../../../../OVERVIEW.md#core)
+
+![Two beats in frames at 44.1 kHz](../../../../../images/workflows/selection-time.svg)
+
+At 44,100 Hz the first beat in this file spans 42,336 frames and the second spans 21,168. Together they occupy 63,504 frames. Selecting only the first tick yields 441/10 frames (44.1). A host can keep the fraction until it needs an integer boundary for a waveform or buffer.
+
+Measure a half-open source tick selection at a given sample rate using the original decimal BPM tokens. Returns a reduced fraction of sample frames. The host chooses how to round it.
+
+~~~rust
+pub fn elapsed_sample_frames( score: &ByteSequence, start_tick: u64, end_tick: u64, sample_rate_hz: u32, ) -> Result<SampleFrameFraction, ByteError>
+~~~
+
+**Returns** `Result<SampleFrameFraction, ByteError>`
+
+[Declaration](../../../../../../sdk/rust/src/score_frames.rs#L68) · [Operation contract](../../API_REFERENCE.md#place-a-selection-on-the-audio-sample-grid) · [Usage example](../../../../../../sdk/rust/examples/selection_time.rs#L26)
+
 ## elapsed_score_seconds
 
 [JA](../../../../ja/sdk/reference/rust/score.md#elapsed_score_seconds) · [ES](../../../../es/sdk/reference/rust/score.md#elapsed_score_seconds) · [ZH](../../../../zh/sdk/reference/rust/score.md#elapsed_score_seconds)
@@ -32,7 +56,7 @@ pub fn elapsed_score_seconds(score: &ScoreOverview, start_tick: u64, end_tick: u
 
 **Returns** `Result<f64, ByteError>`
 
-[Declaration](../../../../../../sdk/rust/src/score.rs#L280) · [Operation contract](../../API_REFERENCE.md#show-the-duration-of-a-selection-in-a-rust-editor) · [Usage example](../../../../../../sdk/rust/examples/selection_time.rs#L22)
+[Declaration](../../../../../../sdk/rust/src/score.rs#L280) · [Operation contract](../../API_REFERENCE.md#show-the-duration-of-a-selection-in-a-rust-editor) · [Usage example](../../../../../../sdk/rust/examples/selection_time.rs#L30)
 
 ## inspect_score_overview
 
@@ -52,7 +76,7 @@ pub fn inspect_score_overview(score: &ByteSequence) -> Result<ScoreOverview, Byt
 
 **Returns** `Result<ScoreOverview, ByteError>`
 
-[Declaration](../../../../../../sdk/rust/src/score.rs#L274) · [Usage example](../../../../../../sdk/rust/examples/selection_time.rs#L21)
+[Declaration](../../../../../../sdk/rust/src/score.rs#L274) · [Usage example](../../../../../../sdk/rust/examples/selection_time.rs#L29)
 
 ## inspect_score_performance_plan_route
 
@@ -97,6 +121,31 @@ pub fn inspect_supplied_core_resource( score: &ByteSequence, resource_id: &str, 
 **Returns** `Result<SuppliedCoreResource, ByteError>`
 
 [Declaration](../../../../../../sdk/rust/src/score_resource.rs#L23) · [Operation contract](../../API_REFERENCE.md#check-a-supplied-core-resource-by-id) · [Usage example](../../../../../../sdk/rust/examples/check_recording.rs#L34)
+
+## SampleFrameFraction
+
+[JA](../../../../ja/sdk/reference/rust/score.md#sampleframefraction) · [ES](../../../../es/sdk/reference/rust/score.md#sampleframefraction) · [ZH](../../../../zh/sdk/reference/rust/score.md#sampleframefraction)
+
+**When to use**　Convert a score interval into an audio-buffer duration.
+
+**What you get**　Get elapsed frames at the specified sample rate as a reduced fraction. The host chooses rounding.
+
+**Relevant part of OSTF**　[Core](../../../../../OVERVIEW.md#core)
+
+Duration in sample frames before the host chooses an integer frame boundary.
+
+~~~rust
+pub struct SampleFrameFraction
+~~~
+
+**Public members**
+
+- `numerator: u64`
+- `denominator: u64`
+
+**Used by** [elapsed_sample_frames](score.md#elapsed_sample_frames)
+
+[Declaration](../../../../../../sdk/rust/src/score_frames.rs#L7)
 
 ## ScoreClipOverview
 

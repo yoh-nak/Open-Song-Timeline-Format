@@ -34,9 +34,9 @@ pub enum ByteError
 - `CryptoUnavailable`
 - `pub fn code(self) -> &'static str` — 処理に失敗した理由を、アプリから判別できるエラーコードで取得する。
 
-**この型を使う操作 / Used by** [decode_ostfp_manifest_json](archive.md#decode_ostfp_manifest_json) · [elapsed_score_seconds](score.md#elapsed_score_seconds) · [inspect_ostfp_manifest_bindings](archive.md#inspect_ostfp_manifest_bindings) · [inspect_ostfp_prefix](archive.md#inspect_ostfp_prefix) · [inspect_ostfp_stored_zip](archive.md#inspect_ostfp_stored_zip)
+**この型を使う操作 / Used by** [decode_ostfp_manifest_json](archive.md#decode_ostfp_manifest_json) · [elapsed_sample_frames](score.md#elapsed_sample_frames) · [elapsed_score_seconds](score.md#elapsed_score_seconds) · [inspect_ostfp_manifest_bindings](archive.md#inspect_ostfp_manifest_bindings) · [inspect_ostfp_prefix](archive.md#inspect_ostfp_prefix)
 
-[宣言 / Source](../../../sdk/rust/src/lib.rs#L29)
+[宣言 / Source](../../../sdk/rust/src/lib.rs#L31)
 
 ## ByteSequence
 
@@ -59,9 +59,9 @@ pub struct ByteSequence(Vec<u8>)
 - `pub fn as_bytes(&self) -> &[u8]` — 保持した内容をシリアライズや比較に使うバイト列として参照する。所有権は宣言に従う。 Borrow the exact original bytes without granting mutable access.
 - `pub fn copy_range( &self, offset: u64, length: u64, max_result_bytes: u64, ) -> Result<Vec<u8>, ByteError>` — 原本の指定範囲を取り出し、素材の部分読み出しや転送に使う。 Copy a half-open interval without clamping or truncation.
 
-**この型を使う操作 / Used by** [inspect_score_overview](score.md#inspect_score_overview) · [inspect_score_performance_plan_route](score.md#inspect_score_performance_plan_route) · [inspect_supplied_core_resource](score.md#inspect_supplied_core_resource)
+**この型を使う操作 / Used by** [elapsed_sample_frames](score.md#elapsed_sample_frames) · [inspect_score_overview](score.md#inspect_score_overview) · [inspect_score_performance_plan_route](score.md#inspect_score_performance_plan_route) · [inspect_supplied_core_resource](score.md#inspect_supplied_core_resource)
 
-[宣言 / Source](../../../sdk/rust/src/lib.rs#L69) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#byte-and-identity-apis)
+[宣言 / Source](../../../sdk/rust/src/lib.rs#L71) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#byte-and-identity-apis)
 
 ## sha256
 

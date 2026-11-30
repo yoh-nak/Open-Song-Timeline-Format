@@ -43,7 +43,7 @@ The source version. `sdk/rust` Select the cargo path dependency.`?` Returns the 
 ### All entries by topic
 
 - [Open packages and resolve resources](archive.md) (17)
-- [Read scores, notes, timing and history](score.md) (20)
+- [Read scores, notes, timing and history](score.md) (22)
 - [Retain bytes and inspect diagnostics](bytes.md) (3)
 
 ## By area
@@ -54,12 +54,14 @@ You can find in the documents and interoperability contracts that the API deals 
 
 [See this area on the map](../../../../../OVERVIEW.md#core)
 
+- [elapsed_sample_frames](score.md#elapsed_sample_frames)
 - [elapsed_score_seconds](score.md#elapsed_score_seconds)
 - [inspect_score_overview](score.md#inspect_score_overview)
 - [inspect_score_performance_plan_route](score.md#inspect_score_performance_plan_route)
 - [inspect_supplied_core_resource](score.md#inspect_supplied_core_resource)
 - [OstfpPreparedSegment](archive.md#ostfppreparedsegment)
 - [OstfpPreparedVisit](archive.md#ostfppreparedvisit)
+- [SampleFrameFraction](score.md#sampleframefraction)
 - [ScoreClipOverview](score.md#scoreclipoverview)
 - [ScoreKeyChangeOverview](score.md#scorekeychangeoverview)
 - [ScoreKeyOverview](score.md#scorekeyoverview)
@@ -119,6 +121,7 @@ You can find in the documents and interoperability contracts that the API deals 
 - [ByteError](bytes.md#byteerror) — Handle read errors according to their cause.
 - [ByteSequence](bytes.md#bytesequence) — Keep the original bytes while inspecting or editing a document.
 - [decode_ostfp_manifest_json](archive.md#decode_ostfp_manifest_json) — Locate a score and its assets using the Manifest in a ZIP.
+- [elapsed_sample_frames](score.md#elapsed_sample_frames) — Convert a score interval to a buffer length.
 - [elapsed_score_seconds](score.md#elapsed_score_seconds) — Show a selected passage’s playing time.
 - [inspect_ostfp_manifest_bindings](archive.md#inspect_ostfp_manifest_bindings) — Compare Manifest declarations with actual files before extraction or reuse.
 - [inspect_ostfp_prefix](archive.md#inspect_ostfp_prefix) — Recognize the leading entries of an OSTFP archive during file detection.
@@ -138,6 +141,7 @@ You can find in the documents and interoperability contracts that the API deals 
 - [OstfpStoredMember](archive.md#ostfpstoredmember) — Locate one member in a ZIP and inspect its size.
 - [OstfpStoredZipInspection](archive.md#ostfpstoredzipinspection) — Read scores and assets from a ZIP while checking their headers against their data.
 - [OstfpVerifiedBindings](archive.md#ostfpverifiedbindings) — Compare Manifest declarations with actual files before extraction or reuse.
+- [SampleFrameFraction](score.md#sampleframefraction) — Convert a score interval to a buffer length.
 - [ScoreClipOverview](score.md#scoreclipoverview) — Place a clip in an arrangement view and list its notes.
 - [ScoreKeyChangeOverview](score.md#scorekeychangeoverview) — Show mid-song key changes on a timeline.
 - [ScoreKeyOverview](score.md#scorekeyoverview) — Check how firmly a song's key is specified.

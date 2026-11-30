@@ -11,6 +11,30 @@
 
 [当前编程语言索引](README.md)
 
+## elapsed_sample_frames
+
+[EN](../../../../en/sdk/reference/rust/score.md#elapsed_sample_frames) · [JA](../../../../ja/sdk/reference/rust/score.md#elapsed_sample_frames) · [ES](../../../../es/sdk/reference/rust/score.md#elapsed_sample_frames)
+
+**使用场景**　将乐谱区间换算为音频缓冲区长度。
+
+**可以获得什么**　以既约分数取得指定采样率下的经过帧数，由宿主决定舍入方式。
+
+**所属规范领域**　[Core](../../../../../OVERVIEW.zh.md#core)
+
+![44.1 kHz 下两拍的音频帧数](../../../../../images/workflows/zh/selection-time.svg)
+
+在 44,100 Hz 下，此文件的第一拍占 42,336 帧，第二拍占 21,168 帧，共计 63,504 帧。仅选择第一个 tick 得到 441/10 帧（44.1 帧）。宿主可以保留分数，直到需要确定波形或缓冲区的整数边界。
+
+按指定采样率和原始十进制 BPM 计算源 tick 半开区间的音频帧数，返回最简分数，舍入方式由宿主选择。
+
+~~~rust
+pub fn elapsed_sample_frames( score: &ByteSequence, start_tick: u64, end_tick: u64, sample_rate_hz: u32, ) -> Result<SampleFrameFraction, ByteError>
+~~~
+
+**返回值** `Result<SampleFrameFraction, ByteError>`
+
+[声明](../../../../../../sdk/rust/src/score_frames.rs#L68) · [操作约定](../../API_REFERENCE.md#place-a-selection-on-the-audio-sample-grid) · [调用示例](../../../../../../sdk/rust/examples/selection_time.rs#L26)
+
 ## elapsed_score_seconds
 
 [EN](../../../../en/sdk/reference/rust/score.md#elapsed_score_seconds) · [JA](../../../../ja/sdk/reference/rust/score.md#elapsed_score_seconds) · [ES](../../../../es/sdk/reference/rust/score.md#elapsed_score_seconds)
@@ -33,7 +57,7 @@ pub fn elapsed_score_seconds(score: &ScoreOverview, start_tick: u64, end_tick: u
 
 **返回值** `Result<f64, ByteError>`
 
-[声明](../../../../../../sdk/rust/src/score.rs#L280) · [操作约定](../../API_REFERENCE.md#show-the-duration-of-a-selection-in-a-rust-editor) · [调用示例](../../../../../../sdk/rust/examples/selection_time.rs#L22)
+[声明](../../../../../../sdk/rust/src/score.rs#L280) · [操作约定](../../API_REFERENCE.md#show-the-duration-of-a-selection-in-a-rust-editor) · [调用示例](../../../../../../sdk/rust/examples/selection_time.rs#L30)
 
 ## inspect_score_overview
 
@@ -53,7 +77,7 @@ pub fn inspect_score_overview(score: &ByteSequence) -> Result<ScoreOverview, Byt
 
 **返回值** `Result<ScoreOverview, ByteError>`
 
-[声明](../../../../../../sdk/rust/src/score.rs#L274) · [调用示例](../../../../../../sdk/rust/examples/selection_time.rs#L21)
+[声明](../../../../../../sdk/rust/src/score.rs#L274) · [调用示例](../../../../../../sdk/rust/examples/selection_time.rs#L29)
 
 ## inspect_score_performance_plan_route
 
@@ -98,6 +122,31 @@ pub fn inspect_supplied_core_resource( score: &ByteSequence, resource_id: &str, 
 **返回值** `Result<SuppliedCoreResource, ByteError>`
 
 [声明](../../../../../../sdk/rust/src/score_resource.rs#L23) · [操作约定](../../API_REFERENCE.md#check-a-supplied-core-resource-by-id) · [调用示例](../../../../../../sdk/rust/examples/check_recording.rs#L34)
+
+## SampleFrameFraction
+
+[EN](../../../../en/sdk/reference/rust/score.md#sampleframefraction) · [JA](../../../../ja/sdk/reference/rust/score.md#sampleframefraction) · [ES](../../../../es/sdk/reference/rust/score.md#sampleframefraction)
+
+**使用场景**　将乐谱区间换算为音频缓冲区长度。
+
+**可以获得什么**　以既约分数取得指定采样率下的经过帧数，由宿主决定舍入方式。
+
+**所属规范领域**　[Core](../../../../../OVERVIEW.zh.md#core)
+
+宿主选择整数边界之前，以音频帧数表示的时长。
+
+~~~rust
+pub struct SampleFrameFraction
+~~~
+
+**公开成员**
+
+- `numerator: u64`
+- `denominator: u64`
+
+**使用的** [elapsed_sample_frames](score.md#elapsed_sample_frames)
+
+[声明](../../../../../../sdk/rust/src/score_frames.rs#L7)
 
 ## ScoreClipOverview
 

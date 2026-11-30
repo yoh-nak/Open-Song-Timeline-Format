@@ -1238,5 +1238,15 @@
     "ja": "どちらも長さは960 tickです。62.5 BPMの最初の1拍は125 BPMの次の1拍の2倍の時間がかかります。",
     "es": "Cada pulso ocupa 960 ticks. El primero a 62,5 BPM dura el doble que el siguiente a 125 BPM.",
     "zh": "两拍各占 960 tick。第一拍为 62.5 BPM，时长是 125 BPM 下一拍的两倍。"
+  },
+  "42 336 frames": {
+    "ja": "42,336 フレーム",
+    "es": "42 336 tramas",
+    "zh": "42,336 帧"
+  },
+  "21 168 frames": {
+    "ja": "21,168 フレーム",
+    "es": "21 168 tramas",
+    "zh": "21,168 帧"
   }
 }

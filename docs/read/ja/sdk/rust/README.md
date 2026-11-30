@@ -9,6 +9,25 @@
 
 Rust製の曲目管理ツール向けに、OSTFの楽譜から曲名とトラック名を取得できます。
 
+<a id="place-a-selection-on-the-audio-sample-grid"></a>
+## 選択区間の長さをオーディオのフレーム数で読む
+
+この曲を44,100 Hzで扱うと、最初の1拍は42,336フレーム、次の1拍は21,168フレーム、合わせて63,504フレームです。最初の1 tickだけなら441/10フレーム（44.1）です。波形上の位置やバッファーの長さを整数で決める時点まで、ホストは端数を保持できます。
+
+`elapsed_sample_frames(&song, start_tick, end_tick, sample_rate_hz)`
+
+Coreの原本バイト、開始tick（含む）、終了tick（含まない）、サンプルレート（1～768000 Hz）を渡します。RustプレビューはCore 5.4.0と6.0.0のJSONに書かれた十進テンポを直接読みます。既約分数の分子と分母は各64ビット符号なし整数に収まる必要があります。十進係数、10の累乗、中間の積は128ビット符号なし演算の範囲で扱います。検査対象はスコアの時計です。演奏プランで区間を反復する場合も元のスコア上の位置を使います。
+
+正当な空区間は0/1になります。区間の逆転や不正なサンプルレートはSDK.INVALID_ARGUMENT、テンポ位置の順序違反や範囲外のテンポ（0以下または1000超）はSDK.INVALID_STRUCTURE、計算の上限超過はSDK.RESOURCE_LIMITです。
+
+```sh
+cargo run --offline --manifest-path sdk/rust/Cargo.toml --example selection_time -- examples/sdk/decimal-clocks.candidate.ostf 0 1 44100
+```
+
+```text
+441/10 frames
+```
+
 <a id="show-the-duration-of-a-selection-in-a-rust-editor"></a>
 ## Rustエディターで選択区間の秒数を表示する
 

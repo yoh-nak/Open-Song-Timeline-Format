@@ -294,7 +294,8 @@
     "path": "rust",
     "status": "partial-source-and-interop-verification",
     "operations": ["bounded-byte-capture", "bounded-local-range-copy", "candidate OSTFP stored ZIP inspection",
-      "basic Score overview", "elapsed source-score seconds across authored tempo changes", "standalone Core 5.4.0 and 6.0.0 resource identity from host-supplied bytes", "prepared session Visit route", "package evidence subject verification"],
+      "basic Score overview", "elapsed source-score seconds across authored tempo changes",
+      "reduced sample-frame duration from exact decimal Core tempo tokens at a supplied sample rate", "standalone Core 5.4.0 and 6.0.0 resource identity from host-supplied bytes", "prepared session Visit route", "package evidence subject verification"],
     "macosInterop": {
       "platform": "macOS 15 arm64",
       "rust": "1.85.1",

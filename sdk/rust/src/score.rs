@@ -524,33 +524,46 @@ mod tests {
     }
 }
 
-fn inspect(bytes: &[u8]) -> Result<ScoreOverview, ByteError> {
-    let root = parse(bytes)?;
-    let root = object(&root)?;
+pub(crate) fn clock_fields<'a, 'b>(
+    root: &'b HashMap<String, Json<'a>>,
+) -> Result<(String, u64, &'b [Json<'a>]), ByteError> {
     let version = string(root, "version")?;
     if string(root, "format")? != "OSTF" || !matches!(version.as_str(), "5.4.0" | "6.0.0") {
         return Err(ByteError::UnsupportedFormat);
     }
     let ppq = visit_count(root.get("ppq"))?;
     if !(1..=960_000).contains(&ppq) { return Err(INVALID); }
+    let timeline = object(root.get("timeline").ok_or(INVALID)?)?;
+    match timeline.get("tempoChanges") {
+        Some(Json::Array(changes)) if !changes.is_empty() => Ok((version, ppq, changes)),
+        _ => Err(INVALID),
+    }
+}
+
+pub(crate) fn tempo_change<'a>(change: &Json<'a>, previous: Option<u64>) -> Result<(u64, &'a str), ByteError> {
+    let change = object(change)?;
+    let at = visit_count(change.get("at"))?;
+    if previous.map_or(at != 0, |tick| at <= tick) { return Err(INVALID); }
+    match change.get("bpm") {
+        Some(Json::Number(token)) => Ok((at, token)),
+        _ => Err(INVALID),
+    }
+}
+
+fn inspect(bytes: &[u8]) -> Result<ScoreOverview, ByteError> {
+    let root = parse(bytes)?;
+    let root = object(&root)?;
+    let (version, ppq, changes) = clock_fields(root)?;
     let song = object(root.get("song").ok_or(INVALID)?)?;
     let title = string(song, "title")?;
     let timeline = object(root.get("timeline").ok_or(INVALID)?)?;
-    let Some(Json::Array(changes)) = timeline.get("tempoChanges") else { return Err(INVALID) };
     let mut tempos: Vec<ScoreTempoOverview> = Vec::with_capacity(changes.len());
     for change in changes {
-        let change = object(change)?;
-        let at_tick = visit_count(change.get("at"))?;
-        let Some(Json::Number(token)) = change.get("bpm") else { return Err(INVALID) };
+        let (at_tick, token) = tempo_change(change, tempos.last().map(|tempo| tempo.at_tick))?;
         let bpm: f64 = token.parse().map_err(|_| INVALID)?;
-        if !(bpm > 0.0 && bpm <= 1000.0) ||
-            tempos.last().map_or(at_tick != 0, |tempo| tempo.at_tick >= at_tick)
-        {
-            return Err(INVALID);
-        }
+        if !(bpm > 0.0 && bpm <= 1000.0) { return Err(INVALID); }
         tempos.push(ScoreTempoOverview { at_tick, bpm });
     }
-    if tempos.is_empty() { return Err(INVALID); }
     let Some(Json::Array(rows)) = root.get("tracks") else { return Err(INVALID) };
     let Some(Json::Array(slots)) = root.get("soundSlots") else { return Err(INVALID) };
     let mut slot_ids = HashSet::new();

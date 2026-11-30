@@ -202,6 +202,19 @@ cargo run --offline --manifest-path sdk/rust/Cargo.toml --example selection_time
 
 [selection_time.rs](../../../sdk/rust/examples/selection_time.rs) · [Core](../../../examples/sdk/decimal-clocks.candidate.ostf)
 
+#### 選択区間の長さをオーディオのフレーム数で読む
+
+この曲を44,100 Hzで扱うと、最初の1拍は42,336フレーム、次の1拍は21,168フレーム、合わせて63,504フレームです。最初の1 tickだけなら441/10フレーム（44.1）です。波形上の位置やバッファーの長さを整数で決める時点まで、ホストは端数を保持できます。
+
+```sh
+cargo run --offline --manifest-path sdk/rust/Cargo.toml --example selection_time -- examples/sdk/decimal-clocks.candidate.ostf 0 1 44100
+```
+
+```text
+441/10 frames
+```
+
+
 <a name="harmony"></a>
 
 ## 同じ進行を鍵盤とギターで共有する

@@ -9,6 +9,19 @@
 
 [生态系统地图和API区域](../../../OVERVIEW.zh.md)
 
+<a id="place-a-selection-on-the-audio-sample-grid"></a>
+## 以音频帧数衡量选区
+
+在 44,100 Hz 下，此文件的第一拍占 42,336 帧，第二拍占 21,168 帧，共计 63,504 帧。仅选择第一个 tick 得到 441/10 帧（44.1 帧）。宿主可以保留分数，直到需要确定波形或缓冲区的整数边界。
+
+`elapsed_sample_frames(&song, start_tick, end_tick, sample_rate_hz)`
+
+传入 Core 原始字节、起始 tick（含）、结束 tick（不含）和采样率（1–768000 Hz）。Rust 预览版直接读取 Core 5.4.0 和 6.0.0 中原始的十进制速度值。约分后的分子和分母各须在 64 位无符号整数内；十进制系数、十的幂和中间乘积受 128 位无符号运算限制。此计算检查乐曲时钟，并使用源位置，即使演奏计划重复该段也是如此。
+
+有效空区间返回 0/1。反向区间或无效采样率返回 SDK.INVALID_ARGUMENT。速度位置无序或速度超出 (0,1000] 返回 SDK.INVALID_STRUCTURE。超出运算范围返回 SDK.RESOURCE_LIMIT。
+
+C++ 概览以 double 保存 BPM，帧数分数精确对应此存储值。在 480 PPQ 和 44100 Hz 下，120.1 BPM 的一个 tick 在 C++ 概览中为 64651283713228800/1408547695956241，Rust 从源文件读取则为 55125/1201。120 BPM 时两者都是 735/16。
+
 <a id="show-the-duration-of-a-selection-in-a-rust-editor"></a>
 ## 在 Rust 编辑器中显示选区时长
 

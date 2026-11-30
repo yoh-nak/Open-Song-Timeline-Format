@@ -9,6 +9,25 @@ Traducción de consulta asistida por máquina · para los requisitos normativos,
 
 Lee el título y las pistas de una partitura OSTF para crear un catálogo escrito en Rust.
 
+<a id="place-a-selection-on-the-audio-sample-grid"></a>
+## Medir una selección en tramas de audio
+
+A 44.100 Hz el primer pulso de este archivo dura 42.336 tramas y el segundo 21.168. Juntos ocupan 63.504 tramas. El primer tick abarca 441/10 tramas (44,1). El anfitrión puede conservar la fracción hasta que necesite un límite entero para la forma de onda o el búfer.
+
+`elapsed_sample_frames(&song, start_tick, end_tick, sample_rate_hz)`
+
+Pasa los bytes originales de Core, el tick inicial inclusivo, el tick final exclusivo y la frecuencia en Hz (1–768000). La versión preliminar de Rust lee los tempos decimales originales de Core 5.4.0 y 6.0.0. El numerador y el denominador reducidos deben caber en enteros sin signo de 64 bits. Coeficientes decimales, potencias de diez y productos intermedios se limitan a 128 bits sin signo. Se comprueba el reloj de la partitura y se usan posiciones de origen, incluso si el plan de interpretación repite el pasaje.
+
+Una selección vacía válida da 0/1. Un intervalo invertido o una frecuencia inválida da SDK.INVALID_ARGUMENT. Un mapa desordenado o un tempo fuera de (0,1000] da SDK.INVALID_STRUCTURE. Si se superan los límites aritméticos se obtiene SDK.RESOURCE_LIMIT.
+
+```sh
+cargo run --offline --manifest-path sdk/rust/Cargo.toml --example selection_time -- examples/sdk/decimal-clocks.candidate.ostf 0 1 44100
+```
+
+```text
+441/10 frames
+```
+
 <a id="show-the-duration-of-a-selection-in-a-rust-editor"></a>
 ## Mostrar la duración de una selección en un editor Rust
 

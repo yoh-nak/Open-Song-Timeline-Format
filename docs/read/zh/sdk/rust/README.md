@@ -9,6 +9,25 @@
 
 为 Rust 曲库读取 OSTF 乐谱的曲名和轨道名。
 
+<a id="place-a-selection-on-the-audio-sample-grid"></a>
+## 以音频帧数衡量选区
+
+在 44,100 Hz 下，此文件的第一拍占 42,336 帧，第二拍占 21,168 帧，共计 63,504 帧。仅选择第一个 tick 得到 441/10 帧（44.1 帧）。宿主可以保留分数，直到需要确定波形或缓冲区的整数边界。
+
+`elapsed_sample_frames(&song, start_tick, end_tick, sample_rate_hz)`
+
+传入 Core 原始字节、起始 tick（含）、结束 tick（不含）和采样率（1–768000 Hz）。Rust 预览版直接读取 Core 5.4.0 和 6.0.0 中原始的十进制速度值。约分后的分子和分母各须在 64 位无符号整数内；十进制系数、十的幂和中间乘积受 128 位无符号运算限制。此计算检查乐曲时钟，并使用源位置，即使演奏计划重复该段也是如此。
+
+有效空区间返回 0/1。反向区间或无效采样率返回 SDK.INVALID_ARGUMENT。速度位置无序或速度超出 (0,1000] 返回 SDK.INVALID_STRUCTURE。超出运算范围返回 SDK.RESOURCE_LIMIT。
+
+```sh
+cargo run --offline --manifest-path sdk/rust/Cargo.toml --example selection_time -- examples/sdk/decimal-clocks.candidate.ostf 0 1 44100
+```
+
+```text
+441/10 frames
+```
+
 <a id="show-the-duration-of-a-selection-in-a-rust-editor"></a>
 ## 在 Rust 编辑器中显示选区时长
 

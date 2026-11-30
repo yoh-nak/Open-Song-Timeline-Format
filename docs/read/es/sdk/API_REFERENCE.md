@@ -9,6 +9,19 @@ Traducción de consulta asistida por máquina · para los requisitos normativos,
 
 [Mapa de Ecosistemas y áreas de API](../../../OVERVIEW.es.md)
 
+<a id="place-a-selection-on-the-audio-sample-grid"></a>
+## Medir una selección en tramas de audio
+
+A 44.100 Hz el primer pulso de este archivo dura 42.336 tramas y el segundo 21.168. Juntos ocupan 63.504 tramas. El primer tick abarca 441/10 tramas (44,1). El anfitrión puede conservar la fracción hasta que necesite un límite entero para la forma de onda o el búfer.
+
+`elapsed_sample_frames(&song, start_tick, end_tick, sample_rate_hz)`
+
+Pasa los bytes originales de Core, el tick inicial inclusivo, el tick final exclusivo y la frecuencia en Hz (1–768000). La versión preliminar de Rust lee los tempos decimales originales de Core 5.4.0 y 6.0.0. El numerador y el denominador reducidos deben caber en enteros sin signo de 64 bits. Coeficientes decimales, potencias de diez y productos intermedios se limitan a 128 bits sin signo. Se comprueba el reloj de la partitura y se usan posiciones de origen, incluso si el plan de interpretación repite el pasaje.
+
+Una selección vacía válida da 0/1. Un intervalo invertido o una frecuencia inválida da SDK.INVALID_ARGUMENT. Un mapa desordenado o un tempo fuera de (0,1000] da SDK.INVALID_STRUCTURE. Si se superan los límites aritméticos se obtiene SDK.RESOURCE_LIMIT.
+
+El resumen de C++ guarda el tempo como double y calcula la fracción exacta para ese valor. A 480 PPQ y 44100 Hz, un tick a 120.1 BPM da 64651283713228800/1408547695956241 con el resumen de C++ y 55125/1201 al leer los bytes originales en Rust. A 120 BPM ambos dan 735/16.
+
 <a id="show-the-duration-of-a-selection-in-a-rust-editor"></a>
 ## Mostrar la duración de una selección en un editor Rust
 

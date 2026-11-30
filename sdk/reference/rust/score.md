@@ -6,6 +6,28 @@
 
 [言語別索引 / Index](README.md)
 
+## elapsed_sample_frames
+
+**使う場面 / When to use**　譜面の区間を音声バッファーの長さに換算したい。
+
+**得られるもの / Outcome**　指定サンプルレートでの経過フレーム数を既約分数で扱える。端数の丸め方をホストで決められる。
+
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
+
+![Two beats in frames at 44.1 kHz](../../../docs/images/workflows/selection-time.svg)
+
+At 44,100 Hz the first beat in this file spans 42,336 frames and the second spans 21,168. Together they occupy 63,504 frames. Selecting only the first tick yields 441/10 frames (44.1). A host can keep the fraction until it needs an integer boundary for a waveform or buffer.
+
+Measure a half-open source tick selection at a given sample rate using the original decimal BPM tokens. Returns a reduced fraction of sample frames. The host chooses how to round it.
+
+~~~rust
+pub fn elapsed_sample_frames( score: &ByteSequence, start_tick: u64, end_tick: u64, sample_rate_hz: u32, ) -> Result<SampleFrameFraction, ByteError>
+~~~
+
+**戻り値 / Returns** `Result<SampleFrameFraction, ByteError>`
+
+[宣言 / Source](../../../sdk/rust/src/score_frames.rs#L68) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#place-a-selection-on-the-audio-sample-grid) · [実際の呼び出し / Example](../../../sdk/rust/examples/selection_time.rs#L26)
+
 ## elapsed_score_seconds
 
 **使う場面 / When to use**　選択した小節が再生時間にして何秒か、タイムラインに表示したい。
@@ -26,7 +48,7 @@ pub fn elapsed_score_seconds(score: &ScoreOverview, start_tick: u64, end_tick: u
 
 **戻り値 / Returns** `Result<f64, ByteError>`
 
-[宣言 / Source](../../../sdk/rust/src/score.rs#L280) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#show-the-duration-of-a-selection-in-a-rust-editor) · [実際の呼び出し / Example](../../../sdk/rust/examples/selection_time.rs#L22)
+[宣言 / Source](../../../sdk/rust/src/score.rs#L280) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#show-the-duration-of-a-selection-in-a-rust-editor) · [実際の呼び出し / Example](../../../sdk/rust/examples/selection_time.rs#L30)
 
 ## inspect_score_overview
 
@@ -44,7 +66,7 @@ pub fn inspect_score_overview(score: &ByteSequence) -> Result<ScoreOverview, Byt
 
 **戻り値 / Returns** `Result<ScoreOverview, ByteError>`
 
-[宣言 / Source](../../../sdk/rust/src/score.rs#L274) · [実際の呼び出し / Example](../../../sdk/rust/examples/selection_time.rs#L21)
+[宣言 / Source](../../../sdk/rust/src/score.rs#L274) · [実際の呼び出し / Example](../../../sdk/rust/examples/selection_time.rs#L29)
 
 ## inspect_score_performance_plan_route
 
@@ -85,6 +107,29 @@ pub fn inspect_supplied_core_resource( score: &ByteSequence, resource_id: &str, 
 **戻り値 / Returns** `Result<SuppliedCoreResource, ByteError>`
 
 [宣言 / Source](../../../sdk/rust/src/score_resource.rs#L23) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#check-a-supplied-core-resource-by-id) · [実際の呼び出し / Example](../../../sdk/rust/examples/check_recording.rs#L34)
+
+## SampleFrameFraction
+
+**使う場面 / When to use**　譜面の区間を音声バッファーの長さに換算したい。
+
+**得られるもの / Outcome**　指定サンプルレートでの経過フレーム数を既約分数で扱える。端数の丸め方をホストで決められる。
+
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
+
+Duration in sample frames before the host chooses an integer frame boundary.
+
+~~~rust
+pub struct SampleFrameFraction
+~~~
+
+**公開メンバー / Members**
+
+- `numerator: u64`
+- `denominator: u64`
+
+**この型を使う操作 / Used by** [elapsed_sample_frames](score.md#elapsed_sample_frames)
+
+[宣言 / Source](../../../sdk/rust/src/score_frames.rs#L7)
 
 ## ScoreClipOverview
 

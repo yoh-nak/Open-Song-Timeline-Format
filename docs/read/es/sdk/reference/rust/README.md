@@ -44,7 +44,7 @@ Versión de la SORS. `sdk/rust` Se debe indicar la dependencia de Cargo.`?` Devo
 ### Todas las entradas por tema
 
 - [Abrir proyectos y resolver recursos](archive.md) (17)
-- [Consultar partituras, notas, tiempos e historial](score.md) (20)
+- [Consultar partituras, notas, tiempos e historial](score.md) (22)
 - [Conservar los bytes originales y consultar diagnósticos](bytes.md) (3)
 
 <a id="by-area"></a>
@@ -56,12 +56,14 @@ Se puede encontrar en los documentos y contratos de interconexión tratados por 
 
 [Ver el área en el mapa](../../../../../OVERVIEW.es.md#core)
 
+- [elapsed_sample_frames](score.md#elapsed_sample_frames)
 - [elapsed_score_seconds](score.md#elapsed_score_seconds)
 - [inspect_score_overview](score.md#inspect_score_overview)
 - [inspect_score_performance_plan_route](score.md#inspect_score_performance_plan_route)
 - [inspect_supplied_core_resource](score.md#inspect_supplied_core_resource)
 - [OstfpPreparedSegment](archive.md#ostfppreparedsegment)
 - [OstfpPreparedVisit](archive.md#ostfppreparedvisit)
+- [SampleFrameFraction](score.md#sampleframefraction)
 - [ScoreClipOverview](score.md#scoreclipoverview)
 - [ScoreKeyChangeOverview](score.md#scorekeychangeoverview)
 - [ScoreKeyOverview](score.md#scorekeyoverview)
@@ -123,6 +125,7 @@ Se puede encontrar en los documentos y contratos de interconexión tratados por 
 - [ByteError](bytes.md#byteerror) — Trata los errores de lectura según su causa.
 - [ByteSequence](bytes.md#bytesequence) — Conservar los bytes originales al analizar o editar un documento.
 - [decode_ostfp_manifest_json](archive.md#decode_ostfp_manifest_json) — Localiza una partitura y sus recursos mediante el Manifest del ZIP.
+- [elapsed_sample_frames](score.md#elapsed_sample_frames) — Convertir un intervalo de partitura a la longitud de un búfer.
 - [elapsed_score_seconds](score.md#elapsed_score_seconds) — Mostrar la duración de un pasaje seleccionado.
 - [inspect_ostfp_manifest_bindings](archive.md#inspect_ostfp_manifest_bindings) — Coteja las declaraciones del Manifest con los archivos antes de extraerlos o reutilizarlos.
 - [inspect_ostfp_prefix](archive.md#inspect_ostfp_prefix) — Reconoce las primeras entradas de OSTFP al detectar el tipo de archivo.
@@ -142,6 +145,7 @@ Se puede encontrar en los documentos y contratos de interconexión tratados por 
 - [OstfpStoredMember](archive.md#ostfpstoredmember) — Localiza un miembro de un ZIP y consulta su tamaño.
 - [OstfpStoredZipInspection](archive.md#ostfpstoredzipinspection) — Lee partituras y recursos de un ZIP y comprueba que los datos coinciden con sus cabeceras.
 - [OstfpVerifiedBindings](archive.md#ostfpverifiedbindings) — Coteja las declaraciones del Manifest con los archivos antes de extraerlos o reutilizarlos.
+- [SampleFrameFraction](score.md#sampleframefraction) — Convertir un intervalo de partitura a la longitud de un búfer.
 - [ScoreClipOverview](score.md#scoreclipoverview) — Coloca un clip en la vista de arreglo y muestra sus notas.
 - [ScoreKeyChangeOverview](score.md#scorekeychangeoverview) — Muestra modulaciones de la canción en la línea temporal.
 - [ScoreKeyOverview](score.md#scorekeyoverview) — Averigua cómo está definida la tonalidad de una canción.

@@ -5,7 +5,18 @@
 
 本阅读版含机器翻译，规范性措辞请以原文为准 · [原文](../../../PROGRESS.md)
 
-[全部记录](PROGRESS.md) · 1301–1310
+[全部记录](PROGRESS.md) · 1301–1311
+
+<a id="オーディオの選択境界で端数フレームを保持する"></a>
+## 在音频选区边界保留帧的小数部分
+
+Rust 读取原始十进制速度，在 44100 Hz 下测得首个源 tick 为 441/10 帧、两拍为 63504/1 帧。Windows 库测试通过 22 项，跳过 10 项需要外部样例的测试。示例程序的结果符合 112 个 C++ 参考向量和 72 个独立计算的分数时长。
+
+Lite 扩展名修订的五个 CI 作业已在 Windows、Linux 和 macOS 上全部通过。 [CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46464967447)
+
+`sdk/rust/src/score_frames.rs` · [selection_time.rs](../../../../sdk/rust/examples/selection_time.rs)
+
+C++ 概览以 double 保存 BPM，帧数分数精确对应此存储值。在 480 PPQ 和 44100 Hz 下，120.1 BPM 的一个 tick 在 C++ 概览中为 64651283713228800/1408547695956241，Rust 从源文件读取则为 55125/1201。120 BPM 时两者都是 735/16。
 
 <a id="liteの曲を-ostfl-で保存する"></a>
 ## 将 Lite 歌曲保存为 .ostfl
