@@ -5,7 +5,16 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 1301–1303
+[Todos los registros](PROGRESS.md) · 1301–1304
+
+<a id="liteに書き出せないときに元の曲を残す"></a>
+## Conservar la canción original si se rechaza la exportación Lite
+
+Con permiso para omitir solo el subtítulo, ambos SDK anteriores devolvían la ruta de idiomas sin un informe de rechazo. Los SDK en desarrollo conservan en el informe la identidad del original, la política solicitada y el motivo restante. Pasaron tres pruebas específicas en JavaScript y tres en Python. Los cuatro manuales reutilizan la figura de esta progresión. El siguiente paso aplicará la proyección explícita a proyectos que contienen solo el score, conservando la identidad del paquete y la ruta exacta del miembro.
+
+En Windows el paquete npm y el wheel instalados devolvieron el mismo informe de rechazo. El score y el informe de ejemplo pasaron sus respectivos esquemas. En un proyecto con solo el score, ambos lectores estrictos identificaron el archivo y localizaron el subtítulo y los idiomas en el miembro anidado.
+
+`develop` · `50329c68d0b4109ec9e783446480d2a85db77d4f` · [De Core a Lite](../../../guides/es/score.md#lite-projection) · [CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46446500277)
 
 <a id="候補版の回帰試験でインストール先のvalidatorを使う"></a>
 ## Usar el validador instalado durante toda la verificación

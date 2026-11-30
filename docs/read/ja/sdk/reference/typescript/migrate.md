@@ -186,7 +186,7 @@ collapseToLite(value: unknown, maxEvents: number): Record<string, unknown>
 
 **戻り値** `Record<string, unknown>`
 
-[宣言](../../../../../../sdk/typescript/src/lite.ts#L468) · [操作の契約](../../API_REFERENCE.md#sdk-contract-coverage)
+[宣言](../../../../../../sdk/typescript/src/lite.ts#L481) · [操作の契約](../../API_REFERENCE.md#sdk-contract-coverage)
 
 ## convertCoreToLite
 
@@ -252,7 +252,7 @@ convertOstfpToLite(source: Uint8Array, limits: OstfpLimits, wrapperProjectId: st
 
 **戻り値** `Promise<Readonly<{ original: ByteSequence; output: ByteSequence; sourceIdentity: Readonly<ArtifactIdentity>; outputIdentity: Readonly<ArtifactIdentity>; }>>`
 
-[宣言](../../../../../../sdk/typescript/src/lite.ts#L98) · [操作の契約](../../API_REFERENCE.md#lite-expansion) · [実際の呼び出し](../../../../../../sdk/typescript/tests/bytes.test.mjs#L5243)
+[宣言](../../../../../../sdk/typescript/src/lite.ts#L109) · [操作の契約](../../API_REFERENCE.md#lite-expansion) · [実際の呼び出し](../../../../../../sdk/typescript/tests/bytes.test.mjs#L5243)
 
 ## DraftAudioRenderMigrationDiagnostic
 
@@ -392,7 +392,7 @@ expandLite(value: unknown, maxEvents: number): { format: string; version: string
 
 **戻り値** `{ format: string; version: string; ppq: number; song: Record<string, unknown>; timeline: { sections: { id: string; name: string; start: number; duration: number; }[]; tempoChanges: { at: number; bpm: number; }[]; meterChanges: { ...; }[]; duration: number; barOrigin: number; }; ... 4 more ...; resources: never[]; }`
 
-[宣言](../../../../../../sdk/typescript/src/lite.ts#L335) · [操作の契約](../../API_REFERENCE.md#sdk-contract-coverage)
+[宣言](../../../../../../sdk/typescript/src/lite.ts#L348) · [操作の契約](../../API_REFERENCE.md#sdk-contract-coverage)
 
 ## expandLiteBytes
 
@@ -612,7 +612,7 @@ LiteCollapseError
 - `report?: Readonly<Record<string, unknown>>`
 - `constructor(readonly pointer: string, readonly reason: LiteCollapseReason, readonly documentPath?: string, issues: readonly LiteCollapseIssue[] = [{ pointer, reason }], readonly truncated = false): LiteCollapseError`
 
-[宣言](../../../../../../sdk/typescript/src/lite.ts#L442) · [操作の契約](../../API_REFERENCE.md#lite-expansion)
+[宣言](../../../../../../sdk/typescript/src/lite.ts#L455) · [操作の契約](../../API_REFERENCE.md#lite-expansion)
 
 ## LiteCollapseIssue
 
@@ -634,7 +634,7 @@ LiteCollapseIssue
 - `reason: LiteCollapseReason`
 - `documentPath?: string`
 
-[宣言](../../../../../../sdk/typescript/src/lite.ts#L434)
+[宣言](../../../../../../sdk/typescript/src/lite.ts#L447)
 
 ## LiteCollapseReason
 
@@ -650,7 +650,7 @@ LiteCollapseIssue
 type LiteCollapseReason = "outside-subset" | "source-member" | "missing-member" | "array-length" | "different-value"
 ~~~
 
-[宣言](../../../../../../sdk/typescript/src/lite.ts#L432)
+[宣言](../../../../../../sdk/typescript/src/lite.ts#L445)
 
 ## LiteConversionLocations
 
@@ -988,7 +988,7 @@ projectCoreToLite(source: Uint8Array, maxInputBytes: number, maxOutputBytes: num
 
 **戻り値** `Promise<Readonly<{ original: ByteSequence; output: ByteSequence; sourceIdentity: Readonly<ArtifactIdentity>; outputIdentity: Readonly<ArtifactIdentity>; }>>`
 
-[宣言](../../../../../../sdk/typescript/src/lite.ts#L51) · [操作の契約](../../API_REFERENCE.md#lite-expansion) · [実際の呼び出し](../../../../../../sdk/typescript/tests/bytes.test.mjs#L5311)
+[宣言](../../../../../../sdk/typescript/src/lite.ts#L51) · [操作の契約](../../API_REFERENCE.md#lite-expansion) · [実際の呼び出し](../../../../../../examples/sdk/lite-projection/inspect.mjs#L6)
 
 ## projectDraftCoreToBaseline
 

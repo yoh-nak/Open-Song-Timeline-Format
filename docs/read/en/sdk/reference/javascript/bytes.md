@@ -73,7 +73,7 @@ await identifyBytes(source, maxByteLength)
 SDK semantic version, also reported in this binding's Implementation Profile.
 
 ~~~js
-SDK_VERSION: "0.11.0"
+SDK_VERSION: "0.12.0-dev.0"
 ~~~
 
 [Declaration](../../../../../../sdk/typescript/src/index.ts#L2) · [Operation contract](../../API_REFERENCE.md#byte-and-identity-apis)

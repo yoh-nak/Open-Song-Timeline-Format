@@ -7,6 +7,15 @@
 
 
 
+<a id="keep-the-original-song-when-a-lite-export-is-refused"></a>
+## Liteに書き出せないときに元の曲を残す
+
+`0.12.0-dev.0` · `0.12.0.dev0`
+
+変換が拒否されたらLiteCollapseErrorのreportを読みます。sourceは、省略が許可された項目も含む元のCore全体を識別します。lossesの各位置は変換できなかった残りの内容を示し、出力は記録されません。省略指定の誤りやバイト数・イベント数の上限超過は、それぞれの診断で区別できます。
+
+[CoreからLiteへ](../../guides/ja/score.md#lite-projection)
+
 <a id="sdk-0110-release-candidate"></a>
 ## SDK 0.11.0リリース候補
 

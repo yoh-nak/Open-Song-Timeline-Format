@@ -64,7 +64,19 @@ export async function projectCoreToLite(
     throw new SdkError("SDK.INVALID_ARGUMENT", "Expected nonempty source and output artifact URI strings.");
   }
   const original = ByteSequence.capture(source, maxInputBytes);
-  const parsed = parseJson(original.copyBytes(), "round-trip");
+  try {
+    const { lite, losses } = projectSongMetadata(original, maxEvents, omitSongFields, locations.sourceUri);
+    return identifyConversion(original, encodeConversionJson(lite, maxOutputBytes), "collapse", "application/json", locations, losses);
+  } catch (error) {
+    if (!(error instanceof LiteCollapseError)) throw error;
+    await attachRefusal(error, original, "application/json", locations, omitSongFields);
+    throw error;
+  }
+}
+
+function projectSongMetadata(score: ByteSequence, maxEvents: number,
+  omitSongFields: readonly LiteOmittedSongField[], documentPath: string) {
+  const parsed = parseJson(score.copyBytes(), "round-trip");
   if (parsed === null || typeof parsed !== "object" || Array.isArray(parsed)) {
     throw new LiteCollapseError("", "outside-subset");
   }
@@ -85,13 +97,12 @@ export async function projectCoreToLite(
     }
     delete song[key];
     losses.push(Object.freeze({
-      code: "unsupported-field", documentPath: locations.sourceUri, pointer: "/song/" + key,
+      code: "unsupported-field", documentPath, pointer: "/song/" + key,
       severity: "information-loss", description: "Explicitly omitted Song " + key + " for Lite projection.",
     }));
   }
   const lite = collapseToLite({ ...root, song }, maxEvents);
-  return identifyConversion(original, encodeConversionJson(lite, maxOutputBytes),
-    "collapse", "application/json", locations, losses);
+  return { lite, losses };
 }
 
 /** Pass null to retain the project identity, or explicitly identify a dispensable wrapper. */
@@ -170,21 +181,23 @@ async function collapseArtifact(
 
 async function attachRefusal(
   error: LiteCollapseError, original: ByteSequence, mediaType: string, locations?: LiteConversionLocations,
+  omitSongFields?: readonly LiteOmittedSongField[],
 ): Promise<void> {
   const uri = locations?.sourceUri;
   if (typeof uri !== "string" || !uri) return;
+  const requested = omitSongFields ? "Requested Song omissions: " + omitSongFields.join(", ") + ". " : "";
   error.report = Object.freeze({
     format: "OSTF-Lite-Conversion-Report", version: "1.0.0", direction: "collapse",
-    policy: "strict", basis: "implementation-report", status: "rejected",
+    policy: requested ? "allow-loss" : "strict", basis: "implementation-report", status: "rejected",
     source: Object.freeze({ uri, ...(await original.identify()), mediaType }),
     losses: Object.freeze(error.issues.map(({ pointer, reason, documentPath }) => Object.freeze({
       code: refusalLossCode(pointer, reason, documentPath ?? error.documentPath),
       documentPath: documentPath ?? error.documentPath ?? uri,
-      pointer, severity: "not-representable", description: "Strict Lite collapse: " + reason + ".",
+      pointer, severity: "not-representable", description: (requested ? "Lite projection: " : "Strict Lite collapse: ") + reason + ".",
     } as const))),
     identityMappings: Object.freeze([]),
-    details: error.truncated ? "Evidence is bounded: additional issues were detected." :
-      "Includes observed structural refusal evidence; unexamined conditions may exist.",
+    details: requested + (error.truncated ? "Evidence is bounded: additional issues were detected." :
+      "Includes observed structural refusal evidence; unexamined conditions may exist."),
   } as const);
 }
 

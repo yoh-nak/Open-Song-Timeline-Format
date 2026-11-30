@@ -317,7 +317,7 @@ collapse_to_lite(value: object, max_events: int) -> dict[str, object]
 
 **返回值** `dict[str, object]`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_lite.py#L459) · [操作约定](../../API_REFERENCE.md#lite-expansion)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_lite.py#L468) · [操作约定](../../API_REFERENCE.md#lite-expansion)
 
 ## convert_core_to_lite
 
@@ -383,7 +383,7 @@ convert_ostfp_to_lite(source: bytes | bytearray, limits: OstfpLimits, wrapper_pr
 
 **返回值** `LiteCoreConversion`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_lite.py#L111) · [操作约定](../../API_REFERENCE.md#lite-expansion) · [调用示例](../../../../../../sdk/python/tests/test_bytes.py#L3420)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_lite.py#L119) · [操作约定](../../API_REFERENCE.md#lite-expansion) · [调用示例](../../../../../../sdk/python/tests/test_bytes.py#L3420)
 
 ## DraftAudioRenderMigrationDiagnostic
 
@@ -778,7 +778,7 @@ expand_lite(value: object, max_events: int) -> dict[str, object]
 
 **返回值** `dict[str, object]`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_lite.py#L321) · [操作约定](../../API_REFERENCE.md#lite-expansion)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_lite.py#L330) · [操作约定](../../API_REFERENCE.md#lite-expansion)
 
 ## expand_lite_bytes
 
@@ -1069,7 +1069,7 @@ LiteCollapseError
 
 - `__init__(self, pointer: str, reason: LiteCollapseReason, document_path: str | None=None, issues: tuple[LiteCollapseIssue, ...] | None=None, truncated: bool=False) -> None`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_lite.py#L438) · [操作约定](../../API_REFERENCE.md#lite-expansion)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_lite.py#L447) · [操作约定](../../API_REFERENCE.md#lite-expansion)
 
 ## LiteCollapseIssue
 
@@ -1091,7 +1091,7 @@ LiteCollapseIssue
 - `reason: LiteCollapseReason`
 - `document_path: str | None`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_lite.py#L429)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_lite.py#L438)
 
 ## LiteCollapseReason
 
@@ -1107,7 +1107,7 @@ LiteCollapseIssue
 LiteCollapseReason = Literal['outside-subset', 'source-member', 'missing-member', 'array-length', 'different-value']
 ~~~
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_lite.py#L425)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_lite.py#L434)
 
 ## LiteConversionLocations
 
@@ -1747,7 +1747,7 @@ project_core_to_lite(source: bytes | bytearray, max_input_bytes: int, max_output
 
 **返回值** `LiteCoreConversion`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_lite.py#L68) · [操作约定](../../API_REFERENCE.md#lite-expansion) · [调用示例](../../../../../../sdk/python/tests/test_bytes.py#L3484)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_lite.py#L68) · [操作约定](../../API_REFERENCE.md#lite-expansion) · [调用示例](../../../../../../examples/sdk/lite-projection/inspect.py#L9)
 
 ## project_draft_core_to_baseline
 

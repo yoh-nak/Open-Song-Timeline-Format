@@ -499,6 +499,10 @@ OSTFP拒否の問題は、それぞれ文書の道を運ぶことができます
 
 `projectCoreToLite(source, maxInputBytes, maxOutputBytes, maxEvents, omitSongFields, locations)` そして、 `project_core_to_lite(source, max_input_bytes, max_output_bytes, max_events, omit_song_fields, locations)` 既存の歌のメタデータフィールド:サブタイトル、説明、または言語の明確な選択を受け入れる。歌レベルの言語アレイは、文書のリリック言語から分離されています。すべての無視されたフィールドは、必要な許可損失レポートに記録されます。残りのコア値は、厳格な回転比較を通過する必要があります。結果は元のソースバイトを保存します。
 
+変換が拒否されたらLiteCollapseErrorのreportを読みます。sourceは、省略が許可された項目も含む元のCore全体を識別します。lossesの各位置は変換できなかった残りの内容を示し、出力は記録されません。省略指定の誤りやバイト数・イベント数の上限超過は、それぞれの診断で区別できます。
+
+[CoreからLiteへ](../../../guides/ja/score.md#lite-projection)
+
 <a id="efficient-exchange-request-inspection"></a>
 ## 効率的な交換要請検査
 

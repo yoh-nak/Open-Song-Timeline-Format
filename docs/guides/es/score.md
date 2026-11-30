@@ -159,6 +159,14 @@ for claim in profile["claims"]:
 
 El SDK 0.6.0 imprime `lite 1.0.0 ['lite.expand', 'lite.collapse']`. La declaración cubre Lite y Core independientes. El ejemplo no carga recursos OSTFP ni un motor de canto.
 
+<a name="lite-projection"></a>
+
+### Conservar la canción original si se rechaza la exportación Lite
+
+Los cuatro acordes Am, F, C y G caben en Lite. El archivo Core del ensayo también contiene un subtítulo y una lista de idiomas de la canción. Si el músico permite omitir solo el subtítulo, el SDK se detiene en /song/languages. El informe identifica el Core original por URI, longitud y SHA-256, con política allow-loss, estado rejected y sin archivo de salida. Se puede seguir usando el original hasta decidir qué información omitir.
+
+[rehearsal.ostf](../../../examples/sdk/lite-projection/rehearsal.ostf) · [JavaScript](../../../examples/sdk/lite-projection/inspect.mjs) · [Python](../../../examples/sdk/lite-projection/inspect.py)
+
 <a name="harmony"></a>
 
 ## Compartir armonía entre piano y guitarra

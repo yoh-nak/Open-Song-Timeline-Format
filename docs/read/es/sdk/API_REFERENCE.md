@@ -499,6 +499,10 @@ Si un OSTFP fijo almacena un título de Manifest que difiera de su título de Pu
 
 `projectCoreToLite(source, maxInputBytes, maxOutputBytes, maxEvents, omitSongFields, locations)` y `project_core_to_lite(source, max_input_bytes, max_output_bytes, max_events, omit_song_fields, locations)` aceptar una selección explícita sin permiso de los campos de metadatos existentes de la canción: subtitulos, descripciones o idiomas. El array de lenguas de nivel de canción es separado de cualquier lenguaje de documento lírico. Cada campo omitido se registra en un informe de permiso de pérdida requerido. El resto del valor de la base debe pasar una estricta comparación redonda. El resultado conserva los bajos de fuente originales.
 
+Si se rechaza la proyección, captura LiteCollapseError y lee su informe. La identidad de origen abarca todo el Core, incluidos los campos cuya omisión se autorizó. Las pérdidas señalan el contenido restante que no se puede representar. No se declara salida. Las selecciones de omisión inválidas y los límites de bytes o eventos conservan su propio diagnóstico.
+
+[De Core a Lite](../../../guides/es/score.md#lite-projection)
+
 <a id="efficient-exchange-request-inspection"></a>
 ## Eficiente inspección de solicitudes de intercambio
 

@@ -125,6 +125,20 @@ const installedHardClip = {
 console.log(installedHardClip.javascript);
 console.log(installedHardClip.python);
 const clipExamples = join(root, "examples", "sdk");
+const liteProjectionDir = join(npmTarget, "lite-projection");
+await cp(join(clipExamples, "lite-projection"), liteProjectionDir, { recursive: true });
+const projectionReports = [
+  JSON.parse(run(process.execPath, [join(liteProjectionDir, "inspect.mjs")])),
+  JSON.parse(run(python, ["-I", "-c", "import runpy,sys; sys.path.insert(0,sys.argv[1]); runpy.run_path(sys.argv[2])",
+    pythonTarget, join(liteProjectionDir, "inspect.py")])),
+];
+assert.deepEqual(projectionReports[0], projectionReports[1]);
+const refusedProjection = projectionReports[0];
+assert.equal(refusedProjection.status, "rejected");
+assert.equal(refusedProjection.policy, "allow-loss");
+assert.deepEqual(refusedProjection.losses.map(row => row.pointer), ["/song/languages"]);
+assert.ok(!Object.hasOwn(refusedProjection, "output"));
+assert.equal(refusedProjection.source.sha256, createHash("sha256").update(await readFile(join(liteProjectionDir, "rehearsal.ostf"))).digest("hex"));
 const pcmDepthDir = join(npmTarget, "pcm-depth");
 await cp(join(clipExamples, "pcm-depth"), pcmDepthDir, { recursive: true });
 const pcmDepthExamples = {
@@ -239,6 +253,7 @@ const installedTests = ["strict Lite collapse reports actual output and bounded 
   "packageScore creates a fresh project around the exact standalone Score",
   "Implementation Profile evidence preserves the exact report and distinguishes record types",
   "strict OSTFP collapse identifies the archive and reports separate document findings",
+  "allow-loss projection records each explicitly omitted field and preserves original bytes",
   "SDK declares its bounded standalone Lite offer in a fresh profile",
   "offer selection keeps features, dependencies and actions inside a coherent offer",
   "authorized blob range replies reproduce fixed Efficient Exchange transfers",
@@ -468,7 +483,7 @@ const verification = {
   sourceCheckout: { started: sourceCheckoutStarted, finished: observeSourceCheckout() },
   nodeVersion: process.version, typescriptVersion, pythonVersion, setuptoolsVersion,
   npmArchive: await identify(tarball), pythonWheel: await identify(wheel), installedCliSmoke: "passed",
-  standaloneResources, installedExchangePeers: exchangePeers, installedHardClip, tanhExamples, tanhMeasurement, pcmDepthExamples, packagedPcmDepthExamples,
+  standaloneResources, installedExchangePeers: exchangePeers, installedHardClip, tanhExamples, tanhMeasurement, pcmDepthExamples, packagedPcmDepthExamples, refusedProjection,
   installedCliLog: { filename: cliLogName, ...await identify(cliLogPath) },
   installedPreparedSessionRouteCli: "passed",
   nativeToolInputs,

@@ -2,6 +2,14 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## Liteに書き出せないときに元の曲を残す
+
+副題だけを省略する設定では、以前の両SDKは言語一覧の位置だけを返し、拒否レポートがなかった。開発版は元データ全体の識別情報、指定された方針、残った拒否理由を記録する。JavaScript・Pythonで既存の厳密変換を含む対象試験各3件が通った。4言語の手順は同じコード進行の図を共用する。次はスコアだけを収録したOSTFPで明示的に省略項目を選べるようにし、元のパッケージの識別情報とスコアのメンバーパスを検証する。
+
+Windowsで導入したnpmパッケージとwheelは同じ拒否レポートを返した。サンプルのスコアとレポートはそれぞれのスキーマに適合した。スコアだけを収録したプロジェクトでも両方の厳密変換はアーカイブを識別し、サブフォルダにあるスコアの副題と言語一覧を指した。
+
+`develop` · `50329c68d0b4109ec9e783446480d2a85db77d4f` · [Core → Lite](guides/ja/score.md#lite-projection) · [CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46446500277)
+
 ## 候補版の回帰試験でインストール先のValidatorを使う
 
 混在PCMの例と監査記録の交換はd15fae7cで全5ジョブに合格した。9b6edad0では候補版に追加した隔離試験がソース側のValidatorを呼び出し、ソースをビルドしていないLinux環境で停止した。グラフと監査記録の両方を、検証対象のnpmパッケージが提供するValidatorで調べるように修正した。

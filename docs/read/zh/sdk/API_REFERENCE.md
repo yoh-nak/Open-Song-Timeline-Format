@@ -499,6 +499,10 @@ OSTFP拒绝问题,每一个可以携带文件路径。该报告可以列出来�
 
 `projectCoreToLite(source, maxInputBytes, maxOutputBytes, maxEvents, omitSongFields, locations)` 和 `project_core_to_lite(source, max_input_bytes, max_output_bytes, max_events, omit_song_fields, locations)` 接受现有歌曲数据字段的明确无情选择:字幕、描述或语言。歌曲级别的语言序列与任何文档语言分开。每个被遗忘的字段都记录在所需的许可损失报告中。剩余的核心值必须通过严格的圆圈比较。结果保留了原始源字节。
 
+投影被拒绝时，捕获 LiteCollapseError 并读取报告。源标识覆盖完整 Core，包括允许省略的字段。损失项指出仍无法表示的内容，未声明输出产物。无效的省略请求以及超出字节或事件上限各有独立诊断。
+
+[从 Core 转为 Lite](../../../guides/zh/score.md#lite-projection)
+
 <a id="efficient-exchange-request-inspection"></a>
 ## 有效的交换请求检查
 

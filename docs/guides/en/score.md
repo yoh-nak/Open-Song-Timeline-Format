@@ -159,6 +159,14 @@ for claim in profile["claims"]:
 
 SDK 0.6.0 prints `lite 1.0.0 ['lite.expand', 'lite.collapse']`. This claim covers standalone Lite and Core. The example loads no OSTFP assets or singing engine.
 
+<a name="lite-projection"></a>
+
+### Keep the original song when a Lite export is refused
+
+The four chords Am, F, C and G fit in Lite. The rehearsal score also has a subtitle and a song-level list of languages. Suppose the musician authorizes dropping only the subtitle. The SDK stops at /song/languages and identifies the original Core file by its URI, length and SHA-256. The report has policy allow-loss, status rejected and no output artifact. Keep using the original until the musician decides which information may be omitted.
+
+[rehearsal.ostf](../../../examples/sdk/lite-projection/rehearsal.ostf) · [JavaScript](../../../examples/sdk/lite-projection/inspect.mjs) · [Python](../../../examples/sdk/lite-projection/inspect.py)
+
 <a name="harmony"></a>
 
 ## Share the harmony between guitar and piano

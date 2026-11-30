@@ -74,9 +74,9 @@
 | `ImplementationOfferRequest` | [implementation-profile.ts](typescript/src/implementation-profile.ts#L1279) |
 | `ImplementationOfferRequirement` | [implementation-profile.ts](typescript/src/implementation-profile.ts#L1270) |
 | `InventoryMemberAvailability` | [efficient_exchange.ts](typescript/src/efficient_exchange.ts#L108) |
-| `LiteCollapseError` | [lite.ts](typescript/src/lite.ts#L442) |
-| `LiteCollapseIssue` | [lite.ts](typescript/src/lite.ts#L434) |
-| `LiteCollapseReason` | [lite.ts](typescript/src/lite.ts#L432) |
+| `LiteCollapseError` | [lite.ts](typescript/src/lite.ts#L455) |
+| `LiteCollapseIssue` | [lite.ts](typescript/src/lite.ts#L447) |
+| `LiteCollapseReason` | [lite.ts](typescript/src/lite.ts#L445) |
 | `LiteConversionLocations` | [lite.ts](typescript/src/lite.ts#L14) |
 | `LiteOmittedSongField` | [lite.ts](typescript/src/lite.ts#L40) |
 | `LiteWindowNote` | [lite-note-window.ts](typescript/src/lite-note-window.ts#L4) |
@@ -161,7 +161,7 @@
 | `authorMigratedReproducibilitySubject` | [conversion.ts](typescript/src/conversion.ts#L767) |
 | `checkEfficientProposalResources` | [efficient_exchange.ts](typescript/src/efficient_exchange.ts#L1240) |
 | `checkImplementationOffer` | [implementation-profile.ts](typescript/src/implementation-profile.ts#L1303) |
-| `collapseToLite` | [lite.ts](typescript/src/lite.ts#L468) |
+| `collapseToLite` | [lite.ts](typescript/src/lite.ts#L481) |
 | `commitBaselineSessionStateEvent` | [baseline-session-storage.ts](typescript/src/baseline-session-storage.ts#L74) |
 | `commitGenerationProviderCandidate` | [generation_exchange.ts](typescript/src/generation_exchange.ts#L2185) |
 | `commitGenerationProviderJobState` | [generation_exchange.ts](typescript/src/generation_exchange.ts#L2292) |
@@ -171,7 +171,7 @@
 | `compareDraftVisitDurationLimit` | [generation_exchange.ts](typescript/src/generation_exchange.ts#L1433) |
 | `convertCoreToLite` | [lite.ts](typescript/src/lite.ts#L30) |
 | `convertLiteToCore` | [lite.ts](typescript/src/lite.ts#L20) |
-| `convertOstfpToLite` | [lite.ts](typescript/src/lite.ts#L98) |
+| `convertOstfpToLite` | [lite.ts](typescript/src/lite.ts#L109) |
 | `correlateGenerationCandidate` | [generation_exchange.ts](typescript/src/generation_exchange.ts#L1888) |
 | `correlateGenerationOffer` | [generation_exchange.ts](typescript/src/generation_exchange.ts#L1297) |
 | `describeCapabilities` | [implementation-profile.ts](typescript/src/implementation-profile.ts#L16) |
@@ -180,7 +180,7 @@
 | `encodeDraftToolProposalRequest` | [tool-negotiation.ts](typescript/src/tool-negotiation.ts#L38) |
 | `evaluateDraftCoreTimeMap` | [native-time-map.ts](typescript/src/native-time-map.ts#L52) |
 | `evaluateDraftOstfpTimeMap` | [native-time-map.ts](typescript/src/native-time-map.ts#L57) |
-| `expandLite` | [lite.ts](typescript/src/lite.ts#L335) |
+| `expandLite` | [lite.ts](typescript/src/lite.ts#L348) |
 | `expandLiteBytes` | [lite.ts](typescript/src/lite.ts#L8) |
 | `extractDraftOstfpBaselineBlockedCompanions` | [conversion.ts](typescript/src/conversion.ts#L820) |
 | `extractOstfpInterchangeOriginal` | [package.ts](typescript/src/package.ts#L2820) |
@@ -540,9 +540,9 @@
 | `InventoryBindingEvidence` | [_efficient_exchange.py](python/src/ostf_sdk/_efficient_exchange.py#L120) |
 | `InventoryMember` | [_efficient_exchange.py](python/src/ostf_sdk/_efficient_exchange.py#L103) |
 | `InventoryMemberAvailability` | [_efficient_exchange.py](python/src/ostf_sdk/_efficient_exchange.py#L114) |
-| `LiteCollapseError` | [_lite.py](python/src/ostf_sdk/_lite.py#L438) |
-| `LiteCollapseIssue` | [_lite.py](python/src/ostf_sdk/_lite.py#L429) |
-| `LiteCollapseReason` | [_lite.py](python/src/ostf_sdk/_lite.py#L425) |
+| `LiteCollapseError` | [_lite.py](python/src/ostf_sdk/_lite.py#L447) |
+| `LiteCollapseIssue` | [_lite.py](python/src/ostf_sdk/_lite.py#L438) |
+| `LiteCollapseReason` | [_lite.py](python/src/ostf_sdk/_lite.py#L434) |
 | `LiteConversionLocations` | [_lite.py](python/src/ostf_sdk/_lite.py#L28) |
 | `LiteCoreConversion` | [_lite.py](python/src/ostf_sdk/_lite.py#L34) |
 | `LiteExpansion` | [_lite.py](python/src/ostf_sdk/_lite.py#L16) |
@@ -664,7 +664,7 @@
 | `author_migrated_reproducibility_subject` | [_conversion.py](python/src/ostf_sdk/_conversion.py#L1327) |
 | `check_efficient_proposal_resources` | [_efficient_exchange.py](python/src/ostf_sdk/_efficient_exchange.py#L1406) |
 | `check_implementation_offer` | [_implementation_profile.py](python/src/ostf_sdk/_implementation_profile.py#L1321) |
-| `collapse_to_lite` | [_lite.py](python/src/ostf_sdk/_lite.py#L459) |
+| `collapse_to_lite` | [_lite.py](python/src/ostf_sdk/_lite.py#L468) |
 | `commit_baseline_session_state_event` | [_baseline_session_storage.py](python/src/ostf_sdk/_baseline_session_storage.py#L75) |
 | `commit_generation_provider_candidate` | [_generation_exchange.py](python/src/ostf_sdk/_generation_exchange.py#L2598) |
 | `commit_generation_provider_job_state` | [_generation_exchange.py](python/src/ostf_sdk/_generation_exchange.py#L2754) |
@@ -674,7 +674,7 @@
 | `compare_draft_visit_duration_limit` | [_generation_exchange.py](python/src/ostf_sdk/_generation_exchange.py#L1831) |
 | `convert_core_to_lite` | [_lite.py](python/src/ostf_sdk/_lite.py#L53) |
 | `convert_lite_to_core` | [_lite.py](python/src/ostf_sdk/_lite.py#L42) |
-| `convert_ostfp_to_lite` | [_lite.py](python/src/ostf_sdk/_lite.py#L111) |
+| `convert_ostfp_to_lite` | [_lite.py](python/src/ostf_sdk/_lite.py#L119) |
 | `correlate_generation_candidate` | [_generation_exchange.py](python/src/ostf_sdk/_generation_exchange.py#L2239) |
 | `correlate_generation_offer` | [_generation_exchange.py](python/src/ostf_sdk/_generation_exchange.py#L1710) |
 | `describe_capabilities` | [_implementation_profile.py](python/src/ostf_sdk/_implementation_profile.py#L21) |
@@ -682,7 +682,7 @@
 | `encode_draft_tool_proposal_request` | [_tool_negotiation.py](python/src/ostf_sdk/_tool_negotiation.py#L50) |
 | `evaluate_draft_core_time_map` | [_native_time_map.py](python/src/ostf_sdk/_native_time_map.py#L63) |
 | `evaluate_draft_ostfp_time_map` | [_native_time_map.py](python/src/ostf_sdk/_native_time_map.py#L72) |
-| `expand_lite` | [_lite.py](python/src/ostf_sdk/_lite.py#L321) |
+| `expand_lite` | [_lite.py](python/src/ostf_sdk/_lite.py#L330) |
 | `expand_lite_bytes` | [_lite.py](python/src/ostf_sdk/_lite.py#L21) |
 | `extract_draft_ostfp_baseline_blocked_companions` | [_conversion.py](python/src/ostf_sdk/_conversion.py#L1447) |
 | `extract_ostfp_interchange_original` | [_package.py](python/src/ostf_sdk/_package.py#L3110) |

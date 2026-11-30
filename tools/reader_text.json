@@ -7720,5 +7720,59 @@
     "ja": "修正後のWindows配布試験では、npmとwheelの隔離インストールから回帰試験まで完了した。今回は所有者の指定によりdevelopでの開発を継続し、正式公開は保留する。",
     "es": "Con la prueba corregida pasó la verificación local de los paquetes en Windows. El titular ha limitado esta ejecución al desarrollo en develop. La publicación queda aplazada.",
     "zh": "修正测试后，Windows 本地安装包验证已通过。根据维护者的选择，本次仅在 develop 分支开发，正式发布暂缓。"
+  },
+  "Keep the original song when a Lite export is refused": {
+    "en": "Keep the original song when a Lite export is refused",
+    "ja": "Liteに書き出せないときに元の曲を残す",
+    "es": "Conservar la canción original si se rechaza la exportación Lite",
+    "zh": "Lite 导出被拒绝时保留原曲"
+  },
+  "The four chords Am, F, C and G fit in Lite. The rehearsal score also has a subtitle and a song-level list of languages. Suppose the musician authorizes dropping only the subtitle. The SDK stops at /song/languages and identifies the original Core file by its URI, length and SHA-256. The report has policy allow-loss, status rejected and no output artifact. Keep using the original until the musician decides which information may be omitted.": {
+    "en": "The four chords Am, F, C and G fit in Lite. The rehearsal score also has a subtitle and a song-level list of languages. Suppose the musician authorizes dropping only the subtitle. The SDK stops at /song/languages and identifies the original Core file by its URI, length and SHA-256. The report has policy allow-loss, status rejected and no output artifact. Keep using the original until the musician decides which information may be omitted.",
+    "ja": "Am・F・C・Gの4つのコードはLiteで表せます。このリハーサル用Coreには曲の副題と言語一覧も入っています。副題だけを省略してよい場合、SDKは /song/languages で書き出しを止めます。レポートには元のCoreのURI・バイト長・SHA-256、省略方針 allow-loss、判定 rejected が残り、出力ファイルの記録はありません。どの情報を省略するかを演奏者が決めるまでは、元のCoreを使い続けられます。",
+    "es": "Los cuatro acordes Am, F, C y G caben en Lite. El archivo Core del ensayo también contiene un subtítulo y una lista de idiomas de la canción. Si el músico permite omitir solo el subtítulo, el SDK se detiene en /song/languages. El informe identifica el Core original por URI, longitud y SHA-256, con política allow-loss, estado rejected y sin archivo de salida. Se puede seguir usando el original hasta decidir qué información omitir.",
+    "zh": "Am、F、C、G 四个和弦都能用 Lite 表示。排练用的 Core 还含有副标题和歌曲语言列表。若音乐人只允许省略副标题，SDK 将在 /song/languages 处停止导出。报告记录原始 Core 的 URI、字节数和 SHA-256，策略为 allow-loss、状态为 rejected，且没有输出文件记录。音乐人决定可省略哪些信息前，仍可继续使用原始文件。"
+  },
+  "When projection is refused, catch LiteCollapseError and read its report. The source identity covers the complete original Core, including fields the caller allowed the projection to omit. The losses identify remaining nonrepresentable content. No output artifact is declared. Invalid omission requests and byte or event limits retain their own diagnostics.": {
+    "en": "When projection is refused, catch LiteCollapseError and read its report. The source identity covers the complete original Core, including fields the caller allowed the projection to omit. The losses identify remaining nonrepresentable content. No output artifact is declared. Invalid omission requests and byte or event limits retain their own diagnostics.",
+    "ja": "変換が拒否されたらLiteCollapseErrorのreportを読みます。sourceは、省略が許可された項目も含む元のCore全体を識別します。lossesの各位置は変換できなかった残りの内容を示し、出力は記録されません。省略指定の誤りやバイト数・イベント数の上限超過は、それぞれの診断で区別できます。",
+    "es": "Si se rechaza la proyección, captura LiteCollapseError y lee su informe. La identidad de origen abarca todo el Core, incluidos los campos cuya omisión se autorizó. Las pérdidas señalan el contenido restante que no se puede representar. No se declara salida. Las selecciones de omisión inválidas y los límites de bytes o eventos conservan su propio diagnóstico.",
+    "zh": "投影被拒绝时，捕获 LiteCollapseError 并读取报告。源标识覆盖完整 Core，包括允许省略的字段。损失项指出仍无法表示的内容，未声明输出产物。无效的省略请求以及超出字节或事件上限各有独立诊断。"
+  },
+  "Am・F・C・Gの4つのコードはLiteで表せます。このリハーサル用Coreには曲の副題と言語一覧も入っています。副題だけを省略してよい場合、SDKは /song/languages で書き出しを止めます。レポートには元のCoreのURI・バイト長・SHA-256、省略方針 allow-loss、判定 rejected が残り、出力ファイルの記録はありません。どの情報を省略するかを演奏者が決めるまでは、元のCoreを使い続けられます。": {
+    "en": "The four chords Am, F, C and G fit in Lite. The rehearsal score also has a subtitle and a song-level list of languages. Suppose the musician authorizes dropping only the subtitle. The SDK stops at /song/languages and identifies the original Core file by its URI, length and SHA-256. The report has policy allow-loss, status rejected and no output artifact. Keep using the original until the musician decides which information may be omitted.",
+    "ja": "Am・F・C・Gの4つのコードはLiteで表せます。このリハーサル用Coreには曲の副題と言語一覧も入っています。副題だけを省略してよい場合、SDKは /song/languages で書き出しを止めます。レポートには元のCoreのURI・バイト長・SHA-256、省略方針 allow-loss、判定 rejected が残り、出力ファイルの記録はありません。どの情報を省略するかを演奏者が決めるまでは、元のCoreを使い続けられます。",
+    "es": "Los cuatro acordes Am, F, C y G caben en Lite. El archivo Core del ensayo también contiene un subtítulo y una lista de idiomas de la canción. Si el músico permite omitir solo el subtítulo, el SDK se detiene en /song/languages. El informe identifica el Core original por URI, longitud y SHA-256, con política allow-loss, estado rejected y sin archivo de salida. Se puede seguir usando el original hasta decidir qué información omitir.",
+    "zh": "Am、F、C、G 四个和弦都能用 Lite 表示。排练用的 Core 还含有副标题和歌曲语言列表。若音乐人只允许省略副标题，SDK 将在 /song/languages 处停止导出。报告记录原始 Core 的 URI、字节数和 SHA-256，策略为 allow-loss、状态为 rejected，且没有输出文件记录。音乐人决定可省略哪些信息前，仍可继续使用原始文件。"
+  },
+  "副題だけを省略する設定では、以前の両SDKは言語一覧の位置だけを返し、拒否レポートがなかった。開発版は元データ全体の識別情報、指定された方針、残った拒否理由を記録する。JavaScript・Pythonで既存の厳密変換を含む対象試験各3件が通った。4言語の手順は同じコード進行の図を共用する。次はスコアだけを収録したOSTFPで明示的に省略項目を選べるようにし、元のパッケージの識別情報とスコアのメンバーパスを検証する。": {
+    "en": "With only subtitle authorized, the earlier SDKs returned the languages pointer without a rejection report. The development SDKs now preserve the input artifact identity, requested policy and remaining loss in a rejected report. JavaScript passed three focused conversion regressions and Python passed the corresponding three. The four manuals use the existing diagram of this same chord progression. Next extend the same explicit projection to an otherwise dispensable score-only package, retaining the package identity and the exact score member path.",
+    "ja": "副題だけを省略する設定では、以前の両SDKは言語一覧の位置だけを返し、拒否レポートがなかった。開発版は元データ全体の識別情報、指定された方針、残った拒否理由を記録する。JavaScript・Pythonで既存の厳密変換を含む対象試験各3件が通った。4言語の手順は同じコード進行の図を共用する。次はスコアだけを収録したOSTFPで明示的に省略項目を選べるようにし、元のパッケージの識別情報とスコアのメンバーパスを検証する。",
+    "es": "Con permiso para omitir solo el subtítulo, ambos SDK anteriores devolvían la ruta de idiomas sin un informe de rechazo. Los SDK en desarrollo conservan en el informe la identidad del original, la política solicitada y el motivo restante. Pasaron tres pruebas específicas en JavaScript y tres en Python. Los cuatro manuales reutilizan la figura de esta progresión. El siguiente paso aplicará la proyección explícita a proyectos que contienen solo el score, conservando la identidad del paquete y la ruta exacta del miembro.",
+    "zh": "只允许省略副标题时，原先两种 SDK 仅返回语言列表的位置，没有拒绝报告。开发版现在记录完整输入的身份、请求的策略和剩余的拒绝原因。JavaScript 和 Python 各通过三项针对性回归测试。四种语言的指南复用相同和弦进行图。下一步将该投影扩展到仅含乐曲的可省略封装，同时验证原始项目身份和乐曲成员路径。"
+  },
+  "Liteに書き出せないときに元の曲を残す": {
+    "en": "Keep the original song when a Lite export is refused",
+    "ja": "Liteに書き出せないときに元の曲を残す",
+    "es": "Conservar la canción original si se rechaza la exportación Lite",
+    "zh": "Lite 导出被拒绝时保留原曲"
+  },
+  "Core → Lite": {
+    "en": "Core → Lite",
+    "ja": "CoreからLiteへ",
+    "es": "De Core a Lite",
+    "zh": "从 Core 转为 Lite"
+  },
+  "OSTF Lite §9–10": {
+    "en": "OSTF Lite §9–10",
+    "ja": "OSTF Lite 第9・10節",
+    "es": "OSTF Lite, secciones 9–10",
+    "zh": "OSTF Lite 第 9–10 节"
+  },
+  "Windowsで導入したnpmパッケージとwheelは同じ拒否レポートを返した。サンプルのスコアとレポートはそれぞれのスキーマに適合した。スコアだけを収録したプロジェクトでも両方の厳密変換はアーカイブを識別し、サブフォルダにあるスコアの副題と言語一覧を指した。": {
+    "en": "On Windows the installed npm package and wheel returned the same rejection report. The example score and report passed their respective schemas. In a score-only project both strict readers identified the archive and located subtitle and languages in its nested score member.",
+    "ja": "Windowsで導入したnpmパッケージとwheelは同じ拒否レポートを返した。サンプルのスコアとレポートはそれぞれのスキーマに適合した。スコアだけを収録したプロジェクトでも両方の厳密変換はアーカイブを識別し、サブフォルダにあるスコアの副題と言語一覧を指した。",
+    "es": "En Windows el paquete npm y el wheel instalados devolvieron el mismo informe de rechazo. El score y el informe de ejemplo pasaron sus respectivos esquemas. En un proyecto con solo el score, ambos lectores estrictos identificaron el archivo y localizaron el subtítulo y los idiomas en el miembro anidado.",
+    "zh": "在 Windows 上，安装后的 npm 包和 wheel 返回了相同的拒绝报告。示例 Score 和报告均通过各自的模式验证。在仅含 Score 的项目中，两种严格转换均识别了归档文件，并在子目录中的 Score 内定位到副标题和语言列表。"
   }
 }

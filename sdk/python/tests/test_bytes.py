@@ -3491,6 +3491,14 @@ class LiteWrapperAndProjectionTests(unittest.TestCase):
         with self.assertRaises(LiteCollapseError) as rejected:
             convert(["subtitle"])
         self.assertEqual(rejected.exception.pointer, "/song/languages")
+        report = rejected.exception.report
+        self.assertEqual((report["policy"], report["status"]), ("allow-loss", "rejected"))
+        self.assertEqual(report["source"], {"uri": self.locations.source_uri,
+                         **identify_bytes(raw, len(raw)).as_dict(), "mediaType": "application/json"})
+        self.assertNotIn("output", report)
+        self.assertEqual([(row["documentPath"], row["pointer"], row["severity"]) for row in report["losses"]],
+                         [(self.locations.source_uri, "/song/languages", "not-representable")])
+        self.assertIn("Requested Song omissions: subtitle.", report["details"])
 
 
 class EfficientInventoryResponseTests(unittest.TestCase):

@@ -5314,7 +5314,20 @@ test("allow-loss projection records each explicitly omitted field and preserves 
   assert.deepEqual(result.original.copyBytes(), raw);
   assert.equal(result.report.policy, "allow-loss");
   assert.deepEqual(result.report.losses.map(({ pointer }) => pointer), metadataProjection.expectedPointers);
-  await assert.rejects(() => convert(["subtitle"]), (error) => error instanceof LiteCollapseError && error.pointer === "/song/languages");
+  const identity = await identifyBytes(raw, raw.byteLength);
+  await assert.rejects(() => convert(["subtitle"]), error => {
+    assert.ok(error instanceof LiteCollapseError);
+    const { report } = error;
+    assert.equal(error.pointer, "/song/languages");
+    assert.equal(report.policy, "allow-loss");
+    assert.equal(report.status, "rejected");
+    assert.deepEqual(report.source, { uri: sourceUri, ...identity, mediaType: "application/json" });
+    assert.equal("output" in report, false);
+    assert.deepEqual(report.losses.map(({ documentPath, pointer, severity }) => [documentPath, pointer, severity]),
+      [[sourceUri, "/song/languages", "not-representable"]]);
+    assert.match(report.details, /Requested Song omissions: subtitle\./);
+    return true;
+  });
 });
 
 test("inventory response retains envelope and inventory bytes with separate binding evidence", async () => {

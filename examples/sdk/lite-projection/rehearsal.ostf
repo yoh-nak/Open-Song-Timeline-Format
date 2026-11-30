@@ -1,0 +1,85 @@
+{
+  "format": "OSTF",
+  "version": "5.4.0",
+  "ppq": 960,
+  "song": {
+    "title": "Four bars",
+    "key": {
+      "state": "tonal",
+      "tonic": {
+        "step": "A",
+        "alter": 0
+      },
+      "mode": "minor",
+      "label": "Am"
+    },
+    "subtitle": "Band rehearsal",
+    "languages": [
+      "ja",
+      "en"
+    ]
+  },
+  "timeline": {
+    "sections": [
+      {
+        "id": "lite.section.1",
+        "name": "A",
+        "start": 0,
+        "duration": 15360
+      }
+    ],
+    "tempoChanges": [
+      {
+        "at": 0,
+        "bpm": 96
+      }
+    ],
+    "meterChanges": [
+      {
+        "at": 0,
+        "numerator": 4,
+        "denominator": 4
+      }
+    ],
+    "duration": 15360,
+    "barOrigin": 0
+  },
+  "harmony": {
+    "chords": [
+      {
+        "id": "lite.chord.1.1",
+        "start": 0,
+        "duration": 3840,
+        "label": "Am"
+      },
+      {
+        "id": "lite.chord.1.2",
+        "start": 3840,
+        "duration": 3840,
+        "label": "F"
+      },
+      {
+        "id": "lite.chord.1.3",
+        "start": 7680,
+        "duration": 3840,
+        "label": "C"
+      },
+      {
+        "id": "lite.chord.1.4",
+        "start": 11520,
+        "duration": 3840,
+        "label": "G"
+      }
+    ],
+    "scales": []
+  },
+  "tracks": [],
+  "soundSlots": [],
+  "lyrics": {
+    "documents": [],
+    "phrases": [],
+    "units": [],
+    "alignments": []
+  },
+  "resources": []
+}

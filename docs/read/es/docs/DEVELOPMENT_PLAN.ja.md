@@ -7,6 +7,13 @@ Traducción de consulta asistida por máquina · para los requisitos normativos,
 
 
 
+<a id="liteに書き出せないときに元の曲を残す"></a>
+## Conservar la canción original si se rechaza la exportación Lite
+
+Con permiso para omitir solo el subtítulo, ambos SDK anteriores devolvían la ruta de idiomas sin un informe de rechazo. Los SDK en desarrollo conservan en el informe la identidad del original, la política solicitada y el motivo restante. Pasaron tres pruebas específicas en JavaScript y tres en Python. Los cuatro manuales reutilizan la figura de esta progresión. El siguiente paso aplicará la proyección explícita a proyectos que contienen solo el score, conservando la identidad del paquete y la ruta exacta del miembro.
+
+[OSTF Lite, secciones 9–10](https://github.com/yoh-nak/Open-Song-Timeline-Format-5.4/blob/10cb3a405a2369315631d470aac0f1eafa3c50cb/docs/OSTF_LITE.md)
+
 <a id="rmsで小さな差を保持し候補版の配布範囲を確定"></a>
 ## Conservar diferencias pequeñas en el RMS y preparar el candidato
 

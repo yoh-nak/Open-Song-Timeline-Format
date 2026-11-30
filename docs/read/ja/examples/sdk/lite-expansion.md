@@ -61,4 +61,6 @@ Python CLIでは ostf-lite expand song.lite.json song.ostf --report expand-repor
 
 逆変換とレポートの期待結果は [トップページ > JSON](../../../../../sdk/fixtures/lite-collapse-cases.json) にも記載した。元のCoreのノートIDを書き換えたケースでは、原本の識別子と拒否理由を報告し、出力成果物を返さない。データは未実行。
 
-共通確認データには、ManifestとScoreを両方変更した最小OSTFPと、副題・言語一覧の両方を指定して省略する例も含まれる。省略指定を副題だけに減らすと残る言語一覧の位置で拒否される。これらは未実行。
+Am・F・C・Gの4つのコードはLiteで表せます。このリハーサル用Coreには曲の副題と言語一覧も入っています。副題だけを省略してよい場合、SDKは /song/languages で書き出しを止めます。レポートには元のCoreのURI・バイト長・SHA-256、省略方針 allow-loss、判定 rejected が残り、出力ファイルの記録はありません。どの情報を省略するかを演奏者が決めるまでは、元のCoreを使い続けられます。
+
+[Core](../../../../../examples/sdk/lite-projection/rehearsal.ostf) · [JavaScript](../../../../../examples/sdk/lite-projection/inspect.mjs) · [Python](../../../../../examples/sdk/lite-projection/inspect.py)

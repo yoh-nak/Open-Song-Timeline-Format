@@ -61,4 +61,6 @@ In Python CLI, ostf-lite expand song.lite.json song.ostf --report expand-report.
 
 The reversal and expected results of the report. [lite-collapse-cases.json](../../../../../sdk/fixtures/lite-collapse-cases.json) I also wrote. In the case that the original Core note ID is changed, it reports the original ID and the reason for refusal and does not return output results. The data is not executed.
 
-Common confirmation data also includes examples of the minimum OSTFP that has changed both Manifest and Score, as well as indicating and ignoring both subtitles and language lists. Reduce the dismissal designation to only subtitles will be refused in the remaining language list position. These are not implemented.
+The four chords Am, F, C and G fit in Lite. The rehearsal score also has a subtitle and a song-level list of languages. Suppose the musician authorizes dropping only the subtitle. The SDK stops at /song/languages and identifies the original Core file by its URI, length and SHA-256. The report has policy allow-loss, status rejected and no output artifact. Keep using the original until the musician decides which information may be omitted.
+
+[Core](../../../../../examples/sdk/lite-projection/rehearsal.ostf) · [JavaScript](../../../../../examples/sdk/lite-projection/inspect.mjs) · [Python](../../../../../examples/sdk/lite-projection/inspect.py)

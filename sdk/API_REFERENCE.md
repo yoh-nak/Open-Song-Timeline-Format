@@ -461,6 +461,10 @@ If a fixed OSTFP stores a Manifest title that differs from its Score title, the 
 
 `projectCoreToLite(source, maxInputBytes, maxOutputBytes, maxEvents, omitSongFields, locations)` and `project_core_to_lite(source, max_input_bytes, max_output_bytes, max_events, omit_song_fields, locations)` accept an explicit nonempty selection of existing Song metadata fields: subtitle, description, or languages. The song-level languages array is separate from any lyric document language. Each omitted field is recorded in a required allow-loss report. The remaining Core value must pass strict round-trip comparison. The result preserves the original source bytes.
 
+When projection is refused, catch LiteCollapseError and read its report. The source identity covers the complete original Core, including fields the caller allowed the projection to omit. The losses identify remaining nonrepresentable content. No output artifact is declared. Invalid omission requests and byte or event limits retain their own diagnostics.
+
+[Core → Lite](../docs/guides/en/score.md#lite-projection)
+
 ## Efficient Exchange request inspection
 
 `projectOstfpMusicalSnapshot(source, limits)` and `project_ostfp_musical_snapshot(source, limits)` return the immutable parent `original`, the inspected `snapshot` OSTFP, and the omitted member paths. The fixed 5.4 projection removes generation and reproducibility records, stored exchange messages, their bindings, and assets bound exclusively to these records. A musical binding retains the asset even when history uses the same asset ID. The SDK checks the resulting package and all musical bindings before returning it. An already closed, supported history-free input keeps its exact ZIP bytes. Unowned assets, external assets and additional companion roles require review. Nonempty Manifest metadata or unknown musical extensions require review before stripping history.

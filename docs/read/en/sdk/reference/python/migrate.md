@@ -316,7 +316,7 @@ collapse_to_lite(value: object, max_events: int) -> dict[str, object]
 
 **Returns** `dict[str, object]`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_lite.py#L459) · [Operation contract](../../API_REFERENCE.md#lite-expansion)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_lite.py#L468) · [Operation contract](../../API_REFERENCE.md#lite-expansion)
 
 ## convert_core_to_lite
 
@@ -382,7 +382,7 @@ convert_ostfp_to_lite(source: bytes | bytearray, limits: OstfpLimits, wrapper_pr
 
 **Returns** `LiteCoreConversion`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_lite.py#L111) · [Operation contract](../../API_REFERENCE.md#lite-expansion) · [Usage example](../../../../../../sdk/python/tests/test_bytes.py#L3420)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_lite.py#L119) · [Operation contract](../../API_REFERENCE.md#lite-expansion) · [Usage example](../../../../../../sdk/python/tests/test_bytes.py#L3420)
 
 ## DraftAudioRenderMigrationDiagnostic
 
@@ -777,7 +777,7 @@ expand_lite(value: object, max_events: int) -> dict[str, object]
 
 **Returns** `dict[str, object]`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_lite.py#L321) · [Operation contract](../../API_REFERENCE.md#lite-expansion)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_lite.py#L330) · [Operation contract](../../API_REFERENCE.md#lite-expansion)
 
 ## expand_lite_bytes
 
@@ -1068,7 +1068,7 @@ LiteCollapseError
 
 - `__init__(self, pointer: str, reason: LiteCollapseReason, document_path: str | None=None, issues: tuple[LiteCollapseIssue, ...] | None=None, truncated: bool=False) -> None`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_lite.py#L438) · [Operation contract](../../API_REFERENCE.md#lite-expansion)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_lite.py#L447) · [Operation contract](../../API_REFERENCE.md#lite-expansion)
 
 ## LiteCollapseIssue
 
@@ -1090,7 +1090,7 @@ LiteCollapseIssue
 - `reason: LiteCollapseReason`
 - `document_path: str | None`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_lite.py#L429)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_lite.py#L438)
 
 ## LiteCollapseReason
 
@@ -1106,7 +1106,7 @@ LiteCollapseIssue
 LiteCollapseReason = Literal['outside-subset', 'source-member', 'missing-member', 'array-length', 'different-value']
 ~~~
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_lite.py#L425)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_lite.py#L434)
 
 ## LiteConversionLocations
 
@@ -1746,7 +1746,7 @@ project_core_to_lite(source: bytes | bytearray, max_input_bytes: int, max_output
 
 **Returns** `LiteCoreConversion`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_lite.py#L68) · [Operation contract](../../API_REFERENCE.md#lite-expansion) · [Usage example](../../../../../../sdk/python/tests/test_bytes.py#L3484)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_lite.py#L68) · [Operation contract](../../API_REFERENCE.md#lite-expansion) · [Usage example](../../../../../../examples/sdk/lite-projection/inspect.py#L9)
 
 ## project_draft_core_to_baseline
 

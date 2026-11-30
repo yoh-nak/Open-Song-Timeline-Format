@@ -7,6 +7,15 @@
 
 
 
+<a id="keep-the-original-song-when-a-lite-export-is-refused"></a>
+## Lite 导出被拒绝时保留原曲
+
+`0.12.0-dev.0` · `0.12.0.dev0`
+
+投影被拒绝时，捕获 LiteCollapseError 并读取报告。源标识覆盖完整 Core，包括允许省略的字段。损失项指出仍无法表示的内容，未声明输出产物。无效的省略请求以及超出字节或事件上限各有独立诊断。
+
+[从 Core 转为 Lite](../../guides/zh/score.md#lite-projection)
+
 <a id="sdk-0110-release-candidate"></a>
 ## SDK 0.11.0 候选版
 

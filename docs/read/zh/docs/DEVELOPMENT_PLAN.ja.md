@@ -7,6 +7,13 @@
 
 
 
+<a id="liteに書き出せないときに元の曲を残す"></a>
+## Lite 导出被拒绝时保留原曲
+
+只允许省略副标题时，原先两种 SDK 仅返回语言列表的位置，没有拒绝报告。开发版现在记录完整输入的身份、请求的策略和剩余的拒绝原因。JavaScript 和 Python 各通过三项针对性回归测试。四种语言的指南复用相同和弦进行图。下一步将该投影扩展到仅含乐曲的可省略封装，同时验证原始项目身份和乐曲成员路径。
+
+[OSTF Lite 第 9–10 节](https://github.com/yoh-nak/Open-Song-Timeline-Format-5.4/blob/10cb3a405a2369315631d470aac0f1eafa3c50cb/docs/OSTF_LITE.md)
+
 <a id="rmsで小さな差を保持し候補版の配布範囲を確定"></a>
 ## 保留微弱差异并固定 SDK 候选版范围
 

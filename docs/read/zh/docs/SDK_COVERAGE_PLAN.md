@@ -25,6 +25,13 @@ C++ 和 Rust 开发预览版支持核对独立 Core 5.4.0 和 6.0.0 的资源。
 
 JavaScript 和 Python SDK 开发版可渲染 Portable DSP 1.0.0 与 1.1.0 的静态 tanh 饱和。两个版本均验证了 11 组基准数据，覆盖传输曲线、独立声道、干湿混合及出错时的完整帧。本操作不含自动化及过采样。 [PCM](../../../guides/zh/audio.md#soft-saturation) · [JSON](../../../../sdk/fixtures/serial-tanh.json)
 
+<a id="keep-the-original-song-when-a-lite-export-is-refused"></a>
+## Lite 导出被拒绝时保留原曲
+
+投影被拒绝时，捕获 LiteCollapseError 并读取报告。源标识覆盖完整 Core，包括允许省略的字段。损失项指出仍无法表示的内容，未声明输出产物。无效的省略请求以及超出字节或事件上限各有独立诊断。
+
+[从 Core 转为 Lite](../../../guides/zh/score.md#lite-projection)
+
 <a id="2つの録音の振幅差を照合"></a>
 ## 核对两段录音的振幅差
 

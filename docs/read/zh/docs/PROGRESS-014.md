@@ -5,7 +5,16 @@
 
 本阅读版含机器翻译，规范性措辞请以原文为准 · [原文](../../../PROGRESS.md)
 
-[全部记录](PROGRESS.md) · 1301–1303
+[全部记录](PROGRESS.md) · 1301–1304
+
+<a id="liteに書き出せないときに元の曲を残す"></a>
+## Lite 导出被拒绝时保留原曲
+
+只允许省略副标题时，原先两种 SDK 仅返回语言列表的位置，没有拒绝报告。开发版现在记录完整输入的身份、请求的策略和剩余的拒绝原因。JavaScript 和 Python 各通过三项针对性回归测试。四种语言的指南复用相同和弦进行图。下一步将该投影扩展到仅含乐曲的可省略封装，同时验证原始项目身份和乐曲成员路径。
+
+在 Windows 上，安装后的 npm 包和 wheel 返回了相同的拒绝报告。示例 Score 和报告均通过各自的模式验证。在仅含 Score 的项目中，两种严格转换均识别了归档文件，并在子目录中的 Score 内定位到副标题和语言列表。
+
+`develop` · `50329c68d0b4109ec9e783446480d2a85db77d4f` · [从 Core 转为 Lite](../../../guides/zh/score.md#lite-projection) · [CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46446500277)
 
 <a id="候補版の回帰試験でインストール先のvalidatorを使う"></a>
 ## 候选版测试统一使用已安装的验证器

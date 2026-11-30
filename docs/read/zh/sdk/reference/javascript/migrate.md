@@ -129,7 +129,7 @@ collapseToLite(value, maxEvents)
 
 **返回值** `Record<string, unknown>`
 
-[声明](../../../../../../sdk/typescript/src/lite.ts#L468) · [操作约定](../../API_REFERENCE.md#sdk-contract-coverage)
+[声明](../../../../../../sdk/typescript/src/lite.ts#L481) · [操作约定](../../API_REFERENCE.md#sdk-contract-coverage)
 
 ## convertCoreToLite
 
@@ -189,7 +189,7 @@ await convertOstfpToLite(source, limits, wrapperProjectId, maxOutputBytes, maxEv
 
 **返回值** `Promise<Readonly<{ original: ByteSequence; output: ByteSequence; sourceIdentity: Readonly<ArtifactIdentity>; outputIdentity: Readonly<ArtifactIdentity>; }>>`
 
-[声明](../../../../../../sdk/typescript/src/lite.ts#L98) · [操作约定](../../API_REFERENCE.md#lite-expansion) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L5243)
+[声明](../../../../../../sdk/typescript/src/lite.ts#L109) · [操作约定](../../API_REFERENCE.md#lite-expansion) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L5243)
 
 ## expandLite
 
@@ -213,7 +213,7 @@ expandLite(value, maxEvents)
 
 **返回值** `{ format: string; version: string; ppq: number; song: Record<string, unknown>; timeline: { sections: { id: string; name: string; start: number; duration: number; }[]; tempoChanges: { at: number; bpm: number; }[]; meterChanges: { ...; }[]; duration: number; barOrigin: number; }; ... 4 more ...; resources: never[]; }`
 
-[声明](../../../../../../sdk/typescript/src/lite.ts#L335) · [操作约定](../../API_REFERENCE.md#sdk-contract-coverage)
+[声明](../../../../../../sdk/typescript/src/lite.ts#L348) · [操作约定](../../API_REFERENCE.md#sdk-contract-coverage)
 
 ## expandLiteBytes
 
@@ -415,7 +415,7 @@ LiteCollapseError
 - `instance.report`
 - `new LiteCollapseError(pointer, reason, documentPath, issues, truncated)`
 
-[声明](../../../../../../sdk/typescript/src/lite.ts#L442) · [操作约定](../../API_REFERENCE.md#lite-expansion)
+[声明](../../../../../../sdk/typescript/src/lite.ts#L455) · [操作约定](../../API_REFERENCE.md#lite-expansion)
 
 ## matchesMigrationHistoryMember
 
@@ -639,7 +639,7 @@ await projectCoreToLite(source, maxInputBytes, maxOutputBytes, maxEvents, omitSo
 
 **返回值** `Promise<Readonly<{ original: ByteSequence; output: ByteSequence; sourceIdentity: Readonly<ArtifactIdentity>; outputIdentity: Readonly<ArtifactIdentity>; }>>`
 
-[声明](../../../../../../sdk/typescript/src/lite.ts#L51) · [操作约定](../../API_REFERENCE.md#lite-expansion) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L5311)
+[声明](../../../../../../sdk/typescript/src/lite.ts#L51) · [操作约定](../../API_REFERENCE.md#lite-expansion) · [调用示例](../../../../../../examples/sdk/lite-projection/inspect.mjs#L6)
 
 ## projectDraftCoreToBaseline
 

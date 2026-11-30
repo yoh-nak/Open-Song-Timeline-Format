@@ -286,7 +286,7 @@ collapse_to_lite(value: object, max_events: int) -> dict[str, object]
 
 **戻り値 / Returns** `dict[str, object]`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_lite.py#L459) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#lite-expansion)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_lite.py#L468) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#lite-expansion)
 
 ## convert_core_to_lite
 
@@ -346,7 +346,7 @@ convert_ostfp_to_lite(source: bytes | bytearray, limits: OstfpLimits, wrapper_pr
 
 **戻り値 / Returns** `LiteCoreConversion`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_lite.py#L111) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#lite-expansion) · [実際の呼び出し / Example](../../../sdk/python/tests/test_bytes.py#L3420)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_lite.py#L119) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#lite-expansion) · [実際の呼び出し / Example](../../../sdk/python/tests/test_bytes.py#L3420)
 
 ## DraftAudioRenderMigrationDiagnostic
 
@@ -709,7 +709,7 @@ expand_lite(value: object, max_events: int) -> dict[str, object]
 
 **戻り値 / Returns** `dict[str, object]`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_lite.py#L321) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#lite-expansion)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_lite.py#L330) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#lite-expansion)
 
 ## expand_lite_bytes
 
@@ -974,7 +974,7 @@ LiteCollapseError
 
 - `__init__(self, pointer: str, reason: LiteCollapseReason, document_path: str | None=None, issues: tuple[LiteCollapseIssue, ...] | None=None, truncated: bool=False) -> None`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_lite.py#L438) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#lite-expansion)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_lite.py#L447) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#lite-expansion)
 
 ## LiteCollapseIssue
 
@@ -994,7 +994,7 @@ LiteCollapseIssue
 - `reason: LiteCollapseReason`
 - `document_path: str | None`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_lite.py#L429)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_lite.py#L438)
 
 ## LiteCollapseReason
 
@@ -1008,7 +1008,7 @@ LiteCollapseIssue
 LiteCollapseReason = Literal['outside-subset', 'source-member', 'missing-member', 'array-length', 'different-value']
 ~~~
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_lite.py#L425)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_lite.py#L434)
 
 ## LiteConversionLocations
 
@@ -1594,7 +1594,7 @@ project_core_to_lite(source: bytes | bytearray, max_input_bytes: int, max_output
 
 **戻り値 / Returns** `LiteCoreConversion`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_lite.py#L68) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#lite-expansion) · [実際の呼び出し / Example](../../../sdk/python/tests/test_bytes.py#L3484)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_lite.py#L68) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#lite-expansion) · [実際の呼び出し / Example](../../../examples/sdk/lite-projection/inspect.py#L9)
 
 ## project_draft_core_to_baseline
 

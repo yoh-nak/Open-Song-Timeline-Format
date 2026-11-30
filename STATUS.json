@@ -1,14 +1,39 @@
 {
+  "liteProjectionDevelopment": {
+    "branch": "develop",
+    "baseCommit": "50329c68d0b4109ec9e783446480d2a85db77d4f",
+    "sdkVersion": "0.12.0-dev.0",
+    "pythonPackageVersion": "0.12.0.dev0",
+    "releaseMode": "Owner requested develop-only.",
+    "currentScope": "Explicit Song metadata projection and truthful loss reporting for standalone Core and dispensable score-only OSTFP wrappers. OSTF Lite 1.0 sections 9 and 10, Core 5.4.0.",
+    "implemented": "Standalone structural refusals now attach an allow-loss report with original bytes identity, remaining nonrepresentable pointers and no output.",
+    "verification": "Earlier JS and Python both returned /song/languages with no report for the same requested omission. Focused JS (3) and Python (3) success/strict/refusal regressions passed after correction.",
+    "example": "examples/sdk/lite-projection/rehearsal.ostf",
+    "next": "Extend explicit projection to OSTFP 1.4 score-only wrappers. Preserve full archive identity and actual member path, retain strict refusals for companions, assets, bindings and non-dispensable project identity. Test with both installed bindings.",
+    "localDistribution": "artifacts/sdk-distribution-M8ZTg6/verification.json",
+    "schemaChecks": "Pinned Core 5.4.0 and Lite 1.0 ConversionReport schemas passed (Ajv 2020, format assertions disabled).",
+    "installedChecks": "Windows isolated npm and wheel passed the distribution suite and emitted the same rejection report. API index, 500 reader pages, 5164 localized API entries and 624 manuals/examples passed.",
+    "wrapperPreflight": {
+      "path": "music/rehearsal.ostf",
+      "bytes": 2066,
+      "sha256": "3e6ec7f7dce677ccdc7ab4adcc766bfd0b4ae75d266f2135f75de90a8112e969",
+      "observation": "Installed JS and wheel strict reports agreed on archive identity and the two pointers /song/subtitle and /song/languages. Explicit metadata projection from a package remains pending."
+    },
+    "nextFiles": [
+      "sdk/typescript/src/lite.ts",
+      "sdk/python/src/ostf_sdk/_lite.py"
+    ]
+  },
   "sdk0110Candidate": {
     "branch": "develop",
     "baseCommit": "d15fae7cbd2784ecee85140c40f5e756a5c8617b",
     "sdkVersion": "0.11.0",
     "specification": "6.0.0",
-    "state": "Package identities frozen for clean CI; unpublished.",
+    "state": "Develop candidate passed CI; unpublished.",
     "scope": "Unsigned and float WAVE decoders outside this operation. Signed integer WAVE 16/24 comparison, package or host-supplied evidence, cross-binding audit.",
     "preflight": "Both baseline bindings failed the loud-first witness. After correcting integer accumulation, source evidence regression passed for TypeScript and Python; both sample orders match the Decimal oracle at 1.4036199695328022.",
     "criterion": "Three clean distribution receipts; npm and wheel archives and wave-pcm-comparison offer. Two PCM example results and audit exchange on three OSes. Edition source includes samples, API reference and four-language guides.",
-    "next": "Verify the fixed develop checkout in CI, then continue Lite conversion work on develop. Publication is outside the current request.",
+    "next": "Continue Lite projection development on develop.",
     "preflightDocs": {
       "readerPages": 500,
       "translatedApiEntries": 5164,
@@ -39,6 +64,11 @@
     "localCorrection": {
       "receipt": "artifacts/sdk-distribution-sg313f/verification.json",
       "result": "Windows installed npm and wheel, both mixed-depth examples, both audit directions, order-independent RMS regression, CLI and distribution smoke passed. Local optional schema bundle omitted; clean three-OS CI remains distinct."
+    },
+    "ci": {
+      "commit": "50329c68d0b4109ec9e783446480d2a85db77d4f",
+      "url": "https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46446500277",
+      "result": "All five jobs passed. Windows, macOS and Ubuntu distribution logs each confirmed installed mixed-depth examples, both peer audit directions, profile verification and checksum checks."
     }
   },
   "pcm24Conformance": {

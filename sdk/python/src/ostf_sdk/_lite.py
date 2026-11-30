@@ -82,7 +82,17 @@ def project_core_to_lite(
     ):
         raise SdkError("SDK.INVALID_ARGUMENT", "Expected nonempty source and output artifact URI strings.")
     original = ByteSequence.capture(source, max_input_bytes)
-    root = parse_json(original.copy_bytes(), require_number_round_trip=True)
+    try:
+        lite, losses = _project_song_metadata(original, max_events, omit_song_fields, locations.source_uri)
+    except LiteCollapseError as exc:
+        _attach_refusal(exc, original, "application/json", locations, omit_song_fields)
+        raise
+    return _identify_conversion(original, _encode_conversion_json(lite, max_output_bytes),
+                                "collapse", "application/json", locations, losses)
+
+
+def _project_song_metadata(score, max_events, omit_song_fields, document_path):
+    root = parse_json(score.copy_bytes(), require_number_round_trip=True)
     if not isinstance(root, dict):
         raise LiteCollapseError("", "outside-subset")
     if not isinstance(root.get("song"), dict):
@@ -100,12 +110,10 @@ def project_core_to_lite(
             raise SdkError("SDK.INVALID_ARGUMENT", f"Requested omission requires a valid existing Song field: {key}.")
         del song[key]
         losses.append({
-            "code": "unsupported-field", "documentPath": locations.source_uri, "pointer": f"/song/{key}",
+            "code": "unsupported-field", "documentPath": document_path, "pointer": f"/song/{key}",
             "severity": "information-loss", "description": f"Explicitly omitted Song {key} for Lite projection.",
         })
-    lite = collapse_to_lite({**root, "song": song}, max_events)
-    return _identify_conversion(original, _encode_conversion_json(lite, max_output_bytes),
-                                "collapse", "application/json", locations, losses)
+    return collapse_to_lite({**root, "song": song}, max_events), losses
 
 
 def convert_ostfp_to_lite(
@@ -177,22 +185,23 @@ def _collapse_artifact(
 
 def _attach_refusal(
     error: "LiteCollapseError", original: ByteSequence, media_type: str,
-    locations: LiteConversionLocations | None,
+    locations: LiteConversionLocations | None, omit_song_fields=(),
 ) -> None:
     if not isinstance(locations, LiteConversionLocations) or not isinstance(locations.source_uri, str) or not locations.source_uri:
         return
     identity = original.identify()
+    requested = "Requested Song omissions: " + ", ".join(omit_song_fields) + ". " if omit_song_fields else ""
     error.report = {
         "format": "OSTF-Lite-Conversion-Report", "version": "1.0.0", "direction": "collapse",
-        "policy": "strict", "basis": "implementation-report", "status": "rejected",
+        "policy": "allow-loss" if requested else "strict", "basis": "implementation-report", "status": "rejected",
         "source": {"uri": locations.source_uri, "sha256": identity.sha256,
                    "byteLength": identity.byte_length, "mediaType": media_type},
         "losses": [{"code": _refusal_loss_code(issue, issue.document_path or error.document_path),
                     "documentPath": issue.document_path or error.document_path or locations.source_uri, "pointer": issue.pointer,
-                    "severity": "not-representable", "description": f"Strict Lite collapse: {issue.reason}."}
+                    "severity": "not-representable", "description": ("Lite projection: " if requested else "Strict Lite collapse: ") + issue.reason + "."}
                    for issue in error.issues],
         "identityMappings": [],
-        "details": ("Evidence is bounded: additional issues were detected." if error.truncated else
+        "details": requested + ("Evidence is bounded: additional issues were detected." if error.truncated else
                     "Includes observed structural refusal evidence; unexamined conditions may exist."),
     }
 

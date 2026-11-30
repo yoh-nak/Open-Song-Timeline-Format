@@ -7,6 +7,14 @@ Machine-assisted reader translation · consult the original for normative wordin
 
 
 
+## Keep the original song when a Lite export is refused
+
+`0.12.0-dev.0` · `0.12.0.dev0`
+
+When projection is refused, catch LiteCollapseError and read its report. The source identity covers the complete original Core, including fields the caller allowed the projection to omit. The losses identify remaining nonrepresentable content. No output artifact is declared. Invalid omission requests and byte or event limits retain their own diagnostics.
+
+[Core → Lite](../../guides/en/score.md#lite-projection)
+
 ## SDK 0.11.0 release candidate
 
 [SDK 0.11.0](docs/releases/SDK-0.11.0.md)

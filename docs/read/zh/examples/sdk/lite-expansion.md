@@ -61,4 +61,6 @@ ostf-convert collapse-package-lite reference/ostf-5.4.0/examples/03-musical-expr
 
 逆转和报告的预期结果 [饰 饰 饰 饰 饰 JSON](../../../../../sdk/fixtures/lite-collapse-cases.json) 我也写了。在原始Core的笔记 ID 被更改的情况下,报告原始识别和拒绝原因,并不返回输出结果。数据未执行。
 
-共通的确认数据包括最小OSTFP,改变了Manifest和Score,并指定并忽略了副标题和语言列表。忽略指定仅减少到副标题,则被拒绝在剩余的语言列表位置。这些都没有执行。
+Am、F、C、G 四个和弦都能用 Lite 表示。排练用的 Core 还含有副标题和歌曲语言列表。若音乐人只允许省略副标题，SDK 将在 /song/languages 处停止导出。报告记录原始 Core 的 URI、字节数和 SHA-256，策略为 allow-loss、状态为 rejected，且没有输出文件记录。音乐人决定可省略哪些信息前，仍可继续使用原始文件。
+
+[Core](../../../../../examples/sdk/lite-projection/rehearsal.ostf) · [JavaScript](../../../../../examples/sdk/lite-projection/inspect.mjs) · [Python](../../../../../examples/sdk/lite-projection/inspect.py)

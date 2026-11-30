@@ -61,4 +61,6 @@ En Python CLI, ostf-lite expand song.lite.json song.ostf --report expand-report.
 
 El cambio y las expectativas de los informes. [Cortesía de los Casos.json](../../../../../sdk/fixtures/lite-collapse-cases.json) También lo escribió. En el caso de que la nota ID del core original sea cambiada, se reportará el identificador original y las razones de rechazo y no se devolverá el resultado de la salida. Los datos no se ejecutan.
 
-Los datos de confirmación comunes incluyen los ejemplos de OSTFP mínimo que ha cambiado tanto el Manifest como el Score, y los ejemplos de las listas de subtitulos y idiomas que se han descuidado. Si se reduce la designación de descuento a subtitulos, se rechaza en la lista de idiomas restantes. Estos no se ejecutan.
+Los cuatro acordes Am, F, C y G caben en Lite. El archivo Core del ensayo también contiene un subtítulo y una lista de idiomas de la canción. Si el músico permite omitir solo el subtítulo, el SDK se detiene en /song/languages. El informe identifica el Core original por URI, longitud y SHA-256, con política allow-loss, estado rejected y sin archivo de salida. Se puede seguir usando el original hasta decidir qué información omitir.
+
+[Core](../../../../../examples/sdk/lite-projection/rehearsal.ostf) · [JavaScript](../../../../../examples/sdk/lite-projection/inspect.mjs) · [Python](../../../../../examples/sdk/lite-projection/inspect.py)

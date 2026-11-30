@@ -112,7 +112,7 @@ collapseToLite(value, maxEvents)
 
 **戻り値 / Returns** `Record<string, unknown>`
 
-[宣言 / Source](../../../sdk/typescript/src/lite.ts#L468) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#sdk-contract-coverage)
+[宣言 / Source](../../../sdk/typescript/src/lite.ts#L481) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#sdk-contract-coverage)
 
 ## convertCoreToLite
 
@@ -166,7 +166,7 @@ await convertOstfpToLite(source, limits, wrapperProjectId, maxOutputBytes, maxEv
 
 **戻り値 / Returns** `Promise<Readonly<{ original: ByteSequence; output: ByteSequence; sourceIdentity: Readonly<ArtifactIdentity>; outputIdentity: Readonly<ArtifactIdentity>; }>>`
 
-[宣言 / Source](../../../sdk/typescript/src/lite.ts#L98) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#lite-expansion) · [実際の呼び出し / Example](../../../sdk/typescript/tests/bytes.test.mjs#L5243)
+[宣言 / Source](../../../sdk/typescript/src/lite.ts#L109) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#lite-expansion) · [実際の呼び出し / Example](../../../sdk/typescript/tests/bytes.test.mjs#L5243)
 
 ## expandLite
 
@@ -188,7 +188,7 @@ expandLite(value, maxEvents)
 
 **戻り値 / Returns** `{ format: string; version: string; ppq: number; song: Record<string, unknown>; timeline: { sections: { id: string; name: string; start: number; duration: number; }[]; tempoChanges: { at: number; bpm: number; }[]; meterChanges: { ...; }[]; duration: number; barOrigin: number; }; ... 4 more ...; resources: never[]; }`
 
-[宣言 / Source](../../../sdk/typescript/src/lite.ts#L335) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#sdk-contract-coverage)
+[宣言 / Source](../../../sdk/typescript/src/lite.ts#L348) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#sdk-contract-coverage)
 
 ## expandLiteBytes
 
@@ -370,7 +370,7 @@ LiteCollapseError
 - `instance.report`
 - `new LiteCollapseError(pointer, reason, documentPath, issues, truncated)`
 
-[宣言 / Source](../../../sdk/typescript/src/lite.ts#L442) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#lite-expansion)
+[宣言 / Source](../../../sdk/typescript/src/lite.ts#L455) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#lite-expansion)
 
 ## matchesMigrationHistoryMember
 
@@ -572,7 +572,7 @@ await projectCoreToLite(source, maxInputBytes, maxOutputBytes, maxEvents, omitSo
 
 **戻り値 / Returns** `Promise<Readonly<{ original: ByteSequence; output: ByteSequence; sourceIdentity: Readonly<ArtifactIdentity>; outputIdentity: Readonly<ArtifactIdentity>; }>>`
 
-[宣言 / Source](../../../sdk/typescript/src/lite.ts#L51) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#lite-expansion) · [実際の呼び出し / Example](../../../sdk/typescript/tests/bytes.test.mjs#L5311)
+[宣言 / Source](../../../sdk/typescript/src/lite.ts#L51) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#lite-expansion) · [実際の呼び出し / Example](../../../examples/sdk/lite-projection/inspect.mjs#L6)
 
 ## projectDraftCoreToBaseline
 

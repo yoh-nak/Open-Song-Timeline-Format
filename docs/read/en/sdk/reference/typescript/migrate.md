@@ -185,7 +185,7 @@ collapseToLite(value: unknown, maxEvents: number): Record<string, unknown>
 
 **Returns** `Record<string, unknown>`
 
-[Declaration](../../../../../../sdk/typescript/src/lite.ts#L468) · [Operation contract](../../API_REFERENCE.md#sdk-contract-coverage)
+[Declaration](../../../../../../sdk/typescript/src/lite.ts#L481) · [Operation contract](../../API_REFERENCE.md#sdk-contract-coverage)
 
 ## convertCoreToLite
 
@@ -251,7 +251,7 @@ convertOstfpToLite(source: Uint8Array, limits: OstfpLimits, wrapperProjectId: st
 
 **Returns** `Promise<Readonly<{ original: ByteSequence; output: ByteSequence; sourceIdentity: Readonly<ArtifactIdentity>; outputIdentity: Readonly<ArtifactIdentity>; }>>`
 
-[Declaration](../../../../../../sdk/typescript/src/lite.ts#L98) · [Operation contract](../../API_REFERENCE.md#lite-expansion) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L5243)
+[Declaration](../../../../../../sdk/typescript/src/lite.ts#L109) · [Operation contract](../../API_REFERENCE.md#lite-expansion) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L5243)
 
 ## DraftAudioRenderMigrationDiagnostic
 
@@ -391,7 +391,7 @@ expandLite(value: unknown, maxEvents: number): { format: string; version: string
 
 **Returns** `{ format: string; version: string; ppq: number; song: Record<string, unknown>; timeline: { sections: { id: string; name: string; start: number; duration: number; }[]; tempoChanges: { at: number; bpm: number; }[]; meterChanges: { ...; }[]; duration: number; barOrigin: number; }; ... 4 more ...; resources: never[]; }`
 
-[Declaration](../../../../../../sdk/typescript/src/lite.ts#L335) · [Operation contract](../../API_REFERENCE.md#sdk-contract-coverage)
+[Declaration](../../../../../../sdk/typescript/src/lite.ts#L348) · [Operation contract](../../API_REFERENCE.md#sdk-contract-coverage)
 
 ## expandLiteBytes
 
@@ -611,7 +611,7 @@ LiteCollapseError
 - `report?: Readonly<Record<string, unknown>>`
 - `constructor(readonly pointer: string, readonly reason: LiteCollapseReason, readonly documentPath?: string, issues: readonly LiteCollapseIssue[] = [{ pointer, reason }], readonly truncated = false): LiteCollapseError`
 
-[Declaration](../../../../../../sdk/typescript/src/lite.ts#L442) · [Operation contract](../../API_REFERENCE.md#lite-expansion)
+[Declaration](../../../../../../sdk/typescript/src/lite.ts#L455) · [Operation contract](../../API_REFERENCE.md#lite-expansion)
 
 ## LiteCollapseIssue
 
@@ -633,7 +633,7 @@ LiteCollapseIssue
 - `reason: LiteCollapseReason`
 - `documentPath?: string`
 
-[Declaration](../../../../../../sdk/typescript/src/lite.ts#L434)
+[Declaration](../../../../../../sdk/typescript/src/lite.ts#L447)
 
 ## LiteCollapseReason
 
@@ -649,7 +649,7 @@ LiteCollapseIssue
 type LiteCollapseReason = "outside-subset" | "source-member" | "missing-member" | "array-length" | "different-value"
 ~~~
 
-[Declaration](../../../../../../sdk/typescript/src/lite.ts#L432)
+[Declaration](../../../../../../sdk/typescript/src/lite.ts#L445)
 
 ## LiteConversionLocations
 
@@ -987,7 +987,7 @@ projectCoreToLite(source: Uint8Array, maxInputBytes: number, maxOutputBytes: num
 
 **Returns** `Promise<Readonly<{ original: ByteSequence; output: ByteSequence; sourceIdentity: Readonly<ArtifactIdentity>; outputIdentity: Readonly<ArtifactIdentity>; }>>`
 
-[Declaration](../../../../../../sdk/typescript/src/lite.ts#L51) · [Operation contract](../../API_REFERENCE.md#lite-expansion) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L5311)
+[Declaration](../../../../../../sdk/typescript/src/lite.ts#L51) · [Operation contract](../../API_REFERENCE.md#lite-expansion) · [Usage example](../../../../../../examples/sdk/lite-projection/inspect.mjs#L6)
 
 ## projectDraftCoreToBaseline
 

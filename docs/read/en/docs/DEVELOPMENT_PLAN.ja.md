@@ -7,6 +7,13 @@ Machine-assisted reader translation · consult the original for normative wordin
 
 
 
+<a id="liteに書き出せないときに元の曲を残す"></a>
+## Keep the original song when a Lite export is refused
+
+With only subtitle authorized, the earlier SDKs returned the languages pointer without a rejection report. The development SDKs now preserve the input artifact identity, requested policy and remaining loss in a rejected report. JavaScript passed three focused conversion regressions and Python passed the corresponding three. The four manuals use the existing diagram of this same chord progression. Next extend the same explicit projection to an otherwise dispensable score-only package, retaining the package identity and the exact score member path.
+
+[OSTF Lite §9–10](https://github.com/yoh-nak/Open-Song-Timeline-Format-5.4/blob/10cb3a405a2369315631d470aac0f1eafa3c50cb/docs/OSTF_LITE.md)
+
 <a id="rmsで小さな差を保持し候補版の配布範囲を確定"></a>
 ## Preserve quiet errors in RMS and freeze the SDK candidate
 

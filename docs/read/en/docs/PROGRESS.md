@@ -7,7 +7,7 @@ Machine-assisted reader translation · consult the original for normative wordin
 
 | Entries (oldest = 1) | Dates | First heading on this page |
 |---|---|---|
-| [1301–1303](PROGRESS-014.md) | — | Use the installed Validator throughout candidate verification |
+| [1301–1304](PROGRESS-014.md) | — | Keep the original song when a Lite export is refused |
 | [1201–1300](PROGRESS-013.md) | 2026-11-30 | Check a take against an audio reference inside the project |
 | [1101–1200](PROGRESS-012.md) | — | Report the MIDI take reference failing before moving |
 | [1001–1100](PROGRESS-011.md) | — | Distinguish Render re-publishing and unknown extensions reviews |

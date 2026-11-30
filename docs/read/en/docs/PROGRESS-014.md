@@ -5,7 +5,16 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 1301–1303
+[All entries](PROGRESS.md) · 1301–1304
+
+<a id="liteに書き出せないときに元の曲を残す"></a>
+## Keep the original song when a Lite export is refused
+
+With only subtitle authorized, the earlier SDKs returned the languages pointer without a rejection report. The development SDKs now preserve the input artifact identity, requested policy and remaining loss in a rejected report. JavaScript passed three focused conversion regressions and Python passed the corresponding three. The four manuals use the existing diagram of this same chord progression. Next extend the same explicit projection to an otherwise dispensable score-only package, retaining the package identity and the exact score member path.
+
+On Windows the installed npm package and wheel returned the same rejection report. The example score and report passed their respective schemas. In a score-only project both strict readers identified the archive and located subtitle and languages in its nested score member.
+
+`develop` · `50329c68d0b4109ec9e783446480d2a85db77d4f` · [Core → Lite](../../../guides/en/score.md#lite-projection) · [CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46446500277)
 
 <a id="候補版の回帰試験でインストール先のvalidatorを使う"></a>
 ## Use the installed Validator throughout candidate verification
