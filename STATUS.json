@@ -4,15 +4,18 @@
     "baseCommit": "8347f0cd70f1478de1bde24ae6784146b9e76d74",
     "version": "0.9.0",
     "specification": "OSTF 6.0.0",
-    "state": "development",
+    "state": "release-candidate-under-verification",
     "scope": "Static hard-clip rendering in the existing serial DSP call; no wire or public signature change.",
     "verification": [
       "Source builds and tests: eight PCM cases on each of two DSP editions per language; seventeen node parameter/chain variations per language including mono, stereo, mixed chains, partial output and honest rejection of tanh.",
       "Windows isolated npm and wheel passed the distribution suite (schema bundle not selected for this local run); both published-source example scripts returned left 0.625 and right -0.625 using those installations.",
-      "API index verified for 392 TypeScript, 278 JavaScript, 488 Python, 89 C++ preview and 37 Rust preview entries; 5136 localized API entries, 120 translated figures."
+      "API index verified for 392 TypeScript, 278 JavaScript, 488 Python, 89 C++ preview and 37 Rust preview entries; 5136 localized API entries, 120 translated figures.",
+      "Implementation commit passed all five distribution and native-preview CI jobs. Both installed public SDK 0.6.0 bindings explicitly reject the same graphs on both DSP editions."
     ],
     "public": false,
-    "next": "Check all five jobs and the clean source receipts on the ensuing origin/develop feature commit. Verify the installed DSP render on Windows/Linux/macOS before preparing a release candidate."
+    "next": "Verify the next clean candidate distribution reports, exact source ZIP, npm, wheel and checksum list, including installedHardClip and both measured example outputs.",
+    "implementationCommit": "9c0ab617708649d0a30986203e4dbab36b959bbe",
+    "implementationCiRun": "https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46417660895"
   },
   "serialHardClipConformance": {
     "branch": "develop",

@@ -7,6 +7,13 @@ Traducción de consulta asistida por máquina · para los requisitos normativos,
 
 
 
+<a id="sdk-090の検証範囲"></a>
+## Alcance de la verificación del SDK 0.9.0
+
+En cada plataforma de CI, los paquetes JavaScript y Python instalados deben renderizar el mismo ejemplo estéreo y producir los valores del gráfico. Comprueba las identidades de los paquetes npm y wheel y la inclusión del grafo, los vectores, los ejemplos, la figura y las guías traducidas en el ZIP de fuentes.
+
+[SDK 0.9.0](releases/SDK-0.9.0.md) · [PCM](../../../guides/es/audio.md#hard-clip)
+
 <a id="daybreakのスコアと録音を一緒に移行する"></a>
 ## Migrar Daybreak con su WAV
 

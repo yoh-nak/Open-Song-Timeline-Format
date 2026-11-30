@@ -5,7 +5,14 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 1201–1288
+[Todos los registros](PROGRESS.md) · 1201–1289
+
+<a id="3-osでハードクリップの出力が一致"></a>
+## El recorte duro pasó las pruebas en tres sistemas
+
+Los cinco trabajos de CI pasaron en el commit de implementación. Los dos paquetes públicos del SDK 0.6.0 abrieron el mismo proyecto e indicaron que el recorte duro no era compatible. La prueba del candidato ahora guarda el resultado de ambos ejemplos junto con las identidades de los paquetes. Falta cotejar los artefactos con el commit del candidato.
+
+`develop @ 9c0ab617708649d0a30986203e4dbab36b959bbe` · [CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46417660895) · [SDK 0.9.0](releases/SDK-0.9.0.md)
 
 <a id="開発版sdkでハードクリップをレンダリング"></a>
 ## Recorte duro estático en el SDK en desarrollo

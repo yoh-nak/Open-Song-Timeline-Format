@@ -7,6 +7,13 @@
 
 
 
+<a id="sdk-090の検証範囲"></a>
+## SDK 0.9.0 验证范围
+
+在每个 CI 平台用安装后的 JavaScript 和 Python 包渲染同一个立体声示例并核对图中的数值。核对 npm 包和 wheel 与各平台记录的哈希，并确认源码 ZIP 包含处理图、测试向量、示例、图解和各语言手册。
+
+[SDK 0.9.0](releases/SDK-0.9.0.md) · [PCM](../../../guides/zh/audio.md#hard-clip)
+
 <a id="daybreakのスコアと録音を一緒に移行する"></a>
 ## 连同 WAV 迁移 Daybreak 歌曲文件
 

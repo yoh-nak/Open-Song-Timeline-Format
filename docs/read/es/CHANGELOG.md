@@ -12,7 +12,7 @@ Traducción de consulta asistida por máquina · para los requisitos normativos,
 
 El renderizador DSP en serie permite aplicar recorte duro estático a audio decodificado. Las llamadas de ganancia y retardo conservan su firma. El anfitrión puede consultar la nueva oferta antes de elegir el efecto.
 
-[PCM](../../guides/es/audio.md#hard-clip) · [API](sdk/API_REFERENCE.md#render-a-serial-portable-dsp-graph)
+[SDK 0.9.0](docs/releases/SDK-0.9.0.md) · [PCM](../../guides/es/audio.md#hard-clip) · [API](sdk/API_REFERENCE.md#render-a-serial-portable-dsp-graph)
 
 <a id="sdk-080-in-development"></a>
 ## SDK 0.8.0 en desarrollo

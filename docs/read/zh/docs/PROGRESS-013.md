@@ -5,7 +5,14 @@
 
 本阅读版含机器翻译，规范性措辞请以原文为准 · [原文](../../../PROGRESS.md)
 
-[全部记录](PROGRESS.md) · 1201–1288
+[全部记录](PROGRESS.md) · 1201–1289
+
+<a id="3-osでハードクリップの出力が一致"></a>
+## 三种操作系统的硬削波输出一致
+
+实现提交的全部五项 CI 作业通过。已公开的 0.6.0 版 JavaScript 和 Python 包均可打开同一工程，并在渲染硬削波时报告暂不支持。候选版的分发检查现将两份已安装示例的输出与包标识一同记录。下一步是核对候选提交与归档产物。
+
+`develop @ 9c0ab617708649d0a30986203e4dbab36b959bbe` · [CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46417660895) · [SDK 0.9.0](releases/SDK-0.9.0.md)
 
 <a id="開発版sdkでハードクリップをレンダリング"></a>
 ## 开发版 SDK 的静态硬削波

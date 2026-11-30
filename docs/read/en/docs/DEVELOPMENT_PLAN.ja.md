@@ -7,6 +7,13 @@ Machine-assisted reader translation · consult the original for normative wordin
 
 
 
+<a id="sdk-090の検証範囲"></a>
+## SDK 0.9.0 verification scope
+
+The candidate must render the same documented stereo example with the installed JavaScript and Python packages on each CI platform. Check the archived npm and wheel identities against their platform reports and verify that the source ZIP contains the graph, vectors, examples, diagram and localized guides.
+
+[SDK 0.9.0](releases/SDK-0.9.0.md) · [PCM](../../../guides/en/audio.md#hard-clip)
+
 <a id="daybreakのスコアと録音を一緒に移行する"></a>
 ## Migrate the Daybreak score with its WAV
 

@@ -6,7 +6,7 @@
 
 The serial DSP renderer can apply a static hard clip to decoded audio. Existing gain and delay calls keep their signatures. Hosts can check the new offer before choosing this effect.
 
-[PCM](docs/guides/en/audio.md#hard-clip) · [API](sdk/API_REFERENCE.md#render-a-serial-portable-dsp-graph)
+[SDK 0.9.0](docs/releases/SDK-0.9.0.md) · [PCM](docs/guides/en/audio.md#hard-clip) · [API](sdk/API_REFERENCE.md#render-a-serial-portable-dsp-graph)
 
 ## SDK 0.8.0 in development
 

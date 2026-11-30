@@ -118,16 +118,22 @@ console.log(run(process.execPath, [join(root, "tools", "check_core_phoneme_windo
 console.log(run(python, ["-I", join(root, "tools", "check_core_phoneme_window.py"), pythonTarget]));
 console.log(run(process.execPath, [join(root, "tools", "check_core_midi_event_window.mjs"), join(installed, "dist", "index.js")]));
 console.log(run(python, ["-I", join(root, "tools", "check_core_midi_event_window.py"), pythonTarget]));
-console.log(run(process.execPath, [join(root, "tools", "check_serial_hard_clip.mjs"), join(installed, "dist", "index.js")]));
-console.log(run(python, ["-I", join(root, "tools", "check_serial_hard_clip.py"), pythonTarget]));
+const installedHardClip = {
+  javascript: run(process.execPath, [join(root, "tools", "check_serial_hard_clip.mjs"), join(installed, "dist", "index.js")]),
+  python: run(python, ["-I", join(root, "tools", "check_serial_hard_clip.py"), pythonTarget]),
+};
+console.log(installedHardClip.javascript);
+console.log(installedHardClip.python);
 const clipExamples = join(root, "examples", "sdk");
 for (const file of ["render-hard-clip.mjs", "serial-hard-clip.ostfp"]) {
   await cp(join(clipExamples, file), join(npmTarget, file));
 }
 const sampleOutput = "0.625 -0.625";
-assert.equal(run(process.execPath, [join(npmTarget, "render-hard-clip.mjs")]), sampleOutput);
-assert.equal(run(python, ["-I", "-c", "import runpy,sys; sys.path.insert(0,sys.argv[1]); runpy.run_path(sys.argv[2])",
-  pythonTarget, join(clipExamples, "render-hard-clip.py")]), sampleOutput);
+installedHardClip.javascriptExample = run(process.execPath, [join(npmTarget, "render-hard-clip.mjs")]);
+assert.equal(installedHardClip.javascriptExample, sampleOutput);
+installedHardClip.pythonExample = run(python, ["-I", "-c", "import runpy,sys; sys.path.insert(0,sys.argv[1]); runpy.run_path(sys.argv[2])",
+  pythonTarget, join(clipExamples, "render-hard-clip.py")]);
+assert.equal(installedHardClip.pythonExample, sampleOutput);
 const standaloneResources = {
   migrationJavascript: run(process.execPath, [join(root, "tools", "check_supplied_core_migration.mjs"), join(installed, "dist", "index.js")]),
   migrationPython: run(python, ["-I", join(root, "tools", "check_supplied_core_migration.py"), pythonTarget]),
@@ -430,7 +436,7 @@ const verification = {
   sourceCheckout: { started: sourceCheckoutStarted, finished: observeSourceCheckout() },
   nodeVersion: process.version, typescriptVersion, pythonVersion, setuptoolsVersion,
   npmArchive: await identify(tarball), pythonWheel: await identify(wheel), installedCliSmoke: "passed",
-  standaloneResources, installedExchangePeers: exchangePeers,
+  standaloneResources, installedExchangePeers: exchangePeers, installedHardClip,
   installedCliLog: { filename: cliLogName, ...await identify(cliLogPath) },
   installedPreparedSessionRouteCli: "passed",
   nativeToolInputs,

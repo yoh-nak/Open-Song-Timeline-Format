@@ -41,4 +41,4 @@ for project in (fixed, current):
         assert result["failure"] == case.get("failure"), case["name"]
         assert result["completedFrames"] == len(case["output"]) // fixture["channels"], case["name"]
         assert result["output"].copy_bytes() == pack(case["output"]), case["name"]
-print(f"Python: {len(fixture['cases'])} cases × 2 DSP editions ({expectation}).")
+print(f"Python: {len(fixture['cases'])} cases across 2 DSP editions ({expectation}).")

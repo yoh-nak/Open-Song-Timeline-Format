@@ -6982,5 +6982,47 @@
     "ja": "Windowsではnpmパッケージとwheelを個別に導入して配布試験に合格した。図解に掲載したサンプルの出力は、いずれも左が0.625、右が−0.625だった。4言語のAPIリファレンス5,136項目を索引と照合した。次は同一コミットを3 OSのクリーンなCI環境で検証する。",
     "es": "En Windows, los paquetes npm y wheel superaron las pruebas después de instalarse por separado. Los ejemplos dieron 0.625 en el canal izquierdo y −0.625 en el derecho. Se cotejaron las 5136 entradas traducidas con el índice público. Falta la verificación en copias limpias de CI en tres sistemas.",
     "zh": "在 Windows 上分别安装 npm 包和 wheel 后，分发测试通过。图解示例均输出左声道 0.625、右声道 −0.625。四种语言共 5,136 条 API 参考与索引一致。下一步是在三个操作系统的干净 CI 环境中验证同一提交。"
+  },
+  "SDK 0.9.0 release candidate": {
+    "en": "SDK 0.9.0 release candidate",
+    "ja": "SDK 0.9.0 リリース候補",
+    "es": "Versión candidata del SDK 0.9.0",
+    "zh": "SDK 0.9.0 候选版"
+  },
+  "Use the existing serial DSP renderer to control peaks on decoded mono or stereo audio. Supply the graph rate and interleaved float64le frames. The graph selects drive, ceiling and the dry/wet mix; the caller receives the processed frames or the complete prefix before a numerical failure.": {
+    "en": "Use the existing serial DSP renderer to control peaks on decoded mono or stereo audio. Supply the graph rate and interleaved float64le frames. The graph selects drive, ceiling and the dry/wet mix; the caller receives the processed frames or the complete prefix before a numerical failure.",
+    "ja": "デコード済みのモノラル・ステレオ音声のピークを抑えるには、既存の直列DSPレンダラーに、グラフのサンプルレートとインターリーブ形式のfloat64leフレームを渡します。倍率、処理音の振幅上限、原音との混合比をグラフで指定できます。呼び出し側は処理済みのフレームを受け取ります。数値エラーが起きた場合は直前までの完全なフレームを取得できます。",
+    "es": "Para controlar los picos de audio mono o estéreo decodificado, pasa al renderizador DSP en serie la frecuencia del grafo y muestras float64le entrelazadas. El grafo especifica la ganancia de entrada, el techo y la mezcla. La llamada devuelve las muestras procesadas o los fotogramas completos anteriores a un fallo numérico.",
+    "zh": "要控制解码后单声道或立体声音频的峰值，请向现有的串行 DSP 渲染器传入图的采样率和交错 float64le 帧。在图中指定驱动增益、处理信号的幅度上限和干湿比。调用方可取得处理后的帧，出现数值错误时可取得错误之前的完整帧。"
+  },
+  "Existing calls and music files work with the same signatures and format versions. The additional capability covers fixed hard clipping in Portable DSP 1.0 and 1.1. Hosts can select it independently of the existing gain and delay offer. Automation, tanh saturation and real-time guarantees are outside this offer. C++ and Rust continue as previews.": {
+    "en": "Existing calls and music files work with the same signatures and format versions. The additional capability covers fixed hard clipping in Portable DSP 1.0 and 1.1. Hosts can select it independently of the existing gain and delay offer. Automation, tanh saturation and real-time guarantees are outside this offer. C++ and Rust continue as previews.",
+    "ja": "既存の呼び出しと楽曲ファイルは同じシグネチャと形式で利用できます。追加した対応宣言はPortable DSP 1.0および1.1の固定ハードクリップを対象とし、ホストは既存のゲイン・ディレイの対応宣言と個別に選べます。オートメーション、tanhによる飽和処理、リアルタイム実行の保証は対象外です。C++とRustは引き続きプレビューです。",
+    "es": "Las llamadas y los archivos musicales existentes conservan sus firmas y versiones de formato. La capacidad adicional corresponde al recorte duro estático de Portable DSP 1.0 y 1.1. El anfitrión puede seleccionarla independientemente de la oferta de ganancia y retardo. La automatización, la saturación tanh y las garantías de tiempo real quedan fuera de esta oferta. C++ y Rust siguen en vista previa.",
+    "zh": "现有调用签名和音乐文件格式版本不变。新增能力声明覆盖 Portable DSP 1.0 和 1.1 的固定参数硬削波，主机可以独立于增益与延迟声明进行选择。自动化、tanh 饱和和实时执行保证不在此声明范围内。C++ 和 Rust 仍为预览版。"
+  },
+  "SDK 0.9.0の検証範囲": {
+    "en": "SDK 0.9.0 verification scope",
+    "ja": "SDK 0.9.0の検証範囲",
+    "es": "Alcance de la verificación del SDK 0.9.0",
+    "zh": "SDK 0.9.0 验证范围"
+  },
+  "候補版は各CI環境に導入したJavaScript・Pythonパッケージで同じステレオの例を実行し、図に示した値と照合する。npmパッケージとwheelを各環境のハッシュ記録に照らし、ソースZIPにグラフ・試験値・サンプル・図・各言語のマニュアルが揃うことを確認する。": {
+    "en": "The candidate must render the same documented stereo example with the installed JavaScript and Python packages on each CI platform. Check the archived npm and wheel identities against their platform reports and verify that the source ZIP contains the graph, vectors, examples, diagram and localized guides.",
+    "ja": "候補版は各CI環境に導入したJavaScript・Pythonパッケージで同じステレオの例を実行し、図に示した値と照合する。npmパッケージとwheelを各環境のハッシュ記録に照らし、ソースZIPにグラフ・試験値・サンプル・図・各言語のマニュアルが揃うことを確認する。",
+    "es": "En cada plataforma de CI, los paquetes JavaScript y Python instalados deben renderizar el mismo ejemplo estéreo y producir los valores del gráfico. Comprueba las identidades de los paquetes npm y wheel y la inclusión del grafo, los vectores, los ejemplos, la figura y las guías traducidas en el ZIP de fuentes.",
+    "zh": "在每个 CI 平台用安装后的 JavaScript 和 Python 包渲染同一个立体声示例并核对图中的数值。核对 npm 包和 wheel 与各平台记录的哈希，并确认源码 ZIP 包含处理图、测试向量、示例、图解和各语言手册。"
+  },
+  "3 OSでハードクリップの出力が一致": {
+    "en": "Hard-clip render passed on three operating systems",
+    "ja": "3 OSでハードクリップの出力が一致",
+    "es": "El recorte duro pasó las pruebas en tres sistemas",
+    "zh": "三种操作系统的硬削波输出一致"
+  },
+  "実装コミットのCIは全5ジョブが成功した。公開版0.6.0でもJavaScript・Pythonの両方が同じプロジェクトを開き、ハードクリップのレンダリングには未対応を返した。候補版の配布試験で両サンプルの出力をパッケージの識別情報と一緒に記録するようにした。次は配布物を候補コミットと照合する。": {
+    "en": "All five CI jobs passed on the implementation commit. Both bindings in the public SDK 0.6.0 also opened the shared project and reported its hard-clip graph as unsupported. The candidate distribution check now saves the output of both installed examples alongside the package identities. Next verify the artifacts against the candidate source commit.",
+    "ja": "実装コミットのCIは全5ジョブが成功した。公開版0.6.0でもJavaScript・Pythonの両方が同じプロジェクトを開き、ハードクリップのレンダリングには未対応を返した。候補版の配布試験で両サンプルの出力をパッケージの識別情報と一緒に記録するようにした。次は配布物を候補コミットと照合する。",
+    "es": "Los cinco trabajos de CI pasaron en el commit de implementación. Los dos paquetes públicos del SDK 0.6.0 abrieron el mismo proyecto e indicaron que el recorte duro no era compatible. La prueba del candidato ahora guarda el resultado de ambos ejemplos junto con las identidades de los paquetes. Falta cotejar los artefactos con el commit del candidato.",
+    "zh": "实现提交的全部五项 CI 作业通过。已公开的 0.6.0 版 JavaScript 和 Python 包均可打开同一工程，并在渲染硬削波时报告暂不支持。候选版的分发检查现将两份已安装示例的输出与包标识一同记录。下一步是核对候选提交与归档产物。"
   }
 }

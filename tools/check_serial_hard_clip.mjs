@@ -45,4 +45,4 @@ for (const project of [fixed, current]) {
     assert.deepEqual(Buffer.from(result.output.copyBytes()), pack(test.output), test.name);
   }
 }
-console.log("JavaScript: %d cases × 2 DSP editions (%s).", fixture.cases.length, expectation);
+console.log("JavaScript: %d cases across 2 DSP editions (%s).", fixture.cases.length, expectation);

@@ -2,6 +2,12 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/DEVELOPMENT_PLAN.ja.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/DEVELOPMENT_PLAN.ja.md) [![Español](images/nav/lang-es.svg)](read/es/docs/DEVELOPMENT_PLAN.ja.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/DEVELOPMENT_PLAN.ja.md)
 
+## SDK 0.9.0の検証範囲
+
+候補版は各CI環境に導入したJavaScript・Pythonパッケージで同じステレオの例を実行し、図に示した値と照合する。npmパッケージとwheelを各環境のハッシュ記録に照らし、ソースZIPにグラフ・試験値・サンプル・図・各言語のマニュアルが揃うことを確認する。
+
+[SDK 0.9.0](releases/SDK-0.9.0.md) · [PCM](guides/ja/audio.md#hard-clip)
+
 ## Daybreakのスコアと録音を一緒に移行する
 
 開発版のJavaScript・TypeScript・Python SDKは、素材IDごとに全バイトを渡すことで、単体Core 5.4をCore 6.0へ移行できます。変換後もホストは元の素材URIを使えます。
