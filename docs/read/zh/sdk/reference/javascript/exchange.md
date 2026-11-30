@@ -49,7 +49,7 @@ await assembleEfficientBlob(blob, chunks, maxBlobBytes, maxChunks)
 
 **返回值** `Promise<ByteSequence>`
 
-[声明](../../../../../../sdk/typescript/src/efficient_exchange.ts#L430) · [操作约定](../../API_REFERENCE.md#efficient-exchange-request-inspection) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L5613)
+[声明](../../../../../../sdk/typescript/src/efficient_exchange.ts#L430) · [操作约定](../../API_REFERENCE.md#efficient-exchange-request-inspection) · [调用示例](../../../../../../examples/sdk/workshop/exchange-peer.mjs#L26)
 
 ## checkEfficientProposalResources
 
@@ -508,7 +508,7 @@ await readBlobRange(source, messageId, resolve, limits)
 
 **返回值** `Promise<ByteSequence>`
 
-[声明](../../../../../../sdk/typescript/src/efficient_exchange.ts#L503) · [操作约定](../../API_REFERENCE.md#sdk-contract-coverage) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L5570)
+[声明](../../../../../../sdk/typescript/src/efficient_exchange.ts#L503) · [操作约定](../../API_REFERENCE.md#sdk-contract-coverage) · [调用示例](../../../../../../examples/sdk/workshop/exchange-peer.mjs#L16)
 
 ## reconstructEfficientBlobRecipe
 
@@ -568,7 +568,7 @@ await restoreEfficientBlobChunk(requestBytes, replyBytes, maxMessageBytes, maxCh
 
 **返回值** `Promise<Readonly<{ chunkSha256: string; chunk: ByteSequence; blob: Readonly<{ sha256: string; byteLength: number; }>; offset: number; byteLength: number; original: ByteSequence; messageId: string; inReplyTo: string | undefined; }>>`
 
-[声明](../../../../../../sdk/typescript/src/efficient_exchange.ts#L422) · [操作约定](../../API_REFERENCE.md#efficient-exchange-request-inspection) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L5588)
+[声明](../../../../../../sdk/typescript/src/efficient_exchange.ts#L422) · [操作约定](../../API_REFERENCE.md#efficient-exchange-request-inspection) · [调用示例](../../../../../../examples/sdk/workshop/exchange-peer.mjs#L25)
 
 ## saveEfficientCheckpoint
 

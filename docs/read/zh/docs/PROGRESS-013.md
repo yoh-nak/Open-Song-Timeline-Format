@@ -5,7 +5,14 @@
 
 本阅读版含机器翻译，规范性措辞请以原文为准 · [原文](../../../PROGRESS.md)
 
-[全部记录](PROGRESS.md) · 1201–1282
+[全部记录](PROGRESS.md) · 1201–1283
+
+<a id="javascriptとpythonでプロジェクトを受け渡す"></a>
+## 在 JavaScript 和 Python 之间交换工程
+
+已安装的正式版和开发版共四种搭配都能双向还原同一个 7116 字节工程。接收端接受逆序传输和原样重发；区间缺失、回复与请求不匹配或内容被修改时均报错。此次使用本地管道交换消息。真实网络、身份验证和断线恢复另行验证。
+
+`develop @ 98803f005cfb51cb41d04fa4ef2ae578f546f8e2` · [CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46407575316) · [Daybreak](../../../guides/zh/workshop.md#exchange)
 
 <a id="録音フォルダを保ってスコアを移行"></a>
 ## 迁移歌曲文件并保留原录音

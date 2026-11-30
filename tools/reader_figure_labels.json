@@ -1158,5 +1158,20 @@
     "ja": "ピッチベンド",
     "es": "Pitch bend",
     "zh": "弯音"
+  },
+  "First reply": {
+    "ja": "最初の応答",
+    "es": "Primera respuesta",
+    "zh": "第一次响应"
+  },
+  "Second reply": {
+    "ja": "次の応答",
+    "es": "Segunda respuesta",
+    "zh": "第二次响应"
+  },
+  "Restored file": {
+    "ja": "復元したファイル",
+    "es": "Archivo restaurado",
+    "zh": "还原的文件"
   }
 }

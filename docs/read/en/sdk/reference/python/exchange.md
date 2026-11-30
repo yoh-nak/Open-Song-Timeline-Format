@@ -52,7 +52,7 @@ assemble_efficient_blob(blob: ArtifactIdentity, chunks: list[EfficientBlobChunk]
 
 **Returns** `ByteSequence`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L511) · [Operation contract](../../API_REFERENCE.md#efficient-exchange-request-inspection) · [Usage example](../../../../../../examples/sdk/workshop/exchange.py#L40)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L511) · [Operation contract](../../API_REFERENCE.md#efficient-exchange-request-inspection) · [Usage example](../../../../../../examples/sdk/workshop/exchange-pair.py#L25)
 
 ## BoundInventoryInspection
 
@@ -1166,7 +1166,7 @@ read_blob_range(source: bytes | bytearray, message_id: str, resolve: Callable[[E
 
 **Returns** `ByteSequence`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L575) · [Operation contract](../../API_REFERENCE.md#efficient-exchange-request-inspection) · [Usage example](../../../../../../examples/sdk/workshop/exchange.py#L37)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L575) · [Operation contract](../../API_REFERENCE.md#efficient-exchange-request-inspection) · [Usage example](../../../../../../examples/sdk/workshop/exchange-pair.py#L49)
 
 ## reconstruct_efficient_blob_recipe
 
@@ -1232,7 +1232,7 @@ restore_efficient_blob_chunk(request_bytes: bytes | bytearray, reply_bytes: byte
 
 **Returns** `EfficientBlobChunk`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L502) · [Operation contract](../../API_REFERENCE.md#efficient-exchange-request-inspection) · [Usage example](../../../../../../examples/sdk/workshop/exchange.py#L39)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L502) · [Operation contract](../../API_REFERENCE.md#efficient-exchange-request-inspection) · [Usage example](../../../../../../examples/sdk/workshop/exchange-pair.py#L24)
 
 ## save_efficient_checkpoint
 

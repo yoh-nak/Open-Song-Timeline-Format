@@ -126,6 +126,8 @@ const standaloneResources = {
   recording: run(python, ["-I", join(root, "tools", "check_standalone_recording.py"), process.execPath, npmTarget, pythonTarget]),
 };
 for (const result of Object.values(standaloneResources)) console.log(result);
+const exchangePeers = run(python, ["-I", join(root, "tools", "check_exchange_peer_transfer.py"), process.execPath, npmTarget, pythonTarget]);
+console.log(exchangePeers);
 const { describeCapabilities } = await import(pathToFileURL(join(installed, "dist", "index.js")));
 const pythonProfile = run(python, ["-I", "-c", [
   "import base64,sys,tomllib", "from pathlib import Path", "from importlib import metadata",
@@ -416,7 +418,7 @@ const verification = {
   sourceCheckout: { started: sourceCheckoutStarted, finished: observeSourceCheckout() },
   nodeVersion: process.version, typescriptVersion, pythonVersion, setuptoolsVersion,
   npmArchive: await identify(tarball), pythonWheel: await identify(wheel), installedCliSmoke: "passed",
-  standaloneResources,
+  standaloneResources, installedExchangePeers: exchangePeers,
   installedCliLog: { filename: cliLogName, ...await identify(cliLogPath) },
   installedPreparedSessionRouteCli: "passed",
   nativeToolInputs,

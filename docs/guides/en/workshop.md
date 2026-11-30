@@ -65,6 +65,20 @@ python examples/sdk/workshop/exchange.py
 
 Look for `prepared revision: 1 accepted events: 1` and the SHA-256 of the restored package. [exchange.py](../../../examples/sdk/workshop/exchange.py)
 
+### Exchange one project between JavaScript and Python
+
+![The last half arrives first. The two verified ranges cover the original file.](../../images/workshop/exchange-ranges.svg)
+
+The receiver asks for bytes 3558–7115 first, then bytes 0–3557. Each response is matched to its request. The complete 7,116-byte Daybreak project has the same SHA-256 in both directions. Resending an identical range is safe. A missing range, a reply for the wrong request or a changed byte prevents the receiver from returning a project.
+
+Install the npm archive and Python wheel in the same project. Put the workshop folder beneath the npm project, activate the Python environment and run this command there. The local pipe stands in for the transport.
+
+```sh
+python exchange-pair.py
+```
+
+[Python](../../../examples/sdk/workshop/exchange-pair.py) · [JavaScript](../../../examples/sdk/workshop/exchange-peer.mjs)
+
 <a name="sound"></a>
 
 ## Listen for the effect of one audio operation

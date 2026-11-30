@@ -5,7 +5,14 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 1201–1282
+[Todos los registros](PROGRESS.md) · 1201–1283
+
+<a id="javascriptとpythonでプロジェクトを受け渡す"></a>
+## Intercambiar un proyecto entre JavaScript y Python
+
+Las cuatro combinaciones de los SDK instalados, público y en desarrollo, restauraron el mismo proyecto de 7116 bytes en ambos sentidos. Cada receptor aceptó orden inverso y una retransmisión idéntica. Detectó un intervalo ausente, una respuesta para otra solicitud y un contenido modificado. La prueba usa una tubería local. El transporte en red y la autenticación se verifican por separado.
+
+`develop @ 98803f005cfb51cb41d04fa4ef2ae578f546f8e2` · [CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46407575316) · [Daybreak](../../../guides/es/workshop.md#exchange)
 
 <a id="録音フォルダを保ってスコアを移行"></a>
 ## Actualizar el archivo Core y conservar la toma

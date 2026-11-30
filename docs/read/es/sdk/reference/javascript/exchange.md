@@ -49,7 +49,7 @@ await assembleEfficientBlob(blob, chunks, maxBlobBytes, maxChunks)
 
 **Devuelve** `Promise<ByteSequence>`
 
-[Declaración](../../../../../../sdk/typescript/src/efficient_exchange.ts#L430) · [Contrato de la operación](../../API_REFERENCE.md#efficient-exchange-request-inspection) · [Ejemplo de uso](../../../../../../sdk/typescript/tests/bytes.test.mjs#L5613)
+[Declaración](../../../../../../sdk/typescript/src/efficient_exchange.ts#L430) · [Contrato de la operación](../../API_REFERENCE.md#efficient-exchange-request-inspection) · [Ejemplo de uso](../../../../../../examples/sdk/workshop/exchange-peer.mjs#L26)
 
 ## checkEfficientProposalResources
 
@@ -508,7 +508,7 @@ await readBlobRange(source, messageId, resolve, limits)
 
 **Devuelve** `Promise<ByteSequence>`
 
-[Declaración](../../../../../../sdk/typescript/src/efficient_exchange.ts#L503) · [Contrato de la operación](../../API_REFERENCE.md#sdk-contract-coverage) · [Ejemplo de uso](../../../../../../sdk/typescript/tests/bytes.test.mjs#L5570)
+[Declaración](../../../../../../sdk/typescript/src/efficient_exchange.ts#L503) · [Contrato de la operación](../../API_REFERENCE.md#sdk-contract-coverage) · [Ejemplo de uso](../../../../../../examples/sdk/workshop/exchange-peer.mjs#L16)
 
 ## reconstructEfficientBlobRecipe
 
@@ -568,7 +568,7 @@ await restoreEfficientBlobChunk(requestBytes, replyBytes, maxMessageBytes, maxCh
 
 **Devuelve** `Promise<Readonly<{ chunkSha256: string; chunk: ByteSequence; blob: Readonly<{ sha256: string; byteLength: number; }>; offset: number; byteLength: number; original: ByteSequence; messageId: string; inReplyTo: string | undefined; }>>`
 
-[Declaración](../../../../../../sdk/typescript/src/efficient_exchange.ts#L422) · [Contrato de la operación](../../API_REFERENCE.md#efficient-exchange-request-inspection) · [Ejemplo de uso](../../../../../../sdk/typescript/tests/bytes.test.mjs#L5588)
+[Declaración](../../../../../../sdk/typescript/src/efficient_exchange.ts#L422) · [Contrato de la operación](../../API_REFERENCE.md#efficient-exchange-request-inspection) · [Ejemplo de uso](../../../../../../examples/sdk/workshop/exchange-peer.mjs#L25)
 
 ## saveEfficientCheckpoint
 

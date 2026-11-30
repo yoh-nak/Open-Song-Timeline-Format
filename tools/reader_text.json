@@ -6802,5 +6802,17 @@
     "ja": "インストール済みの両SDKでDaybreakをCore 5.4から6.0へ移行した。スコアは配布済みの例とバイト単位で一致し、360,044バイトのWAVも一致した。各言語で移行22ケースと既存の素材照合50ケースが合格した。両スコアはそれぞれの公式スキーマに適合し、TypeScriptのstrict型検査も通過した。次は2分割したプロジェクトをJavaScriptとPythonで双方向に受け渡す。",
     "es": "Los dos SDK instalados migraron Daybreak de Core 5.4 a 6.0. Los bytes coincidieron con el ejemplo distribuido y se conservó el WAV de 360 044 bytes. Cada lenguaje pasó 22 casos de migración y 50 de comprobación de recursos. Ambos archivos cumplieron sus esquemas oficiales y el ejemplo TypeScript compiló en modo estricto. El siguiente paso es intercambiar un proyecto en dos partes entre JavaScript y Python en ambas direcciones.",
     "zh": "两个已安装的 SDK 将 Daybreak 从 Core 5.4 迁移到 6.0。歌曲文件与已分发示例逐字节一致，360,044 字节的 WAV 也保持一致。每种语言通过 22 个迁移用例和 50 个现有素材检查。两个歌曲文件均通过相应官方 schema，TypeScript 使用方通过严格类型检查。接下来检验 JavaScript 和 Python 双向交换分为两段的工程文件。"
+  },
+  "JavaScriptとPythonでプロジェクトを受け渡す": {
+    "en": "Transfer a project between JavaScript and Python",
+    "ja": "JavaScriptとPythonでプロジェクトを受け渡す",
+    "es": "Intercambiar un proyecto entre JavaScript y Python",
+    "zh": "在 JavaScript 和 Python 之间交换工程"
+  },
+  "公開版と開発版の全4組み合わせで、インストール済みのJavaScriptとPythonが同じ7,116バイトのプロジェクトを双方向に復元した。逆順到着と同一区間の再送に成功し、区間欠落、別の要求への応答、内容改変はエラーになった。今回の検証はローカルのパイプでメッセージを受け渡す範囲。実ネットワーク、認証、切断からの復帰は別途検証する。": {
+    "en": "The installed public and development SDKs restored the same 7,116-byte project in both directions in all four version pairings. Each receiver accepted reverse order and an exact retry. Missing, miscorrelated and altered replies returned errors. The local pipe exercises wire interoperability. The cloud service and live transport have separate responsibilities.",
+    "ja": "公開版と開発版の全4組み合わせで、インストール済みのJavaScriptとPythonが同じ7,116バイトのプロジェクトを双方向に復元した。逆順到着と同一区間の再送に成功し、区間欠落、別の要求への応答、内容改変はエラーになった。今回の検証はローカルのパイプでメッセージを受け渡す範囲。実ネットワーク、認証、切断からの復帰は別途検証する。",
+    "es": "Las cuatro combinaciones de los SDK instalados, público y en desarrollo, restauraron el mismo proyecto de 7116 bytes en ambos sentidos. Cada receptor aceptó orden inverso y una retransmisión idéntica. Detectó un intervalo ausente, una respuesta para otra solicitud y un contenido modificado. La prueba usa una tubería local. El transporte en red y la autenticación se verifican por separado.",
+    "zh": "已安装的正式版和开发版共四种搭配都能双向还原同一个 7116 字节工程。接收端接受逆序传输和原样重发；区间缺失、回复与请求不匹配或内容被修改时均报错。此次使用本地管道交换消息。真实网络、身份验证和断线恢复另行验证。"
   }
 }

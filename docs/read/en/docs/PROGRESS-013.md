@@ -5,7 +5,14 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 1201–1282
+[All entries](PROGRESS.md) · 1201–1283
+
+<a id="javascriptとpythonでプロジェクトを受け渡す"></a>
+## Transfer a project between JavaScript and Python
+
+The installed public and development SDKs restored the same 7,116-byte project in both directions in all four version pairings. Each receiver accepted reverse order and an exact retry. Missing, miscorrelated and altered replies returned errors. The local pipe exercises wire interoperability. The cloud service and live transport have separate responsibilities.
+
+`develop @ 98803f005cfb51cb41d04fa4ef2ae578f546f8e2` · [CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46407575316) · [Daybreak](../../../guides/en/workshop.md#exchange)
 
 <a id="録音フォルダを保ってスコアを移行"></a>
 ## Upgrade the score and keep the same take

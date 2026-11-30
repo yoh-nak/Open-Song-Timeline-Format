@@ -53,7 +53,7 @@ assemble_efficient_blob(blob: ArtifactIdentity, chunks: list[EfficientBlobChunk]
 
 **Devuelve** `ByteSequence`
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L511) · [Contrato de la operación](../../API_REFERENCE.md#efficient-exchange-request-inspection) · [Ejemplo de uso](../../../../../../examples/sdk/workshop/exchange.py#L40)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L511) · [Contrato de la operación](../../API_REFERENCE.md#efficient-exchange-request-inspection) · [Ejemplo de uso](../../../../../../examples/sdk/workshop/exchange-pair.py#L25)
 
 ## BoundInventoryInspection
 
@@ -1167,7 +1167,7 @@ read_blob_range(source: bytes | bytearray, message_id: str, resolve: Callable[[E
 
 **Devuelve** `ByteSequence`
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L575) · [Contrato de la operación](../../API_REFERENCE.md#efficient-exchange-request-inspection) · [Ejemplo de uso](../../../../../../examples/sdk/workshop/exchange.py#L37)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L575) · [Contrato de la operación](../../API_REFERENCE.md#efficient-exchange-request-inspection) · [Ejemplo de uso](../../../../../../examples/sdk/workshop/exchange-pair.py#L49)
 
 ## reconstruct_efficient_blob_recipe
 
@@ -1233,7 +1233,7 @@ restore_efficient_blob_chunk(request_bytes: bytes | bytearray, reply_bytes: byte
 
 **Devuelve** `EfficientBlobChunk`
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L502) · [Contrato de la operación](../../API_REFERENCE.md#efficient-exchange-request-inspection) · [Ejemplo de uso](../../../../../../examples/sdk/workshop/exchange.py#L39)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L502) · [Contrato de la operación](../../API_REFERENCE.md#efficient-exchange-request-inspection) · [Ejemplo de uso](../../../../../../examples/sdk/workshop/exchange-pair.py#L24)
 
 ## save_efficient_checkpoint
 

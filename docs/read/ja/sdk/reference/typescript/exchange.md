@@ -53,7 +53,7 @@ assembleEfficientBlob(blob: Readonly<{ sha256: string; byteLength: number }>, ch
 
 **戻り値** `Promise<ByteSequence>`
 
-[宣言](../../../../../../sdk/typescript/src/efficient_exchange.ts#L430) · [操作の契約](../../API_REFERENCE.md#efficient-exchange-request-inspection) · [実際の呼び出し](../../../../../../sdk/typescript/tests/bytes.test.mjs#L5613)
+[宣言](../../../../../../sdk/typescript/src/efficient_exchange.ts#L430) · [操作の契約](../../API_REFERENCE.md#efficient-exchange-request-inspection) · [実際の呼び出し](../../../../../../examples/sdk/workshop/exchange-peer.mjs#L26)
 
 ## checkEfficientProposalResources
 
@@ -702,7 +702,7 @@ readBlobRange(source: Uint8Array, messageId: string, resolve: (request: ReturnTy
 
 **戻り値** `Promise<ByteSequence>`
 
-[宣言](../../../../../../sdk/typescript/src/efficient_exchange.ts#L503) · [操作の契約](../../API_REFERENCE.md#sdk-contract-coverage) · [実際の呼び出し](../../../../../../sdk/typescript/tests/bytes.test.mjs#L5570)
+[宣言](../../../../../../sdk/typescript/src/efficient_exchange.ts#L503) · [操作の契約](../../API_REFERENCE.md#sdk-contract-coverage) · [実際の呼び出し](../../../../../../examples/sdk/workshop/exchange-peer.mjs#L16)
 
 ## reconstructEfficientBlobRecipe
 
@@ -768,7 +768,7 @@ restoreEfficientBlobChunk(requestBytes: Uint8Array, replyBytes: Uint8Array, maxM
 
 **戻り値** `Promise<Readonly<{ chunkSha256: string; chunk: ByteSequence; blob: Readonly<{ sha256: string; byteLength: number; }>; offset: number; byteLength: number; original: ByteSequence; messageId: string; inReplyTo: string | undefined; }>>`
 
-[宣言](../../../../../../sdk/typescript/src/efficient_exchange.ts#L422) · [操作の契約](../../API_REFERENCE.md#efficient-exchange-request-inspection) · [実際の呼び出し](../../../../../../sdk/typescript/tests/bytes.test.mjs#L5588)
+[宣言](../../../../../../sdk/typescript/src/efficient_exchange.ts#L422) · [操作の契約](../../API_REFERENCE.md#efficient-exchange-request-inspection) · [実際の呼び出し](../../../../../../examples/sdk/workshop/exchange-peer.mjs#L25)
 
 ## saveEfficientCheckpoint
 

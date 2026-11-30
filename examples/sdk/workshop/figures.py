@@ -140,6 +140,27 @@ def voice():
     return svg
 
 
+def exchange_ranges():
+    data = (HERE / "song/variation.ostfp").read_bytes()
+    middle, size = len(data) // 2, len(data)
+    svg = panel("Daybreak · Efficient Exchange", 230)
+    label(svg, 22, 34, "variation.ostfp", 23, weight=700)
+    label(svg, 429, 33, "JavaScript  ⇄  Python", 18, MUTED)
+    x, width = 202, 550
+    for offset in (0, middle, size):
+        label(svg, x + width * offset / size - 4, 65, str(offset), 14, MUTED)
+    for i, (name, lo, hi, color) in enumerate((
+            ("First reply", middle, size, GOLD), ("Second reply", 0, middle, TEAL),
+            ("Restored file", 0, size, INK))):
+        y = 79 + 38 * i
+        label(svg, 22, y + 16, name, 17)
+        box(svg, x, y, width, 19, "#2b4453", 3)
+        box(svg, x + width * lo / size, y, width * (hi - lo) / size, 19, color, 3)
+    label(svg, 22, 206, "SHA-256", 16, MUTED)
+    label(svg, x, 206, sha256(data).hexdigest()[:24] + "…", 17)
+    return svg
+
+
 def recording_identity():
     files = ["song/base.wav", "song/variation.wav"]
     score = json.loads((HERE / "daybreak-with-audio.ostf").read_bytes())
@@ -180,5 +201,5 @@ if __name__ == "__main__":
     destination = parser.parse_args().directory
     destination.mkdir()
     for key, diagram in [("daybreak", roll()), ("components", audio()), ("syllables", voice()),
-                         ("recording-identity", recording_identity())]:
+                         ("recording-identity", recording_identity()), ("exchange-ranges", exchange_ranges())]:
         ET.ElementTree(diagram).write(destination / (key + ".svg"), encoding="utf-8")

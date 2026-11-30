@@ -1,4 +1,31 @@
 {
+  "exchangePeerTransfer": {
+    "branch": "develop",
+    "base": "98803f005cfb51cb41d04fa4ef2ae578f546f8e2",
+    "state": "verified-with-installed-packages",
+    "format": "OSTF Efficient Exchange 1.0.0",
+    "sdkPairs": {
+      "JavaScript": [
+        "0.6.0 public",
+        "0.8.0 development"
+      ],
+      "Python": [
+        "0.6.0 public",
+        "0.8.0 development"
+      ]
+    },
+    "fixture": "examples/sdk/workshop/song/variation.ostfp",
+    "examples": [
+      "examples/sdk/workshop/exchange-pair.py",
+      "examples/sdk/workshop/exchange-peer.mjs"
+    ],
+    "byteLength": 7116,
+    "sha256": "36d869cb1a81de3c4dc155f383a1ea081fa41ed45a31ef8eaeed642f05595ae4",
+    "verified": "All four installed package pairings, both directions, passed exact reverse-order assembly and duplicate delivery. Missing, wrong-request, and corrupt replies produced SDK.INVALID_STRUCTURE; no partial return. The public archives matched their release receipt before offline installation.",
+    "priorCi": "https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46407575316",
+    "limits": "Local subprocess transport. Authentication, network service, reconnect and playback were not exercised.",
+    "next": "Verify identity isolation when a receiver resumes with a retained valid chunk from a different project revision of identical byte length. Extend tools/check_exchange_peer_transfer.py."
+  },
   "standaloneMigrationMedia": {
     "branch": "develop",
     "base": "14ccc0407b49cdb81e97d3dcc960d9e511363b1e",

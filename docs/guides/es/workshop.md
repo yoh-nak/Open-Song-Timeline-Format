@@ -65,6 +65,20 @@ python examples/sdk/workshop/exchange.py
 
 Busca `prepared revision: 1 accepted events: 1` y el SHA-256 del paquete reconstruido. [exchange.py](../../../examples/sdk/workshop/exchange.py)
 
+### Intercambiar un proyecto entre JavaScript y Python
+
+![La segunda mitad llega primero. Los dos intervalos verificados cubren el archivo completo.](../../images/workshop/es/exchange-ranges.svg)
+
+El receptor pide primero los bytes 3558–7115 y después los bytes 0–3557. Comprueba cada respuesta con su solicitud. En ambos sentidos se recupera el proyecto Daybreak original de 7116 bytes con el mismo SHA-256. Reenviar un intervalo idéntico conserva el resultado. Si falta un intervalo, la respuesta corresponde a otra solicitud o cambia un byte, el receptor devuelve un error.
+
+Instala el archivo npm y el wheel de Python en el mismo proyecto. Coloca la carpeta workshop bajo el proyecto npm, activa el entorno de Python y ejecuta este comando desde esa carpeta. Una tubería local transporta los mensajes.
+
+```sh
+python exchange-pair.py
+```
+
+[Python](../../../examples/sdk/workshop/exchange-pair.py) · [JavaScript](../../../examples/sdk/workshop/exchange-peer.mjs)
+
 <a name="sound"></a>
 
 ## Escuchar el resultado de una sola operación de audio

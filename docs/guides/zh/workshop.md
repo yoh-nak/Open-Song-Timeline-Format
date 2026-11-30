@@ -65,6 +65,20 @@ python examples/sdk/workshop/exchange.py
 
 输出应包含 `prepared revision: 1 accepted events: 1` 和重建包的 SHA-256。 [exchange.py](../../../examples/sdk/workshop/exchange.py)
 
+### 在 JavaScript 与 Python 之间交换同一个工程
+
+![后半部分先到，两个经核对的区间覆盖整个原文件。](../../images/workshop/zh/exchange-ranges.svg)
+
+接收端先请求第 3558–7115 字节，再请求第 0–3557 字节（从 0 开始），并将每条响应与原请求核对。两个方向都能恢复原始的 7116 字节 Daybreak 工程，SHA-256 一致。原样重发一个区间也能还原相同内容。区间缺失、响应对应其他请求或任一字节被改动时，接收端会报错。
+
+在同一工程安装 npm 包和 Python wheel，将 workshop 文件夹放在 npm 工程下。激活 Python 环境后，在 workshop 文件夹中运行以下命令。示例使用本地管道传递消息。
+
+```sh
+python exchange-pair.py
+```
+
+[Python](../../../examples/sdk/workshop/exchange-pair.py) · [JavaScript](../../../examples/sdk/workshop/exchange-peer.mjs)
+
 <a name="sound"></a>
 
 ## 听出一次音频处理改动了什么

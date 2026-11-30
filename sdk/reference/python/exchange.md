@@ -44,7 +44,7 @@ assemble_efficient_blob(blob: ArtifactIdentity, chunks: list[EfficientBlobChunk]
 
 **戻り値 / Returns** `ByteSequence`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L511) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#efficient-exchange-request-inspection) · [実際の呼び出し / Example](../../../examples/sdk/workshop/exchange.py#L40)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L511) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#efficient-exchange-request-inspection) · [実際の呼び出し / Example](../../../examples/sdk/workshop/exchange-pair.py#L25)
 
 ## BoundInventoryInspection
 
@@ -1066,7 +1066,7 @@ read_blob_range(source: bytes | bytearray, message_id: str, resolve: Callable[[E
 
 **戻り値 / Returns** `ByteSequence`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L575) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#efficient-exchange-request-inspection) · [実際の呼び出し / Example](../../../examples/sdk/workshop/exchange.py#L37)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L575) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#efficient-exchange-request-inspection) · [実際の呼び出し / Example](../../../examples/sdk/workshop/exchange-pair.py#L49)
 
 ## reconstruct_efficient_blob_recipe
 
@@ -1126,7 +1126,7 @@ restore_efficient_blob_chunk(request_bytes: bytes | bytearray, reply_bytes: byte
 
 **戻り値 / Returns** `EfficientBlobChunk`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L502) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#efficient-exchange-request-inspection) · [実際の呼び出し / Example](../../../examples/sdk/workshop/exchange.py#L39)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L502) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#efficient-exchange-request-inspection) · [実際の呼び出し / Example](../../../examples/sdk/workshop/exchange-pair.py#L24)
 
 ## save_efficient_checkpoint
 

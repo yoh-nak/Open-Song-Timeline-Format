@@ -65,6 +65,20 @@ python examples/sdk/workshop/exchange.py
 
 出力の `prepared revision: 1 accepted events: 1` と、復元したパッケージのSHA-256を確認できます。 [exchange.py](../../../examples/sdk/workshop/exchange.py)
 
+### JavaScriptとPythonで同じプロジェクトを受け渡す
+
+![後半が先に届き、照合した2つの区間が元のファイル全体を覆う。](../../images/workshop/ja/exchange-ranges.svg)
+
+受け手は最初に3558～7115バイト目、次に0～3557バイト目を要求します（先頭は0）。各応答を元の要求と照合すると、どちらの言語で受け取っても元と同じ7,116バイトのDaybreakプロジェクトに戻ります。同じ区間が再送されても結果は同じです。区間の欠落、別の要求に対する応答、1バイトの改変がある場合はエラーになり、途中のプロジェクトを返しません。
+
+同じプロジェクトでnpmパッケージとPython wheelを導入します。npmプロジェクトの下にworkshopフォルダを置き、Python環境を有効にして、そのフォルダで次を実行してください。ここではローカルのパイプでメッセージを受け渡します。
+
+```sh
+python exchange-pair.py
+```
+
+[Python](../../../examples/sdk/workshop/exchange-pair.py) · [JavaScript](../../../examples/sdk/workshop/exchange-peer.mjs)
+
 <a name="sound"></a>
 
 ## 録音の一部を処理するなら、どこを聴き比べるか
