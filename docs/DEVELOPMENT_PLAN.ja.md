@@ -1,5 +1,9 @@
 # OSTF 6.0 開発計画
 
+## SDK 0.4.0 公開後の次期開発
+
+同じ小節を繰り返し、2回目だけ伴奏トラックを無音にする譜面を使い、Visitのトラック別Partが固定・無音のときの優先順、元のノートID、演奏区間をTypeScript/JavaScriptとPythonで照合する。外部入力を要するopen Partの診断と、結果が部分的に返る条件も先に決める。SDK 0.4.0で導入した全トラック固定の照会を回帰例として残す。 [公開記録](releases/receipts/SDK-0.4.0.json)
+
 ## SDK 0.4.0 の開発範囲
 
 単体Core 6.0.0の有限Performance Planについて、固定演奏のノートをPerformance Tickの半開区間で照会する。Source Tick、実際のゲート、Visit IDを対応付け、同じ区間を再訪する場合のComp上書き、無音選択、連続SectionとハードカットをTypeScript/JavaScriptとPythonで照合する。対象は全トラックに固定の既定値を用いるプラン。Part別の実現方式、ライブ演奏、Clip Choices、音声処理は次期以降に扱う。規格6.0.0と既存のSource Tick APIを維持する。

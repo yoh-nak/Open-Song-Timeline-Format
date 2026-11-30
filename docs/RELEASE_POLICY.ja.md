@@ -1,5 +1,7 @@
 # OSTF 6.0以降の成果物と公開状態
 
+SDK 0.4.0はOSTF 6.0.0の既存の有限演奏プランを対象にしたSDK単独のリリース。GitHub Releasesから取得した5ファイルの長さとSHA-256、発行コミット、各OSの検証結果を記録した。 [公開結果](releases/receipts/SDK-0.4.0.json) · [リリースノート](releases/SDK-0.4.0.md)
+
 SDK 0.3.0はCore区間検索と全言語の図解APIリファレンスを収録する。検証コミット・CI実行・公開ファイル識別情報を記録した。 [公開結果](releases/receipts/SDK-0.3.0.json)
 
 SDK 0.2.0はLite 1.0.0の区間検索を追加するSDK単独の版。規格・全フィールド参照は既発行の6.0.0を利用する。3環境の配布試験を通ったコミットからnpm・wheel、画像・サンプル入りソースZIPを発行した。公開後の全ファイルの識別情報は[SDK 0.2.0の照合記録](releases/receipts/SDK-0.2.0.json)にある。 [リリースノート](releases/SDK-0.2.0.md)
