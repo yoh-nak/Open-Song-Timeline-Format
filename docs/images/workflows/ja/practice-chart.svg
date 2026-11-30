@@ -1,9 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="800" height="198" viewBox="0 0 800 198" role="img" aria-labelledby="title desc" xml:lang="ja">
-  <title id="title">practice.ostfl.json · 3/4 · 960 PPQ</title>
+  <title id="title">practice.ostfl · 3/4 · 960 PPQ</title>
   <desc id="desc">PPQ 960の2小節。最初のノートは1拍目の3分の1を過ぎた位置から4分の1拍続きます。コードがあるのは最初の小節だけです。</desc>
   <rect width="800" height="198" rx="12" fill="#f8f8f2" />
   <g font-family="Arial, sans-serif" fill="#163747">
-    <text x="26" y="33" font-size="19" font-weight="bold">practice.ostfl.json</text>
+    <text x="26" y="33" font-size="19" font-weight="bold">practice.ostfl</text>
     <text x="752" y="33" text-anchor="end" font-size="16">3/4 · 960 PPQ</text>
     <rect x="64" y="52" width="324" height="31" rx="4" fill="#cfe9db" />
     <text x="76" y="75" font-size="18" font-weight="bold">Am</text>

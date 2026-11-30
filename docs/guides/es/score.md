@@ -52,7 +52,7 @@ La selección cruza la barra de compás. Devuelve las notas MIDI 60, 67 y 64 en 
 ```js
 import { readFileSync } from 'node:fs';
 import { readLiteNoteWindow } from 'ostf-sdk-development';
-const data = readFileSync('examples/sdk/note-window/phrase.ostfl.json');
+const data = readFileSync('examples/sdk/note-window/phrase.ostfl');
 const notes = readLiteNoteWindow(data, 3600, 4320, 65536, 128);
 console.log(notes.map(n => n.pitch));
 ```
@@ -60,12 +60,12 @@ console.log(notes.map(n => n.pitch));
 ```python
 from pathlib import Path
 from ostf_sdk import read_lite_note_window
-data = Path('examples/sdk/note-window/phrase.ostfl.json').read_bytes()
+data = Path('examples/sdk/note-window/phrase.ostfl').read_bytes()
 notes = read_lite_note_window(data, 3600, 4320, 65536, 128)
 print([n.pitch for n in notes])
 ```
 
-[Lite JSON](../../../examples/sdk/note-window/phrase.ostfl.json) · [SVG / Python](../../../examples/sdk/note-window/draw.py) · [API](../../read/es/sdk/API_REFERENCE.md#read-a-lite-note-window)
+[Lite JSON](../../../examples/sdk/note-window/phrase.ostfl) · [SVG / Python](../../../examples/sdk/note-window/draw.py) · [API](../../read/es/sdk/API_REFERENCE.md#read-a-lite-note-window)
 
 <a name="first-chart"></a>
 
@@ -73,27 +73,27 @@ print([n.pitch for n in notes])
 
 Después de instalar el SDK, prueba a leer una progresión. Guarda en `ostf-lab` la partitura y el programa de tu lenguaje desde los enlaces siguientes. En las páginas de archivos de GitHub, elige **Download raw file**.
 
-[Partitura Lite](../../../examples/sdk/four-bars.ostfl.json) · [Ejemplo JavaScript](../../../examples/sdk/first-chart/chart.mjs) · [Ejemplo Python](../../../examples/sdk/first-chart/chart.py)
+[Partitura Lite](../../../examples/sdk/four-bars.ostfl) · [Ejemplo JavaScript](../../../examples/sdk/first-chart/chart.mjs) · [Ejemplo Python](../../../examples/sdk/first-chart/chart.py)
 
 **Node.js**
 
 ```sh
-node chart.mjs four-bars.ostfl.json
+node chart.mjs four-bars.ostfl
 ```
 
 **Python · Windows**
 
 ```powershell
-.\.venv\Scripts\python.exe chart.py four-bars.ostfl.json
+.\.venv\Scripts\python.exe chart.py four-bars.ostfl
 ```
 
 **Python · macOS / Linux**
 
 ```sh
-.venv/bin/python chart.py four-bars.ostfl.json
+.venv/bin/python chart.py four-bars.ostfl
 ```
 
-La última fila debe ser `11520 G`. Si guardaste la partitura en otra carpeta, sustituye `four-bars.ostfl.json` por la ruta del archivo.
+La última fila debe ser `11520 G`. Si guardaste la partitura en otra carpeta, sustituye `four-bars.ostfl` por la ruta del archivo.
 
 <a name="lite"></a>
 
@@ -117,7 +117,7 @@ Para ensayar basta con enviar el título, el compás y los cuatro acordes en un 
 import { readFile } from "node:fs/promises";
 import { expandLiteBytes } from "ostf-sdk-development";
 
-const bytes = await readFile("examples/sdk/four-bars.ostfl.json");
+const bytes = await readFile("examples/sdk/four-bars.ostfl");
 const { core } = expandLiteBytes(bytes, 65536, 128);
 console.log(core.harmony.chords.map(({ start, label }) => [start, label]));
 ```
@@ -126,7 +126,7 @@ console.log(core.harmony.chords.map(({ start, label }) => [start, label]));
 from pathlib import Path
 from ostf_sdk import expand_lite_bytes
 
-data = Path("examples/sdk/four-bars.ostfl.json").read_bytes()
+data = Path("examples/sdk/four-bars.ostfl").read_bytes()
 core = expand_lite_bytes(data, 65536, 128).core
 print([(c["start"], c["label"]) for c in core["harmony"]["chords"]])
 ```
@@ -140,7 +140,7 @@ Ambos lenguajes devuelven las mismas cuatro posiciones y etiquetas.
 11520  G
 ```
 
-[four-bars.ostfl.json](../../../examples/sdk/four-bars.ostfl.json) · [lite-expansion.md](../../read/es/examples/sdk/lite-expansion.md)
+[four-bars.ostfl](../../../examples/sdk/four-bars.ostfl) · [lite-expansion.md](../../read/es/examples/sdk/lite-expansion.md)
 
 ### Integrar solo la conversión Lite
 
@@ -159,7 +159,7 @@ for claim in profile["claims"]:
 
 El SDK 0.6.0 imprime `lite 1.0.0 ['lite.expand', 'lite.collapse']`. La declaración cubre Lite y Core independientes. El ejemplo no carga recursos OSTFP ni un motor de canto.
 
-[Probar dos compases en 3/4](../../read/es/examples/sdk/lite-expansion.md) · [practice.ostfl.json](../../../examples/sdk/practice.ostfl.json)
+[Probar dos compases en 3/4](../../read/es/examples/sdk/lite-expansion.md) · [practice.ostfl](../../../examples/sdk/practice.ostfl)
 
 <a name="lite-projection"></a>
 
@@ -218,7 +218,7 @@ Cada instrumento puede acompañar la misma melodía a su manera y cambiar de aco
 
 [Escuchar la progresión en piano y bajo](workshop.md#song)
 
-[four-bars.ostfl.json](../../../examples/sdk/four-bars.ostfl.json)
+[four-bars.ostfl](../../../examples/sdk/four-bars.ostfl)
 
 <a name="handoff"></a>
 

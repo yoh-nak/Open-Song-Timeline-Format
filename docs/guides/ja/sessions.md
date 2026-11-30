@@ -124,7 +124,7 @@ print(state["sessionId"], state["sessionStatus"], state["authorityParticipantId"
 from pathlib import Path
 from ostf_sdk import expand_lite_bytes
 
-source = Path("examples/sdk/four-bars.ostfl.json").read_bytes()
+source = Path("examples/sdk/four-bars.ostfl").read_bytes()
 score = expand_lite_bytes(source, 65536, 128).core
 beat = score["ppq"]
 bar_start = 12 * beat  # fourth bar of the example in 4/4
@@ -145,7 +145,7 @@ print(preview)
 
 最後の音は15360 Tickで終わり、次の小節へはみ出しません。サンプルのコピーで最後のコードをGからFへ変えると、このG専用の例は空の候補を返します。
 
-[four-bars.ostfl.json](../../../examples/sdk/four-bars.ostfl.json) · [draft-note-candidate-adoption.md](../../read/ja/examples/sdk/draft-note-candidate-adoption.md)
+[four-bars.ostfl](../../../examples/sdk/four-bars.ostfl) · [draft-note-candidate-adoption.md](../../read/ja/examples/sdk/draft-note-candidate-adoption.md)
 
 <a name="arrange"></a>
 

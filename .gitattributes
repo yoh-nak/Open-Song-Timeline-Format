@@ -2,6 +2,7 @@
 *.md text eol=lf
 *.txt text eol=lf
 *.json text eol=lf
+*.ostfl text eol=lf
 *.py text eol=lf
 *.ts text eol=lf
 *.toml text eol=lf

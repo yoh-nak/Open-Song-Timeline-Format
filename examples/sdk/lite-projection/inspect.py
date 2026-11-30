@@ -4,7 +4,7 @@ from pathlib import Path
 from ostf_sdk import LiteCollapseError, LiteConversionLocations, project_core_to_lite
 
 source = Path(__file__).with_name("rehearsal.ostf").read_bytes()
-locations = LiteConversionLocations("rehearsal.ostf", "rehearsal.ostfl.json")
+locations = LiteConversionLocations("rehearsal.ostf", "rehearsal.ostfl")
 try:
     result = project_core_to_lite(source, 16384, 16384, 512, ["subtitle"], locations)
     report = result.report

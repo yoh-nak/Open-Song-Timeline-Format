@@ -7,6 +7,13 @@ Machine-assisted reader translation · consult the original for normative wordin
 
 
 
+<a id="liteの曲を-ostfl-で保存する"></a>
+## Save a Lite song as .ostfl
+
+The 6.0 develop branch uses `.ostfl` for new Lite songs. Files from the 5.4 examples (`.ostfl.json`) still open. The extension changes the filename only.
+
+[D6-112](../spec/6.0/SPECIFICATION.md#lite-filename) · [practice.ostfl](../../../../examples/sdk/practice.ostfl)
+
 <a id="rustで選択区間の秒数を読む"></a>
 ## Time a selection in the Rust preview
 

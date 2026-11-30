@@ -4,7 +4,7 @@ import sys
 
 from ostf_sdk import read_lite_note_window
 
-source = Path(__file__).with_name("phrase.ostfl.json").read_bytes()
+source = Path(__file__).with_name("phrase.ostfl").read_bytes()
 def notes(start, end):
     return read_lite_note_window(source, start, end, len(source), 7)
 

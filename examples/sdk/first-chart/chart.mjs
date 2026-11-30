@@ -1,4 +1,4 @@
-// Run with the published Node.js SDK: node chart.mjs four-bars.ostfl.json
+// Run with the published Node.js SDK: node chart.mjs four-bars.ostfl
 import { readFile } from "node:fs/promises";
 import { expandLiteBytes } from "ostf-sdk-development";
 

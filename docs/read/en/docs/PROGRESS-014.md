@@ -5,7 +5,16 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 1301–1309
+[All entries](PROGRESS.md) · 1301–1310
+
+<a id="liteの曲を-ostfl-で保存する"></a>
+## Save a Lite song as .ostfl
+
+The 6.0 develop branch uses `.ostfl` for new Lite songs. Files from the 5.4 examples (`.ostfl.json`) still open. The extension changes the filename only.
+
+Both SDKs expanded five renamed examples and the original 5.4 example to the same song content. A Python CLI round trip preserved that content for all six. All five renamed files retained their original SHA-256.
+
+[D6-112](../spec/6.0/SPECIFICATION.md#lite-filename) · [practice.ostfl](../../../../examples/sdk/practice.ostfl)
 
 <a id="rustで選択区間の秒数を読む"></a>
 ## Time a selection in the Rust preview
@@ -19,7 +28,7 @@ The Rust preview measured 1.44 seconds across two beats at 62.5 and 125 BPM. The
 
 Both installed SDKs expanded the illustrated 3/4 practice chart and recovered the same musical values. The Python CLI report matched the actual input and output bytes. Nine additional checks in each binding covered duplicate input keys, rounded numbers, edited IDs, timing beyond a section, and the distinction between song and lyric language.
 
-`develop` · `cd759baa2ef54e38246f9b3a2e241b51262030c1` · [practice.ostfl.json](../../../../examples/sdk/practice.ostfl.json) · [CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46456710895)
+`develop` · `cd759baa2ef54e38246f9b3a2e241b51262030c1` · [practice.ostfl.json](../../../../examples/sdk/practice.ostfl) · [CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46456710895)
 
 <a id="曲を切り替えても変換元を特定する"></a>
 ## Keep the source URI when the musician switches songs

@@ -1045,7 +1045,7 @@ assert reopened.inspect_production_device_chain("track")[0].state_bytes.copy_byt
       cwd: directory, encoding: "utf8", timeout: 30000,
     });
     const validated = run("ostf-validate", source);
-    const liteOutput = join(directory, label + "-song ~#%.ostfl.json");
+    const liteOutput = join(directory, label + "-song ~#%.ostfl");
     auditFiles.push(liteOutput);
     const collapseLite = (path, ...options) => run("ostf-convert", "collapse-package-lite", path, liteOutput, ...options);
     const refusedLite = collapseLite(richSource);

@@ -4,7 +4,7 @@
 
 [![SDKを入れる](../../images/nav/install-ja.svg)](start.md) [![AIで開発](../../images/nav/build-ja.svg)](build.md)
 
-OSTF Lite（`.ostfl.json`）には、セクション名や小節数、コード進行、メロディーを記録できます。この実習では鍵盤アプリに4小節のコード進行を渡します。歌声エディターには音素とノートを結んだOSTF Coreファイルを渡します。用途に応じて、下の例を一つ選んでください。
+OSTF Lite（`.ostfl`）には、セクション名や小節数、コード進行、メロディーを記録できます。この実習では鍵盤アプリに4小節のコード進行を渡します。歌声エディターには音素とノートを結んだOSTF Coreファイルを渡します。用途に応じて、下の例を一つ選んでください。
 
 コード進行の表示ならLiteのコード名まで、発音エディターなら歌詞とノートの対応までで始められます。この2つの用途に録音素材を用意する必要はありません。
 
@@ -52,7 +52,7 @@ python -m pip install --no-index ./ostf_sdk_development-0.6.0-py3-none-any.whl
 ```js
 import { readFileSync } from 'node:fs';
 import { readLiteNoteWindow } from 'ostf-sdk-development';
-const data = readFileSync('examples/sdk/note-window/phrase.ostfl.json');
+const data = readFileSync('examples/sdk/note-window/phrase.ostfl');
 const notes = readLiteNoteWindow(data, 3600, 4320, 65536, 128);
 console.log(notes.map(n => n.pitch));
 ```
@@ -60,12 +60,12 @@ console.log(notes.map(n => n.pitch));
 ```python
 from pathlib import Path
 from ostf_sdk import read_lite_note_window
-data = Path('examples/sdk/note-window/phrase.ostfl.json').read_bytes()
+data = Path('examples/sdk/note-window/phrase.ostfl').read_bytes()
 notes = read_lite_note_window(data, 3600, 4320, 65536, 128)
 print([n.pitch for n in notes])
 ```
 
-[Lite JSON](../../../examples/sdk/note-window/phrase.ostfl.json) · [SVG / Python](../../../examples/sdk/note-window/draw.py) · [API](../../read/ja/sdk/API_REFERENCE.md#read-a-lite-note-window)
+[Lite JSON](../../../examples/sdk/note-window/phrase.ostfl) · [SVG / Python](../../../examples/sdk/note-window/draw.py) · [API](../../read/ja/sdk/API_REFERENCE.md#read-a-lite-note-window)
 
 <a name="first-chart"></a>
 
@@ -73,27 +73,27 @@ print([n.pitch for n in notes])
 
 SDKの導入後に、Node.jsまたはPythonでコード進行を読み取る例です。`ostf-lab` に、下のリンクから4小節のLiteファイルと使う言語のサンプルプログラムを保存します。GitHubでは各ファイルの **Download raw file** を選んでください。
 
-[OSTF Lite（.ostfl.json）· 4小節のコード進行](../../../examples/sdk/four-bars.ostfl.json) · [JavaScriptの見本](../../../examples/sdk/first-chart/chart.mjs) · [Pythonの見本](../../../examples/sdk/first-chart/chart.py)
+[OSTF Lite（.ostfl）· 4小節のコード進行](../../../examples/sdk/four-bars.ostfl) · [JavaScriptの見本](../../../examples/sdk/first-chart/chart.mjs) · [Pythonの見本](../../../examples/sdk/first-chart/chart.py)
 
 **Node.js**
 
 ```sh
-node chart.mjs four-bars.ostfl.json
+node chart.mjs four-bars.ostfl
 ```
 
 **Python · Windows**
 
 ```powershell
-.\.venv\Scripts\python.exe chart.py four-bars.ostfl.json
+.\.venv\Scripts\python.exe chart.py four-bars.ostfl
 ```
 
 **Python · macOS / Linux**
 
 ```sh
-.venv/bin/python chart.py four-bars.ostfl.json
+.venv/bin/python chart.py four-bars.ostfl
 ```
 
-実行すると、最後の行に `11520 G` と表示されます。Liteファイルを別の場所に置いた場合は、コマンドの `four-bars.ostfl.json` をそのファイルへのパスに置き換えてください。
+実行すると、最後の行に `11520 G` と表示されます。Liteファイルを別の場所に置いた場合は、コマンドの `four-bars.ostfl` をそのファイルへのパスに置き換えてください。
 
 <a name="lite"></a>
 
@@ -117,7 +117,7 @@ node chart.mjs four-bars.ostfl.json
 import { readFile } from "node:fs/promises";
 import { expandLiteBytes } from "ostf-sdk-development";
 
-const bytes = await readFile("examples/sdk/four-bars.ostfl.json");
+const bytes = await readFile("examples/sdk/four-bars.ostfl");
 const { core } = expandLiteBytes(bytes, 65536, 128);
 console.log(core.harmony.chords.map(({ start, label }) => [start, label]));
 ```
@@ -126,7 +126,7 @@ console.log(core.harmony.chords.map(({ start, label }) => [start, label]));
 from pathlib import Path
 from ostf_sdk import expand_lite_bytes
 
-data = Path("examples/sdk/four-bars.ostfl.json").read_bytes()
+data = Path("examples/sdk/four-bars.ostfl").read_bytes()
 core = expand_lite_bytes(data, 65536, 128).core
 print([(c["start"], c["label"]) for c in core["harmony"]["chords"]])
 ```
@@ -140,7 +140,7 @@ print([(c["start"], c["label"]) for c in core["harmony"]["chords"]])
 11520  G
 ```
 
-[four-bars.ostfl.json](../../../examples/sdk/four-bars.ostfl.json) · [lite-expansion.md](../../read/ja/examples/sdk/lite-expansion.md)
+[four-bars.ostfl](../../../examples/sdk/four-bars.ostfl) · [lite-expansion.md](../../read/ja/examples/sdk/lite-expansion.md)
 
 ### Lite変換だけを組み込む
 
@@ -159,7 +159,7 @@ for claim in profile["claims"]:
 
 SDK 0.6.0では `lite 1.0.0 ['lite.expand', 'lite.collapse']` と表示します。この宣言の対象は単体のLiteとCoreです。OSTFPの素材や歌唱エンジンは読み込みません。
 
-[3拍子の2小節を試す](../../read/ja/examples/sdk/lite-expansion.md) · [practice.ostfl.json](../../../examples/sdk/practice.ostfl.json)
+[3拍子の2小節を試す](../../read/ja/examples/sdk/lite-expansion.md) · [practice.ostfl](../../../examples/sdk/practice.ostfl)
 
 <a name="lite-projection"></a>
 
@@ -218,7 +218,7 @@ cargo run --offline --manifest-path sdk/rust/Cargo.toml --example selection_time
 
 [同じ進行をピアノとベースで聴く](workshop.md#song)
 
-[four-bars.ostfl.json](../../../examples/sdk/four-bars.ostfl.json)
+[four-bars.ostfl](../../../examples/sdk/four-bars.ostfl)
 
 <a name="handoff"></a>
 

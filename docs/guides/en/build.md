@@ -42,7 +42,7 @@ claude
 
 ## A task you can paste
 
-> Read the local API_REFERENCE.md, SCOPE.json and chart example. Use the installed OSTF SDK 0.6.0 in the same language. Keep the example and create rehearsal.mjs or rehearsal.py. Take a Lite 1.0.0 file as an argument and expand it with the SDK. Print one line per chord as “[start,end) label” in song ticks. Keep the example limits of 65536 bytes and 128 events. Treat the input as read-only. Run three cases: four-bars.ostfl.json, a copy with the last G changed to Dm, and invalid input. Report the changed files, commands, stdout and exit codes.
+> Read the local API_REFERENCE.md, SCOPE.json and chart example. Use the installed OSTF SDK 0.6.0 in the same language. Keep the example and create rehearsal.mjs or rehearsal.py. Take a Lite 1.0.0 file as an argument and expand it with the SDK. Print one line per chord as “[start,end) label” in song ticks. Keep the example limits of 65536 bytes and 128 events. Treat the input as read-only. Run three cases: four-bars.ostfl, a copy with the last G changed to Dm, and invalid input. Report the changed files, commands, stdout and exit codes.
 
 <a name="check"></a>
 
@@ -53,19 +53,19 @@ Run the command for the language you chose. The right edge of `[start,end)` is w
 **Node.js**
 
 ```sh
-node rehearsal.mjs four-bars.ostfl.json
+node rehearsal.mjs four-bars.ostfl
 ```
 
 **Python · Windows**
 
 ```powershell
-.\.venv\Scripts\python.exe rehearsal.py four-bars.ostfl.json
+.\.venv\Scripts\python.exe rehearsal.py four-bars.ostfl
 ```
 
 **Python · macOS / Linux**
 
 ```sh
-.venv/bin/python rehearsal.py four-bars.ostfl.json
+.venv/bin/python rehearsal.py four-bars.ostfl
 ```
 
 ```text

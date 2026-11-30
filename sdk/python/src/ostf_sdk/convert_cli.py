@@ -21,7 +21,7 @@ from ._json import parse_json
 
 
 _USAGE = ("Usage: ostf-convert extract-original FILE.ostfp SOURCE_ID OUTPUT\n"
-          "       ostf-convert collapse-package-lite FILE.ostfp OUTPUT [--wrapper-project-id ID]\n"
+          "       ostf-convert collapse-package-lite FILE.ostfp OUTPUT.ostfl [--wrapper-project-id ID]\n"
           "       ostf-convert extract-migration-review FILE.ostfp MEMBER_PATH OUTPUT\n"
           "       ostf-convert restore-source DRAFT.ostfp OUTPUT\n"
           "       ostf-convert restore-candidate-source CANDIDATE.ostfp OUTPUT\n"

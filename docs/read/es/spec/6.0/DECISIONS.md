@@ -35,6 +35,7 @@ Las reglas y los ejemplos que se aplican.[6.0 El texto](SPECIFICATION.md#継承�
 | D6-109 | deferido | C++ / Rust y la interoperabilidad de los huéspedes | Verificar la API común con un anfitrión independiente. |
 | D6-110 | Adoptado para 6.0 | Control de entrada, verificación de conformidad, almacenamiento original y conversión. | El resultado responde a los daños de prueba real, original y de conversión. |
 | D6-111 | Adoptado para 6.0 | Compatibilidad y lectura del paquete. | Unicode 15.0.0 compara la clave y el rango de compatibilidad de ZIP físico |
+| D6-112 | `adopted-on-develop` | `.ostfl` | [D6-112](SPECIFICATION.md#lite-filename) |
 
 <a id="3-d6-001--並行開発"></a>
 ## 3. D6-001 — Desarrollo paralelo

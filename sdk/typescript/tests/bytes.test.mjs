@@ -5147,8 +5147,8 @@ test("Lite conversion matches shared numeric, Unicode and byte-boundary expectat
 });
 
 test("practice chart preserves the first note timing and empty lyric phrase", async () => {
-  const chart = await readFile(new URL("../../../examples/sdk/practice.ostfl.json", import.meta.url));
-  const locations = { sourceUri: "practice.ostfl.json", outputUri: "practice.ostf" };
+  const chart = await readFile(new URL("../../../examples/sdk/practice.ostfl", import.meta.url));
+  const locations = { sourceUri: "practice.ostfl", outputUri: "practice.ostf" };
   const expanded = await convertLiteToCore(chart, chart.byteLength, 4096, 16, locations);
   const core = JSON.parse(new TextDecoder().decode(expanded.output.copyBytes()));
   const note = core.tracks[0].clips[0].notes[0];
@@ -5391,7 +5391,7 @@ test("Lite reports use the selected file locations at invocation", async () => {
   const wrapper = (await sdk.packageScore(score, limits, "rehearsal", core.song.title)).original.copyBytes();
   const project = (await sdk.packageScore(annotated, limits, "rehearsal", core.song.title)).original.copyBytes();
   const conversions = [
-    ["chart.ostfl.json", loc => convertLiteToCore(chart, 65536, 65536, 512, loc)],
+    ["chart.ostfl", loc => convertLiteToCore(chart, 65536, 65536, 512, loc)],
     ["score.ostf", loc => convertCoreToLite(score, 65536, 65536, 512, loc)],
     ["notes.ostf", loc => projectCoreToLite(annotated, 65536, 65536, 512, ["subtitle"], loc)],
     ["wrapper.ostfp", loc => convertOstfpToLite(wrapper, limits, "rehearsal", 65536, 512, loc)],
@@ -5917,4 +5917,21 @@ test("static tanh renders the declared transfer curve and stops at the first fai
       });
     }
   }
+});
+
+test("Lite filenames identify user locations while content selects the format", async () => {
+  const chart = await readFile(new URL("../../../examples/sdk/practice.ostfl", import.meta.url));
+  const expand = (bytes, sourceUri) => convertLiteToCore(bytes, 65536, 65536, 64,
+    { sourceUri, outputUri: "song.ostf" });
+  const canonical = await expand(chart, "song.ostfl");
+  for (const name of ["song.ostfl.json", "song.ostf.json"]) {
+    const legacy = await expand(chart, name);
+    assert.deepEqual(legacy.output.copyBytes(), canonical.output.copyBytes());
+    assert.deepEqual(legacy.report.source, { ...canonical.report.source, uri: name });
+  }
+  for (const name of ["song.ostfl", "song.ostf.json"]) {
+    await assert.rejects(expand(canonical.output.copyBytes(), name), errorCode("SDK.INVALID_STRUCTURE"));
+  }
+  const newer = Buffer.from(JSON.stringify({ ...JSON.parse(chart), version: "6.0.0" }));
+  await assert.rejects(expand(newer, "song.ostfl"), errorCode("SDK.UNSUPPORTED_FORMAT"));
 });

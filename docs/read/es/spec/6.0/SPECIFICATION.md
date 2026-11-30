@@ -13,6 +13,17 @@ Core 6.0.0 · OSTFP Manifest 2.0.0
 
 Esta edición incorpora la especificación escrita OSTF 5.4.0 y los cambios indicados a continuación. Todos los esquemas se pueden resolver localmente. Cada SDK o anfitrión declara las familias, versiones y operaciones concretas que implementa. La versión de la edición identifica el contrato de intercambio y es independiente de la versión del SDK.
 
+<a id="lite-filename"></a>
+
+<a id="単体liteの拡張子developで採用した改訂"></a>
+## Extensión de los archivos Lite independientes (enmienda en develop)
+
+Una canción nueva de OSTF Lite lleva una sola extensión, por ejemplo `song.ostfl`. Al elegir el nombre para un archivo Lite nuevo, la aplicación debe usar `.ostfl`. El contenido es JSON UTF-8 con `format: "OSTF-Lite"` y `version: "1.0.0"`. Core usa `.ostf` y los proyectos empaquetados usan `.ostfp`.
+
+La edición OSTF 5.4.0 incluye `01-song.ostfl.json`. Los lectores Lite deben aceptar esa nomenclatura anterior. También pueden abrir `song.ostf.json` si su contenido identifica una canción Lite compatible. En los tres casos se comprueban el identificador, la versión y la estructura de la canción.
+
+Para adoptar la nueva extensión basta con renombrar el archivo Lite independiente. Se conservan los bytes, el SHA-256 y las reglas de expansión. Actualiza las referencias a su ruta. Al abrir un archivo existente se conserva su nombre hasta que el usuario pida renombrarlo o guardar una copia.
+
 <a id="適用する規則"></a>
 ## Reglas aplicables
 

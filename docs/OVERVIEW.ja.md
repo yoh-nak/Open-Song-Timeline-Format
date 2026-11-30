@@ -14,7 +14,9 @@
 
 同じ曲を例にします。イントロは1小節、サビも1小節。サビではDmの上でレ（D4）を4拍伸ばし、「Ah」と歌います。**構成・コード・メロディーを渡すならLite。鍵盤を押した後の動きや、どの音でどう歌うかまで渡すならCore**を使います。
 
-| 保存したいこと | OSTF Lite（.ostfl.json） | OSTF Core（.ostf） |
+6.0系のdevelopでは、新規Liteの曲を `.ostfl` で保存します。5.4の例で使われた `.ostfl.json` も引き続き開けます。変わるのはファイル名だけです。
+
+| 保存したいこと | OSTF Lite（.ostfl） | OSTF Core（.ostf） |
 |---|---|---|
 | 曲の構成と拍 | Aメロ・サビなどの名前、並び順、小節数。テンポ・拍子は曲全体で各1つ | セクションの開始位置と長さ、途中のテンポ・拍子の変更、演奏順 |
 | コード、キー、スケール | 1小節に1つのコード名。曲全体のキーは `Dm` のように長調・短調を指定。区間ごとのスケールや構成音を記す欄はありません | 小節の途中からコードを置けます。`harmony.scales[]` に開始位置・長さ・主音・音程を記録できるので、「サビだけDドリアン」が伝わります |
@@ -23,7 +25,7 @@
 | 歌詞と歌い方 | 「Ah」のような歌詞テキストとその言語。音符への割り当てや発音時刻は指定できません | 歌詞とノートを結び、`vocalPerformances[]` に母音の開始・長さ、語尾のビブラート、息継ぎなどを記録できます。実際の歌声は対応する歌唱音源が作ります |
 | 録音素材 | 素材の参照欄はありません | `resources[].uri` にWAVへの相対パスを保存します。渡すときはWAVも同じフォルダ構成でコピーします |
 
-同じフレーズの2ファイルを開いて比較できます。[Lite](../examples/sdk/score-expression/hold-the-d.ostfl.json) · [Core](../examples/sdk/score-expression/hold-the-d.ostf)
+同じフレーズの2ファイルを開いて比較できます。[Lite](../examples/sdk/score-expression/hold-the-d.ostfl) · [Core](../examples/sdk/score-expression/hold-the-d.ostf)
 
 <a id="storage-owners"></a>
 
@@ -63,9 +65,9 @@
 
 ![2種類のJSON文書](images/structure/ja/song-json.svg)
 
-OSTF Liteのスコア（.ostfl.json）とCoreのスコア（.ostf）は、それぞれ単独で保存できるJSONファイルです。Liteの例では1小節目のコードを `sections[0].chords[0]`（`"Am"`）で読めます。Coreの例では `harmony.chords[0]` にコードの開始位置と長さがtickで入り、メロディーの最初の音は `tracks[0].clips[0].notes[0]` にあります。
+OSTF Liteのスコア（.ostfl）とCoreのスコア（.ostf）は、それぞれ単独で保存できるJSONファイルです。Liteの例では1小節目のコードを `sections[0].chords[0]`（`"Am"`）で読めます。Coreの例では `harmony.chords[0]` にコードの開始位置と長さがtickで入り、メロディーの最初の音は `tracks[0].clips[0].notes[0]` にあります。
 
-[four-bars.ostfl.json](../examples/sdk/four-bars.ostfl.json) · [a-path-into-the-chorus.ostf](../examples/6.0/a-path-into-the-chorus.ostf)
+[four-bars.ostfl](../examples/sdk/four-bars.ostfl) · [a-path-into-the-chorus.ostf](../examples/6.0/a-path-into-the-chorus.ostf)
 
 <a id="standalone-media"></a>
 
@@ -304,7 +306,7 @@ WAVの照合とスコアの移行は別の操作です。録音を参照する5.
 
 | ファイル／用途 | 実ファイルで照合する値 | 何を判断するか |
 |---|---|---|
-| OSTF Lite（.ostfl.json） | `format: "OSTF-Lite"`, `version: "1.0.0"` | Liteの読み取り規則を選ぶ |
+| OSTF Lite（.ostfl） | `format: "OSTF-Lite"`, `version: "1.0.0"` | Liteの読み取り規則を選ぶ |
 | 単体のOSTF Coreファイル | `format: "OSTF"`, `version: "6.0.0"` | Coreの構造と意味を選ぶ |
 | 6.0のOSTFPプロジェクト | `packageVersion: "2.0.0"`, `score.version: "6.0.0"` | 梱包目録と、中に入るCoreファイルの読み取り規則をそれぞれ選ぶ |
 | 旧5.4のOSTFPを開く場合 | `packageVersion: "1.4.0"`, `score.version: "5.4.0"` | 既存プロジェクトを従来の規則で読む |

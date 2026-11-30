@@ -6,6 +6,12 @@
 
 
 
+## Liteの曲を .ostfl で保存する
+
+6.0系のdevelopでは、新規Liteの曲を `.ostfl` で保存します。5.4の例で使われた `.ostfl.json` も引き続き開けます。変わるのはファイル名だけです。
+
+[D6-112](../spec/6.0/SPECIFICATION.md#lite-filename) · [practice.ostfl](../../../../examples/sdk/practice.ostfl)
+
 ## Rustで選択区間の秒数を読む
 
 Rustプレビューで、62.5 BPMと125 BPMにまたがる2拍を1.44秒と計測した。Windowsのライブラリ試験は20件合格し、別途フィクスチャを要する10件はスキップした。

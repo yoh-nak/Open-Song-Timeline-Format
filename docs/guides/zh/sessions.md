@@ -124,7 +124,7 @@ print(state["sessionId"], state["sessionStatus"], state["authorityParticipantId"
 from pathlib import Path
 from ostf_sdk import expand_lite_bytes
 
-source = Path("examples/sdk/four-bars.ostfl.json").read_bytes()
+source = Path("examples/sdk/four-bars.ostfl").read_bytes()
 score = expand_lite_bytes(source, 65536, 128).core
 beat = score["ppq"]
 bar_start = 12 * beat  # fourth bar of the example in 4/4
@@ -145,7 +145,7 @@ print(preview)
 
 末音恰好在第 15360 tick 结束，不会跨入下一小节。在输入文件的副本中把最后的 G 改为 F，这个只支持 G 的示例会返回空列表。
 
-[four-bars.ostfl.json](../../../examples/sdk/four-bars.ostfl.json) · [draft-note-candidate-adoption.md](../../read/zh/examples/sdk/draft-note-candidate-adoption.md)
+[four-bars.ostfl](../../../examples/sdk/four-bars.ostfl) · [draft-note-candidate-adoption.md](../../read/zh/examples/sdk/draft-note-candidate-adoption.md)
 
 <a name="arrange"></a>
 

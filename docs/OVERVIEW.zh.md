@@ -14,7 +14,9 @@
 
 两个示例的前奏都是一小节。到了副歌，歌手在 Dm 和弦上用 D4 唱四拍「Ah」。Lite 用于分享曲式、和弦和旋律。Core 还可以记录按下琴键之后的动作，以及这个音节的具体唱法。
 
-| 音乐内容 | OSTF Lite（.ostfl.json） | OSTF Core（.ostf） |
+6.0 的 develop 分支使用 `.ostfl` 保存新的 Lite 歌曲。仍可打开 5.4 示例中的 `.ostfl.json`。仅文件名发生变化。
+
+| 音乐内容 | OSTF Lite（.ostfl） | OSTF Core（.ostf） |
 |---|---|---|
 | 曲式与节拍 | 段落名称、顺序、小节数，全曲共用一个速度和拍号 | 段落位置和长度、曲中速度与拍号变化、演奏顺序 |
 | 和声 | 每小节一个和弦标签。全曲可指定一个大调或小调，如 `Dm`。没有分段音阶或组成音字段 | 和弦可以从小节中途开始。`harmony.scales[]` 记录起点、时长、主音和音程，可表达「仅在副歌用 D 多利亚调式」 |
@@ -23,7 +25,7 @@
 | 歌唱 | 未对齐时间的歌词文本及其语言 | 将歌词音节关联到音符，在 `vocalPerformances[]` 指定元音的时机、尾音颤音和吸气。兼容的歌声引擎据此发声 |
 | 录音素材 | 没有音频文件引用字段 | `resources[].uri` 保存 WAV 的相对路径。复制时保持音频文件和歌曲的相对位置 |
 
-可以打开两个文件对照同一句旋律。[Lite](../examples/sdk/score-expression/hold-the-d.ostfl.json) · [Core](../examples/sdk/score-expression/hold-the-d.ostf)
+可以打开两个文件对照同一句旋律。[Lite](../examples/sdk/score-expression/hold-the-d.ostfl) · [Core](../examples/sdk/score-expression/hold-the-d.ostf)
 
 <a id="storage-owners"></a>
 
@@ -65,7 +67,7 @@ Core 保存歌曲，附属文档记录制作与协作信息，OSTFP 可以将这
 
 Lite 和弦表与 Core 乐谱各有独立的 JSON 根对象。在 Lite 示例中，`sections[0].chords[0]` 是第一小节的和弦（`"Am"`）。Core 示例的 `harmony.chords[0]` 以 tick 表示和弦起点和时长，`tracks[0].clips[0].notes[0]` 则是第一枚旋律音符。
 
-[four-bars.ostfl.json](../examples/sdk/four-bars.ostfl.json) · [a-path-into-the-chorus.ostf](../examples/6.0/a-path-into-the-chorus.ostf)
+[four-bars.ostfl](../examples/sdk/four-bars.ostfl) · [a-path-into-the-chorus.ostf](../examples/6.0/a-path-into-the-chorus.ostf)
 
 <a id="standalone-media"></a>
 

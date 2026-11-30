@@ -20,6 +20,12 @@ Standalone Core 5.4.0 and 6.0.0 resource identification is available in the C++ 
 
 The development builds of the JavaScript and Python SDKs render static tanh saturation in Portable DSP 1.0.0 and 1.1.0. Eleven reference cases cover both editions, including the transfer curve, separate stereo channels, dry/wet mixing and partial frames. Automation and oversampling remain outside this operation. [PCM](guides/en/audio.md#soft-saturation) · [JSON](../sdk/fixtures/serial-tanh.json)
 
+## Liteの曲を .ostfl で保存する
+
+6.0系のdevelopでは、新規Liteの曲を `.ostfl` で保存します。5.4の例で使われた `.ostfl.json` も引き続き開けます。変わるのはファイル名だけです。
+
+[D6-112](../spec/6.0/SPECIFICATION.md#lite-filename) · [practice.ostfl](../examples/sdk/practice.ostfl)
+
 ## Show the duration of a selection in a Rust editor
 
 The example file has 960 ticks per quarter note. The first beat at 62.5 BPM lasts 0.96 seconds. The next beat at 125 BPM lasts 0.48 seconds. The Rust preview reports 1.44 seconds when you select both beats. The calculation follows source score ticks. A repeated passage in a performance plan has its own playback positions.
@@ -34,7 +40,7 @@ Pass a parsed ScoreOverview and a start and end tick. A tempo change at the star
 
 Both installed SDKs expanded the illustrated 3/4 practice chart and recovered the same musical values. The Python CLI report matched the actual input and output bytes. Nine additional checks in each binding covered duplicate input keys, rounded numbers, edited IDs, timing beyond a section, and the distinction between song and lyric language.
 
-[practice.ostfl.json](../examples/sdk/practice.ostfl.json)
+[practice.ostfl](../examples/sdk/practice.ostfl)
 
 ## Keep the source URI when the musician switches songs
 

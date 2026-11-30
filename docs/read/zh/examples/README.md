@@ -25,7 +25,7 @@
 | **A path into the chorus** | [OSTF](../../../../examples/6.0/a-path-into-the-chorus.ostf) | [OSTFP](../../../../examples/6.0/a-path-into-the-chorus.ostfp) | Verse 和 Chorus 的 8 bar 的 chord progression ・旋律 ・ 日本语 lyrics .单个分数和包中的分数是相同的字符串。比较或形状与 [5.4 分数](../../../../examples/5.4/02-expanded-song.ostf). |
 | **Daybreak** | [原演 A · OSTF](../../../../examples/sdk/workshop/song/base.ostf) | [改變基礎的演奏 B · OSTFP](../../../../examples/sdk/workshop/song/variation.ostfp) | 6/8 time signature, 6 bar 等。在第4bar中,基础会改变。比较 [A · WAV](../../../../examples/sdk/workshop/song/base.wav) 和 [B · WAV](../../../../examples/sdk/workshop/song/variation.wav) 7、5秒。 |
 
-Daybreak的意思[代码列表(Lite 1.0.0)](../../../../examples/sdk/workshop/daybreak.ostfl.json)我也打开。点击此处的音频和图表。 [查看制作步骤](../../../guides/zh/workshop.md#song)
+Daybreak的意思[代码列表(Lite 1.0.0)](../../../../examples/sdk/workshop/daybreak.ostfl)我也打开。点击此处的音频和图表。 [查看制作步骤](../../../guides/zh/workshop.md#song)
 
 <a id="ostf-540--original-examples--旧版の実例"></a>
 ## OSTF 5.4.0 · Original examples / 旧版本的例子

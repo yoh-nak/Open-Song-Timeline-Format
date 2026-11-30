@@ -20,7 +20,7 @@ El encargo es «una pieza tranquila de piano al amanecer». Daybreak es un ejemp
 
 Escucha ambas tomas desde 7,5 s. A sostiene el sol. En B, el bajo toca sol–si–re–si y vuelve a coincidir con A a los 10 s. La longitud de cada barra indica la duración de la nota. A–B–A′ en la cabecera son las secciones.
 
-[Escuchar toma A](../../../examples/sdk/workshop/song/base.wav) · [Escuchar toma B](../../../examples/sdk/workshop/song/variation.wav) · [Acordes (Lite)](../../../examples/sdk/workshop/daybreak.ostfl.json) · [Partitura original (OSTF)](../../../examples/sdk/workshop/song/base.ostf) · [Toma elegida (OSTFP)](../../../examples/sdk/workshop/song/variation.ostfp)
+[Escuchar toma A](../../../examples/sdk/workshop/song/base.wav) · [Escuchar toma B](../../../examples/sdk/workshop/song/variation.wav) · [Acordes (Lite)](../../../examples/sdk/workshop/daybreak.ostfl) · [Partitura original (OSTF)](../../../examples/sdk/workshop/song/base.ostf) · [Toma elegida (OSTFP)](../../../examples/sdk/workshop/song/variation.ostfp)
 
 1. **Mostrar solo los acordes.** Recorre `sections[].name` y `chords` de Lite para mostrar Am–F | C–G | F–Am. La guitarra y el piano pueden elegir disposiciones distintas. Lee también `notes` para intercambiar la melodía exacta.
 2. **Arreglar una parte.** `arrange.py` expande y migra Lite con el SDK. El anfitrión añade el bajo. La segunda toma solo cambia las notas de `bass-bar-4` en el intervalo `[8640, 11520)` de ticks de la canción. Usa el mismo límite al revisar una propuesta de IA antes de aceptarla. Para tocar un adorno solo durante la reproducción, consulta la [improvisación](sessions.md#adlib).

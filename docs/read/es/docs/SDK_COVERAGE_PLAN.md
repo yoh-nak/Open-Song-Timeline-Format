@@ -25,6 +25,13 @@ Las vistas previas de C++ y Rust identifican recursos independientes de Core 5.4
 
 Las versiones de desarrollo de los SDK de JavaScript y Python procesan saturación tanh estática en Portable DSP 1.0.0 y 1.1.0. Once casos de referencia cubren ambas ediciones, incluida la curva de transferencia, estéreo independiente, mezcla y salida parcial. La automatización y el sobremuestreo quedan fuera de esta operación. [PCM](../../../guides/es/audio.md#soft-saturation) · [JSON](../../../../sdk/fixtures/serial-tanh.json)
 
+<a id="liteの曲を-ostfl-で保存する"></a>
+## Guardar una canción Lite como .ostfl
+
+En la rama develop de 6.0 las canciones Lite nuevas se guardan con `.ostfl`. Los ejemplos de 5.4 con `.ostfl.json` se siguen abriendo. Solo cambia el nombre del archivo.
+
+[D6-112](../spec/6.0/SPECIFICATION.md#lite-filename) · [practice.ostfl](../../../../examples/sdk/practice.ostfl)
+
 <a id="show-the-duration-of-a-selection-in-a-rust-editor"></a>
 ## Mostrar la duración de una selección en un editor Rust
 
@@ -41,7 +48,7 @@ Indica un ScoreOverview leído y los ticks de inicio y fin. El cambio de tempo e
 
 Ambos SDK instalados expandieron los dos compases ilustrados en 3/4 y recuperaron los mismos datos musicales. El informe de la CLI de Python coincidió con los bytes de entrada y salida. Nueve casos por implementación cubrieron claves duplicadas, redondeo, ID modificados, notas que sobrepasan la sección y las diferencias entre el idioma de la canción y el de la letra.
 
-[practice.ostfl.json](../../../../examples/sdk/practice.ostfl.json)
+[practice.ostfl](../../../../examples/sdk/practice.ostfl)
 
 <a id="keep-the-source-uri-when-the-musician-switches-songs"></a>
 ## Conservar el URI de origen al cambiar de canción

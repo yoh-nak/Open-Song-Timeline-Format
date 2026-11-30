@@ -37,7 +37,7 @@ def build(
     documents = []
     if lite_supplement is not None:
         documents.append({
-            "id": "lite-input", "role": "supplement", "path": "source.ostfl.json",
+            "id": "lite-input", "role": "supplement", "path": "source.ostfl",
             "family": "OSTF-Lite", "version": "1.0.0",
             "sha256": sha256(lite_supplement).hexdigest(),
         })
@@ -55,7 +55,7 @@ def build(
         with archive.open(score_path, "w", force_zip64=force_zip64) as member:
             member.write(score)
         if lite_supplement is not None:
-            archive.writestr("source.ostfl.json", lite_supplement)
+            archive.writestr("source.ostfl", lite_supplement)
     return output.getvalue()
 
 

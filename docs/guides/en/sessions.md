@@ -124,7 +124,7 @@ This small generator reads Lite with the SDK. It offers G–B–D–B–G only w
 from pathlib import Path
 from ostf_sdk import expand_lite_bytes
 
-source = Path("examples/sdk/four-bars.ostfl.json").read_bytes()
+source = Path("examples/sdk/four-bars.ostfl").read_bytes()
 score = expand_lite_bytes(source, 65536, 128).core
 beat = score["ppq"]
 bar_start = 12 * beat  # fourth bar of the example in 4/4
@@ -145,7 +145,7 @@ print(preview)
 
 The final note ends at tick 15360, exactly at the bar boundary. Change the last chord from G to F in a copy of the input and the G-only example returns an empty preview.
 
-[four-bars.ostfl.json](../../../examples/sdk/four-bars.ostfl.json) · [draft-note-candidate-adoption.md](../../read/en/examples/sdk/draft-note-candidate-adoption.md)
+[four-bars.ostfl](../../../examples/sdk/four-bars.ostfl) · [draft-note-candidate-adoption.md](../../read/en/examples/sdk/draft-note-candidate-adoption.md)
 
 <a name="arrange"></a>
 

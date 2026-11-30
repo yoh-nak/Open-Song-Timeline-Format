@@ -7,6 +7,13 @@ Traducción de consulta asistida por máquina · para los requisitos normativos,
 
 
 
+<a id="save-a-lite-song-as-ostfl"></a>
+## Guardar una canción Lite como .ostfl
+
+En la rama develop de 6.0 las canciones Lite nuevas se guardan con `.ostfl`. Los ejemplos de 5.4 con `.ostfl.json` se siguen abriendo. Solo cambia el nombre del archivo.
+
+[D6-112](spec/6.0/SPECIFICATION.md#lite-filename)
+
 <a id="show-the-duration-of-a-selection-in-a-rust-editor"></a>
 ## Mostrar la duración de una selección en un editor Rust
 

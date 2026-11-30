@@ -20,7 +20,7 @@
 
 从 7.5 秒开始对比。A 版持续弹奏 G，B 版则弹 G–B–D–B，10 秒后两版重新一致。横条长度代表音符时值。图顶端的 A–B–A′ 表示曲式。
 
-[试听 A](../../../examples/sdk/workshop/song/base.wav) · [试听 B](../../../examples/sdk/workshop/song/variation.wav) · [和弦谱（Lite）](../../../examples/sdk/workshop/daybreak.ostfl.json) · [原曲谱（OSTF）](../../../examples/sdk/workshop/song/base.ostf) · [选定版本（OSTFP）](../../../examples/sdk/workshop/song/variation.ostfp)
+[试听 A](../../../examples/sdk/workshop/song/base.wav) · [试听 B](../../../examples/sdk/workshop/song/variation.wav) · [和弦谱（Lite）](../../../examples/sdk/workshop/daybreak.ostfl) · [原曲谱（OSTF）](../../../examples/sdk/workshop/song/base.ostf) · [选定版本（OSTFP）](../../../examples/sdk/workshop/song/variation.ostfp)
 
 1. **只显示和弦。** 按顺序读取 Lite 的 `sections[].name` 和 `chords`，就能显示 Am–F | C–G | F–Am。吉他和钢琴可以各自决定和弦排列；若要准确传递旋律，还要读取 `notes`。
 2. **只编一个声部。** `arrange.py` 用 SDK 展开并迁移 Lite，再用宿主代码加入贝斯。B 版只改 `bass-bar-4` 片段的音符，范围为全曲 Tick `[8640, 11520)`。接入 AI 时也可按此范围比较候选版本，由演奏者决定是否采用。仅在播放时加花的流程见[自动即兴](sessions.md#adlib)。

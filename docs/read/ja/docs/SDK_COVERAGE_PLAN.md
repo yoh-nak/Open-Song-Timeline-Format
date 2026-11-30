@@ -25,6 +25,12 @@ C++とRustの開発プレビューでは単体Core 5.4.0と6.0.0の素材を照�
 
 JavaScript・Python SDKの開発版ではPortable DSP 1.0.0と1.1.0の固定設定tanhサチュレーションに対応した。両文書版で基準11ケースを検証し、入出力曲線、左右独立処理、ドライ・ウェット混合、途中終了時の完了フレームを確認した。オートメーションとオーバーサンプリングはこの操作の対象外。 [PCM](../../../guides/ja/audio.md#soft-saturation) · [JSON](../../../../sdk/fixtures/serial-tanh.json)
 
+## Liteの曲を .ostfl で保存する
+
+6.0系のdevelopでは、新規Liteの曲を `.ostfl` で保存します。5.4の例で使われた `.ostfl.json` も引き続き開けます。変わるのはファイル名だけです。
+
+[D6-112](../spec/6.0/SPECIFICATION.md#lite-filename) · [practice.ostfl](../../../../examples/sdk/practice.ostfl)
+
 <a id="show-the-duration-of-a-selection-in-a-rust-editor"></a>
 ## Rustエディターで選択区間の秒数を表示する
 
@@ -41,7 +47,7 @@ JavaScript・Python SDKの開発版ではPortable DSP 1.0.0と1.1.0の固定設�
 
 3拍子の2小節を図示し、導入済みの両SDKで展開と逆変換を実行した。復元した演奏データが一致し、Python CLIのレポートは入出力の実バイトに一致した。重複キー、丸められる数値、変更されたID、セクション外のノート長、曲の言語一覧と歌詞の言語の区別を含む追加の9ケースも各SDKで確認した。
 
-[practice.ostfl.json](../../../../examples/sdk/practice.ostfl.json)
+[practice.ostfl](../../../../examples/sdk/practice.ostfl)
 
 <a id="keep-the-source-uri-when-the-musician-switches-songs"></a>
 ## 曲を切り替えても変換元を特定する

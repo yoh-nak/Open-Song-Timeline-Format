@@ -25,7 +25,7 @@ Abre OSTF Core (.ostf) para leer las notas y los acordes, u OSTFP (.ostfp) para 
 | **A path into the chorus** | [OSTF](../../../../examples/6.0/a-path-into-the-chorus.ostf) | [OSTFP](../../../../examples/6.0/a-path-into-the-chorus.ostfp) | Verse y Horus de cada 8 bar chord progresión, melodía y lyrics en japonés. El puntuación individual y el puntuación en el paquete son las mismas líneas de bajos. Comparar la forma con el [5.4 El resultado](../../../../examples/5.4/02-expanded-song.ostf). |
 | **Daybreak** | [El juego original de A · OSTF](../../../../examples/sdk/workshop/song/base.ostf) | [El juego que cambió la base B · OSTFP](../../../../examples/sdk/workshop/song/variation.ostfp) | 6/8 Time Signature, 6 bar. En el 4o bar, la base cambia. Comparación [A · WAV](../../../../examples/sdk/workshop/song/base.wav) y [B · WAV](../../../../examples/sdk/workshop/song/variation.wav) de 7,5 segundos. |
 
-El Daybreak[Especificaciones (Lite 1.0.0)](../../../../examples/sdk/workshop/daybreak.ostfl.json)También se abre. Aquí están los procedimientos y gráficos para reproducir el sonido. [Ver el tutorial](../../../guides/es/workshop.md#song)
+El Daybreak[Especificaciones (Lite 1.0.0)](../../../../examples/sdk/workshop/daybreak.ostfl)También se abre. Aquí están los procedimientos y gráficos para reproducir el sonido. [Ver el tutorial](../../../guides/es/workshop.md#song)
 
 <a id="ostf-540--original-examples--旧版の実例"></a>
 ## OSTF 5.4.0 · Exemplos originales / Exemplos de la versión anterior

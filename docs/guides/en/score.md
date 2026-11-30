@@ -52,7 +52,7 @@ Select a window across the bar line of this two-bar melody. The green notes have
 ```js
 import { readFileSync } from 'node:fs';
 import { readLiteNoteWindow } from 'ostf-sdk-development';
-const data = readFileSync('examples/sdk/note-window/phrase.ostfl.json');
+const data = readFileSync('examples/sdk/note-window/phrase.ostfl');
 const notes = readLiteNoteWindow(data, 3600, 4320, 65536, 128);
 console.log(notes.map(n => n.pitch));
 ```
@@ -60,12 +60,12 @@ console.log(notes.map(n => n.pitch));
 ```python
 from pathlib import Path
 from ostf_sdk import read_lite_note_window
-data = Path('examples/sdk/note-window/phrase.ostfl.json').read_bytes()
+data = Path('examples/sdk/note-window/phrase.ostfl').read_bytes()
 notes = read_lite_note_window(data, 3600, 4320, 65536, 128)
 print([n.pitch for n in notes])
 ```
 
-[Lite JSON](../../../examples/sdk/note-window/phrase.ostfl.json) · [SVG / Python](../../../examples/sdk/note-window/draw.py) · [API](../../read/en/sdk/API_REFERENCE.md#read-a-lite-note-window)
+[Lite JSON](../../../examples/sdk/note-window/phrase.ostfl) · [SVG / Python](../../../examples/sdk/note-window/draw.py) · [API](../../read/en/sdk/API_REFERENCE.md#read-a-lite-note-window)
 
 <a name="first-chart"></a>
 
@@ -73,27 +73,27 @@ print([n.pitch for n in notes])
 
 After installing the SDK, try reading a chord progression. Save the chart and the reader for your chosen language in `ostf-lab` using the links below. On GitHub file pages, choose **Download raw file**.
 
-[Four-bar Lite chart](../../../examples/sdk/four-bars.ostfl.json) · [JavaScript example](../../../examples/sdk/first-chart/chart.mjs) · [Python example](../../../examples/sdk/first-chart/chart.py)
+[Four-bar Lite chart](../../../examples/sdk/four-bars.ostfl) · [JavaScript example](../../../examples/sdk/first-chart/chart.mjs) · [Python example](../../../examples/sdk/first-chart/chart.py)
 
 **Node.js**
 
 ```sh
-node chart.mjs four-bars.ostfl.json
+node chart.mjs four-bars.ostfl
 ```
 
 **Python · Windows**
 
 ```powershell
-.\.venv\Scripts\python.exe chart.py four-bars.ostfl.json
+.\.venv\Scripts\python.exe chart.py four-bars.ostfl
 ```
 
 **Python · macOS / Linux**
 
 ```sh
-.venv/bin/python chart.py four-bars.ostfl.json
+.venv/bin/python chart.py four-bars.ostfl
 ```
 
-The last row should be `11520 G`. If the chart is elsewhere, replace `four-bars.ostfl.json` with the path to that file.
+The last row should be `11520 G`. If the chart is elsewhere, replace `four-bars.ostfl` with the path to that file.
 
 <a name="lite"></a>
 
@@ -117,7 +117,7 @@ For rehearsal, a bandmate only needs the four bars. A Lite file can carry their 
 import { readFile } from "node:fs/promises";
 import { expandLiteBytes } from "ostf-sdk-development";
 
-const bytes = await readFile("examples/sdk/four-bars.ostfl.json");
+const bytes = await readFile("examples/sdk/four-bars.ostfl");
 const { core } = expandLiteBytes(bytes, 65536, 128);
 console.log(core.harmony.chords.map(({ start, label }) => [start, label]));
 ```
@@ -126,7 +126,7 @@ console.log(core.harmony.chords.map(({ start, label }) => [start, label]));
 from pathlib import Path
 from ostf_sdk import expand_lite_bytes
 
-data = Path("examples/sdk/four-bars.ostfl.json").read_bytes()
+data = Path("examples/sdk/four-bars.ostfl").read_bytes()
 core = expand_lite_bytes(data, 65536, 128).core
 print([(c["start"], c["label"]) for c in core["harmony"]["chords"]])
 ```
@@ -140,7 +140,7 @@ Both bindings return the same four positions and labels.
 11520  G
 ```
 
-[four-bars.ostfl.json](../../../examples/sdk/four-bars.ostfl.json) · [lite-expansion.md](../../read/en/examples/sdk/lite-expansion.md)
+[four-bars.ostfl](../../../examples/sdk/four-bars.ostfl) · [lite-expansion.md](../../read/en/examples/sdk/lite-expansion.md)
 
 ### Integrate just Lite conversion
 
@@ -159,7 +159,7 @@ for claim in profile["claims"]:
 
 SDK 0.6.0 prints `lite 1.0.0 ['lite.expand', 'lite.collapse']`. This claim covers standalone Lite and Core. The example loads no OSTFP assets or singing engine.
 
-[Try a two-bar song in 3/4](../../read/en/examples/sdk/lite-expansion.md) · [practice.ostfl.json](../../../examples/sdk/practice.ostfl.json)
+[Try a two-bar song in 3/4](../../read/en/examples/sdk/lite-expansion.md) · [practice.ostfl](../../../examples/sdk/practice.ostfl)
 
 <a name="lite-projection"></a>
 
@@ -218,7 +218,7 @@ A guitarist can read Am while a piano app voices the same chord under a melody. 
 
 [Hear piano and bass share a progression](workshop.md#song)
 
-[four-bars.ostfl.json](../../../examples/sdk/four-bars.ostfl.json)
+[four-bars.ostfl](../../../examples/sdk/four-bars.ostfl)
 
 <a name="handoff"></a>
 

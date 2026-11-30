@@ -450,7 +450,7 @@ python examples/sdk/author_ostfp_descriptor.py --zip64-member descriptor64.ostfp
 python examples/sdk/author_ostfp_descriptor.py --lite-supplement reference/ostf-5.4.0/examples/01-song.ostfl.json lite-supplement.ostfp
 ~~~
 
-期待値は、ManifestとLiteの識別子が一致し、source.ostfl.json が不透明文書一覧に現れ、読み出したメンバーが入力と同じバイト列であることです。補助入力を 02-expanded-song.ostf に替えると、生成されるManifestのSHA-256はその入力に合いますが、実体の形式識別子が違うため SDK.INVALID_MANIFEST を期待します。Manifest直下に宣言外のキーを加えるケースでも同じエラーを期待し、extensions のオブジェクト内に追加した値は原本保持の対象とします。
+期待値は、ManifestとLiteの識別子が一致し、source.ostfl が不透明文書一覧に現れ、読み出したメンバーが入力と同じバイト列であることです。補助入力を 02-expanded-song.ostf に替えると、生成されるManifestのSHA-256はその入力に合いますが、実体の形式識別子が違うため SDK.INVALID_MANIFEST を期待します。Manifest直下に宣言外のキーを加えるケースでも同じエラーを期待し、extensions のオブジェクト内に追加した値は原本保持の対象とします。
 
 ## Unicodeパスの確認例（未実行）
 

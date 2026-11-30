@@ -5,7 +5,16 @@
 
 本阅读版含机器翻译，规范性措辞请以原文为准 · [原文](../../../PROGRESS.md)
 
-[全部记录](PROGRESS.md) · 1301–1309
+[全部记录](PROGRESS.md) · 1301–1310
+
+<a id="liteの曲を-ostfl-で保存する"></a>
+## 将 Lite 歌曲保存为 .ostfl
+
+6.0 的 develop 分支使用 `.ostfl` 保存新的 Lite 歌曲。仍可打开 5.4 示例中的 `.ostfl.json`。仅文件名发生变化。
+
+两个 SDK 展开了五个重命名样例和一个 5.4 原版样例，得到相同的歌曲内容。六个样例用 Python CLI 往返转换后内容一致。五个重命名文件的 SHA-256 均保持原值。
+
+[D6-112](../spec/6.0/SPECIFICATION.md#lite-filename) · [practice.ostfl](../../../../examples/sdk/practice.ostfl)
 
 <a id="rustで選択区間の秒数を読む"></a>
 ## 在 Rust 预览版中计算选区时长
@@ -19,7 +28,7 @@ Rust 预览版测得跨越 62.5 和 125 BPM 的两拍共 1.44 秒。Windows 库�
 
 两种安装后的 SDK 均展开了图示的两个 3/4 拍小节，并还原了相同的音乐数据。Python CLI 报告与实际输入输出字节一致。每种 SDK 还验证了九个用例，涉及重复键、数值舍入、修改 ID、超出段落的音符时值，以及歌曲语言与歌词语言的区别。
 
-`develop` · `cd759baa2ef54e38246f9b3a2e241b51262030c1` · [practice.ostfl.json](../../../../examples/sdk/practice.ostfl.json) · [CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46456710895)
+`develop` · `cd759baa2ef54e38246f9b3a2e241b51262030c1` · [practice.ostfl.json](../../../../examples/sdk/practice.ostfl) · [CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46456710895)
 
 <a id="曲を切り替えても変換元を特定する"></a>
 ## 切换歌曲后仍可识别转换来源

@@ -27,6 +27,7 @@
 | D6-109 | deferred | C++ / Rust とホスト相互運用 | 共通APIを独立したホストで検証して決める |
 | D6-110 | adopted-for-6.0 | 入力検査・適合判定・原本保存・変換 | 結果には実際の検査範囲、原本、変換損失を対応付ける |
 | D6-111 | adopted-for-6.0 | パッケージ読み取りと互換性 | Unicode 15.0.0の比較キーと物理ZIPの対応範囲を明記する |
+| D6-112 | `adopted-on-develop` | `.ostfl` | [D6-112](SPECIFICATION.md#lite-filename) |
 
 ## 3. D6-001 — 並行開発
 

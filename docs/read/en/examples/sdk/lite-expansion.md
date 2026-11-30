@@ -7,16 +7,18 @@ Machine-assisted reader translation · consult the original for normative wordin
 
 
 
+The 6.0 develop branch uses `.ostfl` for new Lite songs. Files from the 5.4 examples (`.ostfl.json`) still open. The extension changes the filename only.
+
 <a id="3拍子の2小節を試す"></a>
 ## Try a two-bar song in 3/4
 
 Open the example or paste the JSON below. With the Python SDK installed, run these commands at the repository root. Choose new file names for the Core, the restored Lite chart and the conversion report.
 
-[practice.ostfl.json](../../../../../examples/sdk/practice.ostfl.json)
+[practice.ostfl](../../../../../examples/sdk/practice.ostfl)
 
 ```text
-ostf-lite expand examples/sdk/practice.ostfl.json practice.ostf --report expand-report.json
-ostf-lite collapse practice.ostf restored.ostfl.json
+ostf-lite expand examples/sdk/practice.ostfl practice.ostf --report expand-report.json
+ostf-lite collapse practice.ostf restored.ostfl
 ```
 
 `expandLite(value, 16)` or `expand_lite(value, 16)` The logical value of JSON.
@@ -50,7 +52,7 @@ For a score-only OSTFP, the Manifest title must match the score, with no compani
 Converter of both languages can identify the same three types of losses as the official example of a fixed version. The following command is the end code 1, which returns the JSON report to the standard output, including play instructions, Expression documents, and project ID locations.
 
 ```text
-ostf-convert collapse-package-lite reference/ostf-5.4.0/examples/03-musical-expression.ostfp song.ostfl.json
+ostf-convert collapse-package-lite reference/ostf-5.4.0/examples/03-musical-expression.ostfp song.ostfl
 ```
 
 In the minimum package packed with Score units, if the creator can use the project ID and check for the drop-off rapper, then at the end. `--wrapper-project-id ID` to designate it. When a rigorous conversion is made, it will write Lite in the new file and return the end code 0 and I/O identification information.

@@ -31,7 +31,7 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Convert local OSTF Lite 1.0.0 and standalone Core 5.4.0 files.")
     parser.add_argument("direction", choices=("expand", "collapse"))
     parser.add_argument("source", type=Path)
-    parser.add_argument("output", type=Path)
+    parser.add_argument("output", type=Path, help="New file to create: .ostf for expand, .ostfl for collapse.")
     parser.add_argument("--report", type=Path, help="Save a conversion report to a new file.")
     parser.add_argument("--max-input-bytes", type=_limit, default=16 * 1024 * 1024)
     parser.add_argument("--max-output-bytes", type=_limit, default=64 * 1024 * 1024)

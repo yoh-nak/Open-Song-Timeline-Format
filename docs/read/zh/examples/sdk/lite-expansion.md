@@ -7,16 +7,18 @@
 
 
 
+6.0 的 develop 分支使用 `.ostfl` 保存新的 Lite 歌曲。仍可打开 5.4 示例中的 `.ostfl.json`。仅文件名发生变化。
+
 <a id="3拍子の2小節を試す"></a>
 ## 试用两个 3/4 拍小节
 
 打开示例或复制下方 JSON。安装 Python SDK 后，在仓库根目录执行这些命令。请为输出的 Core、还原的 Lite 和转换报告选择新文件名。
 
-[practice.ostfl.json](../../../../../examples/sdk/practice.ostfl.json)
+[practice.ostfl](../../../../../examples/sdk/practice.ostfl)
 
 ```text
-ostf-lite expand examples/sdk/practice.ostfl.json practice.ostf --report expand-report.json
-ostf-lite collapse practice.ostf restored.ostfl.json
+ostf-lite expand examples/sdk/practice.ostfl practice.ostf --report expand-report.json
+ostf-lite collapse practice.ostf restored.ostfl
 ```
 
 `expandLite(value, 16)` 又是 `expand_lite(value, 16)` 下面是JSON的逻辑值。
@@ -50,7 +52,7 @@ expandLiteBytes 和 expand_lite_bytes 保留输入的 UTF-8 字节并返回展�
 兩種語言的Converter 可以確認三種損失,相同於固定版本的官方例子。下一个命令是终端代码1 ,将JSON报告返回标准输出,包括播放指示、表达文件和项目ID位置。
 
 ```text
-ostf-convert collapse-package-lite reference/ostf-5.4.0/examples/03-musical-expression.ostfp song.ostfl.json
+ostf-convert collapse-package-lite reference/ostf-5.4.0/examples/03-musical-expression.ostfp song.ostfl
 ```
 
 最小包装的分数单元,如果创作者可以使用项目 ID 来确认和放弃的拉普,最终 `--wrapper-project-id ID` 要指定。经过严格的转换,将Lite 输入到新文件中,并返回终端代码 0 和 I/O 的识别信息。

@@ -409,7 +409,7 @@ assert.deepEqual(Buffer.from(fixedExpansion.original.copyBytes()), liteInput);
 const editedLiteCandidate = await setCandidateCoreSubtitle(expandedCandidate.output.copyBytes(), expandedCandidate.outputIdentity,
   "Verse two", liteLimit);
 const projectedEdit = await projectCandidateCoreToBaseline(editedLiteCandidate.copyBytes(), liteLimit);
-const reportLocations = { sourceUri: "projected.ostf", outputUri: "song.ostfl.json" };
+const reportLocations = { sourceUri: "projected.ostf", outputUri: "song.ostfl" };
 let refusal;
 await assert.rejects(convertCoreToLite(projectedEdit.output.copyBytes(), liteLimit, liteLimit, 1000, reportLocations), error => {
   if (!(error instanceof LiteCollapseError)) return false;
@@ -467,7 +467,7 @@ assert fixed.original.copy_bytes() == source
 assert expanded.output.copy_bytes() == restored.output.copy_bytes() == fixed.output.copy_bytes()
 edited = set_candidate_core_subtitle(candidate.output.copy_bytes(), candidate.output_identity, "Verse two", limit)
 projected = project_candidate_core_to_baseline(edited.copy_bytes(), limit)
-locations = LiteConversionLocations("projected.ostf", "song.ostfl.json")
+locations = LiteConversionLocations("projected.ostf", "song.ostfl")
 try:
     convert_core_to_lite(projected.output.copy_bytes(), limit, limit, 1000, locations=locations)
 except LiteCollapseError as error:

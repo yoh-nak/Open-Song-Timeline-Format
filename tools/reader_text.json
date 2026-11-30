@@ -8098,5 +8098,83 @@
     "ja": "選択したスコア区間 [start_tick, end_tick) の秒数を、各tickで有効なテンポから求めます。演奏プランの反復は含みません。",
     "es": "Calcula los segundos de la selección [start_tick, end_tick) con el tempo vigente en cada tick del original. Este reloj excluye las repeticiones del plan de interpretación.",
     "zh": "按每个源 tick 的有效速度计算选区 [start_tick, end_tick) 的秒数。此时钟不计演奏计划中的重复。"
+  },
+  "単体Liteの拡張子（developで採用した改訂）": {
+    "en": "Standalone Lite filenames (develop amendment)",
+    "ja": "単体Liteの拡張子（developで採用した改訂）",
+    "es": "Extensión de los archivos Lite independientes (enmienda en develop)",
+    "zh": "独立 Lite 文件扩展名（develop 分支修订）"
+  },
+  "Standalone Lite filenames (develop amendment)": {
+    "en": "Standalone Lite filenames (develop amendment)",
+    "ja": "単体Liteの拡張子（developで採用した改訂）",
+    "es": "Extensión de los archivos Lite independientes (enmienda en develop)",
+    "zh": "独立 Lite 文件扩展名（develop 分支修订）"
+  },
+  "新しく保存するOSTF Liteの曲には `song.ostfl` のように拡張子を1つ付けます。アプリが新規Liteファイルの名前を決めるときは `.ostfl` を使います。中身は `format: \"OSTF-Lite\"`、`version: \"1.0.0\"` のUTF-8 JSONです。Coreのスコアは `.ostf`、プロジェクトは `.ostfp` です。": {
+    "en": "Use one extension for a new standalone OSTF Lite song: `song.ostfl`. Writers must use `.ostfl` when choosing the filename for a new Lite file. The content is UTF-8 JSON with `format: \"OSTF-Lite\"` and `version: \"1.0.0\"`. Core scores use `.ostf` and packaged projects use `.ostfp`.",
+    "ja": "新しく保存するOSTF Liteの曲には `song.ostfl` のように拡張子を1つ付けます。アプリが新規Liteファイルの名前を決めるときは `.ostfl` を使います。中身は `format: \"OSTF-Lite\"`、`version: \"1.0.0\"` のUTF-8 JSONです。Coreのスコアは `.ostf`、プロジェクトは `.ostfp` です。",
+    "es": "Una canción nueva de OSTF Lite lleva una sola extensión, por ejemplo `song.ostfl`. Al elegir el nombre para un archivo Lite nuevo, la aplicación debe usar `.ostfl`. El contenido es JSON UTF-8 con `format: \"OSTF-Lite\"` y `version: \"1.0.0\"`. Core usa `.ostf` y los proyectos empaquetados usan `.ostfp`.",
+    "zh": "新建的 OSTF Lite 歌曲只用一个扩展名，例如 `song.ostfl`。应用为新的 Lite 文件命名时必须使用 `.ostfl`。文件内容是 UTF-8 JSON，含 `format: \"OSTF-Lite\"` 和 `version: \"1.0.0\"`。Core 使用 `.ostf`，打包项目使用 `.ostfp`。"
+  },
+  "Use one extension for a new standalone OSTF Lite song: `song.ostfl`. Writers must use `.ostfl` when choosing the filename for a new Lite file. The content is UTF-8 JSON with `format: \"OSTF-Lite\"` and `version: \"1.0.0\"`. Core scores use `.ostf` and packaged projects use `.ostfp`.": {
+    "en": "Use one extension for a new standalone OSTF Lite song: `song.ostfl`. Writers must use `.ostfl` when choosing the filename for a new Lite file. The content is UTF-8 JSON with `format: \"OSTF-Lite\"` and `version: \"1.0.0\"`. Core scores use `.ostf` and packaged projects use `.ostfp`.",
+    "ja": "新しく保存するOSTF Liteの曲には `song.ostfl` のように拡張子を1つ付けます。アプリが新規Liteファイルの名前を決めるときは `.ostfl` を使います。中身は `format: \"OSTF-Lite\"`、`version: \"1.0.0\"` のUTF-8 JSONです。Coreのスコアは `.ostf`、プロジェクトは `.ostfp` です。",
+    "es": "Una canción nueva de OSTF Lite lleva una sola extensión, por ejemplo `song.ostfl`. Al elegir el nombre para un archivo Lite nuevo, la aplicación debe usar `.ostfl`. El contenido es JSON UTF-8 con `format: \"OSTF-Lite\"` y `version: \"1.0.0\"`. Core usa `.ostf` y los proyectos empaquetados usan `.ostfp`.",
+    "zh": "新建的 OSTF Lite 歌曲只用一个扩展名，例如 `song.ostfl`。应用为新的 Lite 文件命名时必须使用 `.ostfl`。文件内容是 UTF-8 JSON，含 `format: \"OSTF-Lite\"` 和 `version: \"1.0.0\"`。Core 使用 `.ostf`，打包项目使用 `.ostfp`。"
+  },
+  "OSTF 5.4.0の配布例は `01-song.ostfl.json` です。Liteリーダーはこの旧名も読み込めるようにします。`song.ostf.json` という名前で渡された場合も、中身が対応するLiteの曲なら読み込み可能です。どの名前でも形式識別子・対応バージョン・曲の構造を確認します。": {
+    "en": "The OSTF 5.4.0 release ships `01-song.ostfl.json`. A Lite reader must continue to accept that naming convention. A file supplied as `song.ostf.json` may also be opened as Lite when its content identifies a supported Lite song. For all three spellings, check the discriminator, supported version and song structure.",
+    "ja": "OSTF 5.4.0の配布例は `01-song.ostfl.json` です。Liteリーダーはこの旧名も読み込めるようにします。`song.ostf.json` という名前で渡された場合も、中身が対応するLiteの曲なら読み込み可能です。どの名前でも形式識別子・対応バージョン・曲の構造を確認します。",
+    "es": "La edición OSTF 5.4.0 incluye `01-song.ostfl.json`. Los lectores Lite deben aceptar esa nomenclatura anterior. También pueden abrir `song.ostf.json` si su contenido identifica una canción Lite compatible. En los tres casos se comprueban el identificador, la versión y la estructura de la canción.",
+    "zh": "OSTF 5.4.0 的发行样例名为 `01-song.ostfl.json`。Lite 阅读器必须继续接受这种旧命名。对于名为 `song.ostf.json` 的文件，如果内容确实是受支持的 Lite 歌曲，也可以读取。三种名称都须检查格式标识、版本和歌曲结构。"
+  },
+  "The OSTF 5.4.0 release ships `01-song.ostfl.json`. A Lite reader must continue to accept that naming convention. A file supplied as `song.ostf.json` may also be opened as Lite when its content identifies a supported Lite song. For all three spellings, check the discriminator, supported version and song structure.": {
+    "en": "The OSTF 5.4.0 release ships `01-song.ostfl.json`. A Lite reader must continue to accept that naming convention. A file supplied as `song.ostf.json` may also be opened as Lite when its content identifies a supported Lite song. For all three spellings, check the discriminator, supported version and song structure.",
+    "ja": "OSTF 5.4.0の配布例は `01-song.ostfl.json` です。Liteリーダーはこの旧名も読み込めるようにします。`song.ostf.json` という名前で渡された場合も、中身が対応するLiteの曲なら読み込み可能です。どの名前でも形式識別子・対応バージョン・曲の構造を確認します。",
+    "es": "La edición OSTF 5.4.0 incluye `01-song.ostfl.json`. Los lectores Lite deben aceptar esa nomenclatura anterior. También pueden abrir `song.ostf.json` si su contenido identifica una canción Lite compatible. En los tres casos se comprueban el identificador, la versión y la estructura de la canción.",
+    "zh": "OSTF 5.4.0 的发行样例名为 `01-song.ostfl.json`。Lite 阅读器必须继续接受这种旧命名。对于名为 `song.ostf.json` 的文件，如果内容确实是受支持的 Lite 歌曲，也可以读取。三种名称都须检查格式标识、版本和歌曲结构。"
+  },
+  "旧名から移すときは、単体Liteのファイル名だけを変更できます。JSONの再保存は不要で、バイト列・SHA-256・展開規則は同じです。そのファイルをパスで参照している場合は参照先も更新します。既存ファイルは、利用者が改名や別名保存を選ぶまで元の名前を保持します。": {
+    "en": "To adopt the new spelling, rename a standalone Lite file without reserializing it. Its bytes, SHA-256 and expansion rules stay the same. Update any references you maintain to its path. Opening an existing file must preserve its name unless the user requests a rename or a new copy.",
+    "ja": "旧名から移すときは、単体Liteのファイル名だけを変更できます。JSONの再保存は不要で、バイト列・SHA-256・展開規則は同じです。そのファイルをパスで参照している場合は参照先も更新します。既存ファイルは、利用者が改名や別名保存を選ぶまで元の名前を保持します。",
+    "es": "Para adoptar la nueva extensión basta con renombrar el archivo Lite independiente. Se conservan los bytes, el SHA-256 y las reglas de expansión. Actualiza las referencias a su ruta. Al abrir un archivo existente se conserva su nombre hasta que el usuario pida renombrarlo o guardar una copia.",
+    "zh": "要采用新扩展名，只需重命名独立 Lite 文件，无需重新序列化。字节、SHA-256 和展开规则均相同。如有路径引用，请相应更新。打开已有文件时应保留原名，除非用户要求重命名或另存副本。"
+  },
+  "To adopt the new spelling, rename a standalone Lite file without reserializing it. Its bytes, SHA-256 and expansion rules stay the same. Update any references you maintain to its path. Opening an existing file must preserve its name unless the user requests a rename or a new copy.": {
+    "en": "To adopt the new spelling, rename a standalone Lite file without reserializing it. Its bytes, SHA-256 and expansion rules stay the same. Update any references you maintain to its path. Opening an existing file must preserve its name unless the user requests a rename or a new copy.",
+    "ja": "旧名から移すときは、単体Liteのファイル名だけを変更できます。JSONの再保存は不要で、バイト列・SHA-256・展開規則は同じです。そのファイルをパスで参照している場合は参照先も更新します。既存ファイルは、利用者が改名や別名保存を選ぶまで元の名前を保持します。",
+    "es": "Para adoptar la nueva extensión basta con renombrar el archivo Lite independiente. Se conservan los bytes, el SHA-256 y las reglas de expansión. Actualiza las referencias a su ruta. Al abrir un archivo existente se conserva su nombre hasta que el usuario pida renombrarlo o guardar una copia.",
+    "zh": "要采用新扩展名，只需重命名独立 Lite 文件，无需重新序列化。字节、SHA-256 和展开规则均相同。如有路径引用，请相应更新。打开已有文件时应保留原名，除非用户要求重命名或另存副本。"
+  },
+  "6.0系のdevelopでは、新規Liteの曲を `.ostfl` で保存します。5.4の例で使われた `.ostfl.json` も引き続き開けます。変わるのはファイル名だけです。": {
+    "en": "The 6.0 develop branch uses `.ostfl` for new Lite songs. Files from the 5.4 examples (`.ostfl.json`) still open. The extension changes the filename only.",
+    "ja": "6.0系のdevelopでは、新規Liteの曲を `.ostfl` で保存します。5.4の例で使われた `.ostfl.json` も引き続き開けます。変わるのはファイル名だけです。",
+    "es": "En la rama develop de 6.0 las canciones Lite nuevas se guardan con `.ostfl`. Los ejemplos de 5.4 con `.ostfl.json` se siguen abriendo. Solo cambia el nombre del archivo.",
+    "zh": "6.0 的 develop 分支使用 `.ostfl` 保存新的 Lite 歌曲。仍可打开 5.4 示例中的 `.ostfl.json`。仅文件名发生变化。"
+  },
+  "The 6.0 develop branch uses `.ostfl` for new Lite songs. Files from the 5.4 examples (`.ostfl.json`) still open. The extension changes the filename only.": {
+    "en": "The 6.0 develop branch uses `.ostfl` for new Lite songs. Files from the 5.4 examples (`.ostfl.json`) still open. The extension changes the filename only.",
+    "ja": "6.0系のdevelopでは、新規Liteの曲を `.ostfl` で保存します。5.4の例で使われた `.ostfl.json` も引き続き開けます。変わるのはファイル名だけです。",
+    "es": "En la rama develop de 6.0 las canciones Lite nuevas se guardan con `.ostfl`. Los ejemplos de 5.4 con `.ostfl.json` se siguen abriendo. Solo cambia el nombre del archivo.",
+    "zh": "6.0 的 develop 分支使用 `.ostfl` 保存新的 Lite 歌曲。仍可打开 5.4 示例中的 `.ostfl.json`。仅文件名发生变化。"
+  },
+  "Save a Lite song as .ostfl": {
+    "en": "Save a Lite song as .ostfl",
+    "ja": "Liteの曲を .ostfl で保存する",
+    "es": "Guardar una canción Lite como .ostfl",
+    "zh": "将 Lite 歌曲保存为 .ostfl"
+  },
+  "Liteの曲を .ostfl で保存する": {
+    "en": "Save a Lite song as .ostfl",
+    "ja": "Liteの曲を .ostfl で保存する",
+    "es": "Guardar una canción Lite como .ostfl",
+    "zh": "将 Lite 歌曲保存为 .ostfl"
+  },
+  "改名した5曲と5.4の原典例1曲を両SDKで展開し、曲の内容が一致した。6曲ともPython CLIでLiteに書き戻して再展開し、同じ内容を確認した。改名した5ファイルのSHA-256は元の値と一致した。": {
+    "en": "Both SDKs expanded five renamed examples and the original 5.4 example to the same song content. A Python CLI round trip preserved that content for all six. All five renamed files retained their original SHA-256.",
+    "ja": "改名した5曲と5.4の原典例1曲を両SDKで展開し、曲の内容が一致した。6曲ともPython CLIでLiteに書き戻して再展開し、同じ内容を確認した。改名した5ファイルのSHA-256は元の値と一致した。",
+    "es": "Ambos SDK expandieron los cinco ejemplos renombrados y el de 5.4 con el mismo contenido musical. En los seis casos, la CLI de Python conservó ese contenido en la ida y vuelta. Los cinco archivos renombrados conservaron su SHA-256.",
+    "zh": "两个 SDK 展开了五个重命名样例和一个 5.4 原版样例，得到相同的歌曲内容。六个样例用 Python CLI 往返转换后内容一致。五个重命名文件的 SHA-256 均保持原值。"
   }
 }

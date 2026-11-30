@@ -475,7 +475,7 @@ Fixed 5.4.0 Lite sample can be stored as a separate subsidiary document from the
 python examples/sdk/author_ostfp_descriptor.py --lite-supplement reference/ostf-5.4.0/examples/01-song.ostfl.json lite-supplement.ostfp
 ~~~
 
-The expected value is that the Manifest and Lite ID coincide, and the source.ostfl.json appears on a list of untransparent documents and is the same byte line as the members who read it enter. If you replace the sub-input to 02-expanded-song.ostf, the SHA-256 of the Manifest generated will match the input, but we expect SDK.INVALID_MANIFEST because the form identifier in the entity is different. In the case of adding a key outside the declaration directly under Manifest, the same error is expected, and the value added to the object of extensions is subject to the original retention.
+The expected value is that the Manifest and Lite ID coincide, and the source.ostfl appears on a list of untransparent documents and is the same byte line as the members who read it enter. If you replace the sub-input to 02-expanded-song.ostf, the SHA-256 of the Manifest generated will match the input, but we expect SDK.INVALID_MANIFEST because the form identifier in the entity is different. In the case of adding a key outside the declaration directly under Manifest, the same error is expected, and the value added to the object of extensions is subject to the original retention.
 
 <a id="unicodeパスの確認例未実行"></a>
 ## Unicode Pass confirmation (not running)

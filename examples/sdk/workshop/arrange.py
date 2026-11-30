@@ -62,7 +62,7 @@ def preview(score):
 
 
 def main(destination):
-    chart = Path(__file__).with_name("daybreak.ostfl.json").read_bytes()
+    chart = Path(__file__).with_name("daybreak.ostfl").read_bytes()
     base = make_arrangement(chart)
     variation = deepcopy(base)
     chord = base["harmony"]["chords"][3]

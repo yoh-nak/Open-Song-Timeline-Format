@@ -13,6 +13,17 @@ Core 6.0.0 · OSTFP Manifest 2.0.0
 
 本版继承 OSTF 5.4.0 的书面规范，并纳入下述变更。所有模式均可在本地解析。SDK 或宿主分别声明所实现的文档系列、版本与操作。规范版本标识交换约定，独立于 SDK 版本。
 
+<a id="lite-filename"></a>
+
+<a id="単体liteの拡張子developで採用した改訂"></a>
+## 独立 Lite 文件扩展名（develop 分支修订）
+
+新建的 OSTF Lite 歌曲只用一个扩展名，例如 `song.ostfl`。应用为新的 Lite 文件命名时必须使用 `.ostfl`。文件内容是 UTF-8 JSON，含 `format: "OSTF-Lite"` 和 `version: "1.0.0"`。Core 使用 `.ostf`，打包项目使用 `.ostfp`。
+
+OSTF 5.4.0 的发行样例名为 `01-song.ostfl.json`。Lite 阅读器必须继续接受这种旧命名。对于名为 `song.ostf.json` 的文件，如果内容确实是受支持的 Lite 歌曲，也可以读取。三种名称都须检查格式标识、版本和歌曲结构。
+
+要采用新扩展名，只需重命名独立 Lite 文件，无需重新序列化。字节、SHA-256 和展开规则均相同。如有路径引用，请相应更新。打开已有文件时应保留原名，除非用户要求重命名或另存副本。
+
 <a id="適用する規則"></a>
 ## 适用规则
 

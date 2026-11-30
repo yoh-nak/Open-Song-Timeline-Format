@@ -20,7 +20,7 @@ The brief is “a quiet piano piece at dawn.” Daybreak is a human-authored, re
 
 Start both recordings at 7.5 s. Take A holds G. In B the bass plays G–B–D–B, then rejoins A at 10 s. Horizontal lengths are note durations. A–B–A′ at the top are song sections.
 
-[Listen to take A](../../../examples/sdk/workshop/song/base.wav) · [Listen to take B](../../../examples/sdk/workshop/song/variation.wav) · [Chord chart (Lite)](../../../examples/sdk/workshop/daybreak.ostfl.json) · [Original Score (OSTF)](../../../examples/sdk/workshop/song/base.ostf) · [Selected take (OSTFP)](../../../examples/sdk/workshop/song/variation.ostfp)
+[Listen to take A](../../../examples/sdk/workshop/song/base.wav) · [Listen to take B](../../../examples/sdk/workshop/song/variation.wav) · [Chord chart (Lite)](../../../examples/sdk/workshop/daybreak.ostfl) · [Original Score (OSTF)](../../../examples/sdk/workshop/song/base.ostf) · [Selected take (OSTFP)](../../../examples/sdk/workshop/song/variation.ostfp)
 
 1. **Read just the chart.** Walk the Lite `sections[].name` and `chords` in order to display Am–F | C–G | F–Am. Guitar and piano can choose different voicings. Read `notes` as well to exchange the exact melody.
 2. **Arrange a single part.** `arrange.py` expands and migrates Lite with the SDK, then adds a bass line in host code. The second take changes only the notes in `bass-bar-4`, covering song ticks `[8640, 11520)`. Use this same window to review an AI candidate before the player accepts it. For a fill played only during playback, see [automatic improvisation](sessions.md#adlib).

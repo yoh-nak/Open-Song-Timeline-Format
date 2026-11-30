@@ -2,15 +2,17 @@
 
 [![English](../../docs/images/nav/lang-en.svg)](../../docs/read/en/examples/sdk/lite-expansion.md) [![日本語](../../docs/images/nav/lang-ja.svg)](../../docs/read/ja/examples/sdk/lite-expansion.md) [![Español](../../docs/images/nav/lang-es.svg)](../../docs/read/es/examples/sdk/lite-expansion.md) [![简体中文](../../docs/images/nav/lang-zh.svg)](../../docs/read/zh/examples/sdk/lite-expansion.md)
 
+6.0系のdevelopでは、新規Liteの曲を `.ostfl` で保存します。5.4の例で使われた `.ostfl.json` も引き続き開けます。変わるのはファイル名だけです。
+
 ## 3拍子の2小節を試す
 
 下のファイルを開くか、掲載したJSONを使ってください。Python SDKを導入したら、リポジトリのルートで次のコマンドを実行します。出力するCore、復元したLite、変換レポートには新しいファイル名を指定します。
 
-[practice.ostfl.json](practice.ostfl.json)
+[practice.ostfl](practice.ostfl)
 
 ```text
-ostf-lite expand examples/sdk/practice.ostfl.json practice.ostf --report expand-report.json
-ostf-lite collapse practice.ostf restored.ostfl.json
+ostf-lite expand examples/sdk/practice.ostfl practice.ostf --report expand-report.json
+ostf-lite collapse practice.ostf restored.ostfl
 ```
 
 `expandLite(value, 16)` または `expand_lite(value, 16)` に次のJSONの論理値を渡す。
@@ -44,7 +46,7 @@ CoreのノートIDだけを変更した場合の拒否例では、LiteCollapseEr
 両言語のConverterで、固定版の公式例と同じ3種類の損失を確認できる。次のコマンドは終了コード1で、演奏指示、Expression文書、プロジェクトIDの位置を含むJSON報告書を標準出力に返す。
 
 ```text
-ostf-convert collapse-package-lite reference/ostf-5.4.0/examples/03-musical-expression.ostfp song.ostfl.json
+ostf-convert collapse-package-lite reference/ostf-5.4.0/examples/03-musical-expression.ostfp song.ostfl
 ```
 
 Score単体を包んだ最小パッケージで、作成者がプロジェクトIDを使い捨てのラッパー用と確認できる場合は、末尾に `--wrapper-project-id ID` を指定する。厳密な変換が成立すれば新規ファイルにLiteを書き出し、終了コード0と入出力の識別情報を返す。

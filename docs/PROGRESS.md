@@ -2,6 +2,14 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## Liteの曲を .ostfl で保存する
+
+6.0系のdevelopでは、新規Liteの曲を `.ostfl` で保存します。5.4の例で使われた `.ostfl.json` も引き続き開けます。変わるのはファイル名だけです。
+
+改名した5曲と5.4の原典例1曲を両SDKで展開し、曲の内容が一致した。6曲ともPython CLIでLiteに書き戻して再展開し、同じ内容を確認した。改名した5ファイルのSHA-256は元の値と一致した。
+
+[D6-112](../spec/6.0/SPECIFICATION.md#lite-filename) · [practice.ostfl](../examples/sdk/practice.ostfl)
+
 ## Rustで選択区間の秒数を読む
 
 Rustプレビューで、62.5 BPMと125 BPMにまたがる2拍を1.44秒と計測した。Windowsのライブラリ試験は20件合格し、別途フィクスチャを要する10件はスキップした。
@@ -12,7 +20,7 @@ Rustプレビューで、62.5 BPMと125 BPMにまたがる2拍を1.44秒と計�
 
 3拍子の2小節を図示し、導入済みの両SDKで展開と逆変換を実行した。復元した演奏データが一致し、Python CLIのレポートは入出力の実バイトに一致した。重複キー、丸められる数値、変更されたID、セクション外のノート長、曲の言語一覧と歌詞の言語の区別を含む追加の9ケースも各SDKで確認した。
 
-`develop` · `cd759baa2ef54e38246f9b3a2e241b51262030c1` · [practice.ostfl.json](../examples/sdk/practice.ostfl.json) · [CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46456710895)
+`develop` · `cd759baa2ef54e38246f9b3a2e241b51262030c1` · [practice.ostfl.json](../examples/sdk/practice.ostfl) · [CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46456710895)
 
 ## 曲を切り替えても変換元を特定する
 
@@ -422,7 +430,7 @@ READMEから、3人で同じ4小節を作る例と各章の実装手順に進め
 
 GitHubのREADMEと3冊のマニュアルで英語、日本語、スペイン語、簡体字中国語を選べる。各章から言語を切り替えると同じ題材に移る。15枚の図でLite譜・コード進行・歌声受け渡し、共同制作・分散セッション・クラウドDAW・AI生成、単機能の音声ツールを解説した。[楽譜と歌声](guides/ja/score.md) · [共同制作とAI](guides/ja/sessions.md) · [音声編集](guides/ja/audio.md)
 
-配布版SDK 0.1.0で、Liteの4和音を両言語で展開し、歌詞とノートの対応、セッションの権限者、ゲイン・ディレイの出力を掲載例と照合した。両言語のValidatorでScoreとセッションを検査した。新しいLiteとCoreのサンプルおよびAudio ModelのJSON断片5件を各スキーマと照合した。リンク検査では74資料から283の参照先を確認し、図とナビゲーションはSVGを描画して確認した。[Liteの4小節](../examples/sdk/four-bars.ostfl.json) · [3母音のScore](../examples/sdk/three-vowels.ostf)
+配布版SDK 0.1.0で、Liteの4和音を両言語で展開し、歌詞とノートの対応、セッションの権限者、ゲイン・ディレイの出力を掲載例と照合した。両言語のValidatorでScoreとセッションを検査した。新しいLiteとCoreのサンプルおよびAudio ModelのJSON断片5件を各スキーマと照合した。リンク検査では74資料から283の参照先を確認し、図とナビゲーションはSVGを描画して確認した。[Liteの4小節](../examples/sdk/four-bars.ostfl) · [3母音のScore](../examples/sdk/three-vowels.ostf)
 
 次に実エンジンを統合する際は、今回の設計例に対して入出力、対象区間外の保持、試聴結果をそのエンジンの版とともに記録する。今回の検証範囲は文書とSDKサンプルで、歌声の自然さ、ステム分離の精度、ネットワーク越しの同期は未測定。
 

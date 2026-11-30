@@ -7,6 +7,13 @@
 
 
 
+<a id="liteの曲を-ostfl-で保存する"></a>
+## 将 Lite 歌曲保存为 .ostfl
+
+6.0 的 develop 分支使用 `.ostfl` 保存新的 Lite 歌曲。仍可打开 5.4 示例中的 `.ostfl.json`。仅文件名发生变化。
+
+[D6-112](../spec/6.0/SPECIFICATION.md#lite-filename) · [practice.ostfl](../../../../examples/sdk/practice.ostfl)
+
 <a id="rustで選択区間の秒数を読む"></a>
 ## 在 Rust 预览版中计算选区时长
 

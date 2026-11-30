@@ -14,7 +14,9 @@ Para pasar cuatro compases de acordes a tu grupo, usa **Lite**. Para intercambia
 
 La introducción dura un compás. En el siguiente, la voz sostiene un re (D4) durante cuatro pulsos sobre Dm y canta «Ah». Lite transmite la estructura, los acordes y la melodía. Core conserva también lo que ocurre después de pulsar la tecla y cómo se canta la sílaba.
 
-| Contenido | OSTF Lite (.ostfl.json) | OSTF Core (.ostf) |
+En la rama develop de 6.0 las canciones Lite nuevas se guardan con `.ostfl`. Los ejemplos de 5.4 con `.ostfl.json` se siguen abriendo. Solo cambia el nombre del archivo.
+
+| Contenido | OSTF Lite (.ostfl) | OSTF Core (.ostf) |
 |---|---|---|
 | Estructura y tiempo | Secciones con nombre, orden y número de compases. Un tempo y un compás globales | Posición y duración de secciones, cambios de tempo y compás, orden de ejecución |
 | Armonía | Una etiqueta de acorde por compás. Una tonalidad mayor o menor, como `Dm`. Sin campo para modos locales o sus notas | Acordes dentro del compás. En `harmony.scales[]` se guardan inicio, duración, tónica e intervalos para usar re dórico solo en el estribillo |
@@ -23,7 +25,7 @@ La introducción dura un compás. En el siguiente, la voz sostiene un re (D4) du
 | Voz | Texto y lengua de la letra, sin tiempos | Asocia la sílaba con la nota. En `vocalPerformances[]` se pueden situar la vocal, el vibrato final y la inhalación. Un motor de canto produce la voz |
 | Grabación | Sin referencias a archivos de audio | `resources[].uri` guarda la ruta relativa del WAV. Copia el audio manteniendo la estructura de carpetas |
 
-Compara la misma frase en los dos archivos. [Lite](../examples/sdk/score-expression/hold-the-d.ostfl.json) · [Core](../examples/sdk/score-expression/hold-the-d.ostf)
+Compara la misma frase en los dos archivos. [Lite](../examples/sdk/score-expression/hold-the-d.ostfl) · [Core](../examples/sdk/score-expression/hold-the-d.ostf)
 
 <a id="storage-owners"></a>
 
@@ -65,7 +67,7 @@ Cuando la aplicación usa documentos por separado, debe gestionar también la ca
 
 La hoja Lite y la partitura Core son documentos JSON independientes. En el ejemplo Lite, `sections[0].chords[0]` contiene el acorde del primer compás (`"Am"`). En Core, `harmony.chords[0]` sitúa el acorde y expresa su duración en ticks. `tracks[0].clips[0].notes[0]` contiene la primera nota de la melodía.
 
-[four-bars.ostfl.json](../examples/sdk/four-bars.ostfl.json) · [a-path-into-the-chorus.ostf](../examples/6.0/a-path-into-the-chorus.ostf)
+[four-bars.ostfl](../examples/sdk/four-bars.ostfl) · [a-path-into-the-chorus.ostf](../examples/6.0/a-path-into-the-chorus.ostf)
 
 <a id="standalone-media"></a>
 

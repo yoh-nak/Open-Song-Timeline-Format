@@ -7,6 +7,13 @@ Traducción de consulta asistida por máquina · para los requisitos normativos,
 
 
 
+<a id="liteの曲を-ostfl-で保存する"></a>
+## Guardar una canción Lite como .ostfl
+
+En la rama develop de 6.0 las canciones Lite nuevas se guardan con `.ostfl`. Los ejemplos de 5.4 con `.ostfl.json` se siguen abriendo. Solo cambia el nombre del archivo.
+
+[D6-112](../spec/6.0/SPECIFICATION.md#lite-filename) · [practice.ostfl](../../../../examples/sdk/practice.ostfl)
+
 <a id="rustで選択区間の秒数を読む"></a>
 ## Medir una selección con la versión preliminar de Rust
 

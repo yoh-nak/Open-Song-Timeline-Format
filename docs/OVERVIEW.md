@@ -14,7 +14,9 @@ To send four bars of chords to a bandmate, start with **Lite**. To exchange the 
 
 In both examples the intro lasts one bar. In the next bar the singer holds D4 over Dm for four beats on “Ah”. Use Lite to share the structure, chords and melody. Use Core to preserve what happens after the key goes down and how the syllable is sung.
 
-| Musical detail | OSTF Lite (.ostfl.json) | OSTF Core (.ostf) |
+The 6.0 develop branch uses `.ostfl` for new Lite songs. Files from the 5.4 examples (`.ostfl.json`) still open. The extension changes the filename only.
+
+| Musical detail | OSTF Lite (.ostfl) | OSTF Core (.ostf) |
 |---|---|---|
 | Form and time | Ordered, named sections with a bar count. One tempo and meter for the song | Section positions and lengths, tempo and meter changes, and playback order |
 | Harmony | One chord label per bar. One major or minor key such as `Dm`. No field for scale tones or local modes | Place chords inside a bar. In `harmony.scales[]`, store a start, duration, tonic and intervals for D Dorian in the chorus alone |
@@ -23,7 +25,7 @@ In both examples the intro lasts one bar. In the next bar the singer holds D4 ov
 | Vocals | Untimed lyric text and its language | Link a syllable to a note. Clip `vocalPerformances[]` can time a vowel, a final vibrato and an inhalation. A singing engine renders the voice |
 | Recordings | No media references | `resources[].uri` stores a relative WAV path. Copy the WAV alongside the score with the same folder layout |
 
-Compare the same phrase in the two files. [Lite](../examples/sdk/score-expression/hold-the-d.ostfl.json) · [Core](../examples/sdk/score-expression/hold-the-d.ostf)
+Compare the same phrase in the two files. [Lite](../examples/sdk/score-expression/hold-the-d.ostfl) · [Core](../examples/sdk/score-expression/hold-the-d.ostf)
 
 <a id="storage-owners"></a>
 
@@ -65,7 +67,7 @@ An app that handles companion documents separately must also track the score and
 
 The Lite chart and the Core score are separate JSON roots. In the Lite example, the first bar’s chord is `sections[0].chords[0]` (`"Am"`). In the Core example, `harmony.chords[0]` gives the chord’s position and duration in ticks. `tracks[0].clips[0].notes[0]` contains the first melody note.
 
-[four-bars.ostfl.json](../examples/sdk/four-bars.ostfl.json) · [a-path-into-the-chorus.ostf](../examples/6.0/a-path-into-the-chorus.ostf)
+[four-bars.ostfl](../examples/sdk/four-bars.ostfl) · [a-path-into-the-chorus.ostf](../examples/6.0/a-path-into-the-chorus.ostf)
 
 <a id="standalone-media"></a>
 

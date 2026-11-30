@@ -419,7 +419,7 @@ SDK 0.2.0 候选分发包在三个环境的检查中，将 6.0.0 规范正文引
 
 在 GitHub 的 README 和 3 本手册中,您可以选择英语、日本语、西班牙语和简短字母中文。从各个章节转换语言,转向相同主题。在15张图中,Lite谱、chord progression、歌声传递、 collaboration、分散会议、云DAW、AI生成、单功能音频工具。[歌曲和歌声](../../../guides/zh/score.md) · [合作与AI](../../../guides/zh/sessions.md) · [音频编辑](../../../guides/zh/audio.md)
 
-在分布式版本SDK 0.1.0中,Lite的4和音分布在两种语言中,并与Lyrics和Note的响应、会议授权者和Gene Daley的输出发布例相结合。在 Validator 两种语言中测试了Score 和 会议。新型Lite和Core的样品以及音频模型的JSON5个零件都与各个图表相结合。在链接测试中,我们确认了74个文件中的283个参考点,图形和导航描绘并确认了SVG。[小 4 巴](../../../../examples/sdk/four-bars.ostfl.json) · [3 母音的分数](../../../../examples/sdk/three-vowels.ostf)
+在分布式版本SDK 0.1.0中,Lite的4和音分布在两种语言中,并与Lyrics和Note的响应、会议授权者和Gene Daley的输出发布例相结合。在 Validator 两种语言中测试了Score 和 会议。新型Lite和Core的样品以及音频模型的JSON5个零件都与各个图表相结合。在链接测试中,我们确认了74个文件中的283个参考点,图形和导航描绘并确认了SVG。[小 4 巴](../../../../examples/sdk/four-bars.ostfl) · [3 母音的分数](../../../../examples/sdk/three-vowels.ostf)
 
 接下来,当合并真正的发动机时,对于这个设计例子,将记录I/O、对象区外的保持和听力结果与发动机版本。这次验证范围包括文档和SDK样本,歌声的自然性、流程分离的准确性以及网络过渡的同步时间未测量。
 

@@ -8,6 +8,15 @@
 
 **状态** 工作德拉夫特。试验转移和验证范围 [原生转型合同](NATIVE_MIGRATION_DRAFT.md) 和 [试用方案和 5.4 继承情况](DRAFT_SCHEMA_BUNDLE.md) 参见。
 
+<a id="単体liteの拡張子developで採用した改訂"></a>
+## 独立 Lite 文件扩展名（develop 分支修订）
+
+OSTF 5.4.0 的发行样例名为 `01-song.ostfl.json`。Lite 阅读器必须继续接受这种旧命名。对于名为 `song.ostf.json` 的文件，如果内容确实是受支持的 Lite 歌曲，也可以读取。三种名称都须检查格式标识、版本和歌曲结构。
+
+要采用新扩展名，只需重命名独立 Lite 文件，无需重新序列化。字节、SHA-256 和展开规则均相同。如有路径引用，请相应更新。打开已有文件时应保留原名，除非用户要求重命名或另存副本。
+
+[D6-112](SPECIFICATION.md#lite-filename)
+
 <a id="portable-dspの生出力を比較する条件"></a>
 ## Portable DSP 的生產能力比較條件
 

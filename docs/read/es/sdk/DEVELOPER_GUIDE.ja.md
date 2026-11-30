@@ -475,7 +475,7 @@ Se puede almacenar un muestro de Lite fija 5.4.0 como un documento adicional ind
 python examples/sdk/author_ostfp_descriptor.py --lite-supplement reference/ostf-5.4.0/examples/01-song.ostfl.json lite-supplement.ostfp
 ~~~
 
-El valor esperado es que los identificadores de Manifest y Lite coincidan, y que el source.ostfl.json aparece en la lista de documentos no transparentes y que los miembros que se leen son las mismas líneas de bajos que se entran. Al cambiar la entrada adicional a 02-expanded-song.ostf, el SHA-256 de Manifest generado se ajusta a su entrada, pero se espera que SDK.INVALID_MANIFEST sea diferente debido a los identificadores de formato de la realidad. En el caso de que se añade una llave fuera de la declaración inmediata al Manifest, se espera el mismo error y los valores añadidos en el objeto de extensiones están sujetos a la conservación original.
+El valor esperado es que los identificadores de Manifest y Lite coincidan, y que el source.ostfl aparece en la lista de documentos no transparentes y que los miembros que se leen son las mismas líneas de bajos que se entran. Al cambiar la entrada adicional a 02-expanded-song.ostf, el SHA-256 de Manifest generado se ajusta a su entrada, pero se espera que SDK.INVALID_MANIFEST sea diferente debido a los identificadores de formato de la realidad. En el caso de que se añade una llave fuera de la declaración inmediata al Manifest, se espera el mismo error y los valores añadidos en el objeto de extensiones están sujetos a la conservación original.
 
 <a id="unicodeパスの確認例未実行"></a>
 ## Unicode pasaporte de verificación (no se ejecuta)

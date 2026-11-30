@@ -74,7 +74,7 @@
     "typescript": "readLiteNoteWindow", "python": "read_lite_note_window",
     "input": "Standalone OSTF-Lite 1.0.0", "clock": "source-ticks", "ppq": 960,
     "selection": "Notes whose full gates intersect [startTick, endTick), in authored order",
-    "example": "examples/sdk/note-window/phrase.ostfl.json"
+    "example": "examples/sdk/note-window/phrase.ostfl"
   },
   "specificationTarget": "6.0.0",
   "specificationTargetStatus": "published",

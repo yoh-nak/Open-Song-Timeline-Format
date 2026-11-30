@@ -35,6 +35,7 @@ The rules and applicable examples.[6.0 of this article.](SPECIFICATION.md#継承
 | D6-109 | deferred | C++ / Rust and host interoperation | Check and decide the common API with an independent host. |
 | D6-110 | adopted-for-6.0 | Introduction checking, matching assessment, original preservation and conversion | The results respond to the actual test range, original, and conversion losses. |
 | D6-111 | adopted-for-6.0 | Package read and compatibility. | Unicode 15.0.0 comparis key and physical ZIP compatibility range. |
+| D6-112 | `adopted-on-develop` | `.ostfl` | [D6-112](SPECIFICATION.md#lite-filename) |
 
 <a id="3-d6-001--並行開発"></a>
 ## 3. D6-001 — parallel development.

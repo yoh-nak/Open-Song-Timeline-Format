@@ -8,6 +8,15 @@ Traducción de consulta asistida por máquina · para los requisitos normativos,
 
 **estado** Trabajo de draft. El alcance de la prueba y la verificación [Contrato de transición nativa.](NATIVE_MIGRATION_DRAFT.md) y [Esquema de prueba y 5.4 condiciones de herencia](DRAFT_SCHEMA_BUNDLE.md) Ver el .
 
+<a id="単体liteの拡張子developで採用した改訂"></a>
+## Extensión de los archivos Lite independientes (enmienda en develop)
+
+La edición OSTF 5.4.0 incluye `01-song.ostfl.json`. Los lectores Lite deben aceptar esa nomenclatura anterior. También pueden abrir `song.ostf.json` si su contenido identifica una canción Lite compatible. En los tres casos se comprueban el identificador, la versión y la estructura de la canción.
+
+Para adoptar la nueva extensión basta con renombrar el archivo Lite independiente. Se conservan los bytes, el SHA-256 y las reglas de expansión. Actualiza las referencias a su ruta. Al abrir un archivo existente se conserva su nombre hasta que el usuario pida renombrarlo o guardar una copia.
+
+[D6-112](SPECIFICATION.md#lite-filename)
+
 <a id="portable-dspの生出力を比較する条件"></a>
 ## Condiciones para comparar la productividad de DSP Portable
 

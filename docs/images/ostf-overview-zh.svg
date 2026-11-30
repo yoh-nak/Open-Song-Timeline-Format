@@ -8,7 +8,7 @@
   <rect x="22" y="54" width="224" height="88" rx="9" fill="#f7e7be" />
   <text x="38" y="80" class="card">OSTF Lite</text>
   <text x="38" y="104" class="sub">曲式、和弦与旋律</text>
-  <text x="38" y="126" class="small">.ostfl.json</text>
+  <text x="38" y="126" class="small">.ostfl</text>
   <rect x="326" y="54" width="224" height="88" rx="9" fill="#cce8dc" />
   <text x="342" y="80" class="card">OSTF Core</text>
   <text x="342" y="104" class="sub">音符、CC、触后、弯音、歌唱</text>

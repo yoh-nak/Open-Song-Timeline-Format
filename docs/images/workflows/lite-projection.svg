@@ -1,10 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="800" height="230" viewBox="0 0 800 230" role="img" aria-labelledby="title description">
-  <title id="title">rehearsal.ostfp → four-bars.ostfl.json</title>
+  <title id="title">rehearsal.ostfp → four-bars.ostfl</title>
   <desc id="description">The project keeps the rehearsal subtitle and languages. The four chord symbols appear in both files.</desc>
   <rect width="800" height="230" rx="12" fill="#f8f8f2"/>
   <g font-family="Arial, sans-serif" fill="#163747">
     <text x="24" y="36" font-size="21" font-weight="bold">rehearsal.ostfp</text>
-    <text x="445" y="36" font-size="21" font-weight="bold">four-bars.ostfl.json</text>
+    <text x="445" y="36" font-size="21" font-weight="bold">four-bars.ostfl</text>
     <g font-family="monospace" font-size="15">
       <text x="24" y="68">music/rehearsal.ostf</text>
       <text x="445" y="68">sections[0].chords</text>

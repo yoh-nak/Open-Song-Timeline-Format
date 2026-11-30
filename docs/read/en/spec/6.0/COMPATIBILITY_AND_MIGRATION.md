@@ -8,6 +8,15 @@ Machine-assisted reader translation · consult the original for normative wordin
 
 **The state.** The work draft. The scope of testing and verification. [The Native Transition Agreement](NATIVE_MIGRATION_DRAFT.md) and [Test schema and 5.4 inheritance situation](DRAFT_SCHEMA_BUNDLE.md) to see.
 
+<a id="単体liteの拡張子developで採用した改訂"></a>
+## Standalone Lite filenames (develop amendment)
+
+The OSTF 5.4.0 release ships `01-song.ostfl.json`. A Lite reader must continue to accept that naming convention. A file supplied as `song.ostf.json` may also be opened as Lite when its content identifies a supported Lite song. For all three spellings, check the discriminator, supported version and song structure.
+
+To adopt the new spelling, rename a standalone Lite file without reserializing it. Its bytes, SHA-256 and expansion rules stay the same. Update any references you maintain to its path. Opening an existing file must preserve its name unless the user requests a rename or a new copy.
+
+[D6-112](SPECIFICATION.md#lite-filename)
+
 <a id="portable-dspの生出力を比較する条件"></a>
 ## Compare the productivity of Portable DSP.
 

@@ -25,7 +25,7 @@
 | **A path into the chorus** | [OSTF](../../../../examples/6.0/a-path-into-the-chorus.ostf) | [OSTFP](../../../../examples/6.0/a-path-into-the-chorus.ostfp) | VerseとChorus各8小節のコード進行・旋律・日本語歌詞。単体のCoreファイルとプロジェクト内のCoreファイルは同じバイト列です。Compare either form with the [5.4 スコア](../../../../examples/5.4/02-expanded-song.ostf). |
 | **Daybreak** | [元の演奏 A · OSTF](../../../../examples/sdk/workshop/song/base.ostf) | [ベースを変えた演奏 B · OSTFP](../../../../examples/sdk/workshop/song/variation.ostfp) | 6/8拍子、6小節。第4小節でベースが変わります。Compare [A · WAV](../../../../examples/sdk/workshop/song/base.wav) そして、 [B · WAV](../../../../examples/sdk/workshop/song/variation.wav) 7.5 秒間 |
 
-Daybreakの[コード進行とメロディー（OSTF Lite 1.0.0）](../../../../examples/sdk/workshop/daybreak.ostfl.json)も開けます。曲のデータと音声を再現する手順と図はこちらです。 [制作手順を見る](../../../guides/ja/workshop.md#song)
+Daybreakの[コード進行とメロディー（OSTF Lite 1.0.0）](../../../../examples/sdk/workshop/daybreak.ostfl)も開けます。曲のデータと音声を再現する手順と図はこちらです。 [制作手順を見る](../../../guides/ja/workshop.md#song)
 
 ## OSTF 5.4.0 · Original examples / 旧版の実例
 

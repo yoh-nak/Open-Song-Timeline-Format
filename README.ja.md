@@ -8,7 +8,7 @@ Open Song Timeline Format（OSTF）は、楽曲のタイムライン、ノート
 
 [![OSTFの全体像](docs/images/nav/overview-ja.svg)](docs/OVERVIEW.ja.md) [![ファイル構造と実行](docs/images/nav/structure-ja.svg)](docs/OVERVIEW.ja.md#file-structure) [![APIリファレンス](docs/images/nav/api-ja.svg)](sdk/reference/README.ja.md) [![資料一覧](docs/images/nav/library-ja.svg)](docs/read/ja/README.md)
 
-**コード進行とメロディー（OSTF Lite）** をアプリ間で共有できます。Aメロ・サビなどのセクション名と小節数も記録できます。 [コード進行のサンプル（.ostfl.json）](examples/sdk/four-bars.ostfl.json)
+**コード進行とメロディー（OSTF Lite）** をアプリ間で共有できます。Aメロ・サビなどのセクション名と小節数も記録できます。 [コード進行のサンプル（.ostfl）](examples/sdk/four-bars.ostfl)
 
 ## 正式規格とデモ曲
 

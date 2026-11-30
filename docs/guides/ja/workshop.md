@@ -20,7 +20,7 @@ WAVは保存して普段のプレーヤーで聴けます。試聴とCoreファ�
 
 2つのWAVを7.5秒から聴いてください。AはGを伸ばし、Bではベースがソ・シ・レ・シと動きます。10秒から再び同じ演奏です。図の横軸は秒、横棒の長さは音価です。最上段にあるA・B・A′は曲のセクション名です。
 
-[元の演奏 A（WAV）](../../../examples/sdk/workshop/song/base.wav) · [部分編曲 B（WAV）](../../../examples/sdk/workshop/song/variation.wav) · [OSTF Lite（.ostfl.json）](../../../examples/sdk/workshop/daybreak.ostfl.json) · [元のScore（OSTF）](../../../examples/sdk/workshop/song/base.ostf) · [編曲後のプロジェクト（OSTFP）](../../../examples/sdk/workshop/song/variation.ostfp)
+[元の演奏 A（WAV）](../../../examples/sdk/workshop/song/base.wav) · [部分編曲 B（WAV）](../../../examples/sdk/workshop/song/variation.wav) · [OSTF Lite（.ostfl）](../../../examples/sdk/workshop/daybreak.ostfl) · [元のScore（OSTF）](../../../examples/sdk/workshop/song/base.ostf) · [編曲後のプロジェクト（OSTFP）](../../../examples/sdk/workshop/song/variation.ostfp)
 
 1. **コード表だけ表示する**　Liteの `sections[].name` と `chords` を順番に並べると、Am・F｜C・G｜F・Amになります。鍵盤やギターのボイシングは受け手が選べます。正確な旋律を渡す場合は `notes` も読みます。
 2. **1パートだけ編曲する**　`arrange.py` はSDKでLiteを展開・移行し、ホスト側でベースを加えます。別テイクで変更するのは `bass-bar-4` のクリップ内ノート、曲のTickで `[8640, 11520)` だけです。AIとの接続では同じ範囲で候補を比較し、演奏担当者が採用を決めます。試聴時だけ鳴らす手順は[自動アドリブ](sessions.md#adlib)にあります。

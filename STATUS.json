@@ -1,11 +1,24 @@
 {
+  "standaloneLiteFileNaming": {
+    "branch": "develop",
+    "parent": "b0d36f63e38c92b5ec251581c8f2fa0f3247ba87",
+    "decision": "D6-112 (develop only)",
+    "scope": "New standalone Lite filename .ostfl; old .ostfl.json inputs and explicitly supplied .ostf.json aliases are checked by content. No wire schema or version change.",
+    "reference": "spec/6.0/SPECIFICATION.md#lite-filename",
+    "sample": "examples/sdk/practice.ostfl",
+    "tests": "JavaScript/Python: all five renamed samples plus the pinned 5.4 example yield equal Core content; Python CLI collapse/re-expand preserves it. All five source digests unchanged. Core payload under a Lite filename and an unsupported Lite version rejected.",
+    "release": "Unpublished. Development branch only.",
+    "next": "For the next native milestone use the verified sample-frame oracle under rustSelectionSeconds.",
+    "localVerification": "Windows: installed npm package passed both focused tests; a freshly built and installed wheel passed all four focused tests. Reader validation: 500 pages, 61240 local links and 138 localized illustrations. Public API index unchanged."
+  },
   "rustSelectionSeconds": {
     "branch": "develop",
     "parent": "a104de0d",
     "api": "elapsed_score_seconds",
     "verification": "Windows Rust 1.85.1, 20 library tests passed, 10 external-fixture tests ignored. Example: decimal-clocks.candidate.ostf ticks [0,1920) = 1.440000 s.",
     "scope": "Source tick display duration with authored constant tempo segments. Sample frames require a separate exact conversion.",
-    "next": "OSTF Lite filename amendment on develop; native CI runs on push."
+    "next": "Exact sample-frame investigation: independent rational oracle for 1 tick at PPQ 480, 120 BPM, 44100 Hz is 735/16 frames. Compare the C++ implementation before adding a Rust API.",
+    "sourceCommit": "b0d36f63e38c92b5ec251581c8f2fa0f3247ba87"
   },
   "liteProjectionDevelopment": {
     "branch": "develop",
@@ -17,7 +30,7 @@
     "implemented": "Standalone structural refusals now attach an allow-loss report with original bytes identity, remaining nonrepresentable pointers and no output.",
     "verification": "Earlier JS and Python both returned /song/languages with no report for the same requested omission. Focused JS (3) and Python (3) success/strict/refusal regressions passed after correction.",
     "example": "examples/sdk/lite-projection/rehearsal.ostf",
-    "next": "Rust preview: compare selected score elapsed seconds to the existing C++ tempo-map vectors (0–1440, 240–720 and 480–960 ticks, empty range, invalid order, missing active tempo).",
+    "next": "See standaloneLiteFileNaming and rustSelectionSeconds for subsequent develop milestones.",
     "localDistribution": "artifacts/sdk-distribution-M8ZTg6/verification.json",
     "schemaChecks": "Pinned Core 5.4.0 and Lite 1.0 ConversionReport schemas passed (Ajv 2020, format assertions disabled).",
     "installedChecks": "Windows isolated npm and wheel passed the distribution suite and emitted the same rejection report. API index, 500 reader pages, 5164 localized API entries and 624 manuals/examples passed.",
@@ -84,7 +97,7 @@
       "example": "examples/sdk/lite-expansion.md",
       "inputSha256": "a0eebbf64971449d5638013bae4a74aa9b0f0605d6979b6d9280215d0dba6ad5",
       "result": "The literal UTF-8 example ran through the wheel CLI expand/collapse entry point and installed JS SDK. Logical Core and restored Lite values matched. PPQ 960, duration 5760, note 320 + 240, empty lyric phrase, Melody and both report digests checked.",
-      "sample": "examples/sdk/practice.ostfl.json",
+      "sample": "examples/sdk/practice.ostfl",
       "regression": "Installed wheel CLI entry point and JavaScript reproduced musical values. Each binding passed nine additional manual boundary cases, four focused test groups, and the new downloadable sample test ran locally in each language.",
       "diagram": "docs/images/workflows/practice-chart.svg"
     }
@@ -905,7 +918,7 @@
     "receipt": "docs/releases/receipts/SDK-0.2.0.json",
     "packagingCheck": "Five CI jobs passed. Verified all five public release downloads byte for byte, including the source ZIP with the specification guide and song library.",
     "scope": "Read overlapping standalone Lite notes in song ticks in the JavaScript and Python bindings.",
-    "capabilityOffer": "lite-note-window", "sourceCasesPerBinding": 13, "example": "examples/sdk/note-window/phrase.ostfl.json",
+    "capabilityOffer": "lite-note-window", "sourceCasesPerBinding": 13, "example": "examples/sdk/note-window/phrase.ostfl",
     "guide": "docs/guides/ja/score.md#note-window", "figure": "docs/images/workshop/lite-note-window.svg",
     "next": "Define Core multi-track and active-take note selection against a shared fixture, then implement in both bindings."
   },
@@ -931,7 +944,7 @@
     "illustrations": 25,
     "noteWindowFigure": "docs/images/workshop/lite-note-window.svg",
     "examples": [
-      "examples/sdk/four-bars.ostfl.json",
+      "examples/sdk/four-bars.ostfl",
       "examples/sdk/three-vowels.ostf",
       "examples/sdk/anchored_sustain.py",
       "examples/sdk/workshop/",

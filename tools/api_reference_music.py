@@ -98,7 +98,7 @@ def dsp():
 
 
 def harmony():
-    source = json.loads((ROOT / "examples/sdk/four-bars.ostfl.json").read_bytes())
+    source = json.loads((ROOT / "examples/sdk/four-bars.ostfl").read_bytes())
     chords = sdk.expand_lite(source, 32)["harmony"]["chords"]
     assert [(c["label"], c["start"], c["duration"]) for c in chords] == [(s, i*3840, 3840) for i,s in enumerate(("Am","F","C","G"))]
     marks = [label(22, 65, "Four bars   ·   4/4   ·   960 ticks per quarter note")]

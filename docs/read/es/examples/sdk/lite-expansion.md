@@ -7,16 +7,18 @@ Traducción de consulta asistida por máquina · para los requisitos normativos,
 
 
 
+En la rama develop de 6.0 las canciones Lite nuevas se guardan con `.ostfl`. Los ejemplos de 5.4 con `.ostfl.json` se siguen abriendo. Solo cambia el nombre del archivo.
+
 <a id="3拍子の2小節を試す"></a>
 ## Probar dos compases en 3/4
 
 Abre el ejemplo o copia el JSON. Con el SDK de Python instalado, ejecuta los comandos en la raíz del repositorio. Usa nombres nuevos para el Core, el archivo Lite recuperado y el informe.
 
-[practice.ostfl.json](../../../../../examples/sdk/practice.ostfl.json)
+[practice.ostfl](../../../../../examples/sdk/practice.ostfl)
 
 ```text
-ostf-lite expand examples/sdk/practice.ostfl.json practice.ostf --report expand-report.json
-ostf-lite collapse practice.ostf restored.ostfl.json
+ostf-lite expand examples/sdk/practice.ostfl practice.ostf --report expand-report.json
+ostf-lite collapse practice.ostf restored.ostfl
 ```
 
 `expandLite(value, 16)` O el `expand_lite(value, 16)` En el siguiente caso, el valor lógico de JSON.
@@ -50,7 +52,7 @@ En un OSTFP con solo el score, el título del manifiesto debe coincidir con el d
 Converter de ambos idiomas puede detectar tres tipos de pérdidas como el ejemplo oficial de la versión fija. El siguiente comando es el código final 1 y devolve el informe JSON a la salida estándar, incluyendo las instrucciones de juego, los documentos de expresión y la ubicación del ID del proyecto.
 
 ```text
-ostf-convert collapse-package-lite reference/ostf-5.4.0/examples/03-musical-expression.ostfp song.ostfl.json
+ostf-convert collapse-package-lite reference/ostf-5.4.0/examples/03-musical-expression.ostfp song.ostfl
 ```
 
 En el paquete mínimo con un solo punteado, si el creador puede comprobar que el ID del proyecto es para los raperes abandonados, al final `--wrapper-project-id ID` que se designan. Cuando se realiza una conversión estricta, escribe Lite en un nuevo archivo y regresa la identificación de los códigos 0 y I/O.

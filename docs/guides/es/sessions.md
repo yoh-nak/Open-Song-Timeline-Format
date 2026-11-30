@@ -124,7 +124,7 @@ Este pequeño generador lee Lite con el SDK y propone sol–si–re–si–sol s
 from pathlib import Path
 from ostf_sdk import expand_lite_bytes
 
-source = Path("examples/sdk/four-bars.ostfl.json").read_bytes()
+source = Path("examples/sdk/four-bars.ostfl").read_bytes()
 score = expand_lite_bytes(source, 65536, 128).core
 beat = score["ppq"]
 bar_start = 12 * beat  # fourth bar of the example in 4/4
@@ -145,7 +145,7 @@ print(preview)
 
 La última nota termina en el tick 15360, justo en el límite del compás. Cambia el acorde final de G a F en una copia del archivo y el generador, que solo admite G, devuelve una lista vacía.
 
-[four-bars.ostfl.json](../../../examples/sdk/four-bars.ostfl.json) · [draft-note-candidate-adoption.md](../../read/es/examples/sdk/draft-note-candidate-adoption.md)
+[four-bars.ostfl](../../../examples/sdk/four-bars.ostfl) · [draft-note-candidate-adoption.md](../../read/es/examples/sdk/draft-note-candidate-adoption.md)
 
 <a name="arrange"></a>
 

@@ -151,7 +151,7 @@ assert.deepEqual(jsChart, pyChart);
 assert.deepEqual(jsChart.sections[0].chords, ["Am", "F", "C", "G"]);
 const commonReports = wrapperExamples.map(({ liteJson, report }) => {
   const { output, ...common } = report;
-  assert.deepEqual(output, { uri: "four-bars.ostfl.json", mediaType: "application/json",
+  assert.deepEqual(output, { uri: "four-bars.ostfl", mediaType: "application/json",
     byteLength: Buffer.byteLength(liteJson), sha256: createHash("sha256").update(liteJson).digest("hex") });
   return common;
 });
@@ -292,6 +292,7 @@ const installedTests = ["strict Lite collapse reports actual output and bounded 
   "allow-loss projection records each explicitly omitted field and preserves original bytes",
   "Lite reports use the selected file locations at invocation",
   "practice chart preserves the first note timing and empty lyric phrase",
+  "Lite filenames identify user locations while content selects the format",
   "SDK declares its bounded standalone Lite offer in a fresh profile",
   "offer selection keeps features, dependencies and actions inside a coherent offer",
   "authorized blob range replies reproduce fixed Efficient Exchange transfers",
@@ -329,6 +330,7 @@ run(python, ["-I", join(pythonSource, "tests", "test_bytes.py"),
   "EfficientBlobTests.test_musical_snapshot_inventory",
   "EfficientBlobTests.test_musical_snapshot_projection",
   "LiteConversionTests.test_practice_chart_cli_round_trip",
+  "LiteFilenameTests.test_filenames_preserve_identity_and_content_selects_format",
   "LiteCollapseReportTests.test_strict_report_and_bounded_refusals",
   "LiteWrapperAndProjectionTests.test_wrapper_reports_archive_identity_and_separate_document_findings"]);
 console.log("PASS strict Core and OSTFP Lite refusal reports against isolated npm and wheel");

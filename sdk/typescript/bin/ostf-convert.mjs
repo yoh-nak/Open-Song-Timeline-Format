@@ -10,7 +10,7 @@ import { parseJson } from "../dist/json.js";
 
 const usage = [
   "Usage: ostf-convert extract-original FILE.ostfp SOURCE_ID OUTPUT",
-  "       ostf-convert collapse-package-lite FILE.ostfp OUTPUT [--wrapper-project-id ID]",
+  "       ostf-convert collapse-package-lite FILE.ostfp OUTPUT.ostfl [--wrapper-project-id ID]",
   "       ostf-convert extract-migration-review FILE.ostfp MEMBER_PATH OUTPUT",
   "       ostf-convert restore-source DRAFT.ostfp OUTPUT",
   "       ostf-convert restore-candidate-source CANDIDATE.ostfp OUTPUT",

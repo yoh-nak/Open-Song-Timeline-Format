@@ -3261,10 +3261,10 @@ class LiteConversionTests(unittest.TestCase):
     def test_practice_chart_cli_round_trip(self):
         from ostf_sdk.lite_cli import main
 
-        source = Path(__file__).resolve().parents[3] / "examples" / "sdk" / "practice.ostfl.json"
+        source = Path(__file__).resolve().parents[3] / "examples" / "sdk" / "practice.ostfl"
         with TemporaryDirectory() as work:
             core_file = Path(work) / "practice.ostf"
-            restored = Path(work) / "restored.ostfl.json"
+            restored = Path(work) / "restored.ostfl"
             report_file = Path(work) / "expand-report.json"
             self.assertEqual(main(["expand", str(source), str(core_file), "--report", str(report_file)]), 0)
             self.assertEqual(main(["collapse", str(core_file), str(restored)]), 0)
@@ -3935,6 +3935,31 @@ class EfficientBlobRecipeTests(unittest.TestCase):
             with self.assertRaises(SdkError) as rejected:
                 reconstruct(*args)
             self.assertEqual(rejected.exception.diagnostic.code, code)
+
+
+class LiteFilenameTests(unittest.TestCase):
+    def test_filenames_preserve_identity_and_content_selects_format(self):
+        chart = (Path(__file__).resolve().parents[3] / "examples/sdk/practice.ostfl").read_bytes()
+
+        def expand(data, name):
+            return convert_lite_to_core(data, 65536, 65536, 64, locations=LiteConversionLocations(name, "song.ostf"))
+
+        canonical = expand(chart, "song.ostfl")
+        for name in ("song.ostfl.json", "song.ostf.json"):
+            with self.subTest(name=name):
+                legacy = expand(chart, name)
+                self.assertEqual(legacy.output.copy_bytes(), canonical.output.copy_bytes())
+                self.assertEqual(legacy.report["source"], {**canonical.report["source"], "uri": name})
+        for name in ("song.ostfl", "song.ostf.json"):
+            with self.subTest(name=name):
+                with self.assertRaises(SdkError) as caught:
+                    expand(canonical.output.copy_bytes(), name)
+                self.assertEqual(caught.exception.diagnostic.code, "SDK.INVALID_STRUCTURE")
+
+        unsupported = json.dumps({**json.loads(chart), "version": "6.0.0"}).encode()
+        with self.assertRaises(SdkError) as caught:
+            expand(unsupported, "song.ostfl")
+        self.assertEqual(caught.exception.diagnostic.code, "SDK.UNSUPPORTED_FORMAT")
 
 
 if __name__ == "__main__":
