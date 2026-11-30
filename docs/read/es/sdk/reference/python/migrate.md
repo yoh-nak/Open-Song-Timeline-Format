@@ -317,7 +317,7 @@ collapse_to_lite(value: object, max_events: int) -> dict[str, object]
 
 **Devuelve** `dict[str, object]`
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/_lite.py#L468) · [Contrato de la operación](../../API_REFERENCE.md#lite-expansion)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_lite.py#L493) · [Contrato de la operación](../../API_REFERENCE.md#lite-expansion)
 
 ## convert_core_to_lite
 
@@ -383,7 +383,7 @@ convert_ostfp_to_lite(source: bytes | bytearray, limits: OstfpLimits, wrapper_pr
 
 **Devuelve** `LiteCoreConversion`
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/_lite.py#L119) · [Contrato de la operación](../../API_REFERENCE.md#lite-expansion) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L3420)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_lite.py#L123) · [Contrato de la operación](../../API_REFERENCE.md#lite-expansion) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L3420)
 
 ## DraftAudioRenderMigrationDiagnostic
 
@@ -778,7 +778,7 @@ expand_lite(value: object, max_events: int) -> dict[str, object]
 
 **Devuelve** `dict[str, object]`
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/_lite.py#L330) · [Contrato de la operación](../../API_REFERENCE.md#lite-expansion)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_lite.py#L355) · [Contrato de la operación](../../API_REFERENCE.md#lite-expansion)
 
 ## expand_lite_bytes
 
@@ -1069,7 +1069,7 @@ LiteCollapseError
 
 - `__init__(self, pointer: str, reason: LiteCollapseReason, document_path: str | None=None, issues: tuple[LiteCollapseIssue, ...] | None=None, truncated: bool=False) -> None`
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/_lite.py#L447) · [Contrato de la operación](../../API_REFERENCE.md#lite-expansion)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_lite.py#L472) · [Contrato de la operación](../../API_REFERENCE.md#lite-expansion)
 
 ## LiteCollapseIssue
 
@@ -1091,7 +1091,7 @@ LiteCollapseIssue
 - `reason: LiteCollapseReason`
 - `document_path: str | None`
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/_lite.py#L438)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_lite.py#L463)
 
 ## LiteCollapseReason
 
@@ -1107,7 +1107,7 @@ LiteCollapseIssue
 LiteCollapseReason = Literal['outside-subset', 'source-member', 'missing-member', 'array-length', 'different-value']
 ~~~
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/_lite.py#L434)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_lite.py#L459)
 
 ## LiteConversionLocations
 
@@ -1128,7 +1128,7 @@ LiteConversionLocations
 - `source_uri: str`
 - `output_uri: str`
 
-**Usado por** [convert_core_to_lite](migrate.md#convert_core_to_lite) · [convert_lite_to_core](migrate.md#convert_lite_to_core) · [convert_ostfp_to_lite](migrate.md#convert_ostfp_to_lite) · [project_core_to_lite](migrate.md#project_core_to_lite)
+**Usado por** [convert_core_to_lite](migrate.md#convert_core_to_lite) · [convert_lite_to_core](migrate.md#convert_lite_to_core) · [convert_ostfp_to_lite](migrate.md#convert_ostfp_to_lite) · [project_core_to_lite](migrate.md#project_core_to_lite) · [project_ostfp_to_lite](migrate.md#project_ostfp_to_lite)
 
 [Declaración](../../../../../../sdk/python/src/ostf_sdk/_lite.py#L28) · [Contrato de la operación](../../API_REFERENCE.md#lite-expansion)
 
@@ -1154,7 +1154,7 @@ LiteCoreConversion
 - `output_identity: ArtifactIdentity`
 - `report: dict[str, object] | None`
 
-**Usado por** [convert_core_to_lite](migrate.md#convert_core_to_lite) · [convert_lite_to_core](migrate.md#convert_lite_to_core) · [convert_ostfp_to_lite](migrate.md#convert_ostfp_to_lite) · [project_core_to_lite](migrate.md#project_core_to_lite)
+**Usado por** [convert_core_to_lite](migrate.md#convert_core_to_lite) · [convert_lite_to_core](migrate.md#convert_lite_to_core) · [convert_ostfp_to_lite](migrate.md#convert_ostfp_to_lite) · [project_core_to_lite](migrate.md#project_core_to_lite) · [project_ostfp_to_lite](migrate.md#project_ostfp_to_lite)
 
 [Declaración](../../../../../../sdk/python/src/ostf_sdk/_lite.py#L34)
 
@@ -1195,7 +1195,7 @@ LiteExpansion
 LiteOmittedSongField = Literal['subtitle', 'description', 'languages']
 ~~~
 
-**Usado por** [project_core_to_lite](migrate.md#project_core_to_lite)
+**Usado por** [project_core_to_lite](migrate.md#project_core_to_lite) · [project_ostfp_to_lite](migrate.md#project_ostfp_to_lite)
 
 [Declaración](../../../../../../sdk/python/src/ostf_sdk/_lite.py#L65)
 
@@ -1792,6 +1792,28 @@ project_draft_ostfp_to_baseline(source: bytes | bytearray, limits: OstfpLimits, 
 **Devuelve** `DraftOstfpBaselineProjection`
 
 [Declaración](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L1497) · [Contrato de la operación](../../API_REFERENCE.md#draft-ostfp-to-54) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L1330)
+
+## project_ostfp_to_lite
+
+[EN](../../../../en/sdk/reference/python/migrate.md#project_ostfp_to_lite) · [JA](../../../../ja/sdk/reference/python/migrate.md#project_ostfp_to_lite) · [ZH](../../../../zh/sdk/reference/python/migrate.md#project_ostfp_to_lite)
+
+**Cuándo usarla**　Exportar un proyecto con solo el score a Lite para el grupo.
+
+**Qué se obtiene**　Omite solo el subtítulo, la descripción o la lista de idiomas autorizados y registra su ubicación y proyecto de origen. Los recursos o documentos de producción impiden la conversión.
+
+**Área de OSTF**　[Lite](../../../../../OVERVIEW.es.md#lite) · [Core](../../../../../OVERVIEW.es.md#core) · [OSTFP](../../../../../OVERVIEW.es.md#project)
+
+Exporta a Lite un proyecto que solo envuelve el score e identifica los campos omitidos dentro de su miembro en el archivo.
+
+~~~python
+project_ostfp_to_lite(source: bytes | bytearray, limits: OstfpLimits, wrapper_project_id: str, max_output_bytes: int, max_events: int, omit_song_fields: list[LiteOmittedSongField] | tuple[LiteOmittedSongField, ...], locations: LiteConversionLocations) -> LiteCoreConversion
+~~~
+
+**Llamada** `project_ostfp_to_lite(source, limits, wrapper_project_id, max_output_bytes, max_events, omit_song_fields, locations)`
+
+**Devuelve** `LiteCoreConversion`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_lite.py#L131) · [Contrato de la operación](../../API_REFERENCE.md#lite-expansion) · [Ejemplo de uso](../../../../../../examples/sdk/lite-projection/project.py#L8)
 
 ## project_ostfp_to_score
 

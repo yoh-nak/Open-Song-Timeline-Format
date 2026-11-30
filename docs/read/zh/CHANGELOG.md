@@ -10,6 +10,8 @@
 <a id="keep-the-original-song-when-a-lite-export-is-refused"></a>
 ## Lite 导出被拒绝时保留原曲
 
+JavaScript 和 Python 从 music/rehearsal.ostf 中导出四个和弦，逐项记录允许省略的字段。测试覆盖语言列表未经授权、项目 ID 不符和存在附属文档三种拒绝情形。输出指纹按各 SDK 实际生成的字节计算。TypeScript 严格类型检查下可以访问完成报告中的省略项。
+
 `0.12.0-dev.0` · `0.12.0.dev0`
 
 投影被拒绝时，捕获 LiteCollapseError 并读取报告。源标识覆盖完整 Core，包括允许省略的字段。损失项指出仍无法表示的内容，未声明输出产物。无效的省略请求以及超出字节或事件上限各有独立诊断。

@@ -64,3 +64,7 @@ El cambio y las expectativas de los informes. [Cortesía de los Casos.json](../.
 Los cuatro acordes Am, F, C y G caben en Lite. El archivo Core del ensayo también contiene un subtítulo y una lista de idiomas de la canción. Si el músico permite omitir solo el subtítulo, el SDK se detiene en /song/languages. El informe identifica el Core original por URI, longitud y SHA-256, con política allow-loss, estado rejected y sin archivo de salida. Se puede seguir usando el original hasta decidir qué información omitir.
 
 [Core](../../../../../examples/sdk/lite-projection/rehearsal.ostf) · [JavaScript](../../../../../examples/sdk/lite-projection/inspect.mjs) · [Python](../../../../../examples/sdk/lite-projection/inspect.py)
+
+El grupo necesita los cuatro acordes del proyecto. Abre el ejemplo y autoriza la omisión del subtítulo y la lista de idiomas. El SDK devuelve la secuencia en Lite e indica en qué parte del score estaban ambos campos. La huella de origen identifica el proyecto entero. Si contiene una grabación o un documento de producción, conserva el proyecto y consulta el informe de rechazo.
+
+[rehearsal.ostfp](../../../../../examples/sdk/lite-projection/rehearsal.ostfp) · [JavaScript](../../../../../examples/sdk/lite-projection/project.mjs) · [Python](../../../../../examples/sdk/lite-projection/project.py)

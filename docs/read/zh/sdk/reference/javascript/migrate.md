@@ -129,7 +129,7 @@ collapseToLite(value, maxEvents)
 
 **返回值** `Record<string, unknown>`
 
-[声明](../../../../../../sdk/typescript/src/lite.ts#L481) · [操作约定](../../API_REFERENCE.md#sdk-contract-coverage)
+[声明](../../../../../../sdk/typescript/src/lite.ts#L537) · [操作约定](../../API_REFERENCE.md#sdk-contract-coverage)
 
 ## convertCoreToLite
 
@@ -147,7 +147,7 @@ collapseToLite(value, maxEvents)
 await convertCoreToLite(source, maxInputBytes, maxOutputBytes, maxEvents, locations)
 ~~~
 
-**返回值** `Promise<Readonly<{ original: ByteSequence; output: ByteSequence; sourceIdentity: Readonly<ArtifactIdentity>; outputIdentity: Readonly<ArtifactIdentity>; }>>`
+**返回值** `Promise<IdentifiedConversion & { readonly report?: ReturnType<typeof completedReport>; }>`
 
 [声明](../../../../../../sdk/typescript/src/lite.ts#L30) · [操作约定](../../API_REFERENCE.md#lite-expansion) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L5165)
 
@@ -167,7 +167,7 @@ await convertCoreToLite(source, maxInputBytes, maxOutputBytes, maxEvents, locati
 await convertLiteToCore(source, maxInputBytes, maxOutputBytes, maxEvents, locations)
 ~~~
 
-**返回值** `Promise<Readonly<{ original: ByteSequence; output: ByteSequence; sourceIdentity: Readonly<ArtifactIdentity>; outputIdentity: Readonly<ArtifactIdentity>; }>>`
+**返回值** `Promise<IdentifiedConversion & { readonly report?: ReturnType<typeof completedReport>; }>`
 
 [声明](../../../../../../sdk/typescript/src/lite.ts#L20) · [操作约定](../../API_REFERENCE.md#lite-expansion) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L5125)
 
@@ -187,9 +187,9 @@ await convertLiteToCore(source, maxInputBytes, maxOutputBytes, maxEvents, locati
 await convertOstfpToLite(source, limits, wrapperProjectId, maxOutputBytes, maxEvents, locations)
 ~~~
 
-**返回值** `Promise<Readonly<{ original: ByteSequence; output: ByteSequence; sourceIdentity: Readonly<ArtifactIdentity>; outputIdentity: Readonly<ArtifactIdentity>; }>>`
+**返回值** `Promise<IdentifiedConversion & { readonly report?: ReturnType<typeof completedReport>; }>`
 
-[声明](../../../../../../sdk/typescript/src/lite.ts#L109) · [操作约定](../../API_REFERENCE.md#lite-expansion) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L5243)
+[声明](../../../../../../sdk/typescript/src/lite.ts#L115) · [操作约定](../../API_REFERENCE.md#lite-expansion) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L5243)
 
 ## expandLite
 
@@ -213,7 +213,7 @@ expandLite(value, maxEvents)
 
 **返回值** `{ format: string; version: string; ppq: number; song: Record<string, unknown>; timeline: { sections: { id: string; name: string; start: number; duration: number; }[]; tempoChanges: { at: number; bpm: number; }[]; meterChanges: { ...; }[]; duration: number; barOrigin: number; }; ... 4 more ...; resources: never[]; }`
 
-[声明](../../../../../../sdk/typescript/src/lite.ts#L348) · [操作约定](../../API_REFERENCE.md#sdk-contract-coverage)
+[声明](../../../../../../sdk/typescript/src/lite.ts#L404) · [操作约定](../../API_REFERENCE.md#sdk-contract-coverage)
 
 ## expandLiteBytes
 
@@ -415,7 +415,7 @@ LiteCollapseError
 - `instance.report`
 - `new LiteCollapseError(pointer, reason, documentPath, issues, truncated)`
 
-[声明](../../../../../../sdk/typescript/src/lite.ts#L455) · [操作约定](../../API_REFERENCE.md#lite-expansion)
+[声明](../../../../../../sdk/typescript/src/lite.ts#L511) · [操作约定](../../API_REFERENCE.md#lite-expansion)
 
 ## matchesMigrationHistoryMember
 
@@ -637,7 +637,7 @@ await projectCandidateOstfpToBaseline(source, limits, options)
 await projectCoreToLite(source, maxInputBytes, maxOutputBytes, maxEvents, omitSongFields, locations)
 ~~~
 
-**返回值** `Promise<Readonly<{ original: ByteSequence; output: ByteSequence; sourceIdentity: Readonly<ArtifactIdentity>; outputIdentity: Readonly<ArtifactIdentity>; }>>`
+**返回值** `Promise<IdentifiedConversion & { readonly report: ReturnType<typeof completedReport>; }>`
 
 [声明](../../../../../../sdk/typescript/src/lite.ts#L51) · [操作约定](../../API_REFERENCE.md#lite-expansion) · [调用示例](../../../../../../examples/sdk/lite-projection/inspect.mjs#L6)
 
@@ -680,6 +680,26 @@ await projectDraftOstfpToBaseline(source, limits, options)
 **返回值** `Promise<Readonly<{ omittedHistoryIds: readonly string[]; archivedEvidence?: Readonly<{ entries: readonly Readonly<{ blocker: Readonly<{ code: "generation-subject-reissue-required" | "reproducibility-subject-reissue-required" | "distributed-session-state-projection-required" | "unsupported-companion"; ... 4 more ...;...`
 
 [声明](../../../../../../sdk/typescript/src/conversion.ts#L884) · [操作约定](../../API_REFERENCE.md#draft-ostfp-to-54) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L782)
+
+## projectOstfpToLite
+
+[EN](../../../../en/sdk/reference/javascript/migrate.md#projectostfptolite) · [JA](../../../../ja/sdk/reference/javascript/migrate.md#projectostfptolite) · [ES](../../../../es/sdk/reference/javascript/migrate.md#projectostfptolite)
+
+**使用场景**　将仅含 Score 的项目导出为乐队使用的 Lite 文件。
+
+**可以获得什么**　只省略获准的歌曲副标题、说明或语言列表，并记录其位置与源项目。存在素材或制作文档时停止转换。
+
+**所属规范领域**　[Lite](../../../../../OVERVIEW.zh.md#lite) · [Core](../../../../../OVERVIEW.zh.md#core) · [OSTFP](../../../../../OVERVIEW.zh.md#project)
+
+将仅封装 Score 的项目导出为 Lite，并在归档的 Score 成员中定位获准省略的字段。
+
+~~~js
+await projectOstfpToLite(source, limits, wrapperProjectId, maxOutputBytes, maxEvents, omitSongFields, locations)
+~~~
+
+**返回值** `Promise<IdentifiedConversion & { readonly report: ReturnType<typeof completedReport>; }>`
+
+[声明](../../../../../../sdk/typescript/src/lite.ts#L124) · [操作约定](../../API_REFERENCE.md#lite-expansion) · [调用示例](../../../../../../examples/sdk/lite-projection/project.mjs#L6)
 
 ## projectOstfpToScore
 

@@ -25,6 +25,13 @@ Las vistas previas de C++ y Rust identifican recursos independientes de Core 5.4
 
 Las versiones de desarrollo de los SDK de JavaScript y Python procesan saturación tanh estática en Portable DSP 1.0.0 y 1.1.0. Once casos de referencia cubren ambas ediciones, incluida la curva de transferencia, estéreo independiente, mezcla y salida parcial. La automatización y el sobremuestreo quedan fuera de esta operación. [PCM](../../../guides/es/audio.md#soft-saturation) · [JSON](../../../../sdk/fixtures/serial-tanh.json)
 
+<a id="export-four-chords-from-a-score-only-project"></a>
+## Exportar cuatro acordes desde un proyecto que solo contiene el score
+
+`projectOstfpToLite` · `project_ostfp_to_lite`
+
+El grupo necesita los cuatro acordes del proyecto. Abre el ejemplo y autoriza la omisión del subtítulo y la lista de idiomas. El SDK devuelve la secuencia en Lite e indica en qué parte del score estaban ambos campos. La huella de origen identifica el proyecto entero. Si contiene una grabación o un documento de producción, conserva el proyecto y consulta el informe de rechazo.
+
 <a id="keep-the-original-song-when-a-lite-export-is-refused"></a>
 ## Conservar la canción original si se rechaza la exportación Lite
 

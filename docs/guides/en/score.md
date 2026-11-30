@@ -167,6 +167,14 @@ The four chords Am, F, C and G fit in Lite. The rehearsal score also has a subti
 
 [rehearsal.ostf](../../../examples/sdk/lite-projection/rehearsal.ostf) · [JavaScript](../../../examples/sdk/lite-projection/inspect.mjs) · [Python](../../../examples/sdk/lite-projection/inspect.py)
 
+### Export four chords from a score-only project
+
+The band needs the four chords stored in the project. Open the example and authorize omission of the song subtitle and language list. The SDK returns the Lite chart and records both omissions inside the score member. The source fingerprint identifies the whole project. If a recording or production document is present, keep the project and review the refusal report.
+
+![The project keeps the rehearsal subtitle and languages. The four chord symbols appear in both files.](../../images/workflows/lite-projection.svg)
+
+[rehearsal.ostfp](../../../examples/sdk/lite-projection/rehearsal.ostfp) · [TypeScript](../../../examples/sdk/lite-projection/list-omissions.mts) · [JavaScript](../../../examples/sdk/lite-projection/project.mjs) · [Python](../../../examples/sdk/lite-projection/project.py)
+
 <a name="harmony"></a>
 
 ## Share the harmony between guitar and piano

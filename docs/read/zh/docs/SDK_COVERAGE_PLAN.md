@@ -25,6 +25,13 @@ C++ 和 Rust 开发预览版支持核对独立 Core 5.4.0 和 6.0.0 的资源。
 
 JavaScript 和 Python SDK 开发版可渲染 Portable DSP 1.0.0 与 1.1.0 的静态 tanh 饱和。两个版本均验证了 11 组基准数据，覆盖传输曲线、独立声道、干湿混合及出错时的完整帧。本操作不含自动化及过采样。 [PCM](../../../guides/zh/audio.md#soft-saturation) · [JSON](../../../../sdk/fixtures/serial-tanh.json)
 
+<a id="export-four-chords-from-a-score-only-project"></a>
+## 从仅含 Score 的项目导出四个和弦
+
+`projectOstfpToLite` · `project_ostfp_to_lite`
+
+乐队需要项目中的四个和弦。打开示例并允许省略歌曲副标题和语言列表。SDK 返回带和弦进行的 Lite 文件，报告中列出被省略的两个字段在 Score 中的位置。源文件的 SHA-256 对应整个项目。如果项目包含录音或制作文档，请保留项目并查看拒绝报告。
+
 <a id="keep-the-original-song-when-a-lite-export-is-refused"></a>
 ## Lite 导出被拒绝时保留原曲
 

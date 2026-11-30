@@ -503,6 +503,12 @@ OSTFP拒绝问题,每一个可以携带文件路径。该报告可以列出来�
 
 [从 Core 转为 Lite](../../../guides/zh/score.md#lite-projection)
 
+`projectOstfpToLite` · `project_ostfp_to_lite`
+
+传入项目字节、归档限制、允许舍弃的包装项目 ID、输出字节与事件数上限、允许省略的 Song 字段和输入输出 URI。指定的字段必须存在。成功报告标识归档与 Lite 输出，并逐项给出 Score 成员路径和 JSON 指针。项目 ID 或标题不符，或含有额外的素材、绑定或制作文档时，转换将被拒绝。
+
+[rehearsal.ostfp](../../../../examples/sdk/lite-projection/rehearsal.ostfp)
+
 <a id="efficient-exchange-request-inspection"></a>
 ## 有效的交换请求检查
 

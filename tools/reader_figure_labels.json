@@ -1218,5 +1218,10 @@
     "ja": "チャンネル数が異なる（2 / 1）",
     "es": "Canales distintos (2 / 1)",
     "zh": "声道数不同（2 / 1）"
+  },
+  "The project keeps the rehearsal subtitle and languages. The four chord symbols appear in both files.": {
+    "ja": "元のプロジェクトにはリハーサルの副題と言語一覧が残り、4つのコードは両方のファイルに入ります。",
+    "es": "El proyecto conserva el subtítulo y los idiomas del ensayo. Los cuatro acordes figuran en ambos archivos.",
+    "zh": "源项目保留排练副标题和语言列表。四个和弦出现在两个文件中。"
   }
 }

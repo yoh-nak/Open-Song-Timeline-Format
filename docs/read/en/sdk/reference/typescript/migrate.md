@@ -185,7 +185,7 @@ collapseToLite(value: unknown, maxEvents: number): Record<string, unknown>
 
 **Returns** `Record<string, unknown>`
 
-[Declaration](../../../../../../sdk/typescript/src/lite.ts#L481) · [Operation contract](../../API_REFERENCE.md#sdk-contract-coverage)
+[Declaration](../../../../../../sdk/typescript/src/lite.ts#L537) · [Operation contract](../../API_REFERENCE.md#sdk-contract-coverage)
 
 ## convertCoreToLite
 
@@ -200,12 +200,12 @@ collapseToLite(value: unknown, maxEvents: number): Record<string, unknown>
 Convert standalone Core bytes to Lite only after exact logical round-trip validation.
 
 ~~~typescript
-convertCoreToLite(source: Uint8Array, maxInputBytes: number, maxOutputBytes: number, maxEvents: number, locations?: LiteConversionLocations): Promise<Readonly<{ original: ByteSequence; output: ByteSequence; sourceIdentity: Readonly<ArtifactIdentity>; outputIdentity: Readonly<ArtifactIdentity>; }>>
+convertCoreToLite(source: Uint8Array, maxInputBytes: number, maxOutputBytes: number, maxEvents: number, locations?: LiteConversionLocations): Promise<IdentifiedConversion & { readonly report?: ReturnType<typeof completedReport>; }>
 ~~~
 
 **Call** `await convertCoreToLite(source, maxInputBytes, maxOutputBytes, maxEvents, locations)`
 
-**Returns** `Promise<Readonly<{ original: ByteSequence; output: ByteSequence; sourceIdentity: Readonly<ArtifactIdentity>; outputIdentity: Readonly<ArtifactIdentity>; }>>`
+**Returns** `Promise<IdentifiedConversion & { readonly report?: ReturnType<typeof completedReport>; }>`
 
 [Declaration](../../../../../../sdk/typescript/src/lite.ts#L30) · [Operation contract](../../API_REFERENCE.md#lite-expansion) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L5165)
 
@@ -222,12 +222,12 @@ convertCoreToLite(source: Uint8Array, maxInputBytes: number, maxOutputBytes: num
 Serialize a Lite expansion and identify both exact artifacts.
 
 ~~~typescript
-convertLiteToCore(source: Uint8Array, maxInputBytes: number, maxOutputBytes: number, maxEvents: number, locations?: LiteConversionLocations): Promise<Readonly<{ original: ByteSequence; output: ByteSequence; sourceIdentity: Readonly<ArtifactIdentity>; outputIdentity: Readonly<ArtifactIdentity>; }>>
+convertLiteToCore(source: Uint8Array, maxInputBytes: number, maxOutputBytes: number, maxEvents: number, locations?: LiteConversionLocations): Promise<IdentifiedConversion & { readonly report?: ReturnType<typeof completedReport>; }>
 ~~~
 
 **Call** `await convertLiteToCore(source, maxInputBytes, maxOutputBytes, maxEvents, locations)`
 
-**Returns** `Promise<Readonly<{ original: ByteSequence; output: ByteSequence; sourceIdentity: Readonly<ArtifactIdentity>; outputIdentity: Readonly<ArtifactIdentity>; }>>`
+**Returns** `Promise<IdentifiedConversion & { readonly report?: ReturnType<typeof completedReport>; }>`
 
 [Declaration](../../../../../../sdk/typescript/src/lite.ts#L20) · [Operation contract](../../API_REFERENCE.md#lite-expansion) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L5125)
 
@@ -244,14 +244,14 @@ convertLiteToCore(source: Uint8Array, maxInputBytes: number, maxOutputBytes: num
 Pass null to retain the project identity, or explicitly identify a dispensable wrapper.
 
 ~~~typescript
-convertOstfpToLite(source: Uint8Array, limits: OstfpLimits, wrapperProjectId: string | null, maxOutputBytes: number, maxEvents: number, locations?: LiteConversionLocations): Promise<Readonly<{ original: ByteSequence; output: ByteSequence; sourceIdentity: Readonly<ArtifactIdentity>; outputIdentity: Readonly<ArtifactIdentity>; }>>
+convertOstfpToLite(source: Uint8Array, limits: OstfpLimits, wrapperProjectId: string | null, maxOutputBytes: number, maxEvents: number, locations?: LiteConversionLocations): Promise<IdentifiedConversion & { readonly report?: ReturnType<typeof completedReport>; }>
 ~~~
 
 **Call** `await convertOstfpToLite(source, limits, wrapperProjectId, maxOutputBytes, maxEvents, locations)`
 
-**Returns** `Promise<Readonly<{ original: ByteSequence; output: ByteSequence; sourceIdentity: Readonly<ArtifactIdentity>; outputIdentity: Readonly<ArtifactIdentity>; }>>`
+**Returns** `Promise<IdentifiedConversion & { readonly report?: ReturnType<typeof completedReport>; }>`
 
-[Declaration](../../../../../../sdk/typescript/src/lite.ts#L109) · [Operation contract](../../API_REFERENCE.md#lite-expansion) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L5243)
+[Declaration](../../../../../../sdk/typescript/src/lite.ts#L115) · [Operation contract](../../API_REFERENCE.md#lite-expansion) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L5243)
 
 ## DraftAudioRenderMigrationDiagnostic
 
@@ -391,7 +391,7 @@ expandLite(value: unknown, maxEvents: number): { format: string; version: string
 
 **Returns** `{ format: string; version: string; ppq: number; song: Record<string, unknown>; timeline: { sections: { id: string; name: string; start: number; duration: number; }[]; tempoChanges: { at: number; bpm: number; }[]; meterChanges: { ...; }[]; duration: number; barOrigin: number; }; ... 4 more ...; resources: never[]; }`
 
-[Declaration](../../../../../../sdk/typescript/src/lite.ts#L348) · [Operation contract](../../API_REFERENCE.md#sdk-contract-coverage)
+[Declaration](../../../../../../sdk/typescript/src/lite.ts#L404) · [Operation contract](../../API_REFERENCE.md#sdk-contract-coverage)
 
 ## expandLiteBytes
 
@@ -611,7 +611,7 @@ LiteCollapseError
 - `report?: Readonly<Record<string, unknown>>`
 - `constructor(readonly pointer: string, readonly reason: LiteCollapseReason, readonly documentPath?: string, issues: readonly LiteCollapseIssue[] = [{ pointer, reason }], readonly truncated = false): LiteCollapseError`
 
-[Declaration](../../../../../../sdk/typescript/src/lite.ts#L455) · [Operation contract](../../API_REFERENCE.md#lite-expansion)
+[Declaration](../../../../../../sdk/typescript/src/lite.ts#L511) · [Operation contract](../../API_REFERENCE.md#lite-expansion)
 
 ## LiteCollapseIssue
 
@@ -633,7 +633,7 @@ LiteCollapseIssue
 - `reason: LiteCollapseReason`
 - `documentPath?: string`
 
-[Declaration](../../../../../../sdk/typescript/src/lite.ts#L447)
+[Declaration](../../../../../../sdk/typescript/src/lite.ts#L503)
 
 ## LiteCollapseReason
 
@@ -649,7 +649,7 @@ LiteCollapseIssue
 type LiteCollapseReason = "outside-subset" | "source-member" | "missing-member" | "array-length" | "different-value"
 ~~~
 
-[Declaration](../../../../../../sdk/typescript/src/lite.ts#L445)
+[Declaration](../../../../../../sdk/typescript/src/lite.ts#L501)
 
 ## LiteConversionLocations
 
@@ -670,7 +670,7 @@ LiteConversionLocations
 - `sourceUri: string`
 - `outputUri: string`
 
-**Used by** [convertCoreToLite](migrate.md#convertcoretolite) · [convertLiteToCore](migrate.md#convertlitetocore) · [convertOstfpToLite](migrate.md#convertostfptolite) · [projectCoreToLite](migrate.md#projectcoretolite)
+**Used by** [convertCoreToLite](migrate.md#convertcoretolite) · [convertLiteToCore](migrate.md#convertlitetocore) · [convertOstfpToLite](migrate.md#convertostfptolite) · [projectCoreToLite](migrate.md#projectcoretolite) · [projectOstfpToLite](migrate.md#projectostfptolite)
 
 [Declaration](../../../../../../sdk/typescript/src/lite.ts#L14) · [Operation contract](../../API_REFERENCE.md#lite-expansion)
 
@@ -688,7 +688,7 @@ LiteConversionLocations
 type LiteOmittedSongField = "subtitle" | "description" | "languages"
 ~~~
 
-**Used by** [projectCoreToLite](migrate.md#projectcoretolite)
+**Used by** [projectCoreToLite](migrate.md#projectcoretolite) · [projectOstfpToLite](migrate.md#projectostfptolite)
 
 [Declaration](../../../../../../sdk/typescript/src/lite.ts#L40)
 
@@ -980,12 +980,12 @@ projectCandidateOstfpToBaseline(source: Uint8Array, limits: OstfpLimits, options
 Project standalone Core to Lite with explicitly authorized Song metadata omissions.
 
 ~~~typescript
-projectCoreToLite(source: Uint8Array, maxInputBytes: number, maxOutputBytes: number, maxEvents: number, omitSongFields: readonly LiteOmittedSongField[], locations: LiteConversionLocations): Promise<Readonly<{ original: ByteSequence; output: ByteSequence; sourceIdentity: Readonly<ArtifactIdentity>; outputIdentity: Readonly<ArtifactIdentity>; }>>
+projectCoreToLite(source: Uint8Array, maxInputBytes: number, maxOutputBytes: number, maxEvents: number, omitSongFields: readonly LiteOmittedSongField[], locations: LiteConversionLocations): Promise<IdentifiedConversion & { readonly report: ReturnType<typeof completedReport>; }>
 ~~~
 
 **Call** `await projectCoreToLite(source, maxInputBytes, maxOutputBytes, maxEvents, omitSongFields, locations)`
 
-**Returns** `Promise<Readonly<{ original: ByteSequence; output: ByteSequence; sourceIdentity: Readonly<ArtifactIdentity>; outputIdentity: Readonly<ArtifactIdentity>; }>>`
+**Returns** `Promise<IdentifiedConversion & { readonly report: ReturnType<typeof completedReport>; }>`
 
 [Declaration](../../../../../../sdk/typescript/src/lite.ts#L51) · [Operation contract](../../API_REFERENCE.md#lite-expansion) · [Usage example](../../../../../../examples/sdk/lite-projection/inspect.mjs#L6)
 
@@ -1032,6 +1032,28 @@ projectDraftOstfpToBaseline(source: Uint8Array, limits: OstfpLimits, options: Dr
 **Returns** `Promise<Readonly<{ omittedHistoryIds: readonly string[]; archivedEvidence?: Readonly<{ entries: readonly Readonly<{ blocker: Readonly<{ code: "generation-subject-reissue-required" | "reproducibility-subject-reissue-required" | "distributed-session-state-projection-required" | "unsupported-companion"; ... 4 more ...;...`
 
 [Declaration](../../../../../../sdk/typescript/src/conversion.ts#L884) · [Operation contract](../../API_REFERENCE.md#draft-ostfp-to-54) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L782)
+
+## projectOstfpToLite
+
+[JA](../../../../ja/sdk/reference/typescript/migrate.md#projectostfptolite) · [ES](../../../../es/sdk/reference/typescript/migrate.md#projectostfptolite) · [ZH](../../../../zh/sdk/reference/typescript/migrate.md#projectostfptolite)
+
+**When to use**　Export a score-only project as a Lite chart for the band.
+
+**What you get**　Omit only authorized song subtitles, descriptions or language lists and record where they came from. Attached assets or production documents stop the conversion.
+
+**Relevant part of OSTF**　[Lite](../../../../../OVERVIEW.md#lite) · [Core](../../../../../OVERVIEW.md#core) · [OSTFP](../../../../../OVERVIEW.md#project)
+
+Export a dispensable score-only project as Lite, recording every authorized Song omission at its archive member.
+
+~~~typescript
+projectOstfpToLite(source: Uint8Array, limits: OstfpLimits, wrapperProjectId: string, maxOutputBytes: number, maxEvents: number, omitSongFields: readonly LiteOmittedSongField[], locations: LiteConversionLocations): Promise<IdentifiedConversion & { readonly report: ReturnType<typeof completedReport>; }>
+~~~
+
+**Call** `await projectOstfpToLite(source, limits, wrapperProjectId, maxOutputBytes, maxEvents, omitSongFields, locations)`
+
+**Returns** `Promise<IdentifiedConversion & { readonly report: ReturnType<typeof completedReport>; }>`
+
+[Declaration](../../../../../../sdk/typescript/src/lite.ts#L124) · [Operation contract](../../API_REFERENCE.md#lite-expansion) · [Usage example](../../../../../../examples/sdk/lite-projection/project.mjs#L6)
 
 ## projectOstfpToScore
 

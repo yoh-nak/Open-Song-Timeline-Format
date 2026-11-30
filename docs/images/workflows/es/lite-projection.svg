@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="230" viewBox="0 0 800 230" role="img" aria-labelledby="title description" xml:lang="es">
+  <title id="title">rehearsal.ostfp → four-bars.ostfl.json</title>
+  <desc id="description">El proyecto conserva el subtítulo y los idiomas del ensayo. Los cuatro acordes figuran en ambos archivos.</desc>
+  <rect width="800" height="230" rx="12" fill="#f8f8f2" />
+  <g font-family="Arial, sans-serif" fill="#163747">
+    <text x="24" y="36" font-size="21" font-weight="bold">rehearsal.ostfp</text>
+    <text x="445" y="36" font-size="21" font-weight="bold">four-bars.ostfl.json</text>
+    <g font-family="monospace" font-size="15">
+      <text x="24" y="68">music/rehearsal.ostf</text>
+      <text x="445" y="68">sections[0].chords</text>
+    </g>
+    <path d="M371 107 h51 m-10 -7 10 7 -10 7" fill="none" stroke="#27646a" stroke-width="3" />
+    <g font-size="21" font-weight="bold" text-anchor="middle">
+      <rect x="24" y="84" width="77" height="45" rx="5" fill="#d8ebe2" /><text x="62" y="114">Am</text>
+      <rect x="108" y="84" width="77" height="45" rx="5" fill="#d8ebe2" /><text x="146" y="114">F</text>
+      <rect x="192" y="84" width="77" height="45" rx="5" fill="#d8ebe2" /><text x="230" y="114">C</text>
+      <rect x="276" y="84" width="77" height="45" rx="5" fill="#d8ebe2" /><text x="314" y="114">G</text>
+      <rect x="445" y="84" width="77" height="45" rx="5" fill="#d8ebe2" /><text x="483" y="114">Am</text>
+      <rect x="529" y="84" width="77" height="45" rx="5" fill="#d8ebe2" /><text x="567" y="114">F</text>
+      <rect x="613" y="84" width="77" height="45" rx="5" fill="#d8ebe2" /><text x="651" y="114">C</text>
+      <rect x="697" y="84" width="77" height="45" rx="5" fill="#d8ebe2" /><text x="735" y="114">G</text>
+    </g>
+    <rect x="24" y="150" width="329" height="60" rx="5" fill="#f6e8ca" />
+    <g font-family="monospace" font-size="15">
+      <text x="36" y="174">subtitle: "Band rehearsal"</text>
+      <text x="36" y="198">languages: ["ja", "en"]</text>
+    </g>
+  </g>
+</svg>

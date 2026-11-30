@@ -7,6 +7,13 @@ Traducción de consulta asistida por máquina · para los requisitos normativos,
 
 
 
+<a id="スコアだけのプロジェクトから4つのコードを渡す"></a>
+## Exportar cuatro acordes desde un proyecto que solo contiene el score
+
+`projectOstfpToLite` · `project_ostfp_to_lite`
+
+JavaScript y Python exportaron los cuatro acordes del score en music/rehearsal.ostf y registraron cada omisión autorizada. Las pruebas rechazaron omitir idiomas sin permiso, un ID de proyecto distinto y un documento adicional. Cada implementación calcula la huella sobre sus propios bytes de salida. Los tipos de TypeScript permiten consultar las omisiones del informe en modo estricto.
+
 <a id="liteに書き出せないときに元の曲を残す"></a>
 ## Conservar la canción original si se rechaza la exportación Lite
 

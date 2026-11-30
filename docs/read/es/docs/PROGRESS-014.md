@@ -5,7 +5,14 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 1301–1304
+[Todos los registros](PROGRESS.md) · 1301–1305
+
+<a id="スコアだけのプロジェクトから4つのコードを渡す"></a>
+## Exportar cuatro acordes desde un proyecto que solo contiene el score
+
+JavaScript y Python exportaron los cuatro acordes del score en music/rehearsal.ostf y registraron cada omisión autorizada. Las pruebas rechazaron omitir idiomas sin permiso, un ID de proyecto distinto y un documento adicional. Cada implementación calcula la huella sobre sus propios bytes de salida. Los tipos de TypeScript permiten consultar las omisiones del informe en modo estricto.
+
+`develop` · `2729f05d02fe1c08832d94bfa01b1fd300c4d8b7` · [rehearsal.ostfp](../../../../examples/sdk/lite-projection/rehearsal.ostfp) · [TypeScript](../../../../examples/sdk/lite-projection/list-omissions.mts)
 
 <a id="liteに書き出せないときに元の曲を残す"></a>
 ## Conservar la canción original si se rechaza la exportación Lite

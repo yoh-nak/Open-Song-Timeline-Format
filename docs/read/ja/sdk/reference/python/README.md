@@ -55,7 +55,7 @@ print([(n.id, n.sound_slot_id) for n in notes])  # [('pickup', None), ('hit', 'b
 - [生成の入力・候補・採用を追う](generation.md) (83)
 - [演奏表現と信号処理を扱う](audio.md) (5)
 - [対応能力・根拠・再現性を確かめる](evidence.md) (22)
-- [Liteファイルを読み、版や形式を変換する](migrate.md) (92)
+- [Liteファイルを読み、版や形式を変換する](migrate.md) (93)
 - [プロジェクトを開き、宣言・素材・参照をたどる](archive.md) (123)
 - [譜面・ノート・時間軸・編集履歴を調べる](score.md) (52)
 - [原本のバイト・版・診断を扱う](bytes.md) (6)
@@ -84,6 +84,7 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 - [LiteOmittedSongField](migrate.md#liteomittedsongfield)
 - [LiteWindowNote](migrate.md#litewindownote)
 - [project_core_to_lite](migrate.md#project_core_to_lite)
+- [project_ostfp_to_lite](migrate.md#project_ostfp_to_lite)
 - [read_lite_note_window](migrate.md#read_lite_note_window)
 
 ### Core
@@ -178,6 +179,7 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 - [project_candidate_core_to_baseline](migrate.md#project_candidate_core_to_baseline)
 - [project_core_to_lite](migrate.md#project_core_to_lite)
 - [project_draft_core_to_baseline](migrate.md#project_draft_core_to_baseline)
+- [project_ostfp_to_lite](migrate.md#project_ostfp_to_lite)
 - [project_ostfp_to_score](migrate.md#project_ostfp_to_score)
 - [read_core_lyric_window](score.md#read_core_lyric_window)
 - [read_core_midi_event_window](score.md#read_core_midi_event_window)
@@ -353,6 +355,7 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 - [project_candidate_ostfp_to_baseline](migrate.md#project_candidate_ostfp_to_baseline)
 - [project_draft_ostfp_to_baseline](migrate.md#project_draft_ostfp_to_baseline)
 - [project_ostfp_musical_snapshot](generation.md#project_ostfp_musical_snapshot)
+- [project_ostfp_to_lite](migrate.md#project_ostfp_to_lite)
 - [project_ostfp_to_score](migrate.md#project_ostfp_to_score)
 - [ProjectTransferInventory](exchange.md#projecttransferinventory)
 - [read_ostfp_document_bytes](archive.md#read_ostfp_document_bytes)
@@ -1125,6 +1128,7 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 - [project_draft_ostfp_to_baseline](migrate.md#project_draft_ostfp_to_baseline) — 対応する制作プロジェクトを5.4アプリで開ける形にしたい。
 - [project_draft_session_lifecycle_to_baseline](sessions.md#project_draft_session_lifecycle_to_baseline) — 5.4対応ホストに移したセッションを別の参加者が追試できるようにしたい。
 - [project_ostfp_musical_snapshot](generation.md#project_ostfp_musical_snapshot) — AIへ現在の制作状態から楽曲部分を渡したい。
+- [project_ostfp_to_lite](migrate.md#project_ostfp_to_lite) — スコアだけのプロジェクトをバンド用のLiteファイルに書き出したい
 - [project_ostfp_to_score](migrate.md#project_ostfp_to_score) — 素材を含むプロジェクトから譜面だけを別アプリへ渡したい。
 - [ProjectTransferInventory](exchange.md#projecttransferinventory) — 生成や共同作業へ渡す楽曲スナップショットの構成を共有したい。
 - [read_baseline_session_history](sessions.md#read_baseline_session_history) — セッションの状態変更を記録し、再開時に読み直したい。

@@ -23,7 +23,7 @@ if installed and Path(ostf_sdk.__file__).resolve().parent != sdk_root / "ostf_sd
 from ostf_sdk import (
     inspect_efficient_fragment_request, inspect_efficient_fragment_response, reconstruct_efficient_blob_recipe, resolve_efficient_fragment,
     ByteSequence, LiteCollapseError, LiteConversionLocations, OstfpLimits, SdkError,
-    convert_core_to_lite, convert_lite_to_core, convert_ostfp_to_lite, identify_bytes, assemble_efficient_blob, restore_efficient_blob_chunk, inspect_efficient_blob_request, inspect_efficient_blob_chunk, inspect_efficient_inventory_response, project_core_to_lite,
+    convert_core_to_lite, convert_lite_to_core, convert_ostfp_to_lite, identify_bytes, assemble_efficient_blob, restore_efficient_blob_chunk, inspect_efficient_blob_request, inspect_efficient_blob_chunk, inspect_efficient_inventory_response, project_core_to_lite, project_ostfp_to_lite,
 )
 from ostf_sdk import (
     inspect_core_migration_source, inspect_native_core_draft, inspect_native_ostfp_draft, inspect_ostfp_migration_source,
@@ -3429,6 +3429,39 @@ class LiteWrapperAndProjectionTests(unittest.TestCase):
             convert_ostfp_to_lite(raw, limits, None, 4096, 16, locations=self.locations)
         self.assertEqual([(loss["documentPath"], loss["pointer"], loss["code"]) for loss in retained.exception.report["losses"]],
                          [("manifest.json", "/projectId", "identity-change")])
+
+        annotated = deepcopy(core)
+        annotated["song"].update(subtitle="Rehearsal", languages=["ja"])
+        nested = "music/rehearsal.ostf"
+        raw = package_bytes(annotated, annotated["song"]["title"], nested)
+        fields = ["subtitle", "languages"]
+
+        def project(source, omissions, project_id=wrapper["projectId"]):
+            return project_ostfp_to_lite(source, limits, project_id, 4096, 16, omissions, self.locations)
+
+        projected = project(raw, fields)
+        self.assertEqual(json.loads(projected.output.copy_bytes()), self.vectors["canonicalLite"])
+        self.assertEqual(projected.original.copy_bytes(), raw)
+        self.assertEqual(projected.report["source"], {"uri": self.locations.source_uri,
+                         **identify_bytes(raw, len(raw)).as_dict(), "mediaType": mime})
+        self.assertEqual([(l["documentPath"], l["pointer"], l["severity"]) for l in projected.report["losses"]],
+                         [(nested, "/song/" + key, "information-loss") for key in fields])
+        companion = package_bytes(annotated, annotated["song"]["title"], nested, 1)
+        for source, omissions, project_id, expected in [
+            (raw, ["subtitle"], wrapper["projectId"], [(nested, "/song/languages")]),
+            (raw, fields, "other", [("manifest.json", "/projectId")]),
+            (companion, fields, wrapper["projectId"], [("manifest.json", "/documents"), ("extra/0.json", "")]),
+        ]:
+            with self.assertRaises(LiteCollapseError) as caught:
+                project(source, omissions, project_id)
+            report = caught.exception.report
+            self.assertEqual((report["policy"], report["status"]), ("allow-loss", "rejected"))
+            self.assertNotIn("output", report)
+            self.assertEqual([(loss["documentPath"], loss["pointer"]) for loss in report["losses"]], expected)
+        for omissions, project_id in [([], wrapper["projectId"]), (fields, None)]:
+            with self.assertRaises(SdkError) as caught:
+                project(raw, omissions, project_id)
+            self.assertEqual(caught.exception.diagnostic.code, "SDK.INVALID_ARGUMENT")
 
         changed = deepcopy(core)
         changed["tracks"][0]["clips"][0]["notes"][0]["id"] = wrapper["differentNoteId"]

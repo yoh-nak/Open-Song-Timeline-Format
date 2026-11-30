@@ -55,7 +55,7 @@ The pitch notes. `pitch`The percussion slot. `sound_slot_id` I will read.[area s
 - [Track generation inputs, candidates and adoption](generation.md) (83)
 - [Interpret expression and process audio](audio.md) (5)
 - [Check capabilities and reproducibility](evidence.md) (22)
-- [Read Lite and convert formats](migrate.md) (92)
+- [Read Lite and convert formats](migrate.md) (93)
 - [Open packages and resolve resources](archive.md) (123)
 - [Read scores, notes, timing and history](score.md) (52)
 - [Retain bytes and inspect diagnostics](bytes.md) (6)
@@ -83,6 +83,7 @@ You can find in the documents and interoperability contracts that the API deals 
 - [LiteOmittedSongField](migrate.md#liteomittedsongfield)
 - [LiteWindowNote](migrate.md#litewindownote)
 - [project_core_to_lite](migrate.md#project_core_to_lite)
+- [project_ostfp_to_lite](migrate.md#project_ostfp_to_lite)
 - [read_lite_note_window](migrate.md#read_lite_note_window)
 
 ### Core
@@ -177,6 +178,7 @@ You can find in the documents and interoperability contracts that the API deals 
 - [project_candidate_core_to_baseline](migrate.md#project_candidate_core_to_baseline)
 - [project_core_to_lite](migrate.md#project_core_to_lite)
 - [project_draft_core_to_baseline](migrate.md#project_draft_core_to_baseline)
+- [project_ostfp_to_lite](migrate.md#project_ostfp_to_lite)
 - [project_ostfp_to_score](migrate.md#project_ostfp_to_score)
 - [read_core_lyric_window](score.md#read_core_lyric_window)
 - [read_core_midi_event_window](score.md#read_core_midi_event_window)
@@ -352,6 +354,7 @@ You can find in the documents and interoperability contracts that the API deals 
 - [project_candidate_ostfp_to_baseline](migrate.md#project_candidate_ostfp_to_baseline)
 - [project_draft_ostfp_to_baseline](migrate.md#project_draft_ostfp_to_baseline)
 - [project_ostfp_musical_snapshot](generation.md#project_ostfp_musical_snapshot)
+- [project_ostfp_to_lite](migrate.md#project_ostfp_to_lite)
 - [project_ostfp_to_score](migrate.md#project_ostfp_to_score)
 - [ProjectTransferInventory](exchange.md#projecttransferinventory)
 - [read_ostfp_document_bytes](archive.md#read_ostfp_document_bytes)
@@ -1118,6 +1121,7 @@ You can find in the documents and interoperability contracts that the API deals 
 - [project_draft_ostfp_to_baseline](migrate.md#project_draft_ostfp_to_baseline) — Open a supported production project in a 5.4 application.
 - [project_draft_session_lifecycle_to_baseline](sessions.md#project_draft_session_lifecycle_to_baseline) — Let another participant verify a session projected for a 5.4 host.
 - [project_ostfp_musical_snapshot](generation.md#project_ostfp_musical_snapshot) — Send musical state from the current production to an AI system.
+- [project_ostfp_to_lite](migrate.md#project_ostfp_to_lite) — Export a score-only project as a Lite chart for the band
 - [project_ostfp_to_score](migrate.md#project_ostfp_to_score) — Send only a project's score to another app.
 - [ProjectTransferInventory](exchange.md#projecttransferinventory) — Share the contents of a musical snapshot for generation or collaboration.
 - [read_baseline_session_history](sessions.md#read_baseline_session_history) — Record session changes and read them back after a restart.

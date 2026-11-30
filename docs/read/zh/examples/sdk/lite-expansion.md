@@ -64,3 +64,7 @@ ostf-convert collapse-package-lite reference/ostf-5.4.0/examples/03-musical-expr
 Am、F、C、G 四个和弦都能用 Lite 表示。排练用的 Core 还含有副标题和歌曲语言列表。若音乐人只允许省略副标题，SDK 将在 /song/languages 处停止导出。报告记录原始 Core 的 URI、字节数和 SHA-256，策略为 allow-loss、状态为 rejected，且没有输出文件记录。音乐人决定可省略哪些信息前，仍可继续使用原始文件。
 
 [Core](../../../../../examples/sdk/lite-projection/rehearsal.ostf) · [JavaScript](../../../../../examples/sdk/lite-projection/inspect.mjs) · [Python](../../../../../examples/sdk/lite-projection/inspect.py)
+
+乐队需要项目中的四个和弦。打开示例并允许省略歌曲副标题和语言列表。SDK 返回带和弦进行的 Lite 文件，报告中列出被省略的两个字段在 Score 中的位置。源文件的 SHA-256 对应整个项目。如果项目包含录音或制作文档，请保留项目并查看拒绝报告。
+
+[rehearsal.ostfp](../../../../../examples/sdk/lite-projection/rehearsal.ostfp) · [JavaScript](../../../../../examples/sdk/lite-projection/project.mjs) · [Python](../../../../../examples/sdk/lite-projection/project.py)

@@ -54,7 +54,7 @@ Run from the Routes of Repository. The SDK returns the start and end of the orig
 - [Track generation inputs, candidates and adoption](generation.md) (47)
 - [Interpret expression and process audio](audio.md) (4)
 - [Check capabilities and reproducibility](evidence.md) (21)
-- [Read Lite and convert formats](migrate.md) (47)
+- [Read Lite and convert formats](migrate.md) (48)
 - [Open packages and resolve resources](archive.md) (56)
 - [Read scores, notes, timing and history](score.md) (30)
 - [Retain bytes and inspect diagnostics](bytes.md) (4)
@@ -75,6 +75,7 @@ You can find in the documents and interoperability contracts that the API deals 
 - [expandLiteBytes](migrate.md#expandlitebytes)
 - [LiteCollapseError](migrate.md#litecollapseerror)
 - [projectCoreToLite](migrate.md#projectcoretolite)
+- [projectOstfpToLite](migrate.md#projectostfptolite)
 - [readLiteNoteWindow](migrate.md#readlitenotewindow)
 
 ### Core
@@ -121,6 +122,7 @@ You can find in the documents and interoperability contracts that the API deals 
 - [projectCandidateCoreToBaseline](migrate.md#projectcandidatecoretobaseline)
 - [projectCoreToLite](migrate.md#projectcoretolite)
 - [projectDraftCoreToBaseline](migrate.md#projectdraftcoretobaseline)
+- [projectOstfpToLite](migrate.md#projectostfptolite)
 - [projectOstfpToScore](migrate.md#projectostfptoscore)
 - [readCoreLyricWindow](score.md#readcorelyricwindow)
 - [readCoreMidiEventWindow](score.md#readcoremidieventwindow)
@@ -223,6 +225,7 @@ You can find in the documents and interoperability contracts that the API deals 
 - [projectCandidateOstfpToBaseline](migrate.md#projectcandidateostfptobaseline)
 - [projectDraftOstfpToBaseline](migrate.md#projectdraftostfptobaseline)
 - [projectOstfpMusicalSnapshot](generation.md#projectostfpmusicalsnapshot)
+- [projectOstfpToLite](migrate.md#projectostfptolite)
 - [projectOstfpToScore](migrate.md#projectostfptoscore)
 - [readOstfpDocumentBytes](archive.md#readostfpdocumentbytes)
 - [recomputePackagedObservation](evidence.md#recomputepackagedobservation)
@@ -641,6 +644,7 @@ You can find in the documents and interoperability contracts that the API deals 
 - [projectDraftOstfpToBaseline](migrate.md#projectdraftostfptobaseline) — Open a supported production project in a 5.4 application.
 - [projectDraftSessionLifecycleToBaseline](sessions.md#projectdraftsessionlifecycletobaseline) — Let another participant verify a session projected for a 5.4 host.
 - [projectOstfpMusicalSnapshot](generation.md#projectostfpmusicalsnapshot) — Send musical state from the current production to an AI system.
+- [projectOstfpToLite](migrate.md#projectostfptolite) — Export a score-only project as a Lite chart for the band
 - [projectOstfpToScore](migrate.md#projectostfptoscore) — Send only a project's score to another app.
 - [readBaselineSessionHistory](sessions.md#readbaselinesessionhistory) — Record session changes and read them back after a restart.
 - [readBlobRange](exchange.md#readblobrange) — Send only the required part of a large asset.

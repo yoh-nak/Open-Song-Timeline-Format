@@ -80,9 +80,9 @@
 | `ImplementationOfferRequest` | [実施プロフィール.ts](../../../../sdk/typescript/src/implementation-profile.ts#L1279) |
 | `ImplementationOfferRequirement` | [実施プロフィール.ts](../../../../sdk/typescript/src/implementation-profile.ts#L1270) |
 | `InventoryMemberAvailability` | [efficient_exchange.ts](../../../../sdk/typescript/src/efficient_exchange.ts#L108) |
-| `LiteCollapseError` | [lite.ts](../../../../sdk/typescript/src/lite.ts#L455) |
-| `LiteCollapseIssue` | [lite.ts](../../../../sdk/typescript/src/lite.ts#L447) |
-| `LiteCollapseReason` | [lite.ts](../../../../sdk/typescript/src/lite.ts#L445) |
+| `LiteCollapseError` | [lite.ts](../../../../sdk/typescript/src/lite.ts#L511) |
+| `LiteCollapseIssue` | [lite.ts](../../../../sdk/typescript/src/lite.ts#L503) |
+| `LiteCollapseReason` | [lite.ts](../../../../sdk/typescript/src/lite.ts#L501) |
 | `LiteConversionLocations` | [lite.ts](../../../../sdk/typescript/src/lite.ts#L14) |
 | `LiteOmittedSongField` | [lite.ts](../../../../sdk/typescript/src/lite.ts#L40) |
 | `LiteWindowNote` | [ウィンドウ ウィンドウ ウィンドウ](../../../../sdk/typescript/src/lite-note-window.ts#L4) |
@@ -167,7 +167,7 @@
 | `authorMigratedReproducibilitySubject` | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L767) |
 | `checkEfficientProposalResources` | [efficient_exchange.ts](../../../../sdk/typescript/src/efficient_exchange.ts#L1240) |
 | `checkImplementationOffer` | [実施プロフィール.ts](../../../../sdk/typescript/src/implementation-profile.ts#L1303) |
-| `collapseToLite` | [lite.ts](../../../../sdk/typescript/src/lite.ts#L481) |
+| `collapseToLite` | [lite.ts](../../../../sdk/typescript/src/lite.ts#L537) |
 | `commitBaselineSessionStateEvent` | [ベースラインセッションストレージ](../../../../sdk/typescript/src/baseline-session-storage.ts#L74) |
 | `commitGenerationProviderCandidate` | [generation_exchange.ts](../../../../sdk/typescript/src/generation_exchange.ts#L2185) |
 | `commitGenerationProviderJobState` | [generation_exchange.ts](../../../../sdk/typescript/src/generation_exchange.ts#L2292) |
@@ -177,7 +177,7 @@
 | `compareDraftVisitDurationLimit` | [generation_exchange.ts](../../../../sdk/typescript/src/generation_exchange.ts#L1433) |
 | `convertCoreToLite` | [lite.ts](../../../../sdk/typescript/src/lite.ts#L30) |
 | `convertLiteToCore` | [lite.ts](../../../../sdk/typescript/src/lite.ts#L20) |
-| `convertOstfpToLite` | [lite.ts](../../../../sdk/typescript/src/lite.ts#L109) |
+| `convertOstfpToLite` | [lite.ts](../../../../sdk/typescript/src/lite.ts#L115) |
 | `correlateGenerationCandidate` | [generation_exchange.ts](../../../../sdk/typescript/src/generation_exchange.ts#L1888) |
 | `correlateGenerationOffer` | [generation_exchange.ts](../../../../sdk/typescript/src/generation_exchange.ts#L1297) |
 | `describeCapabilities` | [実施プロフィール.ts](../../../../sdk/typescript/src/implementation-profile.ts#L16) |
@@ -186,7 +186,7 @@
 | `encodeDraftToolProposalRequest` | [ツール交渉.ts](../../../../sdk/typescript/src/tool-negotiation.ts#L38) |
 | `evaluateDraftCoreTimeMap` | [native-time マップ](../../../../sdk/typescript/src/native-time-map.ts#L52) |
 | `evaluateDraftOstfpTimeMap` | [native-time マップ](../../../../sdk/typescript/src/native-time-map.ts#L57) |
-| `expandLite` | [lite.ts](../../../../sdk/typescript/src/lite.ts#L348) |
+| `expandLite` | [lite.ts](../../../../sdk/typescript/src/lite.ts#L404) |
 | `expandLiteBytes` | [lite.ts](../../../../sdk/typescript/src/lite.ts#L8) |
 | `extractDraftOstfpBaselineBlockedCompanions` | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L820) |
 | `extractOstfpInterchangeOriginal` | [package.ts](../../../../sdk/typescript/src/package.ts#L2820) |
@@ -290,6 +290,7 @@
 | `projectDraftOstfpToBaseline` | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L884) |
 | `projectDraftSessionLifecycleToBaseline` | [出身セッション.ts](../../../../sdk/typescript/src/native-session.ts#L605) |
 | `projectOstfpMusicalSnapshot` | [ミュージカル・スナップショット](../../../../sdk/typescript/src/musical-snapshot.ts#L28) |
+| `projectOstfpToLite` | [lite.ts](../../../../sdk/typescript/src/lite.ts#L124) |
 | `projectOstfpToScore` | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L1542) |
 | `readBaselineSessionHistory` | [ベースラインセッションストレージ](../../../../sdk/typescript/src/baseline-session-storage.ts#L63) |
 | `readBlobRange` | [efficient_exchange.ts](../../../../sdk/typescript/src/efficient_exchange.ts#L503) |
@@ -547,9 +548,9 @@
 | `InventoryBindingEvidence` | [_efficient_exchange.py の略](../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L120) |
 | `InventoryMember` | [_efficient_exchange.py の略](../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L103) |
 | `InventoryMemberAvailability` | [_efficient_exchange.py の略](../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L114) |
-| `LiteCollapseError` | [レイアウト](../../../../sdk/python/src/ostf_sdk/_lite.py#L447) |
-| `LiteCollapseIssue` | [レイアウト](../../../../sdk/python/src/ostf_sdk/_lite.py#L438) |
-| `LiteCollapseReason` | [レイアウト](../../../../sdk/python/src/ostf_sdk/_lite.py#L434) |
+| `LiteCollapseError` | [レイアウト](../../../../sdk/python/src/ostf_sdk/_lite.py#L472) |
+| `LiteCollapseIssue` | [レイアウト](../../../../sdk/python/src/ostf_sdk/_lite.py#L463) |
+| `LiteCollapseReason` | [レイアウト](../../../../sdk/python/src/ostf_sdk/_lite.py#L459) |
 | `LiteConversionLocations` | [レイアウト](../../../../sdk/python/src/ostf_sdk/_lite.py#L28) |
 | `LiteCoreConversion` | [レイアウト](../../../../sdk/python/src/ostf_sdk/_lite.py#L34) |
 | `LiteExpansion` | [レイアウト](../../../../sdk/python/src/ostf_sdk/_lite.py#L16) |
@@ -671,7 +672,7 @@
 | `author_migrated_reproducibility_subject` | [コンバージョン.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L1327) |
 | `check_efficient_proposal_resources` | [_efficient_exchange.py の略](../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L1406) |
 | `check_implementation_offer` | [_implementation_profile.py プロフィール](../../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L1321) |
-| `collapse_to_lite` | [レイアウト](../../../../sdk/python/src/ostf_sdk/_lite.py#L468) |
+| `collapse_to_lite` | [レイアウト](../../../../sdk/python/src/ostf_sdk/_lite.py#L493) |
 | `commit_baseline_session_state_event` | [_baseline_session_storage.py レポート](../../../../sdk/python/src/ostf_sdk/_baseline_session_storage.py#L75) |
 | `commit_generation_provider_candidate` | [_generation_exchange.py の略。](../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2598) |
 | `commit_generation_provider_job_state` | [_generation_exchange.py の略。](../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2754) |
@@ -681,7 +682,7 @@
 | `compare_draft_visit_duration_limit` | [_generation_exchange.py の略。](../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L1831) |
 | `convert_core_to_lite` | [レイアウト](../../../../sdk/python/src/ostf_sdk/_lite.py#L53) |
 | `convert_lite_to_core` | [レイアウト](../../../../sdk/python/src/ostf_sdk/_lite.py#L42) |
-| `convert_ostfp_to_lite` | [レイアウト](../../../../sdk/python/src/ostf_sdk/_lite.py#L119) |
+| `convert_ostfp_to_lite` | [レイアウト](../../../../sdk/python/src/ostf_sdk/_lite.py#L123) |
 | `correlate_generation_candidate` | [_generation_exchange.py の略。](../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2239) |
 | `correlate_generation_offer` | [_generation_exchange.py の略。](../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L1710) |
 | `describe_capabilities` | [_implementation_profile.py プロフィール](../../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L21) |
@@ -689,7 +690,7 @@
 | `encode_draft_tool_proposal_request` | [_tool_negotiation.py トップページ](../../../../sdk/python/src/ostf_sdk/_tool_negotiation.py#L50) |
 | `evaluate_draft_core_time_map` | [_native_time_map.py の詳細](../../../../sdk/python/src/ostf_sdk/_native_time_map.py#L63) |
 | `evaluate_draft_ostfp_time_map` | [_native_time_map.py の詳細](../../../../sdk/python/src/ostf_sdk/_native_time_map.py#L72) |
-| `expand_lite` | [レイアウト](../../../../sdk/python/src/ostf_sdk/_lite.py#L330) |
+| `expand_lite` | [レイアウト](../../../../sdk/python/src/ostf_sdk/_lite.py#L355) |
 | `expand_lite_bytes` | [レイアウト](../../../../sdk/python/src/ostf_sdk/_lite.py#L21) |
 | `extract_draft_ostfp_baseline_blocked_companions` | [コンバージョン.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L1447) |
 | `extract_ostfp_interchange_original` | [パッケージ パッケージ](../../../../sdk/python/src/ostf_sdk/_package.py#L3110) |
@@ -791,6 +792,7 @@
 | `project_draft_ostfp_to_baseline` | [コンバージョン.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L1497) |
 | `project_draft_session_lifecycle_to_baseline` | [_native_session.py 出身](../../../../sdk/python/src/ostf_sdk/_native_session.py#L687) |
 | `project_ostfp_musical_snapshot` | [_musical_snapshot.py 音楽](../../../../sdk/python/src/ostf_sdk/_musical_snapshot.py#L30) |
+| `project_ostfp_to_lite` | [レイアウト](../../../../sdk/python/src/ostf_sdk/_lite.py#L131) |
 | `project_ostfp_to_score` | [コンバージョン.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L1354) |
 | `read_baseline_session_history` | [_baseline_session_storage.py レポート](../../../../sdk/python/src/ostf_sdk/_baseline_session_storage.py#L62) |
 | `read_blob_range` | [_efficient_exchange.py の略](../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L575) |

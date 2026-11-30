@@ -55,7 +55,7 @@ print([(n.id, n.sound_slot_id) for n in notes])  # [('pickup', None), ('hit', 'b
 - [跟踪生成输入、候选与采用](generation.md) (83)
 - [解释演奏表情与处理音频](audio.md) (5)
 - [检查能力与可复现性](evidence.md) (22)
-- [读取 Lite 并转换格式](migrate.md) (92)
+- [读取 Lite 并转换格式](migrate.md) (93)
 - [打开工程并解析资源](archive.md) (123)
 - [读取乐谱、音符、时间与编辑历史](score.md) (52)
 - [保留原始字节并查看诊断](bytes.md) (6)
@@ -84,6 +84,7 @@ print([(n.id, n.sound_slot_id) for n in notes])  # [('pickup', None), ('hit', 'b
 - [LiteOmittedSongField](migrate.md#liteomittedsongfield)
 - [LiteWindowNote](migrate.md#litewindownote)
 - [project_core_to_lite](migrate.md#project_core_to_lite)
+- [project_ostfp_to_lite](migrate.md#project_ostfp_to_lite)
 - [read_lite_note_window](migrate.md#read_lite_note_window)
 
 ### Core
@@ -178,6 +179,7 @@ print([(n.id, n.sound_slot_id) for n in notes])  # [('pickup', None), ('hit', 'b
 - [project_candidate_core_to_baseline](migrate.md#project_candidate_core_to_baseline)
 - [project_core_to_lite](migrate.md#project_core_to_lite)
 - [project_draft_core_to_baseline](migrate.md#project_draft_core_to_baseline)
+- [project_ostfp_to_lite](migrate.md#project_ostfp_to_lite)
 - [project_ostfp_to_score](migrate.md#project_ostfp_to_score)
 - [read_core_lyric_window](score.md#read_core_lyric_window)
 - [read_core_midi_event_window](score.md#read_core_midi_event_window)
@@ -353,6 +355,7 @@ print([(n.id, n.sound_slot_id) for n in notes])  # [('pickup', None), ('hit', 'b
 - [project_candidate_ostfp_to_baseline](migrate.md#project_candidate_ostfp_to_baseline)
 - [project_draft_ostfp_to_baseline](migrate.md#project_draft_ostfp_to_baseline)
 - [project_ostfp_musical_snapshot](generation.md#project_ostfp_musical_snapshot)
+- [project_ostfp_to_lite](migrate.md#project_ostfp_to_lite)
 - [project_ostfp_to_score](migrate.md#project_ostfp_to_score)
 - [ProjectTransferInventory](exchange.md#projecttransferinventory)
 - [read_ostfp_document_bytes](archive.md#read_ostfp_document_bytes)
@@ -1125,6 +1128,7 @@ print([(n.id, n.sound_slot_id) for n in notes])  # [('pickup', None), ('hit', 'b
 - [project_draft_ostfp_to_baseline](migrate.md#project_draft_ostfp_to_baseline) — 让 5.4 应用能打开受支持的制作项目。
 - [project_draft_session_lifecycle_to_baseline](sessions.md#project_draft_session_lifecycle_to_baseline) — 让另一位参与者复核面向 5.4 宿主的会话。
 - [project_ostfp_musical_snapshot](generation.md#project_ostfp_musical_snapshot) — 把当前制作状态中的音乐数据交给 AI。
+- [project_ostfp_to_lite](migrate.md#project_ostfp_to_lite) — 将仅含 Score 的项目导出为乐队使用的 Lite 文件
 - [project_ostfp_to_score](migrate.md#project_ostfp_to_score) — 只将含素材项目中的乐谱交给另一应用。
 - [ProjectTransferInventory](exchange.md#projecttransferinventory) — 共享供生成或协作使用的音乐快照组成。
 - [read_baseline_session_history](sessions.md#read_baseline_session_history) — 记录会话状态变更，在重启后重新读取。

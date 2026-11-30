@@ -186,7 +186,7 @@ collapseToLite(value: unknown, maxEvents: number): Record<string, unknown>
 
 **返回值** `Record<string, unknown>`
 
-[声明](../../../../../../sdk/typescript/src/lite.ts#L481) · [操作约定](../../API_REFERENCE.md#sdk-contract-coverage)
+[声明](../../../../../../sdk/typescript/src/lite.ts#L537) · [操作约定](../../API_REFERENCE.md#sdk-contract-coverage)
 
 ## convertCoreToLite
 
@@ -201,12 +201,12 @@ collapseToLite(value: unknown, maxEvents: number): Record<string, unknown>
 将单独的核心比特转换为Lite,仅在准确的逻辑旋转验证后。
 
 ~~~typescript
-convertCoreToLite(source: Uint8Array, maxInputBytes: number, maxOutputBytes: number, maxEvents: number, locations?: LiteConversionLocations): Promise<Readonly<{ original: ByteSequence; output: ByteSequence; sourceIdentity: Readonly<ArtifactIdentity>; outputIdentity: Readonly<ArtifactIdentity>; }>>
+convertCoreToLite(source: Uint8Array, maxInputBytes: number, maxOutputBytes: number, maxEvents: number, locations?: LiteConversionLocations): Promise<IdentifiedConversion & { readonly report?: ReturnType<typeof completedReport>; }>
 ~~~
 
 **调用方式** `await convertCoreToLite(source, maxInputBytes, maxOutputBytes, maxEvents, locations)`
 
-**返回值** `Promise<Readonly<{ original: ByteSequence; output: ByteSequence; sourceIdentity: Readonly<ArtifactIdentity>; outputIdentity: Readonly<ArtifactIdentity>; }>>`
+**返回值** `Promise<IdentifiedConversion & { readonly report?: ReturnType<typeof completedReport>; }>`
 
 [声明](../../../../../../sdk/typescript/src/lite.ts#L30) · [操作约定](../../API_REFERENCE.md#lite-expansion) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L5165)
 
@@ -223,12 +223,12 @@ convertCoreToLite(source: Uint8Array, maxInputBytes: number, maxOutputBytes: num
 序列化一个Lite扩展,并确定两个准确的对象。
 
 ~~~typescript
-convertLiteToCore(source: Uint8Array, maxInputBytes: number, maxOutputBytes: number, maxEvents: number, locations?: LiteConversionLocations): Promise<Readonly<{ original: ByteSequence; output: ByteSequence; sourceIdentity: Readonly<ArtifactIdentity>; outputIdentity: Readonly<ArtifactIdentity>; }>>
+convertLiteToCore(source: Uint8Array, maxInputBytes: number, maxOutputBytes: number, maxEvents: number, locations?: LiteConversionLocations): Promise<IdentifiedConversion & { readonly report?: ReturnType<typeof completedReport>; }>
 ~~~
 
 **调用方式** `await convertLiteToCore(source, maxInputBytes, maxOutputBytes, maxEvents, locations)`
 
-**返回值** `Promise<Readonly<{ original: ByteSequence; output: ByteSequence; sourceIdentity: Readonly<ArtifactIdentity>; outputIdentity: Readonly<ArtifactIdentity>; }>>`
+**返回值** `Promise<IdentifiedConversion & { readonly report?: ReturnType<typeof completedReport>; }>`
 
 [声明](../../../../../../sdk/typescript/src/lite.ts#L20) · [操作约定](../../API_REFERENCE.md#lite-expansion) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L5125)
 
@@ -245,14 +245,14 @@ convertLiteToCore(source: Uint8Array, maxInputBytes: number, maxOutputBytes: num
 通过零以保留项目身份,或者明确识别可分配的拖拉机。
 
 ~~~typescript
-convertOstfpToLite(source: Uint8Array, limits: OstfpLimits, wrapperProjectId: string | null, maxOutputBytes: number, maxEvents: number, locations?: LiteConversionLocations): Promise<Readonly<{ original: ByteSequence; output: ByteSequence; sourceIdentity: Readonly<ArtifactIdentity>; outputIdentity: Readonly<ArtifactIdentity>; }>>
+convertOstfpToLite(source: Uint8Array, limits: OstfpLimits, wrapperProjectId: string | null, maxOutputBytes: number, maxEvents: number, locations?: LiteConversionLocations): Promise<IdentifiedConversion & { readonly report?: ReturnType<typeof completedReport>; }>
 ~~~
 
 **调用方式** `await convertOstfpToLite(source, limits, wrapperProjectId, maxOutputBytes, maxEvents, locations)`
 
-**返回值** `Promise<Readonly<{ original: ByteSequence; output: ByteSequence; sourceIdentity: Readonly<ArtifactIdentity>; outputIdentity: Readonly<ArtifactIdentity>; }>>`
+**返回值** `Promise<IdentifiedConversion & { readonly report?: ReturnType<typeof completedReport>; }>`
 
-[声明](../../../../../../sdk/typescript/src/lite.ts#L109) · [操作约定](../../API_REFERENCE.md#lite-expansion) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L5243)
+[声明](../../../../../../sdk/typescript/src/lite.ts#L115) · [操作约定](../../API_REFERENCE.md#lite-expansion) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L5243)
 
 ## DraftAudioRenderMigrationDiagnostic
 
@@ -392,7 +392,7 @@ expandLite(value: unknown, maxEvents: number): { format: string; version: string
 
 **返回值** `{ format: string; version: string; ppq: number; song: Record<string, unknown>; timeline: { sections: { id: string; name: string; start: number; duration: number; }[]; tempoChanges: { at: number; bpm: number; }[]; meterChanges: { ...; }[]; duration: number; barOrigin: number; }; ... 4 more ...; resources: never[]; }`
 
-[声明](../../../../../../sdk/typescript/src/lite.ts#L348) · [操作约定](../../API_REFERENCE.md#sdk-contract-coverage)
+[声明](../../../../../../sdk/typescript/src/lite.ts#L404) · [操作约定](../../API_REFERENCE.md#sdk-contract-coverage)
 
 ## expandLiteBytes
 
@@ -612,7 +612,7 @@ LiteCollapseError
 - `report?: Readonly<Record<string, unknown>>`
 - `constructor(readonly pointer: string, readonly reason: LiteCollapseReason, readonly documentPath?: string, issues: readonly LiteCollapseIssue[] = [{ pointer, reason }], readonly truncated = false): LiteCollapseError`
 
-[声明](../../../../../../sdk/typescript/src/lite.ts#L455) · [操作约定](../../API_REFERENCE.md#lite-expansion)
+[声明](../../../../../../sdk/typescript/src/lite.ts#L511) · [操作约定](../../API_REFERENCE.md#lite-expansion)
 
 ## LiteCollapseIssue
 
@@ -634,7 +634,7 @@ LiteCollapseIssue
 - `reason: LiteCollapseReason`
 - `documentPath?: string`
 
-[声明](../../../../../../sdk/typescript/src/lite.ts#L447)
+[声明](../../../../../../sdk/typescript/src/lite.ts#L503)
 
 ## LiteCollapseReason
 
@@ -650,7 +650,7 @@ LiteCollapseIssue
 type LiteCollapseReason = "outside-subset" | "source-member" | "missing-member" | "array-length" | "different-value"
 ~~~
 
-[声明](../../../../../../sdk/typescript/src/lite.ts#L445)
+[声明](../../../../../../sdk/typescript/src/lite.ts#L501)
 
 ## LiteConversionLocations
 
@@ -671,7 +671,7 @@ LiteConversionLocations
 - `sourceUri: string`
 - `outputUri: string`
 
-**使用的** [convertCoreToLite](migrate.md#convertcoretolite) · [convertLiteToCore](migrate.md#convertlitetocore) · [convertOstfpToLite](migrate.md#convertostfptolite) · [projectCoreToLite](migrate.md#projectcoretolite)
+**使用的** [convertCoreToLite](migrate.md#convertcoretolite) · [convertLiteToCore](migrate.md#convertlitetocore) · [convertOstfpToLite](migrate.md#convertostfptolite) · [projectCoreToLite](migrate.md#projectcoretolite) · [projectOstfpToLite](migrate.md#projectostfptolite)
 
 [声明](../../../../../../sdk/typescript/src/lite.ts#L14) · [操作约定](../../API_REFERENCE.md#lite-expansion)
 
@@ -689,7 +689,7 @@ LiteConversionLocations
 type LiteOmittedSongField = "subtitle" | "description" | "languages"
 ~~~
 
-**使用的** [projectCoreToLite](migrate.md#projectcoretolite)
+**使用的** [projectCoreToLite](migrate.md#projectcoretolite) · [projectOstfpToLite](migrate.md#projectostfptolite)
 
 [声明](../../../../../../sdk/typescript/src/lite.ts#L40)
 
@@ -981,12 +981,12 @@ projectCandidateOstfpToBaseline(source: Uint8Array, limits: OstfpLimits, options
 项目单独的核心到Lite与明确授权的歌曲数据错误。
 
 ~~~typescript
-projectCoreToLite(source: Uint8Array, maxInputBytes: number, maxOutputBytes: number, maxEvents: number, omitSongFields: readonly LiteOmittedSongField[], locations: LiteConversionLocations): Promise<Readonly<{ original: ByteSequence; output: ByteSequence; sourceIdentity: Readonly<ArtifactIdentity>; outputIdentity: Readonly<ArtifactIdentity>; }>>
+projectCoreToLite(source: Uint8Array, maxInputBytes: number, maxOutputBytes: number, maxEvents: number, omitSongFields: readonly LiteOmittedSongField[], locations: LiteConversionLocations): Promise<IdentifiedConversion & { readonly report: ReturnType<typeof completedReport>; }>
 ~~~
 
 **调用方式** `await projectCoreToLite(source, maxInputBytes, maxOutputBytes, maxEvents, omitSongFields, locations)`
 
-**返回值** `Promise<Readonly<{ original: ByteSequence; output: ByteSequence; sourceIdentity: Readonly<ArtifactIdentity>; outputIdentity: Readonly<ArtifactIdentity>; }>>`
+**返回值** `Promise<IdentifiedConversion & { readonly report: ReturnType<typeof completedReport>; }>`
 
 [声明](../../../../../../sdk/typescript/src/lite.ts#L51) · [操作约定](../../API_REFERENCE.md#lite-expansion) · [调用示例](../../../../../../examples/sdk/lite-projection/inspect.mjs#L6)
 
@@ -1033,6 +1033,28 @@ projectDraftOstfpToBaseline(source: Uint8Array, limits: OstfpLimits, options: Dr
 **返回值** `Promise<Readonly<{ omittedHistoryIds: readonly string[]; archivedEvidence?: Readonly<{ entries: readonly Readonly<{ blocker: Readonly<{ code: "generation-subject-reissue-required" | "reproducibility-subject-reissue-required" | "distributed-session-state-projection-required" | "unsupported-companion"; ... 4 more ...;...`
 
 [声明](../../../../../../sdk/typescript/src/conversion.ts#L884) · [操作约定](../../API_REFERENCE.md#draft-ostfp-to-54) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L782)
+
+## projectOstfpToLite
+
+[EN](../../../../en/sdk/reference/typescript/migrate.md#projectostfptolite) · [JA](../../../../ja/sdk/reference/typescript/migrate.md#projectostfptolite) · [ES](../../../../es/sdk/reference/typescript/migrate.md#projectostfptolite)
+
+**使用场景**　将仅含 Score 的项目导出为乐队使用的 Lite 文件。
+
+**可以获得什么**　只省略获准的歌曲副标题、说明或语言列表，并记录其位置与源项目。存在素材或制作文档时停止转换。
+
+**所属规范领域**　[Lite](../../../../../OVERVIEW.zh.md#lite) · [Core](../../../../../OVERVIEW.zh.md#core) · [OSTFP](../../../../../OVERVIEW.zh.md#project)
+
+将仅封装 Score 的项目导出为 Lite，并在归档的 Score 成员中定位获准省略的字段。
+
+~~~typescript
+projectOstfpToLite(source: Uint8Array, limits: OstfpLimits, wrapperProjectId: string, maxOutputBytes: number, maxEvents: number, omitSongFields: readonly LiteOmittedSongField[], locations: LiteConversionLocations): Promise<IdentifiedConversion & { readonly report: ReturnType<typeof completedReport>; }>
+~~~
+
+**调用方式** `await projectOstfpToLite(source, limits, wrapperProjectId, maxOutputBytes, maxEvents, omitSongFields, locations)`
+
+**返回值** `Promise<IdentifiedConversion & { readonly report: ReturnType<typeof completedReport>; }>`
+
+[声明](../../../../../../sdk/typescript/src/lite.ts#L124) · [操作约定](../../API_REFERENCE.md#lite-expansion) · [调用示例](../../../../../../examples/sdk/lite-projection/project.mjs#L6)
 
 ## projectOstfpToScore
 

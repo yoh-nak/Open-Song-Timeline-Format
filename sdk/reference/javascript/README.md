@@ -47,7 +47,7 @@ console.log(notes.map(n => n.id)); // ["second-out-note", "pickup", "hit"]
 - [生成の入力・候補・採用を追う / Track generation inputs, candidates and adoption](generation.md) (47)
 - [演奏表現と信号処理を扱う / Interpret expression and process audio](audio.md) (4)
 - [対応能力・根拠・再現性を確かめる / Check capabilities and reproducibility](evidence.md) (21)
-- [Liteファイルを読み、版や形式を変換する / Read Lite and convert formats](migrate.md) (47)
+- [Liteファイルを読み、版や形式を変換する / Read Lite and convert formats](migrate.md) (48)
 - [プロジェクトを開き、宣言・素材・参照をたどる / Open packages and resolve resources](archive.md) (56)
 - [譜面・ノート・時間軸・編集履歴を調べる / Read scores, notes, timing and history](score.md) (30)
 - [原本のバイト・版・診断を扱う / Retain bytes and inspect diagnostics](bytes.md) (4)
@@ -68,6 +68,7 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 - [expandLiteBytes](migrate.md#expandlitebytes)
 - [LiteCollapseError](migrate.md#litecollapseerror)
 - [projectCoreToLite](migrate.md#projectcoretolite)
+- [projectOstfpToLite](migrate.md#projectostfptolite)
 - [readLiteNoteWindow](migrate.md#readlitenotewindow)
 
 ### Core
@@ -114,6 +115,7 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 - [projectCandidateCoreToBaseline](migrate.md#projectcandidatecoretobaseline)
 - [projectCoreToLite](migrate.md#projectcoretolite)
 - [projectDraftCoreToBaseline](migrate.md#projectdraftcoretobaseline)
+- [projectOstfpToLite](migrate.md#projectostfptolite)
 - [projectOstfpToScore](migrate.md#projectostfptoscore)
 - [readCoreLyricWindow](score.md#readcorelyricwindow)
 - [readCoreMidiEventWindow](score.md#readcoremidieventwindow)
@@ -216,6 +218,7 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 - [projectCandidateOstfpToBaseline](migrate.md#projectcandidateostfptobaseline)
 - [projectDraftOstfpToBaseline](migrate.md#projectdraftostfptobaseline)
 - [projectOstfpMusicalSnapshot](generation.md#projectostfpmusicalsnapshot)
+- [projectOstfpToLite](migrate.md#projectostfptolite)
 - [projectOstfpToScore](migrate.md#projectostfptoscore)
 - [readOstfpDocumentBytes](archive.md#readostfpdocumentbytes)
 - [recomputePackagedObservation](evidence.md#recomputepackagedobservation)
@@ -633,6 +636,7 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 - [projectDraftOstfpToBaseline](migrate.md#projectdraftostfptobaseline) — 対応する制作プロジェクトを5.4アプリで開ける形にしたい
 - [projectDraftSessionLifecycleToBaseline](sessions.md#projectdraftsessionlifecycletobaseline) — 5.4対応ホストに移したセッションを別の参加者が追試できるようにしたい
 - [projectOstfpMusicalSnapshot](generation.md#projectostfpmusicalsnapshot) — AIへ現在の制作状態から楽曲部分を渡したい
+- [projectOstfpToLite](migrate.md#projectostfptolite) — スコアだけのプロジェクトをバンド用のLiteファイルに書き出したい
 - [projectOstfpToScore](migrate.md#projectostfptoscore) — 素材を含むプロジェクトから譜面だけを別アプリへ渡したい
 - [readBaselineSessionHistory](sessions.md#readbaselinesessionhistory) — セッションの状態変更を記録し、再開時に読み直したい
 - [readBlobRange](exchange.md#readblobrange) — 大きな素材の必要箇所だけを送信したい

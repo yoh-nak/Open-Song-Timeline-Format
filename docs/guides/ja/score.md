@@ -167,6 +167,14 @@ Am・F・C・Gの4つのコードはLiteで表せます。このリハーサル�
 
 [rehearsal.ostf](../../../examples/sdk/lite-projection/rehearsal.ostf) · [JavaScript](../../../examples/sdk/lite-projection/inspect.mjs) · [Python](../../../examples/sdk/lite-projection/inspect.py)
 
+### スコアだけのプロジェクトから4つのコードを渡す
+
+バンドに渡したいのはプロジェクト内の4つのコードです。下の例では曲の副題と言語一覧の省略を許可します。返ってくるのはコード進行を含むLiteと、省いた2項目の保存場所を示すレポートです。元データのSHA-256はプロジェクト全体を指します。録音素材や制作文書も含む場合は、元のプロジェクトを保持して拒否レポートを確認します。
+
+![元のプロジェクトにはリハーサルの副題と言語一覧が残り、4つのコードは両方のファイルに入ります。](../../images/workflows/ja/lite-projection.svg)
+
+[rehearsal.ostfp](../../../examples/sdk/lite-projection/rehearsal.ostfp) · [TypeScript](../../../examples/sdk/lite-projection/list-omissions.mts) · [JavaScript](../../../examples/sdk/lite-projection/project.mjs) · [Python](../../../examples/sdk/lite-projection/project.py)
+
 <a name="harmony"></a>
 
 ## 同じ進行を鍵盤とギターで共有する

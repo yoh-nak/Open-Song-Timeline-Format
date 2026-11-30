@@ -2,6 +2,7 @@ expandLite expandLiteBytes LiteExpansion | lite core | 小節数やコード名�
 collapseToLite convertCoreToLite | lite core | 通常の譜面を小さなLiteファイルにして共有したい | 再展開で元の論理内容に戻せる譜面からLiteを得る。Coreの値とファイルのバイト列にはそれぞれの入口を使う。
 convertLiteToCore LiteCoreConversion LiteConversionLocations | lite core | Liteの曲をCoreファイルとして他のDAWへ渡したい | 変換元と変換結果を識別し、Coreの出力バイトを保存できる。
 convertOstfpToLite | lite project | パッケージの譜面をLiteで渡せるか調べたい | ラッパーの扱いを明示して変換を試し、元プロジェクトの識別情報を保持できる。
+projectOstfpToLite | lite core project | スコアだけのプロジェクトをバンド用のLiteファイルに書き出したい | 曲の副題・説明・言語一覧のうち許可した項目を省き、その場所と元のプロジェクトを記録する。素材や制作文書があれば変換を止める。
 projectCoreToLite LiteOmittedSongField | lite core | 曲情報の一部を省略してLiteで交換したい | 明示的に許可したSong項目の省略を伴う投影を扱える。省略を許可しない往復には厳密な変換を選ぶ。
 LiteCollapseError LiteCollapseIssue LiteCollapseReason | lite | Liteに変換できなかった譜面の箇所を作者に知らせたい | 表現できない要素と理由をたどり、Coreのまま渡すか判断できる。
 projectOstfpToScore ScoreProjection | core project | 素材を含むプロジェクトから譜面だけを別アプリへ渡したい | 現在のScoreを取り出し、元のOSTFPを別に保持できる。

@@ -465,6 +465,12 @@ When projection is refused, catch LiteCollapseError and read its report. The sou
 
 [Core → Lite](../docs/guides/en/score.md#lite-projection)
 
+`projectOstfpToLite` · `project_ostfp_to_lite`
+
+Supply the project bytes, archive limits, the dispensable wrapper ID, output byte and event limits, the Song fields to omit and source/output URIs. Each authorized field must exist. The completed report identifies the exact archive and Lite output, with a score member path and JSON pointer per omission. A mismatched project ID or title, additional assets, bindings or production documents prevent conversion.
+
+[rehearsal.ostfp](../examples/sdk/lite-projection/rehearsal.ostfp)
+
 ## Efficient Exchange request inspection
 
 `projectOstfpMusicalSnapshot(source, limits)` and `project_ostfp_musical_snapshot(source, limits)` return the immutable parent `original`, the inspected `snapshot` OSTFP, and the omitted member paths. The fixed 5.4 projection removes generation and reproducibility records, stored exchange messages, their bindings, and assets bound exclusively to these records. A musical binding retains the asset even when history uses the same asset ID. The SDK checks the resulting package and all musical bindings before returning it. An already closed, supported history-free input keeps its exact ZIP bytes. Unowned assets, external assets and additional companion roles require review. Nonempty Manifest metadata or unknown musical extensions require review before stripping history.

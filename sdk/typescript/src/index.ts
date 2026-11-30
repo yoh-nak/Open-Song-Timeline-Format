@@ -164,7 +164,7 @@ export { inspectBaselineSessionStateEvent, projectDraftSessionLifecycleToBaselin
 export { commitBaselineSessionStateEvent, initializeBaselineSessionHistory, readBaselineSessionHistory } from "./baseline-session-storage.js";
 export { checkImplementationOffer, inspectImplementationProfile, inspectImplementationProfileEvidence, inspectPackagedObservationAvailability, PcmComparisonUnavailableError, pcmWaveS16leDecoder, pcmWaveS24leDecoder, recomputeImplementationObservationEquality, recomputeImplementationObservationPcm, recomputePackagedObservation, validateReproducibilityGraph, verifyImplementationObservationBindings, verifyPackagedPcmAudit, verifyPackagedPcmAuditOrigins, verifyPcmAuditRecord, verifyPcmAuditScope, type ImplementationOfferRequest, type ImplementationOfferRequirement, type ObservationEvidenceOptions, type PackagedObservationEvidenceOptions } from "./implementation-profile.js";
 export { evaluateDraftCoreTimeMap, evaluateDraftOstfpTimeMap, type DraftTimeCoordinate } from "./native-time-map.js";
-export { LiteCollapseError, collapseToLite, convertCoreToLite, convertLiteToCore, convertOstfpToLite, expandLite, expandLiteBytes, projectCoreToLite } from "./lite.js";
+export { LiteCollapseError, collapseToLite, convertCoreToLite, convertLiteToCore, convertOstfpToLite, expandLite, expandLiteBytes, projectCoreToLite, projectOstfpToLite } from "./lite.js";
 export type { LiteCollapseIssue, LiteCollapseReason, LiteConversionLocations, LiteOmittedSongField } from "./lite.js";
 export { inspectEfficientInventoryRequest } from "./efficient_exchange.js";
 export type { EfficientInventoryRequest, InventoryMemberAvailability } from "./efficient_exchange.js";

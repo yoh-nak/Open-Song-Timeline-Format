@@ -127,6 +127,8 @@ console.log(installedHardClip.python);
 const clipExamples = join(root, "examples", "sdk");
 const liteProjectionDir = join(npmTarget, "lite-projection");
 await cp(join(clipExamples, "lite-projection"), liteProjectionDir, { recursive: true });
+run(process.execPath, [compiler, "--strict", "--noEmit", "--module", "NodeNext", "--target", "ES2022",
+  join(liteProjectionDir, "list-omissions.mts")]);
 const projectionReports = [
   JSON.parse(run(process.execPath, [join(liteProjectionDir, "inspect.mjs")])),
   JSON.parse(run(python, ["-I", "-c", "import runpy,sys; sys.path.insert(0,sys.argv[1]); runpy.run_path(sys.argv[2])",
@@ -139,6 +141,29 @@ assert.equal(refusedProjection.policy, "allow-loss");
 assert.deepEqual(refusedProjection.losses.map(row => row.pointer), ["/song/languages"]);
 assert.ok(!Object.hasOwn(refusedProjection, "output"));
 assert.equal(refusedProjection.source.sha256, createHash("sha256").update(await readFile(join(liteProjectionDir, "rehearsal.ostf"))).digest("hex"));
+const wrapperExamples = [
+  JSON.parse(run(process.execPath, [join(liteProjectionDir, "project.mjs")])),
+  JSON.parse(run(python, ["-I", "-c", "import runpy,sys; sys.path.insert(0,sys.argv[1]); runpy.run_path(sys.argv[2])",
+    pythonTarget, join(liteProjectionDir, "project.py")])),
+];
+const [jsChart, pyChart] = wrapperExamples.map(({ liteJson }) => JSON.parse(liteJson));
+assert.deepEqual(jsChart, pyChart);
+assert.deepEqual(jsChart.sections[0].chords, ["Am", "F", "C", "G"]);
+const commonReports = wrapperExamples.map(({ liteJson, report }) => {
+  const { output, ...common } = report;
+  assert.deepEqual(output, { uri: "four-bars.ostfl.json", mediaType: "application/json",
+    byteLength: Buffer.byteLength(liteJson), sha256: createHash("sha256").update(liteJson).digest("hex") });
+  return common;
+});
+assert.deepEqual(commonReports[0], commonReports[1]);
+const completed = commonReports[0];
+assert.equal(completed.status, "completed");
+assert.equal(completed.policy, "allow-loss");
+assert.deepEqual(completed.losses.map(row => [row.documentPath, row.pointer]), [
+  ["music/rehearsal.ostf", "/song/subtitle"], ["music/rehearsal.ostf", "/song/languages"],
+]);
+assert.equal(completed.source.sha256, createHash("sha256").update(await readFile(join(liteProjectionDir, "rehearsal.ostfp"))).digest("hex"));
+console.log("PASS installed Lite package projection and standalone refusal examples");
 const pcmDepthDir = join(npmTarget, "pcm-depth");
 await cp(join(clipExamples, "pcm-depth"), pcmDepthDir, { recursive: true });
 const pcmDepthExamples = {

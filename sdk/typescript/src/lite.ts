@@ -1,4 +1,4 @@
-import { ByteSequence } from "./index.js";
+import { ByteSequence, type ArtifactIdentity } from "./index.js";
 import { SdkError } from "./errors.js";
 import { parseJson } from "./json.js";
 import { inspectOstfp } from "./package.js";
@@ -54,15 +54,7 @@ export async function projectCoreToLite(
 ) {
   requireOutputLimit(maxOutputBytes);
   requireEventLimit(maxEvents);
-  if (!Array.isArray(omitSongFields) || omitSongFields.length === 0 || omitSongFields.length > 3 ||
-      new Set(omitSongFields).size !== omitSongFields.length ||
-      [...omitSongFields].some((key) => key !== "subtitle" && key !== "description" && key !== "languages")) {
-    throw new SdkError("SDK.INVALID_ARGUMENT", "Specify distinct Song subtitle, description, or languages fields to omit.");
-  }
-  if (typeof locations?.sourceUri !== "string" || !locations.sourceUri ||
-      typeof locations?.outputUri !== "string" || !locations.outputUri) {
-    throw new SdkError("SDK.INVALID_ARGUMENT", "Expected nonempty source and output artifact URI strings.");
-  }
+  requireProjectionOptions(omitSongFields, locations);
   const original = ByteSequence.capture(source, maxInputBytes);
   try {
     const { lite, losses } = projectSongMetadata(original, maxEvents, omitSongFields, locations.sourceUri);
@@ -71,6 +63,18 @@ export async function projectCoreToLite(
     if (!(error instanceof LiteCollapseError)) throw error;
     await attachRefusal(error, original, "application/json", locations, omitSongFields);
     throw error;
+  }
+}
+
+function requireProjectionOptions(omitSongFields: readonly LiteOmittedSongField[], locations: LiteConversionLocations): void {
+  if (!Array.isArray(omitSongFields) || omitSongFields.length === 0 || omitSongFields.length > 3 ||
+      new Set(omitSongFields).size !== omitSongFields.length ||
+      [...omitSongFields].some((key) => key !== "subtitle" && key !== "description" && key !== "languages")) {
+    throw new SdkError("SDK.INVALID_ARGUMENT", "Specify distinct Song subtitle, description, or languages fields to omit.");
+  }
+  if (typeof locations?.sourceUri !== "string" || !locations.sourceUri ||
+      typeof locations?.outputUri !== "string" || !locations.outputUri) {
+    throw new SdkError("SDK.INVALID_ARGUMENT", "Expected nonempty source and output artifact URI strings.");
   }
 }
 
@@ -105,10 +109,35 @@ function projectSongMetadata(score: ByteSequence, maxEvents: number,
   return { lite, losses };
 }
 
+const projectMediaType = "application/vnd.ostf-project+zip";
+
 /** Pass null to retain the project identity, or explicitly identify a dispensable wrapper. */
 export async function convertOstfpToLite(
   source: Uint8Array, limits: OstfpLimits, wrapperProjectId: string | null, maxOutputBytes: number, maxEvents: number,
   locations?: LiteConversionLocations,
+) {
+  const { original, output } = await collapsePackage(source, limits, wrapperProjectId, maxOutputBytes, maxEvents, locations);
+  return identifyConversion(original, output, "collapse", projectMediaType, locations);
+}
+
+/** Export a dispensable score-only project as Lite, recording every authorized Song omission at its archive member. */
+export async function projectOstfpToLite(
+  source: Uint8Array, limits: OstfpLimits, wrapperProjectId: string, maxOutputBytes: number, maxEvents: number,
+  omitSongFields: readonly LiteOmittedSongField[], locations: LiteConversionLocations,
+) {
+  requireProjectionOptions(omitSongFields, locations);
+  if (typeof wrapperProjectId !== "string" || !wrapperProjectId) {
+    throw new SdkError("SDK.INVALID_ARGUMENT", "Specify the dispensable wrapper project ID.");
+  }
+  const uris = { ...locations };
+  const { original, output, losses } = await collapsePackage(source, limits, wrapperProjectId, maxOutputBytes, maxEvents,
+    uris, [...omitSongFields]);
+  return identifyConversion(original, output, "collapse", projectMediaType, uris, losses);
+}
+
+async function collapsePackage(
+  source: Uint8Array, limits: OstfpLimits, wrapperProjectId: string | null, maxOutputBytes: number, maxEvents: number,
+  locations?: LiteConversionLocations, omitSongFields?: readonly LiteOmittedSongField[],
 ) {
   requireOutputLimit(maxOutputBytes);
   if (wrapperProjectId !== null && (typeof wrapperProjectId !== "string" || wrapperProjectId.length === 0)) {
@@ -135,11 +164,15 @@ export async function convertOstfpToLite(
   }
   if (pack.memberPaths.length !== 3 && issues.length === 0) issues.push({ pointer: "", reason: "outside-subset" });
   let lite: Record<string, unknown> | undefined;
+  let losses: LiteProjectionLoss[] = [];
   let truncated = false;
   const findings = issues.map((issue) => ({ ...issue, documentPath: "manifest.json" }));
-  const mediaType = "application/vnd.ostf-project+zip";
   try {
-    lite = collapseToLite(parseJson(pack.score.original.copyBytes(), "round-trip"), maxEvents);
+    if (omitSongFields) {
+      ({ lite, losses } = projectSongMetadata(pack.score.original, maxEvents, omitSongFields, pack.scorePath));
+    } else {
+      lite = collapseToLite(parseJson(pack.score.original.copyBytes(), "round-trip"), maxEvents);
+    }
   } catch (error) {
     if (error instanceof LiteCollapseError) {
       findings.push(...error.issues.map((issue) => ({ ...issue, documentPath: pack.scorePath })));
@@ -159,11 +192,11 @@ export async function convertOstfpToLite(
     const first = findings[0]!;
     const refusal = new LiteCollapseError(first.pointer, first.reason, first.documentPath,
       findings.slice(0, maxCollapseIssues), truncated || findings.length > maxCollapseIssues);
-    await attachRefusal(refusal, pack.original, mediaType, locations);
+    await attachRefusal(refusal, pack.original, projectMediaType, locations, omitSongFields);
     throw refusal;
   }
   if (lite === undefined) throw new SdkError("SDK.INVALID_STRUCTURE", "Missing Lite conversion candidate.");
-  return identifyConversion(pack.original, encodeConversionJson(lite, maxOutputBytes), "collapse", "application/vnd.ostf-project+zip", locations);
+  return { original: pack.original, output: encodeConversionJson(lite, maxOutputBytes), losses };
 }
 
 async function collapseArtifact(
@@ -228,19 +261,24 @@ function requireOutputLimit(maxOutputBytes: number): void {
   }
 }
 
-async function identifyConversion(
-  original: ByteSequence, output: ByteSequence, direction: "expand" | "collapse",
-  sourceMediaType: string, locations?: LiteConversionLocations, losses: readonly LiteProjectionLoss[] = [],
+interface IdentifiedConversion {
+  readonly original: ByteSequence;
+  readonly output: ByteSequence;
+  readonly sourceIdentity: Readonly<ArtifactIdentity>;
+  readonly outputIdentity: Readonly<ArtifactIdentity>;
+}
+
+function completedReport(
+  sourceIdentity: Readonly<ArtifactIdentity>, outputIdentity: Readonly<ArtifactIdentity>,
+  direction: "expand" | "collapse", sourceMediaType: string, locations: LiteConversionLocations,
+  losses: readonly LiteProjectionLoss[],
 ) {
-  const [sourceIdentity, outputIdentity] = await Promise.all([original.identify(), output.identify()]);
-  const result = { original, output, sourceIdentity, outputIdentity };
-  if (locations === undefined) return Object.freeze(result);
   const sourceUri = locations?.sourceUri;
   const outputUri = locations?.outputUri;
   if (typeof sourceUri !== "string" || !sourceUri || typeof outputUri !== "string" || !outputUri) {
     throw new SdkError("SDK.INVALID_ARGUMENT", "Expected nonempty source and output artifact URI strings.");
   }
-  const report = Object.freeze({
+  return Object.freeze({
     format: "OSTF-Lite-Conversion-Report", version: "1.0.0", direction,
     policy: losses.length > 0 ? "allow-loss" : "strict", basis: "implementation-report", status: "completed",
     source: Object.freeze({ uri: sourceUri, ...sourceIdentity, mediaType: sourceMediaType }),
@@ -248,6 +286,24 @@ async function identifyConversion(
     losses: Object.freeze([...losses]), identityMappings: Object.freeze([]),
     ...(losses.length > 0 ? { details: "Omit only the specified Song metadata, then require strict logical round-trip." } : {}),
   } as const);
+}
+
+function identifyConversion(
+  original: ByteSequence, output: ByteSequence, direction: "expand" | "collapse", sourceMediaType: string,
+  locations: LiteConversionLocations, losses?: readonly LiteProjectionLoss[],
+): Promise<IdentifiedConversion & { readonly report: ReturnType<typeof completedReport> }>;
+function identifyConversion(
+  original: ByteSequence, output: ByteSequence, direction: "expand" | "collapse", sourceMediaType: string,
+  locations?: LiteConversionLocations, losses?: readonly LiteProjectionLoss[],
+): Promise<IdentifiedConversion & { readonly report?: ReturnType<typeof completedReport> }>;
+async function identifyConversion(
+  original: ByteSequence, output: ByteSequence, direction: "expand" | "collapse",
+  sourceMediaType: string, locations?: LiteConversionLocations, losses: readonly LiteProjectionLoss[] = [],
+) {
+  const [sourceIdentity, outputIdentity] = await Promise.all([original.identify(), output.identify()]);
+  const result = { original, output, sourceIdentity, outputIdentity };
+  if (locations === undefined) return Object.freeze(result);
+  const report = completedReport(sourceIdentity, outputIdentity, direction, sourceMediaType, locations, losses);
   return Object.freeze({ ...result, report });
 }
 

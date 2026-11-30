@@ -10,6 +10,8 @@ Traducción de consulta asistida por máquina · para los requisitos normativos,
 <a id="keep-the-original-song-when-a-lite-export-is-refused"></a>
 ## Conservar la canción original si se rechaza la exportación Lite
 
+JavaScript y Python exportaron los cuatro acordes del score en music/rehearsal.ostf y registraron cada omisión autorizada. Las pruebas rechazaron omitir idiomas sin permiso, un ID de proyecto distinto y un documento adicional. Cada implementación calcula la huella sobre sus propios bytes de salida. Los tipos de TypeScript permiten consultar las omisiones del informe en modo estricto.
+
 `0.12.0-dev.0` · `0.12.0.dev0`
 
 Si se rechaza la proyección, captura LiteCollapseError y lee su informe. La identidad de origen abarca todo el Core, incluidos los campos cuya omisión se autorizó. Las pérdidas señalan el contenido restante que no se puede representar. No se declara salida. Las selecciones de omisión inválidas y los límites de bytes o eventos conservan su propio diagnóstico.

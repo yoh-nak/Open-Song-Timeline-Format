@@ -121,7 +121,7 @@ test("candidate MIDI Take Group diagnostics preserve the Score and enforce the w
     error => error.diagnostic.code === "SDK.UNSUPPORTED_FORMAT");
 });
 
-const { ByteSequence, EfficientCommitHost, EfficientTransactionStore, LiteCollapseError, SdkError, advanceEfficientProposalStatus, assembleEfficientBlob, restoreEfficientBlobChunk, checkEfficientProposalResources, inspectEfficientBlobRequest, inspectEfficientBlobChunk, inspectEfficientCommitRequest, inspectEfficientCommitResult, makeEfficientCommitResult, convertCoreToLite, convertLiteToCore, convertOstfpToLite, identifyBytes, inspectEfficientInventoryResponse, inspectEfficientFragmentRequest, inspectEfficientFragmentResponse, inspectEfficientProposal, inspectEfficientProposalStatus, inspectEfficientTransactionRequest, makeEfficientProposalStatus, projectCoreToLite, reconstructEfficientBlobRecipe, resolveEfficientFragment, verifyEfficientFragmentValues, saveEfficientCheckpoint } = sdk;
+const { ByteSequence, EfficientCommitHost, EfficientTransactionStore, LiteCollapseError, SdkError, advanceEfficientProposalStatus, assembleEfficientBlob, restoreEfficientBlobChunk, checkEfficientProposalResources, inspectEfficientBlobRequest, inspectEfficientBlobChunk, inspectEfficientCommitRequest, inspectEfficientCommitResult, makeEfficientCommitResult, convertCoreToLite, convertLiteToCore, convertOstfpToLite, identifyBytes, inspectEfficientInventoryResponse, inspectEfficientFragmentRequest, inspectEfficientFragmentResponse, inspectEfficientProposal, inspectEfficientProposalStatus, inspectEfficientTransactionRequest, makeEfficientProposalStatus, projectCoreToLite, projectOstfpToLite, reconstructEfficientBlobRecipe, resolveEfficientFragment, verifyEfficientFragmentValues, saveEfficientCheckpoint } = sdk;
 
 const { writeStoredOstfp } = await importSdk("zip.js");
 
@@ -5253,6 +5253,38 @@ test("strict OSTFP collapse identifies the archive and reports separate document
       [["manifest.json", "/projectId", "identity-change"]]);
     return true;
   });
+
+  const annotated = structuredClone(core);
+  Object.assign(annotated.song, { subtitle: "Rehearsal", languages: ["ja"] });
+  const nested = "music/rehearsal.ostf";
+  const nestedProject = await packageBytes(annotated, annotated.song.title, nested);
+  const project = (source, fields, id = wrapper.projectId) =>
+    projectOstfpToLite(source, limits, id, 4096, 16, fields, locations);
+  const fields = ["subtitle", "languages"];
+  const projected = await project(nestedProject, fields);
+  assert.deepEqual(JSON.parse(new TextDecoder().decode(projected.output.copyBytes())), canonicalLite);
+  assert.deepEqual(projected.original.copyBytes(), nestedProject);
+  assert.deepEqual(projected.report.source, { uri: sourceUri, ...await identifyBytes(nestedProject, nestedProject.byteLength),
+    mediaType: "application/vnd.ostf-project+zip" });
+  assert.deepEqual(projected.report.losses.map(l => [l.documentPath, l.pointer, l.severity]),
+    fields.map(key => [nested, "/song/" + key, "information-loss"]));
+  const companion = await packageBytes(annotated, annotated.song.title, nested, 1);
+  for (const [source, omissions, id, expected] of [
+    [nestedProject, ["subtitle"], wrapper.projectId, [[nested, "/song/languages"]]],
+    [nestedProject, fields, "other", [["manifest.json", "/projectId"]]],
+    [companion, fields, wrapper.projectId, [["manifest.json", "/documents"], ["extra/0.json", ""]]],
+  ]) {
+    await assert.rejects(project(source, omissions, id), error => {
+      assert.ok(error instanceof LiteCollapseError);
+      assert.equal(error.report.policy, "allow-loss");
+      assert.equal(error.report.status, "rejected");
+      assert.equal("output" in error.report, false);
+      assert.deepEqual(error.report.losses.map(l => [l.documentPath, l.pointer]), expected);
+      return true;
+    });
+  }
+  await assert.rejects(project(nestedProject, []), error => error.diagnostic?.code === "SDK.INVALID_ARGUMENT");
+  await assert.rejects(project(nestedProject, fields, null), error => error.diagnostic?.code === "SDK.INVALID_ARGUMENT");
 
   const changed = structuredClone(core);
   changed.tracks[0].clips[0].notes[0].id = wrapper.differentNoteId;

@@ -55,7 +55,7 @@ Ejecutar desde la ruta del repositorio. El inicio y el final de SDK es el lugar 
 - [Seguir las entradas, propuestas y adopciones de una generación](generation.md) (47)
 - [Interpretar la expresión y procesar audio](audio.md) (4)
 - [Comprobar capacidades y reproducibilidad](evidence.md) (21)
-- [Leer Lite y convertir formatos](migrate.md) (47)
+- [Leer Lite y convertir formatos](migrate.md) (48)
 - [Abrir proyectos y resolver recursos](archive.md) (56)
 - [Consultar partituras, notas, tiempos e historial](score.md) (30)
 - [Conservar los bytes originales y consultar diagnósticos](bytes.md) (4)
@@ -77,6 +77,7 @@ Se puede encontrar en los documentos y contratos de interconexión tratados por 
 - [expandLiteBytes](migrate.md#expandlitebytes)
 - [LiteCollapseError](migrate.md#litecollapseerror)
 - [projectCoreToLite](migrate.md#projectcoretolite)
+- [projectOstfpToLite](migrate.md#projectostfptolite)
 - [readLiteNoteWindow](migrate.md#readlitenotewindow)
 
 ### Core
@@ -123,6 +124,7 @@ Se puede encontrar en los documentos y contratos de interconexión tratados por 
 - [projectCandidateCoreToBaseline](migrate.md#projectcandidatecoretobaseline)
 - [projectCoreToLite](migrate.md#projectcoretolite)
 - [projectDraftCoreToBaseline](migrate.md#projectdraftcoretobaseline)
+- [projectOstfpToLite](migrate.md#projectostfptolite)
 - [projectOstfpToScore](migrate.md#projectostfptoscore)
 - [readCoreLyricWindow](score.md#readcorelyricwindow)
 - [readCoreMidiEventWindow](score.md#readcoremidieventwindow)
@@ -225,6 +227,7 @@ Se puede encontrar en los documentos y contratos de interconexión tratados por 
 - [projectCandidateOstfpToBaseline](migrate.md#projectcandidateostfptobaseline)
 - [projectDraftOstfpToBaseline](migrate.md#projectdraftostfptobaseline)
 - [projectOstfpMusicalSnapshot](generation.md#projectostfpmusicalsnapshot)
+- [projectOstfpToLite](migrate.md#projectostfptolite)
 - [projectOstfpToScore](migrate.md#projectostfptoscore)
 - [readOstfpDocumentBytes](archive.md#readostfpdocumentbytes)
 - [recomputePackagedObservation](evidence.md#recomputepackagedobservation)
@@ -649,6 +652,7 @@ Se puede encontrar en los documentos y contratos de interconexión tratados por 
 - [projectDraftOstfpToBaseline](migrate.md#projectdraftostfptobaseline) — Abre un proyecto de producción compatible en una aplicación 5.4.
 - [projectDraftSessionLifecycleToBaseline](sessions.md#projectdraftsessionlifecycletobaseline) — Permite que otro participante verifique una sesión proyectada para un anfitrión 5.4.
 - [projectOstfpMusicalSnapshot](generation.md#projectostfpmusicalsnapshot) — Envía a una IA el estado musical de la producción actual.
+- [projectOstfpToLite](migrate.md#projectostfptolite) — Exportar un proyecto con solo el score a Lite para el grupo
 - [projectOstfpToScore](migrate.md#projectostfptoscore) — Envía a otra aplicación solo la partitura del proyecto.
 - [readBaselineSessionHistory](sessions.md#readbaselinesessionhistory) — Registra los cambios de sesión para recuperarlos al reiniciar.
 - [readBlobRange](exchange.md#readblobrange) — Envía solo la parte necesaria de un recurso grande.

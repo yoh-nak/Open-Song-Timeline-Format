@@ -129,7 +129,7 @@ collapseToLite(value, maxEvents)
 
 **戻り値** `Record<string, unknown>`
 
-[宣言](../../../../../../sdk/typescript/src/lite.ts#L481) · [操作の契約](../../API_REFERENCE.md#sdk-contract-coverage)
+[宣言](../../../../../../sdk/typescript/src/lite.ts#L537) · [操作の契約](../../API_REFERENCE.md#sdk-contract-coverage)
 
 ## convertCoreToLite
 
@@ -147,7 +147,7 @@ collapseToLite(value, maxEvents)
 await convertCoreToLite(source, maxInputBytes, maxOutputBytes, maxEvents, locations)
 ~~~
 
-**戻り値** `Promise<Readonly<{ original: ByteSequence; output: ByteSequence; sourceIdentity: Readonly<ArtifactIdentity>; outputIdentity: Readonly<ArtifactIdentity>; }>>`
+**戻り値** `Promise<IdentifiedConversion & { readonly report?: ReturnType<typeof completedReport>; }>`
 
 [宣言](../../../../../../sdk/typescript/src/lite.ts#L30) · [操作の契約](../../API_REFERENCE.md#lite-expansion) · [実際の呼び出し](../../../../../../sdk/typescript/tests/bytes.test.mjs#L5165)
 
@@ -167,7 +167,7 @@ await convertCoreToLite(source, maxInputBytes, maxOutputBytes, maxEvents, locati
 await convertLiteToCore(source, maxInputBytes, maxOutputBytes, maxEvents, locations)
 ~~~
 
-**戻り値** `Promise<Readonly<{ original: ByteSequence; output: ByteSequence; sourceIdentity: Readonly<ArtifactIdentity>; outputIdentity: Readonly<ArtifactIdentity>; }>>`
+**戻り値** `Promise<IdentifiedConversion & { readonly report?: ReturnType<typeof completedReport>; }>`
 
 [宣言](../../../../../../sdk/typescript/src/lite.ts#L20) · [操作の契約](../../API_REFERENCE.md#lite-expansion) · [実際の呼び出し](../../../../../../sdk/typescript/tests/bytes.test.mjs#L5125)
 
@@ -187,9 +187,9 @@ await convertLiteToCore(source, maxInputBytes, maxOutputBytes, maxEvents, locati
 await convertOstfpToLite(source, limits, wrapperProjectId, maxOutputBytes, maxEvents, locations)
 ~~~
 
-**戻り値** `Promise<Readonly<{ original: ByteSequence; output: ByteSequence; sourceIdentity: Readonly<ArtifactIdentity>; outputIdentity: Readonly<ArtifactIdentity>; }>>`
+**戻り値** `Promise<IdentifiedConversion & { readonly report?: ReturnType<typeof completedReport>; }>`
 
-[宣言](../../../../../../sdk/typescript/src/lite.ts#L109) · [操作の契約](../../API_REFERENCE.md#lite-expansion) · [実際の呼び出し](../../../../../../sdk/typescript/tests/bytes.test.mjs#L5243)
+[宣言](../../../../../../sdk/typescript/src/lite.ts#L115) · [操作の契約](../../API_REFERENCE.md#lite-expansion) · [実際の呼び出し](../../../../../../sdk/typescript/tests/bytes.test.mjs#L5243)
 
 ## expandLite
 
@@ -213,7 +213,7 @@ expandLite(value, maxEvents)
 
 **戻り値** `{ format: string; version: string; ppq: number; song: Record<string, unknown>; timeline: { sections: { id: string; name: string; start: number; duration: number; }[]; tempoChanges: { at: number; bpm: number; }[]; meterChanges: { ...; }[]; duration: number; barOrigin: number; }; ... 4 more ...; resources: never[]; }`
 
-[宣言](../../../../../../sdk/typescript/src/lite.ts#L348) · [操作の契約](../../API_REFERENCE.md#sdk-contract-coverage)
+[宣言](../../../../../../sdk/typescript/src/lite.ts#L404) · [操作の契約](../../API_REFERENCE.md#sdk-contract-coverage)
 
 ## expandLiteBytes
 
@@ -415,7 +415,7 @@ LiteCollapseError
 - `instance.report`
 - `new LiteCollapseError(pointer, reason, documentPath, issues, truncated)`
 
-[宣言](../../../../../../sdk/typescript/src/lite.ts#L455) · [操作の契約](../../API_REFERENCE.md#lite-expansion)
+[宣言](../../../../../../sdk/typescript/src/lite.ts#L511) · [操作の契約](../../API_REFERENCE.md#lite-expansion)
 
 ## matchesMigrationHistoryMember
 
@@ -637,7 +637,7 @@ await projectCandidateOstfpToBaseline(source, limits, options)
 await projectCoreToLite(source, maxInputBytes, maxOutputBytes, maxEvents, omitSongFields, locations)
 ~~~
 
-**戻り値** `Promise<Readonly<{ original: ByteSequence; output: ByteSequence; sourceIdentity: Readonly<ArtifactIdentity>; outputIdentity: Readonly<ArtifactIdentity>; }>>`
+**戻り値** `Promise<IdentifiedConversion & { readonly report: ReturnType<typeof completedReport>; }>`
 
 [宣言](../../../../../../sdk/typescript/src/lite.ts#L51) · [操作の契約](../../API_REFERENCE.md#lite-expansion) · [実際の呼び出し](../../../../../../examples/sdk/lite-projection/inspect.mjs#L6)
 
@@ -680,6 +680,26 @@ await projectDraftOstfpToBaseline(source, limits, options)
 **戻り値** `Promise<Readonly<{ omittedHistoryIds: readonly string[]; archivedEvidence?: Readonly<{ entries: readonly Readonly<{ blocker: Readonly<{ code: "generation-subject-reissue-required" | "reproducibility-subject-reissue-required" | "distributed-session-state-projection-required" | "unsupported-companion"; ... 4 more ...;...`
 
 [宣言](../../../../../../sdk/typescript/src/conversion.ts#L884) · [操作の契約](../../API_REFERENCE.md#draft-ostfp-to-54) · [実際の呼び出し](../../../../../../sdk/typescript/tests/bytes.test.mjs#L782)
+
+## projectOstfpToLite
+
+[EN](../../../../en/sdk/reference/javascript/migrate.md#projectostfptolite) · [ES](../../../../es/sdk/reference/javascript/migrate.md#projectostfptolite) · [ZH](../../../../zh/sdk/reference/javascript/migrate.md#projectostfptolite)
+
+**使う場面**　スコアだけのプロジェクトをバンド用のLiteファイルに書き出したい。
+
+**得られるもの**　曲の副題・説明・言語一覧のうち許可した項目を省き、その場所と元のプロジェクトを記録する。素材や制作文書があれば変換を止める。
+
+**関連する仕様分野**　[Lite](../../../../../OVERVIEW.ja.md#lite) · [Core](../../../../../OVERVIEW.ja.md#core) · [OSTFP](../../../../../OVERVIEW.ja.md#project)
+
+スコアだけを包むプロジェクトをLiteに書き出し、許可した省略項目の場所をアーカイブ内のスコアに記録します。
+
+~~~js
+await projectOstfpToLite(source, limits, wrapperProjectId, maxOutputBytes, maxEvents, omitSongFields, locations)
+~~~
+
+**戻り値** `Promise<IdentifiedConversion & { readonly report: ReturnType<typeof completedReport>; }>`
+
+[宣言](../../../../../../sdk/typescript/src/lite.ts#L124) · [操作の契約](../../API_REFERENCE.md#lite-expansion) · [実際の呼び出し](../../../../../../examples/sdk/lite-projection/project.mjs#L6)
 
 ## projectOstfpToScore
 

@@ -503,6 +503,12 @@ OSTFP拒否の問題は、それぞれ文書の道を運ぶことができます
 
 [CoreからLiteへ](../../../guides/ja/score.md#lite-projection)
 
+`projectOstfpToLite` · `project_ostfp_to_lite`
+
+プロジェクトのバイト列、アーカイブの上限、破棄を許可するプロジェクトID、出力バイト数とイベント数の上限、省略するSong項目、入出力のURIを指定します。指定項目はスコアに存在する必要があります。成功時はレポートが元のアーカイブとLite出力を識別し、省いた項目ごとにスコアのメンバーパスとJSONポインターを返します。IDや曲名の不一致、追加の素材・バインディング・制作文書がある場合は変換を拒否します。
+
+[rehearsal.ostfp](../../../../examples/sdk/lite-projection/rehearsal.ostfp)
+
 <a id="efficient-exchange-request-inspection"></a>
 ## 効率的な交換要請検査
 

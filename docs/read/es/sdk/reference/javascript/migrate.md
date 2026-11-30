@@ -129,7 +129,7 @@ collapseToLite(value, maxEvents)
 
 **Devuelve** `Record<string, unknown>`
 
-[Declaración](../../../../../../sdk/typescript/src/lite.ts#L481) · [Contrato de la operación](../../API_REFERENCE.md#sdk-contract-coverage)
+[Declaración](../../../../../../sdk/typescript/src/lite.ts#L537) · [Contrato de la operación](../../API_REFERENCE.md#sdk-contract-coverage)
 
 ## convertCoreToLite
 
@@ -147,7 +147,7 @@ Convertir los bytes de núcleo independientes en Lite sólo después de la valid
 await convertCoreToLite(source, maxInputBytes, maxOutputBytes, maxEvents, locations)
 ~~~
 
-**Devuelve** `Promise<Readonly<{ original: ByteSequence; output: ByteSequence; sourceIdentity: Readonly<ArtifactIdentity>; outputIdentity: Readonly<ArtifactIdentity>; }>>`
+**Devuelve** `Promise<IdentifiedConversion & { readonly report?: ReturnType<typeof completedReport>; }>`
 
 [Declaración](../../../../../../sdk/typescript/src/lite.ts#L30) · [Contrato de la operación](../../API_REFERENCE.md#lite-expansion) · [Ejemplo de uso](../../../../../../sdk/typescript/tests/bytes.test.mjs#L5165)
 
@@ -167,7 +167,7 @@ Serializar una expansión Lite y identificar ambos artefactos exactos.
 await convertLiteToCore(source, maxInputBytes, maxOutputBytes, maxEvents, locations)
 ~~~
 
-**Devuelve** `Promise<Readonly<{ original: ByteSequence; output: ByteSequence; sourceIdentity: Readonly<ArtifactIdentity>; outputIdentity: Readonly<ArtifactIdentity>; }>>`
+**Devuelve** `Promise<IdentifiedConversion & { readonly report?: ReturnType<typeof completedReport>; }>`
 
 [Declaración](../../../../../../sdk/typescript/src/lite.ts#L20) · [Contrato de la operación](../../API_REFERENCE.md#lite-expansion) · [Ejemplo de uso](../../../../../../sdk/typescript/tests/bytes.test.mjs#L5125)
 
@@ -187,9 +187,9 @@ Pasar nulo para mantener la identidad del proyecto, o identificar explícitament
 await convertOstfpToLite(source, limits, wrapperProjectId, maxOutputBytes, maxEvents, locations)
 ~~~
 
-**Devuelve** `Promise<Readonly<{ original: ByteSequence; output: ByteSequence; sourceIdentity: Readonly<ArtifactIdentity>; outputIdentity: Readonly<ArtifactIdentity>; }>>`
+**Devuelve** `Promise<IdentifiedConversion & { readonly report?: ReturnType<typeof completedReport>; }>`
 
-[Declaración](../../../../../../sdk/typescript/src/lite.ts#L109) · [Contrato de la operación](../../API_REFERENCE.md#lite-expansion) · [Ejemplo de uso](../../../../../../sdk/typescript/tests/bytes.test.mjs#L5243)
+[Declaración](../../../../../../sdk/typescript/src/lite.ts#L115) · [Contrato de la operación](../../API_REFERENCE.md#lite-expansion) · [Ejemplo de uso](../../../../../../sdk/typescript/tests/bytes.test.mjs#L5243)
 
 ## expandLite
 
@@ -213,7 +213,7 @@ expandLite(value, maxEvents)
 
 **Devuelve** `{ format: string; version: string; ppq: number; song: Record<string, unknown>; timeline: { sections: { id: string; name: string; start: number; duration: number; }[]; tempoChanges: { at: number; bpm: number; }[]; meterChanges: { ...; }[]; duration: number; barOrigin: number; }; ... 4 more ...; resources: never[]; }`
 
-[Declaración](../../../../../../sdk/typescript/src/lite.ts#L348) · [Contrato de la operación](../../API_REFERENCE.md#sdk-contract-coverage)
+[Declaración](../../../../../../sdk/typescript/src/lite.ts#L404) · [Contrato de la operación](../../API_REFERENCE.md#sdk-contract-coverage)
 
 ## expandLiteBytes
 
@@ -415,7 +415,7 @@ LiteCollapseError
 - `instance.report`
 - `new LiteCollapseError(pointer, reason, documentPath, issues, truncated)`
 
-[Declaración](../../../../../../sdk/typescript/src/lite.ts#L455) · [Contrato de la operación](../../API_REFERENCE.md#lite-expansion)
+[Declaración](../../../../../../sdk/typescript/src/lite.ts#L511) · [Contrato de la operación](../../API_REFERENCE.md#lite-expansion)
 
 ## matchesMigrationHistoryMember
 
@@ -637,7 +637,7 @@ Proyecto independiente Core to Lite con omisiones de metadatos de canciones expr
 await projectCoreToLite(source, maxInputBytes, maxOutputBytes, maxEvents, omitSongFields, locations)
 ~~~
 
-**Devuelve** `Promise<Readonly<{ original: ByteSequence; output: ByteSequence; sourceIdentity: Readonly<ArtifactIdentity>; outputIdentity: Readonly<ArtifactIdentity>; }>>`
+**Devuelve** `Promise<IdentifiedConversion & { readonly report: ReturnType<typeof completedReport>; }>`
 
 [Declaración](../../../../../../sdk/typescript/src/lite.ts#L51) · [Contrato de la operación](../../API_REFERENCE.md#lite-expansion) · [Ejemplo de uso](../../../../../../examples/sdk/lite-projection/inspect.mjs#L6)
 
@@ -680,6 +680,26 @@ await projectDraftOstfpToBaseline(source, limits, options)
 **Devuelve** `Promise<Readonly<{ omittedHistoryIds: readonly string[]; archivedEvidence?: Readonly<{ entries: readonly Readonly<{ blocker: Readonly<{ code: "generation-subject-reissue-required" | "reproducibility-subject-reissue-required" | "distributed-session-state-projection-required" | "unsupported-companion"; ... 4 more ...;...`
 
 [Declaración](../../../../../../sdk/typescript/src/conversion.ts#L884) · [Contrato de la operación](../../API_REFERENCE.md#draft-ostfp-to-54) · [Ejemplo de uso](../../../../../../sdk/typescript/tests/bytes.test.mjs#L782)
+
+## projectOstfpToLite
+
+[EN](../../../../en/sdk/reference/javascript/migrate.md#projectostfptolite) · [JA](../../../../ja/sdk/reference/javascript/migrate.md#projectostfptolite) · [ZH](../../../../zh/sdk/reference/javascript/migrate.md#projectostfptolite)
+
+**Cuándo usarla**　Exportar un proyecto con solo el score a Lite para el grupo.
+
+**Qué se obtiene**　Omite solo el subtítulo, la descripción o la lista de idiomas autorizados y registra su ubicación y proyecto de origen. Los recursos o documentos de producción impiden la conversión.
+
+**Área de OSTF**　[Lite](../../../../../OVERVIEW.es.md#lite) · [Core](../../../../../OVERVIEW.es.md#core) · [OSTFP](../../../../../OVERVIEW.es.md#project)
+
+Exporta a Lite un proyecto que solo envuelve el score e identifica los campos omitidos dentro de su miembro en el archivo.
+
+~~~js
+await projectOstfpToLite(source, limits, wrapperProjectId, maxOutputBytes, maxEvents, omitSongFields, locations)
+~~~
+
+**Devuelve** `Promise<IdentifiedConversion & { readonly report: ReturnType<typeof completedReport>; }>`
+
+[Declaración](../../../../../../sdk/typescript/src/lite.ts#L124) · [Contrato de la operación](../../API_REFERENCE.md#lite-expansion) · [Ejemplo de uso](../../../../../../examples/sdk/lite-projection/project.mjs#L6)
 
 ## projectOstfpToScore
 

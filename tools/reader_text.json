@@ -7774,5 +7774,83 @@
     "ja": "Windowsで導入したnpmパッケージとwheelは同じ拒否レポートを返した。サンプルのスコアとレポートはそれぞれのスキーマに適合した。スコアだけを収録したプロジェクトでも両方の厳密変換はアーカイブを識別し、サブフォルダにあるスコアの副題と言語一覧を指した。",
     "es": "En Windows el paquete npm y el wheel instalados devolvieron el mismo informe de rechazo. El score y el informe de ejemplo pasaron sus respectivos esquemas. En un proyecto con solo el score, ambos lectores estrictos identificaron el archivo y localizaron el subtítulo y los idiomas en el miembro anidado.",
     "zh": "在 Windows 上，安装后的 npm 包和 wheel 返回了相同的拒绝报告。示例 Score 和报告均通过各自的模式验证。在仅含 Score 的项目中，两种严格转换均识别了归档文件，并在子目录中的 Score 内定位到副标题和语言列表。"
+  },
+  "Export four chords from a score-only project": {
+    "en": "Export four chords from a score-only project",
+    "ja": "スコアだけのプロジェクトから4つのコードを渡す",
+    "es": "Exportar cuatro acordes desde un proyecto que solo contiene el score",
+    "zh": "从仅含 Score 的项目导出四个和弦"
+  },
+  "The band needs the four chords stored in the project. Open the example and authorize omission of the song subtitle and language list. The SDK returns the Lite chart and records both omissions inside the score member. The source fingerprint identifies the whole project. If a recording or production document is present, keep the project and review the refusal report.": {
+    "en": "The band needs the four chords stored in the project. Open the example and authorize omission of the song subtitle and language list. The SDK returns the Lite chart and records both omissions inside the score member. The source fingerprint identifies the whole project. If a recording or production document is present, keep the project and review the refusal report.",
+    "ja": "バンドに渡したいのはプロジェクト内の4つのコードです。下の例では曲の副題と言語一覧の省略を許可します。返ってくるのはコード進行を含むLiteと、省いた2項目の保存場所を示すレポートです。元データのSHA-256はプロジェクト全体を指します。録音素材や制作文書も含む場合は、元のプロジェクトを保持して拒否レポートを確認します。",
+    "es": "El grupo necesita los cuatro acordes del proyecto. Abre el ejemplo y autoriza la omisión del subtítulo y la lista de idiomas. El SDK devuelve la secuencia en Lite e indica en qué parte del score estaban ambos campos. La huella de origen identifica el proyecto entero. Si contiene una grabación o un documento de producción, conserva el proyecto y consulta el informe de rechazo.",
+    "zh": "乐队需要项目中的四个和弦。打开示例并允许省略歌曲副标题和语言列表。SDK 返回带和弦进行的 Lite 文件，报告中列出被省略的两个字段在 Score 中的位置。源文件的 SHA-256 对应整个项目。如果项目包含录音或制作文档，请保留项目并查看拒绝报告。"
+  },
+  "Supply the project bytes, archive limits, the dispensable wrapper ID, output byte and event limits, the Song fields to omit and source/output URIs. Each authorized field must exist. The completed report identifies the exact archive and Lite output, with a score member path and JSON pointer per omission. A mismatched project ID or title, additional assets, bindings or production documents prevent conversion.": {
+    "en": "Supply the project bytes, archive limits, the dispensable wrapper ID, output byte and event limits, the Song fields to omit and source/output URIs. Each authorized field must exist. The completed report identifies the exact archive and Lite output, with a score member path and JSON pointer per omission. A mismatched project ID or title, additional assets, bindings or production documents prevent conversion.",
+    "ja": "プロジェクトのバイト列、アーカイブの上限、破棄を許可するプロジェクトID、出力バイト数とイベント数の上限、省略するSong項目、入出力のURIを指定します。指定項目はスコアに存在する必要があります。成功時はレポートが元のアーカイブとLite出力を識別し、省いた項目ごとにスコアのメンバーパスとJSONポインターを返します。IDや曲名の不一致、追加の素材・バインディング・制作文書がある場合は変換を拒否します。",
+    "es": "Proporciona los bytes del proyecto, los límites del archivo, el ID de la envoltura que se puede descartar, los límites de bytes de salida y eventos, los campos Song que se omiten y los URI de origen y salida. Cada campo indicado debe existir. El informe identifica el archivo original y la salida Lite y da la ruta del score y el puntero JSON por omisión. Un ID o título distinto, recursos, enlaces o documentos de producción adicionales impiden la conversión.",
+    "zh": "传入项目字节、归档限制、允许舍弃的包装项目 ID、输出字节与事件数上限、允许省略的 Song 字段和输入输出 URI。指定的字段必须存在。成功报告标识归档与 Lite 输出，并逐项给出 Score 成员路径和 JSON 指针。项目 ID 或标题不符，或含有额外的素材、绑定或制作文档时，转换将被拒绝。"
+  },
+  "Export a dispensable score-only project as Lite and locate authorized omissions inside its score member.": {
+    "en": "Export a dispensable score-only project as Lite and locate authorized omissions inside its score member.",
+    "ja": "スコアだけを包むプロジェクトをLiteに書き出し、許可した省略項目の場所をアーカイブ内のスコアに記録します。",
+    "es": "Exporta a Lite un proyecto que solo envuelve el score e identifica los campos omitidos dentro de su miembro en el archivo.",
+    "zh": "将仅封装 Score 的项目导出为 Lite，并在归档的 Score 成员中定位获准省略的字段。"
+  },
+  "Export a dispensable score-only project as Lite, recording every authorized Song omission at its archive member.": {
+    "en": "Export a dispensable score-only project as Lite, recording every authorized Song omission at its archive member.",
+    "ja": "スコアだけを包むプロジェクトをLiteに書き出し、許可した省略項目の場所をアーカイブ内のスコアに記録します。",
+    "es": "Exporta a Lite un proyecto que solo envuelve el score e identifica los campos omitidos dentro de su miembro en el archivo.",
+    "zh": "将仅封装 Score 的项目导出为 Lite，并在归档的 Score 成员中定位获准省略的字段。"
+  },
+  "スコアだけのプロジェクトをバンド用のLiteファイルに書き出したい": {
+    "en": "Export a score-only project as a Lite chart for the band",
+    "ja": "スコアだけのプロジェクトをバンド用のLiteファイルに書き出したい",
+    "es": "Exportar un proyecto con solo el score a Lite para el grupo",
+    "zh": "将仅含 Score 的项目导出为乐队使用的 Lite 文件"
+  },
+  "スコアだけのプロジェクトをバンド用のLiteファイルに書き出したい。": {
+    "en": "Export a score-only project as a Lite chart for the band.",
+    "ja": "スコアだけのプロジェクトをバンド用のLiteファイルに書き出したい。",
+    "es": "Exportar un proyecto con solo el score a Lite para el grupo.",
+    "zh": "将仅含 Score 的项目导出为乐队使用的 Lite 文件。"
+  },
+  "曲の副題・説明・言語一覧のうち許可した項目を省き、その場所と元のプロジェクトを記録する。素材や制作文書があれば変換を止める。": {
+    "en": "Omit only authorized song subtitles, descriptions or language lists and record where they came from. Attached assets or production documents stop the conversion.",
+    "ja": "曲の副題・説明・言語一覧のうち許可した項目を省き、その場所と元のプロジェクトを記録する。素材や制作文書があれば変換を止める。",
+    "es": "Omite solo el subtítulo, la descripción o la lista de idiomas autorizados y registra su ubicación y proyecto de origen. Los recursos o documentos de producción impiden la conversión.",
+    "zh": "只省略获准的歌曲副标题、说明或语言列表，并记录其位置与源项目。存在素材或制作文档时停止转换。"
+  },
+  "スコアだけのプロジェクトから4つのコードを渡す": {
+    "en": "Export four chords from a score-only project",
+    "ja": "スコアだけのプロジェクトから4つのコードを渡す",
+    "es": "Exportar cuatro acordes desde un proyecto que solo contiene el score",
+    "zh": "从仅含 Score 的项目导出四个和弦"
+  },
+  "バンドに渡したいのはプロジェクト内の4つのコードです。下の例では曲の副題と言語一覧の省略を許可します。返ってくるのはコード進行を含むLiteと、省いた2項目の保存場所を示すレポートです。元データのSHA-256はプロジェクト全体を指します。録音素材や制作文書も含む場合は、元のプロジェクトを保持して拒否レポートを確認します。": {
+    "en": "The band needs the four chords stored in the project. Open the example and authorize omission of the song subtitle and language list. The SDK returns the Lite chart and records both omissions inside the score member. The source fingerprint identifies the whole project. If a recording or production document is present, keep the project and review the refusal report.",
+    "ja": "バンドに渡したいのはプロジェクト内の4つのコードです。下の例では曲の副題と言語一覧の省略を許可します。返ってくるのはコード進行を含むLiteと、省いた2項目の保存場所を示すレポートです。元データのSHA-256はプロジェクト全体を指します。録音素材や制作文書も含む場合は、元のプロジェクトを保持して拒否レポートを確認します。",
+    "es": "El grupo necesita los cuatro acordes del proyecto. Abre el ejemplo y autoriza la omisión del subtítulo y la lista de idiomas. El SDK devuelve la secuencia en Lite e indica en qué parte del score estaban ambos campos. La huella de origen identifica el proyecto entero. Si contiene una grabación o un documento de producción, conserva el proyecto y consulta el informe de rechazo.",
+    "zh": "乐队需要项目中的四个和弦。打开示例并允许省略歌曲副标题和语言列表。SDK 返回带和弦进行的 Lite 文件，报告中列出被省略的两个字段在 Score 中的位置。源文件的 SHA-256 对应整个项目。如果项目包含录音或制作文档，请保留项目并查看拒绝报告。"
+  },
+  "The project keeps the rehearsal subtitle and languages. The four chord symbols appear in both files.": {
+    "en": "The project keeps the rehearsal subtitle and languages. The four chord symbols appear in both files.",
+    "ja": "元のプロジェクトにはリハーサルの副題と言語一覧が残り、4つのコードは両方のファイルに入ります。",
+    "es": "El proyecto conserva el subtítulo y los idiomas del ensayo. Los cuatro acordes figuran en ambos archivos.",
+    "zh": "源项目保留排练副标题和语言列表。四个和弦出现在两个文件中。"
+  },
+  "JavaScriptとPythonで music/rehearsal.ostf に置いたスコアから4つのコードを書き出し、許可した省略項目を1件ずつ記録した。言語一覧の省略が未許可の場合、プロジェクトIDが違う場合、付随文書がある場合の拒否を確認した。出力のSHA-256は各SDKが実際に生成したバイトから求める。TypeScriptの厳密な型検査でも成功レポートの省略項目を読めるようにした。": {
+    "en": "The JavaScript and Python bindings exported the four chords from a score stored under music/rehearsal.ostf, with a loss entry for each authorized omission. Tests rejected an unapproved language list, a different project ID and an extra companion. Each binding uses its own emitted bytes for the output fingerprint. The TypeScript declaration now exposes the completed report to consumers using strict type checking.",
+    "ja": "JavaScriptとPythonで music/rehearsal.ostf に置いたスコアから4つのコードを書き出し、許可した省略項目を1件ずつ記録した。言語一覧の省略が未許可の場合、プロジェクトIDが違う場合、付随文書がある場合の拒否を確認した。出力のSHA-256は各SDKが実際に生成したバイトから求める。TypeScriptの厳密な型検査でも成功レポートの省略項目を読めるようにした。",
+    "es": "JavaScript y Python exportaron los cuatro acordes del score en music/rehearsal.ostf y registraron cada omisión autorizada. Las pruebas rechazaron omitir idiomas sin permiso, un ID de proyecto distinto y un documento adicional. Cada implementación calcula la huella sobre sus propios bytes de salida. Los tipos de TypeScript permiten consultar las omisiones del informe en modo estricto.",
+    "zh": "JavaScript 和 Python 从 music/rehearsal.ostf 中导出四个和弦，逐项记录允许省略的字段。测试覆盖语言列表未经授权、项目 ID 不符和存在附属文档三种拒绝情形。输出指纹按各 SDK 实际生成的字节计算。TypeScript 严格类型检查下可以访问完成报告中的省略项。"
+  },
+  "The JavaScript and Python bindings exported the four chords from a score stored under music/rehearsal.ostf, with a loss entry for each authorized omission. Tests rejected an unapproved language list, a different project ID and an extra companion. Each binding uses its own emitted bytes for the output fingerprint. The TypeScript declaration now exposes the completed report to consumers using strict type checking.": {
+    "en": "The JavaScript and Python bindings exported the four chords from a score stored under music/rehearsal.ostf, with a loss entry for each authorized omission. Tests rejected an unapproved language list, a different project ID and an extra companion. Each binding uses its own emitted bytes for the output fingerprint. The TypeScript declaration now exposes the completed report to consumers using strict type checking.",
+    "ja": "JavaScriptとPythonで music/rehearsal.ostf に置いたスコアから4つのコードを書き出し、許可した省略項目を1件ずつ記録した。言語一覧の省略が未許可の場合、プロジェクトIDが違う場合、付随文書がある場合の拒否を確認した。出力のSHA-256は各SDKが実際に生成したバイトから求める。TypeScriptの厳密な型検査でも成功レポートの省略項目を読めるようにした。",
+    "es": "JavaScript y Python exportaron los cuatro acordes del score en music/rehearsal.ostf y registraron cada omisión autorizada. Las pruebas rechazaron omitir idiomas sin permiso, un ID de proyecto distinto y un documento adicional. Cada implementación calcula la huella sobre sus propios bytes de salida. Los tipos de TypeScript permiten consultar las omisiones del informe en modo estricto.",
+    "zh": "JavaScript 和 Python 从 music/rehearsal.ostf 中导出四个和弦，逐项记录允许省略的字段。测试覆盖语言列表未经授权、项目 ID 不符和存在附属文档三种拒绝情形。输出指纹按各 SDK 实际生成的字节计算。TypeScript 严格类型检查下可以访问完成报告中的省略项。"
   }
 }

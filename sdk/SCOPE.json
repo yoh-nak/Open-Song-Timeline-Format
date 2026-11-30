@@ -62,6 +62,14 @@
     "scope": "Saved notes and materialized active Comp, optional track and clip filters",
     "fixture": "sdk/fixtures/core-note-window.json", "example": "examples/sdk/core-note-window/selection.ostf"
   },
+  "litePackageMetadataProjection": {
+    "typescript": "projectOstfpToLite",
+    "python": "project_ostfp_to_lite",
+    "source": {"manifestVersion": "1.4.0", "scoreVersion": "5.4.0", "members": "mimetype, manifest.json and its declared score only"},
+    "destination": {"format": "OSTF-Lite", "version": "1.0.0"},
+    "omittableSongFields": ["subtitle", "description", "languages"],
+    "identity": "Whole original archive and completed Lite output; losses use the actual score member path."
+  },
   "liteNoteWindow": {
     "typescript": "readLiteNoteWindow", "python": "read_lite_note_window",
     "input": "Standalone OSTF-Lite 1.0.0", "clock": "source-ticks", "ppq": 960,

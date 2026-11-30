@@ -73,14 +73,7 @@ def project_core_to_lite(
     """Project standalone Core to Lite with explicitly authorized Song metadata omissions."""
     _require_count(max_output_bytes, "max_output_bytes")
     _require_count(max_events, "max_events")
-    if (not isinstance(omit_song_fields, (list, tuple)) or not 1 <= len(omit_song_fields) <= 3
-            or any(key not in ("subtitle", "description", "languages") for key in omit_song_fields)
-            or len(set(omit_song_fields)) != len(omit_song_fields)):
-        raise SdkError("SDK.INVALID_ARGUMENT", "Specify distinct Song subtitle, description, or languages fields to omit.")
-    if not isinstance(locations, LiteConversionLocations) or any(
-        not isinstance(uri, str) or not uri for uri in (locations.source_uri, locations.output_uri)
-    ):
-        raise SdkError("SDK.INVALID_ARGUMENT", "Expected nonempty source and output artifact URI strings.")
+    _require_projection_options(omit_song_fields, locations)
     original = ByteSequence.capture(source, max_input_bytes)
     try:
         lite, losses = _project_song_metadata(original, max_events, omit_song_fields, locations.source_uri)
@@ -89,6 +82,17 @@ def project_core_to_lite(
         raise
     return _identify_conversion(original, _encode_conversion_json(lite, max_output_bytes),
                                 "collapse", "application/json", locations, losses)
+
+
+def _require_projection_options(omit_song_fields, locations):
+    if (not isinstance(omit_song_fields, (list, tuple)) or not 1 <= len(omit_song_fields) <= 3
+            or any(key not in ("subtitle", "description", "languages") for key in omit_song_fields)
+            or len(set(omit_song_fields)) != len(omit_song_fields)):
+        raise SdkError("SDK.INVALID_ARGUMENT", "Specify distinct Song subtitle, description, or languages fields to omit.")
+    if not isinstance(locations, LiteConversionLocations) or any(
+        not isinstance(uri, str) or not uri for uri in (locations.source_uri, locations.output_uri)
+    ):
+        raise SdkError("SDK.INVALID_ARGUMENT", "Expected nonempty source and output artifact URI strings.")
 
 
 def _project_song_metadata(score, max_events, omit_song_fields, document_path):
@@ -121,6 +125,23 @@ def convert_ostfp_to_lite(
     *, locations: LiteConversionLocations | None = None,
 ) -> LiteCoreConversion:
     """Pass None to retain the project identity, or explicitly identify a dispensable wrapper."""
+    return _collapse_package(source, limits, wrapper_project_id, max_output_bytes, max_events, locations)
+
+
+def project_ostfp_to_lite(
+    source: bytes | bytearray, limits: OstfpLimits, wrapper_project_id: str, max_output_bytes: int, max_events: int,
+    omit_song_fields: list[LiteOmittedSongField] | tuple[LiteOmittedSongField, ...],
+    locations: LiteConversionLocations,
+) -> LiteCoreConversion:
+    """Export a dispensable score-only project as Lite and locate authorized omissions inside its score member."""
+    _require_projection_options(omit_song_fields, locations)
+    if not isinstance(wrapper_project_id, str) or not wrapper_project_id:
+        raise SdkError("SDK.INVALID_ARGUMENT", "Specify the dispensable wrapper project ID.")
+    return _collapse_package(source, limits, wrapper_project_id, max_output_bytes, max_events, locations,
+                             tuple(omit_song_fields))
+
+
+def _collapse_package(source, limits, wrapper_project_id, max_output_bytes, max_events, locations, omit_song_fields=()):
     _require_count(max_output_bytes, "max_output_bytes")
     if wrapper_project_id is not None and (not isinstance(wrapper_project_id, str) or not wrapper_project_id):
         raise SdkError("SDK.INVALID_ARGUMENT", "Expected None or a nonempty wrapper-only project ID.")
@@ -145,9 +166,13 @@ def convert_ostfp_to_lite(
     findings = [LiteCollapseIssue(issue.pointer, issue.reason, "manifest.json") for issue in issues]
     media_type = "application/vnd.ostf-project+zip"
     lite = None
+    losses = []
     truncated = False
     try:
-        lite = collapse_to_lite(parse_json(package.score.original.copy_bytes(), require_number_round_trip=True), max_events)
+        if omit_song_fields:
+            lite, losses = _project_song_metadata(package.score.original, max_events, omit_song_fields, package.score_path)
+        else:
+            lite = collapse_to_lite(parse_json(package.score.original.copy_bytes(), require_number_round_trip=True), max_events)
     except LiteCollapseError as exc:
         findings.extend(LiteCollapseIssue(issue.pointer, issue.reason, package.score_path) for issue in exc.issues)
         truncated = exc.truncated
@@ -164,12 +189,12 @@ def convert_ostfp_to_lite(
         refusal = LiteCollapseError(first.pointer, first.reason, first.document_path,
                                     tuple(findings[:_MAX_COLLAPSE_ISSUES]),
                                     truncated or len(findings) > _MAX_COLLAPSE_ISSUES)
-        _attach_refusal(refusal, package.original, media_type, locations)
+        _attach_refusal(refusal, package.original, media_type, locations, omit_song_fields)
         raise refusal
     if lite is None:
         raise SdkError("SDK.INVALID_STRUCTURE", "Missing Lite conversion candidate.")
     return _identify_conversion(package.original, _encode_conversion_json(lite, max_output_bytes),
-                                "collapse", "application/vnd.ostf-project+zip", locations)
+                                "collapse", media_type, locations, losses)
 
 
 def _collapse_artifact(

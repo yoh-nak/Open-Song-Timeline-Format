@@ -286,7 +286,7 @@ collapse_to_lite(value: object, max_events: int) -> dict[str, object]
 
 **戻り値 / Returns** `dict[str, object]`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_lite.py#L468) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#lite-expansion)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_lite.py#L493) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#lite-expansion)
 
 ## convert_core_to_lite
 
@@ -346,7 +346,7 @@ convert_ostfp_to_lite(source: bytes | bytearray, limits: OstfpLimits, wrapper_pr
 
 **戻り値 / Returns** `LiteCoreConversion`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_lite.py#L119) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#lite-expansion) · [実際の呼び出し / Example](../../../sdk/python/tests/test_bytes.py#L3420)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_lite.py#L123) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#lite-expansion) · [実際の呼び出し / Example](../../../sdk/python/tests/test_bytes.py#L3420)
 
 ## DraftAudioRenderMigrationDiagnostic
 
@@ -709,7 +709,7 @@ expand_lite(value: object, max_events: int) -> dict[str, object]
 
 **戻り値 / Returns** `dict[str, object]`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_lite.py#L330) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#lite-expansion)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_lite.py#L355) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#lite-expansion)
 
 ## expand_lite_bytes
 
@@ -974,7 +974,7 @@ LiteCollapseError
 
 - `__init__(self, pointer: str, reason: LiteCollapseReason, document_path: str | None=None, issues: tuple[LiteCollapseIssue, ...] | None=None, truncated: bool=False) -> None`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_lite.py#L447) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#lite-expansion)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_lite.py#L472) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#lite-expansion)
 
 ## LiteCollapseIssue
 
@@ -994,7 +994,7 @@ LiteCollapseIssue
 - `reason: LiteCollapseReason`
 - `document_path: str | None`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_lite.py#L438)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_lite.py#L463)
 
 ## LiteCollapseReason
 
@@ -1008,7 +1008,7 @@ LiteCollapseIssue
 LiteCollapseReason = Literal['outside-subset', 'source-member', 'missing-member', 'array-length', 'different-value']
 ~~~
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_lite.py#L434)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_lite.py#L459)
 
 ## LiteConversionLocations
 
@@ -1027,7 +1027,7 @@ LiteConversionLocations
 - `source_uri: str`
 - `output_uri: str`
 
-**この型を使う操作 / Used by** [convert_core_to_lite](migrate.md#convert_core_to_lite) · [convert_lite_to_core](migrate.md#convert_lite_to_core) · [convert_ostfp_to_lite](migrate.md#convert_ostfp_to_lite) · [project_core_to_lite](migrate.md#project_core_to_lite)
+**この型を使う操作 / Used by** [convert_core_to_lite](migrate.md#convert_core_to_lite) · [convert_lite_to_core](migrate.md#convert_lite_to_core) · [convert_ostfp_to_lite](migrate.md#convert_ostfp_to_lite) · [project_core_to_lite](migrate.md#project_core_to_lite) · [project_ostfp_to_lite](migrate.md#project_ostfp_to_lite)
 
 [宣言 / Source](../../../sdk/python/src/ostf_sdk/_lite.py#L28) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#lite-expansion)
 
@@ -1051,7 +1051,7 @@ LiteCoreConversion
 - `output_identity: ArtifactIdentity`
 - `report: dict[str, object] | None`
 
-**この型を使う操作 / Used by** [convert_core_to_lite](migrate.md#convert_core_to_lite) · [convert_lite_to_core](migrate.md#convert_lite_to_core) · [convert_ostfp_to_lite](migrate.md#convert_ostfp_to_lite) · [project_core_to_lite](migrate.md#project_core_to_lite)
+**この型を使う操作 / Used by** [convert_core_to_lite](migrate.md#convert_core_to_lite) · [convert_lite_to_core](migrate.md#convert_lite_to_core) · [convert_ostfp_to_lite](migrate.md#convert_ostfp_to_lite) · [project_core_to_lite](migrate.md#project_core_to_lite) · [project_ostfp_to_lite](migrate.md#project_ostfp_to_lite)
 
 [宣言 / Source](../../../sdk/python/src/ostf_sdk/_lite.py#L34)
 
@@ -1088,7 +1088,7 @@ LiteExpansion
 LiteOmittedSongField = Literal['subtitle', 'description', 'languages']
 ~~~
 
-**この型を使う操作 / Used by** [project_core_to_lite](migrate.md#project_core_to_lite)
+**この型を使う操作 / Used by** [project_core_to_lite](migrate.md#project_core_to_lite) · [project_ostfp_to_lite](migrate.md#project_ostfp_to_lite)
 
 [宣言 / Source](../../../sdk/python/src/ostf_sdk/_lite.py#L65)
 
@@ -1635,6 +1635,26 @@ project_draft_ostfp_to_baseline(source: bytes | bytearray, limits: OstfpLimits, 
 **戻り値 / Returns** `DraftOstfpBaselineProjection`
 
 [宣言 / Source](../../../sdk/python/src/ostf_sdk/_conversion.py#L1497) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#draft-ostfp-to-54) · [実際の呼び出し / Example](../../../sdk/python/tests/test_bytes.py#L1330)
+
+## project_ostfp_to_lite
+
+**使う場面 / When to use**　スコアだけのプロジェクトをバンド用のLiteファイルに書き出したい。
+
+**得られるもの / Outcome**　曲の副題・説明・言語一覧のうち許可した項目を省き、その場所と元のプロジェクトを記録する。素材や制作文書があれば変換を止める。
+
+**仕様分野 / Area**　[Lite](../../../docs/OVERVIEW.md#lite) · [Core](../../../docs/OVERVIEW.md#core) · [OSTFP](../../../docs/OVERVIEW.md#project)
+
+Export a dispensable score-only project as Lite and locate authorized omissions inside its score member.
+
+~~~python
+project_ostfp_to_lite(source: bytes | bytearray, limits: OstfpLimits, wrapper_project_id: str, max_output_bytes: int, max_events: int, omit_song_fields: list[LiteOmittedSongField] | tuple[LiteOmittedSongField, ...], locations: LiteConversionLocations) -> LiteCoreConversion
+~~~
+
+**呼び出し方 / Call** `project_ostfp_to_lite(source, limits, wrapper_project_id, max_output_bytes, max_events, omit_song_fields, locations)`
+
+**戻り値 / Returns** `LiteCoreConversion`
+
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_lite.py#L131) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#lite-expansion) · [実際の呼び出し / Example](../../../examples/sdk/lite-projection/project.py#L8)
 
 ## project_ostfp_to_score
 

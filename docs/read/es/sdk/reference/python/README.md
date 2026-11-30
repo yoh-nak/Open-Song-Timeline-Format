@@ -56,7 +56,7 @@ Pitch con nota. `pitch`El juego de percussion. `sound_slot_id` Lo leeré.[búsqu
 - [Seguir las entradas, propuestas y adopciones de una generación](generation.md) (83)
 - [Interpretar la expresión y procesar audio](audio.md) (5)
 - [Comprobar capacidades y reproducibilidad](evidence.md) (22)
-- [Leer Lite y convertir formatos](migrate.md) (92)
+- [Leer Lite y convertir formatos](migrate.md) (93)
 - [Abrir proyectos y resolver recursos](archive.md) (123)
 - [Consultar partituras, notas, tiempos e historial](score.md) (52)
 - [Conservar los bytes originales y consultar diagnósticos](bytes.md) (6)
@@ -85,6 +85,7 @@ Se puede encontrar en los documentos y contratos de interconexión tratados por 
 - [LiteOmittedSongField](migrate.md#liteomittedsongfield)
 - [LiteWindowNote](migrate.md#litewindownote)
 - [project_core_to_lite](migrate.md#project_core_to_lite)
+- [project_ostfp_to_lite](migrate.md#project_ostfp_to_lite)
 - [read_lite_note_window](migrate.md#read_lite_note_window)
 
 ### Core
@@ -179,6 +180,7 @@ Se puede encontrar en los documentos y contratos de interconexión tratados por 
 - [project_candidate_core_to_baseline](migrate.md#project_candidate_core_to_baseline)
 - [project_core_to_lite](migrate.md#project_core_to_lite)
 - [project_draft_core_to_baseline](migrate.md#project_draft_core_to_baseline)
+- [project_ostfp_to_lite](migrate.md#project_ostfp_to_lite)
 - [project_ostfp_to_score](migrate.md#project_ostfp_to_score)
 - [read_core_lyric_window](score.md#read_core_lyric_window)
 - [read_core_midi_event_window](score.md#read_core_midi_event_window)
@@ -354,6 +356,7 @@ Se puede encontrar en los documentos y contratos de interconexión tratados por 
 - [project_candidate_ostfp_to_baseline](migrate.md#project_candidate_ostfp_to_baseline)
 - [project_draft_ostfp_to_baseline](migrate.md#project_draft_ostfp_to_baseline)
 - [project_ostfp_musical_snapshot](generation.md#project_ostfp_musical_snapshot)
+- [project_ostfp_to_lite](migrate.md#project_ostfp_to_lite)
 - [project_ostfp_to_score](migrate.md#project_ostfp_to_score)
 - [ProjectTransferInventory](exchange.md#projecttransferinventory)
 - [read_ostfp_document_bytes](archive.md#read_ostfp_document_bytes)
@@ -1126,6 +1129,7 @@ Se puede encontrar en los documentos y contratos de interconexión tratados por 
 - [project_draft_ostfp_to_baseline](migrate.md#project_draft_ostfp_to_baseline) — Abre un proyecto de producción compatible en una aplicación 5.4.
 - [project_draft_session_lifecycle_to_baseline](sessions.md#project_draft_session_lifecycle_to_baseline) — Permite que otro participante verifique una sesión proyectada para un anfitrión 5.4.
 - [project_ostfp_musical_snapshot](generation.md#project_ostfp_musical_snapshot) — Envía a una IA el estado musical de la producción actual.
+- [project_ostfp_to_lite](migrate.md#project_ostfp_to_lite) — Exportar un proyecto con solo el score a Lite para el grupo
 - [project_ostfp_to_score](migrate.md#project_ostfp_to_score) — Envía a otra aplicación solo la partitura del proyecto.
 - [ProjectTransferInventory](exchange.md#projecttransferinventory) — Comparte la composición de una instantánea musical para generación o colaboración.
 - [read_baseline_session_history](sessions.md#read_baseline_session_history) — Registra los cambios de sesión para recuperarlos al reiniciar.

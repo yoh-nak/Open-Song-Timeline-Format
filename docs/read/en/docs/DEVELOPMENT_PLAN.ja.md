@@ -7,6 +7,13 @@ Machine-assisted reader translation · consult the original for normative wordin
 
 
 
+<a id="スコアだけのプロジェクトから4つのコードを渡す"></a>
+## Export four chords from a score-only project
+
+`projectOstfpToLite` · `project_ostfp_to_lite`
+
+The JavaScript and Python bindings exported the four chords from a score stored under music/rehearsal.ostf, with a loss entry for each authorized omission. Tests rejected an unapproved language list, a different project ID and an extra companion. Each binding uses its own emitted bytes for the output fingerprint. The TypeScript declaration now exposes the completed report to consumers using strict type checking.
+
 <a id="liteに書き出せないときに元の曲を残す"></a>
 ## Keep the original song when a Lite export is refused
 

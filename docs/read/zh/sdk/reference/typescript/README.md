@@ -54,7 +54,7 @@ console.log(identity.byteLength, [...snapshot.copyRange(1, 2, 2)]); // 3 [64, 67
 - [跟踪生成输入、候选与采用](generation.md) (52)
 - [解释演奏表情与处理音频](audio.md) (6)
 - [检查能力与可复现性](evidence.md) (28)
-- [读取 Lite 并转换格式](migrate.md) (60)
+- [读取 Lite 并转换格式](migrate.md) (61)
 - [打开工程并解析资源](archive.md) (102)
 - [读取乐谱、音符、时间与编辑历史](score.md) (42)
 - [保留原始字节并查看诊断](bytes.md) (7)
@@ -81,6 +81,7 @@ console.log(identity.byteLength, [...snapshot.copyRange(1, 2, 2)]); // 3 [64, 67
 - [LiteOmittedSongField](migrate.md#liteomittedsongfield)
 - [LiteWindowNote](migrate.md#litewindownote)
 - [projectCoreToLite](migrate.md#projectcoretolite)
+- [projectOstfpToLite](migrate.md#projectostfptolite)
 - [readLiteNoteWindow](migrate.md#readlitenotewindow)
 
 ### Core
@@ -168,6 +169,7 @@ console.log(identity.byteLength, [...snapshot.copyRange(1, 2, 2)]); // 3 [64, 67
 - [projectCandidateCoreToBaseline](migrate.md#projectcandidatecoretobaseline)
 - [projectCoreToLite](migrate.md#projectcoretolite)
 - [projectDraftCoreToBaseline](migrate.md#projectdraftcoretobaseline)
+- [projectOstfpToLite](migrate.md#projectostfptolite)
 - [projectOstfpToScore](migrate.md#projectostfptoscore)
 - [readCoreLyricWindow](score.md#readcorelyricwindow)
 - [readCoreMidiEventWindow](score.md#readcoremidieventwindow)
@@ -297,6 +299,7 @@ console.log(identity.byteLength, [...snapshot.copyRange(1, 2, 2)]); // 3 [64, 67
 - [projectCandidateOstfpToBaseline](migrate.md#projectcandidateostfptobaseline)
 - [projectDraftOstfpToBaseline](migrate.md#projectdraftostfptobaseline)
 - [projectOstfpMusicalSnapshot](generation.md#projectostfpmusicalsnapshot)
+- [projectOstfpToLite](migrate.md#projectostfptolite)
 - [projectOstfpToScore](migrate.md#projectostfptoscore)
 - [readOstfpDocumentBytes](archive.md#readostfpdocumentbytes)
 - [recomputePackagedObservation](evidence.md#recomputepackagedobservation)
@@ -906,6 +909,7 @@ console.log(identity.byteLength, [...snapshot.copyRange(1, 2, 2)]); // 3 [64, 67
 - [projectDraftOstfpToBaseline](migrate.md#projectdraftostfptobaseline) — 让 5.4 应用能打开受支持的制作项目。
 - [projectDraftSessionLifecycleToBaseline](sessions.md#projectdraftsessionlifecycletobaseline) — 让另一位参与者复核面向 5.4 宿主的会话。
 - [projectOstfpMusicalSnapshot](generation.md#projectostfpmusicalsnapshot) — 把当前制作状态中的音乐数据交给 AI。
+- [projectOstfpToLite](migrate.md#projectostfptolite) — 将仅含 Score 的项目导出为乐队使用的 Lite 文件
 - [projectOstfpToScore](migrate.md#projectostfptoscore) — 只将含素材项目中的乐谱交给另一应用。
 - [readBaselineSessionHistory](sessions.md#readbaselinesessionhistory) — 记录会话状态变更，在重启后重新读取。
 - [readBlobRange](exchange.md#readblobrange) — 只发送大型素材中所需的部分。

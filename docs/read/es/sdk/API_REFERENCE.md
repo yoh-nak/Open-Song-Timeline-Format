@@ -503,6 +503,12 @@ Si se rechaza la proyección, captura LiteCollapseError y lee su informe. La ide
 
 [De Core a Lite](../../../guides/es/score.md#lite-projection)
 
+`projectOstfpToLite` · `project_ostfp_to_lite`
+
+Proporciona los bytes del proyecto, los límites del archivo, el ID de la envoltura que se puede descartar, los límites de bytes de salida y eventos, los campos Song que se omiten y los URI de origen y salida. Cada campo indicado debe existir. El informe identifica el archivo original y la salida Lite y da la ruta del score y el puntero JSON por omisión. Un ID o título distinto, recursos, enlaces o documentos de producción adicionales impiden la conversión.
+
+[rehearsal.ostfp](../../../../examples/sdk/lite-projection/rehearsal.ostfp)
+
 <a id="efficient-exchange-request-inspection"></a>
 ## Eficiente inspección de solicitudes de intercambio
 

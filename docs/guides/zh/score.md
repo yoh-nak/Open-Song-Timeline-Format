@@ -167,6 +167,14 @@ Am、F、C、G 四个和弦都能用 Lite 表示。排练用的 Core 还含有�
 
 [rehearsal.ostf](../../../examples/sdk/lite-projection/rehearsal.ostf) · [JavaScript](../../../examples/sdk/lite-projection/inspect.mjs) · [Python](../../../examples/sdk/lite-projection/inspect.py)
 
+### 从仅含 Score 的项目导出四个和弦
+
+乐队需要项目中的四个和弦。打开示例并允许省略歌曲副标题和语言列表。SDK 返回带和弦进行的 Lite 文件，报告中列出被省略的两个字段在 Score 中的位置。源文件的 SHA-256 对应整个项目。如果项目包含录音或制作文档，请保留项目并查看拒绝报告。
+
+![源项目保留排练副标题和语言列表。四个和弦出现在两个文件中。](../../images/workflows/zh/lite-projection.svg)
+
+[rehearsal.ostfp](../../../examples/sdk/lite-projection/rehearsal.ostfp) · [TypeScript](../../../examples/sdk/lite-projection/list-omissions.mts) · [JavaScript](../../../examples/sdk/lite-projection/project.mjs) · [Python](../../../examples/sdk/lite-projection/project.py)
+
 <a name="harmony"></a>
 
 ## 让吉他和钢琴共享同一套和声
