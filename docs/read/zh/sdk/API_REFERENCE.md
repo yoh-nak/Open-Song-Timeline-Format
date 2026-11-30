@@ -501,6 +501,8 @@ OSTFP拒绝问题,每一个可以携带文件路径。该报告可以列出来�
 
 投影被拒绝时，捕获 LiteCollapseError 并读取报告。源标识覆盖完整 Core，包括允许省略的字段。损失项指出仍无法表示的内容，未声明输出产物。无效的省略请求以及超出字节或事件上限各有独立诊断。
 
+在 JavaScript 编辑器中，用户可以在导出 Lite 时打开另一首歌。报告保留导出开始时的输入和输出 URI，包括宿主通过 getter 提供 URI 的情况。可用报告中的源文件指纹确认导出的和弦进行属于哪首歌。
+
 [从 Core 转为 Lite](../../../guides/zh/score.md#lite-projection)
 
 `projectOstfpToLite` · `project_ostfp_to_lite`

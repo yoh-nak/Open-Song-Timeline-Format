@@ -7,6 +7,11 @@
 
 
 
+<a id="keep-the-source-uri-when-the-musician-switches-songs"></a>
+## 曲を切り替えても変換元を特定する
+
+JavaScriptのエディターで書き出し中に別の曲を開いても、レポートには書き出し開始時の入出力URIが残ります。ホストがgetterでURIを返す場合も同じです。返ってきたコード進行がどの曲のものかは、レポートの元ファイルのSHA-256で確認できます。
+
 <a id="choose-an-export-by-its-input-file"></a>
 ## 開いたファイルから書き出し操作を選ぶ
 

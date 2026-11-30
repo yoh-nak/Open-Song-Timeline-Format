@@ -80,11 +80,11 @@ Traducción de consulta asistida por máquina · para los requisitos normativos,
 | `ImplementationOfferRequest` | [Implementación del perfil.ts](../../../../sdk/typescript/src/implementation-profile.ts#L1283) |
 | `ImplementationOfferRequirement` | [Implementación del perfil.ts](../../../../sdk/typescript/src/implementation-profile.ts#L1274) |
 | `InventoryMemberAvailability` | [efficient_exchange.ts](../../../../sdk/typescript/src/efficient_exchange.ts#L108) |
-| `LiteCollapseError` | [lite.ts](../../../../sdk/typescript/src/lite.ts#L511) |
-| `LiteCollapseIssue` | [lite.ts](../../../../sdk/typescript/src/lite.ts#L503) |
-| `LiteCollapseReason` | [lite.ts](../../../../sdk/typescript/src/lite.ts#L501) |
+| `LiteCollapseError` | [lite.ts](../../../../sdk/typescript/src/lite.ts#L522) |
+| `LiteCollapseIssue` | [lite.ts](../../../../sdk/typescript/src/lite.ts#L514) |
+| `LiteCollapseReason` | [lite.ts](../../../../sdk/typescript/src/lite.ts#L512) |
 | `LiteConversionLocations` | [lite.ts](../../../../sdk/typescript/src/lite.ts#L14) |
-| `LiteOmittedSongField` | [lite.ts](../../../../sdk/typescript/src/lite.ts#L40) |
+| `LiteOmittedSongField` | [lite.ts](../../../../sdk/typescript/src/lite.ts#L49) |
 | `LiteWindowNote` | [Título de la ventana.ts](../../../../sdk/typescript/src/lite-note-window.ts#L4) |
 | `MigratedGenerationSelection` | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L182) |
 | `ObservationEvidenceOptions` | [Implementación del perfil.ts](../../../../sdk/typescript/src/implementation-profile.ts#L743) |
@@ -167,7 +167,7 @@ Traducción de consulta asistida por máquina · para los requisitos normativos,
 | `authorMigratedReproducibilitySubject` | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L767) |
 | `checkEfficientProposalResources` | [efficient_exchange.ts](../../../../sdk/typescript/src/efficient_exchange.ts#L1240) |
 | `checkImplementationOffer` | [Implementación del perfil.ts](../../../../sdk/typescript/src/implementation-profile.ts#L1307) |
-| `collapseToLite` | [lite.ts](../../../../sdk/typescript/src/lite.ts#L537) |
+| `collapseToLite` | [lite.ts](../../../../sdk/typescript/src/lite.ts#L548) |
 | `commitBaselineSessionStateEvent` | [Sesión de baseline-session-storage.ts](../../../../sdk/typescript/src/baseline-session-storage.ts#L74) |
 | `commitGenerationProviderCandidate` | [generation_exchange.ts](../../../../sdk/typescript/src/generation_exchange.ts#L2185) |
 | `commitGenerationProviderJobState` | [generation_exchange.ts](../../../../sdk/typescript/src/generation_exchange.ts#L2292) |
@@ -175,9 +175,9 @@ Traducción de consulta asistida por máquina · para los requisitos normativos,
 | `compareCandidateFrameDurationLimit` | [generation_exchange.ts](../../../../sdk/typescript/src/generation_exchange.ts#L1417) |
 | `compareCandidateSourceDurationLimit` | [generation_exchange.ts](../../../../sdk/typescript/src/generation_exchange.ts#L1392) |
 | `compareDraftVisitDurationLimit` | [generation_exchange.ts](../../../../sdk/typescript/src/generation_exchange.ts#L1433) |
-| `convertCoreToLite` | [lite.ts](../../../../sdk/typescript/src/lite.ts#L30) |
-| `convertLiteToCore` | [lite.ts](../../../../sdk/typescript/src/lite.ts#L20) |
-| `convertOstfpToLite` | [lite.ts](../../../../sdk/typescript/src/lite.ts#L115) |
+| `convertCoreToLite` | [lite.ts](../../../../sdk/typescript/src/lite.ts#L38) |
+| `convertLiteToCore` | [lite.ts](../../../../sdk/typescript/src/lite.ts#L27) |
+| `convertOstfpToLite` | [lite.ts](../../../../sdk/typescript/src/lite.ts#L125) |
 | `correlateGenerationCandidate` | [generation_exchange.ts](../../../../sdk/typescript/src/generation_exchange.ts#L1888) |
 | `correlateGenerationOffer` | [generation_exchange.ts](../../../../sdk/typescript/src/generation_exchange.ts#L1297) |
 | `describeCapabilities` | [Implementación del perfil.ts](../../../../sdk/typescript/src/implementation-profile.ts#L16) |
@@ -186,7 +186,7 @@ Traducción de consulta asistida por máquina · para los requisitos normativos,
 | `encodeDraftToolProposalRequest` | [Negociación de herramientas.ts](../../../../sdk/typescript/src/tool-negotiation.ts#L38) |
 | `evaluateDraftCoreTimeMap` | [Título: Native-time-map.ts](../../../../sdk/typescript/src/native-time-map.ts#L52) |
 | `evaluateDraftOstfpTimeMap` | [Título: Native-time-map.ts](../../../../sdk/typescript/src/native-time-map.ts#L57) |
-| `expandLite` | [lite.ts](../../../../sdk/typescript/src/lite.ts#L404) |
+| `expandLite` | [lite.ts](../../../../sdk/typescript/src/lite.ts#L415) |
 | `expandLiteBytes` | [lite.ts](../../../../sdk/typescript/src/lite.ts#L8) |
 | `extractDraftOstfpBaselineBlockedCompanions` | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L820) |
 | `extractOstfpInterchangeOriginal` | [package.ts](../../../../sdk/typescript/src/package.ts#L2820) |
@@ -285,12 +285,12 @@ Traducción de consulta asistida por máquina · para los requisitos normativos,
 | `previewOstfpScoreTitleEdit` | [package.ts](../../../../sdk/typescript/src/package.ts#L5003) |
 | `projectCandidateCoreToBaseline` | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L541) |
 | `projectCandidateOstfpToBaseline` | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L890) |
-| `projectCoreToLite` | [lite.ts](../../../../sdk/typescript/src/lite.ts#L51) |
+| `projectCoreToLite` | [lite.ts](../../../../sdk/typescript/src/lite.ts#L60) |
 | `projectDraftCoreToBaseline` | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L522) |
 | `projectDraftOstfpToBaseline` | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L884) |
 | `projectDraftSessionLifecycleToBaseline` | [Sesión nativa.ts](../../../../sdk/typescript/src/native-session.ts#L605) |
 | `projectOstfpMusicalSnapshot` | [El musical-snapshot.ts](../../../../sdk/typescript/src/musical-snapshot.ts#L28) |
-| `projectOstfpToLite` | [lite.ts](../../../../sdk/typescript/src/lite.ts#L124) |
+| `projectOstfpToLite` | [lite.ts](../../../../sdk/typescript/src/lite.ts#L135) |
 | `projectOstfpToScore` | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L1542) |
 | `readBaselineSessionHistory` | [Sesión de baseline-session-storage.ts](../../../../sdk/typescript/src/baseline-session-storage.ts#L63) |
 | `readBlobRange` | [efficient_exchange.ts](../../../../sdk/typescript/src/efficient_exchange.ts#L503) |

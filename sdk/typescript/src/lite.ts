@@ -16,11 +16,19 @@ export interface LiteConversionLocations {
   readonly outputUri: string;
 }
 
+// Hosts may reuse a locations object when selection moves to another file.
+function snapshotLocations(locations: LiteConversionLocations): LiteConversionLocations;
+function snapshotLocations(locations?: LiteConversionLocations): LiteConversionLocations | undefined;
+function snapshotLocations(locations?: LiteConversionLocations) {
+  return locations && { sourceUri: locations.sourceUri, outputUri: locations.outputUri };
+}
+
 /** Serialize a Lite expansion and identify both exact artifacts. */
 export async function convertLiteToCore(
   source: Uint8Array, maxInputBytes: number, maxOutputBytes: number, maxEvents: number,
   locations?: LiteConversionLocations,
 ) {
+  locations = snapshotLocations(locations);
   requireOutputLimit(maxOutputBytes);
   const { original, core } = expandLiteBytes(source, maxInputBytes, maxEvents);
   return identifyConversion(original, encodeConversionJson(core, maxOutputBytes), "expand", "application/json", locations);
@@ -31,6 +39,7 @@ export async function convertCoreToLite(
   source: Uint8Array, maxInputBytes: number, maxOutputBytes: number, maxEvents: number,
   locations?: LiteConversionLocations,
 ) {
+  locations = snapshotLocations(locations);
   requireOutputLimit(maxOutputBytes);
   const original = ByteSequence.capture(source, maxInputBytes);
   const lite = await collapseArtifact(original, original, maxEvents, "application/json", locations);
@@ -52,6 +61,7 @@ export async function projectCoreToLite(
   source: Uint8Array, maxInputBytes: number, maxOutputBytes: number, maxEvents: number,
   omitSongFields: readonly LiteOmittedSongField[], locations: LiteConversionLocations,
 ) {
+  locations = snapshotLocations(locations);
   requireOutputLimit(maxOutputBytes);
   requireEventLimit(maxEvents);
   requireProjectionOptions(omitSongFields, locations);
@@ -116,6 +126,7 @@ export async function convertOstfpToLite(
   source: Uint8Array, limits: OstfpLimits, wrapperProjectId: string | null, maxOutputBytes: number, maxEvents: number,
   locations?: LiteConversionLocations,
 ) {
+  locations = snapshotLocations(locations);
   const { original, output } = await collapsePackage(source, limits, wrapperProjectId, maxOutputBytes, maxEvents, locations);
   return identifyConversion(original, output, "collapse", projectMediaType, locations);
 }
@@ -125,14 +136,14 @@ export async function projectOstfpToLite(
   source: Uint8Array, limits: OstfpLimits, wrapperProjectId: string, maxOutputBytes: number, maxEvents: number,
   omitSongFields: readonly LiteOmittedSongField[], locations: LiteConversionLocations,
 ) {
+  locations = snapshotLocations(locations);
   requireProjectionOptions(omitSongFields, locations);
   if (typeof wrapperProjectId !== "string" || !wrapperProjectId) {
     throw new SdkError("SDK.INVALID_ARGUMENT", "Specify the dispensable wrapper project ID.");
   }
-  const uris = { ...locations };
   const { original, output, losses } = await collapsePackage(source, limits, wrapperProjectId, maxOutputBytes, maxEvents,
-    uris, [...omitSongFields]);
-  return identifyConversion(original, output, "collapse", projectMediaType, uris, losses);
+    locations, [...omitSongFields]);
+  return identifyConversion(original, output, "collapse", projectMediaType, locations, losses);
 }
 
 async function collapsePackage(

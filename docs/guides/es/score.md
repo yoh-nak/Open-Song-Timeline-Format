@@ -182,6 +182,8 @@ Antes de mostrar la opción de exportar, lee el perfil de capacidades del SDK in
 | `.ostf` | `core-song-metadata-to-lite` | `lite / convert` |
 | `.ostfp` | `project-song-metadata-to-lite` | `lite / convert` |
 
+En un editor JavaScript, el músico puede abrir otra canción durante una conversión a Lite. El informe conserva los URI de entrada y salida del inicio de la exportación, aunque el host los proporcione mediante getters. La huella de origen indica a qué canción corresponde la secuencia resultante.
+
 <a name="harmony"></a>
 
 ## Compartir armonía entre piano y guitarra

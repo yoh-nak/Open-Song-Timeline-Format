@@ -7,6 +7,11 @@ Traducción de consulta asistida por máquina · para los requisitos normativos,
 
 
 
+<a id="曲を切り替えても変換元を特定する"></a>
+## Conservar el URI de origen al cambiar de canción
+
+Se probaron las cinco conversiones públicas de JavaScript y un rechazo de proyecto. Los URI se leyeron mediante getters heredados. Tras seleccionar otro archivo, cada informe conservó la selección inicial y la ruta del score dentro del proyecto.
+
 <a id="開いたファイルから書き出し操作を選ぶ"></a>
 ## Elegir la exportación según el archivo abierto
 

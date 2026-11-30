@@ -185,7 +185,7 @@ collapseToLite(value: unknown, maxEvents: number): Record<string, unknown>
 
 **Returns** `Record<string, unknown>`
 
-[Declaration](../../../../../../sdk/typescript/src/lite.ts#L537) · [Operation contract](../../API_REFERENCE.md#sdk-contract-coverage)
+[Declaration](../../../../../../sdk/typescript/src/lite.ts#L548) · [Operation contract](../../API_REFERENCE.md#sdk-contract-coverage)
 
 ## convertCoreToLite
 
@@ -207,7 +207,7 @@ convertCoreToLite(source: Uint8Array, maxInputBytes: number, maxOutputBytes: num
 
 **Returns** `Promise<IdentifiedConversion & { readonly report?: ReturnType<typeof completedReport>; }>`
 
-[Declaration](../../../../../../sdk/typescript/src/lite.ts#L30) · [Operation contract](../../API_REFERENCE.md#lite-expansion) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L5167)
+[Declaration](../../../../../../sdk/typescript/src/lite.ts#L38) · [Operation contract](../../API_REFERENCE.md#lite-expansion) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L5167)
 
 ## convertLiteToCore
 
@@ -229,7 +229,7 @@ convertLiteToCore(source: Uint8Array, maxInputBytes: number, maxOutputBytes: num
 
 **Returns** `Promise<IdentifiedConversion & { readonly report?: ReturnType<typeof completedReport>; }>`
 
-[Declaration](../../../../../../sdk/typescript/src/lite.ts#L20) · [Operation contract](../../API_REFERENCE.md#lite-expansion) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L5127)
+[Declaration](../../../../../../sdk/typescript/src/lite.ts#L27) · [Operation contract](../../API_REFERENCE.md#lite-expansion) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L5127)
 
 ## convertOstfpToLite
 
@@ -251,7 +251,7 @@ convertOstfpToLite(source: Uint8Array, limits: OstfpLimits, wrapperProjectId: st
 
 **Returns** `Promise<IdentifiedConversion & { readonly report?: ReturnType<typeof completedReport>; }>`
 
-[Declaration](../../../../../../sdk/typescript/src/lite.ts#L115) · [Operation contract](../../API_REFERENCE.md#lite-expansion) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L5245)
+[Declaration](../../../../../../sdk/typescript/src/lite.ts#L125) · [Operation contract](../../API_REFERENCE.md#lite-expansion) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L5245)
 
 ## DraftAudioRenderMigrationDiagnostic
 
@@ -391,7 +391,7 @@ expandLite(value: unknown, maxEvents: number): { format: string; version: string
 
 **Returns** `{ format: string; version: string; ppq: number; song: Record<string, unknown>; timeline: { sections: { id: string; name: string; start: number; duration: number; }[]; tempoChanges: { at: number; bpm: number; }[]; meterChanges: { ...; }[]; duration: number; barOrigin: number; }; ... 4 more ...; resources: never[]; }`
 
-[Declaration](../../../../../../sdk/typescript/src/lite.ts#L404) · [Operation contract](../../API_REFERENCE.md#sdk-contract-coverage)
+[Declaration](../../../../../../sdk/typescript/src/lite.ts#L415) · [Operation contract](../../API_REFERENCE.md#sdk-contract-coverage)
 
 ## expandLiteBytes
 
@@ -611,7 +611,7 @@ LiteCollapseError
 - `report?: Readonly<Record<string, unknown>>`
 - `constructor(readonly pointer: string, readonly reason: LiteCollapseReason, readonly documentPath?: string, issues: readonly LiteCollapseIssue[] = [{ pointer, reason }], readonly truncated = false): LiteCollapseError`
 
-[Declaration](../../../../../../sdk/typescript/src/lite.ts#L511) · [Operation contract](../../API_REFERENCE.md#lite-expansion)
+[Declaration](../../../../../../sdk/typescript/src/lite.ts#L522) · [Operation contract](../../API_REFERENCE.md#lite-expansion)
 
 ## LiteCollapseIssue
 
@@ -633,7 +633,7 @@ LiteCollapseIssue
 - `reason: LiteCollapseReason`
 - `documentPath?: string`
 
-[Declaration](../../../../../../sdk/typescript/src/lite.ts#L503)
+[Declaration](../../../../../../sdk/typescript/src/lite.ts#L514)
 
 ## LiteCollapseReason
 
@@ -649,7 +649,7 @@ LiteCollapseIssue
 type LiteCollapseReason = "outside-subset" | "source-member" | "missing-member" | "array-length" | "different-value"
 ~~~
 
-[Declaration](../../../../../../sdk/typescript/src/lite.ts#L501)
+[Declaration](../../../../../../sdk/typescript/src/lite.ts#L512)
 
 ## LiteConversionLocations
 
@@ -690,7 +690,7 @@ type LiteOmittedSongField = "subtitle" | "description" | "languages"
 
 **Used by** [projectCoreToLite](migrate.md#projectcoretolite) · [projectOstfpToLite](migrate.md#projectostfptolite)
 
-[Declaration](../../../../../../sdk/typescript/src/lite.ts#L40)
+[Declaration](../../../../../../sdk/typescript/src/lite.ts#L49)
 
 ## LiteWindowNote
 
@@ -987,7 +987,7 @@ projectCoreToLite(source: Uint8Array, maxInputBytes: number, maxOutputBytes: num
 
 **Returns** `Promise<IdentifiedConversion & { readonly report: ReturnType<typeof completedReport>; }>`
 
-[Declaration](../../../../../../sdk/typescript/src/lite.ts#L51) · [Operation contract](../../API_REFERENCE.md#lite-expansion) · [Usage example](../../../../../../examples/sdk/lite-projection/inspect.mjs#L6)
+[Declaration](../../../../../../sdk/typescript/src/lite.ts#L60) · [Operation contract](../../API_REFERENCE.md#lite-expansion) · [Usage example](../../../../../../examples/sdk/lite-projection/inspect.mjs#L6)
 
 ## projectDraftCoreToBaseline
 
@@ -1053,7 +1053,7 @@ projectOstfpToLite(source: Uint8Array, limits: OstfpLimits, wrapperProjectId: st
 
 **Returns** `Promise<IdentifiedConversion & { readonly report: ReturnType<typeof completedReport>; }>`
 
-[Declaration](../../../../../../sdk/typescript/src/lite.ts#L124) · [Operation contract](../../API_REFERENCE.md#lite-expansion) · [Usage example](../../../../../../examples/sdk/lite-projection/project.mjs#L6)
+[Declaration](../../../../../../sdk/typescript/src/lite.ts#L135) · [Operation contract](../../API_REFERENCE.md#lite-expansion) · [Usage example](../../../../../../examples/sdk/lite-projection/project.mjs#L6)
 
 ## projectOstfpToScore
 

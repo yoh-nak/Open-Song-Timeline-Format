@@ -5,7 +5,14 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 1301–1306
+[All entries](PROGRESS.md) · 1301–1307
+
+<a id="曲を切り替えても変換元を特定する"></a>
+## Keep the source URI when the musician switches songs
+
+A JavaScript regression covers five public conversion operations and a rejected package export. A mutable host selection and inherited getters supplied both locations. After switching to a second file, every report kept the original selection and the unchanged score member path.
+
+`develop` · `a7fa0b1357a765890fa2a7adc82e9144454a4bf3` · [Core → Lite](../../../guides/en/score.md#lite-projection)
 
 <a id="開いたファイルから書き出し操作を選ぶ"></a>
 ## Choose an export by its input file

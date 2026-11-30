@@ -7882,5 +7882,35 @@
     "ja": "単体スコアとスコアだけのプロジェクトを区別する対応宣言を両SDKに追加した。宣言と選択を確認する試験は各言語2件とも合格した。前工程で時間切れになったCLI試験は同じ配布物を使った再実行で合格した。別のJavaScript試験で、書き出し中にファイル選択を変えると、元のスコアの識別情報に変更後のURIが付くことを確認した。次は呼び出した時点の入出力URIを保持する。",
     "es": "Los dos SDK declaran ofertas limitadas distintas para un score independiente y para un proyecto que solo contiene el score. Las dos pruebas de declaración y selección pasaron en cada lenguaje. Las pruebas de CLI que habían agotado el tiempo pasaron con los mismos paquetes instalados. Una comprobación de JavaScript mostró que cambiar de archivo durante la exportación podía asociar el URI nuevo con la huella del score anterior. El siguiente cambio conservará los URI del momento de la llamada.",
     "zh": "两个 SDK 现在分别声明独立 Score 和仅含 Score 项目的有限转换能力。两种语言各通过两项能力声明与选择测试。先前超时的 CLI 测试使用相同的安装包重新运行后通过。另一项 JavaScript 检查发现，导出期间切换文件会把新 URI 与原 Score 指纹关联起来。下一步将保存调用时的输入和输出 URI。"
+  },
+  "In a JavaScript editor the musician can open another song while a Lite conversion is running. Its report keeps the input and output URIs supplied when that export started, including when the host exposes them through getters. Match the completed chart to the source fingerprint in that report.": {
+    "en": "In a JavaScript editor the musician can open another song while a Lite conversion is running. Its report keeps the input and output URIs supplied when that export started, including when the host exposes them through getters. Match the completed chart to the source fingerprint in that report.",
+    "ja": "JavaScriptのエディターで書き出し中に別の曲を開いても、レポートには書き出し開始時の入出力URIが残ります。ホストがgetterでURIを返す場合も同じです。返ってきたコード進行がどの曲のものかは、レポートの元ファイルのSHA-256で確認できます。",
+    "es": "En un editor JavaScript, el músico puede abrir otra canción durante una conversión a Lite. El informe conserva los URI de entrada y salida del inicio de la exportación, aunque el host los proporcione mediante getters. La huella de origen indica a qué canción corresponde la secuencia resultante.",
+    "zh": "在 JavaScript 编辑器中，用户可以在导出 Lite 时打开另一首歌。报告保留导出开始时的输入和输出 URI，包括宿主通过 getter 提供 URI 的情况。可用报告中的源文件指纹确认导出的和弦进行属于哪首歌。"
+  },
+  "JavaScriptのエディターで書き出し中に別の曲を開いても、レポートには書き出し開始時の入出力URIが残ります。ホストがgetterでURIを返す場合も同じです。返ってきたコード進行がどの曲のものかは、レポートの元ファイルのSHA-256で確認できます。": {
+    "en": "In a JavaScript editor the musician can open another song while a Lite conversion is running. Its report keeps the input and output URIs supplied when that export started, including when the host exposes them through getters. Match the completed chart to the source fingerprint in that report.",
+    "ja": "JavaScriptのエディターで書き出し中に別の曲を開いても、レポートには書き出し開始時の入出力URIが残ります。ホストがgetterでURIを返す場合も同じです。返ってきたコード進行がどの曲のものかは、レポートの元ファイルのSHA-256で確認できます。",
+    "es": "En un editor JavaScript, el músico puede abrir otra canción durante una conversión a Lite. El informe conserva los URI de entrada y salida del inicio de la exportación, aunque el host los proporcione mediante getters. La huella de origen indica a qué canción corresponde la secuencia resultante.",
+    "zh": "在 JavaScript 编辑器中，用户可以在导出 Lite 时打开另一首歌。报告保留导出开始时的输入和输出 URI，包括宿主通过 getter 提供 URI 的情况。可用报告中的源文件指纹确认导出的和弦进行属于哪首歌。"
+  },
+  "Keep the source URI when the musician switches songs": {
+    "en": "Keep the source URI when the musician switches songs",
+    "ja": "曲を切り替えても変換元を特定する",
+    "es": "Conservar el URI de origen al cambiar de canción",
+    "zh": "切换歌曲后仍可识别转换来源"
+  },
+  "JavaScriptの公開変換API 5種と、プロジェクトの書き出しを拒否する場合を試験した。ホストの選択ファイルを呼び出し直後に切り替えても、継承したgetterで渡したURI、エラー時の元ファイル、プロジェクト内のスコアの位置が書き出し開始時の値に一致した。": {
+    "en": "A JavaScript regression covers five public conversion operations and a rejected package export. A mutable host selection and inherited getters supplied both locations. After switching to a second file, every report kept the original selection and the unchanged score member path.",
+    "ja": "JavaScriptの公開変換API 5種と、プロジェクトの書き出しを拒否する場合を試験した。ホストの選択ファイルを呼び出し直後に切り替えても、継承したgetterで渡したURI、エラー時の元ファイル、プロジェクト内のスコアの位置が書き出し開始時の値に一致した。",
+    "es": "Se probaron las cinco conversiones públicas de JavaScript y un rechazo de proyecto. Los URI se leyeron mediante getters heredados. Tras seleccionar otro archivo, cada informe conservó la selección inicial y la ruta del score dentro del proyecto.",
+    "zh": "验证了五种公开 JavaScript 转换操作和一次项目导出拒绝。通过继承的 getter 提供 URI，并在调用后切换文件。每份报告仍记录初始选择和项目中的 Score 路径。"
+  },
+  "曲を切り替えても変換元を特定する": {
+    "en": "Keep the source URI when the musician switches songs",
+    "ja": "曲を切り替えても変換元を特定する",
+    "es": "Conservar el URI de origen al cambiar de canción",
+    "zh": "切换歌曲后仍可识别转换来源"
   }
 }

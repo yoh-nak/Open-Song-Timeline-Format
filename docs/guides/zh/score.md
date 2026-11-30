@@ -182,6 +182,8 @@ Am、F、C、G 四个和弦都能用 Lite 表示。排练用的 Core 还含有�
 | `.ostf` | `core-song-metadata-to-lite` | `lite / convert` |
 | `.ostfp` | `project-song-metadata-to-lite` | `lite / convert` |
 
+在 JavaScript 编辑器中，用户可以在导出 Lite 时打开另一首歌。报告保留导出开始时的输入和输出 URI，包括宿主通过 getter 提供 URI 的情况。可用报告中的源文件指纹确认导出的和弦进行属于哪首歌。
+
 <a name="harmony"></a>
 
 ## 让吉他和钢琴共享同一套和声

@@ -129,7 +129,7 @@ collapseToLite(value, maxEvents)
 
 **Devuelve** `Record<string, unknown>`
 
-[Declaración](../../../../../../sdk/typescript/src/lite.ts#L537) · [Contrato de la operación](../../API_REFERENCE.md#sdk-contract-coverage)
+[Declaración](../../../../../../sdk/typescript/src/lite.ts#L548) · [Contrato de la operación](../../API_REFERENCE.md#sdk-contract-coverage)
 
 ## convertCoreToLite
 
@@ -149,7 +149,7 @@ await convertCoreToLite(source, maxInputBytes, maxOutputBytes, maxEvents, locati
 
 **Devuelve** `Promise<IdentifiedConversion & { readonly report?: ReturnType<typeof completedReport>; }>`
 
-[Declaración](../../../../../../sdk/typescript/src/lite.ts#L30) · [Contrato de la operación](../../API_REFERENCE.md#lite-expansion) · [Ejemplo de uso](../../../../../../sdk/typescript/tests/bytes.test.mjs#L5167)
+[Declaración](../../../../../../sdk/typescript/src/lite.ts#L38) · [Contrato de la operación](../../API_REFERENCE.md#lite-expansion) · [Ejemplo de uso](../../../../../../sdk/typescript/tests/bytes.test.mjs#L5167)
 
 ## convertLiteToCore
 
@@ -169,7 +169,7 @@ await convertLiteToCore(source, maxInputBytes, maxOutputBytes, maxEvents, locati
 
 **Devuelve** `Promise<IdentifiedConversion & { readonly report?: ReturnType<typeof completedReport>; }>`
 
-[Declaración](../../../../../../sdk/typescript/src/lite.ts#L20) · [Contrato de la operación](../../API_REFERENCE.md#lite-expansion) · [Ejemplo de uso](../../../../../../sdk/typescript/tests/bytes.test.mjs#L5127)
+[Declaración](../../../../../../sdk/typescript/src/lite.ts#L27) · [Contrato de la operación](../../API_REFERENCE.md#lite-expansion) · [Ejemplo de uso](../../../../../../sdk/typescript/tests/bytes.test.mjs#L5127)
 
 ## convertOstfpToLite
 
@@ -189,7 +189,7 @@ await convertOstfpToLite(source, limits, wrapperProjectId, maxOutputBytes, maxEv
 
 **Devuelve** `Promise<IdentifiedConversion & { readonly report?: ReturnType<typeof completedReport>; }>`
 
-[Declaración](../../../../../../sdk/typescript/src/lite.ts#L115) · [Contrato de la operación](../../API_REFERENCE.md#lite-expansion) · [Ejemplo de uso](../../../../../../sdk/typescript/tests/bytes.test.mjs#L5245)
+[Declaración](../../../../../../sdk/typescript/src/lite.ts#L125) · [Contrato de la operación](../../API_REFERENCE.md#lite-expansion) · [Ejemplo de uso](../../../../../../sdk/typescript/tests/bytes.test.mjs#L5245)
 
 ## expandLite
 
@@ -213,7 +213,7 @@ expandLite(value, maxEvents)
 
 **Devuelve** `{ format: string; version: string; ppq: number; song: Record<string, unknown>; timeline: { sections: { id: string; name: string; start: number; duration: number; }[]; tempoChanges: { at: number; bpm: number; }[]; meterChanges: { ...; }[]; duration: number; barOrigin: number; }; ... 4 more ...; resources: never[]; }`
 
-[Declaración](../../../../../../sdk/typescript/src/lite.ts#L404) · [Contrato de la operación](../../API_REFERENCE.md#sdk-contract-coverage)
+[Declaración](../../../../../../sdk/typescript/src/lite.ts#L415) · [Contrato de la operación](../../API_REFERENCE.md#sdk-contract-coverage)
 
 ## expandLiteBytes
 
@@ -415,7 +415,7 @@ LiteCollapseError
 - `instance.report`
 - `new LiteCollapseError(pointer, reason, documentPath, issues, truncated)`
 
-[Declaración](../../../../../../sdk/typescript/src/lite.ts#L511) · [Contrato de la operación](../../API_REFERENCE.md#lite-expansion)
+[Declaración](../../../../../../sdk/typescript/src/lite.ts#L522) · [Contrato de la operación](../../API_REFERENCE.md#lite-expansion)
 
 ## matchesMigrationHistoryMember
 
@@ -639,7 +639,7 @@ await projectCoreToLite(source, maxInputBytes, maxOutputBytes, maxEvents, omitSo
 
 **Devuelve** `Promise<IdentifiedConversion & { readonly report: ReturnType<typeof completedReport>; }>`
 
-[Declaración](../../../../../../sdk/typescript/src/lite.ts#L51) · [Contrato de la operación](../../API_REFERENCE.md#lite-expansion) · [Ejemplo de uso](../../../../../../examples/sdk/lite-projection/inspect.mjs#L6)
+[Declaración](../../../../../../sdk/typescript/src/lite.ts#L60) · [Contrato de la operación](../../API_REFERENCE.md#lite-expansion) · [Ejemplo de uso](../../../../../../examples/sdk/lite-projection/inspect.mjs#L6)
 
 ## projectDraftCoreToBaseline
 
@@ -699,7 +699,7 @@ await projectOstfpToLite(source, limits, wrapperProjectId, maxOutputBytes, maxEv
 
 **Devuelve** `Promise<IdentifiedConversion & { readonly report: ReturnType<typeof completedReport>; }>`
 
-[Declaración](../../../../../../sdk/typescript/src/lite.ts#L124) · [Contrato de la operación](../../API_REFERENCE.md#lite-expansion) · [Ejemplo de uso](../../../../../../examples/sdk/lite-projection/project.mjs#L6)
+[Declaración](../../../../../../sdk/typescript/src/lite.ts#L135) · [Contrato de la operación](../../API_REFERENCE.md#lite-expansion) · [Ejemplo de uso](../../../../../../examples/sdk/lite-projection/project.mjs#L6)
 
 ## projectOstfpToScore
 

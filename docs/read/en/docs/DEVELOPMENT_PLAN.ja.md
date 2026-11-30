@@ -7,6 +7,11 @@ Machine-assisted reader translation · consult the original for normative wordin
 
 
 
+<a id="曲を切り替えても変換元を特定する"></a>
+## Keep the source URI when the musician switches songs
+
+A JavaScript regression covers five public conversion operations and a rejected package export. A mutable host selection and inherited getters supplied both locations. After switching to a second file, every report kept the original selection and the unchanged score member path.
+
 <a id="開いたファイルから書き出し操作を選ぶ"></a>
 ## Choose an export by its input file
 

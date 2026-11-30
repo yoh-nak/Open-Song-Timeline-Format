@@ -2,6 +2,12 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 曲を切り替えても変換元を特定する
+
+JavaScriptの公開変換API 5種と、プロジェクトの書き出しを拒否する場合を試験した。ホストの選択ファイルを呼び出し直後に切り替えても、継承したgetterで渡したURI、エラー時の元ファイル、プロジェクト内のスコアの位置が書き出し開始時の値に一致した。
+
+`develop` · `a7fa0b1357a765890fa2a7adc82e9144454a4bf3` · [Core → Lite](guides/ja/score.md#lite-projection)
+
 ## 開いたファイルから書き出し操作を選ぶ
 
 単体スコアとスコアだけのプロジェクトを区別する対応宣言を両SDKに追加した。宣言と選択を確認する試験は各言語2件とも合格した。前工程で時間切れになったCLI試験は同じ配布物を使った再実行で合格した。別のJavaScript試験で、書き出し中にファイル選択を変えると、元のスコアの識別情報に変更後のURIが付くことを確認した。次は呼び出した時点の入出力URIを保持する。

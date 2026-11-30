@@ -501,6 +501,8 @@ OSTFP拒否の問題は、それぞれ文書の道を運ぶことができます
 
 変換が拒否されたらLiteCollapseErrorのreportを読みます。sourceは、省略が許可された項目も含む元のCore全体を識別します。lossesの各位置は変換できなかった残りの内容を示し、出力は記録されません。省略指定の誤りやバイト数・イベント数の上限超過は、それぞれの診断で区別できます。
 
+JavaScriptのエディターで書き出し中に別の曲を開いても、レポートには書き出し開始時の入出力URIが残ります。ホストがgetterでURIを返す場合も同じです。返ってきたコード進行がどの曲のものかは、レポートの元ファイルのSHA-256で確認できます。
+
 [CoreからLiteへ](../../../guides/ja/score.md#lite-projection)
 
 `projectOstfpToLite` · `project_ostfp_to_lite`

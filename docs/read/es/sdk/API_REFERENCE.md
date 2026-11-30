@@ -501,6 +501,8 @@ Si un OSTFP fijo almacena un título de Manifest que difiera de su título de Pu
 
 Si se rechaza la proyección, captura LiteCollapseError y lee su informe. La identidad de origen abarca todo el Core, incluidos los campos cuya omisión se autorizó. Las pérdidas señalan el contenido restante que no se puede representar. No se declara salida. Las selecciones de omisión inválidas y los límites de bytes o eventos conservan su propio diagnóstico.
 
+En un editor JavaScript, el músico puede abrir otra canción durante una conversión a Lite. El informe conserva los URI de entrada y salida del inicio de la exportación, aunque el host los proporcione mediante getters. La huella de origen indica a qué canción corresponde la secuencia resultante.
+
 [De Core a Lite](../../../guides/es/score.md#lite-projection)
 
 `projectOstfpToLite` · `project_ostfp_to_lite`

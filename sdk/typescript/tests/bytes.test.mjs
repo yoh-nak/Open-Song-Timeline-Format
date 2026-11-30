@@ -5364,6 +5364,47 @@ test("allow-loss projection records each explicitly omitted field and preserves 
   });
 });
 
+test("Lite reports use the selected file locations at invocation", async () => {
+  const encode = value => new TextEncoder().encode(JSON.stringify(value));
+  const { canonicalLite, core } = collapseVectors;
+  const limits = { maxArchiveBytes: 65536, maxExpandedBytes: 65536, maxMembers: 3 };
+  const chart = encode(canonicalLite);
+  const score = encode(core);
+  const annotated = encode({ ...core, song: { ...core.song, subtitle: "Rehearsal" } });
+  const wrapper = (await sdk.packageScore(score, limits, "rehearsal", core.song.title)).original.copyBytes();
+  const project = (await sdk.packageScore(annotated, limits, "rehearsal", core.song.title)).original.copyBytes();
+  const conversions = [
+    ["chart.ostfl.json", loc => convertLiteToCore(chart, 65536, 65536, 512, loc)],
+    ["score.ostf", loc => convertCoreToLite(score, 65536, 65536, 512, loc)],
+    ["notes.ostf", loc => projectCoreToLite(annotated, 65536, 65536, 512, ["subtitle"], loc)],
+    ["wrapper.ostfp", loc => convertOstfpToLite(wrapper, limits, "rehearsal", 65536, 512, loc)],
+    ["project.ostfp", loc => projectOstfpToLite(project, limits, "rehearsal", 65536, 512, ["subtitle"], loc)],
+  ];
+  for (const [sourceUri, convert] of conversions) {
+    const host = { sourceUri, outputUri: "first-output.json" };
+    const locations = Object.create({
+      get sourceUri() { return host.sourceUri; },
+      get outputUri() { return host.outputUri; },
+    });
+    const pending = convert(locations);
+    host.sourceUri = "second-input.json";
+    host.outputUri = "second-output.json";
+    const { report } = await pending;
+    assert.equal(report.source.uri, sourceUri);
+    assert.equal(report.output.uri, "first-output.json");
+    if (sourceUri === "notes.ostf") assert.equal(report.losses[0].documentPath, sourceUri);
+    if (sourceUri === "project.ostfp") assert.equal(report.losses[0].documentPath, "score.ostf");
+  }
+  const locations = { sourceUri: "first-project.ostfp", outputUri: "first-output.json" };
+  const refused = convertOstfpToLite(project, limits, "rehearsal", 65536, 512, locations);
+  locations.sourceUri = "second-project.ostfp";
+  await assert.rejects(refused, error => {
+    assert.equal(error.report.source.uri, "first-project.ostfp");
+    assert.equal("output" in error.report, false);
+    return true;
+  });
+});
+
 test("inventory response retains envelope and inventory bytes with separate binding evidence", async () => {
   const fixture = JSON.parse(await readFile(new URL("../../fixtures/efficient-inventory-cases.json", import.meta.url), "utf8"));
   const { messageId, inReplyTo, projectId, scorePath, assetPath, assetId, resourceId, mediaType } = fixture;

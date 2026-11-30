@@ -7,7 +7,7 @@ Machine-assisted reader translation · consult the original for normative wordin
 
 | Entries (oldest = 1) | Dates | First heading on this page |
 |---|---|---|
-| [1301–1306](PROGRESS-014.md) | — | Choose an export by its input file |
+| [1301–1307](PROGRESS-014.md) | — | Keep the source URI when the musician switches songs |
 | [1201–1300](PROGRESS-013.md) | 2026-11-30 | Check a take against an audio reference inside the project |
 | [1101–1200](PROGRESS-012.md) | — | Report the MIDI take reference failing before moving |
 | [1001–1100](PROGRESS-011.md) | — | Distinguish Render re-publishing and unknown extensions reviews |

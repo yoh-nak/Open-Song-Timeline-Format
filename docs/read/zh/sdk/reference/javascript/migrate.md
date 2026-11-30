@@ -129,7 +129,7 @@ collapseToLite(value, maxEvents)
 
 **返回值** `Record<string, unknown>`
 
-[声明](../../../../../../sdk/typescript/src/lite.ts#L537) · [操作约定](../../API_REFERENCE.md#sdk-contract-coverage)
+[声明](../../../../../../sdk/typescript/src/lite.ts#L548) · [操作约定](../../API_REFERENCE.md#sdk-contract-coverage)
 
 ## convertCoreToLite
 
@@ -149,7 +149,7 @@ await convertCoreToLite(source, maxInputBytes, maxOutputBytes, maxEvents, locati
 
 **返回值** `Promise<IdentifiedConversion & { readonly report?: ReturnType<typeof completedReport>; }>`
 
-[声明](../../../../../../sdk/typescript/src/lite.ts#L30) · [操作约定](../../API_REFERENCE.md#lite-expansion) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L5167)
+[声明](../../../../../../sdk/typescript/src/lite.ts#L38) · [操作约定](../../API_REFERENCE.md#lite-expansion) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L5167)
 
 ## convertLiteToCore
 
@@ -169,7 +169,7 @@ await convertLiteToCore(source, maxInputBytes, maxOutputBytes, maxEvents, locati
 
 **返回值** `Promise<IdentifiedConversion & { readonly report?: ReturnType<typeof completedReport>; }>`
 
-[声明](../../../../../../sdk/typescript/src/lite.ts#L20) · [操作约定](../../API_REFERENCE.md#lite-expansion) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L5127)
+[声明](../../../../../../sdk/typescript/src/lite.ts#L27) · [操作约定](../../API_REFERENCE.md#lite-expansion) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L5127)
 
 ## convertOstfpToLite
 
@@ -189,7 +189,7 @@ await convertOstfpToLite(source, limits, wrapperProjectId, maxOutputBytes, maxEv
 
 **返回值** `Promise<IdentifiedConversion & { readonly report?: ReturnType<typeof completedReport>; }>`
 
-[声明](../../../../../../sdk/typescript/src/lite.ts#L115) · [操作约定](../../API_REFERENCE.md#lite-expansion) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L5245)
+[声明](../../../../../../sdk/typescript/src/lite.ts#L125) · [操作约定](../../API_REFERENCE.md#lite-expansion) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L5245)
 
 ## expandLite
 
@@ -213,7 +213,7 @@ expandLite(value, maxEvents)
 
 **返回值** `{ format: string; version: string; ppq: number; song: Record<string, unknown>; timeline: { sections: { id: string; name: string; start: number; duration: number; }[]; tempoChanges: { at: number; bpm: number; }[]; meterChanges: { ...; }[]; duration: number; barOrigin: number; }; ... 4 more ...; resources: never[]; }`
 
-[声明](../../../../../../sdk/typescript/src/lite.ts#L404) · [操作约定](../../API_REFERENCE.md#sdk-contract-coverage)
+[声明](../../../../../../sdk/typescript/src/lite.ts#L415) · [操作约定](../../API_REFERENCE.md#sdk-contract-coverage)
 
 ## expandLiteBytes
 
@@ -415,7 +415,7 @@ LiteCollapseError
 - `instance.report`
 - `new LiteCollapseError(pointer, reason, documentPath, issues, truncated)`
 
-[声明](../../../../../../sdk/typescript/src/lite.ts#L511) · [操作约定](../../API_REFERENCE.md#lite-expansion)
+[声明](../../../../../../sdk/typescript/src/lite.ts#L522) · [操作约定](../../API_REFERENCE.md#lite-expansion)
 
 ## matchesMigrationHistoryMember
 
@@ -639,7 +639,7 @@ await projectCoreToLite(source, maxInputBytes, maxOutputBytes, maxEvents, omitSo
 
 **返回值** `Promise<IdentifiedConversion & { readonly report: ReturnType<typeof completedReport>; }>`
 
-[声明](../../../../../../sdk/typescript/src/lite.ts#L51) · [操作约定](../../API_REFERENCE.md#lite-expansion) · [调用示例](../../../../../../examples/sdk/lite-projection/inspect.mjs#L6)
+[声明](../../../../../../sdk/typescript/src/lite.ts#L60) · [操作约定](../../API_REFERENCE.md#lite-expansion) · [调用示例](../../../../../../examples/sdk/lite-projection/inspect.mjs#L6)
 
 ## projectDraftCoreToBaseline
 
@@ -699,7 +699,7 @@ await projectOstfpToLite(source, limits, wrapperProjectId, maxOutputBytes, maxEv
 
 **返回值** `Promise<IdentifiedConversion & { readonly report: ReturnType<typeof completedReport>; }>`
 
-[声明](../../../../../../sdk/typescript/src/lite.ts#L124) · [操作约定](../../API_REFERENCE.md#lite-expansion) · [调用示例](../../../../../../examples/sdk/lite-projection/project.mjs#L6)
+[声明](../../../../../../sdk/typescript/src/lite.ts#L135) · [操作约定](../../API_REFERENCE.md#lite-expansion) · [调用示例](../../../../../../examples/sdk/lite-projection/project.mjs#L6)
 
 ## projectOstfpToScore
 

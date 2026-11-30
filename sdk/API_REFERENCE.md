@@ -463,6 +463,8 @@ If a fixed OSTFP stores a Manifest title that differs from its Score title, the 
 
 When projection is refused, catch LiteCollapseError and read its report. The source identity covers the complete original Core, including fields the caller allowed the projection to omit. The losses identify remaining nonrepresentable content. No output artifact is declared. Invalid omission requests and byte or event limits retain their own diagnostics.
 
+In a JavaScript editor the musician can open another song while a Lite conversion is running. Its report keeps the input and output URIs supplied when that export started, including when the host exposes them through getters. Match the completed chart to the source fingerprint in that report.
+
 [Core → Lite](../docs/guides/en/score.md#lite-projection)
 
 `projectOstfpToLite` · `project_ostfp_to_lite`

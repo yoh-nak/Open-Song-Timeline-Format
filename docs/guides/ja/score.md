@@ -182,6 +182,8 @@ Am・F・C・Gの4つのコードはLiteで表せます。このリハーサル�
 | `.ostf` | `core-song-metadata-to-lite` | `lite / convert` |
 | `.ostfp` | `project-song-metadata-to-lite` | `lite / convert` |
 
+JavaScriptのエディターで書き出し中に別の曲を開いても、レポートには書き出し開始時の入出力URIが残ります。ホストがgetterでURIを返す場合も同じです。返ってきたコード進行がどの曲のものかは、レポートの元ファイルのSHA-256で確認できます。
+
 <a name="harmony"></a>
 
 ## 同じ進行を鍵盤とギターで共有する

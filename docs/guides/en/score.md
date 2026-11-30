@@ -182,6 +182,8 @@ Before showing an export action, read the local SDK capability profile. Choose t
 | `.ostf` | `core-song-metadata-to-lite` | `lite / convert` |
 | `.ostfp` | `project-song-metadata-to-lite` | `lite / convert` |
 
+In a JavaScript editor the musician can open another song while a Lite conversion is running. Its report keeps the input and output URIs supplied when that export started, including when the host exposes them through getters. Match the completed chart to the source fingerprint in that report.
+
 <a name="harmony"></a>
 
 ## Share the harmony between guitar and piano

@@ -290,6 +290,7 @@ const installedTests = ["strict Lite collapse reports actual output and bounded 
   "Implementation Profile evidence preserves the exact report and distinguishes record types",
   "strict OSTFP collapse identifies the archive and reports separate document findings",
   "allow-loss projection records each explicitly omitted field and preserves original bytes",
+  "Lite reports use the selected file locations at invocation",
   "SDK declares its bounded standalone Lite offer in a fresh profile",
   "offer selection keeps features, dependencies and actions inside a coherent offer",
   "authorized blob range replies reproduce fixed Efficient Exchange transfers",
