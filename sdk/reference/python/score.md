@@ -269,6 +269,29 @@ CoreTitleEditPreview
 
 [宣言 / Source](../../../sdk/python/src/ostf_sdk/_core.py#L156)
 
+## CoreVisitNote
+
+**使う場面 / When to use**　同じ元ノートの複数の演奏をピアノロール上で区別したい。
+
+**得られるもの / Outcome**　Visit IDと演奏位置で各出現を区別し、noteから元クリップ・元ノートIDと編集前の区間をたどれる。
+
+An authored note occurrence in one finite Visit. The source note keeps its full gate.
+
+~~~python
+CoreVisitNote
+~~~
+
+**公開メンバー / Members**
+
+- `visit_id: str`
+- `note: CoreWindowNote`
+- `performance_start_tick: int`
+- `performance_end_tick: int`
+
+**この型を使う操作 / Used by** [read_core_visit_note_window](score.md#read_core_visit_note_window)
+
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_validation.py#L1893) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#read-a-finite-visit-note-window)
+
 ## CoreVocalReferenceInspection
 
 **使う場面 / When to use**　歌詞・声部・ノートの対応を歌唱ソフトへ渡す前に点検したい。
@@ -314,7 +337,7 @@ CoreWindowNote
 
 **この型を使う操作 / Used by** [read_core_note_window](score.md#read_core_note_window)
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_validation.py#L1794)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_validation.py#L1794) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#read-a-finite-visit-note-window)
 
 ## DraftTimeMapEvaluation
 
@@ -578,6 +601,28 @@ read_core_note_window(source: bytes | bytearray, start_tick: int, end_tick: int,
 **戻り値 / Returns** `list[CoreWindowNote]`
 
 [宣言 / Source](../../../sdk/python/src/ostf_sdk/_validation.py#L1806) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#read-a-core-note-window) · [実際の呼び出し / Example](../../../examples/sdk/core-note-window/draw.py#L9)
+
+## read_core_visit_note_window
+
+**使う場面 / When to use**　同じ小節を繰り返す曲で、2回目に選ばれたテイクの音を再生順に表示したい。
+
+**得られるもの / Outcome**　演奏区間に重なるノートについて、Visit ID、元の譜面位置・音高または打楽器スロットと、カットを反映した演奏上の開始・終了tickを得られる。
+
+![2回の演奏で採用されるテイクと発音区間](../music/visit-notes.svg)
+
+同じ元位置のメロディーが、1回目はMIDI 67、2回目は60。横軸は演奏順で、2回目はVisit末尾で音を切ります。 The repeat selects a different take and ends its gate early.
+
+Find gates overlapping a half-open performance window in a fixed, part-free finite plan.
+
+~~~python
+read_core_visit_note_window(source: bytes | bytearray, plan_id: str, start_tick: int, end_tick: int, max_input_bytes: int, max_checks: int) -> list[CoreVisitNote]
+~~~
+
+**呼び出し方 / Call** `read_core_visit_note_window(source, plan_id, start_tick, end_tick, max_input_bytes, max_checks)`
+
+**戻り値 / Returns** `list[CoreVisitNote]`
+
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_validation.py#L1901) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#read-a-finite-visit-note-window) · [実際の呼び出し / Example](../../../examples/sdk/visit-note-window/read.py#L5)
 
 ## remove_core_subtitle
 

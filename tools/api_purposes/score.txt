@@ -51,3 +51,5 @@ addCoreSubtitle addOstfpScoreSubtitle | 副題が未設定の譜面に副題を�
 replaceCoreSubtitle replaceOstfpScoreSubtitle | 保存済みの副題を新しい表記に直したい | 対象の副題を置き換えた出力を得られる。
 removeCoreSubtitle removeOstfpScoreSubtitle | 保存済みの副題を取り除きたい | 副題のフィールドを削除した出力を得られる。
 setCandidateCoreSubtitle setCandidateScoreSubtitle | 6.0の単体Scoreまたは対応するパッケージで副題を設定したい | 対応する副題編集の結果を、元の入力と別の出力として取得できる。
+readCoreVisitNoteWindow | 同じ小節を繰り返す曲で、2回目に選ばれたテイクの音を再生順に表示したい | 演奏区間に重なるノートについて、Visit ID、元の譜面位置・音高または打楽器スロットと、カットを反映した演奏上の開始・終了tickを得られる。
+CoreVisitNote | 同じ元ノートの複数の演奏をピアノロール上で区別したい | Visit IDと演奏位置で各出現を区別し、noteから元クリップ・元ノートIDと編集前の区間をたどれる。

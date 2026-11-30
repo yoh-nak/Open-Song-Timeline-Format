@@ -1,5 +1,7 @@
 # SDK coverage plan / SDK対応範囲計画
 
+SDK 0.4.0のTypeScript/JavaScript・Pythonは、Core 6.0.0の固定・有限プランで、演奏位置に重なるノートを元ノートと対応付ける。Visit別Comp、明示的無音、連続Sectionとカットを対象とする。Part別の実現方式、Clip Choices、ライブ演奏、外部エンジン、C++・Rustの同等APIは継続課題。 [範囲と診断](../sdk/API_REFERENCE.md#read-a-finite-visit-note-window)
+
 公開APIを選ぶときは言語別の目的索引を参照する。図は選択区間、発音、ベロシティ、コード、テンポ、PCMの変化を扱う。[SDK 0.3.0の目的別APIリファレンス](../sdk/reference/README.md)
 
 SDK 0.3.0のTypeScript・Pythonは単体Core 6.0.0の保存済みノートをSource Tickで抽出する。共通譜面で24ケース。C++・Rustのプレビューはそれぞれ独立した対応範囲を持つ。 [言語別API](../sdk/reference/README.md) · [契約](../sdk/API_REFERENCE.md#read-a-core-note-window)

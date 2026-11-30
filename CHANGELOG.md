@@ -1,5 +1,9 @@
 # Changelog
 
+## SDK 0.4.0
+
+Added `readCoreVisitNoteWindow` / `read_core_visit_note_window` and the `CoreVisitNote` result type. Read repeated bars and Visit-specific materialized Comp notes on the performance clock. Existing Core and Lite source-window APIs keep their original behavior. Existing callers need no migration. No public API was removed or renamed. OSTF remains 6.0.0. [Release notes](docs/releases/SDK-0.4.0.md)
+
 ## SDK 0.3.0
 
 Added bounded source-tick note selection across Core 6.0.0 tracks and active materialized Comps in JavaScript/TypeScript and Python. Added illustrated public API references for all five language views, with native preview scope. [Release notes](docs/releases/SDK-0.3.0.md)

@@ -5,6 +5,7 @@
 | やりたいこと | 図で確認すること | 操作例 |
 |---|---|---|
 | 選択範囲で鳴っている音を調べる | 選択前から伸びるノートと、区間に重なる打楽器 | [Coreの範囲検索（Python）](python/score.md#read_core_note_window) |
+| リピートの2回目に鳴るテイクを調べる | 同じ譜面位置の別テイクと、演奏順の開始・終了 | [演奏順の区間検索（Python）](python/score.md#read_core_visit_note_window) |
 | 持続音を2回に刻む | 同じ音高の2つの発音と、その間の休符 | [ノート分割（TypeScript）](typescript/tools.md#writedraftcorenotesplits) |
 | 音の位置を保ってアクセントを変える | 選択した音と、そのまま残る音の強さ | [ベロシティ編集（JavaScript）](javascript/tools.md#writedraftcorenotevelocities) |
 | 表情カーブを読み、発音の強さを提案する | 曲に保存された強さと、energyから求めた強さの違い | [表情レーン](python/audio.md#sample_expression_source_lane) · [ベロシティ解釈](python/audio.md#interpret_expression_velocity) |

@@ -21,6 +21,7 @@ console.log(identity.byteLength, [...snapshot.copyRange(1, 2, 2)]); // 3 [64, 67
 | したいこと | 最初に呼ぶAPI |
 |---|---|
 | ピアノロールの選択範囲に鳴っている音を、保存済みのテイクから取り出したい | [readCoreNoteWindow](score.md#readcorenotewindow) |
+| 同じ小節を繰り返す曲で、2回目に選ばれたテイクの音を再生順に表示したい | [readCoreVisitNoteWindow](score.md#readcorevisitnotewindow) |
 | 小さなLite譜面で、表示中の小節に重なる旋律だけを読みたい | [readLiteNoteWindow](migrate.md#readlitenotewindow) |
 | 単体の.ostf譜面で、長い1音を刻んで途中に休符を入れたい | [writeDraftCoreNoteSplits](tools.md#writedraftcorenotesplits) |
 | 単体の.ostf譜面で、選択した音だけアクセントを強めたり弱めたりしたい | [writeDraftCoreNoteVelocities](tools.md#writedraftcorenotevelocities) |
@@ -42,7 +43,7 @@ console.log(identity.byteLength, [...snapshot.copyRange(1, 2, 2)]); // 3 [64, 67
 - [対応能力・根拠・再現性を確かめる / Check capabilities and reproducibility](evidence.md) (27)
 - [Liteの譜面を読み、版や形式を変換する / Read Lite and convert formats](migrate.md) (59)
 - [プロジェクトを開き、宣言・素材・参照をたどる / Open packages and resolve resources](archive.md) (102)
-- [譜面・ノート・時間軸・編集履歴を調べる / Read scores, notes, timing and history](score.md) (32)
+- [譜面・ノート・時間軸・編集履歴を調べる / Read scores, notes, timing and history](score.md) (34)
 - [原本のバイト・版・診断を扱う / Retain bytes and inspect diagnostics](bytes.md) (7)
 
 ## 公開名一覧 / A–Z
@@ -96,6 +97,7 @@ console.log(identity.byteLength, [...snapshot.copyRange(1, 2, 2)]); // 3 [64, 67
 - [CoreSubtitlePresenceEditPreview](score.md#coresubtitlepresenceeditpreview) — 副題の有無を変える際に変更を事前確認したい
 - [CoreTakeGroupDiagnostic](score.md#coretakegroupdiagnostic) — テイク切替前に、保存された候補と採用Compが整合しているか確かめたい
 - [CoreTitleEditPreview](score.md#coretitleeditpreview) — 曲名変更を確定する前に、元データと変更後の影響を比較したい
+- [CoreVisitNote](score.md#corevisitnote) — 同じ元ノートの複数の演奏をピアノロール上で区別したい
 - [CoreWindowNote](score.md#corewindownote) — ピアノロールの選択範囲に鳴っている音を、保存済みのテイクから取り出したい
 - [correlateGenerationCandidate](generation.md#correlategenerationcandidate) — 受け取った編曲候補が、依頼していたジョブから来たものか知りたい
 - [correlateGenerationOffer](generation.md#correlategenerationoffer) — あるサービスの提示条件が依頼内容と対応するか確かめたい
@@ -312,6 +314,7 @@ console.log(identity.byteLength, [...snapshot.copyRange(1, 2, 2)]); // 3 [64, 67
 - [readBaselineSessionHistory](sessions.md#readbaselinesessionhistory) — セッションの状態変更を記録し、再開時に読み直したい
 - [readBlobRange](exchange.md#readblobrange) — 大きな素材の必要箇所だけを送信したい
 - [readCoreNoteWindow](score.md#readcorenotewindow) — ピアノロールの選択範囲に鳴っている音を、保存済みのテイクから取り出したい
+- [readCoreVisitNoteWindow](score.md#readcorevisitnotewindow) — 同じ小節を繰り返す曲で、2回目に選ばれたテイクの音を再生順に表示したい
 - [readDraftAdoption](generation.md#readdraftadoption) — 生成候補の採用を、元の状態から追跡したい
 - [readDraftScaleContext](tools.md#readdraftscalecontext) — 選択した小節のコードとスケールをツールへ渡したい
 - [readLiteNoteWindow](migrate.md#readlitenotewindow) — 小さなLite譜面で、表示中の小節に重なる旋律だけを読みたい

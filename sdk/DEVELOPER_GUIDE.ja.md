@@ -1,8 +1,10 @@
 # OSTF SDK 開発者マニュアル
 
+単体譜面の編集画面にはSource Tick、リピートを含む演奏表示にはPerformance Tickを使う。2回目だけ別Compを使う例を両言語で試せる。 [図と手順](../docs/guides/ja/score.md#visit-note-window)
+
 [図解APIリファレンス / Illustrated API reference](reference/README.md)
 
-[SDK 0.3.0でノートの区間検索を試す](../docs/guides/ja/score.md#note-window) · [APIの引数と戻り値](API_REFERENCE.md#read-a-lite-note-window)
+[SDK 0.4.0でノートの区間検索を試す](../docs/guides/ja/score.md#note-window) · [APIの引数と戻り値](API_REFERENCE.md#read-a-lite-note-window)
 
 配布版を新しいアプリに組み込む場合は、[画像付きインストール手順](../docs/guides/ja/start.md)または[Codex・Claude Codeの実習](../docs/guides/ja/build.md)から始められます。
 

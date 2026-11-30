@@ -1,5 +1,7 @@
 # Songs and example files / デモ曲とサンプルファイル
 
+**演奏順と別テイク / Repeated phrase** — 同じ譜面位置を別のテイクで再訪する例。 [単体Core](sdk/visit-note-window/repeat.ostf) · [図解](../docs/guides/ja/score.md#visit-note-window) · [Python](sdk/visit-note-window/read.py) · [JavaScript](sdk/visit-note-window/read.mjs)
+
 Open a score (`.ostf`) to read its notes and chords, or a project (`.ostfp`) to inspect the manifest and its embedded score. To save a file from its GitHub page, choose **Download raw file**. The WAV previews play in an ordinary audio player.
 
 譜面を読みたいときは **OSTF**、プロジェクトの中身を確かめたいときは **OSTFP** を選んでください。WAVはSDKを導入せずに試聴できます。 [OSTF 6.0.0規格本文](../spec/6.0/SPECIFICATION.md)

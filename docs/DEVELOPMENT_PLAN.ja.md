@@ -1,5 +1,9 @@
 # OSTF 6.0 開発計画
 
+## SDK 0.4.0 の開発範囲
+
+単体Core 6.0.0の有限Performance Planについて、固定演奏のノートをPerformance Tickの半開区間で照会する。Source Tick、実際のゲート、Visit IDを対応付け、同じ区間を再訪する場合のComp上書き、無音選択、連続SectionとハードカットをTypeScript/JavaScriptとPythonで照合する。対象は全トラックに固定の既定値を用いるプラン。Part別の実現方式、ライブ演奏、Clip Choices、音声処理は次期以降に扱う。規格6.0.0と既存のSource Tick APIを維持する。
+
 ## SDK 0.3.0 公開後の次期開発
 
 保存時のSource Tickから、有限Visitを演奏順にたどるノート照会に進む。同じ小節を二度再生し片方のVisitだけCompを変更する共通譜面で、出力順、元のノートID、演奏位置、上限、未対応条件を先に決める。 [0.3.0公開記録](releases/receipts/SDK-0.3.0.json)

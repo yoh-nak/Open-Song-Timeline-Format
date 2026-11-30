@@ -1812,6 +1812,11 @@ def read_core_note_window(source: bytes | bytearray, start_tick: int, end_tick: 
             or clip_id is not None and (not isinstance(clip_id, str) or not clip_id or track_id is None)):
         raise SdkError("SDK.INVALID_ARGUMENT", "Expected an ordered source-tick range and optional track/clip IDs.")
     spend = _take_group_budget(max_checks)
+    root = _note_window_score(source, max_input_bytes, spend)
+    return _collect_window_notes(root, start_tick, end_tick, track_id, clip_id, spend)
+
+
+def _note_window_score(source, max_input_bytes, spend):
     original = ByteSequence.capture(source, max_input_bytes)
     root = _object(parse_json(original.copy_bytes()))
     _inspect_native_core_value(original, root, "6.0.0")
@@ -1820,6 +1825,10 @@ def read_core_note_window(source: bytes | bytearray, start_tick: int, end_tick: 
     issues = _collect_take_diagnostics(root, spend)
     if issues:
         raise SdkError("SDK.INVALID_STRUCTURE", issues[0].code, pointer=issues[0].pointer)
+    return root
+
+
+def _collect_window_notes(root, start_tick, end_tick, track_id, clip_id, spend, comp_outputs=()):
     slots = _index(root["soundSlots"], spend)
     seen_clips, seen_notes = set(), set()
 
@@ -1848,7 +1857,7 @@ def read_core_note_window(source: bytes | bytearray, start_tick: int, end_tick: 
             clip_key = unique(clip.get("id"), seen_clips)
             match_clip = match_track and (clip_id is None or clip_id == clip_key)
             found_clip |= match_clip
-            clip_enabled = enabled(clip)
+            clip_enabled = enabled(clip) or clip_key in comp_outputs
             span = _take_range(clip.get("start"), clip.get("duration"))
             if span is None:
                 raise SdkError("SDK.INVALID_STRUCTURE", "Invalid Core Clip interval.")
@@ -1878,3 +1887,77 @@ def read_core_note_window(source: bytes | bytearray, start_tick: int, end_tick: 
     if not found_track or not found_clip:
         raise SdkError("SDK.UNRESOLVED_RESOURCE", "Track or Clip does not resolve in the requested scope.")
     return result
+
+
+@dataclass(frozen=True, slots=True)
+class CoreVisitNote:
+    """An authored note occurrence in one finite Visit. The source note keeps its full gate."""
+    visit_id: str
+    note: CoreWindowNote
+    performance_start_tick: int
+    performance_end_tick: int
+
+
+def read_core_visit_note_window(source: bytes | bytearray, plan_id: str, start_tick: int, end_tick: int,
+                                max_input_bytes: int, max_checks: int) -> list[CoreVisitNote]:
+    """Find gates overlapping a half-open performance window in a fixed, part-free finite plan."""
+    _require_count(start_tick, "start_tick")
+    _require_count(end_tick, "end_tick")
+    if not isinstance(plan_id, str) or not plan_id or end_tick < start_tick:
+        raise SdkError("SDK.INVALID_ARGUMENT", "Expected a plan ID and ordered performance-tick range.")
+    spend = _take_group_budget(max_checks)
+    root = _note_window_score(source, max_input_bytes, spend)
+    plan = _unique_visit_record(root.get("performancePlans", []), plan_id, spend)
+    if plan.get("mode") != "orderedFinite" or plan.get("defaultRealization") != "fixed":
+        raise SdkError("SDK.UNSUPPORTED_FORMAT", "A fixed orderedFinite plan is required.")
+    visits = _ordered_finite_visits(plan, spend)
+    if not visits:
+        raise SdkError("SDK.INVALID_STRUCTURE", "Expected at least one Visit.")
+    outputs = {}
+    for group in _record_array(root.get("takeGroups", [])):
+        selections = {}
+        for entry in _record_array(group.get("visitSelections", [])):
+            spend()
+            if entry["performancePlanId"] == plan_id:
+                selections[entry["visitId"]] = entry["compId"]
+        for comp in _record_array(group["comps"]):
+            for clip_id in comp["outputClipIds"]:
+                spend()
+                outputs[clip_id] = (comp["id"], group["activeCompId"], selections)
+    notes = _collect_window_notes(root, 0, MAX_SAFE_INTEGER, None, None, spend, outputs)
+    result = []
+    seen = set()
+    position = 0
+    for visit in visits:
+        visit_id = _visit_id_string(visit.get("id"))
+        if visit_id in seen:
+            raise SdkError("SDK.INVALID_STRUCTURE", "Duplicate Visit ID.")
+        seen.add(visit_id)
+        if _record_array(visit.get("parts")):
+            raise SdkError("SDK.UNSUPPORTED_FORMAT", "Visit Part overrides are outside this query.")
+        ranges = _visit_source_ranges(root, visit, spend)
+        i = 0
+        while i < len(ranges):
+            start, end = ranges[i]
+            i += 1
+            while i < len(ranges) and ranges[i][0] == end:
+                end = ranges[i][1]
+                i += 1
+            next_position = position + (end - start)
+            if next_position > MAX_SAFE_INTEGER:
+                raise SdkError("SDK.INVALID_STRUCTURE", "Performance Tick overflow.")
+            if position < end_tick and start_tick < next_position and start_tick < end_tick:
+                for note in notes:
+                    spend()
+                    if not start <= note.start_tick < end:
+                        continue
+                    if note.clip_id in outputs:
+                        comp, saved, selections = outputs[note.clip_id]
+                        if selections.get(visit_id, saved) != comp:
+                            continue
+                    attack = position + (note.start_tick - start)
+                    release = position + (min(end, note.end_tick) - start)
+                    if attack < end_tick and release > start_tick:
+                        result.append(CoreVisitNote(visit_id, note, attack, release))
+            position = next_position
+    return sorted(result, key=lambda item: item.performance_start_tick)

@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 740 236" role="img" aria-labelledby="title desc" font-family="sans-serif" fill="#183346"><title id="title">The same phrase on two passes</title><desc id="desc">A saved G4 gives way to an alternate C4 on the second pass.</desc><rect width="740" height="236" rx="12" fill="#f4f8f7"/><text x="22" y="32" font-size="22" text-anchor="start">The same phrase on two passes</text>
+<text x="22" y="60" font-size="15" text-anchor="start">Performance ticks   ·   Both melody notes start at source tick 240</text>
+<text x="22" y="109" font-size="15" text-anchor="start">MIDI 67</text>
+<text x="22" y="157" font-size="15" text-anchor="start">MIDI 60</text>
+<rect x="455.6" y="70" width="2" height="104" fill="#7892a0"/>
+<text x="461.59999999999997" y="82" font-size="15" text-anchor="start">Repeat</text>
+<rect x="225.2" y="89" width="230.4" height="30" fill="#cee8e2"/>
+<text x="231.2" y="109" font-size="14" text-anchor="start">first Visit</text>
+<rect x="570.8" y="137" width="115.2" height="30" fill="#d5e5f3"/>
+<text x="576.8" y="157" font-size="14" text-anchor="start">second Visit</text>
+<text x="110.0" y="195" font-size="13" text-anchor="middle">0</text>
+<text x="225.2" y="195" font-size="13" text-anchor="middle">240</text>
+<text x="340.4" y="195" font-size="13" text-anchor="middle">480</text>
+<text x="455.59999999999997" y="195" font-size="13" text-anchor="middle">720</text>
+<text x="570.8" y="195" font-size="13" text-anchor="middle">960</text>
+<text x="686.0" y="195" font-size="13" text-anchor="middle">1200</text>
+<text x="22" y="224" font-size="15" text-anchor="start">First Visit: hold across the section join at 480. Second Visit: cut at 1200.</text>
+</svg>

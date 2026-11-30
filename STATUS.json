@@ -1,6 +1,14 @@
 {
+  "sdk040": {
+    "version": "0.4.0", "specification": "6.0.0", "state": "candidate",
+    "baseRelease": "sdk-v0.3.0", "baseCommit": "3d424fda6ad2515fc9897b3c8dca25ab040e5f70",
+    "scope": "Standalone fixed orderedFinite performance-clock note query with empty Visit Parts and materialized per-Visit Comp selections",
+    "fixture": "sdk/fixtures/core-visit-note-window.json", "example": "examples/sdk/visit-note-window/repeat.ostf",
+    "added": ["readCoreVisitNoteWindow", "read_core_visit_note_window", "CoreVisitNote"], "removed": [],
+    "crossBindingCases": 27, "next": "Support fixed and silent per-track Visit Parts with explicit diagnostics for open realization."
+  },
   "maintainedApiReference": {
-    "forSdkVersion": "0.3.0",
+    "forSdkVersion": "0.4.0",
     "guide": "sdk/reference/README.md",
     "scope": "Use cases and outcomes for all indexed entries. Shared musical illustrations accompany selected operations.",
     "languages": [
@@ -10,16 +18,16 @@
       "C++ preview",
       "Rust preview"
     ],
-    "publicEntries": 1256,
+    "publicEntries": 1261,
     "pages": 42,
-    "distinctMusicalFigures": 8,
+    "distinctMusicalFigures": 9,
     "verification": [
       "compared generated guides with the declarations",
       "checked local links, reference anchors and SVG destinations",
       "replayed note splits, velocity edits, Lite chords, expression sampling and a serial DSP render for the illustrations",
       "inspected rendered figures"
     ],
-    "releaseArtifacts": "unchanged"
+    "guideContract": "Musical behavior illustrated selectively; signatures remain searchable text."
   },
   "sdk030": {
     "version": "0.3.0", "specification": "6.0.0", "state": "published-github-releases",

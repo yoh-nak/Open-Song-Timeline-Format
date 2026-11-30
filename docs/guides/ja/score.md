@@ -22,18 +22,18 @@
 
 初めてインストールする方は、配布物の選択、仮想環境、成功時の出力を図で確認できます。独立した `ostf-lab` で試す場合はそちらを、この章の `examples/sdk/` を使う場合は以下の作業コピーの手順を使います。 [画像付きインストール](start.md#download)
 
-使用する言語の配布ファイルを作業コピーのルートにダウンロードし、対応するコマンドを実行します。Node.jsは22以降、Pythonは3.11以降の仮想環境を使用します。 [配布ファイル](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v0.3.0)
+使用する言語の配布ファイルを作業コピーのルートにダウンロードし、対応するコマンドを実行します。Node.jsは22以降、Pythonは3.11以降の仮想環境を使用します。 [配布ファイル](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v0.4.0)
 
 **JavaScript / TypeScript**
 
 ```sh
-npm install --offline ./ostf-sdk-development-0.3.0.tgz
+npm install --offline ./ostf-sdk-development-0.4.0.tgz
 ```
 
 **Python**
 
 ```sh
-python -m pip install --no-index ./ostf_sdk_development-0.3.0-py3-none-any.whl
+python -m pip install --no-index ./ostf_sdk_development-0.4.0-py3-none-any.whl
 ```
 
 例は作業コピーのルートで実行します。JavaScriptの例は `.mjs` として保存します。各章の `ostf-validate` コマンドはPython版の導入後に使用できます。
@@ -154,7 +154,7 @@ for claim in profile["claims"]:
         print(claim["module"], claim["moduleVersion"], claim["featureIds"])
 ```
 
-SDK 0.3.0では `lite 1.0.0 ['lite.expand', 'lite.collapse']` と表示します。この宣言の対象は単体のLiteとCoreです。OSTFPの素材や歌唱エンジンは読み込みません。
+SDK 0.4.0では `lite 1.0.0 ['lite.expand', 'lite.collapse']` と表示します。この宣言の対象は単体のLiteとCoreです。OSTFPの素材や歌唱エンジンは読み込みません。
 
 <a name="harmony"></a>
 
@@ -226,9 +226,9 @@ for link in lyrics["alignments"]:
 
 ## 関連資料
 
-[![API 索引](../../images/nav/api-ja.svg)](../../../sdk/API_REFERENCE.md) [![ダウンロード](../../images/nav/download-ja.svg)](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v0.3.0)
+[![API 索引](../../images/nav/api-ja.svg)](../../../sdk/API_REFERENCE.md) [![ダウンロード](../../images/nav/download-ja.svg)](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v0.4.0)
 
-[OSTF 6.0.0](../../../spec/6.0/SPECIFICATION.md) · [SDK 0.3.0](../../../sdk/SCOPE.json)
+[OSTF 6.0.0](../../../spec/6.0/SPECIFICATION.md) · [SDK 0.4.0](../../../sdk/SCOPE.json)
 
 ## Coreの選択範囲を読む
 
@@ -237,3 +237,13 @@ Core 6.0.0の2トラックから360以上600未満の区間を選ぶ。採用中
 ![元のノートの長さと選択範囲](../../images/workshop/core-note-window.svg)
 
 [JavaScript](../../../examples/sdk/core-note-window/read.mjs) · [Python](../../../examples/sdk/core-note-window/read.py) · [API](../../../sdk/reference/README.md)
+
+<a id="visit-note-window"></a>
+
+## リピートの2回目に選んだテイクを表示する
+
+元譜の240 tickから始まるメロディーを2回弾きます。1回目は保存済みCompのMIDI 67を240〜720 tickで発音します。480 tickで隣のSectionに入っても音は続きます。2回目はVisitで指定した別CompのMIDI 60。演奏位置960 tickで始まり、Visit末尾の1200 tickで切れます。
+
+![2回のVisitで採用する音高と演奏区間](../../../sdk/reference/music/visit-notes.svg)
+
+[JavaScript](../../../examples/sdk/visit-note-window/read.mjs) · [Python](../../../examples/sdk/visit-note-window/read.py) · [Core](../../../examples/sdk/visit-note-window/repeat.ostf) · [API](../../../sdk/API_REFERENCE.md#read-a-finite-visit-note-window)

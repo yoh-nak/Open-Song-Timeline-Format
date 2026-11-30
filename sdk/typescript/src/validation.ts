@@ -1590,12 +1590,23 @@ export function readCoreNoteWindow(source: Uint8Array, startTick: number, endTic
     throw new SdkError("SDK.INVALID_ARGUMENT", "Expected an ordered source-tick range and optional track/clip IDs.");
   }
   const spend = takeGroupBudget(maxChecks);
+  const root = noteWindowScore(source, maxInputBytes, spend);
+  return collectWindowNotes(root, startTick, endTick, trackId, clipId, spend);
+}
+
+function noteWindowScore(source: Uint8Array, maxInputBytes: number, spend: () => void) {
   const original = ByteSequence.capture(source, maxInputBytes);
   const root = object(parseJson(original.copyBytes()));
   inspectNativeCoreValue(original, root, "6.0.0");
   if (root.clipChoices !== undefined) throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Clip Choices are outside this query.");
   const [issue] = collectTakeDiagnostics(root, spend);
   if (issue) throw new SdkError("SDK.INVALID_STRUCTURE", issue.code, issue.pointer);
+  return root;
+}
+
+function collectWindowNotes(root: Record<string, unknown>, startTick: number, endTick: number,
+  trackId: string | null, clipId: string | null, spend: () => void, compOutputs?: ReadonlySet<string>): CoreWindowNote[] {
+  const max = Number.MAX_SAFE_INTEGER;
   const slots = index(root.soundSlots, spend);
   const seenClips = new Set<string>(), seenNotes = new Set<string>();
   function unique(value: unknown, seen: Set<string>): string {
@@ -1622,7 +1633,7 @@ export function readCoreNoteWindow(source: Uint8Array, startTick: number, endTic
       const clipKey = unique(clip.id, seenClips);
       const matchClip = matchTrack && (clipId === null || clipId === clipKey);
       foundClip ||= matchClip;
-      const clipEnabled = enabled(clip);
+      const clipEnabled = enabled(clip) || compOutputs?.has(clipKey);
       const range = takeRange(clip.start, clip.duration);
       if (!range) throw new SdkError("SDK.INVALID_STRUCTURE", "Invalid Core Clip interval.");
       for (const note of recordArray(clip.notes)) {
@@ -1653,4 +1664,80 @@ export function readCoreNoteWindow(source: Uint8Array, startTick: number, endTic
   }
   if (!foundTrack || !foundClip) throw new SdkError("SDK.UNRESOLVED_RESOURCE", "Track or Clip does not resolve in the requested scope.");
   return result;
+}
+
+/** An authored note occurrence in one finite Visit. The source note keeps its full gate. */
+export interface CoreVisitNote {
+  readonly visitId: string;
+  readonly note: CoreWindowNote;
+  readonly performanceStartTick: number;
+  readonly performanceEndTick: number;
+}
+
+/** Find gates overlapping a half-open performance window in a fixed, part-free finite plan. */
+export function readCoreVisitNoteWindow(source: Uint8Array, planId: string, startTick: number, endTick: number,
+  maxInputBytes: number, maxChecks: number): CoreVisitNote[] {
+  const max = Number.MAX_SAFE_INTEGER;
+  if (typeof planId !== "string" || !planId || !visitIntegerIn(startTick, 0, max) || !visitIntegerIn(endTick, startTick, max)) {
+    throw new SdkError("SDK.INVALID_ARGUMENT", "Expected a plan ID and ordered performance-tick range.");
+  }
+  const spend = takeGroupBudget(maxChecks);
+  const root = noteWindowScore(source, maxInputBytes, spend);
+  const plan = uniqueVisitRecord(root.performancePlans ?? [], planId, spend);
+  if (plan.mode !== "orderedFinite" || plan.defaultRealization !== "fixed") {
+    throw new SdkError("SDK.UNSUPPORTED_FORMAT", "A fixed orderedFinite plan is required.");
+  }
+  const visits = orderedFiniteVisits(plan, spend);
+  if (!visits.length) invalidVisit("Expected at least one Visit.");
+  const outputs = new Map<string, { comp: string; saved: unknown; selections: Map<string, unknown> }>();
+  for (const group of recordArray(root.takeGroups ?? [])) {
+    const selections = new Map<string, unknown>();
+    for (const entry of recordArray(group.visitSelections ?? [])) {
+      spend();
+      if (entry.performancePlanId === planId) selections.set(visitIdString(entry.visitId), entry.compId);
+    }
+    for (const comp of recordArray(group.comps)) {
+      const rule = { comp: visitIdString(comp.id), saved: group.activeCompId, selections };
+      if (!Array.isArray(comp.outputClipIds)) invalidVisit("Expected Comp output Clip IDs.");
+      for (const id of comp.outputClipIds) {
+        spend();
+        outputs.set(visitIdString(id), rule);
+      }
+    }
+  }
+  const notes = collectWindowNotes(root, 0, max, null, null, spend, new Set(outputs.keys()));
+  const result: CoreVisitNote[] = [];
+  const seen = new Set<string>();
+  let position = 0;
+  for (const visit of visits) {
+    const visitId = visitIdString(visit.id);
+    if (seen.has(visitId)) invalidVisit("Duplicate Visit ID.");
+    seen.add(visitId);
+    if (recordArray(visit.parts).length) {
+      throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Visit Part overrides are outside this query.");
+    }
+    const ranges = visitSourceRanges(root, visit, spend);
+    for (let i = 0; i < ranges.length; i++) {
+      const start = ranges[i]![0];
+      let end = ranges[i]![1];
+      while (ranges[i + 1]?.[0] === end) end = ranges[++i]![1];
+      const next = position + (end - start);
+      if (!Number.isSafeInteger(next)) invalidVisit("Performance Tick overflow.");
+      if (position < endTick && startTick < next && startTick < endTick) {
+        for (const note of notes) {
+          spend();
+          if (note.startTick < start || note.startTick >= end) continue;
+          const rule = outputs.get(note.clipId);
+          if (rule && (rule.selections.has(visitId) ? rule.selections.get(visitId) : rule.saved) !== rule.comp) continue;
+          const attack = position + (note.startTick - start);
+          const release = position + (Math.min(end, note.endTick) - start);
+          if (attack < endTick && release > startTick) {
+            result.push({ visitId, note, performanceStartTick: attack, performanceEndTick: release });
+          }
+        }
+      }
+      position = next;
+    }
+  }
+  return result.sort((a, b) => a.performanceStartTick - b.performanceStartTick);
 }

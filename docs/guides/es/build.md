@@ -42,7 +42,7 @@ claude
 
 ## Tarea lista para pegar
 
-> Lee API_REFERENCE.md, SCOPE.json y el ejemplo chart de esta carpeta. Usa el SDK OSTF 0.3.0 instalado y el mismo lenguaje. Conserva el ejemplo y crea rehearsal.mjs o rehearsal.py. Acepta como argumento un archivo Lite 1.0.0 y expándelo con el SDK. Imprime una línea por acorde con el formato «[inicio,fin) etiqueta» en ticks de la canción. Mantén los límites de 65536 bytes y 128 eventos. Abre la entrada en modo de solo lectura. Ejecuta tres casos: four-bars.ostfl.json, una copia con el último G cambiado a Dm y una entrada inválida. Indica los archivos modificados, los comandos, la salida estándar y los códigos de salida.
+> Lee API_REFERENCE.md, SCOPE.json y el ejemplo chart de esta carpeta. Usa el SDK OSTF 0.4.0 instalado y el mismo lenguaje. Conserva el ejemplo y crea rehearsal.mjs o rehearsal.py. Acepta como argumento un archivo Lite 1.0.0 y expándelo con el SDK. Imprime una línea por acorde con el formato «[inicio,fin) etiqueta» en ticks de la canción. Mantén los límites de 65536 bytes y 128 eventos. Abre la entrada en modo de solo lectura. Ejecuta tres casos: four-bars.ostfl.json, una copia con el último G cambiado a Dm y una entrada inválida. Indica los archivos modificados, los comandos, la salida estándar y los códigos de salida.
 
 <a name="check"></a>
 

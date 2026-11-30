@@ -200,6 +200,26 @@ readCoreNoteWindow(source, startTick, endTick, maxInputBytes, maxChecks, trackId
 
 [宣言 / Source](../../../sdk/typescript/src/validation.ts#L1584) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#read-a-core-note-window) · [実際の呼び出し / Example](../../../examples/sdk/core-note-window/read.mjs#L4)
 
+## readCoreVisitNoteWindow
+
+**使う場面 / When to use**　同じ小節を繰り返す曲で、2回目に選ばれたテイクの音を再生順に表示したい。
+
+**得られるもの / Outcome**　演奏区間に重なるノートについて、Visit ID、元の譜面位置・音高または打楽器スロットと、カットを反映した演奏上の開始・終了tickを得られる。
+
+![2回の演奏で採用されるテイクと発音区間](../music/visit-notes.svg)
+
+同じ元位置のメロディーが、1回目はMIDI 67、2回目は60。横軸は演奏順で、2回目はVisit末尾で音を切ります。 The repeat selects a different take and ends its gate early.
+
+Find gates overlapping a half-open performance window in a fixed, part-free finite plan.
+
+~~~js
+readCoreVisitNoteWindow(source, planId, startTick, endTick, maxInputBytes, maxChecks)
+~~~
+
+**戻り値 / Returns** `CoreVisitNote[]`
+
+[宣言 / Source](../../../sdk/typescript/src/validation.ts#L1678) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#read-a-finite-visit-note-window) · [実際の呼び出し / Example](../../../examples/sdk/visit-note-window/read.mjs#L5)
+
 ## removeCoreSubtitle
 
 **使う場面 / When to use**　保存済みの副題を取り除きたい。

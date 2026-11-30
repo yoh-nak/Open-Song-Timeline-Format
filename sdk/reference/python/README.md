@@ -22,6 +22,7 @@ print([(n.id, n.sound_slot_id) for n in notes])  # [('pickup', None), ('hit', 'b
 | したいこと | 最初に呼ぶAPI |
 |---|---|
 | ピアノロールの選択範囲に鳴っている音を、保存済みのテイクから取り出したい | [read_core_note_window](score.md#read_core_note_window) |
+| 同じ小節を繰り返す曲で、2回目に選ばれたテイクの音を再生順に表示したい | [read_core_visit_note_window](score.md#read_core_visit_note_window) |
 | 小さなLite譜面で、表示中の小節に重なる旋律だけを読みたい | [read_lite_note_window](migrate.md#read_lite_note_window) |
 | 単体の.ostf譜面で、長い1音を刻んで途中に休符を入れたい | [write_draft_core_note_splits](tools.md#write_draft_core_note_splits) |
 | 単体の.ostf譜面で、選択した音だけアクセントを強めたり弱めたりしたい | [write_draft_core_note_velocities](tools.md#write_draft_core_note_velocities) |
@@ -43,7 +44,7 @@ print([(n.id, n.sound_slot_id) for n in notes])  # [('pickup', None), ('hit', 'b
 - [対応能力・根拠・再現性を確かめる / Check capabilities and reproducibility](evidence.md) (21)
 - [Liteの譜面を読み、版や形式を変換する / Read Lite and convert formats](migrate.md) (91)
 - [プロジェクトを開き、宣言・素材・参照をたどる / Open packages and resolve resources](archive.md) (123)
-- [譜面・ノート・時間軸・編集履歴を調べる / Read scores, notes, timing and history](score.md) (42)
+- [譜面・ノート・時間軸・編集履歴を調べる / Read scores, notes, timing and history](score.md) (44)
 - [原本のバイト・版・診断を扱う / Retain bytes and inspect diagnostics](bytes.md) (6)
 
 ## 公開名一覧 / A–Z
@@ -117,6 +118,7 @@ print([(n.id, n.sound_slot_id) for n in notes])  # [('pickup', None), ('hit', 'b
 - [CoreTakeGroupDiagnostic](score.md#coretakegroupdiagnostic) — テイク切替前に、保存された候補と採用Compが整合しているか確かめたい
 - [CoreTakeGroupInspection](score.md#coretakegroupinspection) — テイク切替前に、保存された候補と採用Compが整合しているか確かめたい
 - [CoreTitleEditPreview](score.md#coretitleeditpreview) — 曲名変更を確定する前に、元データと変更後の影響を比較したい
+- [CoreVisitNote](score.md#corevisitnote) — 同じ元ノートの複数の演奏をピアノロール上で区別したい
 - [CoreVocalReferenceInspection](score.md#corevocalreferenceinspection) — 歌詞・声部・ノートの対応を歌唱ソフトへ渡す前に点検したい
 - [CoreWindowNote](score.md#corewindownote) — ピアノロールの選択範囲に鳴っている音を、保存済みのテイクから取り出したい
 - [correlate_generation_candidate](generation.md#correlate_generation_candidate) — 受け取った編曲候補が、依頼していたジョブから来たものか知りたい
@@ -407,6 +409,7 @@ print([(n.id, n.sound_slot_id) for n in notes])  # [('pickup', None), ('hit', 'b
 - [read_baseline_session_history](sessions.md#read_baseline_session_history) — セッションの状態変更を記録し、再開時に読み直したい
 - [read_blob_range](exchange.md#read_blob_range) — 大きな素材の必要箇所だけを送信したい
 - [read_core_note_window](score.md#read_core_note_window) — ピアノロールの選択範囲に鳴っている音を、保存済みのテイクから取り出したい
+- [read_core_visit_note_window](score.md#read_core_visit_note_window) — 同じ小節を繰り返す曲で、2回目に選ばれたテイクの音を再生順に表示したい
 - [read_draft_adoption](generation.md#read_draft_adoption) — 生成候補の採用を、元の状態から追跡したい
 - [read_draft_scale_context](tools.md#read_draft_scale_context) — 選択した小節のコードとスケールをツールへ渡したい
 - [read_lite_note_window](migrate.md#read_lite_note_window) — 小さなLite譜面で、表示中の小節に重なる旋律だけを読みたい

@@ -1,5 +1,15 @@
 # OSTF SDK API reference
 
+## Read a finite Visit note window
+
+**Since SDK 0.4.0.** Use this query to populate a performance-order piano roll, including a repeated section that uses another saved Comp. Use the existing source-window API to show notes in their written order. [Illustrated example](../examples/sdk/visit-note-window/repeat.ostf) · [演奏順の図](reference/music/visit-notes.svg)
+
+`readCoreVisitNoteWindow(source, planId, startTick, endTick, maxInputBytes, maxChecks)` and `read_core_visit_note_window(source, plan_id, start_tick, end_tick, max_input_bytes, max_checks)` take six required arguments. Supply standalone Core 6.0.0 bytes, a unique plan ID, nonnegative safe-integer performance ticks with start ≤ end, an input-byte limit and a traversal budget. There are no implicit selections or default limits. The plan must be orderedFinite, have a fixed default realization and contain at least one Visit with an empty parts array per Visit.
+
+Each CoreVisitNote contains the Visit ID, a CoreWindowNote with original source ticks, and performance start/end ticks. Results overlap the half-open query and keep their full performed gates. They sort by performed attack, then authored track/clip/note order on ties. Adjacent source sections in a Visit sustain. A gap, backward jump or new Visit cuts the previous gate. A held tail at a discontinuous entry produces no new attack. Conditional notes retain their probability, without making a random draw. A Visit selection overrides the saved Comp, explicit null silences that group, and absent overrides use its saved output clips. Tempo and wall-clock seconds do not affect either tick coordinate.
+
+Empty selections and selections past the song return an empty list after checking inputs. Invalid arguments, malformed notes, IDs, visit ordinals or tick overflow, exhausted byte/work limits and unsupported editions, plans, Part overrides or Clip Choices raise SDK diagnostics. The result is a bounded read projection. It does not execute a sequencer, apply Production routing or modify the supplied bytes. [TypeScript / JavaScript](reference/typescript/score.md#readcorevisitnotewindow) · [Python](reference/python/score.md#read_core_visit_note_window)
+
 [言語別の図解APIリファレンス / Illustrated language reference](reference/README.md)
 
 ## Read a Core note window

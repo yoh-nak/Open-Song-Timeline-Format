@@ -26,7 +26,7 @@
 2. **只编一个声部。** `arrange.py` 用 SDK 展开并迁移 Lite，再用宿主代码加入贝斯。B 版只改 `bass-bar-4` 片段的音符，范围为全曲 Tick `[8640, 11520)`。接入 AI 时也可按此范围比较候选版本，由演奏者决定是否采用。仅在播放时加花的流程见[自动即兴](sessions.md#adlib)。
 3. **交付选中的版本。** `package_score` 将曲谱打包，`open_project` 重新读取相同的字节，其他编辑器就能打开已确定的音符。另见[整曲创作](sessions.md#compose)、[局部编曲](sessions.md#arrange)和[多人编辑](sessions.md#coedit)的实现图。
 
-安装 Python SDK 0.3.0 后，在仓库根目录运行下列命令。每次练习请选择一个新的输出目录。 [安装 SDK](score.md#setup) · [arrange.py](../../../examples/sdk/workshop/arrange.py)
+安装 Python SDK 0.4.0 后，在仓库根目录运行下列命令。每次练习请选择一个新的输出目录。 [安装 SDK](score.md#setup) · [arrange.py](../../../examples/sdk/workshop/arrange.py)
 
 ```sh
 python examples/sdk/workshop/arrange.py my-daybreak

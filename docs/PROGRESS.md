@@ -1,5 +1,11 @@
 # 開発引き継ぎ記録
 
+## 2026-11-30　SDK 0.4.0 発行候補
+
+元コミット `3d424fd`。単体Core 6.0.0の固定有限プランを対象に、TypeScript/JavaScriptの `readCoreVisitNoteWindow` とPythonの `read_core_visit_note_window`、両言語の `CoreVisitNote` を追加。既存のSource Tick APIを維持した。共通27ケースで反復、Visit別Comp・明示的無音、Section連続・ギャップ・ゲート切断・上限・診断を両言語で検証し、既存のCore 24ケースも両言語で通過した。[譜面](../examples/sdk/visit-note-window/repeat.ostf) · [契約とパラメーター](../sdk/API_REFERENCE.md#read-a-finite-visit-note-window)
+
+図は同じ譜面位置から出る2回のメロディーをSDK実行結果から作図する。目的別索引、言語別API、導入資料、日英ほか4言語の譜面マニュアルと実行例を更新。規格および全フィールドの定義は既存のノート・カット・Compの規則で足りるため6.0.0を維持。C++・Rustの宣言は既存プレビューの範囲。リリース候補コミットの隔離配布試験と公開ダウンロードの照合に進む。
+
 ## 2026-11-30　SDK 0.3.0のAPIを音楽制作の目的から選ぶ
 
 5言語の索引に「したいこと → 最初に呼ぶAPI」を追加した。各公開項目の冒頭に用途と得られる結果を記し、引数・戻り値・型メンバーは検索可能なテキストで掲載する。C++のコード区間では、譜面を開く関数からコード譜の表示に使う区間をたどれる。[目的別APIリファレンス](../sdk/reference/README.md)

@@ -151,5 +151,23 @@ def expression():
     return figure("From expression to a velocity proposal", "Sampled energy values rise along the melody. The range ends before tick 61440.", marks)
 
 
+def visit_notes():
+    score = (ROOT / "examples/sdk/visit-note-window/repeat.ostf").read_bytes()
+    gates = sdk.read_core_visit_note_window(score, "repeat", 0, 1200, 65536, 2000)
+    melody = [gate for gate in gates if gate.note.track_id == "melody"]
+    assert [(g.note.pitch, g.performance_start_tick, g.performance_end_tick) for g in melody] == [(67, 240, 720), (60, 960, 1200)]
+    x = lambda tick: 110 + tick * 0.48
+    shapes = [label(22, 60, "Performance ticks   ·   Both melody notes start at source tick 240"),
+              label(22, 109, "MIDI 67"), label(22, 157, "MIDI 60"),
+              bar(x(720), 70, 2, 104, "#7892a0"), label(x(720)+6, 82, "Repeat")]
+    for gate, y, colour in zip(melody, (89, 137), ("#cee8e2", "#d5e5f3")):
+        shapes += [bar(x(gate.performance_start_tick), y, (gate.performance_end_tick-gate.performance_start_tick)*0.48, 30, colour),
+                   label(x(gate.performance_start_tick)+6, y+20, gate.visit_id + " Visit", 14)]
+    for tick in (0, 240, 480, 720, 960, 1200):
+        shapes.append(label(x(tick), 195, tick, 13, "middle"))
+    shapes.append(label(22, 224, "First Visit: hold across the section join at 480. Second Visit: cut at 1200."))
+    return figure("The same phrase on two passes", "A saved G4 gives way to an alternate C4 on the second pass.", shapes)
+
+
 def figures():
-    return {**dict(edited_notes()), "serial-delay": dsp(), "chord-chart": harmony(), "tempo": tempo(), "expression": expression()}
+    return {**dict(edited_notes()), "serial-delay": dsp(), "chord-chart": harmony(), "tempo": tempo(), "expression": expression(), "visit-notes": visit_notes()}
