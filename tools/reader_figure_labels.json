@@ -1428,5 +1428,35 @@
     "ja": "メロディー",
     "es": "Melodía",
     "zh": "主旋律"
+  },
+  "Tempo, chords, scale": {
+    "ja": "テンポ・コード・スケール",
+    "es": "Tempo, acordes y escala",
+    "zh": "速度、和弦、音阶"
+  },
+  "4/4 · 96 BPM · A natural minor": {
+    "ja": "4/4・96 BPM・Aナチュラルマイナー",
+    "es": "4/4 · 96 BPM · la menor natural",
+    "zh": "4/4 · 96 BPM · A 自然小调"
+  },
+  "Multiple tracks in Core": {
+    "ja": "Coreで複数トラック",
+    "es": "Varias pistas en Core",
+    "zh": "Core 支持多轨"
+  },
+  "Multiple audio tracks": {
+    "ja": "複数のオーディオトラック",
+    "es": "Varias pistas de audio",
+    "zh": "支持多条音频轨道"
+  },
+  "Pitch edit plan · Audio Model": {
+    "ja": "音程の編集計画・Audio Model",
+    "es": "Plan de cambio de altura · Audio Model",
+    "zh": "音高编辑计划 · Audio Model"
+  },
+  "Lite: up to one · Core: multiple": {
+    "ja": "Liteは最大1本・Coreは複数",
+    "es": "Lite: hasta una · Core: varias",
+    "zh": "Lite 最多一条 · Core 支持多条"
   }
 }

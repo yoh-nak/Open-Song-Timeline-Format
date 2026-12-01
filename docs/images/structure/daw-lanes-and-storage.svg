@@ -9,15 +9,15 @@
 <text x="600" y="70" class="head">Where the data lives</text>
 <rect x="14" y="82" width="916" height="68" rx="5" fill="#f6e8c8"/>
 <text x="24" y="108" class="head">Global</text>
-<text x="24" y="132" class="body">Sections, tempo, chords</text>
+<text x="24" y="132" class="body">Tempo, chords, scale</text>
 <path d="M210 88 L210 144" fill="none" stroke="#bccdcc"/>
 <path d="M583 88 L583 144" fill="none" stroke="#bccdcc"/>
 <text x="600" y="107" class="head">Lite / Core</text>
-<text x="600" y="131" class="code">sections[]   |   timeline, harmony</text>
-<path d="M399 86 L399 146" fill="none" stroke="#bccdcc"/>
+<text x="600" y="131" class="code">sections[]  |  timeline, harmony.scales[]</text>
+<path d="M399 86 L399 118" fill="none" stroke="#bccdcc"/>
 <text x="230" y="110" class="head">A · Am</text>
 <text x="408" y="110" class="head">B · F</text>
-<text x="230" y="134" class="body">4/4   ·   96 BPM</text>
+<text x="230" y="134" class="body">4/4 · 96 BPM · A natural minor</text>
 <rect x="14" y="158" width="916" height="68" rx="5" fill="#e3ebe8"/>
 <text x="24" y="184" class="head">Chord voicing</text>
 <text x="24" y="208" class="body">Pitches in the chord</text>
@@ -35,6 +35,7 @@
 <text x="408" y="274" class="body">E4 ━━━━━</text>
 <text x="600" y="259" class="head">Lite / Core</text>
 <text x="600" y="283" class="tiny">sections[].notes[]  |  tracks[].clips[].notes[]</text>
+<text x="600" y="297" class="tiny">Lite: up to one · Core: multiple</text>
 <rect x="14" y="310" width="916" height="68" rx="6" fill="#e7efeb"/>
 <path d="M210 316v56 M399 316v56 M583 316v56" stroke="#bccdcc"/>
 <text x="24" y="350" class="head">Backing vocals</text>
@@ -58,7 +59,7 @@
 <text x="600" y="511" class="tiny">lyrics.units[].pronunciation / phonetics</text>
 <rect x="14" y="538" width="916" height="68" rx="5" fill="#dbece7"/>
 <text x="24" y="564" class="head">Arrangement · MIDI</text>
-<text x="24" y="588" class="body">Played notes</text>
+<text x="24" y="588" class="body">Multiple tracks in Core</text>
 <path d="M210 544 L210 600" fill="none" stroke="#bccdcc"/>
 <path d="M583 544 L583 600" fill="none" stroke="#bccdcc"/>
 <text x="600" y="563" class="head">Core</text>
@@ -71,11 +72,12 @@
 <g transform="translate(0 304)">
 <rect x="14" y="310" width="916" height="68" rx="5" fill="#daeaf2"/>
 <text x="24" y="336" class="head">Arrangement · audio</text>
-<text x="24" y="360" class="body">Recorded take</text>
+<text x="24" y="360" class="body">Multiple audio tracks</text>
 <path d="M210 316 L210 372" fill="none" stroke="#bccdcc"/>
 <path d="M583 316 L583 372" fill="none" stroke="#bccdcc"/>
 <text x="600" y="335" class="head">Production Session</text>
 <text x="600" y="359" class="code">audioRegions[]   /   assets[]</text>
+<text x="600" y="374" class="tiny">Pitch edit plan · Audio Model</text>
 <path d="M399 314 L399 374" fill="none" stroke="#bccdcc"/>
 <rect x="230" y="323" width="326" height="42" rx="5" fill="#f4f9fa"/>
 <polyline points="230,344 242,344 247,339 251,351 258,329 261,358 269,335 274,355 282,341 288,347 298,344 310,336 317,357 324,339 334,347 350,344 366,342 376,347 388,344 400,344 408,339 414,350 427,328 432,357 441,338 453,352 466,341 480,344 491,338 498,347 507,340 520,347 539,344 555,344" fill="none" stroke="#2b6e88" stroke-width="2"/>

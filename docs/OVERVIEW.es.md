@@ -14,7 +14,7 @@ Para pasar cuatro compases de acordes a tu grupo, usa **Lite**. Para intercambia
 
 En estos dos compases, el carril de acordes muestra **Am** y el de disposición muestra **la, do y mi**. Si un pianista toca esas alturas, su interpretación se guarda como tres notas. Varias filas de la pantalla pueden corresponder al mismo objeto del archivo.
 
-![Melodía / Coros / Letra en pantalla / Pronunciación](images/structure/es/daw-lanes.svg)
+![Melodía / Coros / Letra en pantalla / Pronunciación](images/structure/es/daw-lanes-and-storage.svg)
 
 La parte superior usa dos compases ilustrativos. «Global» agrupa los ajustes de la canción en el DAW y «Arreglo» reúne sus carriles MIDI y de audio. En Core, `timeline`, `harmony` y `tracks` están al mismo nivel en la raíz; cada pista contiene clips y cada clip puede contener notas. La parte inferior sigue los identificadores reales del proyecto descargable.
 
@@ -29,6 +29,14 @@ La parte superior usa dos compases ilustrativos. «Global» agrupa los ajustes d
 | Pronunciación | — | `lyrics.units[].pronunciation` o `phonetics` indican la lectura. Los eventos temporizados se guardan en `clips[].vocalPerformances[].phonemeEvents[]`. | Un motor de canto puede usarlos. |
 | Arreglo · audio | Sin campo de grabación. | `resources[].uri` puede apuntar a un WAV junto al archivo Core. Así se localiza la grabación. | `audioRegions[]` elige el canal mediante `channelId` y el material mediante `sourceAssetId`, y sitúa un fragmento de la grabación en la canción. Un `audioTrack` carece de trackId de Core. |
 | Salida / máster | Sin mezclador. | Core puede describir buses y canales MIDI. Production Session guarda las salidas del mezclador de audio. | `channels[].outputChannelId` indica el siguiente canal lógico. La señal puede pasar por un `bus` o ir directamente al `master`. El anfitrión conecta el máster a los altavoces, la interfaz o el destino de renderizado. |
+
+**Escala común de la canción.** Core guarda el inicio, la duración, la tónica y los intervalos en `harmony.scales[]`. Omite `targets` para indicar un contexto compartido. Una escala de la menor natural puede cubrir toda la canción. Lite guarda la tonalidad (`Am`) y los nombres de acordes.
+
+**¿Cuántas pistas se pueden guardar?** Lite admite una melodía como máximo. Core admite varias pistas MIDI o melódicas y permite identificar una como principal. Un coro agrupa varias pistas Vocal. Se puede mostrar la letra y la pronunciación de cada voz. El carril global muestra datos compartidos y cada acorde guarda su disposición. Production Session admite varias pistas de audio y buses, y un único máster lógico.
+
+**Edición de altura del audio grabado.** Audio Model vincula el análisis con la grabación usada por una región de audio. Puede guardar la altura estimada de un objeto dentro de un rango de muestras y aplicar a ese objeto un plan `pitch-shift` de +100 cents. La detección y el renderizado del cambio requieren un motor compatible. El SDK actual aún no ejecuta esas operaciones.
+
+[Ejemplo de edición de altura con Audio Model](guides/es/audio.md#pitch)
 
 [Letra alineada con notas](guides/es/score.md#lyric-window) · [Fonemas temporizados](guides/es/score.md#phoneme-window)
 

@@ -14,7 +14,7 @@
 
 在这两小节中，和弦轨道显示 **Am**，和弦排列轨道显示 **A、C、E**。如果钢琴实际奏出这三个音，就要记录三个音符事件。屏幕上的多条轨道可能来自文件中的同一个对象。
 
-![主旋律 / 和声人声 / 显示歌词 / 发音歌词](images/structure/zh/daw-lanes.svg)
+![主旋律 / 和声人声 / 显示歌词 / 发音歌词](images/structure/zh/daw-lanes-and-storage.svg)
 
 图的上半部用两小节示意。“全局”与“编曲”是 DAW 界面的分组，前者汇集全曲设置，后者汇集 MIDI 和录音轨道。在 Core 的 JSON 根节点下，`timeline`、`harmony`、`tracks` 三者并列；演奏数据按轨道 → 片段 → 音符分层。下半部按可下载项目中的真实 ID 追踪信号。
 
@@ -29,6 +29,14 @@
 | 发音歌词 | — | `lyrics.units[].pronunciation` 或 `phonetics` 描述读法。`clips[].vocalPerformances[].phonemeEvents[]` 保存带时间的音素。 | 歌声引擎可据此处理发音。 |
 | 编曲 · 音频 | 无录音字段。 | `resources[].uri` 可通过相对路径指向旁边的 WAV，用于定位录音。 | `audioRegions[]` 通过 `channelId` 选择录音轨道，通过 `sourceAssetId` 选择素材，并记录播放位置和源片段范围。`audioTrack` 不带 Core 的 trackId。 |
 | 输出／主通道 | 无调音台。 | 可描述 MIDI 总线和通道。音频混音输出保存在 Production Session 中。 | `channels[].outputChannelId` 指向下一个逻辑通道。信号可经过 `bus` 或直接进入 `master`。宿主将主通道连接至本机扬声器、接口端口或渲染目标。 |
+
+**全曲共用的音阶。** Core 在 `harmony.scales[]` 中保存起点、时长、主音和音程。省略 `targets` 表示该时段的共用音阶，例如用 A 自然小调覆盖全曲。Lite 可保存全曲调性（如 `Am`）和和弦名。
+
+**可保存多少条轨道？** Lite 最多保存一条旋律。Core 可保存多条 MIDI 或旋律轨道，并指定一条为主旋律。合唱可组织多条 Vocal 轨道，显示歌词和发音可按声部分别显示。全局轨道显示共用数据，和弦排列保存在各和弦内。Production Session 支持多条音频轨道和总线，逻辑主通道只有一个。
+
+**编辑录音音高。** Audio Model 可把分析关联到音频片段所用的录音素材，保存源帧区间内某个对象的估计音高，并记录针对该对象上移 100 音分的 `pitch-shift` 编辑计划。当前 SDK 尚未实现该音符的检测和变调渲染，这两步需要兼容的处理引擎。
+
+[Audio Model 音高编辑示例](guides/zh/audio.md#pitch)
 
 [与音符对齐的歌词](guides/zh/score.md#lyric-window) · [带时间的音素](guides/zh/score.md#phoneme-window)
 

@@ -1,26 +1,26 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 944 1001" width="944" height="1001" role="img" aria-labelledby="ttl desc" xml:lang="zh">
-<title id="ttl">DAW 轨道与 OSTF 数据</title><desc id="desc">九类 DAW 轨道、对应字段与混音路径。</desc>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 944 1001" width="944" height="1001" role="img" aria-labelledby="ttl desc" xml:lang="ja">
+<title id="ttl">DAWのレーンとOSTFの保存先</title><desc id="desc">DAWの9つのレーンに対応する保存項目とミキサーの経路。</desc>
 <style>text{font-family:Arial,'Yu Gothic','Microsoft YaHei',sans-serif;fill:#163644}.title{font-size:23px;font-weight:700}.head{font-size:15px;font-weight:700}.body{font-size:14px}.code{font-family:Consolas,monospace;font-size:14px}.tiny{font-size:13px}</style>
 <rect x="0" y="0" width="944" height="1001" rx="10" fill="#f7faf8" />
-<text x="20" y="34" class="title">DAW 轨道与 OSTF 数据</text>
-<text x="20" y="70" class="head">DAW 轨道</text>
-<text x="232" y="70" class="head">第 1 小节</text>
-<text x="405" y="70" class="head">第 2 小节</text>
-<text x="600" y="70" class="head">数据保存位置</text>
+<text x="20" y="34" class="title">DAWのレーンとOSTFの保存先</text>
+<text x="20" y="70" class="head">DAWの表示</text>
+<text x="232" y="70" class="head">第1小節</text>
+<text x="405" y="70" class="head">第2小節</text>
+<text x="600" y="70" class="head">対応する保存項目</text>
 <rect x="14" y="82" width="916" height="68" rx="5" fill="#f6e8c8" />
-<text x="24" y="108" class="head">全局</text>
-<text x="24" y="132" class="body">段落、速度、和弦</text>
+<text x="24" y="108" class="head">グローバル</text>
+<text x="24" y="132" class="body">テンポ・コード・スケール</text>
 <path d="M210 88 L210 144" fill="none" stroke="#bccdcc" />
 <path d="M583 88 L583 144" fill="none" stroke="#bccdcc" />
 <text x="600" y="107" class="head">Lite / Core</text>
-<text x="600" y="131" class="code">sections[]   |   timeline, harmony</text>
-<path d="M399 86 L399 146" fill="none" stroke="#bccdcc" />
+<text x="600" y="131" class="code">sections[]  |  timeline, harmony.scales[]</text>
+<path d="M399 86 L399 118" fill="none" stroke="#bccdcc" />
 <text x="230" y="110" class="head">A · Am</text>
 <text x="408" y="110" class="head">B · F</text>
-<text x="230" y="134" class="body">4/4   ·   96 BPM</text>
+<text x="230" y="134" class="body">4/4・96 BPM・Aナチュラルマイナー</text>
 <rect x="14" y="158" width="916" height="68" rx="5" fill="#e3ebe8" />
-<text x="24" y="184" class="head">和弦排列</text>
-<text x="24" y="208" class="body">和弦的音高组合</text>
+<text x="24" y="184" class="head">ボイシング</text>
+<text x="24" y="208" class="body">コードの音の積み方</text>
 <path d="M210 164 L210 220" fill="none" stroke="#bccdcc" />
 <path d="M583 164 L583 220" fill="none" stroke="#bccdcc" />
 <text x="600" y="183" class="head">Core</text>
@@ -30,35 +30,36 @@
 <text x="408" y="197" class="head">A3 · C4 · F4</text>
 <rect x="14" y="234" width="916" height="68" rx="6" fill="#e7efeb" />
 <path d="M210 240v56 M399 240v56 M583 240v56" stroke="#bccdcc" />
-<text x="24" y="274" class="head">主旋律</text>
+<text x="24" y="274" class="head">メロディー</text>
 <text x="230" y="274" class="body">D4 ━━━ F4 ━━━</text>
 <text x="408" y="274" class="body">E4 ━━━━━</text>
 <text x="600" y="259" class="head">Lite / Core</text>
 <text x="600" y="283" class="tiny">sections[].notes[]  |  tracks[].clips[].notes[]</text>
+<text x="600" y="297" class="tiny">Liteは最大1本・Coreは複数</text>
 <rect x="14" y="310" width="916" height="68" rx="6" fill="#e7efeb" />
 <path d="M210 316v56 M399 316v56 M583 316v56" stroke="#bccdcc" />
-<text x="24" y="350" class="head">和声人声</text>
+<text x="24" y="350" class="head">コーラス</text>
 <text x="230" y="350" class="body">A3 ━━━━━━━━━</text>
 <text x="408" y="350" class="body">C4 ━━━━━</text>
 <text x="600" y="335" class="head">Core</text>
 <text x="600" y="359" class="tiny">specialTracks · chorus / memberTrackIds</text>
 <rect x="14" y="386" width="916" height="68" rx="6" fill="#f5ecd8" />
 <path d="M210 392v56 M399 392v56 M583 392v56" stroke="#bccdcc" />
-<text x="24" y="426" class="head">显示歌词</text>
+<text x="24" y="426" class="head">表示歌詞</text>
 <text x="230" y="426" class="body">Sa</text>
 <text x="408" y="426" class="body">Ah</text>
 <text x="600" y="411" class="head">Lite / Core</text>
 <text x="600" y="435" class="tiny">lyrics  |  lyrics.units[].text</text>
 <rect x="14" y="462" width="916" height="68" rx="6" fill="#f5ecd8" />
 <path d="M210 468v56 M399 468v56 M583 468v56" stroke="#bccdcc" />
-<text x="24" y="502" class="head">发音歌词</text>
+<text x="24" y="502" class="head">発音歌詞</text>
 <text x="230" y="502" class="body">[s]  →  [a]</text>
 <text x="408" y="502" class="body">[a]</text>
 <text x="600" y="487" class="head">Core</text>
 <text x="600" y="511" class="tiny">lyrics.units[].pronunciation / phonetics</text>
 <rect x="14" y="538" width="916" height="68" rx="5" fill="#dbece7" />
-<text x="24" y="564" class="head">编曲 · MIDI</text>
-<text x="24" y="588" class="body">实际演奏的音符</text>
+<text x="24" y="564" class="head">アレンジ・MIDI</text>
+<text x="24" y="588" class="body">Coreで複数トラック</text>
 <path d="M210 544 L210 600" fill="none" stroke="#bccdcc" />
 <path d="M583 544 L583 600" fill="none" stroke="#bccdcc" />
 <text x="600" y="563" class="head">Core</text>
@@ -70,25 +71,26 @@
 <rect x="501" y="570" width="55" height="7" rx="2" fill="#2b7365" />
 <g transform="translate(0 304)">
 <rect x="14" y="310" width="916" height="68" rx="5" fill="#daeaf2" />
-<text x="24" y="336" class="head">编曲 · 音频</text>
-<text x="24" y="360" class="body">录音片段的位置</text>
+<text x="24" y="336" class="head">アレンジ・オーディオ</text>
+<text x="24" y="360" class="body">複数のオーディオトラック</text>
 <path d="M210 316 L210 372" fill="none" stroke="#bccdcc" />
 <path d="M583 316 L583 372" fill="none" stroke="#bccdcc" />
 <text x="600" y="335" class="head">Production Session</text>
 <text x="600" y="359" class="code">audioRegions[]   /   assets[]</text>
+<text x="600" y="374" class="tiny">音程の編集計画・Audio Model</text>
 <path d="M399 314 L399 374" fill="none" stroke="#bccdcc" />
 <rect x="230" y="323" width="326" height="42" rx="5" fill="#f4f9fa" />
 <polyline points="230,344 242,344 247,339 251,351 258,329 261,358 269,335 274,355 282,341 288,347 298,344 310,336 317,357 324,339 334,347 350,344 366,342 376,347 388,344 400,344 408,339 414,350 427,328 432,357 441,338 453,352 466,341 480,344 491,338 498,347 507,340 520,347 539,344 555,344" fill="none" stroke="#2b6e88" stroke-width="2" />
 <rect x="14" y="386" width="916" height="68" rx="5" fill="#e5e3f3" />
-<text x="24" y="412" class="head">混音输出</text>
-<text x="24" y="436" class="body">逻辑信号路径</text>
+<text x="24" y="412" class="head">ミキサー出力</text>
+<text x="24" y="436" class="body">論理的な信号の経路</text>
 <path d="M210 392 L210 448" fill="none" stroke="#bccdcc" />
 <path d="M583 392 L583 448" fill="none" stroke="#bccdcc" />
 <text x="600" y="411" class="head">Production Session</text>
 <text x="600" y="435" class="code">channels[].outputChannelId</text>
 <text x="230" y="426" class="body">track / audioTrack  →  bus  →  master</text>
 <path d="M18 476H924" stroke="#bccdcc" />
-<text x="20" y="508" class="head">追踪示例项目中保存的混音路径</text>
+<text x="20" y="508" class="head">実際のプロジェクトで音の送り先をたどる</text>
 <rect x="20" y="527" width="240" height="50" rx="6" fill="#e4eeec" />
 <text x="32" y="547" class="tiny">Core · track</text>
 <text x="32" y="568" class="body">lite.melody</text>
@@ -105,9 +107,9 @@
 <text x="617" y="575" class="tiny">kind: master</text>
 <text x="617" y="596" class="body">master</text>
 <rect x="780" y="555" width="142" height="53" rx="6" fill="#f6e8c8" />
-<text x="792" y="575" class="tiny">宿主输出</text>
-<text x="792" y="596" class="body">扬声器</text>
+<text x="792" y="575" class="tiny">ホストの出力</text>
+<text x="792" y="596" class="body">スピーカー</text>
 <path d="M260 552H305m-8 -5 8 5-8 5 M260 609H305m-8 -5 8 5-8 5 M530 552H557V581H602m-8 -5 8 5-8 5 M530 609H557V581 M735 581H777m-8 -5 8 5-8 5" fill="none" stroke="#3e645c" stroke-width="2" />
-<text x="20" y="669" class="body">宿主将保存的 master 连接至本机设备或渲染目标。</text>
+<text x="20" y="669" class="body">保存したmasterを、この環境の出力機器や書き出し先につなぐのはホストです。</text>
 </g>
 </svg>

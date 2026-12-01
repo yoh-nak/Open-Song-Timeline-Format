@@ -17,7 +17,9 @@
       "existing lyric-window and phoneme-window examples"
     ],
     "next": "Verify the mixer-send milestone separately with installed packages and record the exact revision.",
-    "verification": "Both diagrams rendered in Chromium across four languages; text stayed inside panels. Japanese screenshots visually inspected."
+    "verification": "Both diagrams rendered in Chromium across four languages; text stayed inside panels. Japanese screenshots visually inspected.",
+    "storageOverview": "docs/OVERVIEW.ja.md#daw-tracks",
+    "scopeAddition": "Song-wide timed scale, track counts and Audio Model pitch edits, with SDK execution scope."
   },
   "dawTrackGuide": {
     "branch": "develop",
@@ -25,7 +27,7 @@
     "documents": [
       "docs/OVERVIEW.ja.md#daw-tracks",
       "docs/OVERVIEW.ja.md#choose-sdk",
-      "docs/images/structure/daw-lanes.svg",
+      "docs/images/structure/daw-lanes-and-storage.svg",
       "docs/images/structure/sdk-operations.svg"
     ],
     "evidence": [

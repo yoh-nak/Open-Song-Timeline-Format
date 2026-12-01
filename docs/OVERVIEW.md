@@ -14,7 +14,7 @@ To send four bars of chords to a bandmate, start with **Lite**. To exchange the 
 
 Several rows on screen can come from one object in the file. In this two-bar illustration, the chord lane shows **Am** and the voicing lane shows **A3, C4, E4**. A pianist who actually plays those three pitches creates three note events. The same distinction applies when the mixer sends a recorded vocal to the master.
 
-![Melody / Backing vocals / Display lyrics / Pronunciation lyrics](images/structure/daw-lanes.svg)
+![Melody / Backing vocals / Display lyrics / Pronunciation lyrics](images/structure/daw-lanes-and-storage.svg)
 
 The upper diagram uses two illustrative bars. “Global” groups song-wide settings in the DAW, and “Arrangement” groups its MIDI and audio lanes. In Core, `timeline`, `harmony` and `tracks` sit side by side at the root; each performance track contains clips, and each clip can contain notes. The lower diagram follows the actual IDs in the downloadable project.
 
@@ -29,6 +29,14 @@ The upper diagram uses two illustrative bars. “Global” groups song-wide sett
 | Pronunciation lyrics | — | `lyrics.units[].pronunciation` or `phonetics` describes how a lyric unit is spoken. Timed consonants and vowels can be stored in `clips[].vocalPerformances[].phonemeEvents[]`. | A singing engine can use these events. |
 | Arrangement · audio | No recording field. | `resources[].uri` can point to a WAV beside the score. That reference identifies the media. | `audioRegions[]` places it on an `audioTrack` by `channelId`, selects an asset by `sourceAssetId`, and gives position and source range. An audioTrack has no Core trackId. |
 | Output / master | No mixer. | The score can describe MIDI buses and channels. Audio mixer outputs belong in Production Session. | `channels[].outputChannelId` identifies the next logical channel. A mix can pass through a `bus` or go straight to a `master`. The host connects the master to speakers, an interface port or a render target. |
+
+**Song-wide scale.** Core stores a scale in `harmony.scales[]` with a start, duration, tonic and intervals. Omit `targets` for shared context. For example, an A natural minor scale covering the entire song applies throughout that time range. Lite can record the song key (`Am`) and chord names.
+
+**How many tracks?** Lite carries up to one melody. Core supports multiple MIDI or melody tracks, and can identify one as the primary melody. A chorus can group several Vocal tracks. Display lyrics and pronunciation can be shown per voice. The global lane shows shared timeline and harmony, and chord voicings belong to their chords. Production Session supports multiple audio tracks and buses with one logical master.
+
+**Pitch editing for recorded audio.** An audio track places a region that refers to a recording. Audio Model can link an analysis to the same recording asset, store a pitch estimate for an object in a source frame range, and target that object with a `pitch-shift` edit plan. For example, an editor could select a sung note on the audio lane and request a shift of +100 cents. The SDK does not detect that note or render the pitch change. Those steps require a compatible processing engine.
+
+[Audio Model pitch-edit walkthrough](guides/en/audio.md#pitch)
 
 [Display lyrics across notes](guides/en/score.md#lyric-window) · [Read timed phonemes](guides/en/score.md#phoneme-window)
 
