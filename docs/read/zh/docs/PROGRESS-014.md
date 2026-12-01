@@ -5,7 +5,14 @@
 
 本阅读版含机器翻译，规范性措辞请以原文为准 · [原文](../../../PROGRESS.md)
 
-[全部记录](PROGRESS.md) · 1301–1317
+[全部记录](PROGRESS.md) · 1301–1318
+
+<a id="歌唱データと歌唱ソフトへの受け渡しを図解"></a>
+## 图解歌唱数据与编辑器交换
+
+三张图说明声部时序、演唱表情和传给 Synthesizer V 或 VOCALOID 的设计。原生项目转换及来回验证尚未完成。
+
+[DAW](../../../guides/zh/score.md#vocal-arrangement)
 
 <a id="曲とdawの保存項目を図示"></a>
 ## 图解作品与项目的 JSON

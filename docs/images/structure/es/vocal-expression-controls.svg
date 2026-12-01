@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 423" width="960" height="423" role="img" aria-labelledby="t d" xml:lang="es">
+<title id="t">Qué se puede pedir al cantante</title><desc id="d">Curvas, intervalos y eventos describen la intención para el motor de canto.</desc>
+<style>text{font-family:Arial,"Yu Gothic","Microsoft YaHei",sans-serif;fill:#163644}.title{font-size:26px;font-weight:bold}.head{font-size:17px;font-weight:bold}.body{font-size:15px}.code{font:14px Consolas,monospace}</style>
+<rect x="0" y="0" width="960" height="423" fill="#f7faf8" rx="10" />
+<text x="22" y="37" class="title">Qué se puede pedir al cantante</text>
+<text x="22" y="63" class="body">Curvas, intervalos y eventos describen la intención para el motor de canto.</text>
+<rect x="16" y="80" width="928" height="75" fill="#dceee6" rx="8" />
+<text x="29" y="103" class="head">Subir a la nota y añadir vibrato</text>
+<text x="29" y="125" class="body">Desviación de altura en cents</text>
+<text x="29" y="145" class="code">pitchCurves[]</text>
+<path d="M604 138H904" stroke="#bacccd" />
+<path transform="translate(620 103)" d="M0 28 Q28 -4 63 14 H135 Q145 0 154 14 T173 14 T192 14 T211 14 H270" stroke="#28765f" fill="none" stroke-width="3" />
+<rect x="16" y="163" width="928" height="75" fill="#e7e5f6" rx="8" />
+<text x="29" y="186" class="head">Aumentar intensidad y cambiar el timbre</text>
+<text x="29" y="208" class="body">Curvas independientes, de 0 a 1</text>
+<text x="29" y="228" class="code">expressionCurves[]</text>
+<path d="M604 221H904" stroke="#bacccd" />
+<path transform="translate(620 186)" d="M0 28 C100 32 142 1 270 3 M0 4 C110 0 170 26 270 27" stroke="#28765f" fill="none" stroke-width="3" />
+<rect x="16" y="246" width="928" height="75" fill="#fbecd2" rx="8" />
+<text x="29" y="269" class="head">Marcar una técnica en un pasaje</text>
+<text x="29" y="291" class="body">Legato, falsete o susurro</text>
+<text x="29" y="311" class="code">techniques[]</text>
+<path d="M604 304H904" stroke="#bacccd" />
+<path transform="translate(620 269)" d="M20 28V8H236V28" stroke="#28765f" fill="none" stroke-width="3" />
+<rect x="16" y="329" width="928" height="75" fill="#dceaf3" rx="8" />
+<text x="29" y="352" class="head">Respirar antes de la frase siguiente</text>
+<text x="29" y="374" class="body">Inhalar o exhalar se guarda como evento</text>
+<text x="29" y="394" class="code">breathEvents[]</text>
+<path d="M604 387H904" stroke="#bacccd" />
+<path transform="translate(620 352)" d="M0 22 H45 Q64 1 82 14 T113 20 H267" stroke="#28765f" fill="none" stroke-width="3" />
+</svg>

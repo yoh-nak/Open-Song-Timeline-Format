@@ -1663,5 +1663,140 @@
     "ja": "ほかに保持する情報・演奏順、テイク、ミキサーのオートメーション",
     "es": "Otras decisiones guardadas · orden, tomas, automatización",
     "zh": "其他保存内容 · 演奏顺序、录制选段、混音自动化"
+  },
+  "One lyric, two notes, two voices": {
+    "ja": "歌詞1つ、ノート2つ、声部2つ",
+    "es": "Una sílaba, dos notas y dos voces",
+    "zh": "一个歌词单元、两个音符、两个声部"
+  },
+  "Illustration · line up pitch, text, sounds and expression on the same timeline.": {
+    "ja": "説明用の例・音高、文字、発音、表現を同じ時間軸で見る。",
+    "es": "Ejemplo: alinear altura, texto, fonemas y expresión.",
+    "zh": "示意：在同一时间线上查看音高、文字、发音和表情。"
+  },
+  "Lead melody": {
+    "ja": "メロディー",
+    "es": "Melodía",
+    "zh": "主旋律"
+  },
+  "Backing voice": {
+    "ja": "コーラスの声部",
+    "es": "Voz de coro",
+    "zh": "和声声部"
+  },
+  "Displayed lyric": {
+    "ja": "表示歌詞",
+    "es": "Letra visible",
+    "zh": "显示歌词"
+  },
+  "Phonemes": {
+    "ja": "発音とタイミング",
+    "es": "Fonemas y tiempo",
+    "zh": "音素与时序"
+  },
+  "Vocal pitch": {
+    "ja": "歌唱ピッチ",
+    "es": "Altura vocal",
+    "zh": "演唱音高"
+  },
+  "Sa · one lyric over both notes": {
+    "ja": "Sa・2音にまたがる歌詞",
+    "es": "Sa · una sílaba sobre dos notas",
+    "zh": "Sa · 一个单元跨两个音符"
+  },
+  "What the singer can be asked to do": {
+    "ja": "OSTFで指定できる歌い方",
+    "es": "Qué se puede pedir al cantante",
+    "zh": "可以表达哪些唱法"
+  },
+  "The stored curve, interval or event describes intent for a singing engine.": {
+    "ja": "曲線・区間・イベントで歌い方を記録し、対応する歌唱エンジンが解釈する。",
+    "es": "Curvas, intervalos y eventos describen la intención para el motor de canto.",
+    "zh": "曲线、区间和事件描述唱法，由兼容的歌声引擎解释。"
+  },
+  "Rise into a note, then add vibrato": {
+    "ja": "しゃくり上げて、語尾にビブラート",
+    "es": "Subir a la nota y añadir vibrato",
+    "zh": "滑入音符，尾部加入颤音"
+  },
+  "Relative pitch offset in cents": {
+    "ja": "基準音からのずれをセントで指定",
+    "es": "Desviación de altura en cents",
+    "zh": "以音分记录相对音高偏移"
+  },
+  "Grow louder and change the voice quality": {
+    "ja": "声を強めながら、息っぽさや声質を変える",
+    "es": "Aumentar intensidad y cambiar el timbre",
+    "zh": "增强力度并调整气声或音色"
+  },
+  "Independent expression curves, from 0 to 1": {
+    "ja": "表現ごとに0～1の曲線",
+    "es": "Curvas independientes, de 0 a 1",
+    "zh": "每项表情使用独立的 0～1 曲线"
+  },
+  "Mark a technique for a passage": {
+    "ja": "区間やノートに歌唱技法を指定",
+    "es": "Marcar una técnica en un pasaje",
+    "zh": "为区间或音符指定唱法"
+  },
+  "For example legato, falsetto or whisper": {
+    "ja": "例：レガート、裏声、ささやき",
+    "es": "Legato, falsete o susurro",
+    "zh": "例如连唱、假声或耳语"
+  },
+  "Take a breath before the next line": {
+    "ja": "次のフレーズの前に息を吸う",
+    "es": "Respirar antes de la frase siguiente",
+    "zh": "在下一乐句之前换气"
+  },
+  "An inhale or exhale is its own event": {
+    "ja": "吸う息・吐く息を独立したイベントで指定",
+    "es": "Inhalar o exhalar se guarda como evento",
+    "zh": "吸气和呼气是独立事件"
+  },
+  "From OSTF to a singing editor": {
+    "ja": "OSTFから歌唱ソフトへ渡す",
+    "es": "De OSTF a un editor de canto",
+    "zh": "从 OSTF 传到歌声编辑器"
+  },
+  "Conversion design · keep OSTF as the source and report every unsupported edit.": {
+    "ja": "変換の設計案・OSTFを原本として保持し、移せない項目を記録する。",
+    "es": "Diseño propuesto: conservar OSTF y registrar cada edición sin equivalente.",
+    "zh": "转换设计：保留 OSTF 原件，并报告无法迁移的项目。"
+  },
+  "Lead + backing voices": {
+    "ja": "主旋律＋コーラス",
+    "es": "Principal y coros",
+    "zh": "主旋律与和声"
+  },
+  "Convert for the target editor": {
+    "ja": "変換先に合わせる",
+    "es": "Adaptar al editor de destino",
+    "zh": "按目标编辑器转换"
+  },
+  "Resolve voice, time and lyric IDs": {
+    "ja": "声部・時刻・歌詞IDを解決",
+    "es": "Resolver voces, tiempos y letras",
+    "zh": "解析声部、时刻与歌词 ID"
+  },
+  "Transfer notes and lyrics first": {
+    "ja": "ノートと歌詞を先に移す",
+    "es": "Transferir primero notas y letra",
+    "zh": "先迁移音符与歌词"
+  },
+  "Map values and report losses": {
+    "ja": "値を換算し、欠落を記録",
+    "es": "Convertir valores y registrar pérdidas",
+    "zh": "换算参数并记录损失"
+  },
+  "Open, review, then save": {
+    "ja": "開いて確認し、保存",
+    "es": "Abrir, revisar y guardar",
+    "zh": "打开、检查并保存"
+  },
+  "Verify pronunciation, usable voice banks, pitch and dynamics in each destination.": {
+    "ja": "移行先で発音・使う音源・音程・歌の強弱を確認する。",
+    "es": "Revisar fonemas, banco de voz, altura y dinámica en el destino.",
+    "zh": "在目标编辑器检查发音、音源、音高和力度。"
   }
 }

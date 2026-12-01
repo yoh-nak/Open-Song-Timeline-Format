@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 307" width="960" height="307" role="img" aria-labelledby="t d" xml:lang="ja">
+<title id="t">OSTFから歌唱ソフトへ渡す</title><desc id="d">変換の設計案・OSTFを原本として保持し、移せない項目を記録する。</desc>
+<style>text{font-family:Arial,"Yu Gothic","Microsoft YaHei",sans-serif;fill:#163644}.title{font-size:26px;font-weight:bold}.head{font-size:17px;font-weight:bold}.body{font-size:15px}.code{font:14px Consolas,monospace}</style>
+<rect x="0" y="0" width="960" height="307" fill="#f7faf8" rx="10" />
+<text x="22" y="37" class="title">OSTFから歌唱ソフトへ渡す</text>
+<text x="22" y="63" class="body">変換の設計案・OSTFを原本として保持し、移せない項目を記録する。</text>
+<rect x="22" y="91" width="270" height="154" fill="#dceee6" rx="8" />
+<text x="34" y="119" class="head">OSTF Core</text>
+<text x="34" y="149" class="body">主旋律＋コーラス</text>
+<text x="34" y="171" class="body">notes / lyrics / phonemes</text>
+<text x="34" y="193" class="body">pitch / expression / breath</text>
+<rect x="326" y="91" width="305" height="154" fill="#fbecd2" rx="8" />
+<text x="338" y="119" class="head">変換先に合わせる</text>
+<text x="338" y="149" class="body">声部・時刻・歌詞IDを解決</text>
+<text x="338" y="171" class="body">ノートと歌詞を先に移す</text>
+<text x="338" y="193" class="body">値を換算し、欠落を記録</text>
+<rect x="665" y="91" width="273" height="154" fill="#dceaf3" rx="8" />
+<text x="677" y="119" class="head">開いて確認し、保存</text>
+<text x="677" y="149" class="body">Synthesizer V Studio 2 Pro</text>
+<text x="677" y="171" class="body">  MIDI / script → .svp</text>
+<text x="677" y="193" class="body">VOCALOID6 / 7</text>
+<text x="677" y="215" class="body">  MIDI → .vpr / .vprx</text>
+<path d="M296 163h26m-8 -5 8 5-8 5 M635 163h26m-8 -5 8 5-8 5" stroke="#345b5f" fill="none" stroke-width="2" />
+<text x="24" y="280" class="body">移行先で発音・使う音源・音程・歌の強弱を確認する。</text>
+</svg>

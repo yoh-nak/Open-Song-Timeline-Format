@@ -5,7 +5,14 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 1301–1317
+[Todos los registros](PROGRESS.md) · 1301–1318
+
+<a id="歌唱データと歌唱ソフトへの受け渡しを図解"></a>
+## Ilustrar datos vocales e intercambio con editores
+
+Tres figuras muestran la línea vocal, los controles y el intercambio con Synthesizer V y VOCALOID. La conversión nativa y la prueba de ida y vuelta quedan por verificar.
+
+[DAW](../../../guides/es/score.md#vocal-arrangement)
 
 <a id="曲とdawの保存項目を図示"></a>
 ## Mostrar el JSON de la canción y el proyecto

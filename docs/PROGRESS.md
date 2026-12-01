@@ -2,6 +2,12 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 歌唱データと歌唱ソフトへの受け渡しを図解
+
+声部と歌詞の時間関係、歌唱表現の保存、Synthesizer VとVOCALOIDへの受け渡し設計を3枚の図で説明した。製品別のプロジェクト変換と実機での往復は未検証。
+
+[DAW](guides/ja/score.md#vocal-arrangement)
+
 ## 曲とDAWの保存項目を図示
 
 実際のデモを使って、曲のtick、クリップ内のノート位置、原音のフレーム、ZIP内の素材参照を図示した。再生中のトランスポートと、反復演奏・テイク・オートメーションの保存項目も追加した。

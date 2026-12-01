@@ -6,7 +6,7 @@ Para pasar cuatro compases de acordes a tu grupo, usa **Lite**. Para intercambia
 
 ![Documentos de canción, producción y contratos entre aplicaciones](images/ostf-overview-es.svg)
 
-[De los carriles del DAW a los datos guardados](#daw-tracks) · [De la entrada de la pista a su salida](#track-connections) · [Dónde se guardan los datos de la canción y del DAW](#song-storage) · [Qué guardan Lite y Core](#lite-or-core) · [Dónde se guarda la producción y la colaboración](#storage-owners) · [SDK para web, escritorio y servidores](#choose-sdk)
+[De los carriles del DAW a los datos guardados](#daw-tracks) · [De la entrada de la pista a su salida](#track-connections) · [Dónde se guardan los datos de la canción y del DAW](#song-storage) · [Cómo representa OSTF un arreglo vocal](guides/es/score.md#vocal-arrangement) · [Qué guardan Lite y Core](#lite-or-core) · [Dónde se guarda la producción y la colaboración](#storage-owners) · [SDK para web, escritorio y servidores](#choose-sdk)
 
 <a id="daw-tracks"></a>
 

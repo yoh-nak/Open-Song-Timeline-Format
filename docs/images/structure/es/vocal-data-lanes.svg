@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 450" width="960" height="450" role="img" aria-labelledby="t d" xml:lang="es">
+<title id="t">Una sílaba, dos notas y dos voces</title><desc id="d">Ejemplo: alinear altura, texto, fonemas y expresión.</desc>
+<style>text{font-family:Arial,"Yu Gothic","Microsoft YaHei",sans-serif;fill:#163644}.title{font-size:26px;font-weight:bold}.head{font-size:17px;font-weight:bold}.body{font-size:15px}.code{font:14px Consolas,monospace}</style>
+<rect x="0" y="0" width="960" height="450" fill="#f7faf8" rx="10" />
+<text x="22" y="37" class="title">Una sílaba, dos notas y dos voces</text>
+<text x="22" y="63" class="body">Ejemplo: alinear altura, texto, fonemas y expresión.</text>
+<text x="222" y="91" class="body">3840</text>
+<text x="415" y="91" class="body">4800</text>
+<text x="606" y="91" class="body">5760</text>
+<text x="653" y="91" class="code">Source Tick</text>
+<rect x="16" y="101" width="928" height="58" fill="#dceee6" rx="8" />
+<text x="29" y="135" class="head">Melodía</text>
+<text x="650" y="135" class="code">tracks[].clips[].notes[]</text>
+<path d="M220 105v50" stroke="#bccdcc" />
+<path d="M420 105v50" stroke="#bccdcc" />
+<path d="M620 105v50" stroke="#bccdcc" />
+<rect x="16" y="167" width="928" height="58" fill="#e7e5f6" rx="8" />
+<text x="29" y="201" class="head">Voz de coro</text>
+<text x="650" y="201" class="code">specialTracks.tracks[].memberTrackIds</text>
+<path d="M220 171v50" stroke="#bccdcc" />
+<path d="M420 171v50" stroke="#bccdcc" />
+<path d="M620 171v50" stroke="#bccdcc" />
+<rect x="16" y="233" width="928" height="58" fill="#fbecd2" rx="8" />
+<text x="29" y="267" class="head">Letra visible</text>
+<text x="650" y="267" class="code">lyrics.units[].text / alignments[]</text>
+<path d="M220 237v50" stroke="#bccdcc" />
+<path d="M420 237v50" stroke="#bccdcc" />
+<path d="M620 237v50" stroke="#bccdcc" />
+<rect x="16" y="299" width="928" height="58" fill="#dceaf3" rx="8" />
+<text x="29" y="333" class="head">Fonemas y tiempo</text>
+<text x="650" y="333" class="code">vocalPerformances[].phonemeEvents[]</text>
+<path d="M220 303v50" stroke="#bccdcc" />
+<path d="M420 303v50" stroke="#bccdcc" />
+<path d="M620 303v50" stroke="#bccdcc" />
+<rect x="16" y="365" width="928" height="58" fill="#dceee6" rx="8" />
+<text x="29" y="399" class="head">Altura vocal</text>
+<text x="650" y="399" class="code">vocalPerformances[].pitchCurves[]</text>
+<path d="M220 369v50" stroke="#bccdcc" />
+<path d="M420 369v50" stroke="#bccdcc" />
+<path d="M620 369v50" stroke="#bccdcc" />
+<rect x="222" y="117" width="195" height="15" fill="#80bfaa" rx="3" />
+<rect x="422" y="110" width="195" height="15" fill="#80bfaa" rx="3" />
+<text x="245" y="146" class="body">D4</text>
+<text x="448" y="146" class="body">F4</text>
+<rect x="222" y="185" width="195" height="15" fill="#abafe2" rx="3" />
+<rect x="422" y="178" width="195" height="15" fill="#abafe2" rx="3" />
+<text x="245" y="214" class="body">A3</text>
+<text x="448" y="214" class="body">C4</text>
+<rect x="222" y="247" width="395" height="29" fill="#ffda8e" rx="3" />
+<text x="233" y="267" class="body">Sa · una sílaba sobre dos notas</text>
+<rect x="197" y="317" width="52" height="23" fill="#8dbdd5" rx="3" />
+<text x="212" y="333" class="body">[s]</text>
+<rect x="250" y="317" width="367" height="23" fill="#aad2e1" rx="3" />
+<text x="280" y="333" class="body">[a]</text>
+<path d="M222 401 Q252 372 279 386 H418 Q449 375 478 385 Q490 394 502 385 T526 385 T550 385 T574 385 T598 385 H616" stroke="#297a63" stroke-width="3" fill="none" />
+</svg>

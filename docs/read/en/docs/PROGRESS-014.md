@@ -5,7 +5,14 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 1301–1317
+[All entries](PROGRESS.md) · 1301–1318
+
+<a id="歌唱データと歌唱ソフトへの受け渡しを図解"></a>
+## Illustrate vocal data and singing editor exchange
+
+Three figures describe the vocal timeline, expression controls and proposed exchange with Synthesizer V and VOCALOID. Native project conversion and editor round trips remain unverified.
+
+[DAW](../../../guides/en/score.md#vocal-arrangement)
 
 <a id="曲とdawの保存項目を図示"></a>
 ## Show the JSON behind the song and project

@@ -330,6 +330,34 @@ python examples/sdk/visit-note-window/read.py examples/sdk/visit-note-window/res
 
 [Score](../../../examples/sdk/visit-note-window/rest-on-repeat.ostf) · [API](../../read/es/sdk/API_REFERENCE.md#read-a-finite-visit-note-window)
 
+<a id="vocal-arrangement"></a>
+
+## Cómo representa OSTF un arreglo vocal
+
+![Cómo representa OSTF un arreglo vocal](../../images/structure/es/vocal-data-lanes.svg)
+
+La melodía canta «Sa» sobre D4 y F4. El coro tiene notas, letra y expresión propias. `lyrics.units[].text` contiene el texto visible y `lyrics.alignments[]` une letra, notas y voces. Una declaración Chorus agrupa declaraciones Vocal por `memberTrackIds`. Los `phonemeEvents[]` permiten situar la consonante antes de la nota usando ticks relativos al clip.
+
+<a id="vocal-expression-controls"></a>
+
+## Qué describe la expresión vocal
+
+![Qué describe la expresión vocal](../../images/structure/es/vocal-expression-controls.svg)
+
+`pitchCurves[]` guarda cents relativos a la nota. `expressionCurves[]` describe dinámica, aire, tensión, brillo y sonoridad en curvas de 0 a 1. `techniques[]` indica vibrato, legato, falsete o susurro. `breathEvents[]` marca respiraciones. Un motor compatible interpreta los datos. Los ejemplos del SDK leen alineaciones y fonemas temporizados.
+
+[lyric-window](#lyric-window) · [phoneme-window](#phoneme-window)
+
+<a id="vocal-editor-exchange"></a>
+
+## Llevar una canción a Synthesizer V o VOCALOID
+
+![Llevar una canción a Synthesizer V o VOCALOID](../../images/structure/es/vocal-editor-exchange.svg)
+
+Diseño de adaptador. La generación nativa y la prueba de ida y vuelta aún no se han verificado. Synthesizer V Studio 2 Pro admite MIDI o una ruta mediante scripts públicos con grupos de notas, tiempos en blicks, letra y fonemas compatibles. VOCALOID6/7 admite MIDI con ajustes de tempo, compás y codificación. Revisa los fonemas y la expresión antes de guardar `.svp`, `.vpr` (6) o `.vprx` (7) en el editor. Las versiones compatibles de `.vsqx` son una opción de importación del producto. Registra las pérdidas por ID de origen y conserva el original OSTF.
+
+[Synthesizer V Studio 2 Pro](https://sv2.docs.dreamtonics.com/en/project) · [Dreamtonics Note API](https://resource.dreamtonics.com/scripting/Note.html) · [VOCALOID6](https://rsc-net.vocaloid.com/assets/pdf_files/bb/VOCALOID_Reference_Manual_ENG.pdf#page=15) · [VOCALOID7](https://rsc-net.vocaloid.com/assets/pdf_files/cc/VOCALOID_Reference_Manual_ENG.pdf#page=15)
+
 <a id="lyric-window"></a>
 
 ## Leer la letra de un pasaje vocal

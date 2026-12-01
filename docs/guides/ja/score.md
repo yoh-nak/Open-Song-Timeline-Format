@@ -330,6 +330,59 @@ python examples/sdk/visit-note-window/read.py examples/sdk/visit-note-window/res
 
 [Score](../../../examples/sdk/visit-note-window/rest-on-repeat.ostf) · [API](../../read/ja/sdk/API_REFERENCE.md#read-a-finite-visit-note-window)
 
+<a id="vocal-arrangement"></a>
+
+## メロディー・コーラス・歌詞・歌唱表現を一緒に見る
+
+![メロディー・コーラス・歌詞・歌唱表現を一緒に見る](../../images/structure/ja/vocal-data-lanes.svg)
+
+図は、主旋律がD4とF4で「Sa」を伸ばし、コーラスの別声部がA3とC4を歌う例です。文字「Sa」を表示しながら、子音の [s] はノートの頭より前に発音できます。
+
+| 保存する層 | JSONでの対応 |
+|---|---|
+| メロディー | `tracks[].clips[].notes[]` に音高・開始・長さ。`song.primaryMelodyTrackId` で主旋律を示す。 |
+| コーラス | 各声部のノートと `lyrics.voices[]` を保存。`kind: "chorus"` の Special Track は `memberTrackIds` で Vocal 宣言をまとめる。各 Vocal 宣言は `voiceId` で声部を指す。 |
+| 表示歌詞 | `lyrics.units[].text` に文字。`lyrics.alignments[]` の `voiceId`、`unitIds`、`noteIds` で「誰が何をどの音で歌うか」を結ぶ。1単位を複数ノートで歌える。 |
+| 発音歌詞 | `lyrics.units[].pronunciation` に読み、`phonetics` にIPAなどの音素表記。 `phonemeEvents[]` で音素の開始・長さ・表記体系を指定。 |
+| 歌唱表現 | クリップ内の `vocalPerformances[]` を `voiceId` で声部へ結ぶ。任意の `noteIds` で対象ノートを絞る。発音や曲線の時刻はクリップ起点のtick。 |
+
+<a id="vocal-expression-controls"></a>
+
+## どんな歌い方を指定できる？
+
+![どんな歌い方を指定できる？](../../images/structure/ja/vocal-expression-controls.svg)
+
+| 歌い方 | OSTFが記録するもの |
+|---|---|
+| しゃくり上げる、語尾を揺らす | `pitchCurves[]` にノートの基準音からのずれをセントで記録。−50 → 0なら半音の半分だけ低い位置から立ち上げる。 |
+| だんだん強く、息っぽく歌う | `expressionCurves[]` に強弱（`dynamics`）、息っぽさ（`breathiness`）、張り（`tension`）、明るさ（`brightness`）、有声性（`voicing`）の曲線を個別に記録。どれも0～1の表現意図で、ミキサーのdBとは別。 |
+| 裏声・ささやき・がなりで歌う | `techniques[]` に技法・区間・任意の強さ・対象ノートを記録。ほかに、しゃくり、フォール、ビブラート、ポルタメント、レガート、スタッカート、アクセント、ハミング、ラップ、メリスマを指定できる。 |
+| フレーズ前に息を吸う | `breathEvents[]` に吸う息／吐く息の開始・長さ・任意の強さを記録。息っぽい声質を指定する曲線とは別に扱う。 |
+| 言語や発声方法を伝える | `vocalProfile` に言語、歌う・ラップ・話す・ハミングの区別、声質の説明を置く。 |
+
+SDKの実例ではノートと歌詞の対応や子音・母音の時刻を読み取れます。これらの記録から歌声を生成するのは対応する歌唱エンジンです。
+
+[lyric-window](#lyric-window) · [phoneme-window](#phoneme-window)
+
+<a id="vocal-editor-exchange"></a>
+
+## Synthesizer V・VOCALOIDへの受け渡し設計
+
+![Synthesizer V・VOCALOIDへの受け渡し設計](../../images/structure/ja/vocal-editor-exchange.svg)
+
+ここで示すのは変換アダプターの設計です。現行SDKで確認済みの範囲は、ノート・歌詞の対応・音素イベントの読み取りです。製品別プロジェクトの自動生成と実機での往復変換は未検証です。
+
+| 確認する情報 | Synthesizer V Studio 2 Pro | VOCALOID6／7 |
+|---|---|---|
+| ノート、テンポ、声部 | 標準MIDIのインポート、または公開スクリプトAPIで声部別のTrack／Note Groupを作る案。開始・長さをPPQからblickに換算し、`setOnset`、`setDuration`、`setPitch` に渡す。 | 声部別の標準MIDIをインポート。テンポ・拍子の読み込み設定と歌唱トラック種別を確認。 |
+| 表示歌詞・発音 | `setLyrics` で文字、移行先の言語・音素セットに対応するものを `setPhonemes` で指定。時刻と長さは別途確認。 | MIDIの歌詞と文字コードを確認し、対応するボイスバンクで発音記号・発音時刻を調整。Coreの音素イベントを移すには別の対応付けが必要。 |
+| ピッチ・強弱・技法 | 公開パラメーターに単位・範囲・補間が合う曲線を渡す案。曲線に含めたビブラートを技法でも重ねない。 | エディターでピッチ・ビブラート・強弱を確認。音源やトラック種別による差を照合する。 |
+| 編集用ファイル | エディターから `.svp` に保存。 | 6は `.vpr`、7は `.vprx` に保存。対応版の `.vsqx` は製品側のインポート形式。 |
+
+変換ではノートの開始と終了を換算し、移行先の丸めを記録します。複数音をまたぐ歌詞は継続音として扱います。声部・ノート・歌詞の元IDを残し、先行子音、コーラス、文字コード、曲線・技法の欠落を確認して試聴します。対応しない音素・曲線・技法はID付きで報告し、元のOSTFを編集用ファイルやWAVと一緒に保存します。
+
+[Synthesizer V Studio 2 Pro](https://sv2.docs.dreamtonics.com/en/project) · [Dreamtonics Note API](https://resource.dreamtonics.com/scripting/Note.html) · [VOCALOID6](https://rsc-net.vocaloid.com/assets/pdf_files/bb/VOCALOID_Reference_Manual_ENG.pdf#page=15) · [VOCALOID7](https://rsc-net.vocaloid.com/assets/pdf_files/cc/VOCALOID_Reference_Manual_ENG.pdf#page=15)
+
 <a id="lyric-window"></a>
 
 ## 選んだ区間のノートと歌詞を読む

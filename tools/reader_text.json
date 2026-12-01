@@ -8482,5 +8482,29 @@
     "ja": "実際のデモを使って、曲のtick、クリップ内のノート位置、原音のフレーム、ZIP内の素材参照を図示した。再生中のトランスポートと、反復演奏・テイク・オートメーションの保存項目も追加した。",
     "es": "El diagrama usa un ejemplo real para mostrar ticks, notas relativas al clip, frames de audio y vínculos ZIP. También incluye transporte, repeticiones, tomas y automatización.",
     "zh": "图中用真实样例区分作品 tick、相对片段的音符位置、原音采样帧和 ZIP 素材绑定，也标出了运行时走带、反复演奏、录制选段及自动化。"
+  },
+  "Illustrate vocal data and singing editor exchange": {
+    "en": "Illustrate vocal data and singing editor exchange",
+    "ja": "歌唱データと歌唱ソフトへの受け渡しを図解",
+    "es": "Ilustrar datos vocales e intercambio con editores",
+    "zh": "图解歌唱数据与编辑器交换"
+  },
+  "Three figures describe the vocal timeline, expression controls and proposed exchange with Synthesizer V and VOCALOID. Native project conversion and editor round trips remain unverified.": {
+    "en": "Three figures describe the vocal timeline, expression controls and proposed exchange with Synthesizer V and VOCALOID. Native project conversion and editor round trips remain unverified.",
+    "ja": "声部と歌詞の時間関係、歌唱表現の保存、Synthesizer VとVOCALOIDへの受け渡し設計を3枚の図で説明した。製品別のプロジェクト変換と実機での往復は未検証。",
+    "es": "Tres figuras muestran la línea vocal, los controles y el intercambio con Synthesizer V y VOCALOID. La conversión nativa y la prueba de ida y vuelta quedan por verificar.",
+    "zh": "三张图说明声部时序、演唱表情和传给 Synthesizer V 或 VOCALOID 的设计。原生项目转换及来回验证尚未完成。"
+  },
+  "歌唱データと歌唱ソフトへの受け渡しを図解": {
+    "en": "Illustrate vocal data and singing editor exchange",
+    "ja": "歌唱データと歌唱ソフトへの受け渡しを図解",
+    "es": "Ilustrar datos vocales e intercambio con editores",
+    "zh": "图解歌唱数据与编辑器交换"
+  },
+  "声部と歌詞の時間関係、歌唱表現の保存、Synthesizer VとVOCALOIDへの受け渡し設計を3枚の図で説明した。製品別のプロジェクト変換と実機での往復は未検証。": {
+    "en": "Three figures describe the vocal timeline, expression controls and proposed exchange with Synthesizer V and VOCALOID. Native project conversion and editor round trips remain unverified.",
+    "ja": "声部と歌詞の時間関係、歌唱表現の保存、Synthesizer VとVOCALOIDへの受け渡し設計を3枚の図で説明した。製品別のプロジェクト変換と実機での往復は未検証。",
+    "es": "Tres figuras muestran la línea vocal, los controles y el intercambio con Synthesizer V y VOCALOID. La conversión nativa y la prueba de ida y vuelta quedan por verificar.",
+    "zh": "三张图说明声部时序、演唱表情和传给 Synthesizer V 或 VOCALOID 的设计。原生项目转换及来回验证尚未完成。"
   }
 }

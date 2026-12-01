@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 423" width="960" height="423" role="img" aria-labelledby="t d" xml:lang="ja">
+<title id="t">OSTFで指定できる歌い方</title><desc id="d">曲線・区間・イベントで歌い方を記録し、対応する歌唱エンジンが解釈する。</desc>
+<style>text{font-family:Arial,"Yu Gothic","Microsoft YaHei",sans-serif;fill:#163644}.title{font-size:26px;font-weight:bold}.head{font-size:17px;font-weight:bold}.body{font-size:15px}.code{font:14px Consolas,monospace}</style>
+<rect x="0" y="0" width="960" height="423" fill="#f7faf8" rx="10" />
+<text x="22" y="37" class="title">OSTFで指定できる歌い方</text>
+<text x="22" y="63" class="body">曲線・区間・イベントで歌い方を記録し、対応する歌唱エンジンが解釈する。</text>
+<rect x="16" y="80" width="928" height="75" fill="#dceee6" rx="8" />
+<text x="29" y="103" class="head">しゃくり上げて、語尾にビブラート</text>
+<text x="29" y="125" class="body">基準音からのずれをセントで指定</text>
+<text x="29" y="145" class="code">pitchCurves[]</text>
+<path d="M604 138H904" stroke="#bacccd" />
+<path transform="translate(620 103)" d="M0 28 Q28 -4 63 14 H135 Q145 0 154 14 T173 14 T192 14 T211 14 H270" stroke="#28765f" fill="none" stroke-width="3" />
+<rect x="16" y="163" width="928" height="75" fill="#e7e5f6" rx="8" />
+<text x="29" y="186" class="head">声を強めながら、息っぽさや声質を変える</text>
+<text x="29" y="208" class="body">表現ごとに0～1の曲線</text>
+<text x="29" y="228" class="code">expressionCurves[]</text>
+<path d="M604 221H904" stroke="#bacccd" />
+<path transform="translate(620 186)" d="M0 28 C100 32 142 1 270 3 M0 4 C110 0 170 26 270 27" stroke="#28765f" fill="none" stroke-width="3" />
+<rect x="16" y="246" width="928" height="75" fill="#fbecd2" rx="8" />
+<text x="29" y="269" class="head">区間やノートに歌唱技法を指定</text>
+<text x="29" y="291" class="body">例：レガート、裏声、ささやき</text>
+<text x="29" y="311" class="code">techniques[]</text>
+<path d="M604 304H904" stroke="#bacccd" />
+<path transform="translate(620 269)" d="M20 28V8H236V28" stroke="#28765f" fill="none" stroke-width="3" />
+<rect x="16" y="329" width="928" height="75" fill="#dceaf3" rx="8" />
+<text x="29" y="352" class="head">次のフレーズの前に息を吸う</text>
+<text x="29" y="374" class="body">吸う息・吐く息を独立したイベントで指定</text>
+<text x="29" y="394" class="code">breathEvents[]</text>
+<path d="M604 387H904" stroke="#bacccd" />
+<path transform="translate(620 352)" d="M0 22 H45 Q64 1 82 14 T113 20 H267" stroke="#28765f" fill="none" stroke-width="3" />
+</svg>

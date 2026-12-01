@@ -6,7 +6,7 @@
 
 ![乐曲文档、制作信息与应用间约定的关系](images/ostf-overview-zh.svg)
 
-[从 DAW 轨道找到保存的数据](#daw-tracks) · [从轨道输入到混音输出](#track-connections) · [作品与 DAW 信息在 JSON 的什么位置？](#song-storage) · [Lite 和 Core 的保存范围](#lite-or-core) · [制作与协作数据的保存位置](#storage-owners) · [网页、桌面和服务器如何选 SDK](#choose-sdk)
+[从 DAW 轨道找到保存的数据](#daw-tracks) · [从轨道输入到混音输出](#track-connections) · [作品与 DAW 信息在 JSON 的什么位置？](#song-storage) · [OSTF 如何描述主旋律、和声、歌词与唱法](guides/zh/score.md#vocal-arrangement) · [Lite 和 Core 的保存范围](#lite-or-core) · [制作与协作数据的保存位置](#storage-owners) · [网页、桌面和服务器如何选 SDK](#choose-sdk)
 
 <a id="daw-tracks"></a>
 

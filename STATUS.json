@@ -1,4 +1,15 @@
 {
+  "vocalInterchangeGuide": {
+    "branch": "develop",
+    "guide": "docs/guides/ja/score.md#vocal-arrangement",
+    "figures": [
+      "vocal-data-lanes",
+      "vocal-expression-controls",
+      "vocal-editor-exchange"
+    ],
+    "scope": "Vocal data and documented target editor operations. Proposed adapters; native conversion and product round trips unverified.",
+    "verification": "Rendered three diagrams in four languages and inspected the Japanese versions. The JavaScript and Python bindings each passed 16 Core lyric-window and 30 phoneme-window cases. Consulted Dreamtonics and Yamaha product documentation. No product round trip performed."
+  },
   "songStorageIllustration": {
     "branch": "develop",
     "diagram": "docs/images/structure/song-storage.svg",

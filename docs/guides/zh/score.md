@@ -330,6 +330,34 @@ python examples/sdk/visit-note-window/read.py examples/sdk/visit-note-window/res
 
 [Score](../../../examples/sdk/visit-note-window/rest-on-repeat.ostf) · [API](../../read/zh/sdk/API_REFERENCE.md#read-a-finite-visit-note-window)
 
+<a id="vocal-arrangement"></a>
+
+## OSTF 如何描述主旋律、和声、歌词与唱法
+
+![OSTF 如何描述主旋律、和声、歌词与唱法](../../images/structure/zh/vocal-data-lanes.svg)
+
+主旋律以 D4 和 F4 延续同一个“Sa”，和声拥有自己的音符、歌词和表情。 `lyrics.units[].text` 保存显示文字，`lyrics.alignments[]` 关联歌词、声部和音符。Chorus 声明用 `memberTrackIds` 汇集 Vocal 声部声明。 `phonemeEvents[]` 以相对片段的 tick 指定发音，允许辅音先于音符。
+
+<a id="vocal-expression-controls"></a>
+
+## 可以描述哪些演唱方式？
+
+![可以描述哪些演唱方式？](../../images/structure/zh/vocal-expression-controls.svg)
+
+`pitchCurves[]` 以音分记录相对音高。 `expressionCurves[]` 以 0～1 分别描述力度、气声、张力、明亮度和有声性。 `techniques[]` 标注颤音、连唱、假声、耳语等唱法。 `breathEvents[]` 标记独立的吸气或呼气。兼容的歌声引擎解释这些数据。SDK 示例读取歌词对齐及音素时序。
+
+[lyric-window](#lyric-window) · [phoneme-window](#phoneme-window)
+
+<a id="vocal-editor-exchange"></a>
+
+## 如何传给 Synthesizer V 或 VOCALOID
+
+![如何传给 Synthesizer V 或 VOCALOID](../../images/structure/zh/vocal-editor-exchange.svg)
+
+这是适配器设计，原生项目生成和来回转换尚未验证。Synthesizer V Studio 2 Pro 可导入 MIDI，也可借公开脚本 API 创建音符组并传递 blick 时间、歌词和兼容的音素。VOCALOID6/7 可导入 MIDI 并设置速度、拍号与编码。检查发音和表情后在编辑器保存 `.svp`、`.vpr`（6）或 `.vprx`（7）。产品可导入兼容的 `.vsqx`。按源 ID 记录无法传递的字段，并保留 OSTF 原件。
+
+[Synthesizer V Studio 2 Pro](https://sv2.docs.dreamtonics.com/en/project) · [Dreamtonics Note API](https://resource.dreamtonics.com/scripting/Note.html) · [VOCALOID6](https://rsc-net.vocaloid.com/assets/pdf_files/bb/VOCALOID_Reference_Manual_ENG.pdf#page=15) · [VOCALOID7](https://rsc-net.vocaloid.com/assets/pdf_files/cc/VOCALOID_Reference_Manual_ENG.pdf#page=15)
+
 <a id="lyric-window"></a>
 
 ## 读取所选唱段的音符和歌词

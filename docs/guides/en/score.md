@@ -330,6 +330,34 @@ python examples/sdk/visit-note-window/read.py examples/sdk/visit-note-window/res
 
 [Score](../../../examples/sdk/visit-note-window/rest-on-repeat.ostf) · [API](../../read/en/sdk/API_REFERENCE.md#read-a-finite-visit-note-window)
 
+<a id="vocal-arrangement"></a>
+
+## How OSTF represents a vocal arrangement
+
+![How OSTF represents a vocal arrangement](../../images/structure/vocal-data-lanes.svg)
+
+The lead sings one “Sa” across D4 and F4. A backing voice has its own notes, words and controls. Core stores display text in `lyrics.units[].text` and connects it to notes and voices with `lyrics.alignments[]`. A Chorus declaration groups Vocal declarations using `memberTrackIds`. Each Vocal declaration points to a `voiceId`. Pronunciation and phonetics describe the reading. `phonemeEvents[]` gives individual sounds their times, including a consonant before a note. Performance events use clip-relative ticks.
+
+<a id="vocal-expression-controls"></a>
+
+## What vocal expression can describe
+
+![What vocal expression can describe](../../images/structure/vocal-expression-controls.svg)
+
+`pitchCurves[]` stores offsets in cents relative to the target note. `expressionCurves[]` describes dynamics, breathiness, tension, brightness and voicing as separate 0–1 curves. `techniques[]` describes gestures such as scoop, fall, vibrato, legato, falsetto and whisper. `breathEvents[]` marks discrete inhales and exhales. A compatible singing engine interprets these instructions. The SDK examples read lyric alignment and timed phonemes.
+
+[lyric-window](#lyric-window) · [phoneme-window](#phoneme-window)
+
+<a id="vocal-editor-exchange"></a>
+
+## Taking a song into Synthesizer V or VOCALOID
+
+![Taking a song into Synthesizer V or VOCALOID](../../images/structure/vocal-editor-exchange.svg)
+
+Proposed adapter design. Native project export and editor round trips remain unverified. Synthesizer V Studio 2 Pro can import MIDI or use its public scripting API for note groups, pitch, onset and duration in blicks, lyrics and supported phonemes. VOCALOID6 and 7 can import MIDI with tempo, meter and lyric encoding options. Review phonemes, pitch, vibrato and expression in the destination editor. Save `.svp` in Synthesizer V, `.vpr` in VOCALOID6, or `.vprx` in VOCALOID7. Supported `.vsqx` files are an existing import option. Preserve syllable continuations, check negative phoneme offsets and compare harmony and timing with the selected voicebank. Report unsupported curves or techniques by source ID and retain the source OSTF.
+
+[Synthesizer V Studio 2 Pro](https://sv2.docs.dreamtonics.com/en/project) · [Dreamtonics Note API](https://resource.dreamtonics.com/scripting/Note.html) · [VOCALOID6](https://rsc-net.vocaloid.com/assets/pdf_files/bb/VOCALOID_Reference_Manual_ENG.pdf#page=15) · [VOCALOID7](https://rsc-net.vocaloid.com/assets/pdf_files/cc/VOCALOID_Reference_Manual_ENG.pdf#page=15)
+
 <a id="lyric-window"></a>
 
 ## Read the lyrics for a selected vocal passage
