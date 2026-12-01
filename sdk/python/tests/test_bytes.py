@@ -3962,5 +3962,34 @@ class LiteFilenameTests(unittest.TestCase):
         self.assertEqual(caught.exception.diagnostic.code, "SDK.UNSUPPORTED_FORMAT")
 
 
+class MixerRoutingTests(unittest.TestCase):
+    def test_send_ids_identify_a_send_across_the_entire_mixer(self):
+        root = Path(__file__).resolve().parents[3]
+        source = (root / "examples/sdk/mixer-sends/two-sends.ostfp").read_bytes()
+        limits = OstfpLimits(200000, 8, 200000)
+        original = ostf_sdk.open_project(source, limits)
+        report = original.production_routing
+        self.assertEqual(report.issues, ())
+        self.assertEqual(report.cycle_status, "not-detected")
+        self.assertEqual([(edge.source_channel_id, edge.target_channel_id, edge.enabled)
+                          for edge in report.edges if edge.kind == "send"],
+                         [("melody", "parallel", True), ("source", "parallel", False)])
+
+        doc = json.loads(original.read_member("production.json").copy_bytes())
+        doc["channels"][1]["sends"][0]["id"] = doc["channels"][0]["sends"][0]["id"]
+        member = ByteSequence.capture(json.dumps(doc).encode(), limits.max_expanded_bytes)
+        manifest = json.loads(original.read_member("manifest.json").copy_bytes())
+        manifest["documents"][0]["sha256"] = member.identify().sha256
+        edited = _write_stored_ostfp(original.score_path, original.read_member("mimetype"),
+                                     ByteSequence.capture(json.dumps(manifest).encode(), limits.max_expanded_bytes),
+                                     original.score.original, [("production.json", member),
+                                     ("assets/phrase.wav", original.read_member("assets/phrase.wav"))], limits)
+        inspected = ostf_sdk.open_project(edited.copy_bytes(), limits)
+        self.assertEqual([(x.path, x.code) for x in inspected.production_routing.issues],
+                         [("/channels/1/sends/0", "duplicate-send-id")])
+        self.assertEqual(inspected.production_routing.cycle_status, "indeterminate")
+        self.assertEqual(inspected.original.copy_bytes(), edited.copy_bytes())
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -9,6 +9,13 @@
 
 [生态系统地图和API区域](../../../OVERVIEW.zh.md)
 
+<a id="send-two-channels-to-one-bus"></a>
+## 将两个通道发送到同一总线
+
+旋律和录音都发送到同一并行总线。整个混音器的发送 ID 须唯一，停用的发送也遵守此规则。报告用 duplicate-send-id 标出后出现的重复项。
+
+[two-sends.ostfp](../../../../examples/sdk/mixer-sends/two-sends.ostfp) · [JavaScript](../../../../examples/sdk/mixer-sends/read.mjs) · [Python](../../../../examples/sdk/mixer-sends/read.py)
+
 <a id="match-an-audio-boundary-to-the-tempo-saved-in-the-score"></a>
 ## 按保存的速度计算音频边界
 

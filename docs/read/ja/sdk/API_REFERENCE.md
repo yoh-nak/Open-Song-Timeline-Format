@@ -9,6 +9,13 @@
 
 [全体図と仕様分野別API索引](../../../OVERVIEW.ja.md)
 
+<a id="send-two-channels-to-one-bus"></a>
+## 2つのチャンネルから同じバスへ送る
+
+メロディーと録音から同じパラレルバスへ送れます。センドIDは、無効なセンドも含めてミキサー全体で一意にします。同じIDが現れると、後から現れたセンドの位置を duplicate-send-id で示します。
+
+[two-sends.ostfp](../../../../examples/sdk/mixer-sends/two-sends.ostfp) · [JavaScript](../../../../examples/sdk/mixer-sends/read.mjs) · [Python](../../../../examples/sdk/mixer-sends/read.py)
+
 <a id="match-an-audio-boundary-to-the-tempo-saved-in-the-score"></a>
 ## スコアに保存したテンポでオーディオの境界を求める
 

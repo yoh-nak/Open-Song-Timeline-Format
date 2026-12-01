@@ -17,6 +17,11 @@
 
 [PCM 16/24](../../../guides/ja/audio.md#pcm-depth) · [JavaScript](../../../../examples/sdk/pcm-depth/compare.mjs) · [Python](../../../../examples/sdk/pcm-depth/compare.py)
 
+<a id="send-two-channels-to-one-bus"></a>
+## 2つのチャンネルから同じバスへ送る
+
+[two-sends.ostfp](../../../../examples/sdk/mixer-sends/two-sends.ostfp) · [JavaScript](../../../../examples/sdk/mixer-sends/read.mjs) · [Python](../../../../examples/sdk/mixer-sends/read.py)
+
 <a id="ostf-600--ostfp-manifest-200"></a>
 ## OSTF 6.0.0 · OSTFP マニフェスト 2.0.0
 

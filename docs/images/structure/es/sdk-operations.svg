@@ -1,7 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="900" height="420" viewBox="0 0 900 420" role="img" aria-labelledby="title desc" xml:lang="es">
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="724" viewBox="0 0 900 724" role="img" aria-labelledby="title desc" xml:lang="es">
 <title id="title">¿Dónde se ejecuta tu código?</title><desc id="desc">El navegador llama por HTTP a la aplicación. El servidor puede usar el SDK de Node.js, Python, C++ o Rust.</desc>
 <style>text{font-family:Arial,'Yu Gothic','Microsoft YaHei',sans-serif;fill:#183c46}.title{font-size:24px;font-weight:700}.band{font-size:18px;font-weight:700}.name{font-size:16px;font-weight:700}.hint{font-size:14px}</style>
-<rect x="0" y="0" width="900" height="420" rx="8" fill="#f7faf7" />
+<rect x="0" y="0" width="900" height="724" rx="8" fill="#f7faf7" />
 <text x="22" y="36" class="title">¿Dónde se ejecuta tu código?</text>
 <text x="22" y="73" class="band">Editor web · petición y respuesta</text>
 <rect x="22" y="87" width="258" height="96" rx="8" fill="#dfedf5" />
@@ -18,6 +18,30 @@
 <text x="664" y="116" class="name">Archivos y almacenamiento</text>
 <text x="664" y="143" class="hint">Abrir la canción seleccionada</text>
 <text x="664" y="166" class="hint">Devolver el título o las notas</text>
+<text x="22" y="221" class="band">Ejemplo · catálogo con servidor nativo</text>
+<rect x="22" y="243" width="258" height="72" rx="6" fill="#dfedf5" />
+<rect x="319" y="243" width="291" height="72" rx="6" fill="#d6ebdf" />
+<rect x="650" y="243" width="228" height="72" rx="6" fill="#e5e4f3" />
+<text x="36" y="270" class="name">GET /songs/demo</text>
+<text x="36" y="293" class="hint">El navegador pide la ficha</text>
+<text x="334" y="270" class="name">Proceso servidor C++</text>
+<text x="334" y="293" class="hint">ostf::inspectOstfpReadOnly</text>
+<text x="664" y="270" class="name">Files: set.ostfp</text>
+<text x="664" y="293" class="hint">El servidor lee el archivo</text>
+<path d="M285 278h27m-8 -6 8 6-8 6 M615 278h27m-8 -6 8 6-8 6" stroke="#3e645c" stroke-width="2" fill="none" />
+<rect x="22" y="338" width="258" height="72" rx="6" fill="#dfedf5" />
+<rect x="319" y="338" width="291" height="72" rx="6" fill="#d6ebdf" />
+<rect x="650" y="338" width="228" height="72" rx="6" fill="#e5e4f3" />
+<text x="36" y="365" class="name">GET /songs/demo</text>
+<text x="36" y="388" class="hint">El navegador pide la ficha</text>
+<text x="334" y="365" class="name">Proceso servidor Rust</text>
+<text x="334" y="388" class="hint">inspect_score_overview</text>
+<text x="664" y="365" class="name">Files: set.ostf</text>
+<text x="664" y="388" class="hint">El servidor lee el archivo</text>
+<path d="M285 373h27m-8 -6 8 6-8 6 M615 373h27m-8 -6 8 6-8 6" stroke="#3e645c" stroke-width="2" fill="none" />
+<path d="M873 426H26m8 -6 -8 6 8 6" stroke="#3e645c" stroke-width="2" fill="none" />
+<text x="103" y="451" class="hint">Ambos servidores devuelven JSON con título y pistas</text>
+<g transform="translate(0 304)">
 <text x="22" y="226" class="band">Aplicaciones de escritorio y herramientas locales · llamada directa al SDK</text>
 <rect x="22" y="241" width="199" height="100" rx="8" fill="#dfedf5" />
 <text x="32" y="269" class="name">App Node.js</text>
@@ -37,4 +61,5 @@
 <text x="689" y="322" class="hint">Inspecciona proyectos</text>
 <text x="22" y="379" class="name">Los SDK de TypeScript / JS y Python pueden leer la misma selección de notas.</text>
 <text x="22" y="403" class="hint">La aplicación define su API HTTP. El SDK se invoca dentro del proceso que abre el archivo.</text>
+</g>
 </svg>

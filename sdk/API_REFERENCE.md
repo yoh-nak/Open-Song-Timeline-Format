@@ -4,6 +4,12 @@
 
 [全体図と仕様分野別API索引 / Ecosystem map and API areas](../docs/OVERVIEW.md)
 
+## Send two channels to one bus
+
+The melody and recording each have a send to the parallel bus. Use a unique send ID throughout the mixer, even for disabled sends. If a later send repeats an ID, the routing report points to that entry with duplicate-send-id.
+
+[two-sends.ostfp](../examples/sdk/mixer-sends/two-sends.ostfp) · [JavaScript](../examples/sdk/mixer-sends/read.mjs) · [Python](../examples/sdk/mixer-sends/read.py)
+
 ## Match an audio boundary to the tempo saved in the score
 
 When aligning a waveform with the saved score, pass the original Core bytes to ostfElapsedSourceSampleFrames. At 480 ticks per quarter note, 120.1 BPM and 44,100 Hz, the first tick lasts exactly 55125/1201 sample frames. Rust returns the same fraction from elapsed_sample_frames. If your C++ editor has already changed the tempo in memory, use ostfElapsedSampleFrames on that overview to measure the edited value.

@@ -5,7 +5,21 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 1301–1313
+[All entries](PROGRESS.md) · 1301–1315
+
+<a id="2つのチャンネルから同じバスへ送る"></a>
+## Send two channels to one bus
+
+The melody and recording each have a send to the parallel bus. Use a unique send ID throughout the mixer, even for disabled sends. If a later send repeats an ID, the routing report points to that entry with duplicate-send-id.
+
+[two-sends.ostfp](../../../../examples/sdk/mixer-sends/two-sends.ostfp)
+
+<a id="歌唱レーンとサーバーでの呼び出しを図示"></a>
+## Show vocal lanes and native server requests
+
+The overview shows melody, backing vocals, displayed words and pronunciation beside the stored fields. A C++ request opens an OSTFP package and a Rust request opens a Core score. Both illustrate returning the title and track names to the browser.
+
+[DAW tracks](../../../OVERVIEW.md#daw-tracks) · [Server request path](../../../OVERVIEW.md#choose-sdk)
 
 <a id="dawのトラックとマスターの保存先"></a>
 ## Where DAW tracks and the master are saved

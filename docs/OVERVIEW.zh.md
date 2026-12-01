@@ -14,7 +14,7 @@
 
 在这两小节中，和弦轨道显示 **Am**，和弦排列轨道显示 **A、C、E**。如果钢琴实际奏出这三个音，就要记录三个音符事件。屏幕上的多条轨道可能来自文件中的同一个对象。
 
-![两小节的 DAW 视图，标出全局、和弦排列、MIDI、录音和输出轨道各自的保存位置](images/structure/zh/daw-tracks.svg)
+![主旋律 / 和声人声 / 显示歌词 / 发音歌词](images/structure/zh/daw-tracks.svg)
 
 图的上半部用两小节示意。“全局”与“编曲”是 DAW 界面的分组，前者汇集全曲设置，后者汇集 MIDI 和录音轨道。在 Core 的 JSON 根节点下，`timeline`、`harmony`、`tracks` 三者并列；演奏数据按轨道 → 片段 → 音符分层。下半部按可下载项目中的真实 ID 追踪信号。
 
@@ -23,8 +23,14 @@
 | 全局轨道 | 全曲速度、拍号和调性；各段名称、小节数和和弦名。 | `timeline` 保存段落及速度、拍号和调性变化。`harmony.chords[]` 与 `harmony.scales[]` 定位和弦与音阶。 | DAW 可将它们显示为多条全局标尺。 |
 | 和弦排列轨道 | 仅和弦名。 | 和弦可用 `voicing.pitches` 保存有序音高，并以 `voicing.velocities` 保存可选力度。要听到该和弦，需要演奏音符或宿主解释。 | DAW 可单独显示和弦排列。 |
 | 编曲 · MIDI | `sections[].notes[]` 中的一条可选旋律。 | 多个声部使用 `tracks[] → clips[] → notes[]`。片段的 `midiEvents[]` 可含 CC、弯音等事件。 | 类型为 `track` 的调音通道通过 `trackId` 关联 Core 轨道。 |
+| 主旋律 | `sections[].notes[]` 中的一条可选旋律。 | 主旋律使用普通 Core 轨道，可用 `song.primaryMelodyTrackId` 指定。 | DAW 可突出显示主旋律。 |
+| 和声人声 | — | 各人声声部可有独立音符和 Voice。`specialTracks` 的 `chorus` 条目通过 `memberTrackIds` 对 Vocal 轨道分组。 | 界面可成组显示，音频路由独立保存。 |
+| 显示歌词 | 可选的 `lyrics` 文本。 | `lyrics.units[].text` 保存显示文字，`lyrics.alignments[]` 将歌词单元关联到音符。 | 可随播放进度显示歌词。 |
+| 发音歌词 | — | `lyrics.units[].pronunciation` 或 `phonetics` 描述读法。`clips[].vocalPerformances[].phonemeEvents[]` 保存带时间的音素。 | 歌声引擎可据此处理发音。 |
 | 编曲 · 音频 | 无录音字段。 | `resources[].uri` 可通过相对路径指向旁边的 WAV，用于定位录音。 | `audioRegions[]` 通过 `channelId` 选择录音轨道，通过 `sourceAssetId` 选择素材，并记录播放位置和源片段范围。`audioTrack` 不带 Core 的 trackId。 |
 | 输出／主通道 | 无调音台。 | 可描述 MIDI 总线和通道。音频混音输出保存在 Production Session 中。 | `channels[].outputChannelId` 指向下一个逻辑通道。信号可经过 `bus` 或直接进入 `master`。宿主将主通道连接至本机扬声器、接口端口或渲染目标。 |
+
+[与音符对齐的歌词](guides/zh/score.md#lyric-window) · [带时间的音素](guides/zh/score.md#phoneme-window)
 
 **每个 OSTFP 都有输出轨道吗？** 符合规范的 Production Session 恰有一个 `kind: "master"` 通道。它是逻辑输出终点，自身省略 `outputChannelId`。Manifest 列出随包的文档。在含混音的示例中，通道 `melody` 指向 Core 轨道 `lite.melody`，录音通道 `source` 和 `melody` 都送往 `master`。仅含 Core 的示例包没有 Production Session，也没有保存的输出通道。DAW 仍可通过自己的调音台播放。
 

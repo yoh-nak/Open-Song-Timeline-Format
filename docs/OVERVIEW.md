@@ -14,7 +14,7 @@ To send four bars of chords to a bandmate, start with **Lite**. To exchange the 
 
 Several rows on screen can come from one object in the file. In this two-bar illustration, the chord lane shows **Am** and the voicing lane shows **A3, C4, E4**. A pianist who actually plays those three pitches creates three note events. The same distinction applies when the mixer sends a recorded vocal to the master.
 
-![Two bars in a DAW, with separate rows for global settings, chord voicing, MIDI, recorded audio and the output path](images/structure/daw-tracks.svg)
+![Melody / Backing vocals / Display lyrics / Pronunciation lyrics](images/structure/daw-tracks.svg)
 
 The upper diagram uses two illustrative bars. “Global” groups song-wide settings in the DAW, and “Arrangement” groups its MIDI and audio lanes. In Core, `timeline`, `harmony` and `tracks` sit side by side at the root; each performance track contains clips, and each clip can contain notes. The lower diagram follows the actual IDs in the downloadable project.
 
@@ -23,8 +23,14 @@ The upper diagram uses two illustrative bars. “Global” groups song-wide sett
 | Global lanes | Song tempo, meter and key. Each section has a name, bar count and chord labels. | `timeline` holds sections and tempo, meter and key changes. `harmony.chords[]` and `harmony.scales[]` place chords and scales in time. | The host can draw several ruler lanes from these fields. |
 | Voicing lane | Chord label only. | Each chord can carry an ordered pitch list in `voicing.pitches` and optional `voicing.velocities`. These describe one chord shape. Playing it requires note events or a host interpretation. | The host can display the chord shape on its own lane. |
 | Arrangement · MIDI | One optional melody, written as `sections[].notes[]`. | Multiple parts in `tracks[] → clips[] → notes[]`. A clip can also hold `midiEvents[]` such as CC or pitch bend. | A mixer channel of kind `track` identifies its Core part through `trackId`. |
+| Melody | One optional melody in `sections[].notes[]`. | The lead part is a regular Core track. `song.primaryMelodyTrackId` can identify it. | A DAW can highlight the lead track. |
+| Backing vocals | — | Each sung part can have its own notes and Voice. A `specialTracks` entry of kind `chorus` groups Vocal track IDs with `memberTrackIds`. | The group can be displayed together. Audio routing is saved separately. |
+| Display lyrics | Optional unaligned `lyrics` text. | `lyrics.units[].text` supplies the visible words. `lyrics.alignments[]` links units to notes. | A lyrics lane can follow playback. |
+| Pronunciation lyrics | — | `lyrics.units[].pronunciation` or `phonetics` describes how a lyric unit is spoken. Timed consonants and vowels can be stored in `clips[].vocalPerformances[].phonemeEvents[]`. | A singing engine can use these events. |
 | Arrangement · audio | No recording field. | `resources[].uri` can point to a WAV beside the score. That reference identifies the media. | `audioRegions[]` places it on an `audioTrack` by `channelId`, selects an asset by `sourceAssetId`, and gives position and source range. An audioTrack has no Core trackId. |
 | Output / master | No mixer. | The score can describe MIDI buses and channels. Audio mixer outputs belong in Production Session. | `channels[].outputChannelId` identifies the next logical channel. A mix can pass through a `bus` or go straight to a `master`. The host connects the master to speakers, an interface port or a render target. |
+
+[Display lyrics across notes](guides/en/score.md#lyric-window) · [Read timed phonemes](guides/en/score.md#phoneme-window)
 
 **Does every OSTFP contain an output track?** A conforming Production Session has exactly one channel with `kind: "master"`. It is the logical destination and omits `outputChannelId`. The Manifest identifies which documents are present. In the supplied production example, channel `melody` takes Core track `lite.melody`; the recorded-audio channel `source` and `melody` both route to `master`. The score-only package contains no Production Session and supplies no mixer output. A DAW can still play it using its own mixer.
 

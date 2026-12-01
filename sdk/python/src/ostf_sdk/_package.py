@@ -1236,6 +1236,7 @@ def _inspect_production_routing(routing: _ProductionRoutingIndex) -> OstfpProduc
     channels, devices, slots, sidechains = routing.channels, routing.devices, routing.slots, routing.sidechains
     edges: list[OstfpProductionRoute] = []
     issues: list[OstfpProductionRoutingIssue] = []
+    send_ids: set[str] = set()
     masters = 0
 
     def issue(path: str, code: str) -> None:
@@ -1260,7 +1261,6 @@ def _inspect_production_routing(routing: _ProductionRoutingIndex) -> OstfpProduc
                 if target.get("kind") not in ("master", "bus"):
                     issue(path + "/outputChannelId", "invalid-output-target")
                 edges.append(OstfpProductionRoute("output", identifier, target_id, True))
-        send_ids: set[str] = set()
         for send_index, send in enumerate(_records(channel.get("sends", []))):
             where = f"{path}/sends/{send_index}"
             send_id = _string(send.get("id"))

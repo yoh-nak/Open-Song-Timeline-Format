@@ -9,6 +9,13 @@ Traducción de consulta asistida por máquina · para los requisitos normativos,
 
 [Mapa de Ecosistemas y áreas de API](../../../OVERVIEW.es.md)
 
+<a id="send-two-channels-to-one-bus"></a>
+## Enviar dos canales al mismo bus
+
+La melodía y la grabación tienen un envío al mismo bus paralelo. Usa un ID único en todo el mezclador, también para envíos desactivados. El informe indica la entrada repetida con duplicate-send-id.
+
+[two-sends.ostfp](../../../../examples/sdk/mixer-sends/two-sends.ostfp) · [JavaScript](../../../../examples/sdk/mixer-sends/read.mjs) · [Python](../../../../examples/sdk/mixer-sends/read.py)
+
 <a id="match-an-audio-boundary-to-the-tempo-saved-in-the-score"></a>
 ## Situar un límite de audio con el tempo guardado
 

@@ -1,4 +1,24 @@
 {
+  "productionSendIdentity": {
+    "branch": "develop",
+    "baseCommit": "ef2724ad4141f9ce3aac0810bc0a3836d44cf870",
+    "contract": "Production Session send IDs are unique across all channels. Duplicate IDs are reported using the existing duplicate-send-id diagnostic.",
+    "fixture": "examples/sdk/mixer-sends/two-sends.ostfp",
+    "verification": "Baseline tests reproduced the missing cross-channel diagnostic in both bindings. Both focused tests passed after moving the ID set to mixer scope. The same tests passed against the isolated npm package and Python wheel. Local distribution suite passed. Public Core, Production Session and OSTFP Manifest schemas validated the example. Both installed examples listed one enabled and one disabled send.",
+    "next": "Verify cross-platform distribution CI and compare routing diagnostics against inherited Production Session rules."
+  },
+  "dawVocalAndServerDiagrams": {
+    "branch": "develop",
+    "baseCommit": "ef2724ad4141f9ce3aac0810bc0a3836d44cf870",
+    "scope": "Four reader languages; melody, Chorus, display text, pronunciation and side-by-side native backend scenarios. HTTP examples are illustrated application responsibilities.",
+    "verifiedInputs": [
+      "Core lyric unit and vocal performance definitions",
+      "Special Tracks Chorus, Vocal and Lyrics definitions",
+      "existing lyric-window and phoneme-window examples"
+    ],
+    "next": "Verify the mixer-send milestone separately with installed packages and record the exact revision.",
+    "verification": "Both diagrams rendered in Chromium across four languages; text stayed inside panels. Japanese screenshots visually inspected."
+  },
   "dawTrackGuide": {
     "branch": "develop",
     "baseCommit": "39cfbf4275fe63f4d3e2a050ecbd7ac55c06f0b3",

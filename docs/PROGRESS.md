@@ -2,6 +2,18 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 2つのチャンネルから同じバスへ送る
+
+メロディーと録音から同じパラレルバスへ送れます。センドIDは、無効なセンドも含めてミキサー全体で一意にします。同じIDが現れると、後から現れたセンドの位置を duplicate-send-id で示します。
+
+[two-sends.ostfp](../examples/sdk/mixer-sends/two-sends.ostfp)
+
+## 歌唱レーンとサーバーでの呼び出しを図示
+
+全体像の図にメロディー・コーラス・表示歌詞・発音歌詞と保存先を追加した。C++でOSTFP、RustでCoreを開き、どちらも曲名とトラック名をブラウザーに返す流れを示した。
+
+[DAWのトラック](OVERVIEW.ja.md#daw-tracks) · [サーバーの経路](OVERVIEW.ja.md#choose-sdk)
+
 ## DAWのトラックとマスターの保存先
 
 DAWの5つのレーンをLite・Core・Production Sessionの保存項目と対応させた。制作文書付きの例ではメロディーと録音が同じmasterへ送られ、スコアだけの例には制作文書がない。Windowsの画面を使わないC++・Rustの使用例で同じ曲名とトラック名を読み取った。Webの窓口はアプリ側が用意する。

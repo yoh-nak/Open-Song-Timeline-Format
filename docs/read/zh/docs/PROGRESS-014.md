@@ -5,7 +5,21 @@
 
 本阅读版含机器翻译，规范性措辞请以原文为准 · [原文](../../../PROGRESS.md)
 
-[全部记录](PROGRESS.md) · 1301–1313
+[全部记录](PROGRESS.md) · 1301–1315
+
+<a id="2つのチャンネルから同じバスへ送る"></a>
+## 将两个通道发送到同一总线
+
+旋律和录音都发送到同一并行总线。整个混音器的发送 ID 须唯一，停用的发送也遵守此规则。报告用 duplicate-send-id 标出后出现的重复项。
+
+[two-sends.ostfp](../../../../examples/sdk/mixer-sends/two-sends.ostfp)
+
+<a id="歌唱レーンとサーバーでの呼び出しを図示"></a>
+## 说明人声轨道与原生服务器请求
+
+总览将旋律、和声人声、显示歌词和发音对应到字段。C++ 打开 OSTFP，Rust 打开 Core，两种示例都向浏览器返回曲名和轨道名。
+
+[DAW 轨道](../../../OVERVIEW.zh.md#daw-tracks) · [服务器请求路径](../../../OVERVIEW.zh.md#choose-sdk)
 
 <a id="dawのトラックとマスターの保存先"></a>
 ## DAW 轨道与主通道的保存位置

@@ -1368,5 +1368,65 @@
     "ja": "スピーカー",
     "es": "Altavoces",
     "zh": "扬声器"
+  },
+  "From DAW lanes to OSTF data": {
+    "ja": "DAWのレーンとOSTFの保存先",
+    "es": "De los carriles del DAW a los datos OSTF",
+    "zh": "DAW 轨道与 OSTF 数据"
+  },
+  "Nine DAW lanes with their file fields, followed by an example mixer route.": {
+    "ja": "DAWの9つのレーンに対応する保存項目とミキサーの経路。",
+    "es": "Nueve carriles del DAW, sus campos y un ejemplo de mezcla.",
+    "zh": "九类 DAW 轨道、对应字段与混音路径。"
+  },
+  "Backing vocals": {
+    "ja": "コーラス",
+    "es": "Coros",
+    "zh": "和声人声"
+  },
+  "Display lyrics": {
+    "ja": "表示歌詞",
+    "es": "Letra en pantalla",
+    "zh": "显示歌词"
+  },
+  "Pronunciation lyrics": {
+    "ja": "発音歌詞",
+    "es": "Pronunciación",
+    "zh": "发音歌词"
+  },
+  "Example · a song library with a native backend": {
+    "ja": "実例・C++／Rustで曲目一覧を返す",
+    "es": "Ejemplo · catálogo con servidor nativo",
+    "zh": "示例 · 原生后端返回曲目列表"
+  },
+  "C++ backend process": {
+    "ja": "C++サーバープロセス",
+    "es": "Proceso servidor C++",
+    "zh": "C++ 后端进程"
+  },
+  "Rust backend process": {
+    "ja": "Rustサーバープロセス",
+    "es": "Proceso servidor Rust",
+    "zh": "Rust 后端进程"
+  },
+  "Browser requests song details": {
+    "ja": "ブラウザーが曲の情報を要求",
+    "es": "El navegador pide la ficha",
+    "zh": "浏览器请求作品信息"
+  },
+  "The server reads stored bytes": {
+    "ja": "サーバーが保存ファイルを読む",
+    "es": "El servidor lee el archivo",
+    "zh": "服务器读取存储的字节"
+  },
+  "Either server sends HTTP JSON back: title + track names": {
+    "ja": "どちらのサーバーも曲名・トラック名をHTTPのJSONで返す",
+    "es": "Ambos servidores devuelven JSON con título y pistas",
+    "zh": "两种服务器均以 HTTP JSON 返回曲名和轨道名"
+  },
+  "Lead melody lane": {
+    "ja": "メロディー",
+    "es": "Melodía",
+    "zh": "主旋律"
   }
 }

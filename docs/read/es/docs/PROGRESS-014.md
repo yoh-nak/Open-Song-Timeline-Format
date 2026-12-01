@@ -5,7 +5,21 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 1301–1313
+[Todos los registros](PROGRESS.md) · 1301–1315
+
+<a id="2つのチャンネルから同じバスへ送る"></a>
+## Enviar dos canales al mismo bus
+
+La melodía y la grabación tienen un envío al mismo bus paralelo. Usa un ID único en todo el mezclador, también para envíos desactivados. El informe indica la entrada repetida con duplicate-send-id.
+
+[two-sends.ostfp](../../../../examples/sdk/mixer-sends/two-sends.ostfp)
+
+<a id="歌唱レーンとサーバーでの呼び出しを図示"></a>
+## Mostrar carriles vocales y peticiones al servidor nativo
+
+El panorama muestra melodía, coros, letra visible y pronunciación junto a sus campos. C++ abre un paquete OSTFP y Rust abre un archivo Core. Ambos devuelven el título y las pistas al navegador.
+
+[Pistas del DAW](../../../OVERVIEW.es.md#daw-tracks) · [Ruta de la petición](../../../OVERVIEW.es.md#choose-sdk)
 
 <a id="dawのトラックとマスターの保存先"></a>
 ## Dónde se guardan las pistas del DAW y el máster

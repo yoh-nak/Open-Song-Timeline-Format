@@ -1002,6 +1002,7 @@ function inspectProductionRouting(index: ProductionRoutingIndex): OstfpProductio
   const { channels, devices, slots, sidechains } = index;
   const edges: OstfpProductionRoute[] = [];
   const issues: OstfpProductionRoutingInspection["issues"][number][] = [];
+  const sendIds = new Set<string>();
   let masters = 0;
   let channelIndex = 0;
   function issue(path: string, code: string): void { issues.push(Object.freeze({ path, code })); }
@@ -1021,7 +1022,6 @@ function inspectProductionRouting(index: ProductionRoutingIndex): OstfpProductio
         edges.push(Object.freeze({ kind: "output", sourceChannelId: id, targetChannelId: to, enabled: true }));
       }
     }
-    const sendIds = new Set<string>();
     records(channel.sends === undefined ? [] : channel.sends).forEach((send, i) => {
       const where = path + "/sends/" + i;
       const sendId = requiredString(send.id);

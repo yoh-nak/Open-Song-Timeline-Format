@@ -1,8 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 944 697" width="944" height="697" role="img" aria-labelledby="ttl desc" xml:lang="zh">
-<title id="ttl">从 DAW 的五种轨道看编曲</title><desc id="desc">以两小节为例，展示全曲设置、和弦排列、演奏音符、录音和混音输出，并在右栏标出存储位置。</desc>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 944 1001" width="944" height="1001" role="img" aria-labelledby="ttl desc" xml:lang="zh">
+<title id="ttl">DAW 轨道与 OSTF 数据</title><desc id="desc">九类 DAW 轨道、对应字段与混音路径。</desc>
 <style>text{font-family:Arial,'Yu Gothic','Microsoft YaHei',sans-serif;fill:#163644}.title{font-size:23px;font-weight:700}.head{font-size:15px;font-weight:700}.body{font-size:14px}.code{font-family:Consolas,monospace;font-size:14px}.tiny{font-size:13px}</style>
-<rect x="0" y="0" width="944" height="697" rx="10" fill="#f7faf8" />
-<text x="20" y="34" class="title">从 DAW 的五种轨道看编曲</text>
+<rect x="0" y="0" width="944" height="1001" rx="10" fill="#f7faf8" />
+<text x="20" y="34" class="title">DAW 轨道与 OSTF 数据</text>
 <text x="20" y="70" class="head">DAW 轨道</text>
 <text x="232" y="70" class="head">第 1 小节</text>
 <text x="405" y="70" class="head">第 2 小节</text>
@@ -40,6 +40,35 @@
 <rect x="313" y="266" width="60" height="7" rx="2" fill="#2b7365" />
 <rect x="404" y="258" width="90" height="7" rx="2" fill="#2b7365" />
 <rect x="501" y="266" width="55" height="7" rx="2" fill="#2b7365" />
+<rect x="14" y="310" width="916" height="68" rx="6" fill="#e7efeb" />
+<path d="M210 316v56 M399 316v56 M583 316v56" stroke="#bccdcc" />
+<text x="24" y="350" class="head">主旋律</text>
+<text x="230" y="350" class="body">D4 ━━━ F4 ━━━</text>
+<text x="408" y="350" class="body">E4 ━━━━━</text>
+<text x="600" y="335" class="head">Lite / Core</text>
+<text x="600" y="359" class="tiny">sections[].notes[]  |  tracks[].clips[].notes[]</text>
+<rect x="14" y="386" width="916" height="68" rx="6" fill="#e7efeb" />
+<path d="M210 392v56 M399 392v56 M583 392v56" stroke="#bccdcc" />
+<text x="24" y="426" class="head">和声人声</text>
+<text x="230" y="426" class="body">A3 ━━━━━━━━━</text>
+<text x="408" y="426" class="body">C4 ━━━━━</text>
+<text x="600" y="411" class="head">Core</text>
+<text x="600" y="435" class="tiny">specialTracks · chorus / memberTrackIds</text>
+<rect x="14" y="462" width="916" height="68" rx="6" fill="#f5ecd8" />
+<path d="M210 468v56 M399 468v56 M583 468v56" stroke="#bccdcc" />
+<text x="24" y="502" class="head">显示歌词</text>
+<text x="230" y="502" class="body">Sa</text>
+<text x="408" y="502" class="body">Ah</text>
+<text x="600" y="487" class="head">Lite / Core</text>
+<text x="600" y="511" class="tiny">lyrics  |  lyrics.units[].text</text>
+<rect x="14" y="538" width="916" height="68" rx="6" fill="#f5ecd8" />
+<path d="M210 544v56 M399 544v56 M583 544v56" stroke="#bccdcc" />
+<text x="24" y="578" class="head">发音歌词</text>
+<text x="230" y="578" class="body">[s]  →  [a]</text>
+<text x="408" y="578" class="body">[a]</text>
+<text x="600" y="563" class="head">Core</text>
+<text x="600" y="587" class="tiny">lyrics.units[].pronunciation / phonetics</text>
+<g transform="translate(0 304)">
 <rect x="14" y="310" width="916" height="68" rx="5" fill="#daeaf2" />
 <text x="24" y="336" class="head">编曲 · 音频</text>
 <text x="24" y="360" class="body">录音片段的位置</text>
@@ -80,4 +109,5 @@
 <text x="792" y="596" class="body">扬声器</text>
 <path d="M260 552H305m-8 -5 8 5-8 5 M260 609H305m-8 -5 8 5-8 5 M530 552H557V581H602m-8 -5 8 5-8 5 M530 609H557V581 M735 581H777m-8 -5 8 5-8 5" fill="none" stroke="#3e645c" stroke-width="2" />
 <text x="20" y="669" class="body">宿主将保存的 master 连接至本机设备或渲染目标。</text>
+</g>
 </svg>

@@ -17,6 +17,10 @@ Open an OSTF Core (.ostf) file for the notes and chords, or an OSTFP (.ostfp) fo
 
 [PCM 16/24](../../../guides/en/audio.md#pcm-depth) · [JavaScript](../../../../examples/sdk/pcm-depth/compare.mjs) · [Python](../../../../examples/sdk/pcm-depth/compare.py)
 
+## Send two channels to one bus
+
+[two-sends.ostfp](../../../../examples/sdk/mixer-sends/two-sends.ostfp) · [JavaScript](../../../../examples/sdk/mixer-sends/read.mjs) · [Python](../../../../examples/sdk/mixer-sends/read.py)
+
 ## OSTF 6.0.0 · OSTFP Manifest 2.0.0
 
 | Song / Songs | Score | Project | What to try / See |

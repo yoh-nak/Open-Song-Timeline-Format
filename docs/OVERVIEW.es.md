@@ -14,7 +14,7 @@ Para pasar cuatro compases de acordes a tu grupo, usa **Lite**. Para intercambia
 
 En estos dos compases, el carril de acordes muestra **Am** y el de disposición muestra **la, do y mi**. Si un pianista toca esas alturas, su interpretación se guarda como tres notas. Varias filas de la pantalla pueden corresponder al mismo objeto del archivo.
 
-![Dos compases con los carriles global, disposición, MIDI, grabación y salida, y los datos correspondientes](images/structure/es/daw-tracks.svg)
+![Melodía / Coros / Letra en pantalla / Pronunciación](images/structure/es/daw-tracks.svg)
 
 La parte superior usa dos compases ilustrativos. «Global» agrupa los ajustes de la canción en el DAW y «Arreglo» reúne sus carriles MIDI y de audio. En Core, `timeline`, `harmony` y `tracks` están al mismo nivel en la raíz; cada pista contiene clips y cada clip puede contener notas. La parte inferior sigue los identificadores reales del proyecto descargable.
 
@@ -23,8 +23,14 @@ La parte superior usa dos compases ilustrativos. «Global» agrupa los ajustes d
 | Global | Tempo, compás y tonalidad de la canción. Nombre, duración en compases y acordes por sección. | `timeline` guarda secciones y cambios de tempo, compás y tonalidad. `harmony.chords[]` y `harmony.scales[]` sitúan los acordes y escalas. | El DAW puede dibujar varios carriles globales. |
 | Disposición del acorde | Solo el nombre del acorde. | Cada acorde puede guardar las alturas ordenadas en `voicing.pitches` y sus intensidades en `voicing.velocities`. La reproducción requiere notas o una interpretación del anfitrión. | El DAW puede dibujar la disposición en un carril propio. |
 | Arreglo · MIDI | Una melodía opcional en `sections[].notes[]`. | Varias partes en `tracks[] → clips[] → notes[]`; cada clip admite `midiEvents[]`, como CC o pitch bend. | Un canal de mezcla de tipo `track` identifica la pista Core mediante `trackId`. |
+| Melodía | Una melodía opcional en `sections[].notes[]`. | La melodía principal es una pista Core. `song.primaryMelodyTrackId` permite señalarla. | El DAW puede resaltarla. |
+| Coros | — | Cada voz puede tener notas y Voice. Una entrada `chorus` de `specialTracks` agrupa pistas Vocal con `memberTrackIds`. | El DAW puede mostrar el grupo junto. La ruta de audio se guarda por separado. |
+| Letra en pantalla | Texto opcional en `lyrics`. | `lyrics.units[].text` contiene la letra visible y `lyrics.alignments[]` enlaza sus unidades a notas. | La letra puede seguir la reproducción. |
+| Pronunciación | — | `lyrics.units[].pronunciation` o `phonetics` indican la lectura. Los eventos temporizados se guardan en `clips[].vocalPerformances[].phonemeEvents[]`. | Un motor de canto puede usarlos. |
 | Arreglo · audio | Sin campo de grabación. | `resources[].uri` puede apuntar a un WAV junto al archivo Core. Así se localiza la grabación. | `audioRegions[]` elige el canal mediante `channelId` y el material mediante `sourceAssetId`, y sitúa un fragmento de la grabación en la canción. Un `audioTrack` carece de trackId de Core. |
 | Salida / máster | Sin mezclador. | Core puede describir buses y canales MIDI. Production Session guarda las salidas del mezclador de audio. | `channels[].outputChannelId` indica el siguiente canal lógico. La señal puede pasar por un `bus` o ir directamente al `master`. El anfitrión conecta el máster a los altavoces, la interfaz o el destino de renderizado. |
+
+[Letra alineada con notas](guides/es/score.md#lyric-window) · [Fonemas temporizados](guides/es/score.md#phoneme-window)
 
 **¿Todos los OSTFP incluyen una salida?** Una Production Session conforme contiene exactamente un canal de tipo `master`. Es el destino lógico final y omite `outputChannelId`. El Manifest enumera los documentos incluidos. En el ejemplo con mezcla, el canal `melody` toma la pista Core `lite.melody`; tanto `melody` como el canal de audio `source` envían su señal a `master`. El paquete que solo contiene el archivo Core carece de Production Session y de salida guardada. El DAW puede reproducirlo con su propio mezclador.
 

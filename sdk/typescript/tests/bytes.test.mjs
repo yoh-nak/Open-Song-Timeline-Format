@@ -5935,3 +5935,27 @@ test("Lite filenames identify user locations while content selects the format", 
   const newer = Buffer.from(JSON.stringify({ ...JSON.parse(chart), version: "6.0.0" }));
   await assert.rejects(expand(newer, "song.ostfl"), errorCode("SDK.UNSUPPORTED_FORMAT"));
 });
+
+test("Production send IDs identify a send across the entire mixer", async () => {
+  const source = await readFile(new URL("../../../examples/sdk/mixer-sends/two-sends.ostfp", import.meta.url));
+  const limits = { maxArchiveBytes: 200000, maxExpandedBytes: 200000, maxMembers: 8 };
+  const original = await sdk.openProject(source, limits);
+  const report = original.productionRouting;
+  assert.deepEqual(report.issues, []);
+  assert.equal(report.cycleStatus, "not-detected");
+  assert.deepEqual(report.edges.filter(e => e.kind === "send").map(e => [e.sourceChannelId, e.targetChannelId, e.enabled]),
+    [["melody", "parallel", true], ["source", "parallel", false]]);
+
+  const doc = JSON.parse(Buffer.from(original.readMember("production.json").copyBytes()));
+  doc.channels[1].sends[0].id = doc.channels[0].sends[0].id;
+  const member = ByteSequence.capture(Buffer.from(JSON.stringify(doc)), limits.maxExpandedBytes);
+  const manifest = JSON.parse(Buffer.from(original.readMember("manifest.json").copyBytes()));
+  manifest.documents[0].sha256 = (await member.identify()).sha256;
+  const bytes = writeStoredOstfp(original.scorePath, original.readMember("mimetype"),
+    ByteSequence.capture(Buffer.from(JSON.stringify(manifest)), limits.maxExpandedBytes), original.score.original,
+    [["production.json", member], ["assets/phrase.wav", original.readMember("assets/phrase.wav")]], limits).copyBytes();
+  const inspected = await sdk.openProject(bytes, limits);
+  assert.deepEqual(inspected.productionRouting.issues, [{ path: "/channels/1/sends/0", code: "duplicate-send-id" }]);
+  assert.equal(inspected.productionRouting.cycleStatus, "indeterminate");
+  assert.deepEqual(inspected.original.copyBytes(), bytes);
+});

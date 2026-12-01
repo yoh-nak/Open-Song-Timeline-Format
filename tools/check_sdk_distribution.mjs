@@ -284,7 +284,8 @@ console.log("PASS fixed session checkpoint exchange using both installed SDKs");
 
 env.OSTF_TEST_INSTALLED_NPM = installed;
 env.OSTF_TEST_INSTALLED_PYTHON = pythonTarget;
-const installedTests = ["strict Lite collapse reports actual output and bounded source-only refusals",
+const installedTests = ["Production send IDs identify a send across the entire mixer",
+  "strict Lite collapse reports actual output and bounded source-only refusals",
   "openProject reads both editions and retains the exact Score or archive",
   "packageScore creates a fresh project around the exact standalone Score",
   "Implementation Profile evidence preserves the exact report and distinguishes record types",
@@ -312,6 +313,7 @@ const installedLog = run(process.execPath, ["--test", "--test-name-pattern", `^(
   join(typescript, "tests", "bytes.test.mjs")]);
 for (const name of installedTests) assert.ok(installedLog.includes(name), "Missing installed SDK test: " + name);
 run(python, ["-I", join(pythonSource, "tests", "test_bytes.py"),
+  "MixerRoutingTests.test_send_ids_identify_a_send_across_the_entire_mixer",
   "ByteContractTests.test_open_project_selects_the_edition_and_preserves_original_bytes",
   "ByteContractTests.test_package_score_creates_a_fresh_project_with_exact_score_bytes",
   "ByteContractTests.test_describe_sdk_capabilities", "ByteContractTests.test_selects_only_one_coherent_offer",

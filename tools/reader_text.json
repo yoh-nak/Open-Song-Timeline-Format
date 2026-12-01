@@ -8368,5 +8368,71 @@
     "ja": "2枚の図を4言語で描画し、文字が枠内に収まることを確認した。Core原本の時計を読む実装は、Windows、Linux、macOSでCI全5ジョブが合格した。",
     "es": "Los dos diagramas se renderizaron en cuatro idiomas y se comprobó que el texto cabe en sus paneles. La lectura del tempo original de Core superó los cinco trabajos de CI en Windows, Linux y macOS.",
     "zh": "两张图均已用四种语言渲染，文字均位于面板内。读取 Core 原始速度的实现通过了 Windows、Linux 和 macOS 上的全部五项 CI 作业。"
+  },
+  "Show vocal lanes and native server requests": {
+    "en": "Show vocal lanes and native server requests",
+    "ja": "歌唱レーンとサーバーでの呼び出しを図示",
+    "es": "Mostrar carriles vocales y peticiones al servidor nativo",
+    "zh": "说明人声轨道与原生服务器请求"
+  },
+  "The overview shows melody, backing vocals, displayed words and pronunciation beside the stored fields. A C++ request opens an OSTFP package and a Rust request opens a Core score. Both illustrate returning the title and track names to the browser.": {
+    "en": "The overview shows melody, backing vocals, displayed words and pronunciation beside the stored fields. A C++ request opens an OSTFP package and a Rust request opens a Core score. Both illustrate returning the title and track names to the browser.",
+    "ja": "全体像の図にメロディー・コーラス・表示歌詞・発音歌詞と保存先を追加した。C++でOSTFP、RustでCoreを開き、どちらも曲名とトラック名をブラウザーに返す流れを示した。",
+    "es": "El panorama muestra melodía, coros, letra visible y pronunciación junto a sus campos. C++ abre un paquete OSTFP y Rust abre un archivo Core. Ambos devuelven el título y las pistas al navegador.",
+    "zh": "总览将旋律、和声人声、显示歌词和发音对应到字段。C++ 打开 OSTFP，Rust 打开 Core，两种示例都向浏览器返回曲名和轨道名。"
+  },
+  "歌唱レーンとサーバーでの呼び出しを図示": {
+    "en": "Show vocal lanes and native server requests",
+    "ja": "歌唱レーンとサーバーでの呼び出しを図示",
+    "es": "Mostrar carriles vocales y peticiones al servidor nativo",
+    "zh": "说明人声轨道与原生服务器请求"
+  },
+  "全体像の図にメロディー・コーラス・表示歌詞・発音歌詞と保存先を追加した。C++でOSTFP、RustでCoreを開き、どちらも曲名とトラック名をブラウザーに返す流れを示した。": {
+    "en": "The overview shows melody, backing vocals, displayed words and pronunciation beside the stored fields. A C++ request opens an OSTFP package and a Rust request opens a Core score. Both illustrate returning the title and track names to the browser.",
+    "ja": "全体像の図にメロディー・コーラス・表示歌詞・発音歌詞と保存先を追加した。C++でOSTFP、RustでCoreを開き、どちらも曲名とトラック名をブラウザーに返す流れを示した。",
+    "es": "El panorama muestra melodía, coros, letra visible y pronunciación junto a sus campos. C++ abre un paquete OSTFP y Rust abre un archivo Core. Ambos devuelven el título y las pistas al navegador.",
+    "zh": "总览将旋律、和声人声、显示歌词和发音对应到字段。C++ 打开 OSTFP，Rust 打开 Core，两种示例都向浏览器返回曲名和轨道名。"
+  },
+  "DAWのトラック": {
+    "en": "DAW tracks",
+    "ja": "DAWのトラック",
+    "es": "Pistas del DAW",
+    "zh": "DAW 轨道"
+  },
+  "サーバーの経路": {
+    "en": "Server request path",
+    "ja": "サーバーの経路",
+    "es": "Ruta de la petición",
+    "zh": "服务器请求路径"
+  },
+  "Send two channels to one bus": {
+    "en": "Send two channels to one bus",
+    "ja": "2つのチャンネルから同じバスへ送る",
+    "es": "Enviar dos canales al mismo bus",
+    "zh": "将两个通道发送到同一总线"
+  },
+  "The melody and recording each have a send to the parallel bus. Use a unique send ID throughout the mixer, even for disabled sends. If a later send repeats an ID, the routing report points to that entry with duplicate-send-id.": {
+    "en": "The melody and recording each have a send to the parallel bus. Use a unique send ID throughout the mixer, even for disabled sends. If a later send repeats an ID, the routing report points to that entry with duplicate-send-id.",
+    "ja": "メロディーと録音から同じパラレルバスへ送れます。センドIDは、無効なセンドも含めてミキサー全体で一意にします。同じIDが現れると、後から現れたセンドの位置を duplicate-send-id で示します。",
+    "es": "La melodía y la grabación tienen un envío al mismo bus paralelo. Usa un ID único en todo el mezclador, también para envíos desactivados. El informe indica la entrada repetida con duplicate-send-id.",
+    "zh": "旋律和录音都发送到同一并行总线。整个混音器的发送 ID 须唯一，停用的发送也遵守此规则。报告用 duplicate-send-id 标出后出现的重复项。"
+  },
+  "2つのチャンネルから同じバスへ送る": {
+    "en": "Send two channels to one bus",
+    "ja": "2つのチャンネルから同じバスへ送る",
+    "es": "Enviar dos canales al mismo bus",
+    "zh": "将两个通道发送到同一总线"
+  },
+  "メロディーと録音から同じパラレルバスへ送れます。センドIDは、無効なセンドも含めてミキサー全体で一意にします。同じIDが現れると、後から現れたセンドの位置を duplicate-send-id で示します。": {
+    "en": "The melody and recording each have a send to the parallel bus. Use a unique send ID throughout the mixer, even for disabled sends. If a later send repeats an ID, the routing report points to that entry with duplicate-send-id.",
+    "ja": "メロディーと録音から同じパラレルバスへ送れます。センドIDは、無効なセンドも含めてミキサー全体で一意にします。同じIDが現れると、後から現れたセンドの位置を duplicate-send-id で示します。",
+    "es": "La melodía y la grabación tienen un envío al mismo bus paralelo. Usa un ID único en todo el mezclador, también para envíos desactivados. El informe indica la entrada repetida con duplicate-send-id.",
+    "zh": "旋律和录音都发送到同一并行总线。整个混音器的发送 ID 须唯一，停用的发送也遵守此规则。报告用 duplicate-send-id 标出后出现的重复项。"
+  },
+  "two-sends.ostfp": {
+    "en": "two-sends.ostfp",
+    "ja": "two-sends.ostfp",
+    "es": "two-sends.ostfp",
+    "zh": "two-sends.ostfp"
   }
 }
