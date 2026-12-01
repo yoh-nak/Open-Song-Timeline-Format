@@ -6,7 +6,7 @@ Para pasar cuatro compases de acordes a tu grupo, usa **Lite**. Para intercambia
 
 ![Documentos de canción, producción y contratos entre aplicaciones](images/ostf-overview-es.svg)
 
-[De los carriles del DAW a los datos guardados](#daw-tracks) · [De la entrada de la pista a su salida](#track-connections) · [Qué guardan Lite y Core](#lite-or-core) · [Dónde se guarda la producción y la colaboración](#storage-owners) · [SDK para web, escritorio y servidores](#choose-sdk)
+[De los carriles del DAW a los datos guardados](#daw-tracks) · [De la entrada de la pista a su salida](#track-connections) · [Dónde se guardan los datos de la canción y del DAW](#song-storage) · [Qué guardan Lite y Core](#lite-or-core) · [Dónde se guarda la producción y la colaboración](#storage-owners) · [SDK para web, escritorio y servidores](#choose-sdk)
 
 <a id="daw-tracks"></a>
 
@@ -57,6 +57,22 @@ Program Change selecciona un sonido en un instante de la canción. CC7 indica vo
 En el proyecto descargable `lite.melody` apunta al canal `melody`. La salida principal va a `master`. Su envío posfader activo va al bus `parallel` a −12 dB y el bus alimenta `master`. El envío del canal de grabación `source` al mismo bus está desactivado.
 
 [Ejemplo de mensajes MIDI](guides/es/score.md#midi-messages) · [Ejemplo de fonemas temporizados](guides/es/score.md#phoneme-window) · [Proyecto OSTFP con rutas](../examples/sdk/mixer-sends/two-sends.ostfp)
+
+<a id="song-storage"></a>
+
+### Dónde se guardan los datos de la canción y del DAW
+
+![Dónde se guardan los datos de la canción y del DAW](images/structure/es/song-storage.svg)
+
+**Transporte y orden.** Core guarda `ppq`, `timeline.tempoChanges[]` y `timeline.meterChanges[]`. Las visitas de `performancePlans[].visits[]` guardan el orden de las secciones y sus repeticiones. El anfitrión puede comunicar reproducción, cursor, tempo y activación del bucle al plugin mediante `transport` de Plug-in Context.
+
+**MIDI y notas.** Cada parte está en `tracks[]`. Su `clips[]` contiene `notes[]` y, opcionalmente, `midiEvents[]`. El inicio de la nota se mide desde el clip. En el ejemplo su posición en la canción es 30 720 + 1 920 = 32 640 ticks. `duration` indica el tiempo de pulsación, `pitch` el número MIDI y `velocity` la intensidad de ataque opcional. `midi` puede indicar bus y canal.
+
+**Audio grabado.** `audioRegions[]` guarda los clips de audio. `channelId` identifica la pista y `sourceAssetId` el recurso. `startTick` y `durationTicks` sitúan el clip en la canción. `sourceStartFrame` y `sourceFrameCount` seleccionan el fragmento de la grabación. El Manifest vincula el recurso al archivo WAV dentro del ZIP.
+
+**Tomas y automatización.** Core guarda las tomas MIDI y su comp. Production Session guarda las tomas de audio y su comp, además de la automatización por canal del mezclador.
+
+[Abrir el OSTFP del diagrama](../examples/sdk/mixer-sends/two-sends.ostfp) · [Ejemplo de sección repetida](guides/es/score.md#visit-note-window)
 
 <a id="lite-or-core"></a>
 

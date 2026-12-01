@@ -6,7 +6,7 @@
 
 ![楽曲文書・制作情報・アプリ間契約の関係](images/ostf-overview-ja.svg)
 
-[DAWのトラックはどこに保存される？](#daw-tracks) · [トラックのインプットからアウトプットまで](#track-connections) · [Lite／Coreで保存できるもの](#lite-or-core) · [制作・共同作業の保存先](#storage-owners) · [Web・デスクトップ・サーバーのSDK選び](#choose-sdk)
+[DAWのトラックはどこに保存される？](#daw-tracks) · [トラックのインプットからアウトプットまで](#track-connections) · [曲とDAWの情報はJSONのどこに入る？](#song-storage) · [Lite／Coreで保存できるもの](#lite-or-core) · [制作・共同作業の保存先](#storage-owners) · [Web・デスクトップ・サーバーのSDK選び](#choose-sdk)
 
 <a id="daw-tracks"></a>
 
@@ -57,6 +57,22 @@ Program Changeはタイムライン上で音源の音色を切り替えます。
 配布例では、Coreの `lite.melody` がミキサーの `melody` に対応します。通常出力は直接 `master` へ、フェーダー後のセンドは −12 dB で `parallel` バスへ送られ、そのバスも `master` に出力します。録音チャンネル `source` にも同じバスへのセンドがあり、こちらは無効として保存されています。
 
 [MIDIイベントの例](guides/ja/score.md#midi-messages) · [発音タイミングの例](guides/ja/score.md#phoneme-window) · [接続を確認できるOSTFP](../examples/sdk/mixer-sends/two-sends.ostfp)
+
+<a id="song-storage"></a>
+
+### 曲とDAWの情報はJSONのどこに入る？
+
+![曲とDAWの情報はJSONのどこに入る？](images/structure/ja/song-storage.svg)
+
+**トランスポートと演奏順。** Coreの `ppq` が四分音符あたりのtick数を定め、`timeline.tempoChanges[]` と `timeline.meterChanges[]` がテンポ・拍子の変化を記録します。セクションを繰り返すなどの演奏順は `performancePlans[].visits[]` に保存できます。再生中の再生／停止、再生カーソル、現在のBPM、ループの有効状態は、ホストからプラグインに Plug-in Context の `transport` で通知できます。再生ボタンやカーソルはホストが管理します。
+
+**MIDIトラック・クリップ・ノート。** MIDIパートはCoreの `tracks[]` に入り、各 `clips[]` が `notes[]` と任意の `midiEvents[]` を持ちます。クリップの `start` は曲の先頭から、ノートの `start` はクリップの先頭からのtick数です。図のノートは曲の 30,720 + 1,920 = 32,640 tick に始まります。`duration` はノートを押さえるtick数、`pitch` は音程のあるノートのMIDI番号、`velocity` は発音時の強さを表す任意項目です。トラックの `midi` にはMIDIバスとチャンネルも指定できます。
+
+**オーディオトラックと録音クリップ。** Production Sessionでは、クリップを `audioRegions[]` の1項目として保存します。`channelId` が配置先のオーディオトラック、`sourceAssetId` が録音素材を指します。`startTick`・`durationTicks` は曲上の位置と長さ、`sourceStartFrame`・`sourceFrameCount` は原音から使う範囲です。OSTFPではManifestがこの素材IDをZIPに収録したWAVに結び付けます。
+
+**テイクと時間で変わる設定。** MIDIの候補テイクと採用コンプはCore、録音の候補テイクと採用コンプはProduction Sessionに保存します。フェーダー音量やパンのオートメーションもProduction Sessionに入り、上の接続図のように対象チャンネルのIDを指定します。
+
+[図で使ったOSTFPを開く](../examples/sdk/mixer-sends/two-sends.ostfp) · [反復演奏の実例](guides/ja/score.md#visit-note-window)
 
 <a id="lite-or-core"></a>
 

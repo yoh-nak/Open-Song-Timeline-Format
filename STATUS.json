@@ -1,4 +1,12 @@
 {
+  "songStorageIllustration": {
+    "branch": "develop",
+    "diagram": "docs/images/structure/song-storage.svg",
+    "guide": "docs/OVERVIEW.ja.md#song-storage",
+    "source": "examples/sdk/mixer-sends/two-sends.ostfp",
+    "scope": "Four language editions. Saved musical and audio clocks, notes and events, OSTFP asset bindings, live Plug-in Context transport, saved Visits, takes and automation.",
+    "verification": "Checked the note onset and velocity, audio region/channel reference, WAV frame count and SHA-256 against the distributed OSTFP. Rendered the diagram in four languages."
+  },
   "trackConnectionsGuide": {
     "branch": "develop",
     "diagram": "docs/images/structure/track-connections.svg",

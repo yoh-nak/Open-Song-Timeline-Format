@@ -8458,5 +8458,29 @@
     "ja": "トラック、MIDIイベント、歌唱情報、音源、録音入力、ミキサー設定、バスのつながりを4言語で図示した。配布例で同じチャンネルの通常出力とセンドを確認できる。",
     "es": "El diagrama en cuatro idiomas relaciona pista, MIDI, voz, dispositivos, entrada grabada, controles y buses. El ejemplo incluye una salida directa y un envío del mismo canal.",
     "zh": "四种语言的图说明轨道、MIDI、歌唱、音源、录音输入、混音控制与总线的关联。示例包含同一通道的直接输出和发送。"
+  },
+  "Show the JSON behind the song and project": {
+    "en": "Show the JSON behind the song and project",
+    "ja": "曲とDAWの保存項目を図示",
+    "es": "Mostrar el JSON de la canción y el proyecto",
+    "zh": "图解作品与项目的 JSON"
+  },
+  "The diagram uses a real demo to distinguish score ticks, clip-relative notes, source audio frames and the ZIP asset binding. It also shows runtime transport and the saved fields for repeated sections, takes and automation.": {
+    "en": "The diagram uses a real demo to distinguish score ticks, clip-relative notes, source audio frames and the ZIP asset binding. It also shows runtime transport and the saved fields for repeated sections, takes and automation.",
+    "ja": "実際のデモを使って、曲のtick、クリップ内のノート位置、原音のフレーム、ZIP内の素材参照を図示した。再生中のトランスポートと、反復演奏・テイク・オートメーションの保存項目も追加した。",
+    "es": "El diagrama usa un ejemplo real para mostrar ticks, notas relativas al clip, frames de audio y vínculos ZIP. También incluye transporte, repeticiones, tomas y automatización.",
+    "zh": "图中用真实样例区分作品 tick、相对片段的音符位置、原音采样帧和 ZIP 素材绑定，也标出了运行时走带、反复演奏、录制选段及自动化。"
+  },
+  "曲とDAWの保存項目を図示": {
+    "en": "Show the JSON behind the song and project",
+    "ja": "曲とDAWの保存項目を図示",
+    "es": "Mostrar el JSON de la canción y el proyecto",
+    "zh": "图解作品与项目的 JSON"
+  },
+  "実際のデモを使って、曲のtick、クリップ内のノート位置、原音のフレーム、ZIP内の素材参照を図示した。再生中のトランスポートと、反復演奏・テイク・オートメーションの保存項目も追加した。": {
+    "en": "The diagram uses a real demo to distinguish score ticks, clip-relative notes, source audio frames and the ZIP asset binding. It also shows runtime transport and the saved fields for repeated sections, takes and automation.",
+    "ja": "実際のデモを使って、曲のtick、クリップ内のノート位置、原音のフレーム、ZIP内の素材参照を図示した。再生中のトランスポートと、反復演奏・テイク・オートメーションの保存項目も追加した。",
+    "es": "El diagrama usa un ejemplo real para mostrar ticks, notas relativas al clip, frames de audio y vínculos ZIP. También incluye transporte, repeticiones, tomas y automatización.",
+    "zh": "图中用真实样例区分作品 tick、相对片段的音符位置、原音采样帧和 ZIP 素材绑定，也标出了运行时走带、反复演奏、录制选段及自动化。"
   }
 }

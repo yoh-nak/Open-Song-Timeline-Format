@@ -5,7 +5,14 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 1301–1316
+[Todos los registros](PROGRESS.md) · 1301–1317
+
+<a id="曲とdawの保存項目を図示"></a>
+## Mostrar el JSON de la canción y el proyecto
+
+El diagrama usa un ejemplo real para mostrar ticks, notas relativas al clip, frames de audio y vínculos ZIP. También incluye transporte, repeticiones, tomas y automatización.
+
+[DAW](../../../OVERVIEW.es.md#song-storage)
 
 <a id="トラックからミキサーへの接続を図示"></a>
 ## Seguir los datos hasta el mezclador

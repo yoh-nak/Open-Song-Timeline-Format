@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="794" viewBox="0 0 960 794" role="img" aria-labelledby="title desc" xml:lang="es">
+<title id="title">Dentro de la canción y el proyecto OSTFP</title><desc id="desc">Reloj, pista y nota MIDI, región grabada, vínculo del paquete y transporte en directo.</desc>
+<defs><marker id="arrow" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0 L6 3 0 6" fill="#3f6570" /></marker></defs>
+<style>text{font-family:Arial,"Yu Gothic","Microsoft YaHei",sans-serif;fill:#173743}.title{font-size:24px;font-weight:700}.head{font-size:17px;font-weight:700}.body{font-size:14px}.code{font-size:13px;font-family:Consolas,monospace}</style>
+<rect x="0" y="0" width="960" height="794" rx="8" fill="#f7faf8" />
+<text x="22" y="36" class="title" xml:space="preserve">Dentro de la canción y el proyecto OSTFP</text>
+<text x="22" y="62" class="body" xml:space="preserve">Campos de two-sends.ostfp. Transporte en directo a la derecha.</text>
+<rect x="22" y="77" width="438" height="151" rx="8" fill="#f6ebd1" />
+<text x="36" y="101" class="head" xml:space="preserve">Reloj de la canción · score.ostf</text>
+<text x="36" y="127" class="code" xml:space="preserve">"ppq": 960</text>
+<text x="36" y="148" class="code" xml:space="preserve">timeline.tempoChanges[0] = {"at": 0, "bpm": 128}</text>
+<text x="36" y="169" class="code" xml:space="preserve">timeline.meterChanges[0]</text>
+<text x="36" y="190" class="code" xml:space="preserve">  {"at": 0, "numerator": 4, "denominator": 4}</text>
+<rect x="500" y="77" width="438" height="151" rx="8" fill="#e7e5f0" />
+<text x="514" y="101" class="head" xml:space="preserve">Transporte en directo · Plug-in Context</text>
+<text x="514" y="127" class="body" xml:space="preserve">El anfitrión comunica su estado actual</text>
+<text x="514" y="148" class="code" xml:space="preserve">transport.isPlaying / transport.positionTick</text>
+<text x="514" y="169" class="code" xml:space="preserve">transport.hostPpq / transport.scorePpq</text>
+<text x="514" y="190" class="code" xml:space="preserve">transport.bpm / transport.loopActive</text>
+<rect x="22" y="252" width="438" height="184" rx="8" fill="#dcebe4" />
+<text x="36" y="276" class="head" xml:space="preserve">Pista MIDI → clip → nota · score.ostf</text>
+<text x="36" y="302" class="code" xml:space="preserve">tracks[0] = {"id": "lite.melody", …}</text>
+<text x="36" y="323" class="code" xml:space="preserve">  clips[1] = {"id": "lite.clip.2", …}</text>
+<text x="36" y="344" class="code" xml:space="preserve">    "start": 30720, "duration": 30720</text>
+<text x="36" y="365" class="code" xml:space="preserve">    notes[1] = {"start": 1920, "duration": 1920, …}</text>
+<text x="36" y="386" class="code" xml:space="preserve">      "pitch": 76, "velocity": 96</text>
+<text x="36" y="407" class="code" xml:space="preserve">    clips[1].midiEvents[]</text>
+<rect x="500" y="252" width="438" height="184" rx="8" fill="#dcebe4" />
+<text x="514" y="276" class="head" xml:space="preserve">Ubicar la nota en la línea de tiempo</text>
+<text x="514" y="302" class="body" xml:space="preserve">El clip empieza en un tick absoluto de Core.</text>
+<text x="514" y="323" class="body" xml:space="preserve">La nota comienza respecto al inicio del clip.</text>
+<text x="514" y="344" class="code" xml:space="preserve">30720 + 1920 = 32640 ticks</text>
+<text x="514" y="365" class="body" xml:space="preserve">Altura 76 = mi5 (MIDI). Velocidad de ataque: 96.</text>
+<text x="514" y="386" class="body" xml:space="preserve">En esta canción, una negra dura 960 ticks.</text>
+<path d="M462 344H497" fill="none" stroke="#3f6570" stroke-width="2" marker-end="url(#arrow)" />
+<rect x="22" y="460" width="438" height="187" rx="8" fill="#dceaf3" />
+<text x="36" y="484" class="head" xml:space="preserve">Clip grabado · production.json</text>
+<text x="36" y="510" class="code" xml:space="preserve">audioRegions[0]: "channelId": "source"</text>
+<text x="36" y="531" class="code" xml:space="preserve">  "startTick": 0, "durationTicks": 3840</text>
+<text x="36" y="552" class="code" xml:space="preserve">  "sourceStartFrame": 0, "sourceFrameCount": 22500</text>
+<text x="36" y="573" class="code" xml:space="preserve">  "sourceAssetId": "source-audio"</text>
+<text x="36" y="594" class="body" xml:space="preserve">Posición en ticks. Rango de origen en frames del WAV.</text>
+<text x="36" y="615" class="code" xml:space="preserve">channels[1]: source (kind: audioTrack)</text>
+<rect x="500" y="460" width="438" height="187" rx="8" fill="#dceaf3" />
+<text x="514" y="484" class="head" xml:space="preserve">Referencia → bytes del WAV</text>
+<text x="514" y="510" class="code" xml:space="preserve">production.json: assets[0].id = "source-audio"</text>
+<text x="514" y="531" class="code" xml:space="preserve">manifest.json: bindings[0]</text>
+<text x="514" y="552" class="code" xml:space="preserve">  "resourceId": "source-audio"</text>
+<text x="514" y="573" class="code" xml:space="preserve">  "assetId": "recording"</text>
+<text x="514" y="594" class="code" xml:space="preserve">manifest.json: assets[0].path → assets/phrase.wav</text>
+<text x="514" y="615" class="body" xml:space="preserve">El WAV está en un archivo separado dentro del ZIP.</text>
+<path d="M462 550H497" fill="none" stroke="#3f6570" stroke-width="2" marker-end="url(#arrow)" />
+<rect x="22" y="671" width="916" height="97" rx="8" fill="#e7e5f0" />
+<text x="36" y="695" class="head" xml:space="preserve">Otras decisiones guardadas · orden, tomas, automatización</text>
+<text x="36" y="721" class="code" xml:space="preserve">Core: performancePlans[].visits[]   /   takeGroups[].activeCompId</text>
+<text x="36" y="742" class="code" xml:space="preserve">Production Session: audioTakeGroups[].activeCompId   /   automation[]</text>
+</svg>

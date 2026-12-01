@@ -5,7 +5,14 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 1301–1316
+[All entries](PROGRESS.md) · 1301–1317
+
+<a id="曲とdawの保存項目を図示"></a>
+## Show the JSON behind the song and project
+
+The diagram uses a real demo to distinguish score ticks, clip-relative notes, source audio frames and the ZIP asset binding. It also shows runtime transport and the saved fields for repeated sections, takes and automation.
+
+[DAW](../../../OVERVIEW.md#song-storage)
 
 <a id="トラックからミキサーへの接続を図示"></a>
 ## Follow track data into the mixer

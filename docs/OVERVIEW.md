@@ -6,7 +6,7 @@ To send four bars of chords to a bandmate, start with **Lite**. To exchange the 
 
 ![Map of song documents, production layers and application contracts](images/ostf-overview-en.svg)
 
-[From DAW lanes to the saved tracks](#daw-tracks) · [How track data connects to the mixer](#track-connections) · [What Lite and Core save](#lite-or-core) · [Where production and collaboration data live](#storage-owners) · [SDKs for web, desktop and servers](#choose-sdk)
+[From DAW lanes to the saved tracks](#daw-tracks) · [How track data connects to the mixer](#track-connections) · [How song and DAW data are stored](#song-storage) · [What Lite and Core save](#lite-or-core) · [Where production and collaboration data live](#storage-owners) · [SDKs for web, desktop and servers](#choose-sdk)
 
 <a id="daw-tracks"></a>
 
@@ -57,6 +57,22 @@ Program Change is a timed MIDI patch selection. CC7 is MIDI channel volume and C
 In the downloadable project the Core track `lite.melody` maps to the mixer channel `melody`. Its main output goes directly to `master`. Its enabled post-fader send goes to the `parallel` bus at −12 dB, and that bus also feeds `master`. The recording channel `source` has a separate send to the same bus, saved as disabled.
 
 [MIDI message example](guides/en/score.md#midi-messages) · [Vocal timing example](guides/en/score.md#phoneme-window) · [Routing example project](../examples/sdk/mixer-sends/two-sends.ostfp)
+
+<a id="song-storage"></a>
+
+### How song and DAW data are stored
+
+![How song and DAW data are stored](images/structure/song-storage.svg)
+
+**Transport and playback order.** Core saves the tick resolution in `ppq` and changes in `timeline.tempoChanges[]` and `timeline.meterChanges[]`. Use `performancePlans[].visits[]` for a saved order that repeats or rearranges sections. While playing, the host can send its current play state, cursor, tempo and loop flag in Plug-in Context `transport`. Play/stop and the live cursor are host state. The loop flag tells the plug-in whether looping is active.
+
+**MIDI and notes.** Core stores each part in `tracks[]`, with `clips[]` containing `notes[]` and optional `midiEvents[]`. The note’s `start` is relative to the clip, and its `duration` is the note gate in ticks. In the figure the clip begins at 30,720 and the note starts 1,920 ticks later, at 32,640. `pitch` gives the MIDI note number for a pitched note. `velocity` optionally records note-on strength. The track can specify a MIDI bus and channel under `midi`.
+
+**Recorded audio.** Production Session stores an audio clip as an entry in `audioRegions[]`. Its `channelId` selects the audio track and `sourceAssetId` selects a Production asset. `startTick` and `durationTicks` place it on the song timeline. `sourceStartFrame` and `sourceFrameCount` select the original recording range. The Manifest binds the Production asset to the WAV file in the package.
+
+**Takes and changes over time.** Core’s MIDI take group and Production Session’s audio take group keep alternatives and the selected comp. Mixer automation is a Production Session document field. The track connection diagram above shows how its target names a mixer channel.
+
+[Open the OSTFP shown](../examples/sdk/mixer-sends/two-sends.ostfp) · [Hear the repeated passage](guides/en/score.md#visit-note-window)
 
 <a id="lite-or-core"></a>
 

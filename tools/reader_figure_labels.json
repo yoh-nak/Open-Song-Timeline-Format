@@ -1578,5 +1578,90 @@
     "ja": "バスから論理マスターへ。スピーカー・機器端子・書き出し先への接続はホストが設定。",
     "es": "Los buses alimentan el máster lógico. El anfitrión elige dispositivo, puerto o destino de renderizado.",
     "zh": "总线可送往逻辑主通道，由宿主将其映射到扬声器、硬件端口或渲染目标。"
+  },
+  "Inside an OSTFP song and its DAW project": {
+    "ja": "OSTFPを開いて曲とDAWの保存データをたどる",
+    "es": "Dentro de la canción y el proyecto OSTFP",
+    "zh": "查看 OSTFP 中的作品与 DAW 数据"
+  },
+  "The score clock, MIDI track and note, recorded audio range, package binding and runtime transport.": {
+    "ja": "スコアの時計、MIDIトラックとノート、録音の範囲、素材の結び付け、再生中のトランスポート。",
+    "es": "Reloj, pista y nota MIDI, región grabada, vínculo del paquete y transporte en directo.",
+    "zh": "作品时钟、MIDI 轨道与音符、录音片段、打包绑定和运行时走带状态。"
+  },
+  "Fields and values from two-sends.ostfp · runtime fields shown separately": {
+    "ja": "two-sends.ostfpのフィールドと値を抜粋。実行時の情報は右上。",
+    "es": "Campos de two-sends.ostfp. Transporte en directo a la derecha.",
+    "zh": "节选自 two-sends.ostfp，右上为运行时字段。"
+  },
+  "Saved song clock · score.ostf": {
+    "ja": "保存する曲の時計・score.ostf",
+    "es": "Reloj de la canción · score.ostf",
+    "zh": "已保存的作品时钟 · score.ostf"
+  },
+  "Live transport · Plug-in Context": {
+    "ja": "再生中のトランスポート・Plug-in Context",
+    "es": "Transporte en directo · Plug-in Context",
+    "zh": "实时走带 · Plug-in Context"
+  },
+  "The host reports its current state to the plug-in": {
+    "ja": "ホストが現在の状態をプラグインへ通知",
+    "es": "El anfitrión comunica su estado actual",
+    "zh": "宿主将当前状态通知插件"
+  },
+  "MIDI track → clip → note · score.ostf": {
+    "ja": "MIDIトラック → クリップ → ノート",
+    "es": "Pista MIDI → clip → nota · score.ostf",
+    "zh": "MIDI 轨道 → 片段 → 音符 · score.ostf"
+  },
+  "Place the note on the song timeline": {
+    "ja": "ノートが曲のどこで鳴るか",
+    "es": "Ubicar la nota en la línea de tiempo",
+    "zh": "将音符放到作品时间线"
+  },
+  "The clip starts at an absolute Score Tick.": {
+    "ja": "クリップの開始は曲の先頭からのtick。",
+    "es": "El clip empieza en un tick absoluto de Core.",
+    "zh": "片段起点为相对于作品开头的 tick。"
+  },
+  "The note starts at an offset from the clip.": {
+    "ja": "ノートの開始はクリップの先頭からのtick。",
+    "es": "La nota comienza respecto al inicio del clip.",
+    "zh": "音符起点为相对于片段开头的 tick。"
+  },
+  "Pitch 76 = E5 (MIDI). Velocity 96 is note-on strength.": {
+    "ja": "pitch 76はE5（MIDI）。velocity 96は発音時の強さ。",
+    "es": "Altura 76 = mi5 (MIDI). Velocidad de ataque: 96.",
+    "zh": "MIDI 音高 76 为 E5，起音力度为 96。"
+  },
+  "One quarter note is 960 ticks in this song.": {
+    "ja": "この曲では四分音符が960 tick。",
+    "es": "En esta canción, una negra dura 960 ticks.",
+    "zh": "此曲中四分音符为 960 tick。"
+  },
+  "Recorded clip · production.json": {
+    "ja": "オーディオクリップ・production.json",
+    "es": "Clip grabado · production.json",
+    "zh": "录音片段 · production.json"
+  },
+  "Top range: song ticks. Source range: frames in the WAV.": {
+    "ja": "曲上の位置・長さはtick。切り出す範囲はWAVのframe。",
+    "es": "Posición en ticks. Rango de origen en frames del WAV.",
+    "zh": "作品位置用 tick，源音频范围用 WAV 采样帧。"
+  },
+  "Asset reference → original WAV bytes": {
+    "ja": "素材ID → WAVの実データ",
+    "es": "Referencia → bytes del WAV",
+    "zh": "素材引用 → WAV 文件字节"
+  },
+  "The WAV is a separate file inside the ZIP.": {
+    "ja": "WAV本体はZIP内の別ファイル。",
+    "es": "El WAV está en un archivo separado dentro del ZIP.",
+    "zh": "WAV 本体是 ZIP 内的独立文件。"
+  },
+  "Other saved decisions · playback order, takes, mixer automation": {
+    "ja": "ほかに保持する情報・演奏順、テイク、ミキサーのオートメーション",
+    "es": "Otras decisiones guardadas · orden, tomas, automatización",
+    "zh": "其他保存内容 · 演奏顺序、录制选段、混音自动化"
   }
 }

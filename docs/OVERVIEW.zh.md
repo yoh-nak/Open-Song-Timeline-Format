@@ -6,7 +6,7 @@
 
 ![乐曲文档、制作信息与应用间约定的关系](images/ostf-overview-zh.svg)
 
-[从 DAW 轨道找到保存的数据](#daw-tracks) · [从轨道输入到混音输出](#track-connections) · [Lite 和 Core 的保存范围](#lite-or-core) · [制作与协作数据的保存位置](#storage-owners) · [网页、桌面和服务器如何选 SDK](#choose-sdk)
+[从 DAW 轨道找到保存的数据](#daw-tracks) · [从轨道输入到混音输出](#track-connections) · [作品与 DAW 信息在 JSON 的什么位置？](#song-storage) · [Lite 和 Core 的保存范围](#lite-or-core) · [制作与协作数据的保存位置](#storage-owners) · [网页、桌面和服务器如何选 SDK](#choose-sdk)
 
 <a id="daw-tracks"></a>
 
@@ -57,6 +57,22 @@ Program Change 在指定时刻切换音色。CC7 传递 MIDI 通道音量，CC11
 配套项目中，Core 的 `lite.melody` 对应混音通道 `melody`。主输出直达 `master`，启用的推子后发送以 −12 dB 进入 `parallel` 总线，总线也输出至 `master`。录音通道 `source` 连接同一总线的发送处于禁用状态。
 
 [MIDI 消息示例](guides/zh/score.md#midi-messages) · [音素时序示例](guides/zh/score.md#phoneme-window) · [带路由的 OSTFP 示例](../examples/sdk/mixer-sends/two-sends.ostfp)
+
+<a id="song-storage"></a>
+
+### 作品与 DAW 信息在 JSON 的什么位置？
+
+![作品与 DAW 信息在 JSON 的什么位置？](images/structure/zh/song-storage.svg)
+
+**走带与演奏顺序。** Core 用 `ppq` 定义四分音符的 tick 数，使用 `timeline.tempoChanges[]` 与 `timeline.meterChanges[]` 保存速度和拍号。可用 `performancePlans[].visits[]` 保存含重复的段落顺序。宿主通过 Plug-in Context 的 `transport` 向插件发送播放状态、光标、当前速度和循环开关。
+
+**MIDI 轨道、片段与音符。** 各声部保存在 `tracks[]`，其 `clips[]` 包含 `notes[]` 和可选的 `midiEvents[]`。音符的 `start` 相对于片段起点。图中音符在作品中的位置是 30,720 + 1,920 = 32,640 tick。`duration` 记录按住音符的时长，`pitch` 保存 MIDI 音符编号，`velocity` 可选保存起音力度。轨道的 `midi` 可指定总线和通道。
+
+**音频轨道和录音片段。** Production Session 的 `audioRegions[]` 保存录音片段。`channelId` 指定轨道，`sourceAssetId` 指定素材。`startTick` 和 `durationTicks` 给出作品中的位置和长度。`sourceStartFrame` 和 `sourceFrameCount` 指定从原录音中截取的范围。Manifest 将素材 ID 绑定至 ZIP 中的 WAV 文件。
+
+**录制选段与自动化。** Core 保存 MIDI 的候选录制和采用的 comp，Production Session 保存音频候选与采用的 comp，并按混音通道 ID 保存推子和声像自动化。
+
+[打开图中的 OSTFP](../examples/sdk/mixer-sends/two-sends.ostfp) · [重复段落示例](guides/zh/score.md#visit-note-window)
 
 <a id="lite-or-core"></a>
 
