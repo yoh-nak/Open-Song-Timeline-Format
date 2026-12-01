@@ -14,7 +14,7 @@ Para pasar cuatro compases de acordes a tu grupo, usa **Lite**. Para intercambia
 
 En estos dos compases, el carril de acordes muestra **Am** y el de disposición muestra **la, do y mi**. Si un pianista toca esas alturas, su interpretación se guarda como tres notas. Varias filas de la pantalla pueden corresponder al mismo objeto del archivo.
 
-![Melodía / Coros / Letra en pantalla / Pronunciación](images/structure/es/daw-tracks.svg)
+![Melodía / Coros / Letra en pantalla / Pronunciación](images/structure/es/daw-lanes.svg)
 
 La parte superior usa dos compases ilustrativos. «Global» agrupa los ajustes de la canción en el DAW y «Arreglo» reúne sus carriles MIDI y de audio. En Core, `timeline`, `harmony` y `tracks` están al mismo nivel en la raíz; cada pista contiene clips y cada clip puede contener notas. La parte inferior sigue los identificadores reales del proyecto descargable.
 

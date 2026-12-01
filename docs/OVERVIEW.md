@@ -14,7 +14,7 @@ To send four bars of chords to a bandmate, start with **Lite**. To exchange the 
 
 Several rows on screen can come from one object in the file. In this two-bar illustration, the chord lane shows **Am** and the voicing lane shows **A3, C4, E4**. A pianist who actually plays those three pitches creates three note events. The same distinction applies when the mixer sends a recorded vocal to the master.
 
-![Melody / Backing vocals / Display lyrics / Pronunciation lyrics](images/structure/daw-tracks.svg)
+![Melody / Backing vocals / Display lyrics / Pronunciation lyrics](images/structure/daw-lanes.svg)
 
 The upper diagram uses two illustrative bars. “Global” groups song-wide settings in the DAW, and “Arrangement” groups its MIDI and audio lanes. In Core, `timeline`, `harmony` and `tracks` sit side by side at the root; each performance track contains clips, and each clip can contain notes. The lower diagram follows the actual IDs in the downloadable project.
 
