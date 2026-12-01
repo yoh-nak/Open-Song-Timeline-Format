@@ -28,46 +28,46 @@
 <path d="M399 162 L399 222" fill="none" stroke="#bccdcc" />
 <text x="230" y="197" class="head">A3 · C4 · E4</text>
 <text x="408" y="197" class="head">A3 · C4 · F4</text>
-<rect x="14" y="234" width="916" height="68" rx="5" fill="#dbece7" />
-<text x="24" y="260" class="head">Arreglo · MIDI</text>
-<text x="24" y="284" class="body">Notas interpretadas</text>
-<path d="M210 240 L210 296" fill="none" stroke="#bccdcc" />
-<path d="M583 240 L583 296" fill="none" stroke="#bccdcc" />
-<text x="600" y="259" class="head">Core</text>
-<text x="600" y="283" class="code">tracks[].clips[].notes[]</text>
-<path d="M399 238 L399 298" fill="none" stroke="#bccdcc" />
-<rect x="231" y="273" width="74" height="7" rx="2" fill="#2b7365" />
-<rect x="313" y="266" width="60" height="7" rx="2" fill="#2b7365" />
-<rect x="404" y="258" width="90" height="7" rx="2" fill="#2b7365" />
-<rect x="501" y="266" width="55" height="7" rx="2" fill="#2b7365" />
+<rect x="14" y="234" width="916" height="68" rx="6" fill="#e7efeb" />
+<path d="M210 240v56 M399 240v56 M583 240v56" stroke="#bccdcc" />
+<text x="24" y="274" class="head">Melodía</text>
+<text x="230" y="274" class="body">D4 ━━━ F4 ━━━</text>
+<text x="408" y="274" class="body">E4 ━━━━━</text>
+<text x="600" y="259" class="head">Lite / Core</text>
+<text x="600" y="283" class="tiny">sections[].notes[]  |  tracks[].clips[].notes[]</text>
 <rect x="14" y="310" width="916" height="68" rx="6" fill="#e7efeb" />
 <path d="M210 316v56 M399 316v56 M583 316v56" stroke="#bccdcc" />
-<text x="24" y="350" class="head">Melodía</text>
-<text x="230" y="350" class="body">D4 ━━━ F4 ━━━</text>
-<text x="408" y="350" class="body">E4 ━━━━━</text>
-<text x="600" y="335" class="head">Lite / Core</text>
-<text x="600" y="359" class="tiny">sections[].notes[]  |  tracks[].clips[].notes[]</text>
-<rect x="14" y="386" width="916" height="68" rx="6" fill="#e7efeb" />
+<text x="24" y="350" class="head">Coros</text>
+<text x="230" y="350" class="body">A3 ━━━━━━━━━</text>
+<text x="408" y="350" class="body">C4 ━━━━━</text>
+<text x="600" y="335" class="head">Core</text>
+<text x="600" y="359" class="tiny">specialTracks · chorus / memberTrackIds</text>
+<rect x="14" y="386" width="916" height="68" rx="6" fill="#f5ecd8" />
 <path d="M210 392v56 M399 392v56 M583 392v56" stroke="#bccdcc" />
-<text x="24" y="426" class="head">Coros</text>
-<text x="230" y="426" class="body">A3 ━━━━━━━━━</text>
-<text x="408" y="426" class="body">C4 ━━━━━</text>
-<text x="600" y="411" class="head">Core</text>
-<text x="600" y="435" class="tiny">specialTracks · chorus / memberTrackIds</text>
+<text x="24" y="426" class="head">Letra en pantalla</text>
+<text x="230" y="426" class="body">Sa</text>
+<text x="408" y="426" class="body">Ah</text>
+<text x="600" y="411" class="head">Lite / Core</text>
+<text x="600" y="435" class="tiny">lyrics  |  lyrics.units[].text</text>
 <rect x="14" y="462" width="916" height="68" rx="6" fill="#f5ecd8" />
 <path d="M210 468v56 M399 468v56 M583 468v56" stroke="#bccdcc" />
-<text x="24" y="502" class="head">Letra en pantalla</text>
-<text x="230" y="502" class="body">Sa</text>
-<text x="408" y="502" class="body">Ah</text>
-<text x="600" y="487" class="head">Lite / Core</text>
-<text x="600" y="511" class="tiny">lyrics  |  lyrics.units[].text</text>
-<rect x="14" y="538" width="916" height="68" rx="6" fill="#f5ecd8" />
-<path d="M210 544v56 M399 544v56 M583 544v56" stroke="#bccdcc" />
-<text x="24" y="578" class="head">Pronunciación</text>
-<text x="230" y="578" class="body">[s]  →  [a]</text>
-<text x="408" y="578" class="body">[a]</text>
+<text x="24" y="502" class="head">Pronunciación</text>
+<text x="230" y="502" class="body">[s]  →  [a]</text>
+<text x="408" y="502" class="body">[a]</text>
+<text x="600" y="487" class="head">Core</text>
+<text x="600" y="511" class="tiny">lyrics.units[].pronunciation / phonetics</text>
+<rect x="14" y="538" width="916" height="68" rx="5" fill="#dbece7" />
+<text x="24" y="564" class="head">Arreglo · MIDI</text>
+<text x="24" y="588" class="body">Notas interpretadas</text>
+<path d="M210 544 L210 600" fill="none" stroke="#bccdcc" />
+<path d="M583 544 L583 600" fill="none" stroke="#bccdcc" />
 <text x="600" y="563" class="head">Core</text>
-<text x="600" y="587" class="tiny">lyrics.units[].pronunciation / phonetics</text>
+<text x="600" y="587" class="code">tracks[].clips[].notes[]</text>
+<path d="M399 542 L399 602" fill="none" stroke="#bccdcc" />
+<rect x="231" y="577" width="74" height="7" rx="2" fill="#2b7365" />
+<rect x="313" y="570" width="60" height="7" rx="2" fill="#2b7365" />
+<rect x="404" y="562" width="90" height="7" rx="2" fill="#2b7365" />
+<rect x="501" y="570" width="55" height="7" rx="2" fill="#2b7365" />
 <g transform="translate(0 304)">
 <rect x="14" y="310" width="916" height="68" rx="5" fill="#daeaf2" />
 <text x="24" y="336" class="head">Arreglo · audio</text>
