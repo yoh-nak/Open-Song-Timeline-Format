@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="895" viewBox="0 0 960 895" role="img" aria-labelledby="title desc" xml:lang="zh">
+<title id="title">DAW 轨道如何关联数据与音频</title><desc id="desc">Core 的 MIDI 与演唱数据、录音输入、音源与混音控制、主输出与辅助发送。</desc>
+<defs><marker id="arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0 L7 3.5 0 7" fill="#315c66" /></marker></defs>
+<style>text{font-family:Arial,"Yu Gothic","Microsoft YaHei",sans-serif;fill:#163644}.title{font-size:25px;font-weight:bold}.head{font-size:17px;font-weight:bold}.body{font-size:15px}.mono{font-family:Consolas,monospace;font-size:14px}</style>
+<rect width="960" height="895" rx="12" fill="#f6faf9" />
+<text x="24" y="39" class="title">DAW 轨道如何关联数据与音频</text>
+<text x="24" y="72" class="head">Core · 保存的演奏与歌唱</text>
+<rect x="24" y="86" width="441" height="173" rx="8" fill="#d9ece5" />
+<text x="38" y="110" class="head">旋律轨道与 MIDI 消息</text>
+<text x="38" y="133" class="mono">  tracks[].id = lead</text>
+<text x="38" y="152" class="mono">  clips[].notes[]  /  clips[].midiEvents[]</text>
+<text x="38" y="171" class="body">Program Change 选择音色</text>
+<text x="38" y="190" class="body">CC 控制演奏表现，如 CC11</text>
+<text x="38" y="209" class="body">触后记录单键或整个通道的压力</text>
+<text x="38" y="228" class="mono">  midi.busId → midi.buses[].id</text>
+<rect x="495" y="86" width="441" height="173" rx="8" fill="#e9e6f3" />
+<text x="509" y="110" class="head">歌词与歌唱表现</text>
+<text x="509" y="133" class="mono">  lyrics.voices[].trackId = lead</text>
+<text x="509" y="152" class="mono">  lyrics.alignments[] → unitIds / noteIds / voiceId</text>
+<text x="509" y="171" class="body">显示歌词 ↔ 演唱音符</text>
+<text x="509" y="190" class="mono">  clips[].vocalPerformances[].voiceId</text>
+<text x="509" y="209" class="body">发音时序、音高曲线与换气</text>
+<path d="M495 160H467" fill="none" stroke="#315c66" stroke-width="2" marker-end="url(#arrow)" />
+<text x="24" y="300" class="head">Production Session · 混音器输入和控制</text>
+<path d="M244 259V283" fill="none" stroke="#315c66" stroke-width="2" marker-end="url(#arrow)" />
+<rect x="24" y="315" width="441" height="145" rx="8" fill="#dcebf3" />
+<text x="38" y="339" class="head">MIDI 声部 → 音源 → 混音通道</text>
+<text x="38" y="362" class="mono">  channels[].trackId = lead   (kind: track)</text>
+<text x="38" y="381" class="mono">  channels[].deviceIds[] → devices[].id</text>
+<text x="38" y="400" class="body">音源设备在前，效果器在后</text>
+<text x="38" y="419" class="mono">  devices[].role = instrument / effect</text>
+<rect x="495" y="315" width="441" height="145" rx="8" fill="#dcebf3" />
+<text x="509" y="339" class="head">录音素材 → 音频通道</text>
+<text x="509" y="362" class="mono">  audioRegions[].sourceAssetId → assets[].id</text>
+<text x="509" y="381" class="mono">  audioRegions[].channelId → channels[].id</text>
+<text x="509" y="400" class="mono">  channels[].kind = audioTrack</text>
+<text x="509" y="419" class="body">宿主选择麦克风或声卡输入端口</text>
+<path d="M244 460V479" fill="none" stroke="#315c66" stroke-width="2" marker-end="url(#arrow)" />
+<path d="M715 460V479" fill="none" stroke="#315c66" stroke-width="2" marker-end="url(#arrow)" />
+<rect x="24" y="482" width="912" height="101" rx="8" fill="#dcebf3" />
+<text x="38" y="506" class="head">各混音通道的设置</text>
+<text x="38" y="529" class="body">声像：pan   ·   通道增益／推子音量：gainDb   ·   静音：mute</text>
+<text x="38" y="548" class="mono">  automation[].target.channelId → channels[].id</text>
+<text x="340" y="624" class="head">通道的两条输出路径</text>
+<rect x="24" y="640" width="441" height="102" rx="8" fill="#d9ece5" />
+<text x="38" y="664" class="head">主输出 → 总线或主通道</text>
+<text x="38" y="687" class="mono">  outputChannelId → bus / master</text>
+<text x="38" y="706" class="body">示例：melody → master</text>
+<rect x="495" y="640" width="441" height="102" rx="8" fill="#f6ead0" />
+<text x="509" y="664" class="head">发送 → 分支至总线</text>
+<text x="509" y="687" class="mono">  sends[].targetChannelId → bus</text>
+<text x="509" y="706" class="body">发送电平：gainDb · 推子前后：preFader · enabled</text>
+<path d="M244 583V638" fill="none" stroke="#315c66" stroke-width="2" marker-end="url(#arrow)" />
+<path d="M715 583V638" fill="none" stroke="#315c66" stroke-width="2" marker-end="url(#arrow)" />
+<path d="M244 742V761H480V777" fill="none" stroke="#315c66" stroke-width="2" marker-end="url(#arrow)" />
+<path d="M715 742V761H480" fill="none" stroke="#315c66" stroke-width="2" />
+<rect x="24" y="779" width="912" height="92" rx="8" fill="#e9e6f3" />
+<text x="38" y="803" class="head">主通道 → 宿主输出或导出</text>
+<text x="38" y="826" class="body">总线可送往逻辑主通道，由宿主将其映射到扬声器、硬件端口或渲染目标。</text>
+</svg>

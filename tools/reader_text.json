@@ -8434,5 +8434,29 @@
     "ja": "two-sends.ostfp",
     "es": "two-sends.ostfp",
     "zh": "two-sends.ostfp"
+  },
+  "Follow track data into the mixer": {
+    "en": "Follow track data into the mixer",
+    "ja": "トラックからミキサーへの接続を図示",
+    "es": "Seguir los datos hasta el mezclador",
+    "zh": "追踪轨道数据与混音器的连接"
+  },
+  "Four languages now show the links between track, MIDI messages, vocal data, instrument devices, recording inputs, channel controls and bus routes. The example project shows a direct output and a send from the same channel.": {
+    "en": "Four languages now show the links between track, MIDI messages, vocal data, instrument devices, recording inputs, channel controls and bus routes. The example project shows a direct output and a send from the same channel.",
+    "ja": "トラック、MIDIイベント、歌唱情報、音源、録音入力、ミキサー設定、バスのつながりを4言語で図示した。配布例で同じチャンネルの通常出力とセンドを確認できる。",
+    "es": "El diagrama en cuatro idiomas relaciona pista, MIDI, voz, dispositivos, entrada grabada, controles y buses. El ejemplo incluye una salida directa y un envío del mismo canal.",
+    "zh": "四种语言的图说明轨道、MIDI、歌唱、音源、录音输入、混音控制与总线的关联。示例包含同一通道的直接输出和发送。"
+  },
+  "トラックからミキサーへの接続を図示": {
+    "en": "Follow track data into the mixer",
+    "ja": "トラックからミキサーへの接続を図示",
+    "es": "Seguir los datos hasta el mezclador",
+    "zh": "追踪轨道数据与混音器的连接"
+  },
+  "トラック、MIDIイベント、歌唱情報、音源、録音入力、ミキサー設定、バスのつながりを4言語で図示した。配布例で同じチャンネルの通常出力とセンドを確認できる。": {
+    "en": "Four languages now show the links between track, MIDI messages, vocal data, instrument devices, recording inputs, channel controls and bus routes. The example project shows a direct output and a send from the same channel.",
+    "ja": "トラック、MIDIイベント、歌唱情報、音源、録音入力、ミキサー設定、バスのつながりを4言語で図示した。配布例で同じチャンネルの通常出力とセンドを確認できる。",
+    "es": "El diagrama en cuatro idiomas relaciona pista, MIDI, voz, dispositivos, entrada grabada, controles y buses. El ejemplo incluye una salida directa y un envío del mismo canal.",
+    "zh": "四种语言的图说明轨道、MIDI、歌唱、音源、录音输入、混音控制与总线的关联。示例包含同一通道的直接输出和发送。"
   }
 }

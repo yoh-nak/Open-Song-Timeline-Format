@@ -5,7 +5,14 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 1301–1315
+[All entries](PROGRESS.md) · 1301–1316
+
+<a id="トラックからミキサーへの接続を図示"></a>
+## Follow track data into the mixer
+
+Four languages now show the links between track, MIDI messages, vocal data, instrument devices, recording inputs, channel controls and bus routes. The example project shows a direct output and a send from the same channel.
+
+[DAW](../../../OVERVIEW.md#track-connections)
 
 <a id="2つのチャンネルから同じバスへ送る"></a>
 ## Send two channels to one bus

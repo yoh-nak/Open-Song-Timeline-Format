@@ -1,4 +1,12 @@
 {
+  "trackConnectionsGuide": {
+    "branch": "develop",
+    "diagram": "docs/images/structure/track-connections.svg",
+    "guide": "docs/OVERVIEW.ja.md#track-connections",
+    "sample": "examples/sdk/mixer-sends/two-sends.ostfp",
+    "scope": "Existing declared fields for Core and Production Session, with live device I/O mapped by the host. Illustrative diagram and the real routing example use different track IDs.",
+    "verification": "Rendered all four diagrams in Chromium and checked label bounds. Confirmed trackId, direct output, enabled post-fader send at -12 dB, bus return and disabled recording send in the downloadable example."
+  },
   "productionSendIdentity": {
     "branch": "develop",
     "baseCommit": "ef2724ad4141f9ce3aac0810bc0a3836d44cf870",

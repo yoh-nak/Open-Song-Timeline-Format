@@ -1458,5 +1458,125 @@
     "ja": "Liteは最大1本・Coreは複数",
     "es": "Lite: hasta una · Core: varias",
     "zh": "Lite 最多一条 · Core 支持多条"
+  },
+  "How a DAW track connects to its data and audio": {
+    "ja": "DAWのトラックに何がつながる？",
+    "es": "Cómo se conectan los datos y el audio de una pista",
+    "zh": "DAW 轨道如何关联数据与音频"
+  },
+  "Core MIDI and vocal data, recording input, instrument and mixer controls, direct output and auxiliary send.": {
+    "ja": "CoreのMIDIと歌唱、録音入力、音源とミキサー設定、通常出力とセンドのつながり。",
+    "es": "Datos MIDI y vocales, entrada grabada, instrumento, controles de mezcla, salida y envío auxiliar.",
+    "zh": "Core 的 MIDI 与演唱数据、录音输入、音源与混音控制、主输出与辅助发送。"
+  },
+  "Core · Performance and singing stored with the song": {
+    "ja": "Core・曲に保存する演奏と歌唱",
+    "es": "Core · Interpretación y canto guardados",
+    "zh": "Core · 保存的演奏与歌唱"
+  },
+  "Melody track and MIDI messages": {
+    "ja": "メロディートラックとMIDIメッセージ",
+    "es": "Pista melódica y mensajes MIDI",
+    "zh": "旋律轨道与 MIDI 消息"
+  },
+  "Program Change selects a patch": {
+    "ja": "Program Change：音色を切り替える",
+    "es": "Program Change selecciona el sonido",
+    "zh": "Program Change 选择音色"
+  },
+  "CC controls expression, e.g. CC11": {
+    "ja": "CC：CC11などで演奏をコントロール",
+    "es": "CC controla la expresión, p. ej. CC11",
+    "zh": "CC 控制演奏表现，如 CC11"
+  },
+  "Aftertouch carries key or channel pressure": {
+    "ja": "アフタータッチ：鍵盤ごと／チャンネル全体の圧力",
+    "es": "Aftertouch indica presión de nota o canal",
+    "zh": "触后记录单键或整个通道的压力"
+  },
+  "Lyrics and vocal performance": {
+    "ja": "歌詞と歌唱表現",
+    "es": "Letra y técnica vocal",
+    "zh": "歌词与歌唱表现"
+  },
+  "Display text → the corresponding sung notes": {
+    "ja": "表示歌詞 ↔ 歌うノート",
+    "es": "Letra visible ↔ notas cantadas",
+    "zh": "显示歌词 ↔ 演唱音符"
+  },
+  "Timed phonemes, pitch curves, breaths": {
+    "ja": "発音の時刻・歌唱ピッチ曲線・息継ぎ",
+    "es": "Fonemas, curvas de tono y respiración",
+    "zh": "发音时序、音高曲线与换气"
+  },
+  "Production Session · Mixer inputs and controls": {
+    "ja": "Production Session・ミキサーへの入力と設定",
+    "es": "Production Session · Entradas y controles",
+    "zh": "Production Session · 混音器输入和控制"
+  },
+  "MIDI part → instrument → mixer channel": {
+    "ja": "MIDIパート → 音源 → ミキサーチャンネル",
+    "es": "Parte MIDI → instrumento → canal",
+    "zh": "MIDI 声部 → 音源 → 混音通道"
+  },
+  "Instrument device first, then effects": {
+    "ja": "音源デバイスを先頭に置き、その後にエフェクト",
+    "es": "Primero el instrumento, luego los efectos",
+    "zh": "音源设备在前，效果器在后"
+  },
+  "Recorded audio → audio track channel": {
+    "ja": "録音素材 → オーディオチャンネル",
+    "es": "Audio grabado → canal de audio",
+    "zh": "录音素材 → 音频通道"
+  },
+  "Live mic or interface input is chosen by the host": {
+    "ja": "マイクや機器の入力端子はホスト側で選択",
+    "es": "El anfitrión elige la entrada del micrófono",
+    "zh": "宿主选择麦克风或声卡输入端口"
+  },
+  "Mixer settings on each channel": {
+    "ja": "各チャンネルのミキサー設定",
+    "es": "Controles de cada canal",
+    "zh": "各混音通道的设置"
+  },
+  "Pan: pan   ·   Channel gain / fader: gainDb   ·   Mute: mute": {
+    "ja": "パン：pan　・　ゲイン／フェーダー音量：gainDb　・　ミュート：mute",
+    "es": "Pan: pan   ·   Ganancia / fader: gainDb   ·   Silencio: mute",
+    "zh": "声像：pan   ·   通道增益／推子音量：gainDb   ·   静音：mute"
+  },
+  "Two paths out of the channel": {
+    "ja": "チャンネルから音が出る2つの経路",
+    "es": "Dos rutas de salida del canal",
+    "zh": "通道的两条输出路径"
+  },
+  "Main output → bus or master": {
+    "ja": "通常出力 → バスまたはマスター",
+    "es": "Salida principal → bus o máster",
+    "zh": "主输出 → 总线或主通道"
+  },
+  "Example: melody → master": {
+    "ja": "例：melody → master",
+    "es": "Ejemplo: melody → master",
+    "zh": "示例：melody → master"
+  },
+  "Send → separate bus feed": {
+    "ja": "センド → バスに分岐",
+    "es": "Envío → rama hacia un bus",
+    "zh": "发送 → 分支至总线"
+  },
+  "Send level: gainDb · pre / post: preFader · enabled": {
+    "ja": "送り量：gainDb ・ 前／後：preFader ・ 有効：enabled",
+    "es": "Nivel: gainDb · pre/post: preFader · enabled",
+    "zh": "发送电平：gainDb · 推子前后：preFader · enabled"
+  },
+  "Master → host output or export": {
+    "ja": "マスター → ホストの出力・書き出し",
+    "es": "Máster → salida o exportación del anfitrión",
+    "zh": "主通道 → 宿主输出或导出"
+  },
+  "Buses can feed the logical master. The host maps it to speakers, hardware ports, or a render target.": {
+    "ja": "バスから論理マスターへ。スピーカー・機器端子・書き出し先への接続はホストが設定。",
+    "es": "Los buses alimentan el máster lógico. El anfitrión elige dispositivo, puerto o destino de renderizado.",
+    "zh": "总线可送往逻辑主通道，由宿主将其映射到扬声器、硬件端口或渲染目标。"
   }
 }

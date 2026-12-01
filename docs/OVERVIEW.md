@@ -6,7 +6,7 @@ To send four bars of chords to a bandmate, start with **Lite**. To exchange the 
 
 ![Map of song documents, production layers and application contracts](images/ostf-overview-en.svg)
 
-[From DAW lanes to the saved tracks](#daw-tracks) · [What Lite and Core save](#lite-or-core) · [Where production and collaboration data live](#storage-owners) · [SDKs for web, desktop and servers](#choose-sdk)
+[From DAW lanes to the saved tracks](#daw-tracks) · [How track data connects to the mixer](#track-connections) · [What Lite and Core save](#lite-or-core) · [Where production and collaboration data live](#storage-owners) · [SDKs for web, desktop and servers](#choose-sdk)
 
 <a id="daw-tracks"></a>
 
@@ -43,6 +43,20 @@ The upper diagram uses two illustrative bars. “Global” groups song-wide sett
 **Does every OSTFP contain an output track?** A conforming Production Session has exactly one channel with `kind: "master"`. It is the logical destination and omits `outputChannelId`. The Manifest identifies which documents are present. In the supplied production example, channel `melody` takes Core track `lite.melody`; the recorded-audio channel `source` and `melody` both route to `master`. The score-only package contains no Production Session and supplies no mixer output. A DAW can still play it using its own mixer.
 
 [Project with a saved master](../examples/5.4/10-generative-portable-project.ostfp) · [Score-only project](../examples/6.0/a-path-into-the-chorus.ostfp) · [OSTF specification](read/en/spec/6.0/SPECIFICATION.md)
+
+<a id="track-connections"></a>
+
+### How track data connects to the mixer
+
+![How track data connects to the mixer](images/structure/track-connections.svg)
+
+The diagram uses `lead` as an illustrative track ID. A Production channel links to it by `trackId`. Core can describe the intended instrument or sound with `instrument` and `soundSource`. Production Session stores the ordered devices used in the mixer, including an instrument plug-in when one is declared. The host chooses how to supply live MIDI or microphone input.
+
+Program Change is a timed MIDI patch selection. CC7 is MIDI channel volume and CC11 is expression at the receiving instrument. Aftertouch can describe pressure for a key or a MIDI channel. Mixer fader gain is saved separately as `gainDb` on the Production channel, alongside `pan`. An automation lane can change either over time.
+
+In the downloadable project the Core track `lite.melody` maps to the mixer channel `melody`. Its main output goes directly to `master`. Its enabled post-fader send goes to the `parallel` bus at −12 dB, and that bus also feeds `master`. The recording channel `source` has a separate send to the same bus, saved as disabled.
+
+[MIDI message example](guides/en/score.md#midi-messages) · [Vocal timing example](guides/en/score.md#phoneme-window) · [Routing example project](../examples/sdk/mixer-sends/two-sends.ostfp)
 
 <a id="lite-or-core"></a>
 

@@ -5,7 +5,14 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 1301–1315
+[Todos los registros](PROGRESS.md) · 1301–1316
+
+<a id="トラックからミキサーへの接続を図示"></a>
+## Seguir los datos hasta el mezclador
+
+El diagrama en cuatro idiomas relaciona pista, MIDI, voz, dispositivos, entrada grabada, controles y buses. El ejemplo incluye una salida directa y un envío del mismo canal.
+
+[DAW](../../../OVERVIEW.es.md#track-connections)
 
 <a id="2つのチャンネルから同じバスへ送る"></a>
 ## Enviar dos canales al mismo bus

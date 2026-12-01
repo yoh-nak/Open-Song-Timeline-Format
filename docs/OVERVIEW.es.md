@@ -6,7 +6,7 @@ Para pasar cuatro compases de acordes a tu grupo, usa **Lite**. Para intercambia
 
 ![Documentos de canción, producción y contratos entre aplicaciones](images/ostf-overview-es.svg)
 
-[De los carriles del DAW a los datos guardados](#daw-tracks) · [Qué guardan Lite y Core](#lite-or-core) · [Dónde se guarda la producción y la colaboración](#storage-owners) · [SDK para web, escritorio y servidores](#choose-sdk)
+[De los carriles del DAW a los datos guardados](#daw-tracks) · [De la entrada de la pista a su salida](#track-connections) · [Qué guardan Lite y Core](#lite-or-core) · [Dónde se guarda la producción y la colaboración](#storage-owners) · [SDK para web, escritorio y servidores](#choose-sdk)
 
 <a id="daw-tracks"></a>
 
@@ -43,6 +43,20 @@ La parte superior usa dos compases ilustrativos. «Global» agrupa los ajustes d
 **¿Todos los OSTFP incluyen una salida?** Una Production Session conforme contiene exactamente un canal de tipo `master`. Es el destino lógico final y omite `outputChannelId`. El Manifest enumera los documentos incluidos. En el ejemplo con mezcla, el canal `melody` toma la pista Core `lite.melody`; tanto `melody` como el canal de audio `source` envían su señal a `master`. El paquete que solo contiene el archivo Core carece de Production Session y de salida guardada. El DAW puede reproducirlo con su propio mezclador.
 
 [Proyecto con máster guardado](../examples/5.4/10-generative-portable-project.ostfp) · [Proyecto con solo Core](../examples/6.0/a-path-into-the-chorus.ostfp) · [Especificación OSTF](read/es/spec/6.0/SPECIFICATION.md)
+
+<a id="track-connections"></a>
+
+### De la entrada de la pista a su salida
+
+![De la entrada de la pista a su salida](images/structure/es/track-connections.svg)
+
+En el esquema, la pista de melodía tiene el ID `lead`. El canal de Production Session la referencia por `trackId`. Core puede guardar el instrumento previsto en `instrument` y `soundSource`. Production Session guarda la cadena ordenada de dispositivos, incluido el instrumento de software si se declara. El anfitrión selecciona cualquier entrada MIDI o de micrófono en directo.
+
+Program Change selecciona un sonido en un instante de la canción. CC7 indica volumen de canal MIDI y CC11 indica expresión. Aftertouch comunica presión por tecla o canal. El mezclador guarda el nivel del fader en `gainDb` y la posición estéreo en `pan`. Ambos admiten automatización.
+
+En el proyecto descargable `lite.melody` apunta al canal `melody`. La salida principal va a `master`. Su envío posfader activo va al bus `parallel` a −12 dB y el bus alimenta `master`. El envío del canal de grabación `source` al mismo bus está desactivado.
+
+[Ejemplo de mensajes MIDI](guides/es/score.md#midi-messages) · [Ejemplo de fonemas temporizados](guides/es/score.md#phoneme-window) · [Proyecto OSTFP con rutas](../examples/sdk/mixer-sends/two-sends.ostfp)
 
 <a id="lite-or-core"></a>
 

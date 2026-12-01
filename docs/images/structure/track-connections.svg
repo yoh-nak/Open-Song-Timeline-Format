@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="895" viewBox="0 0 960 895" role="img" aria-labelledby="title desc" xml:lang="en">
+<title id="title">How a DAW track connects to its data and audio</title><desc id="desc">Core MIDI and vocal data, recording input, instrument and mixer controls, direct output and auxiliary send.</desc>
+<defs><marker id="arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0 L7 3.5 0 7" fill="#315c66"/></marker></defs>
+<style>text{font-family:Arial,"Yu Gothic","Microsoft YaHei",sans-serif;fill:#163644}.title{font-size:25px;font-weight:bold}.head{font-size:17px;font-weight:bold}.body{font-size:15px}.mono{font-family:Consolas,monospace;font-size:14px}</style>
+<rect width="960" height="895" rx="12" fill="#f6faf9"/>
+<text x="24" y="39" class="title">How a DAW track connects to its data and audio</text>
+<text x="24" y="72" class="head">Core · Performance and singing stored with the song</text>
+<rect x="24" y="86" width="441" height="173" rx="8" fill="#d9ece5"/>
+<text x="38" y="110" class="head">Melody track and MIDI messages</text>
+<text x="38" y="133" class="mono">  tracks[].id = lead</text>
+<text x="38" y="152" class="mono">  clips[].notes[]  /  clips[].midiEvents[]</text>
+<text x="38" y="171" class="body">Program Change selects a patch</text>
+<text x="38" y="190" class="body">CC controls expression, e.g. CC11</text>
+<text x="38" y="209" class="body">Aftertouch carries key or channel pressure</text>
+<text x="38" y="228" class="mono">  midi.busId → midi.buses[].id</text>
+<rect x="495" y="86" width="441" height="173" rx="8" fill="#e9e6f3"/>
+<text x="509" y="110" class="head">Lyrics and vocal performance</text>
+<text x="509" y="133" class="mono">  lyrics.voices[].trackId = lead</text>
+<text x="509" y="152" class="mono">  lyrics.alignments[] → unitIds / noteIds / voiceId</text>
+<text x="509" y="171" class="body">Display text → the corresponding sung notes</text>
+<text x="509" y="190" class="mono">  clips[].vocalPerformances[].voiceId</text>
+<text x="509" y="209" class="body">Timed phonemes, pitch curves, breaths</text>
+<path d="M495 160H467" fill="none" stroke="#315c66" stroke-width="2"  marker-end="url(#arrow)"/>
+<text x="24" y="300" class="head">Production Session · Mixer inputs and controls</text>
+<path d="M244 259V283" fill="none" stroke="#315c66" stroke-width="2"  marker-end="url(#arrow)"/>
+<rect x="24" y="315" width="441" height="145" rx="8" fill="#dcebf3"/>
+<text x="38" y="339" class="head">MIDI part → instrument → mixer channel</text>
+<text x="38" y="362" class="mono">  channels[].trackId = lead   (kind: track)</text>
+<text x="38" y="381" class="mono">  channels[].deviceIds[] → devices[].id</text>
+<text x="38" y="400" class="body">Instrument device first, then effects</text>
+<text x="38" y="419" class="mono">  devices[].role = instrument / effect</text>
+<rect x="495" y="315" width="441" height="145" rx="8" fill="#dcebf3"/>
+<text x="509" y="339" class="head">Recorded audio → audio track channel</text>
+<text x="509" y="362" class="mono">  audioRegions[].sourceAssetId → assets[].id</text>
+<text x="509" y="381" class="mono">  audioRegions[].channelId → channels[].id</text>
+<text x="509" y="400" class="mono">  channels[].kind = audioTrack</text>
+<text x="509" y="419" class="body">Live mic or interface input is chosen by the host</text>
+<path d="M244 460V479" fill="none" stroke="#315c66" stroke-width="2"  marker-end="url(#arrow)"/>
+<path d="M715 460V479" fill="none" stroke="#315c66" stroke-width="2"  marker-end="url(#arrow)"/>
+<rect x="24" y="482" width="912" height="101" rx="8" fill="#dcebf3"/>
+<text x="38" y="506" class="head">Mixer settings on each channel</text>
+<text x="38" y="529" class="body">Pan: pan   ·   Channel gain / fader: gainDb   ·   Mute: mute</text>
+<text x="38" y="548" class="mono">  automation[].target.channelId → channels[].id</text>
+<text x="340" y="624" class="head">Two paths out of the channel</text>
+<rect x="24" y="640" width="441" height="102" rx="8" fill="#d9ece5"/>
+<text x="38" y="664" class="head">Main output → bus or master</text>
+<text x="38" y="687" class="mono">  outputChannelId → bus / master</text>
+<text x="38" y="706" class="body">Example: melody → master</text>
+<rect x="495" y="640" width="441" height="102" rx="8" fill="#f6ead0"/>
+<text x="509" y="664" class="head">Send → separate bus feed</text>
+<text x="509" y="687" class="mono">  sends[].targetChannelId → bus</text>
+<text x="509" y="706" class="body">Send level: gainDb · pre / post: preFader · enabled</text>
+<path d="M244 583V638" fill="none" stroke="#315c66" stroke-width="2"  marker-end="url(#arrow)"/>
+<path d="M715 583V638" fill="none" stroke="#315c66" stroke-width="2"  marker-end="url(#arrow)"/>
+<path d="M244 742V761H480V777" fill="none" stroke="#315c66" stroke-width="2"  marker-end="url(#arrow)"/>
+<path d="M715 742V761H480" fill="none" stroke="#315c66" stroke-width="2"/>
+<rect x="24" y="779" width="912" height="92" rx="8" fill="#e9e6f3"/>
+<text x="38" y="803" class="head">Master → host output or export</text>
+<text x="38" y="826" class="body">Buses can feed the logical master. The host maps it to speakers, hardware ports, or a render target.</text>
+</svg>

@@ -6,7 +6,7 @@
 
 ![楽曲文書・制作情報・アプリ間契約の関係](images/ostf-overview-ja.svg)
 
-[DAWのトラックはどこに保存される？](#daw-tracks) · [Lite／Coreで保存できるもの](#lite-or-core) · [制作・共同作業の保存先](#storage-owners) · [Web・デスクトップ・サーバーのSDK選び](#choose-sdk)
+[DAWのトラックはどこに保存される？](#daw-tracks) · [トラックのインプットからアウトプットまで](#track-connections) · [Lite／Coreで保存できるもの](#lite-or-core) · [制作・共同作業の保存先](#storage-owners) · [Web・デスクトップ・サーバーのSDK選び](#choose-sdk)
 
 <a id="daw-tracks"></a>
 
@@ -43,6 +43,20 @@
 **OSTFPにすれば出力トラックは必ず入る？** Production Sessionを保存する場合、`kind: "master"` のチャンネルはちょうど1つです。論理的な出力の終点なので、マスター自身には `outputChannelId` を付けません。Manifestを見れば、制作文書が入っているか分かります。制作文書付きの実例では、ミキサーの `melody` がCoreの `lite.melody` を指し、録音用の `source` と `melody` がどちらも `master` に音を送ります。スコアだけの実例にはProduction Sessionも出力チャンネルも入っていません。その場合もDAW自身のミキサーを使って再生できます。
 
 [マスターを保存したプロジェクト](../examples/5.4/10-generative-portable-project.ostfp) · [スコアだけのプロジェクト](../examples/6.0/a-path-into-the-chorus.ostfp) · [OSTF規格本文](read/ja/spec/6.0/SPECIFICATION.md)
+
+<a id="track-connections"></a>
+
+### トラックのインプットからアウトプットまで
+
+![トラックのインプットからアウトプットまで](images/structure/ja/track-connections.svg)
+
+図ではメロディートラックのIDを `lead` としています。Production Sessionのチャンネルは `trackId` でこのパートを参照します。Coreの `instrument` と `soundSource` には想定する楽器や音源を記録でき、Production Sessionの `deviceIds[]` には実際に使う音源プラグインやエフェクトの順序を保存できます。MIDIキーボードやマイクなど、演奏・録音時の入力機器はホストで選びます。
+
+Program Changeはタイムライン上で音源の音色を切り替えます。CC7はMIDIチャンネルの音量、CC11は演奏の表現量を音源に伝えます。アフタータッチは鍵盤ごと、またはMIDIチャンネル全体の圧力です。ミキサーのフェーダー音量は別に `gainDb` で保存し、左右の位置は `pan` で指定します。どちらもオートメーションで時間に沿って変更できます。
+
+配布例では、Coreの `lite.melody` がミキサーの `melody` に対応します。通常出力は直接 `master` へ、フェーダー後のセンドは −12 dB で `parallel` バスへ送られ、そのバスも `master` に出力します。録音チャンネル `source` にも同じバスへのセンドがあり、こちらは無効として保存されています。
+
+[MIDIイベントの例](guides/ja/score.md#midi-messages) · [発音タイミングの例](guides/ja/score.md#phoneme-window) · [接続を確認できるOSTFP](../examples/sdk/mixer-sends/two-sends.ostfp)
 
 <a id="lite-or-core"></a>
 

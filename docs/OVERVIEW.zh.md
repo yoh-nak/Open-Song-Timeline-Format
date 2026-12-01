@@ -6,7 +6,7 @@
 
 ![乐曲文档、制作信息与应用间约定的关系](images/ostf-overview-zh.svg)
 
-[从 DAW 轨道找到保存的数据](#daw-tracks) · [Lite 和 Core 的保存范围](#lite-or-core) · [制作与协作数据的保存位置](#storage-owners) · [网页、桌面和服务器如何选 SDK](#choose-sdk)
+[从 DAW 轨道找到保存的数据](#daw-tracks) · [从轨道输入到混音输出](#track-connections) · [Lite 和 Core 的保存范围](#lite-or-core) · [制作与协作数据的保存位置](#storage-owners) · [网页、桌面和服务器如何选 SDK](#choose-sdk)
 
 <a id="daw-tracks"></a>
 
@@ -43,6 +43,20 @@
 **每个 OSTFP 都有输出轨道吗？** 符合规范的 Production Session 恰有一个 `kind: "master"` 通道。它是逻辑输出终点，自身省略 `outputChannelId`。Manifest 列出随包的文档。在含混音的示例中，通道 `melody` 指向 Core 轨道 `lite.melody`，录音通道 `source` 和 `melody` 都送往 `master`。仅含 Core 的示例包没有 Production Session，也没有保存的输出通道。DAW 仍可通过自己的调音台播放。
 
 [保存主输出的项目](../examples/5.4/10-generative-portable-project.ostfp) · [仅含 Core 的项目](../examples/6.0/a-path-into-the-chorus.ostfp) · [OSTF 规范正文](read/zh/spec/6.0/SPECIFICATION.md)
+
+<a id="track-connections"></a>
+
+### 从轨道输入到混音输出
+
+![从轨道输入到混音输出](images/structure/zh/track-connections.svg)
+
+图中使用 `lead` 作为旋律轨道 ID。Production Session 的通道通过 `trackId` 引用它。Core 可用 `instrument` 和 `soundSource` 描述预期音源。Production Session 按顺序保存实际配置的设备，包括已声明的软件音源及效果器。宿主选择实时 MIDI 和麦克风等输入设备。
+
+Program Change 在指定时刻切换音色。CC7 传递 MIDI 通道音量，CC11 传递表情控制。触后可以传递单键或整个通道的压力。混音器另用 `gainDb` 保存推子电平，用 `pan` 保存声像，并可对两者设置自动化。
+
+配套项目中，Core 的 `lite.melody` 对应混音通道 `melody`。主输出直达 `master`，启用的推子后发送以 −12 dB 进入 `parallel` 总线，总线也输出至 `master`。录音通道 `source` 连接同一总线的发送处于禁用状态。
+
+[MIDI 消息示例](guides/zh/score.md#midi-messages) · [音素时序示例](guides/zh/score.md#phoneme-window) · [带路由的 OSTFP 示例](../examples/sdk/mixer-sends/two-sends.ostfp)
 
 <a id="lite-or-core"></a>
 
