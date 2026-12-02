@@ -82,4 +82,6 @@ The OSTFP test carries forward the SQLite revision read with the reloaded packag
 
 The JavaScript and Python runs also compare every ZIP member of the saved package, the unsaved local version and the package saved by the competing writer.
 
+If view projection fails, the project and storage revisions stay at the previous baseline until a reload succeeds.
+
 Both examples simulate a lost Save response followed by a newer write from another SQLite connection. The manager confirms its earlier write from the receipt. An explicit reload then brings the newer song title into view. [Save receipt sequence](../../../../../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#recover-a-save-response-after-reload)

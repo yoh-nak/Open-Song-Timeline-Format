@@ -185,7 +185,7 @@ async function verifyReloadBaseline(storage) {
   const competing = new SqliteEfficientCheckpointStorage(database, limit);
   const session = new ExternalOstfSession("reload-native-reference", baseline.bytes, artifact => {
     const views = preparedViews.get(artifact);
-    assert.ok(views);
+    if (!views) throw new Error("View projection unavailable");
     return views;
   }, async (before, after) => {
     assert.deepEqual(before.copyBytes(), baseline.bytes.copyBytes());
@@ -210,6 +210,18 @@ async function verifyReloadBaseline(storage) {
     const editor = session.join("title", new Map([["title", (artifact, payload) => titleEdit(artifact, decode(payload))]]));
     const observer = session.join("notes");
     const external = await saveExternally(await titleEdit(baseline.bytes, "Reloaded external title"));
+    const beforeReload = baseline;
+    preparedViews.delete(external.bytes);
+    assert.throws(() => reload(1, external), /View projection unavailable/);
+    assert.equal(baseline, beforeReload);
+    assert.equal(session.revision, 1);
+    assert.equal(session.savedRevision, 1);
+    assert.equal(session.notice(editor.subscriptionId, 1), undefined);
+    assert.deepEqual(session.read(editor.subscriptionId, 1).view.copyBytes(), editor.view.copyBytes());
+    const stillExternal = await reopen();
+    assert.equal(stillExternal.revision, external.revision);
+    assert.deepEqual(stillExternal.bytes.copyBytes(), external.bytes.copyBytes());
+    await prepare(external.bytes);
     assert.equal(reload(1, external), 2);
     assert.equal(session.savedRevision, 2);
     assert.equal(session.notice(editor.subscriptionId, 1).projectRevision, 2);

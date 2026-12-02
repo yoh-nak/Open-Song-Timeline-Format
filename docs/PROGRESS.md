@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 音声付きOSTFPの再読込に失敗した場合の再試行
+
+developの285ceb77から、両SDKの参照例でビューの生成失敗を再現した。手元の改訂、既存ビュー、保存条件が保たれ、外部のファイルにも変更はなかった。再試行が成功してから新しい保存条件を引き継いだ。Windows VST3のCore単体と音声付きOSTFPの両SDK比較が通過した。第三者DAWと通常ファイルの復旧は未検証。SDKの正式リリースは保留。次は `examples/sdk/tools-editing/project-sync-saved.mjs` で、別の操作が同じバイト列を保存した場合に未確定の保存を成功扱いしないことを確認する。 [再読込の図](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#reload-an-ostfp-and-carry-its-storage-revision-forward)
+
 ## 新しい保存のあとでも元の保存結果を確認する
 
 developの5508eff6から、JavaScriptとPythonの音声付きOSTFP参照例で、保存応答を破棄した直後に別接続で異なる曲名を保存した。照会では元の操作の改訂を確認でき、SQLiteには新しい方のファイルが残った。新しい曲名は明示的な再読込で表示された。両言語で4つのOSTFPスナップショットの全同梱ファイルがバイト単位で一致し、Windows VST3のCore単体と音声付きOSTFPの試験が通過した。第三者DAWと通常ファイルの復旧は未検証。SDKの正式リリースは保留。次は `examples/sdk/tools-editing/project-sync-saved.mjs` で再読込時にビューの生成が失敗した場合、SQLiteの改訂を維持して再試行できることを確認する。 [保存結果の照会図](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#recover-a-save-response-after-reload)

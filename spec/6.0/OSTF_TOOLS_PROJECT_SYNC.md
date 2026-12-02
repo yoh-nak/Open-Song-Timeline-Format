@@ -113,7 +113,8 @@ sequenceDiagram
     participant Store as SQLite
     participant Writer as Other writer
     Manager->>Store: Read OSTFP bytes and storage revision
-    Note over Manager: Apply reload, then adopt that storage revision
+    Note over Manager: If view projection fails, keep the current view and save baseline
+    Note over Manager: On successful retry, adopt the revision read with the package
     Writer->>Store: Commit a newer revision
     Manager->>Store: Save using the revision accepted at reload
     Store-->>Manager: Conflict, keep the newer OSTFP
@@ -121,6 +122,8 @@ sequenceDiagram
 ```
 
 Give the `--ostfp` run a Python executable to repeat the reload and competing-write sequence with the Python SDK. The reference run compares every ZIP member in four snapshots, including the intervening external Save, the manager's Save, the unsaved local edit and the final external Save.
+
+Both examples make view projection fail on the first reload. The current project revision, subscribed view and conditional-save token survive the failure. The external package stays in SQLite, and the next Save uses the revision adopted by the successful reload retry.
 
 ### Recover a Save response after reload
 

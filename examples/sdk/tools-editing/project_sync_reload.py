@@ -47,6 +47,12 @@ def run(source, output):
             baseline_revision, baseline_bytes = initial.revision, initial.bytes
             attempts = []
             intervening = None
+            unavailable_view = None
+
+            def project_view(artifact):
+                if artifact is unavailable_view:
+                    raise RuntimeError("View projection unavailable")
+                return project(artifact)
 
             def replace(before, after):
                 nonlocal baseline_revision, baseline_bytes, intervening
@@ -67,7 +73,7 @@ def run(source, output):
                 baseline_revision, baseline_bytes = result.revision, after
                 return True
 
-            session = sdk.ExternalOstfSession("python-reload-reference", baseline_bytes, project, replace)
+            session = sdk.ExternalOstfSession("python-reload-reference", baseline_bytes, project_view, replace)
 
             def reload(expected_revision, checkpoint):
                 nonlocal baseline_revision, baseline_bytes
@@ -87,6 +93,23 @@ def run(source, output):
                     "title": lambda artifact, payload: title_edit(artifact, json.loads(payload.copy_bytes())),
                 }).subscription_id
                 external = save_externally(title_edit(baseline_bytes, "Reloaded external title"), baseline_revision)
+                before_reload = baseline_revision, baseline_bytes
+                original_view = session.read(editor, 1).view.copy_bytes()
+                unavailable_view = external.bytes
+                try:
+                    reload(1, external)
+                except RuntimeError as error:
+                    assert str(error) == "View projection unavailable"
+                else:
+                    raise AssertionError("Expected the failed view projection to abort the reload")
+                assert (baseline_revision, baseline_bytes) == before_reload
+                assert session.saved_revision == session.revision == 1
+                assert session.notice(editor, 1) is None
+                assert session.read(editor, 1).view.copy_bytes() == original_view
+                still_external = storage.read(NAMESPACE)
+                assert still_external.revision == external.revision
+                assert still_external.bytes.copy_bytes() == external.bytes.copy_bytes()
+                unavailable_view = None
                 assert reload(1, external) == session.saved_revision == 2
                 assert session.notice(editor, 1)["projectRevision"] == 2
                 assert json.loads(session.read(editor, 2).view.copy_bytes()) == {"title": "Reloaded external title"}
