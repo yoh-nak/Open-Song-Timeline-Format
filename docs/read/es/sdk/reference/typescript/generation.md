@@ -336,7 +336,7 @@ commitGenerationProviderSubmit(storage: EfficientCheckpointStorage, storageKey: 
 
 **Devuelve** `Promise<Readonly<{ state: "conflict"; }> | Readonly<{ state: "unknown"; }> | Readonly<{ state: "rejected"; response: ByteSequence; }> | Readonly<{ ...; }>>`
 
-[Declaración](../../../../../../sdk/typescript/src/generation_exchange.ts#L2133) · [Contrato de la operación](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Ejemplo de uso](../../../../../../examples/sdk/daw-extensions/generation-ai-restart.mjs#L35)
+[Declaración](../../../../../../sdk/typescript/src/generation_exchange.ts#L2133) · [Contrato de la operación](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Ejemplo de uso](../../../../../../examples/sdk/daw-extensions/generation-ai-restart.mjs#L97)
 
 ## compareCandidateFrameDurationLimit
 
@@ -468,7 +468,7 @@ createGenerationExchangeAiAdapter(binding: Binding, scopeId: string, maxMessageB
 
 **Devuelve** `Transport`
 
-[Declaración](../../../../../../sdk/typescript/src/generation-ai-adapter.ts#L16) · [Contrato de la operación](../../API_REFERENCE.md#bind-an-ai-connection-to-generation-exchange) · [Ejemplo de uso](../../../../../../examples/sdk/daw-extensions/generation-ai-restart.mjs#L30)
+[Declaración](../../../../../../sdk/typescript/src/generation-ai-adapter.ts#L16) · [Contrato de la operación](../../API_REFERENCE.md#bind-an-ai-connection-to-generation-exchange) · [Ejemplo de uso](../../../../../../examples/sdk/daw-extensions/generation-ai-restart.mjs#L92)
 
 ## DraftCandidateReportReissueError
 
@@ -989,7 +989,7 @@ inspectGenerationSubmitBinding(message: Uint8Array, maxMessageBytes: number, max
 
 **Devuelve** `Promise<Readonly<{ original: ByteSequence; requestBytes: ByteSequence; requestIdentity: Readonly<ArtifactIdentity>; project: GenerationProjectArtifactInspection; baseContext: OstfpInspection<...>; activeContextStatus: "unsupported" | ... 1 more ... | "mismatch"; scopeAnchors: readonly Readonly<...>[]; resourceBindin...`
 
-[Declaración](../../../../../../sdk/typescript/src/generation_exchange.ts#L65) · [Contrato de la operación](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Ejemplo de uso](../../../../../../examples/sdk/daw-extensions/generation-ai-restart.mjs#L21)
+[Declaración](../../../../../../sdk/typescript/src/generation_exchange.ts#L65) · [Contrato de la operación](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Ejemplo de uso](../../../../../../examples/sdk/daw-extensions/generation-ai-restart.mjs#L83)
 
 ## projectOstfpMusicalSnapshot
 
@@ -1046,14 +1046,14 @@ readDraftAdoption(storage: EfficientCheckpointStorage, namespace: string, maxByt
 Recupera un Submission conservado para el solicitante autenticado, sin escribir ni crear un trabajo.
 
 ~~~typescript
-readGenerationProviderSubmission(storage: EfficientCheckpointStorage, storageKey: string, serviceNamespace: string, requester: string, originalSubmit: Uint8Array, responseMessageId: string, maxBytes: number, maxMessageBytes: number, limits: OstfpLimits): Promise<ByteSequence | undefined>
+readGenerationProviderSubmission(storage: EfficientCheckpointStorage, storageKey: string, serviceNamespace: string, requester: string, originalSubmit: Uint8Array, responseMessageId: string, maxBytes: number, maxMessageBytes: number, limits: OstfpLimits, authorize?: () => boolean | Promise<boolean>): Promise<ByteSequence | undefined>
 ~~~
 
-**Llamada** `await readGenerationProviderSubmission(storage, storageKey, serviceNamespace, requester, originalSubmit, responseMessageId, maxBytes, maxMessageBytes, limits)`
+**Llamada** `await readGenerationProviderSubmission(storage, storageKey, serviceNamespace, requester, originalSubmit, responseMessageId, maxBytes, maxMessageBytes, limits, authorize)`
 
 **Devuelve** `Promise<ByteSequence | undefined>`
 
-[Declaración](../../../../../../sdk/typescript/src/generation_exchange.ts#L2329) · [Contrato de la operación](../../API_REFERENCE.md#bind-an-ai-connection-to-generation-exchange) · [Ejemplo de uso](../../../../../../examples/sdk/daw-extensions/generation-ai-restart.mjs#L44)
+[Declaración](../../../../../../sdk/typescript/src/generation_exchange.ts#L2329) · [Contrato de la operación](../../API_REFERENCE.md#bind-an-ai-connection-to-generation-exchange) · [Ejemplo de uso](../../../../../../examples/sdk/daw-extensions/generation-ai-restart.mjs#L53)
 
 ## respondGenerationProviderJob
 
@@ -1075,7 +1075,7 @@ respondGenerationProviderJob(storage: EfficientCheckpointStorage, storageKey: st
 
 **Devuelve** `Promise<Readonly<{ state: "conflict"; }> | Readonly<{ state: "unknown"; }> | Readonly<{ state: "replied"; revision: string; response: ByteSequence; }> | Readonly<...>>`
 
-[Declaración](../../../../../../sdk/typescript/src/generation_exchange.ts#L2231) · [Contrato de la operación](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Ejemplo de uso](../../../../../../examples/sdk/daw-extensions/generation-ai-restart.mjs#L41)
+[Declaración](../../../../../../sdk/typescript/src/generation_exchange.ts#L2231) · [Contrato de la operación](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Ejemplo de uso](../../../../../../examples/sdk/daw-extensions/generation-ai-restart.mjs#L103)
 
 ## restoreGenerationProviderCheckpoint
 

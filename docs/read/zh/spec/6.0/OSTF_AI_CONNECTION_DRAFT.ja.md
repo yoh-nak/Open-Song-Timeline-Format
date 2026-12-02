@@ -19,3 +19,5 @@ TypeScript/JavaScript 与 Python SDK 提供进程内连接管理器，已用模�
 如果提交已被接受但回复丢失，适配器可以按请求者身份和原始 Submit 字节进行只读查询，恢复同一任务。
 
 客户端重启后，两个 SDK 均可使用提交前记录的尝试、已批准的原始字节和新的授权来恢复同一任务。 [重启示例](../../../../../examples/sdk/daw-extensions/README.md#resume-after-a-client-process-restart)
+
+提供方根据经过身份验证的授权确定请求者，并在读取检查点前和返回回执前确认授权仍然有效。JavaScript 本机 HTTP 示例验证了查询期间撤销授权的情况。 [认证恢复流程图](../../../../../examples/sdk/daw-extensions/README.md#authenticated-recovery-over-http)

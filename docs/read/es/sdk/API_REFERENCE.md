@@ -46,6 +46,8 @@ Tras reiniciar, obtén una autorización nueva para la misma ruta y recupera los
 
 La aplicación se encarga del almacenamiento duradero y de confianza, de obtener una autorización nueva y de conservar los bytes aprobados. Usa el registro en cada envío que deba resistir reintentos entre procesos. [Ejemplo de reinicio](../../../../examples/sdk/daw-extensions/README.md#resume-after-a-client-process-restart)
 
+En la ruta de recuperación del proveedor, identifica al solicitante a partir de la autorización autenticada. Pasa `authorize` a la consulta del proveedor para comprobar la autorización antes de leer el almacenamiento y antes de devolver el resultado. La función de TypeScript/JavaScript puede ser asíncrona. En Python es síncrona y se pasa por nombre. La consulta continúa solo si devuelve true. Si la autorización caduca o se revoca, se devuelve `SDK.STALE_ARTIFACT`. El transporte debe verificar el ámbito permitido y volver a comprobar la autorización justo antes de enviar la confirmación. [Ejemplo de recuperación autenticada](../../../../examples/sdk/daw-extensions/README.md#authenticated-recovery-over-http)
+
 <a id="share-an-external-ostf-session"></a>
 ## Compartir una sesión OSTF externa
 

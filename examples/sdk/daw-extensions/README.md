@@ -97,6 +97,28 @@ PYTHONPATH=sdk/python/src python examples/sdk/daw-extensions/generation_ai_resta
 
 Prepare the pinned baseline as above. On PowerShell, set `$env:PYTHONPATH = "sdk/python/src"` before running the Python example. [Restart recovery contract](../../../sdk/API_REFERENCE.md#resume-an-ai-job-after-restarting-the-client)
 
+### Authenticated recovery over HTTP
+
+The JavaScript restart example also opens a loopback HTTP route for recovery. The first process saves the request identity and loses the acceptance reply. The second uses a fresh in-memory grant to recover the accepted job from the same SQLite checkpoint.
+
+```mermaid
+sequenceDiagram
+    participant Client as Restarted client
+    participant Route as Provider recovery route
+    participant Store as SQLite checkpoint
+    Client->>Route: Fresh grant and exact approved Submit
+    Route->>Route: Check provider, score scope and grant
+    Route->>Store: Read and match requester and original bytes
+    Store-->>Route: Accepted job snapshot
+    alt Grant still active
+        Route-->>Client: Replayed Submission for the same job
+    else Grant revoked during lookup
+        Route-->>Client: 401 with empty body
+    end
+```
+
+The route takes the requester from the grant and uses the original Submit only as a lookup key. A different requester or altered bytes yields an empty 404. No second Submit is sent and the journal and provider revisions stay the same. The Python example calls the provider directly and tests authorization before the lookup and before the receipt returns. The reference grant is kept in process memory and the HTTP listener uses the local machine only. [Provider lookup contract](../../../sdk/API_REFERENCE.md#resume-an-ai-job-after-restarting-the-client)
+
 ## Manage an external session
 
 Two participant clients share an external Core score without using the DAW as an OSTF host. Both can propose a title edit, while a third client receives only section timings. One manager applies the explicitly confirmed operation by invoking the existing scoped Core title writer. The other editor reads the new title and cannot apply a proposal based on the previous revision. The manager can Undo to the original bytes and export them to a standalone score under a new name.

@@ -308,7 +308,7 @@ await commitGenerationProviderSubmit(storage, storageKey, expectedRevision, serv
 
 **Returns** `Promise<Readonly<{ state: "conflict"; }> | Readonly<{ state: "unknown"; }> | Readonly<{ state: "rejected"; response: ByteSequence; }> | Readonly<{ ...; }>>`
 
-[Declaration](../../../../../../sdk/typescript/src/generation_exchange.ts#L2133) · [Operation contract](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Usage example](../../../../../../examples/sdk/daw-extensions/generation-ai-restart.mjs#L35)
+[Declaration](../../../../../../sdk/typescript/src/generation_exchange.ts#L2133) · [Operation contract](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Usage example](../../../../../../examples/sdk/daw-extensions/generation-ai-restart.mjs#L97)
 
 ## compareCandidateFrameDurationLimit
 
@@ -428,7 +428,7 @@ createGenerationExchangeAiAdapter(binding, scopeId, maxMessageBytes, exchange, n
 
 **Returns** `Transport`
 
-[Declaration](../../../../../../sdk/typescript/src/generation-ai-adapter.ts#L16) · [Operation contract](../../API_REFERENCE.md#bind-an-ai-connection-to-generation-exchange) · [Usage example](../../../../../../examples/sdk/daw-extensions/generation-ai-restart.mjs#L30)
+[Declaration](../../../../../../sdk/typescript/src/generation-ai-adapter.ts#L16) · [Operation contract](../../API_REFERENCE.md#bind-an-ai-connection-to-generation-exchange) · [Usage example](../../../../../../examples/sdk/daw-extensions/generation-ai-restart.mjs#L92)
 
 ## DraftCandidateReportReissueError
 
@@ -784,7 +784,7 @@ await inspectGenerationSubmitBinding(message, maxMessageBytes, maxRequestBytes, 
 
 **Returns** `Promise<Readonly<{ original: ByteSequence; requestBytes: ByteSequence; requestIdentity: Readonly<ArtifactIdentity>; project: GenerationProjectArtifactInspection; baseContext: OstfpInspection<...>; activeContextStatus: "unsupported" | ... 1 more ... | "mismatch"; scopeAnchors: readonly Readonly<...>[]; resourceBindin...`
 
-[Declaration](../../../../../../sdk/typescript/src/generation_exchange.ts#L65) · [Operation contract](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Usage example](../../../../../../examples/sdk/daw-extensions/generation-ai-restart.mjs#L21)
+[Declaration](../../../../../../sdk/typescript/src/generation_exchange.ts#L65) · [Operation contract](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Usage example](../../../../../../examples/sdk/daw-extensions/generation-ai-restart.mjs#L83)
 
 ## projectOstfpMusicalSnapshot
 
@@ -837,12 +837,12 @@ await readDraftAdoption(storage, namespace, maxBytes)
 Recover a retained Submission for the authenticated requester without writing or creating work.
 
 ~~~js
-await readGenerationProviderSubmission(storage, storageKey, serviceNamespace, requester, originalSubmit, responseMessageId, maxBytes, maxMessageBytes, limits)
+await readGenerationProviderSubmission(storage, storageKey, serviceNamespace, requester, originalSubmit, responseMessageId, maxBytes, maxMessageBytes, limits, authorize)
 ~~~
 
 **Returns** `Promise<ByteSequence | undefined>`
 
-[Declaration](../../../../../../sdk/typescript/src/generation_exchange.ts#L2329) · [Operation contract](../../API_REFERENCE.md#bind-an-ai-connection-to-generation-exchange) · [Usage example](../../../../../../examples/sdk/daw-extensions/generation-ai-restart.mjs#L44)
+[Declaration](../../../../../../sdk/typescript/src/generation_exchange.ts#L2329) · [Operation contract](../../API_REFERENCE.md#bind-an-ai-connection-to-generation-exchange) · [Usage example](../../../../../../examples/sdk/daw-extensions/generation-ai-restart.mjs#L53)
 
 ## respondGenerationProviderJob
 
@@ -862,7 +862,7 @@ await respondGenerationProviderJob(storage, storageKey, expectedRevision, servic
 
 **Returns** `Promise<Readonly<{ state: "conflict"; }> | Readonly<{ state: "unknown"; }> | Readonly<{ state: "replied"; revision: string; response: ByteSequence; }> | Readonly<...>>`
 
-[Declaration](../../../../../../sdk/typescript/src/generation_exchange.ts#L2231) · [Operation contract](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Usage example](../../../../../../examples/sdk/daw-extensions/generation-ai-restart.mjs#L41)
+[Declaration](../../../../../../sdk/typescript/src/generation_exchange.ts#L2231) · [Operation contract](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Usage example](../../../../../../examples/sdk/daw-extensions/generation-ai-restart.mjs#L103)
 
 ## restoreGenerationProviderCheckpoint
 

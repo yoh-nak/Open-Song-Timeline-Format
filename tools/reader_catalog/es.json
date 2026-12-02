@@ -11397,5 +11397,9 @@
   "：6.0の設計ドラフトと互換性・変更判断。": "6.0 Drafto de diseño y compatibilidad y modificación.",
   "：変更したファイル、判断の根拠、実施した作業、次の具体的な一手。": "El archivo modificado, la base de la decisión, el trabajo realizado, la siguiente mano específica.",
   "：概念APIとモジュールの実装計画。実際の能力宣言を兼ねません。": "• Plano de implementación de la API y el módulo. No hay declaración de capacidad real.",
-  "：現在の対象バージョン、段階、作業状態、未実施事項。": "Versiones actuales, etapas, estado de trabajo y no implementados."
+  "：現在の対象バージョン、段階、作業状態、未実施事項。": "Versiones actuales, etapas, estado de trabajo y no implementados.",
+  ". The transport must enforce scope and recheck authorization before sending the receipt.": ". El transporte debe verificar el ámbito permitido y volver a comprobar la autorización justo antes de enviar la confirmación.",
+  "Authenticated recovery example": "Ejemplo de recuperación autenticada",
+  "On a provider recovery route, derive the requester from the authenticated grant. Pass": "En la ruta de recuperación del proveedor, identifica al solicitante a partir de la autorización autenticada. Pasa",
+  "to the provider lookup to check the grant before reading storage and again before returning. The TypeScript/JavaScript callback can be asynchronous, while Python takes a synchronous keyword-only callback. Only a result of true allows the lookup to continue. Revocation or expiry reports": "a la consulta del proveedor para comprobar la autorización antes de leer el almacenamiento y antes de devolver el resultado. La función de TypeScript/JavaScript puede ser asíncrona. En Python es síncrona y se pasa por nombre. La consulta continúa solo si devuelve true. Si la autorización caduca o se revoca, se devuelve"
 }

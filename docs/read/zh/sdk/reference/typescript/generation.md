@@ -336,7 +336,7 @@ commitGenerationProviderSubmit(storage: EfficientCheckpointStorage, storageKey: 
 
 **返回值** `Promise<Readonly<{ state: "conflict"; }> | Readonly<{ state: "unknown"; }> | Readonly<{ state: "rejected"; response: ByteSequence; }> | Readonly<{ ...; }>>`
 
-[声明](../../../../../../sdk/typescript/src/generation_exchange.ts#L2133) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../examples/sdk/daw-extensions/generation-ai-restart.mjs#L35)
+[声明](../../../../../../sdk/typescript/src/generation_exchange.ts#L2133) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../examples/sdk/daw-extensions/generation-ai-restart.mjs#L97)
 
 ## compareCandidateFrameDurationLimit
 
@@ -468,7 +468,7 @@ createGenerationExchangeAiAdapter(binding: Binding, scopeId: string, maxMessageB
 
 **返回值** `Transport`
 
-[声明](../../../../../../sdk/typescript/src/generation-ai-adapter.ts#L16) · [操作约定](../../API_REFERENCE.md#bind-an-ai-connection-to-generation-exchange) · [调用示例](../../../../../../examples/sdk/daw-extensions/generation-ai-restart.mjs#L30)
+[声明](../../../../../../sdk/typescript/src/generation-ai-adapter.ts#L16) · [操作约定](../../API_REFERENCE.md#bind-an-ai-connection-to-generation-exchange) · [调用示例](../../../../../../examples/sdk/daw-extensions/generation-ai-restart.mjs#L92)
 
 ## DraftCandidateReportReissueError
 
@@ -989,7 +989,7 @@ inspectGenerationSubmitBinding(message: Uint8Array, maxMessageBytes: number, max
 
 **返回值** `Promise<Readonly<{ original: ByteSequence; requestBytes: ByteSequence; requestIdentity: Readonly<ArtifactIdentity>; project: GenerationProjectArtifactInspection; baseContext: OstfpInspection<...>; activeContextStatus: "unsupported" | ... 1 more ... | "mismatch"; scopeAnchors: readonly Readonly<...>[]; resourceBindin...`
 
-[声明](../../../../../../sdk/typescript/src/generation_exchange.ts#L65) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../examples/sdk/daw-extensions/generation-ai-restart.mjs#L21)
+[声明](../../../../../../sdk/typescript/src/generation_exchange.ts#L65) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../examples/sdk/daw-extensions/generation-ai-restart.mjs#L83)
 
 ## projectOstfpMusicalSnapshot
 
@@ -1046,14 +1046,14 @@ readDraftAdoption(storage: EfficientCheckpointStorage, namespace: string, maxByt
 为已认证的请求者恢复保留的 Submission，无须写入或创建新任务。
 
 ~~~typescript
-readGenerationProviderSubmission(storage: EfficientCheckpointStorage, storageKey: string, serviceNamespace: string, requester: string, originalSubmit: Uint8Array, responseMessageId: string, maxBytes: number, maxMessageBytes: number, limits: OstfpLimits): Promise<ByteSequence | undefined>
+readGenerationProviderSubmission(storage: EfficientCheckpointStorage, storageKey: string, serviceNamespace: string, requester: string, originalSubmit: Uint8Array, responseMessageId: string, maxBytes: number, maxMessageBytes: number, limits: OstfpLimits, authorize?: () => boolean | Promise<boolean>): Promise<ByteSequence | undefined>
 ~~~
 
-**调用方式** `await readGenerationProviderSubmission(storage, storageKey, serviceNamespace, requester, originalSubmit, responseMessageId, maxBytes, maxMessageBytes, limits)`
+**调用方式** `await readGenerationProviderSubmission(storage, storageKey, serviceNamespace, requester, originalSubmit, responseMessageId, maxBytes, maxMessageBytes, limits, authorize)`
 
 **返回值** `Promise<ByteSequence | undefined>`
 
-[声明](../../../../../../sdk/typescript/src/generation_exchange.ts#L2329) · [操作约定](../../API_REFERENCE.md#bind-an-ai-connection-to-generation-exchange) · [调用示例](../../../../../../examples/sdk/daw-extensions/generation-ai-restart.mjs#L44)
+[声明](../../../../../../sdk/typescript/src/generation_exchange.ts#L2329) · [操作约定](../../API_REFERENCE.md#bind-an-ai-connection-to-generation-exchange) · [调用示例](../../../../../../examples/sdk/daw-extensions/generation-ai-restart.mjs#L53)
 
 ## respondGenerationProviderJob
 
@@ -1075,7 +1075,7 @@ respondGenerationProviderJob(storage: EfficientCheckpointStorage, storageKey: st
 
 **返回值** `Promise<Readonly<{ state: "conflict"; }> | Readonly<{ state: "unknown"; }> | Readonly<{ state: "replied"; revision: string; response: ByteSequence; }> | Readonly<...>>`
 
-[声明](../../../../../../sdk/typescript/src/generation_exchange.ts#L2231) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../examples/sdk/daw-extensions/generation-ai-restart.mjs#L41)
+[声明](../../../../../../sdk/typescript/src/generation_exchange.ts#L2231) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../examples/sdk/daw-extensions/generation-ai-restart.mjs#L103)
 
 ## restoreGenerationProviderCheckpoint
 

@@ -19,3 +19,5 @@ Ambos SDK prueban mensajes de Generation Exchange 1.1 con un proveedor local, in
 Si se pierde la respuesta de aceptación, los adaptadores pueden recuperar el mismo trabajo mediante una consulta de solo lectura que coteja el solicitante y los bytes exactos de Submit.
 
 Tras reiniciar el cliente, ambos SDK pueden recuperar el mismo trabajo con un intento registrado antes del envío, los bytes originales aprobados y una autorización nueva. [Ejemplo de reinicio](../../../../../examples/sdk/daw-extensions/README.md#resume-after-a-client-process-restart)
+
+El proveedor identifica al solicitante a partir de la autorización autenticada y comprueba su vigencia antes de leer el registro guardado y antes de devolver la confirmación. El ejemplo JavaScript con HTTP local verifica la revocación durante la consulta. [Diagrama de recuperación autenticada](../../../../../examples/sdk/daw-extensions/README.md#authenticated-recovery-over-http)

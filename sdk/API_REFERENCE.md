@@ -38,6 +38,8 @@ After restart, get a fresh grant for the same route and recover the original app
 
 The host owns trusted durable storage, fresh authorization and preservation of the approved request bytes. Use the journal on every submission that must be safe against retries across processes. [Restart exercise](../examples/sdk/daw-extensions/README.md#resume-after-a-client-process-restart)
 
+On a provider recovery route, derive the requester from the authenticated grant. Pass `authorize` to the provider lookup to check the grant before reading storage and again before returning. The TypeScript/JavaScript callback can be asynchronous, while Python takes a synchronous keyword-only callback. Only a result of true allows the lookup to continue. Revocation or expiry reports `SDK.STALE_ARTIFACT`. The transport must enforce scope and recheck authorization before sending the receipt. [Authenticated recovery example](../examples/sdk/daw-extensions/README.md#authenticated-recovery-over-http)
+
 ## Share an external OSTF session
 
 Use `ExternalOstfSession` in the trusted manager when multiple DAW extensions must review and update one external Core score without relying on a DAW's OSTF integration. Give each participant a separate subscription and a projection with only the data it may read. The caller validates the input format when opening a file and supplies scope-aware projectors and operation handlers that validate target and scope and return a complete preserved artifact. The manager assigns a unique session instance ID, authorizes participation and transmits invalidation or disconnect events to clients.

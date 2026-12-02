@@ -22,7 +22,7 @@ The development builds of the JavaScript and Python SDKs render static tanh satu
 
 ## AI connection for OSTF clients
 
-The [AI connection draft](../spec/6.0/OSTF_AI_CONNECTION_DRAFT.ja.md) defines authorization, scoped submission, disconnection, cancellation and reconnection for DAWs and extensions. TypeScript/JavaScript and Python provide the manager and a Generation Exchange 1.1 adapter for an inspected Submit. A write-ahead journal and a read-only provider lookup support recovery after restarting the client. Both bindings verify that recovery uses a fresh grant and the original approved bytes with a local SQLite-backed provider. Authenticated transport to a live provider and native DAW integration remain open. [API and limitations](../sdk/API_REFERENCE.md#resume-an-ai-job-after-restarting-the-client)
+The [AI connection draft](../spec/6.0/OSTF_AI_CONNECTION_DRAFT.ja.md) defines authorization, scoped submission, disconnection, cancellation and reconnection for DAWs and extensions. TypeScript/JavaScript and Python provide the manager and a Generation Exchange 1.1 adapter for an inspected Submit. A write-ahead journal and a read-only provider lookup support recovery after restarting the client. Both bindings check authorization before reading and again before returning the receipt. The JavaScript SQLite example verifies a fresh grant, revocation, and provider, score scope and requester isolation over loopback HTTP. Live provider authentication and native DAW integration remain open. [API and example](../sdk/API_REFERENCE.md#resume-an-ai-job-after-restarting-the-client)
 
 ## OSTF interoperability for DAW extensions
 

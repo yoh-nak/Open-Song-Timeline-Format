@@ -8,7 +8,7 @@ SDKの正式リリースは、OSTF Toolsの共通編集・同期・適合試験�
 
 ## AIへの接続・切断
 
-[AI接続の仕様案](../spec/6.0/OSTF_AI_CONNECTION_DRAFT.ja.md)に沿って、同じアダプターでの再接続と、クライアント再起動後の復帰をSQLite参照提供元で検証した。次は `examples/sdk/daw-extensions/generation-ai-restart.mjs` の再認可・復帰経路を認証付きの搬送で照合する。提供元が異なる場合や認可を取り消された場合に、保存済みジョブを照会できないことを確認する。
+[AI接続の仕様案](../spec/6.0/OSTF_AI_CONNECTION_DRAFT.ja.md)に沿って、SQLite参照提供元の認証付きHTTP経路でクライアント再起動後の復帰を検証した。新しい認可で同じジョブを取得でき、別の提供元・曲・利用者や失効した認可では取得できないことを確認した。次は `examples/sdk/daw-extensions/generation-ai-restart.mjs` に認証付きの状態照会と取消を接続し、失効や曲の範囲の不一致で取消が保存されないことと、取消の受付と確定を区別できることを検証する。
 
 ## DAW拡張機能のOSTF連携
 

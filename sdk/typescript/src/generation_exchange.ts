@@ -2330,15 +2330,26 @@ export async function readGenerationProviderSubmission(
   storage: EfficientCheckpointStorage, storageKey: string, serviceNamespace: string,
   requester: string, originalSubmit: Uint8Array, responseMessageId: string,
   maxBytes: number, maxMessageBytes: number, limits: OstfpLimits,
+  authorize?: () => boolean | Promise<boolean>,
 ): Promise<ByteSequence | undefined> {
+  // The transport supplies a live check bound to its authenticated route.
+  const checkAuthorization = async () => {
+    if (authorize !== undefined && await authorize() !== true) {
+      throw new SdkError("SDK.STALE_ARTIFACT", "Submission recovery authorization expired or was revoked.");
+    }
+  };
   const original = ByteSequence.capture(originalSubmit, maxMessageBytes);
+  if (authorize !== undefined) await checkAuthorization();
   const envelope = jobEnvelope(original, "submit");
   if (typeof requester !== "string" || !requester || typeof envelope.messageId !== "string" ||
       !envelope.messageId || typeof responseMessageId !== "string" || !responseMessageId) {
     throw new SdkError("SDK.INVALID_ARGUMENT", "Expected an authenticated requester and message IDs.");
   }
   const stored = await storage.read(storageKey);
-  if (!stored) return undefined;
+  if (!stored) {
+    await checkAuthorization();
+    return undefined;
+  }
   const { jobs } = await restoreGenerationProviderCheckpoint(
     serviceNamespace, stored.bytes.copyBytes(), maxBytes, maxMessageBytes, limits,
   );
@@ -2346,7 +2357,10 @@ export async function readGenerationProviderSubmission(
   const retained = jobs.find(({ requester: owner, submit }) =>
     owner === requester && submit.original.byteLength === expected.length &&
     submit.original.copyBytes().every((value, index) => value === expected[index]));
-  if (!retained) return undefined;
+  if (!retained) {
+    await checkAuthorization();
+    return undefined;
+  }
   const request = object(parseJson(retained.submit.requestBytes.copyBytes(), "round-trip"));
   const { document } = generationCompanion(retained.submit.project.project);
   const engineCapability = uniqueRecord(document.engines, "id", request.engineCapabilityId);
@@ -2357,5 +2371,6 @@ export async function readGenerationProviderSubmission(
       engineCapability, offerId: request.offerId },
   })), maxMessageBytes);
   inspectGenerationSubmission(response.copyBytes(), maxMessageBytes, retained.submit);
+  await checkAuthorization();
   return response;
 }

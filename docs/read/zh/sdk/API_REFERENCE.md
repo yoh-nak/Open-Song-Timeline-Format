@@ -46,6 +46,8 @@
 
 应用负责可信持久存储、新授权和获准字节的保留。需要防止跨进程重复提交的请求都应使用此日志。 [重启示例](../../../../examples/sdk/daw-extensions/README.md#resume-after-a-client-process-restart)
 
+在提供方的恢复路由中，根据经过身份验证的授权确定请求者。将 `authorize` 传给提供方的查询函数，以便在读取存储前和返回结果前检查授权。TypeScript/JavaScript 支持异步回调，Python 接收仅限关键字的同步回调。只有返回 true 才继续查询。如果授权过期或被撤销，则返回 `SDK.STALE_ARTIFACT`。传输层必须验证授权范围，并在发送回执前再次确认授权。 [认证恢复示例](../../../../examples/sdk/daw-extensions/README.md#authenticated-recovery-over-http)
+
 <a id="share-an-external-ostf-session"></a>
 ## 共享外部 OSTF 会话
 

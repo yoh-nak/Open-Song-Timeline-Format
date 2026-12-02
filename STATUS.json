@@ -9,12 +9,12 @@
   },
   "ostfAiConnection": {
     "branch": "develop",
-    "baseCommit": "55969c55",
-    "status": "local-generation-exchange-restart-recovery-verified",
+    "baseCommit": "31a2f7cf",
+    "status": "loopback-authenticated-generation-recovery-verified",
     "contract": "spec/6.0/OSTF_AI_CONNECTION_DRAFT.ja.md",
     "figures": "docs/images/ai-connection",
-    "verification": "TypeScript/JavaScript and Python verified two independent client processes. SQLite recorded the approved attempt before Submit, dropped acceptance was recovered with a fresh grant, and no second Submit or checkpoint change occurred. Wrong principal, altered payload and duplicate attempts were rejected. Live provider authentication and native DAW binding remain open.",
-    "next": "Extend examples/sdk/daw-extensions/generation-ai-restart.mjs to a reference authenticated transport and verify fresh authorization, revoked access and provider/request isolation at the transport boundary."
+    "verification": "TypeScript build, nine JavaScript and five Python Generation Exchange tests, and both restart examples passed. JavaScript loopback HTTP verified a fresh grant, expiry, in-flight revocation, provider/score/requester isolation and exact Submit matching. Both SDKs check live authorization before a checkpoint read and before returning. Live provider authentication and native DAW binding remain open.",
+    "next": "Extend examples/sdk/daw-extensions/generation-ai-restart.mjs with authenticated status and cancellation. Verify that a revoked or wrong-scope grant cannot change the durable cancellation state and that accepted cancellation remains distinct from a confirmed terminal state."
   },
   "ostfDawExtensionIllustratedGuide": {
     "branch": "develop",

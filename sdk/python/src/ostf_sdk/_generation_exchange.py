@@ -2803,8 +2803,14 @@ def read_generation_provider_submission(
     storage: EfficientCheckpointStorage, storage_key: str, service_namespace: str,
     requester: str, original_submit: bytes | bytearray, response_message_id: str,
     max_bytes: int, max_message_bytes: int, limits: OstfpLimits,
+    *, authorize: Callable[[], bool] | None = None,
 ) -> ByteSequence | None:
     """Recover the authenticated requester's retained Submission without creating work."""
+    def check_authorization() -> None:
+        if authorize is not None and authorize() is not True:
+            raise SdkError("SDK.STALE_ARTIFACT", "Submission recovery authorization expired or was revoked.")
+
+    check_authorization()
     original = ByteSequence.capture(original_submit, max_message_bytes)
     envelope = _job_envelope(original, "submit")
     message_id = envelope.get("messageId")
@@ -2813,12 +2819,14 @@ def read_generation_provider_submission(
         raise SdkError("SDK.INVALID_ARGUMENT", "Expected an authenticated requester and message IDs.")
     stored = storage.read(storage_key)
     if stored is None:
+        check_authorization()
         return None
     restored = restore_generation_provider_checkpoint(
         service_namespace, stored.bytes.copy_bytes(), max_bytes, max_message_bytes, limits,
     )
     retained = next((job for job in restored.jobs if job.requester == requester and job.submit.original == original), None)
     if retained is None:
+        check_authorization()
         return None
     request = _object(parse_json(retained.submit.request_bytes.copy_bytes(), require_number_round_trip=True))
     _, document = _generation_companion(retained.submit.project.project)
@@ -2830,4 +2838,5 @@ def read_generation_provider_submission(
                     "engineCapability": capability, "offerId": request.get("offerId")},
     }, separators=(",", ":")).encode(), max_message_bytes)
     inspect_generation_submission(response.copy_bytes(), max_message_bytes, retained.submit)
+    check_authorization()
     return response

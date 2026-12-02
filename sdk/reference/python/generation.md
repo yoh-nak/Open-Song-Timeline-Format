@@ -1785,10 +1785,10 @@ read_draft_adoption(storage: EfficientCheckpointStorage, namespace: str, max_byt
 Recover the authenticated requester's retained Submission without creating work.
 
 ~~~python
-read_generation_provider_submission(storage: EfficientCheckpointStorage, storage_key: str, service_namespace: str, requester: str, original_submit: bytes | bytearray, response_message_id: str, max_bytes: int, max_message_bytes: int, limits: OstfpLimits) -> ByteSequence | None
+read_generation_provider_submission(storage: EfficientCheckpointStorage, storage_key: str, service_namespace: str, requester: str, original_submit: bytes | bytearray, response_message_id: str, max_bytes: int, max_message_bytes: int, limits: OstfpLimits, *, authorize: Callable[[], bool] | None=None) -> ByteSequence | None
 ~~~
 
-**呼び出し方 / Call** `read_generation_provider_submission(storage, storage_key, service_namespace, requester, original_submit, response_message_id, max_bytes, max_message_bytes, limits)`
+**呼び出し方 / Call** `read_generation_provider_submission(storage, storage_key, service_namespace, requester, original_submit, response_message_id, max_bytes, max_message_bytes, limits, authorize=authorize)`
 
 **戻り値 / Returns** `ByteSequence | None`
 

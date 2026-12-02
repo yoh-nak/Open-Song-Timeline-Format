@@ -19,3 +19,5 @@ Both SDKs also exercise Generation Exchange 1.1 messages through a local referen
 When an accepted Submit reply is lost, the adapters can recover the same job through a read-only lookup bound to the requester and exact Submit bytes.
 
 After a client restart, both SDKs can recover the same job using an attempt recorded before submission, the original approved bytes and a fresh grant. [Restart example](../../../../../examples/sdk/daw-extensions/README.md#resume-after-a-client-process-restart)
+
+The provider derives the requester from the authenticated grant and checks that the grant is active before reading its checkpoint and before returning the receipt. The JavaScript loopback HTTP example verifies revocation during lookup. [Authenticated recovery diagram](../../../../../examples/sdk/daw-extensions/README.md#authenticated-recovery-over-http)

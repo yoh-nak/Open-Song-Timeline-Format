@@ -69,9 +69,10 @@ async def run(phase, store):
         )
         return reply.response
 
-    async def recover(original):
+    async def recover(original, authorize=lambda: True):
         return sdk.read_generation_provider_submission(
             store, "provider", "service", "alice", original.copy_bytes(), next_id(), MAX_STORE, MAX_MSG, LIMITS,
+            authorize=authorize,
         )
 
     async def reserve(attempt):
@@ -96,6 +97,9 @@ async def run(phase, store):
             "provider_id", "request_id", "scope_id", "version",
         }
         provider_before = store.read("provider").revision
+        await rejects("SDK.STALE_ARTIFACT", recover(binding.original, lambda: False))
+        checks = iter((True, False))
+        await rejects("SDK.STALE_ARTIFACT", recover(binding.original, lambda: next(checks)))
         wrong = manager.connect({**grant, "principal_id": "bob"}, transport)
         await rejects("SDK.STALE_ARTIFACT", manager.resume("daw", wrong, request, attempt))
         await rejects("SDK.STALE_ARTIFACT", manager.resume("daw", connection, {**request, "payload": encode("changed")}, attempt))
@@ -119,4 +123,4 @@ if __name__ == "__main__":
             database = Path(folder) / "state.sqlite"
             for step in ("send", "resume"):
                 subprocess.run([sys.executable, __file__, step, str(database)], check=True)
-        print("PASS: two client processes, journal before Submit, restart recovery without a second Submit")
+        print("PASS: two client processes, restart recovery without a second Submit, revoked authorization")

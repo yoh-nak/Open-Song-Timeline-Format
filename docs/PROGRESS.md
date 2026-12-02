@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 認証付きHTTPで再起動後の生成ジョブに復帰
+
+developの31a2f7cfから、TypeScript／JavaScriptとPythonの提供元用SDKに復帰認可を確認するコールバックを追加した。TypeScriptのビルド、Generation ExchangeテストのJavaScript 9件・Python 5件、両言語の再起動例が通過した。JavaScriptのローカルHTTPでは、新しい認可で同じジョブを取得し、期限切れ、照会中の失効、別の提供元・曲の範囲・利用者、異なる依頼バイト列を拒否した。復帰による再送とSQLiteの改訂変化はなかった。実サービスの認証と実DAWは未検証。次は `examples/sdk/daw-extensions/generation-ai-restart.mjs` に認証付きの状態照会と取消を接続し、失効後に取消が保存されないことを確かめる。SDKの正式リリースは保留。 [図と手順](../examples/sdk/daw-extensions/README.md#authenticated-recovery-over-http)
+
 ## クライアント再起動後も生成依頼を再送せずに復帰
 
 developの55969c55から、送信前に依頼の識別情報を保存し、新しい認可と元のバイト列で既存ジョブを照会するSDK機能を追加した。TypeScript／JavaScriptとPythonの例は別々のクライアントプロセスを起動して、受理応答を失っても二度目の送信や保存先の更新なしで同じジョブへ戻れることを確認した。認証主体や送信バイト列が異なる復帰と、保存済みの依頼の二重送信は拒否された。次は、認証付き搬送で失効と再認可を検証する。SDKの正式リリースは保留。 [図と手順](../examples/sdk/daw-extensions/README.md#resume-after-a-client-process-restart)

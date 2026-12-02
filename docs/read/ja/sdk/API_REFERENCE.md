@@ -46,6 +46,8 @@ Submitを試みたもののローカルに受理の記録がない場合、任�
 
 信頼できる永続保存先、新しい認可、承認済みバイト列の保持はアプリが担当します。プロセスをまたいだ重複送信を防ぐ必要がある依頼は、毎回この記録を使います。 [再起動の実行例](../../../../examples/sdk/daw-extensions/README.md#resume-after-a-client-process-restart)
 
+提供元の復帰経路では、認証済みの認可から依頼者を特定します。照会関数に `authorize` を渡すと、保存先を読む前と応答を返す直前に認可を確認できます。TypeScript／JavaScriptでは非同期コールバックも使えます。Pythonでは同期コールバックをキーワード引数として渡します。真偽値の true が返ったときだけ照会を続けます。失効または期限切れの場合は次のエラーを返します `SDK.STALE_ARTIFACT`。通信層は許可された範囲を確認し、応答を送る直前にも認可を確認します。 [認証付き復帰の例](../../../../examples/sdk/daw-extensions/README.md#authenticated-recovery-over-http)
+
 <a id="share-an-external-ostf-session"></a>
 ## 外部OSTFセッションを共有する
 

@@ -2711,5 +2711,9 @@
   "· Start with a musical task or select a name to read when to use it, what it gives you, and its declaration. The TypeScript index includes type-only exports. The Python index covers the names in": "音楽作業から始めるか、いつ使うか、何を提供するか、その宣言を読む名前を選択します。TypeScript インデックスには、タイプのみの輸出が含まれています。Python インデックスは、名前をカバーします。",
   "、Manifest": "マニフェスト",
   "、OSTFP 1.4.0、Core 5.4.0": "・OSTFP 1.4.0、Core 5.4.0",
-  "、OSTFP Manifest": "マニフェスト OSTFP"
+  "、OSTFP Manifest": "マニフェスト OSTFP",
+  ". The transport must enforce scope and recheck authorization before sending the receipt.": "。通信層は許可された範囲を確認し、応答を送る直前にも認可を確認します。",
+  "Authenticated recovery example": "認証付き復帰の例",
+  "On a provider recovery route, derive the requester from the authenticated grant. Pass": "提供元の復帰経路では、認証済みの認可から依頼者を特定します。照会関数に",
+  "to the provider lookup to check the grant before reading storage and again before returning. The TypeScript/JavaScript callback can be asynchronous, while Python takes a synchronous keyword-only callback. Only a result of true allows the lookup to continue. Revocation or expiry reports": "を渡すと、保存先を読む前と応答を返す直前に認可を確認できます。TypeScript／JavaScriptでは非同期コールバックも使えます。Pythonでは同期コールバックをキーワード引数として渡します。真偽値の true が返ったときだけ照会を続けます。失効または期限切れの場合は次のエラーを返します"
 }
