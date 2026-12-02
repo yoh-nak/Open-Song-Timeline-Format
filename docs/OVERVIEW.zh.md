@@ -6,6 +6,8 @@
 
 ![乐曲文档、制作信息与应用间约定的关系](images/ostf-overview-zh.svg)
 
+[未集成 OSTF 的 DAW 中的 OSTF 插件](#daw-extensions)
+
 [从 DAW 轨道找到保存的数据](#daw-tracks) · [从轨道输入到混音输出](#track-connections) · [作品与 DAW 信息在 JSON 的什么位置？](#song-storage) · [查看全部 JSON 参数图](#schema-trees) · [与 MIDI 2.0、DAWproject 和 MusicXML 交换](guides/zh/score.md#format-exchange) · [OSTF 如何描述主旋律、和声、歌词与唱法](guides/zh/score.md#vocal-arrangement) · [Lite 和 Core 的保存范围](#lite-or-core) · [制作与协作数据的保存位置](#storage-owners) · [网页、桌面和服务器如何选 SDK](#choose-sdk)
 
 <a id="daw-tracks"></a>
@@ -352,6 +354,15 @@ A path into the chorus
 <a id="daw-extensions"></a>
 
 ### DAW 扩展的 OSTF 互操作
+
+在未集成 OSTF 的 DAW 中，**支持 OSTF 的插件**可以独立打开和保存其支持的外部 Core 或 OSTFP 文件。例如，歌声乐器读取旋律和歌词，并将歌声送至 DAW 混音器。多个插件要编辑同一首歌时，须明确加入同一兼容的会话管理器。管理器负责确认编辑、撤销和保存外部 OSTF，DAW 工程另行保存。
+
+| 运行环境 | 谁管理歌曲并确认编辑 |
+| --- | --- |
+| 兼容宿主中的 OSTF Tools | DAW 管理已打开的歌曲，确认工具提案并负责工程的保存和撤销。 |
+| 未集成 OSTF 的 DAW 中的 OSTF 插件 | 单独使用时插件管理自己的导入副本。共享时，会话管理器管理 OSTF，DAW 接收插件输出的音频。 |
+
+此处是运行时互操作草案。SDK 已提供进程内会话管理器。独立插件间的通信和实际 DAW 接入仍待验证。
 
 [乐器、效果器及其他 DAW 扩展的 OSTF 互操作](read/zh/spec/6.0/OSTF_DAW_EXTENSION_DRAFT.ja.md)
 

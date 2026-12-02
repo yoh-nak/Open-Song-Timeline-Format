@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## Overviewの全体図にOSTF非対応DAWでの利用経路を追加
+
+developの95535fa3から、4言語の全体像と関連図に「外部Core／OSTFP → 対応プラグイン → DAWに音声出力」の経路を追加し、複数参加時の管理役と、OSTF Toolsを確定する対応ホストの役割を示した。全体図5枚をブラウザーで描画し、図中の文字の収まりと案内リンクを確認した。今回の変更は資料のみ。製品間通信の参照試験を継続する。 [OSTFの全体像](OVERVIEW.ja.md#daw-extensions)
+
 ## OSTF非対応DAWで使うプラグインの動作を図解
 
 developの145ac026から、外部OSTFから歌声を出す経路、共有セッションでの改訂通知とUndo、保存先の競合を図解した。日本語・英語・スペイン語・簡体字中国語の図12枚をブラウザーで描画し、文字のはみ出しと重なりを確認した。仕様草案、全体像、Toolsガイドから図解へ案内する。今回の変更は資料のみ。製品間通信と一般ファイルの条件付き上書きは前工程からの継続項目。 [図解ガイド](guides/ja/external-ostf.md)

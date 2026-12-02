@@ -6,6 +6,8 @@ Para pasar cuatro compases de acordes a tu grupo, usa **Lite**. Para intercambia
 
 ![Documentos de canción, producción y contratos entre aplicaciones](images/ostf-overview-es.svg)
 
+[Plugins OSTF en un DAW sin integración](#daw-extensions)
+
 [De los carriles del DAW a los datos guardados](#daw-tracks) · [De la entrada de la pista a su salida](#track-connections) · [Dónde se guardan los datos de la canción y del DAW](#song-storage) · [Consultar el diagrama de todos los parámetros JSON](#schema-trees) · [Intercambio con MIDI 2.0, DAWproject y MusicXML](guides/es/score.md#format-exchange) · [Cómo representa OSTF un arreglo vocal](guides/es/score.md#vocal-arrangement) · [Qué guardan Lite y Core](#lite-or-core) · [Dónde se guarda la producción y la colaboración](#storage-owners) · [SDK para web, escritorio y servidores](#choose-sdk)
 
 <a id="daw-tracks"></a>
@@ -352,6 +354,15 @@ Este borrador opcional cubre el descubrimiento, la negociación de capacidades y
 <a id="daw-extensions"></a>
 
 ### OSTF en extensiones de DAW
+
+En un DAW sin integración OSTF, el **plugin compatible con OSTF** puede abrir y guardar archivos Core u OSTFP externos en los formatos que admite. Un instrumento vocal, por ejemplo, lee la melodía y la letra y devuelve audio al mezclador. Cuando varios plugins comparten la canción, se unen explícitamente al mismo gestor compatible. El gestor confirma ediciones, permite deshacer y guarda OSTF por separado del proyecto del DAW.
+
+| Entorno | Quién gestiona la canción y confirma cambios |
+| --- | --- |
+| OSTF Tools con un anfitrión compatible | El DAW gestiona la canción abierta, confirma los cambios y se encarga de guardar y deshacer. |
+| Plugin OSTF en un DAW sin integración | El plugin gestiona su copia individual. En una sesión compartida, el gestor controla el OSTF común y el DAW recibe el audio. |
+
+El borrador define el comportamiento durante la ejecución. El SDK incluye un gestor dentro de un proceso. Quedan por verificar las conexiones con DAW reales y el intercambio entre plugins independientes.
 
 [Interoperabilidad de OSTF para instrumentos, efectos y otras extensiones de DAW](read/es/spec/6.0/OSTF_DAW_EXTENSION_DRAFT.ja.md)
 

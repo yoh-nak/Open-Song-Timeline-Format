@@ -6,6 +6,8 @@
 
 ![楽曲文書・制作情報・アプリ間契約の関係](images/ostf-overview-ja.svg)
 
+[OSTF非対応DAWで使うOSTFプラグイン](#daw-extensions)
+
 [DAWのトラックはどこに保存される？](#daw-tracks) · [トラックのインプットからアウトプットまで](#track-connections) · [曲とDAWの情報はJSONのどこに入る？](#song-storage) · [JSON仕様を全パラメーターの図で見る](#schema-trees) · [MIDI 2.0・DAWproject・MusicXMLとの受け渡し](guides/ja/score.md#format-exchange) · [メロディー・コーラス・歌詞・歌唱表現を一緒に見る](guides/ja/score.md#vocal-arrangement) · [Lite／Coreで保存できるもの](#lite-or-core) · [制作・共同作業の保存先](#storage-owners) · [Web・デスクトップ・サーバーのSDK選び](#choose-sdk)
 
 <a id="daw-tracks"></a>
@@ -352,6 +354,15 @@ ZIPを開き、ManifestでScore、付随文書、素材を特定します。Scor
 <a id="daw-extensions"></a>
 
 ### DAW拡張機能のOSTF連携
+
+**OSTF非対応DAWでも、プラグイン自身が対応するCoreやOSTFPを開き、外部ファイルとして保存できます。** たとえば歌唱音源は、OSTFのメロディーと歌詞を読み、歌声をDAWのミキサーに返します。複数のプラグインで同じ曲を編集するときは、互換性のある共通の管理役へ明示的に参加します。管理役が編集の確定、Undo、外部OSTFの保存を担当し、DAWプロジェクトは別に保存します。
+
+| 動作する環境 | 曲の管理と編集の確定 |
+| --- | --- |
+| 対応ホストで動くOSTF Tools | DAWが開いている曲を管理し、Toolの提案を確定して保存・Undoを扱う。 |
+| OSTF非対応DAWで動くOSTFプラグイン | 単独ならプラグインが取込データを管理し、共有時は管理役が共通のOSTFを管理する。DAWはプラグインを起動して音声を受け取る。 |
+
+位置づけは実行時の相互運用仕様案です。SDKは同一プロセス内の管理役に対応しており、独立したプラグイン間の通信や実DAWとの接続は検証課題です。
 
 [インストラメント・エフェクト・M4LなどのOSTF相互運用仕様案](../spec/6.0/OSTF_DAW_EXTENSION_DRAFT.ja.md)
 

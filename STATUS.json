@@ -6,6 +6,11 @@
     "figures": "docs/images/external-ostf",
     "languages": ["en", "ja", "es", "zh"],
     "verification": "Rendered 12 localized SVGs in Chromium and checked bounds and text overlap. Reviewed Japanese figures and checked guide links. Documentation only.",
+    "overview": {
+      "baseCommit": "95535fa3",
+      "section": "docs/OVERVIEW.ja.md#daw-extensions",
+      "verification": "Rendered five overview SVGs, checked changed label bounds and links in four languages."
+    },
     "next": "Continue the external session reference exercise with independent clients, as recorded under ostfDawExtensionExternalSession."
   },
   "ostfDawExtensionExternalSession": {

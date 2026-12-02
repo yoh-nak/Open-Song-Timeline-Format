@@ -1,9 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="880" height="581" viewBox="0 0 880 581" role="img" aria-labelledby="title desc" xml:lang="zh">
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="681" viewBox="0 0 880 681" role="img" aria-labelledby="title desc" xml:lang="zh">
   <title id="title">OSTF 全景图</title>
-  <desc id="desc">独立 Core 可以用相对路径引用素材文件夹。OSTFP 可将制作文档及素材打包为单个文件。</desc>
+  <desc id="desc">独立 Core 可以用相对路径引用素材文件夹。OSTFP 可将制作文档及素材打包为单个文件。 兼容的宿主确认 OSTF Tools 的编辑。在未集成 OSTF 的 DAW 中，插件可以打开外部 Core 或 OSTFP，也可以加入共享会话。</desc>
   <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#355567" stroke-width="1.6" /></marker></defs>
   <style>text{font-family:system-ui,'Yu Gothic',Meiryo,sans-serif;fill:#153547}.band{font-size:19px;font-weight:700}.card{font-size:19px;font-weight:650}.sub{font-size:15px}.small{font-size:14px;fill:#254b5e}.edge{fill:none;stroke:#355567;stroke-width:2;marker-end:url(#arrow)}</style>
-  <rect width="880" height="581" rx="12" fill="#f5f9f9" />
+  <rect width="880" height="681" rx="12" fill="#f5f9f9" />
   <text x="22" y="36" class="band">交换乐曲文档</text>
   <rect x="22" y="54" width="224" height="88" rx="9" fill="#f7e7be" />
   <text x="38" y="80" class="card">OSTF Lite</text>
@@ -38,8 +38,8 @@
   <text x="22" y="373" class="band">运行时交互及结果的保存位置</text>
   <rect x="22" y="389" width="263" height="88" rx="9" fill="#d4e9e8" />
   <text x="38" y="415" class="card">OSTF Tools · 草案</text>
-  <text x="38" y="439" class="sub">发现工具、提出编辑建议</text>
-  <text x="38" y="461" class="small">采纳的音符或音阶 → Core</text>
+  <text x="38" y="439" class="sub">兼容宿主发现工具并接收提案</text>
+  <text x="38" y="461" class="small">宿主确认编辑 → Core</text>
   <rect x="300" y="389" width="281" height="88" rx="9" fill="#d4e9e8" />
   <text x="316" y="415" class="card">Session  ·  Exchange</text>
   <text x="316" y="439" class="sub">参与者加入和同步</text>
@@ -48,8 +48,12 @@
   <text x="612" y="415" class="card">Generation</text>
   <text x="612" y="439" class="sub">请求、候选 → 生成文档</text>
   <text x="612" y="461" class="small">采纳的音符 → Core，录音 → 素材</text>
-  <rect x="22" y="501" width="836" height="59" rx="8" fill="#213f51" />
-  <text x="40" y="526" font-size="18" font-weight="650" style="fill:#fff">OSTF SDK</text>
-  <text x="163" y="526" font-size="15" style="fill:#fff">按应用所需的操作选择 API</text>
-  <text x="40" y="548" font-size="14" style="fill:#dcf0f2">Implementation Profile 声明支持的操作，Reproducibility 记录运行时的观测结果。</text>
+  <rect x="22" y="492" width="836" height="87" rx="9" fill="#e1ebf5" />
+  <text x="38" y="518" class="card">未集成 OSTF 的 DAW 中的 OSTF 插件 · 草案</text>
+  <text x="38" y="542" class="sub">外部 Core／OSTFP → 支持 OSTF 的插件 → 输出音频至 DAW</text>
+  <text x="38" y="564" class="small">可选的插件间共享 → 同一会话管理器负责修订和保存 OSTF</text>
+  <rect x="22" y="601" width="836" height="59" rx="8" fill="#213f51" />
+  <text x="40" y="626" font-size="18" font-weight="650" style="fill:#fff">OSTF SDK</text>
+  <text x="163" y="626" font-size="15" style="fill:#fff">按应用所需的操作选择 API</text>
+  <text x="40" y="648" font-size="14" style="fill:#dcf0f2">Implementation Profile 声明支持的操作，Reproducibility 记录运行时的观测结果。</text>
 </svg>

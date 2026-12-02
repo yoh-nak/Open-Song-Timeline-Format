@@ -6,6 +6,8 @@ To send four bars of chords to a bandmate, start with **Lite**. To exchange the 
 
 ![Map of song documents, production layers and application contracts](images/ostf-overview-en.svg)
 
+[OSTF plug-ins in a DAW without OSTF integration](#daw-extensions)
+
 [From DAW lanes to the saved tracks](#daw-tracks) · [How track data connects to the mixer](#track-connections) · [How song and DAW data are stored](#song-storage) · [Read the complete JSON parameter diagrams](#schema-trees) · [Exchanging OSTF with MIDI 2.0, DAWproject and MusicXML](guides/en/score.md#format-exchange) · [How OSTF represents a vocal arrangement](guides/en/score.md#vocal-arrangement) · [What Lite and Core save](#lite-or-core) · [Where production and collaboration data live](#storage-owners) · [SDKs for web, desktop and servers](#choose-sdk)
 
 <a id="daw-tracks"></a>
@@ -352,6 +354,15 @@ This optional draft covers discovery, capability negotiation and edit proposals.
 <a id="daw-extensions"></a>
 
 ### OSTF for DAW extensions
+
+In a DAW without OSTF integration, an **OSTF-aware plug-in** can open and save external Core or OSTFP files in the formats it supports. For example, a singing instrument reads melody and lyrics and returns audio to the DAW mixer. When multiple plug-ins share one OSTF song, they explicitly join the same compatible session manager, which handles edits, Undo and saving the external OSTF. The DAW saves its own project separately.
+
+| How it runs | Who owns the score and applies edits |
+| --- | --- |
+| OSTF Tools with a compatible host | The host manages the open song, commits the tool’s proposal and handles project Save and Undo. |
+| OSTF plug-in in a DAW without OSTF integration | The plug-in owns its imported copy, or a shared session manager owns the common OSTF. The DAW hosts the plug-in and receives audio. |
+
+The draft covers runtime interoperability. The SDK has an in-process session manager. Native connections and transport between independent plug-ins still need verification.
 
 [OSTF interoperability for instruments, effects and other DAW extensions](read/en/spec/6.0/OSTF_DAW_EXTENSION_DRAFT.ja.md)
 
