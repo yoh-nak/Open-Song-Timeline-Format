@@ -670,6 +670,13 @@ EfficientCommitHost 检查点和恢复包将保留的交易、收件和活跃存
 
 `saveEfficientCheckpoint` / `save_efficient_checkpoint` 根据名称空间和以前的存储修订,条件上发布一个联合检查点。以不确定的承认,他们重新阅读一次,并只接受一个新的修订与准确的提议比特。否则,他们报告未知,没有退休。具体的 SQLite 适配器作为可选的 Node 子路 `./storage/sqlite` 如Python `SqliteEfficientCheckpointStorage`.
 
+<a id="sqlite-save-receipts"></a>
+### SQLite 保存回执
+
+如需确认某一次 SQLite 保存，请将操作 ID 作为第四个参数传给 `replace`。SQLite 同时提交检查点及其回执。请保留命名空间、先前的存储修订、拟保存的不可变字节和操作 ID，以便稍后查询。
+
+调用 `readSaveReceipt` / `read_save_receipt` 并传入这四个值。匹配的回执会返回该次保存的原始修订，即使之后又进行了保存。找不到回执时，结果仍未确认。如果已提交的操作 ID 与传入的基准修订或字节标识不匹配，则返回 `SDK.IDEMPOTENCY_CONFLICT`。以相同的参数重复已提交的操作会返回其回执，无需再次写入。回执标识过去的提交。要获取当前修订，请另行读取检查点。 [流程图和可运行示例](../../../../examples/sdk/daw-extensions/README.md#confirm-a-save-when-the-reply-is-lost)
+
 在 Node.js 22.x 行中,此可选适配器的默认引用需要 22.13.0 或更晚。 `node:sqlite` 允许。Python 适配器需要一个 Python 构建 `sqlite3`是的文件包运行时间目标和分销检查所执行的准确运行时间记录在 [SDK 范围](../../../../sdk/SCOPE.json). [Node.js SQLite 模块历史](https://nodejs.org/download/release/latest-jod/docs/api/sqlite.html)
 
 <a id="optional-ostf-tools-discovery-draft"></a>

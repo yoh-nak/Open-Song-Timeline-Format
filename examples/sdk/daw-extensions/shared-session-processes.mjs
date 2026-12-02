@@ -174,9 +174,24 @@ async function runManager(phase, database) {
     }
     let checkpoint = await store.read(namespace);
     assert.ok(checkpoint);
+    const firstRevision = checkpoint.revision;
+    const firstOperation = phase === "save" ? randomUUID() : undefined;
+    let receiptLookups = 0;
+    let saveAttempts = 0;
     session = new ExternalOstfSession(randomUUID(), checkpoint.bytes, project, async (before, after) => {
       assert.deepEqual(before.copyBytes(), checkpoint.bytes.copyBytes());
-      const result = await store.replace(namespace, checkpoint.revision, after);
+      const expectedRevision = checkpoint.revision;
+      const operationId = saveAttempts === 0 && firstOperation ? firstOperation : randomUUID();
+      const loseReply = ++saveAttempts === 1 && phase === "save";
+      let result;
+      try {
+        result = await store.replace(namespace, expectedRevision, after, operationId);
+        if (loseReply && result.state === "saved") throw new Error("Lost save acknowledgement");
+      } catch (error) {
+        receiptLookups++;
+        result = await store.readSaveReceipt(namespace, expectedRevision, after, operationId);
+        if (!result) throw error;
+      }
       if (result.state !== "saved") return false;
       checkpoint = { bytes: after, revision: result.revision };
       return true;
@@ -199,6 +214,9 @@ async function runManager(phase, database) {
       const expected = await editTitle(score, encode(savedTitle));
       assert.equal(checkpoint.revision, prior.storageRevision);
       assert.deepEqual(session.exportSnapshot().artifact.copyBytes(), expected.copyBytes());
+      assert.deepEqual(await store.readSaveReceipt(namespace, prior.firstRevision, expected, prior.firstOperation),
+        { state: "saved", revision: prior.firstSaveRevision });
+      assert.notEqual(checkpoint.revision, prior.firstSaveRevision);
       const oldRead = { fields: { subscriptionId: prior.editorSubscription, projectRevision: 1 } };
       assert.equal((await editor.command("read", oldRead)).error, "SDK.STALE_ARTIFACT");
       const editorView = await editor.command("join");
@@ -211,7 +229,7 @@ async function runManager(phase, database) {
       assert.deepEqual(decode(fromWire(editorView).view), { title: savedTitle });
       assert.deepEqual(decode(fromWire(effectView).view), decode(project(expected).get("timing")));
       assert.equal((await store.read(namespace)).revision, prior.storageRevision);
-      console.log("PASS: independent SQLite writers, stale saves rejected after byte restoration, exact restart with fresh subscriptions");
+      console.log("PASS: lost-save receipt recovered without retry, competing saves preserved, exact restart with fresh subscriptions");
       return;
     }
 
@@ -235,6 +253,9 @@ async function runManager(phase, database) {
 
     assert.equal(await session.save(), 2);
     const firstSave = await store.read(namespace);
+    assert.equal(saveAttempts, 1);
+    assert.equal(receiptLookups, 1);
+    assert.equal(firstSave.revision, "2");
     const unsaved = { ...proposal, subscriptionId: editorView.subscriptionId, projectRevision: 2,
       proposalId: "unsaved-title", payload: encode(unsavedTitle).copyBytes() };
     assert.equal((await editor.command("apply", { fields: unsaved })).value, 3);
@@ -270,6 +291,7 @@ async function runManager(phase, database) {
     assert.equal((await effect.command("join")).error, "SDK.STALE_ARTIFACT");
     console.log(JSON.stringify({
       managerPid: process.pid, storageRevision: restored.revision,
+      firstRevision, firstOperation, firstSaveRevision: firstSave.revision,
       editorSubscription: editorView.subscriptionId, effectSubscription: effectView.subscriptionId,
     }));
   } finally {

@@ -25,3 +25,5 @@ JavaScript 进程间通信示例将编辑器和效果器分别放在不同进程
 新的管理进程从 SQLite 打开乐曲数据，恢复已保存的字节，并开始新的修订序列。未保存的编辑及旧订阅属于原会话。 [重启流程图和示例](../../../../../examples/sdk/daw-extensions/README.md#reopen-a-saved-score-after-restarting-the-manager)
 
 SQLite 示例通过检查存储修订来检测保存冲突，即使其他管理进程恢复了相同字节也能检测。保存失败时，本地编辑仍会保留。 [保存冲突流程图和示例](../../../../../examples/sdk/daw-extensions/README.md#detect-a-save-conflict-between-managers)
+
+SQLite 适配器可在同一事务中保存乐曲数据与特定操作的回执。如果响应丢失，管理器可读取回执来确认哪次操作已提交。 [保存响应丢失流程图](../../../../../examples/sdk/daw-extensions/README.md#confirm-a-save-when-the-reply-is-lost)

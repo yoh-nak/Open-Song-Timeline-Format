@@ -393,7 +393,7 @@ extract_ostfp_interchange_original(source: bytes | bytearray, limits: OstfpLimit
 
 **Devuelve** `OstfpInterchangeOriginal`
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/_package.py#L3110) · [Contrato de la operación](../../API_REFERENCE.md#ostfp-interchange原本の抽出) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L633)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_package.py#L3110) · [Contrato de la operación](../../API_REFERENCE.md#ostfp-interchange原本の抽出) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L634)
 
 ## inspect_candidate_audio_comp_selection
 
@@ -481,7 +481,7 @@ inspect_native_ostfp_draft(source: bytes | bytearray, limits: OstfpLimits) -> Os
 
 **Devuelve** `OstfpInspection`
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/_package.py#L3338) · [Contrato de la operación](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L1243)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_package.py#L3338) · [Contrato de la operación](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L1244)
 
 ## inspect_ostfp
 
@@ -547,7 +547,7 @@ inspect_ostfp_host_inventory(project: OstfpInspection) -> dict[str, object]
 
 **Devuelve** `dict[str, object]`
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/_ostfp_host_inventory.py#L8) · [Contrato de la operación](../../API_REFERENCE.md#ostfp-host-inventory) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L925)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_ostfp_host_inventory.py#L8) · [Contrato de la operación](../../API_REFERENCE.md#ostfp-host-inventory) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L926)
 
 ## inspect_ostfp_migration_source
 
@@ -569,7 +569,7 @@ inspect_ostfp_migration_source(source: bytes | bytearray, limits: OstfpLimits) -
 
 **Devuelve** `OstfpMigrationSource`
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/_package.py#L4400) · [Contrato de la operación](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L480)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_package.py#L4400) · [Contrato de la operación](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L481)
 
 ## inspect_ostfp_prefix
 
@@ -2434,7 +2434,7 @@ preview_ostfp_score_title_edit(source: bytes | bytearray, title: str, limits: Os
 
 **Devuelve** `OstfpScoreTitleEditPreview`
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/_package.py#L5516) · [Contrato de la operación](../../API_REFERENCE.md#core-and-ostfp-inspection) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L767)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_package.py#L5516) · [Contrato de la operación](../../API_REFERENCE.md#core-and-ostfp-inspection) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L768)
 
 ## read_ostfp_document_bytes
 
@@ -2562,7 +2562,7 @@ replace_candidate_score_title(source: bytes | bytearray, limits: OstfpLimits, ti
 
 **Llamada** `replace_candidate_score_title(source, limits, title)`
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/_package.py#L3531) · [Contrato de la operación](../../API_REFERENCE.md#extract-baseline-companions-for-migration-review) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L3019)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_package.py#L3531) · [Contrato de la operación](../../API_REFERENCE.md#extract-baseline-companions-for-migration-review) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L3059)
 
 ## replace_draft_package_title_and_reissue_evidence
 
@@ -2672,7 +2672,7 @@ replace_ostfp_score_title(source: bytes | bytearray, expected: ArtifactIdentity,
 
 **Devuelve** `ByteSequence`
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/_package.py#L5617) · [Contrato de la operación](../../API_REFERENCE.md#core-and-ostfp-inspection) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L779)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_package.py#L5617) · [Contrato de la operación](../../API_REFERENCE.md#core-and-ostfp-inspection) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L780)
 
 ## set_candidate_score_subtitle
 
@@ -2848,7 +2848,7 @@ validate_ostfp(source: bytes | bytearray, limits: OstfpLimits) -> OstfpValidatio
 
 **Devuelve** `OstfpValidationReport`
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/_package.py#L3244) · [Contrato de la operación](../../API_REFERENCE.md#ostfpの段階別validator) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L575)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_package.py#L3244) · [Contrato de la operación](../../API_REFERENCE.md#ostfpの段階別validator) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L576)
 
 ## validate_ostfp_audio_model
 
@@ -2914,7 +2914,7 @@ validate_ostfp_core_resource_structure(source: bytes | bytearray, limits: OstfpL
 
 **Devuelve** `OstfpCoreResourceStructureInspection`
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/_package.py#L3192) · [Contrato de la operación](../../API_REFERENCE.md#ostfpのscore資源行の構造診断) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L533)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_package.py#L3192) · [Contrato de la operación](../../API_REFERENCE.md#ostfpのscore資源行の構造診断) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L534)
 
 ## validate_ostfp_manifest_asset_structure
 
@@ -2936,7 +2936,7 @@ validate_ostfp_manifest_asset_structure(source: bytes | bytearray, limits: Ostfp
 
 **Devuelve** `OstfpManifestAssetStructureInspection`
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/_package.py#L3143) · [Contrato de la operación](../../API_REFERENCE.md#ostfp-manifest-140-素材束縛の構造診断) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L538)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_package.py#L3143) · [Contrato de la operación](../../API_REFERENCE.md#ostfp-manifest-140-素材束縛の構造診断) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L539)
 
 ## validate_ostfp_manifest_structure
 
@@ -2958,7 +2958,7 @@ validate_ostfp_manifest_structure(source: bytes | bytearray, limits: OstfpLimits
 
 **Devuelve** `OstfpManifestStructureInspection`
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/_package.py#L3161) · [Contrato de la operación](../../API_REFERENCE.md#ostfp-manifest-140の構造診断) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L539)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_package.py#L3161) · [Contrato de la operación](../../API_REFERENCE.md#ostfp-manifest-140の構造診断) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L540)
 
 ## validate_ostfp_resource_structure
 
@@ -2980,7 +2980,7 @@ validate_ostfp_resource_structure(source: bytes | bytearray, limits: OstfpLimits
 
 **Devuelve** `OstfpResourceStructureInspection`
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/_package.py#L3210) · [Contrato de la operación](../../API_REFERENCE.md#ostfpのcoreとportable-dsp資源行の構造診断) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L809)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_package.py#L3210) · [Contrato de la operación](../../API_REFERENCE.md#ostfpのcoreとportable-dsp資源行の構造診断) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L810)
 
 ## write_candidate_audio_comp_selection
 

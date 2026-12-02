@@ -227,3 +227,20 @@ sequenceDiagram
 ```
 
 The revision here belongs to the SQLite checkpoint. Each open session separately counts its own edits. [External session save API](../../../sdk/API_REFERENCE.md#share-an-external-ostf-session)
+
+### Confirm a save when the reply is lost
+
+The same command drops the response after the first SQLite save commits. The manager keeps the operation ID and the original save inputs. It asks SQLite for the stored receipt and marks the session revision saved after confirming that receipt. The example counts one write attempt and one receipt lookup. After later saves, an independent process still reads the first receipt with its original storage revision.
+
+```mermaid
+sequenceDiagram
+    participant Manager as Session manager
+    participant Store as SQLite adapter
+    Manager->>Store: Conditional save with operation ID
+    Note over Store: Save score and receipt in one transaction
+    Store--xManager: Save reply is lost
+    Manager->>Store: Look up receipt for the same operation
+    Store-->>Manager: Confirm the original stored revision
+```
+
+With no matching receipt, the outcome remains unconfirmed. The adapter records receipts only for committed operations and binds them to the namespace, base revision, SHA-256 and byte length of the proposed content. [Storage API contract](../../../sdk/API_REFERENCE.md#sqlite-save-receipts)

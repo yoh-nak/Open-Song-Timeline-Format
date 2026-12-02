@@ -623,6 +623,12 @@ EfficientCommitHost checkpoint and restore bundle the retained transactions, rec
 
 `saveEfficientCheckpoint` / `save_efficient_checkpoint` conditionally publish one joint checkpoint by namespace and previous storage revision. On uncertain acknowledgement they re-read once and accept only a new revision with the exact proposed bytes. Otherwise they report unknown without retrying. A concrete SQLite adapter is available as the optional Node subpath `./storage/sqlite` and as Python `SqliteEfficientCheckpointStorage`.
 
+### SQLite save receipts
+
+For confirmation of one specific SQLite save, pass an operation ID as the fourth argument to `replace`. SQLite commits the checkpoint and its receipt together. Keep the namespace, previous storage revision, proposed immutable bytes and operation ID for any later receipt lookup.
+
+Call `readSaveReceipt` / `read_save_receipt` with those four values if the reply is lost. A matching receipt returns the original saved revision, even after later saves. An absent receipt leaves the outcome unconfirmed. A different base revision or byte identity for the same committed operation ID reports `SDK.IDEMPOTENCY_CONFLICT`. An exact repeat of a committed operation returns its receipt without writing again. The receipt identifies a past commit. Read the checkpoint separately to obtain the current revision. [Diagram and runnable example](../examples/sdk/daw-extensions/README.md#confirm-a-save-when-the-reply-is-lost)
+
 On the Node.js 22.x line, the default invocation of this optional adapter requires 22.13.0 or later with `node:sqlite` enabled. The Python adapter requires a Python build with `sqlite3`. The documented package runtime targets and the exact runtimes exercised by distribution checks are recorded in [SDK scope](SCOPE.json). [Node.js SQLite module history](https://nodejs.org/download/release/latest-jod/docs/api/sqlite.html)
 
 ### Optional OSTF Tools discovery draft

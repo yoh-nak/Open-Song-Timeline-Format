@@ -775,7 +775,7 @@ replaceCandidateCoreTitle(source: Uint8Array, expected: Readonly<ArtifactIdentit
 
 **戻り値 / Returns** `Promise<ByteSequence>`
 
-[宣言 / Source](../../../sdk/typescript/src/core.ts#L193) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#extract-baseline-companions-for-migration-review) · [実際の呼び出し / Example](../../../examples/sdk/daw-extensions/shared-session.mjs#L17)
+[宣言 / Source](../../../sdk/typescript/src/core.ts#L193) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#extract-baseline-companions-for-migration-review) · [実際の呼び出し / Example](../../../examples/sdk/daw-extensions/shared-session-processes.mjs#L101)
 
 ## replaceCoreSubtitle
 

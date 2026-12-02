@@ -32,11 +32,11 @@
   },
   "ostfDawExtensionExternalSession": {
     "branch": "develop",
-    "baseCommit": "5f856bc8",
-    "status": "sqlite-independent-manager-write-conflicts-verified",
+    "baseCommit": "1dc96a70",
+    "status": "sqlite-save-receipt-recovery-verified",
     "contract": "spec/6.0/OSTF_DAW_EXTENSION_DRAFT.ja.md#external-session",
-    "verification": "The JavaScript IPC reference rejected stale saves after two independent manager writes, including after the exact prior bytes were restored under a newer SQLite revision. Local unsaved state and the newer stored bytes and revision were preserved. A separate manager reopened the final SQLite checkpoint using new subscriptions. In-process JavaScript and Python examples passed. Native DAW was not exercised.",
-    "next": "In examples/sdk/daw-extensions/shared-session-processes.mjs, simulate loss of a successful save acknowledgement. Test how the adapter can confirm the committed save by operation identity before allowing a retry."
+    "verification": "TypeScript build, 83 JavaScript tests and 72 Python tests passed. Both SQLite adapters verified exact replay, wrong input rejection and rollback after receipt insert failure. The JavaScript IPC reference dropped a committed save response, recovered it with one receipt read, and confirmed the same receipt after later writers and a manager restart. Native DAW and plain-file save recovery were not exercised.",
+    "next": "Exercise receipt lookup and conditional updates in both directions against one SQLite file written by the JavaScript and Python adapters in separate processes."
   },
   "ostfDawExtensionInterop": {
     "branch": "develop",

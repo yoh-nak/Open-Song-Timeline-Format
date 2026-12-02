@@ -2720,5 +2720,14 @@
   "Job snapshots can include a boolean": "ジョブの状態には真偽値の項目を含められます。項目名は",
   "Lost cancellation reply example": "取消応答を失った場合の例",
   "to recover the recorded value without issuing another cancellation request.": "を呼び出すと、取消を再送せずに記録済みの値を取得できます。",
-  "to show confirmed cancellation. Adapters without cancellation evidence can omit the field. If the cancellation reply was lost, reconnect with a fresh grant and call": "で取消確定を表示します。受付を確認できないアダプターでは、この項目を省略できます。取消の応答を失ったときは、新しい認可で接続して"
+  "to show confirmed cancellation. Adapters without cancellation evidence can omit the field. If the cancellation reply was lost, reconnect with a fresh grant and call": "で取消確定を表示します。受付を確認できないアダプターでは、この項目を省略できます。取消の応答を失ったときは、新しい認可で接続して",
+  ". An exact repeat of a committed operation returns its receipt without writing again. The receipt identifies a past commit. Read the checkpoint separately to obtain the current revision.": "。確定済みの操作を同じ内容で繰り返すと、再度書き込まずに保存記録を返します。保存記録は過去の確定を示します。現在の改訂はチェックポイントから取得してください。",
+  ". SQLite commits the checkpoint and its receipt together. Keep the namespace, previous storage revision, proposed immutable bytes and operation ID for any later receipt lookup.": "。SQLiteはチェックポイントと保存記録を同時に確定します。後で照会する場合に備え、名前空間、直前の保存先の改訂、書き込む不変のバイト列、操作IDを保持してください。",
+  "Diagram and runnable example": "図と実行例",
+  "For confirmation of one specific SQLite save, pass an operation ID as the fourth argument to": "SQLiteで特定の保存を確認できるようにするには、操作IDを第4引数として渡します。対象メソッドは",
+  "Read a receipt only when it matches the original save, without writing the checkpoint.": "元の保存操作に対応する記録を読み取ります。チェックポイントへの書き込みは行いません。",
+  "SQLite save receipts": "SQLiteの保存記録",
+  "Save by revision, optionally storing an operation receipt in the same transaction.": "改訂を照合して保存します。操作記録も同じトランザクションで保存できます。",
+  "Save by revision. An optional operation ID records a durable receipt in the same transaction.": "改訂を照合して保存します。操作IDを指定すると、保存記録も同じトランザクションで確定します。",
+  "with those four values if the reply is lost. A matching receipt returns the original saved revision, even after later saves. An absent receipt leaves the outcome unconfirmed. A different base revision or byte identity for the same committed operation ID reports": "に、この4つの値を渡します。記録が一致すれば、後続の保存があっても元の保存改訂を返します。記録がなければ保存結果は未確認です。確定済みの同じ操作IDに異なる基準改訂やバイト識別情報を渡すと、次のエラーを返します"
 }

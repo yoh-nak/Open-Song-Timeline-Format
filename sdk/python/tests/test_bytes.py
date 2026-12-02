@@ -8,6 +8,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 import json
 import os
+import sqlite3
 import struct
 import sys
 import unittest
@@ -2638,6 +2639,45 @@ class ByteContractTests(unittest.TestCase):
             commit_baseline_session_state_event(storage, "session", cap, event, *args)
         self.assertEqual(stale_commit.exception.diagnostic.code, "SDK.STALE_ARTIFACT")
         self.assertEqual(storage.writes, 2)
+
+    def test_sqlite_checkpoint_receipts_bind_a_committed_operation(self):
+        data = ByteSequence.capture(b"same bytes", 64)
+        other_data = ByteSequence.capture(b"other data", 64)
+        with TemporaryDirectory() as directory:
+            path = Path(directory) / "checkpoint.sqlite"
+            storage = SqliteEfficientCheckpointStorage(path, 64)
+            try:
+                first = storage.replace("session", None, data, "save-1")
+                next_save = storage.replace("session", first.revision, data, "save-2")
+                self.assertNotEqual(next_save.revision, first.revision)
+                self.assertEqual(storage.replace("session", first.revision, data, "conflict").state, "conflict")
+            finally:
+                storage.close()
+            storage = SqliteEfficientCheckpointStorage(path, 64)
+            try:
+                self.assertEqual(storage.read_save_receipt("session", None, data, "save-1"), first)
+                self.assertEqual(storage.replace("session", None, data, "save-1"), first)
+                self.assertIsNone(storage.read_save_receipt("other", None, data, "save-1"))
+                self.assertIsNone(storage.read_save_receipt("session", first.revision, data, "conflict"))
+                with self.assertRaises(SdkError) as wrong_data:
+                    storage.replace("session", None, other_data, "save-1")
+                self.assertEqual(wrong_data.exception.diagnostic.code, "SDK.IDEMPOTENCY_CONFLICT")
+                with self.assertRaises(SdkError) as wrong_base:
+                    storage.read_save_receipt("session", first.revision, data, "save-1")
+                self.assertEqual(wrong_base.exception.diagnostic.code, "SDK.IDEMPOTENCY_CONFLICT")
+                failure = sqlite3.connect(path)
+                try:
+                    failure.execute("""CREATE TRIGGER fail_receipt BEFORE INSERT ON ostf_checkpoint_receipts
+                        WHEN NEW.operation_id = 'broken' BEGIN SELECT RAISE(ABORT, 'receipt failure'); END""")
+                finally:
+                    failure.close()
+                with self.assertRaises(sqlite3.IntegrityError):
+                    storage.replace("session", next_save.revision, other_data, "broken")
+                self.assertIsNone(storage.read_save_receipt("session", next_save.revision, other_data, "broken"))
+                self.assertEqual(storage.read("session").revision, next_save.revision)
+                self.assertEqual(storage.read("session").bytes.copy_bytes(), data.copy_bytes())
+            finally:
+                storage.close()
 
     def test_draft_session_replays_exact_events_after_stop(self):
         directory = Path(__file__).resolve().parents[2] / "fixtures"

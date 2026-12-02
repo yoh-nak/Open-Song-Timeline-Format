@@ -5875,6 +5875,50 @@ test("SQLite checkpoint CAS survives a reopen and reconciles uncertain acknowled
   }
 });
 
+test("SQLite checkpoint receipts bind a committed operation after later identical saves", async () => {
+  const { DatabaseSync } = await import("node:sqlite");
+  const { SqliteEfficientCheckpointStorage } = await importSdk("../storage/sqlite.mjs");
+  const directory = await mkdtemp(join(tmpdir(), "ostf-checkpoint-receipt-"));
+  const path = join(directory, "checkpoint.sqlite");
+  const data = ByteSequence.capture(new TextEncoder().encode("same bytes"), 64);
+  const otherData = ByteSequence.capture(new TextEncoder().encode("other data"), 64);
+  let storage;
+  try {
+    storage = new SqliteEfficientCheckpointStorage(path, 64);
+    const first = await storage.replace("session", undefined, data, "save-1");
+    const next = await storage.replace("session", first.revision, data, "save-2");
+    assert.notEqual(next.revision, first.revision);
+    assert.deepEqual(await storage.replace("session", first.revision, data, "conflict"), { state: "conflict" });
+    storage.close();
+    storage = new SqliteEfficientCheckpointStorage(path, 64);
+
+    assert.deepEqual(await storage.readSaveReceipt("session", undefined, data, "save-1"), first);
+    assert.deepEqual(await storage.replace("session", undefined, data, "save-1"), first);
+    assert.equal(await storage.readSaveReceipt("other", undefined, data, "save-1"), undefined);
+    assert.equal(await storage.readSaveReceipt("session", first.revision, data, "conflict"), undefined);
+    await assert.rejects(storage.replace("session", undefined, otherData, "save-1"),
+      errorCode("SDK.IDEMPOTENCY_CONFLICT"));
+    await assert.rejects(storage.readSaveReceipt("session", first.revision, data, "save-1"),
+      errorCode("SDK.IDEMPOTENCY_CONFLICT"));
+    const failure = new DatabaseSync(path);
+    try {
+      failure.exec(`CREATE TRIGGER fail_receipt BEFORE INSERT ON ostf_checkpoint_receipts
+        WHEN NEW.operation_id = 'broken' BEGIN SELECT RAISE(ABORT, 'receipt failure'); END`);
+    } finally {
+      failure.close();
+    }
+    await assert.rejects(storage.replace("session", next.revision, otherData, "broken"), /receipt failure/);
+    assert.equal(await storage.readSaveReceipt("session", next.revision, otherData, "broken"), undefined);
+    const retained = await storage.read("session");
+    assert.equal(retained.revision, next.revision);
+    assert.deepEqual(retained.bytes.copyBytes(), data.copyBytes());
+  } finally {
+    storage?.close();
+    await unlink(path);
+    await rmdir(directory);
+  }
+});
+
 test("static tanh renders the declared transfer curve and stops at the first failing frame", async () => {
   const root = new URL("../../../", import.meta.url);
   const fixture = JSON.parse(await readFile(new URL("sdk/fixtures/serial-tanh.json", root)));

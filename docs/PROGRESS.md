@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 保存応答を失ってもSQLiteの操作記録から確定を確認
+
+developの1dc96a70から、JavaScriptとPythonのSQLiteアダプターに、チェックポイントと保存操作の記録を同時に確定する機能を追加した。JavaScript参照例では応答を落とし、書き込みを再送せず1回の照会で元の保存を確認した。別の管理役が後から保存しても、その操作の改訂を参照できた。両言語で操作IDの不一致と記録作成失敗時の一括ロールバックを検証した。TypeScriptビルド、JavaScript 83件・Python 72件と4言語のリファレンス照合が通過した。実DAWと一般ファイルは未検証。次はJavaScriptとPythonで同じSQLiteファイルを開き、保存操作の記録を相互に照合する。SDKの正式リリースは保留。 [図と手順](../examples/sdk/daw-extensions/README.md#confirm-a-save-when-the-reply-is-lost)
+
 ## 管理役が同じ保存先を使うときの上書き競合を検証
 
 developの5f856bc8から、別の管理役がSQLiteに先に保存すると、古い管理役による上書きを拒否する試験を追加した。別プロセスがスコアを元のバイト列へ戻した後も、保存先の改訂が先に進んでいるため競合を検知した。編集中の改訂3と保存先の新しい内容・改訂はいずれも保持された。JavaScriptの独立プロセス例と両言語の共有セッション例を実行した。実DAWと一般ファイルの条件付き保存は未検証。次は保存確定直後の応答喪失を再現し、再送前に保存済みかを確認する。SDKの正式リリースは保留。 [図と手順](../examples/sdk/daw-extensions/README.md#detect-a-save-conflict-between-managers)

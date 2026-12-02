@@ -152,7 +152,7 @@ check_efficient_proposal_resources(source: bytes | bytearray, max_message_bytes:
 
 **戻り値 / Returns** `EfficientProposalResources`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L1406) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#efficient-exchange-request-inspection) · [実際の呼び出し / Example](../../../sdk/python/tests/test_bytes.py#L337)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L1406) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#efficient-exchange-request-inspection) · [実際の呼び出し / Example](../../../sdk/python/tests/test_bytes.py#L338)
 
 ## EfficientBlobChunk
 
@@ -720,7 +720,7 @@ inspect_bound_inventory(source: bytes | bytearray, max_record_bytes: int, max_in
 
 **戻り値 / Returns** `BoundInventoryInspection`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L245) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#efficient-exchange-request-inspection) · [実際の呼び出し / Example](../../../sdk/python/tests/test_bytes.py#L3729)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L245) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#efficient-exchange-request-inspection) · [実際の呼び出し / Example](../../../sdk/python/tests/test_bytes.py#L3769)
 
 ## inspect_efficient_blob_chunk
 
@@ -740,7 +740,7 @@ inspect_efficient_blob_chunk(source: bytes | bytearray, max_message_bytes: int, 
 
 **戻り値 / Returns** `EfficientBlobChunk`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L481) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#efficient-exchange-request-inspection) · [実際の呼び出し / Example](../../../sdk/python/tests/test_bytes.py#L3877)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L481) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#efficient-exchange-request-inspection) · [実際の呼び出し / Example](../../../sdk/python/tests/test_bytes.py#L3917)
 
 ## inspect_efficient_blob_request
 
@@ -760,7 +760,7 @@ inspect_efficient_blob_request(source: bytes | bytearray, max_message_bytes: int
 
 **戻り値 / Returns** `EfficientBlobRequest`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L468) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#efficient-exchange-request-inspection) · [実際の呼び出し / Example](../../../sdk/python/tests/test_bytes.py#L3873)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L468) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#efficient-exchange-request-inspection) · [実際の呼び出し / Example](../../../sdk/python/tests/test_bytes.py#L3913)
 
 ## inspect_efficient_commit_request
 
@@ -820,7 +820,7 @@ inspect_efficient_fragment_request(source: bytes | bytearray, max_message_bytes:
 
 **戻り値 / Returns** `EfficientFragmentRequest`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L643) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#efficient-exchange-request-inspection) · [実際の呼び出し / Example](../../../sdk/python/tests/test_bytes.py#L3617)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L643) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#efficient-exchange-request-inspection) · [実際の呼び出し / Example](../../../sdk/python/tests/test_bytes.py#L3657)
 
 ## inspect_efficient_fragment_response
 
@@ -840,7 +840,7 @@ inspect_efficient_fragment_response(source: bytes | bytearray, max_message_bytes
 
 **戻り値 / Returns** `EfficientFragmentResponse`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L813) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#efficient-exchange-request-inspection) · [実際の呼び出し / Example](../../../sdk/python/tests/test_bytes.py#L3635)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L813) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#efficient-exchange-request-inspection) · [実際の呼び出し / Example](../../../sdk/python/tests/test_bytes.py#L3675)
 
 ## inspect_efficient_inventory_request
 
@@ -880,7 +880,7 @@ inspect_efficient_inventory_response(source: bytes | bytearray, max_message_byte
 
 **戻り値 / Returns** `BoundInventoryInspection`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L255) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#efficient-exchange-request-inspection) · [実際の呼び出し / Example](../../../sdk/python/tests/test_bytes.py#L3610)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L255) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#efficient-exchange-request-inspection) · [実際の呼び出し / Example](../../../sdk/python/tests/test_bytes.py#L3650)
 
 ## inspect_efficient_proposal
 
@@ -900,7 +900,7 @@ inspect_efficient_proposal(source: bytes | bytearray, max_message_bytes: int, ma
 
 **戻り値 / Returns** `EfficientProposalInspection`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L1115) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#efficient-exchange-request-inspection) · [実際の呼び出し / Example](../../../sdk/python/tests/test_bytes.py#L332)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L1115) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#efficient-exchange-request-inspection) · [実際の呼び出し / Example](../../../sdk/python/tests/test_bytes.py#L333)
 
 ## inspect_efficient_proposal_status
 
@@ -1070,7 +1070,7 @@ make_efficient_proposal(base_source: bytes | bytearray, result_source: bytes | b
 
 **戻り値 / Returns** `EfficientProposalInspection`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L1058) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#efficient-exchange-request-inspection) · [実際の呼び出し / Example](../../../sdk/python/tests/test_bytes.py#L324)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L1058) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#efficient-exchange-request-inspection) · [実際の呼び出し / Example](../../../sdk/python/tests/test_bytes.py#L325)
 
 ## make_efficient_proposal_status
 
@@ -1110,7 +1110,7 @@ make_full_project_inventory(source: bytes | bytearray, limits: OstfpLimits, max_
 
 **戻り値 / Returns** `FullProjectInventory`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L172) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#efficient-exchange-request-inspection) · [実際の呼び出し / Example](../../../sdk/python/tests/test_bytes.py#L3716)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L172) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#efficient-exchange-request-inspection) · [実際の呼び出し / Example](../../../sdk/python/tests/test_bytes.py#L3756)
 
 ## make_musical_snapshot_inventory
 
@@ -1130,7 +1130,7 @@ make_musical_snapshot_inventory(source: bytes | bytearray, limits: OstfpLimits, 
 
 **戻り値 / Returns** `ProjectTransferInventory`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L181) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#efficient-exchange-request-inspection) · [実際の呼び出し / Example](../../../sdk/python/tests/test_bytes.py#L3667)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L181) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#efficient-exchange-request-inspection) · [実際の呼び出し / Example](../../../sdk/python/tests/test_bytes.py#L3707)
 
 ## ProjectTransferInventory
 
@@ -1193,7 +1193,7 @@ reconstruct_efficient_blob_recipe(source: bytes | bytearray, max_recipe_bytes: i
 
 **戻り値 / Returns** `ByteSequence`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L962) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#efficient-exchange-request-inspection) · [実際の呼び出し / Example](../../../sdk/python/tests/test_bytes.py#L3920)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L962) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#efficient-exchange-request-inspection) · [実際の呼び出し / Example](../../../sdk/python/tests/test_bytes.py#L3960)
 
 ## resolve_efficient_fragment
 
@@ -1213,7 +1213,7 @@ resolve_efficient_fragment(request: EfficientFragmentRequest, inventory: BoundIn
 
 **戻り値 / Returns** `ByteSequence`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L701) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#efficient-exchange-request-inspection) · [実際の呼び出し / Example](../../../sdk/python/tests/test_bytes.py#L3626)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L701) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#efficient-exchange-request-inspection) · [実際の呼び出し / Example](../../../sdk/python/tests/test_bytes.py#L3666)
 
 ## restore_efficient_blob_chunk
 
@@ -1274,7 +1274,8 @@ SqliteEfficientCheckpointStorage
 | `__init__(self, path: str \| Path, max_bytes: int) -> None` | — |
 | `close(self) -> None` | 利用が終わったSQLite保存先との接続を閉じる。 |
 | `read(self, namespace: str) -> EfficientCheckpointRecord \| None` | 指定の名前空間に保存されたチェックポイントを読み込む。 |
-| `replace(self, namespace: str, expected_revision: str \| None, data: ByteSequence) -> EfficientCheckpointWrite` | 現在のリビジョンを照合してからチェックポイントを丸ごと書き換える。 |
+| `replace(self, namespace: str, expected_revision: str \| None, data: ByteSequence, operation_id: str \| None=None) -> EfficientCheckpointWrite` | 現在のリビジョンを照合してからチェックポイントを丸ごと書き換える。 Save by revision, optionally storing an operation receipt in the same transaction. |
+| `read_save_receipt(self, namespace: str, expected_revision: str \| None, data: ByteSequence, operation_id: str) -> EfficientCheckpointWrite \| None` | Read a receipt only when it matches the original save, without writing the checkpoint. |
 
 [宣言 / Source](../../../sdk/python/src/ostf_sdk/_efficient_checkpoint_sqlite.py#L11) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#efficient-exchange-request-inspection)
 

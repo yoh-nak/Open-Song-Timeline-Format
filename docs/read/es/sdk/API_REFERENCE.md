@@ -670,6 +670,13 @@ EfficientCommitHost punto de verificación y restablecimiento pacote las transac
 
 `saveEfficientCheckpoint` / `save_efficient_checkpoint` Publica condicionalmente un único punto de verificación conjunto por nomespace y revisión de almacenamiento anterior. Por reconocimiento incerto, re-lean una vez y aceptan sólo una nueva revisión con los bytes exactos propuestos. De lo contrario, se reportan desconocidos sin retiro. Un adaptador de SQLite concreto está disponible como la subpasta Node opcional `./storage/sqlite` Y como Python `SqliteEfficientCheckpointStorage`.
 
+<a id="sqlite-save-receipts"></a>
+### Comprobantes de guardado de SQLite
+
+Para confirmar una operación concreta de guardado en SQLite, pasa un identificador de operación como cuarto argumento de `replace`. SQLite confirma el punto de control y su comprobante juntos. Conserva el espacio de nombres, la revisión de almacenamiento anterior, los bytes inmutables propuestos y el identificador para consultar el comprobante más tarde.
+
+Llamada `readSaveReceipt` / `read_save_receipt` con esos cuatro valores si se pierde la respuesta. Un comprobante coincidente devuelve la revisión original, aunque se haya guardado después. Si no hay comprobante, el resultado sigue sin confirmar. Si se usa el mismo identificador confirmado con otra revisión base u otra identidad de bytes, se devuelve `SDK.IDEMPOTENCY_CONFLICT`. La repetición exacta de una operación ya confirmada devuelve su comprobante sin escribir de nuevo. El comprobante identifica una confirmación anterior. Lee el punto de control por separado para obtener la revisión actual. [Diagrama y ejemplo ejecutable](../../../../examples/sdk/daw-extensions/README.md#confirm-a-save-when-the-reply-is-lost)
+
 En la línea Node.js 22.x, la invocación por defecto de este adaptador opcional requiere 22.13.0 o más tarde con `node:sqlite` permiten . El adaptador de Python requiere una construcción de Python con `sqlite3`. Los objetivos de tiempo de trabajo de los paquetes documentados y los tiempos de trabajo exactos ejercidos por los controles de distribución se registran en [SDK alcance](../../../../sdk/SCOPE.json). [Node.js Historia de los módulos SQLite](https://nodejs.org/download/release/latest-jod/docs/api/sqlite.html)
 
 <a id="optional-ostf-tools-discovery-draft"></a>

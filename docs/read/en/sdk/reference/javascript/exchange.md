@@ -647,7 +647,8 @@ SqliteEfficientCheckpointStorage
 | `new SqliteEfficientCheckpointStorage(path, maxBytes)` | — |
 | `instance.close()` | Closed the connection to the SQLite storage site. |
 | `instance.read(namespace)` | Download the checkpoint stored in the specified name space. |
-| `instance.replace(namespace, expectedRevision, data)` | Following the current revision, the checkpoint will be completely changed. |
+| `instance.replace(namespace, expectedRevision, data, operationId)` | Following the current revision, the checkpoint will be completely changed. Save by revision. An optional operation ID records a durable receipt in the same transaction. |
+| `instance.readSaveReceipt(namespace, expectedRevision, data, operationId)` | Read a receipt only when it matches the original save, without writing the checkpoint. |
 
 [Declaration](../../../../../../sdk/typescript/storage/sqlite.mjs#L4) · [Operation contract](../../API_REFERENCE.md#efficient-exchange-request-inspection)
 

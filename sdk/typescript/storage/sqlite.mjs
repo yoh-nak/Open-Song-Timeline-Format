@@ -18,6 +18,15 @@ export class SqliteEfficientCheckpointStorage {
         revision INTEGER NOT NULL CHECK (typeof(revision) = 'integer' AND revision > 0),
         data BLOB NOT NULL
       )`);
+      this.#database.exec(`CREATE TABLE IF NOT EXISTS ostf_checkpoint_receipts (
+        namespace TEXT NOT NULL,
+        operation_id TEXT NOT NULL,
+        expected_revision TEXT,
+        revision TEXT NOT NULL,
+        sha256 TEXT NOT NULL,
+        byte_length INTEGER NOT NULL,
+        PRIMARY KEY (namespace, operation_id)
+      )`);
     } catch (error) {
       this.#database.close();
       throw error;
@@ -37,9 +46,72 @@ export class SqliteEfficientCheckpointStorage {
     return { revision: row.revision, bytes: ByteSequence.capture(row.data, this.#maxBytes) };
   }
 
-  async replace(namespace, expectedRevision, data) {
+  /**
+   * Save by revision. An optional operation ID records a durable receipt in the same transaction.
+   * @param {string} namespace
+   * @param {string | undefined} expectedRevision
+   * @param {ByteSequence} data
+   * @param {string} [operationId]
+   */
+  async replace(namespace, expectedRevision, data, operationId) {
     if (data.byteLength > this.#maxBytes) throw new SdkError("SDK.RESOURCE_LIMIT", "Checkpoint exceeds the byte limit.");
+    if (operationId === undefined) return this.#replace(namespace, expectedRevision, data.copyBytes());
+    const identity = await this.#saveIdentity(namespace, expectedRevision, data, operationId);
     const bytes = data.copyBytes();
+    this.#database.exec("BEGIN IMMEDIATE");
+    try {
+      const receipt = this.#receipt(namespace, expectedRevision, operationId, identity);
+      const result = receipt ?? this.#replace(namespace, expectedRevision, bytes);
+      if (!receipt && result.state === "saved") {
+        this.#database.prepare(`INSERT INTO ostf_checkpoint_receipts
+          (namespace, operation_id, expected_revision, revision, sha256, byte_length) VALUES (?, ?, ?, ?, ?, ?)`)
+          .run(namespace, operationId, expectedRevision ?? null, result.revision, identity.sha256, identity.byteLength);
+      }
+      this.#database.exec("COMMIT");
+      return result;
+    } catch (error) {
+      try {
+        this.#database.exec("ROLLBACK");
+      } catch {
+        // Preserve the original failure if SQLite already ended the transaction.
+      }
+      throw error;
+    }
+  }
+
+  /**
+   * Read a receipt only when it matches the original save, without writing the checkpoint.
+   * @param {string} namespace
+   * @param {string | undefined} expectedRevision
+   * @param {ByteSequence} data
+   * @param {string} operationId
+   */
+  async readSaveReceipt(namespace, expectedRevision, data, operationId) {
+    const identity = await this.#saveIdentity(namespace, expectedRevision, data, operationId);
+    return this.#receipt(namespace, expectedRevision, operationId, identity);
+  }
+
+  async #saveIdentity(namespace, expectedRevision, data, operationId) {
+    if (typeof namespace !== "string" || !namespace || typeof operationId !== "string" || !operationId ||
+        (expectedRevision !== undefined && (typeof expectedRevision !== "string" || !expectedRevision))) {
+      throw new SdkError("SDK.INVALID_ARGUMENT", "Expected a namespace, operation ID and valid optional revision.");
+    }
+    if (data.byteLength > this.#maxBytes) throw new SdkError("SDK.RESOURCE_LIMIT", "Checkpoint exceeds the byte limit.");
+    return data.identify();
+  }
+
+  #receipt(namespace, expectedRevision, operationId, identity) {
+    const row = this.#database.prepare(`SELECT expected_revision, revision, sha256, byte_length
+      FROM ostf_checkpoint_receipts WHERE namespace = ? AND operation_id = ?`).get(namespace, operationId);
+    if (row === undefined) return undefined;
+    if (row.expected_revision !== (expectedRevision ?? null) || row.sha256 !== identity.sha256 ||
+        row.byte_length !== identity.byteLength) {
+      throw new SdkError("SDK.IDEMPOTENCY_CONFLICT", "Operation ID belongs to a different checkpoint save.");
+    }
+    return { state: "saved", revision: row.revision };
+  }
+
+  #replace(namespace, expectedRevision, bytes) {
     const row = expectedRevision === undefined
       ? this.#database.prepare(`INSERT INTO ostf_checkpoints(namespace, revision, data) VALUES (?, 1, ?)
           ON CONFLICT(namespace) DO NOTHING RETURNING CAST(revision AS TEXT) AS revision`).get(namespace, bytes)

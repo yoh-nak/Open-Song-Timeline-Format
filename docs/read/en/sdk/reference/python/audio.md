@@ -121,7 +121,7 @@ sample_expression_source_lane(project: OstfpInspection, lane_id: str, at_tick: i
 
 **Returns** `dict`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_expression.py#L65) · [Operation contract](../../API_REFERENCE.md#sample-an-expression-source-lane) · [Usage example](../../../../../../sdk/python/tests/test_bytes.py#L126)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_expression.py#L65) · [Operation contract](../../API_REFERENCE.md#sample-an-expression-source-lane) · [Usage example](../../../../../../sdk/python/tests/test_bytes.py#L127)
 
 ## verify_draft_dsp_fallback_replacement
 

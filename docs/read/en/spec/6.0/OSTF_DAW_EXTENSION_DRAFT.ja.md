@@ -25,3 +25,5 @@ The JavaScript IPC example connects an editor and an effect in separate processe
 A new manager process reopens the score from SQLite. It recovers the saved bytes and starts a new revision sequence. Unsaved changes and earlier subscriptions belong to the previous session. [Restart diagram and example](../../../../../examples/sdk/daw-extensions/README.md#reopen-a-saved-score-after-restarting-the-manager)
 
 The SQLite example compares storage revisions to detect conflicting saves, even if another manager restores the same bytes. A failed save retains the local edits. [Save conflict diagram and example](../../../../../examples/sdk/daw-extensions/README.md#detect-a-save-conflict-between-managers)
+
+The SQLite adapter can save the score and the receipt for a specific operation together. If the response is lost, the manager reads the receipt to confirm which operation committed. [Lost save reply diagram](../../../../../examples/sdk/daw-extensions/README.md#confirm-a-save-when-the-reply-is-lost)
