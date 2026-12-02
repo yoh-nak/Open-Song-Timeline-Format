@@ -23,3 +23,5 @@ Revision 1 of the read and sync profile defines negotiated scopes, Source Tick r
 The JavaScript IPC example connects an editor and an effect in separate processes. After a title edit, the effect refreshes only its section timing. Reopening the session requires a fresh subscription. [Process diagram and example](../../../../../examples/sdk/daw-extensions/README.md#connect-independent-participants)
 
 A new manager process reopens the score from SQLite. It recovers the saved bytes and starts a new revision sequence. Unsaved changes and earlier subscriptions belong to the previous session. [Restart diagram and example](../../../../../examples/sdk/daw-extensions/README.md#reopen-a-saved-score-after-restarting-the-manager)
+
+The SQLite example compares storage revisions to detect conflicting saves, even if another manager restores the same bytes. A failed save retains the local edits. [Save conflict diagram and example](../../../../../examples/sdk/daw-extensions/README.md#detect-a-save-conflict-between-managers)

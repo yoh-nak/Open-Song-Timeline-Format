@@ -20,6 +20,8 @@ const toWire = snapshot => ({ ...snapshot, view: snapshot.view.copyBytes() });
 const fromWire = snapshot => ({ ...snapshot, view: capture(snapshot.view) });
 const script = fileURLToPath(import.meta.url);
 const savedTitle = "Written by the editor";
+const competingTitle = "Saved by a different manager";
+const unsavedTitle = "Only in the former manager memory";
 const namespace = "shared-score";
 const [role, phase, database] = process.argv.slice(2);
 
@@ -68,17 +70,9 @@ if (role === "participant") {
   const workspace = await mkdtemp(join(tmpdir(), "ostf-shared-session-"));
   const path = join(workspace, "shared.sqlite");
   try {
-    const run = (phase, input) => {
-      const child = spawnSync(process.execPath, [script, "manager", phase, path], {
-        encoding: "utf8", input, timeout: 30_000,
-      });
-      if (child.error) throw child.error;
-      assert.equal(child.status, 0, child.stderr);
-      return child.stdout.trim();
-    };
-    const prior = run("save");
+    const prior = startManager("save", path);
     assert.ok(prior, "The first manager should provide the restart witness");
-    console.log(run("reopen", prior));
+    console.log(startManager("reopen", path, prior));
   } finally {
     for (const name of ["shared.sqlite", "shared.sqlite-journal", "shared.sqlite-wal", "shared.sqlite-shm"]) {
       await rm(join(workspace, name), { force: true });
@@ -87,8 +81,17 @@ if (role === "participant") {
   }
 }
 
+function startManager(phase, path, input) {
+  const child = spawnSync(process.execPath, [script, "manager", phase, path], {
+    encoding: "utf8", input, timeout: 15_000,
+  });
+  if (child.error) throw child.error;
+  assert.equal(child.status, 0, child.stderr);
+  return child.stdout.trim();
+}
+
 async function runManager(phase, database) {
-  assert.ok(["save", "reopen"].includes(phase));
+  assert.ok(["save", "reopen", "competing-save", "restore-saved-title"].includes(phase));
   const score = capture(await readFile(new URL("../lyric-window/chorus.ostf", import.meta.url)));
   const project = artifact => {
     const { song, timeline } = decode(artifact);
@@ -179,6 +182,16 @@ async function runManager(phase, database) {
       return true;
     });
     editor = participant("song", edits);
+    if (phase === "competing-save" || phase === "restore-saved-title") {
+      const view = await editor.command("join");
+      const title = phase === "competing-save" ? competingTitle : savedTitle;
+      assert.equal((await editor.command("apply", { fields: {
+        subscriptionId: view.subscriptionId, projectRevision: view.projectRevision,
+        proposalId: phase, operation: "title", payload: encode(title).copyBytes(),
+      } })).value, 2);
+      assert.equal(await session.save(), 2);
+      return;
+    }
     effect = participant("timing");
     if (phase === "reopen") {
       const prior = JSON.parse(readFileSync(0, "utf8"));
@@ -198,7 +211,7 @@ async function runManager(phase, database) {
       assert.deepEqual(decode(fromWire(editorView).view), { title: savedTitle });
       assert.deepEqual(decode(fromWire(effectView).view), decode(project(expected).get("timing")));
       assert.equal((await store.read(namespace)).revision, prior.storageRevision);
-      console.log("PASS: separate manager processes, byte-exact SQLite recovery, new subscriptions, unsaved edit excluded");
+      console.log("PASS: independent SQLite writers, stale saves rejected after byte restoration, exact restart with fresh subscriptions");
       return;
     }
 
@@ -221,12 +234,34 @@ async function runManager(phase, database) {
     assert.deepEqual(await effect.command("refresh", { oldView: effectView }), decode(fromWire(effectView).view));
 
     assert.equal(await session.save(), 2);
+    const firstSave = await store.read(namespace);
     const unsaved = { ...proposal, subscriptionId: editorView.subscriptionId, projectRevision: 2,
-      proposalId: "unsaved-title", payload: encode("Only in the former manager memory").copyBytes() };
+      proposalId: "unsaved-title", payload: encode(unsavedTitle).copyBytes() };
     assert.equal((await editor.command("apply", { fields: unsaved })).value, 3);
     assert.equal(session.savedRevision, 2);
-    assert.deepEqual(decode(session.exportSnapshot().artifact).song.title, "Only in the former manager memory");
+    assert.equal(decode(session.exportSnapshot().artifact).song.title, unsavedTitle);
     assert.equal(decode((await store.read(namespace)).bytes).song.title, savedTitle);
+
+    const expectConflict = async (disk) => {
+      await assert.rejects(session.save(), error => error.diagnostic?.code === "SDK.STALE_ARTIFACT");
+      assert.equal(session.savedRevision, 2);
+      assert.equal(session.revision, 3);
+      assert.equal(decode(session.exportSnapshot().artifact).song.title, unsavedTitle);
+      const retained = await store.read(namespace);
+      assert.equal(retained.revision, disk.revision);
+      assert.deepEqual(retained.bytes.copyBytes(), disk.bytes.copyBytes());
+    };
+    startManager("competing-save", database);
+    const competing = await store.read(namespace);
+    assert.notEqual(competing.revision, firstSave.revision);
+    assert.equal(decode(competing.bytes).song.title, competingTitle);
+    await expectConflict(competing);
+    startManager("restore-saved-title", database);
+    const restored = await store.read(namespace);
+    assert.notEqual(restored.revision, firstSave.revision);
+    assert.deepEqual(restored.bytes.copyBytes(), firstSave.bytes.copyBytes());
+    await expectConflict(restored);
+
     effect.revoke();
     await effect.command("disconnect", { oldView: effectView });
     const oldRead = { fields: { subscriptionId: effectView.subscriptionId, projectRevision: 1 } };
@@ -234,7 +269,7 @@ async function runManager(phase, database) {
     editor.revoke();
     assert.equal((await effect.command("join")).error, "SDK.STALE_ARTIFACT");
     console.log(JSON.stringify({
-      managerPid: process.pid, storageRevision: checkpoint.revision,
+      managerPid: process.pid, storageRevision: restored.revision,
       editorSubscription: editorView.subscriptionId, effectSubscription: effectView.subscriptionId,
     }));
   } finally {

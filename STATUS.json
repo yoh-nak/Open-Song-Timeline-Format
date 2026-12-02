@@ -32,11 +32,11 @@
   },
   "ostfDawExtensionExternalSession": {
     "branch": "develop",
-    "baseCommit": "452f9f8e",
-    "status": "sqlite-manager-process-restart-verified",
+    "baseCommit": "5f856bc8",
+    "status": "sqlite-independent-manager-write-conflicts-verified",
     "contract": "spec/6.0/OSTF_DAW_EXTENSION_DRAFT.ja.md#external-session",
-    "verification": "The JavaScript IPC reference ran two successive manager processes against SQLite. The reopened score matched the exact saved bytes, an unsaved edit was excluded, reopening left the storage revision unchanged, and old subscriptions were rejected. In-process JavaScript and Python examples passed. Native DAW was not exercised.",
-    "next": "Add an independent manager process that changes the same SQLite checkpoint before the first manager saves. Verify the first manager rejects the stale write and retains its unsaved score."
+    "verification": "The JavaScript IPC reference rejected stale saves after two independent manager writes, including after the exact prior bytes were restored under a newer SQLite revision. Local unsaved state and the newer stored bytes and revision were preserved. A separate manager reopened the final SQLite checkpoint using new subscriptions. In-process JavaScript and Python examples passed. Native DAW was not exercised.",
+    "next": "In examples/sdk/daw-extensions/shared-session-processes.mjs, simulate loss of a successful save acknowledgement. Test how the adapter can confirm the committed save by operation identity before allowing a retry."
   },
   "ostfDawExtensionInterop": {
     "branch": "develop",

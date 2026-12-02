@@ -34,6 +34,8 @@ The [external file and shared session draft](../spec/6.0/OSTF_DAW_EXTENSION_DRAF
 
 In the JavaScript restart example an independent manager process opens the exact SQLite score saved by its predecessor. The new session excludes unsaved edits and rejects the old subscriptions. The reference checks recovery of the score bytes and starts a new session revision sequence. [Restart diagram](../examples/sdk/daw-extensions/README.md#reopen-a-saved-score-after-restarting-the-manager)
 
+The same example verifies that a stale manager cannot overwrite a SQLite checkpoint updated by independent managers, including when the competing writes restore the original bytes. The local working edit and the newer durable revision are retained. [Save conflict diagram](../examples/sdk/daw-extensions/README.md#detect-a-save-conflict-between-managers)
+
 The [DAW extension draft](../spec/6.0/OSTF_DAW_EXTENSION_DRAFT.ja.md) specifies optional file import, project read, committed revision sync and edit proposals for instruments, effects and other extensions. The [read and sync reference example](../examples/sdk/daw-extensions/README.md) uses existing TypeScript Project Sync and lyric-window APIs to verify separate authorized views, commit/Undo, stale replies and revocation in one process. Dedicated bindings for VST3 and M4L and host edit transactions remain open.
 
 ## OSTF Tools Project Sync

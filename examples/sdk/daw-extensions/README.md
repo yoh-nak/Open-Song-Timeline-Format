@@ -208,3 +208,22 @@ sequenceDiagram
 ```
 
 The reopened document starts a fresh session at revision 1. Earlier subscription IDs are rejected. The SQLite checkpoint contains the score bytes. Undo history and uncommitted views belong to the former manager's memory. Native plug-in transport is a separate verification step. [Save and reopen draft](../../../spec/6.0/OSTF_DAW_EXTENSION_DRAFT.ja.md#external-session)
+
+### Detect a save conflict between managers
+
+The same command exercises two additional manager processes. One saves a different title. The other restores the exact bytes of the first saved title. The SQLite adapter compares the stored revision at each save and rejects both attempts by the first manager to overwrite the newer checkpoint. The first manager keeps its local unsaved edit and can still export it as a separate score.
+
+```mermaid
+sequenceDiagram
+    participant A as Manager with an unsaved edit
+    participant DB as SQLite checkpoint
+    participant B as Other managers
+    B->>DB: Save a different title at storage revision 3
+    A->>DB: Try to save against storage revision 2
+    DB-->>A: Conflict, keep revision 3
+    B->>DB: Restore the original bytes at storage revision 4
+    A->>DB: Try again against storage revision 2
+    DB-->>A: Conflict, keep revision 4
+```
+
+The revision here belongs to the SQLite checkpoint. Each open session separately counts its own edits. [External session save API](../../../sdk/API_REFERENCE.md#share-an-external-ostf-session)

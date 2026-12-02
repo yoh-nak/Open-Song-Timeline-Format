@@ -23,3 +23,5 @@ TypeScript/JavaScript 与 Python SDK 已提供进程内会话管理器，支持�
 JavaScript 进程间通信示例将编辑器和效果器分别放在不同进程中。曲名修改后，效果器只刷新段落时间信息。重新打开会话时需要新订阅。 [流程图和示例](../../../../../examples/sdk/daw-extensions/README.md#connect-independent-participants)
 
 新的管理进程从 SQLite 打开乐曲数据，恢复已保存的字节，并开始新的修订序列。未保存的编辑及旧订阅属于原会话。 [重启流程图和示例](../../../../../examples/sdk/daw-extensions/README.md#reopen-a-saved-score-after-restarting-the-manager)
+
+SQLite 示例通过检查存储修订来检测保存冲突，即使其他管理进程恢复了相同字节也能检测。保存失败时，本地编辑仍会保留。 [保存冲突流程图和示例](../../../../../examples/sdk/daw-extensions/README.md#detect-a-save-conflict-between-managers)

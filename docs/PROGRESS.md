@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 管理役が同じ保存先を使うときの上書き競合を検証
+
+developの5f856bc8から、別の管理役がSQLiteに先に保存すると、古い管理役による上書きを拒否する試験を追加した。別プロセスがスコアを元のバイト列へ戻した後も、保存先の改訂が先に進んでいるため競合を検知した。編集中の改訂3と保存先の新しい内容・改訂はいずれも保持された。JavaScriptの独立プロセス例と両言語の共有セッション例を実行した。実DAWと一般ファイルの条件付き保存は未検証。次は保存確定直後の応答喪失を再現し、再送前に保存済みかを確認する。SDKの正式リリースは保留。 [図と手順](../examples/sdk/daw-extensions/README.md#detect-a-save-conflict-between-managers)
+
 ## 管理役の再起動後に保存済みスコアから復帰
 
 developの452f9f8eから、JavaScriptの共有セッション例を別々の管理役プロセスで実行した。SQLiteに保存した改訂2のスコアをバイト単位で復元し、保存していない改訂3の編集は復帰後に現れなかった。旧購読IDを拒否し、新しい購読で改訂1から開始した。復帰前後でSQLiteの改訂は同じだった。JavaScriptのプロセス間例と両言語の既存の共有セッション例が通過した。実DAWは未検証。次は同じSQLite保存先を開いた別の管理役が先に保存した場合の競合を確認する。SDKの正式リリースは保留。 [図と手順](../examples/sdk/daw-extensions/README.md#reopen-a-saved-score-after-restarting-the-manager)
