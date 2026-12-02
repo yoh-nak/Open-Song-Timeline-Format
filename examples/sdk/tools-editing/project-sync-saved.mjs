@@ -43,6 +43,7 @@ const readViews = async artifact => {
     ["harmony", encode({ scales: current.harmony.scales })],
     ["notes", encode({ notes: [note] })],
     ["sections", encode({ sections: current.timeline.sections })],
+    ["title", encode({ title: current.song.title })],
   ]);
 };
 // Inspect the complete artifact on the control path before the synchronous projector publishes it.
@@ -174,6 +175,93 @@ async function verifySaveConflict(session, editor, observer, savedEdit, savedUnd
   console.log("PASS: a competing OSTFP save survived a failed save, retry and Undo save without extra sync notices");
 }
 
+async function verifyReloadBaseline(storage) {
+  let baseline = await reopen();
+  await prepare(baseline.bytes);
+  const attempts = [];
+  const session = new ExternalOstfSession("reload-native-reference", baseline.bytes, artifact => {
+    const views = preparedViews.get(artifact);
+    assert.ok(views);
+    return views;
+  }, async (before, after) => {
+    assert.deepEqual(before.copyBytes(), baseline.bytes.copyBytes());
+    attempts.push(baseline.revision);
+    const result = await storage.replace(namespace, baseline.revision, after);
+    if (result.state !== "saved") return false;
+    baseline = { revision: result.revision, bytes: after };
+    return true;
+  });
+  const competing = new SqliteEfficientCheckpointStorage(database, limit);
+  try {
+    const editor = session.join("title", new Map([["title", (artifact, payload) => titleEdit(artifact, decode(payload))]]));
+    const observer = session.join("notes");
+    const external = await saveExternally(await titleEdit(baseline.bytes, "Reloaded external title"));
+    assert.equal(reload(1, external), 2);
+    assert.equal(session.savedRevision, 2);
+    assert.equal(session.notice(editor.subscriptionId, 1).projectRevision, 2);
+    assert.equal(session.notice(observer.subscriptionId, 1).projectRevision, 2);
+    assert.deepEqual(decode(session.read(editor.subscriptionId, 2).view), { title: "Reloaded external title" });
+    assert.deepEqual(session.read(observer.subscriptionId, 2).view.copyBytes(), observer.view.copyBytes());
+
+    assert.equal(await session.apply(editor.subscriptionId, 2, "first-after-reload", "title",
+      encode("First local save after reload")), 3);
+    assert.equal(await session.save(), 3);
+    assert.equal(attempts.at(-1), external.revision);
+    assert.deepEqual((await reopen()).bytes.copyBytes(), session.exportSnapshot().artifact.copyBytes());
+
+    const sameBytes = await saveExternally(baseline.bytes);
+    assert.notEqual(sameBytes.revision, baseline.revision);
+    assert.equal(reload(3, sameBytes), 3);
+    assert.equal(session.notice(observer.subscriptionId, 3), undefined);
+    assert.equal(await session.apply(editor.subscriptionId, 3, "second-after-reload", "title",
+      encode("Unsaved title after reload")), 4);
+
+    const winner = await saveExternally(await titleEdit(sameBytes.bytes, "Later external title"));
+    const local = session.exportSnapshot();
+    assert.throws(() => reload(4, winner), /unsaved session/);
+    await assert.rejects(session.save(),
+      error => error instanceof SdkError && error.diagnostic.code === "SDK.STALE_ARTIFACT");
+    assert.deepEqual(attempts, [external.revision, sameBytes.revision]);
+    assert.equal(session.savedRevision, 3);
+    assert.equal(session.revision, 4);
+    assert.equal(session.notice(observer.subscriptionId, 4), undefined);
+    assert.deepEqual(session.exportSnapshot().artifact.copyBytes(), local.artifact.copyBytes());
+    const stored = await reopen();
+    assert.equal(stored.revision, winner.revision);
+    assert.deepEqual(stored.bytes.copyBytes(), winner.bytes.copyBytes());
+    await verifyPackageEdit(original, stored.bytes);
+    console.log("PASS: OSTFP reload uses the matching storage revision, and a later writer wins without losing the local edit");
+  } finally {
+    session.close();
+    competing.close();
+  }
+
+  function reload(expectedRevision, checkpoint) {
+    const revision = session.reloadSaved(expectedRevision, checkpoint.bytes);
+    baseline = checkpoint;
+    return revision;
+  }
+
+  async function saveExternally(artifact) {
+    const result = await competing.replace(namespace, baseline.revision, artifact);
+    assert.equal(result.state, "saved");
+    const checkpoint = await reopen();
+    assert.equal(checkpoint.revision, result.revision);
+    await prepare(checkpoint.bytes);
+    return checkpoint;
+  }
+}
+
+async function prepare(artifact) {
+  preparedViews.set(artifact, await readViews(artifact));
+  return artifact;
+}
+
+async function titleEdit(artifact, title) {
+  const { output } = await replaceCandidateScoreTitle(artifact.copyBytes(), limits, title);
+  return prepare(output);
+}
+
 let storage;
 let session;
 try {
@@ -244,7 +332,10 @@ try {
   console.log(packaged
     ? "PASS: Windows VST3 scale proposal, OSTFP audio and binding preserved, scoped sync and byte-exact ZIP Undo"
     : "PASS: Windows VST3 scale proposal, saved Core, scoped Project Sync and byte-exact saved Undo");
-  if (packaged) await verifySaveConflict(session, editor, narrowed, committed, undone);
+  if (packaged) {
+    await verifySaveConflict(session, editor, narrowed, committed, undone);
+    await verifyReloadBaseline(storage);
+  }
 } finally {
   session?.close();
   storage?.close();

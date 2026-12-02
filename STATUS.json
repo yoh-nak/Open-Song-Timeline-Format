@@ -32,11 +32,12 @@
   },
   "ostfDawExtensionExternalSession": {
     "branch": "develop",
-    "baseCommit": "b268f869",
-    "status": "explicit-saved-reload-verified",
+    "baseCommit": "ccdd9bc2",
+    "status": "ostfp-reload-storage-revision-verified",
     "contract": "spec/6.0/OSTF_DAW_EXTENSION_DRAFT.ja.md#external-session",
     "verification": "JavaScript and Python SQLite examples verified explicit reload from the same storage, refusal of unsaved and stale revisions, no-op reload, projection failure preservation, notification of changed views, clearing Undo history, rejection of previously applied proposals and the next conditional save using the reloaded baseline. The native OSTFP conflict and cross-process examples also passed. Native DAW and plain-file save recovery remain open.",
-    "next": "Use reloadSaved with an audio-bearing OSTFP and a version-token SQLite adapter. Bind the reopened storage token to the new save baseline and exercise a competing write between the read and the next save."
+    "ostfpReloadVerification": "The JavaScript audio-bearing OSTFP reference adopted the SQLite storage revision after a verified reload, saved against that revision, accepted a byte-identical reload without a project notice, and rejected a subsequent write conflict without discarding the local title edit or the winning package. Core and OSTFP with Python proposal comparison passed.",
+    "next": "Repeat OSTFP reload and conditional Save using the Python SDK's SQLite revision tokens and compare the saved members and conflict outcome with JavaScript."
   },
   "ostfDawExtensionInterop": {
     "branch": "develop",

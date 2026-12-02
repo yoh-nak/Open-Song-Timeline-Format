@@ -103,6 +103,23 @@ sequenceDiagram
     Host-->>B: Revision 3, read the restored harmony
 ```
 
+### Reload an OSTFP and carry its storage revision forward
+
+The same `--ostfp` run reloads a title change made by another SQLite connection. The manager adopts the storage revision from that exact read only after the SDK accepts the reload. When a read returns identical bytes at a newer storage revision, the adapter adopts that revision and the project does not publish a notice. If another writer saves after the reload, the next Save detects the conflict and preserves both the local edit and the newer OSTFP.
+
+```mermaid
+sequenceDiagram
+    participant Manager as Session manager
+    participant Store as SQLite
+    participant Writer as Other writer
+    Manager->>Store: Read OSTFP bytes and storage revision
+    Note over Manager: Apply reload, then adopt that storage revision
+    Writer->>Store: Commit a newer revision
+    Manager->>Store: Save using the revision accepted at reload
+    Store-->>Manager: Conflict, keep the newer OSTFP
+    Note over Manager: Keep the unsaved local edit
+```
+
 ### Verify a queued notice across a subscription change
 
 The Windows reference host tags a queued notice with the attachment that produced it. The test holds an immutable view at revision 4, revokes its source, and attaches a new project whose section view starts at revision 1. The host discards the queued revision-4 notice. The Tool reads the section view from the new project and refreshes it after the new project's revision 2 notice. [Build and run the native reference test](../../examples/sdk/tools-editing/README.md#verify-the-native-project-sync-binding)

@@ -77,3 +77,5 @@ Run the same Windows reference with `--ostfp` to use a project containing a WAV 
 Append a Python executable after `--ostfp` to compare the two reference hosts. They receive the same proposal, save byte-identical archive members and restore the original OSTFP on Undo.
 
 The competing-writer case preserves the newer saved package. Failed saves and retries add no notices. A local Undo still publishes its own revision.
+
+The OSTFP test carries forward the SQLite revision read with the reloaded package. A competing write after a reload protects the newer package and leaves the local edit available. [Reload and storage revision diagram](../../../../../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#reload-an-ostfp-and-carry-its-storage-revision-forward)

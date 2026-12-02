@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## OSTFPの再読込でSQLiteの改訂を保存条件に引き継ぐ
+
+developのccdd9bc2から、音声付きOSTFPの参照例を拡張した。他の接続が保存した曲名を読み直し、そのSQLite改訂を使って次の保存が成功した。同じバイト列で保存先の改訂だけが進んだ場合は、同期通知を出さず保存条件を更新した。さらに別の接続が先に保存すると、手元の編集と、音声素材を含む外部保存の両方を保持した。Core単体とPython比較付きOSTFPの参照試験が通過した。次はPythonでも同じ再読込と競合を照合する。第三者DAWは未検証。SDKの正式リリースは保留。 [図と試験手順](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#reload-an-ostfp-and-carry-its-storage-revision-forward)
+
 ## 未保存編集を保護し、外部の保存内容を明示的に再読込
 
 developのb268f869から、JavaScriptとPythonの共有セッションに再読込APIを追加した。未保存・古い改訂は拒否し、同じバイト列では通知も履歴も変わらない。新しい保存内容を取り込むと既存の購読に新改訂を知らせ、以前のUndo履歴を終了する。SQLite参照例で、ビュー生成失敗時の状態維持と、再読込した内容を基準に次の保存が成功することを検証した。TypeScriptビルド、JavaScript 83件・Python 72件のテスト、独立プロセス例とWindowsの素材付きOSTFPの保存競合試験、4言語のAPI照合が通過した。次は音声付きOSTFPで再読込と保存先の改訂トークンを連携する。実DAWと一般ファイルは未検証。SDKの正式リリースは保留。 [図とAPI](../examples/sdk/daw-extensions/README.md#reload-an-externally-saved-score)

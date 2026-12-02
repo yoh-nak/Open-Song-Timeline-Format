@@ -84,3 +84,5 @@ Ejecuta la prueba de Windows con `--ostfp` para usar un proyecto con un WAV y un
 Añade el ejecutable de Python tras `--ostfp` para comparar los dos anfitriones. Reciben la misma propuesta, guardan entradas ZIP idénticas y restauran el OSTFP original al deshacer.
 
 Cuando otro gestor guarda primero, se conserva el paquete más reciente. Los fallos de guardado y los reintentos no añaden avisos. Deshacer localmente sí publica una revisión.
+
+La prueba OSTFP conserva la revisión de SQLite leída con el paquete recargado. Si otra escritura se adelanta, se preservan tanto el paquete más reciente como la edición local. [Diagrama de recarga y revisión](../../../../../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#reload-an-ostfp-and-carry-its-storage-revision-forward)

@@ -84,3 +84,5 @@ Windows 参考测试从 VST3 获取添加音阶的提案，将编辑后的 Core 
 在 `--ostfp` 后加上 Python 可执行文件，即可比较两个参考宿主。两者接收相同提案，保存的 ZIP 成员字节完全一致，撤销后均恢复原始 OSTFP。
 
 另一管理器先保存时，较新的包会保留。保存失败和重试不会增加通知。本地撤销仍会发布一个新修订。
+
+OSTFP 测试将随包读出的 SQLite 修订用作下一次保存的条件。重新加载后若发生写入冲突，较新的包和本地编辑都会保留。 [重新加载和存储修订流程图](../../../../../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#reload-an-ostfp-and-carry-its-storage-revision-forward)
