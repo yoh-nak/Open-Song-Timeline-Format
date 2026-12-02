@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 音声付きOSTFPの再読込と保存競合を両SDKで照合
+
+developのa55eefa2から、`examples/sdk/tools-editing/project_sync_reload.py` を追加した。JavaScriptとPythonが別々のSQLiteで、外部の曲名変更を再読込して保存し、同じバイト列で保存先の改訂だけが進んだ場合も次の保存条件に引き継いだ。その後の競合では手元の編集と先に保存されたファイルを保持した。保存済み・未保存・競合相手が保存した3つのOSTFPで、WAVを含む全ZIPメンバーの名前と内容が一致した。Windows VST3参照例のCore単体と音声付きOSTFPの両方が通過した。第三者DAWと通常ファイルの保存復旧は未検証。SDKの正式リリースは保留。次は `examples/sdk/tools-editing/project-sync-saved.mjs` で再読込後の保存応答を失うケースを追加し、SQLiteの保存結果を照会する。 [図と試験手順](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#reload-an-ostfp-and-carry-its-storage-revision-forward)
+
 ## OSTFPの再読込でSQLiteの改訂を保存条件に引き継ぐ
 
 developのccdd9bc2から、音声付きOSTFPの参照例を拡張した。他の接続が保存した曲名を読み直し、そのSQLite改訂を使って次の保存が成功した。同じバイト列で保存先の改訂だけが進んだ場合は、同期通知を出さず保存条件を更新した。さらに別の接続が先に保存すると、手元の編集と、音声素材を含む外部保存の両方を保持した。Core単体とPython比較付きOSTFPの参照試験が通過した。次はPythonでも同じ再読込と競合を照合する。第三者DAWは未検証。SDKの正式リリースは保留。 [図と試験手順](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#reload-an-ostfp-and-carry-its-storage-revision-forward)

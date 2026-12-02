@@ -177,6 +177,7 @@ async function verifySaveConflict(session, editor, observer, savedEdit, savedUnd
 
 async function verifyReloadBaseline(storage) {
   let baseline = await reopen();
+  const initial = baseline.bytes;
   await prepare(baseline.bytes);
   const attempts = [];
   const session = new ExternalOstfSession("reload-native-reference", baseline.bytes, artifact => {
@@ -207,7 +208,8 @@ async function verifyReloadBaseline(storage) {
       encode("First local save after reload")), 3);
     assert.equal(await session.save(), 3);
     assert.equal(attempts.at(-1), external.revision);
-    assert.deepEqual((await reopen()).bytes.copyBytes(), session.exportSnapshot().artifact.copyBytes());
+    const saved = await reopen();
+    assert.deepEqual(saved.bytes.copyBytes(), session.exportSnapshot().artifact.copyBytes());
 
     const sameBytes = await saveExternally(baseline.bytes);
     assert.notEqual(sameBytes.revision, baseline.revision);
@@ -231,6 +233,7 @@ async function verifyReloadBaseline(storage) {
     assert.deepEqual(stored.bytes.copyBytes(), winner.bytes.copyBytes());
     await verifyPackageEdit(original, stored.bytes);
     console.log("PASS: OSTFP reload uses the matching storage revision, and a later writer wins without losing the local edit");
+    if (python) await verifyPythonReload(initial, saved.bytes, local.artifact, stored.bytes);
   } finally {
     session.close();
     competing.close();
@@ -250,6 +253,25 @@ async function verifyReloadBaseline(storage) {
     await prepare(checkpoint.bytes);
     return checkpoint;
   }
+}
+
+async function verifyPythonReload(initial, saved, local, winner) {
+  const path = join(workspace, "initial-reload.ostfp");
+  await writeFile(path, initial.copyBytes(), { flag: "wx" });
+  const runner = fileURLToPath(new URL("./project_sync_reload.py", import.meta.url));
+  execFileSync(python, [runner, path, workspace], { stdio: "inherit", timeout: 35_000 });
+  for (const [name, expected] of [["saved", saved], ["local", local], ["winner", winner]]) {
+    const actual = ByteSequence.capture(await readFile(join(workspace, "python-reload-" + name + ".ostfp")), limit);
+    const jsArchive = await inspectPackage(expected);
+    const pyArchive = await inspectPackage(actual);
+    assert.deepEqual([...pyArchive.memberPaths].sort(), [...jsArchive.memberPaths].sort());
+    for (const member of jsArchive.memberPaths) {
+      const actualBytes = Buffer.from(pyArchive.readMember(member).copyBytes());
+      const expectedBytes = Buffer.from(jsArchive.readMember(member).copyBytes());
+      assert.ok(actualBytes.equals(expectedBytes), `${name}: ${member} differs between the bindings`);
+    }
+  }
+  console.log("PASS: Python and JavaScript agree on the saved, local and winning OSTFP members after reload");
 }
 
 async function prepare(artifact) {

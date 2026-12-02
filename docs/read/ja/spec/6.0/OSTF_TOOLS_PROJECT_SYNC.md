@@ -86,3 +86,5 @@ Windowsの参照例に `--ostfp` を付けると、WAVとProduction Sessionを�
 別の管理役が先に保存した場合は新しいパッケージが保持されます。保存失敗や再試行は通知を追加せず、ローカルのUndoだけが改訂を進めます。
 
 OSTFPの試験では、再読込したパッケージと一緒に取得したSQLiteの改訂を次の保存条件に引き継ぎます。その後の競合では、保存先の新しいパッケージと手元の編集が保たれます。 [再読込と保存改訂の図](../../../../../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#reload-an-ostfp-and-carry-its-storage-revision-forward)
+
+JavaScriptとPythonの試験では、保存済みのパッケージ、手元の未保存版、競合相手が保存したパッケージの全ZIPメンバーを照合します。

@@ -32,12 +32,12 @@
   },
   "ostfDawExtensionExternalSession": {
     "branch": "develop",
-    "baseCommit": "ccdd9bc2",
-    "status": "ostfp-reload-storage-revision-verified",
+    "baseCommit": "a55eefa2",
+    "status": "ostfp-reload-storage-revision-cross-binding-verified",
     "contract": "spec/6.0/OSTF_DAW_EXTENSION_DRAFT.ja.md#external-session",
     "verification": "JavaScript and Python SQLite examples verified explicit reload from the same storage, refusal of unsaved and stale revisions, no-op reload, projection failure preservation, notification of changed views, clearing Undo history, rejection of previously applied proposals and the next conditional save using the reloaded baseline. The native OSTFP conflict and cross-process examples also passed. Native DAW and plain-file save recovery remain open.",
-    "ostfpReloadVerification": "The JavaScript audio-bearing OSTFP reference adopted the SQLite storage revision after a verified reload, saved against that revision, accepted a byte-identical reload without a project notice, and rejected a subsequent write conflict without discarding the local title edit or the winning package. Core and OSTFP with Python proposal comparison passed.",
-    "next": "Repeat OSTFP reload and conditional Save using the Python SDK's SQLite revision tokens and compare the saved members and conflict outcome with JavaScript."
+    "ostfpReloadVerification": "JavaScript and Python independently reloaded an audio-bearing OSTFP, saved using the observed SQLite revision, adopted a newer storage revision for identical bytes without a project notice, and retained the local edit and winning package after a competing write. All ZIP member names and contents matched across both bindings for the saved, unsaved and winning artifacts.",
+    "next": "Extend examples/sdk/tools-editing/project-sync-saved.mjs to simulate losing the Save acknowledgement after accepting a reloaded OSTFP baseline and reconcile the exact write through the SQLite receipt."
   },
   "ostfDawExtensionInterop": {
     "branch": "develop",

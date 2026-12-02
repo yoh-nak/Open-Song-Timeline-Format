@@ -62,7 +62,7 @@ With a competing SQLite write, the OSTFP reference checks that failed Save, retr
 
 The JavaScript and Python external session managers can explicitly load a verified stored artifact at a clean session revision. Their SQLite examples verify refusal while unsaved, no-op reload of identical bytes, unchanged subscribers on a failed projection, and the next conditional save against the new baseline. [Reload example](../examples/sdk/daw-extensions/README.md#reload-an-externally-saved-score)
 
-The JavaScript audio-bearing OSTFP reference carries the SQLite storage revision forward from the accepted reload. It exercises a successful Save, a byte-identical reload at a newer storage revision, and a later competing write. [OSTFP storage revision test](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#reload-an-ostfp-and-carry-its-storage-revision-forward)
+The JavaScript and Python audio-bearing OSTFP references carry the SQLite storage revision forward from the accepted reload. Both exercise a successful Save, a byte-identical reload at a newer storage revision, and a later competing write. ZIP member names and contents match across bindings for the saved, local unsaved and competing packages. [OSTFP storage revision test](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#reload-an-ostfp-and-carry-its-storage-revision-forward)
 
 ## OSTF Tools editing profile
 

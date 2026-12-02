@@ -120,6 +120,8 @@ sequenceDiagram
     Note over Manager: Keep the unsaved local edit
 ```
 
+Give the `--ostfp` run a Python executable to repeat the reload and competing-write sequence with the Python SDK. The reference run compares every ZIP member in the successful Save, the unsaved local snapshot and the package saved by the other writer.
+
 ### Verify a queued notice across a subscription change
 
 The Windows reference host tags a queued notice with the attachment that produced it. The test holds an immutable view at revision 4, revokes its source, and attaches a new project whose section view starts at revision 1. The host discards the queued revision-4 notice. The Tool reads the section view from the new project and refreshes it after the new project's revision 2 notice. [Build and run the native reference test](../../examples/sdk/tools-editing/README.md#verify-the-native-project-sync-binding)

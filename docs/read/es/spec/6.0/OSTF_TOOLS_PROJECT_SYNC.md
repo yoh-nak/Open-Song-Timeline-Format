@@ -86,3 +86,5 @@ Añade el ejecutable de Python tras `--ostfp` para comparar los dos anfitriones.
 Cuando otro gestor guarda primero, se conserva el paquete más reciente. Los fallos de guardado y los reintentos no añaden avisos. Deshacer localmente sí publica una revisión.
 
 La prueba OSTFP conserva la revisión de SQLite leída con el paquete recargado. Si otra escritura se adelanta, se preservan tanto el paquete más reciente como la edición local. [Diagrama de recarga y revisión](../../../../../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#reload-an-ostfp-and-carry-its-storage-revision-forward)
+
+Las pruebas de JavaScript y Python comparan cada miembro ZIP del paquete guardado, la versión local sin guardar y el paquete guardado por la otra conexión.
