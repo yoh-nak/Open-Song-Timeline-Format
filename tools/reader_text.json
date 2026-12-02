@@ -8578,5 +8578,41 @@
     "ja": "JSONパラメーターのツリー",
     "es": "Árboles de parámetros JSON",
     "zh": "JSON 参数树"
+  },
+  "Draw all JSON parameters as static specification images": {
+    "en": "Draw all JSON parameters as static specification images",
+    "ja": "全JSONパラメーターを仕様書の画像として図示",
+    "es": "Diagramar todos los parámetros JSON en imágenes",
+    "zh": "将全部 JSON 参数生成为静态规范图"
+  },
+  "全JSONパラメーターを仕様書の画像として図示": {
+    "en": "Draw all JSON parameters as static specification images",
+    "ja": "全JSONパラメーターを仕様書の画像として図示",
+    "es": "Diagramar todos los parámetros JSON en imágenes",
+    "zh": "将全部 JSON 参数生成为静态规范图"
+  },
+  "The diagrams put the full hierarchy, schema descriptions and numbered references in static images. The illustrated index links each format and the cross-file map.": {
+    "en": "The diagrams put the full hierarchy, schema descriptions and numbered references in static images. The illustrated index links each format and the cross-file map.",
+    "ja": "全階層、スキーマの説明、参照先の番号を画像内に配置した。索引から形式別の全項目図とファイル間の参照図を開ける。",
+    "es": "Las imágenes estáticas incluyen la jerarquía completa, las explicaciones y las referencias numeradas. El índice enlaza cada formato y el mapa de referencias.",
+    "zh": "静态图包含完整层级、架构说明和引用编号。索引提供各格式与跨文件引用图。"
+  },
+  "全階層、スキーマの説明、参照先の番号を画像内に配置した。索引から形式別の全項目図とファイル間の参照図を開ける。": {
+    "en": "The diagrams put the full hierarchy, schema descriptions and numbered references in static images. The illustrated index links each format and the cross-file map.",
+    "ja": "全階層、スキーマの説明、参照先の番号を画像内に配置した。索引から形式別の全項目図とファイル間の参照図を開ける。",
+    "es": "Las imágenes estáticas incluyen la jerarquía completa, las explicaciones y las referencias numeradas. El índice enlaza cada formato y el mapa de referencias.",
+    "zh": "静态图包含完整层级、架构说明和引用编号。索引提供各格式与跨文件引用图。"
+  },
+  "Static JSON diagrams": {
+    "en": "Static JSON diagrams",
+    "ja": "JSON仕様の全項目図",
+    "es": "Diagramas JSON estáticos",
+    "zh": "JSON 参数静态图"
+  },
+  "JSON仕様の全項目図": {
+    "en": "Static JSON diagrams",
+    "ja": "JSON仕様の全項目図",
+    "es": "Diagramas JSON estáticos",
+    "zh": "JSON 参数静态图"
   }
 }

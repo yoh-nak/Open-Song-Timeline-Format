@@ -2,6 +2,12 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 全JSONパラメーターを仕様書の画像として図示
+
+全階層、スキーマの説明、参照先の番号を画像内に配置した。索引から形式別の全項目図とファイル間の参照図を開ける。
+
+[JSON仕様の全項目図](images/schema-diagrams/README.md)
+
 ## 全JSONパラメーターの参照ツリーを生成
 
 スキーマから現行版の項目ツリーを生成するようにした。追加のオフライン版には、OSTF Liteなど5.4で固定した全スキーマも収録する。

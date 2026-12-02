@@ -6,7 +6,7 @@
 
 ![乐曲文档、制作信息与应用间约定的关系](images/ostf-overview-zh.svg)
 
-[从 DAW 轨道找到保存的数据](#daw-tracks) · [从轨道输入到混音输出](#track-connections) · [作品与 DAW 信息在 JSON 的什么位置？](#song-storage) · [以树形图查看全部 JSON 参数](#schema-trees) · [与 MIDI 2.0、DAWproject 和 MusicXML 交换](guides/zh/score.md#format-exchange) · [OSTF 如何描述主旋律、和声、歌词与唱法](guides/zh/score.md#vocal-arrangement) · [Lite 和 Core 的保存范围](#lite-or-core) · [制作与协作数据的保存位置](#storage-owners) · [网页、桌面和服务器如何选 SDK](#choose-sdk)
+[从 DAW 轨道找到保存的数据](#daw-tracks) · [从轨道输入到混音输出](#track-connections) · [作品与 DAW 信息在 JSON 的什么位置？](#song-storage) · [查看全部 JSON 参数图](#schema-trees) · [与 MIDI 2.0、DAWproject 和 MusicXML 交换](guides/zh/score.md#format-exchange) · [OSTF 如何描述主旋律、和声、歌词与唱法](guides/zh/score.md#vocal-arrangement) · [Lite 和 Core 的保存范围](#lite-or-core) · [制作与协作数据的保存位置](#storage-owners) · [网页、桌面和服务器如何选 SDK](#choose-sdk)
 
 <a id="daw-tracks"></a>
 
@@ -76,17 +76,13 @@ Program Change 在指定时刻切换音色。CC7 传递 MIDI 通道音量，CC11
 
 <a id="schema-trees"></a>
 
-### 以树形图查看全部 JSON 参数
+### 查看全部 JSON 参数图
 
-展开各格式的属性、数组元素、条件分支和公共定义。点击 $ref 可跳转到其他文件中的引用节点。索引列出各格式与引用文件。
+Core 摘图串联轨道、片段与音符。各完整图包含字段、JSON Pointer、类型、约束与源说明。跨文件引用注明目标图和节点编号。
 
-准备基线并生成当前版本后，最后一条命令加入 5.4 基线固定的所有架构。打开输出目录中的 reference/index.html。每次使用新的输出目录。
+![查看全部 JSON 参数图](images/schema-diagrams/core-notes-preview.svg)
 
-```sh
-python tools/bootstrap_baseline.py
-node tools/build_native_draft_schemas.mjs artifacts/spec-layout --candidate-public-layout
-node tools/build_schema_tree_atlas.mjs artifacts/spec-layout artifacts/ostf-json-trees
-```
+[打开全部 JSON 图](images/schema-diagrams/README.md) · [查看跨文件引用](images/schema-diagrams/schema-map.md) · [查看 Core 完整图](images/schema-diagrams/core.md)
 
 <a id="lite-or-core"></a>
 

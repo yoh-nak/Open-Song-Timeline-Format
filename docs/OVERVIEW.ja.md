@@ -6,7 +6,7 @@
 
 ![楽曲文書・制作情報・アプリ間契約の関係](images/ostf-overview-ja.svg)
 
-[DAWのトラックはどこに保存される？](#daw-tracks) · [トラックのインプットからアウトプットまで](#track-connections) · [曲とDAWの情報はJSONのどこに入る？](#song-storage) · [JSONの全パラメーターをツリーで見る](#schema-trees) · [MIDI 2.0・DAWproject・MusicXMLとの受け渡し](guides/ja/score.md#format-exchange) · [メロディー・コーラス・歌詞・歌唱表現を一緒に見る](guides/ja/score.md#vocal-arrangement) · [Lite／Coreで保存できるもの](#lite-or-core) · [制作・共同作業の保存先](#storage-owners) · [Web・デスクトップ・サーバーのSDK選び](#choose-sdk)
+[DAWのトラックはどこに保存される？](#daw-tracks) · [トラックのインプットからアウトプットまで](#track-connections) · [曲とDAWの情報はJSONのどこに入る？](#song-storage) · [JSON仕様を全パラメーターの図で見る](#schema-trees) · [MIDI 2.0・DAWproject・MusicXMLとの受け渡し](guides/ja/score.md#format-exchange) · [メロディー・コーラス・歌詞・歌唱表現を一緒に見る](guides/ja/score.md#vocal-arrangement) · [Lite／Coreで保存できるもの](#lite-or-core) · [制作・共同作業の保存先](#storage-owners) · [Web・デスクトップ・サーバーのSDK選び](#choose-sdk)
 
 <a id="daw-tracks"></a>
 
@@ -76,17 +76,13 @@ Program Changeはタイムライン上で音源の音色を切り替えます。
 
 <a id="schema-trees"></a>
 
-### JSONの全パラメーターをツリーで見る
+### JSON仕様を全パラメーターの図で見る
 
-形式ごとに全プロパティー、配列の要素、条件分岐、共通定義を開けます。$ref を選ぶと別ファイルにある場合も参照先の項目へ移動します。索引には各形式からどのファイルを参照するかが表示されます。
+Coreの例では、トラックからクリップ、ノートまでを同じ図でたどれます。各形式の全項目図には、項目名とJSON Pointer、型・制約、スキーマの説明を掲載しています。別ファイルへの参照には、参照先の図名と項目番号が付いています。
 
-ベースラインを展開して現行版を生成し、最後のコマンドでOSTF LiteやPlug-in Context、旧版を含む5.4の固定スキーマを追加します。出力先の reference/index.html を開きます。再生成する場合は新しい出力先を指定します。
+![JSON仕様を全パラメーターの図で見る](images/schema-diagrams/core-notes-preview.svg)
 
-```sh
-python tools/bootstrap_baseline.py
-node tools/build_native_draft_schemas.mjs artifacts/spec-layout --candidate-public-layout
-node tools/build_schema_tree_atlas.mjs artifacts/spec-layout artifacts/ostf-json-trees
-```
+[全JSON形式の図を開く](images/schema-diagrams/README.md) · [全ファイルの参照関係を見る](images/schema-diagrams/schema-map.md) · [Coreの全項目図を見る](images/schema-diagrams/core.md)
 
 <a id="lite-or-core"></a>
 

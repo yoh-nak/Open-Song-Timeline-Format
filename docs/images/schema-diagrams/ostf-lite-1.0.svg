@@ -1,0 +1,287 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1300" height="5698" viewBox="0 0 1300 5698" role="img" aria-labelledby="title desc">
+<title id="title">ostf-lite-1.0.schema.json</title><desc id="desc">枝線 = 親子 / parent–child    → = 参照先 / schema reference    ◆ = 親で必須 / locally required</desc>
+<style>text{font:14px Consolas,"Yu Gothic",monospace;fill:#163843}.title{font:bold 26px Arial,"Yu Gothic",sans-serif}.head{font-weight:bold}.meta{fill:#345c68}.ref{fill:#124c99}.tree{stroke:#809b9f;stroke-width:1.2;fill:none}</style>
+<rect width="1300" height="5698" fill="#f6faf9"/>
+<rect x="10" y="10" width="1280" height="67" rx="10" fill="#d9ebe4"/>
+<text x="27" y="39" class="title">ostf-lite-1.0.schema.json</text>
+<text x="28" y="64" class="meta">枝線 = 親子 / parent–child    → = 参照先 / schema reference    ◆ = 親で必須 / locally required</text>
+<text x="28" y="97" xml:space="preserve" class="head">JSON Pointer / tree</text><text x="612" y="97" xml:space="preserve" class="head">Description, constraints and target / 説明・制約・参照</text>
+<rect x="15" y="106" width="1270" height="185" fill="#ffffff"/>
+<rect x="15" y="291" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="343" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="395" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="447" width="1270" height="90" fill="#ffffff"/>
+<rect x="15" y="537" width="1270" height="71" fill="#edf4f2"/>
+<rect x="15" y="608" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="660" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="712" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="764" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="816" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="868" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="920" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="972" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="1024" width="1270" height="109" fill="#ffffff"/>
+<rect x="15" y="1133" width="1270" height="109" fill="#edf4f2"/>
+<rect x="15" y="1242" width="1270" height="71" fill="#ffffff"/>
+<rect x="15" y="1313" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="1365" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="1417" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="1469" width="1270" height="71" fill="#ffffff"/>
+<rect x="15" y="1540" width="1270" height="90" fill="#edf4f2"/>
+<rect x="15" y="1630" width="1270" height="71" fill="#ffffff"/>
+<rect x="15" y="1701" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="1753" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="1805" width="1270" height="90" fill="#edf4f2"/>
+<rect x="15" y="1895" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="1947" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="1999" width="1270" height="71" fill="#ffffff"/>
+<rect x="15" y="2070" width="1270" height="71" fill="#edf4f2"/>
+<rect x="15" y="2141" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="2193" width="1270" height="109" fill="#edf4f2"/>
+<rect x="15" y="2302" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="2354" width="1270" height="71" fill="#edf4f2"/>
+<rect x="15" y="2425" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="2477" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="2529" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="2581" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="2633" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="2685" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="2737" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="2789" width="1270" height="90" fill="#edf4f2"/>
+<rect x="15" y="2879" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="2931" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="2983" width="1270" height="71" fill="#ffffff"/>
+<rect x="15" y="3054" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="3106" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="3158" width="1270" height="90" fill="#edf4f2"/>
+<rect x="15" y="3248" width="1270" height="90" fill="#ffffff"/>
+<rect x="15" y="3338" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="3390" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="3442" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="3494" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="3546" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="3598" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="3650" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="3702" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="3754" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="3806" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="3858" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="3910" width="1270" height="109" fill="#ffffff"/>
+<rect x="15" y="4019" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="4071" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="4123" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="4175" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="4227" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="4279" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="4331" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="4383" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="4435" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="4487" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="4539" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="4591" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="4643" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="4695" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="4747" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="4799" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="4851" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="4903" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="4955" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="5007" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="5059" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="5111" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="5163" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="5215" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="5267" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="5319" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="5371" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="5423" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="5475" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="5527" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="5579" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="5631" width="1270" height="52" fill="#ffffff"/>
+<path class="tree" d="M39 131 V311 H56"/>
+<path class="tree" d="M39 131 V363 H56"/>
+<path class="tree" d="M39 131 V415 H56"/>
+<path class="tree" d="M39 131 V467 H56"/>
+<path class="tree" d="M39 131 V557 H56"/>
+<path class="tree" d="M39 131 V628 H56"/>
+<path class="tree" d="M39 131 V680 H56"/>
+<path class="tree" d="M56 685 V732 H73"/>
+<path class="tree" d="M39 131 V784 H56"/>
+<path class="tree" d="M39 131 V836 H56"/>
+<path class="tree" d="M39 131 V888 H56"/>
+<path class="tree" d="M39 131 V940 H56"/>
+<path class="tree" d="M39 131 V992 H56"/>
+<path class="tree" d="M56 997 V1044 H73"/>
+<path class="tree" d="M56 997 V1153 H73"/>
+<path class="tree" d="M73 1158 V1262 H90"/>
+<path class="tree" d="M73 1158 V1333 H90"/>
+<path class="tree" d="M73 1158 V1385 H90"/>
+<path class="tree" d="M39 131 V1437 H56"/>
+<path class="tree" d="M56 1442 V1489 H73"/>
+<path class="tree" d="M56 1442 V1560 H73"/>
+<path class="tree" d="M73 1565 V1650 H90"/>
+<path class="tree" d="M73 1565 V1721 H90"/>
+<path class="tree" d="M73 1565 V1773 H90"/>
+<path class="tree" d="M39 131 V1825 H56"/>
+<path class="tree" d="M56 1830 V1915 H73"/>
+<path class="tree" d="M56 1830 V1967 H73"/>
+<path class="tree" d="M56 1830 V2019 H73"/>
+<path class="tree" d="M56 1830 V2090 H73"/>
+<path class="tree" d="M56 1830 V2161 H73"/>
+<path class="tree" d="M39 131 V2213 H56"/>
+<path class="tree" d="M56 2218 V2322 H73"/>
+<path class="tree" d="M56 2218 V2374 H73"/>
+<path class="tree" d="M56 2218 V2445 H73"/>
+<path class="tree" d="M73 2450 V2497 H90"/>
+<path class="tree" d="M90 2502 V2549 H107"/>
+<path class="tree" d="M90 2502 V2601 H107"/>
+<path class="tree" d="M56 2218 V2653 H73"/>
+<path class="tree" d="M73 2658 V2705 H90"/>
+<path class="tree" d="M56 2218 V2757 H73"/>
+<path class="tree" d="M39 131 V2809 H56"/>
+<path class="tree" d="M56 2814 V2899 H73"/>
+<path class="tree" d="M56 2814 V2951 H73"/>
+<path class="tree" d="M56 2814 V3003 H73"/>
+<path class="tree" d="M56 2814 V3074 H73"/>
+<path class="tree" d="M56 2814 V3126 H73"/>
+<path class="tree" d="M39 131 V3178 H56"/>
+<path class="tree" d="M56 3183 V3268 H73"/>
+<path class="tree" d="M56 3183 V3358 H73"/>
+<path class="tree" d="M56 3183 V3410 H73"/>
+<path class="tree" d="M56 3183 V3462 H73"/>
+<path class="tree" d="M56 3183 V3514 H73"/>
+<path class="tree" d="M56 3183 V3566 H73"/>
+<path class="tree" d="M39 131 V3618 H56"/>
+<path class="tree" d="M56 3623 V3670 H73"/>
+<path class="tree" d="M56 3623 V3722 H73"/>
+<path class="tree" d="M56 3623 V3774 H73"/>
+<path class="tree" d="M56 3623 V3826 H73"/>
+<path class="tree" d="M56 3623 V3878 H73"/>
+<path class="tree" d="M39 131 V3930 H56"/>
+<path class="tree" d="M56 3935 V4039 H73"/>
+<path class="tree" d="M56 3935 V4091 H73"/>
+<path class="tree" d="M56 3935 V4143 H73"/>
+<path class="tree" d="M56 3935 V4195 H73"/>
+<path class="tree" d="M56 3935 V4247 H73"/>
+<path class="tree" d="M56 3935 V4299 H73"/>
+<path class="tree" d="M56 3935 V4351 H73"/>
+<path class="tree" d="M56 3935 V4403 H73"/>
+<path class="tree" d="M56 3935 V4455 H73"/>
+<path class="tree" d="M73 4460 V4507 H90"/>
+<path class="tree" d="M56 3935 V4559 H73"/>
+<path class="tree" d="M73 4564 V4611 H90"/>
+<path class="tree" d="M56 3935 V4663 H73"/>
+<path class="tree" d="M56 3935 V4715 H73"/>
+<path class="tree" d="M56 3935 V4767 H73"/>
+<path class="tree" d="M73 4772 V4819 H90"/>
+<path class="tree" d="M90 4824 V4871 H107"/>
+<path class="tree" d="M73 4772 V4923 H90"/>
+<path class="tree" d="M90 4928 V4975 H107"/>
+<path class="tree" d="M90 4928 V5027 H107"/>
+<path class="tree" d="M73 4772 V5079 H90"/>
+<path class="tree" d="M56 3935 V5131 H73"/>
+<path class="tree" d="M73 5136 V5183 H90"/>
+<path class="tree" d="M90 5188 V5235 H107"/>
+<path class="tree" d="M90 5188 V5287 H107"/>
+<path class="tree" d="M73 5136 V5339 H90"/>
+<path class="tree" d="M90 5344 V5391 H107"/>
+<path class="tree" d="M56 3935 V5443 H73"/>
+<path class="tree" d="M73 5448 V5495 H90"/>
+<path class="tree" d="M90 5500 V5547 H107"/>
+<path class="tree" d="M73 5448 V5599 H90"/>
+<path class="tree" d="M90 5604 V5651 H107"/>
+<g id="n1" data-pointer=""><text x="44" y="126" xml:space="preserve" class="head">[1] (root)</text><text x="44" y="145" xml:space="preserve" class="meta">(root)</text><text x="612" y="126" xml:space="preserve" class="meta">$schema: &quot;https://json-schema.org/draft/2020-12/schema&quot;</text><text x="612" y="145" xml:space="preserve" class="meta">$id: &quot;https://yoh-nak.github.io/ostf/schema/ostf-lite-1.0.schema.json&quot;</text><text x="612" y="164" xml:space="preserve" class="meta">title: &quot;OSTF Lite 1.0.0&quot;</text><text x="612" y="183" xml:space="preserve" class="meta">type: &quot;object&quot;</text><text x="612" y="202" xml:space="preserve" class="meta">required: [&quot;format&quot;,&quot;version&quot;,&quot;title&quot;,&quot;sections&quot;]</text><text x="612" y="221" xml:space="preserve">Small standalone input syntax with deterministic logical-value expansion to Core5.</text><text x="612" y="240" xml:space="preserve">4.0 at PPQ960. It is not an alternate active OSTFP Score and cannot silently repla</text><text x="612" y="259" xml:space="preserve">ce a richer project.</text><text x="612" y="278" xml:space="preserve" class="meta">dependentRequired: {&quot;lyricLanguage&quot;:[&quot;lyrics&quot;]}</text></g>
+<g id="n2" data-pointer="/properties/format"><text x="61" y="311" xml:space="preserve" class="head">[2] ◆ format</text><text x="61" y="330" xml:space="preserve" class="meta">/properties/format</text><text x="612" y="311" xml:space="preserve" class="meta">const: &quot;OSTF-Lite&quot;</text></g>
+<g id="n3" data-pointer="/properties/version"><text x="61" y="363" xml:space="preserve" class="head">[3] ◆ version</text><text x="61" y="382" xml:space="preserve" class="meta">/properties/version</text><text x="612" y="363" xml:space="preserve" class="meta">const: &quot;1.0.0&quot;</text></g>
+<g id="n4" data-pointer="/properties/title"><text x="61" y="415" xml:space="preserve" class="head">[4] ◆ title</text><text x="61" y="434" xml:space="preserve" class="meta">/properties/title</text><text x="612" y="415" xml:space="preserve" class="meta">type: &quot;string&quot;</text></g>
+<g id="n5" data-pointer="/properties/tempo"><text x="61" y="467" xml:space="preserve" class="head">[5] tempo</text><text x="61" y="486" xml:space="preserve" class="meta">/properties/tempo</text><text x="612" y="467" xml:space="preserve" class="meta">type: &quot;number&quot;</text><text x="612" y="486" xml:space="preserve" class="meta">exclusiveMinimum: 0</text><text x="612" y="505" xml:space="preserve" class="meta">maximum: 1000</text><text x="612" y="524" xml:space="preserve" class="meta">default: 120</text></g>
+<g id="n6" data-pointer="/properties/meter"><text x="61" y="557" xml:space="preserve" class="head">[6] meter</text><text x="61" y="576" xml:space="preserve" class="meta">/properties/meter</text><text x="612" y="557" xml:space="preserve" class="meta">type: &quot;string&quot;</text><text x="612" y="576" xml:space="preserve" class="meta">pattern: &quot;^(?:[1-9]|[1-5][0-9]|6[0-4])/(?:1|2|4|8|16|32|64)$&quot;</text><text x="612" y="595" xml:space="preserve" class="meta">default: &quot;4/4&quot;</text></g>
+<g id="n7" data-pointer="/properties/key"><text x="61" y="628" xml:space="preserve" class="head">[7] key</text><text x="61" y="647" xml:space="preserve" class="meta">/properties/key</text><text x="612" y="628" xml:space="preserve" class="meta">type: &quot;string&quot;</text><text x="612" y="647" xml:space="preserve" class="meta">pattern: &quot;^[A-G](?:#|b)?m?$&quot;</text></g>
+<g id="n8" data-pointer="/properties/sections"><text x="61" y="680" xml:space="preserve" class="head">[8] ◆ sections</text><text x="61" y="699" xml:space="preserve" class="meta">/properties/sections</text><text x="612" y="680" xml:space="preserve" class="meta">type: &quot;array&quot;</text><text x="612" y="699" xml:space="preserve" class="meta">minItems: 1</text></g>
+<g id="n9" data-pointer="/properties/sections/items"><text x="78" y="732" xml:space="preserve" class="head">[9] items []</text><text x="78" y="751" xml:space="preserve" class="meta">/properties/sections/items</text><text x="612" y="732" xml:space="preserve" class="ref">→ ostf-lite-1.0.svg [32] /$defs/Section</text></g>
+<g id="n10" data-pointer="/properties/melodyName"><text x="61" y="784" xml:space="preserve" class="head">[10] melodyName</text><text x="61" y="803" xml:space="preserve" class="meta">/properties/melodyName</text><text x="612" y="784" xml:space="preserve" class="meta">type: &quot;string&quot;</text></g>
+<g id="n11" data-pointer="/properties/lyrics"><text x="61" y="836" xml:space="preserve" class="head">[11] lyrics</text><text x="61" y="855" xml:space="preserve" class="meta">/properties/lyrics</text><text x="612" y="836" xml:space="preserve" class="meta">type: &quot;string&quot;</text></g>
+<g id="n12" data-pointer="/properties/lyricLanguage"><text x="61" y="888" xml:space="preserve" class="head">[12] lyricLanguage</text><text x="61" y="907" xml:space="preserve" class="meta">/properties/lyricLanguage</text><text x="612" y="888" xml:space="preserve" class="meta">type: &quot;string&quot;</text><text x="612" y="907" xml:space="preserve" class="meta">minLength: 1</text></g>
+<g id="n13" data-pointer="/additionalProperties"><text x="61" y="940" xml:space="preserve" class="head">[13] additionalProperties</text><text x="61" y="959" xml:space="preserve" class="meta">/additionalProperties</text><text x="612" y="940" xml:space="preserve" class="head">false — value forbidden</text></g>
+<g id="n14" data-pointer="/$defs/QuarterPosition"><text x="61" y="992" xml:space="preserve" class="head">[14] $defs · QuarterPosition</text><text x="61" y="1011" xml:space="preserve" class="meta">/$defs/QuarterPosition</text></g>
+<g id="n15" data-pointer="/$defs/QuarterPosition/oneOf/0"><text x="78" y="1044" xml:space="preserve" class="head">[15] oneOf · 0</text><text x="78" y="1063" xml:space="preserve" class="meta">/$defs/QuarterPosition/oneOf/0</text><text x="612" y="1044" xml:space="preserve" class="meta">type: &quot;number&quot;</text><text x="612" y="1063" xml:space="preserve" class="meta">minimum: 0</text><text x="612" y="1082" xml:space="preserve" class="meta">multipleOf: 0.25</text><text x="612" y="1101" xml:space="preserve">Quarter-note units on a sixteenth-note grid; e.g.0.25 is one sixteenth note regard</text><text x="612" y="1120" xml:space="preserve">less of meter.</text></g>
+<g id="n16" data-pointer="/$defs/QuarterPosition/oneOf/1"><text x="78" y="1153" xml:space="preserve" class="head">[16] oneOf · 1</text><text x="78" y="1172" xml:space="preserve" class="meta">/$defs/QuarterPosition/oneOf/1</text><text x="612" y="1153" xml:space="preserve" class="meta">type: &quot;array&quot;</text><text x="612" y="1172" xml:space="preserve" class="meta">minItems: 2</text><text x="612" y="1191" xml:space="preserve" class="meta">maxItems: 2</text><text x="612" y="1210" xml:space="preserve">Exact nonnegative rational quarter-note position [numerator,denominator]; denomina</text><text x="612" y="1229" xml:space="preserve">tor divides960.</text></g>
+<g id="n17" data-pointer="/$defs/QuarterPosition/oneOf/1/prefixItems/0"><text x="95" y="1262" xml:space="preserve" class="head">[17] prefixItems · 0</text><text x="95" y="1281" xml:space="preserve" class="meta">/$defs/QuarterPosition/oneOf/1/prefixItems/0</text><text x="612" y="1262" xml:space="preserve" class="meta">type: &quot;integer&quot;</text><text x="612" y="1281" xml:space="preserve" class="meta">minimum: 0</text><text x="612" y="1300" xml:space="preserve" class="meta">maximum: 9007199254740991</text></g>
+<g id="n18" data-pointer="/$defs/QuarterPosition/oneOf/1/prefixItems/1"><text x="95" y="1333" xml:space="preserve" class="head">[18] prefixItems · 1</text><text x="95" y="1352" xml:space="preserve" class="meta">/$defs/QuarterPosition/oneOf/1/prefixItems/1</text><text x="612" y="1333" xml:space="preserve" class="meta">enum: [1,2,3,4,5,6,8,10,12,15,16,20,24,30,32,40,48,60,64,80,96,120,160,192,240,320</text><text x="612" y="1352" xml:space="preserve" class="meta">,480,960]</text></g>
+<g id="n19" data-pointer="/$defs/QuarterPosition/oneOf/1/items"><text x="95" y="1385" xml:space="preserve" class="head">[19] items []</text><text x="95" y="1404" xml:space="preserve" class="meta">/$defs/QuarterPosition/oneOf/1/items</text><text x="612" y="1385" xml:space="preserve" class="head">false — value forbidden</text></g>
+<g id="n20" data-pointer="/$defs/QuarterDuration"><text x="61" y="1437" xml:space="preserve" class="head">[20] $defs · QuarterDuration</text><text x="61" y="1456" xml:space="preserve" class="meta">/$defs/QuarterDuration</text></g>
+<g id="n21" data-pointer="/$defs/QuarterDuration/oneOf/0"><text x="78" y="1489" xml:space="preserve" class="head">[21] oneOf · 0</text><text x="78" y="1508" xml:space="preserve" class="meta">/$defs/QuarterDuration/oneOf/0</text><text x="612" y="1489" xml:space="preserve" class="meta">type: &quot;number&quot;</text><text x="612" y="1508" xml:space="preserve" class="meta">exclusiveMinimum: 0</text><text x="612" y="1527" xml:space="preserve" class="meta">multipleOf: 0.25</text></g>
+<g id="n22" data-pointer="/$defs/QuarterDuration/oneOf/1"><text x="78" y="1560" xml:space="preserve" class="head">[22] oneOf · 1</text><text x="78" y="1579" xml:space="preserve" class="meta">/$defs/QuarterDuration/oneOf/1</text><text x="612" y="1560" xml:space="preserve" class="meta">type: &quot;array&quot;</text><text x="612" y="1579" xml:space="preserve" class="meta">minItems: 2</text><text x="612" y="1598" xml:space="preserve" class="meta">maxItems: 2</text><text x="612" y="1617" xml:space="preserve">Exact positive rational quarter-note duration; no quantization.</text></g>
+<g id="n23" data-pointer="/$defs/QuarterDuration/oneOf/1/prefixItems/0"><text x="95" y="1650" xml:space="preserve" class="head">[23] prefixItems · 0</text><text x="95" y="1669" xml:space="preserve" class="meta">/$defs/QuarterDuration/oneOf/1/prefixItems/0</text><text x="612" y="1650" xml:space="preserve" class="meta">type: &quot;integer&quot;</text><text x="612" y="1669" xml:space="preserve" class="meta">minimum: 1</text><text x="612" y="1688" xml:space="preserve" class="meta">maximum: 9007199254740991</text></g>
+<g id="n24" data-pointer="/$defs/QuarterDuration/oneOf/1/prefixItems/1"><text x="95" y="1721" xml:space="preserve" class="head">[24] prefixItems · 1</text><text x="95" y="1740" xml:space="preserve" class="meta">/$defs/QuarterDuration/oneOf/1/prefixItems/1</text><text x="612" y="1721" xml:space="preserve" class="meta">enum: [1,2,3,4,5,6,8,10,12,15,16,20,24,30,32,40,48,60,64,80,96,120,160,192,240,320</text><text x="612" y="1740" xml:space="preserve" class="meta">,480,960]</text></g>
+<g id="n25" data-pointer="/$defs/QuarterDuration/oneOf/1/items"><text x="95" y="1773" xml:space="preserve" class="head">[25] items []</text><text x="95" y="1792" xml:space="preserve" class="meta">/$defs/QuarterDuration/oneOf/1/items</text><text x="612" y="1773" xml:space="preserve" class="head">false — value forbidden</text></g>
+<g id="n26" data-pointer="/$defs/Note"><text x="61" y="1825" xml:space="preserve" class="head">[26] $defs · Note</text><text x="61" y="1844" xml:space="preserve" class="meta">/$defs/Note</text><text x="612" y="1825" xml:space="preserve" class="meta">type: &quot;object&quot;</text><text x="612" y="1844" xml:space="preserve" class="meta">required: [&quot;at&quot;,&quot;duration&quot;,&quot;pitch&quot;]</text><text x="612" y="1863" xml:space="preserve">A note in the one optional melodic track, section-local quarter units. Gate must f</text><text x="612" y="1882" xml:space="preserve">it entirely in its section. Omitted velocity remains omitted in Core.</text></g>
+<g id="n27" data-pointer="/$defs/Note/properties/at"><text x="78" y="1915" xml:space="preserve" class="head">[27] ◆ at</text><text x="78" y="1934" xml:space="preserve" class="meta">/$defs/Note/properties/at</text><text x="612" y="1915" xml:space="preserve" class="ref">→ ostf-lite-1.0.svg [14] /$defs/QuarterPosition</text></g>
+<g id="n28" data-pointer="/$defs/Note/properties/duration"><text x="78" y="1967" xml:space="preserve" class="head">[28] ◆ duration</text><text x="78" y="1986" xml:space="preserve" class="meta">/$defs/Note/properties/duration</text><text x="612" y="1967" xml:space="preserve" class="ref">→ ostf-lite-1.0.svg [20] /$defs/QuarterDuration</text></g>
+<g id="n29" data-pointer="/$defs/Note/properties/pitch"><text x="78" y="2019" xml:space="preserve" class="head">[29] ◆ pitch</text><text x="78" y="2038" xml:space="preserve" class="meta">/$defs/Note/properties/pitch</text><text x="612" y="2019" xml:space="preserve" class="meta">type: &quot;integer&quot;</text><text x="612" y="2038" xml:space="preserve" class="meta">minimum: 0</text><text x="612" y="2057" xml:space="preserve" class="meta">maximum: 127</text></g>
+<g id="n30" data-pointer="/$defs/Note/properties/velocity"><text x="78" y="2090" xml:space="preserve" class="head">[30] velocity</text><text x="78" y="2109" xml:space="preserve" class="meta">/$defs/Note/properties/velocity</text><text x="612" y="2090" xml:space="preserve" class="meta">type: &quot;integer&quot;</text><text x="612" y="2109" xml:space="preserve" class="meta">minimum: 1</text><text x="612" y="2128" xml:space="preserve" class="meta">maximum: 127</text></g>
+<g id="n31" data-pointer="/$defs/Note/additionalProperties"><text x="78" y="2161" xml:space="preserve" class="head">[31] additionalProperties</text><text x="78" y="2180" xml:space="preserve" class="meta">/$defs/Note/additionalProperties</text><text x="612" y="2161" xml:space="preserve" class="head">false — value forbidden</text></g>
+<g id="n32" data-pointer="/$defs/Section"><text x="61" y="2213" xml:space="preserve" class="head">[32] $defs · Section</text><text x="61" y="2232" xml:space="preserve" class="meta">/$defs/Section</text><text x="612" y="2213" xml:space="preserve" class="meta">type: &quot;object&quot;</text><text x="612" y="2232" xml:space="preserve" class="meta">required: [&quot;name&quot;,&quot;bars&quot;]</text><text x="612" y="2251" xml:space="preserve">Sequential full bars in the one global meter. A nonempty chords array is a one-cho</text><text x="612" y="2270" xml:space="preserve">rd-per-bar pattern whose length divides bars. Null means no harmony event for that</text><text x="612" y="2289" xml:space="preserve"> bar. Notes do not repeat with the chord pattern.</text></g>
+<g id="n33" data-pointer="/$defs/Section/properties/name"><text x="78" y="2322" xml:space="preserve" class="head">[33] ◆ name</text><text x="78" y="2341" xml:space="preserve" class="meta">/$defs/Section/properties/name</text><text x="612" y="2322" xml:space="preserve" class="meta">type: &quot;string&quot;</text><text x="612" y="2341" xml:space="preserve" class="meta">minLength: 1</text></g>
+<g id="n34" data-pointer="/$defs/Section/properties/bars"><text x="78" y="2374" xml:space="preserve" class="head">[34] ◆ bars</text><text x="78" y="2393" xml:space="preserve" class="meta">/$defs/Section/properties/bars</text><text x="612" y="2374" xml:space="preserve" class="meta">type: &quot;integer&quot;</text><text x="612" y="2393" xml:space="preserve" class="meta">minimum: 1</text><text x="612" y="2412" xml:space="preserve" class="meta">maximum: 65536</text></g>
+<g id="n35" data-pointer="/$defs/Section/properties/chords"><text x="78" y="2445" xml:space="preserve" class="head">[35] chords</text><text x="78" y="2464" xml:space="preserve" class="meta">/$defs/Section/properties/chords</text><text x="612" y="2445" xml:space="preserve" class="meta">type: &quot;array&quot;</text><text x="612" y="2464" xml:space="preserve" class="meta">minItems: 0</text></g>
+<g id="n36" data-pointer="/$defs/Section/properties/chords/items"><text x="95" y="2497" xml:space="preserve" class="head">[36] items []</text><text x="95" y="2516" xml:space="preserve" class="meta">/$defs/Section/properties/chords/items</text></g>
+<g id="n37" data-pointer="/$defs/Section/properties/chords/items/oneOf/0"><text x="112" y="2549" xml:space="preserve" class="head">[37] oneOf · 0</text><text x="112" y="2568" xml:space="preserve" class="meta">/$defs/Section/properties/chords/items/oneOf/0</text><text x="612" y="2549" xml:space="preserve" class="meta">type: &quot;string&quot;</text><text x="612" y="2568" xml:space="preserve" class="meta">minLength: 1</text></g>
+<g id="n38" data-pointer="/$defs/Section/properties/chords/items/oneOf/1"><text x="112" y="2601" xml:space="preserve" class="head">[38] oneOf · 1</text><text x="112" y="2620" xml:space="preserve" class="meta">/$defs/Section/properties/chords/items/oneOf/1</text><text x="612" y="2601" xml:space="preserve" class="meta">type: &quot;null&quot;</text></g>
+<g id="n39" data-pointer="/$defs/Section/properties/notes"><text x="78" y="2653" xml:space="preserve" class="head">[39] notes</text><text x="78" y="2672" xml:space="preserve" class="meta">/$defs/Section/properties/notes</text><text x="612" y="2653" xml:space="preserve" class="meta">type: &quot;array&quot;</text><text x="612" y="2672" xml:space="preserve" class="meta">minItems: 0</text></g>
+<g id="n40" data-pointer="/$defs/Section/properties/notes/items"><text x="95" y="2705" xml:space="preserve" class="head">[40] items []</text><text x="95" y="2724" xml:space="preserve" class="meta">/$defs/Section/properties/notes/items</text><text x="612" y="2705" xml:space="preserve" class="ref">→ ostf-lite-1.0.svg [26] /$defs/Note</text></g>
+<g id="n41" data-pointer="/$defs/Section/additionalProperties"><text x="78" y="2757" xml:space="preserve" class="head">[41] additionalProperties</text><text x="78" y="2776" xml:space="preserve" class="meta">/$defs/Section/additionalProperties</text><text x="612" y="2757" xml:space="preserve" class="head">false — value forbidden</text></g>
+<g id="n42" data-pointer="/$defs/Artifact"><text x="61" y="2809" xml:space="preserve" class="head">[42] $defs · Artifact</text><text x="61" y="2828" xml:space="preserve" class="meta">/$defs/Artifact</text><text x="612" y="2809" xml:space="preserve" class="meta">type: &quot;object&quot;</text><text x="612" y="2828" xml:space="preserve" class="meta">required: [&quot;uri&quot;,&quot;sha256&quot;,&quot;byteLength&quot;,&quot;mediaType&quot;]</text><text x="612" y="2847" xml:space="preserve">Exact immutable source/result bytes; a URI is not an execution or network authoriz</text><text x="612" y="2866" xml:space="preserve">ation.</text></g>
+<g id="n43" data-pointer="/$defs/Artifact/properties/uri"><text x="78" y="2899" xml:space="preserve" class="head">[43] ◆ uri</text><text x="78" y="2918" xml:space="preserve" class="meta">/$defs/Artifact/properties/uri</text><text x="612" y="2899" xml:space="preserve" class="meta">type: &quot;string&quot;</text><text x="612" y="2918" xml:space="preserve" class="meta">minLength: 1</text></g>
+<g id="n44" data-pointer="/$defs/Artifact/properties/sha256"><text x="78" y="2951" xml:space="preserve" class="head">[44] ◆ sha256</text><text x="78" y="2970" xml:space="preserve" class="meta">/$defs/Artifact/properties/sha256</text><text x="612" y="2951" xml:space="preserve" class="ref">→ ostf-common-1.0.svg [4] /$defs/Sha256</text></g>
+<g id="n45" data-pointer="/$defs/Artifact/properties/byteLength"><text x="78" y="3003" xml:space="preserve" class="head">[45] ◆ byteLength</text><text x="78" y="3022" xml:space="preserve" class="meta">/$defs/Artifact/properties/byteLength</text><text x="612" y="3003" xml:space="preserve" class="meta">type: &quot;integer&quot;</text><text x="612" y="3022" xml:space="preserve" class="meta">minimum: 0</text><text x="612" y="3041" xml:space="preserve" class="meta">maximum: 9007199254740991</text></g>
+<g id="n46" data-pointer="/$defs/Artifact/properties/mediaType"><text x="78" y="3074" xml:space="preserve" class="head">[46] ◆ mediaType</text><text x="78" y="3093" xml:space="preserve" class="meta">/$defs/Artifact/properties/mediaType</text><text x="612" y="3074" xml:space="preserve" class="meta">type: &quot;string&quot;</text><text x="612" y="3093" xml:space="preserve" class="meta">minLength: 1</text></g>
+<g id="n47" data-pointer="/$defs/Artifact/additionalProperties"><text x="78" y="3126" xml:space="preserve" class="head">[47] additionalProperties</text><text x="78" y="3145" xml:space="preserve" class="meta">/$defs/Artifact/additionalProperties</text><text x="612" y="3126" xml:space="preserve" class="head">false — value forbidden</text></g>
+<g id="n48" data-pointer="/$defs/Loss"><text x="61" y="3178" xml:space="preserve" class="head">[48] $defs · Loss</text><text x="61" y="3197" xml:space="preserve" class="meta">/$defs/Loss</text><text x="612" y="3178" xml:space="preserve" class="meta">type: &quot;object&quot;</text><text x="612" y="3197" xml:space="preserve" class="meta">required: [&quot;code&quot;,&quot;documentPath&quot;,&quot;pointer&quot;,&quot;severity&quot;,&quot;description&quot;]</text><text x="612" y="3216" xml:space="preserve">RFC6901 pointer into one actual source document. A pointer naming a whole collecti</text><text x="612" y="3235" xml:space="preserve">on covers exactly that collection, not an unreported wildcard.</text></g>
+<g id="n49" data-pointer="/$defs/Loss/properties/code"><text x="78" y="3268" xml:space="preserve" class="head">[49] ◆ code</text><text x="78" y="3287" xml:space="preserve" class="meta">/$defs/Loss/properties/code</text><text x="612" y="3268" xml:space="preserve" class="meta">enum: [&quot;unsupported-field&quot;,&quot;unsupported-companion&quot;,&quot;identity-change&quot;,&quot;timebase-cha</text><text x="612" y="3287" xml:space="preserve" class="meta">nge&quot;,&quot;timing-not-representable&quot;,&quot;meter-or-tempo-change&quot;,&quot;section-structure&quot;,&quot;chord</text><text x="612" y="3306" xml:space="preserve" class="meta">-structure&quot;,&quot;multiple-tracks&quot;,&quot;note-properties&quot;,&quot;lyrics-structure&quot;,&quot;notation-data&quot;</text><text x="612" y="3325" xml:space="preserve" class="meta">,&quot;audio-or-production&quot;,&quot;midi-expression&quot;,&quot;unknown-required-semantics&quot;]</text></g>
+<g id="n50" data-pointer="/$defs/Loss/properties/documentPath"><text x="78" y="3358" xml:space="preserve" class="head">[50] ◆ documentPath</text><text x="78" y="3377" xml:space="preserve" class="meta">/$defs/Loss/properties/documentPath</text><text x="612" y="3358" xml:space="preserve" class="meta">type: &quot;string&quot;</text><text x="612" y="3377" xml:space="preserve" class="meta">minLength: 1</text></g>
+<g id="n51" data-pointer="/$defs/Loss/properties/pointer"><text x="78" y="3410" xml:space="preserve" class="head">[51] ◆ pointer</text><text x="78" y="3429" xml:space="preserve" class="meta">/$defs/Loss/properties/pointer</text><text x="612" y="3410" xml:space="preserve" class="meta">type: &quot;string&quot;</text><text x="612" y="3429" xml:space="preserve" class="meta">pattern: &quot;^(?:/(?:[^~/]|~0|~1)*)*$&quot;</text></g>
+<g id="n52" data-pointer="/$defs/Loss/properties/severity"><text x="78" y="3462" xml:space="preserve" class="head">[52] ◆ severity</text><text x="78" y="3481" xml:space="preserve" class="meta">/$defs/Loss/properties/severity</text><text x="612" y="3462" xml:space="preserve" class="meta">enum: [&quot;information-loss&quot;,&quot;identity-loss&quot;,&quot;not-representable&quot;]</text></g>
+<g id="n53" data-pointer="/$defs/Loss/properties/description"><text x="78" y="3514" xml:space="preserve" class="head">[53] ◆ description</text><text x="78" y="3533" xml:space="preserve" class="meta">/$defs/Loss/properties/description</text><text x="612" y="3514" xml:space="preserve" class="meta">type: &quot;string&quot;</text><text x="612" y="3533" xml:space="preserve" class="meta">minLength: 1</text></g>
+<g id="n54" data-pointer="/$defs/Loss/additionalProperties"><text x="78" y="3566" xml:space="preserve" class="head">[54] additionalProperties</text><text x="78" y="3585" xml:space="preserve" class="meta">/$defs/Loss/additionalProperties</text><text x="612" y="3566" xml:space="preserve" class="head">false — value forbidden</text></g>
+<g id="n55" data-pointer="/$defs/IdentityMapping"><text x="61" y="3618" xml:space="preserve" class="head">[55] $defs · IdentityMapping</text><text x="61" y="3637" xml:space="preserve" class="meta">/$defs/IdentityMapping</text><text x="612" y="3618" xml:space="preserve" class="meta">type: &quot;object&quot;</text><text x="612" y="3637" xml:space="preserve" class="meta">required: [&quot;documentPath&quot;,&quot;sourceId&quot;,&quot;resultId&quot;,&quot;entityType&quot;]</text></g>
+<g id="n56" data-pointer="/$defs/IdentityMapping/properties/documentPath"><text x="78" y="3670" xml:space="preserve" class="head">[56] ◆ documentPath</text><text x="78" y="3689" xml:space="preserve" class="meta">/$defs/IdentityMapping/properties/documentPath</text><text x="612" y="3670" xml:space="preserve" class="meta">type: &quot;string&quot;</text><text x="612" y="3689" xml:space="preserve" class="meta">minLength: 1</text></g>
+<g id="n57" data-pointer="/$defs/IdentityMapping/properties/sourceId"><text x="78" y="3722" xml:space="preserve" class="head">[57] ◆ sourceId</text><text x="78" y="3741" xml:space="preserve" class="meta">/$defs/IdentityMapping/properties/sourceId</text><text x="612" y="3722" xml:space="preserve" class="meta">type: &quot;string&quot;</text><text x="612" y="3741" xml:space="preserve" class="meta">minLength: 1</text></g>
+<g id="n58" data-pointer="/$defs/IdentityMapping/properties/resultId"><text x="78" y="3774" xml:space="preserve" class="head">[58] ◆ resultId</text><text x="78" y="3793" xml:space="preserve" class="meta">/$defs/IdentityMapping/properties/resultId</text><text x="612" y="3774" xml:space="preserve" class="meta">type: &quot;string&quot;</text><text x="612" y="3793" xml:space="preserve" class="meta">minLength: 1</text></g>
+<g id="n59" data-pointer="/$defs/IdentityMapping/properties/entityType"><text x="78" y="3826" xml:space="preserve" class="head">[59] ◆ entityType</text><text x="78" y="3845" xml:space="preserve" class="meta">/$defs/IdentityMapping/properties/entityType</text><text x="612" y="3826" xml:space="preserve" class="meta">type: &quot;string&quot;</text><text x="612" y="3845" xml:space="preserve" class="meta">minLength: 1</text></g>
+<g id="n60" data-pointer="/$defs/IdentityMapping/additionalProperties"><text x="78" y="3878" xml:space="preserve" class="head">[60] additionalProperties</text><text x="78" y="3897" xml:space="preserve" class="meta">/$defs/IdentityMapping/additionalProperties</text><text x="612" y="3878" xml:space="preserve" class="head">false — value forbidden</text></g>
+<g id="n61" data-pointer="/$defs/ConversionReport"><text x="61" y="3930" xml:space="preserve" class="head">[61] $defs · ConversionReport</text><text x="61" y="3949" xml:space="preserve" class="meta">/$defs/ConversionReport</text><text x="612" y="3930" xml:space="preserve" class="meta">type: &quot;object&quot;</text><text x="612" y="3949" xml:space="preserve" class="meta">required: [&quot;format&quot;,&quot;version&quot;,&quot;direction&quot;,&quot;policy&quot;,&quot;basis&quot;,&quot;status&quot;,&quot;source&quot;,&quot;loss</text><text x="612" y="3968" xml:space="preserve" class="meta">es&quot;,&quot;identityMappings&quot;]</text><text x="612" y="3987" xml:space="preserve">Standalone conversion report. Its root is not an OSTF-Lite document; use this name</text><text x="612" y="4006" xml:space="preserve">d definition. Authored-fixture never implies that a converter was executed.</text></g>
+<g id="n62" data-pointer="/$defs/ConversionReport/properties/format"><text x="78" y="4039" xml:space="preserve" class="head">[62] ◆ format</text><text x="78" y="4058" xml:space="preserve" class="meta">/$defs/ConversionReport/properties/format</text><text x="612" y="4039" xml:space="preserve" class="meta">const: &quot;OSTF-Lite-Conversion-Report&quot;</text></g>
+<g id="n63" data-pointer="/$defs/ConversionReport/properties/version"><text x="78" y="4091" xml:space="preserve" class="head">[63] ◆ version</text><text x="78" y="4110" xml:space="preserve" class="meta">/$defs/ConversionReport/properties/version</text><text x="612" y="4091" xml:space="preserve" class="meta">const: &quot;1.0.0&quot;</text></g>
+<g id="n64" data-pointer="/$defs/ConversionReport/properties/direction"><text x="78" y="4143" xml:space="preserve" class="head">[64] ◆ direction</text><text x="78" y="4162" xml:space="preserve" class="meta">/$defs/ConversionReport/properties/direction</text><text x="612" y="4143" xml:space="preserve" class="meta">enum: [&quot;expand&quot;,&quot;collapse&quot;]</text></g>
+<g id="n65" data-pointer="/$defs/ConversionReport/properties/policy"><text x="78" y="4195" xml:space="preserve" class="head">[65] ◆ policy</text><text x="78" y="4214" xml:space="preserve" class="meta">/$defs/ConversionReport/properties/policy</text><text x="612" y="4195" xml:space="preserve" class="meta">enum: [&quot;strict&quot;,&quot;allow-loss&quot;]</text></g>
+<g id="n66" data-pointer="/$defs/ConversionReport/properties/basis"><text x="78" y="4247" xml:space="preserve" class="head">[66] ◆ basis</text><text x="78" y="4266" xml:space="preserve" class="meta">/$defs/ConversionReport/properties/basis</text><text x="612" y="4247" xml:space="preserve" class="meta">enum: [&quot;authored-fixture&quot;,&quot;implementation-report&quot;]</text></g>
+<g id="n67" data-pointer="/$defs/ConversionReport/properties/status"><text x="78" y="4299" xml:space="preserve" class="head">[67] ◆ status</text><text x="78" y="4318" xml:space="preserve" class="meta">/$defs/ConversionReport/properties/status</text><text x="612" y="4299" xml:space="preserve" class="meta">enum: [&quot;proposed&quot;,&quot;completed&quot;,&quot;rejected&quot;]</text></g>
+<g id="n68" data-pointer="/$defs/ConversionReport/properties/source"><text x="78" y="4351" xml:space="preserve" class="head">[68] ◆ source</text><text x="78" y="4370" xml:space="preserve" class="meta">/$defs/ConversionReport/properties/source</text><text x="612" y="4351" xml:space="preserve" class="ref">→ ostf-lite-1.0.svg [42] /$defs/Artifact</text></g>
+<g id="n69" data-pointer="/$defs/ConversionReport/properties/output"><text x="78" y="4403" xml:space="preserve" class="head">[69] output</text><text x="78" y="4422" xml:space="preserve" class="meta">/$defs/ConversionReport/properties/output</text><text x="612" y="4403" xml:space="preserve" class="ref">→ ostf-lite-1.0.svg [42] /$defs/Artifact</text></g>
+<g id="n70" data-pointer="/$defs/ConversionReport/properties/losses"><text x="78" y="4455" xml:space="preserve" class="head">[70] ◆ losses</text><text x="78" y="4474" xml:space="preserve" class="meta">/$defs/ConversionReport/properties/losses</text><text x="612" y="4455" xml:space="preserve" class="meta">type: &quot;array&quot;</text><text x="612" y="4474" xml:space="preserve" class="meta">minItems: 0</text></g>
+<g id="n71" data-pointer="/$defs/ConversionReport/properties/losses/items"><text x="95" y="4507" xml:space="preserve" class="head">[71] items []</text><text x="95" y="4526" xml:space="preserve" class="meta">/$defs/ConversionReport/properties/losses/items</text><text x="612" y="4507" xml:space="preserve" class="ref">→ ostf-lite-1.0.svg [48] /$defs/Loss</text></g>
+<g id="n72" data-pointer="/$defs/ConversionReport/properties/identityMappings"><text x="78" y="4559" xml:space="preserve" class="head">[72] ◆ identityMappings</text><text x="78" y="4578" xml:space="preserve" class="meta">/$defs/ConversionReport/properties/identityMappings</text><text x="612" y="4559" xml:space="preserve" class="meta">type: &quot;array&quot;</text><text x="612" y="4578" xml:space="preserve" class="meta">minItems: 0</text></g>
+<g id="n73" data-pointer="/$defs/ConversionReport/properties/identityMappings/items"><text x="95" y="4611" xml:space="preserve" class="head">[73] items []</text><text x="95" y="4630" xml:space="preserve" class="meta">/$defs/ConversionReport/properties/identityMappings/items</text><text x="612" y="4611" xml:space="preserve" class="ref">→ ostf-lite-1.0.svg [55] /$defs/IdentityMapping</text></g>
+<g id="n74" data-pointer="/$defs/ConversionReport/properties/details"><text x="78" y="4663" xml:space="preserve" class="head">[74] details</text><text x="78" y="4682" xml:space="preserve" class="meta">/$defs/ConversionReport/properties/details</text><text x="612" y="4663" xml:space="preserve" class="meta">type: &quot;string&quot;</text></g>
+<g id="n75" data-pointer="/$defs/ConversionReport/additionalProperties"><text x="78" y="4715" xml:space="preserve" class="head">[75] additionalProperties</text><text x="78" y="4734" xml:space="preserve" class="meta">/$defs/ConversionReport/additionalProperties</text><text x="612" y="4715" xml:space="preserve" class="head">false — value forbidden</text></g>
+<g id="n76" data-pointer="/$defs/ConversionReport/allOf/0"><text x="78" y="4767" xml:space="preserve" class="head">[76] allOf · 0</text><text x="78" y="4786" xml:space="preserve" class="meta">/$defs/ConversionReport/allOf/0</text></g>
+<g id="n77" data-pointer="/$defs/ConversionReport/allOf/0/if"><text x="95" y="4819" xml:space="preserve" class="head">[77] if</text><text x="95" y="4838" xml:space="preserve" class="meta">/$defs/ConversionReport/allOf/0/if</text><text x="612" y="4819" xml:space="preserve" class="meta">required: [&quot;status&quot;]</text></g>
+<g id="n78" data-pointer="/$defs/ConversionReport/allOf/0/if/properties/status"><text x="112" y="4871" xml:space="preserve" class="head">[78] ◆ status</text><text x="112" y="4890" xml:space="preserve" class="meta">/$defs/ConversionReport/allOf/0/if/properties/status</text><text x="612" y="4871" xml:space="preserve" class="meta">const: &quot;rejected&quot;</text></g>
+<g id="n79" data-pointer="/$defs/ConversionReport/allOf/0/then"><text x="95" y="4923" xml:space="preserve" class="head">[79] then</text><text x="95" y="4942" xml:space="preserve" class="meta">/$defs/ConversionReport/allOf/0/then</text></g>
+<g id="n80" data-pointer="/$defs/ConversionReport/allOf/0/then/not"><text x="112" y="4975" xml:space="preserve" class="head">[80] not</text><text x="112" y="4994" xml:space="preserve" class="meta">/$defs/ConversionReport/allOf/0/then/not</text><text x="612" y="4975" xml:space="preserve" class="meta">required: [&quot;output&quot;]</text></g>
+<g id="n81" data-pointer="/$defs/ConversionReport/allOf/0/then/properties/losses"><text x="112" y="5027" xml:space="preserve" class="head">[81] losses</text><text x="112" y="5046" xml:space="preserve" class="meta">/$defs/ConversionReport/allOf/0/then/properties/losses</text><text x="612" y="5027" xml:space="preserve" class="meta">minItems: 1</text></g>
+<g id="n82" data-pointer="/$defs/ConversionReport/allOf/0/else"><text x="95" y="5079" xml:space="preserve" class="head">[82] else</text><text x="95" y="5098" xml:space="preserve" class="meta">/$defs/ConversionReport/allOf/0/else</text><text x="612" y="5079" xml:space="preserve" class="meta">required: [&quot;output&quot;]</text></g>
+<g id="n83" data-pointer="/$defs/ConversionReport/allOf/1"><text x="78" y="5131" xml:space="preserve" class="head">[83] allOf · 1</text><text x="78" y="5150" xml:space="preserve" class="meta">/$defs/ConversionReport/allOf/1</text></g>
+<g id="n84" data-pointer="/$defs/ConversionReport/allOf/1/if"><text x="95" y="5183" xml:space="preserve" class="head">[84] if</text><text x="95" y="5202" xml:space="preserve" class="meta">/$defs/ConversionReport/allOf/1/if</text><text x="612" y="5183" xml:space="preserve" class="meta">required: [&quot;policy&quot;,&quot;status&quot;]</text></g>
+<g id="n85" data-pointer="/$defs/ConversionReport/allOf/1/if/properties/policy"><text x="112" y="5235" xml:space="preserve" class="head">[85] ◆ policy</text><text x="112" y="5254" xml:space="preserve" class="meta">/$defs/ConversionReport/allOf/1/if/properties/policy</text><text x="612" y="5235" xml:space="preserve" class="meta">const: &quot;strict&quot;</text></g>
+<g id="n86" data-pointer="/$defs/ConversionReport/allOf/1/if/properties/status"><text x="112" y="5287" xml:space="preserve" class="head">[86] ◆ status</text><text x="112" y="5306" xml:space="preserve" class="meta">/$defs/ConversionReport/allOf/1/if/properties/status</text><text x="612" y="5287" xml:space="preserve" class="meta">enum: [&quot;completed&quot;,&quot;proposed&quot;]</text></g>
+<g id="n87" data-pointer="/$defs/ConversionReport/allOf/1/then"><text x="95" y="5339" xml:space="preserve" class="head">[87] then</text><text x="95" y="5358" xml:space="preserve" class="meta">/$defs/ConversionReport/allOf/1/then</text></g>
+<g id="n88" data-pointer="/$defs/ConversionReport/allOf/1/then/properties/losses"><text x="112" y="5391" xml:space="preserve" class="head">[88] losses</text><text x="112" y="5410" xml:space="preserve" class="meta">/$defs/ConversionReport/allOf/1/then/properties/losses</text><text x="612" y="5391" xml:space="preserve" class="meta">maxItems: 0</text></g>
+<g id="n89" data-pointer="/$defs/ConversionReport/allOf/2"><text x="78" y="5443" xml:space="preserve" class="head">[89] allOf · 2</text><text x="78" y="5462" xml:space="preserve" class="meta">/$defs/ConversionReport/allOf/2</text></g>
+<g id="n90" data-pointer="/$defs/ConversionReport/allOf/2/if"><text x="95" y="5495" xml:space="preserve" class="head">[90] if</text><text x="95" y="5514" xml:space="preserve" class="meta">/$defs/ConversionReport/allOf/2/if</text><text x="612" y="5495" xml:space="preserve" class="meta">required: [&quot;basis&quot;]</text></g>
+<g id="n91" data-pointer="/$defs/ConversionReport/allOf/2/if/properties/basis"><text x="112" y="5547" xml:space="preserve" class="head">[91] ◆ basis</text><text x="112" y="5566" xml:space="preserve" class="meta">/$defs/ConversionReport/allOf/2/if/properties/basis</text><text x="612" y="5547" xml:space="preserve" class="meta">const: &quot;authored-fixture&quot;</text></g>
+<g id="n92" data-pointer="/$defs/ConversionReport/allOf/2/then"><text x="95" y="5599" xml:space="preserve" class="head">[92] then</text><text x="95" y="5618" xml:space="preserve" class="meta">/$defs/ConversionReport/allOf/2/then</text></g>
+<g id="n93" data-pointer="/$defs/ConversionReport/allOf/2/then/properties/status"><text x="112" y="5651" xml:space="preserve" class="head">[93] status</text><text x="112" y="5670" xml:space="preserve" class="meta">/$defs/ConversionReport/allOf/2/then/properties/status</text><text x="612" y="5651" xml:space="preserve" class="meta">enum: [&quot;proposed&quot;,&quot;rejected&quot;]</text></g>
+</svg>

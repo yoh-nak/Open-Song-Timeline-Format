@@ -1,4 +1,12 @@
 {
+  "staticSchemaImages": {
+    "branch": "develop",
+    "generator": "tools/build_schema_tree_images.mjs",
+    "figures": "docs/images/schema-diagrams/README.md",
+    "scope": "Static SVG diagrams for the exact 57 schema files in the current plus pinned baseline atlas, along with a cross-file map and Core example.",
+    "verification": "Checked 23544 numbered nodes against the verified reference, one tree connector per non-root node, and all 6066 numbered reference destinations. Verified deterministic regeneration and rendered Core and the cross-file map.",
+    "next": "Regenerate from the next verified schema layout using the commands in the diagram index."
+  },
   "jsonSchemaTrees": {
     "branch": "develop",
     "generator": "tools/edition_schema_reference.mjs",

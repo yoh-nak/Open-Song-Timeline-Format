@@ -13,7 +13,7 @@ const escape = value => String(value).replaceAll("&", "&amp;").replaceAll("<", "
 const token = value => value.replaceAll("~", "~0").replaceAll("/", "~1");
 const anchor = pointer => "schema" + pointer;
 
-function schemaRows(root) {
+export function schemaRows(root) {
   const rows = new Map();
   function visit(schema, pointer, label, required = false) {
     const rules = Object.create(null);

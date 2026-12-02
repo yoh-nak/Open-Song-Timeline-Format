@@ -164,7 +164,7 @@ def sources():
                 for name in names
                 if not name.startswith(".")
                 and name not in excluded_dirs
-                and base / name not in {READERS, GUIDES, Path("docs/locales")}
+                and base / name not in {READERS, GUIDES, Path("docs/locales"), Path("docs/images/schema-diagrams")}
             ]
             originals.update(
                 ROOT / base / name for name in files if name.endswith(".md")

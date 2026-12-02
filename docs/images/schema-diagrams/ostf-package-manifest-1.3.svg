@@ -1,0 +1,638 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1300" height="12124" viewBox="0 0 1300 12124" role="img" aria-labelledby="title desc">
+<title id="title">ostf-package-manifest-1.3.schema.json</title><desc id="desc">枝線 = 親子 / parent–child    → = 参照先 / schema reference    ◆ = 親で必須 / locally required</desc>
+<style>text{font:14px Consolas,"Yu Gothic",monospace;fill:#163843}.title{font:bold 26px Arial,"Yu Gothic",sans-serif}.head{font-weight:bold}.meta{fill:#345c68}.ref{fill:#124c99}.tree{stroke:#809b9f;stroke-width:1.2;fill:none}</style>
+<rect width="1300" height="12124" fill="#f6faf9"/>
+<rect x="10" y="10" width="1280" height="67" rx="10" fill="#d9ebe4"/>
+<text x="27" y="39" class="title">ostf-package-manifest-1.3.schema.json</text>
+<text x="28" y="64" class="meta">枝線 = 親子 / parent–child    → = 参照先 / schema reference    ◆ = 親で必須 / locally required</text>
+<text x="28" y="97" xml:space="preserve" class="head">JSON Pointer / tree</text><text x="612" y="97" xml:space="preserve" class="head">Description, constraints and target / 説明・制約・参照</text>
+<rect x="15" y="106" width="1270" height="242" fill="#ffffff"/>
+<rect x="15" y="348" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="400" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="452" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="504" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="556" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="608" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="660" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="712" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="764" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="816" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="868" width="1270" height="71" fill="#edf4f2"/>
+<rect x="15" y="939" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="991" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="1043" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="1095" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="1147" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="1199" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="1251" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="1303" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="1355" width="1270" height="128" fill="#ffffff"/>
+<rect x="15" y="1483" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="1535" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="1587" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="1639" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="1691" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="1743" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="1795" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="1847" width="1270" height="128" fill="#ffffff"/>
+<rect x="15" y="1975" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="2027" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="2079" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="2131" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="2183" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="2235" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="2287" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="2339" width="1270" height="90" fill="#ffffff"/>
+<rect x="15" y="2429" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="2481" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="2533" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="2585" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="2637" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="2689" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="2741" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="2793" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="2845" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="2897" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="2949" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="3001" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="3053" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="3105" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="3157" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="3209" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="3261" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="3313" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="3365" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="3417" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="3469" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="3521" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="3573" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="3625" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="3677" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="3729" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="3781" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="3833" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="3885" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="3937" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="3989" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="4041" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="4093" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="4145" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="4197" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="4249" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="4301" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="4353" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="4405" width="1270" height="90" fill="#edf4f2"/>
+<rect x="15" y="4495" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="4547" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="4599" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="4651" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="4703" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="4755" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="4807" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="4859" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="4911" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="4963" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="5015" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="5067" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="5119" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="5171" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="5223" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="5275" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="5327" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="5379" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="5431" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="5483" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="5535" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="5587" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="5639" width="1270" height="71" fill="#ffffff"/>
+<rect x="15" y="5710" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="5762" width="1270" height="71" fill="#ffffff"/>
+<rect x="15" y="5833" width="1270" height="71" fill="#edf4f2"/>
+<rect x="15" y="5904" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="5956" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="6008" width="1270" height="71" fill="#ffffff"/>
+<rect x="15" y="6079" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="6131" width="1270" height="71" fill="#ffffff"/>
+<rect x="15" y="6202" width="1270" height="71" fill="#edf4f2"/>
+<rect x="15" y="6273" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="6325" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="6377" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="6429" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="6481" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="6533" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="6585" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="6637" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="6689" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="6741" width="1270" height="71" fill="#edf4f2"/>
+<rect x="15" y="6812" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="6864" width="1270" height="71" fill="#edf4f2"/>
+<rect x="15" y="6935" width="1270" height="71" fill="#ffffff"/>
+<rect x="15" y="7006" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="7058" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="7110" width="1270" height="71" fill="#edf4f2"/>
+<rect x="15" y="7181" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="7233" width="1270" height="71" fill="#edf4f2"/>
+<rect x="15" y="7304" width="1270" height="71" fill="#ffffff"/>
+<rect x="15" y="7375" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="7427" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="7479" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="7531" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="7583" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="7635" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="7687" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="7739" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="7791" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="7843" width="1270" height="71" fill="#ffffff"/>
+<rect x="15" y="7914" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="7966" width="1270" height="71" fill="#ffffff"/>
+<rect x="15" y="8037" width="1270" height="71" fill="#edf4f2"/>
+<rect x="15" y="8108" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="8160" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="8212" width="1270" height="71" fill="#ffffff"/>
+<rect x="15" y="8283" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="8335" width="1270" height="71" fill="#ffffff"/>
+<rect x="15" y="8406" width="1270" height="71" fill="#edf4f2"/>
+<rect x="15" y="8477" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="8529" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="8581" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="8633" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="8685" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="8737" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="8789" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="8841" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="8893" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="8945" width="1270" height="71" fill="#edf4f2"/>
+<rect x="15" y="9016" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="9068" width="1270" height="71" fill="#edf4f2"/>
+<rect x="15" y="9139" width="1270" height="71" fill="#ffffff"/>
+<rect x="15" y="9210" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="9262" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="9314" width="1270" height="71" fill="#edf4f2"/>
+<rect x="15" y="9385" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="9437" width="1270" height="71" fill="#edf4f2"/>
+<rect x="15" y="9508" width="1270" height="71" fill="#ffffff"/>
+<rect x="15" y="9579" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="9631" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="9683" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="9735" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="9787" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="9839" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="9891" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="9943" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="9995" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="10047" width="1270" height="71" fill="#ffffff"/>
+<rect x="15" y="10118" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="10170" width="1270" height="71" fill="#ffffff"/>
+<rect x="15" y="10241" width="1270" height="71" fill="#edf4f2"/>
+<rect x="15" y="10312" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="10364" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="10416" width="1270" height="71" fill="#ffffff"/>
+<rect x="15" y="10487" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="10539" width="1270" height="71" fill="#ffffff"/>
+<rect x="15" y="10610" width="1270" height="71" fill="#edf4f2"/>
+<rect x="15" y="10681" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="10733" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="10785" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="10837" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="10889" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="10941" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="10993" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="11045" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="11097" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="11149" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="11201" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="11253" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="11305" width="1270" height="71" fill="#ffffff"/>
+<rect x="15" y="11376" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="11428" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="11480" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="11532" width="1270" height="71" fill="#ffffff"/>
+<rect x="15" y="11603" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="11655" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="11707" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="11759" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="11811" width="1270" height="71" fill="#edf4f2"/>
+<rect x="15" y="11882" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="11934" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="11986" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="12038" width="1270" height="71" fill="#edf4f2"/>
+<path class="tree" d="M39 131 V368 H56"/>
+<path class="tree" d="M39 131 V420 H56"/>
+<path class="tree" d="M39 131 V472 H56"/>
+<path class="tree" d="M39 131 V524 H56"/>
+<path class="tree" d="M39 131 V576 H56"/>
+<path class="tree" d="M39 131 V628 H56"/>
+<path class="tree" d="M39 131 V680 H56"/>
+<path class="tree" d="M56 685 V732 H73"/>
+<path class="tree" d="M39 131 V784 H56"/>
+<path class="tree" d="M56 789 V836 H73"/>
+<path class="tree" d="M39 131 V888 H56"/>
+<path class="tree" d="M56 893 V959 H73"/>
+<path class="tree" d="M39 131 V1011 H56"/>
+<path class="tree" d="M56 1016 V1063 H73"/>
+<path class="tree" d="M39 131 V1115 H56"/>
+<path class="tree" d="M56 1120 V1167 H73"/>
+<path class="tree" d="M39 131 V1219 H56"/>
+<path class="tree" d="M56 1224 V1271 H73"/>
+<path class="tree" d="M39 131 V1323 H56"/>
+<path class="tree" d="M39 131 V1375 H56"/>
+<path class="tree" d="M39 131 V1503 H56"/>
+<path class="tree" d="M39 131 V1555 H56"/>
+<path class="tree" d="M56 1560 V1607 H73"/>
+<path class="tree" d="M56 1560 V1659 H73"/>
+<path class="tree" d="M56 1560 V1711 H73"/>
+<path class="tree" d="M56 1560 V1763 H73"/>
+<path class="tree" d="M56 1560 V1815 H73"/>
+<path class="tree" d="M39 131 V1867 H56"/>
+<path class="tree" d="M56 1872 V1995 H73"/>
+<path class="tree" d="M56 1872 V2047 H73"/>
+<path class="tree" d="M56 1872 V2099 H73"/>
+<path class="tree" d="M56 1872 V2151 H73"/>
+<path class="tree" d="M56 1872 V2203 H73"/>
+<path class="tree" d="M56 1872 V2255 H73"/>
+<path class="tree" d="M56 1872 V2307 H73"/>
+<path class="tree" d="M56 1872 V2359 H73"/>
+<path class="tree" d="M56 1872 V2449 H73"/>
+<path class="tree" d="M73 2454 V2501 H90"/>
+<path class="tree" d="M90 2506 V2553 H107"/>
+<path class="tree" d="M73 2454 V2605 H90"/>
+<path class="tree" d="M90 2610 V2657 H107"/>
+<path class="tree" d="M56 1872 V2709 H73"/>
+<path class="tree" d="M73 2714 V2761 H90"/>
+<path class="tree" d="M90 2766 V2813 H107"/>
+<path class="tree" d="M73 2714 V2865 H90"/>
+<path class="tree" d="M90 2870 V2917 H107"/>
+<path class="tree" d="M56 1872 V2969 H73"/>
+<path class="tree" d="M73 2974 V3021 H90"/>
+<path class="tree" d="M90 3026 V3073 H107"/>
+<path class="tree" d="M73 2974 V3125 H90"/>
+<path class="tree" d="M90 3130 V3177 H107"/>
+<path class="tree" d="M90 3130 V3229 H107"/>
+<path class="tree" d="M56 1872 V3281 H73"/>
+<path class="tree" d="M73 3286 V3333 H90"/>
+<path class="tree" d="M90 3338 V3385 H107"/>
+<path class="tree" d="M73 3286 V3437 H90"/>
+<path class="tree" d="M90 3442 V3489 H107"/>
+<path class="tree" d="M90 3442 V3541 H107"/>
+<path class="tree" d="M56 1872 V3593 H73"/>
+<path class="tree" d="M73 3598 V3645 H90"/>
+<path class="tree" d="M90 3650 V3697 H107"/>
+<path class="tree" d="M73 3598 V3749 H90"/>
+<path class="tree" d="M90 3754 V3801 H107"/>
+<path class="tree" d="M90 3754 V3853 H107"/>
+<path class="tree" d="M39 131 V3905 H56"/>
+<path class="tree" d="M56 3910 V3957 H73"/>
+<path class="tree" d="M56 3910 V4009 H73"/>
+<path class="tree" d="M56 3910 V4061 H73"/>
+<path class="tree" d="M56 3910 V4113 H73"/>
+<path class="tree" d="M56 3910 V4165 H73"/>
+<path class="tree" d="M56 3910 V4217 H73"/>
+<path class="tree" d="M56 3910 V4269 H73"/>
+<path class="tree" d="M56 3910 V4321 H73"/>
+<path class="tree" d="M56 3910 V4373 H73"/>
+<path class="tree" d="M39 131 V4425 H56"/>
+<path class="tree" d="M56 4430 V4515 H73"/>
+<path class="tree" d="M56 4430 V4567 H73"/>
+<path class="tree" d="M56 4430 V4619 H73"/>
+<path class="tree" d="M56 4430 V4671 H73"/>
+<path class="tree" d="M56 4430 V4723 H73"/>
+<path class="tree" d="M39 131 V4775 H56"/>
+<path class="tree" d="M56 4780 V4827 H73"/>
+<path class="tree" d="M56 4780 V4879 H73"/>
+<path class="tree" d="M56 4780 V4931 H73"/>
+<path class="tree" d="M56 4780 V4983 H73"/>
+<path class="tree" d="M56 4780 V5035 H73"/>
+<path class="tree" d="M56 4780 V5087 H73"/>
+<path class="tree" d="M56 4780 V5139 H73"/>
+<path class="tree" d="M39 131 V5191 H56"/>
+<path class="tree" d="M56 5196 V5243 H73"/>
+<path class="tree" d="M73 5248 V5295 H90"/>
+<path class="tree" d="M90 5300 V5347 H107"/>
+<path class="tree" d="M56 5196 V5399 H73"/>
+<path class="tree" d="M73 5404 V5451 H90"/>
+<path class="tree" d="M90 5456 V5503 H107"/>
+<path class="tree" d="M107 5508 V5555 H124"/>
+<path class="tree" d="M124 5560 V5607 H141"/>
+<path class="tree" d="M141 5612 V5659 H158"/>
+<path class="tree" d="M124 5560 V5730 H141"/>
+<path class="tree" d="M141 5735 V5782 H158"/>
+<path class="tree" d="M141 5735 V5853 H158"/>
+<path class="tree" d="M107 5508 V5924 H124"/>
+<path class="tree" d="M124 5929 V5976 H141"/>
+<path class="tree" d="M141 5981 V6028 H158"/>
+<path class="tree" d="M124 5929 V6099 H141"/>
+<path class="tree" d="M141 6104 V6151 H158"/>
+<path class="tree" d="M141 6104 V6222 H158"/>
+<path class="tree" d="M39 131 V6293 H56"/>
+<path class="tree" d="M56 6298 V6345 H73"/>
+<path class="tree" d="M73 6350 V6397 H90"/>
+<path class="tree" d="M90 6402 V6449 H107"/>
+<path class="tree" d="M56 6298 V6501 H73"/>
+<path class="tree" d="M73 6506 V6553 H90"/>
+<path class="tree" d="M90 6558 V6605 H107"/>
+<path class="tree" d="M107 6610 V6657 H124"/>
+<path class="tree" d="M124 6662 V6709 H141"/>
+<path class="tree" d="M141 6714 V6761 H158"/>
+<path class="tree" d="M124 6662 V6832 H141"/>
+<path class="tree" d="M141 6837 V6884 H158"/>
+<path class="tree" d="M141 6837 V6955 H158"/>
+<path class="tree" d="M107 6610 V7026 H124"/>
+<path class="tree" d="M124 7031 V7078 H141"/>
+<path class="tree" d="M141 7083 V7130 H158"/>
+<path class="tree" d="M124 7031 V7201 H141"/>
+<path class="tree" d="M141 7206 V7253 H158"/>
+<path class="tree" d="M141 7206 V7324 H158"/>
+<path class="tree" d="M39 131 V7395 H56"/>
+<path class="tree" d="M56 7400 V7447 H73"/>
+<path class="tree" d="M73 7452 V7499 H90"/>
+<path class="tree" d="M90 7504 V7551 H107"/>
+<path class="tree" d="M56 7400 V7603 H73"/>
+<path class="tree" d="M73 7608 V7655 H90"/>
+<path class="tree" d="M90 7660 V7707 H107"/>
+<path class="tree" d="M107 7712 V7759 H124"/>
+<path class="tree" d="M124 7764 V7811 H141"/>
+<path class="tree" d="M141 7816 V7863 H158"/>
+<path class="tree" d="M124 7764 V7934 H141"/>
+<path class="tree" d="M141 7939 V7986 H158"/>
+<path class="tree" d="M141 7939 V8057 H158"/>
+<path class="tree" d="M107 7712 V8128 H124"/>
+<path class="tree" d="M124 8133 V8180 H141"/>
+<path class="tree" d="M141 8185 V8232 H158"/>
+<path class="tree" d="M124 8133 V8303 H141"/>
+<path class="tree" d="M141 8308 V8355 H158"/>
+<path class="tree" d="M141 8308 V8426 H158"/>
+<path class="tree" d="M39 131 V8497 H56"/>
+<path class="tree" d="M56 8502 V8549 H73"/>
+<path class="tree" d="M73 8554 V8601 H90"/>
+<path class="tree" d="M90 8606 V8653 H107"/>
+<path class="tree" d="M56 8502 V8705 H73"/>
+<path class="tree" d="M73 8710 V8757 H90"/>
+<path class="tree" d="M90 8762 V8809 H107"/>
+<path class="tree" d="M107 8814 V8861 H124"/>
+<path class="tree" d="M124 8866 V8913 H141"/>
+<path class="tree" d="M141 8918 V8965 H158"/>
+<path class="tree" d="M124 8866 V9036 H141"/>
+<path class="tree" d="M141 9041 V9088 H158"/>
+<path class="tree" d="M141 9041 V9159 H158"/>
+<path class="tree" d="M107 8814 V9230 H124"/>
+<path class="tree" d="M124 9235 V9282 H141"/>
+<path class="tree" d="M141 9287 V9334 H158"/>
+<path class="tree" d="M124 9235 V9405 H141"/>
+<path class="tree" d="M141 9410 V9457 H158"/>
+<path class="tree" d="M141 9410 V9528 H158"/>
+<path class="tree" d="M39 131 V9599 H56"/>
+<path class="tree" d="M56 9604 V9651 H73"/>
+<path class="tree" d="M73 9656 V9703 H90"/>
+<path class="tree" d="M90 9708 V9755 H107"/>
+<path class="tree" d="M56 9604 V9807 H73"/>
+<path class="tree" d="M73 9812 V9859 H90"/>
+<path class="tree" d="M90 9864 V9911 H107"/>
+<path class="tree" d="M107 9916 V9963 H124"/>
+<path class="tree" d="M124 9968 V10015 H141"/>
+<path class="tree" d="M141 10020 V10067 H158"/>
+<path class="tree" d="M124 9968 V10138 H141"/>
+<path class="tree" d="M141 10143 V10190 H158"/>
+<path class="tree" d="M141 10143 V10261 H158"/>
+<path class="tree" d="M107 9916 V10332 H124"/>
+<path class="tree" d="M124 10337 V10384 H141"/>
+<path class="tree" d="M141 10389 V10436 H158"/>
+<path class="tree" d="M124 10337 V10507 H141"/>
+<path class="tree" d="M141 10512 V10559 H158"/>
+<path class="tree" d="M141 10512 V10630 H158"/>
+<path class="tree" d="M39 131 V10701 H56"/>
+<path class="tree" d="M56 10706 V10753 H73"/>
+<path class="tree" d="M73 10758 V10805 H90"/>
+<path class="tree" d="M90 10810 V10857 H107"/>
+<path class="tree" d="M39 131 V10909 H56"/>
+<path class="tree" d="M56 10914 V10961 H73"/>
+<path class="tree" d="M73 10966 V11013 H90"/>
+<path class="tree" d="M90 11018 V11065 H107"/>
+<path class="tree" d="M56 10914 V11117 H73"/>
+<path class="tree" d="M73 11122 V11169 H90"/>
+<path class="tree" d="M90 11174 V11221 H107"/>
+<path class="tree" d="M107 11226 V11273 H124"/>
+<path class="tree" d="M124 11278 V11325 H141"/>
+<path class="tree" d="M73 11122 V11396 H90"/>
+<path class="tree" d="M90 11401 V11448 H107"/>
+<path class="tree" d="M107 11453 V11500 H124"/>
+<path class="tree" d="M124 11505 V11552 H141"/>
+<path class="tree" d="M39 131 V11623 H56"/>
+<path class="tree" d="M56 11628 V11675 H73"/>
+<path class="tree" d="M73 11680 V11727 H90"/>
+<path class="tree" d="M90 11732 V11779 H107"/>
+<path class="tree" d="M107 11784 V11831 H124"/>
+<path class="tree" d="M56 11628 V11902 H73"/>
+<path class="tree" d="M73 11907 V11954 H90"/>
+<path class="tree" d="M90 11959 V12006 H107"/>
+<path class="tree" d="M107 12011 V12058 H124"/>
+<g id="n1" data-pointer=""><text x="44" y="126" xml:space="preserve" class="head">[1] (root)</text><text x="44" y="145" xml:space="preserve" class="meta">(root)</text><text x="612" y="126" xml:space="preserve" class="meta">$schema: &quot;https://json-schema.org/draft/2020-12/schema&quot;</text><text x="612" y="145" xml:space="preserve" class="meta">$id: &quot;https://yoh-nak.github.io/ostf/schema/ostf-package-manifest-1.3.schema.json&quot;</text><text x="612" y="164" xml:space="preserve" class="meta">title: &quot;OSTFP Project Manifest 1.3.0&quot;</text><text x="612" y="183" xml:space="preserve" class="meta">type: &quot;object&quot;</text><text x="612" y="202" xml:space="preserve" class="meta">required: [&quot;packageFormat&quot;,&quot;packageVersion&quot;,&quot;projectId&quot;,&quot;title&quot;,&quot;score&quot;,&quot;documents</text><text x="612" y="221" xml:space="preserve" class="meta">&quot;,&quot;assets&quot;,&quot;bindings&quot;]</text><text x="612" y="240" xml:space="preserve" class="meta">$comment: &quot;OSTF 5.2 written specification, 2026-11-26. Schema validity is not comp</text><text x="612" y="259" xml:space="preserve" class="meta">lete semantic, rendering or implementation conformance. Legacy defs retain exact m</text><text x="612" y="278" xml:space="preserve" class="meta">eanings.&quot;</text><text x="612" y="297" xml:space="preserve">Adds OSTF 5.3 / Production 0.6 / Distributed 0.6 and the optional Generative Music</text><text x="612" y="316" xml:space="preserve"> 1.0 companion. generationResource resolves only that companion's non-audio resour</text><text x="612" y="335" xml:space="preserve">ces. Native audio registries and prior version combinations are preserved.</text></g>
+<g id="n2" data-pointer="/additionalProperties"><text x="61" y="368" xml:space="preserve" class="head">[2] additionalProperties</text><text x="61" y="387" xml:space="preserve" class="meta">/additionalProperties</text><text x="612" y="368" xml:space="preserve" class="head">false — value forbidden</text></g>
+<g id="n3" data-pointer="/properties/packageFormat"><text x="61" y="420" xml:space="preserve" class="head">[3] ◆ packageFormat</text><text x="61" y="439" xml:space="preserve" class="meta">/properties/packageFormat</text><text x="612" y="420" xml:space="preserve" class="meta">const: &quot;OSTFP&quot;</text></g>
+<g id="n4" data-pointer="/properties/packageVersion"><text x="61" y="472" xml:space="preserve" class="head">[4] ◆ packageVersion</text><text x="61" y="491" xml:space="preserve" class="meta">/properties/packageVersion</text><text x="612" y="472" xml:space="preserve" class="meta">const: &quot;1.3.0&quot;</text></g>
+<g id="n5" data-pointer="/properties/projectId"><text x="61" y="524" xml:space="preserve" class="head">[5] ◆ projectId</text><text x="61" y="543" xml:space="preserve" class="meta">/properties/projectId</text><text x="612" y="524" xml:space="preserve" class="meta">type: &quot;string&quot;</text><text x="612" y="543" xml:space="preserve" class="meta">pattern: &quot;^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$&quot;</text></g>
+<g id="n6" data-pointer="/properties/title"><text x="61" y="576" xml:space="preserve" class="head">[6] ◆ title</text><text x="61" y="595" xml:space="preserve" class="meta">/properties/title</text><text x="612" y="576" xml:space="preserve" class="meta">type: &quot;string&quot;</text><text x="612" y="595" xml:space="preserve" class="meta">minLength: 1</text></g>
+<g id="n7" data-pointer="/properties/score"><text x="61" y="628" xml:space="preserve" class="head">[7] ◆ score</text><text x="61" y="647" xml:space="preserve" class="meta">/properties/score</text><text x="612" y="628" xml:space="preserve" class="ref">→ ostf-package-manifest-1.3.svg [23] /$defs/score</text></g>
+<g id="n8" data-pointer="/properties/documents"><text x="61" y="680" xml:space="preserve" class="head">[8] ◆ documents</text><text x="61" y="699" xml:space="preserve" class="meta">/properties/documents</text><text x="612" y="680" xml:space="preserve" class="meta">type: &quot;array&quot;</text></g>
+<g id="n9" data-pointer="/properties/documents/items"><text x="78" y="732" xml:space="preserve" class="head">[9] items []</text><text x="78" y="751" xml:space="preserve" class="meta">/properties/documents/items</text><text x="612" y="732" xml:space="preserve" class="ref">→ ostf-package-manifest-1.3.svg [29] /$defs/document</text></g>
+<g id="n10" data-pointer="/properties/assets"><text x="61" y="784" xml:space="preserve" class="head">[10] ◆ assets</text><text x="61" y="803" xml:space="preserve" class="meta">/properties/assets</text><text x="612" y="784" xml:space="preserve" class="meta">type: &quot;array&quot;</text></g>
+<g id="n11" data-pointer="/properties/assets/items"><text x="78" y="836" xml:space="preserve" class="head">[11] items []</text><text x="78" y="855" xml:space="preserve" class="meta">/properties/assets/items</text><text x="612" y="836" xml:space="preserve" class="ref">→ ostf-package-manifest-1.3.svg [66] /$defs/asset</text></g>
+<g id="n12" data-pointer="/properties/bindings"><text x="61" y="888" xml:space="preserve" class="head">[12] ◆ bindings</text><text x="61" y="907" xml:space="preserve" class="meta">/properties/bindings</text><text x="612" y="888" xml:space="preserve" class="meta">type: &quot;array&quot;</text><text x="612" y="907" xml:space="preserve">No ambiguous duplicates of (documentPath,resourceKind,resourceId); referents and S</text><text x="612" y="926" xml:space="preserve">HA matching are semantic constraints.</text></g>
+<g id="n13" data-pointer="/properties/bindings/items"><text x="78" y="959" xml:space="preserve" class="head">[13] items []</text><text x="78" y="978" xml:space="preserve" class="meta">/properties/bindings/items</text><text x="612" y="959" xml:space="preserve" class="ref">→ ostf-package-manifest-1.3.svg [76] /$defs/binding</text></g>
+<g id="n14" data-pointer="/properties/externalAssets"><text x="61" y="1011" xml:space="preserve" class="head">[14] externalAssets</text><text x="61" y="1030" xml:space="preserve" class="meta">/properties/externalAssets</text><text x="612" y="1011" xml:space="preserve" class="meta">type: &quot;array&quot;</text></g>
+<g id="n15" data-pointer="/properties/externalAssets/items"><text x="78" y="1063" xml:space="preserve" class="head">[15] items []</text><text x="78" y="1082" xml:space="preserve" class="meta">/properties/externalAssets/items</text><text x="612" y="1063" xml:space="preserve" class="ref">→ ostf-package-manifest-1.3.svg [82] /$defs/externalAsset</text></g>
+<g id="n16" data-pointer="/properties/metadata"><text x="61" y="1115" xml:space="preserve" class="head">[16] metadata</text><text x="61" y="1134" xml:space="preserve" class="meta">/properties/metadata</text><text x="612" y="1115" xml:space="preserve" class="meta">type: &quot;object&quot;</text></g>
+<g id="n17" data-pointer="/properties/metadata/additionalProperties"><text x="78" y="1167" xml:space="preserve" class="head">[17] additionalProperties</text><text x="78" y="1186" xml:space="preserve" class="meta">/properties/metadata/additionalProperties</text><text x="612" y="1167" xml:space="preserve" class="head">true — any value allowed</text></g>
+<g id="n18" data-pointer="/properties/extensions"><text x="61" y="1219" xml:space="preserve" class="head">[18] extensions</text><text x="61" y="1238" xml:space="preserve" class="meta">/properties/extensions</text><text x="612" y="1219" xml:space="preserve" class="meta">type: &quot;object&quot;</text></g>
+<g id="n19" data-pointer="/properties/extensions/additionalProperties"><text x="78" y="1271" xml:space="preserve" class="head">[19] additionalProperties</text><text x="78" y="1290" xml:space="preserve" class="meta">/properties/extensions/additionalProperties</text><text x="612" y="1271" xml:space="preserve" class="head">true — any value allowed</text></g>
+<g id="n20" data-pointer="/$defs/sha256"><text x="61" y="1323" xml:space="preserve" class="head">[20] $defs · sha256</text><text x="61" y="1342" xml:space="preserve" class="meta">/$defs/sha256</text><text x="612" y="1323" xml:space="preserve" class="meta">type: &quot;string&quot;</text><text x="612" y="1342" xml:space="preserve" class="meta">pattern: &quot;^[a-f0-9]{64}$&quot;</text></g>
+<g id="n21" data-pointer="/$defs/path"><text x="61" y="1375" xml:space="preserve" class="head">[21] $defs · path</text><text x="61" y="1394" xml:space="preserve" class="meta">/$defs/path</text><text x="612" y="1375" xml:space="preserve" class="meta">type: &quot;string&quot;</text><text x="612" y="1394" xml:space="preserve" class="meta">minLength: 1</text><text x="612" y="1413" xml:space="preserve" class="meta">maxLength: 1024</text><text x="612" y="1432" xml:space="preserve" class="meta">pattern: &quot;^(?!/)(?!.*(?:^|/)\\.\\.?/)(?!.*\\\\)(?!.*://)[^\\x00-\\x1F\\x7F]+$&quot;</text><text x="612" y="1451" xml:space="preserve">POSIX package-relative NFC path; further semantic checks prohibit dot-segments, dr</text><text x="612" y="1470" xml:space="preserve">ive letters, encoded traversal, duplicate normalized names, symlinks.</text></g>
+<g id="n22" data-pointer="/$defs/id"><text x="61" y="1503" xml:space="preserve" class="head">[22] $defs · id</text><text x="61" y="1522" xml:space="preserve" class="meta">/$defs/id</text><text x="612" y="1503" xml:space="preserve" class="meta">type: &quot;string&quot;</text><text x="612" y="1522" xml:space="preserve" class="meta">pattern: &quot;^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$&quot;</text></g>
+<g id="n23" data-pointer="/$defs/score"><text x="61" y="1555" xml:space="preserve" class="head">[23] $defs · score</text><text x="61" y="1574" xml:space="preserve" class="meta">/$defs/score</text><text x="612" y="1555" xml:space="preserve" class="meta">type: &quot;object&quot;</text><text x="612" y="1574" xml:space="preserve" class="meta">required: [&quot;path&quot;,&quot;format&quot;,&quot;version&quot;,&quot;sha256&quot;]</text></g>
+<g id="n24" data-pointer="/$defs/score/additionalProperties"><text x="78" y="1607" xml:space="preserve" class="head">[24] additionalProperties</text><text x="78" y="1626" xml:space="preserve" class="meta">/$defs/score/additionalProperties</text><text x="612" y="1607" xml:space="preserve" class="head">false — value forbidden</text></g>
+<g id="n25" data-pointer="/$defs/score/properties/path"><text x="78" y="1659" xml:space="preserve" class="head">[25] ◆ path</text><text x="78" y="1678" xml:space="preserve" class="meta">/$defs/score/properties/path</text><text x="612" y="1659" xml:space="preserve" class="ref">→ ostf-package-manifest-1.3.svg [21] /$defs/path</text></g>
+<g id="n26" data-pointer="/$defs/score/properties/format"><text x="78" y="1711" xml:space="preserve" class="head">[26] ◆ format</text><text x="78" y="1730" xml:space="preserve" class="meta">/$defs/score/properties/format</text><text x="612" y="1711" xml:space="preserve" class="meta">const: &quot;OSTF&quot;</text></g>
+<g id="n27" data-pointer="/$defs/score/properties/version"><text x="78" y="1763" xml:space="preserve" class="head">[27] ◆ version</text><text x="78" y="1782" xml:space="preserve" class="meta">/$defs/score/properties/version</text><text x="612" y="1763" xml:space="preserve" class="meta">enum: [&quot;4.3.0&quot;,&quot;5.0.0&quot;,&quot;5.1.0&quot;,&quot;5.2.0&quot;,&quot;5.3.0&quot;]</text></g>
+<g id="n28" data-pointer="/$defs/score/properties/sha256"><text x="78" y="1815" xml:space="preserve" class="head">[28] ◆ sha256</text><text x="78" y="1834" xml:space="preserve" class="meta">/$defs/score/properties/sha256</text><text x="612" y="1815" xml:space="preserve" class="ref">→ ostf-package-manifest-1.3.svg [20] /$defs/sha256</text></g>
+<g id="n29" data-pointer="/$defs/document"><text x="61" y="1867" xml:space="preserve" class="head">[29] $defs · document</text><text x="61" y="1886" xml:space="preserve" class="meta">/$defs/document</text><text x="612" y="1867" xml:space="preserve" class="meta">type: &quot;object&quot;</text><text x="612" y="1886" xml:space="preserve" class="meta">required: [&quot;id&quot;,&quot;role&quot;,&quot;path&quot;,&quot;family&quot;,&quot;version&quot;,&quot;sha256&quot;]</text><text x="612" y="1905" xml:space="preserve">Descriptor of exact embedded bytes. Recognized Session families must use their cor</text><text x="612" y="1924" xml:space="preserve">responding role; companion versions are selected by the root Score version. SHA an</text><text x="612" y="1943" xml:space="preserve">d discriminator agreement with actual member bytes is a semantic container constra</text><text x="612" y="1962" xml:space="preserve">int.</text></g>
+<g id="n30" data-pointer="/$defs/document/additionalProperties"><text x="78" y="1995" xml:space="preserve" class="head">[30] additionalProperties</text><text x="78" y="2014" xml:space="preserve" class="meta">/$defs/document/additionalProperties</text><text x="612" y="1995" xml:space="preserve" class="head">false — value forbidden</text></g>
+<g id="n31" data-pointer="/$defs/document/properties/id"><text x="78" y="2047" xml:space="preserve" class="head">[31] ◆ id</text><text x="78" y="2066" xml:space="preserve" class="meta">/$defs/document/properties/id</text><text x="612" y="2047" xml:space="preserve" class="ref">→ ostf-package-manifest-1.3.svg [22] /$defs/id</text></g>
+<g id="n32" data-pointer="/$defs/document/properties/role"><text x="78" y="2099" xml:space="preserve" class="head">[32] ◆ role</text><text x="78" y="2118" xml:space="preserve" class="meta">/$defs/document/properties/role</text><text x="612" y="2099" xml:space="preserve" class="meta">enum: [&quot;productionSession&quot;,&quot;distributedSession&quot;,&quot;supplement&quot;,&quot;metadata&quot;,&quot;generatio</text><text x="612" y="2118" xml:space="preserve" class="meta">n&quot;]</text></g>
+<g id="n33" data-pointer="/$defs/document/properties/path"><text x="78" y="2151" xml:space="preserve" class="head">[33] ◆ path</text><text x="78" y="2170" xml:space="preserve" class="meta">/$defs/document/properties/path</text><text x="612" y="2151" xml:space="preserve" class="ref">→ ostf-package-manifest-1.3.svg [21] /$defs/path</text></g>
+<g id="n34" data-pointer="/$defs/document/properties/family"><text x="78" y="2203" xml:space="preserve" class="head">[34] ◆ family</text><text x="78" y="2222" xml:space="preserve" class="meta">/$defs/document/properties/family</text><text x="612" y="2203" xml:space="preserve" class="meta">type: &quot;string&quot;</text><text x="612" y="2222" xml:space="preserve" class="meta">minLength: 1</text></g>
+<g id="n35" data-pointer="/$defs/document/properties/version"><text x="78" y="2255" xml:space="preserve" class="head">[35] ◆ version</text><text x="78" y="2274" xml:space="preserve" class="meta">/$defs/document/properties/version</text><text x="612" y="2255" xml:space="preserve" class="meta">type: &quot;string&quot;</text><text x="612" y="2274" xml:space="preserve" class="meta">minLength: 1</text></g>
+<g id="n36" data-pointer="/$defs/document/properties/sha256"><text x="78" y="2307" xml:space="preserve" class="head">[36] ◆ sha256</text><text x="78" y="2326" xml:space="preserve" class="meta">/$defs/document/properties/sha256</text><text x="612" y="2307" xml:space="preserve" class="ref">→ ostf-package-manifest-1.3.svg [20] /$defs/sha256</text></g>
+<g id="n37" data-pointer="/$defs/document/properties/required"><text x="78" y="2359" xml:space="preserve" class="head">[37] required</text><text x="78" y="2378" xml:space="preserve" class="meta">/$defs/document/properties/required</text><text x="612" y="2359" xml:space="preserve" class="meta">type: &quot;boolean&quot;</text><text x="612" y="2378" xml:space="preserve" class="meta">default: false</text><text x="612" y="2397" xml:space="preserve">Whether host application requires this optional document to claim its requested po</text><text x="612" y="2416" xml:space="preserve">rtable level; absence of this field means false.</text></g>
+<g id="n38" data-pointer="/$defs/document/allOf/0"><text x="78" y="2449" xml:space="preserve" class="head">[38] allOf · 0</text><text x="78" y="2468" xml:space="preserve" class="meta">/$defs/document/allOf/0</text></g>
+<g id="n39" data-pointer="/$defs/document/allOf/0/if"><text x="95" y="2501" xml:space="preserve" class="head">[39] if</text><text x="95" y="2520" xml:space="preserve" class="meta">/$defs/document/allOf/0/if</text><text x="612" y="2501" xml:space="preserve" class="meta">required: [&quot;family&quot;]</text></g>
+<g id="n40" data-pointer="/$defs/document/allOf/0/if/properties/family"><text x="112" y="2553" xml:space="preserve" class="head">[40] ◆ family</text><text x="112" y="2572" xml:space="preserve" class="meta">/$defs/document/allOf/0/if/properties/family</text><text x="612" y="2553" xml:space="preserve" class="meta">const: &quot;OSTF-Production-Session&quot;</text></g>
+<g id="n41" data-pointer="/$defs/document/allOf/0/then"><text x="95" y="2605" xml:space="preserve" class="head">[41] then</text><text x="95" y="2624" xml:space="preserve" class="meta">/$defs/document/allOf/0/then</text></g>
+<g id="n42" data-pointer="/$defs/document/allOf/0/then/properties/role"><text x="112" y="2657" xml:space="preserve" class="head">[42] role</text><text x="112" y="2676" xml:space="preserve" class="meta">/$defs/document/allOf/0/then/properties/role</text><text x="612" y="2657" xml:space="preserve" class="meta">const: &quot;productionSession&quot;</text></g>
+<g id="n43" data-pointer="/$defs/document/allOf/1"><text x="78" y="2709" xml:space="preserve" class="head">[43] allOf · 1</text><text x="78" y="2728" xml:space="preserve" class="meta">/$defs/document/allOf/1</text></g>
+<g id="n44" data-pointer="/$defs/document/allOf/1/if"><text x="95" y="2761" xml:space="preserve" class="head">[44] if</text><text x="95" y="2780" xml:space="preserve" class="meta">/$defs/document/allOf/1/if</text><text x="612" y="2761" xml:space="preserve" class="meta">required: [&quot;family&quot;]</text></g>
+<g id="n45" data-pointer="/$defs/document/allOf/1/if/properties/family"><text x="112" y="2813" xml:space="preserve" class="head">[45] ◆ family</text><text x="112" y="2832" xml:space="preserve" class="meta">/$defs/document/allOf/1/if/properties/family</text><text x="612" y="2813" xml:space="preserve" class="meta">enum: [&quot;OSTF-Distributed-Session-0.2&quot;,&quot;OSTF-Distributed-Session-0.3&quot;,&quot;OSTF-Distrib</text><text x="612" y="2832" xml:space="preserve" class="meta">uted-Session-0.4&quot;,&quot;OSTF-Distributed-Session-0.5&quot;,&quot;OSTF-Distributed-Session-0.6&quot;]</text></g>
+<g id="n46" data-pointer="/$defs/document/allOf/1/then"><text x="95" y="2865" xml:space="preserve" class="head">[46] then</text><text x="95" y="2884" xml:space="preserve" class="meta">/$defs/document/allOf/1/then</text></g>
+<g id="n47" data-pointer="/$defs/document/allOf/1/then/properties/role"><text x="112" y="2917" xml:space="preserve" class="head">[47] role</text><text x="112" y="2936" xml:space="preserve" class="meta">/$defs/document/allOf/1/then/properties/role</text><text x="612" y="2917" xml:space="preserve" class="meta">const: &quot;distributedSession&quot;</text></g>
+<g id="n48" data-pointer="/$defs/document/allOf/2"><text x="78" y="2969" xml:space="preserve" class="head">[48] allOf · 2</text><text x="78" y="2988" xml:space="preserve" class="meta">/$defs/document/allOf/2</text></g>
+<g id="n49" data-pointer="/$defs/document/allOf/2/if"><text x="95" y="3021" xml:space="preserve" class="head">[49] if</text><text x="95" y="3040" xml:space="preserve" class="meta">/$defs/document/allOf/2/if</text><text x="612" y="3021" xml:space="preserve" class="meta">required: [&quot;family&quot;]</text></g>
+<g id="n50" data-pointer="/$defs/document/allOf/2/if/properties/family"><text x="112" y="3073" xml:space="preserve" class="head">[50] ◆ family</text><text x="112" y="3092" xml:space="preserve" class="meta">/$defs/document/allOf/2/if/properties/family</text><text x="612" y="3073" xml:space="preserve" class="meta">const: &quot;OSTF-Generative-Music&quot;</text></g>
+<g id="n51" data-pointer="/$defs/document/allOf/2/then"><text x="95" y="3125" xml:space="preserve" class="head">[51] then</text><text x="95" y="3144" xml:space="preserve" class="meta">/$defs/document/allOf/2/then</text></g>
+<g id="n52" data-pointer="/$defs/document/allOf/2/then/properties/role"><text x="112" y="3177" xml:space="preserve" class="head">[52] role</text><text x="112" y="3196" xml:space="preserve" class="meta">/$defs/document/allOf/2/then/properties/role</text><text x="612" y="3177" xml:space="preserve" class="meta">const: &quot;generation&quot;</text></g>
+<g id="n53" data-pointer="/$defs/document/allOf/2/then/properties/version"><text x="112" y="3229" xml:space="preserve" class="head">[53] version</text><text x="112" y="3248" xml:space="preserve" class="meta">/$defs/document/allOf/2/then/properties/version</text><text x="612" y="3229" xml:space="preserve" class="meta">const: &quot;1.0.0&quot;</text></g>
+<g id="n54" data-pointer="/$defs/document/allOf/3"><text x="78" y="3281" xml:space="preserve" class="head">[54] allOf · 3</text><text x="78" y="3300" xml:space="preserve" class="meta">/$defs/document/allOf/3</text></g>
+<g id="n55" data-pointer="/$defs/document/allOf/3/if"><text x="95" y="3333" xml:space="preserve" class="head">[55] if</text><text x="95" y="3352" xml:space="preserve" class="meta">/$defs/document/allOf/3/if</text><text x="612" y="3333" xml:space="preserve" class="meta">required: [&quot;role&quot;]</text></g>
+<g id="n56" data-pointer="/$defs/document/allOf/3/if/properties/role"><text x="112" y="3385" xml:space="preserve" class="head">[56] ◆ role</text><text x="112" y="3404" xml:space="preserve" class="meta">/$defs/document/allOf/3/if/properties/role</text><text x="612" y="3385" xml:space="preserve" class="meta">const: &quot;generation&quot;</text></g>
+<g id="n57" data-pointer="/$defs/document/allOf/3/then"><text x="95" y="3437" xml:space="preserve" class="head">[57] then</text><text x="95" y="3456" xml:space="preserve" class="meta">/$defs/document/allOf/3/then</text></g>
+<g id="n58" data-pointer="/$defs/document/allOf/3/then/properties/family"><text x="112" y="3489" xml:space="preserve" class="head">[58] family</text><text x="112" y="3508" xml:space="preserve" class="meta">/$defs/document/allOf/3/then/properties/family</text><text x="612" y="3489" xml:space="preserve" class="meta">const: &quot;OSTF-Generative-Music&quot;</text></g>
+<g id="n59" data-pointer="/$defs/document/allOf/3/then/properties/version"><text x="112" y="3541" xml:space="preserve" class="head">[59] version</text><text x="112" y="3560" xml:space="preserve" class="meta">/$defs/document/allOf/3/then/properties/version</text><text x="612" y="3541" xml:space="preserve" class="meta">const: &quot;1.0.0&quot;</text></g>
+<g id="n60" data-pointer="/$defs/document/allOf/4"><text x="78" y="3593" xml:space="preserve" class="head">[60] allOf · 4</text><text x="78" y="3612" xml:space="preserve" class="meta">/$defs/document/allOf/4</text></g>
+<g id="n61" data-pointer="/$defs/document/allOf/4/if"><text x="95" y="3645" xml:space="preserve" class="head">[61] if</text><text x="95" y="3664" xml:space="preserve" class="meta">/$defs/document/allOf/4/if</text><text x="612" y="3645" xml:space="preserve" class="meta">required: [&quot;family&quot;]</text></g>
+<g id="n62" data-pointer="/$defs/document/allOf/4/if/properties/family"><text x="112" y="3697" xml:space="preserve" class="head">[62] ◆ family</text><text x="112" y="3716" xml:space="preserve" class="meta">/$defs/document/allOf/4/if/properties/family</text><text x="612" y="3697" xml:space="preserve" class="meta">const: &quot;OSTF-Generation-Exchange&quot;</text></g>
+<g id="n63" data-pointer="/$defs/document/allOf/4/then"><text x="95" y="3749" xml:space="preserve" class="head">[63] then</text><text x="95" y="3768" xml:space="preserve" class="meta">/$defs/document/allOf/4/then</text></g>
+<g id="n64" data-pointer="/$defs/document/allOf/4/then/properties/role"><text x="112" y="3801" xml:space="preserve" class="head">[64] role</text><text x="112" y="3820" xml:space="preserve" class="meta">/$defs/document/allOf/4/then/properties/role</text><text x="612" y="3801" xml:space="preserve" class="meta">const: &quot;supplement&quot;</text></g>
+<g id="n65" data-pointer="/$defs/document/allOf/4/then/properties/version"><text x="112" y="3853" xml:space="preserve" class="head">[65] version</text><text x="112" y="3872" xml:space="preserve" class="meta">/$defs/document/allOf/4/then/properties/version</text><text x="612" y="3853" xml:space="preserve" class="meta">const: &quot;1.0.0&quot;</text></g>
+<g id="n66" data-pointer="/$defs/asset"><text x="61" y="3905" xml:space="preserve" class="head">[66] $defs · asset</text><text x="61" y="3924" xml:space="preserve" class="meta">/$defs/asset</text><text x="612" y="3905" xml:space="preserve" class="meta">type: &quot;object&quot;</text><text x="612" y="3924" xml:space="preserve" class="meta">required: [&quot;id&quot;,&quot;path&quot;,&quot;purpose&quot;,&quot;sha256&quot;,&quot;mediaType&quot;,&quot;sizeBytes&quot;]</text></g>
+<g id="n67" data-pointer="/$defs/asset/additionalProperties"><text x="78" y="3957" xml:space="preserve" class="head">[67] additionalProperties</text><text x="78" y="3976" xml:space="preserve" class="meta">/$defs/asset/additionalProperties</text><text x="612" y="3957" xml:space="preserve" class="head">false — value forbidden</text></g>
+<g id="n68" data-pointer="/$defs/asset/properties/id"><text x="78" y="4009" xml:space="preserve" class="head">[68] ◆ id</text><text x="78" y="4028" xml:space="preserve" class="meta">/$defs/asset/properties/id</text><text x="612" y="4009" xml:space="preserve" class="ref">→ ostf-package-manifest-1.3.svg [22] /$defs/id</text></g>
+<g id="n69" data-pointer="/$defs/asset/properties/path"><text x="78" y="4061" xml:space="preserve" class="head">[69] ◆ path</text><text x="78" y="4080" xml:space="preserve" class="meta">/$defs/asset/properties/path</text><text x="612" y="4061" xml:space="preserve" class="ref">→ ostf-package-manifest-1.3.svg [21] /$defs/path</text></g>
+<g id="n70" data-pointer="/$defs/asset/properties/purpose"><text x="78" y="4113" xml:space="preserve" class="head">[70] ◆ purpose</text><text x="78" y="4132" xml:space="preserve" class="meta">/$defs/asset/properties/purpose</text><text x="612" y="4113" xml:space="preserve" class="meta">enum: [&quot;audioSource&quot;,&quot;pluginState&quot;,&quot;midi&quot;,&quot;preset&quot;,&quot;scoreAttachment&quot;,&quot;other&quot;]</text></g>
+<g id="n71" data-pointer="/$defs/asset/properties/sha256"><text x="78" y="4165" xml:space="preserve" class="head">[71] ◆ sha256</text><text x="78" y="4184" xml:space="preserve" class="meta">/$defs/asset/properties/sha256</text><text x="612" y="4165" xml:space="preserve" class="ref">→ ostf-package-manifest-1.3.svg [20] /$defs/sha256</text></g>
+<g id="n72" data-pointer="/$defs/asset/properties/mediaType"><text x="78" y="4217" xml:space="preserve" class="head">[72] ◆ mediaType</text><text x="78" y="4236" xml:space="preserve" class="meta">/$defs/asset/properties/mediaType</text><text x="612" y="4217" xml:space="preserve" class="meta">type: &quot;string&quot;</text><text x="612" y="4236" xml:space="preserve" class="meta">minLength: 3</text></g>
+<g id="n73" data-pointer="/$defs/asset/properties/sizeBytes"><text x="78" y="4269" xml:space="preserve" class="head">[73] ◆ sizeBytes</text><text x="78" y="4288" xml:space="preserve" class="meta">/$defs/asset/properties/sizeBytes</text><text x="612" y="4269" xml:space="preserve" class="meta">type: &quot;integer&quot;</text><text x="612" y="4288" xml:space="preserve" class="meta">minimum: 0</text></g>
+<g id="n74" data-pointer="/$defs/asset/properties/license"><text x="78" y="4321" xml:space="preserve" class="head">[74] license</text><text x="78" y="4340" xml:space="preserve" class="meta">/$defs/asset/properties/license</text><text x="612" y="4321" xml:space="preserve" class="meta">type: &quot;string&quot;</text><text x="612" y="4340" xml:space="preserve">Informational claim by the packager only; must not be treated as a license grant.</text></g>
+<g id="n75" data-pointer="/$defs/asset/properties/copyright"><text x="78" y="4373" xml:space="preserve" class="head">[75] copyright</text><text x="78" y="4392" xml:space="preserve" class="meta">/$defs/asset/properties/copyright</text><text x="612" y="4373" xml:space="preserve" class="meta">type: &quot;string&quot;</text></g>
+<g id="n76" data-pointer="/$defs/binding"><text x="61" y="4425" xml:space="preserve" class="head">[76] $defs · binding</text><text x="61" y="4444" xml:space="preserve" class="meta">/$defs/binding</text><text x="612" y="4425" xml:space="preserve" class="meta">type: &quot;object&quot;</text><text x="612" y="4444" xml:space="preserve" class="meta">required: [&quot;documentPath&quot;,&quot;resourceId&quot;,&quot;assetId&quot;,&quot;resourceKind&quot;]</text><text x="612" y="4463" xml:space="preserve">Package binding is a byte-resolution map scoped by documentPath; it must not rewri</text><text x="612" y="4482" xml:space="preserve">te origin JSON URI fields or imply execution permissions.</text></g>
+<g id="n77" data-pointer="/$defs/binding/additionalProperties"><text x="78" y="4515" xml:space="preserve" class="head">[77] additionalProperties</text><text x="78" y="4534" xml:space="preserve" class="meta">/$defs/binding/additionalProperties</text><text x="612" y="4515" xml:space="preserve" class="head">false — value forbidden</text></g>
+<g id="n78" data-pointer="/$defs/binding/properties/documentPath"><text x="78" y="4567" xml:space="preserve" class="head">[78] ◆ documentPath</text><text x="78" y="4586" xml:space="preserve" class="meta">/$defs/binding/properties/documentPath</text><text x="612" y="4567" xml:space="preserve" class="ref">→ ostf-package-manifest-1.3.svg [21] /$defs/path</text></g>
+<g id="n79" data-pointer="/$defs/binding/properties/resourceId"><text x="78" y="4619" xml:space="preserve" class="head">[79] ◆ resourceId</text><text x="78" y="4638" xml:space="preserve" class="meta">/$defs/binding/properties/resourceId</text><text x="612" y="4619" xml:space="preserve" class="ref">→ ostf-package-manifest-1.3.svg [22] /$defs/id</text></g>
+<g id="n80" data-pointer="/$defs/binding/properties/assetId"><text x="78" y="4671" xml:space="preserve" class="head">[80] ◆ assetId</text><text x="78" y="4690" xml:space="preserve" class="meta">/$defs/binding/properties/assetId</text><text x="612" y="4671" xml:space="preserve" class="ref">→ ostf-package-manifest-1.3.svg [22] /$defs/id</text></g>
+<g id="n81" data-pointer="/$defs/binding/properties/resourceKind"><text x="78" y="4723" xml:space="preserve" class="head">[81] ◆ resourceKind</text><text x="78" y="4742" xml:space="preserve" class="meta">/$defs/binding/properties/resourceKind</text><text x="612" y="4723" xml:space="preserve" class="meta">enum: [&quot;coreResource&quot;,&quot;productionAsset&quot;,&quot;generationResource&quot;]</text></g>
+<g id="n82" data-pointer="/$defs/externalAsset"><text x="61" y="4775" xml:space="preserve" class="head">[82] $defs · externalAsset</text><text x="61" y="4794" xml:space="preserve" class="meta">/$defs/externalAsset</text><text x="612" y="4775" xml:space="preserve" class="meta">type: &quot;object&quot;</text><text x="612" y="4794" xml:space="preserve" class="meta">required: [&quot;id&quot;,&quot;uri&quot;,&quot;purpose&quot;,&quot;onMissing&quot;,&quot;authorizationRequired&quot;]</text></g>
+<g id="n83" data-pointer="/$defs/externalAsset/additionalProperties"><text x="78" y="4827" xml:space="preserve" class="head">[83] additionalProperties</text><text x="78" y="4846" xml:space="preserve" class="meta">/$defs/externalAsset/additionalProperties</text><text x="612" y="4827" xml:space="preserve" class="head">false — value forbidden</text></g>
+<g id="n84" data-pointer="/$defs/externalAsset/properties/id"><text x="78" y="4879" xml:space="preserve" class="head">[84] ◆ id</text><text x="78" y="4898" xml:space="preserve" class="meta">/$defs/externalAsset/properties/id</text><text x="612" y="4879" xml:space="preserve" class="ref">→ ostf-package-manifest-1.3.svg [22] /$defs/id</text></g>
+<g id="n85" data-pointer="/$defs/externalAsset/properties/uri"><text x="78" y="4931" xml:space="preserve" class="head">[85] ◆ uri</text><text x="78" y="4950" xml:space="preserve" class="meta">/$defs/externalAsset/properties/uri</text><text x="612" y="4931" xml:space="preserve" class="meta">type: &quot;string&quot;</text><text x="612" y="4950" xml:space="preserve" class="meta">pattern: &quot;^https://&quot;</text></g>
+<g id="n86" data-pointer="/$defs/externalAsset/properties/sha256"><text x="78" y="4983" xml:space="preserve" class="head">[86] sha256</text><text x="78" y="5002" xml:space="preserve" class="meta">/$defs/externalAsset/properties/sha256</text><text x="612" y="4983" xml:space="preserve" class="ref">→ ostf-package-manifest-1.3.svg [20] /$defs/sha256</text></g>
+<g id="n87" data-pointer="/$defs/externalAsset/properties/purpose"><text x="78" y="5035" xml:space="preserve" class="head">[87] ◆ purpose</text><text x="78" y="5054" xml:space="preserve" class="meta">/$defs/externalAsset/properties/purpose</text><text x="612" y="5035" xml:space="preserve" class="meta">type: &quot;string&quot;</text><text x="612" y="5054" xml:space="preserve" class="meta">minLength: 1</text></g>
+<g id="n88" data-pointer="/$defs/externalAsset/properties/onMissing"><text x="78" y="5087" xml:space="preserve" class="head">[88] ◆ onMissing</text><text x="78" y="5106" xml:space="preserve" class="meta">/$defs/externalAsset/properties/onMissing</text><text x="612" y="5087" xml:space="preserve" class="meta">enum: [&quot;warn&quot;,&quot;fail&quot;]</text></g>
+<g id="n89" data-pointer="/$defs/externalAsset/properties/authorizationRequired"><text x="78" y="5139" xml:space="preserve" class="head">[89] ◆ authorizationRequired</text><text x="78" y="5158" xml:space="preserve" class="meta">/$defs/externalAsset/properties/authorizationRequired</text><text x="612" y="5139" xml:space="preserve" class="meta">const: true</text></g>
+<g id="n90" data-pointer="/allOf/0"><text x="61" y="5191" xml:space="preserve" class="head">[90] allOf · 0</text><text x="61" y="5210" xml:space="preserve" class="meta">/allOf/0</text></g>
+<g id="n91" data-pointer="/allOf/0/if"><text x="78" y="5243" xml:space="preserve" class="head">[91] if</text><text x="78" y="5262" xml:space="preserve" class="meta">/allOf/0/if</text><text x="612" y="5243" xml:space="preserve" class="meta">required: [&quot;score&quot;]</text></g>
+<g id="n92" data-pointer="/allOf/0/if/properties/score"><text x="95" y="5295" xml:space="preserve" class="head">[92] ◆ score</text><text x="95" y="5314" xml:space="preserve" class="meta">/allOf/0/if/properties/score</text><text x="612" y="5295" xml:space="preserve" class="meta">required: [&quot;version&quot;]</text></g>
+<g id="n93" data-pointer="/allOf/0/if/properties/score/properties/version"><text x="112" y="5347" xml:space="preserve" class="head">[93] ◆ version</text><text x="112" y="5366" xml:space="preserve" class="meta">/allOf/0/if/properties/score/properties/version</text><text x="612" y="5347" xml:space="preserve" class="meta">const: &quot;4.3.0&quot;</text></g>
+<g id="n94" data-pointer="/allOf/0/then"><text x="78" y="5399" xml:space="preserve" class="head">[94] then</text><text x="78" y="5418" xml:space="preserve" class="meta">/allOf/0/then</text></g>
+<g id="n95" data-pointer="/allOf/0/then/properties/documents"><text x="95" y="5451" xml:space="preserve" class="head">[95] documents</text><text x="95" y="5470" xml:space="preserve" class="meta">/allOf/0/then/properties/documents</text></g>
+<g id="n96" data-pointer="/allOf/0/then/properties/documents/items"><text x="112" y="5503" xml:space="preserve" class="head">[96] items []</text><text x="112" y="5522" xml:space="preserve" class="meta">/allOf/0/then/properties/documents/items</text></g>
+<g id="n97" data-pointer="/allOf/0/then/properties/documents/items/allOf/0"><text x="129" y="5555" xml:space="preserve" class="head">[97] allOf · 0</text><text x="129" y="5574" xml:space="preserve" class="meta">/allOf/0/then/properties/documents/items/allOf/0</text></g>
+<g id="n98" data-pointer="/allOf/0/then/properties/documents/items/allOf/0/if"><text x="146" y="5607" xml:space="preserve" class="head">[98] if</text><text x="146" y="5626" xml:space="preserve" class="meta">/allOf/0/then/properties/documents/items/allOf/0/if</text><text x="612" y="5607" xml:space="preserve" class="meta">required: [&quot;role&quot;]</text></g>
+<g id="n99" data-pointer="/allOf/0/then/properties/documents/items/allOf/0/if/properties/role"><text x="163" y="5659" xml:space="preserve" class="head">[99] ◆ role</text><text x="163" y="5678" xml:space="preserve" class="meta">/allOf/0/then/properties/documents/items/allOf/0/if/pr</text><text x="163" y="5697" xml:space="preserve" class="meta">operties/role</text><text x="612" y="5659" xml:space="preserve" class="meta">const: &quot;productionSession&quot;</text></g>
+<g id="n100" data-pointer="/allOf/0/then/properties/documents/items/allOf/0/then"><text x="146" y="5730" xml:space="preserve" class="head">[100] then</text><text x="146" y="5749" xml:space="preserve" class="meta">/allOf/0/then/properties/documents/items/allOf/0/then</text></g>
+<g id="n101" data-pointer="/allOf/0/then/properties/documents/items/allOf/0/then/properties/family"><text x="163" y="5782" xml:space="preserve" class="head">[101] family</text><text x="163" y="5801" xml:space="preserve" class="meta">/allOf/0/then/properties/documents/items/allOf/0/then/</text><text x="163" y="5820" xml:space="preserve" class="meta">properties/family</text><text x="612" y="5782" xml:space="preserve" class="meta">const: &quot;OSTF-Production-Session&quot;</text></g>
+<g id="n102" data-pointer="/allOf/0/then/properties/documents/items/allOf/0/then/properties/version"><text x="163" y="5853" xml:space="preserve" class="head">[102] version</text><text x="163" y="5872" xml:space="preserve" class="meta">/allOf/0/then/properties/documents/items/allOf/0/then/</text><text x="163" y="5891" xml:space="preserve" class="meta">properties/version</text><text x="612" y="5853" xml:space="preserve" class="meta">const: &quot;0.2.0&quot;</text></g>
+<g id="n103" data-pointer="/allOf/0/then/properties/documents/items/allOf/1"><text x="129" y="5924" xml:space="preserve" class="head">[103] allOf · 1</text><text x="129" y="5943" xml:space="preserve" class="meta">/allOf/0/then/properties/documents/items/allOf/1</text></g>
+<g id="n104" data-pointer="/allOf/0/then/properties/documents/items/allOf/1/if"><text x="146" y="5976" xml:space="preserve" class="head">[104] if</text><text x="146" y="5995" xml:space="preserve" class="meta">/allOf/0/then/properties/documents/items/allOf/1/if</text><text x="612" y="5976" xml:space="preserve" class="meta">required: [&quot;role&quot;]</text></g>
+<g id="n105" data-pointer="/allOf/0/then/properties/documents/items/allOf/1/if/properties/role"><text x="163" y="6028" xml:space="preserve" class="head">[105] ◆ role</text><text x="163" y="6047" xml:space="preserve" class="meta">/allOf/0/then/properties/documents/items/allOf/1/if/pr</text><text x="163" y="6066" xml:space="preserve" class="meta">operties/role</text><text x="612" y="6028" xml:space="preserve" class="meta">const: &quot;distributedSession&quot;</text></g>
+<g id="n106" data-pointer="/allOf/0/then/properties/documents/items/allOf/1/then"><text x="146" y="6099" xml:space="preserve" class="head">[106] then</text><text x="146" y="6118" xml:space="preserve" class="meta">/allOf/0/then/properties/documents/items/allOf/1/then</text></g>
+<g id="n107" data-pointer="/allOf/0/then/properties/documents/items/allOf/1/then/properties/family"><text x="163" y="6151" xml:space="preserve" class="head">[107] family</text><text x="163" y="6170" xml:space="preserve" class="meta">/allOf/0/then/properties/documents/items/allOf/1/then/</text><text x="163" y="6189" xml:space="preserve" class="meta">properties/family</text><text x="612" y="6151" xml:space="preserve" class="meta">const: &quot;OSTF-Distributed-Session-0.2&quot;</text></g>
+<g id="n108" data-pointer="/allOf/0/then/properties/documents/items/allOf/1/then/properties/version"><text x="163" y="6222" xml:space="preserve" class="head">[108] version</text><text x="163" y="6241" xml:space="preserve" class="meta">/allOf/0/then/properties/documents/items/allOf/1/then/</text><text x="163" y="6260" xml:space="preserve" class="meta">properties/version</text><text x="612" y="6222" xml:space="preserve" class="meta">const: &quot;0.2&quot;</text></g>
+<g id="n109" data-pointer="/allOf/1"><text x="61" y="6293" xml:space="preserve" class="head">[109] allOf · 1</text><text x="61" y="6312" xml:space="preserve" class="meta">/allOf/1</text></g>
+<g id="n110" data-pointer="/allOf/1/if"><text x="78" y="6345" xml:space="preserve" class="head">[110] if</text><text x="78" y="6364" xml:space="preserve" class="meta">/allOf/1/if</text><text x="612" y="6345" xml:space="preserve" class="meta">required: [&quot;score&quot;]</text></g>
+<g id="n111" data-pointer="/allOf/1/if/properties/score"><text x="95" y="6397" xml:space="preserve" class="head">[111] ◆ score</text><text x="95" y="6416" xml:space="preserve" class="meta">/allOf/1/if/properties/score</text><text x="612" y="6397" xml:space="preserve" class="meta">required: [&quot;version&quot;]</text></g>
+<g id="n112" data-pointer="/allOf/1/if/properties/score/properties/version"><text x="112" y="6449" xml:space="preserve" class="head">[112] ◆ version</text><text x="112" y="6468" xml:space="preserve" class="meta">/allOf/1/if/properties/score/properties/version</text><text x="612" y="6449" xml:space="preserve" class="meta">const: &quot;5.0.0&quot;</text></g>
+<g id="n113" data-pointer="/allOf/1/then"><text x="78" y="6501" xml:space="preserve" class="head">[113] then</text><text x="78" y="6520" xml:space="preserve" class="meta">/allOf/1/then</text></g>
+<g id="n114" data-pointer="/allOf/1/then/properties/documents"><text x="95" y="6553" xml:space="preserve" class="head">[114] documents</text><text x="95" y="6572" xml:space="preserve" class="meta">/allOf/1/then/properties/documents</text></g>
+<g id="n115" data-pointer="/allOf/1/then/properties/documents/items"><text x="112" y="6605" xml:space="preserve" class="head">[115] items []</text><text x="112" y="6624" xml:space="preserve" class="meta">/allOf/1/then/properties/documents/items</text></g>
+<g id="n116" data-pointer="/allOf/1/then/properties/documents/items/allOf/0"><text x="129" y="6657" xml:space="preserve" class="head">[116] allOf · 0</text><text x="129" y="6676" xml:space="preserve" class="meta">/allOf/1/then/properties/documents/items/allOf/0</text></g>
+<g id="n117" data-pointer="/allOf/1/then/properties/documents/items/allOf/0/if"><text x="146" y="6709" xml:space="preserve" class="head">[117] if</text><text x="146" y="6728" xml:space="preserve" class="meta">/allOf/1/then/properties/documents/items/allOf/0/if</text><text x="612" y="6709" xml:space="preserve" class="meta">required: [&quot;role&quot;]</text></g>
+<g id="n118" data-pointer="/allOf/1/then/properties/documents/items/allOf/0/if/properties/role"><text x="163" y="6761" xml:space="preserve" class="head">[118] ◆ role</text><text x="163" y="6780" xml:space="preserve" class="meta">/allOf/1/then/properties/documents/items/allOf/0/if/pr</text><text x="163" y="6799" xml:space="preserve" class="meta">operties/role</text><text x="612" y="6761" xml:space="preserve" class="meta">const: &quot;productionSession&quot;</text></g>
+<g id="n119" data-pointer="/allOf/1/then/properties/documents/items/allOf/0/then"><text x="146" y="6832" xml:space="preserve" class="head">[119] then</text><text x="146" y="6851" xml:space="preserve" class="meta">/allOf/1/then/properties/documents/items/allOf/0/then</text></g>
+<g id="n120" data-pointer="/allOf/1/then/properties/documents/items/allOf/0/then/properties/family"><text x="163" y="6884" xml:space="preserve" class="head">[120] family</text><text x="163" y="6903" xml:space="preserve" class="meta">/allOf/1/then/properties/documents/items/allOf/0/then/</text><text x="163" y="6922" xml:space="preserve" class="meta">properties/family</text><text x="612" y="6884" xml:space="preserve" class="meta">const: &quot;OSTF-Production-Session&quot;</text></g>
+<g id="n121" data-pointer="/allOf/1/then/properties/documents/items/allOf/0/then/properties/version"><text x="163" y="6955" xml:space="preserve" class="head">[121] version</text><text x="163" y="6974" xml:space="preserve" class="meta">/allOf/1/then/properties/documents/items/allOf/0/then/</text><text x="163" y="6993" xml:space="preserve" class="meta">properties/version</text><text x="612" y="6955" xml:space="preserve" class="meta">const: &quot;0.3.0&quot;</text></g>
+<g id="n122" data-pointer="/allOf/1/then/properties/documents/items/allOf/1"><text x="129" y="7026" xml:space="preserve" class="head">[122] allOf · 1</text><text x="129" y="7045" xml:space="preserve" class="meta">/allOf/1/then/properties/documents/items/allOf/1</text></g>
+<g id="n123" data-pointer="/allOf/1/then/properties/documents/items/allOf/1/if"><text x="146" y="7078" xml:space="preserve" class="head">[123] if</text><text x="146" y="7097" xml:space="preserve" class="meta">/allOf/1/then/properties/documents/items/allOf/1/if</text><text x="612" y="7078" xml:space="preserve" class="meta">required: [&quot;role&quot;]</text></g>
+<g id="n124" data-pointer="/allOf/1/then/properties/documents/items/allOf/1/if/properties/role"><text x="163" y="7130" xml:space="preserve" class="head">[124] ◆ role</text><text x="163" y="7149" xml:space="preserve" class="meta">/allOf/1/then/properties/documents/items/allOf/1/if/pr</text><text x="163" y="7168" xml:space="preserve" class="meta">operties/role</text><text x="612" y="7130" xml:space="preserve" class="meta">const: &quot;distributedSession&quot;</text></g>
+<g id="n125" data-pointer="/allOf/1/then/properties/documents/items/allOf/1/then"><text x="146" y="7201" xml:space="preserve" class="head">[125] then</text><text x="146" y="7220" xml:space="preserve" class="meta">/allOf/1/then/properties/documents/items/allOf/1/then</text></g>
+<g id="n126" data-pointer="/allOf/1/then/properties/documents/items/allOf/1/then/properties/family"><text x="163" y="7253" xml:space="preserve" class="head">[126] family</text><text x="163" y="7272" xml:space="preserve" class="meta">/allOf/1/then/properties/documents/items/allOf/1/then/</text><text x="163" y="7291" xml:space="preserve" class="meta">properties/family</text><text x="612" y="7253" xml:space="preserve" class="meta">const: &quot;OSTF-Distributed-Session-0.3&quot;</text></g>
+<g id="n127" data-pointer="/allOf/1/then/properties/documents/items/allOf/1/then/properties/version"><text x="163" y="7324" xml:space="preserve" class="head">[127] version</text><text x="163" y="7343" xml:space="preserve" class="meta">/allOf/1/then/properties/documents/items/allOf/1/then/</text><text x="163" y="7362" xml:space="preserve" class="meta">properties/version</text><text x="612" y="7324" xml:space="preserve" class="meta">const: &quot;0.3&quot;</text></g>
+<g id="n128" data-pointer="/allOf/2"><text x="61" y="7395" xml:space="preserve" class="head">[128] allOf · 2</text><text x="61" y="7414" xml:space="preserve" class="meta">/allOf/2</text></g>
+<g id="n129" data-pointer="/allOf/2/if"><text x="78" y="7447" xml:space="preserve" class="head">[129] if</text><text x="78" y="7466" xml:space="preserve" class="meta">/allOf/2/if</text><text x="612" y="7447" xml:space="preserve" class="meta">required: [&quot;score&quot;]</text></g>
+<g id="n130" data-pointer="/allOf/2/if/properties/score"><text x="95" y="7499" xml:space="preserve" class="head">[130] ◆ score</text><text x="95" y="7518" xml:space="preserve" class="meta">/allOf/2/if/properties/score</text><text x="612" y="7499" xml:space="preserve" class="meta">required: [&quot;version&quot;]</text></g>
+<g id="n131" data-pointer="/allOf/2/if/properties/score/properties/version"><text x="112" y="7551" xml:space="preserve" class="head">[131] ◆ version</text><text x="112" y="7570" xml:space="preserve" class="meta">/allOf/2/if/properties/score/properties/version</text><text x="612" y="7551" xml:space="preserve" class="meta">const: &quot;5.1.0&quot;</text></g>
+<g id="n132" data-pointer="/allOf/2/then"><text x="78" y="7603" xml:space="preserve" class="head">[132] then</text><text x="78" y="7622" xml:space="preserve" class="meta">/allOf/2/then</text></g>
+<g id="n133" data-pointer="/allOf/2/then/properties/documents"><text x="95" y="7655" xml:space="preserve" class="head">[133] documents</text><text x="95" y="7674" xml:space="preserve" class="meta">/allOf/2/then/properties/documents</text></g>
+<g id="n134" data-pointer="/allOf/2/then/properties/documents/items"><text x="112" y="7707" xml:space="preserve" class="head">[134] items []</text><text x="112" y="7726" xml:space="preserve" class="meta">/allOf/2/then/properties/documents/items</text></g>
+<g id="n135" data-pointer="/allOf/2/then/properties/documents/items/allOf/0"><text x="129" y="7759" xml:space="preserve" class="head">[135] allOf · 0</text><text x="129" y="7778" xml:space="preserve" class="meta">/allOf/2/then/properties/documents/items/allOf/0</text></g>
+<g id="n136" data-pointer="/allOf/2/then/properties/documents/items/allOf/0/if"><text x="146" y="7811" xml:space="preserve" class="head">[136] if</text><text x="146" y="7830" xml:space="preserve" class="meta">/allOf/2/then/properties/documents/items/allOf/0/if</text><text x="612" y="7811" xml:space="preserve" class="meta">required: [&quot;role&quot;]</text></g>
+<g id="n137" data-pointer="/allOf/2/then/properties/documents/items/allOf/0/if/properties/role"><text x="163" y="7863" xml:space="preserve" class="head">[137] ◆ role</text><text x="163" y="7882" xml:space="preserve" class="meta">/allOf/2/then/properties/documents/items/allOf/0/if/pr</text><text x="163" y="7901" xml:space="preserve" class="meta">operties/role</text><text x="612" y="7863" xml:space="preserve" class="meta">const: &quot;productionSession&quot;</text></g>
+<g id="n138" data-pointer="/allOf/2/then/properties/documents/items/allOf/0/then"><text x="146" y="7934" xml:space="preserve" class="head">[138] then</text><text x="146" y="7953" xml:space="preserve" class="meta">/allOf/2/then/properties/documents/items/allOf/0/then</text></g>
+<g id="n139" data-pointer="/allOf/2/then/properties/documents/items/allOf/0/then/properties/family"><text x="163" y="7986" xml:space="preserve" class="head">[139] family</text><text x="163" y="8005" xml:space="preserve" class="meta">/allOf/2/then/properties/documents/items/allOf/0/then/</text><text x="163" y="8024" xml:space="preserve" class="meta">properties/family</text><text x="612" y="7986" xml:space="preserve" class="meta">const: &quot;OSTF-Production-Session&quot;</text></g>
+<g id="n140" data-pointer="/allOf/2/then/properties/documents/items/allOf/0/then/properties/version"><text x="163" y="8057" xml:space="preserve" class="head">[140] version</text><text x="163" y="8076" xml:space="preserve" class="meta">/allOf/2/then/properties/documents/items/allOf/0/then/</text><text x="163" y="8095" xml:space="preserve" class="meta">properties/version</text><text x="612" y="8057" xml:space="preserve" class="meta">const: &quot;0.4.0&quot;</text></g>
+<g id="n141" data-pointer="/allOf/2/then/properties/documents/items/allOf/1"><text x="129" y="8128" xml:space="preserve" class="head">[141] allOf · 1</text><text x="129" y="8147" xml:space="preserve" class="meta">/allOf/2/then/properties/documents/items/allOf/1</text></g>
+<g id="n142" data-pointer="/allOf/2/then/properties/documents/items/allOf/1/if"><text x="146" y="8180" xml:space="preserve" class="head">[142] if</text><text x="146" y="8199" xml:space="preserve" class="meta">/allOf/2/then/properties/documents/items/allOf/1/if</text><text x="612" y="8180" xml:space="preserve" class="meta">required: [&quot;role&quot;]</text></g>
+<g id="n143" data-pointer="/allOf/2/then/properties/documents/items/allOf/1/if/properties/role"><text x="163" y="8232" xml:space="preserve" class="head">[143] ◆ role</text><text x="163" y="8251" xml:space="preserve" class="meta">/allOf/2/then/properties/documents/items/allOf/1/if/pr</text><text x="163" y="8270" xml:space="preserve" class="meta">operties/role</text><text x="612" y="8232" xml:space="preserve" class="meta">const: &quot;distributedSession&quot;</text></g>
+<g id="n144" data-pointer="/allOf/2/then/properties/documents/items/allOf/1/then"><text x="146" y="8303" xml:space="preserve" class="head">[144] then</text><text x="146" y="8322" xml:space="preserve" class="meta">/allOf/2/then/properties/documents/items/allOf/1/then</text></g>
+<g id="n145" data-pointer="/allOf/2/then/properties/documents/items/allOf/1/then/properties/family"><text x="163" y="8355" xml:space="preserve" class="head">[145] family</text><text x="163" y="8374" xml:space="preserve" class="meta">/allOf/2/then/properties/documents/items/allOf/1/then/</text><text x="163" y="8393" xml:space="preserve" class="meta">properties/family</text><text x="612" y="8355" xml:space="preserve" class="meta">const: &quot;OSTF-Distributed-Session-0.4&quot;</text></g>
+<g id="n146" data-pointer="/allOf/2/then/properties/documents/items/allOf/1/then/properties/version"><text x="163" y="8426" xml:space="preserve" class="head">[146] version</text><text x="163" y="8445" xml:space="preserve" class="meta">/allOf/2/then/properties/documents/items/allOf/1/then/</text><text x="163" y="8464" xml:space="preserve" class="meta">properties/version</text><text x="612" y="8426" xml:space="preserve" class="meta">const: &quot;0.4&quot;</text></g>
+<g id="n147" data-pointer="/allOf/3"><text x="61" y="8497" xml:space="preserve" class="head">[147] allOf · 3</text><text x="61" y="8516" xml:space="preserve" class="meta">/allOf/3</text></g>
+<g id="n148" data-pointer="/allOf/3/if"><text x="78" y="8549" xml:space="preserve" class="head">[148] if</text><text x="78" y="8568" xml:space="preserve" class="meta">/allOf/3/if</text><text x="612" y="8549" xml:space="preserve" class="meta">required: [&quot;score&quot;]</text></g>
+<g id="n149" data-pointer="/allOf/3/if/properties/score"><text x="95" y="8601" xml:space="preserve" class="head">[149] ◆ score</text><text x="95" y="8620" xml:space="preserve" class="meta">/allOf/3/if/properties/score</text><text x="612" y="8601" xml:space="preserve" class="meta">required: [&quot;version&quot;]</text></g>
+<g id="n150" data-pointer="/allOf/3/if/properties/score/properties/version"><text x="112" y="8653" xml:space="preserve" class="head">[150] ◆ version</text><text x="112" y="8672" xml:space="preserve" class="meta">/allOf/3/if/properties/score/properties/version</text><text x="612" y="8653" xml:space="preserve" class="meta">const: &quot;5.2.0&quot;</text></g>
+<g id="n151" data-pointer="/allOf/3/then"><text x="78" y="8705" xml:space="preserve" class="head">[151] then</text><text x="78" y="8724" xml:space="preserve" class="meta">/allOf/3/then</text></g>
+<g id="n152" data-pointer="/allOf/3/then/properties/documents"><text x="95" y="8757" xml:space="preserve" class="head">[152] documents</text><text x="95" y="8776" xml:space="preserve" class="meta">/allOf/3/then/properties/documents</text></g>
+<g id="n153" data-pointer="/allOf/3/then/properties/documents/items"><text x="112" y="8809" xml:space="preserve" class="head">[153] items []</text><text x="112" y="8828" xml:space="preserve" class="meta">/allOf/3/then/properties/documents/items</text></g>
+<g id="n154" data-pointer="/allOf/3/then/properties/documents/items/allOf/0"><text x="129" y="8861" xml:space="preserve" class="head">[154] allOf · 0</text><text x="129" y="8880" xml:space="preserve" class="meta">/allOf/3/then/properties/documents/items/allOf/0</text></g>
+<g id="n155" data-pointer="/allOf/3/then/properties/documents/items/allOf/0/if"><text x="146" y="8913" xml:space="preserve" class="head">[155] if</text><text x="146" y="8932" xml:space="preserve" class="meta">/allOf/3/then/properties/documents/items/allOf/0/if</text><text x="612" y="8913" xml:space="preserve" class="meta">required: [&quot;role&quot;]</text></g>
+<g id="n156" data-pointer="/allOf/3/then/properties/documents/items/allOf/0/if/properties/role"><text x="163" y="8965" xml:space="preserve" class="head">[156] ◆ role</text><text x="163" y="8984" xml:space="preserve" class="meta">/allOf/3/then/properties/documents/items/allOf/0/if/pr</text><text x="163" y="9003" xml:space="preserve" class="meta">operties/role</text><text x="612" y="8965" xml:space="preserve" class="meta">const: &quot;productionSession&quot;</text></g>
+<g id="n157" data-pointer="/allOf/3/then/properties/documents/items/allOf/0/then"><text x="146" y="9036" xml:space="preserve" class="head">[157] then</text><text x="146" y="9055" xml:space="preserve" class="meta">/allOf/3/then/properties/documents/items/allOf/0/then</text></g>
+<g id="n158" data-pointer="/allOf/3/then/properties/documents/items/allOf/0/then/properties/family"><text x="163" y="9088" xml:space="preserve" class="head">[158] family</text><text x="163" y="9107" xml:space="preserve" class="meta">/allOf/3/then/properties/documents/items/allOf/0/then/</text><text x="163" y="9126" xml:space="preserve" class="meta">properties/family</text><text x="612" y="9088" xml:space="preserve" class="meta">const: &quot;OSTF-Production-Session&quot;</text></g>
+<g id="n159" data-pointer="/allOf/3/then/properties/documents/items/allOf/0/then/properties/version"><text x="163" y="9159" xml:space="preserve" class="head">[159] version</text><text x="163" y="9178" xml:space="preserve" class="meta">/allOf/3/then/properties/documents/items/allOf/0/then/</text><text x="163" y="9197" xml:space="preserve" class="meta">properties/version</text><text x="612" y="9159" xml:space="preserve" class="meta">const: &quot;0.5.0&quot;</text></g>
+<g id="n160" data-pointer="/allOf/3/then/properties/documents/items/allOf/1"><text x="129" y="9230" xml:space="preserve" class="head">[160] allOf · 1</text><text x="129" y="9249" xml:space="preserve" class="meta">/allOf/3/then/properties/documents/items/allOf/1</text></g>
+<g id="n161" data-pointer="/allOf/3/then/properties/documents/items/allOf/1/if"><text x="146" y="9282" xml:space="preserve" class="head">[161] if</text><text x="146" y="9301" xml:space="preserve" class="meta">/allOf/3/then/properties/documents/items/allOf/1/if</text><text x="612" y="9282" xml:space="preserve" class="meta">required: [&quot;role&quot;]</text></g>
+<g id="n162" data-pointer="/allOf/3/then/properties/documents/items/allOf/1/if/properties/role"><text x="163" y="9334" xml:space="preserve" class="head">[162] ◆ role</text><text x="163" y="9353" xml:space="preserve" class="meta">/allOf/3/then/properties/documents/items/allOf/1/if/pr</text><text x="163" y="9372" xml:space="preserve" class="meta">operties/role</text><text x="612" y="9334" xml:space="preserve" class="meta">const: &quot;distributedSession&quot;</text></g>
+<g id="n163" data-pointer="/allOf/3/then/properties/documents/items/allOf/1/then"><text x="146" y="9405" xml:space="preserve" class="head">[163] then</text><text x="146" y="9424" xml:space="preserve" class="meta">/allOf/3/then/properties/documents/items/allOf/1/then</text></g>
+<g id="n164" data-pointer="/allOf/3/then/properties/documents/items/allOf/1/then/properties/family"><text x="163" y="9457" xml:space="preserve" class="head">[164] family</text><text x="163" y="9476" xml:space="preserve" class="meta">/allOf/3/then/properties/documents/items/allOf/1/then/</text><text x="163" y="9495" xml:space="preserve" class="meta">properties/family</text><text x="612" y="9457" xml:space="preserve" class="meta">const: &quot;OSTF-Distributed-Session-0.5&quot;</text></g>
+<g id="n165" data-pointer="/allOf/3/then/properties/documents/items/allOf/1/then/properties/version"><text x="163" y="9528" xml:space="preserve" class="head">[165] version</text><text x="163" y="9547" xml:space="preserve" class="meta">/allOf/3/then/properties/documents/items/allOf/1/then/</text><text x="163" y="9566" xml:space="preserve" class="meta">properties/version</text><text x="612" y="9528" xml:space="preserve" class="meta">const: &quot;0.5&quot;</text></g>
+<g id="n166" data-pointer="/allOf/4"><text x="61" y="9599" xml:space="preserve" class="head">[166] allOf · 4</text><text x="61" y="9618" xml:space="preserve" class="meta">/allOf/4</text></g>
+<g id="n167" data-pointer="/allOf/4/if"><text x="78" y="9651" xml:space="preserve" class="head">[167] if</text><text x="78" y="9670" xml:space="preserve" class="meta">/allOf/4/if</text><text x="612" y="9651" xml:space="preserve" class="meta">required: [&quot;score&quot;]</text></g>
+<g id="n168" data-pointer="/allOf/4/if/properties/score"><text x="95" y="9703" xml:space="preserve" class="head">[168] ◆ score</text><text x="95" y="9722" xml:space="preserve" class="meta">/allOf/4/if/properties/score</text><text x="612" y="9703" xml:space="preserve" class="meta">required: [&quot;version&quot;]</text></g>
+<g id="n169" data-pointer="/allOf/4/if/properties/score/properties/version"><text x="112" y="9755" xml:space="preserve" class="head">[169] ◆ version</text><text x="112" y="9774" xml:space="preserve" class="meta">/allOf/4/if/properties/score/properties/version</text><text x="612" y="9755" xml:space="preserve" class="meta">const: &quot;5.3.0&quot;</text></g>
+<g id="n170" data-pointer="/allOf/4/then"><text x="78" y="9807" xml:space="preserve" class="head">[170] then</text><text x="78" y="9826" xml:space="preserve" class="meta">/allOf/4/then</text></g>
+<g id="n171" data-pointer="/allOf/4/then/properties/documents"><text x="95" y="9859" xml:space="preserve" class="head">[171] documents</text><text x="95" y="9878" xml:space="preserve" class="meta">/allOf/4/then/properties/documents</text></g>
+<g id="n172" data-pointer="/allOf/4/then/properties/documents/items"><text x="112" y="9911" xml:space="preserve" class="head">[172] items []</text><text x="112" y="9930" xml:space="preserve" class="meta">/allOf/4/then/properties/documents/items</text></g>
+<g id="n173" data-pointer="/allOf/4/then/properties/documents/items/allOf/0"><text x="129" y="9963" xml:space="preserve" class="head">[173] allOf · 0</text><text x="129" y="9982" xml:space="preserve" class="meta">/allOf/4/then/properties/documents/items/allOf/0</text></g>
+<g id="n174" data-pointer="/allOf/4/then/properties/documents/items/allOf/0/if"><text x="146" y="10015" xml:space="preserve" class="head">[174] if</text><text x="146" y="10034" xml:space="preserve" class="meta">/allOf/4/then/properties/documents/items/allOf/0/if</text><text x="612" y="10015" xml:space="preserve" class="meta">required: [&quot;role&quot;]</text></g>
+<g id="n175" data-pointer="/allOf/4/then/properties/documents/items/allOf/0/if/properties/role"><text x="163" y="10067" xml:space="preserve" class="head">[175] ◆ role</text><text x="163" y="10086" xml:space="preserve" class="meta">/allOf/4/then/properties/documents/items/allOf/0/if/pr</text><text x="163" y="10105" xml:space="preserve" class="meta">operties/role</text><text x="612" y="10067" xml:space="preserve" class="meta">const: &quot;productionSession&quot;</text></g>
+<g id="n176" data-pointer="/allOf/4/then/properties/documents/items/allOf/0/then"><text x="146" y="10138" xml:space="preserve" class="head">[176] then</text><text x="146" y="10157" xml:space="preserve" class="meta">/allOf/4/then/properties/documents/items/allOf/0/then</text></g>
+<g id="n177" data-pointer="/allOf/4/then/properties/documents/items/allOf/0/then/properties/family"><text x="163" y="10190" xml:space="preserve" class="head">[177] family</text><text x="163" y="10209" xml:space="preserve" class="meta">/allOf/4/then/properties/documents/items/allOf/0/then/</text><text x="163" y="10228" xml:space="preserve" class="meta">properties/family</text><text x="612" y="10190" xml:space="preserve" class="meta">const: &quot;OSTF-Production-Session&quot;</text></g>
+<g id="n178" data-pointer="/allOf/4/then/properties/documents/items/allOf/0/then/properties/version"><text x="163" y="10261" xml:space="preserve" class="head">[178] version</text><text x="163" y="10280" xml:space="preserve" class="meta">/allOf/4/then/properties/documents/items/allOf/0/then/</text><text x="163" y="10299" xml:space="preserve" class="meta">properties/version</text><text x="612" y="10261" xml:space="preserve" class="meta">const: &quot;0.6.0&quot;</text></g>
+<g id="n179" data-pointer="/allOf/4/then/properties/documents/items/allOf/1"><text x="129" y="10332" xml:space="preserve" class="head">[179] allOf · 1</text><text x="129" y="10351" xml:space="preserve" class="meta">/allOf/4/then/properties/documents/items/allOf/1</text></g>
+<g id="n180" data-pointer="/allOf/4/then/properties/documents/items/allOf/1/if"><text x="146" y="10384" xml:space="preserve" class="head">[180] if</text><text x="146" y="10403" xml:space="preserve" class="meta">/allOf/4/then/properties/documents/items/allOf/1/if</text><text x="612" y="10384" xml:space="preserve" class="meta">required: [&quot;role&quot;]</text></g>
+<g id="n181" data-pointer="/allOf/4/then/properties/documents/items/allOf/1/if/properties/role"><text x="163" y="10436" xml:space="preserve" class="head">[181] ◆ role</text><text x="163" y="10455" xml:space="preserve" class="meta">/allOf/4/then/properties/documents/items/allOf/1/if/pr</text><text x="163" y="10474" xml:space="preserve" class="meta">operties/role</text><text x="612" y="10436" xml:space="preserve" class="meta">const: &quot;distributedSession&quot;</text></g>
+<g id="n182" data-pointer="/allOf/4/then/properties/documents/items/allOf/1/then"><text x="146" y="10507" xml:space="preserve" class="head">[182] then</text><text x="146" y="10526" xml:space="preserve" class="meta">/allOf/4/then/properties/documents/items/allOf/1/then</text></g>
+<g id="n183" data-pointer="/allOf/4/then/properties/documents/items/allOf/1/then/properties/family"><text x="163" y="10559" xml:space="preserve" class="head">[183] family</text><text x="163" y="10578" xml:space="preserve" class="meta">/allOf/4/then/properties/documents/items/allOf/1/then/</text><text x="163" y="10597" xml:space="preserve" class="meta">properties/family</text><text x="612" y="10559" xml:space="preserve" class="meta">const: &quot;OSTF-Distributed-Session-0.6&quot;</text></g>
+<g id="n184" data-pointer="/allOf/4/then/properties/documents/items/allOf/1/then/properties/version"><text x="163" y="10630" xml:space="preserve" class="head">[184] version</text><text x="163" y="10649" xml:space="preserve" class="meta">/allOf/4/then/properties/documents/items/allOf/1/then/</text><text x="163" y="10668" xml:space="preserve" class="meta">properties/version</text><text x="612" y="10630" xml:space="preserve" class="meta">const: &quot;0.6&quot;</text></g>
+<g id="n185" data-pointer="/allOf/5"><text x="61" y="10701" xml:space="preserve" class="head">[185] allOf · 5</text><text x="61" y="10720" xml:space="preserve" class="meta">/allOf/5</text></g>
+<g id="n186" data-pointer="/allOf/5/properties/documents"><text x="78" y="10753" xml:space="preserve" class="head">[186] documents</text><text x="78" y="10772" xml:space="preserve" class="meta">/allOf/5/properties/documents</text><text x="612" y="10753" xml:space="preserve" class="meta">minContains: 0</text><text x="612" y="10772" xml:space="preserve" class="meta">maxContains: 1</text></g>
+<g id="n187" data-pointer="/allOf/5/properties/documents/contains"><text x="95" y="10805" xml:space="preserve" class="head">[187] contains</text><text x="95" y="10824" xml:space="preserve" class="meta">/allOf/5/properties/documents/contains</text><text x="612" y="10805" xml:space="preserve" class="meta">required: [&quot;role&quot;]</text></g>
+<g id="n188" data-pointer="/allOf/5/properties/documents/contains/properties/role"><text x="112" y="10857" xml:space="preserve" class="head">[188] ◆ role</text><text x="112" y="10876" xml:space="preserve" class="meta">/allOf/5/properties/documents/contains/properties/role</text><text x="612" y="10857" xml:space="preserve" class="meta">const: &quot;generation&quot;</text></g>
+<g id="n189" data-pointer="/allOf/6"><text x="61" y="10909" xml:space="preserve" class="head">[189] allOf · 6</text><text x="61" y="10928" xml:space="preserve" class="meta">/allOf/6</text></g>
+<g id="n190" data-pointer="/allOf/6/if"><text x="78" y="10961" xml:space="preserve" class="head">[190] if</text><text x="78" y="10980" xml:space="preserve" class="meta">/allOf/6/if</text><text x="612" y="10961" xml:space="preserve" class="meta">required: [&quot;score&quot;]</text></g>
+<g id="n191" data-pointer="/allOf/6/if/properties/score"><text x="95" y="11013" xml:space="preserve" class="head">[191] ◆ score</text><text x="95" y="11032" xml:space="preserve" class="meta">/allOf/6/if/properties/score</text><text x="612" y="11013" xml:space="preserve" class="meta">required: [&quot;version&quot;]</text></g>
+<g id="n192" data-pointer="/allOf/6/if/properties/score/properties/version"><text x="112" y="11065" xml:space="preserve" class="head">[192] ◆ version</text><text x="112" y="11084" xml:space="preserve" class="meta">/allOf/6/if/properties/score/properties/version</text><text x="612" y="11065" xml:space="preserve" class="meta">const: &quot;5.3.0&quot;</text></g>
+<g id="n193" data-pointer="/allOf/6/else"><text x="78" y="11117" xml:space="preserve" class="head">[193] else</text><text x="78" y="11136" xml:space="preserve" class="meta">/allOf/6/else</text></g>
+<g id="n194" data-pointer="/allOf/6/else/properties/documents"><text x="95" y="11169" xml:space="preserve" class="head">[194] documents</text><text x="95" y="11188" xml:space="preserve" class="meta">/allOf/6/else/properties/documents</text></g>
+<g id="n195" data-pointer="/allOf/6/else/properties/documents/not"><text x="112" y="11221" xml:space="preserve" class="head">[195] not</text><text x="112" y="11240" xml:space="preserve" class="meta">/allOf/6/else/properties/documents/not</text></g>
+<g id="n196" data-pointer="/allOf/6/else/properties/documents/not/contains"><text x="129" y="11273" xml:space="preserve" class="head">[196] contains</text><text x="129" y="11292" xml:space="preserve" class="meta">/allOf/6/else/properties/documents/not/contains</text><text x="612" y="11273" xml:space="preserve" class="meta">required: [&quot;role&quot;]</text></g>
+<g id="n197" data-pointer="/allOf/6/else/properties/documents/not/contains/properties/role"><text x="146" y="11325" xml:space="preserve" class="head">[197] ◆ role</text><text x="146" y="11344" xml:space="preserve" class="meta">/allOf/6/else/properties/documents/not/contains/properti</text><text x="146" y="11363" xml:space="preserve" class="meta">es/role</text><text x="612" y="11325" xml:space="preserve" class="meta">const: &quot;generation&quot;</text></g>
+<g id="n198" data-pointer="/allOf/6/else/properties/bindings"><text x="95" y="11396" xml:space="preserve" class="head">[198] bindings</text><text x="95" y="11415" xml:space="preserve" class="meta">/allOf/6/else/properties/bindings</text></g>
+<g id="n199" data-pointer="/allOf/6/else/properties/bindings/not"><text x="112" y="11448" xml:space="preserve" class="head">[199] not</text><text x="112" y="11467" xml:space="preserve" class="meta">/allOf/6/else/properties/bindings/not</text></g>
+<g id="n200" data-pointer="/allOf/6/else/properties/bindings/not/contains"><text x="129" y="11500" xml:space="preserve" class="head">[200] contains</text><text x="129" y="11519" xml:space="preserve" class="meta">/allOf/6/else/properties/bindings/not/contains</text><text x="612" y="11500" xml:space="preserve" class="meta">required: [&quot;resourceKind&quot;]</text></g>
+<g id="n201" data-pointer="/allOf/6/else/properties/bindings/not/contains/properties/resourceKind"><text x="146" y="11552" xml:space="preserve" class="head">[201] ◆ resourceKind</text><text x="146" y="11571" xml:space="preserve" class="meta">/allOf/6/else/properties/bindings/not/contains/propertie</text><text x="146" y="11590" xml:space="preserve" class="meta">s/resourceKind</text><text x="612" y="11552" xml:space="preserve" class="meta">const: &quot;generationResource&quot;</text></g>
+<g id="n202" data-pointer="/allOf/7"><text x="61" y="11623" xml:space="preserve" class="head">[202] allOf · 7</text><text x="61" y="11642" xml:space="preserve" class="meta">/allOf/7</text></g>
+<g id="n203" data-pointer="/allOf/7/if"><text x="78" y="11675" xml:space="preserve" class="head">[203] if</text><text x="78" y="11694" xml:space="preserve" class="meta">/allOf/7/if</text><text x="612" y="11675" xml:space="preserve" class="meta">required: [&quot;bindings&quot;]</text></g>
+<g id="n204" data-pointer="/allOf/7/if/properties/bindings"><text x="95" y="11727" xml:space="preserve" class="head">[204] ◆ bindings</text><text x="95" y="11746" xml:space="preserve" class="meta">/allOf/7/if/properties/bindings</text></g>
+<g id="n205" data-pointer="/allOf/7/if/properties/bindings/contains"><text x="112" y="11779" xml:space="preserve" class="head">[205] contains</text><text x="112" y="11798" xml:space="preserve" class="meta">/allOf/7/if/properties/bindings/contains</text><text x="612" y="11779" xml:space="preserve" class="meta">required: [&quot;resourceKind&quot;]</text></g>
+<g id="n206" data-pointer="/allOf/7/if/properties/bindings/contains/properties/resourceKind"><text x="129" y="11831" xml:space="preserve" class="head">[206] ◆ resourceKind</text><text x="129" y="11850" xml:space="preserve" class="meta">/allOf/7/if/properties/bindings/contains/properties/resour</text><text x="129" y="11869" xml:space="preserve" class="meta">ceKind</text><text x="612" y="11831" xml:space="preserve" class="meta">const: &quot;generationResource&quot;</text></g>
+<g id="n207" data-pointer="/allOf/7/then"><text x="78" y="11902" xml:space="preserve" class="head">[207] then</text><text x="78" y="11921" xml:space="preserve" class="meta">/allOf/7/then</text></g>
+<g id="n208" data-pointer="/allOf/7/then/properties/documents"><text x="95" y="11954" xml:space="preserve" class="head">[208] documents</text><text x="95" y="11973" xml:space="preserve" class="meta">/allOf/7/then/properties/documents</text></g>
+<g id="n209" data-pointer="/allOf/7/then/properties/documents/contains"><text x="112" y="12006" xml:space="preserve" class="head">[209] contains</text><text x="112" y="12025" xml:space="preserve" class="meta">/allOf/7/then/properties/documents/contains</text><text x="612" y="12006" xml:space="preserve" class="meta">required: [&quot;role&quot;]</text></g>
+<g id="n210" data-pointer="/allOf/7/then/properties/documents/contains/properties/role"><text x="129" y="12058" xml:space="preserve" class="head">[210] ◆ role</text><text x="129" y="12077" xml:space="preserve" class="meta">/allOf/7/then/properties/documents/contains/properties/rol</text><text x="129" y="12096" xml:space="preserve" class="meta">e</text><text x="612" y="12058" xml:space="preserve" class="meta">const: &quot;generation&quot;</text></g>
+</svg>

@@ -1,0 +1,710 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1300" height="13353" viewBox="0 0 1300 13353" role="img" aria-labelledby="title desc">
+<title id="title">ostf-generation-exchange-1.1.schema.json</title><desc id="desc">枝線 = 親子 / parent–child    → = 参照先 / schema reference    ◆ = 親で必須 / locally required</desc>
+<style>text{font:14px Consolas,"Yu Gothic",monospace;fill:#163843}.title{font:bold 26px Arial,"Yu Gothic",sans-serif}.head{font-weight:bold}.meta{fill:#345c68}.ref{fill:#124c99}.tree{stroke:#809b9f;stroke-width:1.2;fill:none}</style>
+<rect width="1300" height="13353" fill="#f6faf9"/>
+<rect x="10" y="10" width="1280" height="67" rx="10" fill="#d9ebe4"/>
+<text x="27" y="39" class="title">ostf-generation-exchange-1.1.schema.json</text>
+<text x="28" y="64" class="meta">枝線 = 親子 / parent–child    → = 参照先 / schema reference    ◆ = 親で必須 / locally required</text>
+<text x="28" y="97" xml:space="preserve" class="head">JSON Pointer / tree</text><text x="612" y="97" xml:space="preserve" class="head">Description, constraints and target / 説明・制約・参照</text>
+<rect x="15" y="106" width="1270" height="204" fill="#ffffff"/>
+<rect x="15" y="310" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="362" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="414" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="466" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="518" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="570" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="622" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="674" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="726" width="1270" height="90" fill="#edf4f2"/>
+<rect x="15" y="816" width="1270" height="90" fill="#ffffff"/>
+<rect x="15" y="906" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="958" width="1270" height="71" fill="#ffffff"/>
+<rect x="15" y="1029" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="1081" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="1133" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="1185" width="1270" height="109" fill="#ffffff"/>
+<rect x="15" y="1294" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="1346" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="1398" width="1270" height="71" fill="#edf4f2"/>
+<rect x="15" y="1469" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="1521" width="1270" height="71" fill="#edf4f2"/>
+<rect x="15" y="1592" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="1644" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="1696" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="1748" width="1270" height="90" fill="#edf4f2"/>
+<rect x="15" y="1838" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="1890" width="1270" height="71" fill="#edf4f2"/>
+<rect x="15" y="1961" width="1270" height="71" fill="#ffffff"/>
+<rect x="15" y="2032" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="2084" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="2136" width="1270" height="128" fill="#edf4f2"/>
+<rect x="15" y="2264" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="2316" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="2368" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="2420" width="1270" height="71" fill="#edf4f2"/>
+<rect x="15" y="2491" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="2543" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="2595" width="1270" height="71" fill="#ffffff"/>
+<rect x="15" y="2666" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="2718" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="2770" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="2822" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="2874" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="2926" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="2978" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="3030" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="3082" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="3134" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="3186" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="3238" width="1270" height="71" fill="#ffffff"/>
+<rect x="15" y="3309" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="3361" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="3413" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="3465" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="3517" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="3569" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="3621" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="3673" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="3725" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="3777" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="3829" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="3881" width="1270" height="71" fill="#ffffff"/>
+<rect x="15" y="3952" width="1270" height="71" fill="#edf4f2"/>
+<rect x="15" y="4023" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="4075" width="1270" height="71" fill="#edf4f2"/>
+<rect x="15" y="4146" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="4198" width="1270" height="71" fill="#edf4f2"/>
+<rect x="15" y="4269" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="4321" width="1270" height="71" fill="#edf4f2"/>
+<rect x="15" y="4392" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="4444" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="4496" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="4548" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="4600" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="4652" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="4704" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="4756" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="4808" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="4860" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="4912" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="4964" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="5016" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="5068" width="1270" height="128" fill="#edf4f2"/>
+<rect x="15" y="5196" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="5248" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="5300" width="1270" height="128" fill="#ffffff"/>
+<rect x="15" y="5428" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="5480" width="1270" height="71" fill="#ffffff"/>
+<rect x="15" y="5551" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="5603" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="5655" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="5707" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="5759" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="5811" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="5863" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="5915" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="5967" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="6019" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="6071" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="6123" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="6175" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="6227" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="6279" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="6331" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="6383" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="6435" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="6487" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="6539" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="6591" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="6643" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="6695" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="6747" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="6799" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="6851" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="6903" width="1270" height="71" fill="#edf4f2"/>
+<rect x="15" y="6974" width="1270" height="71" fill="#ffffff"/>
+<rect x="15" y="7045" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="7097" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="7149" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="7201" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="7253" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="7305" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="7357" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="7409" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="7461" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="7513" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="7565" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="7617" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="7669" width="1270" height="71" fill="#edf4f2"/>
+<rect x="15" y="7740" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="7792" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="7844" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="7896" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="7948" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="8000" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="8052" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="8104" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="8156" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="8208" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="8260" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="8312" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="8364" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="8416" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="8468" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="8520" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="8572" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="8624" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="8676" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="8728" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="8780" width="1270" height="71" fill="#ffffff"/>
+<rect x="15" y="8851" width="1270" height="71" fill="#edf4f2"/>
+<rect x="15" y="8922" width="1270" height="71" fill="#ffffff"/>
+<rect x="15" y="8993" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="9045" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="9097" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="9149" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="9201" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="9253" width="1270" height="71" fill="#ffffff"/>
+<rect x="15" y="9324" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="9376" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="9428" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="9480" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="9532" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="9584" width="1270" height="128" fill="#ffffff"/>
+<rect x="15" y="9712" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="9764" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="9816" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="9868" width="1270" height="71" fill="#ffffff"/>
+<rect x="15" y="9939" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="9991" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="10043" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="10095" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="10147" width="1270" height="71" fill="#edf4f2"/>
+<rect x="15" y="10218" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="10270" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="10322" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="10374" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="10426" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="10478" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="10530" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="10582" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="10634" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="10686" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="10738" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="10790" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="10842" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="10894" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="10946" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="10998" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="11050" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="11102" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="11154" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="11206" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="11258" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="11310" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="11362" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="11414" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="11466" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="11518" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="11570" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="11622" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="11674" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="11726" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="11778" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="11830" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="11882" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="11934" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="11986" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="12038" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="12090" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="12142" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="12194" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="12246" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="12298" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="12350" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="12402" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="12454" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="12506" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="12558" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="12610" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="12662" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="12714" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="12766" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="12818" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="12870" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="12922" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="12974" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="13026" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="13078" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="13130" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="13182" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="13234" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="13286" width="1270" height="52" fill="#edf4f2"/>
+<path class="tree" d="M39 131 V330 H56"/>
+<path class="tree" d="M39 131 V382 H56"/>
+<path class="tree" d="M39 131 V434 H56"/>
+<path class="tree" d="M39 131 V486 H56"/>
+<path class="tree" d="M39 131 V538 H56"/>
+<path class="tree" d="M39 131 V590 H56"/>
+<path class="tree" d="M39 131 V642 H56"/>
+<path class="tree" d="M39 131 V694 H56"/>
+<path class="tree" d="M39 131 V746 H56"/>
+<path class="tree" d="M56 751 V836 H73"/>
+<path class="tree" d="M56 751 V926 H73"/>
+<path class="tree" d="M56 751 V978 H73"/>
+<path class="tree" d="M56 751 V1049 H73"/>
+<path class="tree" d="M56 751 V1101 H73"/>
+<path class="tree" d="M39 131 V1153 H56"/>
+<path class="tree" d="M56 1158 V1205 H73"/>
+<path class="tree" d="M56 1158 V1314 H73"/>
+<path class="tree" d="M56 1158 V1366 H73"/>
+<path class="tree" d="M56 1158 V1418 H73"/>
+<path class="tree" d="M73 1423 V1489 H90"/>
+<path class="tree" d="M56 1158 V1541 H73"/>
+<path class="tree" d="M73 1546 V1612 H90"/>
+<path class="tree" d="M56 1158 V1664 H73"/>
+<path class="tree" d="M56 1158 V1716 H73"/>
+<path class="tree" d="M39 131 V1768 H56"/>
+<path class="tree" d="M56 1773 V1858 H73"/>
+<path class="tree" d="M56 1773 V1910 H73"/>
+<path class="tree" d="M56 1773 V1981 H73"/>
+<path class="tree" d="M56 1773 V2052 H73"/>
+<path class="tree" d="M56 1773 V2104 H73"/>
+<path class="tree" d="M39 131 V2156 H56"/>
+<path class="tree" d="M56 2161 V2284 H73"/>
+<path class="tree" d="M56 2161 V2336 H73"/>
+<path class="tree" d="M56 2161 V2388 H73"/>
+<path class="tree" d="M56 2161 V2440 H73"/>
+<path class="tree" d="M56 2161 V2511 H73"/>
+<path class="tree" d="M56 2161 V2563 H73"/>
+<path class="tree" d="M56 2161 V2615 H73"/>
+<path class="tree" d="M73 2620 V2686 H90"/>
+<path class="tree" d="M56 2161 V2738 H73"/>
+<path class="tree" d="M56 2161 V2790 H73"/>
+<path class="tree" d="M73 2795 V2842 H90"/>
+<path class="tree" d="M56 2161 V2894 H73"/>
+<path class="tree" d="M56 2161 V2946 H73"/>
+<path class="tree" d="M56 2161 V2998 H73"/>
+<path class="tree" d="M73 3003 V3050 H90"/>
+<path class="tree" d="M90 3055 V3102 H107"/>
+<path class="tree" d="M73 3003 V3154 H90"/>
+<path class="tree" d="M90 3159 V3206 H107"/>
+<path class="tree" d="M90 3159 V3258 H107"/>
+<path class="tree" d="M90 3159 V3329 H107"/>
+<path class="tree" d="M56 2161 V3381 H73"/>
+<path class="tree" d="M73 3386 V3433 H90"/>
+<path class="tree" d="M90 3438 V3485 H107"/>
+<path class="tree" d="M73 3386 V3537 H90"/>
+<path class="tree" d="M90 3542 V3589 H107"/>
+<path class="tree" d="M56 2161 V3641 H73"/>
+<path class="tree" d="M73 3646 V3693 H90"/>
+<path class="tree" d="M90 3698 V3745 H107"/>
+<path class="tree" d="M73 3646 V3797 H90"/>
+<path class="tree" d="M90 3802 V3849 H107"/>
+<path class="tree" d="M107 3854 V3901 H124"/>
+<path class="tree" d="M124 3906 V3972 H141"/>
+<path class="tree" d="M39 131 V4043 H56"/>
+<path class="tree" d="M56 4048 V4095 H73"/>
+<path class="tree" d="M73 4100 V4166 H90"/>
+<path class="tree" d="M56 4048 V4218 H73"/>
+<path class="tree" d="M73 4223 V4289 H90"/>
+<path class="tree" d="M56 4048 V4341 H73"/>
+<path class="tree" d="M73 4346 V4412 H90"/>
+<path class="tree" d="M56 4048 V4464 H73"/>
+<path class="tree" d="M56 4048 V4516 H73"/>
+<path class="tree" d="M39 131 V4568 H56"/>
+<path class="tree" d="M56 4573 V4620 H73"/>
+<path class="tree" d="M56 4573 V4672 H73"/>
+<path class="tree" d="M73 4677 V4724 H90"/>
+<path class="tree" d="M56 4573 V4776 H73"/>
+<path class="tree" d="M73 4781 V4828 H90"/>
+<path class="tree" d="M56 4573 V4880 H73"/>
+<path class="tree" d="M73 4885 V4932 H90"/>
+<path class="tree" d="M56 4573 V4984 H73"/>
+<path class="tree" d="M56 4573 V5036 H73"/>
+<path class="tree" d="M39 131 V5088 H56"/>
+<path class="tree" d="M56 5093 V5216 H73"/>
+<path class="tree" d="M56 5093 V5268 H73"/>
+<path class="tree" d="M56 5093 V5320 H73"/>
+<path class="tree" d="M56 5093 V5448 H73"/>
+<path class="tree" d="M56 5093 V5500 H73"/>
+<path class="tree" d="M56 5093 V5571 H73"/>
+<path class="tree" d="M56 5093 V5623 H73"/>
+<path class="tree" d="M56 5093 V5675 H73"/>
+<path class="tree" d="M39 131 V5727 H56"/>
+<path class="tree" d="M56 5732 V5779 H73"/>
+<path class="tree" d="M56 5732 V5831 H73"/>
+<path class="tree" d="M56 5732 V5883 H73"/>
+<path class="tree" d="M56 5732 V5935 H73"/>
+<path class="tree" d="M56 5732 V5987 H73"/>
+<path class="tree" d="M56 5732 V6039 H73"/>
+<path class="tree" d="M56 5732 V6091 H73"/>
+<path class="tree" d="M73 6096 V6143 H90"/>
+<path class="tree" d="M56 5732 V6195 H73"/>
+<path class="tree" d="M56 5732 V6247 H73"/>
+<path class="tree" d="M56 5732 V6299 H73"/>
+<path class="tree" d="M73 6304 V6351 H90"/>
+<path class="tree" d="M90 6356 V6403 H107"/>
+<path class="tree" d="M73 6304 V6455 H90"/>
+<path class="tree" d="M90 6460 V6507 H107"/>
+<path class="tree" d="M107 6512 V6559 H124"/>
+<path class="tree" d="M107 6512 V6611 H124"/>
+<path class="tree" d="M56 5732 V6663 H73"/>
+<path class="tree" d="M73 6668 V6715 H90"/>
+<path class="tree" d="M90 6720 V6767 H107"/>
+<path class="tree" d="M73 6668 V6819 H90"/>
+<path class="tree" d="M90 6824 V6871 H107"/>
+<path class="tree" d="M107 6876 V6923 H124"/>
+<path class="tree" d="M107 6876 V6994 H124"/>
+<path class="tree" d="M56 5732 V7065 H73"/>
+<path class="tree" d="M73 7070 V7117 H90"/>
+<path class="tree" d="M90 7122 V7169 H107"/>
+<path class="tree" d="M73 7070 V7221 H90"/>
+<path class="tree" d="M90 7226 V7273 H107"/>
+<path class="tree" d="M90 7226 V7325 H107"/>
+<path class="tree" d="M107 7330 V7377 H124"/>
+<path class="tree" d="M107 7330 V7429 H124"/>
+<path class="tree" d="M107 7330 V7481 H124"/>
+<path class="tree" d="M39 131 V7533 H56"/>
+<path class="tree" d="M56 7538 V7585 H73"/>
+<path class="tree" d="M56 7538 V7637 H73"/>
+<path class="tree" d="M56 7538 V7689 H73"/>
+<path class="tree" d="M56 7538 V7760 H73"/>
+<path class="tree" d="M56 7538 V7812 H73"/>
+<path class="tree" d="M39 131 V7864 H56"/>
+<path class="tree" d="M56 7869 V7916 H73"/>
+<path class="tree" d="M56 7869 V7968 H73"/>
+<path class="tree" d="M56 7869 V8020 H73"/>
+<path class="tree" d="M56 7869 V8072 H73"/>
+<path class="tree" d="M56 7869 V8124 H73"/>
+<path class="tree" d="M39 131 V8176 H56"/>
+<path class="tree" d="M56 8181 V8228 H73"/>
+<path class="tree" d="M56 8181 V8280 H73"/>
+<path class="tree" d="M56 8181 V8332 H73"/>
+<path class="tree" d="M73 8337 V8384 H90"/>
+<path class="tree" d="M56 8181 V8436 H73"/>
+<path class="tree" d="M56 8181 V8488 H73"/>
+<path class="tree" d="M56 8181 V8540 H73"/>
+<path class="tree" d="M73 8545 V8592 H90"/>
+<path class="tree" d="M90 8597 V8644 H107"/>
+<path class="tree" d="M73 8545 V8696 H90"/>
+<path class="tree" d="M90 8701 V8748 H107"/>
+<path class="tree" d="M107 8753 V8800 H124"/>
+<path class="tree" d="M107 8753 V8871 H124"/>
+<path class="tree" d="M107 8753 V8942 H124"/>
+<path class="tree" d="M56 8181 V9013 H73"/>
+<path class="tree" d="M73 9018 V9065 H90"/>
+<path class="tree" d="M90 9070 V9117 H107"/>
+<path class="tree" d="M73 9018 V9169 H90"/>
+<path class="tree" d="M90 9174 V9221 H107"/>
+<path class="tree" d="M107 9226 V9273 H124"/>
+<path class="tree" d="M56 8181 V9344 H73"/>
+<path class="tree" d="M73 9349 V9396 H90"/>
+<path class="tree" d="M90 9401 V9448 H107"/>
+<path class="tree" d="M73 9349 V9500 H90"/>
+<path class="tree" d="M90 9505 V9552 H107"/>
+<path class="tree" d="M39 131 V9604 H56"/>
+<path class="tree" d="M56 9609 V9732 H73"/>
+<path class="tree" d="M56 9609 V9784 H73"/>
+<path class="tree" d="M56 9609 V9836 H73"/>
+<path class="tree" d="M56 9609 V9888 H73"/>
+<path class="tree" d="M56 9609 V9959 H73"/>
+<path class="tree" d="M56 9609 V10011 H73"/>
+<path class="tree" d="M56 9609 V10063 H73"/>
+<path class="tree" d="M56 9609 V10115 H73"/>
+<path class="tree" d="M39 131 V10167 H56"/>
+<path class="tree" d="M56 10172 V10238 H73"/>
+<path class="tree" d="M73 10243 V10290 H90"/>
+<path class="tree" d="M56 10172 V10342 H73"/>
+<path class="tree" d="M56 10172 V10394 H73"/>
+<path class="tree" d="M56 10172 V10446 H73"/>
+<path class="tree" d="M56 10172 V10498 H73"/>
+<path class="tree" d="M39 131 V10550 H56"/>
+<path class="tree" d="M56 10555 V10602 H73"/>
+<path class="tree" d="M73 10607 V10654 H90"/>
+<path class="tree" d="M56 10555 V10706 H73"/>
+<path class="tree" d="M73 10711 V10758 H90"/>
+<path class="tree" d="M39 131 V10810 H56"/>
+<path class="tree" d="M56 10815 V10862 H73"/>
+<path class="tree" d="M73 10867 V10914 H90"/>
+<path class="tree" d="M56 10815 V10966 H73"/>
+<path class="tree" d="M73 10971 V11018 H90"/>
+<path class="tree" d="M39 131 V11070 H56"/>
+<path class="tree" d="M56 11075 V11122 H73"/>
+<path class="tree" d="M73 11127 V11174 H90"/>
+<path class="tree" d="M56 11075 V11226 H73"/>
+<path class="tree" d="M73 11231 V11278 H90"/>
+<path class="tree" d="M39 131 V11330 H56"/>
+<path class="tree" d="M56 11335 V11382 H73"/>
+<path class="tree" d="M73 11387 V11434 H90"/>
+<path class="tree" d="M56 11335 V11486 H73"/>
+<path class="tree" d="M73 11491 V11538 H90"/>
+<path class="tree" d="M39 131 V11590 H56"/>
+<path class="tree" d="M56 11595 V11642 H73"/>
+<path class="tree" d="M73 11647 V11694 H90"/>
+<path class="tree" d="M56 11595 V11746 H73"/>
+<path class="tree" d="M73 11751 V11798 H90"/>
+<path class="tree" d="M39 131 V11850 H56"/>
+<path class="tree" d="M56 11855 V11902 H73"/>
+<path class="tree" d="M73 11907 V11954 H90"/>
+<path class="tree" d="M56 11855 V12006 H73"/>
+<path class="tree" d="M73 12011 V12058 H90"/>
+<path class="tree" d="M39 131 V12110 H56"/>
+<path class="tree" d="M56 12115 V12162 H73"/>
+<path class="tree" d="M73 12167 V12214 H90"/>
+<path class="tree" d="M56 12115 V12266 H73"/>
+<path class="tree" d="M73 12271 V12318 H90"/>
+<path class="tree" d="M39 131 V12370 H56"/>
+<path class="tree" d="M56 12375 V12422 H73"/>
+<path class="tree" d="M73 12427 V12474 H90"/>
+<path class="tree" d="M56 12375 V12526 H73"/>
+<path class="tree" d="M73 12531 V12578 H90"/>
+<path class="tree" d="M39 131 V12630 H56"/>
+<path class="tree" d="M56 12635 V12682 H73"/>
+<path class="tree" d="M73 12687 V12734 H90"/>
+<path class="tree" d="M56 12635 V12786 H73"/>
+<path class="tree" d="M73 12791 V12838 H90"/>
+<path class="tree" d="M39 131 V12890 H56"/>
+<path class="tree" d="M56 12895 V12942 H73"/>
+<path class="tree" d="M73 12947 V12994 H90"/>
+<path class="tree" d="M56 12895 V13046 H73"/>
+<path class="tree" d="M73 13051 V13098 H90"/>
+<path class="tree" d="M39 131 V13150 H56"/>
+<path class="tree" d="M56 13155 V13202 H73"/>
+<path class="tree" d="M73 13207 V13254 H90"/>
+<path class="tree" d="M56 13155 V13306 H73"/>
+<g id="n1" data-pointer=""><text x="44" y="126" xml:space="preserve" class="head">[1] (root)</text><text x="44" y="145" xml:space="preserve" class="meta">(root)</text><text x="612" y="126" xml:space="preserve" class="meta">$schema: &quot;https://json-schema.org/draft/2020-12/schema&quot;</text><text x="612" y="145" xml:space="preserve" class="meta">$id: &quot;https://yoh-nak.github.io/ostf/schema/ostf-generation-exchange-1.1.schema.js</text><text x="612" y="164" xml:space="preserve" class="meta">on&quot;</text><text x="612" y="183" xml:space="preserve" class="meta">title: &quot;OSTF Generation Exchange 1.1.0&quot;</text><text x="612" y="202" xml:space="preserve">Retains all ten Generation Exchange 1.0 operations and exact-byte/idempotency/stat</text><text x="612" y="221" xml:space="preserve">e/adoption obligations, referencing Generative Music 1.1 and complete Score 5.4 mu</text><text x="612" y="240" xml:space="preserve">sical-state closure. Efficient Exchange is an optional byte-transfer mechanism, no</text><text x="612" y="259" xml:space="preserve">t a replacement for these job semantics.</text><text x="612" y="278" xml:space="preserve" class="meta">type: &quot;object&quot;</text><text x="612" y="297" xml:space="preserve" class="meta">required: [&quot;protocol&quot;,&quot;protocolVersion&quot;,&quot;messageId&quot;,&quot;operation&quot;,&quot;payload&quot;]</text></g>
+<g id="n2" data-pointer="/properties/protocol"><text x="61" y="330" xml:space="preserve" class="head">[2] ◆ protocol</text><text x="61" y="349" xml:space="preserve" class="meta">/properties/protocol</text><text x="612" y="330" xml:space="preserve" class="meta">const: &quot;OSTF-Generation-Exchange&quot;</text></g>
+<g id="n3" data-pointer="/properties/protocolVersion"><text x="61" y="382" xml:space="preserve" class="head">[3] ◆ protocolVersion</text><text x="61" y="401" xml:space="preserve" class="meta">/properties/protocolVersion</text><text x="612" y="382" xml:space="preserve" class="meta">const: &quot;1.1.0&quot;</text></g>
+<g id="n4" data-pointer="/properties/messageId"><text x="61" y="434" xml:space="preserve" class="head">[4] ◆ messageId</text><text x="61" y="453" xml:space="preserve" class="meta">/properties/messageId</text><text x="612" y="434" xml:space="preserve" class="ref">→ ostf-common-1.0.svg [2] /$defs/Id</text></g>
+<g id="n5" data-pointer="/properties/operation"><text x="61" y="486" xml:space="preserve" class="head">[5] ◆ operation</text><text x="61" y="505" xml:space="preserve" class="meta">/properties/operation</text><text x="612" y="486" xml:space="preserve" class="meta">enum: [&quot;capabilitiesRequest&quot;,&quot;capabilitiesResponse&quot;,&quot;submit&quot;,&quot;submission&quot;,&quot;statusR</text><text x="612" y="505" xml:space="preserve" class="meta">equest&quot;,&quot;jobState&quot;,&quot;cancel&quot;,&quot;cancellation&quot;,&quot;candidate&quot;,&quot;diagnostic&quot;]</text></g>
+<g id="n6" data-pointer="/properties/inReplyTo"><text x="61" y="538" xml:space="preserve" class="head">[6] inReplyTo</text><text x="61" y="557" xml:space="preserve" class="meta">/properties/inReplyTo</text><text x="612" y="538" xml:space="preserve" class="ref">→ ostf-common-1.0.svg [2] /$defs/Id</text></g>
+<g id="n7" data-pointer="/properties/payload"><text x="61" y="590" xml:space="preserve" class="head">[7] ◆ payload</text><text x="61" y="609" xml:space="preserve" class="meta">/properties/payload</text><text x="612" y="590" xml:space="preserve" class="meta">type: &quot;object&quot;</text></g>
+<g id="n8" data-pointer="/properties/extensions"><text x="61" y="642" xml:space="preserve" class="head">[8] extensions</text><text x="61" y="661" xml:space="preserve" class="meta">/properties/extensions</text><text x="612" y="642" xml:space="preserve" class="ref">→ ostf-common-1.0.svg [23] /$defs/Extensions</text></g>
+<g id="n9" data-pointer="/additionalProperties"><text x="61" y="694" xml:space="preserve" class="head">[9] additionalProperties</text><text x="61" y="713" xml:space="preserve" class="meta">/additionalProperties</text><text x="612" y="694" xml:space="preserve" class="head">false — value forbidden</text></g>
+<g id="n10" data-pointer="/$defs/ProjectArtifact"><text x="61" y="746" xml:space="preserve" class="head">[10] $defs · ProjectArtifact</text><text x="61" y="765" xml:space="preserve" class="meta">/$defs/ProjectArtifact</text><text x="612" y="746" xml:space="preserve" class="meta">type: &quot;object&quot;</text><text x="612" y="765" xml:space="preserve" class="meta">required: [&quot;uri&quot;,&quot;sha256&quot;,&quot;byteLength&quot;,&quot;mediaType&quot;]</text><text x="612" y="784" xml:space="preserve">Exact bytes of a complete self-contained OSTFP bundle. Never the message's own enc</text><text x="612" y="803" xml:space="preserve">losing archive.</text></g>
+<g id="n11" data-pointer="/$defs/ProjectArtifact/properties/uri"><text x="78" y="836" xml:space="preserve" class="head">[11] ◆ uri</text><text x="78" y="855" xml:space="preserve" class="meta">/$defs/ProjectArtifact/properties/uri</text><text x="612" y="836" xml:space="preserve" class="meta">type: &quot;string&quot;</text><text x="612" y="855" xml:space="preserve" class="meta">minLength: 1</text><text x="612" y="874" xml:space="preserve">An inert artifact locator resolved only by an independently authorized transport b</text><text x="612" y="893" xml:space="preserve">inding; it does not authorize a network request or code execution.</text></g>
+<g id="n12" data-pointer="/$defs/ProjectArtifact/properties/sha256"><text x="78" y="926" xml:space="preserve" class="head">[12] ◆ sha256</text><text x="78" y="945" xml:space="preserve" class="meta">/$defs/ProjectArtifact/properties/sha256</text><text x="612" y="926" xml:space="preserve" class="ref">→ ostf-common-1.0.svg [4] /$defs/Sha256</text></g>
+<g id="n13" data-pointer="/$defs/ProjectArtifact/properties/byteLength"><text x="78" y="978" xml:space="preserve" class="head">[13] ◆ byteLength</text><text x="78" y="997" xml:space="preserve" class="meta">/$defs/ProjectArtifact/properties/byteLength</text><text x="612" y="978" xml:space="preserve" class="meta">type: &quot;integer&quot;</text><text x="612" y="997" xml:space="preserve" class="meta">minimum: 1</text><text x="612" y="1016" xml:space="preserve" class="meta">maximum: 9007199254740991</text></g>
+<g id="n14" data-pointer="/$defs/ProjectArtifact/properties/mediaType"><text x="78" y="1049" xml:space="preserve" class="head">[14] ◆ mediaType</text><text x="78" y="1068" xml:space="preserve" class="meta">/$defs/ProjectArtifact/properties/mediaType</text><text x="612" y="1049" xml:space="preserve" class="meta">const: &quot;application/vnd.ostf-project+zip&quot;</text></g>
+<g id="n15" data-pointer="/$defs/ProjectArtifact/additionalProperties"><text x="78" y="1101" xml:space="preserve" class="head">[15] additionalProperties</text><text x="78" y="1120" xml:space="preserve" class="meta">/$defs/ProjectArtifact/additionalProperties</text><text x="612" y="1101" xml:space="preserve" class="head">false — value forbidden</text></g>
+<g id="n16" data-pointer="/$defs/Diagnostic"><text x="61" y="1153" xml:space="preserve" class="head">[16] $defs · Diagnostic</text><text x="61" y="1172" xml:space="preserve" class="meta">/$defs/Diagnostic</text><text x="612" y="1153" xml:space="preserve" class="meta">type: &quot;object&quot;</text><text x="612" y="1172" xml:space="preserve" class="meta">required: [&quot;code&quot;,&quot;severity&quot;]</text></g>
+<g id="n17" data-pointer="/$defs/Diagnostic/properties/code"><text x="78" y="1205" xml:space="preserve" class="head">[17] ◆ code</text><text x="78" y="1224" xml:space="preserve" class="meta">/$defs/Diagnostic/properties/code</text><text x="612" y="1205" xml:space="preserve" class="meta">enum: [&quot;STRUCTURE_INVALID&quot;,&quot;FAMILY_UNSUPPORTED&quot;,&quot;CAPABILITY_UNSUPPORTED&quot;,&quot;RESOURCE</text><text x="612" y="1224" xml:space="preserve" class="meta">_UNAVAILABLE&quot;,&quot;RESOURCE_HASH_MISMATCH&quot;,&quot;CONTEXT_MISMATCH&quot;,&quot;REQUEST_ID_CONFLICT&quot;,&quot;I</text><text x="612" y="1243" xml:space="preserve" class="meta">DEMPOTENCY_CONFLICT&quot;,&quot;IDEMPOTENCY_EXPIRED&quot;,&quot;SERVICE_STATE_LOST&quot;,&quot;JOB_UNKNOWN&quot;,&quot;JOB</text><text x="612" y="1262" xml:space="preserve" class="meta">_OWNERSHIP_MISMATCH&quot;,&quot;SEQUENCE_CONFLICT&quot;,&quot;STATE_CONFLICT&quot;,&quot;LIMIT_EXCEEDED&quot;,&quot;INTERN</text><text x="612" y="1281" xml:space="preserve" class="meta">AL_ERROR&quot;,&quot;AUTHORIZATION_REQUIRED&quot;,&quot;CANCEL_DENIED&quot;,&quot;CONTRACT_UNMET&quot;]</text></g>
+<g id="n18" data-pointer="/$defs/Diagnostic/properties/severity"><text x="78" y="1314" xml:space="preserve" class="head">[18] ◆ severity</text><text x="78" y="1333" xml:space="preserve" class="meta">/$defs/Diagnostic/properties/severity</text><text x="612" y="1314" xml:space="preserve" class="meta">enum: [&quot;info&quot;,&quot;warning&quot;,&quot;error&quot;]</text></g>
+<g id="n19" data-pointer="/$defs/Diagnostic/properties/message"><text x="78" y="1366" xml:space="preserve" class="head">[19] message</text><text x="78" y="1385" xml:space="preserve" class="meta">/$defs/Diagnostic/properties/message</text><text x="612" y="1366" xml:space="preserve" class="meta">type: &quot;string&quot;</text><text x="612" y="1385" xml:space="preserve" class="meta">minLength: 1</text></g>
+<g id="n20" data-pointer="/$defs/Diagnostic/properties/requirementIds"><text x="78" y="1418" xml:space="preserve" class="head">[20] requirementIds</text><text x="78" y="1437" xml:space="preserve" class="meta">/$defs/Diagnostic/properties/requirementIds</text><text x="612" y="1418" xml:space="preserve" class="meta">type: &quot;array&quot;</text><text x="612" y="1437" xml:space="preserve" class="meta">minItems: 0</text><text x="612" y="1456" xml:space="preserve" class="meta">uniqueItems: true</text></g>
+<g id="n21" data-pointer="/$defs/Diagnostic/properties/requirementIds/items"><text x="95" y="1489" xml:space="preserve" class="head">[21] items []</text><text x="95" y="1508" xml:space="preserve" class="meta">/$defs/Diagnostic/properties/requirementIds/items</text><text x="612" y="1489" xml:space="preserve" class="ref">→ ostf-common-1.0.svg [2] /$defs/Id</text></g>
+<g id="n22" data-pointer="/$defs/Diagnostic/properties/resourceIds"><text x="78" y="1541" xml:space="preserve" class="head">[22] resourceIds</text><text x="78" y="1560" xml:space="preserve" class="meta">/$defs/Diagnostic/properties/resourceIds</text><text x="612" y="1541" xml:space="preserve" class="meta">type: &quot;array&quot;</text><text x="612" y="1560" xml:space="preserve" class="meta">minItems: 0</text><text x="612" y="1579" xml:space="preserve" class="meta">uniqueItems: true</text></g>
+<g id="n23" data-pointer="/$defs/Diagnostic/properties/resourceIds/items"><text x="95" y="1612" xml:space="preserve" class="head">[23] items []</text><text x="95" y="1631" xml:space="preserve" class="meta">/$defs/Diagnostic/properties/resourceIds/items</text><text x="612" y="1612" xml:space="preserve" class="ref">→ ostf-common-1.0.svg [2] /$defs/Id</text></g>
+<g id="n24" data-pointer="/$defs/Diagnostic/properties/extensions"><text x="78" y="1664" xml:space="preserve" class="head">[24] extensions</text><text x="78" y="1683" xml:space="preserve" class="meta">/$defs/Diagnostic/properties/extensions</text><text x="612" y="1664" xml:space="preserve" class="ref">→ ostf-common-1.0.svg [23] /$defs/Extensions</text></g>
+<g id="n25" data-pointer="/$defs/Diagnostic/additionalProperties"><text x="78" y="1716" xml:space="preserve" class="head">[25] additionalProperties</text><text x="78" y="1735" xml:space="preserve" class="meta">/$defs/Diagnostic/additionalProperties</text><text x="612" y="1716" xml:space="preserve" class="head">false — value forbidden</text></g>
+<g id="n26" data-pointer="/$defs/Progress"><text x="61" y="1768" xml:space="preserve" class="head">[26] $defs · Progress</text><text x="61" y="1787" xml:space="preserve" class="meta">/$defs/Progress</text><text x="612" y="1768" xml:space="preserve" class="meta">type: &quot;object&quot;</text><text x="612" y="1787" xml:space="preserve" class="meta">required: [&quot;phaseId&quot;,&quot;completedUnits&quot;,&quot;totalUnits&quot;,&quot;unit&quot;]</text><text x="612" y="1806" xml:space="preserve">Declared work progress within one phase. completedUnits &lt;= totalUnits. Not a music</text><text x="612" y="1825" xml:space="preserve">al-quality score or a completion-time guarantee.</text></g>
+<g id="n27" data-pointer="/$defs/Progress/properties/phaseId"><text x="78" y="1858" xml:space="preserve" class="head">[27] ◆ phaseId</text><text x="78" y="1877" xml:space="preserve" class="meta">/$defs/Progress/properties/phaseId</text><text x="612" y="1858" xml:space="preserve" class="ref">→ ostf-common-1.0.svg [2] /$defs/Id</text></g>
+<g id="n28" data-pointer="/$defs/Progress/properties/completedUnits"><text x="78" y="1910" xml:space="preserve" class="head">[28] ◆ completedUnits</text><text x="78" y="1929" xml:space="preserve" class="meta">/$defs/Progress/properties/completedUnits</text><text x="612" y="1910" xml:space="preserve" class="meta">type: &quot;integer&quot;</text><text x="612" y="1929" xml:space="preserve" class="meta">minimum: 0</text><text x="612" y="1948" xml:space="preserve" class="meta">maximum: 9007199254740991</text></g>
+<g id="n29" data-pointer="/$defs/Progress/properties/totalUnits"><text x="78" y="1981" xml:space="preserve" class="head">[29] ◆ totalUnits</text><text x="78" y="2000" xml:space="preserve" class="meta">/$defs/Progress/properties/totalUnits</text><text x="612" y="1981" xml:space="preserve" class="meta">type: &quot;integer&quot;</text><text x="612" y="2000" xml:space="preserve" class="meta">minimum: 1</text><text x="612" y="2019" xml:space="preserve" class="meta">maximum: 9007199254740991</text></g>
+<g id="n30" data-pointer="/$defs/Progress/properties/unit"><text x="78" y="2052" xml:space="preserve" class="head">[30] ◆ unit</text><text x="78" y="2071" xml:space="preserve" class="meta">/$defs/Progress/properties/unit</text><text x="612" y="2052" xml:space="preserve" class="meta">enum: [&quot;work&quot;,&quot;frames&quot;,&quot;candidates&quot;]</text></g>
+<g id="n31" data-pointer="/$defs/Progress/additionalProperties"><text x="78" y="2104" xml:space="preserve" class="head">[31] additionalProperties</text><text x="78" y="2123" xml:space="preserve" class="meta">/$defs/Progress/additionalProperties</text><text x="612" y="2104" xml:space="preserve" class="head">false — value forbidden</text></g>
+<g id="n32" data-pointer="/$defs/JobSnapshot"><text x="61" y="2156" xml:space="preserve" class="head">[32] $defs · JobSnapshot</text><text x="61" y="2175" xml:space="preserve" class="meta">/$defs/JobSnapshot</text><text x="612" y="2156" xml:space="preserve" class="meta">type: &quot;object&quot;</text><text x="612" y="2175" xml:space="preserve" class="meta">required: [&quot;jobId&quot;,&quot;requestId&quot;,&quot;requestSha256&quot;,&quot;sequence&quot;,&quot;state&quot;,&quot;cancellationReq</text><text x="612" y="2194" xml:space="preserve" class="meta">uested&quot;,&quot;candidateIds&quot;]</text><text x="612" y="2213" xml:space="preserve">Complete provider-authoritative state at one per-job sequence. A terminal state is</text><text x="612" y="2232" xml:space="preserve"> immutable; succeeded means work completed, not requirements accepted or a project</text><text x="612" y="2251" xml:space="preserve"> adopted.</text></g>
+<g id="n33" data-pointer="/$defs/JobSnapshot/properties/jobId"><text x="78" y="2284" xml:space="preserve" class="head">[33] ◆ jobId</text><text x="78" y="2303" xml:space="preserve" class="meta">/$defs/JobSnapshot/properties/jobId</text><text x="612" y="2284" xml:space="preserve" class="ref">→ ostf-common-1.0.svg [2] /$defs/Id</text></g>
+<g id="n34" data-pointer="/$defs/JobSnapshot/properties/requestId"><text x="78" y="2336" xml:space="preserve" class="head">[34] ◆ requestId</text><text x="78" y="2355" xml:space="preserve" class="meta">/$defs/JobSnapshot/properties/requestId</text><text x="612" y="2336" xml:space="preserve" class="ref">→ ostf-common-1.0.svg [2] /$defs/Id</text></g>
+<g id="n35" data-pointer="/$defs/JobSnapshot/properties/requestSha256"><text x="78" y="2388" xml:space="preserve" class="head">[35] ◆ requestSha256</text><text x="78" y="2407" xml:space="preserve" class="meta">/$defs/JobSnapshot/properties/requestSha256</text><text x="612" y="2388" xml:space="preserve" class="ref">→ ostf-common-1.0.svg [4] /$defs/Sha256</text></g>
+<g id="n36" data-pointer="/$defs/JobSnapshot/properties/sequence"><text x="78" y="2440" xml:space="preserve" class="head">[36] ◆ sequence</text><text x="78" y="2459" xml:space="preserve" class="meta">/$defs/JobSnapshot/properties/sequence</text><text x="612" y="2440" xml:space="preserve" class="meta">type: &quot;integer&quot;</text><text x="612" y="2459" xml:space="preserve" class="meta">minimum: 0</text><text x="612" y="2478" xml:space="preserve" class="meta">maximum: 9007199254740991</text></g>
+<g id="n37" data-pointer="/$defs/JobSnapshot/properties/state"><text x="78" y="2511" xml:space="preserve" class="head">[37] ◆ state</text><text x="78" y="2530" xml:space="preserve" class="meta">/$defs/JobSnapshot/properties/state</text><text x="612" y="2511" xml:space="preserve" class="meta">enum: [&quot;queued&quot;,&quot;running&quot;,&quot;succeeded&quot;,&quot;failed&quot;,&quot;cancelled&quot;]</text></g>
+<g id="n38" data-pointer="/$defs/JobSnapshot/properties/cancellationRequested"><text x="78" y="2563" xml:space="preserve" class="head">[38] ◆ cancellationRequested</text><text x="78" y="2582" xml:space="preserve" class="meta">/$defs/JobSnapshot/properties/cancellationRequested</text><text x="612" y="2563" xml:space="preserve" class="meta">type: &quot;boolean&quot;</text></g>
+<g id="n39" data-pointer="/$defs/JobSnapshot/properties/candidateIds"><text x="78" y="2615" xml:space="preserve" class="head">[39] ◆ candidateIds</text><text x="78" y="2634" xml:space="preserve" class="meta">/$defs/JobSnapshot/properties/candidateIds</text><text x="612" y="2615" xml:space="preserve" class="meta">type: &quot;array&quot;</text><text x="612" y="2634" xml:space="preserve" class="meta">minItems: 0</text><text x="612" y="2653" xml:space="preserve" class="meta">uniqueItems: true</text></g>
+<g id="n40" data-pointer="/$defs/JobSnapshot/properties/candidateIds/items"><text x="95" y="2686" xml:space="preserve" class="head">[40] items []</text><text x="95" y="2705" xml:space="preserve" class="meta">/$defs/JobSnapshot/properties/candidateIds/items</text><text x="612" y="2686" xml:space="preserve" class="ref">→ ostf-common-1.0.svg [2] /$defs/Id</text></g>
+<g id="n41" data-pointer="/$defs/JobSnapshot/properties/progress"><text x="78" y="2738" xml:space="preserve" class="head">[41] progress</text><text x="78" y="2757" xml:space="preserve" class="meta">/$defs/JobSnapshot/properties/progress</text><text x="612" y="2738" xml:space="preserve" class="ref">→ ostf-generation-exchange-1.1.svg [26] /$defs/Progress</text></g>
+<g id="n42" data-pointer="/$defs/JobSnapshot/properties/diagnostics"><text x="78" y="2790" xml:space="preserve" class="head">[42] diagnostics</text><text x="78" y="2809" xml:space="preserve" class="meta">/$defs/JobSnapshot/properties/diagnostics</text><text x="612" y="2790" xml:space="preserve" class="meta">type: &quot;array&quot;</text><text x="612" y="2809" xml:space="preserve" class="meta">minItems: 0</text></g>
+<g id="n43" data-pointer="/$defs/JobSnapshot/properties/diagnostics/items"><text x="95" y="2842" xml:space="preserve" class="head">[43] items []</text><text x="95" y="2861" xml:space="preserve" class="meta">/$defs/JobSnapshot/properties/diagnostics/items</text><text x="612" y="2842" xml:space="preserve" class="ref">→ ostf-generation-exchange-1.1.svg [16] /$defs/Diagnostic</text></g>
+<g id="n44" data-pointer="/$defs/JobSnapshot/properties/extensions"><text x="78" y="2894" xml:space="preserve" class="head">[44] extensions</text><text x="78" y="2913" xml:space="preserve" class="meta">/$defs/JobSnapshot/properties/extensions</text><text x="612" y="2894" xml:space="preserve" class="ref">→ ostf-common-1.0.svg [23] /$defs/Extensions</text></g>
+<g id="n45" data-pointer="/$defs/JobSnapshot/additionalProperties"><text x="78" y="2946" xml:space="preserve" class="head">[45] additionalProperties</text><text x="78" y="2965" xml:space="preserve" class="meta">/$defs/JobSnapshot/additionalProperties</text><text x="612" y="2946" xml:space="preserve" class="head">false — value forbidden</text></g>
+<g id="n46" data-pointer="/$defs/JobSnapshot/allOf/0"><text x="78" y="2998" xml:space="preserve" class="head">[46] allOf · 0</text><text x="78" y="3017" xml:space="preserve" class="meta">/$defs/JobSnapshot/allOf/0</text></g>
+<g id="n47" data-pointer="/$defs/JobSnapshot/allOf/0/if"><text x="95" y="3050" xml:space="preserve" class="head">[47] if</text><text x="95" y="3069" xml:space="preserve" class="meta">/$defs/JobSnapshot/allOf/0/if</text><text x="612" y="3050" xml:space="preserve" class="meta">required: [&quot;sequence&quot;]</text></g>
+<g id="n48" data-pointer="/$defs/JobSnapshot/allOf/0/if/properties/sequence"><text x="112" y="3102" xml:space="preserve" class="head">[48] ◆ sequence</text><text x="112" y="3121" xml:space="preserve" class="meta">/$defs/JobSnapshot/allOf/0/if/properties/sequence</text><text x="612" y="3102" xml:space="preserve" class="meta">const: 0</text></g>
+<g id="n49" data-pointer="/$defs/JobSnapshot/allOf/0/then"><text x="95" y="3154" xml:space="preserve" class="head">[49] then</text><text x="95" y="3173" xml:space="preserve" class="meta">/$defs/JobSnapshot/allOf/0/then</text></g>
+<g id="n50" data-pointer="/$defs/JobSnapshot/allOf/0/then/properties/state"><text x="112" y="3206" xml:space="preserve" class="head">[50] state</text><text x="112" y="3225" xml:space="preserve" class="meta">/$defs/JobSnapshot/allOf/0/then/properties/state</text><text x="612" y="3206" xml:space="preserve" class="meta">const: &quot;queued&quot;</text></g>
+<g id="n51" data-pointer="/$defs/JobSnapshot/allOf/0/then/properties/cancellationRequested"><text x="112" y="3258" xml:space="preserve" class="head">[51] cancellationRequested</text><text x="112" y="3277" xml:space="preserve" class="meta">/$defs/JobSnapshot/allOf/0/then/properties/cancellationReque</text><text x="112" y="3296" xml:space="preserve" class="meta">sted</text><text x="612" y="3258" xml:space="preserve" class="meta">const: false</text></g>
+<g id="n52" data-pointer="/$defs/JobSnapshot/allOf/0/then/properties/candidateIds"><text x="112" y="3329" xml:space="preserve" class="head">[52] candidateIds</text><text x="112" y="3348" xml:space="preserve" class="meta">/$defs/JobSnapshot/allOf/0/then/properties/candidateIds</text><text x="612" y="3329" xml:space="preserve" class="meta">maxItems: 0</text></g>
+<g id="n53" data-pointer="/$defs/JobSnapshot/allOf/1"><text x="78" y="3381" xml:space="preserve" class="head">[53] allOf · 1</text><text x="78" y="3400" xml:space="preserve" class="meta">/$defs/JobSnapshot/allOf/1</text></g>
+<g id="n54" data-pointer="/$defs/JobSnapshot/allOf/1/if"><text x="95" y="3433" xml:space="preserve" class="head">[54] if</text><text x="95" y="3452" xml:space="preserve" class="meta">/$defs/JobSnapshot/allOf/1/if</text><text x="612" y="3433" xml:space="preserve" class="meta">required: [&quot;state&quot;]</text></g>
+<g id="n55" data-pointer="/$defs/JobSnapshot/allOf/1/if/properties/state"><text x="112" y="3485" xml:space="preserve" class="head">[55] ◆ state</text><text x="112" y="3504" xml:space="preserve" class="meta">/$defs/JobSnapshot/allOf/1/if/properties/state</text><text x="612" y="3485" xml:space="preserve" class="meta">enum: [&quot;running&quot;,&quot;succeeded&quot;,&quot;failed&quot;,&quot;cancelled&quot;]</text></g>
+<g id="n56" data-pointer="/$defs/JobSnapshot/allOf/1/then"><text x="95" y="3537" xml:space="preserve" class="head">[56] then</text><text x="95" y="3556" xml:space="preserve" class="meta">/$defs/JobSnapshot/allOf/1/then</text></g>
+<g id="n57" data-pointer="/$defs/JobSnapshot/allOf/1/then/properties/sequence"><text x="112" y="3589" xml:space="preserve" class="head">[57] sequence</text><text x="112" y="3608" xml:space="preserve" class="meta">/$defs/JobSnapshot/allOf/1/then/properties/sequence</text><text x="612" y="3589" xml:space="preserve" class="meta">minimum: 1</text></g>
+<g id="n58" data-pointer="/$defs/JobSnapshot/allOf/2"><text x="78" y="3641" xml:space="preserve" class="head">[58] allOf · 2</text><text x="78" y="3660" xml:space="preserve" class="meta">/$defs/JobSnapshot/allOf/2</text></g>
+<g id="n59" data-pointer="/$defs/JobSnapshot/allOf/2/if"><text x="95" y="3693" xml:space="preserve" class="head">[59] if</text><text x="95" y="3712" xml:space="preserve" class="meta">/$defs/JobSnapshot/allOf/2/if</text><text x="612" y="3693" xml:space="preserve" class="meta">required: [&quot;state&quot;]</text></g>
+<g id="n60" data-pointer="/$defs/JobSnapshot/allOf/2/if/properties/state"><text x="112" y="3745" xml:space="preserve" class="head">[60] ◆ state</text><text x="112" y="3764" xml:space="preserve" class="meta">/$defs/JobSnapshot/allOf/2/if/properties/state</text><text x="612" y="3745" xml:space="preserve" class="meta">const: &quot;failed&quot;</text></g>
+<g id="n61" data-pointer="/$defs/JobSnapshot/allOf/2/then"><text x="95" y="3797" xml:space="preserve" class="head">[61] then</text><text x="95" y="3816" xml:space="preserve" class="meta">/$defs/JobSnapshot/allOf/2/then</text><text x="612" y="3797" xml:space="preserve" class="meta">required: [&quot;diagnostics&quot;]</text></g>
+<g id="n62" data-pointer="/$defs/JobSnapshot/allOf/2/then/properties/diagnostics"><text x="112" y="3849" xml:space="preserve" class="head">[62] ◆ diagnostics</text><text x="112" y="3868" xml:space="preserve" class="meta">/$defs/JobSnapshot/allOf/2/then/properties/diagnostics</text><text x="612" y="3849" xml:space="preserve" class="meta">minItems: 1</text></g>
+<g id="n63" data-pointer="/$defs/JobSnapshot/allOf/2/then/properties/diagnostics/contains"><text x="129" y="3901" xml:space="preserve" class="head">[63] contains</text><text x="129" y="3920" xml:space="preserve" class="meta">/$defs/JobSnapshot/allOf/2/then/properties/diagnostics/con</text><text x="129" y="3939" xml:space="preserve" class="meta">tains</text><text x="612" y="3901" xml:space="preserve" class="meta">required: [&quot;severity&quot;]</text></g>
+<g id="n64" data-pointer="/$defs/JobSnapshot/allOf/2/then/properties/diagnostics/contains/properties/severity"><text x="146" y="3972" xml:space="preserve" class="head">[64] ◆ severity</text><text x="146" y="3991" xml:space="preserve" class="meta">/$defs/JobSnapshot/allOf/2/then/properties/diagnostics/c</text><text x="146" y="4010" xml:space="preserve" class="meta">ontains/properties/severity</text><text x="612" y="3972" xml:space="preserve" class="meta">const: &quot;error&quot;</text></g>
+<g id="n65" data-pointer="/$defs/CapabilitiesRequest"><text x="61" y="4043" xml:space="preserve" class="head">[65] $defs · CapabilitiesRequest</text><text x="61" y="4062" xml:space="preserve" class="meta">/$defs/CapabilitiesRequest</text><text x="612" y="4043" xml:space="preserve" class="meta">type: &quot;object&quot;</text><text x="612" y="4062" xml:space="preserve" class="meta">required: []</text></g>
+<g id="n66" data-pointer="/$defs/CapabilitiesRequest/properties/operations"><text x="78" y="4095" xml:space="preserve" class="head">[66] operations</text><text x="78" y="4114" xml:space="preserve" class="meta">/$defs/CapabilitiesRequest/properties/operations</text><text x="612" y="4095" xml:space="preserve" class="meta">type: &quot;array&quot;</text><text x="612" y="4114" xml:space="preserve" class="meta">minItems: 1</text><text x="612" y="4133" xml:space="preserve" class="meta">uniqueItems: true</text></g>
+<g id="n67" data-pointer="/$defs/CapabilitiesRequest/properties/operations/items"><text x="95" y="4166" xml:space="preserve" class="head">[67] items []</text><text x="95" y="4185" xml:space="preserve" class="meta">/$defs/CapabilitiesRequest/properties/operations/items</text><text x="612" y="4166" xml:space="preserve" class="meta">enum: [&quot;generate&quot;,&quot;regenerate&quot;,&quot;continue&quot;,&quot;insert&quot;,&quot;delete&quot;,&quot;transform&quot;]</text></g>
+<g id="n68" data-pointer="/$defs/CapabilitiesRequest/properties/outputModes"><text x="78" y="4218" xml:space="preserve" class="head">[68] outputModes</text><text x="78" y="4237" xml:space="preserve" class="meta">/$defs/CapabilitiesRequest/properties/outputModes</text><text x="612" y="4218" xml:space="preserve" class="meta">type: &quot;array&quot;</text><text x="612" y="4237" xml:space="preserve" class="meta">minItems: 1</text><text x="612" y="4256" xml:space="preserve" class="meta">uniqueItems: true</text></g>
+<g id="n69" data-pointer="/$defs/CapabilitiesRequest/properties/outputModes/items"><text x="95" y="4289" xml:space="preserve" class="head">[69] items []</text><text x="95" y="4308" xml:space="preserve" class="meta">/$defs/CapabilitiesRequest/properties/outputModes/items</text><text x="612" y="4289" xml:space="preserve" class="meta">enum: [&quot;audio&quot;,&quot;symbolic&quot;,&quot;hybrid&quot;]</text></g>
+<g id="n70" data-pointer="/$defs/CapabilitiesRequest/properties/knownCapabilityIds"><text x="78" y="4341" xml:space="preserve" class="head">[70] knownCapabilityIds</text><text x="78" y="4360" xml:space="preserve" class="meta">/$defs/CapabilitiesRequest/properties/knownCapabilityIds</text><text x="612" y="4341" xml:space="preserve" class="meta">type: &quot;array&quot;</text><text x="612" y="4360" xml:space="preserve" class="meta">minItems: 0</text><text x="612" y="4379" xml:space="preserve" class="meta">uniqueItems: true</text></g>
+<g id="n71" data-pointer="/$defs/CapabilitiesRequest/properties/knownCapabilityIds/items"><text x="95" y="4412" xml:space="preserve" class="head">[71] items []</text><text x="95" y="4431" xml:space="preserve" class="meta">/$defs/CapabilitiesRequest/properties/knownCapabilityIds/items</text><text x="612" y="4412" xml:space="preserve" class="ref">→ ostf-common-1.0.svg [2] /$defs/Id</text></g>
+<g id="n72" data-pointer="/$defs/CapabilitiesRequest/properties/extensions"><text x="78" y="4464" xml:space="preserve" class="head">[72] extensions</text><text x="78" y="4483" xml:space="preserve" class="meta">/$defs/CapabilitiesRequest/properties/extensions</text><text x="612" y="4464" xml:space="preserve" class="ref">→ ostf-common-1.0.svg [23] /$defs/Extensions</text></g>
+<g id="n73" data-pointer="/$defs/CapabilitiesRequest/additionalProperties"><text x="78" y="4516" xml:space="preserve" class="head">[73] additionalProperties</text><text x="78" y="4535" xml:space="preserve" class="meta">/$defs/CapabilitiesRequest/additionalProperties</text><text x="612" y="4516" xml:space="preserve" class="head">false — value forbidden</text></g>
+<g id="n74" data-pointer="/$defs/CapabilitiesResponse"><text x="61" y="4568" xml:space="preserve" class="head">[74] $defs · CapabilitiesResponse</text><text x="61" y="4587" xml:space="preserve" class="meta">/$defs/CapabilitiesResponse</text><text x="612" y="4568" xml:space="preserve" class="meta">type: &quot;object&quot;</text><text x="612" y="4587" xml:space="preserve" class="meta">required: [&quot;coverage&quot;,&quot;capabilities&quot;,&quot;resources&quot;]</text></g>
+<g id="n75" data-pointer="/$defs/CapabilitiesResponse/properties/coverage"><text x="78" y="4620" xml:space="preserve" class="head">[75] ◆ coverage</text><text x="78" y="4639" xml:space="preserve" class="meta">/$defs/CapabilitiesResponse/properties/coverage</text><text x="612" y="4620" xml:space="preserve" class="meta">enum: [&quot;complete&quot;,&quot;filtered&quot;]</text></g>
+<g id="n76" data-pointer="/$defs/CapabilitiesResponse/properties/capabilities"><text x="78" y="4672" xml:space="preserve" class="head">[76] ◆ capabilities</text><text x="78" y="4691" xml:space="preserve" class="meta">/$defs/CapabilitiesResponse/properties/capabilities</text><text x="612" y="4672" xml:space="preserve" class="meta">type: &quot;array&quot;</text><text x="612" y="4691" xml:space="preserve" class="meta">minItems: 0</text></g>
+<g id="n77" data-pointer="/$defs/CapabilitiesResponse/properties/capabilities/items"><text x="95" y="4724" xml:space="preserve" class="head">[77] items []</text><text x="95" y="4743" xml:space="preserve" class="meta">/$defs/CapabilitiesResponse/properties/capabilities/items</text><text x="612" y="4724" xml:space="preserve" class="ref">→ ostf-generative-music-1.1.svg [389] /$defs/EngineCapability</text></g>
+<g id="n78" data-pointer="/$defs/CapabilitiesResponse/properties/resources"><text x="78" y="4776" xml:space="preserve" class="head">[78] ◆ resources</text><text x="78" y="4795" xml:space="preserve" class="meta">/$defs/CapabilitiesResponse/properties/resources</text><text x="612" y="4776" xml:space="preserve" class="meta">type: &quot;array&quot;</text><text x="612" y="4795" xml:space="preserve" class="meta">minItems: 0</text></g>
+<g id="n79" data-pointer="/$defs/CapabilitiesResponse/properties/resources/items"><text x="95" y="4828" xml:space="preserve" class="head">[79] items []</text><text x="95" y="4847" xml:space="preserve" class="meta">/$defs/CapabilitiesResponse/properties/resources/items</text><text x="612" y="4828" xml:space="preserve" class="ref">→ ostf-generative-music-1.1.svg [45] /$defs/Resource</text></g>
+<g id="n80" data-pointer="/$defs/CapabilitiesResponse/properties/diagnostics"><text x="78" y="4880" xml:space="preserve" class="head">[80] diagnostics</text><text x="78" y="4899" xml:space="preserve" class="meta">/$defs/CapabilitiesResponse/properties/diagnostics</text><text x="612" y="4880" xml:space="preserve" class="meta">type: &quot;array&quot;</text><text x="612" y="4899" xml:space="preserve" class="meta">minItems: 0</text></g>
+<g id="n81" data-pointer="/$defs/CapabilitiesResponse/properties/diagnostics/items"><text x="95" y="4932" xml:space="preserve" class="head">[81] items []</text><text x="95" y="4951" xml:space="preserve" class="meta">/$defs/CapabilitiesResponse/properties/diagnostics/items</text><text x="612" y="4932" xml:space="preserve" class="ref">→ ostf-generation-exchange-1.1.svg [16] /$defs/Diagnostic</text></g>
+<g id="n82" data-pointer="/$defs/CapabilitiesResponse/properties/extensions"><text x="78" y="4984" xml:space="preserve" class="head">[82] extensions</text><text x="78" y="5003" xml:space="preserve" class="meta">/$defs/CapabilitiesResponse/properties/extensions</text><text x="612" y="4984" xml:space="preserve" class="ref">→ ostf-common-1.0.svg [23] /$defs/Extensions</text></g>
+<g id="n83" data-pointer="/$defs/CapabilitiesResponse/additionalProperties"><text x="78" y="5036" xml:space="preserve" class="head">[83] additionalProperties</text><text x="78" y="5055" xml:space="preserve" class="meta">/$defs/CapabilitiesResponse/additionalProperties</text><text x="612" y="5036" xml:space="preserve" class="head">false — value forbidden</text></g>
+<g id="n84" data-pointer="/$defs/Submit"><text x="61" y="5088" xml:space="preserve" class="head">[84] $defs · Submit</text><text x="61" y="5107" xml:space="preserve" class="meta">/$defs/Submit</text><text x="612" y="5088" xml:space="preserve" class="meta">type: &quot;object&quot;</text><text x="612" y="5107" xml:space="preserve" class="meta">required: [&quot;idempotencyKey&quot;,&quot;request&quot;,&quot;requestBytesBase64&quot;,&quot;requestSha256&quot;,&quot;reques</text><text x="612" y="5126" xml:space="preserve" class="meta">tByteLength&quot;,&quot;requestProject&quot;]</text><text x="612" y="5145" xml:space="preserve">Frozen Request and full dependency closure. Decoded bytes must parse to the same J</text><text x="612" y="5164" xml:space="preserve">SON value as request; the requestProject companion must contain that same Request.</text><text x="612" y="5183" xml:space="preserve"> Reformatting changes the byte pin.</text></g>
+<g id="n85" data-pointer="/$defs/Submit/properties/idempotencyKey"><text x="78" y="5216" xml:space="preserve" class="head">[85] ◆ idempotencyKey</text><text x="78" y="5235" xml:space="preserve" class="meta">/$defs/Submit/properties/idempotencyKey</text><text x="612" y="5216" xml:space="preserve" class="ref">→ ostf-common-1.0.svg [2] /$defs/Id</text></g>
+<g id="n86" data-pointer="/$defs/Submit/properties/request"><text x="78" y="5268" xml:space="preserve" class="head">[86] ◆ request</text><text x="78" y="5287" xml:space="preserve" class="meta">/$defs/Submit/properties/request</text><text x="612" y="5268" xml:space="preserve" class="ref">→ ostf-generative-music-1.1.svg [254] /$defs/Request</text><text x="612" y="5287" xml:space="preserve" class="meta">required: [&quot;engineCapabilityId&quot;,&quot;offerId&quot;]</text></g>
+<g id="n87" data-pointer="/$defs/Submit/properties/requestBytesBase64"><text x="78" y="5320" xml:space="preserve" class="head">[87] ◆ requestBytesBase64</text><text x="78" y="5339" xml:space="preserve" class="meta">/$defs/Submit/properties/requestBytesBase64</text><text x="612" y="5320" xml:space="preserve" class="meta">type: &quot;string&quot;</text><text x="612" y="5339" xml:space="preserve" class="meta">minLength: 4</text><text x="612" y="5358" xml:space="preserve" class="meta">pattern: &quot;^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$&quot;</text><text x="612" y="5377" xml:space="preserve">Padded standard Base64 of the exact BOM-free UTF-8 standalone Request JSON bytes. </text><text x="612" y="5396" xml:space="preserve">No whitespace or URL-safe alphabet. No digest is inserted into the hashed Request </text><text x="612" y="5415" xml:space="preserve">itself.</text></g>
+<g id="n88" data-pointer="/$defs/Submit/properties/requestSha256"><text x="78" y="5448" xml:space="preserve" class="head">[88] ◆ requestSha256</text><text x="78" y="5467" xml:space="preserve" class="meta">/$defs/Submit/properties/requestSha256</text><text x="612" y="5448" xml:space="preserve" class="ref">→ ostf-common-1.0.svg [4] /$defs/Sha256</text></g>
+<g id="n89" data-pointer="/$defs/Submit/properties/requestByteLength"><text x="78" y="5500" xml:space="preserve" class="head">[89] ◆ requestByteLength</text><text x="78" y="5519" xml:space="preserve" class="meta">/$defs/Submit/properties/requestByteLength</text><text x="612" y="5500" xml:space="preserve" class="meta">type: &quot;integer&quot;</text><text x="612" y="5519" xml:space="preserve" class="meta">minimum: 1</text><text x="612" y="5538" xml:space="preserve" class="meta">maximum: 9007199254740991</text></g>
+<g id="n90" data-pointer="/$defs/Submit/properties/requestProject"><text x="78" y="5571" xml:space="preserve" class="head">[90] ◆ requestProject</text><text x="78" y="5590" xml:space="preserve" class="meta">/$defs/Submit/properties/requestProject</text><text x="612" y="5571" xml:space="preserve" class="ref">→ ostf-generation-exchange-1.1.svg [10] /$defs/ProjectArtifact</text></g>
+<g id="n91" data-pointer="/$defs/Submit/properties/extensions"><text x="78" y="5623" xml:space="preserve" class="head">[91] extensions</text><text x="78" y="5642" xml:space="preserve" class="meta">/$defs/Submit/properties/extensions</text><text x="612" y="5623" xml:space="preserve" class="ref">→ ostf-common-1.0.svg [23] /$defs/Extensions</text></g>
+<g id="n92" data-pointer="/$defs/Submit/additionalProperties"><text x="78" y="5675" xml:space="preserve" class="head">[92] additionalProperties</text><text x="78" y="5694" xml:space="preserve" class="meta">/$defs/Submit/additionalProperties</text><text x="612" y="5675" xml:space="preserve" class="head">false — value forbidden</text></g>
+<g id="n93" data-pointer="/$defs/Submission"><text x="61" y="5727" xml:space="preserve" class="head">[93] $defs · Submission</text><text x="61" y="5746" xml:space="preserve" class="meta">/$defs/Submission</text><text x="612" y="5727" xml:space="preserve" class="meta">type: &quot;object&quot;</text><text x="612" y="5746" xml:space="preserve" class="meta">required: [&quot;disposition&quot;]</text></g>
+<g id="n94" data-pointer="/$defs/Submission/properties/disposition"><text x="78" y="5779" xml:space="preserve" class="head">[94] ◆ disposition</text><text x="78" y="5798" xml:space="preserve" class="meta">/$defs/Submission/properties/disposition</text><text x="612" y="5779" xml:space="preserve" class="meta">enum: [&quot;accepted&quot;,&quot;replayed&quot;,&quot;rejected&quot;]</text></g>
+<g id="n95" data-pointer="/$defs/Submission/properties/job"><text x="78" y="5831" xml:space="preserve" class="head">[95] job</text><text x="78" y="5850" xml:space="preserve" class="meta">/$defs/Submission/properties/job</text><text x="612" y="5831" xml:space="preserve" class="ref">→ ostf-generation-exchange-1.1.svg [32] /$defs/JobSnapshot</text></g>
+<g id="n96" data-pointer="/$defs/Submission/properties/engineCapability"><text x="78" y="5883" xml:space="preserve" class="head">[96] engineCapability</text><text x="78" y="5902" xml:space="preserve" class="meta">/$defs/Submission/properties/engineCapability</text><text x="612" y="5883" xml:space="preserve" class="ref">→ ostf-generative-music-1.1.svg [389] /$defs/EngineCapability</text></g>
+<g id="n97" data-pointer="/$defs/Submission/properties/offerId"><text x="78" y="5935" xml:space="preserve" class="head">[97] offerId</text><text x="78" y="5954" xml:space="preserve" class="meta">/$defs/Submission/properties/offerId</text><text x="612" y="5935" xml:space="preserve" class="ref">→ ostf-common-1.0.svg [2] /$defs/Id</text></g>
+<g id="n98" data-pointer="/$defs/Submission/properties/requestId"><text x="78" y="5987" xml:space="preserve" class="head">[98] requestId</text><text x="78" y="6006" xml:space="preserve" class="meta">/$defs/Submission/properties/requestId</text><text x="612" y="5987" xml:space="preserve" class="ref">→ ostf-common-1.0.svg [2] /$defs/Id</text></g>
+<g id="n99" data-pointer="/$defs/Submission/properties/requestSha256"><text x="78" y="6039" xml:space="preserve" class="head">[99] requestSha256</text><text x="78" y="6058" xml:space="preserve" class="meta">/$defs/Submission/properties/requestSha256</text><text x="612" y="6039" xml:space="preserve" class="ref">→ ostf-common-1.0.svg [4] /$defs/Sha256</text></g>
+<g id="n100" data-pointer="/$defs/Submission/properties/diagnostics"><text x="78" y="6091" xml:space="preserve" class="head">[100] diagnostics</text><text x="78" y="6110" xml:space="preserve" class="meta">/$defs/Submission/properties/diagnostics</text><text x="612" y="6091" xml:space="preserve" class="meta">type: &quot;array&quot;</text><text x="612" y="6110" xml:space="preserve" class="meta">minItems: 0</text></g>
+<g id="n101" data-pointer="/$defs/Submission/properties/diagnostics/items"><text x="95" y="6143" xml:space="preserve" class="head">[101] items []</text><text x="95" y="6162" xml:space="preserve" class="meta">/$defs/Submission/properties/diagnostics/items</text><text x="612" y="6143" xml:space="preserve" class="ref">→ ostf-generation-exchange-1.1.svg [16] /$defs/Diagnostic</text></g>
+<g id="n102" data-pointer="/$defs/Submission/properties/extensions"><text x="78" y="6195" xml:space="preserve" class="head">[102] extensions</text><text x="78" y="6214" xml:space="preserve" class="meta">/$defs/Submission/properties/extensions</text><text x="612" y="6195" xml:space="preserve" class="ref">→ ostf-common-1.0.svg [23] /$defs/Extensions</text></g>
+<g id="n103" data-pointer="/$defs/Submission/additionalProperties"><text x="78" y="6247" xml:space="preserve" class="head">[103] additionalProperties</text><text x="78" y="6266" xml:space="preserve" class="meta">/$defs/Submission/additionalProperties</text><text x="612" y="6247" xml:space="preserve" class="head">false — value forbidden</text></g>
+<g id="n104" data-pointer="/$defs/Submission/allOf/0"><text x="78" y="6299" xml:space="preserve" class="head">[104] allOf · 0</text><text x="78" y="6318" xml:space="preserve" class="meta">/$defs/Submission/allOf/0</text></g>
+<g id="n105" data-pointer="/$defs/Submission/allOf/0/if"><text x="95" y="6351" xml:space="preserve" class="head">[105] if</text><text x="95" y="6370" xml:space="preserve" class="meta">/$defs/Submission/allOf/0/if</text><text x="612" y="6351" xml:space="preserve" class="meta">required: [&quot;disposition&quot;]</text></g>
+<g id="n106" data-pointer="/$defs/Submission/allOf/0/if/properties/disposition"><text x="112" y="6403" xml:space="preserve" class="head">[106] ◆ disposition</text><text x="112" y="6422" xml:space="preserve" class="meta">/$defs/Submission/allOf/0/if/properties/disposition</text><text x="612" y="6403" xml:space="preserve" class="meta">enum: [&quot;accepted&quot;,&quot;replayed&quot;]</text></g>
+<g id="n107" data-pointer="/$defs/Submission/allOf/0/then"><text x="95" y="6455" xml:space="preserve" class="head">[107] then</text><text x="95" y="6474" xml:space="preserve" class="meta">/$defs/Submission/allOf/0/then</text><text x="612" y="6455" xml:space="preserve" class="meta">required: [&quot;job&quot;,&quot;engineCapability&quot;,&quot;offerId&quot;]</text></g>
+<g id="n108" data-pointer="/$defs/Submission/allOf/0/then/not"><text x="112" y="6507" xml:space="preserve" class="head">[108] not</text><text x="112" y="6526" xml:space="preserve" class="meta">/$defs/Submission/allOf/0/then/not</text></g>
+<g id="n109" data-pointer="/$defs/Submission/allOf/0/then/not/anyOf/0"><text x="129" y="6559" xml:space="preserve" class="head">[109] anyOf · 0</text><text x="129" y="6578" xml:space="preserve" class="meta">/$defs/Submission/allOf/0/then/not/anyOf/0</text><text x="612" y="6559" xml:space="preserve" class="meta">required: [&quot;requestId&quot;]</text></g>
+<g id="n110" data-pointer="/$defs/Submission/allOf/0/then/not/anyOf/1"><text x="129" y="6611" xml:space="preserve" class="head">[110] anyOf · 1</text><text x="129" y="6630" xml:space="preserve" class="meta">/$defs/Submission/allOf/0/then/not/anyOf/1</text><text x="612" y="6611" xml:space="preserve" class="meta">required: [&quot;requestSha256&quot;]</text></g>
+<g id="n111" data-pointer="/$defs/Submission/allOf/1"><text x="78" y="6663" xml:space="preserve" class="head">[111] allOf · 1</text><text x="78" y="6682" xml:space="preserve" class="meta">/$defs/Submission/allOf/1</text></g>
+<g id="n112" data-pointer="/$defs/Submission/allOf/1/if"><text x="95" y="6715" xml:space="preserve" class="head">[112] if</text><text x="95" y="6734" xml:space="preserve" class="meta">/$defs/Submission/allOf/1/if</text><text x="612" y="6715" xml:space="preserve" class="meta">required: [&quot;disposition&quot;]</text></g>
+<g id="n113" data-pointer="/$defs/Submission/allOf/1/if/properties/disposition"><text x="112" y="6767" xml:space="preserve" class="head">[113] ◆ disposition</text><text x="112" y="6786" xml:space="preserve" class="meta">/$defs/Submission/allOf/1/if/properties/disposition</text><text x="612" y="6767" xml:space="preserve" class="meta">const: &quot;accepted&quot;</text></g>
+<g id="n114" data-pointer="/$defs/Submission/allOf/1/then"><text x="95" y="6819" xml:space="preserve" class="head">[114] then</text><text x="95" y="6838" xml:space="preserve" class="meta">/$defs/Submission/allOf/1/then</text></g>
+<g id="n115" data-pointer="/$defs/Submission/allOf/1/then/properties/job"><text x="112" y="6871" xml:space="preserve" class="head">[115] job</text><text x="112" y="6890" xml:space="preserve" class="meta">/$defs/Submission/allOf/1/then/properties/job</text></g>
+<g id="n116" data-pointer="/$defs/Submission/allOf/1/then/properties/job/properties/sequence"><text x="129" y="6923" xml:space="preserve" class="head">[116] sequence</text><text x="129" y="6942" xml:space="preserve" class="meta">/$defs/Submission/allOf/1/then/properties/job/properties/s</text><text x="129" y="6961" xml:space="preserve" class="meta">equence</text><text x="612" y="6923" xml:space="preserve" class="meta">const: 0</text></g>
+<g id="n117" data-pointer="/$defs/Submission/allOf/1/then/properties/job/properties/state"><text x="129" y="6994" xml:space="preserve" class="head">[117] state</text><text x="129" y="7013" xml:space="preserve" class="meta">/$defs/Submission/allOf/1/then/properties/job/properties/s</text><text x="129" y="7032" xml:space="preserve" class="meta">tate</text><text x="612" y="6994" xml:space="preserve" class="meta">const: &quot;queued&quot;</text></g>
+<g id="n118" data-pointer="/$defs/Submission/allOf/2"><text x="78" y="7065" xml:space="preserve" class="head">[118] allOf · 2</text><text x="78" y="7084" xml:space="preserve" class="meta">/$defs/Submission/allOf/2</text></g>
+<g id="n119" data-pointer="/$defs/Submission/allOf/2/if"><text x="95" y="7117" xml:space="preserve" class="head">[119] if</text><text x="95" y="7136" xml:space="preserve" class="meta">/$defs/Submission/allOf/2/if</text><text x="612" y="7117" xml:space="preserve" class="meta">required: [&quot;disposition&quot;]</text></g>
+<g id="n120" data-pointer="/$defs/Submission/allOf/2/if/properties/disposition"><text x="112" y="7169" xml:space="preserve" class="head">[120] ◆ disposition</text><text x="112" y="7188" xml:space="preserve" class="meta">/$defs/Submission/allOf/2/if/properties/disposition</text><text x="612" y="7169" xml:space="preserve" class="meta">const: &quot;rejected&quot;</text></g>
+<g id="n121" data-pointer="/$defs/Submission/allOf/2/then"><text x="95" y="7221" xml:space="preserve" class="head">[121] then</text><text x="95" y="7240" xml:space="preserve" class="meta">/$defs/Submission/allOf/2/then</text><text x="612" y="7221" xml:space="preserve" class="meta">required: [&quot;requestId&quot;,&quot;requestSha256&quot;,&quot;diagnostics&quot;]</text></g>
+<g id="n122" data-pointer="/$defs/Submission/allOf/2/then/properties/diagnostics"><text x="112" y="7273" xml:space="preserve" class="head">[122] ◆ diagnostics</text><text x="112" y="7292" xml:space="preserve" class="meta">/$defs/Submission/allOf/2/then/properties/diagnostics</text><text x="612" y="7273" xml:space="preserve" class="meta">minItems: 1</text></g>
+<g id="n123" data-pointer="/$defs/Submission/allOf/2/then/not"><text x="112" y="7325" xml:space="preserve" class="head">[123] not</text><text x="112" y="7344" xml:space="preserve" class="meta">/$defs/Submission/allOf/2/then/not</text></g>
+<g id="n124" data-pointer="/$defs/Submission/allOf/2/then/not/anyOf/0"><text x="129" y="7377" xml:space="preserve" class="head">[124] anyOf · 0</text><text x="129" y="7396" xml:space="preserve" class="meta">/$defs/Submission/allOf/2/then/not/anyOf/0</text><text x="612" y="7377" xml:space="preserve" class="meta">required: [&quot;job&quot;]</text></g>
+<g id="n125" data-pointer="/$defs/Submission/allOf/2/then/not/anyOf/1"><text x="129" y="7429" xml:space="preserve" class="head">[125] anyOf · 1</text><text x="129" y="7448" xml:space="preserve" class="meta">/$defs/Submission/allOf/2/then/not/anyOf/1</text><text x="612" y="7429" xml:space="preserve" class="meta">required: [&quot;engineCapability&quot;]</text></g>
+<g id="n126" data-pointer="/$defs/Submission/allOf/2/then/not/anyOf/2"><text x="129" y="7481" xml:space="preserve" class="head">[126] anyOf · 2</text><text x="129" y="7500" xml:space="preserve" class="meta">/$defs/Submission/allOf/2/then/not/anyOf/2</text><text x="612" y="7481" xml:space="preserve" class="meta">required: [&quot;offerId&quot;]</text></g>
+<g id="n127" data-pointer="/$defs/StatusRequest"><text x="61" y="7533" xml:space="preserve" class="head">[127] $defs · StatusRequest</text><text x="61" y="7552" xml:space="preserve" class="meta">/$defs/StatusRequest</text><text x="612" y="7533" xml:space="preserve" class="meta">type: &quot;object&quot;</text><text x="612" y="7552" xml:space="preserve" class="meta">required: [&quot;jobId&quot;,&quot;requestSha256&quot;]</text></g>
+<g id="n128" data-pointer="/$defs/StatusRequest/properties/jobId"><text x="78" y="7585" xml:space="preserve" class="head">[128] ◆ jobId</text><text x="78" y="7604" xml:space="preserve" class="meta">/$defs/StatusRequest/properties/jobId</text><text x="612" y="7585" xml:space="preserve" class="ref">→ ostf-common-1.0.svg [2] /$defs/Id</text></g>
+<g id="n129" data-pointer="/$defs/StatusRequest/properties/requestSha256"><text x="78" y="7637" xml:space="preserve" class="head">[129] ◆ requestSha256</text><text x="78" y="7656" xml:space="preserve" class="meta">/$defs/StatusRequest/properties/requestSha256</text><text x="612" y="7637" xml:space="preserve" class="ref">→ ostf-common-1.0.svg [4] /$defs/Sha256</text></g>
+<g id="n130" data-pointer="/$defs/StatusRequest/properties/afterSequence"><text x="78" y="7689" xml:space="preserve" class="head">[130] afterSequence</text><text x="78" y="7708" xml:space="preserve" class="meta">/$defs/StatusRequest/properties/afterSequence</text><text x="612" y="7689" xml:space="preserve" class="meta">type: &quot;integer&quot;</text><text x="612" y="7708" xml:space="preserve" class="meta">minimum: 0</text><text x="612" y="7727" xml:space="preserve" class="meta">maximum: 9007199254740991</text></g>
+<g id="n131" data-pointer="/$defs/StatusRequest/properties/extensions"><text x="78" y="7760" xml:space="preserve" class="head">[131] extensions</text><text x="78" y="7779" xml:space="preserve" class="meta">/$defs/StatusRequest/properties/extensions</text><text x="612" y="7760" xml:space="preserve" class="ref">→ ostf-common-1.0.svg [23] /$defs/Extensions</text></g>
+<g id="n132" data-pointer="/$defs/StatusRequest/additionalProperties"><text x="78" y="7812" xml:space="preserve" class="head">[132] additionalProperties</text><text x="78" y="7831" xml:space="preserve" class="meta">/$defs/StatusRequest/additionalProperties</text><text x="612" y="7812" xml:space="preserve" class="head">false — value forbidden</text></g>
+<g id="n133" data-pointer="/$defs/Cancel"><text x="61" y="7864" xml:space="preserve" class="head">[133] $defs · Cancel</text><text x="61" y="7883" xml:space="preserve" class="meta">/$defs/Cancel</text><text x="612" y="7864" xml:space="preserve" class="meta">type: &quot;object&quot;</text><text x="612" y="7883" xml:space="preserve" class="meta">required: [&quot;jobId&quot;,&quot;requestSha256&quot;]</text></g>
+<g id="n134" data-pointer="/$defs/Cancel/properties/jobId"><text x="78" y="7916" xml:space="preserve" class="head">[134] ◆ jobId</text><text x="78" y="7935" xml:space="preserve" class="meta">/$defs/Cancel/properties/jobId</text><text x="612" y="7916" xml:space="preserve" class="ref">→ ostf-common-1.0.svg [2] /$defs/Id</text></g>
+<g id="n135" data-pointer="/$defs/Cancel/properties/requestSha256"><text x="78" y="7968" xml:space="preserve" class="head">[135] ◆ requestSha256</text><text x="78" y="7987" xml:space="preserve" class="meta">/$defs/Cancel/properties/requestSha256</text><text x="612" y="7968" xml:space="preserve" class="ref">→ ostf-common-1.0.svg [4] /$defs/Sha256</text></g>
+<g id="n136" data-pointer="/$defs/Cancel/properties/reason"><text x="78" y="8020" xml:space="preserve" class="head">[136] reason</text><text x="78" y="8039" xml:space="preserve" class="meta">/$defs/Cancel/properties/reason</text><text x="612" y="8020" xml:space="preserve" class="meta">type: &quot;string&quot;</text><text x="612" y="8039" xml:space="preserve" class="meta">minLength: 1</text></g>
+<g id="n137" data-pointer="/$defs/Cancel/properties/extensions"><text x="78" y="8072" xml:space="preserve" class="head">[137] extensions</text><text x="78" y="8091" xml:space="preserve" class="meta">/$defs/Cancel/properties/extensions</text><text x="612" y="8072" xml:space="preserve" class="ref">→ ostf-common-1.0.svg [23] /$defs/Extensions</text></g>
+<g id="n138" data-pointer="/$defs/Cancel/additionalProperties"><text x="78" y="8124" xml:space="preserve" class="head">[138] additionalProperties</text><text x="78" y="8143" xml:space="preserve" class="meta">/$defs/Cancel/additionalProperties</text><text x="612" y="8124" xml:space="preserve" class="head">false — value forbidden</text></g>
+<g id="n139" data-pointer="/$defs/Cancellation"><text x="61" y="8176" xml:space="preserve" class="head">[139] $defs · Cancellation</text><text x="61" y="8195" xml:space="preserve" class="meta">/$defs/Cancellation</text><text x="612" y="8176" xml:space="preserve" class="meta">type: &quot;object&quot;</text><text x="612" y="8195" xml:space="preserve" class="meta">required: [&quot;disposition&quot;,&quot;job&quot;]</text></g>
+<g id="n140" data-pointer="/$defs/Cancellation/properties/disposition"><text x="78" y="8228" xml:space="preserve" class="head">[140] ◆ disposition</text><text x="78" y="8247" xml:space="preserve" class="meta">/$defs/Cancellation/properties/disposition</text><text x="612" y="8228" xml:space="preserve" class="meta">enum: [&quot;requested&quot;,&quot;already-terminal&quot;,&quot;denied&quot;]</text></g>
+<g id="n141" data-pointer="/$defs/Cancellation/properties/job"><text x="78" y="8280" xml:space="preserve" class="head">[141] ◆ job</text><text x="78" y="8299" xml:space="preserve" class="meta">/$defs/Cancellation/properties/job</text><text x="612" y="8280" xml:space="preserve" class="ref">→ ostf-generation-exchange-1.1.svg [32] /$defs/JobSnapshot</text></g>
+<g id="n142" data-pointer="/$defs/Cancellation/properties/diagnostics"><text x="78" y="8332" xml:space="preserve" class="head">[142] diagnostics</text><text x="78" y="8351" xml:space="preserve" class="meta">/$defs/Cancellation/properties/diagnostics</text><text x="612" y="8332" xml:space="preserve" class="meta">type: &quot;array&quot;</text><text x="612" y="8351" xml:space="preserve" class="meta">minItems: 0</text></g>
+<g id="n143" data-pointer="/$defs/Cancellation/properties/diagnostics/items"><text x="95" y="8384" xml:space="preserve" class="head">[143] items []</text><text x="95" y="8403" xml:space="preserve" class="meta">/$defs/Cancellation/properties/diagnostics/items</text><text x="612" y="8384" xml:space="preserve" class="ref">→ ostf-generation-exchange-1.1.svg [16] /$defs/Diagnostic</text></g>
+<g id="n144" data-pointer="/$defs/Cancellation/properties/extensions"><text x="78" y="8436" xml:space="preserve" class="head">[144] extensions</text><text x="78" y="8455" xml:space="preserve" class="meta">/$defs/Cancellation/properties/extensions</text><text x="612" y="8436" xml:space="preserve" class="ref">→ ostf-common-1.0.svg [23] /$defs/Extensions</text></g>
+<g id="n145" data-pointer="/$defs/Cancellation/additionalProperties"><text x="78" y="8488" xml:space="preserve" class="head">[145] additionalProperties</text><text x="78" y="8507" xml:space="preserve" class="meta">/$defs/Cancellation/additionalProperties</text><text x="612" y="8488" xml:space="preserve" class="head">false — value forbidden</text></g>
+<g id="n146" data-pointer="/$defs/Cancellation/allOf/0"><text x="78" y="8540" xml:space="preserve" class="head">[146] allOf · 0</text><text x="78" y="8559" xml:space="preserve" class="meta">/$defs/Cancellation/allOf/0</text></g>
+<g id="n147" data-pointer="/$defs/Cancellation/allOf/0/if"><text x="95" y="8592" xml:space="preserve" class="head">[147] if</text><text x="95" y="8611" xml:space="preserve" class="meta">/$defs/Cancellation/allOf/0/if</text><text x="612" y="8592" xml:space="preserve" class="meta">required: [&quot;disposition&quot;]</text></g>
+<g id="n148" data-pointer="/$defs/Cancellation/allOf/0/if/properties/disposition"><text x="112" y="8644" xml:space="preserve" class="head">[148] ◆ disposition</text><text x="112" y="8663" xml:space="preserve" class="meta">/$defs/Cancellation/allOf/0/if/properties/disposition</text><text x="612" y="8644" xml:space="preserve" class="meta">const: &quot;requested&quot;</text></g>
+<g id="n149" data-pointer="/$defs/Cancellation/allOf/0/then"><text x="95" y="8696" xml:space="preserve" class="head">[149] then</text><text x="95" y="8715" xml:space="preserve" class="meta">/$defs/Cancellation/allOf/0/then</text></g>
+<g id="n150" data-pointer="/$defs/Cancellation/allOf/0/then/properties/job"><text x="112" y="8748" xml:space="preserve" class="head">[150] job</text><text x="112" y="8767" xml:space="preserve" class="meta">/$defs/Cancellation/allOf/0/then/properties/job</text></g>
+<g id="n151" data-pointer="/$defs/Cancellation/allOf/0/then/properties/job/properties/state"><text x="129" y="8800" xml:space="preserve" class="head">[151] state</text><text x="129" y="8819" xml:space="preserve" class="meta">/$defs/Cancellation/allOf/0/then/properties/job/properties</text><text x="129" y="8838" xml:space="preserve" class="meta">/state</text><text x="612" y="8800" xml:space="preserve" class="meta">enum: [&quot;queued&quot;,&quot;running&quot;]</text></g>
+<g id="n152" data-pointer="/$defs/Cancellation/allOf/0/then/properties/job/properties/cancellationRequested"><text x="129" y="8871" xml:space="preserve" class="head">[152] cancellationRequested</text><text x="129" y="8890" xml:space="preserve" class="meta">/$defs/Cancellation/allOf/0/then/properties/job/properties</text><text x="129" y="8909" xml:space="preserve" class="meta">/cancellationRequested</text><text x="612" y="8871" xml:space="preserve" class="meta">const: true</text></g>
+<g id="n153" data-pointer="/$defs/Cancellation/allOf/0/then/properties/job/properties/sequence"><text x="129" y="8942" xml:space="preserve" class="head">[153] sequence</text><text x="129" y="8961" xml:space="preserve" class="meta">/$defs/Cancellation/allOf/0/then/properties/job/properties</text><text x="129" y="8980" xml:space="preserve" class="meta">/sequence</text><text x="612" y="8942" xml:space="preserve" class="meta">minimum: 1</text></g>
+<g id="n154" data-pointer="/$defs/Cancellation/allOf/1"><text x="78" y="9013" xml:space="preserve" class="head">[154] allOf · 1</text><text x="78" y="9032" xml:space="preserve" class="meta">/$defs/Cancellation/allOf/1</text></g>
+<g id="n155" data-pointer="/$defs/Cancellation/allOf/1/if"><text x="95" y="9065" xml:space="preserve" class="head">[155] if</text><text x="95" y="9084" xml:space="preserve" class="meta">/$defs/Cancellation/allOf/1/if</text><text x="612" y="9065" xml:space="preserve" class="meta">required: [&quot;disposition&quot;]</text></g>
+<g id="n156" data-pointer="/$defs/Cancellation/allOf/1/if/properties/disposition"><text x="112" y="9117" xml:space="preserve" class="head">[156] ◆ disposition</text><text x="112" y="9136" xml:space="preserve" class="meta">/$defs/Cancellation/allOf/1/if/properties/disposition</text><text x="612" y="9117" xml:space="preserve" class="meta">const: &quot;already-terminal&quot;</text></g>
+<g id="n157" data-pointer="/$defs/Cancellation/allOf/1/then"><text x="95" y="9169" xml:space="preserve" class="head">[157] then</text><text x="95" y="9188" xml:space="preserve" class="meta">/$defs/Cancellation/allOf/1/then</text></g>
+<g id="n158" data-pointer="/$defs/Cancellation/allOf/1/then/properties/job"><text x="112" y="9221" xml:space="preserve" class="head">[158] job</text><text x="112" y="9240" xml:space="preserve" class="meta">/$defs/Cancellation/allOf/1/then/properties/job</text></g>
+<g id="n159" data-pointer="/$defs/Cancellation/allOf/1/then/properties/job/properties/state"><text x="129" y="9273" xml:space="preserve" class="head">[159] state</text><text x="129" y="9292" xml:space="preserve" class="meta">/$defs/Cancellation/allOf/1/then/properties/job/properties</text><text x="129" y="9311" xml:space="preserve" class="meta">/state</text><text x="612" y="9273" xml:space="preserve" class="meta">enum: [&quot;succeeded&quot;,&quot;failed&quot;,&quot;cancelled&quot;]</text></g>
+<g id="n160" data-pointer="/$defs/Cancellation/allOf/2"><text x="78" y="9344" xml:space="preserve" class="head">[160] allOf · 2</text><text x="78" y="9363" xml:space="preserve" class="meta">/$defs/Cancellation/allOf/2</text></g>
+<g id="n161" data-pointer="/$defs/Cancellation/allOf/2/if"><text x="95" y="9396" xml:space="preserve" class="head">[161] if</text><text x="95" y="9415" xml:space="preserve" class="meta">/$defs/Cancellation/allOf/2/if</text><text x="612" y="9396" xml:space="preserve" class="meta">required: [&quot;disposition&quot;]</text></g>
+<g id="n162" data-pointer="/$defs/Cancellation/allOf/2/if/properties/disposition"><text x="112" y="9448" xml:space="preserve" class="head">[162] ◆ disposition</text><text x="112" y="9467" xml:space="preserve" class="meta">/$defs/Cancellation/allOf/2/if/properties/disposition</text><text x="612" y="9448" xml:space="preserve" class="meta">const: &quot;denied&quot;</text></g>
+<g id="n163" data-pointer="/$defs/Cancellation/allOf/2/then"><text x="95" y="9500" xml:space="preserve" class="head">[163] then</text><text x="95" y="9519" xml:space="preserve" class="meta">/$defs/Cancellation/allOf/2/then</text><text x="612" y="9500" xml:space="preserve" class="meta">required: [&quot;diagnostics&quot;]</text></g>
+<g id="n164" data-pointer="/$defs/Cancellation/allOf/2/then/properties/diagnostics"><text x="112" y="9552" xml:space="preserve" class="head">[164] ◆ diagnostics</text><text x="112" y="9571" xml:space="preserve" class="meta">/$defs/Cancellation/allOf/2/then/properties/diagnostics</text><text x="612" y="9552" xml:space="preserve" class="meta">minItems: 1</text></g>
+<g id="n165" data-pointer="/$defs/CandidatePublication"><text x="61" y="9604" xml:space="preserve" class="head">[165] $defs · CandidatePublication</text><text x="61" y="9623" xml:space="preserve" class="meta">/$defs/CandidatePublication</text><text x="612" y="9604" xml:space="preserve" class="meta">type: &quot;object&quot;</text><text x="612" y="9623" xml:space="preserve" class="meta">required: [&quot;jobId&quot;,&quot;requestId&quot;,&quot;requestSha256&quot;,&quot;publishedAtSequence&quot;,&quot;candidate&quot;,&quot;</text><text x="612" y="9642" xml:space="preserve" class="meta">resultProject&quot;]</text><text x="612" y="9661" xml:space="preserve">Publication of an immutable staged Candidate and its actual complete OSTFP bytes. </text><text x="612" y="9680" xml:space="preserve">The result project's active context equals candidate.outputContextId. This is not </text><text x="612" y="9699" xml:space="preserve">an adoption receipt.</text></g>
+<g id="n166" data-pointer="/$defs/CandidatePublication/properties/jobId"><text x="78" y="9732" xml:space="preserve" class="head">[166] ◆ jobId</text><text x="78" y="9751" xml:space="preserve" class="meta">/$defs/CandidatePublication/properties/jobId</text><text x="612" y="9732" xml:space="preserve" class="ref">→ ostf-common-1.0.svg [2] /$defs/Id</text></g>
+<g id="n167" data-pointer="/$defs/CandidatePublication/properties/requestId"><text x="78" y="9784" xml:space="preserve" class="head">[167] ◆ requestId</text><text x="78" y="9803" xml:space="preserve" class="meta">/$defs/CandidatePublication/properties/requestId</text><text x="612" y="9784" xml:space="preserve" class="ref">→ ostf-common-1.0.svg [2] /$defs/Id</text></g>
+<g id="n168" data-pointer="/$defs/CandidatePublication/properties/requestSha256"><text x="78" y="9836" xml:space="preserve" class="head">[168] ◆ requestSha256</text><text x="78" y="9855" xml:space="preserve" class="meta">/$defs/CandidatePublication/properties/requestSha256</text><text x="612" y="9836" xml:space="preserve" class="ref">→ ostf-common-1.0.svg [4] /$defs/Sha256</text></g>
+<g id="n169" data-pointer="/$defs/CandidatePublication/properties/publishedAtSequence"><text x="78" y="9888" xml:space="preserve" class="head">[169] ◆ publishedAtSequence</text><text x="78" y="9907" xml:space="preserve" class="meta">/$defs/CandidatePublication/properties/publishedAtSequence</text><text x="612" y="9888" xml:space="preserve" class="meta">type: &quot;integer&quot;</text><text x="612" y="9907" xml:space="preserve" class="meta">minimum: 1</text><text x="612" y="9926" xml:space="preserve" class="meta">maximum: 9007199254740991</text></g>
+<g id="n170" data-pointer="/$defs/CandidatePublication/properties/candidate"><text x="78" y="9959" xml:space="preserve" class="head">[170] ◆ candidate</text><text x="78" y="9978" xml:space="preserve" class="meta">/$defs/CandidatePublication/properties/candidate</text><text x="612" y="9959" xml:space="preserve" class="ref">→ ostf-generative-music-1.1.svg [535] /$defs/Candidate</text></g>
+<g id="n171" data-pointer="/$defs/CandidatePublication/properties/resultProject"><text x="78" y="10011" xml:space="preserve" class="head">[171] ◆ resultProject</text><text x="78" y="10030" xml:space="preserve" class="meta">/$defs/CandidatePublication/properties/resultProject</text><text x="612" y="10011" xml:space="preserve" class="ref">→ ostf-generation-exchange-1.1.svg [10] /$defs/ProjectArtifact</text></g>
+<g id="n172" data-pointer="/$defs/CandidatePublication/properties/extensions"><text x="78" y="10063" xml:space="preserve" class="head">[172] extensions</text><text x="78" y="10082" xml:space="preserve" class="meta">/$defs/CandidatePublication/properties/extensions</text><text x="612" y="10063" xml:space="preserve" class="ref">→ ostf-common-1.0.svg [23] /$defs/Extensions</text></g>
+<g id="n173" data-pointer="/$defs/CandidatePublication/additionalProperties"><text x="78" y="10115" xml:space="preserve" class="head">[173] additionalProperties</text><text x="78" y="10134" xml:space="preserve" class="meta">/$defs/CandidatePublication/additionalProperties</text><text x="612" y="10115" xml:space="preserve" class="head">false — value forbidden</text></g>
+<g id="n174" data-pointer="/$defs/DiagnosticMessage"><text x="61" y="10167" xml:space="preserve" class="head">[174] $defs · DiagnosticMessage</text><text x="61" y="10186" xml:space="preserve" class="meta">/$defs/DiagnosticMessage</text><text x="612" y="10167" xml:space="preserve" class="meta">type: &quot;object&quot;</text><text x="612" y="10186" xml:space="preserve" class="meta">required: [&quot;diagnostics&quot;]</text><text x="612" y="10205" xml:space="preserve" class="meta">dependentRequired: {&quot;jobId&quot;:[&quot;requestSha256&quot;]}</text></g>
+<g id="n175" data-pointer="/$defs/DiagnosticMessage/properties/diagnostics"><text x="78" y="10238" xml:space="preserve" class="head">[175] ◆ diagnostics</text><text x="78" y="10257" xml:space="preserve" class="meta">/$defs/DiagnosticMessage/properties/diagnostics</text><text x="612" y="10238" xml:space="preserve" class="meta">type: &quot;array&quot;</text><text x="612" y="10257" xml:space="preserve" class="meta">minItems: 1</text></g>
+<g id="n176" data-pointer="/$defs/DiagnosticMessage/properties/diagnostics/items"><text x="95" y="10290" xml:space="preserve" class="head">[176] items []</text><text x="95" y="10309" xml:space="preserve" class="meta">/$defs/DiagnosticMessage/properties/diagnostics/items</text><text x="612" y="10290" xml:space="preserve" class="ref">→ ostf-generation-exchange-1.1.svg [16] /$defs/Diagnostic</text></g>
+<g id="n177" data-pointer="/$defs/DiagnosticMessage/properties/jobId"><text x="78" y="10342" xml:space="preserve" class="head">[177] jobId</text><text x="78" y="10361" xml:space="preserve" class="meta">/$defs/DiagnosticMessage/properties/jobId</text><text x="612" y="10342" xml:space="preserve" class="ref">→ ostf-common-1.0.svg [2] /$defs/Id</text></g>
+<g id="n178" data-pointer="/$defs/DiagnosticMessage/properties/requestSha256"><text x="78" y="10394" xml:space="preserve" class="head">[178] requestSha256</text><text x="78" y="10413" xml:space="preserve" class="meta">/$defs/DiagnosticMessage/properties/requestSha256</text><text x="612" y="10394" xml:space="preserve" class="ref">→ ostf-common-1.0.svg [4] /$defs/Sha256</text></g>
+<g id="n179" data-pointer="/$defs/DiagnosticMessage/properties/extensions"><text x="78" y="10446" xml:space="preserve" class="head">[179] extensions</text><text x="78" y="10465" xml:space="preserve" class="meta">/$defs/DiagnosticMessage/properties/extensions</text><text x="612" y="10446" xml:space="preserve" class="ref">→ ostf-common-1.0.svg [23] /$defs/Extensions</text></g>
+<g id="n180" data-pointer="/$defs/DiagnosticMessage/additionalProperties"><text x="78" y="10498" xml:space="preserve" class="head">[180] additionalProperties</text><text x="78" y="10517" xml:space="preserve" class="meta">/$defs/DiagnosticMessage/additionalProperties</text><text x="612" y="10498" xml:space="preserve" class="head">false — value forbidden</text></g>
+<g id="n181" data-pointer="/allOf/0"><text x="61" y="10550" xml:space="preserve" class="head">[181] allOf · 0</text><text x="61" y="10569" xml:space="preserve" class="meta">/allOf/0</text></g>
+<g id="n182" data-pointer="/allOf/0/if"><text x="78" y="10602" xml:space="preserve" class="head">[182] if</text><text x="78" y="10621" xml:space="preserve" class="meta">/allOf/0/if</text><text x="612" y="10602" xml:space="preserve" class="meta">required: [&quot;operation&quot;]</text></g>
+<g id="n183" data-pointer="/allOf/0/if/properties/operation"><text x="95" y="10654" xml:space="preserve" class="head">[183] ◆ operation</text><text x="95" y="10673" xml:space="preserve" class="meta">/allOf/0/if/properties/operation</text><text x="612" y="10654" xml:space="preserve" class="meta">const: &quot;capabilitiesRequest&quot;</text></g>
+<g id="n184" data-pointer="/allOf/0/then"><text x="78" y="10706" xml:space="preserve" class="head">[184] then</text><text x="78" y="10725" xml:space="preserve" class="meta">/allOf/0/then</text></g>
+<g id="n185" data-pointer="/allOf/0/then/properties/payload"><text x="95" y="10758" xml:space="preserve" class="head">[185] payload</text><text x="95" y="10777" xml:space="preserve" class="meta">/allOf/0/then/properties/payload</text><text x="612" y="10758" xml:space="preserve" class="ref">→ ostf-generation-exchange-1.1.svg [65] /$defs/CapabilitiesRequest</text></g>
+<g id="n186" data-pointer="/allOf/1"><text x="61" y="10810" xml:space="preserve" class="head">[186] allOf · 1</text><text x="61" y="10829" xml:space="preserve" class="meta">/allOf/1</text></g>
+<g id="n187" data-pointer="/allOf/1/if"><text x="78" y="10862" xml:space="preserve" class="head">[187] if</text><text x="78" y="10881" xml:space="preserve" class="meta">/allOf/1/if</text><text x="612" y="10862" xml:space="preserve" class="meta">required: [&quot;operation&quot;]</text></g>
+<g id="n188" data-pointer="/allOf/1/if/properties/operation"><text x="95" y="10914" xml:space="preserve" class="head">[188] ◆ operation</text><text x="95" y="10933" xml:space="preserve" class="meta">/allOf/1/if/properties/operation</text><text x="612" y="10914" xml:space="preserve" class="meta">const: &quot;capabilitiesResponse&quot;</text></g>
+<g id="n189" data-pointer="/allOf/1/then"><text x="78" y="10966" xml:space="preserve" class="head">[189] then</text><text x="78" y="10985" xml:space="preserve" class="meta">/allOf/1/then</text></g>
+<g id="n190" data-pointer="/allOf/1/then/properties/payload"><text x="95" y="11018" xml:space="preserve" class="head">[190] payload</text><text x="95" y="11037" xml:space="preserve" class="meta">/allOf/1/then/properties/payload</text><text x="612" y="11018" xml:space="preserve" class="ref">→ ostf-generation-exchange-1.1.svg [74] /$defs/CapabilitiesResponse</text></g>
+<g id="n191" data-pointer="/allOf/2"><text x="61" y="11070" xml:space="preserve" class="head">[191] allOf · 2</text><text x="61" y="11089" xml:space="preserve" class="meta">/allOf/2</text></g>
+<g id="n192" data-pointer="/allOf/2/if"><text x="78" y="11122" xml:space="preserve" class="head">[192] if</text><text x="78" y="11141" xml:space="preserve" class="meta">/allOf/2/if</text><text x="612" y="11122" xml:space="preserve" class="meta">required: [&quot;operation&quot;]</text></g>
+<g id="n193" data-pointer="/allOf/2/if/properties/operation"><text x="95" y="11174" xml:space="preserve" class="head">[193] ◆ operation</text><text x="95" y="11193" xml:space="preserve" class="meta">/allOf/2/if/properties/operation</text><text x="612" y="11174" xml:space="preserve" class="meta">const: &quot;submit&quot;</text></g>
+<g id="n194" data-pointer="/allOf/2/then"><text x="78" y="11226" xml:space="preserve" class="head">[194] then</text><text x="78" y="11245" xml:space="preserve" class="meta">/allOf/2/then</text></g>
+<g id="n195" data-pointer="/allOf/2/then/properties/payload"><text x="95" y="11278" xml:space="preserve" class="head">[195] payload</text><text x="95" y="11297" xml:space="preserve" class="meta">/allOf/2/then/properties/payload</text><text x="612" y="11278" xml:space="preserve" class="ref">→ ostf-generation-exchange-1.1.svg [84] /$defs/Submit</text></g>
+<g id="n196" data-pointer="/allOf/3"><text x="61" y="11330" xml:space="preserve" class="head">[196] allOf · 3</text><text x="61" y="11349" xml:space="preserve" class="meta">/allOf/3</text></g>
+<g id="n197" data-pointer="/allOf/3/if"><text x="78" y="11382" xml:space="preserve" class="head">[197] if</text><text x="78" y="11401" xml:space="preserve" class="meta">/allOf/3/if</text><text x="612" y="11382" xml:space="preserve" class="meta">required: [&quot;operation&quot;]</text></g>
+<g id="n198" data-pointer="/allOf/3/if/properties/operation"><text x="95" y="11434" xml:space="preserve" class="head">[198] ◆ operation</text><text x="95" y="11453" xml:space="preserve" class="meta">/allOf/3/if/properties/operation</text><text x="612" y="11434" xml:space="preserve" class="meta">const: &quot;submission&quot;</text></g>
+<g id="n199" data-pointer="/allOf/3/then"><text x="78" y="11486" xml:space="preserve" class="head">[199] then</text><text x="78" y="11505" xml:space="preserve" class="meta">/allOf/3/then</text></g>
+<g id="n200" data-pointer="/allOf/3/then/properties/payload"><text x="95" y="11538" xml:space="preserve" class="head">[200] payload</text><text x="95" y="11557" xml:space="preserve" class="meta">/allOf/3/then/properties/payload</text><text x="612" y="11538" xml:space="preserve" class="ref">→ ostf-generation-exchange-1.1.svg [93] /$defs/Submission</text></g>
+<g id="n201" data-pointer="/allOf/4"><text x="61" y="11590" xml:space="preserve" class="head">[201] allOf · 4</text><text x="61" y="11609" xml:space="preserve" class="meta">/allOf/4</text></g>
+<g id="n202" data-pointer="/allOf/4/if"><text x="78" y="11642" xml:space="preserve" class="head">[202] if</text><text x="78" y="11661" xml:space="preserve" class="meta">/allOf/4/if</text><text x="612" y="11642" xml:space="preserve" class="meta">required: [&quot;operation&quot;]</text></g>
+<g id="n203" data-pointer="/allOf/4/if/properties/operation"><text x="95" y="11694" xml:space="preserve" class="head">[203] ◆ operation</text><text x="95" y="11713" xml:space="preserve" class="meta">/allOf/4/if/properties/operation</text><text x="612" y="11694" xml:space="preserve" class="meta">const: &quot;statusRequest&quot;</text></g>
+<g id="n204" data-pointer="/allOf/4/then"><text x="78" y="11746" xml:space="preserve" class="head">[204] then</text><text x="78" y="11765" xml:space="preserve" class="meta">/allOf/4/then</text></g>
+<g id="n205" data-pointer="/allOf/4/then/properties/payload"><text x="95" y="11798" xml:space="preserve" class="head">[205] payload</text><text x="95" y="11817" xml:space="preserve" class="meta">/allOf/4/then/properties/payload</text><text x="612" y="11798" xml:space="preserve" class="ref">→ ostf-generation-exchange-1.1.svg [127] /$defs/StatusRequest</text></g>
+<g id="n206" data-pointer="/allOf/5"><text x="61" y="11850" xml:space="preserve" class="head">[206] allOf · 5</text><text x="61" y="11869" xml:space="preserve" class="meta">/allOf/5</text></g>
+<g id="n207" data-pointer="/allOf/5/if"><text x="78" y="11902" xml:space="preserve" class="head">[207] if</text><text x="78" y="11921" xml:space="preserve" class="meta">/allOf/5/if</text><text x="612" y="11902" xml:space="preserve" class="meta">required: [&quot;operation&quot;]</text></g>
+<g id="n208" data-pointer="/allOf/5/if/properties/operation"><text x="95" y="11954" xml:space="preserve" class="head">[208] ◆ operation</text><text x="95" y="11973" xml:space="preserve" class="meta">/allOf/5/if/properties/operation</text><text x="612" y="11954" xml:space="preserve" class="meta">const: &quot;jobState&quot;</text></g>
+<g id="n209" data-pointer="/allOf/5/then"><text x="78" y="12006" xml:space="preserve" class="head">[209] then</text><text x="78" y="12025" xml:space="preserve" class="meta">/allOf/5/then</text></g>
+<g id="n210" data-pointer="/allOf/5/then/properties/payload"><text x="95" y="12058" xml:space="preserve" class="head">[210] payload</text><text x="95" y="12077" xml:space="preserve" class="meta">/allOf/5/then/properties/payload</text><text x="612" y="12058" xml:space="preserve" class="ref">→ ostf-generation-exchange-1.1.svg [32] /$defs/JobSnapshot</text></g>
+<g id="n211" data-pointer="/allOf/6"><text x="61" y="12110" xml:space="preserve" class="head">[211] allOf · 6</text><text x="61" y="12129" xml:space="preserve" class="meta">/allOf/6</text></g>
+<g id="n212" data-pointer="/allOf/6/if"><text x="78" y="12162" xml:space="preserve" class="head">[212] if</text><text x="78" y="12181" xml:space="preserve" class="meta">/allOf/6/if</text><text x="612" y="12162" xml:space="preserve" class="meta">required: [&quot;operation&quot;]</text></g>
+<g id="n213" data-pointer="/allOf/6/if/properties/operation"><text x="95" y="12214" xml:space="preserve" class="head">[213] ◆ operation</text><text x="95" y="12233" xml:space="preserve" class="meta">/allOf/6/if/properties/operation</text><text x="612" y="12214" xml:space="preserve" class="meta">const: &quot;cancel&quot;</text></g>
+<g id="n214" data-pointer="/allOf/6/then"><text x="78" y="12266" xml:space="preserve" class="head">[214] then</text><text x="78" y="12285" xml:space="preserve" class="meta">/allOf/6/then</text></g>
+<g id="n215" data-pointer="/allOf/6/then/properties/payload"><text x="95" y="12318" xml:space="preserve" class="head">[215] payload</text><text x="95" y="12337" xml:space="preserve" class="meta">/allOf/6/then/properties/payload</text><text x="612" y="12318" xml:space="preserve" class="ref">→ ostf-generation-exchange-1.1.svg [133] /$defs/Cancel</text></g>
+<g id="n216" data-pointer="/allOf/7"><text x="61" y="12370" xml:space="preserve" class="head">[216] allOf · 7</text><text x="61" y="12389" xml:space="preserve" class="meta">/allOf/7</text></g>
+<g id="n217" data-pointer="/allOf/7/if"><text x="78" y="12422" xml:space="preserve" class="head">[217] if</text><text x="78" y="12441" xml:space="preserve" class="meta">/allOf/7/if</text><text x="612" y="12422" xml:space="preserve" class="meta">required: [&quot;operation&quot;]</text></g>
+<g id="n218" data-pointer="/allOf/7/if/properties/operation"><text x="95" y="12474" xml:space="preserve" class="head">[218] ◆ operation</text><text x="95" y="12493" xml:space="preserve" class="meta">/allOf/7/if/properties/operation</text><text x="612" y="12474" xml:space="preserve" class="meta">const: &quot;cancellation&quot;</text></g>
+<g id="n219" data-pointer="/allOf/7/then"><text x="78" y="12526" xml:space="preserve" class="head">[219] then</text><text x="78" y="12545" xml:space="preserve" class="meta">/allOf/7/then</text></g>
+<g id="n220" data-pointer="/allOf/7/then/properties/payload"><text x="95" y="12578" xml:space="preserve" class="head">[220] payload</text><text x="95" y="12597" xml:space="preserve" class="meta">/allOf/7/then/properties/payload</text><text x="612" y="12578" xml:space="preserve" class="ref">→ ostf-generation-exchange-1.1.svg [139] /$defs/Cancellation</text></g>
+<g id="n221" data-pointer="/allOf/8"><text x="61" y="12630" xml:space="preserve" class="head">[221] allOf · 8</text><text x="61" y="12649" xml:space="preserve" class="meta">/allOf/8</text></g>
+<g id="n222" data-pointer="/allOf/8/if"><text x="78" y="12682" xml:space="preserve" class="head">[222] if</text><text x="78" y="12701" xml:space="preserve" class="meta">/allOf/8/if</text><text x="612" y="12682" xml:space="preserve" class="meta">required: [&quot;operation&quot;]</text></g>
+<g id="n223" data-pointer="/allOf/8/if/properties/operation"><text x="95" y="12734" xml:space="preserve" class="head">[223] ◆ operation</text><text x="95" y="12753" xml:space="preserve" class="meta">/allOf/8/if/properties/operation</text><text x="612" y="12734" xml:space="preserve" class="meta">const: &quot;candidate&quot;</text></g>
+<g id="n224" data-pointer="/allOf/8/then"><text x="78" y="12786" xml:space="preserve" class="head">[224] then</text><text x="78" y="12805" xml:space="preserve" class="meta">/allOf/8/then</text></g>
+<g id="n225" data-pointer="/allOf/8/then/properties/payload"><text x="95" y="12838" xml:space="preserve" class="head">[225] payload</text><text x="95" y="12857" xml:space="preserve" class="meta">/allOf/8/then/properties/payload</text><text x="612" y="12838" xml:space="preserve" class="ref">→ ostf-generation-exchange-1.1.svg [165] /$defs/CandidatePublication</text></g>
+<g id="n226" data-pointer="/allOf/9"><text x="61" y="12890" xml:space="preserve" class="head">[226] allOf · 9</text><text x="61" y="12909" xml:space="preserve" class="meta">/allOf/9</text></g>
+<g id="n227" data-pointer="/allOf/9/if"><text x="78" y="12942" xml:space="preserve" class="head">[227] if</text><text x="78" y="12961" xml:space="preserve" class="meta">/allOf/9/if</text><text x="612" y="12942" xml:space="preserve" class="meta">required: [&quot;operation&quot;]</text></g>
+<g id="n228" data-pointer="/allOf/9/if/properties/operation"><text x="95" y="12994" xml:space="preserve" class="head">[228] ◆ operation</text><text x="95" y="13013" xml:space="preserve" class="meta">/allOf/9/if/properties/operation</text><text x="612" y="12994" xml:space="preserve" class="meta">const: &quot;diagnostic&quot;</text></g>
+<g id="n229" data-pointer="/allOf/9/then"><text x="78" y="13046" xml:space="preserve" class="head">[229] then</text><text x="78" y="13065" xml:space="preserve" class="meta">/allOf/9/then</text></g>
+<g id="n230" data-pointer="/allOf/9/then/properties/payload"><text x="95" y="13098" xml:space="preserve" class="head">[230] payload</text><text x="95" y="13117" xml:space="preserve" class="meta">/allOf/9/then/properties/payload</text><text x="612" y="13098" xml:space="preserve" class="ref">→ ostf-generation-exchange-1.1.svg [174] /$defs/DiagnosticMessage</text></g>
+<g id="n231" data-pointer="/allOf/10"><text x="61" y="13150" xml:space="preserve" class="head">[231] allOf · 10</text><text x="61" y="13169" xml:space="preserve" class="meta">/allOf/10</text></g>
+<g id="n232" data-pointer="/allOf/10/if"><text x="78" y="13202" xml:space="preserve" class="head">[232] if</text><text x="78" y="13221" xml:space="preserve" class="meta">/allOf/10/if</text><text x="612" y="13202" xml:space="preserve" class="meta">required: [&quot;operation&quot;]</text></g>
+<g id="n233" data-pointer="/allOf/10/if/properties/operation"><text x="95" y="13254" xml:space="preserve" class="head">[233] ◆ operation</text><text x="95" y="13273" xml:space="preserve" class="meta">/allOf/10/if/properties/operation</text><text x="612" y="13254" xml:space="preserve" class="meta">enum: [&quot;capabilitiesResponse&quot;,&quot;submission&quot;,&quot;cancellation&quot;]</text></g>
+<g id="n234" data-pointer="/allOf/10/then"><text x="78" y="13306" xml:space="preserve" class="head">[234] then</text><text x="78" y="13325" xml:space="preserve" class="meta">/allOf/10/then</text><text x="612" y="13306" xml:space="preserve" class="meta">required: [&quot;inReplyTo&quot;]</text></g>
+</svg>

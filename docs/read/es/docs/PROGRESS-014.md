@@ -5,7 +5,14 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 1301–1320
+[Todos los registros](PROGRESS.md) · 1301–1321
+
+<a id="全jsonパラメーターを仕様書の画像として図示"></a>
+## Diagramar todos los parámetros JSON en imágenes
+
+Las imágenes estáticas incluyen la jerarquía completa, las explicaciones y las referencias numeradas. El índice enlaza cada formato y el mapa de referencias.
+
+[Diagramas JSON estáticos](../../../images/schema-diagrams/README.md)
 
 <a id="全jsonパラメーターの参照ツリーを生成"></a>
 ## Generar árboles JSON enlazados desde los esquemas

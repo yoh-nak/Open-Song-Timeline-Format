@@ -6,7 +6,7 @@ Para pasar cuatro compases de acordes a tu grupo, usa **Lite**. Para intercambia
 
 ![Documentos de canción, producción y contratos entre aplicaciones](images/ostf-overview-es.svg)
 
-[De los carriles del DAW a los datos guardados](#daw-tracks) · [De la entrada de la pista a su salida](#track-connections) · [Dónde se guardan los datos de la canción y del DAW](#song-storage) · [Explorar todos los parámetros JSON en un árbol](#schema-trees) · [Intercambio con MIDI 2.0, DAWproject y MusicXML](guides/es/score.md#format-exchange) · [Cómo representa OSTF un arreglo vocal](guides/es/score.md#vocal-arrangement) · [Qué guardan Lite y Core](#lite-or-core) · [Dónde se guarda la producción y la colaboración](#storage-owners) · [SDK para web, escritorio y servidores](#choose-sdk)
+[De los carriles del DAW a los datos guardados](#daw-tracks) · [De la entrada de la pista a su salida](#track-connections) · [Dónde se guardan los datos de la canción y del DAW](#song-storage) · [Consultar el diagrama de todos los parámetros JSON](#schema-trees) · [Intercambio con MIDI 2.0, DAWproject y MusicXML](guides/es/score.md#format-exchange) · [Cómo representa OSTF un arreglo vocal](guides/es/score.md#vocal-arrangement) · [Qué guardan Lite y Core](#lite-or-core) · [Dónde se guarda la producción y la colaboración](#storage-owners) · [SDK para web, escritorio y servidores](#choose-sdk)
 
 <a id="daw-tracks"></a>
 
@@ -76,17 +76,13 @@ En el proyecto descargable `lite.melody` apunta al canal `melody`. La salida pri
 
 <a id="schema-trees"></a>
 
-### Explorar todos los parámetros JSON en un árbol
+### Consultar el diagrama de todos los parámetros JSON
 
-Abre propiedades, elementos, condiciones y definiciones. Los enlaces $ref saltan a la rama de destino, incluso en otro archivo. El índice muestra los esquemas y sus dependencias.
+El esquema de Core conecta pistas, clips y notas. Cada diagrama completo muestra campos, JSON Pointer, tipos, reglas y explicaciones. Las referencias indican el diagrama y número de destino.
 
-Tras preparar la base y la edición actual, el último comando añade los esquemas de la base 5.4. Abre reference/index.html en la carpeta generada. Usa carpetas nuevas en cada ejecución.
+![Consultar el diagrama de todos los parámetros JSON](images/schema-diagrams/core-notes-preview.svg)
 
-```sh
-python tools/bootstrap_baseline.py
-node tools/build_native_draft_schemas.mjs artifacts/spec-layout --candidate-public-layout
-node tools/build_schema_tree_atlas.mjs artifacts/spec-layout artifacts/ostf-json-trees
-```
+[Abrir todos los diagramas](images/schema-diagrams/README.md) · [Ver referencias entre archivos](images/schema-diagrams/schema-map.md) · [Ver todos los campos de Core](images/schema-diagrams/core.md)
 
 <a id="lite-or-core"></a>
 

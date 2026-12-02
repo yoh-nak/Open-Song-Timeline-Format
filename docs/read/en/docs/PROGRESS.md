@@ -7,7 +7,7 @@ Machine-assisted reader translation · consult the original for normative wordin
 
 | Entries (oldest = 1) | Dates | First heading on this page |
 |---|---|---|
-| [1301–1320](PROGRESS-014.md) | — | Generate linked JSON trees from the schemas |
+| [1301–1321](PROGRESS-014.md) | — | Draw all JSON parameters as static specification images |
 | [1201–1300](PROGRESS-013.md) | 2026-11-30 | Check a take against an audio reference inside the project |
 | [1101–1200](PROGRESS-012.md) | — | Report the MIDI take reference failing before moving |
 | [1001–1100](PROGRESS-011.md) | — | Distinguish Render re-publishing and unknown extensions reviews |

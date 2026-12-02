@@ -5,7 +5,14 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 1301–1320
+[All entries](PROGRESS.md) · 1301–1321
+
+<a id="全jsonパラメーターを仕様書の画像として図示"></a>
+## Draw all JSON parameters as static specification images
+
+The diagrams put the full hierarchy, schema descriptions and numbered references in static images. The illustrated index links each format and the cross-file map.
+
+[Static JSON diagrams](../../../images/schema-diagrams/README.md)
 
 <a id="全jsonパラメーターの参照ツリーを生成"></a>
 ## Generate linked JSON trees from the schemas
