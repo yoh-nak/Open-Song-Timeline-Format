@@ -12,7 +12,7 @@ SDKの正式リリースは、OSTF Toolsの共通編集・同期・適合試験�
 
 ## DAW拡張機能のOSTF連携
 
-[非対応DAWでの外部ファイル操作と共有セッション](../spec/6.0/OSTF_DAW_EXTENSION_DRAFT.ja.md#external-session)に沿って、TypeScriptとPythonでセッション管理役を実装した。次は `examples/sdk/daw-extensions/shared-session.mjs` の参加者を独立プロセスに分け、接続ごとの権限と購読の結び付け、管理役停止後の明示再接続を確認する。一般のファイルを条件付きで置き換える場合は、保存先ごとに競合防止を検証する。
+[非対応DAWでの外部ファイル操作と共有セッション](../spec/6.0/OSTF_DAW_EXTENSION_DRAFT.ja.md#external-session)に沿って、TypeScriptとPythonでセッション管理役を実装した。JavaScriptの独立プロセス例で、接続・権限・購読の結び付けと、新しいセッションへの明示再接続を確認した。次は管理役のプロセスそのものを再起動し、SQLiteから開いたスコアに新しい購読で接続する。一般のファイルを条件付きで置き換える場合は、保存先ごとに競合防止を検証する。
 
 [相互運用仕様案](../spec/6.0/OSTF_DAW_EXTENSION_DRAFT.ja.md)の読み取り・同期プロファイル改訂1を、歌唱音源とエフェクトのプロセス内参照例で検証した。次はVST3側で許可範囲・古い応答・購読失効を再現し、M4L接続で提供可能な機能を確認する。実ホストの再生位置との同期と、編集提案の保存・Undoは対応する接続ごとに検証する。
 

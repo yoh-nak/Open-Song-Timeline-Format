@@ -167,4 +167,24 @@ node examples/sdk/daw-extensions/shared-session.mjs
 PYTHONPATH=sdk/python/src python examples/sdk/daw-extensions/shared_session.py
 ```
 
-On PowerShell, set `$env:PYTHONPATH = "sdk/python/src"` on its own line before running the Python example. The save exercise uses SQLite as the bound storage adapter. A second database connection changes the row, and the manager's conditional update refuses to overwrite it. The example uses exclusive creation for its export and leaves the input Core file unchanged. External process transport and filesystem compare-and-replace adapters require separate integration.
+On PowerShell, set `$env:PYTHONPATH = "sdk/python/src"` on its own line before running the Python example. The save exercise uses SQLite as the bound storage adapter. A second database connection changes the row, and the manager's conditional update refuses to overwrite it. The example uses exclusive creation for its export and leaves the input Core file unchanged. A conditional writer for a regular filesystem requires separate integration.
+
+### Connect independent participants
+
+Run `node examples/sdk/daw-extensions/shared-session-processes.mjs` after building the TypeScript SDK. The manager launches an editor and an effect in separate Node.js processes and assigns each process a scope on its own IPC channel. The editor can change the title. The effect receives section timing and can refresh after the same edit, even though its timing view still contains the same data.
+
+```mermaid
+sequenceDiagram
+    participant Editor as Editor process
+    participant Manager as Session manager
+    participant Effect as Effect process
+    Manager-->>Editor: Song view and title edit grant
+    Manager-->>Effect: Timing view grant
+    Editor->>Manager: Approved title edit at revision 1
+    Manager-->>Editor: Revision 2, refresh the title
+    Manager-->>Effect: Revision 2, refresh the section timing
+    Effect->>Manager: Read with the effect subscription
+    Manager-->>Effect: Section timing at revision 2
+```
+
+The manager rejects an edit from the effect and a read using the editor's subscription on the effect channel. After the session closes, an explicit new connection obtains a new subscription. The reopened example retains the latest score in memory and starts a new revision sequence. These checks use local Node.js IPC. Native plug-in transport and manager restart from durable storage require separate verification. [Shared session draft](../../../spec/6.0/OSTF_DAW_EXTENSION_DRAFT.ja.md#external-session)

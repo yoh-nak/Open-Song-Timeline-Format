@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## DAW拡張機能の共有セッションを独立プロセスで検証
+
+developの0a728950から、JavaScriptの参照例で編集側とエフェクト側を別プロセスに分けた。エフェクト側は曲名編集後にセクション時刻だけを最新改訂で読み直し、別のプロセスの購読IDによる取得、未許可の編集、遅延した旧ビューは拒否された。セッションを開き直すと新しい購読が必要になった。JavaScriptのプロセス間試験と、両言語の既存の共有セッション例を実行した。新セッションはメモリ内で開き直した。次は管理役を別プロセスで再起動し、SQLiteの保存済みスコアから復帰を検証する。実DAWと正式リリースは保留。 [図と手順](../examples/sdk/daw-extensions/README.md#connect-independent-participants)
+
 ## 取消応答を失っても状態照会で受付を復元
 
 developのeb613209から、TypeScript／JavaScriptとPythonの接続SDKに、提供元が記録した取消受付を返す項目を追加した。JavaScriptは認証付きローカルHTTP、Pythonはローカルアダプターで、SQLite保存直後の応答喪失を再現した。再接続後の照会で受付が分かり、生成や取消は再送されず、保存先の改訂も変化しなかった。TypeScriptビルド、Generation ExchangeのJavaScript 9件・Python 5件、両言語のAI接続例3本ずつを実行した。実サービス、実DAW、分散保存先は未検証。次は `examples/sdk/daw-extensions/shared-session.mjs` の参加者を独立プロセスに分けて検証する。SDKの正式リリースは保留。 [図と手順](../examples/sdk/daw-extensions/README.md#recover-after-losing-the-cancellation-reply)

@@ -32,11 +32,11 @@
   },
   "ostfDawExtensionExternalSession": {
     "branch": "develop",
-    "baseCommit": "b6f74bd2",
-    "status": "in-process-sdk-verified",
+    "baseCommit": "0a728950",
+    "status": "loopback-ipc-participants-verified",
     "contract": "spec/6.0/OSTF_DAW_EXTENSION_DRAFT.ja.md#external-session",
-    "verification": "TypeScript/JavaScript and Python reference examples passed scoped views, stale and duplicate proposals, commit, Undo/Redo, conflicting SQLite write from a separate connection, byte-exact standalone Core export and revocation. Native DAW, cross-process transport and conditional file replacement were not exercised.",
-    "next": "Split examples/sdk/daw-extensions/shared-session.mjs into independent reference clients bound to manager-issued grants and verify disconnect and explicit reconnect."
+    "verification": "Both in-process examples and the JavaScript Node IPC reference passed. Independent editor and effect processes verified scoped edit and refresh, channel-bound subscriptions, stale reply rejection, revocation and explicit join after reopening the retained score in a new session. Native DAW and durable manager restart were not exercised.",
+    "next": "Extend examples/sdk/daw-extensions/shared-session-processes.mjs to run the manager in a separate process, restart it against SQLite, and verify the durable revision's score and fresh grants."
   },
   "ostfDawExtensionInterop": {
     "branch": "develop",
