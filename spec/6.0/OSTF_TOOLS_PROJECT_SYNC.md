@@ -61,3 +61,20 @@ Attach success retains the non-null source. Detach releases it and must work eve
 Test two open Tools on the same project, plus a Tool on a different open project. With one Tool showing harmony and the other showing Notes, commit a scale edit. Verify the second Tool can read the updated harmony in its background view while keeping its selection. Also exercise Undo, a pending stale edit, coalesced and delayed messages, reconnect, and a narrow read grant. Verify that the unrelated project receives no notice and the narrow grant yields no additional data.
 
 The TypeScript and Python SDKs provide an in-process Project Sync host. The DAW supplies immutable views per authorized scope, serializes the host calls and polls notices on its control path. A notice stays available until the subscriber advances its revision. The host does not commit the DAW edit or schedule the poll. The reference examples use the same scale edit and Undo in both SDKs. A Windows reference test loads two instances of the same native test VST3 and checks that both read the edited and undone views after control-path notification. This is an experimental binding. Independent DAW interoperability remains open.
+
+### Verify a queued notice across a subscription change
+
+The Windows reference host tags a queued notice with the attachment that produced it. The test holds an immutable view at revision 4, revokes its source, and attaches a new project whose section view starts at revision 1. The host discards the queued revision-4 notice. The Tool reads the section view from the new project and refreshes it after the new project's revision 2 notice. [Build and run the native reference test](../../examples/sdk/tools-editing/README.md#verify-the-native-project-sync-binding)
+
+```mermaid
+sequenceDiagram
+    participant Host as Host control queue
+    participant Tool as VST3 Tool
+    Note over Host: Old attachment has a revision 4 notice waiting
+    Host->>Tool: Attach the new project's section source
+    Note over Host: Drop the queued notice for the old attachment
+    Tool->>Host: Capture the new project's section view
+    Host-->>Tool: New project revision 1
+    Host->>Tool: Notify new project revision 2
+    Tool->>Host: Refresh the section view
+```

@@ -179,6 +179,40 @@ void runNative(const char* path) {
     std::string observed;
     assert(draft::readToolProposal(*components[0], request, observed) == kResultOk);
     assert(observed == replacement.json && replacement.captures == 1);
+
+    // The host control queue tags a notice with the attachment that produced it.
+    uint64 attachment = 1;
+    const auto queuedAttachment = attachment;
+    replacement.revision = 4;
+    const auto queuedRevision = replacement.revision;
+    const auto deliver = [&](uint64 candidateAttachment, uint64 revision) {
+        if (candidateAttachment != attachment) return false;
+        assert(tools[0]->projectChanged(revision) == kResultOk);
+        return true;
+    };
+    // Keep a reference to a view that was returned before revocation.
+    draft::IProjectSyncView* oldView = nullptr;
+    assert(replacement.capture(4, &oldView) == kResultOk && oldView);
+    uint64 oldRevision = 0, oldLength = 0;
+    assert(oldView->describe(&oldRevision, &oldLength) == kResultOk && oldRevision == 4);
+    replacement.active = false;
+    Source reopened;
+    reopened.json = R"({"sections":[]})";
+    assert(tools[0]->setProjectSyncSource(&reopened) == kResultOk && replacement.refs == 1);
+    ++attachment;
+    assert(!deliver(queuedAttachment, queuedRevision));
+    draft::IProjectSyncView* denied = nullptr;
+    assert(replacement.capture(4, &denied) == kResultFalse && !denied);
+    assert(draft::readToolProposal(*components[0], request, observed) == kResultOk);
+    assert(observed == reopened.json && reopened.captures == 1);
+    oldView->release();
+
+    reopened.revision = 2;
+    reopened.json = R"({"sections":["Chorus"]})";
+    assert(deliver(attachment, 2));
+    assert(reopened.captures == 1);
+    assert(draft::readToolProposal(*components[0], request, observed) == kResultOk);
+    assert(observed == reopened.json && reopened.captures == 2);
     for (int index = 0; index < 2; ++index) {
         assert(tools[index]->setProjectSyncSource(nullptr) == kResultOk);
         std::string unused;
@@ -189,6 +223,7 @@ void runNative(const char* path) {
     }
     for (const auto& source : sources) assert(source.refs == 1);
     assert(replacement.refs == 1);
+    assert(reopened.refs == 1);
     factory->release();
     assert(exit());
     FreeLibrary(module);
