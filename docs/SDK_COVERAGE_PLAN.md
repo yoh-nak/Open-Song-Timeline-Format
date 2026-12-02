@@ -56,6 +56,8 @@ The JavaScript IPC reference also reassigns the subscription while the participa
 
 The Windows reference obtains a scale edit from the shared VST3 proposal interface and rejects a stale reapplication. Two live fixture components read the views derived from the Core edit saved to SQLite and its saved Undo. One Tool keeps the selected note after its grant is narrowed, while the other follows the saved harmony and its restoration. [Saved edit and Undo diagram](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#read-views-from-a-saved-edit-and-undo)
 
+The same Windows exercise runs against an OSTFP containing a bound WAV and Production Session. It verifies the saved Score and Production hashes, preserves the audio member and production settings, and restores the original ZIP on Undo. [OSTFP run](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#read-views-from-a-saved-edit-and-undo)
+
 ## OSTF Tools editing profile
 
 The [editing interoperability specification](../spec/6.0/OSTF_TOOLS_EDITING_PROFILE.md) defines required DAW operations and saved musical equivalence. The reference exercise runs the same tool against JavaScript and Python hosts with standalone Core and Score-only OSTFP. The Windows exercise additionally runs a native VST3 and tests revision-checked SQLite commit, reopen and Undo in the Python host. The external adapter exercise verifies the acceptance interface with a reference loopback. A third-party DAW must run the same cases through its actual Save and Undo operations.

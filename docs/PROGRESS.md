@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 音声素材付きOSTFPでVST3の編集・同期・Undoを検証
+
+developのc2d79b19から、WindowsのVST3試験を `examples/sdk/mixer-sends/two-sends.ostfp` に広げた。提案で追加したスケールを保存して別接続から読み直し、ManifestとProduction Sessionの参照ハッシュを照合した。同梱WAVのバイト列、素材IDの結び付き、オーディオ区間とミキサー設定を保持し、Undo後にZIP原本と完全一致した。Core単体とOSTFPの両方でネイティブ同期試験が通過した。次はPython参照ホストでも同じ素材付きOSTFPを編集・保存し、両言語の結果を照合する。実DAWは未検証。SDKの正式リリースは保留。 [図と手順](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#read-views-from-a-saved-edit-and-undo)
+
 ## 実VST3の提案をCore保存・Undo・同期につなぐ
 
 developの2f631639から、共通提案インターフェースで試験用VST3にスケール追加を依頼し、返された提案を保存・Undo・Project Sync試験で使った。古い改訂での再適用を拒否し、保存後のスケールとUndo後のCoreの原本一致を確認した。同期試験の2インスタンスは提案取得とは別に起動した。再ビルドしたローダーとVST3で、Editing Profileの30ケースを2つの参照ホストで実行し、60結果が通過した。次は同じ同期試験を素材付きOSTFPに広げ、Manifestと変更対象外の同梱データを照合する。第三者DAWは未検証。SDKの正式リリースは保留。 [図と再現手順](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#read-views-from-a-saved-edit-and-undo)

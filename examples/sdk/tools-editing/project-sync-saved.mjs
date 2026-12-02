@@ -6,26 +6,37 @@ import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
   ByteSequence, ExternalOstfSession, SdkError, encodeDraftScaleContext, encodeDraftToolProposalRequest,
-  negotiateDraftTool, parseDraftToolDescription, readDraftScaleContext, writeDraftCoreScaleAdditions,
+  inspectNativeOstfpCandidate, negotiateDraftTool, parseDraftToolDescription, readDraftScaleContext,
+  writeDraftCoreScaleAdditions, writeOstfpScaleAdditions,
 } from "../../../sdk/typescript/dist/index.js";
 import { SqliteEfficientCheckpointStorage } from "../../../sdk/typescript/storage/sqlite.mjs";
 
-const [probe, loader, fixture] = process.argv.slice(2);
-assert.ok(probe && loader && fixture, "Supply the Windows Project Sync test executable, proposal loader and VST3 module.");
+const [probe, loader, fixture, mode] = process.argv.slice(2);
+assert.ok(probe && loader && fixture && [undefined, "--ostfp"].includes(mode) && process.argv.length <= 6,
+  "Supply the Windows Project Sync test executable, proposal loader, VST3 module and optional --ostfp.");
+const packaged = mode === "--ostfp";
 const limit = 1_000_000;
+const limits = { maxArchiveBytes: limit, maxExpandedBytes: limit, maxMembers: 32 };
 const encode = value => ByteSequence.capture(Buffer.from(JSON.stringify(value)), limit);
 const decode = value => JSON.parse(Buffer.from(value.copyBytes()));
-const score = JSON.parse(await readFile(new URL("../../6.0/a-path-into-the-chorus.ostf", import.meta.url)));
-delete score.song.primaryLyricDocumentId;
-for (const key of Object.keys(score.lyrics)) score.lyrics[key] = [];
-const original = encode(score);
-const selected = score.tracks[0].clips[1].notes[0].id;
+const inspectPackage = artifact => inspectNativeOstfpCandidate(artifact.copyBytes(), limits);
+const scoreOf = async artifact => packaged ? (await inspectPackage(artifact)).score.original : artifact;
+let original;
+if (packaged) {
+  original = ByteSequence.capture(await readFile(new URL("../mixer-sends/two-sends.ostfp", import.meta.url)), limit);
+} else {
+  const score = JSON.parse(await readFile(new URL("../../6.0/a-path-into-the-chorus.ostf", import.meta.url)));
+  delete score.song.primaryLyricDocumentId;
+  for (const key of Object.keys(score.lyrics)) score.lyrics[key] = [];
+  original = encode(score);
+}
+const selected = decode(await scoreOf(original)).tracks[0].clips[1].notes[0].id;
 const startTick = 480;
 const endTick = 960;
 const operation = "edit-scale";
 const target = "harmony-range";
-const project = artifact => {
-  const current = decode(artifact);
+const readViews = async artifact => {
+  const current = decode(await scoreOf(artifact));
   const note = current.tracks[0].clips[1].notes.find(item => item.id === selected);
   assert.ok(note);
   return new Map([
@@ -34,12 +45,21 @@ const project = artifact => {
     ["sections", encode({ sections: current.timeline.sections })],
   ]);
 };
-const edits = new Map([[operation, async (artifact, payload) =>
-  (await writeDraftCoreScaleAdditions(artifact.copyBytes(), await artifact.identify(),
-    limit, startTick, endTick, payload.copyBytes())).output]]);
-const namespace = "core";
+// Inspect the complete artifact on the control path before the synchronous projector publishes it.
+const preparedViews = new WeakMap();
+const edits = new Map([[operation, async (artifact, payload) => {
+  const identity = await artifact.identify();
+  const edited = packaged
+    ? await writeOstfpScaleAdditions(artifact.copyBytes(), identity, limits, startTick, endTick,
+      payload.copyBytes(), { candidate: true })
+    : (await writeDraftCoreScaleAdditions(artifact.copyBytes(), identity, limit,
+      startTick, endTick, payload.copyBytes())).output;
+  preparedViews.set(edited, await readViews(edited));
+  return edited;
+}]]);
+const namespace = "score";
 const workspace = await mkdtemp(join(tmpdir(), "ostf-native-saved-sync-"));
-const database = join(workspace, "core.sqlite");
+const database = join(workspace, "score.sqlite");
 const transport = fileURLToPath(new URL("./vst3-transport.mjs", import.meta.url));
 const callTool = (...args) => execFileSync(process.execPath,
   [transport, resolve(loader), resolve(fixture), ...args], { maxBuffer: 65536, timeout: 20_000 });
@@ -51,6 +71,34 @@ const reopen = async () => {
     reader.close();
   }
 };
+
+async function verifyPackageEdit(before, after) {
+  const originalPackage = await inspectPackage(before);
+  const changedPackage = await inspectPackage(after);
+  assert.deepEqual([...changedPackage.memberPaths].sort(), [...originalPackage.memberPaths].sort());
+  const scorePath = originalPackage.scorePath;
+  assert.equal(changedPackage.scorePath, scorePath);
+  const productionPath = "production.json";
+  for (const path of originalPackage.memberPaths) {
+    if (["manifest.json", scorePath, productionPath].includes(path)) continue;
+    assert.deepEqual(changedPackage.readMember(path).copyBytes(), originalPackage.readMember(path).copyBytes());
+  }
+  const originalAudio = originalPackage.resolveResource(productionPath, "productionAsset", "source-audio");
+  assert.deepEqual(changedPackage.resolveResource(productionPath, "productionAsset", "source-audio").copyBytes(),
+    originalAudio.copyBytes());
+
+  const expectedManifest = decode(originalPackage.readMember("manifest.json"));
+  const expectedProduction = decode(originalPackage.readMember(productionPath));
+  const scoreDigest = (await changedPackage.score.original.identify()).sha256;
+  assert.notEqual(scoreDigest, expectedManifest.score.sha256);
+  expectedManifest.score.sha256 = scoreDigest;
+  expectedProduction.score.sha256 = scoreDigest;
+  const production = changedPackage.readMember(productionPath);
+  assert.deepEqual(decode(production), expectedProduction);
+  expectedManifest.documents.find(document => document.path === productionPath).sha256 = (await production.identify()).sha256;
+  assert.deepEqual(decode(changedPackage.readMember("manifest.json")), expectedManifest);
+}
+
 let storage;
 let session;
 try {
@@ -61,7 +109,7 @@ try {
   const hostOffer = { revisions: [1], operations: [{ operation, target, requiredHostFeatures: [] }] };
   const features = new Set(["edit-transaction"]);
   assert.ok(negotiateDraftTool(hostOffer, descriptor, target, features)?.operations.includes(operation));
-  const context = readDraftScaleContext(head.bytes.copyBytes(), limit, startTick, endTick);
+  const context = readDraftScaleContext((await scoreOf(head.bytes)).copyBytes(), limit, startTick, endTick);
   const request = encodeDraftToolProposalRequest(hostOffer, descriptor, target, features,
     operation, encodeDraftScaleContext(context));
   const requestPath = join(workspace, "request.json");
@@ -70,7 +118,12 @@ try {
   assert.ok(rawProposal.length, "The Windows fixture must propose the scale addition.");
   const proposal = ByteSequence.capture(rawProposal, limit);
 
-  session = new ExternalOstfSession("saved-native-reference", head.bytes, project, async (before, after) => {
+  preparedViews.set(head.bytes, await readViews(head.bytes));
+  session = new ExternalOstfSession("saved-native-reference", head.bytes, artifact => {
+    const views = preparedViews.get(artifact);
+    assert.ok(views);
+    return views;
+  }, async (before, after) => {
     assert.deepEqual(before.copyBytes(), head.bytes.copyBytes());
     const write = await storage.replace(namespace, head.revision, after);
     if (write.state !== "saved") return false;
@@ -85,7 +138,8 @@ try {
   assert.equal(await session.save(), 2);
   const committed = await reopen();
   assert.deepEqual(committed.bytes.copyBytes(), session.exportSnapshot().artifact.copyBytes());
-  const committedViews = project(committed.bytes);
+  if (packaged) await verifyPackageEdit(original, committed.bytes);
+  const committedViews = await readViews(committed.bytes);
   assert.deepEqual(decode(committedViews.get("harmony")).scales.at(-1), {
     id: "profile.scale", start: startTick, duration: endTick - startTick, tonic: { step: "A", alter: 0 },
     intervals: [0, 2, 3, 5, 7, 8, 10],
@@ -100,7 +154,7 @@ try {
   const undone = await reopen();
   assert.deepEqual(undone.bytes.copyBytes(), original.copyBytes());
   assert.notEqual(undone.revision, committed.revision);
-  const undoneViews = project(undone.bytes);
+  const undoneViews = await readViews(undone.bytes);
   assert.deepEqual(undoneViews.get("notes").copyBytes(), narrowed.view.copyBytes());
 
   for (const [name, value] of [
@@ -111,7 +165,9 @@ try {
     await writeFile(join(workspace, name), value.copyBytes(), { flag: "wx" });
   }
   execFileSync(resolve(probe), [resolve(fixture), workspace], { stdio: "inherit", timeout: 20_000 });
-  console.log("PASS: Windows VST3 scale proposal, saved Core, scoped Project Sync and byte-exact saved Undo");
+  console.log(packaged
+    ? "PASS: Windows VST3 scale proposal, OSTFP audio and binding preserved, scoped sync and byte-exact ZIP Undo"
+    : "PASS: Windows VST3 scale proposal, saved Core, scoped Project Sync and byte-exact saved Undo");
 } finally {
   session?.close();
   storage?.close();

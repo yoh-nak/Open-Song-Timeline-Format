@@ -74,6 +74,8 @@ node examples/sdk/tools-editing/project-sync-saved.mjs artifacts/tools-vst3-prof
 
 The reference host reads the selected harmony from Core and asks the VST3 fixture for an OSTF scale addition through the shared proposal interface. It applies that proposal and saves the Core score to SQLite. It opens that checkpoint through a separate connection, narrows one Tool to its selected note, and uses Undo to restore and save the original bytes. Two instances of the same VST3 module receive the resulting projections through the draft Project Sync binding. The proposal loader and synchronization test use separate instances.
 
+Add `--ostfp` to run the same test with the [two-sends project](../../examples/sdk/mixer-sends/two-sends.ostfp). The SDK updates the Score SHA-256 in the Manifest and Production Session, then updates the Production Session SHA-256 in the Manifest. The recording bytes, asset binding, audio region and mixer settings are preserved. Undo restores the complete OSTFP ZIP byte for byte. The VST3 instances receive only the authorized Score views.
+
 ```mermaid
 sequenceDiagram
     participant Host as SDK reference host

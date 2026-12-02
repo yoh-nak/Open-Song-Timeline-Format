@@ -71,3 +71,5 @@ The Windows reference test also changes a Tool's attachment while a revision not
 The JavaScript and Python hosts can replace an active read grant in one operation. The old subscription ends and the Tool initializes a new client from the returned authorized view. [Grant replacement example](../../../../../examples/sdk/daw-extensions/README.md#replace-the-read-and-edit-grant)
 
 The Windows reference obtains a scale proposal from the VST3 fixture, saves the edited Core to SQLite, and derives the synchronized views from the saved score. One Tool keeps the selected note through Undo, while the other reads the restored harmony. [Saved edit and Undo diagram](../../../../../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#read-views-from-a-saved-edit-and-undo)
+
+Run the same Windows reference with `--ostfp` to use a project containing a WAV and a Production Session. The updated document hashes remain consistent, the audio bytes and routing are preserved, and saved Undo restores the complete ZIP. [OSTFP reference run](../../../../../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#read-views-from-a-saved-edit-and-undo)
