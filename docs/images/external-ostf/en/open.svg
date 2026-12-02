@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="336" viewBox="0 0 1000 336" role="img" aria-labelledby="title desc" xml:lang="en">
+<title id="title">What goes to the plug-in, and what goes to the DAW?</title>
+<desc id="desc">Singing instrument example · External OSTF file · Melody and lyrics · .ostf / .ostfp · OSTF-aware plug-in · Read the file · Sing the melody and lyrics · DAW without OSTF · Receive the singing audio · Play it through the mixer · Open file · Audio · Opening the same file independently gives each plug-in a separate working state.</desc>
+<defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#28636c"/></marker></defs>
+<rect x="0" y="0" width="1000" height="336" rx="16" fill="#f1f6f5"/>
+<g font-family="system-ui, 'Segoe UI', 'Yu Gothic UI', 'Microsoft YaHei', sans-serif">
+<text x="30" y="46" font-size="28" font-weight="700" text-anchor="start" fill="#153342">What goes to the plug-in, and what goes to the DAW?</text>
+<text x="30" y="75" font-size="16" font-weight="400" text-anchor="start" fill="#3e5864">Singing instrument example</text>
+<rect x="29" y="118" width="263" height="154" rx="10" fill="#d8eaf1"/>
+<text x="44" y="147" font-size="19" font-weight="700" text-anchor="start" fill="#153342">External OSTF file</text>
+<text x="44" y="175" font-size="15" font-weight="400" text-anchor="start" fill="#153342">Melody and lyrics</text>
+<text x="44" y="197" font-size="15" font-weight="400" text-anchor="start" fill="#153342">.ostf / .ostfp</text>
+<rect x="368" y="118" width="264" height="154" rx="10" fill="#d6ece2"/>
+<text x="383" y="147" font-size="19" font-weight="700" text-anchor="start" fill="#153342">OSTF-aware plug-in</text>
+<text x="383" y="175" font-size="15" font-weight="400" text-anchor="start" fill="#153342">Read the file</text>
+<text x="383" y="197" font-size="15" font-weight="400" text-anchor="start" fill="#153342">Sing the melody and lyrics</text>
+<rect x="708" y="118" width="263" height="154" rx="10" fill="#f1e7d1"/>
+<text x="723" y="147" font-size="19" font-weight="700" text-anchor="start" fill="#153342">DAW without OSTF</text>
+<text x="723" y="175" font-size="15" font-weight="400" text-anchor="start" fill="#153342">Receive the singing audio</text>
+<text x="723" y="197" font-size="15" font-weight="400" text-anchor="start" fill="#153342">Play it through the mixer</text>
+<path d="M297 186L362 186" fill="none" stroke="#28636c" stroke-width="1.8" marker-end="url(#arrow)"/>
+<path d="M637 186L702 186" fill="none" stroke="#28636c" stroke-width="1.8" marker-end="url(#arrow)"/>
+<text x="329" y="164" font-size="13" font-weight="400" text-anchor="middle" fill="#153342">Open file</text>
+<text x="670" y="164" font-size="13" font-weight="400" text-anchor="middle" fill="#153342">Audio</text>
+<path d="M47 240H67V229H80V250H96V237H109" fill="none" stroke="#347b92" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M385 245H405L411 233L417 255L424 226L432 253L438 236L446 245H464" fill="none" stroke="#347b92" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M725 246H741M725 235H757M725 225H750" fill="none" stroke="#347b92" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M30 290L970 290" fill="none" stroke="#a8c4c7" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="30" y="315" font-size="14" font-weight="400" text-anchor="start" fill="#3e5864">Opening the same file independently gives each plug-in a separate working state.</text>
+</g>
+</svg>

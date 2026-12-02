@@ -355,6 +355,8 @@ Este borrador opcional cubre el descubrimiento, la negociación de capacidades y
 
 [Interoperabilidad de OSTF para instrumentos, efectos y otras extensiones de DAW](read/es/spec/6.0/OSTF_DAW_EXTENSION_DRAFT.ja.md)
 
+[Guía ilustrada para DAW sin integración OSTF](guides/es/external-ostf.md)
+
 <a id="assurance"></a>
 
 ### Implementation Profile · Reproducibility

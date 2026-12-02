@@ -355,6 +355,8 @@ A path into the chorus
 
 [乐器、效果器及其他 DAW 扩展的 OSTF 互操作](read/zh/spec/6.0/OSTF_DAW_EXTENSION_DRAFT.ja.md)
 
+[未集成 OSTF 的 DAW 使用图解](guides/zh/external-ostf.md)
+
 <a id="assurance"></a>
 
 ### Implementation Profile · Reproducibility

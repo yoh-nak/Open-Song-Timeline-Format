@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="432" viewBox="0 0 1000 432" role="img" aria-labelledby="title desc" xml:lang="zh-Hans">
+<title id="title">分别保存 DAW 工程与 OSTF</title>
+<desc id="desc">在共享会话中保存外部 OSTF 时 · 保存 DAW 工程 · 保存 DAW 设置与插件状态 · 保存共享 OSTF · 管理器确认要保存的修订 · 保存目标未发生变化 · 执行条件保存 · 保存目标已被外部修改 · 保留原文件 · 另存副本 · 普通文件的条件覆盖仍需按具体存储方式进行验证。</desc>
+<defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#28636c"/></marker></defs>
+<rect x="0" y="0" width="1000" height="432" rx="16" fill="#f1f6f5"/>
+<g font-family="system-ui, 'Segoe UI', 'Yu Gothic UI', 'Microsoft YaHei', sans-serif">
+<text x="30" y="46" font-size="28" font-weight="700" text-anchor="start" fill="#153342">分别保存 DAW 工程与 OSTF</text>
+<text x="30" y="75" font-size="16" font-weight="400" text-anchor="start" fill="#3e5864">在共享会话中保存外部 OSTF 时</text>
+<rect x="29" y="107" width="450" height="78" rx="10" fill="#d8eaf1"/>
+<text x="44" y="136" font-size="19" font-weight="700" text-anchor="start" fill="#153342">保存 DAW 工程</text>
+<text x="44" y="164" font-size="15" font-weight="400" text-anchor="start" fill="#153342">保存 DAW 设置与插件状态</text>
+<rect x="29" y="214" width="450" height="81" rx="10" fill="#d6ece2"/>
+<text x="44" y="243" font-size="19" font-weight="700" text-anchor="start" fill="#153342">保存共享 OSTF</text>
+<text x="44" y="271" font-size="15" font-weight="400" text-anchor="start" fill="#153342">管理器确认要保存的修订</text>
+<rect x="608" y="194" width="363" height="79" rx="10" fill="#d6ece2"/>
+<text x="623" y="223" font-size="19" font-weight="700" text-anchor="start" fill="#153342">保存目标未发生变化</text>
+<text x="623" y="251" font-size="15" font-weight="400" text-anchor="start" fill="#153342">执行条件保存</text>
+<rect x="608" y="289" width="363" height="79" rx="10" fill="#f5e0d9"/>
+<text x="623" y="318" font-size="19" font-weight="700" text-anchor="start" fill="#153342">保存目标已被外部修改</text>
+<text x="623" y="346" font-size="15" font-weight="400" text-anchor="start" fill="#153342">保留原文件 · 另存副本</text>
+<path d="M480 255H535V234H599" fill="none" stroke="#28636c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M588 234L601 234" fill="none" stroke="#28636c" stroke-width="1.8" marker-end="url(#arrow)"/>
+<path d="M535 255V330H599" fill="none" stroke="#28636c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M588 330L601 330" fill="none" stroke="#28636c" stroke-width="1.8" marker-end="url(#arrow)"/>
+<path d="M30 385L970 385" fill="none" stroke="#a8c4c7" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="30" y="409" font-size="14" font-weight="400" text-anchor="start" fill="#3e5864">普通文件的条件覆盖仍需按具体存储方式进行验证。</text>
+</g>
+</svg>

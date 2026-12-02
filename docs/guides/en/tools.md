@@ -4,6 +4,8 @@
 
 Follow one edit from discovery to save, Undo and synchronization. Tool A adds an A minor scale. Tool B continues to display its selected notes while reading the new harmony in the background.
 
+[Open, share and save an OSTF song in a DAW without OSTF integration](external-ostf.md)
+
 <a id="discovery"></a>
 
 ## The DAW discovers which edits it can offer

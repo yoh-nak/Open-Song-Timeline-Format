@@ -355,6 +355,8 @@ This optional draft covers discovery, capability negotiation and edit proposals.
 
 [OSTF interoperability for instruments, effects and other DAW extensions](read/en/spec/6.0/OSTF_DAW_EXTENSION_DRAFT.ja.md)
 
+[Illustrated guide for DAWs without OSTF integration](guides/en/external-ostf.md)
+
 <a id="assurance"></a>
 
 ### Implementation Profile · Reproducibility

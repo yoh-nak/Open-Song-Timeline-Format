@@ -4,6 +4,8 @@
 
 Sigue una edición desde el descubrimiento hasta el guardado, la reversión y la sincronización. La herramienta A añade una escala de La menor. La B sigue mostrando las notas seleccionadas mientras actualiza la armonía en segundo plano.
 
+[Abrir, compartir y guardar OSTF en un DAW sin integración OSTF](external-ostf.md)
+
 <a id="discovery"></a>
 
 ## El DAW determina qué ediciones puede ofrecer

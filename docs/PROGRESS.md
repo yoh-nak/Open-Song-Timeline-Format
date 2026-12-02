@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## OSTF非対応DAWで使うプラグインの動作を図解
+
+developの145ac026から、外部OSTFから歌声を出す経路、共有セッションでの改訂通知とUndo、保存先の競合を図解した。日本語・英語・スペイン語・簡体字中国語の図12枚をブラウザーで描画し、文字のはみ出しと重なりを確認した。仕様草案、全体像、Toolsガイドから図解へ案内する。今回の変更は資料のみ。製品間通信と一般ファイルの条件付き上書きは前工程からの継続項目。 [図解ガイド](guides/ja/external-ostf.md)
+
 ## OSTF非対応DAW向けの共有セッションをSDKに実装
 
 developのb6f74bd2から、TypeScript／JavaScriptとPythonに共有セッション管理役を追加した。Coreスコアを使い、権限別の取得、古い提案・重複提案の拒否、確定・Undo・Redo、SQLiteの別接続による保存競合、単体 .ostf の別名出力を両言語で検証した。仕様のシーケンス図、公開API索引、リファレンス、再現例を更新した。実DAW、製品間通信、一般ファイルの条件付き上書きは未検証。次は共有セッションの参照例を独立プロセスに分け、購読を接続へ結び付けて失効と再接続を検証する。SDKの正式リリースは保留。 [図と再現手順](../examples/sdk/daw-extensions/README.md#manage-an-external-session)

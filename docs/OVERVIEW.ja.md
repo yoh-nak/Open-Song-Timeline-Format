@@ -357,6 +357,8 @@ ZIPを開き、ManifestでScore、付随文書、素材を特定します。Scor
 
 [OSTF非対応DAWでのファイル保存とプラグイン間共有](../spec/6.0/OSTF_DAW_EXTENSION_DRAFT.ja.md#external-session)
 
+[OSTF非対応DAWでOSTFを使う図解](guides/ja/external-ostf.md)
+
 <a id="assurance"></a>
 
 ### Implementation Profile · Reproducibility

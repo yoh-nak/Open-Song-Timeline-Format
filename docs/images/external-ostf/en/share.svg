@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="431" viewBox="0 0 1000 431" role="img" aria-labelledby="title desc" xml:lang="en">
+<title id="title">Follow the same song across two plug-ins</title>
+<desc id="desc">Both plug-ins explicitly join the same session · Plug-in A · Session manager · Plug-in B · Change lyric Ah to Oh at revision 1 · Commit and notify revision 2 · Fetch the authorized view for revision 2 · Manager Undo publishes revision 3 · To share changes across independently opened files, connect both plug-ins to the same manager.</desc>
+<defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#28636c"/></marker></defs>
+<rect x="0" y="0" width="1000" height="431" rx="16" fill="#f1f6f5"/>
+<g font-family="system-ui, 'Segoe UI', 'Yu Gothic UI', 'Microsoft YaHei', sans-serif">
+<text x="30" y="46" font-size="28" font-weight="700" text-anchor="start" fill="#153342">Follow the same song across two plug-ins</text>
+<text x="30" y="75" font-size="16" font-weight="400" text-anchor="start" fill="#3e5864">Both plug-ins explicitly join the same session</text>
+<rect x="29" y="107" width="228" height="40" rx="10" fill="#d8eaf1"/>
+<text x="143" y="133" font-size="18" font-weight="700" text-anchor="middle" fill="#153342">Plug-in A</text>
+<path d="M143 150L143 372" fill="none" stroke="#a8c4c7" stroke-width="1" stroke-dasharray="4 4"/>
+<rect x="386" y="107" width="228" height="40" rx="10" fill="#d6ece2"/>
+<text x="500" y="133" font-size="18" font-weight="700" text-anchor="middle" fill="#153342">Session manager</text>
+<path d="M500 150L500 372" fill="none" stroke="#a8c4c7" stroke-width="1" stroke-dasharray="4 4"/>
+<rect x="743" y="107" width="228" height="40" rx="10" fill="#f1e7d1"/>
+<text x="857" y="133" font-size="18" font-weight="700" text-anchor="middle" fill="#153342">Plug-in B</text>
+<path d="M857 150L857 372" fill="none" stroke="#a8c4c7" stroke-width="1" stroke-dasharray="4 4"/>
+<path d="M147 182L495 182" fill="none" stroke="#28636c" stroke-width="1.8" marker-end="url(#arrow)"/>
+<text x="321.5" y="170" font-size="16" font-weight="400" text-anchor="middle" fill="#153342">Change lyric Ah to Oh at revision 1</text>
+<path d="M504 231L852 231" fill="none" stroke="#28636c" stroke-width="1.8" marker-end="url(#arrow)"/>
+<text x="678.5" y="219" font-size="16" font-weight="400" text-anchor="middle" fill="#153342">Commit and notify revision 2</text>
+<path d="M853 280L505 280" fill="none" stroke="#28636c" stroke-width="1.8" marker-end="url(#arrow)"/>
+<text x="678.5" y="268" font-size="16" font-weight="400" text-anchor="middle" fill="#153342">Fetch the authorized view for revision 2</text>
+<path d="M504 342L852 342" fill="none" stroke="#28636c" stroke-width="1.8" marker-end="url(#arrow)"/>
+<text x="678.5" y="330" font-size="16" font-weight="400" text-anchor="middle" fill="#153342">Manager Undo publishes revision 3</text>
+<path d="M496 342L148 342" fill="none" stroke="#28636c" stroke-width="1.8" marker-end="url(#arrow)"/>
+<path d="M30 384L970 384" fill="none" stroke="#a8c4c7" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="30" y="409" font-size="14" font-weight="400" text-anchor="start" fill="#3e5864">To share changes across independently opened files, connect both plug-ins to the same manager.</text>
+</g>
+</svg>
