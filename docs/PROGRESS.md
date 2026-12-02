@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 同じOSTFPを保存した別の操作と元の保存を区別する
+
+developの6f20122fから、JavaScriptとPythonで、元の保存がSQLiteに届かず別の操作が同じZIPバイト列を保存するケースを追加した。別の操作の記録は見つかり、元の操作は照会でも同じ操作IDでの再試行でも未確定だった。再試行は保存済みデータと手元の編集を保ち、同期通知を出さなかった。Undoは元のバイト列を復元したが新しい改訂を発行するため、現行SDKは明示的な再読込を引き続き拒否した。Windows VST3のCore単体と音声付きOSTFPの両SDK比較が通過した。第三者DAWと通常ファイルの復旧は未検証。SDKの正式リリースは保留。次は両SDKの外部セッションで、管理役が明示的に手元の編集を破棄して再読込する操作を定義・実装する。 [保存結果の照会図](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#recover-a-save-response-after-reload)
+
 ## 音声付きOSTFPの再読込に失敗した場合の再試行
 
 developの285ceb77から、両SDKの参照例でビューの生成失敗を再現した。手元の改訂、既存ビュー、保存条件が保たれ、外部のファイルにも変更はなかった。再試行が成功してから新しい保存条件を引き継いだ。Windows VST3のCore単体と音声付きOSTFPの両SDK比較が通過した。第三者DAWと通常ファイルの復旧は未検証。SDKの正式リリースは保留。次は `examples/sdk/tools-editing/project-sync-saved.mjs` で、別の操作が同じバイト列を保存した場合に未確定の保存を成功扱いしないことを確認する。 [再読込の図](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#reload-an-ostfp-and-carry-its-storage-revision-forward)

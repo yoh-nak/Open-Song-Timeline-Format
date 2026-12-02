@@ -46,6 +46,8 @@ def run(source, output):
             initial = storage.read(NAMESPACE)
             baseline_revision, baseline_bytes = initial.revision, initial.bytes
             attempts = []
+            unconfirmed_operation = "unconfirmed-after-reload"
+            competing_operation = "competing-after-reload"
             intervening = None
             unavailable_view = None
 
@@ -59,17 +61,21 @@ def run(source, output):
                 expected = baseline_revision
                 assert before.copy_bytes() == baseline_bytes.copy_bytes()
                 attempts.append(expected)
-                operation = f"save-after-reload-{len(attempts)}"
-                result = storage.replace(NAMESPACE, expected, after, operation)
-                if len(attempts) == 1:
-                    # An external commit lands before recovery of the discarded response.
-                    committed = competing.read(NAMESPACE)
-                    assert committed.bytes.copy_bytes() == after.copy_bytes()
-                    intervening = save_externally(title_edit(after, "Intervening external title"), committed.revision)
-                    result = competing.read_save_receipt(NAMESPACE, expected, after, operation)
-                    assert result is not None and result.state == "saved" and result.revision == committed.revision
-                if result is None or result.state != "saved":
+                if len(attempts) > 1:
+                    # The second request is lost before SQLite receives it.
+                    if len(attempts) > 2:
+                        retry = storage.replace(NAMESPACE, expected, after, unconfirmed_operation)
+                        assert retry.state == "conflict"
+                    assert storage.read_save_receipt(NAMESPACE, expected, after, unconfirmed_operation) is None
                     return False
+                operation = "first-save-after-reload"
+                # An external commit lands before recovery of the discarded response.
+                storage.replace(NAMESPACE, expected, after, operation)
+                committed = competing.read(NAMESPACE)
+                assert committed.bytes.copy_bytes() == after.copy_bytes()
+                intervening = save_externally(title_edit(after, "Intervening external title"), committed.revision)
+                result = competing.read_save_receipt(NAMESPACE, expected, after, operation)
+                assert result is not None and result.state == "saved" and result.revision == committed.revision
                 baseline_revision, baseline_bytes = result.revision, after
                 return True
 
@@ -81,8 +87,8 @@ def run(source, output):
                 baseline_revision, baseline_bytes = checkpoint.revision, checkpoint.bytes
                 return revision
 
-            def save_externally(artifact, expected):
-                result = competing.replace(NAMESPACE, expected, artifact)
+            def save_externally(artifact, expected, operation=None):
+                result = competing.replace(NAMESPACE, expected, artifact, operation)
                 assert result.state == "saved"
                 checkpoint = storage.read(NAMESPACE)
                 assert checkpoint.revision == result.revision
@@ -129,16 +135,28 @@ def run(source, output):
                 assert reload(4, same_bytes) == 4
                 assert session.notice(editor, 4) is None
                 assert session.apply(editor, 4, "second-after-reload", "title", encode("Unsaved title after reload")) == 5
-                winner = save_externally(title_edit(same_bytes.bytes, "Later external title"), same_bytes.revision)
+                revision, local = session.export_snapshot()
+                assert revision == 5
+                winner = save_externally(local, same_bytes.revision, competing_operation)
+                receipt = storage.read_save_receipt(NAMESPACE, same_bytes.revision, local, competing_operation)
+                assert receipt is not None and receipt.state == "saved" and receipt.revision == winner.revision
                 stale(lambda: reload(5, winner))
                 stale(session.save)
-                assert attempts == [external.revision, same_bytes.revision]
+                assert session.saved_revision == 4
+                stale(session.save)
+                assert attempts == [external.revision, same_bytes.revision, same_bytes.revision]
                 assert session.saved_revision == 4 and session.revision == 5
                 assert session.notice(editor, 5) is None
                 assert storage.read(NAMESPACE).revision == winner.revision
                 assert storage.read(NAMESPACE).bytes.copy_bytes() == winner.bytes.copy_bytes()
-                revision, local = session.export_snapshot()
-                assert revision == 5
+                assert storage.read(NAMESPACE).bytes.copy_bytes() == local.copy_bytes()
+                assert session.export_snapshot()[1].copy_bytes() == local.copy_bytes()
+                assert session.undo() == 6
+                assert session.notice(editor, 5)["projectRevision"] == 6
+                assert session.export_snapshot()[1].copy_bytes() == same_bytes.bytes.copy_bytes()
+                stale(lambda: reload(6, winner))
+                assert session.saved_revision == 4
+                assert storage.read(NAMESPACE).revision == winner.revision
                 for name, artifact in (("python-reload-saved.ostfp", saved),
                                        ("python-reload-intervening.ostfp", intervening.bytes),
                                        ("python-reload-local.ostfp", local),

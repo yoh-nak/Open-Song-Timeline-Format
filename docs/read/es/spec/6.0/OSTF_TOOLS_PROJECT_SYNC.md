@@ -92,3 +92,5 @@ Las pruebas de JavaScript y Python comparan cada miembro ZIP del paquete guardad
 Si falla la creación de una vista, las revisiones del proyecto y del almacenamiento se conservan hasta que la recarga se complete.
 
 Ambos ejemplos simulan una respuesta de guardado perdida seguida de una escritura más reciente desde otra conexión SQLite. El gestor confirma su propia escritura con el comprobante y muestra el título más reciente tras una recarga explícita. [Diagrama de consulta del comprobante](../../../../../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#recover-a-save-response-after-reload)
+
+Una escritura idéntica de otra operación deja el guardado original sin confirmar. Deshacer publica una revisión nueva y sigue sujeto a la condición de recarga.

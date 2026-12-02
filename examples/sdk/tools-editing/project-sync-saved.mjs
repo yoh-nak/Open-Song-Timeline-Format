@@ -180,6 +180,8 @@ async function verifyReloadBaseline(storage) {
   const initial = baseline.bytes;
   await prepare(baseline.bytes);
   const attempts = [];
+  const unconfirmedOperation = "unconfirmed-after-reload";
+  const competingOperation = "competing-after-reload";
   let recoveredReceipt;
   let intervening;
   const competing = new SqliteEfficientCheckpointStorage(database, limit);
@@ -191,19 +193,25 @@ async function verifyReloadBaseline(storage) {
     assert.deepEqual(before.copyBytes(), baseline.bytes.copyBytes());
     attempts.push(baseline.revision);
     const expectedStorageRevision = baseline.revision;
-    const operationId = "save-after-reload-" + attempts.length;
-    let result = await storage.replace(namespace, expectedStorageRevision, after, operationId);
-    if (attempts.length === 1) {
-      // Discard the direct response to emulate losing the acknowledgement after the write.
-      const committed = await competing.read(namespace);
-      assert.deepEqual(committed.bytes.copyBytes(), after.copyBytes());
-      intervening = await saveExternally(await titleEdit(after, "Intervening external title"), committed.revision);
-      result = await competing.readSaveReceipt(namespace, expectedStorageRevision, after, operationId);
-      assert.deepEqual(result, { state: "saved", revision: committed.revision });
-      recoveredReceipt = result;
+    if (attempts.length > 1) {
+      // The second request never reaches SQLite. A replay uses the same operation ID.
+      if (attempts.length > 2) {
+        const retry = await storage.replace(namespace, expectedStorageRevision, after, unconfirmedOperation);
+        assert.equal(retry.state, "conflict");
+      }
+      const receipt = await storage.readSaveReceipt(namespace, expectedStorageRevision, after, unconfirmedOperation);
+      assert.equal(receipt, undefined);
+      return false;
     }
-    if (result?.state !== "saved") return false;
-    baseline = { revision: result.revision, bytes: after };
+    const operationId = "first-save-after-reload";
+    // Discard the direct response to emulate losing the acknowledgement after the write.
+    await storage.replace(namespace, expectedStorageRevision, after, operationId);
+    const committed = await competing.read(namespace);
+    assert.deepEqual(committed.bytes.copyBytes(), after.copyBytes());
+    intervening = await saveExternally(await titleEdit(after, "Intervening external title"), committed.revision);
+    recoveredReceipt = await competing.readSaveReceipt(namespace, expectedStorageRevision, after, operationId);
+    assert.deepEqual(recoveredReceipt, { state: "saved", revision: committed.revision });
+    baseline = { revision: recoveredReceipt.revision, bytes: after };
     return true;
   });
   try {
@@ -250,12 +258,17 @@ async function verifyReloadBaseline(storage) {
     assert.equal(await session.apply(editor.subscriptionId, 4, "second-after-reload", "title",
       encode("Unsaved title after reload")), 5);
 
-    const winner = await saveExternally(await titleEdit(sameBytes.bytes, "Later external title"));
     const local = session.exportSnapshot();
+    const winner = await saveExternally(local.artifact, sameBytes.revision, competingOperation);
+    assert.deepEqual(await storage.readSaveReceipt(namespace, sameBytes.revision, local.artifact, competingOperation),
+      { state: "saved", revision: winner.revision });
     assert.throws(() => reload(5, winner), /unsaved session/);
-    await assert.rejects(session.save(),
-      error => error instanceof SdkError && error.diagnostic.code === "SDK.STALE_ARTIFACT");
-    assert.deepEqual(attempts, [external.revision, sameBytes.revision]);
+    for (const attempt of ["unconfirmed write", "replay"]) {
+      await assert.rejects(session.save(),
+        error => error instanceof SdkError && error.diagnostic.code === "SDK.STALE_ARTIFACT", attempt);
+      assert.equal(session.savedRevision, 4);
+    }
+    assert.deepEqual(attempts, [external.revision, sameBytes.revision, sameBytes.revision]);
     assert.equal(session.savedRevision, 4);
     assert.equal(session.revision, 5);
     assert.equal(session.notice(observer.subscriptionId, 5), undefined);
@@ -263,8 +276,16 @@ async function verifyReloadBaseline(storage) {
     const stored = await reopen();
     assert.equal(stored.revision, winner.revision);
     assert.deepEqual(stored.bytes.copyBytes(), winner.bytes.copyBytes());
+    assert.deepEqual(stored.bytes.copyBytes(), local.artifact.copyBytes());
     await verifyPackageEdit(original, stored.bytes);
-    console.log("PASS: historic Save receipt recovered after a newer OSTFP commit; explicit reload and stale Save preserved the right versions");
+    // Undo publishes a new revision. This alone does not acknowledge a save.
+    assert.equal(session.undo(), 6);
+    assert.equal(session.notice(editor.subscriptionId, 5).projectRevision, 6);
+    assert.deepEqual(session.exportSnapshot().artifact.copyBytes(), sameBytes.bytes.copyBytes());
+    assert.throws(() => reload(6, stored), /unsaved session/);
+    assert.equal(session.savedRevision, 4);
+    assert.equal((await reopen()).revision, winner.revision);
+    console.log("PASS: historic Save receipt recovered; a separate identical OSTFP write did not confirm the missing operation on lookup or replay");
     if (python) await verifyPythonReload(initial, saved, intervening.bytes, local.artifact, stored.bytes);
   } finally {
     session.close();
@@ -277,8 +298,8 @@ async function verifyReloadBaseline(storage) {
     return revision;
   }
 
-  async function saveExternally(artifact, expectedStorageRevision = baseline.revision) {
-    const result = await competing.replace(namespace, expectedStorageRevision, artifact);
+  async function saveExternally(artifact, expectedStorageRevision = baseline.revision, operationId) {
+    const result = await competing.replace(namespace, expectedStorageRevision, artifact, operationId);
     assert.equal(result.state, "saved");
     const checkpoint = await reopen();
     assert.equal(checkpoint.revision, result.revision);

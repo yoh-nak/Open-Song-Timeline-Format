@@ -144,6 +144,22 @@ sequenceDiagram
     Save-->>Manager: Return the newer package and revision
 ```
 
+The same reference tests a request that never reaches SQLite. Another writer commits the identical ZIP using a different operation ID. Looking up the original operation returns no receipt, and replay against the old storage revision reports a conflict. The session retains the pending edit and emits no sync notice for either attempt. Undo restores the previous bytes as a new project revision. The existing reload guard still requires a session anchored to its saved revision.
+
+```mermaid
+sequenceDiagram
+    participant Manager as Session manager
+    participant Store as SQLite
+    participant Other as Other writer
+    Manager-xStore: Save operation A never arrives
+    Other->>Store: Save identical OSTFP as operation B
+    Manager->>Store: Read the receipt for operation A
+    Store-->>Manager: No receipt for A
+    Manager->>Store: Replay operation A with the old storage revision
+    Store-->>Manager: Conflict
+    Note over Manager: Keep the working version pending
+```
+
 ### Verify a queued notice across a subscription change
 
 The Windows reference host tags a queued notice with the attachment that produced it. The test holds an immutable view at revision 4, revokes its source, and attaches a new project whose section view starts at revision 1. The host discards the queued revision-4 notice. The Tool reads the section view from the new project and refreshes it after the new project's revision 2 notice. [Build and run the native reference test](../../examples/sdk/tools-editing/README.md#verify-the-native-project-sync-binding)

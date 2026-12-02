@@ -85,3 +85,5 @@ The JavaScript and Python runs also compare every ZIP member of the saved packag
 If view projection fails, the project and storage revisions stay at the previous baseline until a reload succeeds.
 
 Both examples simulate a lost Save response followed by a newer write from another SQLite connection. The manager confirms its earlier write from the receipt. An explicit reload then brings the newer song title into view. [Save receipt sequence](../../../../../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#recover-a-save-response-after-reload)
+
+Identical OSTFP bytes written by another operation leave the original save unconfirmed. Undo publishes a new project revision, so the current reload guard still applies.
