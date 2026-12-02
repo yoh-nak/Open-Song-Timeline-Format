@@ -5,7 +5,13 @@
 
 機械翻訳を含む閲覧用資料です。規範上の記述は原文を参照してください · [原文](../../../PROGRESS.md)
 
-[記録一覧](PROGRESS.md) · 1301–1324
+[記録一覧](PROGRESS.md) · 1301–1325
+
+## 共通のOSTF Toolで2つの参照ホストを照合
+
+同じ試験用ToolをJavaScriptとPythonの参照ホストに接続し、単体スコアとOSTFPで編集・再読込・Undoを比較した。次は共通提案の実プラグイン搬送と、独立DAWの保存・Undoへの接続を検証する。
+
+[2ホストの再現手順](../examples/sdk/tools-editing/README.md)
 
 ## OSTF Tools編集プロファイルを策定
 

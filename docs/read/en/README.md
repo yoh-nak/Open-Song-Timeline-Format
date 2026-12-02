@@ -69,6 +69,7 @@
 - [Validate the Audio Model in an OSTFP project](examples/sdk/ostfp-audio-model.md)
 - [Production attachments in OSTFP 1.4](examples/sdk/ostfp-production-attachment.md)
 - [Update references after a title edit in OSTFP](examples/sdk/ostfp-title-rebinding.md)
+- [Compare OSTF Tools edits in two hosts](examples/sdk/tools-editing/README.md)
 - [Read OSTF and OSTFP validator diagnostics](examples/sdk/validator-diagnostics.ja.md)
 
 ## Development and releases

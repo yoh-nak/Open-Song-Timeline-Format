@@ -1,11 +1,12 @@
 {
   "ostfToolsEditingProfile": {
     "branch": "develop",
-    "status": "development-specification",
+    "status": "reference-hosts-verified",
     "contract": "spec/6.0/OSTF_TOOLS_EDITING_PROFILE.md",
     "scope": "Transport-neutral Editing Profile revision 1 requires velocity, note splitting and scale additions across different DAWs, including atomic commit, save, reopen and Undo for the minimum Core 6.0.0 and OSTFP Manifest 2.0.0 subset.",
-    "verification": "Existing TypeScript Tools suite passed 14 tests. Existing Python Tools suite passed 12 tests. Full profile-wide conformance of two independent host integrations remains unverified.",
-    "next": "Integrate the common request and edit transactions in reusable SDK host examples. Run the same conforming tool build on two independent hosts, recording each operation and both save formats."
+    "verification": "The same test tool ran against a Node.js 24.19.0 host and Python 3.13.9 host: 40 paired cases, 80 host outcomes, using both formats. All three operations produced the expected reopened Score. Compared semantic requests and proposals, checked Manifest pins and original bytes after Undo, and exercised declines, no-op, conflicts, stale revisions and unavailable features. Tool SHA-256 ffda55cbd321574497bb124d65d89fd72014c29b56f0623f9b122e34af534eb8. Real DAWs and binary plug-in transport remain unverified by this exercise.",
+    "next": "Wire the same three operations through a native binary transport and run the shared fixture against independent DAW storage and Undo integrations.",
+    "example": "examples/sdk/tools-editing/check.py"
   },
   "trackFreeze": {
     "branch": "develop",

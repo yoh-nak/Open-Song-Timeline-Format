@@ -28,7 +28,7 @@ Las versiones de desarrollo de los SDK de JavaScript y Python procesan saturaci�
 <a id="ostf-tools-editing-profile"></a>
 ## OSTF herramientas para editar perfiles
 
-El [Especificaciones de la interoperabilidad](../spec/6.0/OSTF_TOOLS_EDITING_PROFILE.md) Definici처n de operaciones DAW requeridas y la equivalencia musical salvada. Los SDK primitivos existentes cubren partes del flujo de trabajo. La integraci처n de host compartido y la conformidad de perfil independiente permanecen abiertos.
+El [Especificaciones de la interoperabilidad](../spec/6.0/OSTF_TOOLS_EDITING_PROFILE.md) Definici처n de operaciones DAW requeridas y la equivalencia musical salvada. El ejercicio de referencia es la misma herramienta contra los alojamientos JavaScript y Python con un solo Core y el solo OSTFP. La integraci처n de la producci처n DAW permanece inofensiva.
 
 <a id="track-freeze"></a>
 ## Track congelado

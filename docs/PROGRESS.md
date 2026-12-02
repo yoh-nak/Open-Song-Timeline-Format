@@ -2,6 +2,12 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 共通のOSTF Toolで2つの参照ホストを照合
+
+同じ試験用ToolをJavaScriptとPythonの参照ホストに接続し、単体スコアとOSTFPで編集・再読込・Undoを比較した。次は共通提案の実プラグイン搬送と、独立DAWの保存・Undoへの接続を検証する。
+
+[2ホストの再現手順](../examples/sdk/tools-editing/README.md)
+
 ## OSTF Tools編集プロファイルを策定
 
 2つのDAWで同じToolのノート操作と音階追加を確定・保存・再読込するための共通契約を定義した。次は参照ホストに共通経路を接続し、同じToolと入力を使って2ホストの結果を比較する。

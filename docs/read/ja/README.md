@@ -69,6 +69,7 @@
 - [OSTFPのAudio Modelを検証する](examples/sdk/ostfp-audio-model.md)
 - [OSTFP 1.4のProduction添付資料](examples/sdk/ostfp-production-attachment.md)
 - [OSTFP曲名編集に伴う参照の更新](examples/sdk/ostfp-title-rebinding.md)
+- [2つのホストでOSTF Toolsの編集結果を比較する](examples/sdk/tools-editing/README.md)
 - [ValidatorでOSTFとOSTFPの診断を読む](examples/sdk/validator-diagnostics.ja.md)
 
 ## 開発記録・リリース

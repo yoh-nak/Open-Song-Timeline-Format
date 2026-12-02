@@ -69,6 +69,7 @@
 - [验证 OSTFP 工程中的 Audio Model](examples/sdk/ostfp-audio-model.md)
 - [OSTFP 1.4 的制作附件](examples/sdk/ostfp-production-attachment.md)
 - [更新 OSTFP 曲名修改后的引用](examples/sdk/ostfp-title-rebinding.md)
+- [比较 OSTF 工具编辑器在两个主机](examples/sdk/tools-editing/README.md)
 - [阅读 OSTF 和 OSTFP 验证器诊断](examples/sdk/validator-diagnostics.ja.md)
 
 ## 开发与发布

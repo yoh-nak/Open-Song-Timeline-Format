@@ -5,7 +5,14 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 1301–1324
+[All entries](PROGRESS.md) · 1301–1325
+
+<a id="共通のostf-toolで2つの参照ホストを照合"></a>
+## Combining two reference hosts with a common OSTF Tool
+
+The same test tool was connected to the JavaScript and Python reference host and compared editing, re-read and Undo with single scores and OSTFP. The following is to verify the real plugin transfer of the common proposal and the independent DAW’s storage and connection to the Undo.
+
+[2 Hosts recovery procedure.](../examples/sdk/tools-editing/README.md)
 
 <a id="ostf-tools編集プロファイルを策定"></a>
 ## Create the OSTF Tools editing profile.

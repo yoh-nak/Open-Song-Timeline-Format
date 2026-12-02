@@ -1,0 +1,112 @@
+import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
+import { readFile, rename, writeFile, unlink } from "node:fs/promises";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+import * as sdk from "../../../sdk/typescript/dist/index.js";
+
+const [workingFile, caseFile, outputDir] = process.argv.slice(2);
+const selection = JSON.parse(await readFile(caseFile));
+const original = await readFile(workingFile);
+const limit = 1_000_000;
+const limits = { maxArchiveBytes: limit, maxExpandedBytes: limit, maxMembers: 64 };
+const packaged = workingFile.endsWith(".ostfp");
+const readScore = async bytes => packaged
+  ? Buffer.from((await sdk.inspectNativeOstfpCandidate(bytes, limits)).score.original.copyBytes())
+  : Buffer.from(sdk.inspectNativeCoreCandidate(bytes, limit).original.copyBytes());
+const score = await readScore(original);
+const { operation, mode, startTick, endTick, target } = selection;
+const targetKind = operation === "edit-scale" ? "harmony-range" : "note-selection";
+const toolPath = fileURLToPath(new URL("./tool.mjs", import.meta.url));
+const call = (command, input) => execFileSync(process.execPath, [toolPath, command], {
+  input, maxBuffer: 65536, timeout: 10000,
+});
+const descriptor = sdk.parseDraftToolDescription(call("describe"));
+const host = { revisions: [1], operations: [
+  { operation: "edit-note-velocity", target: "note-selection", requiredHostFeatures: [] },
+  { operation: "split-notes", target: "note-selection", requiredHostFeatures: [] },
+  { operation: "edit-scale", target: "harmony-range", requiredHostFeatures: [] },
+] };
+const features = new Set(mode === "unavailable" ? [] : ["edit-transaction"]);
+
+async function commit(bytes) {
+  const temporary = workingFile + ".staged";
+  await writeFile(temporary, bytes, { flag: "wx" });
+  try {
+    await rename(temporary, workingFile);
+  } catch (error) {
+    await unlink(temporary);
+    throw error;
+  }
+}
+
+async function run() {
+  const agreement = sdk.negotiateDraftTool(host, descriptor, targetKind, features);
+  if (!agreement?.operations.includes(operation)) return "unavailable";
+  const input = JSON.parse(score);
+  const notes = operation === "edit-scale" ? [] : selectNotes(input);
+  const requestInput = operation === "edit-scale"
+    ? sdk.encodeDraftScaleContext(sdk.readDraftScaleContext(score, limit, startTick, endTick))
+    : Buffer.from(JSON.stringify(notes.map(({ note, clip }) => operation === "edit-note-velocity"
+      ? { noteId: note.id, before: note.velocity ?? null }
+      : { noteId: note.id, startTick: clip.start + note.start, endTick: clip.start + note.start + note.duration })));
+  const request = sdk.encodeDraftToolProposalRequest(host, descriptor, targetKind, features, operation, requestInput);
+  await writeFile(join(outputDir, "request.json"), request);
+  const reply = call(mode, request);
+  if (!reply.length) return "declined";
+  await writeFile(join(outputDir, "proposal.json"), reply);
+  const saved = await edit(reply, notes.map(({ note }) => note.id), requestInput);
+  if ((await readScore(saved)).equals(score)) return "noop";
+
+  // The fixture can insert a competing valid revision before the commit.
+  if (selection.concurrent) await commit(await readFile(selection.concurrent));
+  if (!(await readFile(workingFile)).equals(original)) return "stale";
+  await commit(saved);
+  const reopened = await readScore(await readFile(workingFile));
+  await writeFile(join(outputDir, "reopened.ostf"), reopened);
+  await writeFile(join(outputDir, "saved" + (packaged ? ".ostfp" : ".ostf")), await readFile(workingFile));
+  await commit(original);
+  assert.deepEqual(await readFile(workingFile), original);
+  await readScore(original);
+  return "committed-and-undone";
+}
+
+function selectNotes(input) {
+  const track = input.tracks.find(row => row.id === target.trackId);
+  const clip = track.clips.find(row => row.id === target.clipId);
+  const ids = new Set(selection.noteIds);
+  const notes = clip.notes.filter(note => ids.has(note.id));
+  assert.equal(notes.length, ids.size);
+  return notes.map(note => ({ note, clip }));
+}
+
+async function edit(reply, ids, requestInput) {
+  const identity = await sdk.ByteSequence.capture(original, limit).identify();
+  const options = { candidate: true };
+  let result;
+  if (operation === "edit-note-velocity") {
+    const changes = sdk.parseDraftVelocityChanges(reply);
+    result = packaged
+      ? await sdk.writeOstfpNoteVelocities(original, identity, limits, target, ids, changes, options)
+      : sdk.writeDraftCoreNoteVelocities(score, limit, target, ids, changes).output;
+    if (changes.every(change => change.after === change.before)) return original;
+  } else if (operation === "split-notes") {
+    const count = sdk.parseDraftNoteSplits(reply, JSON.parse(requestInput)).reduce((sum, row) => sum + Math.max(0, row.strokes.length - 1), 0);
+    const reserved = Array.from({ length: count }, (_, index) => "js.split." + (index + 1));
+    result = packaged
+      ? await sdk.writeOstfpNoteSplits(original, identity, limits, target.trackId, target.clipId, ids, reply, reserved, options)
+      : (await sdk.writeDraftCoreNoteSplits(score, identity, limit, target.trackId, target.clipId, ids, reply, reserved)).output;
+  } else {
+    result = packaged
+      ? await sdk.writeOstfpScaleAdditions(original, identity, limits, startTick, endTick, reply, options)
+      : (await sdk.writeDraftCoreScaleAdditions(score, identity, limit, startTick, endTick, reply)).output;
+  }
+  return Buffer.from(result.copyBytes());
+}
+
+try {
+  console.log(JSON.stringify({ status: await run() }));
+} catch (error) {
+  if (!(error instanceof sdk.SdkError)) throw error;
+  console.log(JSON.stringify({ status: "rejected", diagnostic: error.diagnostic.code }));
+}

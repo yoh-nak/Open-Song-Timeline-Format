@@ -5,7 +5,14 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 1301–1324
+[Todos los registros](PROGRESS.md) · 1301–1325
+
+<a id="共通のostf-toolで2つの参照ホストを照合"></a>
+## Con una herramienta de OSTF común, conectar a dos anfitriones de referencia
+
+Se conectó la misma herramienta de prueba a los anfitriones de referencia de JavaScript y Python para comparar el resultado individual con la edición, la re-lead y la Undo en OSTFP. A continuación, se verifica la transferencia de plugins reales de la propuesta común y la conexión de almacenamiento de DAW independiente a Undo.
+
+[2 Procedimiento de restauración del anfitrión.](../examples/sdk/tools-editing/README.md)
 
 <a id="ostf-tools編集プロファイルを策定"></a>
 ## OSTF Tools para crear perfiles de edición.

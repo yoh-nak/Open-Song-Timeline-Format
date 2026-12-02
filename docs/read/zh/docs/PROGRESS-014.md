@@ -5,7 +5,14 @@
 
 本阅读版含机器翻译，规范性措辞请以原文为准 · [原文](../../../PROGRESS.md)
 
-[全部记录](PROGRESS.md) · 1301–1324
+[全部记录](PROGRESS.md) · 1301–1325
+
+<a id="共通のostf-toolで2つの参照ホストを照合"></a>
+## 共用OSTF Tool 连接两个参考主机
+
+同样的测试工具连接到JavaScript和Python的参考主机,并将单个分数与OSTFP编辑、重新阅读、Undo比较。接下来,我们将检查共同建议的实际插件转移和独立DAW存储和连接到Undo。
+
+[2 主持人重建程序](../examples/sdk/tools-editing/README.md)
 
 <a id="ostf-tools編集プロファイルを策定"></a>
 ## OSTF Tools 编辑文件
