@@ -349,6 +349,10 @@ This optional draft covers discovery, capability negotiation and edit proposals.
 
 [How OSTF Tools works](guides/en/tools.md)
 
+<a id="daw-extensions"></a>
+
+### OSTF for DAW extensions
+
 [OSTF interoperability for instruments, effects and other DAW extensions](read/en/spec/6.0/OSTF_DAW_EXTENSION_DRAFT.ja.md)
 
 <a id="assurance"></a>

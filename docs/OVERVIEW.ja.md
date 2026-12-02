@@ -349,6 +349,10 @@ ZIPを開き、ManifestでScore、付随文書、素材を特定します。Scor
 
 [OSTF Toolsの仕組み](guides/ja/tools.md)
 
+<a id="daw-extensions"></a>
+
+### DAW拡張機能のOSTF連携
+
 [インストラメント・エフェクト・M4LなどのOSTF相互運用仕様案](../spec/6.0/OSTF_DAW_EXTENSION_DRAFT.ja.md)
 
 [OSTF非対応DAWでのファイル保存とプラグイン間共有](../spec/6.0/OSTF_DAW_EXTENSION_DRAFT.ja.md#external-session)

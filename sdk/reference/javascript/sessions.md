@@ -74,6 +74,38 @@ await commitBaselineSessionStateEvent(storage, namespace, maxBytes, event, limit
 
 [宣言 / Source](../../../sdk/typescript/src/baseline-session-storage.ts#L74) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#draft-ostfp-to-54) · [実際の呼び出し / Example](../../../sdk/typescript/tests/bytes.test.mjs#L2098)
 
+## ExternalOstfSession
+
+**使う場面 / When to use**　OSTF非対応DAWの外で複数の拡張機能に同じ曲を共有したい。
+
+**得られるもの / Outcome**　許可範囲に応じたビュー、改訂を照合する編集、Undoと条件付き保存を一つの管理役で扱う。
+
+**仕様分野 / Area**　[DAW extensions](../../../docs/OVERVIEW.md#daw-extensions)
+
+Manage one external OSTF document in a serialized control process.
+
+~~~js
+ExternalOstfSession
+~~~
+
+**公開メンバー / Members**
+
+- `new ExternalOstfSession(instanceId, original, project, compareAndReplace)`
+- `instance.revision`
+- `instance.savedRevision`
+- `instance.join(scope, edits)` — The manager passes only the authorized scope and validated operation handlers.
+- `instance.notice(subscriptionId, afterRevision)`
+- `instance.read(subscriptionId, minimumRevision)` — 購読に許可された範囲のビューを、要求した改訂以上で取得する。
+- `instance.leave(subscriptionId)`
+- `instance.apply(subscriptionId, revision, proposalId, operation, payload)` — Apply an explicitly confirmed proposal through its manager-authorized handler.
+- `instance.undo()` — 確定した直前の編集を取り消して復元後の状態を得る。 Restore the previous successful edit as a new revision. Manager only.
+- `instance.redo()` — Restore an undone edit as a new revision. Manager only.
+- `instance.exportSnapshot()` — Return the complete current revision for explicit export. Manager only.
+- `instance.save()` — Save only through the bound, atomic compare-and-replace storage adapter. Manager only.
+- `instance.close()` — 管理役を停止し、すべての購読を失効させる。
+
+[宣言 / Source](../../../sdk/typescript/src/external-session.ts#L10) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#share-an-external-ostf-session)
+
 ## initializeBaselineSessionHistory
 
 **使う場面 / When to use**　セッションの状態変更を記録し、再開時に読み直したい。

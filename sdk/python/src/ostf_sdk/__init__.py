@@ -382,3 +382,7 @@ from ._validation import inspect_supplied_core_resource, CoreWindowMidiEvent, re
 from ._tool_project_sync import ProjectSyncClient, ProjectSyncHost, ProjectSyncSnapshot
 
 __all__ += ["ProjectSyncClient", "ProjectSyncHost", "ProjectSyncSnapshot"]
+
+from ._external_session import ExternalOstfSession
+
+__all__ += ["ExternalOstfSession"]

@@ -4,6 +4,21 @@
 
 [全体図と仕様分野別API索引 / Ecosystem map and API areas](../docs/OVERVIEW.md)
 
+## Share an external OSTF session
+
+Use `ExternalOstfSession` in the trusted manager when multiple DAW extensions must review and update one external Core score without relying on a DAW's OSTF integration. Give each participant a separate subscription and a projection with only the data it may read. The caller validates the input format when opening a file and supplies scope-aware projectors and operation handlers that validate target and scope and return a complete preserved artifact. The manager assigns a unique session instance ID, authorizes participation and transmits invalidation or disconnect events to clients.
+
+| API | Input and outcome |
+| --- | --- |
+| Constructor | Unique session instance ID, immutable opened artifact, synchronous projector and optional writer bound to the opened storage object. Revision and saved revision start at 1 |
+| `join`, `read`, `notice`, `leave` | The manager assigns a scope and a table of trusted handlers. The same Project Sync snapshot and notice contracts apply. Revocation ends access through that subscription |
+| `apply` | After explicit confirmation pass the subscription, exact base revision, unique proposal ID, operation name and bounded bytes. Publishes fresh projections only after the operation succeeds and returns changed complete bytes |
+| `undo`, `redo`, `exportSnapshot` / `export_snapshot` | Undo and Redo publish new revisions. Export returns the exact current bytes and revision for explicit Save As without changing the storage target |
+| `save`, `savedRevision` / `saved_revision` | Save passes the exact last persisted bytes and new artifact to the bound writer. Return true only after atomic conditional replacement. A failed save leaves both the baseline and saved revision intact |
+| `close` | Ends the session, revokes its subscriptions and discards Undo history. Reopening needs a new session ID |
+
+The core state lives in one process. Python callers serialize calls. TypeScript/JavaScript accepts asynchronous operation and storage handlers and rejects overlapping state changes while they run. Keep I/O off the audio callback. A stale revision, ended subscription or failed conditional save reports `SDK.STALE_ARTIFACT`. A replay using an applied proposal ID and the current revision reports `SDK.IDEMPOTENCY_CONFLICT`. An absent conditional writer reports `SDK.UNSUPPORTED_FORMAT`. A disallowed operation, no-op, or empty Undo reports `SDK.INVALID_ARGUMENT`. An import or Save As can use existing artifact readers and writers. Keep standalone resource paths and OSTFP bindings intact when changing the output location. [Contract and diagram](../spec/6.0/OSTF_DAW_EXTENSION_DRAFT.ja.md#external-session) · [Runnable examples](../examples/sdk/daw-extensions/README.md#manage-an-external-session)
+
 ## Send two channels to one bus
 
 The melody and recording each have a send to the parallel bus. Use a unique send ID throughout the mixer, even for disabled sends. If a later send repeats an ID, the routing report points to that entry with duplicate-send-id.

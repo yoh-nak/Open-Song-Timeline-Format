@@ -23,3 +23,15 @@ node examples/sdk/daw-extensions/read-sync.mjs
 ```
 
 The script checks that a local file import keeps its edits private, the effect receives no lyrics, another open project receives no notice, and both views refresh after the commit and Undo. It also exercises a delayed reply, a revoked subscription, reconnection with a different scope and a valid empty view after the section is removed. These are in-process reference observations. Real-time audio, VST3 or M4L transport, and host edit transactions are outside this run. [Development draft](../../../spec/6.0/OSTF_DAW_EXTENSION_DRAFT.ja.md)
+
+## Manage an external session
+
+Two participant clients share an external Core score without using the DAW as an OSTF host. Both can propose a title edit, while a third client receives only section timings. One manager applies the explicitly confirmed operation by invoking the existing scoped Core title writer. The other editor reads the new title and cannot apply a proposal based on the previous revision. The manager can Undo to the original bytes and export them to a standalone score under a new name.
+
+```sh
+npm --prefix sdk/typescript run build
+node examples/sdk/daw-extensions/shared-session.mjs
+PYTHONPATH=sdk/python/src python examples/sdk/daw-extensions/shared_session.py
+```
+
+On PowerShell, set `$env:PYTHONPATH = "sdk/python/src"` on its own line before running the Python example. The save exercise uses SQLite as the bound storage adapter. A second database connection changes the row, and the manager's conditional update refuses to overwrite it. The example uses exclusive creation for its export and leaves the input Core file unchanged. External process transport and filesystem compare-and-replace adapters require separate integration.

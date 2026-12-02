@@ -43,7 +43,7 @@ console.log(notes.map(n => n.id)); // ["second-out-note", "pickup", "hit"]
 
 - [ツールを発見し、編集を提案する / Discover tools and propose edits](tools.md) (30)
 - [差分を交換してトランザクションを保存する / Exchange changes and persist transactions](exchange.md) (30)
-- [セッションの参加・同期・再開を扱う / Inspect and resume sessions](sessions.md) (12)
+- [セッションの参加・同期・再開を扱う / Inspect and resume sessions](sessions.md) (13)
 - [生成の入力・候補・採用を追う / Track generation inputs, candidates and adoption](generation.md) (47)
 - [演奏表現と信号処理を扱う / Interpret expression and process audio](audio.md) (4)
 - [対応能力・根拠・再現性を確かめる / Check capabilities and reproducibility](evidence.md) (21)
@@ -432,6 +432,12 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 - [stageDraftNoteSplits](tools.md#stagedraftnotesplits)
 - [stageDraftScaleAdditions](tools.md#stagedraftscaleadditions)
 
+### DAW extensions
+
+[全体図での位置 / Role](../../../docs/OVERVIEW.md#daw-extensions)
+
+- [ExternalOstfSession](sessions.md#externalostfsession)
+
 ### Profiles & Evidence
 
 [全体図での位置 / Role](../../../docs/OVERVIEW.md#assurance)
@@ -532,6 +538,7 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 - [evaluateDraftOstfpTimeMap](score.md#evaluatedraftostfptimemap) — 草案の譜面またはプロジェクトで、指定した位置を別の時間座標で表したい
 - [expandLite](migrate.md#expandlite) — 小節数やコード名で書いたLite曲を通常の譜面として扱いたい
 - [expandLiteBytes](migrate.md#expandlitebytes) — 小節数やコード名で書いたLite曲を通常の譜面として扱いたい
+- [ExternalOstfSession](sessions.md#externalostfsession) — OSTF非対応DAWの外で複数の拡張機能に同じ曲を共有したい
 - [extractDraftOstfpBaselineBlockedCompanions](migrate.md#extractdraftostfpbaselineblockedcompanions) — 5.4に戻せない付随文書も元の状態で保管したい
 - [extractOstfpInterchangeOriginal](archive.md#extractostfpinterchangeoriginal) — 取り込み時に保存した外部形式の原本を取り出したい
 - [extractOstfpMigrationEvidence](migrate.md#extractostfpmigrationevidence) — 移行に伴い再発行すべき既存の根拠資料を特定したい

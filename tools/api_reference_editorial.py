@@ -26,7 +26,8 @@ HERE = Path(__file__).resolve().parent
 AREAS = {
     "lite": "Lite", "core": "Core", "project": "OSTFP", "production": "Production",
     "sound": "Expression & DSP", "session": "Distributed Session", "exchange": "Efficient Exchange",
-    "generation": "Generation", "tools": "OSTF Tools", "assurance": "Profiles & Evidence",
+    "generation": "Generation", "tools": "OSTF Tools", "daw-extensions": "DAW extensions",
+    "assurance": "Profiles & Evidence",
     "sdk": "SDK utilities",
 }
 _entries = load_notes(sorted((HERE / "api_purposes").glob("*.txt")), 3)

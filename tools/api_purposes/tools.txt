@@ -30,6 +30,7 @@ resolveDraftVelocityOwnerNotes DraftVelocityOwnerNotes resolveDraftVelocityOwner
 resolveDraftVelocityScope resolveDraftVelocityTargetRange DraftVelocityScopeNote | core | トラック・テイク・選択範囲の指定から編集可能なノートを決めたい | 指定対象のtick範囲やノートを特定し、強弱変更の提案対象を絞れる。
 DraftVelocityHost | tools | ホスト側で強弱変更のプレビュー、確定、取り消しを管理したい | プロジェクトと改訂に結び付いた編集案を保持し、選択からUndoまでを扱える。
 ProjectSyncHost | tools | 同じ曲を開いている複数のToolへ確定済みの編集を知らせたい | 購読ごとに許可されたビューを提供し、最新の改訂を知らせる。編集やUndoが確定したときにホストから発行する。
+ExternalOstfSession | daw-extensions | OSTF非対応DAWの外で複数の拡張機能に同じ曲を共有したい | 許可範囲に応じたビュー、改訂を照合する編集、Undoと条件付き保存を一つの管理役で扱う。
 ProjectSyncSnapshot | tools | 表示範囲外の和声などを同じ改訂で読み直したい | 購読IDと改訂に結び付いた読み取り専用のビューを得る。
 IProjectSyncTool | tools | VST3のToolに購読を接続して改訂を知らせたい | 読み取り元を接続または解除し、確定後に改訂を通知できる。
 IProjectSyncSource | tools | VST3のToolから最新の許可済みビューを取得したい | 指定改訂以上の読み取り専用ビューを取得する。

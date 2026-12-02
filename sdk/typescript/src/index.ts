@@ -209,3 +209,4 @@ export { readCoreMidiEventWindow, type CoreWindowMidiEvent, readCorePhonemeWindo
 
 export { ProjectSyncClient, ProjectSyncHost } from "./tool-project-sync.js";
 export type { ProjectSyncSnapshot } from "./tool-project-sync.js";
+export { ExternalOstfSession } from "./external-session.js";

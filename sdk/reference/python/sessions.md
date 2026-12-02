@@ -130,6 +130,38 @@ DraftSessionSnapshotVerification
 
 [宣言 / Source](../../../sdk/python/src/ostf_sdk/_native_session.py#L251)
 
+## ExternalOstfSession
+
+**使う場面 / When to use**　OSTF非対応DAWの外で複数の拡張機能に同じ曲を共有したい。
+
+**得られるもの / Outcome**　許可範囲に応じたビュー、改訂を照合する編集、Undoと条件付き保存を一つの管理役で扱う。
+
+**仕様分野 / Area**　[DAW extensions](../../../docs/OVERVIEW.md#daw-extensions)
+
+Manage a single open external artifact. The caller serializes all calls.
+
+~~~python
+ExternalOstfSession
+~~~
+
+**公開メンバー / Members**
+
+- `__init__(self, instance_id: str, original: ByteSequence, project: Projector, compare_and_replace: Replace | None=None) -> None`
+- `revision: int (property)`
+- `saved_revision: int (property)`
+- `join(self, scope: str, edits: Mapping[str, Edit] | None=None) -> ProjectSyncSnapshot` — Register only the scope and validated operation handlers authorized by the manager.
+- `notice(self, subscription_id: str, after_revision: int) -> dict[str, str | int] | None`
+- `read(self, subscription_id: str, minimum_revision: int) -> ProjectSyncSnapshot` — 購読に許可された範囲のビューを、要求した改訂以上で取得する。
+- `leave(self, subscription_id: str) -> None`
+- `apply(self, subscription_id: str, revision: int, proposal_id: str, operation: str, payload: ByteSequence) -> int` — Apply an explicitly confirmed proposal through its authorized handler.
+- `undo(self) -> int` — 確定した直前の編集を取り消して復元後の状態を得る。 Restore the previous successful edit as a new revision. Manager only.
+- `redo(self) -> int` — Restore an undone edit as a new revision. Manager only.
+- `export_snapshot(self) -> tuple[int, ByteSequence]` — Return the complete current revision for explicit export. Manager only.
+- `save(self) -> int` — Save through the bound, atomic compare-and-replace adapter. Manager only.
+- `close(self) -> None` — 管理役を停止し、すべての購読を失効させる。
+
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_external_session.py#L13) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#share-an-external-ostf-session)
+
 ## initialize_baseline_session_history
 
 **使う場面 / When to use**　セッションの状態変更を記録し、再開時に読み直したい。

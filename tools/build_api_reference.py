@@ -209,7 +209,8 @@ def language_reference(language, rows):
                             sig = owner + "." + m["name"] + ("(" + ", ".join(m["args"]) + ")" if "args" in m else "")
                     descriptions = []
                     if m.get("kind") in ("function", "property") or "args" in m and "kind" not in m:
-                        descriptions.extend(METHODS.get(canonical(m["name"]), ()))
+                        member = canonical(m["name"])
+                        descriptions.extend(METHODS.get(canonical(name) + "." + member, METHODS.get(member, ())))
                     if m.get("doc"):
                         descriptions.append(" ".join(m["doc"].split()))
                     lines += ["- " + inline(sig) + (" — " + " ".join(descriptions) if descriptions else "")]

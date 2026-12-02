@@ -67,6 +67,7 @@
 | `EfficientTransactionStore` | [efficient_transactions.ts](typescript/src/efficient_transactions.ts#L31) |
 | `EqualityObserver` | [implementation-profile.ts](typescript/src/implementation-profile.ts#L844) |
 | `ExpressionVelocityReview` | [expression.ts](typescript/src/expression.ts#L142) |
+| `ExternalOstfSession` | [external-session.ts](typescript/src/external-session.ts#L10) |
 | `GenerationCandidateDiagnostic` | [generation_exchange.ts](typescript/src/generation_exchange.ts#L1061) |
 | `GenerationProjectArtifactInspection` | [generation_exchange.ts](typescript/src/generation_exchange.ts#L23) |
 | `GenerationProviderJob` | [generation_exchange.ts](typescript/src/generation_exchange.ts#L2019) |
@@ -513,6 +514,7 @@
 | `EfficientTransactionRequest` | [_efficient_exchange.py](python/src/ostf_sdk/_efficient_exchange.py#L1493) |
 | `EfficientTransactionSnapshot` | [_efficient_transactions.py](python/src/ostf_sdk/_efficient_transactions.py#L18) |
 | `EfficientTransactionStore` | [_efficient_transactions.py](python/src/ostf_sdk/_efficient_transactions.py#L27) |
+| `ExternalOstfSession` | [_external_session.py](python/src/ostf_sdk/_external_session.py#L13) |
 | `FragmentSelector` | [_efficient_exchange.py](python/src/ostf_sdk/_efficient_exchange.py#L624) |
 | `FullProjectInventory` | [_efficient_exchange.py](python/src/ostf_sdk/_efficient_exchange.py#L168) |
 | `GenerationCancellationReply` | [_generation_exchange.py](python/src/ostf_sdk/_generation_exchange.py#L2153) |

@@ -6,6 +6,8 @@
 
 [歌唱音源とエフェクトへの別々の同期 / Sync vocal and effect views](sdk/daw-extensions/README.md)
 
+[OSTF非対応DAWでの共有セッションと条件付き保存 / Share and save an external session](sdk/daw-extensions/README.md#manage-an-external-session)
+
 [2回目だけ伴奏を休ませるCoreファイル / Rest the rhythm on the repeat](sdk/visit-note-window/rest-on-repeat.ostf) · [演奏図と実行方法](../docs/guides/ja/score.md#visit-parts)
 
 **演奏順と別テイク / Repeated phrase** — 同じ譜面位置を別のテイクで再訪する例。 [単体Core](sdk/visit-note-window/repeat.ostf) · [図解](../docs/guides/ja/score.md#visit-note-window) · [Python](sdk/visit-note-window/read.py) · [JavaScript](sdk/visit-note-window/read.mjs)

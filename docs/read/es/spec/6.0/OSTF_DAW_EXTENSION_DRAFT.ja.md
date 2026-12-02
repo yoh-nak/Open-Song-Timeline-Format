@@ -6,6 +6,8 @@
 
 En un DAW sin integración con OSTF, cada extensión puede abrir o guardar archivos OSTF externos. Para compartir cambios en vivo entre productos se requiere un gestor de sesión común, participación explícita y conexiones compatibles. El gestor confirma cambios, notifica a los participantes autorizados y evita sobrescribir ediciones externas. El DAW y la sesión OSTF guardan por separado en este modo. [Borrador de archivos externos y sesiones compartidas](../../../../../spec/6.0/OSTF_DAW_EXTENSION_DRAFT.ja.md#external-session)
 
+Los SDK de TypeScript/JavaScript y Python ya ofrecen un gestor de sesión dentro de un proceso, con lectura acotada, edición con control de revisión, deshacer y rehacer, y guardado condicional. Los ejemplos prueban un conflicto con otra conexión SQLite. Quedan pendientes la comunicación entre productos y las conexiones con extensiones reales. [Implementación y ejemplos](../../../../../examples/sdk/daw-extensions/README.md#manage-an-external-session)
+
 | Uso | Resultado |
 | --- | --- |
 | Importar un archivo | Trabajar con datos locales. Exportar de forma explícita para compartir cambios. |

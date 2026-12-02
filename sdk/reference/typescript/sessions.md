@@ -150,6 +150,38 @@ DraftSessionInput
 
 [宣言 / Source](../../../sdk/typescript/src/native-session.ts#L8)
 
+## ExternalOstfSession
+
+**使う場面 / When to use**　OSTF非対応DAWの外で複数の拡張機能に同じ曲を共有したい。
+
+**得られるもの / Outcome**　許可範囲に応じたビュー、改訂を照合する編集、Undoと条件付き保存を一つの管理役で扱う。
+
+**仕様分野 / Area**　[DAW extensions](../../../docs/OVERVIEW.md#daw-extensions)
+
+Manage one external OSTF document in a serialized control process.
+
+~~~typescript
+ExternalOstfSession
+~~~
+
+**公開メンバー / Members**
+
+- `constructor(instanceId: string, original: ByteSequence, project: Projector, compareAndReplace?: Replace): ExternalOstfSession`
+- `get revision: number`
+- `get savedRevision: number`
+- `join(scope: string, edits: ReadonlyMap<string, Edit> = new Map()): ProjectSyncSnapshot` — The manager passes only the authorized scope and validated operation handlers.
+- `notice(subscriptionId: string, afterRevision: number): ReturnType<ProjectSyncHost["notice"]>`
+- `read(subscriptionId: string, minimumRevision: number): ProjectSyncSnapshot` — 購読に許可された範囲のビューを、要求した改訂以上で取得する。
+- `leave(subscriptionId: string): void`
+- `apply(subscriptionId: string, revision: number, proposalId: string, operation: string, payload: ByteSequence): Promise<number>` — Apply an explicitly confirmed proposal through its manager-authorized handler.
+- `undo(): number` — 確定した直前の編集を取り消して復元後の状態を得る。 Restore the previous successful edit as a new revision. Manager only.
+- `redo(): number` — Restore an undone edit as a new revision. Manager only.
+- `exportSnapshot(): Readonly<{ revision: number; artifact: ByteSequence }>` — Return the complete current revision for explicit export. Manager only.
+- `save(): Promise<number>` — Save only through the bound, atomic compare-and-replace storage adapter. Manager only.
+- `close(): void` — 管理役を停止し、すべての購読を失効させる。
+
+[宣言 / Source](../../../sdk/typescript/src/external-session.ts#L10) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#share-an-external-ostf-session)
+
 ## initializeBaselineSessionHistory
 
 **使う場面 / When to use**　セッションの状態変更を記録し、再開時に読み直したい。

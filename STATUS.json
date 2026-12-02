@@ -1,11 +1,11 @@
 {
   "ostfDawExtensionExternalSession": {
     "branch": "develop",
-    "baseCommit": "7009b07f",
-    "status": "development-draft",
+    "baseCommit": "b6f74bd2",
+    "status": "in-process-sdk-verified",
     "contract": "spec/6.0/OSTF_DAW_EXTENSION_DRAFT.ja.md#external-session",
-    "verification": "Checked links to the draft section and STATUS.json. This milestone does not implement or verify external sharing or file transactions.",
-    "next": "Exercise two reference clients and one session manager against the draft acceptance table, including a stale proposal and an external write during save."
+    "verification": "TypeScript/JavaScript and Python reference examples passed scoped views, stale and duplicate proposals, commit, Undo/Redo, conflicting SQLite write from a separate connection, byte-exact standalone Core export and revocation. Native DAW, cross-process transport and conditional file replacement were not exercised.",
+    "next": "Split examples/sdk/daw-extensions/shared-session.mjs into independent reference clients bound to manager-issued grants and verify disconnect and explicit reconnect."
   },
   "ostfDawExtensionInterop": {
     "branch": "develop",
