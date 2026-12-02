@@ -208,6 +208,8 @@ sequenceDiagram
 
 The manager rejects an edit from the effect and a read using the editor's subscription on the effect channel. Each check uses local Node.js IPC. [Shared session draft](../../../spec/6.0/OSTF_DAW_EXTENSION_DRAFT.ja.md#external-session)
 
+The same run changes the editor to a section-timing viewer while its process stays connected. The manager changes the subscription bound to that channel. Requests using the old ID and requests from the effect channel using the new ID are rejected. After Undo, the editor process discards the outstanding title reply from its old subscription and reads section timing through the new one. [Grant replacement diagram](#replace-the-read-and-edit-grant)
+
 ### Reopen a saved score after restarting the manager
 
 The same command launches a first manager, saves the edited title to SQLite at session revision 2 and makes a further edit at revision 3 without saving it. After the first manager exits, a separate manager process opens the SQLite checkpoint. The example compares the recovered score bytes with the expected saved edit and checks that the checkpoint revision is unchanged by reopening.

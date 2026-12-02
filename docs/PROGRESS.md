@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 別プロセスの参加者を接続したまま購読を差し替え
+
+developの2388fb69から、JavaScriptのSQLite参照例で、編集中の参加者を接続したままセクション情報の読み取り専用へ変更した。同じ通信経路からの旧購読による読み取り・通知・編集と、別の参加者による新しい購読IDの利用を拒否した。Undo後は、遅延した曲名の応答を退け、許可されたセクションだけを再取得した。SQLiteの保存改訂は進まなかった。JavaScriptの独立プロセス試験が通過した。次はWindowsのVST3参照試験を保存済みスコアから得たビューと接続する。第三者DAWは未検証。SDKの正式リリースは保留。 [図と手順](../examples/sdk/daw-extensions/README.md#connect-independent-participants)
+
 ## SDKで読み取り範囲と編集権限を同時に切り替え
 
 developのe56fcf78から、JavaScriptとPythonのProject Syncホストと共有セッション管理役に購読差し替えAPIを追加した。SQLiteに保存した曲名を再読込した後、編集許可をセクションの読み取り専用へ切り替えた。旧購読による参照・通知・編集を拒否し、Undo後には遅延した曲名の応答を捨ててセクションだけを再取得した。無効な範囲を指定すると切り替え前の購読が維持された。TypeScriptビルド、JavaScript 83件とPython 72件のテスト、両言語の参照例、4言語のAPI資料の照合が通過した。第三者DAWは未検証。次は別プロセスの参加者を接続したまま差し替えを検証する。SDKの正式リリースは保留。 [図と手順](../examples/sdk/daw-extensions/README.md#replace-the-read-and-edit-grant)

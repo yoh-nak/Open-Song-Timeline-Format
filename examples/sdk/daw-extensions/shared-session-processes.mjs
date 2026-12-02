@@ -48,6 +48,12 @@ if (role === "participant") {
         result = reply.value ?? reply;
         break;
       }
+      case "replace": {
+        client.disconnect();
+        client = new ProjectSyncClient(fromWire(command.snapshot));
+        result = decode(client.snapshot.view);
+        break;
+      }
       case "refresh": {
         const { subscriptionId, projectRevision } = client.snapshot;
         const notice = await request("notice", { subscriptionId, projectRevision });
@@ -216,6 +222,12 @@ async function runManager(phase, database) {
           }
         }
       },
+      async replaceGrant(newScope) {
+        const snapshot = session.replaceSubscription(subscription, newScope);
+        subscription = snapshot.subscriptionId;
+        const observed = await this.command("replace", { snapshot: toWire(snapshot) });
+        return { snapshot, observed };
+      },
       revoke() {
         if (subscription) session.leave(subscription);
         subscription = undefined;
@@ -304,7 +316,7 @@ async function runManager(phase, database) {
       assert.deepEqual(decode(fromWire(editorView).view), { title: savedTitle });
       assert.deepEqual(decode(fromWire(effectView).view), decode(project(expected).get("timing")));
       assert.equal((await store.read(namespace)).revision, prior.storageRevision);
-      console.log("PASS: lost-save receipt recovered without retry, competing saves preserved, exact restart with fresh subscriptions");
+      console.log("PASS: live grant replacement, Undo, lost-save recovery and exact restart with fresh subscriptions");
       return;
     }
 
@@ -357,6 +369,30 @@ async function runManager(phase, database) {
     assert.notEqual(restored.revision, firstSave.revision);
     assert.deepEqual(restored.bytes.copyBytes(), firstSave.bytes.copyBytes());
     await expectConflict(restored);
+
+    const oldEditorRead = { subscriptionId: editorView.subscriptionId, projectRevision: 3 };
+    const queuedEditorReply = (await editor.command("read", { fields: oldEditorRead })).value;
+    assert.deepEqual(decode(fromWire(queuedEditorReply).view), { title: unsavedTitle });
+    const { snapshot: replacement, observed } = await editor.replaceGrant("timing");
+    assert.notEqual(replacement.subscriptionId, editorView.subscriptionId);
+    assert.equal(replacement.projectRevision, 3);
+    assert.deepEqual(observed, decode(fromWire(effectView).view));
+    assert.equal((await editor.command("notice", { fields: oldEditorRead })).error, "SDK.STALE_ARTIFACT");
+    assert.equal((await editor.command("read", { fields: oldEditorRead })).error, "SDK.STALE_ARTIFACT");
+    assert.equal((await editor.command("apply", {
+      fields: { ...unsaved, ...oldEditorRead, proposalId: "old-grant" },
+    })).error, "SDK.STALE_ARTIFACT");
+    const narrowedRead = { subscriptionId: replacement.subscriptionId, projectRevision: 3 };
+    assert.equal((await effect.command("read", { fields: narrowedRead })).error, "SDK.STALE_ARTIFACT");
+    assert.equal((await editor.command("apply", {
+      fields: { ...unsaved, ...narrowedRead, proposalId: "read-only-grant" },
+    })).error, "SDK.INVALID_ARGUMENT");
+
+    assert.equal(session.undo(), 4);
+    assert.deepEqual(await editor.command("refresh", { oldView: queuedEditorReply }), observed);
+    assert.equal(decode(session.exportSnapshot().artifact).song.title, savedTitle);
+    assert.equal(session.savedRevision, 2);
+    assert.equal((await store.read(namespace)).revision, restored.revision);
 
     effect.revoke();
     await effect.command("disconnect", { oldView: effectView });

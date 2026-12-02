@@ -22,6 +22,8 @@ La revisión 1 del perfil de lectura y sincronización define el alcance, los in
 
 El ejemplo de comunicación entre procesos en JavaScript conecta un editor y un efecto en procesos separados. Después de cambiar el título, el efecto actualiza solo los tiempos de las secciones. Al reabrir la sesión se requiere una suscripción nueva. [Diagrama y ejemplo](../../../../../examples/sdk/daw-extensions/README.md#connect-independent-participants)
 
+El gestor puede cambiar el permiso de un participante mientras su canal está conectado. Tras deshacer, el participante descarta una respuesta tardía de la suscripción anterior y actualiza solo la vista de secciones recién autorizada. [Diagrama del cambio de permisos](../../../../../examples/sdk/daw-extensions/README.md#replace-the-read-and-edit-grant)
+
 Un nuevo proceso gestor abre la partitura desde SQLite. Recupera los bytes guardados e inicia una nueva secuencia de revisiones. Los cambios sin guardar y las suscripciones anteriores pertenecen a la sesión previa. [Diagrama y ejemplo de reinicio](../../../../../examples/sdk/daw-extensions/README.md#reopen-a-saved-score-after-restarting-the-manager)
 
 El ejemplo de SQLite compara las revisiones almacenadas para detectar conflictos al guardar, incluso si otro gestor restaura los mismos bytes. Si el guardado falla, se conservan los cambios locales. [Diagrama y ejemplo de conflicto](../../../../../examples/sdk/daw-extensions/README.md#detect-a-save-conflict-between-managers)

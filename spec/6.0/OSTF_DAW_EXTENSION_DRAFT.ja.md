@@ -106,6 +106,8 @@ TypeScript／JavaScriptとPythonのSDKは、同一プロセスで管理役を実
 
 JavaScriptの参照例では、別々のプロセスで動く編集側とエフェクト側の許可を、それぞれの通信経路に結び付けた。曲名を編集した後、エフェクト側はセクションの時刻だけを最新改訂で読み直した。別のプロセスの購読IDによる取得と、終了したセッションの購読IDの再利用を拒否した。 [プロセス間の図と再現手順](../../examples/sdk/daw-extensions/README.md#connect-independent-participants)
 
+参加者を接続したまま編集権限をセクションの読み取り専用へ変更する場合は、管理役がその通信経路に結び付けた購読IDを差し替える。JavaScriptの参照例では、別の参加者から新しい購読IDを使った読み取りも拒否し、Undo後の旧応答を採用せずに新しいビューを取得した。 [権限切り替えの図](../../examples/sdk/daw-extensions/README.md#replace-the-read-and-edit-grant)
+
 管理役も別のプロセスで再起動し、SQLiteに最後に保存したスコアの全バイトを読み直した。保存前の改訂とUndo履歴は終了した管理役のメモリにあり、新しいセッションは改訂1から始まる。既存参加者も明示的に接続し、新しい購読を取得する。 [管理役の再起動と復帰の図](../../examples/sdk/daw-extensions/README.md#reopen-a-saved-score-after-restarting-the-manager)
 
 参照例のSQLiteアダプターは、保存先の改訂を条件に更新する。別の管理役が先に保存すると、元の管理役の上書きは競合になる。この判定は、別の管理役が後から同じバイト列へ戻しても変わらない。競合した管理役は編集中のスコアを保持する。 [保存競合の図と再現手順](../../examples/sdk/daw-extensions/README.md#detect-a-save-conflict-between-managers)
