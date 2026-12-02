@@ -1,0 +1,53 @@
+# OSTF Tools project synchronization
+
+[![English](../../../../images/nav/lang-en.svg)](OSTF_TOOLS_PROJECT_SYNC.md) [![日本語](../../../../images/nav/lang-ja.svg)](../../../ja/spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md) [![Español](../../../../images/nav/lang-es.svg)](../../../es/spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md) [![简体中文](../../../../images/nav/lang-zh.svg)](../../../zh/spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md)
+
+Machine-assisted reader translation · consult the original for normative wording · [Source](../../../../../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md)
+
+
+
+**Development specification.** Project Sync revision 1 is an optional runtime capability alongside the [Editing Profile](OSTF_TOOLS_EDITING_PROFILE.md). Both host and Tool must support it before advertising synchronized operation. It defines a transport-neutral contract. The existing VST3 proposal interface has no notification binding. Core, OSTFP and Plugin Context file formats are unchanged.
+
+## Update every open Tool
+
+The DAW owns the current project state. When it accepts an edit into the project, it must announce the new state to every active Project Sync subscription for that open project, including the originating Tool and Tools whose windows or selections do not include the changed material. The DAW must publish only after the whole edit is committed. Writing a project file to disk is unnecessary for notifying an accepted in-memory edit.
+
+Tools must automatically refresh the complete project view that each is authorized to read. That view includes data used in the background, such as harmony used by a velocity editor, even when its window shows only selected Notes. The user's view, selection and editable scope remain unchanged by the notification. A Tool with a smaller granted read scope receives an update signal and refreshes that scope. The signal grants no additional read or edit permissions.
+
+```mermaid
+flowchart LR
+  a["Tool A · edit harmony"] --> commit["DAW · commit project revision 42"]
+  commit --> an["Tool A · refresh its view"]
+  commit --> bn["Tool B · refresh authorized background data"]
+  bn --> view["Tool B · keep selected notes on screen"]
+```
+
+## Runtime messages
+
+The host assigns an opaque subscription ID to one Tool instance, one open project instance and one read grant. A new project open or changed read grant requires a new subscription. A song ID or filename cannot substitute for an open instance ID. The synchronization revision is a positive safe integer allocated by the host for the open instance. It increases by one for each committed update, including Undo or Redo, and never rolls back with the data. Before the revision range is exhausted, the host closes the revision domain and establishes a new open instance ID and subscriptions. This number is separate from the protocol revision and does not require a saved Core revision field.
+
+| Exchange | Required data and behavior |
+|---|---|
+| Subscribe | Establish the grant and capture its initial snapshot atomically with registration, so a concurrent commit cannot be missed. |
+| Project update | Send the subscription ID and new project revision. The notification invalidates the previously read view and carries no changed data or object IDs. |
+| Read current snapshot | The Tool supplies its subscription ID and the minimum revision it has learned. The host returns a complete, consistent authorized view for that revision or a newer one, or signals that the request must be retried or the subscription has ended. |
+| Close | Invalidate the subscription on Tool close, project close or read grant change. Ignore late messages; reacquire a snapshot under a new subscription to reconnect. |
+
+The notice below identifies a committed revision, not the data itself. A transport must preserve the association between each view and its subscription and revision. Large views may be read in parts only from one pinned snapshot. There is no requirement to fit the project into the existing proposal buffer.
+
+```json
+{"subscriptionId":"sub.velocity","projectRevision":42}
+```
+
+## Ordering and pending proposals
+
+1. The host may coalesce notices to the newest revision, but must deliver the latest revision even when the Tool is open in the background. The Tool marks its cached view stale when a newer revision arrives, schedules a refresh without waiting for UI focus, and ignores duplicate or older revisions. Even if intermediate notices are skipped, a complete snapshot repairs the cache. If the connection breaks, suspend project-dependent work until the view is refreshed.
+2. Replace the old shared view atomically after receiving a complete authorized snapshot at least as new as the highest noticed revision. Discard an older or wrong-subscription snapshot. Resolve retained selections using stable IDs and clear or flag selections whose objects no longer exist. Tool-local controls and unpublished drafts may be kept.
+3. Any pending proposal based on an older revision becomes stale, even if its own selection was unaffected. The host checks the exact project instance and revision at commit. A Tool may recompute only from the refreshed view under the existing edit confirmation rules. Refresh alone never applies a pending proposal.
+4. Notify an accepted edit from a Tool, the DAW, or another source regardless of the displayed track. Undo and Redo follow the same path with new revisions. Previews, declines, rejected proposals, no-op edits and an unchanged save do not advance the revision or trigger an update. Serialize delivery on the host control path, outside the audio callback and after releasing edit locks.
+
+## Implementation and conformance
+
+Test two open Tools on the same project, plus a Tool on a different open project. With one Tool showing harmony and the other showing Notes, commit a scale edit. Verify the second Tool can read the updated harmony in its background view while keeping its selection. Also exercise Undo, a pending stale edit, coalesced and delayed messages, reconnect, and a narrow read grant. Verify that the unrelated project receives no notice and the narrow grant yields no additional data.
+
+This document defines the runtime behavior. SDK subscriptions and a VST3 notification binding still require implementation and cross-host verification.

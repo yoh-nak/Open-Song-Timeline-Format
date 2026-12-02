@@ -22,6 +22,8 @@ flowchart LR
   cb --> result
 ```
 
+For synchronized views across multiple open Tools, use the [Project Sync development specification](OSTF_TOOLS_PROJECT_SYNC.md).
+
 ## Required operations
 
 Both hosts must support Core 6.0.0 standalone and Core 6.0.0 in OSTFP Manifest 2.0.0. The minimum project subset is a standalone Score or a Score-only package, with directly authored pitched notes in one selected Clip or a selected harmony range. The reference packages may include unrelated tracks and notes. A host may additionally support compatible companion documents, active Takes or Comp outputs when it can resolve and preserve their dependencies. An unsupported input must leave the project intact and report the reason.

@@ -28,6 +28,8 @@ flowchart LR
   cb --> result
 ```
 
+在多个开放工具中进行同步视图,请使用 [Project Sync 开发规格](OSTF_TOOLS_PROJECT_SYNC.md).
+
 <a id="required-operations"></a>
 ## 需要的操作
 

@@ -25,6 +25,11 @@ C++ 和 Rust 开发预览版支持核对独立 Core 5.4.0 和 6.0.0 的资源。
 
 JavaScript 和 Python SDK 开发版可渲染 Portable DSP 1.0.0 与 1.1.0 的静态 tanh 饱和。两个版本均验证了 11 组基准数据，覆盖传输曲线、独立声道、干湿混合及出错时的完整帧。本操作不含自动化及过采样。 [PCM](../../../guides/zh/audio.md#soft-saturation) · [JSON](../../../../sdk/fixtures/serial-tanh.json)
 
+<a id="ostf-tools-project-sync"></a>
+## OSTF 工具项目同步
+
+ [项目Sync规格](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md) 定义在工具窗外的自动拍摄更新。订阅APIs和VST3通知强制性仍然计划。
+
 <a id="ostf-tools-editing-profile"></a>
 ## OSTF 工具编辑个人资料
 

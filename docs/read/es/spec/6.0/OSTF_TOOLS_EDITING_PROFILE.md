@@ -28,6 +28,8 @@ flowchart LR
   cb --> result
 ```
 
+Para visualizarse en múltiples herramientas abiertas, utilice el [Desarrollo de Project Sync](OSTF_TOOLS_PROJECT_SYNC.md).
+
 <a id="required-operations"></a>
 ## Operaciones necesarias
 

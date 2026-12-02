@@ -5,7 +5,14 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 1301–1327
+[Todos los registros](PROGRESS.md) · 1301–1328
+
+<a id="開いているostf-toolsのプロジェクト同期を策定"></a>
+## Sincronización del proyecto de OSTF Tools abierto
+
+Añadió especificaciones para notificar los cambios en el mismo proyecto a todas las herramientas que están abonadas, sin importar la gama de pantalla. Cada herramienta actualiza automáticamente los datos de fondo autorizados y no puede confirmar las sugerencias antiguas. El procesamiento de suscripción de SDK y la conexión con VST3 no se han implementado.
+
+[Proyecto de tiempo simultáneo.](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md)
 
 <a id="第三者daw向けの受け入れ手順を公開"></a>
 ## Publicado el procedimiento de aceptación para la tercera parte DAW

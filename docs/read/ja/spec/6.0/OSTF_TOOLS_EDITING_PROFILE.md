@@ -28,6 +28,8 @@ flowchart LR
   cb --> result
 ```
 
+複数のToolで表示・参照データを同期するには、 [Project Syncの開発仕様](OSTF_TOOLS_PROJECT_SYNC.md).
+
 <a id="required-operations"></a>
 ## 必須の編集操作
 

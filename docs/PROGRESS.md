@@ -2,6 +2,12 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 開いているOSTF Toolsのプロジェクト同期を策定
+
+同じプロジェクトの変更を、画面の表示範囲にかかわらず購読中の全Toolに通知する仕様を追加した。各Toolは許可済みの背景データを自動更新し、古い提案は確定できない。SDKの購読処理とVST3への接続は未実装。
+
+[プロジェクト同期仕様](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md)
+
 ## 第三者DAW向けの受け入れ手順を公開
 
 実VST3の共通試験に外部ホストを接続し、DAWの保存・再読込・Undoを照合できるようにした。参照ホストを外部入口に接続して試験器を確認した。第三者DAWの適合結果は、そのDAWのアダプターで同じ試験を実行して取得する。

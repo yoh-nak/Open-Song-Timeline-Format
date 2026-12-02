@@ -1,4 +1,11 @@
 {
+  "ostfToolsProjectSync": {
+    "branch": "develop",
+    "status": "development-specification",
+    "contract": "spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md",
+    "verification": "Checked the notification example and generated reader links. SDK and VST3 synchronization were not exercised.",
+    "next": "Implement snapshot subscriptions in the reference hosts, then test two Tools including out-of-view edits, stale proposals and Undo before defining a VST3 binding."
+  },
   "ostfToolsEditingProfile": {
     "branch": "develop",
     "status": "external-daw-acceptance-interface-verified",

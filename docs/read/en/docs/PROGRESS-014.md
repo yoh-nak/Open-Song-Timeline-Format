@@ -5,7 +5,14 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 1301–1327
+[All entries](PROGRESS.md) · 1301–1328
+
+<a id="開いているostf-toolsのプロジェクト同期を策定"></a>
+## Open OSTF Tools Project Sync.
+
+We added the specification to notify all the Tools that are subscribed, regardless of the screen display range, of the same project changes. Each tool automatically updates the permitted background data, and the old suggestions are not confirmed. SDK subscription processing and connection to VST3 is not implemented.
+
+[The project is synchronized.](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md)
 
 <a id="第三者daw向けの受け入れ手順を公開"></a>
 ## Publication of third-party acceptance procedures for DAW.
