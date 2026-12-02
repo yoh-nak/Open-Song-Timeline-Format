@@ -27,3 +27,5 @@ JavaScript 进程间通信示例将编辑器和效果器分别放在不同进程
 SQLite 示例通过检查存储修订来检测保存冲突，即使其他管理进程恢复了相同字节也能检测。保存失败时，本地编辑仍会保留。 [保存冲突流程图和示例](../../../../../examples/sdk/daw-extensions/README.md#detect-a-save-conflict-between-managers)
 
 SQLite 适配器可在同一事务中保存乐曲数据与特定操作的回执。如果响应丢失，管理器可读取回执来确认哪次操作已提交。 [保存响应丢失流程图](../../../../../examples/sdk/daw-extensions/README.md#confirm-a-save-when-the-reply-is-lost)
+
+JavaScript 和 Python 参考进程打开同一个 SQLite 文件，并读取彼此保存的回执。 [跨语言示例](../../../../../examples/sdk/daw-extensions/README.md#read-receipts-across-javascript-and-python)

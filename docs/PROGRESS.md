@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## JavaScriptとPythonで同じSQLiteの保存記録を照合
+
+developのcc5d0a7dから、JavaScriptとPythonの別プロセスが同じSQLiteファイルを順に開く実行例を追加した。同じスコアを異なる操作IDで保存し、両方向で相手の保存改訂を確認した。操作を同じ内容で繰り返しても保存先の改訂は2のままだった。実DAWと一般ファイルの保存復帰は未検証。次は `examples/sdk/daw-extensions/shared-session-processes.mjs` で保存前に操作情報を永続化し、応答を受け取る前に管理役が停止しても保存を照会できるか検証する。SDKの正式リリースは保留。 [図と手順](../examples/sdk/daw-extensions/README.md#read-receipts-across-javascript-and-python)
+
 ## 保存応答を失ってもSQLiteの操作記録から確定を確認
 
 developの1dc96a70から、JavaScriptとPythonのSQLiteアダプターに、チェックポイントと保存操作の記録を同時に確定する機能を追加した。JavaScript参照例では応答を落とし、書き込みを再送せず1回の照会で元の保存を確認した。別の管理役が後から保存しても、その操作の改訂を参照できた。両言語で操作IDの不一致と記録作成失敗時の一括ロールバックを検証した。TypeScriptビルド、JavaScript 83件・Python 72件と4言語のリファレンス照合が通過した。実DAWと一般ファイルは未検証。次はJavaScriptとPythonで同じSQLiteファイルを開き、保存操作の記録を相互に照合する。SDKの正式リリースは保留。 [図と手順](../examples/sdk/daw-extensions/README.md#confirm-a-save-when-the-reply-is-lost)

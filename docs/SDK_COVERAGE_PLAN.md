@@ -38,6 +38,8 @@ The same example verifies that a stale manager cannot overwrite a SQLite checkpo
 
 The JavaScript and Python SQLite adapters can store an operation receipt atomically with a conditional save. Tests in both bindings check exact replay, rejection of mismatched input under the same committed operation ID, and rollback when receipt creation fails. The JavaScript example drops a committed write response and recovers the original revision with a read-only receipt lookup. [Save receipt diagram](../examples/sdk/daw-extensions/README.md#confirm-a-save-when-the-reply-is-lost)
 
+The cross-language sample reads receipts created by each binding from the same SQLite file and verifies exact replay in both directions without moving the current storage revision. [Cross-language diagram](../examples/sdk/daw-extensions/README.md#read-receipts-across-javascript-and-python)
+
 The [DAW extension draft](../spec/6.0/OSTF_DAW_EXTENSION_DRAFT.ja.md) specifies optional file import, project read, committed revision sync and edit proposals for instruments, effects and other extensions. The [read and sync reference example](../examples/sdk/daw-extensions/README.md) uses existing TypeScript Project Sync and lyric-window APIs to verify separate authorized views, commit/Undo, stale replies and revocation in one process. Dedicated bindings for VST3 and M4L and host edit transactions remain open.
 
 ## OSTF Tools Project Sync

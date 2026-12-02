@@ -27,3 +27,5 @@ Un nuevo proceso gestor abre la partitura desde SQLite. Recupera los bytes guard
 El ejemplo de SQLite compara las revisiones almacenadas para detectar conflictos al guardar, incluso si otro gestor restaura los mismos bytes. Si el guardado falla, se conservan los cambios locales. [Diagrama y ejemplo de conflicto](../../../../../examples/sdk/daw-extensions/README.md#detect-a-save-conflict-between-managers)
 
 El adaptador de SQLite puede guardar la partitura y el comprobante de una operación concreta en la misma transacción. Si se pierde la respuesta, el gestor consulta el comprobante para confirmar qué operación se completó. [Diagrama de respuesta perdida](../../../../../examples/sdk/daw-extensions/README.md#confirm-a-save-when-the-reply-is-lost)
+
+Los procesos de referencia de JavaScript y Python abren el mismo archivo SQLite y consultan los comprobantes guardados por el otro. [Ejemplo entre lenguajes](../../../../../examples/sdk/daw-extensions/README.md#read-receipts-across-javascript-and-python)

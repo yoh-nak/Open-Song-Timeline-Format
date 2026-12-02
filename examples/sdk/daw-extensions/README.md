@@ -244,3 +244,21 @@ sequenceDiagram
 ```
 
 With no matching receipt, the outcome remains unconfirmed. The adapter records receipts only for committed operations and binds them to the namespace, base revision, SHA-256 and byte length of the proposed content. [Storage API contract](../../../sdk/API_REFERENCE.md#sqlite-save-receipts)
+
+### Read receipts across JavaScript and Python
+
+After building the TypeScript SDK, run `PYTHONPATH=sdk/python/src python examples/sdk/daw-extensions/sqlite_save_receipt.py`. On PowerShell, set `$env:PYTHONPATH = "sdk/python/src"` before running the Python script. Each binding opens the same temporary SQLite file in a separate process and verifies the receipt written by the other.
+
+```mermaid
+sequenceDiagram
+    participant JS as JavaScript process
+    participant DB as SQLite file
+    participant Py as Python process
+    JS->>DB: Save the score as operation save-js
+    Py->>DB: Read the save-js receipt at revision 1
+    Py->>DB: Save the same score as operation save-python
+    JS->>DB: Read the save-python receipt at revision 2
+    JS->>DB: Read the original save-js receipt at revision 1
+```
+
+The score bytes are identical in both saves. The receipts remain distinct, and repeating either operation with identical inputs leaves the stored revision at 2. [Storage API contract](../../../sdk/API_REFERENCE.md#sqlite-save-receipts)

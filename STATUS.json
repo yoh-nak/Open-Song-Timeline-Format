@@ -32,11 +32,11 @@
   },
   "ostfDawExtensionExternalSession": {
     "branch": "develop",
-    "baseCommit": "1dc96a70",
-    "status": "sqlite-save-receipt-recovery-verified",
+    "baseCommit": "cc5d0a7d",
+    "status": "sqlite-save-receipts-cross-binding-verified",
     "contract": "spec/6.0/OSTF_DAW_EXTENSION_DRAFT.ja.md#external-session",
-    "verification": "TypeScript build, 83 JavaScript tests and 72 Python tests passed. Both SQLite adapters verified exact replay, wrong input rejection and rollback after receipt insert failure. The JavaScript IPC reference dropped a committed save response, recovered it with one receipt read, and confirmed the same receipt after later writers and a manager restart. Native DAW and plain-file save recovery were not exercised.",
-    "next": "Exercise receipt lookup and conditional updates in both directions against one SQLite file written by the JavaScript and Python adapters in separate processes."
+    "verification": "examples/sdk/daw-extensions/sqlite_save_receipt.py verified JavaScript and Python receipt lookup and idempotent replay in both directions. Both processes wrote identical score bytes under distinct operation IDs and kept the current checkpoint at revision 2. The earlier 83 JavaScript and 72 Python tests cover adapter regressions. Native DAW and plain-file save recovery were not exercised.",
+    "next": "Extend examples/sdk/daw-extensions/shared-session-processes.mjs with a durable pre-save operation journal. Stop the manager after the checkpoint commits but before it records the response, then verify lookup of the original operation after restart."
   },
   "ostfDawExtensionInterop": {
     "branch": "develop",

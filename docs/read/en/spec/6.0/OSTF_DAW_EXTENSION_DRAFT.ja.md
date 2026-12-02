@@ -27,3 +27,5 @@ A new manager process reopens the score from SQLite. It recovers the saved bytes
 The SQLite example compares storage revisions to detect conflicting saves, even if another manager restores the same bytes. A failed save retains the local edits. [Save conflict diagram and example](../../../../../examples/sdk/daw-extensions/README.md#detect-a-save-conflict-between-managers)
 
 The SQLite adapter can save the score and the receipt for a specific operation together. If the response is lost, the manager reads the receipt to confirm which operation committed. [Lost save reply diagram](../../../../../examples/sdk/daw-extensions/README.md#confirm-a-save-when-the-reply-is-lost)
+
+The JavaScript and Python reference processes open the same SQLite file and read each other's save receipts. [Cross-language example](../../../../../examples/sdk/daw-extensions/README.md#read-receipts-across-javascript-and-python)
