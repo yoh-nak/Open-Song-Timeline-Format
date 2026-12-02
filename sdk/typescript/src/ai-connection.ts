@@ -13,7 +13,7 @@ type Job = Readonly<{
   state: "queued" | "running" | "succeeded" | "failed" | "cancelled";
 }>;
 type Lookup = (requestId: string, knownJobId: string | undefined) => Promise<Job>;
-type Transport = Readonly<{
+export type Transport = Readonly<{
   submit: (request: ApprovedRequest) => Promise<Job>;
   status?: Lookup;
   cancel?: Lookup;

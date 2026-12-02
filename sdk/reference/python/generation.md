@@ -371,7 +371,7 @@ commit_generation_provider_job_state(storage: EfficientCheckpointStorage, storag
 
 **戻り値 / Returns** `GenerationProviderJobStateResult`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2754) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し / Example](../../../sdk/python/tests/test_generation_exchange.py#L182)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2754) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し / Example](../../../examples/sdk/daw-extensions/generation_ai.py#L108)
 
 ## commit_generation_provider_submit
 
@@ -391,7 +391,7 @@ commit_generation_provider_submit(storage: EfficientCheckpointStorage, storage_k
 
 **戻り値 / Returns** `GenerationProviderSubmitResult`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2536) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し / Example](../../../sdk/python/tests/test_generation_exchange.py#L176)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2536) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し / Example](../../../examples/sdk/daw-extensions/generation_ai.py#L58)
 
 ## compare_candidate_frame_duration_limit
 
@@ -492,6 +492,26 @@ correlate_generation_offer(discovery: GenerationCapabilities, submit: Generation
 **戻り値 / Returns** `GenerationOfferCorrelation`
 
 [宣言 / Source](../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L1710) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し / Example](../../../sdk/python/tests/test_generation_exchange.py#L42)
+
+## create_generation_exchange_ai_adapter
+
+**使う場面 / When to use**　共通AI接続から承認済みのGeneration Exchange依頼を送りたい。
+
+**得られるもの / Outcome**　固定済みのSubmitを送り、同じ依頼の状態・取消を照合できるアダプターを作る。
+
+**仕様分野 / Area**　[Generation](../../../docs/OVERVIEW.md#generation) · [DAW extensions](../../../docs/OVERVIEW.md#daw-extensions)
+
+Bind one authorized frozen Generation Exchange 1.1 Submit to an adapter.
+
+~~~python
+create_generation_exchange_ai_adapter(binding: GenerationSubmitBinding, scope_id: str, max_message_bytes: int, exchange: Callable[[ByteSequence], Awaitable[ByteSequence]], next_message_id: Callable[[], str]) -> _Transport
+~~~
+
+**呼び出し方 / Call** `create_generation_exchange_ai_adapter(binding, scope_id, max_message_bytes, exchange, next_message_id)`
+
+**戻り値 / Returns** `_Transport`
+
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_generation_ai_adapter.py#L20) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#bind-an-ai-connection-to-generation-exchange) · [実際の呼び出し / Example](../../../examples/sdk/daw-extensions/generation_ai.py#L76)
 
 ## DraftAdoptionCheckpoint
 
@@ -1226,7 +1246,7 @@ GenerationSubmitBinding
 - `scope_anchors: tuple[GenerationScopeAnchor, ...]`
 - `resource_bindings: tuple[GenerationResourceBinding, ...]`
 
-**この型を使う操作 / Used by** [commit_generation_provider_submit](generation.md#commit_generation_provider_submit) · [correlate_generation_offer](generation.md#correlate_generation_offer) · [inspect_generation_cancellation_reply](generation.md#inspect_generation_cancellation_reply) · [inspect_generation_candidate_binding](generation.md#inspect_generation_candidate_binding) · [inspect_generation_client_job](generation.md#inspect_generation_client_job)
+**この型を使う操作 / Used by** [commit_generation_provider_submit](generation.md#commit_generation_provider_submit) · [correlate_generation_offer](generation.md#correlate_generation_offer) · [create_generation_exchange_ai_adapter](generation.md#create_generation_exchange_ai_adapter) · [inspect_generation_cancellation_reply](generation.md#inspect_generation_cancellation_reply) · [inspect_generation_candidate_binding](generation.md#inspect_generation_candidate_binding)
 
 [宣言 / Source](../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L95)
 
@@ -1524,7 +1544,7 @@ inspect_generation_submit_binding(message: bytes | bytearray, max_message_bytes:
 
 **戻り値 / Returns** `GenerationSubmitBinding`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L106) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し / Example](../../../sdk/python/tests/test_generation_exchange.py#L29)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L106) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し / Example](../../../examples/sdk/daw-extensions/generation_ai.py#L37)
 
 ## MusicalSnapshotProjection
 
@@ -1604,7 +1624,7 @@ respond_generation_provider_job(storage: EfficientCheckpointStorage, storage_key
 
 **戻り値 / Returns** `GenerationProviderSubmitResult`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2664) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generation-exchange-11-project-artifacts)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2664) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し / Example](../../../examples/sdk/daw-extensions/generation_ai.py#L63)
 
 ## restore_generation_provider_checkpoint
 

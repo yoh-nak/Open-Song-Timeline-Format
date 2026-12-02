@@ -45,7 +45,7 @@ print([(n.id, n.sound_slot_id) for n in notes])  # [('pickup', None), ('hit', 'b
 - [ツールを発見し、編集を提案する / Discover tools and propose edits](tools.md) (41)
 - [差分を交換してトランザクションを保存する / Exchange changes and persist transactions](exchange.md) (54)
 - [セッションの参加・同期・再開を扱う / Inspect and resume sessions](sessions.md) (15)
-- [生成の入力・候補・採用を追う / Track generation inputs, candidates and adoption](generation.md) (84)
+- [生成の入力・候補・採用を追う / Track generation inputs, candidates and adoption](generation.md) (85)
 - [演奏表現と信号処理を扱う / Interpret expression and process audio](audio.md) (5)
 - [対応能力・根拠・再現性を確かめる / Check capabilities and reproducibility](evidence.md) (22)
 - [Liteファイルを読み、版や形式を変換する / Read Lite and convert formats](migrate.md) (93)
@@ -601,6 +601,7 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 - [compare_draft_visit_duration_limit](generation.md#compare_draft_visit_duration_limit)
 - [correlate_generation_candidate](generation.md#correlate_generation_candidate)
 - [correlate_generation_offer](generation.md#correlate_generation_offer)
+- [create_generation_exchange_ai_adapter](generation.md#create_generation_exchange_ai_adapter)
 - [DraftAdoptionCheckpoint](generation.md#draftadoptioncheckpoint)
 - [DraftCandidateRenderDependencies](generation.md#draftcandidaterenderdependencies)
 - [DraftCandidateRenderReplacementVerification](generation.md#draftcandidaterenderreplacementverification)
@@ -705,6 +706,7 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 [全体図での位置 / Role](../../../docs/OVERVIEW.md#daw-extensions)
 
 - [AiConnectionManager](generation.md#aiconnectionmanager)
+- [create_generation_exchange_ai_adapter](generation.md#create_generation_exchange_ai_adapter)
 - [ExternalOstfSession](sessions.md#externalostfsession)
 
 ### Profiles & Evidence
@@ -841,6 +843,7 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 - [CoreWindowPhoneme](score.md#corewindowphoneme) — 作者が記録した音素を、別のエディターへ時刻付きで渡したい
 - [correlate_generation_candidate](generation.md#correlate_generation_candidate) — 受け取った編曲候補が、依頼していたジョブから来たものか知りたい
 - [correlate_generation_offer](generation.md#correlate_generation_offer) — あるサービスの提示条件が依頼内容と対応するか確かめたい
+- [create_generation_exchange_ai_adapter](generation.md#create_generation_exchange_ai_adapter) — 共通AI接続から承認済みのGeneration Exchange依頼を送りたい
 - [describe_capabilities](evidence.md#describe_capabilities) — SDKがどの音楽編集・交換操作に対応しているかアプリの起動時に調べたい
 - [Diagnostic](bytes.md#diagnostic) — 読み込みに失敗したとき、上限超過・不正な入力などの原因に応じて処理を変えたい
 - [DRAFT_VST3_TOOL_DISCOVERY_ID](tools.md#draft_vst3_tool_discovery_id) — プラグイン名に頼らず、OSTFツールに対応しているかを発見したい

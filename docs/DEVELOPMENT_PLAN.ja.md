@@ -8,7 +8,7 @@ SDKの正式リリースは、OSTF Toolsの共通編集・同期・適合試験�
 
 ## AIへの接続・切断
 
-[AI接続の仕様案](../spec/6.0/OSTF_AI_CONNECTION_DRAFT.ja.md)に沿って、同一プロセスの共通管理役で範囲外送信、接続の失効、取消確認、既存ジョブの照会を模擬提供元で検証した。次は既存のGeneration Exchangeの依頼・状態・取消を使うアダプターを作り、実メッセージと提供元の認可を検証する。
+[AI接続の仕様案](../spec/6.0/OSTF_AI_CONNECTION_DRAFT.ja.md)に沿って、共通管理役をGeneration Exchange 1.1の依頼・状態・取消メッセージにつなぎ、ローカルのSQLite参照提供元で検証した。次は `examples/sdk/daw-extensions/generation-ai.mjs` に、受理後の応答が失われても同じ仕事を確認できる手順を加える。提供元の認証や外部搬送の検証は、接続先ごとに行う。
 
 ## DAW拡張機能のOSTF連携
 

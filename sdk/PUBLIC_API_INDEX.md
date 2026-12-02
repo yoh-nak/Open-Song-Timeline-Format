@@ -179,6 +179,7 @@
 | `convertOstfpToLite` | [lite.ts](typescript/src/lite.ts#L125) |
 | `correlateGenerationCandidate` | [generation_exchange.ts](typescript/src/generation_exchange.ts#L1888) |
 | `correlateGenerationOffer` | [generation_exchange.ts](typescript/src/generation_exchange.ts#L1297) |
+| `createGenerationExchangeAiAdapter` | [generation-ai-adapter.ts](typescript/src/generation-ai-adapter.ts#L15) |
 | `describeCapabilities` | [implementation-profile.ts](typescript/src/implementation-profile.ts#L16) |
 | `draftVst3ToolDiscoveryId` | [tool-negotiation.ts](typescript/src/tool-negotiation.ts#L4) |
 | `encodeDraftScaleContext` | [tool-scale.ts](typescript/src/tool-scale.ts#L53) |
@@ -688,6 +689,7 @@
 | `convert_ostfp_to_lite` | [_lite.py](python/src/ostf_sdk/_lite.py#L123) |
 | `correlate_generation_candidate` | [_generation_exchange.py](python/src/ostf_sdk/_generation_exchange.py#L2239) |
 | `correlate_generation_offer` | [_generation_exchange.py](python/src/ostf_sdk/_generation_exchange.py#L1710) |
+| `create_generation_exchange_ai_adapter` | [_generation_ai_adapter.py](python/src/ostf_sdk/_generation_ai_adapter.py#L20) |
 | `describe_capabilities` | [_implementation_profile.py](python/src/ostf_sdk/_implementation_profile.py#L21) |
 | `encode_draft_scale_context` | [_tool_scale.py](python/src/ostf_sdk/_tool_scale.py#L59) |
 | `encode_draft_tool_proposal_request` | [_tool_negotiation.py](python/src/ostf_sdk/_tool_negotiation.py#L50) |

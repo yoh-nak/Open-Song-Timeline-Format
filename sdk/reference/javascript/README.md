@@ -44,7 +44,7 @@ console.log(notes.map(n => n.id)); // ["second-out-note", "pickup", "hit"]
 - [ツールを発見し、編集を提案する / Discover tools and propose edits](tools.md) (30)
 - [差分を交換してトランザクションを保存する / Exchange changes and persist transactions](exchange.md) (30)
 - [セッションの参加・同期・再開を扱う / Inspect and resume sessions](sessions.md) (13)
-- [生成の入力・候補・採用を追う / Track generation inputs, candidates and adoption](generation.md) (48)
+- [生成の入力・候補・採用を追う / Track generation inputs, candidates and adoption](generation.md) (49)
 - [演奏表現と信号処理を扱う / Interpret expression and process audio](audio.md) (4)
 - [対応能力・根拠・再現性を確かめる / Check capabilities and reproducibility](evidence.md) (21)
 - [Liteファイルを読み、版や形式を変換する / Read Lite and convert formats](migrate.md) (48)
@@ -378,6 +378,7 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 - [compareDraftVisitDurationLimit](generation.md#comparedraftvisitdurationlimit)
 - [correlateGenerationCandidate](generation.md#correlategenerationcandidate)
 - [correlateGenerationOffer](generation.md#correlategenerationoffer)
+- [createGenerationExchangeAiAdapter](generation.md#creategenerationexchangeaiadapter)
 - [DraftCandidateReportReissueError](generation.md#draftcandidatereportreissueerror)
 - [GenerationSubmissionLedger](generation.md#generationsubmissionledger)
 - [initializeDraftAdoption](generation.md#initializedraftadoption)
@@ -438,6 +439,7 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 [全体図での位置 / Role](../../../docs/OVERVIEW.md#daw-extensions)
 
 - [AiConnectionManager](generation.md#aiconnectionmanager)
+- [createGenerationExchangeAiAdapter](generation.md#creategenerationexchangeaiadapter)
 - [ExternalOstfSession](sessions.md#externalostfsession)
 
 ### Profiles & Evidence
@@ -528,6 +530,7 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 - [convertOstfpToLite](migrate.md#convertostfptolite) — パッケージの譜面をLiteで渡せるか調べたい
 - [correlateGenerationCandidate](generation.md#correlategenerationcandidate) — 受け取った編曲候補が、依頼していたジョブから来たものか知りたい
 - [correlateGenerationOffer](generation.md#correlategenerationoffer) — あるサービスの提示条件が依頼内容と対応するか確かめたい
+- [createGenerationExchangeAiAdapter](generation.md#creategenerationexchangeaiadapter) — 共通AI接続から承認済みのGeneration Exchange依頼を送りたい
 - [describeCapabilities](evidence.md#describecapabilities) — SDKがどの音楽編集・交換操作に対応しているかアプリの起動時に調べたい
 - [DraftCandidateReportReissueError](generation.md#draftcandidatereportreissueerror) — 差し替えた候補のレポートを再発行できない原因を調べたい
 - [DraftOstfpScaleHost](tools.md#draftostfpscalehost) — 選択範囲のスケール編集をホストの確定・Undoに結び付けたい

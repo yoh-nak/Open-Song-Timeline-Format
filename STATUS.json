@@ -1,12 +1,12 @@
 {
   "ostfAiConnection": {
     "branch": "develop",
-    "baseCommit": "6788d9a5",
-    "status": "in-process-sdk-verified",
+    "baseCommit": "c30c1448",
+    "status": "local-generation-exchange-adapter-verified",
     "contract": "spec/6.0/OSTF_AI_CONNECTION_DRAFT.ja.md",
     "figures": "docs/images/ai-connection",
-    "verification": "Overview links to the existing illustrated draft from all four language editions. TypeScript/JavaScript and Python mock examples verify scope, caller isolation, stale replies after disconnect, cancellation acknowledgement and reconnecting to the same job without resubmitting.",
-    "next": "Bind sdk/typescript/src/ai-connection.ts and sdk/python/src/ostf_sdk/_ai_connection.py to a reference Generation Exchange adapter. Verify actual message identity and provider authorization."
+    "verification": "TypeScript/JavaScript and Python linked the AI connection manager to actual Generation Exchange 1.1 messages via a local SQLite reference provider. Exact Submit mismatch, unrelated response IDs, requester isolation, reconnect without a second Submit, and denied, pending and confirmed cancellation were verified. No live credentials, network provider, or native DAW was exercised.",
+    "next": "Extend examples/sdk/daw-extensions/generation-ai.mjs to exercise lost Submit acknowledgement recovery under the same request identity. Live provider authorization is a separate binding."
   },
   "ostfDawExtensionIllustratedGuide": {
     "branch": "develop",

@@ -36,6 +36,38 @@ node examples/sdk/daw-extensions/read-sync.mjs
 
 The script checks that a local file import keeps its edits private, the effect receives no lyrics, another open project receives no notice, and both views refresh after the commit and Undo. It also exercises a delayed reply, a revoked subscription, reconnection with a different scope and a valid empty view after the section is removed. These are in-process reference observations. Real-time audio, VST3 or M4L transport, and host edit transactions are outside this run. [Development draft](../../../spec/6.0/OSTF_DAW_EXTENSION_DRAFT.ja.md)
 
+## Exercise Generation Exchange with a local provider
+
+These examples connect the shared AI manager to the repository's Generation Exchange 1.1 provider using SQLite. The client validates the frozen Submit and then polls the accepted job after reconnecting. The examples reject altered Submit bytes, an unrelated reply ID and a status request made under another provider-side requester. They also distinguish denied cancellation, accepted cancellation and the worker's terminal state.
+
+```mermaid
+sequenceDiagram
+    participant Client as DAW or plug-in
+    participant Adapter as Connection manager and adapter
+    participant Provider as Generation Exchange provider
+    Client->>Adapter: Approve the exact arrangement request
+    Adapter->>Provider: Submit
+    Provider-->>Adapter: Submission · queued
+    Client->>Adapter: Disconnect, then reconnect
+    Adapter->>Provider: Status Request for the accepted job
+    Provider-->>Adapter: Job State
+    Adapter->>Provider: Cancel
+    Provider-->>Adapter: Cancellation · requested
+    Note over Provider: Worker records cancelled
+    Adapter->>Provider: Status Request
+    Provider-->>Adapter: Job State · cancelled
+    Adapter-->>Client: Verified cancellation
+```
+
+```sh
+python tools/bootstrap_baseline.py
+npm --prefix sdk/typescript run build
+node examples/sdk/daw-extensions/generation-ai.mjs
+PYTHONPATH=sdk/python/src python examples/sdk/daw-extensions/generation_ai.py
+```
+
+The mock route uses the pinned OSTFP and a local provider checkpoint. It exercises real protocol messages without external network or account access. The fixture already makes the authorized OSTFP available to the reference provider. [Adapter API contract](../../../sdk/API_REFERENCE.md#bind-an-ai-connection-to-generation-exchange)
+
 ## Manage an external session
 
 Two participant clients share an external Core score without using the DAW as an OSTF host. Both can propose a title edit, while a third client receives only section timings. One manager applies the explicitly confirmed operation by invoking the existing scoped Core title writer. The other editor reads the new title and cannot apply a proposal based on the previous revision. The manager can Undo to the original bytes and export them to a standalone score under a new name.

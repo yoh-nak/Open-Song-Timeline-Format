@@ -70,3 +70,5 @@ Generation Exchangeの依頼、状態、取消、候補の契約と、Generative
 | 管理役による採用 | OSTF対応DAW、プラグインが管理する作業コピー、または外部の共有セッションのうち、対象の曲を管理する側が現在の改訂を確認して採用を確定する |
 
 TypeScript／JavaScriptとPythonのSDKに、同一プロセスで複数の呼び出し元を扱う接続管理役を実装した。模擬提供元に対して、範囲外送信の拒否、切断後の応答の破棄、取消の確認、同じ仕事の照会を検証した。SDKに渡す権限はアプリの認可・利用許可の確定後に登録する。提供元の認証、実際のGeneration Exchange搬送、候補の採用、プロセス再起動後の復帰、実DAWでの接続は別工程で検証する。 [API](../../sdk/API_REFERENCE.md#manage-a-shared-ai-connection) · [再現手順](../../examples/sdk/daw-extensions/README.md#connect-to-a-mock-ai-provider)
+
+両SDKのGeneration Exchangeアダプターは、承認したスコープと固定済みSubmit全体のバイトが一致したときだけ送信する。受理したジョブのID・依頼ハッシュ・改訂順を既存の検査処理へ渡し、状態照会と取消に使う。同じアダプターで再接続した場合は受理済みの仕事を照会し、Submitは再送しない。提供元が受理したか確認できない場合も別の仕事を作らない。ローカルの参照提供元とSQLiteを使い、実メッセージで別の依頼者の拒否と取消の確定を確認した。 [Generation Exchangeの再現手順](../../examples/sdk/daw-extensions/README.md#exercise-generation-exchange-with-a-local-provider)

@@ -44,7 +44,7 @@ console.log(identity.byteLength, [...snapshot.copyRange(1, 2, 2)]); // 3 [64, 67
 - [ツールを発見し、編集を提案する / Discover tools and propose edits](tools.md) (47)
 - [差分を交換してトランザクションを保存する / Exchange changes and persist transactions](exchange.md) (37)
 - [セッションの参加・同期・再開を扱う / Inspect and resume sessions](sessions.md) (16)
-- [生成の入力・候補・採用を追う / Track generation inputs, candidates and adoption](generation.md) (53)
+- [生成の入力・候補・採用を追う / Track generation inputs, candidates and adoption](generation.md) (54)
 - [演奏表現と信号処理を扱う / Interpret expression and process audio](audio.md) (6)
 - [対応能力・根拠・再現性を確かめる / Check capabilities and reproducibility](evidence.md) (28)
 - [Liteファイルを読み、版や形式を変換する / Read Lite and convert formats](migrate.md) (61)
@@ -501,6 +501,7 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 - [compareDraftVisitDurationLimit](generation.md#comparedraftvisitdurationlimit)
 - [correlateGenerationCandidate](generation.md#correlategenerationcandidate)
 - [correlateGenerationOffer](generation.md#correlategenerationoffer)
+- [createGenerationExchangeAiAdapter](generation.md#creategenerationexchangeaiadapter)
 - [DraftCandidateReportReissueError](generation.md#draftcandidatereportreissueerror)
 - [DraftGenerationArtifacts](generation.md#draftgenerationartifacts)
 - [DraftGenerationInput](generation.md#draftgenerationinput)
@@ -577,6 +578,7 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 [全体図での位置 / Role](../../../docs/OVERVIEW.md#daw-extensions)
 
 - [AiConnectionManager](generation.md#aiconnectionmanager)
+- [createGenerationExchangeAiAdapter](generation.md#creategenerationexchangeaiadapter)
 - [ExternalOstfSession](sessions.md#externalostfsession)
 
 ### Profiles & Evidence
@@ -694,6 +696,7 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 - [CoreWindowPhoneme](score.md#corewindowphoneme) — 作者が記録した音素を、別のエディターへ時刻付きで渡したい
 - [correlateGenerationCandidate](generation.md#correlategenerationcandidate) — 受け取った編曲候補が、依頼していたジョブから来たものか知りたい
 - [correlateGenerationOffer](generation.md#correlategenerationoffer) — あるサービスの提示条件が依頼内容と対応するか確かめたい
+- [createGenerationExchangeAiAdapter](generation.md#creategenerationexchangeaiadapter) — 共通AI接続から承認済みのGeneration Exchange依頼を送りたい
 - [describeCapabilities](evidence.md#describecapabilities) — SDKがどの音楽編集・交換操作に対応しているかアプリの起動時に調べたい
 - [Diagnostic](bytes.md#diagnostic) — 読み込みに失敗したとき、上限超過・不正な入力などの原因に応じて処理を変えたい
 - [DiagnosticCode](bytes.md#diagnosticcode) — 読み込みに失敗したとき、上限超過・不正な入力などの原因に応じて処理を変えたい

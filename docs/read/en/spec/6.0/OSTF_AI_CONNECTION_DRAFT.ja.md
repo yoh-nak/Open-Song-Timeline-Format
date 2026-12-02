@@ -13,3 +13,5 @@ Disconnect stops new requests and invalidates late replies. A job may still be r
 [Full Japanese draft](../../../../../spec/6.0/OSTF_AI_CONNECTION_DRAFT.ja.md)
 
 The TypeScript/JavaScript and Python SDKs provide an in-process manager verified with a mock provider. [API and supported behavior](../../../../../sdk/API_REFERENCE.md#manage-a-shared-ai-connection)
+
+Both SDKs also exercise Generation Exchange 1.1 messages through a local reference provider, including reply correlation and confirmed cancellation after reconnecting. [Wire diagram and examples](../../../../../examples/sdk/daw-extensions/README.md#exercise-generation-exchange-with-a-local-provider)
