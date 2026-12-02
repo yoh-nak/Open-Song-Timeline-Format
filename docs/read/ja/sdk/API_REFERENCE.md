@@ -37,6 +37,15 @@ Submitを試みたもののローカルに受理の記録がない場合、任�
 
 提供元の認証、承認済みOSTFPの準備、候補の公開、クライアント再起動後の復帰は、アプリまたは提供元が担当します。 [実行できる参照提供元](../../../../examples/sdk/daw-extensions/README.md#exercise-generation-exchange-with-a-local-provider)
 
+<a id="resume-an-ai-job-after-restarting-the-client"></a>
+### クライアント再起動後にAIジョブへ復帰する
+
+任意の非同期コールバック `recordAttempt` / `record_attempt` を渡す先は `submit` を、再起動後も引き継ぐ必要があるジョブに使います。trueを返す前に記録を条件付きで保存します。呼び出し元IDと依頼IDが記録の固有キーです。falseまたはエラーの場合、依頼は送信されません。経路、範囲、操作、正確なバイト列の識別情報を記録します。認証情報、接続ID、音楽のバイト列は含みません。
+
+再起動後、同じ経路で新たに認可を得て、承認済みの元のバイト列を取得します。次に呼び出すのは `resume` に、依頼と信頼できる保存記録を渡します。アダプターは読み取り専用の復帰に対応する必要があります。範囲、認証主体、バイト列が異なれば拒否します。既存ジョブが見つからなければ保留します。再確認に使うのは `status`。新しいジョブを自動作成しないでください。
+
+信頼できる永続保存先、新しい認可、承認済みバイト列の保持はアプリが担当します。プロセスをまたいだ重複送信を防ぐ必要がある依頼は、毎回この記録を使います。 [再起動の実行例](../../../../examples/sdk/daw-extensions/README.md#resume-after-a-client-process-restart)
+
 <a id="share-an-external-ostf-session"></a>
 ## 外部OSTFセッションを共有する
 

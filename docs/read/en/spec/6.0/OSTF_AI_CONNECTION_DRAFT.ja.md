@@ -17,3 +17,5 @@ The TypeScript/JavaScript and Python SDKs provide an in-process manager verified
 Both SDKs also exercise Generation Exchange 1.1 messages through a local reference provider, including reply correlation and confirmed cancellation after reconnecting. [Wire diagram and examples](../../../../../examples/sdk/daw-extensions/README.md#exercise-generation-exchange-with-a-local-provider)
 
 When an accepted Submit reply is lost, the adapters can recover the same job through a read-only lookup bound to the requester and exact Submit bytes.
+
+After a client restart, both SDKs can recover the same job using an attempt recorded before submission, the original approved bytes and a fresh grant. [Restart example](../../../../../examples/sdk/daw-extensions/README.md#resume-after-a-client-process-restart)

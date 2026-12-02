@@ -9,12 +9,12 @@
   },
   "ostfAiConnection": {
     "branch": "develop",
-    "baseCommit": "7dd51505",
-    "status": "local-generation-exchange-lost-ack-recovery-verified",
+    "baseCommit": "55969c55",
+    "status": "local-generation-exchange-restart-recovery-verified",
     "contract": "spec/6.0/OSTF_AI_CONNECTION_DRAFT.ja.md",
     "figures": "docs/images/ai-connection",
-    "verification": "Both SDK examples dropped the acknowledgement after the local SQLite provider committed, then recovered the same job with no second Submit and no checkpoint write. Missing jobs, different requester, changed Submit bytes, and unrelated replies were rejected. Live providers, native DAWs, and process restart recovery remain unverified.",
-    "next": "Use examples/sdk/daw-extensions/generation-ai.mjs to design explicit recovery after the client process restarts, retaining the authorized client route and exact approved Submit identity."
+    "verification": "TypeScript/JavaScript and Python verified two independent client processes. SQLite recorded the approved attempt before Submit, dropped acceptance was recovered with a fresh grant, and no second Submit or checkpoint change occurred. Wrong principal, altered payload and duplicate attempts were rejected. Live provider authentication and native DAW binding remain open.",
+    "next": "Extend examples/sdk/daw-extensions/generation-ai-restart.mjs to a reference authenticated transport and verify fresh authorization, revoked access and provider/request isolation at the transport boundary."
   },
   "ostfDawExtensionIllustratedGuide": {
     "branch": "develop",

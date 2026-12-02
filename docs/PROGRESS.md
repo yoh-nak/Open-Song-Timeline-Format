@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## クライアント再起動後も生成依頼を再送せずに復帰
+
+developの55969c55から、送信前に依頼の識別情報を保存し、新しい認可と元のバイト列で既存ジョブを照会するSDK機能を追加した。TypeScript／JavaScriptとPythonの例は別々のクライアントプロセスを起動して、受理応答を失っても二度目の送信や保存先の更新なしで同じジョブへ戻れることを確認した。認証主体や送信バイト列が異なる復帰と、保存済みの依頼の二重送信は拒否された。次は、認証付き搬送で失効と再認可を検証する。SDKの正式リリースは保留。 [図と手順](../examples/sdk/daw-extensions/README.md#resume-after-a-client-process-restart)
+
 ## APIリファレンスの一覧を表に統一
 
 developの32f69639から、TypeScript、JavaScript、Python、C++、Rustの分類別・A–Z・分野別ページのAPI一覧を、API名・使う場面・得られるものの表に統一した。公開メンバーと宣言への索引も表にした。4言語の閲覧版を再生成し、GFMで分類別とA–Zの説明が一致することを確認した。日本語版のLite分類をPC幅とモバイル幅で描画した。今回の変更は資料と生成処理のみ。SDKの開発はAI接続のプロセス再起動からの復帰を継続する。 [APIリファレンス](../sdk/reference/README.ja.md)

@@ -37,6 +37,15 @@ Si se intentó el Submit y falta la confirmación local, la función opcional `r
 
 La aplicación o el proveedor se encargan de autenticar al proveedor, preparar el OSTFP aprobado, publicar candidatos y recuperar el estado tras reiniciar el cliente. [Proveedores de referencia ejecutables](../../../../examples/sdk/daw-extensions/README.md#exercise-generation-exchange-with-a-local-provider)
 
+<a id="resume-an-ai-job-after-restarting-the-client"></a>
+### Reanudar un trabajo de IA tras reiniciar el cliente
+
+Pasa la función asíncrona opcional `recordAttempt` / `record_attempt` a `submit` para trabajos que deban sobrevivir a un reinicio. Guarda el registro de forma condicional antes de devolver true. Usa el ID de cliente y el ID de solicitud como clave única. Si devuelve false o produce un error, no se envía la solicitud. El registro incluye la ruta, el alcance, la operación y la identidad exacta de los datos. Se excluyen las credenciales, los IDs de conexión y la música.
+
+Tras reiniciar, obtén una autorización nueva para la misma ruta y recupera los bytes originales aprobados. Llama a `resume` con la solicitud y el registro de confianza. El adaptador debe permitir la recuperación de solo lectura. Si cambia el alcance, el titular o los datos, la solicitud se rechaza. Si no se encuentra, déjala pendiente para revisión. Vuelve a consultar con `status`. No crees un segundo trabajo automáticamente.
+
+La aplicación se encarga del almacenamiento duradero y de confianza, de obtener una autorización nueva y de conservar los bytes aprobados. Usa el registro en cada envío que deba resistir reintentos entre procesos. [Ejemplo de reinicio](../../../../examples/sdk/daw-extensions/README.md#resume-after-a-client-process-restart)
+
 <a id="share-an-external-ostf-session"></a>
 ## Compartir una sesión OSTF externa
 

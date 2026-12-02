@@ -37,6 +37,15 @@
 
 提供方认证、准备获准的 OSTFP、候选发布和客户端重启后的恢复由应用或提供方负责。 [可运行的参考提供方](../../../../examples/sdk/daw-extensions/README.md#exercise-generation-exchange-with-a-local-provider)
 
+<a id="resume-an-ai-job-after-restarting-the-client"></a>
+### 客户端重启后恢复 AI 任务
+
+传入可选的异步回调 `recordAttempt` / `record_attempt` ，传给 `submit` 用于需要跨重启保留的任务。在返回 true 之前有条件地保存记录。使用客户端 ID 和请求 ID 作为日志唯一键。返回 false 或抛出错误时不会提交。记录包含连接路径、范围、操作和负载的精确标识，不含凭据、连接 ID 或音乐字节。
+
+重启后，为同一连接路径取得新授权并取回获准的原始字节。调用 `resume` ，并传入请求和可信日志记录。适配器须支持只读恢复。范围、主体或负载不同则拒绝。如果找不到任务，请保留待核查状态。使用以下方法重新查询 `status`。请勿自动创建第二个任务。
+
+应用负责可信持久存储、新授权和获准字节的保留。需要防止跨进程重复提交的请求都应使用此日志。 [重启示例](../../../../examples/sdk/daw-extensions/README.md#resume-after-a-client-process-restart)
+
 <a id="share-an-external-ostf-session"></a>
 ## 共享外部 OSTF 会话
 

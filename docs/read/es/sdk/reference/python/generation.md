@@ -187,11 +187,12 @@ AiConnectionManager
 | `__init__(self) -> None` | — |
 | `connect(self, grant: _Grant, transport: _Transport) -> str` | Registrar el proveedor autorizado y el alcance para obtener un ID de conexión asociado al llamador. Registra un permiso autorizado y un adaptador asociado a su proveedor. |
 | `disconnect(self, client_id: str, connection_id: str) -> None` | Revoca la conexión de inmediato. Los trabajos del proveedor pueden continuar. |
-| `submit(self, client_id: str, connection_id: str, request: _Request) -> _Job` | Enviar los datos aprobados y comprobar el estado del trabajo devuelto. Envía bytes inmutables cuya divulgación aprobó la aplicación. |
+| `submit(self, client_id: str, connection_id: str, request: _Request, record_attempt: Callable[[_Attempt], Awaitable[bool]] \| None=None) -> _Job` | Enviar los datos aprobados y comprobar el estado del trabajo devuelto. Envía bytes inmutables cuya divulgación aprobó la aplicación. |
+| `resume(self, client_id: str, connection_id: str, request: _Request, retained: _Attempt) -> _Job` | Recupera una solicitud registrada en una conexión recién autorizada sin volver a enviar Submit. |
 | `status(self, client_id: str, connection_id: str, request_id: str) -> _Job` | Consultar la misma solicitud y el mismo trabajo del proveedor sin iniciar otra generación. Consulta la solicitud registrada a través de la misma ruta autorizada del proveedor. |
 | `cancel(self, client_id: str, connection_id: str, request_id: str) -> _Job` | Pedir al proveedor que cancele y comprobar si confirmó la cancelación. Solicita la cancelación. Solo el estado cancelled del proveedor la confirma. |
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/_ai_connection.py#L65) · [Contrato de la operación](../../API_REFERENCE.md#manage-a-shared-ai-connection)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_ai_connection.py#L79) · [Contrato de la operación](../../API_REFERENCE.md#manage-a-shared-ai-connection)
 
 ## attach_baseline_generation_context
 

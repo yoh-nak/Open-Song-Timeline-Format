@@ -10,6 +10,7 @@ import {
 type Binding = Awaited<ReturnType<typeof inspectGenerationSubmitBinding>>;
 type Snapshot = NonNullable<ReturnType<typeof inspectGenerationSubmission>["job"]>;
 type Job = Awaited<ReturnType<Transport["submit"]>>;
+type ApprovedRequest = Parameters<Transport["submit"]>[0];
 
 /** Bind one authorized frozen Generation Exchange 1.1 Submit to an AI connection adapter. */
 export function createGenerationExchangeAiAdapter(
@@ -57,20 +58,32 @@ export function createGenerationExchangeAiAdapter(
       busy = false;
     }
   }
+  function requireOriginal(request: ApprovedRequest): void {
+    if (request.scopeId !== scopeId || request.requestId !== requestId ||
+        request.payload.byteLength !== binding.original.byteLength) {
+      throw new SdkError("SDK.STALE_ARTIFACT", "Approved request does not match this frozen Submit.");
+    }
+    const expected = binding.original.copyBytes();
+    if (!request.payload.copyBytes().every((byte, index) => byte === expected[index])) {
+      throw new SdkError("SDK.STALE_ARTIFACT", "Approved bytes do not match this frozen Submit.");
+    }
+  }
+  async function readAcceptance(): Promise<Job> {
+    if (recoverSubmission === undefined) {
+      throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Provider does not offer read-only recovery.");
+    }
+    const receipt = await recoverSubmission(binding.original);
+    if (receipt === undefined) throw new SdkError("SDK.UNRESOLVED_RESOURCE", "Provider has no matching retained acceptance.");
+    const recovered = inspectGenerationSubmission(readReply(receipt, initialMessageId), maxMessageBytes, binding);
+    if (recovered.job === null) throw new SdkError("SDK.UNRESOLVED_RESOURCE", "Provider has no matching accepted job.");
+    current = recovered.job;
+    return project(current);
+  }
   async function control(id: string, known: string | undefined, operation: "statusRequest" | "cancel"): Promise<Job> {
     return serialized(async () => {
       if (id === requestId && known === undefined && operation === "statusRequest" &&
           current === undefined && emitted && recoverSubmission !== undefined) {
-        const receipt = await recoverSubmission(binding.original);
-        if (receipt === undefined) {
-          throw new SdkError("SDK.UNRESOLVED_RESOURCE", "Provider has no matching retained acceptance.");
-        }
-        const recovered = inspectGenerationSubmission(readReply(receipt, initialMessageId), maxMessageBytes, binding);
-        if (recovered.job === null) {
-          throw new SdkError("SDK.UNRESOLVED_RESOURCE", "Provider has no matching accepted job.");
-        }
-        current = recovered.job;
-        return project(current);
+        return readAcceptance();
       }
       const previous = current;
       if (id !== requestId || !previous || (known !== undefined && known !== previous.jobId)) {
@@ -100,14 +113,7 @@ export function createGenerationExchangeAiAdapter(
   }
   return Object.freeze({
     submit: request => serialized(async () => {
-      if (request.scopeId !== scopeId || request.requestId !== requestId ||
-          request.payload.byteLength !== binding.original.byteLength) {
-        throw new SdkError("SDK.STALE_ARTIFACT", "Approved request does not match this frozen Submit.");
-      }
-      const expected = binding.original.copyBytes();
-      if (!request.payload.copyBytes().every((byte, index) => byte === expected[index])) {
-        throw new SdkError("SDK.STALE_ARTIFACT", "Approved bytes do not match this frozen Submit.");
-      }
+      requireOriginal(request);
       if (emitted) throw new SdkError("SDK.IDEMPOTENCY_CONFLICT", "Submit was already attempted.");
       emitted = true;
       const reply = await receive(binding.original, initialMessageId);
@@ -118,5 +124,13 @@ export function createGenerationExchangeAiAdapter(
     }),
     status: (id, known) => control(id, known, "statusRequest"),
     cancel: (id, known) => control(id, known, "cancel"),
+    ...(recoverSubmission !== undefined && {
+      recover: (request: ApprovedRequest) => serialized(async () => {
+        requireOriginal(request);
+        if (current !== undefined) throw new SdkError("SDK.IDEMPOTENCY_CONFLICT", "Use status for an accepted job.");
+        emitted = true;
+        return readAcceptance();
+      }),
+    }),
   } satisfies Transport);
 }

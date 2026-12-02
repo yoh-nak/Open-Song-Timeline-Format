@@ -174,11 +174,12 @@ AiConnectionManager
 | `__init__(self) -> None` | — |
 | `connect(self, grant: _Grant, transport: _Transport) -> str` | 認可済みの提供元と利用範囲を登録し、呼び出し元専用の接続IDを取得する。 Register an authorized grant and an adapter bound to its provider. |
 | `disconnect(self, client_id: str, connection_id: str) -> None` | Revoke the connection immediately. Provider jobs may continue. |
-| `submit(self, client_id: str, connection_id: str, request: _Request) -> _Job` | 承認済みのデータだけを送り、応答したジョブの状態を確認する。 Send immutable bytes whose disclosure the application has approved. |
+| `submit(self, client_id: str, connection_id: str, request: _Request, record_attempt: Callable[[_Attempt], Awaitable[bool]] \| None=None) -> _Job` | 承認済みのデータだけを送り、応答したジョブの状態を確認する。 Send immutable bytes whose disclosure the application has approved. |
+| `resume(self, client_id: str, connection_id: str, request: _Request, retained: _Attempt) -> _Job` | Recover a journaled request on a newly authorized connection without sending a Submit. |
 | `status(self, client_id: str, connection_id: str, request_id: str) -> _Job` | 同じ依頼と提供元の仕事を照会し、新たな生成を開始せずに状態を確認する。 Check the recorded request through the same authorized provider route. |
 | `cancel(self, client_id: str, connection_id: str, request_id: str) -> _Job` | 提供元に取り消しを依頼し、結果が確認できたかを判別する。 Request cancellation. Only provider state 'cancelled' confirms it. |
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_ai_connection.py#L65) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#manage-a-shared-ai-connection)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_ai_connection.py#L79) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#manage-a-shared-ai-connection)
 
 ## attach_baseline_generation_context
 

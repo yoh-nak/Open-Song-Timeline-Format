@@ -1,4 +1,4 @@
-import { ByteSequence } from "./index.js";
+import { ByteSequence, type ArtifactIdentity } from "./index.js";
 import { SdkError } from "./errors.js";
 
 type Grant = Readonly<{
@@ -12,11 +12,15 @@ type Job = Readonly<{
   requestId: string; jobId: string; sequence: number;
   state: "queued" | "running" | "succeeded" | "failed" | "cancelled";
 }>;
+type Attempt = Readonly<Pick<Grant, "clientId" | "providerId" | "endpointId" | "principalId" | "scopeId"> & {
+  version: 1; requestId: string; operation: string; payloadIdentity: ArtifactIdentity;
+}>;
 type Lookup = (requestId: string, knownJobId: string | undefined) => Promise<Job>;
 export type Transport = Readonly<{
   submit: (request: ApprovedRequest) => Promise<Job>;
   status?: Lookup;
   cancel?: Lookup;
+  recover?: (request: ApprovedRequest) => Promise<Job>;
 }>;
 type Connection = { grant: Grant; transport: Transport };
 type TrackedJob = { owner: Grant; operation: string; latest?: Job };
@@ -27,6 +31,7 @@ const text = (value: string): boolean => typeof value === "string" && value.leng
 /** Trusted application-side lifecycle for AI provider adapters. No network or credentials. */
 export class AiConnectionManager {
   #generation = 0;
+  #instanceId: string | undefined;
   readonly #connections = new Map<string, Connection>();
   readonly #jobs = new Map<string, TrackedJob>();
 
@@ -42,7 +47,9 @@ export class AiConnectionManager {
     if (this.#generation === Number.MAX_SAFE_INTEGER) {
       throw new SdkError("SDK.RESOURCE_LIMIT", "Connection generations exhausted.");
     }
-    const id = `ai:${++this.#generation}`;
+    this.#instanceId ??= globalThis.crypto?.randomUUID?.();
+    if (this.#instanceId === undefined) throw new SdkError("SDK.CRYPTO_UNAVAILABLE", "Connection identity is unavailable.");
+    const id = `ai:${this.#instanceId}:${++this.#generation}`;
     const { clientId, providerId, endpointId, principalId, scopeId, maxBytes, expiresAtMs } = grant;
     const snapshot = Object.freeze({ clientId, providerId, endpointId, principalId, scopeId,
       maxBytes, expiresAtMs, operations: Object.freeze([...grant.operations]) });
@@ -50,6 +57,7 @@ export class AiConnectionManager {
       submit: transport.submit.bind(transport),
       ...(typeof transport.status === "function" && { status: transport.status.bind(transport) }),
       ...(typeof transport.cancel === "function" && { cancel: transport.cancel.bind(transport) }),
+      ...(typeof transport.recover === "function" && { recover: transport.recover.bind(transport) }),
     } });
     return id;
   }
@@ -61,28 +69,77 @@ export class AiConnectionManager {
   }
 
   /** Send immutable bytes whose disclosure the application has already approved. */
-  async submit(clientId: string, connectionId: string, request: ApprovedRequest): Promise<Job> {
+  async submit(
+    clientId: string, connectionId: string, request: ApprovedRequest,
+    recordAttempt?: (attempt: Attempt) => Promise<boolean>,
+  ): Promise<Job> {
     const connection = this.#active(clientId, connectionId);
-    if (!text(request.requestId) || request.scopeId !== connection.grant.scopeId ||
-        !connection.grant.operations.includes(request.operation) || !(request.payload instanceof ByteSequence)) {
-      throw new SdkError("SDK.INVALID_ARGUMENT", "Request is outside the approved connection scope.");
+    const payload = this.#approved(connection.grant, request);
+    const job = this.#track(connection.grant, payload);
+    if (recordAttempt !== undefined) {
+      const attempt = await this.#attempt(connection.grant, payload);
+      this.#active(clientId, connectionId);
+      if (await recordAttempt(attempt) !== true) {
+        throw new SdkError("SDK.IDEMPOTENCY_CONFLICT", "Could not reserve a new durable attempt. Nothing was sent.");
+      }
+      this.#active(clientId, connectionId);
     }
-    if (request.payload.byteLength > connection.grant.maxBytes) {
-      throw new SdkError("SDK.RESOURCE_LIMIT", "Request exceeds the negotiated byte limit.");
-    }
-    const key = JSON.stringify([clientId, request.requestId]);
-    if (this.#jobs.has(key)) {
-      throw new SdkError("SDK.IDEMPOTENCY_CONFLICT", "Request already recorded. Check the existing job.");
-    }
-    const { requestId, scopeId, operation, payload: bytes } = request;
-    const payload = Object.freeze({ requestId, scopeId, operation, payload: bytes });
-    const job = { owner: connection.grant, operation: request.operation };
-    this.#jobs.set(key, job);
     const reply = await connection.transport.submit(payload).catch((error: unknown) => {
       this.#active(clientId, connectionId);
       throw error;
     });
     return this.#accept(clientId, connectionId, payload.requestId, job, reply);
+  }
+
+  /** Recover a journaled request on a newly authorized connection using a read-only provider lookup. */
+  async resume(clientId: string, connectionId: string, request: ApprovedRequest, retained: Attempt): Promise<Job> {
+    const { grant, transport } = this.#active(clientId, connectionId);
+    const approved = this.#approved(grant, request);
+    const expected = await this.#attempt(grant, approved);
+    if (retained?.version !== expected.version || retained.clientId !== clientId ||
+        retained.providerId !== expected.providerId || retained.endpointId !== expected.endpointId ||
+        retained.principalId !== expected.principalId || retained.scopeId !== expected.scopeId ||
+        retained.requestId !== expected.requestId || retained.operation !== expected.operation ||
+        retained.payloadIdentity?.sha256 !== expected.payloadIdentity.sha256 ||
+        retained.payloadIdentity.byteLength !== expected.payloadIdentity.byteLength) {
+      throw new SdkError("SDK.STALE_ARTIFACT", "Saved attempt does not match this route and approved request.");
+    }
+    if (transport.recover === undefined) {
+      throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Adapter does not support read-only restart recovery.");
+    }
+    this.#active(clientId, connectionId);
+    const job = this.#track(grant, approved);
+    const reply = await transport.recover(approved).catch((error: unknown) => {
+      this.#active(clientId, connectionId);
+      throw error;
+    });
+    return this.#accept(clientId, connectionId, approved.requestId, job, reply);
+  }
+
+  #approved(grant: Grant, request: ApprovedRequest): ApprovedRequest {
+    const { requestId, scopeId, operation, payload } = request;
+    if (!text(requestId) || scopeId !== grant.scopeId || !grant.operations.includes(operation) ||
+        !(payload instanceof ByteSequence)) {
+      throw new SdkError("SDK.INVALID_ARGUMENT", "Request is outside the approved connection scope.");
+    }
+    if (payload.byteLength > grant.maxBytes) throw new SdkError("SDK.RESOURCE_LIMIT", "Request exceeds the negotiated byte limit.");
+    return Object.freeze({ requestId, scopeId, operation, payload });
+  }
+
+  #track(owner: Grant, request: ApprovedRequest): TrackedJob {
+    const key = JSON.stringify([owner.clientId, request.requestId]);
+    if (this.#jobs.has(key)) {
+      throw new SdkError("SDK.IDEMPOTENCY_CONFLICT", "Request already recorded. Check the existing job.");
+    }
+    const job = { owner, operation: request.operation };
+    this.#jobs.set(key, job);
+    return job;
+  }
+
+  async #attempt(grant: Grant, request: ApprovedRequest): Promise<Attempt> {
+    const { clientId, providerId, endpointId, principalId, scopeId } = grant;
+    return Object.freeze({ version: 1, clientId, providerId, endpointId, principalId, scopeId,
+      requestId: request.requestId, operation: request.operation, payloadIdentity: await request.payload.identify() });
   }
 
   /** Check an existing job with a current grant for the same client, route and scope. */

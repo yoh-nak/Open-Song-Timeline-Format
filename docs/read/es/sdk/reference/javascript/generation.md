@@ -144,11 +144,12 @@ AiConnectionManager
 |---|---|
 | `instance.connect(grant, transport)` | Registrar el proveedor autorizado y el alcance para obtener un ID de conexión asociado al llamador. Registra un permiso autorizado y negociado junto con un adaptador ya asociado al proveedor. |
 | `instance.disconnect(clientId, connectionId)` | Revoca el permiso de inmediato. Los trabajos del proveedor pueden continuar. |
-| `instance.submit(clientId, connectionId, request)` | Enviar los datos aprobados y comprobar el estado del trabajo devuelto. Envía bytes inmutables cuya divulgación ya aprobó la aplicación. |
+| `instance.submit(clientId, connectionId, request, recordAttempt)` | Enviar los datos aprobados y comprobar el estado del trabajo devuelto. Envía bytes inmutables cuya divulgación ya aprobó la aplicación. |
+| `instance.resume(clientId, connectionId, request, retained)` | Recupera una solicitud registrada en una conexión recién autorizada mediante una consulta de solo lectura. |
 | `instance.status(clientId, connectionId, requestId)` | Consultar la misma solicitud y el mismo trabajo del proveedor sin iniciar otra generación. Consulta un trabajo existente con autorización vigente para el mismo cliente, ruta y alcance. |
 | `instance.cancel(clientId, connectionId, requestId)` | Pedir al proveedor que cancele y comprobar si confirmó la cancelación. Solicita la cancelación. Solo el estado cancelled del proveedor la confirma. |
 
-[Declaración](../../../../../../sdk/typescript/src/ai-connection.ts#L28) · [Contrato de la operación](../../API_REFERENCE.md#manage-a-shared-ai-connection)
+[Declaración](../../../../../../sdk/typescript/src/ai-connection.ts#L32) · [Contrato de la operación](../../API_REFERENCE.md#manage-a-shared-ai-connection)
 
 ## attachBaselineGenerationContext
 
@@ -308,7 +309,7 @@ await commitGenerationProviderSubmit(storage, storageKey, expectedRevision, serv
 
 **Devuelve** `Promise<Readonly<{ state: "conflict"; }> | Readonly<{ state: "unknown"; }> | Readonly<{ state: "rejected"; response: ByteSequence; }> | Readonly<{ ...; }>>`
 
-[Declaración](../../../../../../sdk/typescript/src/generation_exchange.ts#L2133) · [Contrato de la operación](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Ejemplo de uso](../../../../../../examples/sdk/daw-extensions/generation-ai.mjs#L33)
+[Declaración](../../../../../../sdk/typescript/src/generation_exchange.ts#L2133) · [Contrato de la operación](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Ejemplo de uso](../../../../../../examples/sdk/daw-extensions/generation-ai-restart.mjs#L35)
 
 ## compareCandidateFrameDurationLimit
 
@@ -428,7 +429,7 @@ createGenerationExchangeAiAdapter(binding, scopeId, maxMessageBytes, exchange, n
 
 **Devuelve** `Transport`
 
-[Declaración](../../../../../../sdk/typescript/src/generation-ai-adapter.ts#L15) · [Contrato de la operación](../../API_REFERENCE.md#bind-an-ai-connection-to-generation-exchange) · [Ejemplo de uso](../../../../../../examples/sdk/daw-extensions/generation-ai.mjs#L28)
+[Declaración](../../../../../../sdk/typescript/src/generation-ai-adapter.ts#L16) · [Contrato de la operación](../../API_REFERENCE.md#bind-an-ai-connection-to-generation-exchange) · [Ejemplo de uso](../../../../../../examples/sdk/daw-extensions/generation-ai-restart.mjs#L30)
 
 ## DraftCandidateReportReissueError
 
@@ -784,7 +785,7 @@ await inspectGenerationSubmitBinding(message, maxMessageBytes, maxRequestBytes, 
 
 **Devuelve** `Promise<Readonly<{ original: ByteSequence; requestBytes: ByteSequence; requestIdentity: Readonly<ArtifactIdentity>; project: GenerationProjectArtifactInspection; baseContext: OstfpInspection<...>; activeContextStatus: "unsupported" | ... 1 more ... | "mismatch"; scopeAnchors: readonly Readonly<...>[]; resourceBindin...`
 
-[Declaración](../../../../../../sdk/typescript/src/generation_exchange.ts#L65) · [Contrato de la operación](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Ejemplo de uso](../../../../../../examples/sdk/daw-extensions/generation-ai.mjs#L13)
+[Declaración](../../../../../../sdk/typescript/src/generation_exchange.ts#L65) · [Contrato de la operación](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Ejemplo de uso](../../../../../../examples/sdk/daw-extensions/generation-ai-restart.mjs#L21)
 
 ## projectOstfpMusicalSnapshot
 
@@ -842,7 +843,7 @@ await readGenerationProviderSubmission(storage, storageKey, serviceNamespace, re
 
 **Devuelve** `Promise<ByteSequence | undefined>`
 
-[Declaración](../../../../../../sdk/typescript/src/generation_exchange.ts#L2329) · [Contrato de la operación](../../API_REFERENCE.md#bind-an-ai-connection-to-generation-exchange) · [Ejemplo de uso](../../../../../../examples/sdk/daw-extensions/generation-ai.mjs#L47)
+[Declaración](../../../../../../sdk/typescript/src/generation_exchange.ts#L2329) · [Contrato de la operación](../../API_REFERENCE.md#bind-an-ai-connection-to-generation-exchange) · [Ejemplo de uso](../../../../../../examples/sdk/daw-extensions/generation-ai-restart.mjs#L44)
 
 ## respondGenerationProviderJob
 
@@ -862,7 +863,7 @@ await respondGenerationProviderJob(storage, storageKey, expectedRevision, servic
 
 **Devuelve** `Promise<Readonly<{ state: "conflict"; }> | Readonly<{ state: "unknown"; }> | Readonly<{ state: "replied"; revision: string; response: ByteSequence; }> | Readonly<...>>`
 
-[Declaración](../../../../../../sdk/typescript/src/generation_exchange.ts#L2231) · [Contrato de la operación](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Ejemplo de uso](../../../../../../examples/sdk/daw-extensions/generation-ai.mjs#L35)
+[Declaración](../../../../../../sdk/typescript/src/generation_exchange.ts#L2231) · [Contrato de la operación](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Ejemplo de uso](../../../../../../examples/sdk/daw-extensions/generation-ai-restart.mjs#L41)
 
 ## restoreGenerationProviderCheckpoint
 

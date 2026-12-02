@@ -17,3 +17,5 @@ TypeScript/JavaScript 与 Python SDK 提供进程内连接管理器，已用模�
 两个 SDK 也用本地提供方验证了 Generation Exchange 1.1 消息，包括响应关联、重连和确认取消。 [消息流程图及示例](../../../../../examples/sdk/daw-extensions/README.md#exercise-generation-exchange-with-a-local-provider)
 
 如果提交已被接受但回复丢失，适配器可以按请求者身份和原始 Submit 字节进行只读查询，恢复同一任务。
+
+客户端重启后，两个 SDK 均可使用提交前记录的尝试、已批准的原始字节和新的授权来恢复同一任务。 [重启示例](../../../../../examples/sdk/daw-extensions/README.md#resume-after-a-client-process-restart)

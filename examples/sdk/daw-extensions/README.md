@@ -71,6 +71,32 @@ PYTHONPATH=sdk/python/src python examples/sdk/daw-extensions/generation_ai.py
 
 The mock route uses the pinned OSTFP and a local provider checkpoint. It exercises real protocol messages without external network or account access. The fixture already makes the authorized OSTFP available to the reference provider. [Adapter API contract](../../../sdk/API_REFERENCE.md#bind-an-ai-connection-to-generation-exchange)
 
+## Resume after a client process restart
+
+The first client process reserves the attempt in SQLite before sending the approved request. The provider commits the job and the client loses the acknowledgement. A second client process opens the same storage, obtains a fresh grant and restores the original job through read-only recovery. Tests check that a different principal, changed payload, and duplicate submission are rejected. No provider or client journal revision advances during recovery.
+
+```mermaid
+sequenceDiagram
+    participant First as First client
+    participant Journal as Trusted client journal
+    participant Provider as Provider checkpoint
+    participant Second as Restarted client
+    First->>Journal: Atomically reserve approved attempt
+    First->>Provider: Submit exact approved bytes
+    Provider--xFirst: Acceptance is lost after commit
+    Second->>Journal: Load the approved request identity
+    Second->>Provider: Read existing job after fresh authorization
+    Provider-->>Second: Verified snapshot of the same job
+```
+
+```sh
+npm --prefix sdk/typescript run build
+node examples/sdk/daw-extensions/generation-ai-restart.mjs
+PYTHONPATH=sdk/python/src python examples/sdk/daw-extensions/generation_ai_restart.py
+```
+
+Prepare the pinned baseline as above. On PowerShell, set `$env:PYTHONPATH = "sdk/python/src"` before running the Python example. [Restart recovery contract](../../../sdk/API_REFERENCE.md#resume-an-ai-job-after-restarting-the-client)
+
 ## Manage an external session
 
 Two participant clients share an external Core score without using the DAW as an OSTF host. Both can propose a title edit, while a third client receives only section timings. One manager applies the explicitly confirmed operation by invoking the existing scoped Core title writer. The other editor reads the new title and cannot apply a proposal based on the previous revision. The manager can Undo to the original bytes and export them to a standalone score under a new name.

@@ -186,11 +186,12 @@ AiConnectionManager
 | `__init__(self) -> None` | — |
 | `connect(self, grant: _Grant, transport: _Transport) -> str` | Register the authorized provider and scope and obtain a connection ID bound to the caller. Register an authorized grant and an adapter bound to its provider. |
 | `disconnect(self, client_id: str, connection_id: str) -> None` | Revoke the connection immediately. Provider jobs may continue. |
-| `submit(self, client_id: str, connection_id: str, request: _Request) -> _Job` | Send the approved data and check the status of the returned job. Send immutable bytes whose disclosure the application has approved. |
+| `submit(self, client_id: str, connection_id: str, request: _Request, record_attempt: Callable[[_Attempt], Awaitable[bool]] \| None=None) -> _Job` | Send the approved data and check the status of the returned job. Send immutable bytes whose disclosure the application has approved. |
+| `resume(self, client_id: str, connection_id: str, request: _Request, retained: _Attempt) -> _Job` | Recover a journaled request on a newly authorized connection without sending a Submit. |
 | `status(self, client_id: str, connection_id: str, request_id: str) -> _Job` | Check the same request and provider job without starting a new generation. Check the recorded request through the same authorized provider route. |
 | `cancel(self, client_id: str, connection_id: str, request_id: str) -> _Job` | Ask the provider to cancel and check whether it confirmed cancellation. Request cancellation. Only provider state 'cancelled' confirms it. |
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_ai_connection.py#L65) · [Operation contract](../../API_REFERENCE.md#manage-a-shared-ai-connection)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_ai_connection.py#L79) · [Operation contract](../../API_REFERENCE.md#manage-a-shared-ai-connection)
 
 ## attach_baseline_generation_context
 

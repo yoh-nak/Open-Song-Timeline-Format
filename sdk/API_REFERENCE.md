@@ -30,6 +30,14 @@ When the Submit was attempted but no acceptance is available locally, the option
 
 Provider authentication, staging the approved OSTFP, candidate publication and recovery after restarting the client are application or provider responsibilities. [Runnable reference providers](../examples/sdk/daw-extensions/README.md#exercise-generation-exchange-with-a-local-provider)
 
+### Resume an AI job after restarting the client
+
+Pass an optional asynchronous `recordAttempt` / `record_attempt` callback to `submit` for jobs that must survive a restart. Store the record conditionally before returning true. Use the client ID and request ID as the unique journal key. Returning false or raising an error prevents submission. The record contains the route, scope, operation and exact payload identity. Credentials, connection IDs and music bytes are excluded.
+
+After restart, get a fresh grant for the same route and recover the original approved bytes. Call `resume` with the request and its trusted journal record. The adapter must support read-only recovery. A different scope, principal or payload is rejected. If no job is found, keep it pending for review. Check again with `status`. Do not create a second job automatically.
+
+The host owns trusted durable storage, fresh authorization and preservation of the approved request bytes. Use the journal on every submission that must be safe against retries across processes. [Restart exercise](../examples/sdk/daw-extensions/README.md#resume-after-a-client-process-restart)
+
 ## Share an external OSTF session
 
 Use `ExternalOstfSession` in the trusted manager when multiple DAW extensions must review and update one external Core score without relying on a DAW's OSTF integration. Give each participant a separate subscription and a projection with only the data it may read. The caller validates the input format when opening a file and supplies scope-aware projectors and operation handlers that validate target and scope and return a complete preserved artifact. The manager assigns a unique session instance ID, authorizes participation and transmits invalidation or disconnect events to clients.

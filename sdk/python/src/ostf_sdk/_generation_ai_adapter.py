@@ -66,12 +66,28 @@ def create_generation_exchange_ai_adapter(
             raise SdkError("SDK.UNRESOLVED_RESOURCE", ", ".join(item.code for item in notice.diagnostics))
         return data
 
+    def require_original(approved: _Request) -> None:
+        if (approved["scope_id"] != scope_id or approved["request_id"] != request_id
+                or approved["payload"].copy_bytes() != binding.original.copy_bytes()):
+            raise SdkError("SDK.STALE_ARTIFACT", "Approved bytes do not match this frozen Submit.")
+
+    async def read_acceptance() -> _Job:
+        nonlocal current
+        if recover_submission is None:
+            raise SdkError("SDK.UNSUPPORTED_FORMAT", "Provider does not offer read-only recovery.")
+        receipt = await recover_submission(binding.original)
+        if receipt is None:
+            raise SdkError("SDK.UNRESOLVED_RESOURCE", "Provider has no matching retained acceptance.")
+        recovered = inspect_generation_submission(read_reply(receipt, submit_message_id), max_message_bytes, binding)
+        if recovered.job is None:
+            raise SdkError("SDK.UNRESOLVED_RESOURCE", "Provider has no matching accepted job.")
+        current = recovered.job
+        return project(current)
+
     async def submit(approved: _Request) -> _Job:
         nonlocal current, emitted
         with serialized():
-            if (approved["scope_id"] != scope_id or approved["request_id"] != request_id
-                    or approved["payload"].copy_bytes() != binding.original.copy_bytes()):
-                raise SdkError("SDK.STALE_ARTIFACT", "Approved bytes do not match this frozen Submit.")
+            require_original(approved)
             if emitted:
                 raise SdkError("SDK.IDEMPOTENCY_CONFLICT", "Submit was already attempted.")
             emitted = True
@@ -87,16 +103,7 @@ def create_generation_exchange_ai_adapter(
         with serialized():
             if (identifier == request_id and known is None and operation == "statusRequest"
                     and current is None and emitted and recover_submission is not None):
-                receipt = await recover_submission(binding.original)
-                if receipt is None:
-                    raise SdkError("SDK.UNRESOLVED_RESOURCE", "Provider has no matching retained acceptance.")
-                recovered = inspect_generation_submission(
-                    read_reply(receipt, submit_message_id), max_message_bytes, binding,
-                )
-                if recovered.job is None:
-                    raise SdkError("SDK.UNRESOLVED_RESOURCE", "Provider has no matching accepted job.")
-                current = recovered.job
-                return project(current)
+                return await read_acceptance()
             previous = current
             if identifier != request_id or previous is None or (known is not None and known != previous.job_id):
                 raise SdkError("SDK.STALE_ARTIFACT", "No matching accepted job is available. No Submit was sent.")
@@ -128,4 +135,16 @@ def create_generation_exchange_ai_adapter(
     async def cancel(identifier: str, known: str | None) -> _Job:
         return await control(identifier, known, "cancel")
 
-    return _Transport(submit=submit, status=status, cancel=cancel)
+    async def recover(approved: _Request) -> _Job:
+        nonlocal emitted
+        with serialized():
+            require_original(approved)
+            if current is not None:
+                raise SdkError("SDK.IDEMPOTENCY_CONFLICT", "Use status for an accepted job.")
+            emitted = True
+            return await read_acceptance()
+
+    result = _Transport(submit=submit, status=status, cancel=cancel)
+    if recover_submission is not None:
+        result["recover"] = recover
+    return result

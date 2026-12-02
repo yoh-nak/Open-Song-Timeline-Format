@@ -187,11 +187,12 @@ AiConnectionManager
 | `__init__(self) -> None` | — |
 | `connect(self, grant: _Grant, transport: _Transport) -> str` | 認可済みの提供元と利用範囲を登録し、呼び出し元専用の接続IDを取得する。 認可済みの許可と、対応する提供元に結び付いたアダプターを登録します。 |
 | `disconnect(self, client_id: str, connection_id: str) -> None` | 接続を直ちに失効させます。提供元のジョブは続く場合があります。 |
-| `submit(self, client_id: str, connection_id: str, request: _Request) -> _Job` | 承認済みのデータだけを送り、応答したジョブの状態を確認する。 アプリが送信を承認した不変のバイト列を送ります。 |
+| `submit(self, client_id: str, connection_id: str, request: _Request, record_attempt: Callable[[_Attempt], Awaitable[bool]] \| None=None) -> _Job` | 承認済みのデータだけを送り、応答したジョブの状態を確認する。 アプリが送信を承認した不変のバイト列を送ります。 |
+| `resume(self, client_id: str, connection_id: str, request: _Request, retained: _Attempt) -> _Job` | 新たに認可した接続で、Submitを再送せずに記録済みの依頼を復元します。 |
 | `status(self, client_id: str, connection_id: str, request_id: str) -> _Job` | 同じ依頼と提供元の仕事を照会し、新たな生成を開始せずに状態を確認する。 提供元への同じ認可済み経路で、記録済みの依頼を照会します。 |
 | `cancel(self, client_id: str, connection_id: str, request_id: str) -> _Job` | 提供元に取り消しを依頼し、結果が確認できたかを判別する。 取消を要求します。提供元が cancelled を返した時点で取消が確定します。 |
 
-[宣言](../../../../../../sdk/python/src/ostf_sdk/_ai_connection.py#L65) · [操作の契約](../../API_REFERENCE.md#manage-a-shared-ai-connection)
+[宣言](../../../../../../sdk/python/src/ostf_sdk/_ai_connection.py#L79) · [操作の契約](../../API_REFERENCE.md#manage-a-shared-ai-connection)
 
 ## attach_baseline_generation_context
 

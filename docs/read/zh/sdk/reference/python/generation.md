@@ -187,11 +187,12 @@ AiConnectionManager
 | `__init__(self) -> None` | — |
 | `connect(self, grant: _Grant, transport: _Transport) -> str` | 登记已授权的提供方与范围，并取得绑定调用方的连接 ID。 注册已授权的许可与绑定到相应提供方的适配器。 |
 | `disconnect(self, client_id: str, connection_id: str) -> None` | 立即撤销连接。提供方上的任务可能继续运行。 |
-| `submit(self, client_id: str, connection_id: str, request: _Request) -> _Job` | 发送获准的数据并检查返回任务的状态。 发送应用已批准披露的不可变字节。 |
+| `submit(self, client_id: str, connection_id: str, request: _Request, record_attempt: Callable[[_Attempt], Awaitable[bool]] \| None=None) -> _Job` | 发送获准的数据并检查返回任务的状态。 发送应用已批准披露的不可变字节。 |
+| `resume(self, client_id: str, connection_id: str, request: _Request, retained: _Attempt) -> _Job` | 使用新授权的连接恢复已记录的请求，无须发送 Submit。 |
 | `status(self, client_id: str, connection_id: str, request_id: str) -> _Job` | 查询同一请求与提供方任务，无须启动新的生成。 通过同一条授权的提供方路径查询已记录的请求。 |
 | `cancel(self, client_id: str, connection_id: str, request_id: str) -> _Job` | 请求提供方取消，并确认是否已收到取消结果。 请求取消。只有提供方返回 cancelled 才表示取消已确认。 |
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_ai_connection.py#L65) · [操作约定](../../API_REFERENCE.md#manage-a-shared-ai-connection)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_ai_connection.py#L79) · [操作约定](../../API_REFERENCE.md#manage-a-shared-ai-connection)
 
 ## attach_baseline_generation_context
 

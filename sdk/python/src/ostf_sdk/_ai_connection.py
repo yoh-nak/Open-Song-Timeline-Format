@@ -3,7 +3,8 @@
 import time
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
-from typing import NotRequired, TypedDict
+from typing import Literal, NotRequired, TypedDict
+from uuid import uuid4
 
 from . import MAX_SAFE_INTEGER, ByteSequence, SdkError
 
@@ -33,6 +34,18 @@ class _Job(TypedDict):
     state: str
 
 
+class _Attempt(TypedDict):
+    version: Literal[1]
+    client_id: str
+    provider_id: str
+    endpoint_id: str
+    principal_id: str
+    scope_id: str
+    request_id: str
+    operation: str
+    payload_identity: dict[str, str | int]
+
+
 _Lookup = Callable[[str, str | None], Awaitable[_Job]]
 
 
@@ -40,6 +53,7 @@ class _Transport(TypedDict):
     submit: Callable[[_Request], Awaitable[_Job]]
     status: NotRequired[_Lookup]
     cancel: NotRequired[_Lookup]
+    recover: NotRequired[Callable[[_Request], Awaitable[_Job]]]
 
 
 @dataclass
@@ -66,6 +80,7 @@ class AiConnectionManager:
     """Manage authorized AI connections in one application event loop."""
 
     def __init__(self) -> None:
+        self._instance_id = uuid4().hex
         self._generation = 0
         self._connections: dict[str, tuple[_Grant, _Transport]] = {}
         self._jobs: dict[tuple[str, str], _TrackedJob] = {}
@@ -84,7 +99,7 @@ class AiConnectionManager:
         if self._generation == MAX_SAFE_INTEGER:
             raise SdkError("SDK.RESOURCE_LIMIT", "Connection generations exhausted.")
         self._generation += 1
-        key = f"ai:{self._generation}"
+        key = f"ai:{self._instance_id}:{self._generation}"
         snapshot = _Grant(client_id=grant["client_id"], provider_id=grant["provider_id"],
                           endpoint_id=grant["endpoint_id"], principal_id=grant["principal_id"],
                           scope_id=grant["scope_id"], operations=tuple(operations),
@@ -94,6 +109,8 @@ class AiConnectionManager:
             adapter["status"] = transport["status"]
         if callable(transport.get("cancel")):
             adapter["cancel"] = transport["cancel"]
+        if callable(transport.get("recover")):
+            adapter["recover"] = transport["recover"]
         self._connections[key] = snapshot, adapter
         return key
 
@@ -102,29 +119,69 @@ class AiConnectionManager:
         self._require(client_id, connection_id)
         del self._connections[connection_id]
 
-    async def submit(self, client_id: str, connection_id: str, request: _Request) -> _Job:
+    async def submit(
+        self, client_id: str, connection_id: str, request: _Request,
+        record_attempt: Callable[[_Attempt], Awaitable[bool]] | None = None,
+    ) -> _Job:
         """Send immutable bytes whose disclosure the application has approved."""
         grant, transport = self._active(client_id, connection_id)
+        approved = self._approved(grant, request)
+        tracked = self._track(grant, approved)
+        if record_attempt is not None:
+            if await record_attempt(self._attempt(grant, approved)) is not True:
+                raise SdkError("SDK.IDEMPOTENCY_CONFLICT", "Could not reserve a new durable attempt. Nothing was sent.")
+            self._active(client_id, connection_id)
+        try:
+            reply = await transport["submit"](approved)
+        except Exception:
+            self._active(client_id, connection_id)
+            raise
+        return self._accept(client_id, connection_id, approved["request_id"], tracked, reply)
+
+    async def resume(self, client_id: str, connection_id: str, request: _Request, retained: _Attempt) -> _Job:
+        """Recover a journaled request on a newly authorized connection without sending a Submit."""
+        grant, transport = self._active(client_id, connection_id)
+        approved = self._approved(grant, request)
+        expected = self._attempt(grant, approved)
+        if not isinstance(retained, dict) or type(retained.get("version")) is not int or retained != expected:
+            raise SdkError("SDK.STALE_ARTIFACT", "Saved attempt does not match this route and approved request.")
+        recover = transport.get("recover")
+        if recover is None:
+            raise SdkError("SDK.UNSUPPORTED_FORMAT", "Adapter does not support read-only restart recovery.")
+        tracked = self._track(grant, approved)
+        try:
+            reply = await recover(approved)
+        except Exception:
+            self._active(client_id, connection_id)
+            raise
+        return self._accept(client_id, connection_id, approved["request_id"], tracked, reply)
+
+    @staticmethod
+    def _approved(grant: _Grant, request: _Request) -> _Request:
         if (not _text(request.get("request_id")) or request.get("scope_id") != grant["scope_id"]
                 or request.get("operation") not in grant["operations"]
                 or not isinstance(request.get("payload"), ByteSequence)):
             raise SdkError("SDK.INVALID_ARGUMENT", "Request is outside the approved connection scope.")
         if request["payload"].byte_length > grant["max_bytes"]:
             raise SdkError("SDK.RESOURCE_LIMIT", "Request exceeds the negotiated byte limit.")
-        request_id = request["request_id"]
-        key = client_id, request_id
+        return _Request(request_id=request["request_id"], scope_id=request["scope_id"],
+                        operation=request["operation"], payload=request["payload"])
+
+    def _track(self, grant: _Grant, request: _Request) -> _TrackedJob:
+        key = grant["client_id"], request["request_id"]
         if key in self._jobs:
             raise SdkError("SDK.IDEMPOTENCY_CONFLICT", "Request already recorded. Check the existing job.")
-        approved = _Request(request_id=request_id, scope_id=request["scope_id"],
-                            operation=request["operation"], payload=request["payload"])
         tracked = _TrackedJob(grant, request["operation"])
         self._jobs[key] = tracked
-        try:
-            reply = await transport["submit"](approved)
-        except Exception:
-            self._active(client_id, connection_id)
-            raise
-        return self._accept(client_id, connection_id, request_id, tracked, reply)
+        return tracked
+
+    @staticmethod
+    def _attempt(grant: _Grant, request: _Request) -> _Attempt:
+        identity = request["payload"].identify()
+        return _Attempt(version=1, client_id=grant["client_id"], provider_id=grant["provider_id"],
+                        endpoint_id=grant["endpoint_id"], principal_id=grant["principal_id"], scope_id=grant["scope_id"],
+                        request_id=request["request_id"], operation=request["operation"],
+                        payload_identity={"sha256": identity.sha256, "byte_length": identity.byte_length})
 
     async def status(self, client_id: str, connection_id: str, request_id: str) -> _Job:
         """Check the recorded request through the same authorized provider route."""
