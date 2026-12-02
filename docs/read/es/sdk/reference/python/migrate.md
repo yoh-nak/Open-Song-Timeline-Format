@@ -449,7 +449,7 @@ convert_core_to_lite(source: bytes | bytearray, max_input_bytes: int, max_output
 
 **Devuelve** `LiteCoreConversion`
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/_lite.py#L53) · [Contrato de la operación](../../API_REFERENCE.md#lite-expansion) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L3389)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_lite.py#L53) · [Contrato de la operación](../../API_REFERENCE.md#lite-expansion) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L3404)
 
 ## convert_lite_to_core
 
@@ -493,7 +493,7 @@ convert_ostfp_to_lite(source: bytes | bytearray, limits: OstfpLimits, wrapper_pr
 
 **Devuelve** `LiteCoreConversion`
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/_lite.py#L123) · [Contrato de la operación](../../API_REFERENCE.md#lite-expansion) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L3486)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_lite.py#L123) · [Contrato de la operación](../../API_REFERENCE.md#lite-expansion) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L3501)
 
 ## DraftAudioRenderMigrationDiagnostic
 
@@ -1006,7 +1006,7 @@ extract_ostfp_migration_review_companions(source: bytes | bytearray, limits: Ost
 
 **Devuelve** `DraftOstfpBlockedCompanionExtraction[MigrationBlocker]`
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L1457) · [Contrato de la operación](../../API_REFERENCE.md#extract-baseline-companions-for-migration-review) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L3018)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L1457) · [Contrato de la operación](../../API_REFERENCE.md#extract-baseline-companions-for-migration-review) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L3033)
 
 ## HistoricalGenerationCandidate
 
@@ -2085,7 +2085,7 @@ restore_candidate_migration_source(source: bytes | bytearray, limits: OstfpLimit
 
 **Devuelve** `RestoredDraftMigrationSource`
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L443) · [Contrato de la operación](../../API_REFERENCE.md#extract-baseline-companions-for-migration-review) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L3047)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L443) · [Contrato de la operación](../../API_REFERENCE.md#extract-baseline-companions-for-migration-review) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L3062)
 
 ## restore_draft_history_snapshot
 

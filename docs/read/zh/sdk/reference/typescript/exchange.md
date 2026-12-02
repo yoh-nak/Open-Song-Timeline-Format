@@ -866,7 +866,7 @@ SqliteEfficientCheckpointStorage
 | `close()` | 已使用的 SQLite 存储先关闭连接。 |
 | `read(namespace)` | 在指定名称空间中保存的检查点下载。 |
 | `replace(namespace, expectedRevision, data, operationId)` | 接下来的回报后,将整个检查点写换。 按修订号保存。可选的操作 ID 会在同一事务内记录持久回执。 |
-| `readSaveReceipt(namespace, expectedRevision, data, operationId)` | 仅读取与原保存操作匹配的回执，不写入检查点。 |
+| `readSaveReceipt(namespace, expectedRevision, data, operationId)` | 使用拟保存的字节或其已保留的确切标识读取原始保存回执。 |
 
 [声明](../../../../../../sdk/typescript/storage/sqlite.mjs#L4) · [操作约定](../../API_REFERENCE.md#efficient-exchange-request-inspection)
 

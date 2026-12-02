@@ -789,7 +789,7 @@ SqliteEfficientCheckpointStorage
 | `close()` | 利用が終わったSQLite保存先との接続を閉じる。 |
 | `read(namespace)` | 指定の名前空間に保存されたチェックポイントを読み込む。 |
 | `replace(namespace, expectedRevision, data, operationId)` | 現在のリビジョンを照合してからチェックポイントを丸ごと書き換える。 Save by revision. An optional operation ID records a durable receipt in the same transaction. |
-| `readSaveReceipt(namespace, expectedRevision, data, operationId)` | Read a receipt only when it matches the original save, without writing the checkpoint. |
+| `readSaveReceipt(namespace, expectedRevision, data, operationId)` | Read an original save receipt by proposed bytes or their retained exact identity. |
 
 [宣言 / Source](../../../sdk/typescript/storage/sqlite.mjs#L4) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#efficient-exchange-request-inspection)
 

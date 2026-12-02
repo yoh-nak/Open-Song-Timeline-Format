@@ -1,6 +1,7 @@
 """SQLite storage for jointly checkpointed Efficient Exchange commit state."""
 
 from pathlib import Path
+from re import fullmatch
 import sqlite3
 from threading import RLock
 
@@ -79,22 +80,29 @@ class SqliteEfficientCheckpointStorage:
                     self._connection.rollback()
 
     def read_save_receipt(
-        self, namespace: str, expected_revision: str | None, data: ByteSequence, operation_id: str,
+        self, namespace: str, expected_revision: str | None, data: ByteSequence | ArtifactIdentity, operation_id: str,
     ) -> EfficientCheckpointWrite | None:
-        """Read a receipt only when it matches the original save, without writing the checkpoint."""
+        """Read an original save receipt by proposed bytes or their retained exact identity."""
         identity = self._save_identity(namespace, expected_revision, data, operation_id)
         with self._lock:
             return self._receipt(namespace, expected_revision, operation_id, identity)
 
     def _save_identity(
-        self, namespace: str, expected_revision: str | None, data: ByteSequence, operation_id: str,
+        self, namespace: str, expected_revision: str | None, data: ByteSequence | ArtifactIdentity, operation_id: str,
     ) -> ArtifactIdentity:
         if (not isinstance(namespace, str) or not namespace or not isinstance(operation_id, str) or not operation_id
                 or (expected_revision is not None and (not isinstance(expected_revision, str) or not expected_revision))):
             raise SdkError("SDK.INVALID_ARGUMENT", "Expected a namespace, operation ID and valid optional revision.")
+        if not isinstance(data, (ByteSequence, ArtifactIdentity)):
+            raise SdkError("SDK.INVALID_ARGUMENT", "Expected owned bytes or an exact byte identity.")
+        _require_count(data.byte_length, "byte_length")
         if data.byte_length > self._max_bytes:
             raise SdkError("SDK.RESOURCE_LIMIT", "Checkpoint exceeds the byte limit.")
-        return data.identify()
+        if isinstance(data, ByteSequence):
+            return data.identify()
+        if not isinstance(data.sha256, str) or fullmatch("[a-f0-9]{64}", data.sha256) is None:
+            raise SdkError("SDK.INVALID_ARGUMENT", "Expected an exact SHA-256 identity.")
+        return data
 
     def _receipt(
         self, namespace: str, expected_revision: str | None, operation_id: str, identity: ArtifactIdentity,

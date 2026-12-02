@@ -80,10 +80,10 @@ export class SqliteEfficientCheckpointStorage {
   }
 
   /**
-   * Read a receipt only when it matches the original save, without writing the checkpoint.
+   * Read an original save receipt by proposed bytes or their retained exact identity.
    * @param {string} namespace
    * @param {string | undefined} expectedRevision
-   * @param {ByteSequence} data
+   * @param {ByteSequence | import("../dist/index.js").ArtifactIdentity} data
    * @param {string} operationId
    */
   async readSaveReceipt(namespace, expectedRevision, data, operationId) {
@@ -96,8 +96,17 @@ export class SqliteEfficientCheckpointStorage {
         (expectedRevision !== undefined && (typeof expectedRevision !== "string" || !expectedRevision))) {
       throw new SdkError("SDK.INVALID_ARGUMENT", "Expected a namespace, operation ID and valid optional revision.");
     }
-    if (data.byteLength > this.#maxBytes) throw new SdkError("SDK.RESOURCE_LIMIT", "Checkpoint exceeds the byte limit.");
-    return data.identify();
+    const byteLength = data?.byteLength;
+    if (!Number.isSafeInteger(byteLength) || byteLength < 0) {
+      throw new SdkError("SDK.INVALID_ARGUMENT", "Expected the original byte length.");
+    }
+    if (byteLength > this.#maxBytes) throw new SdkError("SDK.RESOURCE_LIMIT", "Checkpoint exceeds the byte limit.");
+    if (data instanceof ByteSequence) return data.identify();
+    const sha256 = data?.sha256;
+    if (typeof sha256 !== "string" || sha256.length !== 64 || /[^a-f0-9]/u.test(sha256)) {
+      throw new SdkError("SDK.INVALID_ARGUMENT", "Expected an exact SHA-256 identity.");
+    }
+    return { sha256, byteLength };
   }
 
   #receipt(namespace, expectedRevision, operationId, identity) {

@@ -675,6 +675,8 @@ EfficientCommitHost チェックポイントおよび復元パッケージは、
 
 SQLiteで特定の保存を確認できるようにするには、操作IDを第4引数として渡します。対象メソッドは `replace`。SQLiteはチェックポイントと保存記録を同時に確定します。後で照会する場合に備え、名前空間、直前の保存先の改訂、書き込む不変のバイト列、操作IDを保持してください。
 
+結果を受け取る前に管理役が停止する可能性がある場合は、書き込む前に名前空間、保存先の基準改訂、操作ID、保存予定のバイト列の識別情報を記録します。再起動後の照会には、元のバイト列の代わりにこの識別情報を使えます。SHA-256とバイト列の全長が必要です。 [管理役を再起動する例](../../../../examples/sdk/daw-extensions/README.md#recover-a-save-after-the-manager-stops)
+
 呼び出し `readSaveReceipt` / `read_save_receipt` に、この4つの値を渡します。記録が一致すれば、後続の保存があっても元の保存改訂を返します。記録がなければ保存結果は未確認です。確定済みの同じ操作IDに異なる基準改訂やバイト識別情報を渡すと、次のエラーを返します `SDK.IDEMPOTENCY_CONFLICT`。確定済みの操作を同じ内容で繰り返すと、再度書き込まずに保存記録を返します。保存記録は過去の確定を示します。現在の改訂はチェックポイントから取得してください。 [図と実行例](../../../../examples/sdk/daw-extensions/README.md#confirm-a-save-when-the-reply-is-lost)
 
 Node.js 22.x ラインでは、このオプションアダプターのデフォルトインボックスは 22.13.0 またはそれ以降で必要です。 `node:sqlite` 許可Python アダプターは、Python を構築する必要があります。 `sqlite3`」文書化されたパッケージの実行時間のターゲットと配布チェックによって実行される正確な実行時間は、 [SDK 範囲](../../../../sdk/SCOPE.json). [Node.js SQLite モジュールの歴史](https://nodejs.org/download/release/latest-jod/docs/api/sqlite.html)

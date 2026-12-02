@@ -445,7 +445,7 @@ await replaceCandidateCoreTitle(source, expected, title, maxByteLength)
 
 **Returns** `Promise<ByteSequence>`
 
-[Declaration](../../../../../../sdk/typescript/src/core.ts#L193) · [Operation contract](../../API_REFERENCE.md#extract-baseline-companions-for-migration-review) · [Usage example](../../../../../../examples/sdk/daw-extensions/shared-session-processes.mjs#L101)
+[Declaration](../../../../../../sdk/typescript/src/core.ts#L193) · [Operation contract](../../API_REFERENCE.md#extract-baseline-companions-for-migration-review) · [Usage example](../../../../../../examples/sdk/daw-extensions/shared-session-processes.mjs#L31)
 
 ## replaceCoreSubtitle
 

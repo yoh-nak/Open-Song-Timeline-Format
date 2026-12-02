@@ -651,7 +651,7 @@
 | `SDK_VERSION` | 确认当前安装并运行的 SDK 版本。 | 读取正在运行的 SDK 版本；支持的 OSTF 文档版本见能力声明。 | [__init__.py](../../../../sdk/python/src/ostf_sdk/__init__.py#L7) |
 | `ScoreProjection` | 只将含素材项目中的乐谱交给另一应用。 | 提取当前乐谱，同时单独保留原始 OSTFP。 | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L1346) |
 | `SdkError` | 按读取失败原因分别处理错误。 | 用稳定的诊断码区分超过上限、输入无效等错误，决定如何说明或重试。 | [__init__.py](../../../../sdk/python/src/ostf_sdk/__init__.py#L82) |
-| `SqliteEfficientCheckpointStorage` | 在编辑中断后恢复事务。 | 可记录、写入或存储检查点。使用 SQLite 时，选择相应的存储实现。 | [_efficient_checkpoint_sqlite.py](../../../../sdk/python/src/ostf_sdk/_efficient_checkpoint_sqlite.py#L11) |
+| `SqliteEfficientCheckpointStorage` | 在编辑中断后恢复事务。 | 可记录、写入或存储检查点。使用 SQLite 时，选择相应的存储实现。 | [_efficient_checkpoint_sqlite.py](../../../../sdk/python/src/ostf_sdk/_efficient_checkpoint_sqlite.py#L12) |
 | `ToolAgreement` | 在宿主中只显示能编辑当前选区的工具。 | 核对宿主与工具共同支持的版本、操作和目标，选出可用组合。 | [_tool_negotiation.py](../../../../sdk/python/src/ostf_sdk/_tool_negotiation.py#L24) |
 | `ToolCapabilities` | 在宿主中只显示能编辑当前选区的工具。 | 核对宿主与工具共同支持的版本、操作和目标，选出可用组合。 | [_tool_negotiation.py](../../../../sdk/python/src/ostf_sdk/_tool_negotiation.py#L19) |
 | `ToolOperation` | 在宿主中只显示能编辑当前选区的工具。 | 核对宿主与工具共同支持的版本、操作和目标，选出可用组合。 | [_tool_negotiation.py](../../../../sdk/python/src/ostf_sdk/_tool_negotiation.py#L13) |

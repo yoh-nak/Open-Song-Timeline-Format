@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 管理役が停止しても保存前の記録から結果を照会
+
+developの51072729から、JavaScriptとPythonでSHA-256とバイト長を使う保存記録照会を追加した。保存前に操作情報をSQLiteへ記録し、JavaScriptの管理役を確定直前または直後に停止させて、別プロセスで復帰を検証した。確定済みなら元の保存改訂を取得でき、記録のない操作は、別の管理役が後から同じバイト列を保存しても未確認のままだった。TypeScriptビルド、両言語の対象テストと相互照会例、JavaScriptのプロセス間例を実行した。実DAWと一般ファイルの保存復帰は未検証。次は `sdk/cpp/tests/tools_project_sync_vst3.cpp` のネイティブ読み取り・同期試験で、許可範囲の差し替えを確認する。SDKの正式リリースは保留。 [図と手順](../examples/sdk/daw-extensions/README.md#recover-a-save-after-the-manager-stops)
+
 ## JavaScriptとPythonで同じSQLiteの保存記録を照合
 
 developのcc5d0a7dから、JavaScriptとPythonの別プロセスが同じSQLiteファイルを順に開く実行例を追加した。同じスコアを異なる操作IDで保存し、両方向で相手の保存改訂を確認した。操作を同じ内容で繰り返しても保存先の改訂は2のままだった。実DAWと一般ファイルの保存復帰は未検証。次は `examples/sdk/daw-extensions/shared-session-processes.mjs` で保存前に操作情報を永続化し、応答を受け取る前に管理役が停止しても保存を照会できるか検証する。SDKの正式リリースは保留。 [図と手順](../examples/sdk/daw-extensions/README.md#read-receipts-across-javascript-and-python)

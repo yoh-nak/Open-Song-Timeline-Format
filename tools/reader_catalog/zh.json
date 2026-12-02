@@ -11415,5 +11415,8 @@
   "SQLite save receipts": "SQLite 保存回执",
   "Save by revision, optionally storing an operation receipt in the same transaction.": "按修订号保存，并可在同一事务内保存操作回执。",
   "Save by revision. An optional operation ID records a durable receipt in the same transaction.": "按修订号保存。可选的操作 ID 会在同一事务内记录持久回执。",
-  "with those four values if the reply is lost. A matching receipt returns the original saved revision, even after later saves. An absent receipt leaves the outcome unconfirmed. A different base revision or byte identity for the same committed operation ID reports": "并传入这四个值。匹配的回执会返回该次保存的原始修订，即使之后又进行了保存。找不到回执时，结果仍未确认。如果已提交的操作 ID 与传入的基准修订或字节标识不匹配，则返回"
+  "with those four values if the reply is lost. A matching receipt returns the original saved revision, even after later saves. An absent receipt leaves the outcome unconfirmed. A different base revision or byte identity for the same committed operation ID reports": "并传入这四个值。匹配的回执会返回该次保存的原始修订，即使之后又进行了保存。找不到回执时，结果仍未确认。如果已提交的操作 ID 与传入的基准修订或字节标识不匹配，则返回",
+  "If the manager may stop before receiving the result, record the namespace, base storage revision, operation ID and the proposed bytes' exact identity before writing. For receipt lookup, use that retained identity in place of the original bytes. It contains SHA-256 and the full byte length.": "如果管理器可能在收到结果前停止，请在写入前记录命名空间、存储基准修订、操作 ID 和拟保存字节的确切标识。查询回执时可使用此标识代替原字节。标识包含 SHA-256 和完整字节长度。",
+  "Manager restart example": "管理器重启示例",
+  "Read an original save receipt by proposed bytes or their retained exact identity.": "使用拟保存的字节或其已保留的确切标识读取原始保存回执。"
 }

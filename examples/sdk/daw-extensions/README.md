@@ -245,6 +245,28 @@ sequenceDiagram
 
 With no matching receipt, the outcome remains unconfirmed. The adapter records receipts only for committed operations and binds them to the namespace, base revision, SHA-256 and byte length of the proposed content. [Storage API contract](../../../sdk/API_REFERENCE.md#sqlite-save-receipts)
 
+### Recover a save after the manager stops
+
+The same process example writes a small journal to SQLite before requesting the save. The journal retains the operation ID, base storage revision, SHA-256 and byte length. A separate manager starts after an interruption, looks up the receipt by that identity and reads the current checkpoint independently. The original proposed score buffer can be gone.
+
+```mermaid
+sequenceDiagram
+    participant Old as First manager
+    participant DB as SQLite
+    participant New as Restarted manager
+    Old->>DB: Record save identity and operation ID
+    Old->>DB: Attempt the conditional save
+    Note over Old: Stop before processing the result
+    New->>DB: Read the journal and look up the operation receipt
+    alt Matching receipt
+        DB-->>New: Original storage revision
+    else No receipt
+        DB-->>New: Outcome unconfirmed
+    end
+```
+
+The example stops the first manager both before and after committing the score. A later operation saving the same bytes leaves the first operation unconfirmed if its receipt is missing. An existing receipt still confirms the original save after a later operation changes the current score. Each lookup leaves storage unchanged. [SQLite save receipt API](../../../sdk/API_REFERENCE.md#sqlite-save-receipts)
+
 ### Read receipts across JavaScript and Python
 
 After building the TypeScript SDK, run `PYTHONPATH=sdk/python/src python examples/sdk/daw-extensions/sqlite_save_receipt.py`. On PowerShell, set `$env:PYTHONPATH = "sdk/python/src"` before running the Python script. Each binding opens the same temporary SQLite file in a separate process and verifies the receipt written by the other.

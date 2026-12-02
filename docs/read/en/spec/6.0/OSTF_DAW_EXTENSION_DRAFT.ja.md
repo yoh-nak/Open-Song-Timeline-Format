@@ -29,3 +29,5 @@ The SQLite example compares storage revisions to detect conflicting saves, even 
 The SQLite adapter can save the score and the receipt for a specific operation together. If the response is lost, the manager reads the receipt to confirm which operation committed. [Lost save reply diagram](../../../../../examples/sdk/daw-extensions/README.md#confirm-a-save-when-the-reply-is-lost)
 
 The JavaScript and Python reference processes open the same SQLite file and read each other's save receipts. [Cross-language example](../../../../../examples/sdk/daw-extensions/README.md#read-receipts-across-javascript-and-python)
+
+The manager can record a save's operation ID, base revision and exact byte identity before sending it. After a restart, the manager can use this record to confirm the original operation without retaining the score bytes in the journal. [Interrupted save diagram](../../../../../examples/sdk/daw-extensions/README.md#recover-a-save-after-the-manager-stops)

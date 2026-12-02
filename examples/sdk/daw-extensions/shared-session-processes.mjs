@@ -23,7 +23,12 @@ const savedTitle = "Written by the editor";
 const competingTitle = "Saved by a different manager";
 const unsavedTitle = "Only in the former manager memory";
 const namespace = "shared-score";
+const journalNamespace = "pending-score-save";
+const interruptedExit = 73;
 const [role, phase, database] = process.argv.slice(2);
+const readScore = async () => capture(await readFile(new URL("../lyric-window/chorus.ostf", import.meta.url)));
+const editTitle = async (artifact, proposal) =>
+  replaceCandidateCoreTitle(artifact.copyBytes(), await artifact.identify(), decode(proposal), limit);
 
 if (role === "participant") {
   let client;
@@ -66,39 +71,109 @@ if (role === "participant") {
   });
 } else if (role === "manager") {
   await runManager(phase, database);
+} else if (role === "interrupted-save") {
+  await runInterruptedSave(phase, database);
 } else {
   const workspace = await mkdtemp(join(tmpdir(), "ostf-shared-session-"));
-  const path = join(workspace, "shared.sqlite");
+  const databases = ["shared.sqlite", "before-save.sqlite", "after-save.sqlite"];
+  const path = join(workspace, databases[0]);
   try {
     const prior = startManager("save", path);
     assert.ok(prior, "The first manager should provide the restart witness");
     console.log(startManager("reopen", path, prior));
+    for (const [index, stop] of ["before", "after"].entries()) {
+      const interruptedPath = join(workspace, databases[index + 1]);
+      const stopped = runChild("interrupted-save", stop, interruptedPath);
+      assert.equal(stopped.status, interruptedExit, stopped.stderr);
+      assert.equal(stopped.stdout, "");
+      const recovered = runChild("interrupted-save", "recover", interruptedPath);
+      assert.equal(recovered.status, 0, recovered.stderr);
+      assert.equal(recovered.stdout.trim(), stop === "before" ? "unconfirmed" : "saved");
+      // A later manager may save the same proposed bytes or replace an already saved score.
+      startManager(stop === "before" ? "restore-saved-title" : "competing-save", interruptedPath);
+      const afterOtherSave = runChild("interrupted-save", "recover", interruptedPath);
+      assert.equal(afterOtherSave.status, 0, afterOtherSave.stderr);
+      assert.equal(afterOtherSave.stdout.trim(), stop === "before" ? "unconfirmed" : "saved");
+    }
+    console.log("PASS: a fresh manager recovered the committed receipt from the pre-save journal; a missing receipt stayed unconfirmed");
   } finally {
-    for (const name of ["shared.sqlite", "shared.sqlite-journal", "shared.sqlite-wal", "shared.sqlite-shm"]) {
-      await rm(join(workspace, name), { force: true });
+    for (const name of databases) {
+      for (const suffix of ["", "-journal", "-wal", "-shm"]) {
+        await rm(join(workspace, name + suffix), { force: true });
+      }
     }
     await rmdir(workspace);
   }
 }
 
 function startManager(phase, path, input) {
-  const child = spawnSync(process.execPath, [script, "manager", phase, path], {
-    encoding: "utf8", input, timeout: 15_000,
-  });
-  if (child.error) throw child.error;
+  const child = runChild("manager", phase, path, input);
   assert.equal(child.status, 0, child.stderr);
   return child.stdout.trim();
 }
 
+function runChild(role, phase, path, input) {
+  const child = spawnSync(process.execPath, [script, role, phase, path], {
+    encoding: "utf8", input, timeout: 30_000,
+  });
+  if (child.error) throw child.error;
+  return child;
+}
+
+async function runInterruptedSave(phase, database) {
+  assert.ok(["before", "after", "recover"].includes(phase));
+  const store = new SqliteEfficientCheckpointStorage(database, limit);
+  try {
+    if (phase === "recover") {
+      const journal = await store.read(journalNamespace);
+      const { operationId, expectedRevision, identity } = decode(journal.bytes);
+      const before = await store.read(namespace);
+      // The new process has an operation journal, not the proposed score buffer.
+      const receipt = await store.readSaveReceipt(namespace, expectedRevision, identity, operationId);
+      const after = await store.read(namespace);
+      assert.equal(after.revision, before.revision);
+      assert.deepEqual(after.bytes.copyBytes(), before.bytes.copyBytes());
+      assert.equal((await store.read(journalNamespace)).revision, journal.revision);
+      if (receipt) {
+        assert.notEqual(receipt.revision, expectedRevision);
+        if (after.revision === receipt.revision) assert.deepEqual(await after.bytes.identify(), identity);
+      }
+      console.log(receipt ? "saved" : "unconfirmed");
+      return;
+    }
+
+    const score = await readScore();
+    const initial = await store.replace(namespace, undefined, score);
+    assert.equal(initial.state, "saved");
+    const session = new ExternalOstfSession(randomUUID(), score,
+      artifact => new Map([["song", encode({ title: decode(artifact).song.title })]]),
+      async (_before, after) => {
+        const operationId = randomUUID();
+        const identity = await after.identify();
+        const journal = encode({ operationId, expectedRevision: initial.revision, identity });
+        assert.equal((await store.replace(journalNamespace, undefined, journal)).state, "saved");
+        if (phase === "after") {
+          assert.equal((await store.replace(namespace, initial.revision, after, operationId)).state, "saved");
+        }
+        // Exit inside the save callback to prevent the session from consuming a result.
+        process.exit(interruptedExit);
+      });
+    const editor = session.join("song", new Map([["title", editTitle]]));
+    await session.apply(editor.subscriptionId, editor.projectRevision, "edit-before-interruption", "title", encode(savedTitle));
+    await session.save();
+    assert.fail("The manager should stop before save returns.");
+  } finally {
+    store.close();
+  }
+}
+
 async function runManager(phase, database) {
   assert.ok(["save", "reopen", "competing-save", "restore-saved-title"].includes(phase));
-  const score = capture(await readFile(new URL("../lyric-window/chorus.ostf", import.meta.url)));
+  const score = await readScore();
   const project = artifact => {
     const { song, timeline } = decode(artifact);
     return new Map([["song", encode({ title: song.title })], ["timing", encode({ sections: timeline.sections })]]);
   };
-  const editTitle = async (artifact, proposal) =>
-    replaceCandidateCoreTitle(artifact.copyBytes(), await artifact.identify(), decode(proposal), limit);
   const edits = new Map([["title", editTitle]]);
   const store = new SqliteEfficientCheckpointStorage(database, limit);
   let session;

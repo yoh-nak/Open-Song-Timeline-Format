@@ -2656,6 +2656,18 @@ class ByteContractTests(unittest.TestCase):
             storage = SqliteEfficientCheckpointStorage(path, 64)
             try:
                 self.assertEqual(storage.read_save_receipt("session", None, data, "save-1"), first)
+                identity = data.identify()
+                self.assertEqual(storage.read_save_receipt("session", None, identity, "save-1"), first)
+                with self.assertRaises(SdkError) as bad_digest:
+                    storage.read_save_receipt(
+                        "session", None, ostf_sdk.ArtifactIdentity(identity.sha256.upper(), identity.byte_length), "save-1",
+                    )
+                self.assertEqual(bad_digest.exception.diagnostic.code, "SDK.INVALID_ARGUMENT")
+                with self.assertRaises(SdkError) as wrong_length:
+                    storage.read_save_receipt(
+                        "session", None, ostf_sdk.ArtifactIdentity(identity.sha256, identity.byte_length + 1), "save-1",
+                    )
+                self.assertEqual(wrong_length.exception.diagnostic.code, "SDK.IDEMPOTENCY_CONFLICT")
                 self.assertEqual(storage.replace("session", None, data, "save-1"), first)
                 self.assertIsNone(storage.read_save_receipt("other", None, data, "save-1"))
                 self.assertIsNone(storage.read_save_receipt("session", first.revision, data, "conflict"))
@@ -2676,6 +2688,9 @@ class ByteContractTests(unittest.TestCase):
                 self.assertIsNone(storage.read_save_receipt("session", next_save.revision, other_data, "broken"))
                 self.assertEqual(storage.read("session").revision, next_save.revision)
                 self.assertEqual(storage.read("session").bytes.copy_bytes(), data.copy_bytes())
+                superseded = storage.replace("session", next_save.revision, other_data, "save-3")
+                self.assertEqual(storage.read_save_receipt("session", None, identity, "save-1"), first)
+                self.assertEqual(storage.read("session").revision, superseded.revision)
             finally:
                 storage.close()
 

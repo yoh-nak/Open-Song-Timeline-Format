@@ -5893,6 +5893,14 @@ test("SQLite checkpoint receipts bind a committed operation after later identica
     storage = new SqliteEfficientCheckpointStorage(path, 64);
 
     assert.deepEqual(await storage.readSaveReceipt("session", undefined, data, "save-1"), first);
+    const identity = await data.identify();
+    assert.deepEqual(await storage.readSaveReceipt("session", undefined, identity, "save-1"), first);
+    await assert.rejects(storage.readSaveReceipt("session", undefined, {
+      ...identity, sha256: identity.sha256.toUpperCase(),
+    }, "save-1"), errorCode("SDK.INVALID_ARGUMENT"));
+    await assert.rejects(storage.readSaveReceipt("session", undefined, {
+      ...identity, byteLength: identity.byteLength + 1,
+    }, "save-1"), errorCode("SDK.IDEMPOTENCY_CONFLICT"));
     assert.deepEqual(await storage.replace("session", undefined, data, "save-1"), first);
     assert.equal(await storage.readSaveReceipt("other", undefined, data, "save-1"), undefined);
     assert.equal(await storage.readSaveReceipt("session", first.revision, data, "conflict"), undefined);
@@ -5912,6 +5920,9 @@ test("SQLite checkpoint receipts bind a committed operation after later identica
     const retained = await storage.read("session");
     assert.equal(retained.revision, next.revision);
     assert.deepEqual(retained.bytes.copyBytes(), data.copyBytes());
+    const superseded = await storage.replace("session", next.revision, otherData, "save-3");
+    assert.deepEqual(await storage.readSaveReceipt("session", undefined, identity, "save-1"), first);
+    assert.equal((await storage.read("session")).revision, superseded.revision);
   } finally {
     storage?.close();
     await unlink(path);

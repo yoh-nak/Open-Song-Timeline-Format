@@ -449,7 +449,7 @@ convert_core_to_lite(source: bytes | bytearray, max_input_bytes: int, max_output
 
 **戻り値** `LiteCoreConversion`
 
-[宣言](../../../../../../sdk/python/src/ostf_sdk/_lite.py#L53) · [操作の契約](../../API_REFERENCE.md#lite-expansion) · [実際の呼び出し](../../../../../../sdk/python/tests/test_bytes.py#L3389)
+[宣言](../../../../../../sdk/python/src/ostf_sdk/_lite.py#L53) · [操作の契約](../../API_REFERENCE.md#lite-expansion) · [実際の呼び出し](../../../../../../sdk/python/tests/test_bytes.py#L3404)
 
 ## convert_lite_to_core
 
@@ -493,7 +493,7 @@ convert_ostfp_to_lite(source: bytes | bytearray, limits: OstfpLimits, wrapper_pr
 
 **戻り値** `LiteCoreConversion`
 
-[宣言](../../../../../../sdk/python/src/ostf_sdk/_lite.py#L123) · [操作の契約](../../API_REFERENCE.md#lite-expansion) · [実際の呼び出し](../../../../../../sdk/python/tests/test_bytes.py#L3486)
+[宣言](../../../../../../sdk/python/src/ostf_sdk/_lite.py#L123) · [操作の契約](../../API_REFERENCE.md#lite-expansion) · [実際の呼び出し](../../../../../../sdk/python/tests/test_bytes.py#L3501)
 
 ## DraftAudioRenderMigrationDiagnostic
 
@@ -1006,7 +1006,7 @@ extract_ostfp_migration_review_companions(source: bytes | bytearray, limits: Ost
 
 **戻り値** `DraftOstfpBlockedCompanionExtraction[MigrationBlocker]`
 
-[宣言](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L1457) · [操作の契約](../../API_REFERENCE.md#extract-baseline-companions-for-migration-review) · [実際の呼び出し](../../../../../../sdk/python/tests/test_bytes.py#L3018)
+[宣言](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L1457) · [操作の契約](../../API_REFERENCE.md#extract-baseline-companions-for-migration-review) · [実際の呼び出し](../../../../../../sdk/python/tests/test_bytes.py#L3033)
 
 ## HistoricalGenerationCandidate
 
@@ -2085,7 +2085,7 @@ restore_candidate_migration_source(source: bytes | bytearray, limits: OstfpLimit
 
 **戻り値** `RestoredDraftMigrationSource`
 
-[宣言](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L443) · [操作の契約](../../API_REFERENCE.md#extract-baseline-companions-for-migration-review) · [実際の呼び出し](../../../../../../sdk/python/tests/test_bytes.py#L3047)
+[宣言](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L443) · [操作の契約](../../API_REFERENCE.md#extract-baseline-companions-for-migration-review) · [実際の呼び出し](../../../../../../sdk/python/tests/test_bytes.py#L3062)
 
 ## restore_draft_history_snapshot
 

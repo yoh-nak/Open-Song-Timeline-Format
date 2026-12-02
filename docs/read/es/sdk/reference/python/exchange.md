@@ -777,7 +777,7 @@ inspect_bound_inventory(source: bytes | bytearray, max_record_bytes: int, max_in
 
 **Devuelve** `BoundInventoryInspection`
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L245) · [Contrato de la operación](../../API_REFERENCE.md#efficient-exchange-request-inspection) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L3769)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L245) · [Contrato de la operación](../../API_REFERENCE.md#efficient-exchange-request-inspection) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L3784)
 
 ## inspect_efficient_blob_chunk
 
@@ -799,7 +799,7 @@ inspect_efficient_blob_chunk(source: bytes | bytearray, max_message_bytes: int, 
 
 **Devuelve** `EfficientBlobChunk`
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L481) · [Contrato de la operación](../../API_REFERENCE.md#efficient-exchange-request-inspection) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L3917)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L481) · [Contrato de la operación](../../API_REFERENCE.md#efficient-exchange-request-inspection) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L3932)
 
 ## inspect_efficient_blob_request
 
@@ -821,7 +821,7 @@ inspect_efficient_blob_request(source: bytes | bytearray, max_message_bytes: int
 
 **Devuelve** `EfficientBlobRequest`
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L468) · [Contrato de la operación](../../API_REFERENCE.md#efficient-exchange-request-inspection) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L3913)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L468) · [Contrato de la operación](../../API_REFERENCE.md#efficient-exchange-request-inspection) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L3928)
 
 ## inspect_efficient_commit_request
 
@@ -887,7 +887,7 @@ inspect_efficient_fragment_request(source: bytes | bytearray, max_message_bytes:
 
 **Devuelve** `EfficientFragmentRequest`
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L643) · [Contrato de la operación](../../API_REFERENCE.md#efficient-exchange-request-inspection) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L3657)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L643) · [Contrato de la operación](../../API_REFERENCE.md#efficient-exchange-request-inspection) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L3672)
 
 ## inspect_efficient_fragment_response
 
@@ -909,7 +909,7 @@ inspect_efficient_fragment_response(source: bytes | bytearray, max_message_bytes
 
 **Devuelve** `EfficientFragmentResponse`
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L813) · [Contrato de la operación](../../API_REFERENCE.md#efficient-exchange-request-inspection) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L3675)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L813) · [Contrato de la operación](../../API_REFERENCE.md#efficient-exchange-request-inspection) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L3690)
 
 ## inspect_efficient_inventory_request
 
@@ -953,7 +953,7 @@ inspect_efficient_inventory_response(source: bytes | bytearray, max_message_byte
 
 **Devuelve** `BoundInventoryInspection`
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L255) · [Contrato de la operación](../../API_REFERENCE.md#efficient-exchange-request-inspection) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L3650)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L255) · [Contrato de la operación](../../API_REFERENCE.md#efficient-exchange-request-inspection) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L3665)
 
 ## inspect_efficient_proposal
 
@@ -1205,7 +1205,7 @@ make_full_project_inventory(source: bytes | bytearray, limits: OstfpLimits, max_
 
 **Devuelve** `FullProjectInventory`
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L172) · [Contrato de la operación](../../API_REFERENCE.md#efficient-exchange-request-inspection) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L3756)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L172) · [Contrato de la operación](../../API_REFERENCE.md#efficient-exchange-request-inspection) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L3771)
 
 ## make_musical_snapshot_inventory
 
@@ -1227,7 +1227,7 @@ make_musical_snapshot_inventory(source: bytes | bytearray, limits: OstfpLimits, 
 
 **Devuelve** `ProjectTransferInventory`
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L181) · [Contrato de la operación](../../API_REFERENCE.md#efficient-exchange-request-inspection) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L3707)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L181) · [Contrato de la operación](../../API_REFERENCE.md#efficient-exchange-request-inspection) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L3722)
 
 ## ProjectTransferInventory
 
@@ -1296,7 +1296,7 @@ reconstruct_efficient_blob_recipe(source: bytes | bytearray, max_recipe_bytes: i
 
 **Devuelve** `ByteSequence`
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L962) · [Contrato de la operación](../../API_REFERENCE.md#efficient-exchange-request-inspection) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L3960)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L962) · [Contrato de la operación](../../API_REFERENCE.md#efficient-exchange-request-inspection) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L3975)
 
 ## resolve_efficient_fragment
 
@@ -1318,7 +1318,7 @@ resolve_efficient_fragment(request: EfficientFragmentRequest, inventory: BoundIn
 
 **Devuelve** `ByteSequence`
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L701) · [Contrato de la operación](../../API_REFERENCE.md#efficient-exchange-request-inspection) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L3666)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L701) · [Contrato de la operación](../../API_REFERENCE.md#efficient-exchange-request-inspection) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L3681)
 
 ## restore_efficient_blob_chunk
 
@@ -1386,9 +1386,9 @@ SqliteEfficientCheckpointStorage
 | `close(self) -> None` | Se cierra la conexión con el archivo SQLite terminado. |
 | `read(self, namespace: str) -> EfficientCheckpointRecord \| None` | Descarga los puntos de verificación almacenados en el espacio de nombre especificado. |
 | `replace(self, namespace: str, expected_revision: str \| None, data: ByteSequence, operation_id: str \| None=None) -> EfficientCheckpointWrite` | Después de la revisión actual, se cambia el punto de verificación completo. Guarda al comprobar la revisión y permite registrar un comprobante de operación en la misma transacción. |
-| `read_save_receipt(self, namespace: str, expected_revision: str \| None, data: ByteSequence, operation_id: str) -> EfficientCheckpointWrite \| None` | Lee un comprobante cuando coincide con el guardado original, sin escribir el punto de control. |
+| `read_save_receipt(self, namespace: str, expected_revision: str \| None, data: ByteSequence \| ArtifactIdentity, operation_id: str) -> EfficientCheckpointWrite \| None` | Lee el comprobante original a partir de los bytes propuestos o de su identidad exacta conservada. |
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/_efficient_checkpoint_sqlite.py#L11) · [Contrato de la operación](../../API_REFERENCE.md#efficient-exchange-request-inspection)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_efficient_checkpoint_sqlite.py#L12) · [Contrato de la operación](../../API_REFERENCE.md#efficient-exchange-request-inspection)
 
 ## verify_efficient_fragment_values
 

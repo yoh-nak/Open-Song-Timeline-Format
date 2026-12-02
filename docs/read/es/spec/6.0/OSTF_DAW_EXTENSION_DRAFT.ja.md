@@ -29,3 +29,5 @@ El ejemplo de SQLite compara las revisiones almacenadas para detectar conflictos
 El adaptador de SQLite puede guardar la partitura y el comprobante de una operación concreta en la misma transacción. Si se pierde la respuesta, el gestor consulta el comprobante para confirmar qué operación se completó. [Diagrama de respuesta perdida](../../../../../examples/sdk/daw-extensions/README.md#confirm-a-save-when-the-reply-is-lost)
 
 Los procesos de referencia de JavaScript y Python abren el mismo archivo SQLite y consultan los comprobantes guardados por el otro. [Ejemplo entre lenguajes](../../../../../examples/sdk/daw-extensions/README.md#read-receipts-across-javascript-and-python)
+
+Antes de guardar, el gestor puede registrar el identificador de operación, la revisión base y la identidad exacta de los bytes. Tras reiniciar, puede usar ese registro para confirmar la operación original sin guardar los bytes de la partitura en el registro. [Diagrama de guardado interrumpido](../../../../../examples/sdk/daw-extensions/README.md#recover-a-save-after-the-manager-stops)

@@ -866,7 +866,7 @@ SqliteEfficientCheckpointStorage
 | `close()` | Se cierra la conexión con el archivo SQLite terminado. |
 | `read(namespace)` | Descarga los puntos de verificación almacenados en el espacio de nombre especificado. |
 | `replace(namespace, expectedRevision, data, operationId)` | Después de la revisión actual, se cambia el punto de verificación completo. Guarda al comprobar la revisión. Un identificador opcional registra un comprobante persistente en la misma transacción. |
-| `readSaveReceipt(namespace, expectedRevision, data, operationId)` | Lee un comprobante cuando coincide con el guardado original, sin escribir el punto de control. |
+| `readSaveReceipt(namespace, expectedRevision, data, operationId)` | Lee el comprobante original a partir de los bytes propuestos o de su identidad exacta conservada. |
 
 [Declaración](../../../../../../sdk/typescript/storage/sqlite.mjs#L4) · [Contrato de la operación](../../API_REFERENCE.md#efficient-exchange-request-inspection)
 

@@ -17,7 +17,7 @@ try {
     assert.deepEqual(await store.replace(namespace, undefined, score, "save-js"), jsReceipt);
   } else {
     const pythonReceipt = { state: "saved", revision: "2" };
-    assert.deepEqual(await store.readSaveReceipt(namespace, "1", score, "save-python"), pythonReceipt);
+    assert.deepEqual(await store.readSaveReceipt(namespace, "1", await score.identify(), "save-python"), pythonReceipt);
     assert.deepEqual(await store.readSaveReceipt(namespace, undefined, score, "save-js"), jsReceipt);
     assert.deepEqual(await store.replace(namespace, "1", score, "save-python"), pythonReceipt);
     const current = await store.read(namespace);

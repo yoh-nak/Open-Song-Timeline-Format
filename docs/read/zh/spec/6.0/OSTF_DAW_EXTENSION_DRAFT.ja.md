@@ -29,3 +29,5 @@ SQLite 示例通过检查存储修订来检测保存冲突，即使其他管理�
 SQLite 适配器可在同一事务中保存乐曲数据与特定操作的回执。如果响应丢失，管理器可读取回执来确认哪次操作已提交。 [保存响应丢失流程图](../../../../../examples/sdk/daw-extensions/README.md#confirm-a-save-when-the-reply-is-lost)
 
 JavaScript 和 Python 参考进程打开同一个 SQLite 文件，并读取彼此保存的回执。 [跨语言示例](../../../../../examples/sdk/daw-extensions/README.md#read-receipts-across-javascript-and-python)
+
+管理器可在保存前记录操作 ID、基准修订和确切的字节标识。重启后可凭这些记录确认原始操作，日志中无需保留乐曲数据的字节。 [保存中断流程图](../../../../../examples/sdk/daw-extensions/README.md#recover-a-save-after-the-manager-stops)

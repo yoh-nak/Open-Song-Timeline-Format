@@ -649,7 +649,7 @@ SqliteEfficientCheckpointStorage
 | `instance.close()` | 利用が終わったSQLite保存先との接続を閉じる。 |
 | `instance.read(namespace)` | 指定の名前空間に保存されたチェックポイントを読み込む。 |
 | `instance.replace(namespace, expectedRevision, data, operationId)` | 現在のリビジョンを照合してからチェックポイントを丸ごと書き換える。 改訂を照合して保存します。操作IDを指定すると、保存記録も同じトランザクションで確定します。 |
-| `instance.readSaveReceipt(namespace, expectedRevision, data, operationId)` | 元の保存操作に対応する記録を読み取ります。チェックポイントへの書き込みは行いません。 |
+| `instance.readSaveReceipt(namespace, expectedRevision, data, operationId)` | 保存予定のバイト列、または記録済みの識別情報から、元の保存記録を読み取ります。 |
 
 [宣言](../../../../../../sdk/typescript/storage/sqlite.mjs#L4) · [操作の契約](../../API_REFERENCE.md#efficient-exchange-request-inspection)
 

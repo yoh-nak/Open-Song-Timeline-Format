@@ -20,7 +20,7 @@ def main():
         database = Path(directory) / "shared.sqlite"
         subprocess.run(["node", str(peer), "write", str(database)], check=True)
         with closing(SqliteEfficientCheckpointStorage(database, limit)) as store:
-            js_receipt = store.read_save_receipt(namespace, None, score, "save-js")
+            js_receipt = store.read_save_receipt(namespace, None, score.identify(), "save-js")
             assert (js_receipt.state, js_receipt.revision) == ("saved", "1")
             assert store.replace(namespace, None, score, "save-js") == js_receipt
 
