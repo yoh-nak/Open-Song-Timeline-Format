@@ -69,3 +69,5 @@ The TypeScript and Python SDKs provide an in-process Project Sync host. The DAW 
 The Windows reference test also changes a Tool's attachment while a revision notice is queued. The host drops the old notice and the Tool refreshes from the newly authorized section view. [Sequence diagram and reference test](../../../../../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#verify-a-queued-notice-across-a-subscription-change)
 
 The JavaScript and Python hosts can replace an active read grant in one operation. The old subscription ends and the Tool initializes a new client from the returned authorized view. [Grant replacement example](../../../../../examples/sdk/daw-extensions/README.md#replace-the-read-and-edit-grant)
+
+The Windows fixture also reads views derived from a Core score saved to SQLite. A scale edit appears in the harmony view. The Tool narrowed to the selected note keeps that view through Undo, while the other Tool sees the restored harmony. [Saved edit and Undo diagram](../../../../../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#read-views-from-a-saved-edit-and-undo)

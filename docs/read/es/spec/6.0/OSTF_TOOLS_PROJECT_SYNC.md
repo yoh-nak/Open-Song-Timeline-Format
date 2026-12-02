@@ -76,3 +76,5 @@ Los SDK de TypeScript y Python proporcionan un alojamiento de Project Sync en el
 La prueba de referencia de Windows cambia la suscripción de la herramienta mientras hay un aviso en cola. El anfitrión descarta el aviso anterior y la herramienta actualiza la vista de secciones del nuevo proyecto. [Diagrama y prueba de referencia](../../../../../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#verify-a-queued-notice-across-a-subscription-change)
 
 Los anfitriones de JavaScript y Python pueden sustituir un permiso de lectura activo en una sola operación. La suscripción anterior termina y la herramienta inicializa un nuevo cliente a partir de la vista autorizada que recibe. [Ejemplo de cambio de permisos](../../../../../examples/sdk/daw-extensions/README.md#replace-the-read-and-edit-grant)
+
+El VST3 de prueba en Windows también lee vistas de una partitura Core guardada en SQLite. Una herramienta con acceso limitado mantiene la nota seleccionada tras deshacer, mientras la otra lee la armonía restaurada. [Diagrama de guardado y deshacer](../../../../../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#read-views-from-a-saved-edit-and-undo)

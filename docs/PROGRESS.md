@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 保存したCoreの編集とUndoを実VST3のビューで照合
+
+developの3c7765aaから、Coreにスケールを追加し、SQLiteに保存して別接続から読み直した。試験用VST3の2インスタンスに保存済みスコアのビューを渡し、購読を絞った側は選択ノートだけを、もう片方は和声の変化を受け取った。Undo後に保存・再読込したCoreは編集前のバイト列と一致した。LLVM-MinGWで実行ファイルと試験用VST3を再ビルドし、既存の同期試験と保存済みスコアの試験を実行した。次は同じVST3の共通提案インターフェースからスケール編集を受け取る。実DAWでは未検証。SDKの正式リリースは保留。 [図と再現手順](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#read-views-from-a-saved-edit-and-undo)
+
 ## 別プロセスの参加者を接続したまま購読を差し替え
 
 developの2388fb69から、JavaScriptのSQLite参照例で、編集中の参加者を接続したままセクション情報の読み取り専用へ変更した。同じ通信経路からの旧購読による読み取り・通知・編集と、別の参加者による新しい購読IDの利用を拒否した。Undo後は、遅延した曲名の応答を退け、許可されたセクションだけを再取得した。SQLiteの保存改訂は進まなかった。JavaScriptの独立プロセス試験が通過した。次はWindowsのVST3参照試験を保存済みスコアから得たビューと接続する。第三者DAWは未検証。SDKの正式リリースは保留。 [図と手順](../examples/sdk/daw-extensions/README.md#connect-independent-participants)

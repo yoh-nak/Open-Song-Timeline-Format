@@ -76,3 +76,5 @@ TypeScript 和 Python SDK 提供一个过程中的 Project Sync 主机。DAW 根
 Windows 参考测试在通知排队期间切换工具的订阅。宿主丢弃旧通知，工具从新授权的工程刷新段落视图。 [流程图和参考测试](../../../../../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#verify-a-queued-notice-across-a-subscription-change)
 
 JavaScript 和 Python 宿主可在一次操作中替换有效的读取授权。旧订阅随即结束，工具用返回的授权视图初始化新客户端。 [权限切换示例](../../../../../examples/sdk/daw-extensions/README.md#replace-the-read-and-edit-grant)
+
+Windows 测试 VST3 还读取了从 SQLite 中已保存的 Core 乐曲生成的视图。撤销后，读取范围缩小的工具仍只看到所选音符，另一个工具看到恢复的和声。 [保存和撤销流程图](../../../../../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#read-views-from-a-saved-edit-and-undo)

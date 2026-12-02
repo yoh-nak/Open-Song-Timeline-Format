@@ -54,6 +54,8 @@ TypeScript/JavaScript and Python provide a host operation to replace an active P
 
 The JavaScript IPC reference also reassigns the subscription while the participant's process remains connected. It verifies that other channels cannot use the replacement and that the client rejects a delayed old-scope reply after Undo. [Independent participant example](../examples/sdk/daw-extensions/README.md#connect-independent-participants)
 
+The Windows reference passes views derived from a Core scale edit saved to SQLite and its saved Undo into two live fixture components. One Tool keeps the selected note after its grant is narrowed. The other follows the saved harmony and its restoration. [Saved edit and Undo diagram](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#read-views-from-a-saved-edit-and-undo)
+
 ## OSTF Tools editing profile
 
 The [editing interoperability specification](../spec/6.0/OSTF_TOOLS_EDITING_PROFILE.md) defines required DAW operations and saved musical equivalence. The reference exercise runs the same tool against JavaScript and Python hosts with standalone Core and Score-only OSTFP. The Windows exercise additionally runs a native VST3 and tests revision-checked SQLite commit, reopen and Undo in the Python host. The external adapter exercise verifies the acceptance interface with a reference loopback. A third-party DAW must run the same cases through its actual Save and Undo operations.

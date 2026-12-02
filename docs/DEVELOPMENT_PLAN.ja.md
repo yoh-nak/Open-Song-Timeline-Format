@@ -8,7 +8,7 @@ SDKの正式リリースは、OSTF Toolsの共通編集・同期・適合試験�
 
 WindowsのVST3参照試験では、購読を切り替えたときにホストが旧通知を破棄し、新しい読み取り範囲の改訂に追従することを確認した。次は独立DAWの制御経路で、同じ購読切り替えを編集、保存、Undoと組み合わせて照合する。 [ネイティブ試験の図](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#verify-a-queued-notice-across-a-subscription-change)
 
-JavaScriptとPythonのホストSDKに購読の差し替えを追加した。SQLiteの参照例で、保存・再読込後に編集権限を読み取り専用へ変更し、Undo後に旧購読の応答を拒否した。JavaScriptの独立プロセス例でも、接続を維持したまま同じ切り替えを検証した。次はWindowsのVST3参照試験で、保存済みスコアの編集・Undoから得たビューを使って購読切り替えを照合する。 [SDKでの権限切り替え](../examples/sdk/daw-extensions/README.md#replace-the-read-and-edit-grant)
+JavaScriptとPythonのホストSDKに購読の差し替えを追加した。SQLiteの参照例で、保存・再読込後に編集権限を読み取り専用へ変更し、Undo後に旧購読の応答を拒否した。WindowsのVST3参照試験で、保存・再読込したCoreの編集結果とUndoからビューを作り、範囲を切り替えたToolへの通知を照合した。次はスケール編集提案も試験用VST3から受け取って、この保存・同期試験につなぐ。 [保存済みスコアを使う同期試験](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#read-views-from-a-saved-edit-and-undo)
 
 ## AIへの接続・切断
 

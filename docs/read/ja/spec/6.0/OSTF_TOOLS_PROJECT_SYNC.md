@@ -76,3 +76,5 @@ TypeScriptとPythonのSDKは、プロセス内のProject Syncホストを提供�
 Windowsの参照試験では、通知の待機中にToolの購読先を切り替えました。旧プロジェクトの改訂4の通知をホストが破棄し、Toolが新しいプロジェクトのセクションを改訂1から読み直せることを確認しました。 [通知の流れと参照試験](../../../../../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#verify-a-queued-notice-across-a-subscription-change)
 
 JavaScriptとPythonのホストSDKは、読み取り範囲の差し替えを一度の操作で行えます。旧購読を終了し、新しい許可範囲のビューを返します。Toolはそのビューから新しいクライアントを初期化します。 [権限切り替えの図と実行例](../../../../../examples/sdk/daw-extensions/README.md#replace-the-read-and-edit-grant)
+
+Windowsの試験用VST3では、SQLiteに保存したCoreスコアからビューを作り、スケール追加とUndoを照合しました。選択ノートだけに読み取り範囲を絞ったToolはUndo後も同じノートを読み、もう一方のToolは元に戻った和声を読みました。 [保存・Undoの図と実行例](../../../../../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#read-views-from-a-saved-edit-and-undo)

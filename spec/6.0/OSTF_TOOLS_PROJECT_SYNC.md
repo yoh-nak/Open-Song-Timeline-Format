@@ -64,6 +64,30 @@ Test two open Tools on the same project, plus a Tool on a different open project
 
 The TypeScript and Python SDKs provide an in-process Project Sync host. The DAW supplies immutable views per authorized scope, serializes the host calls and polls notices on its control path. A notice stays available until the subscriber advances its revision. The host does not commit the DAW edit or schedule the poll. The reference examples use the same scale edit and Undo in both SDKs. A Windows reference test loads two instances of the same native test VST3 and checks that both read the edited and undone views after control-path notification. This is an experimental binding. Independent DAW interoperability remains open.
 
+### Read views from a saved edit and Undo
+
+Use the [native build commands](../../examples/sdk/tools-editing/README.md#verify-the-native-project-sync-binding) to build the Windows test and VST3 fixture. Build the TypeScript SDK, then run:
+
+```powershell
+node examples/sdk/tools-editing/project-sync-saved.mjs artifacts/tools-vst3-profile/project-sync-abi.exe artifacts/tools-vst3-profile/editing-profile.vst3
+```
+
+The reference host applies an OSTF scale addition and saves the Core score to SQLite. It opens that checkpoint through a separate connection, narrows one Tool to its selected note, and uses Undo to restore and save the original bytes. Two native VST3 instances receive the resulting projections through the draft Project Sync binding.
+
+```mermaid
+sequenceDiagram
+    participant Host as SDK reference host
+    participant Store as SQLite
+    participant A as Tool A
+    participant B as Tool B
+    Host->>Store: Save and reload Core with the added scale
+    Host-->>A: Notify revision 2, then narrow to the selected note
+    Host-->>B: Notify revision 2, read the saved harmony
+    Host->>Store: Undo, save and reload the original Core
+    Host-->>A: Revision 3, read the same selected note
+    Host-->>B: Revision 3, read the restored harmony
+```
+
 ### Verify a queued notice across a subscription change
 
 The Windows reference host tags a queued notice with the attachment that produced it. The test holds an immutable view at revision 4, revokes its source, and attaches a new project whose section view starts at revision 1. The host discards the queued revision-4 notice. The Tool reads the section view from the new project and refreshes it after the new project's revision 2 notice. [Build and run the native reference test](../../examples/sdk/tools-editing/README.md#verify-the-native-project-sync-binding)

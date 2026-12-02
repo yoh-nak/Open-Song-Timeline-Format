@@ -8,6 +8,8 @@
 #include <algorithm>
 #include <cassert>
 #include <cstring>
+#include <filesystem>
+#include <fstream>
 #include <string>
 #include <utility>
 
@@ -112,7 +114,33 @@ private:
 };
 
 #ifdef _WIN32
-void runNative(const char* path) {
+struct SavedViews {
+    std::string initialHarmony = R"({"harmony":[]})";
+    std::string savedHarmony = R"({"harmony":["A minor"]})";
+    std::string undoneHarmony = initialHarmony;
+    std::string selectedNote = R"({"notes":[]})";
+    std::string sections = R"({"sections":["Chorus"]})";
+};
+
+std::string readFixture(const std::filesystem::path& path) {
+    std::ifstream file(path, std::ios::binary | std::ios::ate);
+    assert(file);
+    const auto length = file.tellg();
+    assert(length > 0 && length <= draft::max_description_bytes);
+    std::string result(static_cast<std::size_t>(length), '\0');
+    assert(file.seekg(0) && file.read(result.data(), static_cast<std::streamsize>(length)));
+    return result;
+}
+
+SavedViews readSavedViews(const char* directory) {
+    const std::filesystem::path path(directory);
+    return {readFixture(path / "initial-harmony.json"), readFixture(path / "saved-harmony.json"),
+            readFixture(path / "undone-harmony.json"), readFixture(path / "selected-note.json"),
+            readFixture(path / "sections.json")};
+}
+
+void runNative(const char* path, const SavedViews& views) {
+    assert(views.initialHarmony != views.savedHarmony && views.initialHarmony == views.undoneHarmony);
     HMODULE module = LoadLibraryA(path);
     assert(module);
     using Lifecycle = bool (*)();
@@ -127,6 +155,7 @@ void runNative(const char* path) {
     draft::IProjectSyncTool* tools[2]{};
     Source sources[2];
     for (int index = 0; index < 2; ++index) {
+        sources[index].json = views.initialHarmony;
         void* raw = nullptr;
         assert(factory->createInstance(info.cid, INLINE_UID_OF(Vst::IComponent), &raw) == kResultOk);
         components[index] = static_cast<Vst::IComponent*>(raw);
@@ -137,48 +166,48 @@ void runNative(const char* path) {
     }
     constexpr std::string_view request =
         R"({"revision":1,"operation":"example.org/project-sync-fixture-read","target":"project","input":{}})";
-    const auto check = [&] {
+    const auto check = [&](const Source& first, const Source& second) {
+        const Source* expected[] = {&first, &second};
         for (int index = 0; index < 2; ++index) {
             std::string observed;
             assert(draft::readToolProposal(*components[index], request, observed) == kResultOk);
-            assert(observed == sources[index].json);
+            assert(observed == expected[index]->json);
         }
     };
-    check();
-    const auto original = sources[0].json;
+    check(sources[0], sources[1]);
     for (auto& source : sources) {
         source.revision = 2;
-        source.json = R"({"harmony":["A minor"]})";
+        source.json = views.savedHarmony;
     }
     for (auto* tool : tools) assert(tool->projectChanged(2) == kResultOk);
     for (const auto& source : sources) assert(source.captures == 1);
-    check();
-    for (auto& source : sources) {
-        source.revision = 3;
-        source.json = original;
-    }
+    check(sources[0], sources[1]);
+
+    // Narrow only the first Tool while both Tools are at the saved edit.
+    Source replacement;
+    replacement.revision = 2;
+    replacement.json = views.selectedNote;
+    sources[0].active = false;
+    assert(tools[0]->setProjectSyncSource(&replacement) == kResultOk && sources[0].refs == 1);
+    check(replacement, sources[1]);
+    replacement.revision = 3;
+    sources[1].revision = 3;
+    sources[1].json = views.undoneHarmony;
     for (auto* tool : tools) {
         assert(tool->projectChanged(3) == kResultOk);
         assert(tool->projectChanged(2) == kResultOk);
         assert(tool->projectChanged(3) == kResultOk);
     }
-    sources[0].staleReply = true;
+    sources[1].staleReply = true;
     std::string rejected = "untouched";
-    assert(draft::readToolProposal(*components[0], request, rejected) == kInternalError);
+    assert(draft::readToolProposal(*components[1], request, rejected) == kInternalError);
     assert(rejected == "untouched");
-    sources[0].staleReply = false;
-    check();
-    check(); // Already applied; duplicate notices must not cause another capture.
-    assert(sources[0].captures == 4 && sources[1].captures == 3);
+    sources[1].staleReply = false;
+    check(replacement, sources[1]);
+    check(replacement, sources[1]); // Duplicate notices do not cause another capture.
+    assert(sources[0].captures == 2 && sources[1].captures == 4 && replacement.captures == 2);
     for (auto& source : sources) source.active = false;
-    // A new grant may expose a different projection, even at the same project revision.
-    Source replacement;
-    replacement.revision = 3;
-    replacement.json = R"({"notes":[]})";
-    assert(tools[0]->setProjectSyncSource(&replacement) == kResultOk && sources[0].refs == 1);
     std::string observed;
-    assert(draft::readToolProposal(*components[0], request, observed) == kResultOk);
-    assert(observed == replacement.json && replacement.captures == 1);
 
     // The host control queue tags a notice with the attachment that produced it.
     uint64 attachment = 1;
@@ -208,7 +237,7 @@ void runNative(const char* path) {
     oldView->release();
 
     reopened.revision = 2;
-    reopened.json = R"({"sections":["Chorus"]})";
+    reopened.json = views.sections;
     assert(deliver(attachment, 2));
     assert(reopened.captures == 1);
     assert(draft::readToolProposal(*components[0], request, observed) == kResultOk);
@@ -232,7 +261,8 @@ void runNative(const char* path) {
 
 int main(int argc, char** argv) {
 #ifdef _WIN32
-    if (argc == 2) runNative(argv[1]);
+    assert(argc <= 3);
+    if (argc >= 2) runNative(argv[1], argc == 3 ? readSavedViews(argv[2]) : SavedViews{});
 #else
     (void)argc;
     (void)argv;
