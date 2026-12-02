@@ -44,7 +44,7 @@ console.log(identity.byteLength, [...snapshot.copyRange(1, 2, 2)]); // 3 [64, 67
 - [ツールを発見し、編集を提案する / Discover tools and propose edits](tools.md) (47)
 - [差分を交換してトランザクションを保存する / Exchange changes and persist transactions](exchange.md) (37)
 - [セッションの参加・同期・再開を扱う / Inspect and resume sessions](sessions.md) (16)
-- [生成の入力・候補・採用を追う / Track generation inputs, candidates and adoption](generation.md) (54)
+- [生成の入力・候補・採用を追う / Track generation inputs, candidates and adoption](generation.md) (55)
 - [演奏表現と信号処理を扱う / Interpret expression and process audio](audio.md) (6)
 - [対応能力・根拠・再現性を確かめる / Check capabilities and reproducibility](evidence.md) (28)
 - [Liteファイルを読み、版や形式を変換する / Read Lite and convert formats](migrate.md) (61)
@@ -529,6 +529,7 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 - [planOstfpGenerationReissue](migrate.md#planostfpgenerationreissue)
 - [projectOstfpMusicalSnapshot](generation.md#projectostfpmusicalsnapshot)
 - [readDraftAdoption](generation.md#readdraftadoption)
+- [readGenerationProviderSubmission](generation.md#readgenerationprovidersubmission)
 - [respondGenerationProviderJob](generation.md#respondgenerationproviderjob)
 - [restoreGenerationProviderCheckpoint](generation.md#restoregenerationprovidercheckpoint)
 - [saveGenerationProviderCheckpoint](generation.md#savegenerationprovidercheckpoint)
@@ -924,6 +925,7 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 - [readCoreVisitNoteWindow](score.md#readcorevisitnotewindow) — 同じ小節を繰り返す曲で、2回目に選ばれたテイクの音を再生順に表示したい
 - [readDraftAdoption](generation.md#readdraftadoption) — 生成候補の採用を、元の状態から追跡したい
 - [readDraftScaleContext](tools.md#readdraftscalecontext) — 選択した小節のコードとスケールをツールへ渡したい
+- [readGenerationProviderSubmission](generation.md#readgenerationprovidersubmission) — 提供元が受理した後に失われた生成依頼の応答を確認したい
 - [readLiteNoteWindow](migrate.md#readlitenotewindow) — 小さなLite譜面で、表示中の小節に重なる旋律だけを読みたい
 - [readOstfpDocumentBytes](archive.md#readostfpdocumentbytes) — パッケージから特定のScoreや付属文書を原本のまま取り出したい
 - [recomputeImplementationObservationEquality](evidence.md#recomputeimplementationobservationequality) — 再現性レポートの一致判定を実データで追試したい

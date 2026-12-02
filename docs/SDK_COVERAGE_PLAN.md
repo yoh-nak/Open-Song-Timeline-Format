@@ -22,7 +22,7 @@ The development builds of the JavaScript and Python SDKs render static tanh satu
 
 ## AI connection for OSTF clients
 
-The [AI connection draft](../spec/6.0/OSTF_AI_CONNECTION_DRAFT.ja.md) defines authorization, scoped submission, disconnection, cancellation and reconnection for DAWs and extensions. TypeScript/JavaScript and Python provide the in-process manager and a Generation Exchange 1.1 adapter for an inspected Submit. The adapter exchanges exact Submit, status and cancellation messages with a local SQLite-backed reference provider. Authenticated provider transport, candidate exchange through a live provider, and recovery after restarting the manager are separate work. [API and limitations](../sdk/API_REFERENCE.md#manage-a-shared-ai-connection)
+The [AI connection draft](../spec/6.0/OSTF_AI_CONNECTION_DRAFT.ja.md) defines authorization, scoped submission, disconnection, cancellation and reconnection for DAWs and extensions. TypeScript/JavaScript and Python provide the in-process manager and a Generation Exchange 1.1 adapter for an inspected Submit. A read-only provider lookup recovers a lost acknowledgement through the same authenticated requester and exact Submit bytes. Both bindings exercise recovery with a local SQLite-backed reference provider. Authenticated provider transport, candidate exchange through a live provider, and recovery after restarting the manager are separate work. [API and limitations](../sdk/API_REFERENCE.md#manage-a-shared-ai-connection)
 
 ## OSTF interoperability for DAW extensions
 

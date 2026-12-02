@@ -371,7 +371,7 @@ commit_generation_provider_job_state(storage: EfficientCheckpointStorage, storag
 
 **戻り値 / Returns** `GenerationProviderJobStateResult`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2754) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し / Example](../../../examples/sdk/daw-extensions/generation_ai.py#L108)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2754) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し / Example](../../../examples/sdk/daw-extensions/generation_ai.py#L142)
 
 ## commit_generation_provider_submit
 
@@ -504,14 +504,14 @@ correlate_generation_offer(discovery: GenerationCapabilities, submit: Generation
 Bind one authorized frozen Generation Exchange 1.1 Submit to an adapter.
 
 ~~~python
-create_generation_exchange_ai_adapter(binding: GenerationSubmitBinding, scope_id: str, max_message_bytes: int, exchange: Callable[[ByteSequence], Awaitable[ByteSequence]], next_message_id: Callable[[], str]) -> _Transport
+create_generation_exchange_ai_adapter(binding: GenerationSubmitBinding, scope_id: str, max_message_bytes: int, exchange: Callable[[ByteSequence], Awaitable[ByteSequence]], next_message_id: Callable[[], str], recover_submission: Callable[[ByteSequence], Awaitable[ByteSequence | None]] | None=None) -> _Transport
 ~~~
 
-**呼び出し方 / Call** `create_generation_exchange_ai_adapter(binding, scope_id, max_message_bytes, exchange, next_message_id)`
+**呼び出し方 / Call** `create_generation_exchange_ai_adapter(binding, scope_id, max_message_bytes, exchange, next_message_id, recover_submission)`
 
 **戻り値 / Returns** `_Transport`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_generation_ai_adapter.py#L20) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#bind-an-ai-connection-to-generation-exchange) · [実際の呼び出し / Example](../../../examples/sdk/daw-extensions/generation_ai.py#L76)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_generation_ai_adapter.py#L20) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#bind-an-ai-connection-to-generation-exchange) · [実際の呼び出し / Example](../../../examples/sdk/daw-extensions/generation_ai.py#L90)
 
 ## DraftAdoptionCheckpoint
 
@@ -1606,6 +1606,26 @@ read_draft_adoption(storage: EfficientCheckpointStorage, namespace: str, max_byt
 
 [宣言 / Source](../../../sdk/python/src/ostf_sdk/_native_adoption.py#L32) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し / Example](../../../examples/sdk/draft_adoption_replay.py#L28)
 
+## read_generation_provider_submission
+
+**使う場面 / When to use**　提供元が受理した後に失われた生成依頼の応答を確認したい。
+
+**得られるもの / Outcome**　認証済みの依頼者と元のSubmitの全バイトが一致する保存済みジョブを読み取り、新しい仕事を作らずに応答を復元する。
+
+**仕様分野 / Area**　[Generation](../../../docs/OVERVIEW.md#generation)
+
+Recover the authenticated requester's retained Submission without creating work.
+
+~~~python
+read_generation_provider_submission(storage: EfficientCheckpointStorage, storage_key: str, service_namespace: str, requester: str, original_submit: bytes | bytearray, response_message_id: str, max_bytes: int, max_message_bytes: int, limits: OstfpLimits) -> ByteSequence | None
+~~~
+
+**呼び出し方 / Call** `read_generation_provider_submission(storage, storage_key, service_namespace, requester, original_submit, response_message_id, max_bytes, max_message_bytes, limits)`
+
+**戻り値 / Returns** `ByteSequence | None`
+
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2802) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#bind-an-ai-connection-to-generation-exchange) · [実際の呼び出し / Example](../../../examples/sdk/daw-extensions/generation_ai.py#L79)
+
 ## respond_generation_provider_job
 
 **使う場面 / When to use**　生成ジョブの状態照会や中止要求に対応したい。
@@ -1644,7 +1664,7 @@ restore_generation_provider_checkpoint(service_namespace: str, source: bytes | b
 
 **戻り値 / Returns** `GenerationProviderCheckpoint`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2424) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generation-exchange-11-project-artifacts)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2424) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し / Example](../../../examples/sdk/daw-extensions/generation_ai.py#L150)
 
 ## save_generation_provider_checkpoint
 
@@ -1664,7 +1684,7 @@ save_generation_provider_checkpoint(storage: EfficientCheckpointStorage, storage
 
 **戻り値 / Returns** `EfficientCheckpointWrite`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2472) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generation-exchange-11-project-artifacts)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2472) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し / Example](../../../examples/sdk/daw-extensions/generation_ai.py#L154)
 
 ## validate_baseline_active_generation_context
 

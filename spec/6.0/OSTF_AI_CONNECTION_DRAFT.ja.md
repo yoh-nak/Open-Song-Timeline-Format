@@ -72,3 +72,5 @@ Generation Exchangeの依頼、状態、取消、候補の契約と、Generative
 TypeScript／JavaScriptとPythonのSDKに、同一プロセスで複数の呼び出し元を扱う接続管理役を実装した。模擬提供元に対して、範囲外送信の拒否、切断後の応答の破棄、取消の確認、同じ仕事の照会を検証した。SDKに渡す権限はアプリの認可・利用許可の確定後に登録する。提供元の認証、実際のGeneration Exchange搬送、候補の採用、プロセス再起動後の復帰、実DAWでの接続は別工程で検証する。 [API](../../sdk/API_REFERENCE.md#manage-a-shared-ai-connection) · [再現手順](../../examples/sdk/daw-extensions/README.md#connect-to-a-mock-ai-provider)
 
 両SDKのGeneration Exchangeアダプターは、承認したスコープと固定済みSubmit全体のバイトが一致したときだけ送信する。受理したジョブのID・依頼ハッシュ・改訂順を既存の検査処理へ渡し、状態照会と取消に使う。同じアダプターで再接続した場合は受理済みの仕事を照会し、Submitは再送しない。提供元が受理したか確認できない場合も別の仕事を作らない。ローカルの参照提供元とSQLiteを使い、実メッセージで別の依頼者の拒否と取消の確定を確認した。 [Generation Exchangeの再現手順](../../examples/sdk/daw-extensions/README.md#exercise-generation-exchange-with-a-local-provider)
+
+提供元で受理された直後に応答が失われた場合は、参照アダプターが読み取り専用の照会を使える。提供元は認証済みの依頼者と元のSubmitの全バイトを照合し、保存済みの仕事を指すSubmissionを返す。一致がなければ受理状況は未確認のままにする。この照会は既存のSubmissionを取得する接続側の機能で、Generation Exchangeに新しいメッセージ種別を追加しない。アプリのプロセス自体を再起動した場合の復帰と、実サービスの認証は別工程で検証する。

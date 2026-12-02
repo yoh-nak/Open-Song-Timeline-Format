@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 受理応答を失った生成依頼を再送せずに復帰
+
+developの7dd51505から、TypeScript／JavaScriptとPythonに保存済みのSubmissionを読み取り専用で照会する経路を追加した。SQLite参照提供元が依頼を受理した直後に応答を落とし、再接続後に同じジョブへ復帰した。元のSubmitと異なる内容・別依頼者・別メッセージの応答を拒否し、復帰時に二度目のSubmitも保存先の更新も発生しないことを確認した。次はクライアントの再起動後に認可と依頼の対応を復元する手順。実サービスと実DAWでの接続は未検証。SDKの正式リリースは保留。 [復帰の図と再現手順](../examples/sdk/daw-extensions/README.md#exercise-generation-exchange-with-a-local-provider)
+
 ## SDKのAI接続管理をGeneration Exchange 1.1へ接続
 
 developのc30c1448から、TypeScript／JavaScriptとPythonに固定Submit用アダプターを追加。SQLiteの参照提供元で実メッセージを使い、承認済みバイトとの不一致、別の応答ID・依頼者の拒否、再接続後の再送防止、取消拒否・受付・確定の区別を両言語で確認した。実サービスの認証、ネットワーク搬送、実DAWと管理役の再起動は未検証。次は参照例で、受理後に応答を失った依頼を同じ仕事として確認する手順を検証する。SDKの正式リリースは保留。 [メッセージの流れと再現手順](../examples/sdk/daw-extensions/README.md#exercise-generation-exchange-with-a-local-provider)

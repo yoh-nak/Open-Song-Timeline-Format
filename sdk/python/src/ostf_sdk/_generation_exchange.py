@@ -2797,3 +2797,37 @@ def commit_generation_provider_job_state(
     return GenerationProviderJobStateResult(
         write.state, write.revision, write.reconciled, next_snapshot.original if write.state == "saved" else None,
     )
+
+
+def read_generation_provider_submission(
+    storage: EfficientCheckpointStorage, storage_key: str, service_namespace: str,
+    requester: str, original_submit: bytes | bytearray, response_message_id: str,
+    max_bytes: int, max_message_bytes: int, limits: OstfpLimits,
+) -> ByteSequence | None:
+    """Recover the authenticated requester's retained Submission without creating work."""
+    original = ByteSequence.capture(original_submit, max_message_bytes)
+    envelope = _job_envelope(original, "submit")
+    message_id = envelope.get("messageId")
+    if (not isinstance(requester, str) or not requester or not isinstance(message_id, str) or not message_id
+            or not isinstance(response_message_id, str) or not response_message_id):
+        raise SdkError("SDK.INVALID_ARGUMENT", "Expected an authenticated requester and message IDs.")
+    stored = storage.read(storage_key)
+    if stored is None:
+        return None
+    restored = restore_generation_provider_checkpoint(
+        service_namespace, stored.bytes.copy_bytes(), max_bytes, max_message_bytes, limits,
+    )
+    retained = next((job for job in restored.jobs if job.requester == requester and job.submit.original == original), None)
+    if retained is None:
+        return None
+    request = _object(parse_json(retained.submit.request_bytes.copy_bytes(), require_number_round_trip=True))
+    _, document = _generation_companion(retained.submit.project.project)
+    capability = _unique_record(document.get("engines"), "id", request.get("engineCapabilityId"))
+    response = ByteSequence.capture(json.dumps({
+        "protocol": "OSTF-Generation-Exchange", "protocolVersion": "1.1.0", "operation": "submission",
+        "messageId": response_message_id, "inReplyTo": message_id,
+        "payload": {"disposition": "replayed", "job": _retained_job_value(retained.history.current.original),
+                    "engineCapability": capability, "offerId": request.get("offerId")},
+    }, separators=(",", ":")).encode(), max_message_bytes)
+    inspect_generation_submission(response.copy_bytes(), max_message_bytes, retained.submit)
+    return response

@@ -15,6 +15,7 @@ type Job = Awaited<ReturnType<Transport["submit"]>>;
 export function createGenerationExchangeAiAdapter(
   binding: Binding, scopeId: string, maxMessageBytes: number,
   exchange: (message: ByteSequence) => Promise<ByteSequence>, nextMessageId: () => string,
+  recoverSubmission?: (original: ByteSequence) => Promise<ByteSequence | undefined>,
 ): Transport {
   const { id: requestId } = parseJson(binding.requestBytes.copyBytes(), "round-trip") as { id?: unknown };
   const { messageId: submitMessageId } = parseJson(binding.original.copyBytes(), "round-trip") as { messageId?: unknown };
@@ -23,7 +24,8 @@ export function createGenerationExchangeAiAdapter(
       maxMessageBytes < binding.original.byteLength) {
     throw new SdkError("SDK.INVALID_ARGUMENT", "Expected an identified Submit, scope and sufficient message bound.");
   }
-  const messageIds = new Set([submitMessageId]);
+  const initialMessageId: string = submitMessageId;
+  const messageIds = new Set([initialMessageId]);
   let current: Snapshot | undefined;
   let emitted = false;
   let busy = false;
@@ -33,7 +35,9 @@ export function createGenerationExchangeAiAdapter(
     requestId: job.requestId, jobId: job.jobId, sequence: job.sequence, state: job.state as Job["state"],
   });
   async function receive(message: ByteSequence, messageId: string, jobId?: string): Promise<Uint8Array> {
-    const reply = await exchange(message);
+    return readReply(await exchange(message), messageId, jobId);
+  }
+  function readReply(reply: ByteSequence, messageId: string, jobId?: string): Uint8Array {
     if (!(reply instanceof ByteSequence)) throw new SdkError("SDK.INVALID_ARGUMENT", "Expected an immutable provider reply.");
     if (reply.byteLength > maxMessageBytes) throw new SdkError("SDK.RESOURCE_LIMIT", "Provider reply exceeds maxMessageBytes.");
     const bytes = reply.copyBytes();
@@ -55,6 +59,19 @@ export function createGenerationExchangeAiAdapter(
   }
   async function control(id: string, known: string | undefined, operation: "statusRequest" | "cancel"): Promise<Job> {
     return serialized(async () => {
+      if (id === requestId && known === undefined && operation === "statusRequest" &&
+          current === undefined && emitted && recoverSubmission !== undefined) {
+        const receipt = await recoverSubmission(binding.original);
+        if (receipt === undefined) {
+          throw new SdkError("SDK.UNRESOLVED_RESOURCE", "Provider has no matching retained acceptance.");
+        }
+        const recovered = inspectGenerationSubmission(readReply(receipt, initialMessageId), maxMessageBytes, binding);
+        if (recovered.job === null) {
+          throw new SdkError("SDK.UNRESOLVED_RESOURCE", "Provider has no matching accepted job.");
+        }
+        current = recovered.job;
+        return project(current);
+      }
       const previous = current;
       if (id !== requestId || !previous || (known !== undefined && known !== previous.jobId)) {
         throw new SdkError("SDK.STALE_ARTIFACT", "No matching accepted job is available. No Submit was sent.");
@@ -93,7 +110,7 @@ export function createGenerationExchangeAiAdapter(
       }
       if (emitted) throw new SdkError("SDK.IDEMPOTENCY_CONFLICT", "Submit was already attempted.");
       emitted = true;
-      const reply = await receive(binding.original, submitMessageId);
+      const reply = await receive(binding.original, initialMessageId);
       const response = inspectGenerationSubmission(reply, maxMessageBytes, binding);
       if (!response.job) throw new SdkError("SDK.INVALID_STRUCTURE", "Provider rejected the Generation Exchange Submit.");
       current = response.job;

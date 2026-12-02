@@ -392,5 +392,6 @@ from ._ai_connection import AiConnectionManager
 __all__ += ["AiConnectionManager"]
 
 from ._generation_ai_adapter import create_generation_exchange_ai_adapter
+from ._generation_exchange import read_generation_provider_submission
 
-__all__ += ["create_generation_exchange_ai_adapter"]
+__all__ += ["create_generation_exchange_ai_adapter", "read_generation_provider_submission"]

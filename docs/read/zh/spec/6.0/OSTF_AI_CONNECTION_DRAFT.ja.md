@@ -15,3 +15,5 @@ OSTF 兼容 DAW、OSTF Tools、其他 DAW 中的 OSTF 插件和独立应用可�
 TypeScript/JavaScript 与 Python SDK 提供进程内连接管理器，已用模拟提供方验证。 [API 与支持范围](../../../../../sdk/API_REFERENCE.md#manage-a-shared-ai-connection)
 
 两个 SDK 也用本地提供方验证了 Generation Exchange 1.1 消息，包括响应关联、重连和确认取消。 [消息流程图及示例](../../../../../examples/sdk/daw-extensions/README.md#exercise-generation-exchange-with-a-local-provider)
+
+如果提交已被接受但回复丢失，适配器可以按请求者身份和原始 Submit 字节进行只读查询，恢复同一任务。

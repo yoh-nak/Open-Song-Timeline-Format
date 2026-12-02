@@ -65,6 +65,8 @@ async def exercise(store):
                 next_id(), allow_cancel, MAX_STORE, MAX_MSG, LIMITS,
             )
         assert result.response is not None
+        if operation == "submit":
+            raise ConnectionError("simulated loss after provider commit")
         reply = decode(result.response)
         if operation == "cancel" and reply["payload"].get("disposition") == "requested":
             cancellation = reply["payload"]["job"]
@@ -73,7 +75,21 @@ async def exercise(store):
             return sdk.ByteSequence.capture(encode(reply), MAX_MSG)
         return result.response
 
-    adapter = sdk.create_generation_exchange_ai_adapter(binding, request["scope_id"], MAX_MSG, exchange, next_id)
+    def recover(who, original):
+        return sdk.read_generation_provider_submission(
+            store, "provider", "service", who, original, next_id(), MAX_STORE, MAX_MSG, LIMITS,
+        )
+
+    async def recover_submission(original):
+        receipt = recover(requester, original.copy_bytes())
+        if receipt is not None and forged_reply:
+            forged = {**decode(receipt), "inReplyTo": "unrelated-submit"}
+            return sdk.ByteSequence.capture(encode(forged), MAX_MSG)
+        return receipt
+
+    adapter = sdk.create_generation_exchange_ai_adapter(
+        binding, request["scope_id"], MAX_MSG, exchange, next_id, recover_submission,
+    )
     altered = bytearray(binding.original.copy_bytes())
     altered[0] ^= 1
     await rejects("SDK.STALE_ARTIFACT", adapter["submit"]({
@@ -86,10 +102,28 @@ async def exercise(store):
              "scope_id": request["scope_id"], "operations": ["generate"], "max_bytes": MAX_MSG,
              "expires_at_ms": time.time_ns() // 1_000_000 + 60_000}
     first = manager.connect(grant, adapter)
-    queued = await manager.submit("daw", first, request)
+    assert recover("alice", binding.original.copy_bytes()) is None
+    try:
+        await manager.submit("daw", first, request)
+    except ConnectionError:
+        pass
+    else:
+        raise AssertionError("Expected a lost acknowledgement")
+    retained_revision = store.read("provider").revision
     manager.disconnect("daw", first)
     reopened = manager.connect(grant, adapter)
     await rejects("SDK.IDEMPOTENCY_CONFLICT", manager.submit("daw", reopened, request))
+    await rejects("SDK.STALE_ARTIFACT", manager.cancel("daw", reopened, request["request_id"]))
+    assert recover("alice", encode({**decode(binding.original), "messageId": "different-submit"})) is None
+    requester = "bob"
+    await rejects("SDK.UNRESOLVED_RESOURCE", manager.status("daw", reopened, request["request_id"]))
+    requester = "alice"
+    forged_reply = True
+    await rejects("SDK.STALE_ARTIFACT", manager.status("daw", reopened, request["request_id"]))
+    forged_reply = False
+    queued = await manager.status("daw", reopened, request["request_id"])
+    assert queued["job_id"] == "job-1"
+    assert store.read("provider").revision == retained_revision
     forged_reply = True
     await rejects("SDK.STALE_ARTIFACT", manager.status("daw", reopened, request["request_id"]))
     forged_reply = False
@@ -112,9 +146,20 @@ async def exercise(store):
     assert final.state == "saved"
     assert (await manager.status("daw", reopened, request["request_id"]))["state"] == "cancelled"
     assert steps.count("submit") == 1
+    stored = store.read("provider")
+    restored = sdk.restore_generation_provider_checkpoint(
+        "service", stored.bytes.copy_bytes(), MAX_STORE, MAX_MSG, LIMITS,
+    )
+    restored.ledger.expire(queued["job_id"])
+    expired = sdk.save_generation_provider_checkpoint(
+        store, "provider", stored.revision, restored.ledger, (), MAX_STORE, MAX_MSG, LIMITS,
+    )
+    assert expired.state == "saved"
+    assert recover("alice", binding.original.copy_bytes()) is None
+    assert store.read("provider").revision == expired.revision
 
 
 if __name__ == "__main__":
     with closing(sdk.SqliteEfficientCheckpointStorage(":memory:", MAX_STORE)) as storage:
         asyncio.run(exercise(storage))
-    print("PASS: exact Submit, requester isolation, reply correlation, reconnect and cancellation over Generation Exchange")
+    print("PASS: lost Submit acknowledgement, read-only recovery, requester isolation and cancellation")

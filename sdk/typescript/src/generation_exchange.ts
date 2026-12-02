@@ -2324,3 +2324,38 @@ export async function commitGenerationProviderJobState(
   );
   return write.state === "saved" ? Object.freeze({ ...write, jobState: next.original }) : write;
 }
+
+/** Recover a retained Submission for the authenticated requester without writing or creating work. */
+export async function readGenerationProviderSubmission(
+  storage: EfficientCheckpointStorage, storageKey: string, serviceNamespace: string,
+  requester: string, originalSubmit: Uint8Array, responseMessageId: string,
+  maxBytes: number, maxMessageBytes: number, limits: OstfpLimits,
+): Promise<ByteSequence | undefined> {
+  const original = ByteSequence.capture(originalSubmit, maxMessageBytes);
+  const envelope = jobEnvelope(original, "submit");
+  if (typeof requester !== "string" || !requester || typeof envelope.messageId !== "string" ||
+      !envelope.messageId || typeof responseMessageId !== "string" || !responseMessageId) {
+    throw new SdkError("SDK.INVALID_ARGUMENT", "Expected an authenticated requester and message IDs.");
+  }
+  const stored = await storage.read(storageKey);
+  if (!stored) return undefined;
+  const { jobs } = await restoreGenerationProviderCheckpoint(
+    serviceNamespace, stored.bytes.copyBytes(), maxBytes, maxMessageBytes, limits,
+  );
+  const expected = original.copyBytes();
+  const retained = jobs.find(({ requester: owner, submit }) =>
+    owner === requester && submit.original.byteLength === expected.length &&
+    submit.original.copyBytes().every((value, index) => value === expected[index]));
+  if (!retained) return undefined;
+  const request = object(parseJson(retained.submit.requestBytes.copyBytes(), "round-trip"));
+  const { document } = generationCompanion(retained.submit.project.project);
+  const engineCapability = uniqueRecord(document.engines, "id", request.engineCapabilityId);
+  const response = ByteSequence.capture(new TextEncoder().encode(JSON.stringify({
+    protocol: "OSTF-Generation-Exchange", protocolVersion: "1.1.0", operation: "submission",
+    messageId: responseMessageId, inReplyTo: envelope.messageId,
+    payload: { disposition: "replayed", job: retainedJobValue(retained.history.current.original),
+      engineCapability, offerId: request.offerId },
+  })), maxMessageBytes);
+  inspectGenerationSubmission(response.copyBytes(), maxMessageBytes, retained.submit);
+  return response;
+}

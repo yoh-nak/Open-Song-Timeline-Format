@@ -301,6 +301,7 @@
 | `readCoreVisitNoteWindow` | [validation.ts](typescript/src/validation.ts#L1714) |
 | `readDraftAdoption` | [native-adoption.ts](typescript/src/native-adoption.ts#L32) |
 | `readDraftScaleContext` | [tool-scale.ts](typescript/src/tool-scale.ts#L20) |
+| `readGenerationProviderSubmission` | [generation_exchange.ts](typescript/src/generation_exchange.ts#L2329) |
 | `readLiteNoteWindow` | [lite-note-window.ts](typescript/src/lite-note-window.ts#L14) |
 | `readOstfpDocumentBytes` | [package.ts](typescript/src/package.ts#L3969) |
 | `recomputeImplementationObservationEquality` | [implementation-profile.ts](typescript/src/implementation-profile.ts#L817) |
@@ -808,6 +809,7 @@
 | `read_core_visit_note_window` | [_validation.py](python/src/ostf_sdk/_validation.py#L1934) |
 | `read_draft_adoption` | [_native_adoption.py](python/src/ostf_sdk/_native_adoption.py#L32) |
 | `read_draft_scale_context` | [_tool_scale.py](python/src/ostf_sdk/_tool_scale.py#L29) |
+| `read_generation_provider_submission` | [_generation_exchange.py](python/src/ostf_sdk/_generation_exchange.py#L2802) |
 | `read_lite_note_window` | [_lite_note_window.py](python/src/ostf_sdk/_lite_note_window.py#L17) |
 | `read_ostfp_document_bytes` | [_package.py](python/src/ostf_sdk/_package.py#L4374) |
 | `recompute_implementation_observation_equality` | [_implementation_profile.py](python/src/ostf_sdk/_implementation_profile.py#L867) |

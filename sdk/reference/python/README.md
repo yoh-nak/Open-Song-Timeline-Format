@@ -45,7 +45,7 @@ print([(n.id, n.sound_slot_id) for n in notes])  # [('pickup', None), ('hit', 'b
 - [ツールを発見し、編集を提案する / Discover tools and propose edits](tools.md) (41)
 - [差分を交換してトランザクションを保存する / Exchange changes and persist transactions](exchange.md) (54)
 - [セッションの参加・同期・再開を扱う / Inspect and resume sessions](sessions.md) (15)
-- [生成の入力・候補・採用を追う / Track generation inputs, candidates and adoption](generation.md) (85)
+- [生成の入力・候補・採用を追う / Track generation inputs, candidates and adoption](generation.md) (86)
 - [演奏表現と信号処理を扱う / Interpret expression and process audio](audio.md) (5)
 - [対応能力・根拠・再現性を確かめる / Check capabilities and reproducibility](evidence.md) (22)
 - [Liteファイルを読み、版や形式を変換する / Read Lite and convert formats](migrate.md) (93)
@@ -659,6 +659,7 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 - [plan_ostfp_generation_reissue](migrate.md#plan_ostfp_generation_reissue)
 - [project_ostfp_musical_snapshot](generation.md#project_ostfp_musical_snapshot)
 - [read_draft_adoption](generation.md#read_draft_adoption)
+- [read_generation_provider_submission](generation.md#read_generation_provider_submission)
 - [respond_generation_provider_job](generation.md#respond_generation_provider_job)
 - [restore_generation_provider_checkpoint](generation.md#restore_generation_provider_checkpoint)
 - [save_generation_provider_checkpoint](generation.md#save_generation_provider_checkpoint)
@@ -1144,6 +1145,7 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 - [read_core_visit_note_window](score.md#read_core_visit_note_window) — 同じ小節を繰り返す曲で、2回目に選ばれたテイクの音を再生順に表示したい
 - [read_draft_adoption](generation.md#read_draft_adoption) — 生成候補の採用を、元の状態から追跡したい
 - [read_draft_scale_context](tools.md#read_draft_scale_context) — 選択した小節のコードとスケールをツールへ渡したい
+- [read_generation_provider_submission](generation.md#read_generation_provider_submission) — 提供元が受理した後に失われた生成依頼の応答を確認したい
 - [read_lite_note_window](migrate.md#read_lite_note_window) — 小さなLite譜面で、表示中の小節に重なる旋律だけを読みたい
 - [read_ostfp_document_bytes](archive.md#read_ostfp_document_bytes) — パッケージから特定のScoreや付属文書を原本のまま取り出したい
 - [recompute_implementation_observation_equality](evidence.md#recompute_implementation_observation_equality) — 再現性レポートの一致判定を実データで追試したい

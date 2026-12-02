@@ -20,6 +20,7 @@ from ._json import parse_json
 def create_generation_exchange_ai_adapter(
     binding: GenerationSubmitBinding, scope_id: str, max_message_bytes: int,
     exchange: Callable[[ByteSequence], Awaitable[ByteSequence]], next_message_id: Callable[[], str],
+    recover_submission: Callable[[ByteSequence], Awaitable[ByteSequence | None]] | None = None,
 ) -> _Transport:
     """Bind one authorized frozen Generation Exchange 1.1 Submit to an adapter."""
     request = parse_json(binding.request_bytes.copy_bytes(), require_number_round_trip=True)
@@ -51,7 +52,9 @@ def create_generation_exchange_ai_adapter(
         return _Job(request_id=job.request_id, job_id=job.job_id, sequence=job.sequence, state=job.state)
 
     async def receive(message: ByteSequence, message_id: str, job_id: str | None = None) -> bytes:
-        reply = await exchange(message)
+        return read_reply(await exchange(message), message_id, job_id)
+
+    def read_reply(reply: ByteSequence, message_id: str, job_id: str | None = None) -> bytes:
         if not isinstance(reply, ByteSequence):
             raise SdkError("SDK.INVALID_ARGUMENT", "Expected an immutable provider reply.")
         if reply.byte_length > max_message_bytes:
@@ -82,6 +85,18 @@ def create_generation_exchange_ai_adapter(
     async def control(identifier: str, known: str | None, operation: str) -> _Job:
         nonlocal current
         with serialized():
+            if (identifier == request_id and known is None and operation == "statusRequest"
+                    and current is None and emitted and recover_submission is not None):
+                receipt = await recover_submission(binding.original)
+                if receipt is None:
+                    raise SdkError("SDK.UNRESOLVED_RESOURCE", "Provider has no matching retained acceptance.")
+                recovered = inspect_generation_submission(
+                    read_reply(receipt, submit_message_id), max_message_bytes, binding,
+                )
+                if recovered.job is None:
+                    raise SdkError("SDK.UNRESOLVED_RESOURCE", "Provider has no matching accepted job.")
+                current = recovered.job
+                return project(current)
             previous = current
             if identifier != request_id or previous is None or (known is not None and known != previous.job_id):
                 raise SdkError("SDK.STALE_ARTIFACT", "No matching accepted job is available. No Submit was sent.")

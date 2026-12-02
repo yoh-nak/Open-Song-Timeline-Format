@@ -15,3 +15,5 @@ La desconexión detiene nuevos envíos y descarta respuestas tardías. Un trabaj
 Los SDK de TypeScript/JavaScript y Python incluyen un gestor dentro de un proceso, verificado con un proveedor simulado. [API y funciones disponibles](../../../../../sdk/API_REFERENCE.md#manage-a-shared-ai-connection)
 
 Ambos SDK prueban mensajes de Generation Exchange 1.1 con un proveedor local, incluida la correlación de respuestas y la confirmación de la cancelación tras reconectar. [Diagrama y ejemplos](../../../../../examples/sdk/daw-extensions/README.md#exercise-generation-exchange-with-a-local-provider)
+
+Si se pierde la respuesta de aceptación, los adaptadores pueden recuperar el mismo trabajo mediante una consulta de solo lectura que coteja el solicitante y los bytes exactos de Submit.

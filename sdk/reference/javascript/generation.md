@@ -206,7 +206,7 @@ await commitGenerationProviderJobState(storage, storageKey, expectedRevision, se
 
 **戻り値 / Returns** `Promise<Readonly<{ state: "conflict"; }> | Readonly<{ state: "unknown"; }> | Readonly<{ state: "replayed"; revision: string; jobState: ByteSequence; }> | Readonly<...>>`
 
-[宣言 / Source](../../../sdk/typescript/src/generation_exchange.ts#L2292) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し / Example](../../../examples/sdk/daw-extensions/generation-ai.mjs#L78)
+[宣言 / Source](../../../sdk/typescript/src/generation_exchange.ts#L2292) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し / Example](../../../examples/sdk/daw-extensions/generation-ai.mjs#L102)
 
 ## commitGenerationProviderSubmit
 
@@ -327,7 +327,7 @@ correlateGenerationOffer(discovery, submit)
 Bind one authorized frozen Generation Exchange 1.1 Submit to an AI connection adapter.
 
 ~~~js
-createGenerationExchangeAiAdapter(binding, scopeId, maxMessageBytes, exchange, nextMessageId)
+createGenerationExchangeAiAdapter(binding, scopeId, maxMessageBytes, exchange, nextMessageId, recoverSubmission)
 ~~~
 
 **戻り値 / Returns** `Transport`
@@ -686,6 +686,24 @@ await readDraftAdoption(storage, namespace, maxBytes)
 
 [宣言 / Source](../../../sdk/typescript/src/native-adoption.ts#L32) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し / Example](../../../examples/sdk/draft-adoption.mjs#L59)
 
+## readGenerationProviderSubmission
+
+**使う場面 / When to use**　提供元が受理した後に失われた生成依頼の応答を確認したい。
+
+**得られるもの / Outcome**　認証済みの依頼者と元のSubmitの全バイトが一致する保存済みジョブを読み取り、新しい仕事を作らずに応答を復元する。
+
+**仕様分野 / Area**　[Generation](../../../docs/OVERVIEW.md#generation)
+
+Recover a retained Submission for the authenticated requester without writing or creating work.
+
+~~~js
+await readGenerationProviderSubmission(storage, storageKey, serviceNamespace, requester, originalSubmit, responseMessageId, maxBytes, maxMessageBytes, limits)
+~~~
+
+**戻り値 / Returns** `Promise<ByteSequence | undefined>`
+
+[宣言 / Source](../../../sdk/typescript/src/generation_exchange.ts#L2329) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#bind-an-ai-connection-to-generation-exchange) · [実際の呼び出し / Example](../../../examples/sdk/daw-extensions/generation-ai.mjs#L47)
+
 ## respondGenerationProviderJob
 
 **使う場面 / When to use**　生成ジョブの状態照会や中止要求に対応したい。
@@ -720,7 +738,7 @@ await restoreGenerationProviderCheckpoint(serviceNamespace, source, maxBytes, ma
 
 **戻り値 / Returns** `Promise<Readonly<{ ledger: GenerationSubmissionLedger; jobs: readonly Readonly<{ requester: string; requestPath: string; submit: Readonly<{ original: ByteSequence; requestBytes: ByteSequence; ... 5 more ...; resourceBindings: readonly (Readonly<...> | ... 1 more ... | Readonly<...>)[]; }>; history: Readonly<...>; }>...`
 
-[宣言 / Source](../../../sdk/typescript/src/generation_exchange.ts#L2040) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し / Example](../../../sdk/typescript/tests/generation-exchange.test.mjs#L249)
+[宣言 / Source](../../../sdk/typescript/src/generation_exchange.ts#L2040) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し / Example](../../../examples/sdk/daw-extensions/generation-ai.mjs#L108)
 
 ## saveGenerationProviderCheckpoint
 
@@ -738,7 +756,7 @@ await saveGenerationProviderCheckpoint(storage, storageKey, expectedRevision, le
 
 **戻り値 / Returns** `Promise<Readonly<{ state: "conflict"; }> | Readonly<{ state: "saved"; revision: string; reconciled: boolean; }> | Readonly<{ state: "unknown"; }>>`
 
-[宣言 / Source](../../../sdk/typescript/src/generation_exchange.ts#L2082) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し / Example](../../../sdk/typescript/tests/generation-exchange.test.mjs#L172)
+[宣言 / Source](../../../sdk/typescript/src/generation_exchange.ts#L2082) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し / Example](../../../examples/sdk/daw-extensions/generation-ai.mjs#L111)
 
 ## validateBaselineActiveGenerationContext
 

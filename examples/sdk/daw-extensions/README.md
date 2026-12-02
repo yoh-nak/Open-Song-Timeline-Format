@@ -38,7 +38,7 @@ The script checks that a local file import keeps its edits private, the effect r
 
 ## Exercise Generation Exchange with a local provider
 
-These examples connect the shared AI manager to the repository's Generation Exchange 1.1 provider using SQLite. The client validates the frozen Submit and then polls the accepted job after reconnecting. The examples reject altered Submit bytes, an unrelated reply ID and a status request made under another provider-side requester. They also distinguish denied cancellation, accepted cancellation and the worker's terminal state.
+These examples connect the shared AI manager to the repository's Generation Exchange 1.1 provider using SQLite. The provider commits the frozen Submit and the example drops the response. After reconnecting, the client reads the durable Submission without sending the original request again. The examples reject altered Submit bytes, an unrelated reply ID and requests under another provider-side requester. They also distinguish denied cancellation, accepted cancellation and the worker's terminal state.
 
 ```mermaid
 sequenceDiagram
@@ -47,8 +47,11 @@ sequenceDiagram
     participant Provider as Generation Exchange provider
     Client->>Adapter: Approve the exact arrangement request
     Adapter->>Provider: Submit
-    Provider-->>Adapter: Submission · queued
+    Note over Provider: Commit the job to SQLite
+    Provider--xAdapter: Submission reply is lost
     Client->>Adapter: Disconnect, then reconnect
+    Adapter->>Provider: Read-only lookup by requester and exact Submit
+    Provider-->>Adapter: Replayed Submission for the same job
     Adapter->>Provider: Status Request for the accepted job
     Provider-->>Adapter: Job State
     Adapter->>Provider: Cancel
