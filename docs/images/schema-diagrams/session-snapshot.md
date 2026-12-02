@@ -1,5 +1,9 @@
 # session-snapshot.schema.json
 
-[全形式の索引 / All schemas](README.md) · [原寸SVG / Full-size SVG](session-snapshot.svg?raw=true)
+[![English](../nav/lang-en.svg)](session-snapshot.md) [![日本語](../nav/lang-ja.svg)](ja/session-snapshot.md) [![Español](../nav/lang-es.svg)](es/session-snapshot.md) [![简体中文](../nav/lang-zh.svg)](zh/session-snapshot.md)
 
-![session-snapshot JSON parameter tree](session-snapshot.svg)
+[All diagrams](README.md) · [Open full-size SVG](session-snapshot.svg?raw=true)
+
+English prose comes from the source schemas.
+
+![session-snapshot.schema.json](session-snapshot.svg)

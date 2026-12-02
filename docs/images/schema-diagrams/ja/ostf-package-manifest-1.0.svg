@@ -1,0 +1,191 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1300" height="3768" viewBox="0 0 1300 3768" role="img" xml:lang="ja" aria-labelledby="title desc">
+<title id="title">ostf-package-manifest-1.0.schema.json</title><desc id="desc">枝線は親子関係 · → は参照先 · ◆ は親の中で必須</desc>
+<style>text{font:14px Consolas,"Yu Gothic","Microsoft YaHei","Noto Sans CJK SC",monospace;fill:#163843}.title{font:bold 26px Arial,"Yu Gothic",sans-serif}.head{font-weight:bold}.meta{fill:#345c68}.ref{fill:#124c99}.tree{stroke:#809b9f;stroke-width:1.2;fill:none}</style>
+<rect width="1300" height="3768" fill="#f6faf9"/>
+<rect x="10" y="10" width="1280" height="67" rx="10" fill="#d9ebe4"/>
+<text x="27" y="39" class="title">ostf-package-manifest-1.0.schema.json</text>
+<text x="28" y="64" class="meta">枝線は親子関係 · → は参照先 · ◆ は親の中で必須</text>
+<text x="28" y="97" xml:space="preserve" class="head">項目ツリーとJSON Pointer</text><text x="612" y="97" xml:space="preserve" class="head">説明・制約・参照先</text>
+<rect x="15" y="106" width="1270" height="147" fill="#ffffff"/>
+<rect x="15" y="253" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="305" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="357" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="409" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="461" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="513" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="565" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="617" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="669" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="721" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="773" width="1270" height="109" fill="#edf4f2"/>
+<rect x="15" y="882" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="934" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="986" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="1038" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="1090" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="1142" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="1194" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="1246" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="1298" width="1270" height="185" fill="#ffffff"/>
+<rect x="15" y="1483" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="1535" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="1587" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="1639" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="1691" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="1743" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="1795" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="1847" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="1899" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="1951" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="2003" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="2055" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="2107" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="2159" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="2211" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="2263" width="1270" height="128" fill="#ffffff"/>
+<rect x="15" y="2391" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="2443" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="2495" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="2547" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="2599" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="2651" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="2703" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="2755" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="2807" width="1270" height="90" fill="#edf4f2"/>
+<rect x="15" y="2897" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="2949" width="1270" height="128" fill="#edf4f2"/>
+<rect x="15" y="3077" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="3129" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="3181" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="3233" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="3285" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="3337" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="3389" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="3441" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="3493" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="3545" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="3597" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="3649" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="3701" width="1270" height="52" fill="#ffffff"/>
+<path class="tree" d="M39 131 V273 H56"/>
+<path class="tree" d="M39 131 V325 H56"/>
+<path class="tree" d="M39 131 V377 H56"/>
+<path class="tree" d="M39 131 V429 H56"/>
+<path class="tree" d="M39 131 V481 H56"/>
+<path class="tree" d="M39 131 V533 H56"/>
+<path class="tree" d="M39 131 V585 H56"/>
+<path class="tree" d="M56 590 V637 H73"/>
+<path class="tree" d="M39 131 V689 H56"/>
+<path class="tree" d="M56 694 V741 H73"/>
+<path class="tree" d="M39 131 V793 H56"/>
+<path class="tree" d="M56 798 V902 H73"/>
+<path class="tree" d="M39 131 V954 H56"/>
+<path class="tree" d="M56 959 V1006 H73"/>
+<path class="tree" d="M39 131 V1058 H56"/>
+<path class="tree" d="M56 1063 V1110 H73"/>
+<path class="tree" d="M39 131 V1162 H56"/>
+<path class="tree" d="M56 1167 V1214 H73"/>
+<path class="tree" d="M39 131 V1266 H56"/>
+<path class="tree" d="M39 131 V1318 H56"/>
+<path class="tree" d="M39 131 V1503 H56"/>
+<path class="tree" d="M39 131 V1555 H56"/>
+<path class="tree" d="M56 1560 V1607 H73"/>
+<path class="tree" d="M56 1560 V1659 H73"/>
+<path class="tree" d="M56 1560 V1711 H73"/>
+<path class="tree" d="M56 1560 V1763 H73"/>
+<path class="tree" d="M56 1560 V1815 H73"/>
+<path class="tree" d="M39 131 V1867 H56"/>
+<path class="tree" d="M56 1872 V1919 H73"/>
+<path class="tree" d="M56 1872 V1971 H73"/>
+<path class="tree" d="M56 1872 V2023 H73"/>
+<path class="tree" d="M56 1872 V2075 H73"/>
+<path class="tree" d="M56 1872 V2127 H73"/>
+<path class="tree" d="M56 1872 V2179 H73"/>
+<path class="tree" d="M56 1872 V2231 H73"/>
+<path class="tree" d="M56 1872 V2283 H73"/>
+<path class="tree" d="M39 131 V2411 H56"/>
+<path class="tree" d="M56 2416 V2463 H73"/>
+<path class="tree" d="M56 2416 V2515 H73"/>
+<path class="tree" d="M56 2416 V2567 H73"/>
+<path class="tree" d="M56 2416 V2619 H73"/>
+<path class="tree" d="M56 2416 V2671 H73"/>
+<path class="tree" d="M56 2416 V2723 H73"/>
+<path class="tree" d="M56 2416 V2775 H73"/>
+<path class="tree" d="M56 2416 V2827 H73"/>
+<path class="tree" d="M56 2416 V2917 H73"/>
+<path class="tree" d="M39 131 V2969 H56"/>
+<path class="tree" d="M56 2974 V3097 H73"/>
+<path class="tree" d="M56 2974 V3149 H73"/>
+<path class="tree" d="M56 2974 V3201 H73"/>
+<path class="tree" d="M56 2974 V3253 H73"/>
+<path class="tree" d="M56 2974 V3305 H73"/>
+<path class="tree" d="M39 131 V3357 H56"/>
+<path class="tree" d="M56 3362 V3409 H73"/>
+<path class="tree" d="M56 3362 V3461 H73"/>
+<path class="tree" d="M56 3362 V3513 H73"/>
+<path class="tree" d="M56 3362 V3565 H73"/>
+<path class="tree" d="M56 3362 V3617 H73"/>
+<path class="tree" d="M56 3362 V3669 H73"/>
+<path class="tree" d="M56 3362 V3721 H73"/>
+<g id="n1" data-pointer=""><text x="44" y="126" xml:space="preserve" class="head">[1] (root)</text><text x="44" y="145" xml:space="preserve" class="meta">(root)</text><text x="612" y="126" xml:space="preserve" class="meta">$schema: &quot;https://json-schema.org/draft/2020-12/schema&quot;</text><text x="612" y="145" xml:space="preserve" class="meta">$id: &quot;https://yoh-nak.github.io/ostf/schema/ostf-package-manifest-1.0.schema.json&quot;</text><text x="612" y="164" xml:space="preserve" class="meta">title: &quot;OSTF プロジェクトパッケージ マニフェスト 1.0&quot;</text><text x="612" y="183" xml:space="preserve" class="meta">[EN] OSTF Project Package Manifest 1.0</text><text x="612" y="202" xml:space="preserve" class="meta">type: &quot;object&quot;</text><text x="612" y="221" xml:space="preserve" class="meta">required: [&quot;packageFormat&quot;,&quot;packageVersion&quot;,&quot;projectId&quot;,&quot;title&quot;,&quot;score&quot;,&quot;documents</text><text x="612" y="240" xml:space="preserve" class="meta">&quot;,&quot;assets&quot;,&quot;bindings&quot;]</text></g>
+<g id="n2" data-pointer="/additionalProperties"><text x="61" y="273" xml:space="preserve" class="head">[2] additionalProperties</text><text x="61" y="292" xml:space="preserve" class="meta">/additionalProperties</text><text x="612" y="273" xml:space="preserve" class="head">false · 値を許可しない</text></g>
+<g id="n3" data-pointer="/properties/packageFormat"><text x="61" y="325" xml:space="preserve" class="head">[3] ◆ packageFormat</text><text x="61" y="344" xml:space="preserve" class="meta">/properties/packageFormat</text><text x="612" y="325" xml:space="preserve" class="meta">const: &quot;OSTFP&quot;</text></g>
+<g id="n4" data-pointer="/properties/packageVersion"><text x="61" y="377" xml:space="preserve" class="head">[4] ◆ packageVersion</text><text x="61" y="396" xml:space="preserve" class="meta">/properties/packageVersion</text><text x="612" y="377" xml:space="preserve" class="meta">const: &quot;1.0.0&quot;</text></g>
+<g id="n5" data-pointer="/properties/projectId"><text x="61" y="429" xml:space="preserve" class="head">[5] ◆ projectId</text><text x="61" y="448" xml:space="preserve" class="meta">/properties/projectId</text><text x="612" y="429" xml:space="preserve" class="meta">type: &quot;string&quot;</text><text x="612" y="448" xml:space="preserve" class="meta">pattern: &quot;^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$&quot;</text></g>
+<g id="n6" data-pointer="/properties/title"><text x="61" y="481" xml:space="preserve" class="head">[6] ◆ title</text><text x="61" y="500" xml:space="preserve" class="meta">/properties/title</text><text x="612" y="481" xml:space="preserve" class="meta">type: &quot;string&quot;</text><text x="612" y="500" xml:space="preserve" class="meta">minLength: 1</text></g>
+<g id="n7" data-pointer="/properties/score"><text x="61" y="533" xml:space="preserve" class="head">[7] ◆ score</text><text x="61" y="552" xml:space="preserve" class="meta">/properties/score</text><text x="612" y="533" xml:space="preserve" class="ref">→ ostf-package-manifest-1.0.svg [23] /$defs/score</text></g>
+<g id="n8" data-pointer="/properties/documents"><text x="61" y="585" xml:space="preserve" class="head">[8] ◆ documents</text><text x="61" y="604" xml:space="preserve" class="meta">/properties/documents</text><text x="612" y="585" xml:space="preserve" class="meta">type: &quot;array&quot;</text></g>
+<g id="n9" data-pointer="/properties/documents/items"><text x="78" y="637" xml:space="preserve" class="head">[9] items []</text><text x="78" y="656" xml:space="preserve" class="meta">/properties/documents/items</text><text x="612" y="637" xml:space="preserve" class="ref">→ ostf-package-manifest-1.0.svg [29] /$defs/document</text></g>
+<g id="n10" data-pointer="/properties/assets"><text x="61" y="689" xml:space="preserve" class="head">[10] ◆ assets</text><text x="61" y="708" xml:space="preserve" class="meta">/properties/assets</text><text x="612" y="689" xml:space="preserve" class="meta">type: &quot;array&quot;</text></g>
+<g id="n11" data-pointer="/properties/assets/items"><text x="78" y="741" xml:space="preserve" class="head">[11] items []</text><text x="78" y="760" xml:space="preserve" class="meta">/properties/assets/items</text><text x="612" y="741" xml:space="preserve" class="ref">→ ostf-package-manifest-1.0.svg [38] /$defs/asset</text></g>
+<g id="n12" data-pointer="/properties/bindings"><text x="61" y="793" xml:space="preserve" class="head">[12] ◆ bindings</text><text x="61" y="812" xml:space="preserve" class="meta">/properties/bindings</text><text x="612" y="793" xml:space="preserve" class="meta">type: &quot;array&quot;</text><text x="612" y="812" xml:space="preserve">二重の複製(documentPath、resourceKind、resourceId)はありません; 参照とSHAの合致は</text><text x="612" y="831" xml:space="preserve">、セマンティックな制限です。</text><text x="612" y="850" xml:space="preserve" class="meta">[EN] No ambiguous duplicates of (documentPath,resourceKind,resourceId); referents </text><text x="612" y="869" xml:space="preserve" class="meta">and SHA matching are semantic constraints.</text></g>
+<g id="n13" data-pointer="/properties/bindings/items"><text x="78" y="902" xml:space="preserve" class="head">[13] items []</text><text x="78" y="921" xml:space="preserve" class="meta">/properties/bindings/items</text><text x="612" y="902" xml:space="preserve" class="ref">→ ostf-package-manifest-1.0.svg [48] /$defs/binding</text></g>
+<g id="n14" data-pointer="/properties/externalAssets"><text x="61" y="954" xml:space="preserve" class="head">[14] externalAssets</text><text x="61" y="973" xml:space="preserve" class="meta">/properties/externalAssets</text><text x="612" y="954" xml:space="preserve" class="meta">type: &quot;array&quot;</text></g>
+<g id="n15" data-pointer="/properties/externalAssets/items"><text x="78" y="1006" xml:space="preserve" class="head">[15] items []</text><text x="78" y="1025" xml:space="preserve" class="meta">/properties/externalAssets/items</text><text x="612" y="1006" xml:space="preserve" class="ref">→ ostf-package-manifest-1.0.svg [54] /$defs/externalAsset</text></g>
+<g id="n16" data-pointer="/properties/metadata"><text x="61" y="1058" xml:space="preserve" class="head">[16] metadata</text><text x="61" y="1077" xml:space="preserve" class="meta">/properties/metadata</text><text x="612" y="1058" xml:space="preserve" class="meta">type: &quot;object&quot;</text></g>
+<g id="n17" data-pointer="/properties/metadata/additionalProperties"><text x="78" y="1110" xml:space="preserve" class="head">[17] additionalProperties</text><text x="78" y="1129" xml:space="preserve" class="meta">/properties/metadata/additionalProperties</text><text x="612" y="1110" xml:space="preserve" class="head">true · 任意の値を許可</text></g>
+<g id="n18" data-pointer="/properties/extensions"><text x="61" y="1162" xml:space="preserve" class="head">[18] extensions</text><text x="61" y="1181" xml:space="preserve" class="meta">/properties/extensions</text><text x="612" y="1162" xml:space="preserve" class="meta">type: &quot;object&quot;</text></g>
+<g id="n19" data-pointer="/properties/extensions/additionalProperties"><text x="78" y="1214" xml:space="preserve" class="head">[19] additionalProperties</text><text x="78" y="1233" xml:space="preserve" class="meta">/properties/extensions/additionalProperties</text><text x="612" y="1214" xml:space="preserve" class="head">true · 任意の値を許可</text></g>
+<g id="n20" data-pointer="/$defs/sha256"><text x="61" y="1266" xml:space="preserve" class="head">[20] $defs · sha256</text><text x="61" y="1285" xml:space="preserve" class="meta">/$defs/sha256</text><text x="612" y="1266" xml:space="preserve" class="meta">type: &quot;string&quot;</text><text x="612" y="1285" xml:space="preserve" class="meta">pattern: &quot;^[a-f0-9]{64}$&quot;</text></g>
+<g id="n21" data-pointer="/$defs/path"><text x="61" y="1318" xml:space="preserve" class="head">[21] $defs · path</text><text x="61" y="1337" xml:space="preserve" class="meta">/$defs/path</text><text x="612" y="1318" xml:space="preserve" class="meta">type: &quot;string&quot;</text><text x="612" y="1337" xml:space="preserve" class="meta">minLength: 1</text><text x="612" y="1356" xml:space="preserve" class="meta">maxLength: 1024</text><text x="612" y="1375" xml:space="preserve" class="meta">pattern: &quot;^(?!/)(?!.*(?:^|/)\\.\\.?/)(?!.*\\\\)(?!.*://)[^\\x00-\\x1F\\x7F]+$&quot;</text><text x="612" y="1394" xml:space="preserve">POSIX package-relative NFC コース; さらなるセマンティックチェックは dot-segments </text><text x="612" y="1413" xml:space="preserve">を禁止し、ドライブ文字、暗号化されたクロスラル、複製された標準化された名前、シンリ</text><text x="612" y="1432" xml:space="preserve">ンク。</text><text x="612" y="1451" xml:space="preserve" class="meta">[EN] POSIX package-relative NFC path; further semantic checks prohibit dot-segment</text><text x="612" y="1470" xml:space="preserve" class="meta">s, drive letters, encoded traversal, duplicate normalized names, symlinks.</text></g>
+<g id="n22" data-pointer="/$defs/id"><text x="61" y="1503" xml:space="preserve" class="head">[22] $defs · id</text><text x="61" y="1522" xml:space="preserve" class="meta">/$defs/id</text><text x="612" y="1503" xml:space="preserve" class="meta">type: &quot;string&quot;</text><text x="612" y="1522" xml:space="preserve" class="meta">pattern: &quot;^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$&quot;</text></g>
+<g id="n23" data-pointer="/$defs/score"><text x="61" y="1555" xml:space="preserve" class="head">[23] $defs · score</text><text x="61" y="1574" xml:space="preserve" class="meta">/$defs/score</text><text x="612" y="1555" xml:space="preserve" class="meta">type: &quot;object&quot;</text><text x="612" y="1574" xml:space="preserve" class="meta">required: [&quot;path&quot;,&quot;format&quot;,&quot;version&quot;,&quot;sha256&quot;]</text></g>
+<g id="n24" data-pointer="/$defs/score/additionalProperties"><text x="78" y="1607" xml:space="preserve" class="head">[24] additionalProperties</text><text x="78" y="1626" xml:space="preserve" class="meta">/$defs/score/additionalProperties</text><text x="612" y="1607" xml:space="preserve" class="head">false · 値を許可しない</text></g>
+<g id="n25" data-pointer="/$defs/score/properties/path"><text x="78" y="1659" xml:space="preserve" class="head">[25] ◆ path</text><text x="78" y="1678" xml:space="preserve" class="meta">/$defs/score/properties/path</text><text x="612" y="1659" xml:space="preserve" class="ref">→ ostf-package-manifest-1.0.svg [21] /$defs/path</text></g>
+<g id="n26" data-pointer="/$defs/score/properties/format"><text x="78" y="1711" xml:space="preserve" class="head">[26] ◆ format</text><text x="78" y="1730" xml:space="preserve" class="meta">/$defs/score/properties/format</text><text x="612" y="1711" xml:space="preserve" class="meta">const: &quot;OSTF&quot;</text></g>
+<g id="n27" data-pointer="/$defs/score/properties/version"><text x="78" y="1763" xml:space="preserve" class="head">[27] ◆ version</text><text x="78" y="1782" xml:space="preserve" class="meta">/$defs/score/properties/version</text><text x="612" y="1763" xml:space="preserve" class="meta">enum: [&quot;4.3.0&quot;,&quot;5.0.0&quot;]</text></g>
+<g id="n28" data-pointer="/$defs/score/properties/sha256"><text x="78" y="1815" xml:space="preserve" class="head">[28] ◆ sha256</text><text x="78" y="1834" xml:space="preserve" class="meta">/$defs/score/properties/sha256</text><text x="612" y="1815" xml:space="preserve" class="ref">→ ostf-package-manifest-1.0.svg [20] /$defs/sha256</text></g>
+<g id="n29" data-pointer="/$defs/document"><text x="61" y="1867" xml:space="preserve" class="head">[29] $defs · document</text><text x="61" y="1886" xml:space="preserve" class="meta">/$defs/document</text><text x="612" y="1867" xml:space="preserve" class="meta">type: &quot;object&quot;</text><text x="612" y="1886" xml:space="preserve" class="meta">required: [&quot;id&quot;,&quot;role&quot;,&quot;path&quot;,&quot;family&quot;,&quot;version&quot;,&quot;sha256&quot;]</text></g>
+<g id="n30" data-pointer="/$defs/document/additionalProperties"><text x="78" y="1919" xml:space="preserve" class="head">[30] additionalProperties</text><text x="78" y="1938" xml:space="preserve" class="meta">/$defs/document/additionalProperties</text><text x="612" y="1919" xml:space="preserve" class="head">false · 値を許可しない</text></g>
+<g id="n31" data-pointer="/$defs/document/properties/id"><text x="78" y="1971" xml:space="preserve" class="head">[31] ◆ id</text><text x="78" y="1990" xml:space="preserve" class="meta">/$defs/document/properties/id</text><text x="612" y="1971" xml:space="preserve" class="ref">→ ostf-package-manifest-1.0.svg [22] /$defs/id</text></g>
+<g id="n32" data-pointer="/$defs/document/properties/role"><text x="78" y="2023" xml:space="preserve" class="head">[32] ◆ role</text><text x="78" y="2042" xml:space="preserve" class="meta">/$defs/document/properties/role</text><text x="612" y="2023" xml:space="preserve" class="meta">enum: [&quot;productionSession&quot;,&quot;distributedSession&quot;,&quot;supplement&quot;,&quot;metadata&quot;]</text></g>
+<g id="n33" data-pointer="/$defs/document/properties/path"><text x="78" y="2075" xml:space="preserve" class="head">[33] ◆ path</text><text x="78" y="2094" xml:space="preserve" class="meta">/$defs/document/properties/path</text><text x="612" y="2075" xml:space="preserve" class="ref">→ ostf-package-manifest-1.0.svg [21] /$defs/path</text></g>
+<g id="n34" data-pointer="/$defs/document/properties/family"><text x="78" y="2127" xml:space="preserve" class="head">[34] ◆ family</text><text x="78" y="2146" xml:space="preserve" class="meta">/$defs/document/properties/family</text><text x="612" y="2127" xml:space="preserve" class="meta">type: &quot;string&quot;</text><text x="612" y="2146" xml:space="preserve" class="meta">minLength: 1</text></g>
+<g id="n35" data-pointer="/$defs/document/properties/version"><text x="78" y="2179" xml:space="preserve" class="head">[35] ◆ version</text><text x="78" y="2198" xml:space="preserve" class="meta">/$defs/document/properties/version</text><text x="612" y="2179" xml:space="preserve" class="meta">type: &quot;string&quot;</text><text x="612" y="2198" xml:space="preserve" class="meta">minLength: 1</text></g>
+<g id="n36" data-pointer="/$defs/document/properties/sha256"><text x="78" y="2231" xml:space="preserve" class="head">[36] ◆ sha256</text><text x="78" y="2250" xml:space="preserve" class="meta">/$defs/document/properties/sha256</text><text x="612" y="2231" xml:space="preserve" class="ref">→ ostf-package-manifest-1.0.svg [20] /$defs/sha256</text></g>
+<g id="n37" data-pointer="/$defs/document/properties/required"><text x="78" y="2283" xml:space="preserve" class="head">[37] required</text><text x="78" y="2302" xml:space="preserve" class="meta">/$defs/document/properties/required</text><text x="612" y="2283" xml:space="preserve" class="meta">type: &quot;boolean&quot;</text><text x="612" y="2302" xml:space="preserve" class="meta">default: false</text><text x="612" y="2321" xml:space="preserve">ホストアプリケーションがこの選択肢文書を要求するかどうかは、その要求された携帯レベ</text><text x="612" y="2340" xml:space="preserve">ルを要求するために必要です; このフィールドの欠如は偽物です。</text><text x="612" y="2359" xml:space="preserve" class="meta">[EN] Whether host application requires this optional document to claim its request</text><text x="612" y="2378" xml:space="preserve" class="meta">ed portable level; absence of this field means false.</text></g>
+<g id="n38" data-pointer="/$defs/asset"><text x="61" y="2411" xml:space="preserve" class="head">[38] $defs · asset</text><text x="61" y="2430" xml:space="preserve" class="meta">/$defs/asset</text><text x="612" y="2411" xml:space="preserve" class="meta">type: &quot;object&quot;</text><text x="612" y="2430" xml:space="preserve" class="meta">required: [&quot;id&quot;,&quot;path&quot;,&quot;purpose&quot;,&quot;sha256&quot;,&quot;mediaType&quot;,&quot;sizeBytes&quot;]</text></g>
+<g id="n39" data-pointer="/$defs/asset/additionalProperties"><text x="78" y="2463" xml:space="preserve" class="head">[39] additionalProperties</text><text x="78" y="2482" xml:space="preserve" class="meta">/$defs/asset/additionalProperties</text><text x="612" y="2463" xml:space="preserve" class="head">false · 値を許可しない</text></g>
+<g id="n40" data-pointer="/$defs/asset/properties/id"><text x="78" y="2515" xml:space="preserve" class="head">[40] ◆ id</text><text x="78" y="2534" xml:space="preserve" class="meta">/$defs/asset/properties/id</text><text x="612" y="2515" xml:space="preserve" class="ref">→ ostf-package-manifest-1.0.svg [22] /$defs/id</text></g>
+<g id="n41" data-pointer="/$defs/asset/properties/path"><text x="78" y="2567" xml:space="preserve" class="head">[41] ◆ path</text><text x="78" y="2586" xml:space="preserve" class="meta">/$defs/asset/properties/path</text><text x="612" y="2567" xml:space="preserve" class="ref">→ ostf-package-manifest-1.0.svg [21] /$defs/path</text></g>
+<g id="n42" data-pointer="/$defs/asset/properties/purpose"><text x="78" y="2619" xml:space="preserve" class="head">[42] ◆ purpose</text><text x="78" y="2638" xml:space="preserve" class="meta">/$defs/asset/properties/purpose</text><text x="612" y="2619" xml:space="preserve" class="meta">enum: [&quot;audioSource&quot;,&quot;pluginState&quot;,&quot;midi&quot;,&quot;preset&quot;,&quot;scoreAttachment&quot;,&quot;other&quot;]</text></g>
+<g id="n43" data-pointer="/$defs/asset/properties/sha256"><text x="78" y="2671" xml:space="preserve" class="head">[43] ◆ sha256</text><text x="78" y="2690" xml:space="preserve" class="meta">/$defs/asset/properties/sha256</text><text x="612" y="2671" xml:space="preserve" class="ref">→ ostf-package-manifest-1.0.svg [20] /$defs/sha256</text></g>
+<g id="n44" data-pointer="/$defs/asset/properties/mediaType"><text x="78" y="2723" xml:space="preserve" class="head">[44] ◆ mediaType</text><text x="78" y="2742" xml:space="preserve" class="meta">/$defs/asset/properties/mediaType</text><text x="612" y="2723" xml:space="preserve" class="meta">type: &quot;string&quot;</text><text x="612" y="2742" xml:space="preserve" class="meta">minLength: 3</text></g>
+<g id="n45" data-pointer="/$defs/asset/properties/sizeBytes"><text x="78" y="2775" xml:space="preserve" class="head">[45] ◆ sizeBytes</text><text x="78" y="2794" xml:space="preserve" class="meta">/$defs/asset/properties/sizeBytes</text><text x="612" y="2775" xml:space="preserve" class="meta">type: &quot;integer&quot;</text><text x="612" y="2794" xml:space="preserve" class="meta">minimum: 0</text></g>
+<g id="n46" data-pointer="/$defs/asset/properties/license"><text x="78" y="2827" xml:space="preserve" class="head">[46] license</text><text x="78" y="2846" xml:space="preserve" class="meta">/$defs/asset/properties/license</text><text x="612" y="2827" xml:space="preserve" class="meta">type: &quot;string&quot;</text><text x="612" y="2846" xml:space="preserve">パッケージによる情報請求のみ; ライセンス補助金として扱われるべきではありません。</text><text x="612" y="2865" xml:space="preserve" class="meta">[EN] Informational claim by the packager only; must not be treated as a license gr</text><text x="612" y="2884" xml:space="preserve" class="meta">ant.</text></g>
+<g id="n47" data-pointer="/$defs/asset/properties/copyright"><text x="78" y="2917" xml:space="preserve" class="head">[47] copyright</text><text x="78" y="2936" xml:space="preserve" class="meta">/$defs/asset/properties/copyright</text><text x="612" y="2917" xml:space="preserve" class="meta">type: &quot;string&quot;</text></g>
+<g id="n48" data-pointer="/$defs/binding"><text x="61" y="2969" xml:space="preserve" class="head">[48] $defs · binding</text><text x="61" y="2988" xml:space="preserve" class="meta">/$defs/binding</text><text x="612" y="2969" xml:space="preserve" class="meta">type: &quot;object&quot;</text><text x="612" y="2988" xml:space="preserve" class="meta">required: [&quot;documentPath&quot;,&quot;resourceId&quot;,&quot;assetId&quot;,&quot;resourceKind&quot;]</text><text x="612" y="3007" xml:space="preserve">パッケージの結合はA byte-resolution 地図 発見 documentPath原産地を再書きはしない。</text><text x="612" y="3026" xml:space="preserve"> JSON URI フィールドまたは実行許可を含む。</text><text x="612" y="3045" xml:space="preserve" class="meta">[EN] Package binding is a byte-resolution map scoped by documentPath; it must not </text><text x="612" y="3064" xml:space="preserve" class="meta">rewrite origin JSON URI fields or imply execution permissions.</text></g>
+<g id="n49" data-pointer="/$defs/binding/additionalProperties"><text x="78" y="3097" xml:space="preserve" class="head">[49] additionalProperties</text><text x="78" y="3116" xml:space="preserve" class="meta">/$defs/binding/additionalProperties</text><text x="612" y="3097" xml:space="preserve" class="head">false · 値を許可しない</text></g>
+<g id="n50" data-pointer="/$defs/binding/properties/documentPath"><text x="78" y="3149" xml:space="preserve" class="head">[50] ◆ documentPath</text><text x="78" y="3168" xml:space="preserve" class="meta">/$defs/binding/properties/documentPath</text><text x="612" y="3149" xml:space="preserve" class="ref">→ ostf-package-manifest-1.0.svg [21] /$defs/path</text></g>
+<g id="n51" data-pointer="/$defs/binding/properties/resourceId"><text x="78" y="3201" xml:space="preserve" class="head">[51] ◆ resourceId</text><text x="78" y="3220" xml:space="preserve" class="meta">/$defs/binding/properties/resourceId</text><text x="612" y="3201" xml:space="preserve" class="ref">→ ostf-package-manifest-1.0.svg [22] /$defs/id</text></g>
+<g id="n52" data-pointer="/$defs/binding/properties/assetId"><text x="78" y="3253" xml:space="preserve" class="head">[52] ◆ assetId</text><text x="78" y="3272" xml:space="preserve" class="meta">/$defs/binding/properties/assetId</text><text x="612" y="3253" xml:space="preserve" class="ref">→ ostf-package-manifest-1.0.svg [22] /$defs/id</text></g>
+<g id="n53" data-pointer="/$defs/binding/properties/resourceKind"><text x="78" y="3305" xml:space="preserve" class="head">[53] ◆ resourceKind</text><text x="78" y="3324" xml:space="preserve" class="meta">/$defs/binding/properties/resourceKind</text><text x="612" y="3305" xml:space="preserve" class="meta">enum: [&quot;coreResource&quot;,&quot;productionAsset&quot;]</text></g>
+<g id="n54" data-pointer="/$defs/externalAsset"><text x="61" y="3357" xml:space="preserve" class="head">[54] $defs · externalAsset</text><text x="61" y="3376" xml:space="preserve" class="meta">/$defs/externalAsset</text><text x="612" y="3357" xml:space="preserve" class="meta">type: &quot;object&quot;</text><text x="612" y="3376" xml:space="preserve" class="meta">required: [&quot;id&quot;,&quot;uri&quot;,&quot;purpose&quot;,&quot;onMissing&quot;,&quot;authorizationRequired&quot;]</text></g>
+<g id="n55" data-pointer="/$defs/externalAsset/additionalProperties"><text x="78" y="3409" xml:space="preserve" class="head">[55] additionalProperties</text><text x="78" y="3428" xml:space="preserve" class="meta">/$defs/externalAsset/additionalProperties</text><text x="612" y="3409" xml:space="preserve" class="head">false · 値を許可しない</text></g>
+<g id="n56" data-pointer="/$defs/externalAsset/properties/id"><text x="78" y="3461" xml:space="preserve" class="head">[56] ◆ id</text><text x="78" y="3480" xml:space="preserve" class="meta">/$defs/externalAsset/properties/id</text><text x="612" y="3461" xml:space="preserve" class="ref">→ ostf-package-manifest-1.0.svg [22] /$defs/id</text></g>
+<g id="n57" data-pointer="/$defs/externalAsset/properties/uri"><text x="78" y="3513" xml:space="preserve" class="head">[57] ◆ uri</text><text x="78" y="3532" xml:space="preserve" class="meta">/$defs/externalAsset/properties/uri</text><text x="612" y="3513" xml:space="preserve" class="meta">type: &quot;string&quot;</text><text x="612" y="3532" xml:space="preserve" class="meta">pattern: &quot;^https://&quot;</text></g>
+<g id="n58" data-pointer="/$defs/externalAsset/properties/sha256"><text x="78" y="3565" xml:space="preserve" class="head">[58] sha256</text><text x="78" y="3584" xml:space="preserve" class="meta">/$defs/externalAsset/properties/sha256</text><text x="612" y="3565" xml:space="preserve" class="ref">→ ostf-package-manifest-1.0.svg [20] /$defs/sha256</text></g>
+<g id="n59" data-pointer="/$defs/externalAsset/properties/purpose"><text x="78" y="3617" xml:space="preserve" class="head">[59] ◆ purpose</text><text x="78" y="3636" xml:space="preserve" class="meta">/$defs/externalAsset/properties/purpose</text><text x="612" y="3617" xml:space="preserve" class="meta">type: &quot;string&quot;</text><text x="612" y="3636" xml:space="preserve" class="meta">minLength: 1</text></g>
+<g id="n60" data-pointer="/$defs/externalAsset/properties/onMissing"><text x="78" y="3669" xml:space="preserve" class="head">[60] ◆ onMissing</text><text x="78" y="3688" xml:space="preserve" class="meta">/$defs/externalAsset/properties/onMissing</text><text x="612" y="3669" xml:space="preserve" class="meta">enum: [&quot;warn&quot;,&quot;fail&quot;]</text></g>
+<g id="n61" data-pointer="/$defs/externalAsset/properties/authorizationRequired"><text x="78" y="3721" xml:space="preserve" class="head">[61] ◆ authorizationRequired</text><text x="78" y="3740" xml:space="preserve" class="meta">/$defs/externalAsset/properties/authorizationRequired</text><text x="612" y="3721" xml:space="preserve" class="meta">const: true</text></g>
+</svg>

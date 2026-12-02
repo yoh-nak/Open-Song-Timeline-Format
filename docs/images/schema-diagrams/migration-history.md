@@ -1,5 +1,9 @@
 # migration-history.schema.json
 
-[全形式の索引 / All schemas](README.md) · [原寸SVG / Full-size SVG](migration-history.svg?raw=true)
+[![English](../nav/lang-en.svg)](migration-history.md) [![日本語](../nav/lang-ja.svg)](ja/migration-history.md) [![Español](../nav/lang-es.svg)](es/migration-history.md) [![简体中文](../nav/lang-zh.svg)](zh/migration-history.md)
 
-![migration-history JSON parameter tree](migration-history.svg)
+[All diagrams](README.md) · [Open full-size SVG](migration-history.svg?raw=true)
+
+English prose comes from the source schemas.
+
+![migration-history.schema.json](migration-history.svg)

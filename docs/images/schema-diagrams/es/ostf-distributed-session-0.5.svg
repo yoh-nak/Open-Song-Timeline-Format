@@ -1,0 +1,563 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1300" height="12059" viewBox="0 0 1300 12059" role="img" xml:lang="es" aria-labelledby="title desc">
+<title id="title">ostf-distributed-session-0.5.schema.json</title><desc id="desc">Ramas: padre e hijo · → referencia · ◆ obligatorio en el padre</desc>
+<style>text{font:14px Consolas,"Yu Gothic","Microsoft YaHei","Noto Sans CJK SC",monospace;fill:#163843}.title{font:bold 26px Arial,"Yu Gothic",sans-serif}.head{font-weight:bold}.meta{fill:#345c68}.ref{fill:#124c99}.tree{stroke:#809b9f;stroke-width:1.2;fill:none}</style>
+<rect width="1300" height="12059" fill="#f6faf9"/>
+<rect x="10" y="10" width="1280" height="67" rx="10" fill="#d9ebe4"/>
+<text x="27" y="39" class="title">ostf-distributed-session-0.5.schema.json</text>
+<text x="28" y="64" class="meta">Ramas: padre e hijo · → referencia · ◆ obligatorio en el padre</text>
+<text x="28" y="97" xml:space="preserve" class="head">Árbol y JSON Pointer</text><text x="612" y="97" xml:space="preserve" class="head">Descripción, restricciones y destino</text>
+<rect x="15" y="106" width="1270" height="318" fill="#ffffff"/>
+<rect x="15" y="424" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="476" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="528" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="580" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="632" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="684" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="736" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="788" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="840" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="892" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="944" width="1270" height="71" fill="#edf4f2"/>
+<rect x="15" y="1015" width="1270" height="71" fill="#ffffff"/>
+<rect x="15" y="1086" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="1138" width="1270" height="147" fill="#ffffff"/>
+<rect x="15" y="1285" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="1337" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="1389" width="1270" height="71" fill="#edf4f2"/>
+<rect x="15" y="1460" width="1270" height="71" fill="#ffffff"/>
+<rect x="15" y="1531" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="1583" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="1635" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="1687" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="1739" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="1791" width="1270" height="128" fill="#ffffff"/>
+<rect x="15" y="1919" width="1270" height="71" fill="#edf4f2"/>
+<rect x="15" y="1990" width="1270" height="71" fill="#ffffff"/>
+<rect x="15" y="2061" width="1270" height="71" fill="#edf4f2"/>
+<rect x="15" y="2132" width="1270" height="71" fill="#ffffff"/>
+<rect x="15" y="2203" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="2255" width="1270" height="166" fill="#ffffff"/>
+<rect x="15" y="2421" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="2473" width="1270" height="71" fill="#ffffff"/>
+<rect x="15" y="2544" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="2596" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="2648" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="2700" width="1270" height="71" fill="#ffffff"/>
+<rect x="15" y="2771" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="2823" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="2875" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="2927" width="1270" height="71" fill="#ffffff"/>
+<rect x="15" y="2998" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="3050" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="3102" width="1270" height="242" fill="#edf4f2"/>
+<rect x="15" y="3344" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="3396" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="3448" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="3500" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="3552" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="3604" width="1270" height="109" fill="#edf4f2"/>
+<rect x="15" y="3713" width="1270" height="166" fill="#ffffff"/>
+<rect x="15" y="3879" width="1270" height="109" fill="#edf4f2"/>
+<rect x="15" y="3988" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="4040" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="4092" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="4144" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="4196" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="4248" width="1270" height="128" fill="#edf4f2"/>
+<rect x="15" y="4376" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="4428" width="1270" height="147" fill="#edf4f2"/>
+<rect x="15" y="4575" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="4627" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="4679" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="4731" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="4783" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="4835" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="4887" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="4939" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="4991" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="5043" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="5095" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="5147" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="5199" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="5251" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="5303" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="5355" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="5407" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="5459" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="5511" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="5563" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="5615" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="5667" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="5719" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="5771" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="5823" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="5875" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="5927" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="5979" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="6031" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="6083" width="1270" height="71" fill="#edf4f2"/>
+<rect x="15" y="6154" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="6206" width="1270" height="71" fill="#edf4f2"/>
+<rect x="15" y="6277" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="6329" width="1270" height="71" fill="#edf4f2"/>
+<rect x="15" y="6400" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="6452" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="6504" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="6556" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="6608" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="6660" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="6712" width="1270" height="166" fill="#ffffff"/>
+<rect x="15" y="6878" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="6930" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="6982" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="7034" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="7086" width="1270" height="71" fill="#edf4f2"/>
+<rect x="15" y="7157" width="1270" height="185" fill="#ffffff"/>
+<rect x="15" y="7342" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="7394" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="7446" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="7498" width="1270" height="71" fill="#ffffff"/>
+<rect x="15" y="7569" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="7621" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="7673" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="7725" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="7777" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="7829" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="7881" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="7933" width="1270" height="71" fill="#ffffff"/>
+<rect x="15" y="8004" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="8056" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="8108" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="8160" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="8212" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="8264" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="8316" width="1270" height="71" fill="#edf4f2"/>
+<rect x="15" y="8387" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="8439" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="8491" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="8543" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="8595" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="8647" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="8699" width="1270" height="71" fill="#ffffff"/>
+<rect x="15" y="8770" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="8822" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="8874" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="8926" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="8978" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="9030" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="9082" width="1270" height="242" fill="#edf4f2"/>
+<rect x="15" y="9324" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="9376" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="9428" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="9480" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="9532" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="9584" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="9636" width="1270" height="109" fill="#ffffff"/>
+<rect x="15" y="9745" width="1270" height="166" fill="#edf4f2"/>
+<rect x="15" y="9911" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="9963" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="10015" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="10067" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="10119" width="1270" height="71" fill="#ffffff"/>
+<rect x="15" y="10190" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="10242" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="10294" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="10346" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="10398" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="10450" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="10502" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="10554" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="10606" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="10658" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="10710" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="10762" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="10814" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="10866" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="10918" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="10970" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="11022" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="11074" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="11126" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="11178" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="11230" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="11282" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="11334" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="11386" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="11438" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="11490" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="11542" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="11594" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="11646" width="1270" height="204" fill="#edf4f2"/>
+<rect x="15" y="11850" width="1270" height="71" fill="#ffffff"/>
+<rect x="15" y="11921" width="1270" height="71" fill="#edf4f2"/>
+<rect x="15" y="11992" width="1270" height="52" fill="#ffffff"/>
+<path class="tree" d="M39 131 V444 H56"/>
+<path class="tree" d="M39 131 V496 H56"/>
+<path class="tree" d="M39 131 V548 H56"/>
+<path class="tree" d="M39 131 V600 H56"/>
+<path class="tree" d="M56 605 V652 H73"/>
+<path class="tree" d="M56 605 V704 H73"/>
+<path class="tree" d="M56 605 V756 H73"/>
+<path class="tree" d="M73 761 V808 H90"/>
+<path class="tree" d="M56 605 V860 H73"/>
+<path class="tree" d="M73 865 V912 H90"/>
+<path class="tree" d="M56 605 V964 H73"/>
+<path class="tree" d="M73 969 V1035 H90"/>
+<path class="tree" d="M56 605 V1106 H73"/>
+<path class="tree" d="M39 131 V1158 H56"/>
+<path class="tree" d="M56 1163 V1305 H73"/>
+<path class="tree" d="M56 1163 V1357 H73"/>
+<path class="tree" d="M56 1163 V1409 H73"/>
+<path class="tree" d="M56 1163 V1480 H73"/>
+<path class="tree" d="M56 1163 V1551 H73"/>
+<path class="tree" d="M56 1163 V1603 H73"/>
+<path class="tree" d="M56 1163 V1655 H73"/>
+<path class="tree" d="M56 1163 V1707 H73"/>
+<path class="tree" d="M56 1163 V1759 H73"/>
+<path class="tree" d="M39 131 V1811 H56"/>
+<path class="tree" d="M56 1816 V1939 H73"/>
+<path class="tree" d="M56 1816 V2010 H73"/>
+<path class="tree" d="M56 1816 V2081 H73"/>
+<path class="tree" d="M56 1816 V2152 H73"/>
+<path class="tree" d="M56 1816 V2223 H73"/>
+<path class="tree" d="M39 131 V2275 H56"/>
+<path class="tree" d="M56 2280 V2441 H73"/>
+<path class="tree" d="M56 2280 V2493 H73"/>
+<path class="tree" d="M56 2280 V2564 H73"/>
+<path class="tree" d="M73 2569 V2616 H90"/>
+<path class="tree" d="M56 2280 V2668 H73"/>
+<path class="tree" d="M39 131 V2720 H56"/>
+<path class="tree" d="M56 2725 V2791 H73"/>
+<path class="tree" d="M56 2725 V2843 H73"/>
+<path class="tree" d="M56 2725 V2895 H73"/>
+<path class="tree" d="M56 2725 V2947 H73"/>
+<path class="tree" d="M56 2725 V3018 H73"/>
+<path class="tree" d="M56 2725 V3070 H73"/>
+<path class="tree" d="M39 131 V3122 H56"/>
+<path class="tree" d="M56 3127 V3364 H73"/>
+<path class="tree" d="M56 3127 V3416 H73"/>
+<path class="tree" d="M56 3127 V3468 H73"/>
+<path class="tree" d="M56 3127 V3520 H73"/>
+<path class="tree" d="M56 3127 V3572 H73"/>
+<path class="tree" d="M56 3127 V3624 H73"/>
+<path class="tree" d="M56 3127 V3733 H73"/>
+<path class="tree" d="M56 3127 V3899 H73"/>
+<path class="tree" d="M56 3127 V4008 H73"/>
+<path class="tree" d="M56 3127 V4060 H73"/>
+<path class="tree" d="M56 3127 V4112 H73"/>
+<path class="tree" d="M73 4117 V4164 H90"/>
+<path class="tree" d="M56 3127 V4216 H73"/>
+<path class="tree" d="M56 3127 V4268 H73"/>
+<path class="tree" d="M73 4273 V4396 H90"/>
+<path class="tree" d="M56 3127 V4448 H73"/>
+<path class="tree" d="M56 3127 V4595 H73"/>
+<path class="tree" d="M56 3127 V4647 H73"/>
+<path class="tree" d="M73 4652 V4699 H90"/>
+<path class="tree" d="M90 4704 V4751 H107"/>
+<path class="tree" d="M73 4652 V4803 H90"/>
+<path class="tree" d="M56 3127 V4855 H73"/>
+<path class="tree" d="M73 4860 V4907 H90"/>
+<path class="tree" d="M73 4860 V4959 H90"/>
+<path class="tree" d="M90 4964 V5011 H107"/>
+<path class="tree" d="M39 131 V5063 H56"/>
+<path class="tree" d="M56 5068 V5115 H73"/>
+<path class="tree" d="M56 5068 V5167 H73"/>
+<path class="tree" d="M56 5068 V5219 H73"/>
+<path class="tree" d="M56 5068 V5271 H73"/>
+<path class="tree" d="M39 131 V5323 H56"/>
+<path class="tree" d="M56 5328 V5375 H73"/>
+<path class="tree" d="M56 5328 V5427 H73"/>
+<path class="tree" d="M56 5328 V5479 H73"/>
+<path class="tree" d="M56 5328 V5531 H73"/>
+<path class="tree" d="M39 131 V5583 H56"/>
+<path class="tree" d="M56 5588 V5635 H73"/>
+<path class="tree" d="M56 5588 V5687 H73"/>
+<path class="tree" d="M56 5588 V5739 H73"/>
+<path class="tree" d="M56 5588 V5791 H73"/>
+<path class="tree" d="M39 131 V5843 H56"/>
+<path class="tree" d="M56 5848 V5895 H73"/>
+<path class="tree" d="M56 5848 V5947 H73"/>
+<path class="tree" d="M56 5848 V5999 H73"/>
+<path class="tree" d="M39 131 V6051 H56"/>
+<path class="tree" d="M56 6056 V6103 H73"/>
+<path class="tree" d="M56 6056 V6174 H73"/>
+<path class="tree" d="M56 6056 V6226 H73"/>
+<path class="tree" d="M56 6056 V6297 H73"/>
+<path class="tree" d="M73 6302 V6349 H90"/>
+<path class="tree" d="M56 6056 V6420 H73"/>
+<path class="tree" d="M39 131 V6472 H56"/>
+<path class="tree" d="M56 6477 V6524 H73"/>
+<path class="tree" d="M56 6477 V6576 H73"/>
+<path class="tree" d="M56 6477 V6628 H73"/>
+<path class="tree" d="M56 6477 V6680 H73"/>
+<path class="tree" d="M39 131 V6732 H56"/>
+<path class="tree" d="M56 6737 V6898 H73"/>
+<path class="tree" d="M56 6737 V6950 H73"/>
+<path class="tree" d="M56 6737 V7002 H73"/>
+<path class="tree" d="M56 6737 V7054 H73"/>
+<path class="tree" d="M73 7059 V7106 H90"/>
+<path class="tree" d="M56 6737 V7177 H73"/>
+<path class="tree" d="M56 6737 V7362 H73"/>
+<path class="tree" d="M56 6737 V7414 H73"/>
+<path class="tree" d="M73 7419 V7466 H90"/>
+<path class="tree" d="M90 7471 V7518 H107"/>
+<path class="tree" d="M73 7419 V7589 H90"/>
+<path class="tree" d="M90 7594 V7641 H107"/>
+<path class="tree" d="M107 7646 V7693 H124"/>
+<path class="tree" d="M107 7646 V7745 H124"/>
+<path class="tree" d="M107 7646 V7797 H124"/>
+<path class="tree" d="M56 6737 V7849 H73"/>
+<path class="tree" d="M73 7854 V7901 H90"/>
+<path class="tree" d="M90 7906 V7953 H107"/>
+<path class="tree" d="M73 7854 V8024 H90"/>
+<path class="tree" d="M90 8029 V8076 H107"/>
+<path class="tree" d="M107 8081 V8128 H124"/>
+<path class="tree" d="M107 8081 V8180 H124"/>
+<path class="tree" d="M56 6737 V8232 H73"/>
+<path class="tree" d="M73 8237 V8284 H90"/>
+<path class="tree" d="M90 8289 V8336 H107"/>
+<path class="tree" d="M73 8237 V8407 H90"/>
+<path class="tree" d="M90 8412 V8459 H107"/>
+<path class="tree" d="M107 8464 V8511 H124"/>
+<path class="tree" d="M107 8464 V8563 H124"/>
+<path class="tree" d="M56 6737 V8615 H73"/>
+<path class="tree" d="M73 8620 V8667 H90"/>
+<path class="tree" d="M90 8672 V8719 H107"/>
+<path class="tree" d="M73 8620 V8790 H90"/>
+<path class="tree" d="M90 8795 V8842 H107"/>
+<path class="tree" d="M107 8847 V8894 H124"/>
+<path class="tree" d="M107 8847 V8946 H124"/>
+<path class="tree" d="M107 8847 V8998 H124"/>
+<path class="tree" d="M107 8847 V9050 H124"/>
+<path class="tree" d="M39 131 V9102 H56"/>
+<path class="tree" d="M56 9107 V9344 H73"/>
+<path class="tree" d="M56 9107 V9396 H73"/>
+<path class="tree" d="M56 9107 V9448 H73"/>
+<path class="tree" d="M56 9107 V9500 H73"/>
+<path class="tree" d="M56 9107 V9552 H73"/>
+<path class="tree" d="M56 9107 V9604 H73"/>
+<path class="tree" d="M56 9107 V9656 H73"/>
+<path class="tree" d="M56 9107 V9765 H73"/>
+<path class="tree" d="M56 9107 V9931 H73"/>
+<path class="tree" d="M56 9107 V9983 H73"/>
+<path class="tree" d="M56 9107 V10035 H73"/>
+<path class="tree" d="M56 9107 V10087 H73"/>
+<path class="tree" d="M56 9107 V10139 H73"/>
+<path class="tree" d="M56 9107 V10210 H73"/>
+<path class="tree" d="M56 9107 V10262 H73"/>
+<path class="tree" d="M56 9107 V10314 H73"/>
+<path class="tree" d="M73 10319 V10366 H90"/>
+<path class="tree" d="M73 10319 V10418 H90"/>
+<path class="tree" d="M73 10319 V10470 H90"/>
+<path class="tree" d="M56 9107 V10522 H73"/>
+<path class="tree" d="M73 10527 V10574 H90"/>
+<path class="tree" d="M73 10527 V10626 H90"/>
+<path class="tree" d="M56 9107 V10678 H73"/>
+<path class="tree" d="M73 10683 V10730 H90"/>
+<path class="tree" d="M73 10683 V10782 H90"/>
+<path class="tree" d="M73 10683 V10834 H90"/>
+<path class="tree" d="M56 9107 V10886 H73"/>
+<path class="tree" d="M73 10891 V10938 H90"/>
+<path class="tree" d="M73 10891 V10990 H90"/>
+<path class="tree" d="M73 10891 V11042 H90"/>
+<path class="tree" d="M56 9107 V11094 H73"/>
+<path class="tree" d="M73 11099 V11146 H90"/>
+<path class="tree" d="M73 11099 V11198 H90"/>
+<path class="tree" d="M73 11099 V11250 H90"/>
+<path class="tree" d="M56 9107 V11302 H73"/>
+<path class="tree" d="M73 11307 V11354 H90"/>
+<path class="tree" d="M73 11307 V11406 H90"/>
+<path class="tree" d="M73 11307 V11458 H90"/>
+<path class="tree" d="M56 9107 V11510 H73"/>
+<path class="tree" d="M73 11515 V11562 H90"/>
+<path class="tree" d="M73 11515 V11614 H90"/>
+<path class="tree" d="M39 131 V11666 H56"/>
+<path class="tree" d="M56 11671 V11870 H73"/>
+<path class="tree" d="M56 11671 V11941 H73"/>
+<path class="tree" d="M56 11671 V12012 H73"/>
+<g id="n1" data-pointer=""><text x="44" y="126" xml:space="preserve" class="head">[1] (root)</text><text x="44" y="145" xml:space="preserve" class="meta">(root)</text><text x="612" y="126" xml:space="preserve" class="meta">$schema: &quot;https://json-schema.org/draft/2020-12/schema&quot;</text><text x="612" y="145" xml:space="preserve" class="meta">$id: &quot;https://yoh-nak.github.io/ostf/schema/ostf-distributed-session-0.5.schema.js</text><text x="612" y="164" xml:space="preserve" class="meta">on&quot;</text><text x="612" y="183" xml:space="preserve" class="meta">title: &quot;OSTF Sesión Distribuida 0.5&quot;</text><text x="612" y="202" xml:space="preserve" class="meta">[EN] OSTF Distributed Session 0.5</text><text x="612" y="221" xml:space="preserve">Distribuido por completo 0.5 Snapshot/Event gramática, que mantiene 0,3 semánticos</text><text x="612" y="240" xml:space="preserve"> de sesiones y se acercan a los puntos exactos de 5.2.0 bytes. Score/Take/Comp Edi</text><text x="612" y="259" xml:space="preserve">tar el.</text><text x="612" y="278" xml:space="preserve" class="meta">[EN] Complete Distributed 0.5 Snapshot/Event grammar, retaining 0.3 session semant</text><text x="612" y="297" xml:space="preserve" class="meta">ics and pinned to exact Score 5.2.0 bytes. Accepted session phrases are not automa</text><text x="612" y="316" xml:space="preserve" class="meta">tic Score/Take/Comp edits.</text><text x="612" y="335" xml:space="preserve" class="meta">$comment: &quot;OSTF 5.2 especificación escrita, 2026-11-26. la validez del esquema no </text><text x="612" y="354" xml:space="preserve" class="meta">es completa semántica, rendimiento o cumplimiento de la implementación.&quot;</text><text x="612" y="373" xml:space="preserve" class="meta">[EN] OSTF 5.2 written specification, 2026-11-26. Schema validity is not complete s</text><text x="612" y="392" xml:space="preserve" class="meta">emantic, rendering or implementation conformance. Legacy defs retain exact meaning</text><text x="612" y="411" xml:space="preserve" class="meta">s.</text></g>
+<g id="n2" data-pointer="/oneOf/0"><text x="61" y="444" xml:space="preserve" class="head">[2] oneOf · 0</text><text x="61" y="463" xml:space="preserve" class="meta">/oneOf/0</text><text x="612" y="444" xml:space="preserve" class="ref">→ ostf-distributed-session-0.5.svg [44] /$defs/snapshot</text></g>
+<g id="n3" data-pointer="/oneOf/1"><text x="61" y="496" xml:space="preserve" class="head">[3] oneOf · 1</text><text x="61" y="515" xml:space="preserve" class="meta">/oneOf/1</text><text x="612" y="496" xml:space="preserve" class="ref">→ ostf-distributed-session-0.5.svg [140] /$defs/event</text></g>
+<g id="n4" data-pointer="/$defs/id"><text x="61" y="548" xml:space="preserve" class="head">[4] $defs · id</text><text x="61" y="567" xml:space="preserve" class="meta">/$defs/id</text><text x="612" y="548" xml:space="preserve" class="meta">type: &quot;string&quot;</text><text x="612" y="567" xml:space="preserve" class="meta">minLength: 1</text></g>
+<g id="n5" data-pointer="/$defs/participant"><text x="61" y="600" xml:space="preserve" class="head">[5] $defs · participant</text><text x="61" y="619" xml:space="preserve" class="meta">/$defs/participant</text><text x="612" y="600" xml:space="preserve" class="meta">type: &quot;object&quot;</text><text x="612" y="619" xml:space="preserve" class="meta">required: [&quot;participantId&quot;,&quot;kind&quot;,&quot;assignedTrackIds&quot;]</text></g>
+<g id="n6" data-pointer="/$defs/participant/properties/participantId"><text x="78" y="652" xml:space="preserve" class="head">[6] ◆ participantId</text><text x="78" y="671" xml:space="preserve" class="meta">/$defs/participant/properties/participantId</text><text x="612" y="652" xml:space="preserve" class="ref">→ ostf-distributed-session-0.5.svg [4] /$defs/id</text></g>
+<g id="n7" data-pointer="/$defs/participant/properties/kind"><text x="78" y="704" xml:space="preserve" class="head">[7] ◆ kind</text><text x="78" y="723" xml:space="preserve" class="meta">/$defs/participant/properties/kind</text><text x="612" y="704" xml:space="preserve" class="meta">enum: [&quot;human&quot;,&quot;softwareAgent&quot;,&quot;physicalRobot&quot;]</text></g>
+<g id="n8" data-pointer="/$defs/participant/properties/assignedTrackIds"><text x="78" y="756" xml:space="preserve" class="head">[8] ◆ assignedTrackIds</text><text x="78" y="775" xml:space="preserve" class="meta">/$defs/participant/properties/assignedTrackIds</text><text x="612" y="756" xml:space="preserve" class="meta">type: &quot;array&quot;</text><text x="612" y="775" xml:space="preserve" class="meta">uniqueItems: true</text></g>
+<g id="n9" data-pointer="/$defs/participant/properties/assignedTrackIds/items"><text x="95" y="808" xml:space="preserve" class="head">[9] items []</text><text x="95" y="827" xml:space="preserve" class="meta">/$defs/participant/properties/assignedTrackIds/items</text><text x="612" y="808" xml:space="preserve" class="ref">→ ostf-distributed-session-0.5.svg [4] /$defs/id</text></g>
+<g id="n10" data-pointer="/$defs/participant/properties/supportedFeatures"><text x="78" y="860" xml:space="preserve" class="head">[10] supportedFeatures</text><text x="78" y="879" xml:space="preserve" class="meta">/$defs/participant/properties/supportedFeatures</text><text x="612" y="860" xml:space="preserve" class="meta">type: &quot;array&quot;</text><text x="612" y="879" xml:space="preserve" class="meta">uniqueItems: true</text></g>
+<g id="n11" data-pointer="/$defs/participant/properties/supportedFeatures/items"><text x="95" y="912" xml:space="preserve" class="head">[11] items []</text><text x="95" y="931" xml:space="preserve" class="meta">/$defs/participant/properties/supportedFeatures/items</text><text x="612" y="912" xml:space="preserve" class="meta">type: &quot;string&quot;</text><text x="612" y="931" xml:space="preserve" class="meta">minLength: 1</text></g>
+<g id="n12" data-pointer="/$defs/participant/properties/capabilities"><text x="78" y="964" xml:space="preserve" class="head">[12] capabilities</text><text x="78" y="983" xml:space="preserve" class="meta">/$defs/participant/properties/capabilities</text><text x="612" y="964" xml:space="preserve" class="meta">type: &quot;object&quot;</text><text x="612" y="983" xml:space="preserve">Datos de asesoramiento no confiables, no autorización de actuador de robots</text><text x="612" y="1002" xml:space="preserve" class="meta">[EN] Untrusted advisory data, not robot actuator authorization</text></g>
+<g id="n13" data-pointer="/$defs/participant/properties/capabilities/additionalProperties"><text x="95" y="1035" xml:space="preserve" class="head">[13] additionalProperties</text><text x="95" y="1054" xml:space="preserve" class="meta">/$defs/participant/properties/capabilities/additionalPropertie</text><text x="95" y="1073" xml:space="preserve" class="meta">s</text><text x="612" y="1035" xml:space="preserve" class="head">true · se admite cualquier valor</text></g>
+<g id="n14" data-pointer="/$defs/participant/additionalProperties"><text x="78" y="1106" xml:space="preserve" class="head">[14] additionalProperties</text><text x="78" y="1125" xml:space="preserve" class="meta">/$defs/participant/additionalProperties</text><text x="612" y="1106" xml:space="preserve" class="head">false · no se admite ningún valor</text></g>
+<g id="n15" data-pointer="/$defs/position"><text x="61" y="1158" xml:space="preserve" class="head">[15] $defs · position</text><text x="61" y="1177" xml:space="preserve" class="meta">/$defs/position</text><text x="612" y="1158" xml:space="preserve" class="meta">type: &quot;object&quot;</text><text x="612" y="1177" xml:space="preserve" class="meta">required: [&quot;performancePlanId&quot;,&quot;visitId&quot;,&quot;sourceTick&quot;,&quot;performanceTick&quot;,&quot;clockDoma</text><text x="612" y="1196" xml:space="preserve" class="meta">inId&quot;,&quot;epochUtc&quot;,&quot;uncertaintyMs&quot;]</text><text x="612" y="1215" xml:space="preserve">epochUtc denota la estimación de clock-domain para el explicitamente dicho perform</text><text x="612" y="1234" xml:space="preserve">anceTick (en el sourceTick ).</text><text x="612" y="1253" xml:space="preserve" class="meta">[EN] epochUtc denotes the clock-domain estimate for the explicitly stated performa</text><text x="612" y="1272" xml:space="preserve" class="meta">nceTick (at the sourceTick). Clock synchronization algorithm is out of scope.</text></g>
+<g id="n16" data-pointer="/$defs/position/properties/performancePlanId"><text x="78" y="1305" xml:space="preserve" class="head">[16] ◆ performancePlanId</text><text x="78" y="1324" xml:space="preserve" class="meta">/$defs/position/properties/performancePlanId</text><text x="612" y="1305" xml:space="preserve" class="ref">→ ostf-distributed-session-0.5.svg [4] /$defs/id</text></g>
+<g id="n17" data-pointer="/$defs/position/properties/visitId"><text x="78" y="1357" xml:space="preserve" class="head">[17] ◆ visitId</text><text x="78" y="1376" xml:space="preserve" class="meta">/$defs/position/properties/visitId</text><text x="612" y="1357" xml:space="preserve" class="ref">→ ostf-distributed-session-0.5.svg [4] /$defs/id</text></g>
+<g id="n18" data-pointer="/$defs/position/properties/sourceTick"><text x="78" y="1409" xml:space="preserve" class="head">[18] ◆ sourceTick</text><text x="78" y="1428" xml:space="preserve" class="meta">/$defs/position/properties/sourceTick</text><text x="612" y="1409" xml:space="preserve" class="meta">type: &quot;integer&quot;</text><text x="612" y="1428" xml:space="preserve" class="meta">minimum: 0</text><text x="612" y="1447" xml:space="preserve" class="meta">maximum: 9007199254740991</text></g>
+<g id="n19" data-pointer="/$defs/position/properties/performanceTick"><text x="78" y="1480" xml:space="preserve" class="head">[19] ◆ performanceTick</text><text x="78" y="1499" xml:space="preserve" class="meta">/$defs/position/properties/performanceTick</text><text x="612" y="1480" xml:space="preserve" class="meta">type: &quot;integer&quot;</text><text x="612" y="1499" xml:space="preserve" class="meta">minimum: 0</text><text x="612" y="1518" xml:space="preserve" class="meta">maximum: 9007199254740991</text></g>
+<g id="n20" data-pointer="/$defs/position/properties/clockDomainId"><text x="78" y="1551" xml:space="preserve" class="head">[20] ◆ clockDomainId</text><text x="78" y="1570" xml:space="preserve" class="meta">/$defs/position/properties/clockDomainId</text><text x="612" y="1551" xml:space="preserve" class="ref">→ ostf-distributed-session-0.5.svg [4] /$defs/id</text></g>
+<g id="n21" data-pointer="/$defs/position/properties/epochUtc"><text x="78" y="1603" xml:space="preserve" class="head">[21] ◆ epochUtc</text><text x="78" y="1622" xml:space="preserve" class="meta">/$defs/position/properties/epochUtc</text><text x="612" y="1603" xml:space="preserve" class="meta">type: &quot;string&quot;</text><text x="612" y="1622" xml:space="preserve" class="meta">format: &quot;date-time&quot;</text></g>
+<g id="n22" data-pointer="/$defs/position/properties/uncertaintyMs"><text x="78" y="1655" xml:space="preserve" class="head">[22] ◆ uncertaintyMs</text><text x="78" y="1674" xml:space="preserve" class="meta">/$defs/position/properties/uncertaintyMs</text><text x="612" y="1655" xml:space="preserve" class="meta">type: &quot;number&quot;</text><text x="612" y="1674" xml:space="preserve" class="meta">minimum: 0</text></g>
+<g id="n23" data-pointer="/$defs/position/properties/tempoBpm"><text x="78" y="1707" xml:space="preserve" class="head">[23] tempoBpm</text><text x="78" y="1726" xml:space="preserve" class="meta">/$defs/position/properties/tempoBpm</text><text x="612" y="1707" xml:space="preserve" class="meta">type: &quot;number&quot;</text><text x="612" y="1726" xml:space="preserve" class="meta">exclusiveMinimum: 0</text></g>
+<g id="n24" data-pointer="/$defs/position/additionalProperties"><text x="78" y="1759" xml:space="preserve" class="head">[24] additionalProperties</text><text x="78" y="1778" xml:space="preserve" class="meta">/$defs/position/additionalProperties</text><text x="612" y="1759" xml:space="preserve" class="head">false · no se admite ningún valor</text></g>
+<g id="n25" data-pointer="/$defs/note"><text x="61" y="1811" xml:space="preserve" class="head">[25] $defs · note</text><text x="61" y="1830" xml:space="preserve" class="meta">/$defs/note</text><text x="612" y="1811" xml:space="preserve" class="meta">type: &quot;object&quot;</text><text x="612" y="1830" xml:space="preserve" class="meta">required: [&quot;startTick&quot;,&quot;durationTicks&quot;,&quot;pitch&quot;,&quot;velocity&quot;]</text><text x="612" y="1849" xml:space="preserve">MIDI-like nota dentro de una frase de sesión propuesta, no una nueva nota de núcle</text><text x="612" y="1868" xml:space="preserve">o autorizada OSTF.</text><text x="612" y="1887" xml:space="preserve" class="meta">[EN] MIDI-like note within a proposed session phrase, not a new authoritative OSTF</text><text x="612" y="1906" xml:space="preserve" class="meta"> Core Note.</text></g>
+<g id="n26" data-pointer="/$defs/note/properties/startTick"><text x="78" y="1939" xml:space="preserve" class="head">[26] ◆ startTick</text><text x="78" y="1958" xml:space="preserve" class="meta">/$defs/note/properties/startTick</text><text x="612" y="1939" xml:space="preserve" class="meta">type: &quot;integer&quot;</text><text x="612" y="1958" xml:space="preserve" class="meta">minimum: 0</text><text x="612" y="1977" xml:space="preserve" class="meta">maximum: 9007199254740991</text></g>
+<g id="n27" data-pointer="/$defs/note/properties/durationTicks"><text x="78" y="2010" xml:space="preserve" class="head">[27] ◆ durationTicks</text><text x="78" y="2029" xml:space="preserve" class="meta">/$defs/note/properties/durationTicks</text><text x="612" y="2010" xml:space="preserve" class="meta">type: &quot;integer&quot;</text><text x="612" y="2029" xml:space="preserve" class="meta">minimum: 1</text><text x="612" y="2048" xml:space="preserve" class="meta">maximum: 9007199254740991</text></g>
+<g id="n28" data-pointer="/$defs/note/properties/pitch"><text x="78" y="2081" xml:space="preserve" class="head">[28] ◆ pitch</text><text x="78" y="2100" xml:space="preserve" class="meta">/$defs/note/properties/pitch</text><text x="612" y="2081" xml:space="preserve" class="meta">type: &quot;integer&quot;</text><text x="612" y="2100" xml:space="preserve" class="meta">minimum: 0</text><text x="612" y="2119" xml:space="preserve" class="meta">maximum: 127</text></g>
+<g id="n29" data-pointer="/$defs/note/properties/velocity"><text x="78" y="2152" xml:space="preserve" class="head">[29] ◆ velocity</text><text x="78" y="2171" xml:space="preserve" class="meta">/$defs/note/properties/velocity</text><text x="612" y="2152" xml:space="preserve" class="meta">type: &quot;integer&quot;</text><text x="612" y="2171" xml:space="preserve" class="meta">minimum: 1</text><text x="612" y="2190" xml:space="preserve" class="meta">maximum: 127</text></g>
+<g id="n30" data-pointer="/$defs/note/additionalProperties"><text x="78" y="2223" xml:space="preserve" class="head">[30] additionalProperties</text><text x="78" y="2242" xml:space="preserve" class="meta">/$defs/note/additionalProperties</text><text x="612" y="2223" xml:space="preserve" class="head">false · no se admite ningún valor</text></g>
+<g id="n31" data-pointer="/$defs/phrase"><text x="61" y="2275" xml:space="preserve" class="head">[31] $defs · phrase</text><text x="61" y="2294" xml:space="preserve" class="meta">/$defs/phrase</text><text x="612" y="2275" xml:space="preserve" class="meta">type: &quot;object&quot;</text><text x="612" y="2294" xml:space="preserve" class="meta">required: [&quot;representation&quot;,&quot;durationTicks&quot;,&quot;notes&quot;]</text><text x="612" y="2313" xml:space="preserve">Frase de sesión portátil con el mínimo de datos de notas con altura. No determina </text><text x="612" y="2332" xml:space="preserve">letra, MPE, activación de instrumentos ni realización de audio. Las notas se sitúa</text><text x="612" y="2351" xml:space="preserve">n en relación con el inicio de la frase (effectivePerformanceTick).</text><text x="612" y="2370" xml:space="preserve" class="meta">[EN] A portable minimal pitched-note session phrase. No lyrics, MPE, instrument ac</text><text x="612" y="2389" xml:space="preserve" class="meta">tuation or audio realization is implied. Notes are relative to phrase start/effect</text><text x="612" y="2408" xml:space="preserve" class="meta">ivePerformanceTick.</text></g>
+<g id="n32" data-pointer="/$defs/phrase/properties/representation"><text x="78" y="2441" xml:space="preserve" class="head">[32] ◆ representation</text><text x="78" y="2460" xml:space="preserve" class="meta">/$defs/phrase/properties/representation</text><text x="612" y="2441" xml:space="preserve" class="meta">const: &quot;midi1Notes&quot;</text></g>
+<g id="n33" data-pointer="/$defs/phrase/properties/durationTicks"><text x="78" y="2493" xml:space="preserve" class="head">[33] ◆ durationTicks</text><text x="78" y="2512" xml:space="preserve" class="meta">/$defs/phrase/properties/durationTicks</text><text x="612" y="2493" xml:space="preserve" class="meta">type: &quot;integer&quot;</text><text x="612" y="2512" xml:space="preserve" class="meta">minimum: 1</text><text x="612" y="2531" xml:space="preserve" class="meta">maximum: 9007199254740991</text></g>
+<g id="n34" data-pointer="/$defs/phrase/properties/notes"><text x="78" y="2564" xml:space="preserve" class="head">[34] ◆ notes</text><text x="78" y="2583" xml:space="preserve" class="meta">/$defs/phrase/properties/notes</text><text x="612" y="2564" xml:space="preserve" class="meta">type: &quot;array&quot;</text><text x="612" y="2583" xml:space="preserve" class="meta">minItems: 1</text></g>
+<g id="n35" data-pointer="/$defs/phrase/properties/notes/items"><text x="95" y="2616" xml:space="preserve" class="head">[35] items []</text><text x="95" y="2635" xml:space="preserve" class="meta">/$defs/phrase/properties/notes/items</text><text x="612" y="2616" xml:space="preserve" class="ref">→ ostf-distributed-session-0.5.svg [25] /$defs/note</text></g>
+<g id="n36" data-pointer="/$defs/phrase/additionalProperties"><text x="78" y="2668" xml:space="preserve" class="head">[36] additionalProperties</text><text x="78" y="2687" xml:space="preserve" class="meta">/$defs/phrase/additionalProperties</text><text x="612" y="2668" xml:space="preserve" class="head">false · no se admite ningún valor</text></g>
+<g id="n37" data-pointer="/$defs/committedPhrase"><text x="61" y="2720" xml:space="preserve" class="head">[37] $defs · committedPhrase</text><text x="61" y="2739" xml:space="preserve" class="meta">/$defs/committedPhrase</text><text x="612" y="2720" xml:space="preserve" class="meta">type: &quot;object&quot;</text><text x="612" y="2739" xml:space="preserve" class="meta">required: [&quot;commitEventId&quot;,&quot;proposalId&quot;,&quot;targetTrackId&quot;,&quot;effectivePerformanceTick&quot;</text><text x="612" y="2758" xml:space="preserve" class="meta">,&quot;phrase&quot;]</text></g>
+<g id="n38" data-pointer="/$defs/committedPhrase/properties/commitEventId"><text x="78" y="2791" xml:space="preserve" class="head">[38] ◆ commitEventId</text><text x="78" y="2810" xml:space="preserve" class="meta">/$defs/committedPhrase/properties/commitEventId</text><text x="612" y="2791" xml:space="preserve" class="ref">→ ostf-distributed-session-0.5.svg [4] /$defs/id</text></g>
+<g id="n39" data-pointer="/$defs/committedPhrase/properties/proposalId"><text x="78" y="2843" xml:space="preserve" class="head">[39] ◆ proposalId</text><text x="78" y="2862" xml:space="preserve" class="meta">/$defs/committedPhrase/properties/proposalId</text><text x="612" y="2843" xml:space="preserve" class="ref">→ ostf-distributed-session-0.5.svg [4] /$defs/id</text></g>
+<g id="n40" data-pointer="/$defs/committedPhrase/properties/targetTrackId"><text x="78" y="2895" xml:space="preserve" class="head">[40] ◆ targetTrackId</text><text x="78" y="2914" xml:space="preserve" class="meta">/$defs/committedPhrase/properties/targetTrackId</text><text x="612" y="2895" xml:space="preserve" class="ref">→ ostf-distributed-session-0.5.svg [4] /$defs/id</text></g>
+<g id="n41" data-pointer="/$defs/committedPhrase/properties/effectivePerformanceTick"><text x="78" y="2947" xml:space="preserve" class="head">[41] ◆ effectivePerformanceTick</text><text x="78" y="2966" xml:space="preserve" class="meta">/$defs/committedPhrase/properties/effectivePerformanceTick</text><text x="612" y="2947" xml:space="preserve" class="meta">type: &quot;integer&quot;</text><text x="612" y="2966" xml:space="preserve" class="meta">minimum: 0</text><text x="612" y="2985" xml:space="preserve" class="meta">maximum: 9007199254740991</text></g>
+<g id="n42" data-pointer="/$defs/committedPhrase/properties/phrase"><text x="78" y="3018" xml:space="preserve" class="head">[42] ◆ phrase</text><text x="78" y="3037" xml:space="preserve" class="meta">/$defs/committedPhrase/properties/phrase</text><text x="612" y="3018" xml:space="preserve" class="ref">→ ostf-distributed-session-0.5.svg [31] /$defs/phrase</text></g>
+<g id="n43" data-pointer="/$defs/committedPhrase/additionalProperties"><text x="78" y="3070" xml:space="preserve" class="head">[43] additionalProperties</text><text x="78" y="3089" xml:space="preserve" class="meta">/$defs/committedPhrase/additionalProperties</text><text x="612" y="3070" xml:space="preserve" class="head">false · no se admite ningún valor</text></g>
+<g id="n44" data-pointer="/$defs/snapshot"><text x="61" y="3122" xml:space="preserve" class="head">[44] $defs · snapshot</text><text x="61" y="3141" xml:space="preserve" class="meta">/$defs/snapshot</text><text x="612" y="3122" xml:space="preserve" class="meta">type: &quot;object&quot;</text><text x="612" y="3141" xml:space="preserve" class="meta">required: [&quot;profile&quot;,&quot;recordType&quot;,&quot;sessionId&quot;,&quot;documentId&quot;,&quot;revisionId&quot;,&quot;performan</text><text x="612" y="3160" xml:space="preserve" class="meta">cePlanId&quot;,&quot;scoreSha256&quot;,&quot;sessionStatus&quot;,&quot;stateRevision&quot;,&quot;authorityParticipantId&quot;,&quot;</text><text x="612" y="3179" xml:space="preserve" class="meta">participants&quot;]</text><text x="612" y="3198" xml:space="preserve">El estado de sesión autorizada, encendido en un documento de puntuación 5.2, revis</text><text x="612" y="3217" xml:space="preserve">ión y finito Plan. El juego requiere posición; prepared/stopped puede omitirlo. Op</text><text x="612" y="3236" xml:space="preserve">cional commitmentWindow asegura que la cubierta completa de accepted-phrase en sta</text><text x="612" y="3255" xml:space="preserve">teRevision . Al menos un Participante es necesario para resolución autorizada.</text><text x="612" y="3274" xml:space="preserve" class="meta">[EN] Authoritative session state, pinned to one Score 5.2 document, revision and f</text><text x="612" y="3293" xml:space="preserve" class="meta">inite Plan. Playing requires position; prepared/stopped may omit it. Optional comm</text><text x="612" y="3312" xml:space="preserve" class="meta">itmentWindow asserts complete accepted-phrase coverage at stateRevision. At least </text><text x="612" y="3331" xml:space="preserve" class="meta">one Participant is required for authority resolution.</text></g>
+<g id="n45" data-pointer="/$defs/snapshot/properties/profile"><text x="78" y="3364" xml:space="preserve" class="head">[45] ◆ profile</text><text x="78" y="3383" xml:space="preserve" class="meta">/$defs/snapshot/properties/profile</text><text x="612" y="3364" xml:space="preserve" class="meta">const: &quot;OSTF-Distributed-Session-0.5&quot;</text></g>
+<g id="n46" data-pointer="/$defs/snapshot/properties/recordType"><text x="78" y="3416" xml:space="preserve" class="head">[46] ◆ recordType</text><text x="78" y="3435" xml:space="preserve" class="meta">/$defs/snapshot/properties/recordType</text><text x="612" y="3416" xml:space="preserve" class="meta">const: &quot;snapshot&quot;</text></g>
+<g id="n47" data-pointer="/$defs/snapshot/properties/sessionId"><text x="78" y="3468" xml:space="preserve" class="head">[47] ◆ sessionId</text><text x="78" y="3487" xml:space="preserve" class="meta">/$defs/snapshot/properties/sessionId</text><text x="612" y="3468" xml:space="preserve" class="ref">→ ostf-distributed-session-0.5.svg [4] /$defs/id</text></g>
+<g id="n48" data-pointer="/$defs/snapshot/properties/documentId"><text x="78" y="3520" xml:space="preserve" class="head">[48] ◆ documentId</text><text x="78" y="3539" xml:space="preserve" class="meta">/$defs/snapshot/properties/documentId</text><text x="612" y="3520" xml:space="preserve" class="ref">→ ostf-distributed-session-0.5.svg [4] /$defs/id</text></g>
+<g id="n49" data-pointer="/$defs/snapshot/properties/revisionId"><text x="78" y="3572" xml:space="preserve" class="head">[49] ◆ revisionId</text><text x="78" y="3591" xml:space="preserve" class="meta">/$defs/snapshot/properties/revisionId</text><text x="612" y="3572" xml:space="preserve" class="ref">→ ostf-distributed-session-0.5.svg [4] /$defs/id</text></g>
+<g id="n50" data-pointer="/$defs/snapshot/properties/performancePlanId"><text x="78" y="3624" xml:space="preserve" class="head">[50] ◆ performancePlanId</text><text x="78" y="3643" xml:space="preserve" class="meta">/$defs/snapshot/properties/performancePlanId</text><text x="612" y="3624" xml:space="preserve" class="ref">→ ostf-distributed-session-0.5.svg [4] /$defs/id</text><text x="612" y="3643" xml:space="preserve">Requiere un finito de OSTF 5.2 Core performancePlans [].id; las posiciones deben c</text><text x="612" y="3662" xml:space="preserve">orresponder a este ID .</text><text x="612" y="3681" xml:space="preserve" class="meta">[EN] Required pinned finite OSTF 5.2 Core performancePlans[].id; positions must ma</text><text x="612" y="3700" xml:space="preserve" class="meta">tch this ID.</text></g>
+<g id="n51" data-pointer="/$defs/snapshot/properties/scoreSha256"><text x="78" y="3733" xml:space="preserve" class="head">[51] ◆ scoreSha256</text><text x="78" y="3752" xml:space="preserve" class="meta">/$defs/snapshot/properties/scoreSha256</text><text x="612" y="3733" xml:space="preserve" class="meta">type: &quot;string&quot;</text><text x="612" y="3752" xml:space="preserve" class="meta">pattern: &quot;^[0-9a-f]{64}$&quot;</text><text x="612" y="3771" xml:space="preserve">SHA-256 baja hex sobre los exactos UTF-8 OSTF documentos fuente bajos después de l</text><text x="612" y="3790" xml:space="preserve">a eliminación de HTTP Content-Encoding y antes de la parsura; solo pin identidad d</text><text x="612" y="3809" xml:space="preserve">e bajos, no autenticación o normalización semántica.</text><text x="612" y="3828" xml:space="preserve" class="meta">[EN] SHA-256 lowercase hex over the exact UTF-8 OSTF source document bytes after H</text><text x="612" y="3847" xml:space="preserve" class="meta">TTP Content-Encoding removal and before parsing; byte identity pin only, not authe</text><text x="612" y="3866" xml:space="preserve" class="meta">ntication or semantic normalization.</text></g>
+<g id="n52" data-pointer="/$defs/snapshot/properties/sessionStatus"><text x="78" y="3899" xml:space="preserve" class="head">[52] ◆ sessionStatus</text><text x="78" y="3918" xml:space="preserve" class="meta">/$defs/snapshot/properties/sessionStatus</text><text x="612" y="3899" xml:space="preserve" class="meta">enum: [&quot;prepared&quot;,&quot;playing&quot;,&quot;stopped&quot;]</text><text x="612" y="3918" xml:space="preserve">Estado de ciclo de vida de la sesión autorizada; no disponibilidad de los particip</text><text x="612" y="3937" xml:space="preserve">antes o estado de conexión de red.</text><text x="612" y="3956" xml:space="preserve" class="meta">[EN] Authoritative session lifecycle state; not participant availability or networ</text><text x="612" y="3975" xml:space="preserve" class="meta">k connection status.</text></g>
+<g id="n53" data-pointer="/$defs/snapshot/properties/stateRevision"><text x="78" y="4008" xml:space="preserve" class="head">[53] ◆ stateRevision</text><text x="78" y="4027" xml:space="preserve" class="meta">/$defs/snapshot/properties/stateRevision</text><text x="612" y="4008" xml:space="preserve" class="meta">type: &quot;integer&quot;</text><text x="612" y="4027" xml:space="preserve" class="meta">minimum: 0</text></g>
+<g id="n54" data-pointer="/$defs/snapshot/properties/authorityParticipantId"><text x="78" y="4060" xml:space="preserve" class="head">[54] ◆ authorityParticipantId</text><text x="78" y="4079" xml:space="preserve" class="meta">/$defs/snapshot/properties/authorityParticipantId</text><text x="612" y="4060" xml:space="preserve" class="ref">→ ostf-distributed-session-0.5.svg [4] /$defs/id</text></g>
+<g id="n55" data-pointer="/$defs/snapshot/properties/participants"><text x="78" y="4112" xml:space="preserve" class="head">[55] ◆ participants</text><text x="78" y="4131" xml:space="preserve" class="meta">/$defs/snapshot/properties/participants</text><text x="612" y="4112" xml:space="preserve" class="meta">type: &quot;array&quot;</text><text x="612" y="4131" xml:space="preserve" class="meta">minItems: 1</text></g>
+<g id="n56" data-pointer="/$defs/snapshot/properties/participants/items"><text x="95" y="4164" xml:space="preserve" class="head">[56] items []</text><text x="95" y="4183" xml:space="preserve" class="meta">/$defs/snapshot/properties/participants/items</text><text x="612" y="4164" xml:space="preserve" class="ref">→ ostf-distributed-session-0.5.svg [5] /$defs/participant</text></g>
+<g id="n57" data-pointer="/$defs/snapshot/properties/position"><text x="78" y="4216" xml:space="preserve" class="head">[57] position</text><text x="78" y="4235" xml:space="preserve" class="meta">/$defs/snapshot/properties/position</text><text x="612" y="4216" xml:space="preserve" class="ref">→ ostf-distributed-session-0.5.svg [15] /$defs/position</text></g>
+<g id="n58" data-pointer="/$defs/snapshot/properties/committedPhrases"><text x="78" y="4268" xml:space="preserve" class="head">[58] committedPhrases</text><text x="78" y="4287" xml:space="preserve" class="meta">/$defs/snapshot/properties/committedPhrases</text><text x="612" y="4268" xml:space="preserve" class="meta">type: &quot;array&quot;</text><text x="612" y="4287" xml:space="preserve">Self-contained acepta frases para los participantes tardíos; solo el material acti</text><text x="612" y="4306" xml:space="preserve">ve/future es necesario para la participación en vivo, archivo completo es necesari</text><text x="612" y="4325" xml:space="preserve">o para las reclamaciones de reproducción completa.</text><text x="612" y="4344" xml:space="preserve" class="meta">[EN] Self-contained accepted phrases for late joiners; only active/future material</text><text x="612" y="4363" xml:space="preserve" class="meta"> is required for live join, full archive required for full replay claims.</text></g>
+<g id="n59" data-pointer="/$defs/snapshot/properties/committedPhrases/items"><text x="95" y="4396" xml:space="preserve" class="head">[59] items []</text><text x="95" y="4415" xml:space="preserve" class="meta">/$defs/snapshot/properties/committedPhrases/items</text><text x="612" y="4396" xml:space="preserve" class="ref">→ ostf-distributed-session-0.5.svg [37] /$defs/committedPhrase</text></g>
+<g id="n60" data-pointer="/$defs/snapshot/properties/commitmentWindow"><text x="78" y="4448" xml:space="preserve" class="head">[60] commitmentWindow</text><text x="78" y="4467" xml:space="preserve" class="meta">/$defs/snapshot/properties/commitmentWindow</text><text x="612" y="4448" xml:space="preserve" class="ref">→ ostf-distributed-session-0.5.svg [182] /$defs/commitmentWindow</text><text x="612" y="4467" xml:space="preserve">Opcional verdadero late-join frase afirmación de completencia. sólo permitido en j</text><text x="612" y="4486" xml:space="preserve">ugar Snapshots con posición; ausencia significa no reclamación de completencia, no</text><text x="612" y="4505" xml:space="preserve"> una sesión vacía.</text><text x="612" y="4524" xml:space="preserve" class="meta">[EN] Optional truthful late-join phrase completeness assertion. Only allowed in pl</text><text x="612" y="4543" xml:space="preserve" class="meta">aying Snapshots with position; absent means no completeness claim, not an empty se</text><text x="612" y="4562" xml:space="preserve" class="meta">ssion.</text></g>
+<g id="n61" data-pointer="/$defs/snapshot/additionalProperties"><text x="78" y="4595" xml:space="preserve" class="head">[61] additionalProperties</text><text x="78" y="4614" xml:space="preserve" class="meta">/$defs/snapshot/additionalProperties</text><text x="612" y="4595" xml:space="preserve" class="head">false · no se admite ningún valor</text></g>
+<g id="n62" data-pointer="/$defs/snapshot/allOf/0"><text x="78" y="4647" xml:space="preserve" class="head">[62] allOf · 0</text><text x="78" y="4666" xml:space="preserve" class="meta">/$defs/snapshot/allOf/0</text></g>
+<g id="n63" data-pointer="/$defs/snapshot/allOf/0/if"><text x="95" y="4699" xml:space="preserve" class="head">[63] if</text><text x="95" y="4718" xml:space="preserve" class="meta">/$defs/snapshot/allOf/0/if</text><text x="612" y="4699" xml:space="preserve" class="meta">required: [&quot;sessionStatus&quot;]</text></g>
+<g id="n64" data-pointer="/$defs/snapshot/allOf/0/if/properties/sessionStatus"><text x="112" y="4751" xml:space="preserve" class="head">[64] ◆ sessionStatus</text><text x="112" y="4770" xml:space="preserve" class="meta">/$defs/snapshot/allOf/0/if/properties/sessionStatus</text><text x="612" y="4751" xml:space="preserve" class="meta">const: &quot;playing&quot;</text></g>
+<g id="n65" data-pointer="/$defs/snapshot/allOf/0/then"><text x="95" y="4803" xml:space="preserve" class="head">[65] then</text><text x="95" y="4822" xml:space="preserve" class="meta">/$defs/snapshot/allOf/0/then</text><text x="612" y="4803" xml:space="preserve" class="meta">required: [&quot;position&quot;]</text></g>
+<g id="n66" data-pointer="/$defs/snapshot/allOf/1"><text x="78" y="4855" xml:space="preserve" class="head">[66] allOf · 1</text><text x="78" y="4874" xml:space="preserve" class="meta">/$defs/snapshot/allOf/1</text></g>
+<g id="n67" data-pointer="/$defs/snapshot/allOf/1/if"><text x="95" y="4907" xml:space="preserve" class="head">[67] if</text><text x="95" y="4926" xml:space="preserve" class="meta">/$defs/snapshot/allOf/1/if</text><text x="612" y="4907" xml:space="preserve" class="meta">required: [&quot;commitmentWindow&quot;]</text></g>
+<g id="n68" data-pointer="/$defs/snapshot/allOf/1/then"><text x="95" y="4959" xml:space="preserve" class="head">[68] then</text><text x="95" y="4978" xml:space="preserve" class="meta">/$defs/snapshot/allOf/1/then</text><text x="612" y="4959" xml:space="preserve" class="meta">required: [&quot;position&quot;,&quot;committedPhrases&quot;]</text></g>
+<g id="n69" data-pointer="/$defs/snapshot/allOf/1/then/properties/sessionStatus"><text x="112" y="5011" xml:space="preserve" class="head">[69] sessionStatus</text><text x="112" y="5030" xml:space="preserve" class="meta">/$defs/snapshot/allOf/1/then/properties/sessionStatus</text><text x="612" y="5011" xml:space="preserve" class="meta">const: &quot;playing&quot;</text></g>
+<g id="n70" data-pointer="/$defs/phraseProposedPayload"><text x="61" y="5063" xml:space="preserve" class="head">[70] $defs · phraseProposedPayload</text><text x="61" y="5082" xml:space="preserve" class="meta">/$defs/phraseProposedPayload</text><text x="612" y="5063" xml:space="preserve" class="meta">type: &quot;object&quot;</text><text x="612" y="5082" xml:space="preserve" class="meta">required: [&quot;proposalId&quot;,&quot;targetTrackId&quot;,&quot;phrase&quot;]</text></g>
+<g id="n71" data-pointer="/$defs/phraseProposedPayload/properties/proposalId"><text x="78" y="5115" xml:space="preserve" class="head">[71] ◆ proposalId</text><text x="78" y="5134" xml:space="preserve" class="meta">/$defs/phraseProposedPayload/properties/proposalId</text><text x="612" y="5115" xml:space="preserve" class="ref">→ ostf-distributed-session-0.5.svg [4] /$defs/id</text></g>
+<g id="n72" data-pointer="/$defs/phraseProposedPayload/properties/targetTrackId"><text x="78" y="5167" xml:space="preserve" class="head">[72] ◆ targetTrackId</text><text x="78" y="5186" xml:space="preserve" class="meta">/$defs/phraseProposedPayload/properties/targetTrackId</text><text x="612" y="5167" xml:space="preserve" class="ref">→ ostf-distributed-session-0.5.svg [4] /$defs/id</text></g>
+<g id="n73" data-pointer="/$defs/phraseProposedPayload/properties/phrase"><text x="78" y="5219" xml:space="preserve" class="head">[73] ◆ phrase</text><text x="78" y="5238" xml:space="preserve" class="meta">/$defs/phraseProposedPayload/properties/phrase</text><text x="612" y="5219" xml:space="preserve" class="ref">→ ostf-distributed-session-0.5.svg [31] /$defs/phrase</text></g>
+<g id="n74" data-pointer="/$defs/phraseProposedPayload/additionalProperties"><text x="78" y="5271" xml:space="preserve" class="head">[74] additionalProperties</text><text x="78" y="5290" xml:space="preserve" class="meta">/$defs/phraseProposedPayload/additionalProperties</text><text x="612" y="5271" xml:space="preserve" class="head">false · no se admite ningún valor</text></g>
+<g id="n75" data-pointer="/$defs/phraseCommittedPayload"><text x="61" y="5323" xml:space="preserve" class="head">[75] $defs · phraseCommittedPayload</text><text x="61" y="5342" xml:space="preserve" class="meta">/$defs/phraseCommittedPayload</text><text x="612" y="5323" xml:space="preserve" class="meta">type: &quot;object&quot;</text><text x="612" y="5342" xml:space="preserve" class="meta">required: [&quot;proposalId&quot;,&quot;targetTrackId&quot;,&quot;phrase&quot;]</text></g>
+<g id="n76" data-pointer="/$defs/phraseCommittedPayload/properties/proposalId"><text x="78" y="5375" xml:space="preserve" class="head">[76] ◆ proposalId</text><text x="78" y="5394" xml:space="preserve" class="meta">/$defs/phraseCommittedPayload/properties/proposalId</text><text x="612" y="5375" xml:space="preserve" class="ref">→ ostf-distributed-session-0.5.svg [4] /$defs/id</text></g>
+<g id="n77" data-pointer="/$defs/phraseCommittedPayload/properties/targetTrackId"><text x="78" y="5427" xml:space="preserve" class="head">[77] ◆ targetTrackId</text><text x="78" y="5446" xml:space="preserve" class="meta">/$defs/phraseCommittedPayload/properties/targetTrackId</text><text x="612" y="5427" xml:space="preserve" class="ref">→ ostf-distributed-session-0.5.svg [4] /$defs/id</text></g>
+<g id="n78" data-pointer="/$defs/phraseCommittedPayload/properties/phrase"><text x="78" y="5479" xml:space="preserve" class="head">[78] ◆ phrase</text><text x="78" y="5498" xml:space="preserve" class="meta">/$defs/phraseCommittedPayload/properties/phrase</text><text x="612" y="5479" xml:space="preserve" class="ref">→ ostf-distributed-session-0.5.svg [31] /$defs/phrase</text></g>
+<g id="n79" data-pointer="/$defs/phraseCommittedPayload/additionalProperties"><text x="78" y="5531" xml:space="preserve" class="head">[79] additionalProperties</text><text x="78" y="5550" xml:space="preserve" class="meta">/$defs/phraseCommittedPayload/additionalProperties</text><text x="612" y="5531" xml:space="preserve" class="head">false · no se admite ningún valor</text></g>
+<g id="n80" data-pointer="/$defs/turnRequestedPayload"><text x="61" y="5583" xml:space="preserve" class="head">[80] $defs · turnRequestedPayload</text><text x="61" y="5602" xml:space="preserve" class="meta">/$defs/turnRequestedPayload</text><text x="612" y="5583" xml:space="preserve" class="meta">type: &quot;object&quot;</text><text x="612" y="5602" xml:space="preserve" class="meta">required: [&quot;targetTrackId&quot;,&quot;requestedRole&quot;]</text></g>
+<g id="n81" data-pointer="/$defs/turnRequestedPayload/properties/targetTrackId"><text x="78" y="5635" xml:space="preserve" class="head">[81] ◆ targetTrackId</text><text x="78" y="5654" xml:space="preserve" class="meta">/$defs/turnRequestedPayload/properties/targetTrackId</text><text x="612" y="5635" xml:space="preserve" class="ref">→ ostf-distributed-session-0.5.svg [4] /$defs/id</text></g>
+<g id="n82" data-pointer="/$defs/turnRequestedPayload/properties/requestedRole"><text x="78" y="5687" xml:space="preserve" class="head">[82] ◆ requestedRole</text><text x="78" y="5706" xml:space="preserve" class="meta">/$defs/turnRequestedPayload/properties/requestedRole</text><text x="612" y="5687" xml:space="preserve" class="meta">type: &quot;string&quot;</text><text x="612" y="5706" xml:space="preserve" class="meta">minLength: 1</text></g>
+<g id="n83" data-pointer="/$defs/turnRequestedPayload/properties/requestedVisitId"><text x="78" y="5739" xml:space="preserve" class="head">[83] requestedVisitId</text><text x="78" y="5758" xml:space="preserve" class="meta">/$defs/turnRequestedPayload/properties/requestedVisitId</text><text x="612" y="5739" xml:space="preserve" class="ref">→ ostf-distributed-session-0.5.svg [4] /$defs/id</text></g>
+<g id="n84" data-pointer="/$defs/turnRequestedPayload/additionalProperties"><text x="78" y="5791" xml:space="preserve" class="head">[84] additionalProperties</text><text x="78" y="5810" xml:space="preserve" class="meta">/$defs/turnRequestedPayload/additionalProperties</text><text x="612" y="5791" xml:space="preserve" class="head">false · no se admite ningún valor</text></g>
+<g id="n85" data-pointer="/$defs/cueIssuedPayload"><text x="61" y="5843" xml:space="preserve" class="head">[85] $defs · cueIssuedPayload</text><text x="61" y="5862" xml:space="preserve" class="meta">/$defs/cueIssuedPayload</text><text x="612" y="5843" xml:space="preserve" class="meta">type: &quot;object&quot;</text><text x="612" y="5862" xml:space="preserve" class="meta">required: [&quot;cueId&quot;]</text></g>
+<g id="n86" data-pointer="/$defs/cueIssuedPayload/properties/cueId"><text x="78" y="5895" xml:space="preserve" class="head">[86] ◆ cueId</text><text x="78" y="5914" xml:space="preserve" class="meta">/$defs/cueIssuedPayload/properties/cueId</text><text x="612" y="5895" xml:space="preserve" class="ref">→ ostf-distributed-session-0.5.svg [4] /$defs/id</text></g>
+<g id="n87" data-pointer="/$defs/cueIssuedPayload/properties/targetVisitId"><text x="78" y="5947" xml:space="preserve" class="head">[87] targetVisitId</text><text x="78" y="5966" xml:space="preserve" class="meta">/$defs/cueIssuedPayload/properties/targetVisitId</text><text x="612" y="5947" xml:space="preserve" class="ref">→ ostf-distributed-session-0.5.svg [4] /$defs/id</text></g>
+<g id="n88" data-pointer="/$defs/cueIssuedPayload/additionalProperties"><text x="78" y="5999" xml:space="preserve" class="head">[88] additionalProperties</text><text x="78" y="6018" xml:space="preserve" class="meta">/$defs/cueIssuedPayload/additionalProperties</text><text x="612" y="5999" xml:space="preserve" class="head">false · no se admite ningún valor</text></g>
+<g id="n89" data-pointer="/$defs/performanceObservedPayload"><text x="61" y="6051" xml:space="preserve" class="head">[89] $defs · performanceObservedPayload</text><text x="61" y="6070" xml:space="preserve" class="meta">/$defs/performanceObservedPayload</text><text x="612" y="6051" xml:space="preserve" class="meta">type: &quot;object&quot;</text><text x="612" y="6070" xml:space="preserve" class="meta">required: [&quot;observedParticipantId&quot;,&quot;sourceTrackId&quot;,&quot;confidence&quot;]</text></g>
+<g id="n90" data-pointer="/$defs/performanceObservedPayload/properties/observedParticipantId"><text x="78" y="6103" xml:space="preserve" class="head">[90] ◆ observedParticipantId</text><text x="78" y="6122" xml:space="preserve" class="meta">/$defs/performanceObservedPayload/properties/observedParticipant</text><text x="78" y="6141" xml:space="preserve" class="meta">Id</text><text x="612" y="6103" xml:space="preserve" class="ref">→ ostf-distributed-session-0.5.svg [4] /$defs/id</text></g>
+<g id="n91" data-pointer="/$defs/performanceObservedPayload/properties/sourceTrackId"><text x="78" y="6174" xml:space="preserve" class="head">[91] ◆ sourceTrackId</text><text x="78" y="6193" xml:space="preserve" class="meta">/$defs/performanceObservedPayload/properties/sourceTrackId</text><text x="612" y="6174" xml:space="preserve" class="ref">→ ostf-distributed-session-0.5.svg [4] /$defs/id</text></g>
+<g id="n92" data-pointer="/$defs/performanceObservedPayload/properties/confidence"><text x="78" y="6226" xml:space="preserve" class="head">[92] ◆ confidence</text><text x="78" y="6245" xml:space="preserve" class="meta">/$defs/performanceObservedPayload/properties/confidence</text><text x="612" y="6226" xml:space="preserve" class="meta">type: &quot;number&quot;</text><text x="612" y="6245" xml:space="preserve" class="meta">minimum: 0</text><text x="612" y="6264" xml:space="preserve" class="meta">maximum: 1</text></g>
+<g id="n93" data-pointer="/$defs/performanceObservedPayload/properties/features"><text x="78" y="6297" xml:space="preserve" class="head">[93] features</text><text x="78" y="6316" xml:space="preserve" class="meta">/$defs/performanceObservedPayload/properties/features</text><text x="612" y="6297" xml:space="preserve" class="meta">type: &quot;object&quot;</text></g>
+<g id="n94" data-pointer="/$defs/performanceObservedPayload/properties/features/additionalProperties"><text x="95" y="6349" xml:space="preserve" class="head">[94] additionalProperties</text><text x="95" y="6368" xml:space="preserve" class="meta">/$defs/performanceObservedPayload/properties/features/addition</text><text x="95" y="6387" xml:space="preserve" class="meta">alProperties</text><text x="612" y="6349" xml:space="preserve" class="head">true · se admite cualquier valor</text></g>
+<g id="n95" data-pointer="/$defs/performanceObservedPayload/additionalProperties"><text x="78" y="6420" xml:space="preserve" class="head">[95] additionalProperties</text><text x="78" y="6439" xml:space="preserve" class="meta">/$defs/performanceObservedPayload/additionalProperties</text><text x="612" y="6420" xml:space="preserve" class="head">false · no se admite ningún valor</text></g>
+<g id="n96" data-pointer="/$defs/participantStatusPayload"><text x="61" y="6472" xml:space="preserve" class="head">[96] $defs · participantStatusPayload</text><text x="61" y="6491" xml:space="preserve" class="meta">/$defs/participantStatusPayload</text><text x="612" y="6472" xml:space="preserve" class="meta">type: &quot;object&quot;</text><text x="612" y="6491" xml:space="preserve" class="meta">required: [&quot;participantId&quot;,&quot;availability&quot;]</text></g>
+<g id="n97" data-pointer="/$defs/participantStatusPayload/properties/participantId"><text x="78" y="6524" xml:space="preserve" class="head">[97] ◆ participantId</text><text x="78" y="6543" xml:space="preserve" class="meta">/$defs/participantStatusPayload/properties/participantId</text><text x="612" y="6524" xml:space="preserve" class="ref">→ ostf-distributed-session-0.5.svg [4] /$defs/id</text></g>
+<g id="n98" data-pointer="/$defs/participantStatusPayload/properties/availability"><text x="78" y="6576" xml:space="preserve" class="head">[98] ◆ availability</text><text x="78" y="6595" xml:space="preserve" class="meta">/$defs/participantStatusPayload/properties/availability</text><text x="612" y="6576" xml:space="preserve" class="meta">enum: [&quot;ready&quot;,&quot;busy&quot;,&quot;disconnected&quot;]</text></g>
+<g id="n99" data-pointer="/$defs/participantStatusPayload/properties/message"><text x="78" y="6628" xml:space="preserve" class="head">[99] message</text><text x="78" y="6647" xml:space="preserve" class="meta">/$defs/participantStatusPayload/properties/message</text><text x="612" y="6628" xml:space="preserve" class="meta">type: &quot;string&quot;</text></g>
+<g id="n100" data-pointer="/$defs/participantStatusPayload/additionalProperties"><text x="78" y="6680" xml:space="preserve" class="head">[100] additionalProperties</text><text x="78" y="6699" xml:space="preserve" class="meta">/$defs/participantStatusPayload/additionalProperties</text><text x="612" y="6680" xml:space="preserve" class="head">false · no se admite ningún valor</text></g>
+<g id="n101" data-pointer="/$defs/sessionStateChangedPayload"><text x="61" y="6732" xml:space="preserve" class="head">[101] $defs · sessionStateChangedPayload</text><text x="61" y="6751" xml:space="preserve" class="meta">/$defs/sessionStateChangedPayload</text><text x="612" y="6732" xml:space="preserve" class="meta">type: &quot;object&quot;</text><text x="612" y="6751" xml:space="preserve" class="meta">required: [&quot;changeKind&quot;]</text><text x="612" y="6770" xml:space="preserve">Autoridad sessionStarted y visitChanged Ambos aportan una explicación musical/UTC </text><text x="612" y="6789" xml:space="preserve">Posibilidad de anchor. assignmentChanged solo los cambios de los asuntos y MUST NO</text><text x="612" y="6808" xml:space="preserve">T llevar una posición o targetVisitId; sessionStopped Es inmediato .</text><text x="612" y="6827" xml:space="preserve" class="meta">[EN] Authoritative sessionStarted and visitChanged both supply an explicit musical</text><text x="612" y="6846" xml:space="preserve" class="meta">/UTC Position anchor. assignmentChanged changes assignments only and MUST NOT carr</text><text x="612" y="6865" xml:space="preserve" class="meta">y position or targetVisitId; sessionStopped is immediate.</text></g>
+<g id="n102" data-pointer="/$defs/sessionStateChangedPayload/properties/changeKind"><text x="78" y="6898" xml:space="preserve" class="head">[102] ◆ changeKind</text><text x="78" y="6917" xml:space="preserve" class="meta">/$defs/sessionStateChangedPayload/properties/changeKind</text><text x="612" y="6898" xml:space="preserve" class="meta">enum: [&quot;sessionStarted&quot;,&quot;visitChanged&quot;,&quot;assignmentChanged&quot;,&quot;sessionStopped&quot;]</text></g>
+<g id="n103" data-pointer="/$defs/sessionStateChangedPayload/properties/targetVisitId"><text x="78" y="6950" xml:space="preserve" class="head">[103] targetVisitId</text><text x="78" y="6969" xml:space="preserve" class="meta">/$defs/sessionStateChangedPayload/properties/targetVisitId</text><text x="612" y="6950" xml:space="preserve" class="ref">→ ostf-distributed-session-0.5.svg [4] /$defs/id</text></g>
+<g id="n104" data-pointer="/$defs/sessionStateChangedPayload/properties/participantId"><text x="78" y="7002" xml:space="preserve" class="head">[104] participantId</text><text x="78" y="7021" xml:space="preserve" class="meta">/$defs/sessionStateChangedPayload/properties/participantId</text><text x="612" y="7002" xml:space="preserve" class="ref">→ ostf-distributed-session-0.5.svg [4] /$defs/id</text></g>
+<g id="n105" data-pointer="/$defs/sessionStateChangedPayload/properties/assignedTrackIds"><text x="78" y="7054" xml:space="preserve" class="head">[105] assignedTrackIds</text><text x="78" y="7073" xml:space="preserve" class="meta">/$defs/sessionStateChangedPayload/properties/assignedTrackIds</text><text x="612" y="7054" xml:space="preserve" class="meta">type: &quot;array&quot;</text><text x="612" y="7073" xml:space="preserve" class="meta">uniqueItems: true</text></g>
+<g id="n106" data-pointer="/$defs/sessionStateChangedPayload/properties/assignedTrackIds/items"><text x="95" y="7106" xml:space="preserve" class="head">[106] items []</text><text x="95" y="7125" xml:space="preserve" class="meta">/$defs/sessionStateChangedPayload/properties/assignedTrackIds/</text><text x="95" y="7144" xml:space="preserve" class="meta">items</text><text x="612" y="7106" xml:space="preserve" class="ref">→ ostf-distributed-session-0.5.svg [4] /$defs/id</text></g>
+<g id="n107" data-pointer="/$defs/sessionStateChangedPayload/properties/position"><text x="78" y="7177" xml:space="preserve" class="head">[107] position</text><text x="78" y="7196" xml:space="preserve" class="meta">/$defs/sessionStateChangedPayload/properties/position</text><text x="612" y="7177" xml:space="preserve" class="ref">→ ostf-distributed-session-0.5.svg [15] /$defs/position</text><text x="612" y="7196" xml:space="preserve">Autoridad Plan/Visit/source/performance Tick y clock-domain/UTC anchor. requerido </text><text x="612" y="7215" xml:space="preserve">para sessionStarted y visitChanged; position.performanceTick MUST evento igual eff</text><text x="612" y="7234" xml:space="preserve">ectivePerformanceTick. Para visitChanged, position.visitId MUST igual targetVisitI</text><text x="612" y="7253" xml:space="preserve">d en ese inicio de la visita.</text><text x="612" y="7272" xml:space="preserve" class="meta">[EN] Authoritative Plan/Visit/source/performance Tick and clock-domain/UTC anchor.</text><text x="612" y="7291" xml:space="preserve" class="meta"> Required for sessionStarted and visitChanged; position.performanceTick MUST equal</text><text x="612" y="7310" xml:space="preserve" class="meta"> event effectivePerformanceTick. For visitChanged, position.visitId MUST equal tar</text><text x="612" y="7329" xml:space="preserve" class="meta">getVisitId at that Visit start.</text></g>
+<g id="n108" data-pointer="/$defs/sessionStateChangedPayload/additionalProperties"><text x="78" y="7362" xml:space="preserve" class="head">[108] additionalProperties</text><text x="78" y="7381" xml:space="preserve" class="meta">/$defs/sessionStateChangedPayload/additionalProperties</text><text x="612" y="7362" xml:space="preserve" class="head">false · no se admite ningún valor</text></g>
+<g id="n109" data-pointer="/$defs/sessionStateChangedPayload/allOf/0"><text x="78" y="7414" xml:space="preserve" class="head">[109] allOf · 0</text><text x="78" y="7433" xml:space="preserve" class="meta">/$defs/sessionStateChangedPayload/allOf/0</text></g>
+<g id="n110" data-pointer="/$defs/sessionStateChangedPayload/allOf/0/if"><text x="95" y="7466" xml:space="preserve" class="head">[110] if</text><text x="95" y="7485" xml:space="preserve" class="meta">/$defs/sessionStateChangedPayload/allOf/0/if</text><text x="612" y="7466" xml:space="preserve" class="meta">required: [&quot;changeKind&quot;]</text></g>
+<g id="n111" data-pointer="/$defs/sessionStateChangedPayload/allOf/0/if/properties/changeKind"><text x="112" y="7518" xml:space="preserve" class="head">[111] ◆ changeKind</text><text x="112" y="7537" xml:space="preserve" class="meta">/$defs/sessionStateChangedPayload/allOf/0/if/properties/chan</text><text x="112" y="7556" xml:space="preserve" class="meta">geKind</text><text x="612" y="7518" xml:space="preserve" class="meta">const: &quot;sessionStarted&quot;</text></g>
+<g id="n112" data-pointer="/$defs/sessionStateChangedPayload/allOf/0/then"><text x="95" y="7589" xml:space="preserve" class="head">[112] then</text><text x="95" y="7608" xml:space="preserve" class="meta">/$defs/sessionStateChangedPayload/allOf/0/then</text><text x="612" y="7589" xml:space="preserve" class="meta">required: [&quot;position&quot;]</text></g>
+<g id="n113" data-pointer="/$defs/sessionStateChangedPayload/allOf/0/then/not"><text x="112" y="7641" xml:space="preserve" class="head">[113] not</text><text x="112" y="7660" xml:space="preserve" class="meta">/$defs/sessionStateChangedPayload/allOf/0/then/not</text></g>
+<g id="n114" data-pointer="/$defs/sessionStateChangedPayload/allOf/0/then/not/anyOf/0"><text x="129" y="7693" xml:space="preserve" class="head">[114] anyOf · 0</text><text x="129" y="7712" xml:space="preserve" class="meta">/$defs/sessionStateChangedPayload/allOf/0/then/not/anyOf/0</text><text x="612" y="7693" xml:space="preserve" class="meta">required: [&quot;targetVisitId&quot;]</text></g>
+<g id="n115" data-pointer="/$defs/sessionStateChangedPayload/allOf/0/then/not/anyOf/1"><text x="129" y="7745" xml:space="preserve" class="head">[115] anyOf · 1</text><text x="129" y="7764" xml:space="preserve" class="meta">/$defs/sessionStateChangedPayload/allOf/0/then/not/anyOf/1</text><text x="612" y="7745" xml:space="preserve" class="meta">required: [&quot;participantId&quot;]</text></g>
+<g id="n116" data-pointer="/$defs/sessionStateChangedPayload/allOf/0/then/not/anyOf/2"><text x="129" y="7797" xml:space="preserve" class="head">[116] anyOf · 2</text><text x="129" y="7816" xml:space="preserve" class="meta">/$defs/sessionStateChangedPayload/allOf/0/then/not/anyOf/2</text><text x="612" y="7797" xml:space="preserve" class="meta">required: [&quot;assignedTrackIds&quot;]</text></g>
+<g id="n117" data-pointer="/$defs/sessionStateChangedPayload/allOf/1"><text x="78" y="7849" xml:space="preserve" class="head">[117] allOf · 1</text><text x="78" y="7868" xml:space="preserve" class="meta">/$defs/sessionStateChangedPayload/allOf/1</text></g>
+<g id="n118" data-pointer="/$defs/sessionStateChangedPayload/allOf/1/if"><text x="95" y="7901" xml:space="preserve" class="head">[118] if</text><text x="95" y="7920" xml:space="preserve" class="meta">/$defs/sessionStateChangedPayload/allOf/1/if</text><text x="612" y="7901" xml:space="preserve" class="meta">required: [&quot;changeKind&quot;]</text></g>
+<g id="n119" data-pointer="/$defs/sessionStateChangedPayload/allOf/1/if/properties/changeKind"><text x="112" y="7953" xml:space="preserve" class="head">[119] ◆ changeKind</text><text x="112" y="7972" xml:space="preserve" class="meta">/$defs/sessionStateChangedPayload/allOf/1/if/properties/chan</text><text x="112" y="7991" xml:space="preserve" class="meta">geKind</text><text x="612" y="7953" xml:space="preserve" class="meta">const: &quot;visitChanged&quot;</text></g>
+<g id="n120" data-pointer="/$defs/sessionStateChangedPayload/allOf/1/then"><text x="95" y="8024" xml:space="preserve" class="head">[120] then</text><text x="95" y="8043" xml:space="preserve" class="meta">/$defs/sessionStateChangedPayload/allOf/1/then</text><text x="612" y="8024" xml:space="preserve" class="meta">required: [&quot;targetVisitId&quot;,&quot;position&quot;]</text></g>
+<g id="n121" data-pointer="/$defs/sessionStateChangedPayload/allOf/1/then/not"><text x="112" y="8076" xml:space="preserve" class="head">[121] not</text><text x="112" y="8095" xml:space="preserve" class="meta">/$defs/sessionStateChangedPayload/allOf/1/then/not</text></g>
+<g id="n122" data-pointer="/$defs/sessionStateChangedPayload/allOf/1/then/not/anyOf/0"><text x="129" y="8128" xml:space="preserve" class="head">[122] anyOf · 0</text><text x="129" y="8147" xml:space="preserve" class="meta">/$defs/sessionStateChangedPayload/allOf/1/then/not/anyOf/0</text><text x="612" y="8128" xml:space="preserve" class="meta">required: [&quot;participantId&quot;]</text></g>
+<g id="n123" data-pointer="/$defs/sessionStateChangedPayload/allOf/1/then/not/anyOf/1"><text x="129" y="8180" xml:space="preserve" class="head">[123] anyOf · 1</text><text x="129" y="8199" xml:space="preserve" class="meta">/$defs/sessionStateChangedPayload/allOf/1/then/not/anyOf/1</text><text x="612" y="8180" xml:space="preserve" class="meta">required: [&quot;assignedTrackIds&quot;]</text></g>
+<g id="n124" data-pointer="/$defs/sessionStateChangedPayload/allOf/2"><text x="78" y="8232" xml:space="preserve" class="head">[124] allOf · 2</text><text x="78" y="8251" xml:space="preserve" class="meta">/$defs/sessionStateChangedPayload/allOf/2</text></g>
+<g id="n125" data-pointer="/$defs/sessionStateChangedPayload/allOf/2/if"><text x="95" y="8284" xml:space="preserve" class="head">[125] if</text><text x="95" y="8303" xml:space="preserve" class="meta">/$defs/sessionStateChangedPayload/allOf/2/if</text><text x="612" y="8284" xml:space="preserve" class="meta">required: [&quot;changeKind&quot;]</text></g>
+<g id="n126" data-pointer="/$defs/sessionStateChangedPayload/allOf/2/if/properties/changeKind"><text x="112" y="8336" xml:space="preserve" class="head">[126] ◆ changeKind</text><text x="112" y="8355" xml:space="preserve" class="meta">/$defs/sessionStateChangedPayload/allOf/2/if/properties/chan</text><text x="112" y="8374" xml:space="preserve" class="meta">geKind</text><text x="612" y="8336" xml:space="preserve" class="meta">const: &quot;assignmentChanged&quot;</text></g>
+<g id="n127" data-pointer="/$defs/sessionStateChangedPayload/allOf/2/then"><text x="95" y="8407" xml:space="preserve" class="head">[127] then</text><text x="95" y="8426" xml:space="preserve" class="meta">/$defs/sessionStateChangedPayload/allOf/2/then</text><text x="612" y="8407" xml:space="preserve" class="meta">required: [&quot;participantId&quot;,&quot;assignedTrackIds&quot;]</text></g>
+<g id="n128" data-pointer="/$defs/sessionStateChangedPayload/allOf/2/then/not"><text x="112" y="8459" xml:space="preserve" class="head">[128] not</text><text x="112" y="8478" xml:space="preserve" class="meta">/$defs/sessionStateChangedPayload/allOf/2/then/not</text></g>
+<g id="n129" data-pointer="/$defs/sessionStateChangedPayload/allOf/2/then/not/anyOf/0"><text x="129" y="8511" xml:space="preserve" class="head">[129] anyOf · 0</text><text x="129" y="8530" xml:space="preserve" class="meta">/$defs/sessionStateChangedPayload/allOf/2/then/not/anyOf/0</text><text x="612" y="8511" xml:space="preserve" class="meta">required: [&quot;targetVisitId&quot;]</text></g>
+<g id="n130" data-pointer="/$defs/sessionStateChangedPayload/allOf/2/then/not/anyOf/1"><text x="129" y="8563" xml:space="preserve" class="head">[130] anyOf · 1</text><text x="129" y="8582" xml:space="preserve" class="meta">/$defs/sessionStateChangedPayload/allOf/2/then/not/anyOf/1</text><text x="612" y="8563" xml:space="preserve" class="meta">required: [&quot;position&quot;]</text></g>
+<g id="n131" data-pointer="/$defs/sessionStateChangedPayload/allOf/3"><text x="78" y="8615" xml:space="preserve" class="head">[131] allOf · 3</text><text x="78" y="8634" xml:space="preserve" class="meta">/$defs/sessionStateChangedPayload/allOf/3</text></g>
+<g id="n132" data-pointer="/$defs/sessionStateChangedPayload/allOf/3/if"><text x="95" y="8667" xml:space="preserve" class="head">[132] if</text><text x="95" y="8686" xml:space="preserve" class="meta">/$defs/sessionStateChangedPayload/allOf/3/if</text><text x="612" y="8667" xml:space="preserve" class="meta">required: [&quot;changeKind&quot;]</text></g>
+<g id="n133" data-pointer="/$defs/sessionStateChangedPayload/allOf/3/if/properties/changeKind"><text x="112" y="8719" xml:space="preserve" class="head">[133] ◆ changeKind</text><text x="112" y="8738" xml:space="preserve" class="meta">/$defs/sessionStateChangedPayload/allOf/3/if/properties/chan</text><text x="112" y="8757" xml:space="preserve" class="meta">geKind</text><text x="612" y="8719" xml:space="preserve" class="meta">const: &quot;sessionStopped&quot;</text></g>
+<g id="n134" data-pointer="/$defs/sessionStateChangedPayload/allOf/3/then"><text x="95" y="8790" xml:space="preserve" class="head">[134] then</text><text x="95" y="8809" xml:space="preserve" class="meta">/$defs/sessionStateChangedPayload/allOf/3/then</text></g>
+<g id="n135" data-pointer="/$defs/sessionStateChangedPayload/allOf/3/then/not"><text x="112" y="8842" xml:space="preserve" class="head">[135] not</text><text x="112" y="8861" xml:space="preserve" class="meta">/$defs/sessionStateChangedPayload/allOf/3/then/not</text></g>
+<g id="n136" data-pointer="/$defs/sessionStateChangedPayload/allOf/3/then/not/anyOf/0"><text x="129" y="8894" xml:space="preserve" class="head">[136] anyOf · 0</text><text x="129" y="8913" xml:space="preserve" class="meta">/$defs/sessionStateChangedPayload/allOf/3/then/not/anyOf/0</text><text x="612" y="8894" xml:space="preserve" class="meta">required: [&quot;targetVisitId&quot;]</text></g>
+<g id="n137" data-pointer="/$defs/sessionStateChangedPayload/allOf/3/then/not/anyOf/1"><text x="129" y="8946" xml:space="preserve" class="head">[137] anyOf · 1</text><text x="129" y="8965" xml:space="preserve" class="meta">/$defs/sessionStateChangedPayload/allOf/3/then/not/anyOf/1</text><text x="612" y="8946" xml:space="preserve" class="meta">required: [&quot;participantId&quot;]</text></g>
+<g id="n138" data-pointer="/$defs/sessionStateChangedPayload/allOf/3/then/not/anyOf/2"><text x="129" y="8998" xml:space="preserve" class="head">[138] anyOf · 2</text><text x="129" y="9017" xml:space="preserve" class="meta">/$defs/sessionStateChangedPayload/allOf/3/then/not/anyOf/2</text><text x="612" y="8998" xml:space="preserve" class="meta">required: [&quot;assignedTrackIds&quot;]</text></g>
+<g id="n139" data-pointer="/$defs/sessionStateChangedPayload/allOf/3/then/not/anyOf/3"><text x="129" y="9050" xml:space="preserve" class="head">[139] anyOf · 3</text><text x="129" y="9069" xml:space="preserve" class="meta">/$defs/sessionStateChangedPayload/allOf/3/then/not/anyOf/3</text><text x="612" y="9050" xml:space="preserve" class="meta">required: [&quot;position&quot;]</text></g>
+<g id="n140" data-pointer="/$defs/event"><text x="61" y="9102" xml:space="preserve" class="head">[140] $defs · event</text><text x="61" y="9121" xml:space="preserve" class="meta">/$defs/event</text><text x="612" y="9102" xml:space="preserve" class="meta">type: &quot;object&quot;</text><text x="612" y="9121" xml:space="preserve" class="meta">required: [&quot;profile&quot;,&quot;recordType&quot;,&quot;eventId&quot;,&quot;sessionId&quot;,&quot;documentId&quot;,&quot;revisionId&quot;,</text><text x="612" y="9140" xml:space="preserve" class="meta">&quot;performancePlanId&quot;,&quot;scoreSha256&quot;,&quot;baseStateRevision&quot;,&quot;issuerParticipantId&quot;,&quot;kind&quot;</text><text x="612" y="9159" xml:space="preserve" class="meta">,&quot;effectivePerformanceTick&quot;,&quot;payload&quot;]</text><text x="612" y="9178" xml:space="preserve">El evento de sesión bajo las autoridades heredadas y las reglas de state-machine. </text><text x="612" y="9197" xml:space="preserve">Acceptado phraseCommitted/sessionStateChanged increments revisar exactamente una v</text><text x="612" y="9216" xml:space="preserve">ez. sessionStarted/visitChanged requiere clock-anchored posición con la correspond</text><text x="612" y="9235" xml:space="preserve">encia de effectivePerformanceTick . Estas relaciones son restricciones semánticas.</text><text x="612" y="9254" xml:space="preserve" class="meta">[EN] Session event under inherited authority and state-machine rules. Accepted phr</text><text x="612" y="9273" xml:space="preserve" class="meta">aseCommitted/sessionStateChanged increments revision exactly once. sessionStarted/</text><text x="612" y="9292" xml:space="preserve" class="meta">visitChanged require clock-anchored Position with matching effectivePerformanceTic</text><text x="612" y="9311" xml:space="preserve" class="meta">k. These relationships are semantic constraints.</text></g>
+<g id="n141" data-pointer="/$defs/event/properties/profile"><text x="78" y="9344" xml:space="preserve" class="head">[141] ◆ profile</text><text x="78" y="9363" xml:space="preserve" class="meta">/$defs/event/properties/profile</text><text x="612" y="9344" xml:space="preserve" class="meta">const: &quot;OSTF-Distributed-Session-0.5&quot;</text></g>
+<g id="n142" data-pointer="/$defs/event/properties/recordType"><text x="78" y="9396" xml:space="preserve" class="head">[142] ◆ recordType</text><text x="78" y="9415" xml:space="preserve" class="meta">/$defs/event/properties/recordType</text><text x="612" y="9396" xml:space="preserve" class="meta">const: &quot;event&quot;</text></g>
+<g id="n143" data-pointer="/$defs/event/properties/eventId"><text x="78" y="9448" xml:space="preserve" class="head">[143] ◆ eventId</text><text x="78" y="9467" xml:space="preserve" class="meta">/$defs/event/properties/eventId</text><text x="612" y="9448" xml:space="preserve" class="ref">→ ostf-distributed-session-0.5.svg [4] /$defs/id</text></g>
+<g id="n144" data-pointer="/$defs/event/properties/sessionId"><text x="78" y="9500" xml:space="preserve" class="head">[144] ◆ sessionId</text><text x="78" y="9519" xml:space="preserve" class="meta">/$defs/event/properties/sessionId</text><text x="612" y="9500" xml:space="preserve" class="ref">→ ostf-distributed-session-0.5.svg [4] /$defs/id</text></g>
+<g id="n145" data-pointer="/$defs/event/properties/documentId"><text x="78" y="9552" xml:space="preserve" class="head">[145] ◆ documentId</text><text x="78" y="9571" xml:space="preserve" class="meta">/$defs/event/properties/documentId</text><text x="612" y="9552" xml:space="preserve" class="ref">→ ostf-distributed-session-0.5.svg [4] /$defs/id</text></g>
+<g id="n146" data-pointer="/$defs/event/properties/revisionId"><text x="78" y="9604" xml:space="preserve" class="head">[146] ◆ revisionId</text><text x="78" y="9623" xml:space="preserve" class="meta">/$defs/event/properties/revisionId</text><text x="612" y="9604" xml:space="preserve" class="ref">→ ostf-distributed-session-0.5.svg [4] /$defs/id</text></g>
+<g id="n147" data-pointer="/$defs/event/properties/performancePlanId"><text x="78" y="9656" xml:space="preserve" class="head">[147] ◆ performancePlanId</text><text x="78" y="9675" xml:space="preserve" class="meta">/$defs/event/properties/performancePlanId</text><text x="612" y="9656" xml:space="preserve" class="ref">→ ostf-distributed-session-0.5.svg [4] /$defs/id</text><text x="612" y="9675" xml:space="preserve">Requiere un finito de OSTF 5.2 Core performancePlans [].id; las posiciones deben c</text><text x="612" y="9694" xml:space="preserve">orresponder a este ID .</text><text x="612" y="9713" xml:space="preserve" class="meta">[EN] Required pinned finite OSTF 5.2 Core performancePlans[].id; positions must ma</text><text x="612" y="9732" xml:space="preserve" class="meta">tch this ID.</text></g>
+<g id="n148" data-pointer="/$defs/event/properties/scoreSha256"><text x="78" y="9765" xml:space="preserve" class="head">[148] ◆ scoreSha256</text><text x="78" y="9784" xml:space="preserve" class="meta">/$defs/event/properties/scoreSha256</text><text x="612" y="9765" xml:space="preserve" class="meta">type: &quot;string&quot;</text><text x="612" y="9784" xml:space="preserve" class="meta">pattern: &quot;^[0-9a-f]{64}$&quot;</text><text x="612" y="9803" xml:space="preserve">SHA-256 baja hex sobre los exactos UTF-8 OSTF documentos fuente bajos después de l</text><text x="612" y="9822" xml:space="preserve">a eliminación de HTTP Content-Encoding y antes de la parsura; solo pin identidad d</text><text x="612" y="9841" xml:space="preserve">e bajos, no autenticación o normalización semántica.</text><text x="612" y="9860" xml:space="preserve" class="meta">[EN] SHA-256 lowercase hex over the exact UTF-8 OSTF source document bytes after H</text><text x="612" y="9879" xml:space="preserve" class="meta">TTP Content-Encoding removal and before parsing; byte identity pin only, not authe</text><text x="612" y="9898" xml:space="preserve" class="meta">ntication or semantic normalization.</text></g>
+<g id="n149" data-pointer="/$defs/event/properties/baseStateRevision"><text x="78" y="9931" xml:space="preserve" class="head">[149] ◆ baseStateRevision</text><text x="78" y="9950" xml:space="preserve" class="meta">/$defs/event/properties/baseStateRevision</text><text x="612" y="9931" xml:space="preserve" class="meta">type: &quot;integer&quot;</text><text x="612" y="9950" xml:space="preserve" class="meta">minimum: 0</text></g>
+<g id="n150" data-pointer="/$defs/event/properties/resultStateRevision"><text x="78" y="9983" xml:space="preserve" class="head">[150] resultStateRevision</text><text x="78" y="10002" xml:space="preserve" class="meta">/$defs/event/properties/resultStateRevision</text><text x="612" y="9983" xml:space="preserve" class="meta">type: &quot;integer&quot;</text><text x="612" y="10002" xml:space="preserve" class="meta">minimum: 0</text></g>
+<g id="n151" data-pointer="/$defs/event/properties/issuerParticipantId"><text x="78" y="10035" xml:space="preserve" class="head">[151] ◆ issuerParticipantId</text><text x="78" y="10054" xml:space="preserve" class="meta">/$defs/event/properties/issuerParticipantId</text><text x="612" y="10035" xml:space="preserve" class="ref">→ ostf-distributed-session-0.5.svg [4] /$defs/id</text></g>
+<g id="n152" data-pointer="/$defs/event/properties/kind"><text x="78" y="10087" xml:space="preserve" class="head">[152] ◆ kind</text><text x="78" y="10106" xml:space="preserve" class="meta">/$defs/event/properties/kind</text><text x="612" y="10087" xml:space="preserve" class="meta">enum: [&quot;phraseProposed&quot;,&quot;phraseCommitted&quot;,&quot;turnRequested&quot;,&quot;cueIssued&quot;,&quot;performance</text><text x="612" y="10106" xml:space="preserve" class="meta">Observed&quot;,&quot;participantStatus&quot;,&quot;sessionStateChanged&quot;]</text></g>
+<g id="n153" data-pointer="/$defs/event/properties/effectivePerformanceTick"><text x="78" y="10139" xml:space="preserve" class="head">[153] ◆ effectivePerformanceTick</text><text x="78" y="10158" xml:space="preserve" class="meta">/$defs/event/properties/effectivePerformanceTick</text><text x="612" y="10139" xml:space="preserve" class="meta">type: &quot;integer&quot;</text><text x="612" y="10158" xml:space="preserve" class="meta">minimum: 0</text><text x="612" y="10177" xml:space="preserve" class="meta">maximum: 9007199254740991</text></g>
+<g id="n154" data-pointer="/$defs/event/properties/payload"><text x="78" y="10210" xml:space="preserve" class="head">[154] ◆ payload</text><text x="78" y="10229" xml:space="preserve" class="meta">/$defs/event/properties/payload</text><text x="612" y="10210" xml:space="preserve" class="meta">type: &quot;object&quot;</text></g>
+<g id="n155" data-pointer="/$defs/event/additionalProperties"><text x="78" y="10262" xml:space="preserve" class="head">[155] additionalProperties</text><text x="78" y="10281" xml:space="preserve" class="meta">/$defs/event/additionalProperties</text><text x="612" y="10262" xml:space="preserve" class="head">false · no se admite ningún valor</text></g>
+<g id="n156" data-pointer="/$defs/event/oneOf/0"><text x="78" y="10314" xml:space="preserve" class="head">[156] oneOf · 0</text><text x="78" y="10333" xml:space="preserve" class="meta">/$defs/event/oneOf/0</text><text x="612" y="10314" xml:space="preserve" class="meta">required: [&quot;kind&quot;,&quot;payload&quot;]</text></g>
+<g id="n157" data-pointer="/$defs/event/oneOf/0/properties/kind"><text x="95" y="10366" xml:space="preserve" class="head">[157] ◆ kind</text><text x="95" y="10385" xml:space="preserve" class="meta">/$defs/event/oneOf/0/properties/kind</text><text x="612" y="10366" xml:space="preserve" class="meta">const: &quot;phraseProposed&quot;</text></g>
+<g id="n158" data-pointer="/$defs/event/oneOf/0/properties/payload"><text x="95" y="10418" xml:space="preserve" class="head">[158] ◆ payload</text><text x="95" y="10437" xml:space="preserve" class="meta">/$defs/event/oneOf/0/properties/payload</text><text x="612" y="10418" xml:space="preserve" class="ref">→ ostf-distributed-session-0.5.svg [70] /$defs/phraseProposedPayload</text></g>
+<g id="n159" data-pointer="/$defs/event/oneOf/0/not"><text x="95" y="10470" xml:space="preserve" class="head">[159] not</text><text x="95" y="10489" xml:space="preserve" class="meta">/$defs/event/oneOf/0/not</text><text x="612" y="10470" xml:space="preserve" class="meta">required: [&quot;resultStateRevision&quot;]</text></g>
+<g id="n160" data-pointer="/$defs/event/oneOf/1"><text x="78" y="10522" xml:space="preserve" class="head">[160] oneOf · 1</text><text x="78" y="10541" xml:space="preserve" class="meta">/$defs/event/oneOf/1</text><text x="612" y="10522" xml:space="preserve" class="meta">required: [&quot;kind&quot;,&quot;payload&quot;,&quot;resultStateRevision&quot;]</text></g>
+<g id="n161" data-pointer="/$defs/event/oneOf/1/properties/kind"><text x="95" y="10574" xml:space="preserve" class="head">[161] ◆ kind</text><text x="95" y="10593" xml:space="preserve" class="meta">/$defs/event/oneOf/1/properties/kind</text><text x="612" y="10574" xml:space="preserve" class="meta">const: &quot;phraseCommitted&quot;</text></g>
+<g id="n162" data-pointer="/$defs/event/oneOf/1/properties/payload"><text x="95" y="10626" xml:space="preserve" class="head">[162] ◆ payload</text><text x="95" y="10645" xml:space="preserve" class="meta">/$defs/event/oneOf/1/properties/payload</text><text x="612" y="10626" xml:space="preserve" class="ref">→ ostf-distributed-session-0.5.svg [75] /$defs/phraseCommittedPayload</text></g>
+<g id="n163" data-pointer="/$defs/event/oneOf/2"><text x="78" y="10678" xml:space="preserve" class="head">[163] oneOf · 2</text><text x="78" y="10697" xml:space="preserve" class="meta">/$defs/event/oneOf/2</text><text x="612" y="10678" xml:space="preserve" class="meta">required: [&quot;kind&quot;,&quot;payload&quot;]</text></g>
+<g id="n164" data-pointer="/$defs/event/oneOf/2/properties/kind"><text x="95" y="10730" xml:space="preserve" class="head">[164] ◆ kind</text><text x="95" y="10749" xml:space="preserve" class="meta">/$defs/event/oneOf/2/properties/kind</text><text x="612" y="10730" xml:space="preserve" class="meta">const: &quot;turnRequested&quot;</text></g>
+<g id="n165" data-pointer="/$defs/event/oneOf/2/properties/payload"><text x="95" y="10782" xml:space="preserve" class="head">[165] ◆ payload</text><text x="95" y="10801" xml:space="preserve" class="meta">/$defs/event/oneOf/2/properties/payload</text><text x="612" y="10782" xml:space="preserve" class="ref">→ ostf-distributed-session-0.5.svg [80] /$defs/turnRequestedPayload</text></g>
+<g id="n166" data-pointer="/$defs/event/oneOf/2/not"><text x="95" y="10834" xml:space="preserve" class="head">[166] not</text><text x="95" y="10853" xml:space="preserve" class="meta">/$defs/event/oneOf/2/not</text><text x="612" y="10834" xml:space="preserve" class="meta">required: [&quot;resultStateRevision&quot;]</text></g>
+<g id="n167" data-pointer="/$defs/event/oneOf/3"><text x="78" y="10886" xml:space="preserve" class="head">[167] oneOf · 3</text><text x="78" y="10905" xml:space="preserve" class="meta">/$defs/event/oneOf/3</text><text x="612" y="10886" xml:space="preserve" class="meta">required: [&quot;kind&quot;,&quot;payload&quot;]</text></g>
+<g id="n168" data-pointer="/$defs/event/oneOf/3/properties/kind"><text x="95" y="10938" xml:space="preserve" class="head">[168] ◆ kind</text><text x="95" y="10957" xml:space="preserve" class="meta">/$defs/event/oneOf/3/properties/kind</text><text x="612" y="10938" xml:space="preserve" class="meta">const: &quot;cueIssued&quot;</text></g>
+<g id="n169" data-pointer="/$defs/event/oneOf/3/properties/payload"><text x="95" y="10990" xml:space="preserve" class="head">[169] ◆ payload</text><text x="95" y="11009" xml:space="preserve" class="meta">/$defs/event/oneOf/3/properties/payload</text><text x="612" y="10990" xml:space="preserve" class="ref">→ ostf-distributed-session-0.5.svg [85] /$defs/cueIssuedPayload</text></g>
+<g id="n170" data-pointer="/$defs/event/oneOf/3/not"><text x="95" y="11042" xml:space="preserve" class="head">[170] not</text><text x="95" y="11061" xml:space="preserve" class="meta">/$defs/event/oneOf/3/not</text><text x="612" y="11042" xml:space="preserve" class="meta">required: [&quot;resultStateRevision&quot;]</text></g>
+<g id="n171" data-pointer="/$defs/event/oneOf/4"><text x="78" y="11094" xml:space="preserve" class="head">[171] oneOf · 4</text><text x="78" y="11113" xml:space="preserve" class="meta">/$defs/event/oneOf/4</text><text x="612" y="11094" xml:space="preserve" class="meta">required: [&quot;kind&quot;,&quot;payload&quot;]</text></g>
+<g id="n172" data-pointer="/$defs/event/oneOf/4/properties/kind"><text x="95" y="11146" xml:space="preserve" class="head">[172] ◆ kind</text><text x="95" y="11165" xml:space="preserve" class="meta">/$defs/event/oneOf/4/properties/kind</text><text x="612" y="11146" xml:space="preserve" class="meta">const: &quot;performanceObserved&quot;</text></g>
+<g id="n173" data-pointer="/$defs/event/oneOf/4/properties/payload"><text x="95" y="11198" xml:space="preserve" class="head">[173] ◆ payload</text><text x="95" y="11217" xml:space="preserve" class="meta">/$defs/event/oneOf/4/properties/payload</text><text x="612" y="11198" xml:space="preserve" class="ref">→ ostf-distributed-session-0.5.svg [89] /$defs/performanceObservedPayload</text></g>
+<g id="n174" data-pointer="/$defs/event/oneOf/4/not"><text x="95" y="11250" xml:space="preserve" class="head">[174] not</text><text x="95" y="11269" xml:space="preserve" class="meta">/$defs/event/oneOf/4/not</text><text x="612" y="11250" xml:space="preserve" class="meta">required: [&quot;resultStateRevision&quot;]</text></g>
+<g id="n175" data-pointer="/$defs/event/oneOf/5"><text x="78" y="11302" xml:space="preserve" class="head">[175] oneOf · 5</text><text x="78" y="11321" xml:space="preserve" class="meta">/$defs/event/oneOf/5</text><text x="612" y="11302" xml:space="preserve" class="meta">required: [&quot;kind&quot;,&quot;payload&quot;]</text></g>
+<g id="n176" data-pointer="/$defs/event/oneOf/5/properties/kind"><text x="95" y="11354" xml:space="preserve" class="head">[176] ◆ kind</text><text x="95" y="11373" xml:space="preserve" class="meta">/$defs/event/oneOf/5/properties/kind</text><text x="612" y="11354" xml:space="preserve" class="meta">const: &quot;participantStatus&quot;</text></g>
+<g id="n177" data-pointer="/$defs/event/oneOf/5/properties/payload"><text x="95" y="11406" xml:space="preserve" class="head">[177] ◆ payload</text><text x="95" y="11425" xml:space="preserve" class="meta">/$defs/event/oneOf/5/properties/payload</text><text x="612" y="11406" xml:space="preserve" class="ref">→ ostf-distributed-session-0.5.svg [96] /$defs/participantStatusPayload</text></g>
+<g id="n178" data-pointer="/$defs/event/oneOf/5/not"><text x="95" y="11458" xml:space="preserve" class="head">[178] not</text><text x="95" y="11477" xml:space="preserve" class="meta">/$defs/event/oneOf/5/not</text><text x="612" y="11458" xml:space="preserve" class="meta">required: [&quot;resultStateRevision&quot;]</text></g>
+<g id="n179" data-pointer="/$defs/event/oneOf/6"><text x="78" y="11510" xml:space="preserve" class="head">[179] oneOf · 6</text><text x="78" y="11529" xml:space="preserve" class="meta">/$defs/event/oneOf/6</text><text x="612" y="11510" xml:space="preserve" class="meta">required: [&quot;kind&quot;,&quot;payload&quot;,&quot;resultStateRevision&quot;]</text></g>
+<g id="n180" data-pointer="/$defs/event/oneOf/6/properties/kind"><text x="95" y="11562" xml:space="preserve" class="head">[180] ◆ kind</text><text x="95" y="11581" xml:space="preserve" class="meta">/$defs/event/oneOf/6/properties/kind</text><text x="612" y="11562" xml:space="preserve" class="meta">const: &quot;sessionStateChanged&quot;</text></g>
+<g id="n181" data-pointer="/$defs/event/oneOf/6/properties/payload"><text x="95" y="11614" xml:space="preserve" class="head">[181] ◆ payload</text><text x="95" y="11633" xml:space="preserve" class="meta">/$defs/event/oneOf/6/properties/payload</text><text x="612" y="11614" xml:space="preserve" class="ref">→ ostf-distributed-session-0.5.svg [101] /$defs/sessionStateChangedPayload</text></g>
+<g id="n182" data-pointer="/$defs/commitmentWindow"><text x="61" y="11666" xml:space="preserve" class="head">[182] $defs · commitmentWindow</text><text x="61" y="11685" xml:space="preserve" class="meta">/$defs/commitmentWindow</text><text x="612" y="11666" xml:space="preserve" class="meta">type: &quot;object&quot;</text><text x="612" y="11685" xml:space="preserve" class="meta">required: [&quot;startPerformanceTick&quot;,&quot;endPerformanceTick&quot;]</text><text x="612" y="11704" xml:space="preserve">Afirmación opcional de que todas las frases comprometidas aceptadas que intersecta</text><text x="612" y="11723" xml:space="preserve">n half-open [ startPerformanceTick , endPerformanceTick ) se listan en committedPh</text><text x="612" y="11742" xml:space="preserve">rases para el Snapshot stateRevision . validador semántico MUST verifica el comien</text><text x="612" y="11761" xml:space="preserve">zo &lt; final y intersection/completeness contra el registro de autoridad.</text><text x="612" y="11780" xml:space="preserve" class="meta">[EN] Optional assertion that all accepted committed phrases intersecting half-open</text><text x="612" y="11799" xml:space="preserve" class="meta"> [startPerformanceTick, endPerformanceTick) are listed in committedPhrases for the</text><text x="612" y="11818" xml:space="preserve" class="meta"> Snapshot stateRevision. Semantic validator MUST check start &lt; end and intersectio</text><text x="612" y="11837" xml:space="preserve" class="meta">n/completeness against authority log.</text></g>
+<g id="n183" data-pointer="/$defs/commitmentWindow/properties/startPerformanceTick"><text x="78" y="11870" xml:space="preserve" class="head">[183] ◆ startPerformanceTick</text><text x="78" y="11889" xml:space="preserve" class="meta">/$defs/commitmentWindow/properties/startPerformanceTick</text><text x="612" y="11870" xml:space="preserve" class="meta">type: &quot;integer&quot;</text><text x="612" y="11889" xml:space="preserve" class="meta">minimum: 0</text><text x="612" y="11908" xml:space="preserve" class="meta">maximum: 9007199254740991</text></g>
+<g id="n184" data-pointer="/$defs/commitmentWindow/properties/endPerformanceTick"><text x="78" y="11941" xml:space="preserve" class="head">[184] ◆ endPerformanceTick</text><text x="78" y="11960" xml:space="preserve" class="meta">/$defs/commitmentWindow/properties/endPerformanceTick</text><text x="612" y="11941" xml:space="preserve" class="meta">type: &quot;integer&quot;</text><text x="612" y="11960" xml:space="preserve" class="meta">minimum: 1</text><text x="612" y="11979" xml:space="preserve" class="meta">maximum: 9007199254740991</text></g>
+<g id="n185" data-pointer="/$defs/commitmentWindow/additionalProperties"><text x="78" y="12012" xml:space="preserve" class="head">[185] additionalProperties</text><text x="78" y="12031" xml:space="preserve" class="meta">/$defs/commitmentWindow/additionalProperties</text><text x="612" y="12012" xml:space="preserve" class="head">false · no se admite ningún valor</text></g>
+</svg>

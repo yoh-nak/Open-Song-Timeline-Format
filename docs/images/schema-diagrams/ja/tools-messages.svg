@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1300" height="918" viewBox="0 0 1300 918" role="img" xml:lang="ja" aria-labelledby="title desc">
+<title id="title">OSTF Tools草案のJSONメッセージ</title><desc id="desc">草案本文に定義されたメッセージです。ホストは対応機能を合意してから要求を送り、提案を検証して採用を決めます。</desc>
+<style>text{font:14px Consolas,"Yu Gothic","Microsoft YaHei","Noto Sans CJK SC",monospace;fill:#163843}.title{font:bold 26px Arial,"Yu Gothic",sans-serif}.head{font-weight:bold}.meta{fill:#345c68}.ref{fill:#124c99}.tree{stroke:#809b9f;stroke-width:1.2;fill:none}</style>
+<rect width="1300" height="918" fill="#f6faf9"/>
+<rect x="10" y="10" width="1280" height="67" rx="10" fill="#d9ebe4"/>
+<text x="27" y="39" class="title">OSTF Tools草案のJSONメッセージ</text>
+<text x="28" y="64" class="meta">草案本文に定義されたメッセージです。ホストは対応機能を合意してから要求を送り、提案を検証して採用を決めます。</text>
+<rect x="20" y="95" width="1260" height="171" rx="10" fill="#e9f2ef"/>
+<text x="38" y="122" xml:space="preserve" class="head">getToolDescription</text>
+<text x="850" y="122" xml:space="preserve" class="ref">Host ← Tool</text>
+<text x="38" y="146" xml:space="preserve">{</text>
+<text x="38" y="167" xml:space="preserve">  revisions: [integer, …]</text>
+<text x="38" y="188" xml:space="preserve">  operations: [{ operation, target, requiredHostFeatures: [string, …] }]</text>
+<text x="38" y="209" xml:space="preserve">}</text>
+<text x="38" y="237" xml:space="preserve" class="meta">対応する改訂、操作、ホストに必要な機能を宣言する。</text>
+<rect x="20" y="278" width="1260" height="129" rx="10" fill="#e9f2ef"/>
+<text x="38" y="305" xml:space="preserve" class="head">IToolProposal · getProposal</text>
+<text x="850" y="305" xml:space="preserve" class="ref">Host → Tool → Host</text>
+<text x="38" y="329" xml:space="preserve">{ revision, operation, target, input }</text>
+<text x="38" y="350" xml:space="preserve">input → operation-specific JSON → operation-specific proposal</text>
+<text x="38" y="378" xml:space="preserve" class="meta">合意済みの改訂、操作、対象で要求する。入出力の内容は操作ごとに決まる。</text>
+<rect x="20" y="419" width="1260" height="129" rx="10" fill="#e9f2ef"/>
+<text x="38" y="446" xml:space="preserve" class="head">split-notes</text>
+<text x="850" y="446" xml:space="preserve" class="ref">Host → Tool → Host</text>
+<text x="38" y="470" xml:space="preserve">[{ noteId, startTick, endTick }]</text>
+<text x="38" y="491" xml:space="preserve">  → [{ noteId, strokes: [{ startTick, endTick, velocity }] }]</text>
+<text x="38" y="519" xml:space="preserve" class="meta">元のノート区間内で分割を提案する。ホストがID、位置、ベロシティを確認する。</text>
+<rect x="20" y="560" width="1260" height="129" rx="10" fill="#e9f2ef"/>
+<text x="38" y="587" xml:space="preserve" class="head">edit-scale</text>
+<text x="850" y="587" xml:space="preserve" class="ref">Host → Tool → Host</text>
+<text x="38" y="611" xml:space="preserve">{ ppq, startTick, endTick, chords, scales }</text>
+<text x="38" y="632" xml:space="preserve">  → [{ id, start, duration, tonic: { step, alter }, intervals: [integer, …] }]</text>
+<text x="38" y="660" xml:space="preserve" class="meta">読み取り範囲のCore和声を渡し、書き込み範囲内に追加するスケール候補を受け取る。</text>
+<rect x="20" y="701" width="1260" height="150" rx="10" fill="#e9f2ef"/>
+<text x="38" y="728" xml:space="preserve" class="head">edit-note-velocity</text>
+<text x="850" y="728" xml:space="preserve" class="ref">Host → Tool → Host</text>
+<text x="38" y="752" xml:space="preserve">[{ noteId, before }]</text>
+<text x="38" y="773" xml:space="preserve">  → [{ noteId, before, after }]</text>
+<text x="38" y="794" xml:space="preserve">before: null | 1…127   after: 1…127</text>
+<text x="38" y="822" xml:space="preserve" class="meta">編集を確定する前に、現在の選択と変更前のベロシティを照合する。</text>
+<text x="25" y="877" xml:space="preserve" class="meta">ホストが保持する状態や型付きABIでやり取りする情報は、草案本文を参照。</text>
+</svg>

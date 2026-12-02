@@ -1,10 +1,12 @@
 import { mkdir, readFile, readdir, writeFile } from "node:fs/promises";
 import { basename, join } from "node:path";
 import { schemaRows } from "./edition_schema_reference.mjs";
+import { coreNoteLabels, label, languageNames } from "./schema_diagram_labels.mjs";
+import { toolsMessages } from "./schema_diagram_tools.mjs";
 
-const [atlas, destination, extra] = process.argv.slice(2);
-if (!atlas || !destination || extra !== undefined) {
-  throw new Error("Usage: node tools/build_schema_tree_images.mjs ATLAS_DIRECTORY NEW_DIRECTORY");
+const [atlas, draft, destination, extra] = process.argv.slice(2);
+if (!atlas || !draft || !destination || extra !== undefined) {
+  throw new Error("Usage: node tools/build_schema_tree_images.mjs ATLAS_DIRECTORY DRAFT_DIRECTORY NEW_DIRECTORY");
 }
 
 const escape = value => String(value).replaceAll("&", "&amp;").replaceAll("<", "&lt;")
@@ -33,10 +35,10 @@ function wrap(input, limit) {
   return result;
 }
 
-function svg(title, caption, height, content) {
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img" aria-labelledby="title desc">
+function svg(title, caption, height, content, language) {
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img" xml:lang="${language}" aria-labelledby="title desc">
 <title id="title">${escape(title)}</title><desc id="desc">${escape(caption)}</desc>
-<style>text{font:14px Consolas,"Yu Gothic",monospace;fill:#163843}.title{font:bold 26px Arial,"Yu Gothic",sans-serif}.head{font-weight:bold}.meta{fill:#345c68}.ref{fill:#124c99}.tree{stroke:#809b9f;stroke-width:1.2;fill:none}</style>
+<style>text{font:14px Consolas,"Yu Gothic","Microsoft YaHei","Noto Sans CJK SC",monospace;fill:#163843}.title{font:bold 26px Arial,"Yu Gothic",sans-serif}.head{font-weight:bold}.meta{fill:#345c68}.ref{fill:#124c99}.tree{stroke:#809b9f;stroke-width:1.2;fill:none}</style>
 <rect width="${width}" height="${height}" fill="#f6faf9"/>
 <rect x="10" y="10" width="1280" height="67" rx="10" fill="#d9ebe4"/>
 <text x="27" y="39" class="title">${escape(title)}</text>
@@ -48,7 +50,6 @@ ${content}
 const text = (x, y, value, style = "") =>
   `<text x="${x}" y="${y}" xml:space="preserve"${style ? ` class="${style}"` : ""}>${escape(value)}</text>`;
 
-const caption = "枝線 = 親子 / parent–child    → = 参照先 / schema reference    ◆ = 親で必須 / locally required";
 const diagramPath = pointer => pointer || "(root)";
 const numbered = (document, pointer) => document.numbers.get(pointer);
 
@@ -61,7 +62,12 @@ function targetOf(documents, source, reference) {
   return { target, pointer };
 }
 
-function schemaImage(document, documents) {
+const readJson = async path => JSON.parse(await readFile(path, "utf8"));
+const root = new URL("../", import.meta.url);
+const translations = await readJson(new URL("tools/schema_diagram_text.json", root));
+const proseKeys = new Set(["description", "title", "$comment"]);
+
+function schemaImage(document, documents, language) {
   const bands = [];
   const branches = [];
   const labels = [];
@@ -86,11 +92,20 @@ function schemaImage(document, documents) {
       if (target !== document) document.links.add(target.name);
     }
     if (typeof schema === "boolean") {
-      right.push([schema ? "true — any value allowed" : "false — value forbidden", "head"]);
+      right.push([schema + " · " + label(schema ? "any" : "forbidden", language), "head"]);
     } else {
       for (const [key, value] of Object.entries(rules)) {
-        const rendered = key === "description" && typeof value === "string" ? value : `${key}: ${JSON.stringify(value)}`;
+        let localized = value;
+        if (language !== "en" && typeof value === "string" && value.trim() && proseKeys.has(key)) {
+          localized = translations[value]?.[language];
+          if (!localized) throw new Error("Missing " + language + " translation for " + JSON.stringify(value));
+        }
+        const rendered = key === "description" && typeof localized === "string" ?
+          localized : key + ": " + JSON.stringify(localized);
         right.push(...wrap(rendered, 82).map(line => [line, key === "description" ? "" : "meta"]));
+        if (localized !== value) {
+          right.push(...wrap("[EN] " + value, 82).map(line => [line, "meta"]));
+        }
       }
     }
     const height = Math.max(left.length, right.length) * lineHeight + 14;
@@ -103,89 +118,124 @@ function schemaImage(document, documents) {
     for (const child of row.children) parents.set(child, { x, y: y + 20, depth });
     y += height;
   }
-  const headings = text(28, 97, "JSON Pointer / tree", "head") + text(612, 97, "Description, constraints and target / 説明・制約・参照", "head");
-  return svg(document.name + ".schema.json", caption, y + 15, [headings, ...bands, ...branches, ...labels].join("\n"));
+  const headings = text(28, 97, label("tree", language), "head") + text(612, 97, label("details", language), "head");
+  return svg(document.name + ".schema.json", label("legend", language), y + 15, [headings, ...bands, ...branches, ...labels].join("\n"), language);
 }
 
 async function readDocuments() {
   const documents = new Map();
   const native = (await readdir(join(atlas, "schema"), { withFileTypes: true })).filter(entry => entry.isDirectory());
-  const groups = [join(atlas, "baseline"), ...native.map(entry => join(atlas, "schema", entry.name))];
-  for (const group of groups) {
+  const groups = [
+    ["baseline", join(atlas, "baseline")],
+    ...native.map(entry => [entry.name === "6.0.0" ? "current" : "baseline", join(atlas, "schema", entry.name)]),
+    ["draft", draft],
+  ];
+  for (const [kind, group] of groups) {
     const names = (await readdir(group)).filter(name => name.endsWith(".schema.json")).sort();
     for (const filename of names) {
-      const schema = JSON.parse(await readFile(join(group, filename), "utf8"));
+      const schema = await readJson(join(group, filename));
       const name = diagramName(filename);
+      // A private base resolves relative URLs in draft files that have no public ID.
+      const draftId = new URL(filename, "file:///ostf-development-draft/").href;
+      const id = schema.$id ?? (kind === "draft" ? draftId : undefined);
+      const previous = documents.get(id);
+      if (kind === "draft" && previous && JSON.stringify(schema) === JSON.stringify(previous.schema)) {
+        documents.set(draftId, previous);
+        continue;
+      }
+      if (!id || previous || [...documents.values()].some(document => document.name === name)) {
+        throw new Error("Duplicate diagram name or schema ID: " + filename);
+      }
       const rows = schemaRows(schema);
       const numbers = new Map([...rows.keys()].map((pointer, index) => [pointer, index + 1]));
-      if (!schema.$id || documents.has(schema.$id) || [...documents.values()].some(document => document.name === name)) {
-        throw new Error(`Duplicate diagram name or schema ID: ${filename}`);
-      }
-      documents.set(schema.$id, { id: schema.$id, name, rows, numbers, links: new Set() });
+      documents.set(id, { id, name, kind, schema, rows, numbers, links: new Set() });
     }
   }
   return documents;
 }
 
 const documents = await readDocuments();
-const ordered = [...documents.values()].sort((a, b) => Number(a.name.startsWith("ostf-")) - Number(b.name.startsWith("ostf-")) ||
-  (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
-await mkdir(destination);
-for (const document of ordered) {
-  await writeFile(join(destination, document.name + ".svg"), schemaImage(document, documents), { flag: "wx" });
-  await writeFile(join(destination, document.name + ".md"), [
-    `# ${document.name}.schema.json`, "",
-    "[全形式の索引 / All schemas](README.md) · " +
-      `[原寸SVG / Full-size SVG](${document.name}.svg?raw=true)`, "",
-    `![${document.name} JSON parameter tree](${document.name}.svg)`, "",
-  ].join("\n"), { flag: "wx" });
+const ordered = [...new Set(documents.values())].sort((a, b) => a.name.localeCompare(b.name, "en"));
+const plan = await readJson(new URL("registry/specification-plan.json", root));
+const nativeBindings = {
+  core: "core", production: "production", distributed: "distributed-session",
+  manifest: "ostfp-manifest", "audio-model": "audio-model",
+  "generative-music": "generative-music", "musical-expression": "expression",
+  "portable-dsp": "portable-dsp", reproducibility: "reproducibility",
+};
+
+function schemaByName(name) {
+  const document = ordered.find(item => item.name === name);
+  if (!document) throw new Error("No diagram for " + name);
+  return document;
 }
 
-function overview() {
+const families = new Map(plan.families.map(family => {
+  const inherited = documents.get(family.baselineSchema.id);
+  if (!inherited) throw new Error("No baseline diagram for " + family.key);
+  if (family.native6SchemaIssued && !nativeBindings[family.key]) {
+    throw new Error("No public schema binding for " + family.key);
+  }
+  const published = nativeBindings[family.key] ? schemaByName(nativeBindings[family.key]) : inherited;
+  return [family.key, { title: family.title, published, inherited }];
+}));
+
+const fixedEntries = plan.fixedExchangeEntryPoints.map(entry => {
+  const { inherited: document } = families.get(entry.family);
+  const pointer = entry.fragment.slice(1);
+  if (!document.rows.has(pointer)) throw new Error("Missing entry point " + entry.name);
+  return { name: entry.name, document, pointer };
+});
+
+function languageLinks(page, language) {
+  const base = language === "en" ? "" : "../";
+  const icons = base + "../nav/";
+  return Object.entries(languageNames).map(([code, name]) => {
+    const href = base + (code === "en" ? "" : code + "/") + page;
+    return "[![" + name + "](" + icons + "lang-" + code + ".svg)](" + href + ")";
+  }).join(" ");
+}
+
+function overview(language) {
   const rows = [];
   let y = 110;
   for (const document of ordered) {
-    const refs = wrap([...document.links].join(" · "), 96);
+    const refs = wrap([...document.links].join(" · "), 90);
     const height = Math.max(1, refs.length) * lineHeight + 9;
     rows.push(`<rect x="16" y="${y}" width="1268" height="${height}" fill="${rows.length % 2 ? "#ffffff" : "#edf4f2"}"/>`);
     rows.push(text(30, y + 19, document.name, "head"));
-    if (refs.length) rows.push(text(446, y + 19, "→", "ref"));
-    for (const [i, line] of refs.entries()) rows.push(text(481, y + 19 + i * lineHeight, line, "ref"));
+    if (refs.length) rows.push(text(470, y + 19, "→", "ref"));
+    for (const [i, line] of refs.entries()) rows.push(text(503, y + 19 + i * lineHeight, line, "ref"));
     y += height;
   }
-  return svg("OSTF JSON仕様 · 全ファイルの参照関係", "1行 = 1スキーマ / one schema per row    → = そのファイルから参照する別スキーマ / cross-file reference",
-    y + 16, [text(30, 100, "Schema image / 形式ごとの全項目図", "head"),
-      text(481, 100, "Referenced schemas / 参照先の形式", "head"), ...rows].join("\n"));
+  return svg(label("map", language), label("mapLegend", language),
+    y + 16, [text(30, 100, label("schema", language), "head"),
+      text(503, 100, label("targets", language), "head"), ...rows].join("\n"), language);
 }
 
-await writeFile(join(destination, "schema-map.svg"), overview(), { flag: "wx" });
-await writeFile(join(destination, "schema-map.md"),
-  "# JSONスキーマの参照関係 / JSON schema references\n\n" +
-  "[全形式の索引 / All schemas](README.md) · [原寸SVG / Full-size SVG](schema-map.svg?raw=true)\n\n" +
-  "![Cross-file JSON schema references](schema-map.svg)\n", { flag: "wx" });
-
-const core = ordered.find(document => document.name === "core");
-if (core) {
+function corePreview(language) {
+  const core = schemaByName("core");
   const focus = [
-    ["/properties/tracks", "曲が持つ演奏パートの配列 / Tracks in the score"],
-    ["/properties/tracks/items", "各要素は Track 定義を参照 / Each item refers to a Track"],
-    ["/$defs/track", "演奏パートの定義 / Track definition"],
-    ["/$defs/track/properties/clips", "各トラックのクリップ / Clips in this track"],
-    ["/$defs/track/properties/clips/items", "各要素は Clip 定義を参照 / Each item refers to a Clip"],
-    ["/$defs/clip", "クリップの定義 / Clip definition"],
-    ["/$defs/clip/properties/notes", "各クリップのノート / Notes in this clip"],
-    ["/$defs/clip/properties/notes/items", "各要素は Note 定義を参照 / Each item refers to a Note"],
-    ["/$defs/note", "ノートの定義 / Note definition"],
-    ["/$defs/note/properties/start", "クリップ起点の開始位置 / Start tick relative to the clip"],
-    ["/$defs/note/properties/duration", "ノートの長さ / Note duration in ticks"],
-    ["/$defs/note/properties/pitch", "音程のあるノートのMIDI番号 / MIDI pitch number"],
-    ["/$defs/note/properties/velocity", "発音時の強さ / Note-on velocity"],
+    "/properties/tracks",
+    "/properties/tracks/items",
+    "/$defs/track",
+    "/$defs/track/properties/clips",
+    "/$defs/track/properties/clips/items",
+    "/$defs/clip",
+    "/$defs/clip/properties/notes",
+    "/$defs/clip/properties/notes/items",
+    "/$defs/note",
+    "/$defs/note/properties/start",
+    "/$defs/note/properties/duration",
+    "/$defs/note/properties/pitch",
+    "/$defs/note/properties/velocity",
   ];
   const panel = [];
   const spine = [];
   const note = "/$defs/note";
   let y = 91;
-  for (const [pointer, description] of focus) {
+  for (const [index, pointer] of focus.entries()) {
+    const description = coreNoteLabels[index][Object.keys(languageNames).indexOf(language)];
     const row = core.rows.get(pointer);
     if (!row) throw new Error(`Core overview field moved: ${pointer}`);
     if (!pointer.startsWith(note + "/")) spine.push(y);
@@ -203,29 +253,85 @@ if (core) {
     }
     y += 42;
   }
-  await writeFile(join(destination, "core-notes-preview.svg"), svg(
+  return svg(
     "Core JSON · tracks → clips → notes",
-    "Core全項目図から抜粋。番号は全項目図で共通 / Excerpt using the same row numbers as the full diagram.",
-    y + 12, panel.join("\n"),
-  ), { flag: "wx" });
+    label("preview", language), y + 12, panel.join("\n"), language,
+  );
 }
 
-const rows = ordered.map(document =>
-  `| ${document.name} | ${document.rows.size} | [図 / Image](${document.name}.md) |`);
-await writeFile(join(destination, "README.md"), [
-  "# OSTF JSON仕様の全項目図 / OSTF JSON parameter diagrams", "",
-  "[全ファイルの参照関係 / Cross-file map](schema-map.md)", "",
-  "全項目を描画しています。SVGを開いて拡大できます。左は親子関係とJSON Pointer、右はスキーマにある説明・制約・参照先です。参照先の角括弧内の番号は、該当する画像内の項目番号です。", "",
-  "Open an SVG at full size. The left column shows parent-child relations and JSON Pointers. The right column shows source descriptions, constraints and references. Brackets on a reference give the numbered row in its target image.", "",
-  "| Schema | Nodes | Image |", "|---|---:|---|", ...rows, "",
-  "<details><summary>仕様更新時の再生成手順 / Regenerate after a schema update</summary>", "",
-  "```sh",
-  "python tools/bootstrap_baseline.py",
-  "node tools/build_native_draft_schemas.mjs artifacts/schema-layout-new --candidate-public-layout",
-  "node tools/build_schema_tree_atlas.mjs artifacts/schema-layout-new artifacts/schema-atlas-new",
-  "node tools/build_schema_tree_images.mjs artifacts/schema-atlas-new artifacts/schema-images-new",
-  "```", "",
-  "出力の差分を確認してこのディレクトリの図と索引を更新します。Use fresh output directories, review the diff, then update the diagrams and index here.", "",
-  "</details>", "",
-].join("\n"), { flag: "wx" });
-console.log(`Generated ${documents.size} full schema images plus the cross-file map.`);
+function diagramLink(document, language, text = label("figure", language)) {
+  return "[" + text + "](" + document.name + ".md)";
+}
+
+function referencePage(page, image, title, language, notes = []) {
+  return [
+    "# " + title, "", languageLinks(page, language), "",
+    "[" + label("all", language) + "](README.md) · [" + label("full", language) + "](" + image + "?raw=true)", "",
+    ...notes.flatMap(note => [note, ""]),
+    "![" + title + "](" + image + ")", "",
+  ].join("\n");
+}
+
+function index(language) {
+  const t = key => label(key, language);
+  const sections = ["current", "baseline", "draft"].flatMap(kind => [
+    "## " + t(kind), "", ...(kind === "draft" ? [t("draftNote"), ""] : []),
+    "| " + [t("schema"), t("count"), t("figure")].join(" | ") + " |",
+    "|---|---:|---|",
+    ...ordered.filter(document => document.kind === kind).map(document =>
+      "| " + document.name + " | " + document.rows.size + " | " + diagramLink(document, language) + " |"),
+    "",
+  ]);
+  const fence = String.fromCharCode(96).repeat(3);
+  return [
+    "# " + t("index"), "", languageLinks("README.md", language), "",
+    t("prose"), "", t("translation"), "",
+    "[" + t("map") + "](schema-map.md) · [" + t("tools") + "](tools-messages.md)", "",
+    "## " + t("registry"), "", t("scope"), "", t("limits"), "",
+    "| " + [t("family"), t("published"), t("inherited")].join(" | ") + " |", "|---|---|---|",
+    ...[...families.values()].map(({ title, published, inherited }) =>
+      "| " + [title, diagramLink(published, language, published.name),
+        diagramLink(inherited, language, inherited.name)].join(" | ") + " |"),
+    "", "## " + t("entryPoints"), "",
+    ...fixedEntries.map(({ name, document, pointer }) =>
+      "- " + diagramLink(document, language, name) + (pointer ? " · **[" + numbered(document, pointer) + "]** " + pointer : "")),
+    "", ...sections,
+    "<details><summary>" + t("regenerate") + "</summary>", "",
+    fence + "sh",
+    "python tools/bootstrap_baseline.py",
+    "node tools/build_native_draft_schemas.mjs artifacts/schema-layout-new --candidate-public-layout",
+    "node tools/build_schema_tree_atlas.mjs artifacts/schema-layout-new artifacts/schema-atlas-new",
+    "node tools/build_native_draft_schemas.mjs artifacts/schema-drafts-new",
+    "node tools/build_schema_tree_images.mjs artifacts/schema-atlas-new artifacts/schema-drafts-new artifacts/schema-images-new",
+    fence, "", t("review"), "", "</details>", "",
+  ].join("\n");
+}
+
+await mkdir(destination);
+for (const language of Object.keys(languageNames)) {
+  const dir = language === "en" ? destination : join(destination, language);
+  if (dir !== destination) await mkdir(dir);
+  const write = (name, content) => writeFile(join(dir, name), content, { flag: "wx" });
+  for (const document of ordered) {
+    const { name, kind } = document;
+    await write(name + ".svg", schemaImage(document, documents, language));
+    await write(name + ".md", referencePage(name + ".md", name + ".svg", name + ".schema.json", language, [
+      ...(kind === "draft" ? [label("draftNote", language)] : []),
+      label("translation", language),
+    ]));
+  }
+  await write("schema-map.svg", overview(language));
+  await write("schema-map.md", referencePage("schema-map.md", "schema-map.svg", label("map", language), language));
+  await write("core-notes-preview.svg", corePreview(language));
+  const toolsSource = (language === "en" ? "../../../" : "../../../../") +
+    "spec/6.0/OSTF_TOOLS_DRAFT.ja.md";
+  const toolsPanel = toolsMessages(language, { svg, text, wrap });
+  await write("tools-messages.svg", toolsPanel);
+  await write("tools-messages.md", referencePage("tools-messages.md", "tools-messages.svg", label("tools", language), language, [
+    label("toolsNote", language), "[OSTF Tools Draft](" + toolsSource + ") · [Core](core.md) · [Production](production.md)",
+  ]));
+  await write("README.md", index(language));
+}
+console.log("Generated " + ordered.length + " full schema diagrams in each of " +
+  Object.keys(languageNames).length + " languages; " + families.size + " families and " +
+  fixedEntries.length + " registered entry points.");

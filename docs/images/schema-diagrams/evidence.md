@@ -1,5 +1,9 @@
 # evidence.schema.json
 
-[全形式の索引 / All schemas](README.md) · [原寸SVG / Full-size SVG](evidence.svg?raw=true)
+[![English](../nav/lang-en.svg)](evidence.md) [![日本語](../nav/lang-ja.svg)](ja/evidence.md) [![Español](../nav/lang-es.svg)](es/evidence.md) [![简体中文](../nav/lang-zh.svg)](zh/evidence.md)
 
-![evidence JSON parameter tree](evidence.svg)
+[All diagrams](README.md) · [Open full-size SVG](evidence.svg?raw=true)
+
+English prose comes from the source schemas.
+
+![evidence.schema.json](evidence.svg)

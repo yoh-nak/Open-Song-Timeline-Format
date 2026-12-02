@@ -1,5 +1,9 @@
 # package-evidence.schema.json
 
-[全形式の索引 / All schemas](README.md) · [原寸SVG / Full-size SVG](package-evidence.svg?raw=true)
+[![English](../nav/lang-en.svg)](package-evidence.md) [![日本語](../nav/lang-ja.svg)](ja/package-evidence.md) [![Español](../nav/lang-es.svg)](es/package-evidence.md) [![简体中文](../nav/lang-zh.svg)](zh/package-evidence.md)
 
-![package-evidence JSON parameter tree](package-evidence.svg)
+[All diagrams](README.md) · [Open full-size SVG](package-evidence.svg?raw=true)
+
+English prose comes from the source schemas.
+
+![package-evidence.schema.json](package-evidence.svg)

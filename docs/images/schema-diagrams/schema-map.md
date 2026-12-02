@@ -1,5 +1,7 @@
-# JSONスキーマの参照関係 / JSON schema references
+# Cross-file schema references
 
-[全形式の索引 / All schemas](README.md) · [原寸SVG / Full-size SVG](schema-map.svg?raw=true)
+[![English](../nav/lang-en.svg)](schema-map.md) [![日本語](../nav/lang-ja.svg)](ja/schema-map.md) [![Español](../nav/lang-es.svg)](es/schema-map.md) [![简体中文](../nav/lang-zh.svg)](zh/schema-map.md)
 
-![Cross-file JSON schema references](schema-map.svg)
+[All diagrams](README.md) · [Open full-size SVG](schema-map.svg?raw=true)
+
+![Cross-file schema references](schema-map.svg)

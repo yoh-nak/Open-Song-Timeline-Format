@@ -5,7 +5,16 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 1301–1321
+[All entries](PROGRESS.md) · 1301–1322
+
+<a id="json構造図を4言語化し形式一覧と照合"></a>
+## Localize JSON diagrams in four languages and audit format coverage
+
+Generated full parameter diagrams in English, Japanese, Spanish and Simplified Chinese. The index covers 19 specification families and seven fixed JSON entry points. The previous 57 schemas are joined by 13 development drafts and a diagram of OSTF Tools runtime messages.
+
+Confirmed the same row numbers and reference targets in all four languages. SDK execution tests were outside this documentation change. Update the translated descriptions and diagrams alongside future schema changes.
+
+[Open the full JSON diagrams](../../../OVERVIEW.md#schema-trees)
 
 <a id="全jsonパラメーターを仕様書の画像として図示"></a>
 ## Draw all JSON parameters as static specification images

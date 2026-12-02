@@ -80,9 +80,9 @@ En el proyecto descargable `lite.melody` apunta al canal `melody`. La salida pri
 
 El esquema de Core conecta pistas, clips y notas. Cada diagrama completo muestra campos, JSON Pointer, tipos, reglas y explicaciones. Las referencias indican el diagrama y número de destino.
 
-![Consultar el diagrama de todos los parámetros JSON](images/schema-diagrams/core-notes-preview.svg)
+![Consultar el diagrama de todos los parámetros JSON](images/schema-diagrams/es/core-notes-preview.svg)
 
-[Abrir todos los diagramas](images/schema-diagrams/README.md) · [Ver referencias entre archivos](images/schema-diagrams/schema-map.md) · [Ver todos los campos de Core](images/schema-diagrams/core.md)
+[Abrir todos los diagramas](images/schema-diagrams/es/README.md) · [Ver referencias entre archivos](images/schema-diagrams/es/schema-map.md) · [Ver todos los campos de Core](images/schema-diagrams/es/core.md)
 
 <a id="lite-or-core"></a>
 

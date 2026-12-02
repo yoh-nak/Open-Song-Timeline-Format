@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1300" height="613" viewBox="0 0 1300 613" role="img" xml:lang="es" aria-labelledby="title desc">
+<title id="title">native-generation-outcome.draft-1.schema.json</title><desc id="desc">Ramas: padre e hijo · → referencia · ◆ obligatorio en el padre</desc>
+<style>text{font:14px Consolas,"Yu Gothic","Microsoft YaHei","Noto Sans CJK SC",monospace;fill:#163843}.title{font:bold 26px Arial,"Yu Gothic",sans-serif}.head{font-weight:bold}.meta{fill:#345c68}.ref{fill:#124c99}.tree{stroke:#809b9f;stroke-width:1.2;fill:none}</style>
+<rect width="1300" height="613" fill="#f6faf9"/>
+<rect x="10" y="10" width="1280" height="67" rx="10" fill="#d9ebe4"/>
+<text x="27" y="39" class="title">native-generation-outcome.draft-1.schema.json</text>
+<text x="28" y="64" class="meta">Ramas: padre e hijo · → referencia · ◆ obligatorio en el padre</text>
+<text x="28" y="97" xml:space="preserve" class="head">Árbol y JSON Pointer</text><text x="612" y="97" xml:space="preserve" class="head">Descripción, restricciones y destino</text>
+<rect x="15" y="106" width="1270" height="128" fill="#ffffff"/>
+<rect x="15" y="234" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="286" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="338" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="390" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="442" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="494" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="546" width="1270" height="52" fill="#edf4f2"/>
+<path class="tree" d="M39 131 V254 H56"/>
+<path class="tree" d="M39 131 V306 H56"/>
+<path class="tree" d="M39 131 V358 H56"/>
+<path class="tree" d="M39 131 V410 H56"/>
+<path class="tree" d="M39 131 V462 H56"/>
+<path class="tree" d="M39 131 V514 H56"/>
+<path class="tree" d="M39 131 V566 H56"/>
+<g id="n1" data-pointer=""><text x="44" y="126" xml:space="preserve" class="head">[1] (root)</text><text x="44" y="145" xml:space="preserve" class="meta">(root)</text><text x="612" y="126" xml:space="preserve" class="meta">$schema: &quot;https://json-schema.org/draft/2020-12/schema&quot;</text><text x="612" y="145" xml:space="preserve" class="meta">title: &quot;OSTF proyecto de generación de resultados vinculante&quot;</text><text x="612" y="164" xml:space="preserve" class="meta">[EN] OSTF draft generation outcome binding</text><text x="612" y="183" xml:space="preserve" class="meta">type: &quot;object&quot;</text><text x="612" y="202" xml:space="preserve" class="meta">required: [&quot;profile&quot;,&quot;profileVersion&quot;,&quot;id&quot;,&quot;request&quot;,&quot;baseContext&quot;,&quot;outputContext&quot;</text><text x="612" y="221" xml:space="preserve" class="meta">]</text></g>
+<g id="n2" data-pointer="/additionalProperties"><text x="61" y="254" xml:space="preserve" class="head">[2] additionalProperties</text><text x="61" y="273" xml:space="preserve" class="meta">/additionalProperties</text><text x="612" y="254" xml:space="preserve" class="head">false · no se admite ningún valor</text></g>
+<g id="n3" data-pointer="/properties/profile"><text x="61" y="306" xml:space="preserve" class="head">[3] ◆ profile</text><text x="61" y="325" xml:space="preserve" class="meta">/properties/profile</text><text x="612" y="306" xml:space="preserve" class="meta">const: &quot;OSTF-Draft-Generation-Outcome&quot;</text></g>
+<g id="n4" data-pointer="/properties/profileVersion"><text x="61" y="358" xml:space="preserve" class="head">[4] ◆ profileVersion</text><text x="61" y="377" xml:space="preserve" class="meta">/properties/profileVersion</text><text x="612" y="358" xml:space="preserve" class="meta">const: &quot;0.1.0-draft.1&quot;</text></g>
+<g id="n5" data-pointer="/properties/id"><text x="61" y="410" xml:space="preserve" class="head">[5] ◆ id</text><text x="61" y="429" xml:space="preserve" class="meta">/properties/id</text><text x="612" y="410" xml:space="preserve" class="ref">→ native-evidence.draft-1.svg [19] /$defs/id</text></g>
+<g id="n6" data-pointer="/properties/request"><text x="61" y="462" xml:space="preserve" class="head">[6] ◆ request</text><text x="61" y="481" xml:space="preserve" class="meta">/properties/request</text><text x="612" y="462" xml:space="preserve" class="ref">→ native-evidence.draft-1.svg [22] /$defs/artifactBinding</text></g>
+<g id="n7" data-pointer="/properties/baseContext"><text x="61" y="514" xml:space="preserve" class="head">[7] ◆ baseContext</text><text x="61" y="533" xml:space="preserve" class="meta">/properties/baseContext</text><text x="612" y="514" xml:space="preserve" class="ref">→ native-evidence.draft-1.svg [22] /$defs/artifactBinding</text></g>
+<g id="n8" data-pointer="/properties/outputContext"><text x="61" y="566" xml:space="preserve" class="head">[8] ◆ outputContext</text><text x="61" y="585" xml:space="preserve" class="meta">/properties/outputContext</text><text x="612" y="566" xml:space="preserve" class="ref">→ native-evidence.draft-1.svg [22] /$defs/artifactBinding</text></g>
+</svg>

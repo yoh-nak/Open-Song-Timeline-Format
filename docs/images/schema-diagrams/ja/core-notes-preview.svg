@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1300" height="649" viewBox="0 0 1300 649" role="img" xml:lang="ja" aria-labelledby="title desc">
+<title id="title">Core JSON · tracks → clips → notes</title><desc id="desc">Core全項目図と同じ番号で参照できます。</desc>
+<style>text{font:14px Consolas,"Yu Gothic","Microsoft YaHei","Noto Sans CJK SC",monospace;fill:#163843}.title{font:bold 26px Arial,"Yu Gothic",sans-serif}.head{font-weight:bold}.meta{fill:#345c68}.ref{fill:#124c99}.tree{stroke:#809b9f;stroke-width:1.2;fill:none}</style>
+<rect width="1300" height="649" fill="#f6faf9"/>
+<rect x="10" y="10" width="1280" height="67" rx="10" fill="#d9ebe4"/>
+<text x="27" y="39" class="title">Core JSON · tracks → clips → notes</text>
+<text x="28" y="64" class="meta">Core全項目図と同じ番号で参照できます。</text>
+<rect x="20" y="91" width="1262" height="37" rx="6" fill="#e9f2ef"/>
+<text x="32" y="115" xml:space="preserve" class="head">[8] /properties/tracks</text>
+<text x="555" y="115" xml:space="preserve">スコア内の演奏トラック</text>
+<path class="tree" d="M30 128 V152 H38"/>
+<rect x="38" y="133" width="1244" height="37" rx="6" fill="#e9f2ef"/>
+<text x="50" y="157" xml:space="preserve" class="head">[9] /properties/tracks/items</text>
+<text x="555" y="157" xml:space="preserve">各要素はTrack定義を参照</text>
+<text x="1165" y="157" xml:space="preserve" class="ref">→ [184]</text>
+<path class="tree" d="M48 170 V194 H56"/>
+<rect x="56" y="175" width="1226" height="37" rx="6" fill="#e9f2ef"/>
+<text x="68" y="199" xml:space="preserve" class="head">[184] /$defs/track</text>
+<text x="555" y="199" xml:space="preserve">トラックの定義</text>
+<path class="tree" d="M66 212 V236 H74"/>
+<rect x="74" y="217" width="1208" height="37" rx="6" fill="#e9f2ef"/>
+<text x="86" y="241" xml:space="preserve" class="head">[190] /$defs/track/properties/clips</text>
+<text x="555" y="241" xml:space="preserve">トラック内のクリップ</text>
+<path class="tree" d="M84 254 V278 H92"/>
+<rect x="92" y="259" width="1190" height="37" rx="6" fill="#e9f2ef"/>
+<text x="104" y="283" xml:space="preserve" class="head">[191] /$defs/track/properties/clips/items</text>
+<text x="555" y="283" xml:space="preserve">各要素はClip定義を参照</text>
+<text x="1165" y="283" xml:space="preserve" class="ref">→ [170]</text>
+<path class="tree" d="M102 296 V320 H110"/>
+<rect x="110" y="301" width="1172" height="37" rx="6" fill="#e9f2ef"/>
+<text x="122" y="325" xml:space="preserve" class="head">[170] /$defs/clip</text>
+<text x="555" y="325" xml:space="preserve">クリップの定義</text>
+<path class="tree" d="M120 338 V362 H128"/>
+<rect x="128" y="343" width="1154" height="37" rx="6" fill="#e9f2ef"/>
+<text x="140" y="367" xml:space="preserve" class="head">[176] /$defs/clip/properties/notes</text>
+<text x="555" y="367" xml:space="preserve">クリップ内のノート</text>
+<path class="tree" d="M138 380 V404 H146"/>
+<rect x="146" y="385" width="1136" height="37" rx="6" fill="#e9f2ef"/>
+<text x="158" y="409" xml:space="preserve" class="head">[177] /$defs/clip/properties/notes/items</text>
+<text x="555" y="409" xml:space="preserve">各要素はNote定義を参照</text>
+<text x="1165" y="409" xml:space="preserve" class="ref">→ [148]</text>
+<path class="tree" d="M156 422 V446 H164"/>
+<rect x="164" y="427" width="1118" height="37" rx="6" fill="#e9f2ef"/>
+<text x="176" y="451" xml:space="preserve" class="head">[148] /$defs/note</text>
+<text x="555" y="451" xml:space="preserve">ノートの定義</text>
+<path class="tree" d="M174 464 V488 H182"/>
+<rect x="182" y="469" width="1100" height="37" rx="6" fill="#e9f2ef"/>
+<text x="194" y="493" xml:space="preserve" class="head">[150] /$defs/note/properties/start</text>
+<text x="555" y="493" xml:space="preserve">クリップ起点の開始tick</text>
+<text x="1165" y="493" xml:space="preserve" class="ref">→ [44]</text>
+<path class="tree" d="M174 464 V530 H182"/>
+<rect x="182" y="511" width="1100" height="37" rx="6" fill="#e9f2ef"/>
+<text x="194" y="535" xml:space="preserve" class="head">[151] /$defs/note/properties/duration</text>
+<text x="555" y="535" xml:space="preserve">ノートの長さ（tick）</text>
+<text x="1165" y="535" xml:space="preserve" class="ref">→ [43]</text>
+<path class="tree" d="M174 464 V572 H182"/>
+<rect x="182" y="553" width="1100" height="37" rx="6" fill="#e9f2ef"/>
+<text x="194" y="577" xml:space="preserve" class="head">[152] /$defs/note/properties/pitch</text>
+<text x="555" y="577" xml:space="preserve">音程のあるノートのMIDI番号</text>
+<text x="1165" y="577" xml:space="preserve" class="ref">→ [45]</text>
+<path class="tree" d="M174 464 V614 H182"/>
+<rect x="182" y="595" width="1100" height="37" rx="6" fill="#e9f2ef"/>
+<text x="194" y="619" xml:space="preserve" class="head">[154] /$defs/note/properties/velocity</text>
+<text x="555" y="619" xml:space="preserve">発音時のベロシティ</text>
+</svg>

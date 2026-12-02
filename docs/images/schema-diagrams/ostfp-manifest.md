@@ -1,5 +1,9 @@
 # ostfp-manifest.schema.json
 
-[全形式の索引 / All schemas](README.md) · [原寸SVG / Full-size SVG](ostfp-manifest.svg?raw=true)
+[![English](../nav/lang-en.svg)](ostfp-manifest.md) [![日本語](../nav/lang-ja.svg)](ja/ostfp-manifest.md) [![Español](../nav/lang-es.svg)](es/ostfp-manifest.md) [![简体中文](../nav/lang-zh.svg)](zh/ostfp-manifest.md)
 
-![ostfp-manifest JSON parameter tree](ostfp-manifest.svg)
+[All diagrams](README.md) · [Open full-size SVG](ostfp-manifest.svg?raw=true)
+
+English prose comes from the source schemas.
+
+![ostfp-manifest.schema.json](ostfp-manifest.svg)

@@ -1,11 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1300" height="1100" viewBox="0 0 1300 1100" role="img" aria-labelledby="title desc">
-<title id="title">package-evidence.schema.json</title><desc id="desc">枝線 = 親子 / parent–child    → = 参照先 / schema reference    ◆ = 親で必須 / locally required</desc>
-<style>text{font:14px Consolas,"Yu Gothic",monospace;fill:#163843}.title{font:bold 26px Arial,"Yu Gothic",sans-serif}.head{font-weight:bold}.meta{fill:#345c68}.ref{fill:#124c99}.tree{stroke:#809b9f;stroke-width:1.2;fill:none}</style>
+<svg xmlns="http://www.w3.org/2000/svg" width="1300" height="1100" viewBox="0 0 1300 1100" role="img" xml:lang="en" aria-labelledby="title desc">
+<title id="title">package-evidence.schema.json</title><desc id="desc">Branches connect parent and child · → reference · ◆ required in parent</desc>
+<style>text{font:14px Consolas,"Yu Gothic","Microsoft YaHei","Noto Sans CJK SC",monospace;fill:#163843}.title{font:bold 26px Arial,"Yu Gothic",sans-serif}.head{font-weight:bold}.meta{fill:#345c68}.ref{fill:#124c99}.tree{stroke:#809b9f;stroke-width:1.2;fill:none}</style>
 <rect width="1300" height="1100" fill="#f6faf9"/>
 <rect x="10" y="10" width="1280" height="67" rx="10" fill="#d9ebe4"/>
 <text x="27" y="39" class="title">package-evidence.schema.json</text>
-<text x="28" y="64" class="meta">枝線 = 親子 / parent–child    → = 参照先 / schema reference    ◆ = 親で必須 / locally required</text>
-<text x="28" y="97" xml:space="preserve" class="head">JSON Pointer / tree</text><text x="612" y="97" xml:space="preserve" class="head">Description, constraints and target / 説明・制約・参照</text>
+<text x="28" y="64" class="meta">Branches connect parent and child · → reference · ◆ required in parent</text>
+<text x="28" y="97" xml:space="preserve" class="head">Tree and JSON Pointer</text><text x="612" y="97" xml:space="preserve" class="head">Description, constraints and reference target</text>
 <rect x="15" y="106" width="1270" height="128" fill="#ffffff"/>
 <rect x="15" y="234" width="1270" height="52" fill="#edf4f2"/>
 <rect x="15" y="286" width="1270" height="52" fill="#ffffff"/>
@@ -40,7 +40,7 @@
 <path class="tree" d="M39 131 V1001 H56"/>
 <path class="tree" d="M56 1006 V1053 H73"/>
 <g id="n1" data-pointer=""><text x="44" y="126" xml:space="preserve" class="head">[1] (root)</text><text x="44" y="145" xml:space="preserve" class="meta">(root)</text><text x="612" y="126" xml:space="preserve" class="meta">$schema: &quot;https://json-schema.org/draft/2020-12/schema&quot;</text><text x="612" y="145" xml:space="preserve" class="meta">title: &quot;OSTF candidate embedded package evidence&quot;</text><text x="612" y="164" xml:space="preserve" class="meta">type: &quot;object&quot;</text><text x="612" y="183" xml:space="preserve" class="meta">required: [&quot;profile&quot;,&quot;profileVersion&quot;,&quot;id&quot;,&quot;kind&quot;,&quot;subject&quot;]</text><text x="612" y="202" xml:space="preserve" class="meta">$id: &quot;https://yoh-nak.github.io/Open-Song-Timeline-Format/schema/6.0.0/package-evi</text><text x="612" y="221" xml:space="preserve" class="meta">dence.schema.json&quot;</text></g>
-<g id="n2" data-pointer="/additionalProperties"><text x="61" y="254" xml:space="preserve" class="head">[2] additionalProperties</text><text x="61" y="273" xml:space="preserve" class="meta">/additionalProperties</text><text x="612" y="254" xml:space="preserve" class="head">false — value forbidden</text></g>
+<g id="n2" data-pointer="/additionalProperties"><text x="61" y="254" xml:space="preserve" class="head">[2] additionalProperties</text><text x="61" y="273" xml:space="preserve" class="meta">/additionalProperties</text><text x="612" y="254" xml:space="preserve" class="head">false · value forbidden</text></g>
 <g id="n3" data-pointer="/properties/profile"><text x="61" y="306" xml:space="preserve" class="head">[3] ◆ profile</text><text x="61" y="325" xml:space="preserve" class="meta">/properties/profile</text><text x="612" y="306" xml:space="preserve" class="meta">const: &quot;OSTF-Package-Evidence&quot;</text></g>
 <g id="n4" data-pointer="/properties/profileVersion"><text x="61" y="358" xml:space="preserve" class="head">[4] ◆ profileVersion</text><text x="61" y="377" xml:space="preserve" class="meta">/properties/profileVersion</text><text x="612" y="358" xml:space="preserve" class="meta">const: &quot;0.1.0&quot;</text></g>
 <g id="n5" data-pointer="/properties/id"><text x="61" y="410" xml:space="preserve" class="head">[5] ◆ id</text><text x="61" y="429" xml:space="preserve" class="meta">/properties/id</text><text x="612" y="410" xml:space="preserve" class="ref">→ evidence.svg [3] /$defs/id</text></g>

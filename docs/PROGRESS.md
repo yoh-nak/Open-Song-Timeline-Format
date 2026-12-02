@@ -2,6 +2,14 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## JSON構造図を4言語化し形式一覧と照合
+
+英語・日本語・スペイン語・簡体字中国語の全項目図を生成した。規格の19系統と固定JSON入口7件を索引に載せ、既存の57スキーマに開発草案13件とOSTF Toolsの実行時メッセージ図を追加した。
+
+4言語で同じ項目番号と参照先を確認した。SDKの実行試験は対象外。次にスキーマを更新する際は、追加・変更した説明文の翻訳と全項目図を一緒に更新する。
+
+[JSON全項目図への入口](OVERVIEW.md#schema-trees)
+
 ## 全JSONパラメーターを仕様書の画像として図示
 
 全階層、スキーマの説明、参照先の番号を画像内に配置した。索引から形式別の全項目図とファイル間の参照図を開ける。

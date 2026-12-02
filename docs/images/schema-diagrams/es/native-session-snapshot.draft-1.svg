@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1300" height="1327" viewBox="0 0 1300 1327" role="img" xml:lang="es" aria-labelledby="title desc">
+<title id="title">native-session-snapshot.draft-1.schema.json</title><desc id="desc">Ramas: padre e hijo · → referencia · ◆ obligatorio en el padre</desc>
+<style>text{font:14px Consolas,"Yu Gothic","Microsoft YaHei","Noto Sans CJK SC",monospace;fill:#163843}.title{font:bold 26px Arial,"Yu Gothic",sans-serif}.head{font-weight:bold}.meta{fill:#345c68}.ref{fill:#124c99}.tree{stroke:#809b9f;stroke-width:1.2;fill:none}</style>
+<rect width="1300" height="1327" fill="#f6faf9"/>
+<rect x="10" y="10" width="1280" height="67" rx="10" fill="#d9ebe4"/>
+<text x="27" y="39" class="title">native-session-snapshot.draft-1.schema.json</text>
+<text x="28" y="64" class="meta">Ramas: padre e hijo · → referencia · ◆ obligatorio en el padre</text>
+<text x="28" y="97" xml:space="preserve" class="head">Árbol y JSON Pointer</text><text x="612" y="97" xml:space="preserve" class="head">Descripción, restricciones y destino</text>
+<rect x="15" y="106" width="1270" height="147" fill="#ffffff"/>
+<rect x="15" y="253" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="305" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="357" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="409" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="461" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="513" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="565" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="617" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="669" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="721" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="773" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="825" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="877" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="929" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="981" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="1033" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="1085" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="1137" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="1189" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="1241" width="1270" height="71" fill="#ffffff"/>
+<path class="tree" d="M39 131 V273 H56"/>
+<path class="tree" d="M39 131 V325 H56"/>
+<path class="tree" d="M39 131 V377 H56"/>
+<path class="tree" d="M39 131 V429 H56"/>
+<path class="tree" d="M39 131 V481 H56"/>
+<path class="tree" d="M39 131 V533 H56"/>
+<path class="tree" d="M39 131 V585 H56"/>
+<path class="tree" d="M39 131 V637 H56"/>
+<path class="tree" d="M39 131 V689 H56"/>
+<path class="tree" d="M39 131 V741 H56"/>
+<path class="tree" d="M39 131 V793 H56"/>
+<path class="tree" d="M39 131 V845 H56"/>
+<path class="tree" d="M39 131 V897 H56"/>
+<path class="tree" d="M39 131 V949 H56"/>
+<path class="tree" d="M56 954 V1001 H73"/>
+<path class="tree" d="M73 1006 V1053 H90"/>
+<path class="tree" d="M73 1006 V1105 H90"/>
+<path class="tree" d="M73 1006 V1157 H90"/>
+<path class="tree" d="M73 1006 V1209 H90"/>
+<path class="tree" d="M90 1214 V1261 H107"/>
+<g id="n1" data-pointer=""><text x="44" y="126" xml:space="preserve" class="head">[1] (root)</text><text x="44" y="145" xml:space="preserve" class="meta">(root)</text><text x="612" y="126" xml:space="preserve" class="meta">$schema: &quot;https://json-schema.org/draft/2020-12/schema&quot;</text><text x="612" y="145" xml:space="preserve" class="meta">title: &quot;OSTF preparado proyecto de sesión distribuida&quot;</text><text x="612" y="164" xml:space="preserve" class="meta">[EN] OSTF prepared draft Distributed Session snapshot</text><text x="612" y="183" xml:space="preserve" class="meta">type: &quot;object&quot;</text><text x="612" y="202" xml:space="preserve" class="meta">required: [&quot;profile&quot;,&quot;profileVersion&quot;,&quot;recordType&quot;,&quot;sessionId&quot;,&quot;authorityParticipa</text><text x="612" y="221" xml:space="preserve" class="meta">ntId&quot;,&quot;performancePlanId&quot;,&quot;visitId&quot;,&quot;documentId&quot;,&quot;revisionId&quot;,&quot;score&quot;,&quot;sessionStat</text><text x="612" y="240" xml:space="preserve" class="meta">us&quot;,&quot;stateRevision&quot;]</text></g>
+<g id="n2" data-pointer="/additionalProperties"><text x="61" y="273" xml:space="preserve" class="head">[2] additionalProperties</text><text x="61" y="292" xml:space="preserve" class="meta">/additionalProperties</text><text x="612" y="273" xml:space="preserve" class="head">false · no se admite ningún valor</text></g>
+<g id="n3" data-pointer="/properties/profile"><text x="61" y="325" xml:space="preserve" class="head">[3] ◆ profile</text><text x="61" y="344" xml:space="preserve" class="meta">/properties/profile</text><text x="612" y="325" xml:space="preserve" class="meta">const: &quot;OSTF-Draft-Distributed-Session&quot;</text></g>
+<g id="n4" data-pointer="/properties/profileVersion"><text x="61" y="377" xml:space="preserve" class="head">[4] ◆ profileVersion</text><text x="61" y="396" xml:space="preserve" class="meta">/properties/profileVersion</text><text x="612" y="377" xml:space="preserve" class="meta">const: &quot;0.1.0-draft.1&quot;</text></g>
+<g id="n5" data-pointer="/properties/recordType"><text x="61" y="429" xml:space="preserve" class="head">[5] ◆ recordType</text><text x="61" y="448" xml:space="preserve" class="meta">/properties/recordType</text><text x="612" y="429" xml:space="preserve" class="meta">const: &quot;snapshot&quot;</text></g>
+<g id="n6" data-pointer="/properties/sessionId"><text x="61" y="481" xml:space="preserve" class="head">[6] ◆ sessionId</text><text x="61" y="500" xml:space="preserve" class="meta">/properties/sessionId</text><text x="612" y="481" xml:space="preserve" class="ref">→ native-evidence.draft-1.svg [19] /$defs/id</text></g>
+<g id="n7" data-pointer="/properties/authorityParticipantId"><text x="61" y="533" xml:space="preserve" class="head">[7] ◆ authorityParticipantId</text><text x="61" y="552" xml:space="preserve" class="meta">/properties/authorityParticipantId</text><text x="612" y="533" xml:space="preserve" class="ref">→ native-evidence.draft-1.svg [19] /$defs/id</text></g>
+<g id="n8" data-pointer="/properties/performancePlanId"><text x="61" y="585" xml:space="preserve" class="head">[8] ◆ performancePlanId</text><text x="61" y="604" xml:space="preserve" class="meta">/properties/performancePlanId</text><text x="612" y="585" xml:space="preserve" class="ref">→ native-evidence.draft-1.svg [19] /$defs/id</text></g>
+<g id="n9" data-pointer="/properties/visitId"><text x="61" y="637" xml:space="preserve" class="head">[9] ◆ visitId</text><text x="61" y="656" xml:space="preserve" class="meta">/properties/visitId</text><text x="612" y="637" xml:space="preserve" class="ref">→ native-evidence.draft-1.svg [19] /$defs/id</text></g>
+<g id="n10" data-pointer="/properties/documentId"><text x="61" y="689" xml:space="preserve" class="head">[10] ◆ documentId</text><text x="61" y="708" xml:space="preserve" class="meta">/properties/documentId</text><text x="612" y="689" xml:space="preserve" class="ref">→ native-evidence.draft-1.svg [19] /$defs/id</text></g>
+<g id="n11" data-pointer="/properties/revisionId"><text x="61" y="741" xml:space="preserve" class="head">[11] ◆ revisionId</text><text x="61" y="760" xml:space="preserve" class="meta">/properties/revisionId</text><text x="612" y="741" xml:space="preserve" class="ref">→ native-evidence.draft-1.svg [19] /$defs/id</text></g>
+<g id="n12" data-pointer="/properties/score"><text x="61" y="793" xml:space="preserve" class="head">[12] ◆ score</text><text x="61" y="812" xml:space="preserve" class="meta">/properties/score</text><text x="612" y="793" xml:space="preserve" class="ref">→ native-evidence.draft-1.svg [26] /$defs/identity</text></g>
+<g id="n13" data-pointer="/properties/sessionStatus"><text x="61" y="845" xml:space="preserve" class="head">[13] ◆ sessionStatus</text><text x="61" y="864" xml:space="preserve" class="meta">/properties/sessionStatus</text><text x="612" y="845" xml:space="preserve" class="meta">const: &quot;prepared&quot;</text></g>
+<g id="n14" data-pointer="/properties/stateRevision"><text x="61" y="897" xml:space="preserve" class="head">[14] ◆ stateRevision</text><text x="61" y="916" xml:space="preserve" class="meta">/properties/stateRevision</text><text x="612" y="897" xml:space="preserve" class="meta">const: 0</text></g>
+<g id="n15" data-pointer="/properties/participants"><text x="61" y="949" xml:space="preserve" class="head">[15] participants</text><text x="61" y="968" xml:space="preserve" class="meta">/properties/participants</text><text x="612" y="949" xml:space="preserve" class="meta">type: &quot;array&quot;</text><text x="612" y="968" xml:space="preserve" class="meta">minItems: 1</text></g>
+<g id="n16" data-pointer="/properties/participants/items"><text x="78" y="1001" xml:space="preserve" class="head">[16] items []</text><text x="78" y="1020" xml:space="preserve" class="meta">/properties/participants/items</text><text x="612" y="1001" xml:space="preserve" class="meta">type: &quot;object&quot;</text><text x="612" y="1020" xml:space="preserve" class="meta">required: [&quot;participantId&quot;,&quot;kind&quot;,&quot;assignedTrackIds&quot;]</text></g>
+<g id="n17" data-pointer="/properties/participants/items/additionalProperties"><text x="95" y="1053" xml:space="preserve" class="head">[17] additionalProperties</text><text x="95" y="1072" xml:space="preserve" class="meta">/properties/participants/items/additionalProperties</text><text x="612" y="1053" xml:space="preserve" class="head">false · no se admite ningún valor</text></g>
+<g id="n18" data-pointer="/properties/participants/items/properties/participantId"><text x="95" y="1105" xml:space="preserve" class="head">[18] ◆ participantId</text><text x="95" y="1124" xml:space="preserve" class="meta">/properties/participants/items/properties/participantId</text><text x="612" y="1105" xml:space="preserve" class="ref">→ native-evidence.draft-1.svg [19] /$defs/id</text></g>
+<g id="n19" data-pointer="/properties/participants/items/properties/kind"><text x="95" y="1157" xml:space="preserve" class="head">[19] ◆ kind</text><text x="95" y="1176" xml:space="preserve" class="meta">/properties/participants/items/properties/kind</text><text x="612" y="1157" xml:space="preserve" class="meta">enum: [&quot;human&quot;,&quot;softwareAgent&quot;,&quot;physicalRobot&quot;]</text></g>
+<g id="n20" data-pointer="/properties/participants/items/properties/assignedTrackIds"><text x="95" y="1209" xml:space="preserve" class="head">[20] ◆ assignedTrackIds</text><text x="95" y="1228" xml:space="preserve" class="meta">/properties/participants/items/properties/assignedTrackIds</text><text x="612" y="1209" xml:space="preserve" class="meta">type: &quot;array&quot;</text><text x="612" y="1228" xml:space="preserve" class="meta">uniqueItems: true</text></g>
+<g id="n21" data-pointer="/properties/participants/items/properties/assignedTrackIds/items"><text x="112" y="1261" xml:space="preserve" class="head">[21] items []</text><text x="112" y="1280" xml:space="preserve" class="meta">/properties/participants/items/properties/assignedTrackIds/i</text><text x="112" y="1299" xml:space="preserve" class="meta">tems</text><text x="612" y="1261" xml:space="preserve" class="ref">→ native-evidence.draft-1.svg [19] /$defs/id</text></g>
+</svg>

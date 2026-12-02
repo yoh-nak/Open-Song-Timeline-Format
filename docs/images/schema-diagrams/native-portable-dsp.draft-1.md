@@ -1,0 +1,11 @@
+# native-portable-dsp.draft-1.schema.json
+
+[![English](../nav/lang-en.svg)](native-portable-dsp.draft-1.md) [![日本語](../nav/lang-ja.svg)](ja/native-portable-dsp.draft-1.md) [![Español](../nav/lang-es.svg)](es/native-portable-dsp.draft-1.md) [![简体中文](../nav/lang-zh.svg)](zh/native-portable-dsp.draft-1.md)
+
+[All diagrams](README.md) · [Open full-size SVG](native-portable-dsp.draft-1.svg?raw=true)
+
+Draft 1 diagrams record development history and proposals. Use the published schemas for released data.
+
+English prose comes from the source schemas.
+
+![native-portable-dsp.draft-1.schema.json](native-portable-dsp.draft-1.svg)

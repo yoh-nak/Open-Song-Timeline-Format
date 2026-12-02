@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1300" height="873" viewBox="0 0 1300 873" role="img" xml:lang="es" aria-labelledby="title desc">
+<title id="title">evidence.schema.json</title><desc id="desc">Ramas: padre e hijo · → referencia · ◆ obligatorio en el padre</desc>
+<style>text{font:14px Consolas,"Yu Gothic","Microsoft YaHei","Noto Sans CJK SC",monospace;fill:#163843}.title{font:bold 26px Arial,"Yu Gothic",sans-serif}.head{font-weight:bold}.meta{fill:#345c68}.ref{fill:#124c99}.tree{stroke:#809b9f;stroke-width:1.2;fill:none}</style>
+<rect width="1300" height="873" fill="#f6faf9"/>
+<rect x="10" y="10" width="1280" height="67" rx="10" fill="#d9ebe4"/>
+<text x="27" y="39" class="title">evidence.schema.json</text>
+<text x="28" y="64" class="meta">Ramas: padre e hijo · → referencia · ◆ obligatorio en el padre</text>
+<text x="28" y="97" xml:space="preserve" class="head">Árbol y JSON Pointer</text><text x="612" y="97" xml:space="preserve" class="head">Descripción, restricciones y destino</text>
+<rect x="15" y="106" width="1270" height="109" fill="#ffffff"/>
+<rect x="15" y="215" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="267" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="319" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="371" width="1270" height="71" fill="#ffffff"/>
+<rect x="15" y="442" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="494" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="546" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="598" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="650" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="702" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="754" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="806" width="1270" height="52" fill="#ffffff"/>
+<path class="tree" d="M39 131 V235 H56"/>
+<path class="tree" d="M39 131 V287 H56"/>
+<path class="tree" d="M39 131 V339 H56"/>
+<path class="tree" d="M39 131 V391 H56"/>
+<path class="tree" d="M39 131 V462 H56"/>
+<path class="tree" d="M56 467 V514 H73"/>
+<path class="tree" d="M56 467 V566 H73"/>
+<path class="tree" d="M56 467 V618 H73"/>
+<path class="tree" d="M39 131 V670 H56"/>
+<path class="tree" d="M56 675 V722 H73"/>
+<path class="tree" d="M56 675 V774 H73"/>
+<path class="tree" d="M56 675 V826 H73"/>
+<g id="n1" data-pointer=""><text x="44" y="126" xml:space="preserve" class="head">[1] (root)</text><text x="44" y="145" xml:space="preserve" class="meta">(root)</text><text x="612" y="126" xml:space="preserve" class="meta">$schema: &quot;https://json-schema.org/draft/2020-12/schema&quot;</text><text x="612" y="145" xml:space="preserve" class="meta">title: &quot;Identificador de candidato OSTF y definiciones de identidad de byte&quot;</text><text x="612" y="164" xml:space="preserve" class="meta">[EN] OSTF candidate identifier and byte identity definitions</text><text x="612" y="183" xml:space="preserve" class="meta">$id: &quot;https://yoh-nak.github.io/Open-Song-Timeline-Format/schema/6.0.0/evidence.sc</text><text x="612" y="202" xml:space="preserve" class="meta">hema.json&quot;</text></g>
+<g id="n2" data-pointer="/not"><text x="61" y="235" xml:space="preserve" class="head">[2] not</text><text x="61" y="254" xml:space="preserve" class="meta">/not</text></g>
+<g id="n3" data-pointer="/$defs/id"><text x="61" y="287" xml:space="preserve" class="head">[3] $defs · id</text><text x="61" y="306" xml:space="preserve" class="meta">/$defs/id</text><text x="612" y="287" xml:space="preserve" class="meta">type: &quot;string&quot;</text><text x="612" y="306" xml:space="preserve" class="meta">pattern: &quot;^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$(?![\\s\\S])&quot;</text></g>
+<g id="n4" data-pointer="/$defs/sha256"><text x="61" y="339" xml:space="preserve" class="head">[4] $defs · sha256</text><text x="61" y="358" xml:space="preserve" class="meta">/$defs/sha256</text><text x="612" y="339" xml:space="preserve" class="meta">type: &quot;string&quot;</text><text x="612" y="358" xml:space="preserve" class="meta">pattern: &quot;^[0-9a-f]{64}$(?![\\s\\S])&quot;</text></g>
+<g id="n5" data-pointer="/$defs/byteLength"><text x="61" y="391" xml:space="preserve" class="head">[5] $defs · byteLength</text><text x="61" y="410" xml:space="preserve" class="meta">/$defs/byteLength</text><text x="612" y="391" xml:space="preserve" class="meta">type: &quot;integer&quot;</text><text x="612" y="410" xml:space="preserve" class="meta">minimum: 0</text><text x="612" y="429" xml:space="preserve" class="meta">maximum: 9007199254740991</text></g>
+<g id="n6" data-pointer="/$defs/artifactBinding"><text x="61" y="462" xml:space="preserve" class="head">[6] $defs · artifactBinding</text><text x="61" y="481" xml:space="preserve" class="meta">/$defs/artifactBinding</text><text x="612" y="462" xml:space="preserve" class="meta">type: &quot;object&quot;</text><text x="612" y="481" xml:space="preserve" class="meta">required: [&quot;id&quot;,&quot;artifact&quot;]</text></g>
+<g id="n7" data-pointer="/$defs/artifactBinding/additionalProperties"><text x="78" y="514" xml:space="preserve" class="head">[7] additionalProperties</text><text x="78" y="533" xml:space="preserve" class="meta">/$defs/artifactBinding/additionalProperties</text><text x="612" y="514" xml:space="preserve" class="head">false · no se admite ningún valor</text></g>
+<g id="n8" data-pointer="/$defs/artifactBinding/properties/id"><text x="78" y="566" xml:space="preserve" class="head">[8] ◆ id</text><text x="78" y="585" xml:space="preserve" class="meta">/$defs/artifactBinding/properties/id</text><text x="612" y="566" xml:space="preserve" class="ref">→ evidence.svg [3] /$defs/id</text></g>
+<g id="n9" data-pointer="/$defs/artifactBinding/properties/artifact"><text x="78" y="618" xml:space="preserve" class="head">[9] ◆ artifact</text><text x="78" y="637" xml:space="preserve" class="meta">/$defs/artifactBinding/properties/artifact</text><text x="612" y="618" xml:space="preserve" class="ref">→ evidence.svg [10] /$defs/identity</text></g>
+<g id="n10" data-pointer="/$defs/identity"><text x="61" y="670" xml:space="preserve" class="head">[10] $defs · identity</text><text x="61" y="689" xml:space="preserve" class="meta">/$defs/identity</text><text x="612" y="670" xml:space="preserve" class="meta">type: &quot;object&quot;</text><text x="612" y="689" xml:space="preserve" class="meta">required: [&quot;sha256&quot;,&quot;byteLength&quot;]</text></g>
+<g id="n11" data-pointer="/$defs/identity/additionalProperties"><text x="78" y="722" xml:space="preserve" class="head">[11] additionalProperties</text><text x="78" y="741" xml:space="preserve" class="meta">/$defs/identity/additionalProperties</text><text x="612" y="722" xml:space="preserve" class="head">false · no se admite ningún valor</text></g>
+<g id="n12" data-pointer="/$defs/identity/properties/sha256"><text x="78" y="774" xml:space="preserve" class="head">[12] ◆ sha256</text><text x="78" y="793" xml:space="preserve" class="meta">/$defs/identity/properties/sha256</text><text x="612" y="774" xml:space="preserve" class="ref">→ evidence.svg [4] /$defs/sha256</text></g>
+<g id="n13" data-pointer="/$defs/identity/properties/byteLength"><text x="78" y="826" xml:space="preserve" class="head">[13] ◆ byteLength</text><text x="78" y="845" xml:space="preserve" class="meta">/$defs/identity/properties/byteLength</text><text x="612" y="826" xml:space="preserve" class="ref">→ evidence.svg [5] /$defs/byteLength</text><text x="612" y="845" xml:space="preserve" class="meta">minimum: 1</text></g>
+</svg>

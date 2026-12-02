@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1300" height="918" viewBox="0 0 1300 918" role="img" xml:lang="en" aria-labelledby="title desc">
+<title id="title">OSTF Tools draft JSON messages</title><desc id="desc">The draft prose defines these messages. A host negotiates capabilities, sends a request, validates the proposal and decides whether to commit it.</desc>
+<style>text{font:14px Consolas,"Yu Gothic","Microsoft YaHei","Noto Sans CJK SC",monospace;fill:#163843}.title{font:bold 26px Arial,"Yu Gothic",sans-serif}.head{font-weight:bold}.meta{fill:#345c68}.ref{fill:#124c99}.tree{stroke:#809b9f;stroke-width:1.2;fill:none}</style>
+<rect width="1300" height="918" fill="#f6faf9"/>
+<rect x="10" y="10" width="1280" height="67" rx="10" fill="#d9ebe4"/>
+<text x="27" y="39" class="title">OSTF Tools draft JSON messages</text>
+<text x="28" y="64" class="meta">The draft prose defines these messages. A host negotiates capabilities, sends a request, validates the proposal and decides whether to commit it.</text>
+<rect x="20" y="95" width="1260" height="171" rx="10" fill="#e9f2ef"/>
+<text x="38" y="122" xml:space="preserve" class="head">getToolDescription</text>
+<text x="850" y="122" xml:space="preserve" class="ref">Host ← Tool</text>
+<text x="38" y="146" xml:space="preserve">{</text>
+<text x="38" y="167" xml:space="preserve">  revisions: [integer, …]</text>
+<text x="38" y="188" xml:space="preserve">  operations: [{ operation, target, requiredHostFeatures: [string, …] }]</text>
+<text x="38" y="209" xml:space="preserve">}</text>
+<text x="38" y="237" xml:space="preserve" class="meta">Declare compatible revisions, operations and host capabilities.</text>
+<rect x="20" y="278" width="1260" height="129" rx="10" fill="#e9f2ef"/>
+<text x="38" y="305" xml:space="preserve" class="head">IToolProposal · getProposal</text>
+<text x="850" y="305" xml:space="preserve" class="ref">Host → Tool → Host</text>
+<text x="38" y="329" xml:space="preserve">{ revision, operation, target, input }</text>
+<text x="38" y="350" xml:space="preserve">input → operation-specific JSON → operation-specific proposal</text>
+<text x="38" y="378" xml:space="preserve" class="meta">Use the negotiated revision, operation and target. Each operation defines its payload.</text>
+<rect x="20" y="419" width="1260" height="129" rx="10" fill="#e9f2ef"/>
+<text x="38" y="446" xml:space="preserve" class="head">split-notes</text>
+<text x="850" y="446" xml:space="preserve" class="ref">Host → Tool → Host</text>
+<text x="38" y="470" xml:space="preserve">[{ noteId, startTick, endTick }]</text>
+<text x="38" y="491" xml:space="preserve">  → [{ noteId, strokes: [{ startTick, endTick, velocity }] }]</text>
+<text x="38" y="519" xml:space="preserve" class="meta">Propose shorter notes within the original interval. The host checks IDs, positions and velocity.</text>
+<rect x="20" y="560" width="1260" height="129" rx="10" fill="#e9f2ef"/>
+<text x="38" y="587" xml:space="preserve" class="head">edit-scale</text>
+<text x="850" y="587" xml:space="preserve" class="ref">Host → Tool → Host</text>
+<text x="38" y="611" xml:space="preserve">{ ppq, startTick, endTick, chords, scales }</text>
+<text x="38" y="632" xml:space="preserve">  → [{ id, start, duration, tonic: { step, alter }, intervals: [integer, …] }]</text>
+<text x="38" y="660" xml:space="preserve" class="meta">Provide Core harmony within the read scope. Return proposed scale additions within the write scope.</text>
+<rect x="20" y="701" width="1260" height="150" rx="10" fill="#e9f2ef"/>
+<text x="38" y="728" xml:space="preserve" class="head">edit-note-velocity</text>
+<text x="850" y="728" xml:space="preserve" class="ref">Host → Tool → Host</text>
+<text x="38" y="752" xml:space="preserve">[{ noteId, before }]</text>
+<text x="38" y="773" xml:space="preserve">  → [{ noteId, before, after }]</text>
+<text x="38" y="794" xml:space="preserve">before: null | 1…127   after: 1…127</text>
+<text x="38" y="822" xml:space="preserve" class="meta">Compare the previous value with the current selection before applying a velocity edit.</text>
+<text x="25" y="877" xml:space="preserve" class="meta">Other interfaces use host-owned state or typed ABI data; see the draft for those contracts.</text>
+</svg>

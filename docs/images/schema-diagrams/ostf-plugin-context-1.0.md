@@ -1,5 +1,9 @@
 # ostf-plugin-context-1.0.schema.json
 
-[全形式の索引 / All schemas](README.md) · [原寸SVG / Full-size SVG](ostf-plugin-context-1.0.svg?raw=true)
+[![English](../nav/lang-en.svg)](ostf-plugin-context-1.0.md) [![日本語](../nav/lang-ja.svg)](ja/ostf-plugin-context-1.0.md) [![Español](../nav/lang-es.svg)](es/ostf-plugin-context-1.0.md) [![简体中文](../nav/lang-zh.svg)](zh/ostf-plugin-context-1.0.md)
 
-![ostf-plugin-context-1.0 JSON parameter tree](ostf-plugin-context-1.0.svg)
+[All diagrams](README.md) · [Open full-size SVG](ostf-plugin-context-1.0.svg?raw=true)
+
+English prose comes from the source schemas.
+
+![ostf-plugin-context-1.0.schema.json](ostf-plugin-context-1.0.svg)

@@ -1,5 +1,9 @@
 # ostf-distributed-session-0.5.schema.json
 
-[全形式の索引 / All schemas](README.md) · [原寸SVG / Full-size SVG](ostf-distributed-session-0.5.svg?raw=true)
+[![English](../nav/lang-en.svg)](ostf-distributed-session-0.5.md) [![日本語](../nav/lang-ja.svg)](ja/ostf-distributed-session-0.5.md) [![Español](../nav/lang-es.svg)](es/ostf-distributed-session-0.5.md) [![简体中文](../nav/lang-zh.svg)](zh/ostf-distributed-session-0.5.md)
 
-![ostf-distributed-session-0.5 JSON parameter tree](ostf-distributed-session-0.5.svg)
+[All diagrams](README.md) · [Open full-size SVG](ostf-distributed-session-0.5.svg?raw=true)
+
+English prose comes from the source schemas.
+
+![ostf-distributed-session-0.5.schema.json](ostf-distributed-session-0.5.svg)

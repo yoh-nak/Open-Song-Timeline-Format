@@ -1,5 +1,9 @@
 # core.schema.json
 
-[全形式の索引 / All schemas](README.md) · [原寸SVG / Full-size SVG](core.svg?raw=true)
+[![English](../nav/lang-en.svg)](core.md) [![日本語](../nav/lang-ja.svg)](ja/core.md) [![Español](../nav/lang-es.svg)](es/core.md) [![简体中文](../nav/lang-zh.svg)](zh/core.md)
 
-![core JSON parameter tree](core.svg)
+[All diagrams](README.md) · [Open full-size SVG](core.svg?raw=true)
+
+English prose comes from the source schemas.
+
+![core.schema.json](core.svg)

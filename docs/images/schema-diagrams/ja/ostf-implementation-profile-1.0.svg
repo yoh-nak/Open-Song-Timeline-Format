@@ -1,0 +1,338 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1300" height="6924" viewBox="0 0 1300 6924" role="img" xml:lang="ja" aria-labelledby="title desc">
+<title id="title">ostf-implementation-profile-1.0.schema.json</title><desc id="desc">枝線は親子関係 · → は参照先 · ◆ は親の中で必須</desc>
+<style>text{font:14px Consolas,"Yu Gothic","Microsoft YaHei","Noto Sans CJK SC",monospace;fill:#163843}.title{font:bold 26px Arial,"Yu Gothic",sans-serif}.head{font-weight:bold}.meta{fill:#345c68}.ref{fill:#124c99}.tree{stroke:#809b9f;stroke-width:1.2;fill:none}</style>
+<rect width="1300" height="6924" fill="#f6faf9"/>
+<rect x="10" y="10" width="1280" height="67" rx="10" fill="#d9ebe4"/>
+<text x="27" y="39" class="title">ostf-implementation-profile-1.0.schema.json</text>
+<text x="28" y="64" class="meta">枝線は親子関係 · → は参照先 · ◆ は親の中で必須</text>
+<text x="28" y="97" xml:space="preserve" class="head">項目ツリーとJSON Pointer</text><text x="612" y="97" xml:space="preserve" class="head">説明・制約・参照先</text>
+<rect x="15" y="106" width="1270" height="223" fill="#ffffff"/>
+<rect x="15" y="329" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="381" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="433" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="485" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="537" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="589" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="641" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="693" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="745" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="797" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="849" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="901" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="953" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="1005" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="1057" width="1270" height="128" fill="#edf4f2"/>
+<rect x="15" y="1185" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="1237" width="1270" height="71" fill="#edf4f2"/>
+<rect x="15" y="1308" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="1360" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="1412" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="1464" width="1270" height="109" fill="#edf4f2"/>
+<rect x="15" y="1573" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="1625" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="1677" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="1729" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="1781" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="1833" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="1885" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="1937" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="1989" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="2041" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="2093" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="2145" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="2197" width="1270" height="128" fill="#ffffff"/>
+<rect x="15" y="2325" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="2377" width="1270" height="71" fill="#ffffff"/>
+<rect x="15" y="2448" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="2500" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="2552" width="1270" height="128" fill="#edf4f2"/>
+<rect x="15" y="2680" width="1270" height="71" fill="#ffffff"/>
+<rect x="15" y="2751" width="1270" height="71" fill="#edf4f2"/>
+<rect x="15" y="2822" width="1270" height="71" fill="#ffffff"/>
+<rect x="15" y="2893" width="1270" height="71" fill="#edf4f2"/>
+<rect x="15" y="2964" width="1270" height="71" fill="#ffffff"/>
+<rect x="15" y="3035" width="1270" height="71" fill="#edf4f2"/>
+<rect x="15" y="3106" width="1270" height="71" fill="#ffffff"/>
+<rect x="15" y="3177" width="1270" height="71" fill="#edf4f2"/>
+<rect x="15" y="3248" width="1270" height="71" fill="#ffffff"/>
+<rect x="15" y="3319" width="1270" height="71" fill="#edf4f2"/>
+<rect x="15" y="3390" width="1270" height="71" fill="#ffffff"/>
+<rect x="15" y="3461" width="1270" height="71" fill="#edf4f2"/>
+<rect x="15" y="3532" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="3584" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="3636" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="3688" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="3740" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="3792" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="3844" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="3896" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="3948" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="4000" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="4052" width="1270" height="147" fill="#ffffff"/>
+<rect x="15" y="4199" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="4251" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="4303" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="4355" width="1270" height="71" fill="#ffffff"/>
+<rect x="15" y="4426" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="4478" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="4530" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="4582" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="4634" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="4686" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="4738" width="1270" height="71" fill="#edf4f2"/>
+<rect x="15" y="4809" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="4861" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="4913" width="1270" height="71" fill="#ffffff"/>
+<rect x="15" y="4984" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="5036" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="5088" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="5140" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="5192" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="5244" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="5296" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="5348" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="5400" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="5452" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="5504" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="5556" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="5608" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="5660" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="5712" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="5764" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="5816" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="5868" width="1270" height="147" fill="#ffffff"/>
+<rect x="15" y="6015" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="6067" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="6119" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="6171" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="6223" width="1270" height="128" fill="#edf4f2"/>
+<rect x="15" y="6351" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="6403" width="1270" height="71" fill="#edf4f2"/>
+<rect x="15" y="6474" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="6526" width="1270" height="71" fill="#edf4f2"/>
+<rect x="15" y="6597" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="6649" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="6701" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="6753" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="6805" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="6857" width="1270" height="52" fill="#edf4f2"/>
+<path class="tree" d="M39 131 V349 H56"/>
+<path class="tree" d="M39 131 V401 H56"/>
+<path class="tree" d="M39 131 V453 H56"/>
+<path class="tree" d="M39 131 V505 H56"/>
+<path class="tree" d="M39 131 V557 H56"/>
+<path class="tree" d="M56 562 V609 H73"/>
+<path class="tree" d="M39 131 V661 H56"/>
+<path class="tree" d="M56 666 V713 H73"/>
+<path class="tree" d="M39 131 V765 H56"/>
+<path class="tree" d="M56 770 V817 H73"/>
+<path class="tree" d="M39 131 V869 H56"/>
+<path class="tree" d="M39 131 V921 H56"/>
+<path class="tree" d="M39 131 V973 H56"/>
+<path class="tree" d="M39 131 V1025 H56"/>
+<path class="tree" d="M39 131 V1077 H56"/>
+<path class="tree" d="M56 1082 V1205 H73"/>
+<path class="tree" d="M56 1082 V1257 H73"/>
+<path class="tree" d="M56 1082 V1328 H73"/>
+<path class="tree" d="M56 1082 V1380 H73"/>
+<path class="tree" d="M56 1082 V1432 H73"/>
+<path class="tree" d="M39 131 V1484 H56"/>
+<path class="tree" d="M56 1489 V1593 H73"/>
+<path class="tree" d="M56 1489 V1645 H73"/>
+<path class="tree" d="M56 1489 V1697 H73"/>
+<path class="tree" d="M56 1489 V1749 H73"/>
+<path class="tree" d="M56 1489 V1801 H73"/>
+<path class="tree" d="M39 131 V1853 H56"/>
+<path class="tree" d="M56 1858 V1905 H73"/>
+<path class="tree" d="M56 1858 V1957 H73"/>
+<path class="tree" d="M56 1858 V2009 H73"/>
+<path class="tree" d="M56 1858 V2061 H73"/>
+<path class="tree" d="M56 1858 V2113 H73"/>
+<path class="tree" d="M56 1858 V2165 H73"/>
+<path class="tree" d="M39 131 V2217 H56"/>
+<path class="tree" d="M56 2222 V2345 H73"/>
+<path class="tree" d="M56 2222 V2397 H73"/>
+<path class="tree" d="M73 2402 V2468 H90"/>
+<path class="tree" d="M56 2222 V2520 H73"/>
+<path class="tree" d="M39 131 V2572 H56"/>
+<path class="tree" d="M56 2577 V2700 H73"/>
+<path class="tree" d="M56 2577 V2771 H73"/>
+<path class="tree" d="M56 2577 V2842 H73"/>
+<path class="tree" d="M56 2577 V2913 H73"/>
+<path class="tree" d="M56 2577 V2984 H73"/>
+<path class="tree" d="M56 2577 V3055 H73"/>
+<path class="tree" d="M56 2577 V3126 H73"/>
+<path class="tree" d="M56 2577 V3197 H73"/>
+<path class="tree" d="M56 2577 V3268 H73"/>
+<path class="tree" d="M73 3273 V3339 H90"/>
+<path class="tree" d="M56 2577 V3410 H73"/>
+<path class="tree" d="M73 3415 V3481 H90"/>
+<path class="tree" d="M56 2577 V3552 H73"/>
+<path class="tree" d="M39 131 V3604 H56"/>
+<path class="tree" d="M56 3609 V3656 H73"/>
+<path class="tree" d="M56 3609 V3708 H73"/>
+<path class="tree" d="M56 3609 V3760 H73"/>
+<path class="tree" d="M56 3609 V3812 H73"/>
+<path class="tree" d="M56 3609 V3864 H73"/>
+<path class="tree" d="M56 3609 V3916 H73"/>
+<path class="tree" d="M56 3609 V3968 H73"/>
+<path class="tree" d="M56 3609 V4020 H73"/>
+<path class="tree" d="M39 131 V4072 H56"/>
+<path class="tree" d="M56 4077 V4219 H73"/>
+<path class="tree" d="M56 4077 V4271 H73"/>
+<path class="tree" d="M56 4077 V4323 H73"/>
+<path class="tree" d="M56 4077 V4375 H73"/>
+<path class="tree" d="M73 4380 V4446 H90"/>
+<path class="tree" d="M56 4077 V4498 H73"/>
+<path class="tree" d="M73 4503 V4550 H90"/>
+<path class="tree" d="M56 4077 V4602 H73"/>
+<path class="tree" d="M56 4077 V4654 H73"/>
+<path class="tree" d="M73 4659 V4706 H90"/>
+<path class="tree" d="M56 4077 V4758 H73"/>
+<path class="tree" d="M73 4763 V4829 H90"/>
+<path class="tree" d="M56 4077 V4881 H73"/>
+<path class="tree" d="M56 4077 V4933 H73"/>
+<path class="tree" d="M73 4938 V5004 H90"/>
+<path class="tree" d="M56 4077 V5056 H73"/>
+<path class="tree" d="M56 4077 V5108 H73"/>
+<path class="tree" d="M73 5113 V5160 H90"/>
+<path class="tree" d="M56 4077 V5212 H73"/>
+<path class="tree" d="M56 4077 V5264 H73"/>
+<path class="tree" d="M73 5269 V5316 H90"/>
+<path class="tree" d="M90 5321 V5368 H107"/>
+<path class="tree" d="M73 5269 V5420 H90"/>
+<path class="tree" d="M90 5425 V5472 H107"/>
+<path class="tree" d="M107 5477 V5524 H124"/>
+<path class="tree" d="M56 4077 V5576 H73"/>
+<path class="tree" d="M73 5581 V5628 H90"/>
+<path class="tree" d="M90 5633 V5680 H107"/>
+<path class="tree" d="M73 5581 V5732 H90"/>
+<path class="tree" d="M90 5737 V5784 H107"/>
+<path class="tree" d="M107 5789 V5836 H124"/>
+<path class="tree" d="M39 131 V5888 H56"/>
+<path class="tree" d="M56 5893 V6035 H73"/>
+<path class="tree" d="M56 5893 V6087 H73"/>
+<path class="tree" d="M56 5893 V6139 H73"/>
+<path class="tree" d="M56 5893 V6191 H73"/>
+<path class="tree" d="M39 131 V6243 H56"/>
+<path class="tree" d="M56 6248 V6371 H73"/>
+<path class="tree" d="M56 6248 V6423 H73"/>
+<path class="tree" d="M73 6428 V6494 H90"/>
+<path class="tree" d="M56 6248 V6546 H73"/>
+<path class="tree" d="M73 6551 V6617 H90"/>
+<path class="tree" d="M56 6248 V6669 H73"/>
+<path class="tree" d="M56 6248 V6721 H73"/>
+<path class="tree" d="M73 6726 V6773 H90"/>
+<path class="tree" d="M56 6248 V6825 H73"/>
+<path class="tree" d="M56 6248 V6877 H73"/>
+<g id="n1" data-pointer=""><text x="44" y="126" xml:space="preserve" class="head">[1] (root)</text><text x="44" y="145" xml:space="preserve" class="meta">(root)</text><text x="612" y="126" xml:space="preserve" class="meta">$schema: &quot;https://json-schema.org/draft/2020-12/schema&quot;</text><text x="612" y="145" xml:space="preserve" class="meta">$id: &quot;https://yoh-nak.github.io/ostf/schema/ostf-implementation-profile-1.0.schema</text><text x="612" y="164" xml:space="preserve" class="meta">.json&quot;</text><text x="612" y="183" xml:space="preserve" class="meta">title: &quot;OSTF 実施プロファイル 1.0&quot;</text><text x="612" y="202" xml:space="preserve" class="meta">[EN] OSTF Implementation Profile 1.0</text><text x="612" y="221" xml:space="preserve">OSTF 5.4 書面規格 構造主張は、実行、測定行動、認定、または互換性を確立しない。</text><text x="612" y="240" xml:space="preserve" class="meta">[EN] OSTF 5.4 written specification. Structural assertions do not establish execut</text><text x="612" y="259" xml:space="preserve" class="meta">ion, measured behavior, authorization or interoperability.</text><text x="612" y="278" xml:space="preserve" class="meta">type: &quot;object&quot;</text><text x="612" y="297" xml:space="preserve" class="meta">required: [&quot;profile&quot;,&quot;profileVersion&quot;,&quot;id&quot;,&quot;implementation&quot;,&quot;claims&quot;,&quot;offers&quot;,&quot;dep</text><text x="612" y="316" xml:space="preserve" class="meta">endencies&quot;]</text></g>
+<g id="n2" data-pointer="/properties/profile"><text x="61" y="349" xml:space="preserve" class="head">[2] ◆ profile</text><text x="61" y="368" xml:space="preserve" class="meta">/properties/profile</text><text x="612" y="349" xml:space="preserve" class="meta">const: &quot;OSTF-Implementation-Profile&quot;</text></g>
+<g id="n3" data-pointer="/properties/profileVersion"><text x="61" y="401" xml:space="preserve" class="head">[3] ◆ profileVersion</text><text x="61" y="420" xml:space="preserve" class="meta">/properties/profileVersion</text><text x="612" y="401" xml:space="preserve" class="meta">const: &quot;1.0.0&quot;</text></g>
+<g id="n4" data-pointer="/properties/id"><text x="61" y="453" xml:space="preserve" class="head">[4] ◆ id</text><text x="61" y="472" xml:space="preserve" class="meta">/properties/id</text><text x="612" y="453" xml:space="preserve" class="ref">→ ostf-common-1.0.svg [2] /$defs/Id</text></g>
+<g id="n5" data-pointer="/properties/implementation"><text x="61" y="505" xml:space="preserve" class="head">[5] ◆ implementation</text><text x="61" y="524" xml:space="preserve" class="meta">/properties/implementation</text><text x="612" y="505" xml:space="preserve" class="ref">→ ostf-implementation-profile-1.0.svg [28] /$defs/Identity</text></g>
+<g id="n6" data-pointer="/properties/claims"><text x="61" y="557" xml:space="preserve" class="head">[6] ◆ claims</text><text x="61" y="576" xml:space="preserve" class="meta">/properties/claims</text><text x="612" y="557" xml:space="preserve" class="meta">type: &quot;array&quot;</text><text x="612" y="576" xml:space="preserve" class="meta">minItems: 1</text></g>
+<g id="n7" data-pointer="/properties/claims/items"><text x="78" y="609" xml:space="preserve" class="head">[7] items []</text><text x="78" y="628" xml:space="preserve" class="meta">/properties/claims/items</text><text x="612" y="609" xml:space="preserve" class="ref">→ ostf-implementation-profile-1.0.svg [63] /$defs/Claim</text></g>
+<g id="n8" data-pointer="/properties/offers"><text x="61" y="661" xml:space="preserve" class="head">[8] ◆ offers</text><text x="61" y="680" xml:space="preserve" class="meta">/properties/offers</text><text x="612" y="661" xml:space="preserve" class="meta">type: &quot;array&quot;</text><text x="612" y="680" xml:space="preserve" class="meta">minItems: 1</text></g>
+<g id="n9" data-pointer="/properties/offers/items"><text x="78" y="713" xml:space="preserve" class="head">[9] items []</text><text x="78" y="732" xml:space="preserve" class="meta">/properties/offers/items</text><text x="612" y="713" xml:space="preserve" class="ref">→ ostf-implementation-profile-1.0.svg [100] /$defs/Offer</text></g>
+<g id="n10" data-pointer="/properties/dependencies"><text x="61" y="765" xml:space="preserve" class="head">[10] ◆ dependencies</text><text x="61" y="784" xml:space="preserve" class="meta">/properties/dependencies</text><text x="612" y="765" xml:space="preserve" class="meta">type: &quot;array&quot;</text><text x="612" y="784" xml:space="preserve" class="meta">minItems: 0</text></g>
+<g id="n11" data-pointer="/properties/dependencies/items"><text x="78" y="817" xml:space="preserve" class="head">[11] items []</text><text x="78" y="836" xml:space="preserve" class="meta">/properties/dependencies/items</text><text x="612" y="817" xml:space="preserve" class="ref">→ ostf-implementation-profile-1.0.svg [54] /$defs/Dependency</text></g>
+<g id="n12" data-pointer="/properties/extensions"><text x="61" y="869" xml:space="preserve" class="head">[12] extensions</text><text x="61" y="888" xml:space="preserve" class="meta">/properties/extensions</text><text x="612" y="869" xml:space="preserve" class="ref">→ ostf-common-1.0.svg [23] /$defs/Extensions</text></g>
+<g id="n13" data-pointer="/additionalProperties"><text x="61" y="921" xml:space="preserve" class="head">[13] additionalProperties</text><text x="61" y="940" xml:space="preserve" class="meta">/additionalProperties</text><text x="612" y="921" xml:space="preserve" class="head">false · 値を許可しない</text></g>
+<g id="n14" data-pointer="/$defs/Action"><text x="61" y="973" xml:space="preserve" class="head">[14] $defs · Action</text><text x="61" y="992" xml:space="preserve" class="meta">/$defs/Action</text><text x="612" y="973" xml:space="preserve" class="meta">enum: [&quot;read&quot;,&quot;preserve&quot;,&quot;write&quot;,&quot;edit&quot;,&quot;render&quot;,&quot;generate&quot;,&quot;convert&quot;,&quot;exchange&quot;]</text></g>
+<g id="n15" data-pointer="/$defs/Module"><text x="61" y="1025" xml:space="preserve" class="head">[15] $defs · Module</text><text x="61" y="1044" xml:space="preserve" class="meta">/$defs/Module</text><text x="612" y="1025" xml:space="preserve" class="meta">enum: [&quot;basic&quot;,&quot;midi&quot;,&quot;notation&quot;,&quot;vocal&quot;,&quot;audio&quot;,&quot;production&quot;,&quot;generative&quot;,&quot;expres</text><text x="612" y="1044" xml:space="preserve" class="meta">sion&quot;,&quot;portable-dsp&quot;,&quot;reproducibility&quot;,&quot;lite&quot;,&quot;efficient-exchange&quot;]</text></g>
+<g id="n16" data-pointer="/$defs/ArtifactRef"><text x="61" y="1077" xml:space="preserve" class="head">[16] $defs · ArtifactRef</text><text x="61" y="1096" xml:space="preserve" class="meta">/$defs/ArtifactRef</text><text x="612" y="1077" xml:space="preserve" class="meta">type: &quot;object&quot;</text><text x="612" y="1096" xml:space="preserve" class="meta">required: [&quot;sha256&quot;,&quot;byteLength&quot;,&quot;mediaType&quot;]</text><text x="612" y="1115" xml:space="preserve">正確に変換できないバイト URI は、ホストアクセスポリシーの対象となるロケーターであ</text><text x="612" y="1134" xml:space="preserve">り、捕獲または実行するための指示ではありません。</text><text x="612" y="1153" xml:space="preserve" class="meta">[EN] Exact immutable bytes. A URI is a locator subject to host access policy, not </text><text x="612" y="1172" xml:space="preserve" class="meta">an instruction to fetch or execute.</text></g>
+<g id="n17" data-pointer="/$defs/ArtifactRef/properties/sha256"><text x="78" y="1205" xml:space="preserve" class="head">[17] ◆ sha256</text><text x="78" y="1224" xml:space="preserve" class="meta">/$defs/ArtifactRef/properties/sha256</text><text x="612" y="1205" xml:space="preserve" class="ref">→ ostf-common-1.0.svg [4] /$defs/Sha256</text></g>
+<g id="n18" data-pointer="/$defs/ArtifactRef/properties/byteLength"><text x="78" y="1257" xml:space="preserve" class="head">[18] ◆ byteLength</text><text x="78" y="1276" xml:space="preserve" class="meta">/$defs/ArtifactRef/properties/byteLength</text><text x="612" y="1257" xml:space="preserve" class="meta">type: &quot;integer&quot;</text><text x="612" y="1276" xml:space="preserve" class="meta">minimum: 0</text><text x="612" y="1295" xml:space="preserve" class="meta">maximum: 9007199254740991</text></g>
+<g id="n19" data-pointer="/$defs/ArtifactRef/properties/mediaType"><text x="78" y="1328" xml:space="preserve" class="head">[19] ◆ mediaType</text><text x="78" y="1347" xml:space="preserve" class="meta">/$defs/ArtifactRef/properties/mediaType</text><text x="612" y="1328" xml:space="preserve" class="meta">type: &quot;string&quot;</text><text x="612" y="1347" xml:space="preserve" class="meta">minLength: 1</text></g>
+<g id="n20" data-pointer="/$defs/ArtifactRef/properties/uri"><text x="78" y="1380" xml:space="preserve" class="head">[20] uri</text><text x="78" y="1399" xml:space="preserve" class="meta">/$defs/ArtifactRef/properties/uri</text><text x="612" y="1380" xml:space="preserve" class="meta">type: &quot;string&quot;</text><text x="612" y="1399" xml:space="preserve" class="meta">minLength: 1</text></g>
+<g id="n21" data-pointer="/$defs/ArtifactRef/additionalProperties"><text x="78" y="1432" xml:space="preserve" class="head">[21] additionalProperties</text><text x="78" y="1451" xml:space="preserve" class="meta">/$defs/ArtifactRef/additionalProperties</text><text x="612" y="1432" xml:space="preserve" class="head">false · 値を許可しない</text></g>
+<g id="n22" data-pointer="/$defs/EvidenceRef"><text x="61" y="1484" xml:space="preserve" class="head">[22] $defs · EvidenceRef</text><text x="61" y="1503" xml:space="preserve" class="meta">/$defs/EvidenceRef</text><text x="612" y="1484" xml:space="preserve" class="meta">type: &quot;object&quot;</text><text x="612" y="1503" xml:space="preserve" class="meta">required: [&quot;document&quot;,&quot;recordType&quot;,&quot;recordId&quot;]</text><text x="612" y="1522" xml:space="preserve">主張と観察は異なります; 著作された予想固定は決して測定された観察ではありません。</text><text x="612" y="1541" xml:space="preserve" class="meta">[EN] A local record inside exact report bytes. Claim and observation remain differ</text><text x="612" y="1560" xml:space="preserve" class="meta">ent; an authored expected fixture is never a measured observation.</text></g>
+<g id="n23" data-pointer="/$defs/EvidenceRef/properties/document"><text x="78" y="1593" xml:space="preserve" class="head">[23] ◆ document</text><text x="78" y="1612" xml:space="preserve" class="meta">/$defs/EvidenceRef/properties/document</text><text x="612" y="1593" xml:space="preserve" class="ref">→ ostf-implementation-profile-1.0.svg [16] /$defs/ArtifactRef</text></g>
+<g id="n24" data-pointer="/$defs/EvidenceRef/properties/recordType"><text x="78" y="1645" xml:space="preserve" class="head">[24] ◆ recordType</text><text x="78" y="1664" xml:space="preserve" class="meta">/$defs/EvidenceRef/properties/recordType</text><text x="612" y="1645" xml:space="preserve" class="meta">enum: [&quot;claim&quot;,&quot;observation&quot;,&quot;external-report&quot;]</text></g>
+<g id="n25" data-pointer="/$defs/EvidenceRef/properties/recordId"><text x="78" y="1697" xml:space="preserve" class="head">[25] ◆ recordId</text><text x="78" y="1716" xml:space="preserve" class="meta">/$defs/EvidenceRef/properties/recordId</text><text x="612" y="1697" xml:space="preserve" class="ref">→ ostf-common-1.0.svg [2] /$defs/Id</text></g>
+<g id="n26" data-pointer="/$defs/EvidenceRef/properties/description"><text x="78" y="1749" xml:space="preserve" class="head">[26] description</text><text x="78" y="1768" xml:space="preserve" class="meta">/$defs/EvidenceRef/properties/description</text><text x="612" y="1749" xml:space="preserve" class="meta">type: &quot;string&quot;</text><text x="612" y="1768" xml:space="preserve" class="meta">minLength: 1</text></g>
+<g id="n27" data-pointer="/$defs/EvidenceRef/additionalProperties"><text x="78" y="1801" xml:space="preserve" class="head">[27] additionalProperties</text><text x="78" y="1820" xml:space="preserve" class="meta">/$defs/EvidenceRef/additionalProperties</text><text x="612" y="1801" xml:space="preserve" class="head">false · 値を許可しない</text></g>
+<g id="n28" data-pointer="/$defs/Identity"><text x="61" y="1853" xml:space="preserve" class="head">[28] $defs · Identity</text><text x="61" y="1872" xml:space="preserve" class="meta">/$defs/Identity</text><text x="612" y="1853" xml:space="preserve" class="meta">type: &quot;object&quot;</text><text x="612" y="1872" xml:space="preserve" class="meta">required: [&quot;id&quot;,&quot;name&quot;,&quot;version&quot;]</text></g>
+<g id="n29" data-pointer="/$defs/Identity/properties/id"><text x="78" y="1905" xml:space="preserve" class="head">[29] ◆ id</text><text x="78" y="1924" xml:space="preserve" class="meta">/$defs/Identity/properties/id</text><text x="612" y="1905" xml:space="preserve" class="meta">type: &quot;string&quot;</text><text x="612" y="1924" xml:space="preserve" class="meta">minLength: 1</text></g>
+<g id="n30" data-pointer="/$defs/Identity/properties/name"><text x="78" y="1957" xml:space="preserve" class="head">[30] ◆ name</text><text x="78" y="1976" xml:space="preserve" class="meta">/$defs/Identity/properties/name</text><text x="612" y="1957" xml:space="preserve" class="meta">type: &quot;string&quot;</text><text x="612" y="1976" xml:space="preserve" class="meta">minLength: 1</text></g>
+<g id="n31" data-pointer="/$defs/Identity/properties/version"><text x="78" y="2009" xml:space="preserve" class="head">[31] ◆ version</text><text x="78" y="2028" xml:space="preserve" class="meta">/$defs/Identity/properties/version</text><text x="612" y="2009" xml:space="preserve" class="meta">type: &quot;string&quot;</text><text x="612" y="2028" xml:space="preserve" class="meta">minLength: 1</text></g>
+<g id="n32" data-pointer="/$defs/Identity/properties/vendor"><text x="78" y="2061" xml:space="preserve" class="head">[32] vendor</text><text x="78" y="2080" xml:space="preserve" class="meta">/$defs/Identity/properties/vendor</text><text x="612" y="2061" xml:space="preserve" class="meta">type: &quot;string&quot;</text><text x="612" y="2080" xml:space="preserve" class="meta">minLength: 1</text></g>
+<g id="n33" data-pointer="/$defs/Identity/properties/build"><text x="78" y="2113" xml:space="preserve" class="head">[33] build</text><text x="78" y="2132" xml:space="preserve" class="meta">/$defs/Identity/properties/build</text><text x="612" y="2113" xml:space="preserve" class="meta">type: &quot;string&quot;</text><text x="612" y="2132" xml:space="preserve" class="meta">minLength: 1</text></g>
+<g id="n34" data-pointer="/$defs/Identity/additionalProperties"><text x="78" y="2165" xml:space="preserve" class="head">[34] additionalProperties</text><text x="78" y="2184" xml:space="preserve" class="meta">/$defs/Identity/additionalProperties</text><text x="612" y="2165" xml:space="preserve" class="head">false · 値を許可しない</text></g>
+<g id="n35" data-pointer="/$defs/FamilySupport"><text x="61" y="2217" xml:space="preserve" class="head">[35] $defs · FamilySupport</text><text x="61" y="2236" xml:space="preserve" class="meta">/$defs/FamilySupport</text><text x="612" y="2217" xml:space="preserve" class="meta">type: &quot;object&quot;</text><text x="612" y="2236" xml:space="preserve" class="meta">required: [&quot;family&quot;,&quot;versions&quot;]</text><text x="612" y="2255" xml:space="preserve">正確なファミリーバージョンを説明します. バージョン範囲、ワイルドカード、または最新</text><text x="612" y="2274" xml:space="preserve">のアライアスは正確なバージョンではありません。</text><text x="612" y="2293" xml:space="preserve" class="meta">[EN] Explicit exact family versions. A version range, wildcard or latest alias is </text><text x="612" y="2312" xml:space="preserve" class="meta">not an exact version.</text></g>
+<g id="n36" data-pointer="/$defs/FamilySupport/properties/family"><text x="78" y="2345" xml:space="preserve" class="head">[36] ◆ family</text><text x="78" y="2364" xml:space="preserve" class="meta">/$defs/FamilySupport/properties/family</text><text x="612" y="2345" xml:space="preserve" class="meta">type: &quot;string&quot;</text><text x="612" y="2364" xml:space="preserve" class="meta">minLength: 1</text></g>
+<g id="n37" data-pointer="/$defs/FamilySupport/properties/versions"><text x="78" y="2397" xml:space="preserve" class="head">[37] ◆ versions</text><text x="78" y="2416" xml:space="preserve" class="meta">/$defs/FamilySupport/properties/versions</text><text x="612" y="2397" xml:space="preserve" class="meta">type: &quot;array&quot;</text><text x="612" y="2416" xml:space="preserve" class="meta">minItems: 1</text><text x="612" y="2435" xml:space="preserve" class="meta">uniqueItems: true</text></g>
+<g id="n38" data-pointer="/$defs/FamilySupport/properties/versions/items"><text x="95" y="2468" xml:space="preserve" class="head">[38] items []</text><text x="95" y="2487" xml:space="preserve" class="meta">/$defs/FamilySupport/properties/versions/items</text><text x="612" y="2468" xml:space="preserve" class="meta">type: &quot;string&quot;</text><text x="612" y="2487" xml:space="preserve" class="meta">minLength: 1</text></g>
+<g id="n39" data-pointer="/$defs/FamilySupport/additionalProperties"><text x="78" y="2520" xml:space="preserve" class="head">[39] additionalProperties</text><text x="78" y="2539" xml:space="preserve" class="meta">/$defs/FamilySupport/additionalProperties</text><text x="612" y="2520" xml:space="preserve" class="head">false · 値を許可しない</text></g>
+<g id="n40" data-pointer="/$defs/Limits"><text x="61" y="2572" xml:space="preserve" class="head">[40] $defs · Limits</text><text x="61" y="2591" xml:space="preserve" class="meta">/$defs/Limits</text><text x="612" y="2572" xml:space="preserve" class="meta">type: &quot;object&quot;</text><text x="612" y="2591" xml:space="preserve" class="meta">required: []</text><text x="612" y="2610" xml:space="preserve">宣言された上限またはサポートされたセットは、決して無限の限界から引き出されていませ</text><text x="612" y="2629" xml:space="preserve">ん。</text><text x="612" y="2648" xml:space="preserve" class="meta">[EN] Declared upper bounds or supported sets, never inferred from an omitted limit</text><text x="612" y="2667" xml:space="preserve" class="meta">. Request combinations still need one coherent offer.</text></g>
+<g id="n41" data-pointer="/$defs/Limits/properties/maxProjectBytes"><text x="78" y="2700" xml:space="preserve" class="head">[41] maxProjectBytes</text><text x="78" y="2719" xml:space="preserve" class="meta">/$defs/Limits/properties/maxProjectBytes</text><text x="612" y="2700" xml:space="preserve" class="meta">type: &quot;integer&quot;</text><text x="612" y="2719" xml:space="preserve" class="meta">minimum: 1</text><text x="612" y="2738" xml:space="preserve" class="meta">maximum: 9007199254740991</text></g>
+<g id="n42" data-pointer="/$defs/Limits/properties/maxAssetBytes"><text x="78" y="2771" xml:space="preserve" class="head">[42] maxAssetBytes</text><text x="78" y="2790" xml:space="preserve" class="meta">/$defs/Limits/properties/maxAssetBytes</text><text x="612" y="2771" xml:space="preserve" class="meta">type: &quot;integer&quot;</text><text x="612" y="2790" xml:space="preserve" class="meta">minimum: 1</text><text x="612" y="2809" xml:space="preserve" class="meta">maximum: 9007199254740991</text></g>
+<g id="n43" data-pointer="/$defs/Limits/properties/maxJsonDepth"><text x="78" y="2842" xml:space="preserve" class="head">[43] maxJsonDepth</text><text x="78" y="2861" xml:space="preserve" class="meta">/$defs/Limits/properties/maxJsonDepth</text><text x="612" y="2842" xml:space="preserve" class="meta">type: &quot;integer&quot;</text><text x="612" y="2861" xml:space="preserve" class="meta">minimum: 1</text><text x="612" y="2880" xml:space="preserve" class="meta">maximum: 9007199254740991</text></g>
+<g id="n44" data-pointer="/$defs/Limits/properties/maxTracks"><text x="78" y="2913" xml:space="preserve" class="head">[44] maxTracks</text><text x="78" y="2932" xml:space="preserve" class="meta">/$defs/Limits/properties/maxTracks</text><text x="612" y="2913" xml:space="preserve" class="meta">type: &quot;integer&quot;</text><text x="612" y="2932" xml:space="preserve" class="meta">minimum: 1</text><text x="612" y="2951" xml:space="preserve" class="meta">maximum: 9007199254740991</text></g>
+<g id="n45" data-pointer="/$defs/Limits/properties/maxNodes"><text x="78" y="2984" xml:space="preserve" class="head">[45] maxNodes</text><text x="78" y="3003" xml:space="preserve" class="meta">/$defs/Limits/properties/maxNodes</text><text x="612" y="2984" xml:space="preserve" class="meta">type: &quot;integer&quot;</text><text x="612" y="3003" xml:space="preserve" class="meta">minimum: 1</text><text x="612" y="3022" xml:space="preserve" class="meta">maximum: 9007199254740991</text></g>
+<g id="n46" data-pointer="/$defs/Limits/properties/maxFrames"><text x="78" y="3055" xml:space="preserve" class="head">[46] maxFrames</text><text x="78" y="3074" xml:space="preserve" class="meta">/$defs/Limits/properties/maxFrames</text><text x="612" y="3055" xml:space="preserve" class="meta">type: &quot;integer&quot;</text><text x="612" y="3074" xml:space="preserve" class="meta">minimum: 1</text><text x="612" y="3093" xml:space="preserve" class="meta">maximum: 9007199254740991</text></g>
+<g id="n47" data-pointer="/$defs/Limits/properties/maxConcurrentJobs"><text x="78" y="3126" xml:space="preserve" class="head">[47] maxConcurrentJobs</text><text x="78" y="3145" xml:space="preserve" class="meta">/$defs/Limits/properties/maxConcurrentJobs</text><text x="612" y="3126" xml:space="preserve" class="meta">type: &quot;integer&quot;</text><text x="612" y="3145" xml:space="preserve" class="meta">minimum: 1</text><text x="612" y="3164" xml:space="preserve" class="meta">maximum: 9007199254740991</text></g>
+<g id="n48" data-pointer="/$defs/Limits/properties/maxChunkBytes"><text x="78" y="3197" xml:space="preserve" class="head">[48] maxChunkBytes</text><text x="78" y="3216" xml:space="preserve" class="meta">/$defs/Limits/properties/maxChunkBytes</text><text x="612" y="3197" xml:space="preserve" class="meta">type: &quot;integer&quot;</text><text x="612" y="3216" xml:space="preserve" class="meta">minimum: 1</text><text x="612" y="3235" xml:space="preserve" class="meta">maximum: 9007199254740991</text></g>
+<g id="n49" data-pointer="/$defs/Limits/properties/sampleRatesHz"><text x="78" y="3268" xml:space="preserve" class="head">[49] sampleRatesHz</text><text x="78" y="3287" xml:space="preserve" class="meta">/$defs/Limits/properties/sampleRatesHz</text><text x="612" y="3268" xml:space="preserve" class="meta">type: &quot;array&quot;</text><text x="612" y="3287" xml:space="preserve" class="meta">minItems: 1</text><text x="612" y="3306" xml:space="preserve" class="meta">uniqueItems: true</text></g>
+<g id="n50" data-pointer="/$defs/Limits/properties/sampleRatesHz/items"><text x="95" y="3339" xml:space="preserve" class="head">[50] items []</text><text x="95" y="3358" xml:space="preserve" class="meta">/$defs/Limits/properties/sampleRatesHz/items</text><text x="612" y="3339" xml:space="preserve" class="meta">type: &quot;integer&quot;</text><text x="612" y="3358" xml:space="preserve" class="meta">minimum: 1</text><text x="612" y="3377" xml:space="preserve" class="meta">maximum: 768000</text></g>
+<g id="n51" data-pointer="/$defs/Limits/properties/audioChannels"><text x="78" y="3410" xml:space="preserve" class="head">[51] audioChannels</text><text x="78" y="3429" xml:space="preserve" class="meta">/$defs/Limits/properties/audioChannels</text><text x="612" y="3410" xml:space="preserve" class="meta">type: &quot;array&quot;</text><text x="612" y="3429" xml:space="preserve" class="meta">minItems: 1</text><text x="612" y="3448" xml:space="preserve" class="meta">uniqueItems: true</text></g>
+<g id="n52" data-pointer="/$defs/Limits/properties/audioChannels/items"><text x="95" y="3481" xml:space="preserve" class="head">[52] items []</text><text x="95" y="3500" xml:space="preserve" class="meta">/$defs/Limits/properties/audioChannels/items</text><text x="612" y="3481" xml:space="preserve" class="meta">type: &quot;integer&quot;</text><text x="612" y="3500" xml:space="preserve" class="meta">minimum: 1</text><text x="612" y="3519" xml:space="preserve" class="meta">maximum: 256</text></g>
+<g id="n53" data-pointer="/$defs/Limits/additionalProperties"><text x="78" y="3552" xml:space="preserve" class="head">[53] additionalProperties</text><text x="78" y="3571" xml:space="preserve" class="meta">/$defs/Limits/additionalProperties</text><text x="612" y="3552" xml:space="preserve" class="head">false · 値を許可しない</text></g>
+<g id="n54" data-pointer="/$defs/Dependency"><text x="61" y="3604" xml:space="preserve" class="head">[54] $defs · Dependency</text><text x="61" y="3623" xml:space="preserve" class="meta">/$defs/Dependency</text><text x="612" y="3604" xml:space="preserve" class="meta">type: &quot;object&quot;</text><text x="612" y="3623" xml:space="preserve" class="meta">required: [&quot;id&quot;,&quot;kind&quot;,&quot;identifier&quot;,&quot;availability&quot;]</text></g>
+<g id="n55" data-pointer="/$defs/Dependency/properties/id"><text x="78" y="3656" xml:space="preserve" class="head">[55] ◆ id</text><text x="78" y="3675" xml:space="preserve" class="meta">/$defs/Dependency/properties/id</text><text x="612" y="3656" xml:space="preserve" class="ref">→ ostf-common-1.0.svg [2] /$defs/Id</text></g>
+<g id="n56" data-pointer="/$defs/Dependency/properties/kind"><text x="78" y="3708" xml:space="preserve" class="head">[56] ◆ kind</text><text x="78" y="3727" xml:space="preserve" class="meta">/$defs/Dependency/properties/kind</text><text x="612" y="3708" xml:space="preserve" class="meta">enum: [&quot;engine&quot;,&quot;model&quot;,&quot;plugin&quot;,&quot;resource&quot;,&quot;environment&quot;,&quot;permission&quot;]</text></g>
+<g id="n57" data-pointer="/$defs/Dependency/properties/identifier"><text x="78" y="3760" xml:space="preserve" class="head">[57] ◆ identifier</text><text x="78" y="3779" xml:space="preserve" class="meta">/$defs/Dependency/properties/identifier</text><text x="612" y="3760" xml:space="preserve" class="meta">type: &quot;string&quot;</text><text x="612" y="3779" xml:space="preserve" class="meta">minLength: 1</text></g>
+<g id="n58" data-pointer="/$defs/Dependency/properties/version"><text x="78" y="3812" xml:space="preserve" class="head">[58] version</text><text x="78" y="3831" xml:space="preserve" class="meta">/$defs/Dependency/properties/version</text><text x="612" y="3812" xml:space="preserve" class="meta">type: &quot;string&quot;</text><text x="612" y="3831" xml:space="preserve" class="meta">minLength: 1</text></g>
+<g id="n59" data-pointer="/$defs/Dependency/properties/artifact"><text x="78" y="3864" xml:space="preserve" class="head">[59] artifact</text><text x="78" y="3883" xml:space="preserve" class="meta">/$defs/Dependency/properties/artifact</text><text x="612" y="3864" xml:space="preserve" class="ref">→ ostf-implementation-profile-1.0.svg [16] /$defs/ArtifactRef</text></g>
+<g id="n60" data-pointer="/$defs/Dependency/properties/availability"><text x="78" y="3916" xml:space="preserve" class="head">[60] ◆ availability</text><text x="78" y="3935" xml:space="preserve" class="meta">/$defs/Dependency/properties/availability</text><text x="612" y="3916" xml:space="preserve" class="meta">enum: [&quot;available&quot;,&quot;unavailable&quot;,&quot;unknown&quot;]</text></g>
+<g id="n61" data-pointer="/$defs/Dependency/properties/description"><text x="78" y="3968" xml:space="preserve" class="head">[61] description</text><text x="78" y="3987" xml:space="preserve" class="meta">/$defs/Dependency/properties/description</text><text x="612" y="3968" xml:space="preserve" class="meta">type: &quot;string&quot;</text><text x="612" y="3987" xml:space="preserve" class="meta">minLength: 1</text></g>
+<g id="n62" data-pointer="/$defs/Dependency/additionalProperties"><text x="78" y="4020" xml:space="preserve" class="head">[62] additionalProperties</text><text x="78" y="4039" xml:space="preserve" class="meta">/$defs/Dependency/additionalProperties</text><text x="612" y="4020" xml:space="preserve" class="head">false · 値を許可しない</text></g>
+<g id="n63" data-pointer="/$defs/Claim"><text x="61" y="4072" xml:space="preserve" class="head">[63] $defs · Claim</text><text x="61" y="4091" xml:space="preserve" class="meta">/$defs/Claim</text><text x="612" y="4072" xml:space="preserve" class="meta">type: &quot;object&quot;</text><text x="612" y="4091" xml:space="preserve" class="meta">required: [&quot;id&quot;,&quot;module&quot;,&quot;moduleVersion&quot;,&quot;actions&quot;,&quot;families&quot;,&quot;scope&quot;,&quot;limitations</text><text x="612" y="4110" xml:space="preserve" class="meta">&quot;,&quot;dependencyIds&quot;,&quot;basis&quot;,&quot;evidence&quot;]</text><text x="612" y="4129" xml:space="preserve">完全な意味は、すべてのOSTF機能ではなく、正確に宣言されたmodule/action/version契約</text><text x="612" y="4148" xml:space="preserve">を意味します。</text><text x="612" y="4167" xml:space="preserve" class="meta">[EN] An immutable implementation claim. Complete means the exact declared module/a</text><text x="612" y="4186" xml:space="preserve" class="meta">ction/version contract, not every OSTF feature.</text></g>
+<g id="n64" data-pointer="/$defs/Claim/properties/id"><text x="78" y="4219" xml:space="preserve" class="head">[64] ◆ id</text><text x="78" y="4238" xml:space="preserve" class="meta">/$defs/Claim/properties/id</text><text x="612" y="4219" xml:space="preserve" class="ref">→ ostf-common-1.0.svg [2] /$defs/Id</text></g>
+<g id="n65" data-pointer="/$defs/Claim/properties/module"><text x="78" y="4271" xml:space="preserve" class="head">[65] ◆ module</text><text x="78" y="4290" xml:space="preserve" class="meta">/$defs/Claim/properties/module</text><text x="612" y="4271" xml:space="preserve" class="ref">→ ostf-implementation-profile-1.0.svg [15] /$defs/Module</text></g>
+<g id="n66" data-pointer="/$defs/Claim/properties/moduleVersion"><text x="78" y="4323" xml:space="preserve" class="head">[66] ◆ moduleVersion</text><text x="78" y="4342" xml:space="preserve" class="meta">/$defs/Claim/properties/moduleVersion</text><text x="612" y="4323" xml:space="preserve" class="meta">const: &quot;1.0.0&quot;</text></g>
+<g id="n67" data-pointer="/$defs/Claim/properties/actions"><text x="78" y="4375" xml:space="preserve" class="head">[67] ◆ actions</text><text x="78" y="4394" xml:space="preserve" class="meta">/$defs/Claim/properties/actions</text><text x="612" y="4375" xml:space="preserve" class="meta">type: &quot;array&quot;</text><text x="612" y="4394" xml:space="preserve" class="meta">minItems: 1</text><text x="612" y="4413" xml:space="preserve" class="meta">uniqueItems: true</text></g>
+<g id="n68" data-pointer="/$defs/Claim/properties/actions/items"><text x="95" y="4446" xml:space="preserve" class="head">[68] items []</text><text x="95" y="4465" xml:space="preserve" class="meta">/$defs/Claim/properties/actions/items</text><text x="612" y="4446" xml:space="preserve" class="ref">→ ostf-implementation-profile-1.0.svg [14] /$defs/Action</text></g>
+<g id="n69" data-pointer="/$defs/Claim/properties/families"><text x="78" y="4498" xml:space="preserve" class="head">[69] ◆ families</text><text x="78" y="4517" xml:space="preserve" class="meta">/$defs/Claim/properties/families</text><text x="612" y="4498" xml:space="preserve" class="meta">type: &quot;array&quot;</text><text x="612" y="4517" xml:space="preserve" class="meta">minItems: 1</text></g>
+<g id="n70" data-pointer="/$defs/Claim/properties/families/items"><text x="95" y="4550" xml:space="preserve" class="head">[70] items []</text><text x="95" y="4569" xml:space="preserve" class="meta">/$defs/Claim/properties/families/items</text><text x="612" y="4550" xml:space="preserve" class="ref">→ ostf-implementation-profile-1.0.svg [35] /$defs/FamilySupport</text></g>
+<g id="n71" data-pointer="/$defs/Claim/properties/scope"><text x="78" y="4602" xml:space="preserve" class="head">[71] ◆ scope</text><text x="78" y="4621" xml:space="preserve" class="meta">/$defs/Claim/properties/scope</text><text x="612" y="4602" xml:space="preserve" class="meta">enum: [&quot;complete&quot;,&quot;bounded&quot;]</text></g>
+<g id="n72" data-pointer="/$defs/Claim/properties/limitations"><text x="78" y="4654" xml:space="preserve" class="head">[72] ◆ limitations</text><text x="78" y="4673" xml:space="preserve" class="meta">/$defs/Claim/properties/limitations</text><text x="612" y="4654" xml:space="preserve" class="meta">type: &quot;array&quot;</text><text x="612" y="4673" xml:space="preserve" class="meta">minItems: 0</text></g>
+<g id="n73" data-pointer="/$defs/Claim/properties/limitations/items"><text x="95" y="4706" xml:space="preserve" class="head">[73] items []</text><text x="95" y="4725" xml:space="preserve" class="meta">/$defs/Claim/properties/limitations/items</text><text x="612" y="4706" xml:space="preserve" class="meta">type: &quot;string&quot;</text><text x="612" y="4725" xml:space="preserve" class="meta">minLength: 1</text></g>
+<g id="n74" data-pointer="/$defs/Claim/properties/featureIds"><text x="78" y="4758" xml:space="preserve" class="head">[74] featureIds</text><text x="78" y="4777" xml:space="preserve" class="meta">/$defs/Claim/properties/featureIds</text><text x="612" y="4758" xml:space="preserve" class="meta">type: &quot;array&quot;</text><text x="612" y="4777" xml:space="preserve" class="meta">minItems: 0</text><text x="612" y="4796" xml:space="preserve" class="meta">uniqueItems: true</text></g>
+<g id="n75" data-pointer="/$defs/Claim/properties/featureIds/items"><text x="95" y="4829" xml:space="preserve" class="head">[75] items []</text><text x="95" y="4848" xml:space="preserve" class="meta">/$defs/Claim/properties/featureIds/items</text><text x="612" y="4829" xml:space="preserve" class="meta">type: &quot;string&quot;</text><text x="612" y="4848" xml:space="preserve" class="meta">minLength: 1</text></g>
+<g id="n76" data-pointer="/$defs/Claim/properties/limits"><text x="78" y="4881" xml:space="preserve" class="head">[76] limits</text><text x="78" y="4900" xml:space="preserve" class="meta">/$defs/Claim/properties/limits</text><text x="612" y="4881" xml:space="preserve" class="ref">→ ostf-implementation-profile-1.0.svg [40] /$defs/Limits</text></g>
+<g id="n77" data-pointer="/$defs/Claim/properties/dependencyIds"><text x="78" y="4933" xml:space="preserve" class="head">[77] ◆ dependencyIds</text><text x="78" y="4952" xml:space="preserve" class="meta">/$defs/Claim/properties/dependencyIds</text><text x="612" y="4933" xml:space="preserve" class="meta">type: &quot;array&quot;</text><text x="612" y="4952" xml:space="preserve" class="meta">minItems: 0</text><text x="612" y="4971" xml:space="preserve" class="meta">uniqueItems: true</text></g>
+<g id="n78" data-pointer="/$defs/Claim/properties/dependencyIds/items"><text x="95" y="5004" xml:space="preserve" class="head">[78] items []</text><text x="95" y="5023" xml:space="preserve" class="meta">/$defs/Claim/properties/dependencyIds/items</text><text x="612" y="5004" xml:space="preserve" class="ref">→ ostf-common-1.0.svg [2] /$defs/Id</text></g>
+<g id="n79" data-pointer="/$defs/Claim/properties/basis"><text x="78" y="5056" xml:space="preserve" class="head">[79] ◆ basis</text><text x="78" y="5075" xml:space="preserve" class="meta">/$defs/Claim/properties/basis</text><text x="612" y="5056" xml:space="preserve" class="meta">enum: [&quot;self-declared&quot;,&quot;authored-fixture&quot;,&quot;reported-observation&quot;]</text></g>
+<g id="n80" data-pointer="/$defs/Claim/properties/evidence"><text x="78" y="5108" xml:space="preserve" class="head">[80] ◆ evidence</text><text x="78" y="5127" xml:space="preserve" class="meta">/$defs/Claim/properties/evidence</text><text x="612" y="5108" xml:space="preserve" class="meta">type: &quot;array&quot;</text><text x="612" y="5127" xml:space="preserve" class="meta">minItems: 0</text></g>
+<g id="n81" data-pointer="/$defs/Claim/properties/evidence/items"><text x="95" y="5160" xml:space="preserve" class="head">[81] items []</text><text x="95" y="5179" xml:space="preserve" class="meta">/$defs/Claim/properties/evidence/items</text><text x="612" y="5160" xml:space="preserve" class="ref">→ ostf-implementation-profile-1.0.svg [22] /$defs/EvidenceRef</text></g>
+<g id="n82" data-pointer="/$defs/Claim/additionalProperties"><text x="78" y="5212" xml:space="preserve" class="head">[82] additionalProperties</text><text x="78" y="5231" xml:space="preserve" class="meta">/$defs/Claim/additionalProperties</text><text x="612" y="5212" xml:space="preserve" class="head">false · 値を許可しない</text></g>
+<g id="n83" data-pointer="/$defs/Claim/allOf/0"><text x="78" y="5264" xml:space="preserve" class="head">[83] allOf · 0</text><text x="78" y="5283" xml:space="preserve" class="meta">/$defs/Claim/allOf/0</text></g>
+<g id="n84" data-pointer="/$defs/Claim/allOf/0/if"><text x="95" y="5316" xml:space="preserve" class="head">[84] if</text><text x="95" y="5335" xml:space="preserve" class="meta">/$defs/Claim/allOf/0/if</text><text x="612" y="5316" xml:space="preserve" class="meta">required: [&quot;scope&quot;]</text></g>
+<g id="n85" data-pointer="/$defs/Claim/allOf/0/if/properties/scope"><text x="112" y="5368" xml:space="preserve" class="head">[85] ◆ scope</text><text x="112" y="5387" xml:space="preserve" class="meta">/$defs/Claim/allOf/0/if/properties/scope</text><text x="612" y="5368" xml:space="preserve" class="meta">const: &quot;bounded&quot;</text></g>
+<g id="n86" data-pointer="/$defs/Claim/allOf/0/then"><text x="95" y="5420" xml:space="preserve" class="head">[86] then</text><text x="95" y="5439" xml:space="preserve" class="meta">/$defs/Claim/allOf/0/then</text></g>
+<g id="n87" data-pointer="/$defs/Claim/allOf/0/then/properties/limitations"><text x="112" y="5472" xml:space="preserve" class="head">[87] limitations</text><text x="112" y="5491" xml:space="preserve" class="meta">/$defs/Claim/allOf/0/then/properties/limitations</text><text x="612" y="5472" xml:space="preserve" class="meta">type: &quot;array&quot;</text><text x="612" y="5491" xml:space="preserve" class="meta">minItems: 1</text></g>
+<g id="n88" data-pointer="/$defs/Claim/allOf/0/then/properties/limitations/items"><text x="129" y="5524" xml:space="preserve" class="head">[88] items []</text><text x="129" y="5543" xml:space="preserve" class="meta">/$defs/Claim/allOf/0/then/properties/limitations/items</text><text x="612" y="5524" xml:space="preserve" class="meta">type: &quot;string&quot;</text><text x="612" y="5543" xml:space="preserve" class="meta">minLength: 1</text></g>
+<g id="n89" data-pointer="/$defs/Claim/allOf/1"><text x="78" y="5576" xml:space="preserve" class="head">[89] allOf · 1</text><text x="78" y="5595" xml:space="preserve" class="meta">/$defs/Claim/allOf/1</text></g>
+<g id="n90" data-pointer="/$defs/Claim/allOf/1/if"><text x="95" y="5628" xml:space="preserve" class="head">[90] if</text><text x="95" y="5647" xml:space="preserve" class="meta">/$defs/Claim/allOf/1/if</text><text x="612" y="5628" xml:space="preserve" class="meta">required: [&quot;basis&quot;]</text></g>
+<g id="n91" data-pointer="/$defs/Claim/allOf/1/if/properties/basis"><text x="112" y="5680" xml:space="preserve" class="head">[91] ◆ basis</text><text x="112" y="5699" xml:space="preserve" class="meta">/$defs/Claim/allOf/1/if/properties/basis</text><text x="612" y="5680" xml:space="preserve" class="meta">const: &quot;reported-observation&quot;</text></g>
+<g id="n92" data-pointer="/$defs/Claim/allOf/1/then"><text x="95" y="5732" xml:space="preserve" class="head">[92] then</text><text x="95" y="5751" xml:space="preserve" class="meta">/$defs/Claim/allOf/1/then</text></g>
+<g id="n93" data-pointer="/$defs/Claim/allOf/1/then/properties/evidence"><text x="112" y="5784" xml:space="preserve" class="head">[93] evidence</text><text x="112" y="5803" xml:space="preserve" class="meta">/$defs/Claim/allOf/1/then/properties/evidence</text><text x="612" y="5784" xml:space="preserve" class="meta">type: &quot;array&quot;</text><text x="612" y="5803" xml:space="preserve" class="meta">minItems: 1</text></g>
+<g id="n94" data-pointer="/$defs/Claim/allOf/1/then/properties/evidence/items"><text x="129" y="5836" xml:space="preserve" class="head">[94] items []</text><text x="129" y="5855" xml:space="preserve" class="meta">/$defs/Claim/allOf/1/then/properties/evidence/items</text><text x="612" y="5836" xml:space="preserve" class="ref">→ ostf-implementation-profile-1.0.svg [22] /$defs/EvidenceRef</text></g>
+<g id="n95" data-pointer="/$defs/EngineOfferRef"><text x="61" y="5888" xml:space="preserve" class="head">[95] $defs · EngineOfferRef</text><text x="61" y="5907" xml:space="preserve" class="meta">/$defs/EngineOfferRef</text><text x="612" y="5888" xml:space="preserve" class="meta">type: &quot;object&quot;</text><text x="612" y="5907" xml:space="preserve" class="meta">required: [&quot;document&quot;,&quot;engineCapabilityId&quot;,&quot;offerId&quot;]</text><text x="612" y="5926" xml:space="preserve">実際の変動できない生成音楽エンジン能力とそのオファーの1つを参照します. 生成を実行</text><text x="612" y="5945" xml:space="preserve">する際に companion/resource 閉鎖が必要です. これはエンジン能力モデルを再現しない。</text><text x="612" y="5964" xml:space="preserve" class="meta">[EN] References an actual immutable Generative Music EngineCapability and one of i</text><text x="612" y="5983" xml:space="preserve" class="meta">ts offers. The referenced companion/resource closure is required when executing ge</text><text x="612" y="6002" xml:space="preserve" class="meta">neration; this does not recreate the engine capability model.</text></g>
+<g id="n96" data-pointer="/$defs/EngineOfferRef/properties/document"><text x="78" y="6035" xml:space="preserve" class="head">[96] ◆ document</text><text x="78" y="6054" xml:space="preserve" class="meta">/$defs/EngineOfferRef/properties/document</text><text x="612" y="6035" xml:space="preserve" class="ref">→ ostf-implementation-profile-1.0.svg [16] /$defs/ArtifactRef</text></g>
+<g id="n97" data-pointer="/$defs/EngineOfferRef/properties/engineCapabilityId"><text x="78" y="6087" xml:space="preserve" class="head">[97] ◆ engineCapabilityId</text><text x="78" y="6106" xml:space="preserve" class="meta">/$defs/EngineOfferRef/properties/engineCapabilityId</text><text x="612" y="6087" xml:space="preserve" class="ref">→ ostf-common-1.0.svg [2] /$defs/Id</text></g>
+<g id="n98" data-pointer="/$defs/EngineOfferRef/properties/offerId"><text x="78" y="6139" xml:space="preserve" class="head">[98] ◆ offerId</text><text x="78" y="6158" xml:space="preserve" class="meta">/$defs/EngineOfferRef/properties/offerId</text><text x="612" y="6139" xml:space="preserve" class="ref">→ ostf-common-1.0.svg [2] /$defs/Id</text></g>
+<g id="n99" data-pointer="/$defs/EngineOfferRef/additionalProperties"><text x="78" y="6191" xml:space="preserve" class="head">[99] additionalProperties</text><text x="78" y="6210" xml:space="preserve" class="meta">/$defs/EngineOfferRef/additionalProperties</text><text x="612" y="6191" xml:space="preserve" class="head">false · 値を許可しない</text></g>
+<g id="n100" data-pointer="/$defs/Offer"><text x="61" y="6243" xml:space="preserve" class="head">[100] $defs · Offer</text><text x="61" y="6262" xml:space="preserve" class="meta">/$defs/Offer</text><text x="612" y="6243" xml:space="preserve" class="meta">type: &quot;object&quot;</text><text x="612" y="6262" xml:space="preserve" class="meta">required: [&quot;id&quot;,&quot;claimIds&quot;,&quot;dependencyIds&quot;]</text><text x="612" y="6281" xml:space="preserve">連携してサポートされたaction/module/version組み合わせの1つ 消費者は、不一致なオフ</text><text x="612" y="6300" xml:space="preserve">ァーを結びつけるべきではありません。</text><text x="612" y="6319" xml:space="preserve" class="meta">[EN] One coherent jointly supported action/module/version combination. Consumers m</text><text x="612" y="6338" xml:space="preserve" class="meta">ust not union incompatible offers.</text></g>
+<g id="n101" data-pointer="/$defs/Offer/properties/id"><text x="78" y="6371" xml:space="preserve" class="head">[101] ◆ id</text><text x="78" y="6390" xml:space="preserve" class="meta">/$defs/Offer/properties/id</text><text x="612" y="6371" xml:space="preserve" class="ref">→ ostf-common-1.0.svg [2] /$defs/Id</text></g>
+<g id="n102" data-pointer="/$defs/Offer/properties/claimIds"><text x="78" y="6423" xml:space="preserve" class="head">[102] ◆ claimIds</text><text x="78" y="6442" xml:space="preserve" class="meta">/$defs/Offer/properties/claimIds</text><text x="612" y="6423" xml:space="preserve" class="meta">type: &quot;array&quot;</text><text x="612" y="6442" xml:space="preserve" class="meta">minItems: 1</text><text x="612" y="6461" xml:space="preserve" class="meta">uniqueItems: true</text></g>
+<g id="n103" data-pointer="/$defs/Offer/properties/claimIds/items"><text x="95" y="6494" xml:space="preserve" class="head">[103] items []</text><text x="95" y="6513" xml:space="preserve" class="meta">/$defs/Offer/properties/claimIds/items</text><text x="612" y="6494" xml:space="preserve" class="ref">→ ostf-common-1.0.svg [2] /$defs/Id</text></g>
+<g id="n104" data-pointer="/$defs/Offer/properties/dependencyIds"><text x="78" y="6546" xml:space="preserve" class="head">[104] ◆ dependencyIds</text><text x="78" y="6565" xml:space="preserve" class="meta">/$defs/Offer/properties/dependencyIds</text><text x="612" y="6546" xml:space="preserve" class="meta">type: &quot;array&quot;</text><text x="612" y="6565" xml:space="preserve" class="meta">minItems: 0</text><text x="612" y="6584" xml:space="preserve" class="meta">uniqueItems: true</text></g>
+<g id="n105" data-pointer="/$defs/Offer/properties/dependencyIds/items"><text x="95" y="6617" xml:space="preserve" class="head">[105] items []</text><text x="95" y="6636" xml:space="preserve" class="meta">/$defs/Offer/properties/dependencyIds/items</text><text x="612" y="6617" xml:space="preserve" class="ref">→ ostf-common-1.0.svg [2] /$defs/Id</text></g>
+<g id="n106" data-pointer="/$defs/Offer/properties/limits"><text x="78" y="6669" xml:space="preserve" class="head">[106] limits</text><text x="78" y="6688" xml:space="preserve" class="meta">/$defs/Offer/properties/limits</text><text x="612" y="6669" xml:space="preserve" class="ref">→ ostf-implementation-profile-1.0.svg [40] /$defs/Limits</text></g>
+<g id="n107" data-pointer="/$defs/Offer/properties/generationOffers"><text x="78" y="6721" xml:space="preserve" class="head">[107] generationOffers</text><text x="78" y="6740" xml:space="preserve" class="meta">/$defs/Offer/properties/generationOffers</text><text x="612" y="6721" xml:space="preserve" class="meta">type: &quot;array&quot;</text><text x="612" y="6740" xml:space="preserve" class="meta">minItems: 0</text></g>
+<g id="n108" data-pointer="/$defs/Offer/properties/generationOffers/items"><text x="95" y="6773" xml:space="preserve" class="head">[108] items []</text><text x="95" y="6792" xml:space="preserve" class="meta">/$defs/Offer/properties/generationOffers/items</text><text x="612" y="6773" xml:space="preserve" class="ref">→ ostf-implementation-profile-1.0.svg [95] /$defs/EngineOfferRef</text></g>
+<g id="n109" data-pointer="/$defs/Offer/properties/description"><text x="78" y="6825" xml:space="preserve" class="head">[109] description</text><text x="78" y="6844" xml:space="preserve" class="meta">/$defs/Offer/properties/description</text><text x="612" y="6825" xml:space="preserve" class="meta">type: &quot;string&quot;</text><text x="612" y="6844" xml:space="preserve" class="meta">minLength: 1</text></g>
+<g id="n110" data-pointer="/$defs/Offer/additionalProperties"><text x="78" y="6877" xml:space="preserve" class="head">[110] additionalProperties</text><text x="78" y="6896" xml:space="preserve" class="meta">/$defs/Offer/additionalProperties</text><text x="612" y="6877" xml:space="preserve" class="head">false · 値を許可しない</text></g>
+</svg>

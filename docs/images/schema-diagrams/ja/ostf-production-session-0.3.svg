@@ -1,0 +1,842 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1300" height="16895" viewBox="0 0 1300 16895" role="img" xml:lang="ja" aria-labelledby="title desc">
+<title id="title">ostf-production-session-0.3.schema.json</title><desc id="desc">枝線は親子関係 · → は参照先 · ◆ は親の中で必須</desc>
+<style>text{font:14px Consolas,"Yu Gothic","Microsoft YaHei","Noto Sans CJK SC",monospace;fill:#163843}.title{font:bold 26px Arial,"Yu Gothic",sans-serif}.head{font-weight:bold}.meta{fill:#345c68}.ref{fill:#124c99}.tree{stroke:#809b9f;stroke-width:1.2;fill:none}</style>
+<rect width="1300" height="16895" fill="#f6faf9"/>
+<rect x="10" y="10" width="1280" height="67" rx="10" fill="#d9ebe4"/>
+<text x="27" y="39" class="title">ostf-production-session-0.3.schema.json</text>
+<text x="28" y="64" class="meta">枝線は親子関係 · → は参照先 · ◆ は親の中で必須</text>
+<text x="28" y="97" xml:space="preserve" class="head">項目ツリーとJSON Pointer</text><text x="612" y="97" xml:space="preserve" class="head">説明・制約・参照先</text>
+<rect x="15" y="106" width="1270" height="337" fill="#ffffff"/>
+<rect x="15" y="443" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="495" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="547" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="599" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="651" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="703" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="755" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="807" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="859" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="911" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="963" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="1015" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="1067" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="1119" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="1171" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="1223" width="1270" height="128" fill="#ffffff"/>
+<rect x="15" y="1351" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="1403" width="1270" height="128" fill="#ffffff"/>
+<rect x="15" y="1531" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="1583" width="1270" height="71" fill="#ffffff"/>
+<rect x="15" y="1654" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="1706" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="1758" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="1810" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="1862" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="1914" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="1966" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="2018" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="2070" width="1270" height="71" fill="#edf4f2"/>
+<rect x="15" y="2141" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="2193" width="1270" height="109" fill="#edf4f2"/>
+<rect x="15" y="2302" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="2354" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="2406" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="2458" width="1270" height="71" fill="#edf4f2"/>
+<rect x="15" y="2529" width="1270" height="71" fill="#ffffff"/>
+<rect x="15" y="2600" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="2652" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="2704" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="2756" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="2808" width="1270" height="71" fill="#edf4f2"/>
+<rect x="15" y="2879" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="2931" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="2983" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="3035" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="3087" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="3139" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="3191" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="3243" width="1270" height="71" fill="#edf4f2"/>
+<rect x="15" y="3314" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="3366" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="3418" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="3470" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="3522" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="3574" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="3626" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="3678" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="3730" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="3782" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="3834" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="3886" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="3938" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="3990" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="4042" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="4094" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="4146" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="4198" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="4250" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="4302" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="4354" width="1270" height="147" fill="#ffffff"/>
+<rect x="15" y="4501" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="4553" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="4605" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="4657" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="4709" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="4761" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="4813" width="1270" height="147" fill="#edf4f2"/>
+<rect x="15" y="4960" width="1270" height="109" fill="#ffffff"/>
+<rect x="15" y="5069" width="1270" height="109" fill="#edf4f2"/>
+<rect x="15" y="5178" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="5230" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="5282" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="5334" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="5386" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="5438" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="5490" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="5542" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="5594" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="5646" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="5698" width="1270" height="280" fill="#ffffff"/>
+<rect x="15" y="5978" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="6030" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="6082" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="6134" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="6186" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="6238" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="6290" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="6342" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="6394" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="6446" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="6498" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="6550" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="6602" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="6654" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="6706" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="6758" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="6810" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="6862" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="6914" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="6966" width="1270" height="71" fill="#ffffff"/>
+<rect x="15" y="7037" width="1270" height="71" fill="#edf4f2"/>
+<rect x="15" y="7108" width="1270" height="71" fill="#ffffff"/>
+<rect x="15" y="7179" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="7231" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="7283" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="7335" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="7387" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="7439" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="7491" width="1270" height="71" fill="#edf4f2"/>
+<rect x="15" y="7562" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="7614" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="7666" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="7718" width="1270" height="71" fill="#edf4f2"/>
+<rect x="15" y="7789" width="1270" height="71" fill="#ffffff"/>
+<rect x="15" y="7860" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="7912" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="7964" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="8016" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="8068" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="8120" width="1270" height="71" fill="#ffffff"/>
+<rect x="15" y="8191" width="1270" height="71" fill="#edf4f2"/>
+<rect x="15" y="8262" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="8314" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="8366" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="8418" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="8470" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="8522" width="1270" height="71" fill="#edf4f2"/>
+<rect x="15" y="8593" width="1270" height="71" fill="#ffffff"/>
+<rect x="15" y="8664" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="8716" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="8768" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="8820" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="8872" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="8924" width="1270" height="71" fill="#ffffff"/>
+<rect x="15" y="8995" width="1270" height="71" fill="#edf4f2"/>
+<rect x="15" y="9066" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="9118" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="9170" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="9222" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="9274" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="9326" width="1270" height="71" fill="#edf4f2"/>
+<rect x="15" y="9397" width="1270" height="71" fill="#ffffff"/>
+<rect x="15" y="9468" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="9520" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="9572" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="9624" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="9676" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="9728" width="1270" height="71" fill="#ffffff"/>
+<rect x="15" y="9799" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="9851" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="9903" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="9955" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="10007" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="10059" width="1270" height="71" fill="#ffffff"/>
+<rect x="15" y="10130" width="1270" height="71" fill="#edf4f2"/>
+<rect x="15" y="10201" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="10253" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="10305" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="10357" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="10409" width="1270" height="71" fill="#ffffff"/>
+<rect x="15" y="10480" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="10532" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="10584" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="10636" width="1270" height="71" fill="#ffffff"/>
+<rect x="15" y="10707" width="1270" height="71" fill="#edf4f2"/>
+<rect x="15" y="10778" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="10830" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="10882" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="10934" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="10986" width="1270" height="71" fill="#ffffff"/>
+<rect x="15" y="11057" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="11109" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="11161" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="11213" width="1270" height="71" fill="#ffffff"/>
+<rect x="15" y="11284" width="1270" height="71" fill="#edf4f2"/>
+<rect x="15" y="11355" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="11407" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="11459" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="11511" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="11563" width="1270" height="71" fill="#ffffff"/>
+<rect x="15" y="11634" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="11686" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="11738" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="11790" width="1270" height="71" fill="#ffffff"/>
+<rect x="15" y="11861" width="1270" height="71" fill="#edf4f2"/>
+<rect x="15" y="11932" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="11984" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="12036" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="12088" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="12140" width="1270" height="71" fill="#ffffff"/>
+<rect x="15" y="12211" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="12263" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="12315" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="12367" width="1270" height="71" fill="#ffffff"/>
+<rect x="15" y="12438" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="12490" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="12542" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="12594" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="12646" width="1270" height="71" fill="#edf4f2"/>
+<rect x="15" y="12717" width="1270" height="166" fill="#ffffff"/>
+<rect x="15" y="12883" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="12935" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="12987" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="13039" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="13091" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="13143" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="13195" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="13247" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="13299" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="13351" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="13403" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="13455" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="13507" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="13559" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="13611" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="13663" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="13715" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="13767" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="13819" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="13871" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="13923" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="13975" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="14027" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="14079" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="14131" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="14183" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="14235" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="14287" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="14339" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="14391" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="14443" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="14495" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="14547" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="14599" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="14651" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="14703" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="14755" width="1270" height="166" fill="#edf4f2"/>
+<rect x="15" y="14921" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="14973" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="15025" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="15077" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="15129" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="15181" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="15233" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="15285" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="15337" width="1270" height="109" fill="#ffffff"/>
+<rect x="15" y="15446" width="1270" height="109" fill="#edf4f2"/>
+<rect x="15" y="15555" width="1270" height="71" fill="#ffffff"/>
+<rect x="15" y="15626" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="15678" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="15730" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="15782" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="15834" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="15886" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="15938" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="15990" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="16042" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="16094" width="1270" height="166" fill="#ffffff"/>
+<rect x="15" y="16260" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="16312" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="16364" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="16416" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="16468" width="1270" height="109" fill="#edf4f2"/>
+<rect x="15" y="16577" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="16629" width="1270" height="128" fill="#edf4f2"/>
+<rect x="15" y="16757" width="1270" height="71" fill="#ffffff"/>
+<rect x="15" y="16828" width="1270" height="52" fill="#edf4f2"/>
+<path class="tree" d="M39 131 V463 H56"/>
+<path class="tree" d="M39 131 V515 H56"/>
+<path class="tree" d="M39 131 V567 H56"/>
+<path class="tree" d="M39 131 V619 H56"/>
+<path class="tree" d="M39 131 V671 H56"/>
+<path class="tree" d="M56 676 V723 H73"/>
+<path class="tree" d="M39 131 V775 H56"/>
+<path class="tree" d="M56 780 V827 H73"/>
+<path class="tree" d="M39 131 V879 H56"/>
+<path class="tree" d="M56 884 V931 H73"/>
+<path class="tree" d="M39 131 V983 H56"/>
+<path class="tree" d="M56 988 V1035 H73"/>
+<path class="tree" d="M39 131 V1087 H56"/>
+<path class="tree" d="M39 131 V1139 H56"/>
+<path class="tree" d="M56 1144 V1191 H73"/>
+<path class="tree" d="M39 131 V1243 H56"/>
+<path class="tree" d="M56 1248 V1371 H73"/>
+<path class="tree" d="M39 131 V1423 H56"/>
+<path class="tree" d="M56 1428 V1551 H73"/>
+<path class="tree" d="M39 131 V1603 H56"/>
+<path class="tree" d="M39 131 V1674 H56"/>
+<path class="tree" d="M39 131 V1726 H56"/>
+<path class="tree" d="M56 1731 V1778 H73"/>
+<path class="tree" d="M56 1731 V1830 H73"/>
+<path class="tree" d="M56 1731 V1882 H73"/>
+<path class="tree" d="M56 1731 V1934 H73"/>
+<path class="tree" d="M56 1731 V1986 H73"/>
+<path class="tree" d="M56 1731 V2038 H73"/>
+<path class="tree" d="M39 131 V2090 H56"/>
+<path class="tree" d="M56 2095 V2161 H73"/>
+<path class="tree" d="M56 2095 V2213 H73"/>
+<path class="tree" d="M56 2095 V2322 H73"/>
+<path class="tree" d="M56 2095 V2374 H73"/>
+<path class="tree" d="M56 2095 V2426 H73"/>
+<path class="tree" d="M56 2095 V2478 H73"/>
+<path class="tree" d="M56 2095 V2549 H73"/>
+<path class="tree" d="M56 2095 V2620 H73"/>
+<path class="tree" d="M56 2095 V2672 H73"/>
+<path class="tree" d="M56 2095 V2724 H73"/>
+<path class="tree" d="M56 2095 V2776 H73"/>
+<path class="tree" d="M56 2095 V2828 H73"/>
+<path class="tree" d="M73 2833 V2899 H90"/>
+<path class="tree" d="M56 2095 V2951 H73"/>
+<path class="tree" d="M73 2956 V3003 H90"/>
+<path class="tree" d="M56 2095 V3055 H73"/>
+<path class="tree" d="M39 131 V3107 H56"/>
+<path class="tree" d="M56 3112 V3159 H73"/>
+<path class="tree" d="M56 3112 V3211 H73"/>
+<path class="tree" d="M56 3112 V3263 H73"/>
+<path class="tree" d="M56 3112 V3334 H73"/>
+<path class="tree" d="M56 3112 V3386 H73"/>
+<path class="tree" d="M56 3112 V3438 H73"/>
+<path class="tree" d="M39 131 V3490 H56"/>
+<path class="tree" d="M56 3495 V3542 H73"/>
+<path class="tree" d="M56 3495 V3594 H73"/>
+<path class="tree" d="M56 3495 V3646 H73"/>
+<path class="tree" d="M56 3495 V3698 H73"/>
+<path class="tree" d="M56 3495 V3750 H73"/>
+<path class="tree" d="M56 3495 V3802 H73"/>
+<path class="tree" d="M56 3495 V3854 H73"/>
+<path class="tree" d="M56 3495 V3906 H73"/>
+<path class="tree" d="M39 131 V3958 H56"/>
+<path class="tree" d="M56 3963 V4010 H73"/>
+<path class="tree" d="M56 3963 V4062 H73"/>
+<path class="tree" d="M56 3963 V4114 H73"/>
+<path class="tree" d="M56 3963 V4166 H73"/>
+<path class="tree" d="M56 3963 V4218 H73"/>
+<path class="tree" d="M56 3963 V4270 H73"/>
+<path class="tree" d="M56 3963 V4322 H73"/>
+<path class="tree" d="M39 131 V4374 H56"/>
+<path class="tree" d="M56 4379 V4521 H73"/>
+<path class="tree" d="M56 4379 V4573 H73"/>
+<path class="tree" d="M56 4379 V4625 H73"/>
+<path class="tree" d="M56 4379 V4677 H73"/>
+<path class="tree" d="M56 4379 V4729 H73"/>
+<path class="tree" d="M56 4379 V4781 H73"/>
+<path class="tree" d="M56 4379 V4833 H73"/>
+<path class="tree" d="M56 4379 V4980 H73"/>
+<path class="tree" d="M56 4379 V5089 H73"/>
+<path class="tree" d="M56 4379 V5198 H73"/>
+<path class="tree" d="M56 4379 V5250 H73"/>
+<path class="tree" d="M73 5255 V5302 H90"/>
+<path class="tree" d="M90 5307 V5354 H107"/>
+<path class="tree" d="M73 5255 V5406 H90"/>
+<path class="tree" d="M73 5255 V5458 H90"/>
+<path class="tree" d="M90 5463 V5510 H107"/>
+<path class="tree" d="M107 5515 V5562 H124"/>
+<path class="tree" d="M107 5515 V5614 H124"/>
+<path class="tree" d="M107 5515 V5666 H124"/>
+<path class="tree" d="M39 131 V5718 H56"/>
+<path class="tree" d="M56 5723 V5998 H73"/>
+<path class="tree" d="M56 5723 V6050 H73"/>
+<path class="tree" d="M56 5723 V6102 H73"/>
+<path class="tree" d="M56 5723 V6154 H73"/>
+<path class="tree" d="M56 5723 V6206 H73"/>
+<path class="tree" d="M73 6211 V6258 H90"/>
+<path class="tree" d="M56 5723 V6310 H73"/>
+<path class="tree" d="M56 5723 V6362 H73"/>
+<path class="tree" d="M73 6367 V6414 H90"/>
+<path class="tree" d="M90 6419 V6466 H107"/>
+<path class="tree" d="M73 6367 V6518 H90"/>
+<path class="tree" d="M90 6523 V6570 H107"/>
+<path class="tree" d="M56 5723 V6622 H73"/>
+<path class="tree" d="M73 6627 V6674 H90"/>
+<path class="tree" d="M90 6679 V6726 H107"/>
+<path class="tree" d="M73 6627 V6778 H90"/>
+<path class="tree" d="M90 6783 V6830 H107"/>
+<path class="tree" d="M90 6783 V6882 H107"/>
+<path class="tree" d="M107 6887 V6934 H124"/>
+<path class="tree" d="M124 6939 V6986 H141"/>
+<path class="tree" d="M124 6939 V7057 H141"/>
+<path class="tree" d="M124 6939 V7128 H141"/>
+<path class="tree" d="M56 5723 V7199 H73"/>
+<path class="tree" d="M73 7204 V7251 H90"/>
+<path class="tree" d="M90 7256 V7303 H107"/>
+<path class="tree" d="M73 7204 V7355 H90"/>
+<path class="tree" d="M90 7360 V7407 H107"/>
+<path class="tree" d="M107 7412 V7459 H124"/>
+<path class="tree" d="M124 7464 V7511 H141"/>
+<path class="tree" d="M56 5723 V7582 H73"/>
+<path class="tree" d="M73 7587 V7634 H90"/>
+<path class="tree" d="M90 7639 V7686 H107"/>
+<path class="tree" d="M107 7691 V7738 H124"/>
+<path class="tree" d="M107 7691 V7809 H124"/>
+<path class="tree" d="M73 7587 V7880 H90"/>
+<path class="tree" d="M90 7885 V7932 H107"/>
+<path class="tree" d="M56 5723 V7984 H73"/>
+<path class="tree" d="M73 7989 V8036 H90"/>
+<path class="tree" d="M90 8041 V8088 H107"/>
+<path class="tree" d="M107 8093 V8140 H124"/>
+<path class="tree" d="M107 8093 V8211 H124"/>
+<path class="tree" d="M73 7989 V8282 H90"/>
+<path class="tree" d="M90 8287 V8334 H107"/>
+<path class="tree" d="M56 5723 V8386 H73"/>
+<path class="tree" d="M73 8391 V8438 H90"/>
+<path class="tree" d="M90 8443 V8490 H107"/>
+<path class="tree" d="M107 8495 V8542 H124"/>
+<path class="tree" d="M107 8495 V8613 H124"/>
+<path class="tree" d="M73 8391 V8684 H90"/>
+<path class="tree" d="M90 8689 V8736 H107"/>
+<path class="tree" d="M56 5723 V8788 H73"/>
+<path class="tree" d="M73 8793 V8840 H90"/>
+<path class="tree" d="M90 8845 V8892 H107"/>
+<path class="tree" d="M107 8897 V8944 H124"/>
+<path class="tree" d="M107 8897 V9015 H124"/>
+<path class="tree" d="M73 8793 V9086 H90"/>
+<path class="tree" d="M90 9091 V9138 H107"/>
+<path class="tree" d="M56 5723 V9190 H73"/>
+<path class="tree" d="M73 9195 V9242 H90"/>
+<path class="tree" d="M90 9247 V9294 H107"/>
+<path class="tree" d="M107 9299 V9346 H124"/>
+<path class="tree" d="M107 9299 V9417 H124"/>
+<path class="tree" d="M73 9195 V9488 H90"/>
+<path class="tree" d="M90 9493 V9540 H107"/>
+<path class="tree" d="M56 5723 V9592 H73"/>
+<path class="tree" d="M73 9597 V9644 H90"/>
+<path class="tree" d="M90 9649 V9696 H107"/>
+<path class="tree" d="M107 9701 V9748 H124"/>
+<path class="tree" d="M73 9597 V9819 H90"/>
+<path class="tree" d="M90 9824 V9871 H107"/>
+<path class="tree" d="M56 5723 V9923 H73"/>
+<path class="tree" d="M73 9928 V9975 H90"/>
+<path class="tree" d="M90 9980 V10027 H107"/>
+<path class="tree" d="M107 10032 V10079 H124"/>
+<path class="tree" d="M107 10032 V10150 H124"/>
+<path class="tree" d="M73 9928 V10221 H90"/>
+<path class="tree" d="M90 10226 V10273 H107"/>
+<path class="tree" d="M90 10226 V10325 H107"/>
+<path class="tree" d="M107 10330 V10377 H124"/>
+<path class="tree" d="M124 10382 V10429 H141"/>
+<path class="tree" d="M56 5723 V10500 H73"/>
+<path class="tree" d="M73 10505 V10552 H90"/>
+<path class="tree" d="M90 10557 V10604 H107"/>
+<path class="tree" d="M107 10609 V10656 H124"/>
+<path class="tree" d="M107 10609 V10727 H124"/>
+<path class="tree" d="M73 10505 V10798 H90"/>
+<path class="tree" d="M90 10803 V10850 H107"/>
+<path class="tree" d="M90 10803 V10902 H107"/>
+<path class="tree" d="M107 10907 V10954 H124"/>
+<path class="tree" d="M124 10959 V11006 H141"/>
+<path class="tree" d="M56 5723 V11077 H73"/>
+<path class="tree" d="M73 11082 V11129 H90"/>
+<path class="tree" d="M90 11134 V11181 H107"/>
+<path class="tree" d="M107 11186 V11233 H124"/>
+<path class="tree" d="M107 11186 V11304 H124"/>
+<path class="tree" d="M73 11082 V11375 H90"/>
+<path class="tree" d="M90 11380 V11427 H107"/>
+<path class="tree" d="M90 11380 V11479 H107"/>
+<path class="tree" d="M107 11484 V11531 H124"/>
+<path class="tree" d="M124 11536 V11583 H141"/>
+<path class="tree" d="M56 5723 V11654 H73"/>
+<path class="tree" d="M73 11659 V11706 H90"/>
+<path class="tree" d="M90 11711 V11758 H107"/>
+<path class="tree" d="M107 11763 V11810 H124"/>
+<path class="tree" d="M107 11763 V11881 H124"/>
+<path class="tree" d="M73 11659 V11952 H90"/>
+<path class="tree" d="M90 11957 V12004 H107"/>
+<path class="tree" d="M90 11957 V12056 H107"/>
+<path class="tree" d="M107 12061 V12108 H124"/>
+<path class="tree" d="M124 12113 V12160 H141"/>
+<path class="tree" d="M56 5723 V12231 H73"/>
+<path class="tree" d="M73 12236 V12283 H90"/>
+<path class="tree" d="M90 12288 V12335 H107"/>
+<path class="tree" d="M107 12340 V12387 H124"/>
+<path class="tree" d="M73 12236 V12458 H90"/>
+<path class="tree" d="M90 12463 V12510 H107"/>
+<path class="tree" d="M90 12463 V12562 H107"/>
+<path class="tree" d="M107 12567 V12614 H124"/>
+<path class="tree" d="M124 12619 V12666 H141"/>
+<path class="tree" d="M39 131 V12737 H56"/>
+<path class="tree" d="M56 12742 V12903 H73"/>
+<path class="tree" d="M73 12908 V12955 H90"/>
+<path class="tree" d="M73 12908 V13007 H90"/>
+<path class="tree" d="M73 12908 V13059 H90"/>
+<path class="tree" d="M73 12908 V13111 H90"/>
+<path class="tree" d="M56 12742 V13163 H73"/>
+<path class="tree" d="M73 13168 V13215 H90"/>
+<path class="tree" d="M73 13168 V13267 H90"/>
+<path class="tree" d="M73 13168 V13319 H90"/>
+<path class="tree" d="M73 13168 V13371 H90"/>
+<path class="tree" d="M56 12742 V13423 H73"/>
+<path class="tree" d="M73 13428 V13475 H90"/>
+<path class="tree" d="M73 13428 V13527 H90"/>
+<path class="tree" d="M73 13428 V13579 H90"/>
+<path class="tree" d="M73 13428 V13631 H90"/>
+<path class="tree" d="M56 12742 V13683 H73"/>
+<path class="tree" d="M73 13688 V13735 H90"/>
+<path class="tree" d="M73 13688 V13787 H90"/>
+<path class="tree" d="M73 13688 V13839 H90"/>
+<path class="tree" d="M73 13688 V13891 H90"/>
+<path class="tree" d="M56 12742 V13943 H73"/>
+<path class="tree" d="M73 13948 V13995 H90"/>
+<path class="tree" d="M73 13948 V14047 H90"/>
+<path class="tree" d="M73 13948 V14099 H90"/>
+<path class="tree" d="M73 13948 V14151 H90"/>
+<path class="tree" d="M39 131 V14203 H56"/>
+<path class="tree" d="M56 14208 V14255 H73"/>
+<path class="tree" d="M56 14208 V14307 H73"/>
+<path class="tree" d="M73 14312 V14359 H90"/>
+<path class="tree" d="M73 14312 V14411 H90"/>
+<path class="tree" d="M56 14208 V14463 H73"/>
+<path class="tree" d="M39 131 V14515 H56"/>
+<path class="tree" d="M56 14520 V14567 H73"/>
+<path class="tree" d="M56 14520 V14619 H73"/>
+<path class="tree" d="M56 14520 V14671 H73"/>
+<path class="tree" d="M56 14520 V14723 H73"/>
+<path class="tree" d="M39 131 V14775 H56"/>
+<path class="tree" d="M56 14780 V14941 H73"/>
+<path class="tree" d="M56 14780 V14993 H73"/>
+<path class="tree" d="M56 14780 V15045 H73"/>
+<path class="tree" d="M56 14780 V15097 H73"/>
+<path class="tree" d="M56 14780 V15149 H73"/>
+<path class="tree" d="M56 14780 V15201 H73"/>
+<path class="tree" d="M56 14780 V15253 H73"/>
+<path class="tree" d="M56 14780 V15305 H73"/>
+<path class="tree" d="M56 14780 V15357 H73"/>
+<path class="tree" d="M56 14780 V15466 H73"/>
+<path class="tree" d="M56 14780 V15575 H73"/>
+<path class="tree" d="M56 14780 V15646 H73"/>
+<path class="tree" d="M56 14780 V15698 H73"/>
+<path class="tree" d="M56 14780 V15750 H73"/>
+<path class="tree" d="M56 14780 V15802 H73"/>
+<path class="tree" d="M73 15807 V15854 H90"/>
+<path class="tree" d="M90 15859 V15906 H107"/>
+<path class="tree" d="M73 15807 V15958 H90"/>
+<path class="tree" d="M73 15807 V16010 H90"/>
+<path class="tree" d="M90 16015 V16062 H107"/>
+<path class="tree" d="M39 131 V16114 H56"/>
+<path class="tree" d="M56 16119 V16280 H73"/>
+<path class="tree" d="M56 16119 V16332 H73"/>
+<path class="tree" d="M56 16119 V16384 H73"/>
+<path class="tree" d="M56 16119 V16436 H73"/>
+<path class="tree" d="M56 16119 V16488 H73"/>
+<path class="tree" d="M56 16119 V16597 H73"/>
+<path class="tree" d="M56 16119 V16649 H73"/>
+<path class="tree" d="M56 16119 V16777 H73"/>
+<path class="tree" d="M56 16119 V16848 H73"/>
+<g id="n1" data-pointer=""><text x="44" y="126" xml:space="preserve" class="head">[1] (root)</text><text x="44" y="145" xml:space="preserve" class="meta">(root)</text><text x="612" y="126" xml:space="preserve" class="meta">$schema: &quot;https://json-schema.org/draft/2020-12/schema&quot;</text><text x="612" y="145" xml:space="preserve" class="meta">$id: &quot;https://yoh-nak.github.io/ostf/schema/ostf-production-session-0.3.schema.jso</text><text x="612" y="164" xml:space="preserve" class="meta">n&quot;</text><text x="612" y="183" xml:space="preserve" class="meta">title: &quot;OSTF 生産セッション プロフィール 0.3.0&quot;</text><text x="612" y="202" xml:space="preserve" class="meta">[EN] OSTF Production Session Profile 0.3.0</text><text x="612" y="221" xml:space="preserve">オプション studio-production 同伴 JSON スコア 5.0.0 に、生産セッション 0.2.0 の制</text><text x="612" y="240" xml:space="preserve">限を相続し、明確にタップされた自動化ターゲット ランを追加します。</text><text x="612" y="259" xml:space="preserve" class="meta">[EN] Optional studio-production companion JSON for Score 5.0.0, inheriting Product</text><text x="612" y="278" xml:space="preserve" class="meta">ion Session 0.2.0 constraints and adding explicit typed automation target ranges.</text><text x="612" y="297" xml:space="preserve" class="meta">type: &quot;object&quot;</text><text x="612" y="316" xml:space="preserve" class="meta">required: [&quot;profile&quot;,&quot;profileVersion&quot;,&quot;score&quot;,&quot;channels&quot;]</text><text x="612" y="335" xml:space="preserve" class="meta">$comment: &quot;出身: publisher-adopted Production0.2 スケジュール SHA-256 1ac57129bfc1</text><text x="612" y="354" xml:space="preserve" class="meta">def9d5e1529b32d3905495c86e0d0b1f7530199a4dce72037e29 データの有効性は audio/DSP/pl</text><text x="612" y="373" xml:space="preserve" class="meta">ugin実行認証ではありません。&quot;</text><text x="612" y="392" xml:space="preserve" class="meta">[EN] Origin: publisher-adopted Production0.2 schema SHA-256 1ac57129bfc1def9d5e152</text><text x="612" y="411" xml:space="preserve" class="meta">9b32d3905495c86e0d0b1f7530199a4dce72037e29. Data validity is not audio/DSP/plugin </text><text x="612" y="430" xml:space="preserve" class="meta">execution certification.</text></g>
+<g id="n2" data-pointer="/additionalProperties"><text x="61" y="463" xml:space="preserve" class="head">[2] additionalProperties</text><text x="61" y="482" xml:space="preserve" class="meta">/additionalProperties</text><text x="612" y="463" xml:space="preserve" class="head">false · 値を許可しない</text></g>
+<g id="n3" data-pointer="/properties/profile"><text x="61" y="515" xml:space="preserve" class="head">[3] ◆ profile</text><text x="61" y="534" xml:space="preserve" class="meta">/properties/profile</text><text x="612" y="515" xml:space="preserve" class="meta">const: &quot;OSTF-Production-Session&quot;</text></g>
+<g id="n4" data-pointer="/properties/profileVersion"><text x="61" y="567" xml:space="preserve" class="head">[4] ◆ profileVersion</text><text x="61" y="586" xml:space="preserve" class="meta">/properties/profileVersion</text><text x="612" y="567" xml:space="preserve" class="meta">const: &quot;0.3.0&quot;</text></g>
+<g id="n5" data-pointer="/properties/score"><text x="61" y="619" xml:space="preserve" class="head">[5] ◆ score</text><text x="61" y="638" xml:space="preserve" class="meta">/properties/score</text><text x="612" y="619" xml:space="preserve" class="ref">→ ostf-production-session-0.3.svg [23] /$defs/score</text></g>
+<g id="n6" data-pointer="/properties/channels"><text x="61" y="671" xml:space="preserve" class="head">[6] ◆ channels</text><text x="61" y="690" xml:space="preserve" class="meta">/properties/channels</text><text x="612" y="671" xml:space="preserve" class="meta">type: &quot;array&quot;</text><text x="612" y="690" xml:space="preserve" class="meta">minItems: 1</text></g>
+<g id="n7" data-pointer="/properties/channels/items"><text x="78" y="723" xml:space="preserve" class="head">[7] items []</text><text x="78" y="742" xml:space="preserve" class="meta">/properties/channels/items</text><text x="612" y="723" xml:space="preserve" class="ref">→ ostf-production-session-0.3.svg [30] /$defs/channel</text></g>
+<g id="n8" data-pointer="/properties/devices"><text x="61" y="775" xml:space="preserve" class="head">[8] devices</text><text x="61" y="794" xml:space="preserve" class="meta">/properties/devices</text><text x="612" y="775" xml:space="preserve" class="meta">type: &quot;array&quot;</text><text x="612" y="794" xml:space="preserve" class="meta">minItems: 0</text></g>
+<g id="n9" data-pointer="/properties/devices/items"><text x="78" y="827" xml:space="preserve" class="head">[9] items []</text><text x="78" y="846" xml:space="preserve" class="meta">/properties/devices/items</text><text x="612" y="827" xml:space="preserve" class="ref">→ ostf-production-session-0.3.svg [54] /$defs/device</text></g>
+<g id="n10" data-pointer="/properties/assets"><text x="61" y="879" xml:space="preserve" class="head">[10] assets</text><text x="61" y="898" xml:space="preserve" class="meta">/properties/assets</text><text x="612" y="879" xml:space="preserve" class="meta">type: &quot;array&quot;</text><text x="612" y="898" xml:space="preserve" class="meta">minItems: 0</text></g>
+<g id="n11" data-pointer="/properties/assets/items"><text x="78" y="931" xml:space="preserve" class="head">[11] items []</text><text x="78" y="950" xml:space="preserve" class="meta">/properties/assets/items</text><text x="612" y="931" xml:space="preserve" class="ref">→ ostf-production-session-0.3.svg [71] /$defs/asset</text></g>
+<g id="n12" data-pointer="/properties/automation"><text x="61" y="983" xml:space="preserve" class="head">[12] automation</text><text x="61" y="1002" xml:space="preserve" class="meta">/properties/automation</text><text x="612" y="983" xml:space="preserve" class="meta">type: &quot;array&quot;</text><text x="612" y="1002" xml:space="preserve" class="meta">minItems: 0</text></g>
+<g id="n13" data-pointer="/properties/automation/items"><text x="78" y="1035" xml:space="preserve" class="head">[13] items []</text><text x="78" y="1054" xml:space="preserve" class="meta">/properties/automation/items</text><text x="612" y="1035" xml:space="preserve" class="ref">→ ostf-production-session-0.3.svg [91] /$defs/automation</text></g>
+<g id="n14" data-pointer="/properties/notes"><text x="61" y="1087" xml:space="preserve" class="head">[14] notes</text><text x="61" y="1106" xml:space="preserve" class="meta">/properties/notes</text><text x="612" y="1087" xml:space="preserve" class="meta">type: &quot;string&quot;</text></g>
+<g id="n15" data-pointer="/properties/hostExtensions"><text x="61" y="1139" xml:space="preserve" class="head">[15] hostExtensions</text><text x="61" y="1158" xml:space="preserve" class="meta">/properties/hostExtensions</text><text x="612" y="1139" xml:space="preserve" class="meta">type: &quot;array&quot;</text></g>
+<g id="n16" data-pointer="/properties/hostExtensions/items"><text x="78" y="1191" xml:space="preserve" class="head">[16] items []</text><text x="78" y="1210" xml:space="preserve" class="meta">/properties/hostExtensions/items</text><text x="612" y="1191" xml:space="preserve" class="ref">→ ostf-production-session-0.3.svg [243] /$defs/hostExtension</text></g>
+<g id="n17" data-pointer="/properties/audioRegions"><text x="61" y="1243" xml:space="preserve" class="head">[17] audioRegions</text><text x="61" y="1262" xml:space="preserve" class="meta">/properties/audioRegions</text><text x="612" y="1243" xml:space="preserve" class="meta">type: &quot;array&quot;</text><text x="612" y="1262" xml:space="preserve" class="meta">minItems: 0</text><text x="612" y="1281" xml:space="preserve">source-score グローバルタイムで audio-region のオプション作成 順序. OSTF コア Clip</text><text x="612" y="1300" xml:space="preserve">s/Notes を変更しない。</text><text x="612" y="1319" xml:space="preserve" class="meta">[EN] Optional authored audio-region arrangement in source-score global Tick time. </text><text x="612" y="1338" xml:space="preserve" class="meta">Does not modify OSTF Core Clips/Notes.</text></g>
+<g id="n18" data-pointer="/properties/audioRegions/items"><text x="78" y="1371" xml:space="preserve" class="head">[18] items []</text><text x="78" y="1390" xml:space="preserve" class="meta">/properties/audioRegions/items</text><text x="612" y="1371" xml:space="preserve" class="ref">→ ostf-production-session-0.3.svg [248] /$defs/audioRegion</text></g>
+<g id="n19" data-pointer="/properties/sidechainConnections"><text x="61" y="1423" xml:space="preserve" class="head">[19] sidechainConnections</text><text x="61" y="1442" xml:space="preserve" class="meta">/properties/sidechainConnections</text><text x="612" y="1423" xml:space="preserve" class="meta">type: &quot;array&quot;</text><text x="612" y="1442" xml:space="preserve" class="meta">minItems: 0</text><text x="612" y="1461" xml:space="preserve">オプションでタップされた、アシクルオーディオ detector/key 入力は、プラグインポート</text><text x="612" y="1480" xml:space="preserve">を実行するために、通常の聴覚可能な出力ルーティングの一部ではありません。</text><text x="612" y="1499" xml:space="preserve" class="meta">[EN] Optional typed, acyclic audio detector/key inputs to effect plugin ports; not</text><text x="612" y="1518" xml:space="preserve" class="meta"> part of normal audible output routing.</text></g>
+<g id="n20" data-pointer="/properties/sidechainConnections/items"><text x="78" y="1551" xml:space="preserve" class="head">[20] items []</text><text x="78" y="1570" xml:space="preserve" class="meta">/properties/sidechainConnections/items</text><text x="612" y="1551" xml:space="preserve" class="ref">→ ostf-production-session-0.3.svg [269] /$defs/sidechainConnection</text></g>
+<g id="n21" data-pointer="/$defs/id"><text x="61" y="1603" xml:space="preserve" class="head">[21] $defs · id</text><text x="61" y="1622" xml:space="preserve" class="meta">/$defs/id</text><text x="612" y="1603" xml:space="preserve" class="meta">type: &quot;string&quot;</text><text x="612" y="1622" xml:space="preserve" class="meta">minLength: 1</text><text x="612" y="1641" xml:space="preserve" class="meta">pattern: &quot;^\\S+$&quot;</text></g>
+<g id="n22" data-pointer="/$defs/sha256"><text x="61" y="1674" xml:space="preserve" class="head">[22] $defs · sha256</text><text x="61" y="1693" xml:space="preserve" class="meta">/$defs/sha256</text><text x="612" y="1674" xml:space="preserve" class="meta">type: &quot;string&quot;</text><text x="612" y="1693" xml:space="preserve" class="meta">pattern: &quot;^[0-9a-f]{64}$&quot;</text></g>
+<g id="n23" data-pointer="/$defs/score"><text x="61" y="1726" xml:space="preserve" class="head">[23] $defs · score</text><text x="61" y="1745" xml:space="preserve" class="meta">/$defs/score</text><text x="612" y="1726" xml:space="preserve" class="meta">type: &quot;object&quot;</text><text x="612" y="1745" xml:space="preserve" class="meta">required: [&quot;formatVersion&quot;,&quot;sha256&quot;]</text></g>
+<g id="n24" data-pointer="/$defs/score/properties/formatVersion"><text x="78" y="1778" xml:space="preserve" class="head">[24] ◆ formatVersion</text><text x="78" y="1797" xml:space="preserve" class="meta">/$defs/score/properties/formatVersion</text><text x="612" y="1778" xml:space="preserve" class="meta">const: &quot;5.0.0&quot;</text></g>
+<g id="n25" data-pointer="/$defs/score/properties/sha256"><text x="78" y="1830" xml:space="preserve" class="head">[25] ◆ sha256</text><text x="78" y="1849" xml:space="preserve" class="meta">/$defs/score/properties/sha256</text><text x="612" y="1830" xml:space="preserve" class="ref">→ ostf-production-session-0.3.svg [22] /$defs/sha256</text></g>
+<g id="n26" data-pointer="/$defs/score/properties/documentId"><text x="78" y="1882" xml:space="preserve" class="head">[26] documentId</text><text x="78" y="1901" xml:space="preserve" class="meta">/$defs/score/properties/documentId</text><text x="612" y="1882" xml:space="preserve" class="ref">→ ostf-production-session-0.3.svg [21] /$defs/id</text></g>
+<g id="n27" data-pointer="/$defs/score/properties/revisionId"><text x="78" y="1934" xml:space="preserve" class="head">[27] revisionId</text><text x="78" y="1953" xml:space="preserve" class="meta">/$defs/score/properties/revisionId</text><text x="612" y="1934" xml:space="preserve" class="ref">→ ostf-production-session-0.3.svg [21] /$defs/id</text></g>
+<g id="n28" data-pointer="/$defs/score/properties/sourceUri"><text x="78" y="1986" xml:space="preserve" class="head">[28] sourceUri</text><text x="78" y="2005" xml:space="preserve" class="meta">/$defs/score/properties/sourceUri</text><text x="612" y="1986" xml:space="preserve" class="meta">type: &quot;string&quot;</text><text x="612" y="2005" xml:space="preserve" class="meta">minLength: 1</text></g>
+<g id="n29" data-pointer="/$defs/score/additionalProperties"><text x="78" y="2038" xml:space="preserve" class="head">[29] additionalProperties</text><text x="78" y="2057" xml:space="preserve" class="meta">/$defs/score/additionalProperties</text><text x="612" y="2038" xml:space="preserve" class="head">false · 値を許可しない</text></g>
+<g id="n30" data-pointer="/$defs/channel"><text x="61" y="2090" xml:space="preserve" class="head">[30] $defs · channel</text><text x="61" y="2109" xml:space="preserve" class="meta">/$defs/channel</text><text x="612" y="2090" xml:space="preserve" class="meta">type: &quot;object&quot;</text><text x="612" y="2109" xml:space="preserve" class="meta">required: [&quot;id&quot;,&quot;kind&quot;,&quot;audioChannels&quot;,&quot;gainDb&quot;,&quot;pan&quot;,&quot;mute&quot;,&quot;solo&quot;,&quot;soloSafe&quot;,&quot;de</text><text x="612" y="2128" xml:space="preserve" class="meta">viceIds&quot;]</text></g>
+<g id="n31" data-pointer="/$defs/channel/properties/id"><text x="78" y="2161" xml:space="preserve" class="head">[31] ◆ id</text><text x="78" y="2180" xml:space="preserve" class="meta">/$defs/channel/properties/id</text><text x="612" y="2161" xml:space="preserve" class="ref">→ ostf-production-session-0.3.svg [21] /$defs/id</text></g>
+<g id="n32" data-pointer="/$defs/channel/properties/kind"><text x="78" y="2213" xml:space="preserve" class="head">[32] ◆ kind</text><text x="78" y="2232" xml:space="preserve" class="meta">/$defs/channel/properties/kind</text><text x="612" y="2213" xml:space="preserve" class="meta">enum: [&quot;track&quot;,&quot;audioTrack&quot;,&quot;bus&quot;,&quot;master&quot;]</text><text x="612" y="2232" xml:space="preserve">audioTrack はA production-only recorded-audio チャンネル、そして MUST NOT 原子を主</text><text x="612" y="2251" xml:space="preserve">張する trackIdマップはまだマップを OSTF 正確に 0.1 と同じように追跡します。</text><text x="612" y="2270" xml:space="preserve" class="meta">[EN] audioTrack is a production-only recorded-audio channel, and MUST NOT claim a </text><text x="612" y="2289" xml:space="preserve" class="meta">Core trackId. kind track still maps an OSTF Track exactly as in 0.1.</text></g>
+<g id="n33" data-pointer="/$defs/channel/properties/name"><text x="78" y="2322" xml:space="preserve" class="head">[33] name</text><text x="78" y="2341" xml:space="preserve" class="meta">/$defs/channel/properties/name</text><text x="612" y="2322" xml:space="preserve" class="meta">type: &quot;string&quot;</text><text x="612" y="2341" xml:space="preserve" class="meta">minLength: 1</text></g>
+<g id="n34" data-pointer="/$defs/channel/properties/trackId"><text x="78" y="2374" xml:space="preserve" class="head">[34] trackId</text><text x="78" y="2393" xml:space="preserve" class="meta">/$defs/channel/properties/trackId</text><text x="612" y="2374" xml:space="preserve" class="ref">→ ostf-production-session-0.3.svg [21] /$defs/id</text></g>
+<g id="n35" data-pointer="/$defs/channel/properties/audioChannels"><text x="78" y="2426" xml:space="preserve" class="head">[35] ◆ audioChannels</text><text x="78" y="2445" xml:space="preserve" class="meta">/$defs/channel/properties/audioChannels</text><text x="612" y="2426" xml:space="preserve" class="meta">enum: [1,2]</text></g>
+<g id="n36" data-pointer="/$defs/channel/properties/gainDb"><text x="78" y="2478" xml:space="preserve" class="head">[36] ◆ gainDb</text><text x="78" y="2497" xml:space="preserve" class="meta">/$defs/channel/properties/gainDb</text><text x="612" y="2478" xml:space="preserve" class="meta">type: &quot;number&quot;</text><text x="612" y="2497" xml:space="preserve" class="meta">minimum: -120</text><text x="612" y="2516" xml:space="preserve" class="meta">maximum: 24</text></g>
+<g id="n37" data-pointer="/$defs/channel/properties/pan"><text x="78" y="2549" xml:space="preserve" class="head">[37] ◆ pan</text><text x="78" y="2568" xml:space="preserve" class="meta">/$defs/channel/properties/pan</text><text x="612" y="2549" xml:space="preserve" class="meta">type: &quot;number&quot;</text><text x="612" y="2568" xml:space="preserve" class="meta">minimum: -1</text><text x="612" y="2587" xml:space="preserve" class="meta">maximum: 1</text></g>
+<g id="n38" data-pointer="/$defs/channel/properties/mute"><text x="78" y="2620" xml:space="preserve" class="head">[38] ◆ mute</text><text x="78" y="2639" xml:space="preserve" class="meta">/$defs/channel/properties/mute</text><text x="612" y="2620" xml:space="preserve" class="meta">type: &quot;boolean&quot;</text></g>
+<g id="n39" data-pointer="/$defs/channel/properties/solo"><text x="78" y="2672" xml:space="preserve" class="head">[39] ◆ solo</text><text x="78" y="2691" xml:space="preserve" class="meta">/$defs/channel/properties/solo</text><text x="612" y="2672" xml:space="preserve" class="meta">type: &quot;boolean&quot;</text></g>
+<g id="n40" data-pointer="/$defs/channel/properties/soloSafe"><text x="78" y="2724" xml:space="preserve" class="head">[40] ◆ soloSafe</text><text x="78" y="2743" xml:space="preserve" class="meta">/$defs/channel/properties/soloSafe</text><text x="612" y="2724" xml:space="preserve" class="meta">type: &quot;boolean&quot;</text></g>
+<g id="n41" data-pointer="/$defs/channel/properties/outputChannelId"><text x="78" y="2776" xml:space="preserve" class="head">[41] outputChannelId</text><text x="78" y="2795" xml:space="preserve" class="meta">/$defs/channel/properties/outputChannelId</text><text x="612" y="2776" xml:space="preserve" class="ref">→ ostf-production-session-0.3.svg [21] /$defs/id</text></g>
+<g id="n42" data-pointer="/$defs/channel/properties/deviceIds"><text x="78" y="2828" xml:space="preserve" class="head">[42] ◆ deviceIds</text><text x="78" y="2847" xml:space="preserve" class="meta">/$defs/channel/properties/deviceIds</text><text x="612" y="2828" xml:space="preserve" class="meta">type: &quot;array&quot;</text><text x="612" y="2847" xml:space="preserve" class="meta">minItems: 0</text><text x="612" y="2866" xml:space="preserve" class="meta">uniqueItems: true</text></g>
+<g id="n43" data-pointer="/$defs/channel/properties/deviceIds/items"><text x="95" y="2899" xml:space="preserve" class="head">[43] items []</text><text x="95" y="2918" xml:space="preserve" class="meta">/$defs/channel/properties/deviceIds/items</text><text x="612" y="2899" xml:space="preserve" class="ref">→ ostf-production-session-0.3.svg [21] /$defs/id</text></g>
+<g id="n44" data-pointer="/$defs/channel/properties/sends"><text x="78" y="2951" xml:space="preserve" class="head">[44] sends</text><text x="78" y="2970" xml:space="preserve" class="meta">/$defs/channel/properties/sends</text><text x="612" y="2951" xml:space="preserve" class="meta">type: &quot;array&quot;</text><text x="612" y="2970" xml:space="preserve" class="meta">minItems: 0</text></g>
+<g id="n45" data-pointer="/$defs/channel/properties/sends/items"><text x="95" y="3003" xml:space="preserve" class="head">[45] items []</text><text x="95" y="3022" xml:space="preserve" class="meta">/$defs/channel/properties/sends/items</text><text x="612" y="3003" xml:space="preserve" class="ref">→ ostf-production-session-0.3.svg [47] /$defs/send</text></g>
+<g id="n46" data-pointer="/$defs/channel/additionalProperties"><text x="78" y="3055" xml:space="preserve" class="head">[46] additionalProperties</text><text x="78" y="3074" xml:space="preserve" class="meta">/$defs/channel/additionalProperties</text><text x="612" y="3055" xml:space="preserve" class="head">false · 値を許可しない</text></g>
+<g id="n47" data-pointer="/$defs/send"><text x="61" y="3107" xml:space="preserve" class="head">[47] $defs · send</text><text x="61" y="3126" xml:space="preserve" class="meta">/$defs/send</text><text x="612" y="3107" xml:space="preserve" class="meta">type: &quot;object&quot;</text><text x="612" y="3126" xml:space="preserve" class="meta">required: [&quot;id&quot;,&quot;targetChannelId&quot;,&quot;gainDb&quot;,&quot;preFader&quot;,&quot;enabled&quot;]</text></g>
+<g id="n48" data-pointer="/$defs/send/properties/id"><text x="78" y="3159" xml:space="preserve" class="head">[48] ◆ id</text><text x="78" y="3178" xml:space="preserve" class="meta">/$defs/send/properties/id</text><text x="612" y="3159" xml:space="preserve" class="ref">→ ostf-production-session-0.3.svg [21] /$defs/id</text></g>
+<g id="n49" data-pointer="/$defs/send/properties/targetChannelId"><text x="78" y="3211" xml:space="preserve" class="head">[49] ◆ targetChannelId</text><text x="78" y="3230" xml:space="preserve" class="meta">/$defs/send/properties/targetChannelId</text><text x="612" y="3211" xml:space="preserve" class="ref">→ ostf-production-session-0.3.svg [21] /$defs/id</text></g>
+<g id="n50" data-pointer="/$defs/send/properties/gainDb"><text x="78" y="3263" xml:space="preserve" class="head">[50] ◆ gainDb</text><text x="78" y="3282" xml:space="preserve" class="meta">/$defs/send/properties/gainDb</text><text x="612" y="3263" xml:space="preserve" class="meta">type: &quot;number&quot;</text><text x="612" y="3282" xml:space="preserve" class="meta">minimum: -120</text><text x="612" y="3301" xml:space="preserve" class="meta">maximum: 24</text></g>
+<g id="n51" data-pointer="/$defs/send/properties/preFader"><text x="78" y="3334" xml:space="preserve" class="head">[51] ◆ preFader</text><text x="78" y="3353" xml:space="preserve" class="meta">/$defs/send/properties/preFader</text><text x="612" y="3334" xml:space="preserve" class="meta">type: &quot;boolean&quot;</text></g>
+<g id="n52" data-pointer="/$defs/send/properties/enabled"><text x="78" y="3386" xml:space="preserve" class="head">[52] ◆ enabled</text><text x="78" y="3405" xml:space="preserve" class="meta">/$defs/send/properties/enabled</text><text x="612" y="3386" xml:space="preserve" class="meta">type: &quot;boolean&quot;</text></g>
+<g id="n53" data-pointer="/$defs/send/additionalProperties"><text x="78" y="3438" xml:space="preserve" class="head">[53] additionalProperties</text><text x="78" y="3457" xml:space="preserve" class="meta">/$defs/send/additionalProperties</text><text x="612" y="3438" xml:space="preserve" class="head">false · 値を許可しない</text></g>
+<g id="n54" data-pointer="/$defs/device"><text x="61" y="3490" xml:space="preserve" class="head">[54] $defs · device</text><text x="61" y="3509" xml:space="preserve" class="meta">/$defs/device</text><text x="612" y="3490" xml:space="preserve" class="meta">type: &quot;object&quot;</text><text x="612" y="3509" xml:space="preserve" class="meta">required: [&quot;id&quot;,&quot;role&quot;,&quot;plugin&quot;,&quot;enabled&quot;,&quot;bypass&quot;]</text></g>
+<g id="n55" data-pointer="/$defs/device/properties/id"><text x="78" y="3542" xml:space="preserve" class="head">[55] ◆ id</text><text x="78" y="3561" xml:space="preserve" class="meta">/$defs/device/properties/id</text><text x="612" y="3542" xml:space="preserve" class="ref">→ ostf-production-session-0.3.svg [21] /$defs/id</text></g>
+<g id="n56" data-pointer="/$defs/device/properties/role"><text x="78" y="3594" xml:space="preserve" class="head">[56] ◆ role</text><text x="78" y="3613" xml:space="preserve" class="meta">/$defs/device/properties/role</text><text x="612" y="3594" xml:space="preserve" class="meta">enum: [&quot;instrument&quot;,&quot;effect&quot;,&quot;utility&quot;]</text></g>
+<g id="n57" data-pointer="/$defs/device/properties/plugin"><text x="78" y="3646" xml:space="preserve" class="head">[57] ◆ plugin</text><text x="78" y="3665" xml:space="preserve" class="meta">/$defs/device/properties/plugin</text><text x="612" y="3646" xml:space="preserve" class="ref">→ ostf-production-session-0.3.svg [63] /$defs/plugin</text></g>
+<g id="n58" data-pointer="/$defs/device/properties/enabled"><text x="78" y="3698" xml:space="preserve" class="head">[58] ◆ enabled</text><text x="78" y="3717" xml:space="preserve" class="meta">/$defs/device/properties/enabled</text><text x="612" y="3698" xml:space="preserve" class="meta">type: &quot;boolean&quot;</text></g>
+<g id="n59" data-pointer="/$defs/device/properties/bypass"><text x="78" y="3750" xml:space="preserve" class="head">[59] ◆ bypass</text><text x="78" y="3769" xml:space="preserve" class="meta">/$defs/device/properties/bypass</text><text x="612" y="3750" xml:space="preserve" class="meta">type: &quot;boolean&quot;</text></g>
+<g id="n60" data-pointer="/$defs/device/properties/stateAssetId"><text x="78" y="3802" xml:space="preserve" class="head">[60] stateAssetId</text><text x="78" y="3821" xml:space="preserve" class="meta">/$defs/device/properties/stateAssetId</text><text x="612" y="3802" xml:space="preserve" class="ref">→ ostf-production-session-0.3.svg [21] /$defs/id</text></g>
+<g id="n61" data-pointer="/$defs/device/properties/onUnavailable"><text x="78" y="3854" xml:space="preserve" class="head">[61] onUnavailable</text><text x="78" y="3873" xml:space="preserve" class="meta">/$defs/device/properties/onUnavailable</text><text x="612" y="3854" xml:space="preserve" class="meta">enum: [&quot;reportAndPreserve&quot;,&quot;preserveAndBypass&quot;,&quot;preserveAndSilence&quot;]</text></g>
+<g id="n62" data-pointer="/$defs/device/additionalProperties"><text x="78" y="3906" xml:space="preserve" class="head">[62] additionalProperties</text><text x="78" y="3925" xml:space="preserve" class="meta">/$defs/device/additionalProperties</text><text x="612" y="3906" xml:space="preserve" class="head">false · 値を許可しない</text></g>
+<g id="n63" data-pointer="/$defs/plugin"><text x="61" y="3958" xml:space="preserve" class="head">[63] $defs · plugin</text><text x="61" y="3977" xml:space="preserve" class="meta">/$defs/plugin</text><text x="612" y="3958" xml:space="preserve" class="meta">type: &quot;object&quot;</text><text x="612" y="3977" xml:space="preserve" class="meta">required: [&quot;format&quot;,&quot;pluginId&quot;,&quot;name&quot;]</text></g>
+<g id="n64" data-pointer="/$defs/plugin/properties/format"><text x="78" y="4010" xml:space="preserve" class="head">[64] ◆ format</text><text x="78" y="4029" xml:space="preserve" class="meta">/$defs/plugin/properties/format</text><text x="612" y="4010" xml:space="preserve" class="meta">enum: [&quot;vst2&quot;,&quot;vst3&quot;,&quot;clap&quot;,&quot;au&quot;,&quot;aax&quot;,&quot;builtin&quot;,&quot;hostNative&quot;,&quot;other&quot;]</text></g>
+<g id="n65" data-pointer="/$defs/plugin/properties/pluginId"><text x="78" y="4062" xml:space="preserve" class="head">[65] ◆ pluginId</text><text x="78" y="4081" xml:space="preserve" class="meta">/$defs/plugin/properties/pluginId</text><text x="612" y="4062" xml:space="preserve" class="meta">type: &quot;string&quot;</text><text x="612" y="4081" xml:space="preserve" class="meta">minLength: 1</text></g>
+<g id="n66" data-pointer="/$defs/plugin/properties/vendor"><text x="78" y="4114" xml:space="preserve" class="head">[66] vendor</text><text x="78" y="4133" xml:space="preserve" class="meta">/$defs/plugin/properties/vendor</text><text x="612" y="4114" xml:space="preserve" class="meta">type: &quot;string&quot;</text><text x="612" y="4133" xml:space="preserve" class="meta">minLength: 1</text></g>
+<g id="n67" data-pointer="/$defs/plugin/properties/name"><text x="78" y="4166" xml:space="preserve" class="head">[67] ◆ name</text><text x="78" y="4185" xml:space="preserve" class="meta">/$defs/plugin/properties/name</text><text x="612" y="4166" xml:space="preserve" class="meta">type: &quot;string&quot;</text><text x="612" y="4185" xml:space="preserve" class="meta">minLength: 1</text></g>
+<g id="n68" data-pointer="/$defs/plugin/properties/version"><text x="78" y="4218" xml:space="preserve" class="head">[68] version</text><text x="78" y="4237" xml:space="preserve" class="meta">/$defs/plugin/properties/version</text><text x="612" y="4218" xml:space="preserve" class="meta">type: &quot;string&quot;</text><text x="612" y="4237" xml:space="preserve" class="meta">minLength: 1</text></g>
+<g id="n69" data-pointer="/$defs/plugin/properties/namespace"><text x="78" y="4270" xml:space="preserve" class="head">[69] namespace</text><text x="78" y="4289" xml:space="preserve" class="meta">/$defs/plugin/properties/namespace</text><text x="612" y="4270" xml:space="preserve" class="meta">type: &quot;string&quot;</text><text x="612" y="4289" xml:space="preserve" class="meta">minLength: 1</text></g>
+<g id="n70" data-pointer="/$defs/plugin/additionalProperties"><text x="78" y="4322" xml:space="preserve" class="head">[70] additionalProperties</text><text x="78" y="4341" xml:space="preserve" class="meta">/$defs/plugin/additionalProperties</text><text x="612" y="4322" xml:space="preserve" class="head">false · 値を許可しない</text></g>
+<g id="n71" data-pointer="/$defs/asset"><text x="61" y="4374" xml:space="preserve" class="head">[71] $defs · asset</text><text x="61" y="4393" xml:space="preserve" class="meta">/$defs/asset</text><text x="612" y="4374" xml:space="preserve" class="meta">type: &quot;object&quot;</text><text x="612" y="4393" xml:space="preserve" class="meta">required: [&quot;id&quot;,&quot;purpose&quot;,&quot;uri&quot;,&quot;sha256&quot;]</text><text x="612" y="4412" xml:space="preserve">audioSourceはframe-accurate地域のサンプルメタデータを必要とし、plug-inの状態は解釈</text><text x="612" y="4431" xml:space="preserve">されず、JSONの存在によってのみ実行されることはありません。</text><text x="612" y="4450" xml:space="preserve" class="meta">[EN] Opaque asset descriptors. audioSource requires sampling metadata for frame-ac</text><text x="612" y="4469" xml:space="preserve" class="meta">curate regions; plug-in state remains uninterpreted and never executable merely by</text><text x="612" y="4488" xml:space="preserve" class="meta"> presence in JSON.</text></g>
+<g id="n72" data-pointer="/$defs/asset/properties/id"><text x="78" y="4521" xml:space="preserve" class="head">[72] ◆ id</text><text x="78" y="4540" xml:space="preserve" class="meta">/$defs/asset/properties/id</text><text x="612" y="4521" xml:space="preserve" class="ref">→ ostf-production-session-0.3.svg [21] /$defs/id</text></g>
+<g id="n73" data-pointer="/$defs/asset/properties/purpose"><text x="78" y="4573" xml:space="preserve" class="head">[73] ◆ purpose</text><text x="78" y="4592" xml:space="preserve" class="meta">/$defs/asset/properties/purpose</text><text x="612" y="4573" xml:space="preserve" class="meta">enum: [&quot;pluginState&quot;,&quot;renderedAudio&quot;,&quot;other&quot;,&quot;audioSource&quot;]</text></g>
+<g id="n74" data-pointer="/$defs/asset/properties/uri"><text x="78" y="4625" xml:space="preserve" class="head">[74] ◆ uri</text><text x="78" y="4644" xml:space="preserve" class="meta">/$defs/asset/properties/uri</text><text x="612" y="4625" xml:space="preserve" class="meta">type: &quot;string&quot;</text><text x="612" y="4644" xml:space="preserve" class="meta">minLength: 1</text></g>
+<g id="n75" data-pointer="/$defs/asset/properties/sha256"><text x="78" y="4677" xml:space="preserve" class="head">[75] ◆ sha256</text><text x="78" y="4696" xml:space="preserve" class="meta">/$defs/asset/properties/sha256</text><text x="612" y="4677" xml:space="preserve" class="ref">→ ostf-production-session-0.3.svg [22] /$defs/sha256</text></g>
+<g id="n76" data-pointer="/$defs/asset/properties/mediaType"><text x="78" y="4729" xml:space="preserve" class="head">[76] mediaType</text><text x="78" y="4748" xml:space="preserve" class="meta">/$defs/asset/properties/mediaType</text><text x="612" y="4729" xml:space="preserve" class="meta">type: &quot;string&quot;</text><text x="612" y="4748" xml:space="preserve" class="meta">minLength: 1</text></g>
+<g id="n77" data-pointer="/$defs/asset/properties/byteLength"><text x="78" y="4781" xml:space="preserve" class="head">[77] byteLength</text><text x="78" y="4800" xml:space="preserve" class="meta">/$defs/asset/properties/byteLength</text><text x="612" y="4781" xml:space="preserve" class="meta">type: &quot;integer&quot;</text><text x="612" y="4800" xml:space="preserve" class="meta">minimum: 0</text></g>
+<g id="n78" data-pointer="/$defs/asset/properties/sampleRateHz"><text x="78" y="4833" xml:space="preserve" class="head">[78] sampleRateHz</text><text x="78" y="4852" xml:space="preserve" class="meta">/$defs/asset/properties/sampleRateHz</text><text x="612" y="4833" xml:space="preserve" class="meta">type: &quot;integer&quot;</text><text x="612" y="4852" xml:space="preserve" class="meta">minimum: 1</text><text x="612" y="4871" xml:space="preserve" class="meta">maximum: 768000</text><text x="612" y="4890" xml:space="preserve">Audio-source は、秒ごとに解読されたサンプルフレームで、audioSource の目的のみが必</text><text x="612" y="4909" xml:space="preserve">要です。</text><text x="612" y="4928" xml:space="preserve" class="meta">[EN] Audio-source decoded sample frames per second; required only for purpose audi</text><text x="612" y="4947" xml:space="preserve" class="meta">oSource.</text></g>
+<g id="n79" data-pointer="/$defs/asset/properties/frameCount"><text x="78" y="4980" xml:space="preserve" class="head">[79] frameCount</text><text x="78" y="4999" xml:space="preserve" class="meta">/$defs/asset/properties/frameCount</text><text x="612" y="4980" xml:space="preserve" class="meta">type: &quot;integer&quot;</text><text x="612" y="4999" xml:space="preserve" class="meta">minimum: 1</text><text x="612" y="5018" xml:space="preserve">完全なオーディオソース資産の解読サンプルフレームの数; audioSource に必要な。</text><text x="612" y="5037" xml:space="preserve" class="meta">[EN] Number of decoded sample frames in the complete audio source asset; required </text><text x="612" y="5056" xml:space="preserve" class="meta">for audioSource.</text></g>
+<g id="n80" data-pointer="/$defs/asset/properties/audioChannels"><text x="78" y="5089" xml:space="preserve" class="head">[80] audioChannels</text><text x="78" y="5108" xml:space="preserve" class="meta">/$defs/asset/properties/audioChannels</text><text x="612" y="5089" xml:space="preserve" class="meta">type: &quot;integer&quot;</text><text x="612" y="5108" xml:space="preserve" class="meta">enum: [1,2]</text><text x="612" y="5127" xml:space="preserve">Mono/stereo は source-channel を解読し、 audioSource に 0.2 でのみ必要です。</text><text x="612" y="5146" xml:space="preserve" class="meta">[EN] Mono/stereo decoded source-channel count; required only for audioSource in 0.</text><text x="612" y="5165" xml:space="preserve" class="meta">2.</text></g>
+<g id="n81" data-pointer="/$defs/asset/additionalProperties"><text x="78" y="5198" xml:space="preserve" class="head">[81] additionalProperties</text><text x="78" y="5217" xml:space="preserve" class="meta">/$defs/asset/additionalProperties</text><text x="612" y="5198" xml:space="preserve" class="head">false · 値を許可しない</text></g>
+<g id="n82" data-pointer="/$defs/asset/allOf/0"><text x="78" y="5250" xml:space="preserve" class="head">[82] allOf · 0</text><text x="78" y="5269" xml:space="preserve" class="meta">/$defs/asset/allOf/0</text></g>
+<g id="n83" data-pointer="/$defs/asset/allOf/0/if"><text x="95" y="5302" xml:space="preserve" class="head">[83] if</text><text x="95" y="5321" xml:space="preserve" class="meta">/$defs/asset/allOf/0/if</text><text x="612" y="5302" xml:space="preserve" class="meta">required: [&quot;purpose&quot;]</text></g>
+<g id="n84" data-pointer="/$defs/asset/allOf/0/if/properties/purpose"><text x="112" y="5354" xml:space="preserve" class="head">[84] ◆ purpose</text><text x="112" y="5373" xml:space="preserve" class="meta">/$defs/asset/allOf/0/if/properties/purpose</text><text x="612" y="5354" xml:space="preserve" class="meta">const: &quot;audioSource&quot;</text></g>
+<g id="n85" data-pointer="/$defs/asset/allOf/0/then"><text x="95" y="5406" xml:space="preserve" class="head">[85] then</text><text x="95" y="5425" xml:space="preserve" class="meta">/$defs/asset/allOf/0/then</text><text x="612" y="5406" xml:space="preserve" class="meta">required: [&quot;sampleRateHz&quot;,&quot;frameCount&quot;,&quot;audioChannels&quot;,&quot;mediaType&quot;]</text></g>
+<g id="n86" data-pointer="/$defs/asset/allOf/0/else"><text x="95" y="5458" xml:space="preserve" class="head">[86] else</text><text x="95" y="5477" xml:space="preserve" class="meta">/$defs/asset/allOf/0/else</text></g>
+<g id="n87" data-pointer="/$defs/asset/allOf/0/else/not"><text x="112" y="5510" xml:space="preserve" class="head">[87] not</text><text x="112" y="5529" xml:space="preserve" class="meta">/$defs/asset/allOf/0/else/not</text></g>
+<g id="n88" data-pointer="/$defs/asset/allOf/0/else/not/anyOf/0"><text x="129" y="5562" xml:space="preserve" class="head">[88] anyOf · 0</text><text x="129" y="5581" xml:space="preserve" class="meta">/$defs/asset/allOf/0/else/not/anyOf/0</text><text x="612" y="5562" xml:space="preserve" class="meta">required: [&quot;sampleRateHz&quot;]</text></g>
+<g id="n89" data-pointer="/$defs/asset/allOf/0/else/not/anyOf/1"><text x="129" y="5614" xml:space="preserve" class="head">[89] anyOf · 1</text><text x="129" y="5633" xml:space="preserve" class="meta">/$defs/asset/allOf/0/else/not/anyOf/1</text><text x="612" y="5614" xml:space="preserve" class="meta">required: [&quot;frameCount&quot;]</text></g>
+<g id="n90" data-pointer="/$defs/asset/allOf/0/else/not/anyOf/2"><text x="129" y="5666" xml:space="preserve" class="head">[90] anyOf · 2</text><text x="129" y="5685" xml:space="preserve" class="meta">/$defs/asset/allOf/0/else/not/anyOf/2</text><text x="612" y="5666" xml:space="preserve" class="meta">required: [&quot;audioChannels&quot;]</text></g>
+<g id="n91" data-pointer="/$defs/automation"><text x="61" y="5718" xml:space="preserve" class="head">[91] $defs · automation</text><text x="61" y="5737" xml:space="preserve" class="meta">/$defs/automation</text><text x="612" y="5718" xml:space="preserve" class="meta">type: &quot;object&quot;</text><text x="612" y="5737" xml:space="preserve" class="meta">required: [&quot;id&quot;,&quot;target&quot;,&quot;valueType&quot;,&quot;interpolation&quot;,&quot;points&quot;]</text><text x="612" y="5756" xml:space="preserve">ユニーク source-global-Tick 自動化ライン. ボーレアンコントロールはステップインター</text><text x="612" y="5775" xml:space="preserve">ポレーションを使用します. 正確なターゲットごとに単一のライン; 静的値は、最初のポイ</text><text x="612" y="5794" xml:space="preserve">ントの前にベースラインとして機能します. デバイスプラグインパラメーターは 0..1 が標</text><text x="612" y="5813" xml:space="preserve">準化され、 deviceControl.enabled/bypass は明確なボーレアンです. 図 0.8 は正確な数</text><text x="612" y="5832" xml:space="preserve">値ドメイン制限( Channel/Send/Region dB、 パン、 標準化されたプラグインパラメーター</text><text x="612" y="5851" xml:space="preserve">)とボーレアンターゲットタイプの実施を追加します。</text><text x="612" y="5870" xml:space="preserve" class="meta">[EN] Unique source-global-Tick automation lane. Boolean controls use step interpol</text><text x="612" y="5889" xml:space="preserve" class="meta">ation. A single lane per exact target; static value acts as baseline before first </text><text x="612" y="5908" xml:space="preserve" class="meta">point where available. Device plugin parameters are normalized 0..1, while deviceC</text><text x="612" y="5927" xml:space="preserve" class="meta">ontrol.enabled/bypass are explicit booleans. Draft 0.8 adds exact numeric domain c</text><text x="612" y="5946" xml:space="preserve" class="meta">onstraints (Channel/Send/Region dB, Pan, normalized Plugin Parameter), and boolean</text><text x="612" y="5965" xml:space="preserve" class="meta"> target type enforcement.</text></g>
+<g id="n92" data-pointer="/$defs/automation/properties/id"><text x="78" y="5998" xml:space="preserve" class="head">[92] ◆ id</text><text x="78" y="6017" xml:space="preserve" class="meta">/$defs/automation/properties/id</text><text x="612" y="5998" xml:space="preserve" class="ref">→ ostf-production-session-0.3.svg [21] /$defs/id</text></g>
+<g id="n93" data-pointer="/$defs/automation/properties/target"><text x="78" y="6050" xml:space="preserve" class="head">[93] ◆ target</text><text x="78" y="6069" xml:space="preserve" class="meta">/$defs/automation/properties/target</text><text x="612" y="6050" xml:space="preserve" class="ref">→ ostf-production-session-0.3.svg [211] /$defs/automationTarget</text></g>
+<g id="n94" data-pointer="/$defs/automation/properties/valueType"><text x="78" y="6102" xml:space="preserve" class="head">[94] ◆ valueType</text><text x="78" y="6121" xml:space="preserve" class="meta">/$defs/automation/properties/valueType</text><text x="612" y="6102" xml:space="preserve" class="meta">enum: [&quot;number&quot;,&quot;boolean&quot;]</text></g>
+<g id="n95" data-pointer="/$defs/automation/properties/interpolation"><text x="78" y="6154" xml:space="preserve" class="head">[95] ◆ interpolation</text><text x="78" y="6173" xml:space="preserve" class="meta">/$defs/automation/properties/interpolation</text><text x="612" y="6154" xml:space="preserve" class="meta">enum: [&quot;step&quot;,&quot;linear&quot;]</text></g>
+<g id="n96" data-pointer="/$defs/automation/properties/points"><text x="78" y="6206" xml:space="preserve" class="head">[96] ◆ points</text><text x="78" y="6225" xml:space="preserve" class="meta">/$defs/automation/properties/points</text><text x="612" y="6206" xml:space="preserve" class="meta">type: &quot;array&quot;</text><text x="612" y="6225" xml:space="preserve" class="meta">minItems: 1</text></g>
+<g id="n97" data-pointer="/$defs/automation/properties/points/items"><text x="95" y="6258" xml:space="preserve" class="head">[97] items []</text><text x="95" y="6277" xml:space="preserve" class="meta">/$defs/automation/properties/points/items</text><text x="612" y="6258" xml:space="preserve" class="ref">→ ostf-production-session-0.3.svg [237] /$defs/point</text></g>
+<g id="n98" data-pointer="/$defs/automation/additionalProperties"><text x="78" y="6310" xml:space="preserve" class="head">[98] additionalProperties</text><text x="78" y="6329" xml:space="preserve" class="meta">/$defs/automation/additionalProperties</text><text x="612" y="6310" xml:space="preserve" class="head">false · 値を許可しない</text></g>
+<g id="n99" data-pointer="/$defs/automation/allOf/0"><text x="78" y="6362" xml:space="preserve" class="head">[99] allOf · 0</text><text x="78" y="6381" xml:space="preserve" class="meta">/$defs/automation/allOf/0</text></g>
+<g id="n100" data-pointer="/$defs/automation/allOf/0/if"><text x="95" y="6414" xml:space="preserve" class="head">[100] if</text><text x="95" y="6433" xml:space="preserve" class="meta">/$defs/automation/allOf/0/if</text><text x="612" y="6414" xml:space="preserve" class="meta">required: [&quot;valueType&quot;]</text></g>
+<g id="n101" data-pointer="/$defs/automation/allOf/0/if/properties/valueType"><text x="112" y="6466" xml:space="preserve" class="head">[101] ◆ valueType</text><text x="112" y="6485" xml:space="preserve" class="meta">/$defs/automation/allOf/0/if/properties/valueType</text><text x="612" y="6466" xml:space="preserve" class="meta">const: &quot;boolean&quot;</text></g>
+<g id="n102" data-pointer="/$defs/automation/allOf/0/then"><text x="95" y="6518" xml:space="preserve" class="head">[102] then</text><text x="95" y="6537" xml:space="preserve" class="meta">/$defs/automation/allOf/0/then</text></g>
+<g id="n103" data-pointer="/$defs/automation/allOf/0/then/properties/interpolation"><text x="112" y="6570" xml:space="preserve" class="head">[103] interpolation</text><text x="112" y="6589" xml:space="preserve" class="meta">/$defs/automation/allOf/0/then/properties/interpolation</text><text x="612" y="6570" xml:space="preserve" class="meta">const: &quot;step&quot;</text></g>
+<g id="n104" data-pointer="/$defs/automation/allOf/1"><text x="78" y="6622" xml:space="preserve" class="head">[104] allOf · 1</text><text x="78" y="6641" xml:space="preserve" class="meta">/$defs/automation/allOf/1</text></g>
+<g id="n105" data-pointer="/$defs/automation/allOf/1/if"><text x="95" y="6674" xml:space="preserve" class="head">[105] if</text><text x="95" y="6693" xml:space="preserve" class="meta">/$defs/automation/allOf/1/if</text><text x="612" y="6674" xml:space="preserve" class="meta">required: [&quot;valueType&quot;]</text></g>
+<g id="n106" data-pointer="/$defs/automation/allOf/1/if/properties/valueType"><text x="112" y="6726" xml:space="preserve" class="head">[106] ◆ valueType</text><text x="112" y="6745" xml:space="preserve" class="meta">/$defs/automation/allOf/1/if/properties/valueType</text><text x="612" y="6726" xml:space="preserve" class="meta">const: &quot;boolean&quot;</text></g>
+<g id="n107" data-pointer="/$defs/automation/allOf/1/then"><text x="95" y="6778" xml:space="preserve" class="head">[107] then</text><text x="95" y="6797" xml:space="preserve" class="meta">/$defs/automation/allOf/1/then</text></g>
+<g id="n108" data-pointer="/$defs/automation/allOf/1/then/properties/interpolation"><text x="112" y="6830" xml:space="preserve" class="head">[108] interpolation</text><text x="112" y="6849" xml:space="preserve" class="meta">/$defs/automation/allOf/1/then/properties/interpolation</text><text x="612" y="6830" xml:space="preserve" class="meta">const: &quot;step&quot;</text></g>
+<g id="n109" data-pointer="/$defs/automation/allOf/1/then/properties/points"><text x="112" y="6882" xml:space="preserve" class="head">[109] points</text><text x="112" y="6901" xml:space="preserve" class="meta">/$defs/automation/allOf/1/then/properties/points</text><text x="612" y="6882" xml:space="preserve" class="meta">type: &quot;array&quot;</text></g>
+<g id="n110" data-pointer="/$defs/automation/allOf/1/then/properties/points/items"><text x="129" y="6934" xml:space="preserve" class="head">[110] items []</text><text x="129" y="6953" xml:space="preserve" class="meta">/$defs/automation/allOf/1/then/properties/points/items</text><text x="612" y="6934" xml:space="preserve" class="meta">type: &quot;object&quot;</text><text x="612" y="6953" xml:space="preserve" class="meta">required: [&quot;atTick&quot;,&quot;value&quot;]</text></g>
+<g id="n111" data-pointer="/$defs/automation/allOf/1/then/properties/points/items/properties/value"><text x="146" y="6986" xml:space="preserve" class="head">[111] ◆ value</text><text x="146" y="7005" xml:space="preserve" class="meta">/$defs/automation/allOf/1/then/properties/points/items/p</text><text x="146" y="7024" xml:space="preserve" class="meta">roperties/value</text><text x="612" y="6986" xml:space="preserve" class="meta">type: &quot;boolean&quot;</text></g>
+<g id="n112" data-pointer="/$defs/automation/allOf/1/then/properties/points/items/properties/atTick"><text x="146" y="7057" xml:space="preserve" class="head">[112] ◆ atTick</text><text x="146" y="7076" xml:space="preserve" class="meta">/$defs/automation/allOf/1/then/properties/points/items/p</text><text x="146" y="7095" xml:space="preserve" class="meta">roperties/atTick</text><text x="612" y="7057" xml:space="preserve" class="meta">type: &quot;integer&quot;</text><text x="612" y="7076" xml:space="preserve" class="meta">minimum: 0</text></g>
+<g id="n113" data-pointer="/$defs/automation/allOf/1/then/properties/points/items/additionalProperties"><text x="146" y="7128" xml:space="preserve" class="head">[113] additionalProperties</text><text x="146" y="7147" xml:space="preserve" class="meta">/$defs/automation/allOf/1/then/properties/points/items/a</text><text x="146" y="7166" xml:space="preserve" class="meta">dditionalProperties</text><text x="612" y="7128" xml:space="preserve" class="head">false · 値を許可しない</text></g>
+<g id="n114" data-pointer="/$defs/automation/allOf/2"><text x="78" y="7199" xml:space="preserve" class="head">[114] allOf · 2</text><text x="78" y="7218" xml:space="preserve" class="meta">/$defs/automation/allOf/2</text></g>
+<g id="n115" data-pointer="/$defs/automation/allOf/2/if"><text x="95" y="7251" xml:space="preserve" class="head">[115] if</text><text x="95" y="7270" xml:space="preserve" class="meta">/$defs/automation/allOf/2/if</text><text x="612" y="7251" xml:space="preserve" class="meta">required: [&quot;valueType&quot;]</text></g>
+<g id="n116" data-pointer="/$defs/automation/allOf/2/if/properties/valueType"><text x="112" y="7303" xml:space="preserve" class="head">[116] ◆ valueType</text><text x="112" y="7322" xml:space="preserve" class="meta">/$defs/automation/allOf/2/if/properties/valueType</text><text x="612" y="7303" xml:space="preserve" class="meta">const: &quot;number&quot;</text></g>
+<g id="n117" data-pointer="/$defs/automation/allOf/2/then"><text x="95" y="7355" xml:space="preserve" class="head">[117] then</text><text x="95" y="7374" xml:space="preserve" class="meta">/$defs/automation/allOf/2/then</text></g>
+<g id="n118" data-pointer="/$defs/automation/allOf/2/then/properties/points"><text x="112" y="7407" xml:space="preserve" class="head">[118] points</text><text x="112" y="7426" xml:space="preserve" class="meta">/$defs/automation/allOf/2/then/properties/points</text><text x="612" y="7407" xml:space="preserve" class="meta">type: &quot;array&quot;</text></g>
+<g id="n119" data-pointer="/$defs/automation/allOf/2/then/properties/points/items"><text x="129" y="7459" xml:space="preserve" class="head">[119] items []</text><text x="129" y="7478" xml:space="preserve" class="meta">/$defs/automation/allOf/2/then/properties/points/items</text><text x="612" y="7459" xml:space="preserve" class="meta">required: [&quot;value&quot;]</text></g>
+<g id="n120" data-pointer="/$defs/automation/allOf/2/then/properties/points/items/properties/value"><text x="146" y="7511" xml:space="preserve" class="head">[120] ◆ value</text><text x="146" y="7530" xml:space="preserve" class="meta">/$defs/automation/allOf/2/then/properties/points/items/p</text><text x="146" y="7549" xml:space="preserve" class="meta">roperties/value</text><text x="612" y="7511" xml:space="preserve" class="meta">type: &quot;number&quot;</text></g>
+<g id="n121" data-pointer="/$defs/automation/allOf/3"><text x="78" y="7582" xml:space="preserve" class="head">[121] allOf · 3</text><text x="78" y="7601" xml:space="preserve" class="meta">/$defs/automation/allOf/3</text></g>
+<g id="n122" data-pointer="/$defs/automation/allOf/3/if"><text x="95" y="7634" xml:space="preserve" class="head">[122] if</text><text x="95" y="7653" xml:space="preserve" class="meta">/$defs/automation/allOf/3/if</text><text x="612" y="7634" xml:space="preserve" class="meta">required: [&quot;target&quot;]</text></g>
+<g id="n123" data-pointer="/$defs/automation/allOf/3/if/properties/target"><text x="112" y="7686" xml:space="preserve" class="head">[123] ◆ target</text><text x="112" y="7705" xml:space="preserve" class="meta">/$defs/automation/allOf/3/if/properties/target</text><text x="612" y="7686" xml:space="preserve" class="meta">required: [&quot;kind&quot;,&quot;parameter&quot;]</text></g>
+<g id="n124" data-pointer="/$defs/automation/allOf/3/if/properties/target/properties/kind"><text x="129" y="7738" xml:space="preserve" class="head">[124] ◆ kind</text><text x="129" y="7757" xml:space="preserve" class="meta">/$defs/automation/allOf/3/if/properties/target/properties/</text><text x="129" y="7776" xml:space="preserve" class="meta">kind</text><text x="612" y="7738" xml:space="preserve" class="meta">const: &quot;channel&quot;</text></g>
+<g id="n125" data-pointer="/$defs/automation/allOf/3/if/properties/target/properties/parameter"><text x="129" y="7809" xml:space="preserve" class="head">[125] ◆ parameter</text><text x="129" y="7828" xml:space="preserve" class="meta">/$defs/automation/allOf/3/if/properties/target/properties/</text><text x="129" y="7847" xml:space="preserve" class="meta">parameter</text><text x="612" y="7809" xml:space="preserve" class="meta">const: &quot;mute&quot;</text></g>
+<g id="n126" data-pointer="/$defs/automation/allOf/3/then"><text x="95" y="7880" xml:space="preserve" class="head">[126] then</text><text x="95" y="7899" xml:space="preserve" class="meta">/$defs/automation/allOf/3/then</text></g>
+<g id="n127" data-pointer="/$defs/automation/allOf/3/then/properties/valueType"><text x="112" y="7932" xml:space="preserve" class="head">[127] valueType</text><text x="112" y="7951" xml:space="preserve" class="meta">/$defs/automation/allOf/3/then/properties/valueType</text><text x="612" y="7932" xml:space="preserve" class="meta">const: &quot;boolean&quot;</text></g>
+<g id="n128" data-pointer="/$defs/automation/allOf/4"><text x="78" y="7984" xml:space="preserve" class="head">[128] allOf · 4</text><text x="78" y="8003" xml:space="preserve" class="meta">/$defs/automation/allOf/4</text></g>
+<g id="n129" data-pointer="/$defs/automation/allOf/4/if"><text x="95" y="8036" xml:space="preserve" class="head">[129] if</text><text x="95" y="8055" xml:space="preserve" class="meta">/$defs/automation/allOf/4/if</text><text x="612" y="8036" xml:space="preserve" class="meta">required: [&quot;target&quot;]</text></g>
+<g id="n130" data-pointer="/$defs/automation/allOf/4/if/properties/target"><text x="112" y="8088" xml:space="preserve" class="head">[130] ◆ target</text><text x="112" y="8107" xml:space="preserve" class="meta">/$defs/automation/allOf/4/if/properties/target</text><text x="612" y="8088" xml:space="preserve" class="meta">required: [&quot;kind&quot;,&quot;parameter&quot;]</text></g>
+<g id="n131" data-pointer="/$defs/automation/allOf/4/if/properties/target/properties/kind"><text x="129" y="8140" xml:space="preserve" class="head">[131] ◆ kind</text><text x="129" y="8159" xml:space="preserve" class="meta">/$defs/automation/allOf/4/if/properties/target/properties/</text><text x="129" y="8178" xml:space="preserve" class="meta">kind</text><text x="612" y="8140" xml:space="preserve" class="meta">const: &quot;send&quot;</text></g>
+<g id="n132" data-pointer="/$defs/automation/allOf/4/if/properties/target/properties/parameter"><text x="129" y="8211" xml:space="preserve" class="head">[132] ◆ parameter</text><text x="129" y="8230" xml:space="preserve" class="meta">/$defs/automation/allOf/4/if/properties/target/properties/</text><text x="129" y="8249" xml:space="preserve" class="meta">parameter</text><text x="612" y="8211" xml:space="preserve" class="meta">const: &quot;enabled&quot;</text></g>
+<g id="n133" data-pointer="/$defs/automation/allOf/4/then"><text x="95" y="8282" xml:space="preserve" class="head">[133] then</text><text x="95" y="8301" xml:space="preserve" class="meta">/$defs/automation/allOf/4/then</text></g>
+<g id="n134" data-pointer="/$defs/automation/allOf/4/then/properties/valueType"><text x="112" y="8334" xml:space="preserve" class="head">[134] valueType</text><text x="112" y="8353" xml:space="preserve" class="meta">/$defs/automation/allOf/4/then/properties/valueType</text><text x="612" y="8334" xml:space="preserve" class="meta">const: &quot;boolean&quot;</text></g>
+<g id="n135" data-pointer="/$defs/automation/allOf/5"><text x="78" y="8386" xml:space="preserve" class="head">[135] allOf · 5</text><text x="78" y="8405" xml:space="preserve" class="meta">/$defs/automation/allOf/5</text></g>
+<g id="n136" data-pointer="/$defs/automation/allOf/5/if"><text x="95" y="8438" xml:space="preserve" class="head">[136] if</text><text x="95" y="8457" xml:space="preserve" class="meta">/$defs/automation/allOf/5/if</text><text x="612" y="8438" xml:space="preserve" class="meta">required: [&quot;target&quot;]</text></g>
+<g id="n137" data-pointer="/$defs/automation/allOf/5/if/properties/target"><text x="112" y="8490" xml:space="preserve" class="head">[137] ◆ target</text><text x="112" y="8509" xml:space="preserve" class="meta">/$defs/automation/allOf/5/if/properties/target</text><text x="612" y="8490" xml:space="preserve" class="meta">required: [&quot;kind&quot;,&quot;parameter&quot;]</text></g>
+<g id="n138" data-pointer="/$defs/automation/allOf/5/if/properties/target/properties/kind"><text x="129" y="8542" xml:space="preserve" class="head">[138] ◆ kind</text><text x="129" y="8561" xml:space="preserve" class="meta">/$defs/automation/allOf/5/if/properties/target/properties/</text><text x="129" y="8580" xml:space="preserve" class="meta">kind</text><text x="612" y="8542" xml:space="preserve" class="meta">const: &quot;audioRegion&quot;</text></g>
+<g id="n139" data-pointer="/$defs/automation/allOf/5/if/properties/target/properties/parameter"><text x="129" y="8613" xml:space="preserve" class="head">[139] ◆ parameter</text><text x="129" y="8632" xml:space="preserve" class="meta">/$defs/automation/allOf/5/if/properties/target/properties/</text><text x="129" y="8651" xml:space="preserve" class="meta">parameter</text><text x="612" y="8613" xml:space="preserve" class="meta">const: &quot;mute&quot;</text></g>
+<g id="n140" data-pointer="/$defs/automation/allOf/5/then"><text x="95" y="8684" xml:space="preserve" class="head">[140] then</text><text x="95" y="8703" xml:space="preserve" class="meta">/$defs/automation/allOf/5/then</text></g>
+<g id="n141" data-pointer="/$defs/automation/allOf/5/then/properties/valueType"><text x="112" y="8736" xml:space="preserve" class="head">[141] valueType</text><text x="112" y="8755" xml:space="preserve" class="meta">/$defs/automation/allOf/5/then/properties/valueType</text><text x="612" y="8736" xml:space="preserve" class="meta">const: &quot;boolean&quot;</text></g>
+<g id="n142" data-pointer="/$defs/automation/allOf/6"><text x="78" y="8788" xml:space="preserve" class="head">[142] allOf · 6</text><text x="78" y="8807" xml:space="preserve" class="meta">/$defs/automation/allOf/6</text></g>
+<g id="n143" data-pointer="/$defs/automation/allOf/6/if"><text x="95" y="8840" xml:space="preserve" class="head">[143] if</text><text x="95" y="8859" xml:space="preserve" class="meta">/$defs/automation/allOf/6/if</text><text x="612" y="8840" xml:space="preserve" class="meta">required: [&quot;target&quot;]</text></g>
+<g id="n144" data-pointer="/$defs/automation/allOf/6/if/properties/target"><text x="112" y="8892" xml:space="preserve" class="head">[144] ◆ target</text><text x="112" y="8911" xml:space="preserve" class="meta">/$defs/automation/allOf/6/if/properties/target</text><text x="612" y="8892" xml:space="preserve" class="meta">required: [&quot;kind&quot;,&quot;parameter&quot;]</text></g>
+<g id="n145" data-pointer="/$defs/automation/allOf/6/if/properties/target/properties/kind"><text x="129" y="8944" xml:space="preserve" class="head">[145] ◆ kind</text><text x="129" y="8963" xml:space="preserve" class="meta">/$defs/automation/allOf/6/if/properties/target/properties/</text><text x="129" y="8982" xml:space="preserve" class="meta">kind</text><text x="612" y="8944" xml:space="preserve" class="meta">const: &quot;deviceControl&quot;</text></g>
+<g id="n146" data-pointer="/$defs/automation/allOf/6/if/properties/target/properties/parameter"><text x="129" y="9015" xml:space="preserve" class="head">[146] ◆ parameter</text><text x="129" y="9034" xml:space="preserve" class="meta">/$defs/automation/allOf/6/if/properties/target/properties/</text><text x="129" y="9053" xml:space="preserve" class="meta">parameter</text><text x="612" y="9015" xml:space="preserve" class="meta">const: &quot;enabled&quot;</text></g>
+<g id="n147" data-pointer="/$defs/automation/allOf/6/then"><text x="95" y="9086" xml:space="preserve" class="head">[147] then</text><text x="95" y="9105" xml:space="preserve" class="meta">/$defs/automation/allOf/6/then</text></g>
+<g id="n148" data-pointer="/$defs/automation/allOf/6/then/properties/valueType"><text x="112" y="9138" xml:space="preserve" class="head">[148] valueType</text><text x="112" y="9157" xml:space="preserve" class="meta">/$defs/automation/allOf/6/then/properties/valueType</text><text x="612" y="9138" xml:space="preserve" class="meta">const: &quot;boolean&quot;</text></g>
+<g id="n149" data-pointer="/$defs/automation/allOf/7"><text x="78" y="9190" xml:space="preserve" class="head">[149] allOf · 7</text><text x="78" y="9209" xml:space="preserve" class="meta">/$defs/automation/allOf/7</text></g>
+<g id="n150" data-pointer="/$defs/automation/allOf/7/if"><text x="95" y="9242" xml:space="preserve" class="head">[150] if</text><text x="95" y="9261" xml:space="preserve" class="meta">/$defs/automation/allOf/7/if</text><text x="612" y="9242" xml:space="preserve" class="meta">required: [&quot;target&quot;]</text></g>
+<g id="n151" data-pointer="/$defs/automation/allOf/7/if/properties/target"><text x="112" y="9294" xml:space="preserve" class="head">[151] ◆ target</text><text x="112" y="9313" xml:space="preserve" class="meta">/$defs/automation/allOf/7/if/properties/target</text><text x="612" y="9294" xml:space="preserve" class="meta">required: [&quot;kind&quot;,&quot;parameter&quot;]</text></g>
+<g id="n152" data-pointer="/$defs/automation/allOf/7/if/properties/target/properties/kind"><text x="129" y="9346" xml:space="preserve" class="head">[152] ◆ kind</text><text x="129" y="9365" xml:space="preserve" class="meta">/$defs/automation/allOf/7/if/properties/target/properties/</text><text x="129" y="9384" xml:space="preserve" class="meta">kind</text><text x="612" y="9346" xml:space="preserve" class="meta">const: &quot;deviceControl&quot;</text></g>
+<g id="n153" data-pointer="/$defs/automation/allOf/7/if/properties/target/properties/parameter"><text x="129" y="9417" xml:space="preserve" class="head">[153] ◆ parameter</text><text x="129" y="9436" xml:space="preserve" class="meta">/$defs/automation/allOf/7/if/properties/target/properties/</text><text x="129" y="9455" xml:space="preserve" class="meta">parameter</text><text x="612" y="9417" xml:space="preserve" class="meta">const: &quot;bypass&quot;</text></g>
+<g id="n154" data-pointer="/$defs/automation/allOf/7/then"><text x="95" y="9488" xml:space="preserve" class="head">[154] then</text><text x="95" y="9507" xml:space="preserve" class="meta">/$defs/automation/allOf/7/then</text></g>
+<g id="n155" data-pointer="/$defs/automation/allOf/7/then/properties/valueType"><text x="112" y="9540" xml:space="preserve" class="head">[155] valueType</text><text x="112" y="9559" xml:space="preserve" class="meta">/$defs/automation/allOf/7/then/properties/valueType</text><text x="612" y="9540" xml:space="preserve" class="meta">const: &quot;boolean&quot;</text></g>
+<g id="n156" data-pointer="/$defs/automation/allOf/8"><text x="78" y="9592" xml:space="preserve" class="head">[156] allOf · 8</text><text x="78" y="9611" xml:space="preserve" class="meta">/$defs/automation/allOf/8</text></g>
+<g id="n157" data-pointer="/$defs/automation/allOf/8/if"><text x="95" y="9644" xml:space="preserve" class="head">[157] if</text><text x="95" y="9663" xml:space="preserve" class="meta">/$defs/automation/allOf/8/if</text><text x="612" y="9644" xml:space="preserve" class="meta">required: [&quot;target&quot;]</text></g>
+<g id="n158" data-pointer="/$defs/automation/allOf/8/if/properties/target"><text x="112" y="9696" xml:space="preserve" class="head">[158] ◆ target</text><text x="112" y="9715" xml:space="preserve" class="meta">/$defs/automation/allOf/8/if/properties/target</text><text x="612" y="9696" xml:space="preserve" class="meta">required: [&quot;kind&quot;]</text></g>
+<g id="n159" data-pointer="/$defs/automation/allOf/8/if/properties/target/properties/kind"><text x="129" y="9748" xml:space="preserve" class="head">[159] ◆ kind</text><text x="129" y="9767" xml:space="preserve" class="meta">/$defs/automation/allOf/8/if/properties/target/properties/</text><text x="129" y="9786" xml:space="preserve" class="meta">kind</text><text x="612" y="9748" xml:space="preserve" class="meta">const: &quot;device&quot;</text></g>
+<g id="n160" data-pointer="/$defs/automation/allOf/8/then"><text x="95" y="9819" xml:space="preserve" class="head">[160] then</text><text x="95" y="9838" xml:space="preserve" class="meta">/$defs/automation/allOf/8/then</text></g>
+<g id="n161" data-pointer="/$defs/automation/allOf/8/then/properties/valueType"><text x="112" y="9871" xml:space="preserve" class="head">[161] valueType</text><text x="112" y="9890" xml:space="preserve" class="meta">/$defs/automation/allOf/8/then/properties/valueType</text><text x="612" y="9871" xml:space="preserve" class="meta">const: &quot;number&quot;</text></g>
+<g id="n162" data-pointer="/$defs/automation/allOf/9"><text x="78" y="9923" xml:space="preserve" class="head">[162] allOf · 9</text><text x="78" y="9942" xml:space="preserve" class="meta">/$defs/automation/allOf/9</text></g>
+<g id="n163" data-pointer="/$defs/automation/allOf/9/if"><text x="95" y="9975" xml:space="preserve" class="head">[163] if</text><text x="95" y="9994" xml:space="preserve" class="meta">/$defs/automation/allOf/9/if</text><text x="612" y="9975" xml:space="preserve" class="meta">required: [&quot;target&quot;]</text></g>
+<g id="n164" data-pointer="/$defs/automation/allOf/9/if/properties/target"><text x="112" y="10027" xml:space="preserve" class="head">[164] ◆ target</text><text x="112" y="10046" xml:space="preserve" class="meta">/$defs/automation/allOf/9/if/properties/target</text><text x="612" y="10027" xml:space="preserve" class="meta">required: [&quot;kind&quot;,&quot;parameter&quot;]</text></g>
+<g id="n165" data-pointer="/$defs/automation/allOf/9/if/properties/target/properties/kind"><text x="129" y="10079" xml:space="preserve" class="head">[165] ◆ kind</text><text x="129" y="10098" xml:space="preserve" class="meta">/$defs/automation/allOf/9/if/properties/target/properties/</text><text x="129" y="10117" xml:space="preserve" class="meta">kind</text><text x="612" y="10079" xml:space="preserve" class="meta">const: &quot;channel&quot;</text></g>
+<g id="n166" data-pointer="/$defs/automation/allOf/9/if/properties/target/properties/parameter"><text x="129" y="10150" xml:space="preserve" class="head">[166] ◆ parameter</text><text x="129" y="10169" xml:space="preserve" class="meta">/$defs/automation/allOf/9/if/properties/target/properties/</text><text x="129" y="10188" xml:space="preserve" class="meta">parameter</text><text x="612" y="10150" xml:space="preserve" class="meta">const: &quot;gainDb&quot;</text></g>
+<g id="n167" data-pointer="/$defs/automation/allOf/9/then"><text x="95" y="10221" xml:space="preserve" class="head">[167] then</text><text x="95" y="10240" xml:space="preserve" class="meta">/$defs/automation/allOf/9/then</text></g>
+<g id="n168" data-pointer="/$defs/automation/allOf/9/then/properties/valueType"><text x="112" y="10273" xml:space="preserve" class="head">[168] valueType</text><text x="112" y="10292" xml:space="preserve" class="meta">/$defs/automation/allOf/9/then/properties/valueType</text><text x="612" y="10273" xml:space="preserve" class="meta">const: &quot;number&quot;</text></g>
+<g id="n169" data-pointer="/$defs/automation/allOf/9/then/properties/points"><text x="112" y="10325" xml:space="preserve" class="head">[169] points</text><text x="112" y="10344" xml:space="preserve" class="meta">/$defs/automation/allOf/9/then/properties/points</text></g>
+<g id="n170" data-pointer="/$defs/automation/allOf/9/then/properties/points/items"><text x="129" y="10377" xml:space="preserve" class="head">[170] items []</text><text x="129" y="10396" xml:space="preserve" class="meta">/$defs/automation/allOf/9/then/properties/points/items</text></g>
+<g id="n171" data-pointer="/$defs/automation/allOf/9/then/properties/points/items/properties/value"><text x="146" y="10429" xml:space="preserve" class="head">[171] value</text><text x="146" y="10448" xml:space="preserve" class="meta">/$defs/automation/allOf/9/then/properties/points/items/p</text><text x="146" y="10467" xml:space="preserve" class="meta">roperties/value</text><text x="612" y="10429" xml:space="preserve" class="meta">type: &quot;number&quot;</text><text x="612" y="10448" xml:space="preserve" class="meta">minimum: -120</text><text x="612" y="10467" xml:space="preserve" class="meta">maximum: 24</text></g>
+<g id="n172" data-pointer="/$defs/automation/allOf/10"><text x="78" y="10500" xml:space="preserve" class="head">[172] allOf · 10</text><text x="78" y="10519" xml:space="preserve" class="meta">/$defs/automation/allOf/10</text></g>
+<g id="n173" data-pointer="/$defs/automation/allOf/10/if"><text x="95" y="10552" xml:space="preserve" class="head">[173] if</text><text x="95" y="10571" xml:space="preserve" class="meta">/$defs/automation/allOf/10/if</text><text x="612" y="10552" xml:space="preserve" class="meta">required: [&quot;target&quot;]</text></g>
+<g id="n174" data-pointer="/$defs/automation/allOf/10/if/properties/target"><text x="112" y="10604" xml:space="preserve" class="head">[174] ◆ target</text><text x="112" y="10623" xml:space="preserve" class="meta">/$defs/automation/allOf/10/if/properties/target</text><text x="612" y="10604" xml:space="preserve" class="meta">required: [&quot;kind&quot;,&quot;parameter&quot;]</text></g>
+<g id="n175" data-pointer="/$defs/automation/allOf/10/if/properties/target/properties/kind"><text x="129" y="10656" xml:space="preserve" class="head">[175] ◆ kind</text><text x="129" y="10675" xml:space="preserve" class="meta">/$defs/automation/allOf/10/if/properties/target/properties</text><text x="129" y="10694" xml:space="preserve" class="meta">/kind</text><text x="612" y="10656" xml:space="preserve" class="meta">const: &quot;channel&quot;</text></g>
+<g id="n176" data-pointer="/$defs/automation/allOf/10/if/properties/target/properties/parameter"><text x="129" y="10727" xml:space="preserve" class="head">[176] ◆ parameter</text><text x="129" y="10746" xml:space="preserve" class="meta">/$defs/automation/allOf/10/if/properties/target/properties</text><text x="129" y="10765" xml:space="preserve" class="meta">/parameter</text><text x="612" y="10727" xml:space="preserve" class="meta">const: &quot;pan&quot;</text></g>
+<g id="n177" data-pointer="/$defs/automation/allOf/10/then"><text x="95" y="10798" xml:space="preserve" class="head">[177] then</text><text x="95" y="10817" xml:space="preserve" class="meta">/$defs/automation/allOf/10/then</text></g>
+<g id="n178" data-pointer="/$defs/automation/allOf/10/then/properties/valueType"><text x="112" y="10850" xml:space="preserve" class="head">[178] valueType</text><text x="112" y="10869" xml:space="preserve" class="meta">/$defs/automation/allOf/10/then/properties/valueType</text><text x="612" y="10850" xml:space="preserve" class="meta">const: &quot;number&quot;</text></g>
+<g id="n179" data-pointer="/$defs/automation/allOf/10/then/properties/points"><text x="112" y="10902" xml:space="preserve" class="head">[179] points</text><text x="112" y="10921" xml:space="preserve" class="meta">/$defs/automation/allOf/10/then/properties/points</text></g>
+<g id="n180" data-pointer="/$defs/automation/allOf/10/then/properties/points/items"><text x="129" y="10954" xml:space="preserve" class="head">[180] items []</text><text x="129" y="10973" xml:space="preserve" class="meta">/$defs/automation/allOf/10/then/properties/points/items</text></g>
+<g id="n181" data-pointer="/$defs/automation/allOf/10/then/properties/points/items/properties/value"><text x="146" y="11006" xml:space="preserve" class="head">[181] value</text><text x="146" y="11025" xml:space="preserve" class="meta">/$defs/automation/allOf/10/then/properties/points/items/</text><text x="146" y="11044" xml:space="preserve" class="meta">properties/value</text><text x="612" y="11006" xml:space="preserve" class="meta">type: &quot;number&quot;</text><text x="612" y="11025" xml:space="preserve" class="meta">minimum: -1</text><text x="612" y="11044" xml:space="preserve" class="meta">maximum: 1</text></g>
+<g id="n182" data-pointer="/$defs/automation/allOf/11"><text x="78" y="11077" xml:space="preserve" class="head">[182] allOf · 11</text><text x="78" y="11096" xml:space="preserve" class="meta">/$defs/automation/allOf/11</text></g>
+<g id="n183" data-pointer="/$defs/automation/allOf/11/if"><text x="95" y="11129" xml:space="preserve" class="head">[183] if</text><text x="95" y="11148" xml:space="preserve" class="meta">/$defs/automation/allOf/11/if</text><text x="612" y="11129" xml:space="preserve" class="meta">required: [&quot;target&quot;]</text></g>
+<g id="n184" data-pointer="/$defs/automation/allOf/11/if/properties/target"><text x="112" y="11181" xml:space="preserve" class="head">[184] ◆ target</text><text x="112" y="11200" xml:space="preserve" class="meta">/$defs/automation/allOf/11/if/properties/target</text><text x="612" y="11181" xml:space="preserve" class="meta">required: [&quot;kind&quot;,&quot;parameter&quot;]</text></g>
+<g id="n185" data-pointer="/$defs/automation/allOf/11/if/properties/target/properties/kind"><text x="129" y="11233" xml:space="preserve" class="head">[185] ◆ kind</text><text x="129" y="11252" xml:space="preserve" class="meta">/$defs/automation/allOf/11/if/properties/target/properties</text><text x="129" y="11271" xml:space="preserve" class="meta">/kind</text><text x="612" y="11233" xml:space="preserve" class="meta">const: &quot;send&quot;</text></g>
+<g id="n186" data-pointer="/$defs/automation/allOf/11/if/properties/target/properties/parameter"><text x="129" y="11304" xml:space="preserve" class="head">[186] ◆ parameter</text><text x="129" y="11323" xml:space="preserve" class="meta">/$defs/automation/allOf/11/if/properties/target/properties</text><text x="129" y="11342" xml:space="preserve" class="meta">/parameter</text><text x="612" y="11304" xml:space="preserve" class="meta">const: &quot;gainDb&quot;</text></g>
+<g id="n187" data-pointer="/$defs/automation/allOf/11/then"><text x="95" y="11375" xml:space="preserve" class="head">[187] then</text><text x="95" y="11394" xml:space="preserve" class="meta">/$defs/automation/allOf/11/then</text></g>
+<g id="n188" data-pointer="/$defs/automation/allOf/11/then/properties/valueType"><text x="112" y="11427" xml:space="preserve" class="head">[188] valueType</text><text x="112" y="11446" xml:space="preserve" class="meta">/$defs/automation/allOf/11/then/properties/valueType</text><text x="612" y="11427" xml:space="preserve" class="meta">const: &quot;number&quot;</text></g>
+<g id="n189" data-pointer="/$defs/automation/allOf/11/then/properties/points"><text x="112" y="11479" xml:space="preserve" class="head">[189] points</text><text x="112" y="11498" xml:space="preserve" class="meta">/$defs/automation/allOf/11/then/properties/points</text></g>
+<g id="n190" data-pointer="/$defs/automation/allOf/11/then/properties/points/items"><text x="129" y="11531" xml:space="preserve" class="head">[190] items []</text><text x="129" y="11550" xml:space="preserve" class="meta">/$defs/automation/allOf/11/then/properties/points/items</text></g>
+<g id="n191" data-pointer="/$defs/automation/allOf/11/then/properties/points/items/properties/value"><text x="146" y="11583" xml:space="preserve" class="head">[191] value</text><text x="146" y="11602" xml:space="preserve" class="meta">/$defs/automation/allOf/11/then/properties/points/items/</text><text x="146" y="11621" xml:space="preserve" class="meta">properties/value</text><text x="612" y="11583" xml:space="preserve" class="meta">type: &quot;number&quot;</text><text x="612" y="11602" xml:space="preserve" class="meta">minimum: -120</text><text x="612" y="11621" xml:space="preserve" class="meta">maximum: 24</text></g>
+<g id="n192" data-pointer="/$defs/automation/allOf/12"><text x="78" y="11654" xml:space="preserve" class="head">[192] allOf · 12</text><text x="78" y="11673" xml:space="preserve" class="meta">/$defs/automation/allOf/12</text></g>
+<g id="n193" data-pointer="/$defs/automation/allOf/12/if"><text x="95" y="11706" xml:space="preserve" class="head">[193] if</text><text x="95" y="11725" xml:space="preserve" class="meta">/$defs/automation/allOf/12/if</text><text x="612" y="11706" xml:space="preserve" class="meta">required: [&quot;target&quot;]</text></g>
+<g id="n194" data-pointer="/$defs/automation/allOf/12/if/properties/target"><text x="112" y="11758" xml:space="preserve" class="head">[194] ◆ target</text><text x="112" y="11777" xml:space="preserve" class="meta">/$defs/automation/allOf/12/if/properties/target</text><text x="612" y="11758" xml:space="preserve" class="meta">required: [&quot;kind&quot;,&quot;parameter&quot;]</text></g>
+<g id="n195" data-pointer="/$defs/automation/allOf/12/if/properties/target/properties/kind"><text x="129" y="11810" xml:space="preserve" class="head">[195] ◆ kind</text><text x="129" y="11829" xml:space="preserve" class="meta">/$defs/automation/allOf/12/if/properties/target/properties</text><text x="129" y="11848" xml:space="preserve" class="meta">/kind</text><text x="612" y="11810" xml:space="preserve" class="meta">const: &quot;audioRegion&quot;</text></g>
+<g id="n196" data-pointer="/$defs/automation/allOf/12/if/properties/target/properties/parameter"><text x="129" y="11881" xml:space="preserve" class="head">[196] ◆ parameter</text><text x="129" y="11900" xml:space="preserve" class="meta">/$defs/automation/allOf/12/if/properties/target/properties</text><text x="129" y="11919" xml:space="preserve" class="meta">/parameter</text><text x="612" y="11881" xml:space="preserve" class="meta">const: &quot;gainDb&quot;</text></g>
+<g id="n197" data-pointer="/$defs/automation/allOf/12/then"><text x="95" y="11952" xml:space="preserve" class="head">[197] then</text><text x="95" y="11971" xml:space="preserve" class="meta">/$defs/automation/allOf/12/then</text></g>
+<g id="n198" data-pointer="/$defs/automation/allOf/12/then/properties/valueType"><text x="112" y="12004" xml:space="preserve" class="head">[198] valueType</text><text x="112" y="12023" xml:space="preserve" class="meta">/$defs/automation/allOf/12/then/properties/valueType</text><text x="612" y="12004" xml:space="preserve" class="meta">const: &quot;number&quot;</text></g>
+<g id="n199" data-pointer="/$defs/automation/allOf/12/then/properties/points"><text x="112" y="12056" xml:space="preserve" class="head">[199] points</text><text x="112" y="12075" xml:space="preserve" class="meta">/$defs/automation/allOf/12/then/properties/points</text></g>
+<g id="n200" data-pointer="/$defs/automation/allOf/12/then/properties/points/items"><text x="129" y="12108" xml:space="preserve" class="head">[200] items []</text><text x="129" y="12127" xml:space="preserve" class="meta">/$defs/automation/allOf/12/then/properties/points/items</text></g>
+<g id="n201" data-pointer="/$defs/automation/allOf/12/then/properties/points/items/properties/value"><text x="146" y="12160" xml:space="preserve" class="head">[201] value</text><text x="146" y="12179" xml:space="preserve" class="meta">/$defs/automation/allOf/12/then/properties/points/items/</text><text x="146" y="12198" xml:space="preserve" class="meta">properties/value</text><text x="612" y="12160" xml:space="preserve" class="meta">type: &quot;number&quot;</text><text x="612" y="12179" xml:space="preserve" class="meta">minimum: -120</text><text x="612" y="12198" xml:space="preserve" class="meta">maximum: 24</text></g>
+<g id="n202" data-pointer="/$defs/automation/allOf/13"><text x="78" y="12231" xml:space="preserve" class="head">[202] allOf · 13</text><text x="78" y="12250" xml:space="preserve" class="meta">/$defs/automation/allOf/13</text></g>
+<g id="n203" data-pointer="/$defs/automation/allOf/13/if"><text x="95" y="12283" xml:space="preserve" class="head">[203] if</text><text x="95" y="12302" xml:space="preserve" class="meta">/$defs/automation/allOf/13/if</text><text x="612" y="12283" xml:space="preserve" class="meta">required: [&quot;target&quot;]</text></g>
+<g id="n204" data-pointer="/$defs/automation/allOf/13/if/properties/target"><text x="112" y="12335" xml:space="preserve" class="head">[204] ◆ target</text><text x="112" y="12354" xml:space="preserve" class="meta">/$defs/automation/allOf/13/if/properties/target</text><text x="612" y="12335" xml:space="preserve" class="meta">required: [&quot;kind&quot;]</text></g>
+<g id="n205" data-pointer="/$defs/automation/allOf/13/if/properties/target/properties/kind"><text x="129" y="12387" xml:space="preserve" class="head">[205] ◆ kind</text><text x="129" y="12406" xml:space="preserve" class="meta">/$defs/automation/allOf/13/if/properties/target/properties</text><text x="129" y="12425" xml:space="preserve" class="meta">/kind</text><text x="612" y="12387" xml:space="preserve" class="meta">const: &quot;device&quot;</text></g>
+<g id="n206" data-pointer="/$defs/automation/allOf/13/then"><text x="95" y="12458" xml:space="preserve" class="head">[206] then</text><text x="95" y="12477" xml:space="preserve" class="meta">/$defs/automation/allOf/13/then</text></g>
+<g id="n207" data-pointer="/$defs/automation/allOf/13/then/properties/valueType"><text x="112" y="12510" xml:space="preserve" class="head">[207] valueType</text><text x="112" y="12529" xml:space="preserve" class="meta">/$defs/automation/allOf/13/then/properties/valueType</text><text x="612" y="12510" xml:space="preserve" class="meta">const: &quot;number&quot;</text></g>
+<g id="n208" data-pointer="/$defs/automation/allOf/13/then/properties/points"><text x="112" y="12562" xml:space="preserve" class="head">[208] points</text><text x="112" y="12581" xml:space="preserve" class="meta">/$defs/automation/allOf/13/then/properties/points</text></g>
+<g id="n209" data-pointer="/$defs/automation/allOf/13/then/properties/points/items"><text x="129" y="12614" xml:space="preserve" class="head">[209] items []</text><text x="129" y="12633" xml:space="preserve" class="meta">/$defs/automation/allOf/13/then/properties/points/items</text></g>
+<g id="n210" data-pointer="/$defs/automation/allOf/13/then/properties/points/items/properties/value"><text x="146" y="12666" xml:space="preserve" class="head">[210] value</text><text x="146" y="12685" xml:space="preserve" class="meta">/$defs/automation/allOf/13/then/properties/points/items/</text><text x="146" y="12704" xml:space="preserve" class="meta">properties/value</text><text x="612" y="12666" xml:space="preserve" class="meta">type: &quot;number&quot;</text><text x="612" y="12685" xml:space="preserve" class="meta">minimum: 0</text><text x="612" y="12704" xml:space="preserve" class="meta">maximum: 1</text></g>
+<g id="n211" data-pointer="/$defs/automationTarget"><text x="61" y="12737" xml:space="preserve" class="head">[211] $defs · automationTarget</text><text x="61" y="12756" xml:space="preserve" class="meta">/$defs/automationTarget</text><text x="612" y="12737" xml:space="preserve">チャンネル、プラグインパラメーター、送信、オーディオ 地域、またはデバイス スロット</text><text x="612" y="12756" xml:space="preserve">コントロール自動化ターゲット. Non-channel オプションが未公開 0.2 開発 プロジェクト</text><text x="612" y="12775" xml:space="preserve">に追加されます. このプロフィール内でリファレンスを解決する、MIDI CC またはコア ノ</text><text x="612" y="12794" xml:space="preserve">ート ID にしない。</text><text x="612" y="12813" xml:space="preserve" class="meta">[EN] Channel, plugin parameter, Send, audio Region, or Device slot control automat</text><text x="612" y="12832" xml:space="preserve" class="meta">ion target. Non-channel options added to the unpublished 0.2 development draft. Re</text><text x="612" y="12851" xml:space="preserve" class="meta">ferences resolve within this Production Profile, not into MIDI CC or Core Note IDs</text><text x="612" y="12870" xml:space="preserve" class="meta">.</text></g>
+<g id="n212" data-pointer="/$defs/automationTarget/oneOf/0"><text x="78" y="12903" xml:space="preserve" class="head">[212] oneOf · 0</text><text x="78" y="12922" xml:space="preserve" class="meta">/$defs/automationTarget/oneOf/0</text><text x="612" y="12903" xml:space="preserve" class="meta">type: &quot;object&quot;</text><text x="612" y="12922" xml:space="preserve" class="meta">required: [&quot;kind&quot;,&quot;channelId&quot;,&quot;parameter&quot;]</text></g>
+<g id="n213" data-pointer="/$defs/automationTarget/oneOf/0/properties/kind"><text x="95" y="12955" xml:space="preserve" class="head">[213] ◆ kind</text><text x="95" y="12974" xml:space="preserve" class="meta">/$defs/automationTarget/oneOf/0/properties/kind</text><text x="612" y="12955" xml:space="preserve" class="meta">const: &quot;channel&quot;</text></g>
+<g id="n214" data-pointer="/$defs/automationTarget/oneOf/0/properties/channelId"><text x="95" y="13007" xml:space="preserve" class="head">[214] ◆ channelId</text><text x="95" y="13026" xml:space="preserve" class="meta">/$defs/automationTarget/oneOf/0/properties/channelId</text><text x="612" y="13007" xml:space="preserve" class="ref">→ ostf-production-session-0.3.svg [21] /$defs/id</text></g>
+<g id="n215" data-pointer="/$defs/automationTarget/oneOf/0/properties/parameter"><text x="95" y="13059" xml:space="preserve" class="head">[215] ◆ parameter</text><text x="95" y="13078" xml:space="preserve" class="meta">/$defs/automationTarget/oneOf/0/properties/parameter</text><text x="612" y="13059" xml:space="preserve" class="meta">enum: [&quot;gainDb&quot;,&quot;pan&quot;,&quot;mute&quot;]</text></g>
+<g id="n216" data-pointer="/$defs/automationTarget/oneOf/0/additionalProperties"><text x="95" y="13111" xml:space="preserve" class="head">[216] additionalProperties</text><text x="95" y="13130" xml:space="preserve" class="meta">/$defs/automationTarget/oneOf/0/additionalProperties</text><text x="612" y="13111" xml:space="preserve" class="head">false · 値を許可しない</text></g>
+<g id="n217" data-pointer="/$defs/automationTarget/oneOf/1"><text x="78" y="13163" xml:space="preserve" class="head">[217] oneOf · 1</text><text x="78" y="13182" xml:space="preserve" class="meta">/$defs/automationTarget/oneOf/1</text><text x="612" y="13163" xml:space="preserve" class="meta">type: &quot;object&quot;</text><text x="612" y="13182" xml:space="preserve" class="meta">required: [&quot;kind&quot;,&quot;deviceId&quot;,&quot;parameterId&quot;]</text></g>
+<g id="n218" data-pointer="/$defs/automationTarget/oneOf/1/properties/kind"><text x="95" y="13215" xml:space="preserve" class="head">[218] ◆ kind</text><text x="95" y="13234" xml:space="preserve" class="meta">/$defs/automationTarget/oneOf/1/properties/kind</text><text x="612" y="13215" xml:space="preserve" class="meta">const: &quot;device&quot;</text></g>
+<g id="n219" data-pointer="/$defs/automationTarget/oneOf/1/properties/deviceId"><text x="95" y="13267" xml:space="preserve" class="head">[219] ◆ deviceId</text><text x="95" y="13286" xml:space="preserve" class="meta">/$defs/automationTarget/oneOf/1/properties/deviceId</text><text x="612" y="13267" xml:space="preserve" class="ref">→ ostf-production-session-0.3.svg [21] /$defs/id</text></g>
+<g id="n220" data-pointer="/$defs/automationTarget/oneOf/1/properties/parameterId"><text x="95" y="13319" xml:space="preserve" class="head">[220] ◆ parameterId</text><text x="95" y="13338" xml:space="preserve" class="meta">/$defs/automationTarget/oneOf/1/properties/parameterId</text><text x="612" y="13319" xml:space="preserve" class="meta">type: &quot;string&quot;</text><text x="612" y="13338" xml:space="preserve" class="meta">minLength: 1</text></g>
+<g id="n221" data-pointer="/$defs/automationTarget/oneOf/1/additionalProperties"><text x="95" y="13371" xml:space="preserve" class="head">[221] additionalProperties</text><text x="95" y="13390" xml:space="preserve" class="meta">/$defs/automationTarget/oneOf/1/additionalProperties</text><text x="612" y="13371" xml:space="preserve" class="head">false · 値を許可しない</text></g>
+<g id="n222" data-pointer="/$defs/automationTarget/oneOf/2"><text x="78" y="13423" xml:space="preserve" class="head">[222] oneOf · 2</text><text x="78" y="13442" xml:space="preserve" class="meta">/$defs/automationTarget/oneOf/2</text><text x="612" y="13423" xml:space="preserve" class="meta">type: &quot;object&quot;</text><text x="612" y="13442" xml:space="preserve" class="meta">required: [&quot;kind&quot;,&quot;sendId&quot;,&quot;parameter&quot;]</text></g>
+<g id="n223" data-pointer="/$defs/automationTarget/oneOf/2/additionalProperties"><text x="95" y="13475" xml:space="preserve" class="head">[223] additionalProperties</text><text x="95" y="13494" xml:space="preserve" class="meta">/$defs/automationTarget/oneOf/2/additionalProperties</text><text x="612" y="13475" xml:space="preserve" class="head">false · 値を許可しない</text></g>
+<g id="n224" data-pointer="/$defs/automationTarget/oneOf/2/properties/kind"><text x="95" y="13527" xml:space="preserve" class="head">[224] ◆ kind</text><text x="95" y="13546" xml:space="preserve" class="meta">/$defs/automationTarget/oneOf/2/properties/kind</text><text x="612" y="13527" xml:space="preserve" class="meta">const: &quot;send&quot;</text></g>
+<g id="n225" data-pointer="/$defs/automationTarget/oneOf/2/properties/sendId"><text x="95" y="13579" xml:space="preserve" class="head">[225] ◆ sendId</text><text x="95" y="13598" xml:space="preserve" class="meta">/$defs/automationTarget/oneOf/2/properties/sendId</text><text x="612" y="13579" xml:space="preserve" class="ref">→ ostf-production-session-0.3.svg [21] /$defs/id</text></g>
+<g id="n226" data-pointer="/$defs/automationTarget/oneOf/2/properties/parameter"><text x="95" y="13631" xml:space="preserve" class="head">[226] ◆ parameter</text><text x="95" y="13650" xml:space="preserve" class="meta">/$defs/automationTarget/oneOf/2/properties/parameter</text><text x="612" y="13631" xml:space="preserve" class="meta">enum: [&quot;gainDb&quot;,&quot;enabled&quot;]</text></g>
+<g id="n227" data-pointer="/$defs/automationTarget/oneOf/3"><text x="78" y="13683" xml:space="preserve" class="head">[227] oneOf · 3</text><text x="78" y="13702" xml:space="preserve" class="meta">/$defs/automationTarget/oneOf/3</text><text x="612" y="13683" xml:space="preserve" class="meta">type: &quot;object&quot;</text><text x="612" y="13702" xml:space="preserve" class="meta">required: [&quot;kind&quot;,&quot;audioRegionId&quot;,&quot;parameter&quot;]</text></g>
+<g id="n228" data-pointer="/$defs/automationTarget/oneOf/3/additionalProperties"><text x="95" y="13735" xml:space="preserve" class="head">[228] additionalProperties</text><text x="95" y="13754" xml:space="preserve" class="meta">/$defs/automationTarget/oneOf/3/additionalProperties</text><text x="612" y="13735" xml:space="preserve" class="head">false · 値を許可しない</text></g>
+<g id="n229" data-pointer="/$defs/automationTarget/oneOf/3/properties/kind"><text x="95" y="13787" xml:space="preserve" class="head">[229] ◆ kind</text><text x="95" y="13806" xml:space="preserve" class="meta">/$defs/automationTarget/oneOf/3/properties/kind</text><text x="612" y="13787" xml:space="preserve" class="meta">const: &quot;audioRegion&quot;</text></g>
+<g id="n230" data-pointer="/$defs/automationTarget/oneOf/3/properties/audioRegionId"><text x="95" y="13839" xml:space="preserve" class="head">[230] ◆ audioRegionId</text><text x="95" y="13858" xml:space="preserve" class="meta">/$defs/automationTarget/oneOf/3/properties/audioRegionId</text><text x="612" y="13839" xml:space="preserve" class="ref">→ ostf-production-session-0.3.svg [21] /$defs/id</text></g>
+<g id="n231" data-pointer="/$defs/automationTarget/oneOf/3/properties/parameter"><text x="95" y="13891" xml:space="preserve" class="head">[231] ◆ parameter</text><text x="95" y="13910" xml:space="preserve" class="meta">/$defs/automationTarget/oneOf/3/properties/parameter</text><text x="612" y="13891" xml:space="preserve" class="meta">enum: [&quot;gainDb&quot;,&quot;mute&quot;]</text></g>
+<g id="n232" data-pointer="/$defs/automationTarget/oneOf/4"><text x="78" y="13943" xml:space="preserve" class="head">[232] oneOf · 4</text><text x="78" y="13962" xml:space="preserve" class="meta">/$defs/automationTarget/oneOf/4</text><text x="612" y="13943" xml:space="preserve" class="meta">type: &quot;object&quot;</text><text x="612" y="13962" xml:space="preserve" class="meta">required: [&quot;kind&quot;,&quot;deviceId&quot;,&quot;parameter&quot;]</text></g>
+<g id="n233" data-pointer="/$defs/automationTarget/oneOf/4/additionalProperties"><text x="95" y="13995" xml:space="preserve" class="head">[233] additionalProperties</text><text x="95" y="14014" xml:space="preserve" class="meta">/$defs/automationTarget/oneOf/4/additionalProperties</text><text x="612" y="13995" xml:space="preserve" class="head">false · 値を許可しない</text></g>
+<g id="n234" data-pointer="/$defs/automationTarget/oneOf/4/properties/kind"><text x="95" y="14047" xml:space="preserve" class="head">[234] ◆ kind</text><text x="95" y="14066" xml:space="preserve" class="meta">/$defs/automationTarget/oneOf/4/properties/kind</text><text x="612" y="14047" xml:space="preserve" class="meta">const: &quot;deviceControl&quot;</text></g>
+<g id="n235" data-pointer="/$defs/automationTarget/oneOf/4/properties/deviceId"><text x="95" y="14099" xml:space="preserve" class="head">[235] ◆ deviceId</text><text x="95" y="14118" xml:space="preserve" class="meta">/$defs/automationTarget/oneOf/4/properties/deviceId</text><text x="612" y="14099" xml:space="preserve" class="ref">→ ostf-production-session-0.3.svg [21] /$defs/id</text></g>
+<g id="n236" data-pointer="/$defs/automationTarget/oneOf/4/properties/parameter"><text x="95" y="14151" xml:space="preserve" class="head">[236] ◆ parameter</text><text x="95" y="14170" xml:space="preserve" class="meta">/$defs/automationTarget/oneOf/4/properties/parameter</text><text x="612" y="14151" xml:space="preserve" class="meta">enum: [&quot;enabled&quot;,&quot;bypass&quot;]</text></g>
+<g id="n237" data-pointer="/$defs/point"><text x="61" y="14203" xml:space="preserve" class="head">[237] $defs · point</text><text x="61" y="14222" xml:space="preserve" class="meta">/$defs/point</text><text x="612" y="14203" xml:space="preserve" class="meta">type: &quot;object&quot;</text><text x="612" y="14222" xml:space="preserve" class="meta">required: [&quot;atTick&quot;,&quot;value&quot;]</text></g>
+<g id="n238" data-pointer="/$defs/point/properties/atTick"><text x="78" y="14255" xml:space="preserve" class="head">[238] ◆ atTick</text><text x="78" y="14274" xml:space="preserve" class="meta">/$defs/point/properties/atTick</text><text x="612" y="14255" xml:space="preserve" class="meta">type: &quot;integer&quot;</text><text x="612" y="14274" xml:space="preserve" class="meta">minimum: 0</text></g>
+<g id="n239" data-pointer="/$defs/point/properties/value"><text x="78" y="14307" xml:space="preserve" class="head">[239] ◆ value</text><text x="78" y="14326" xml:space="preserve" class="meta">/$defs/point/properties/value</text></g>
+<g id="n240" data-pointer="/$defs/point/properties/value/oneOf/0"><text x="95" y="14359" xml:space="preserve" class="head">[240] oneOf · 0</text><text x="95" y="14378" xml:space="preserve" class="meta">/$defs/point/properties/value/oneOf/0</text><text x="612" y="14359" xml:space="preserve" class="meta">type: &quot;number&quot;</text></g>
+<g id="n241" data-pointer="/$defs/point/properties/value/oneOf/1"><text x="95" y="14411" xml:space="preserve" class="head">[241] oneOf · 1</text><text x="95" y="14430" xml:space="preserve" class="meta">/$defs/point/properties/value/oneOf/1</text><text x="612" y="14411" xml:space="preserve" class="meta">type: &quot;boolean&quot;</text></g>
+<g id="n242" data-pointer="/$defs/point/additionalProperties"><text x="78" y="14463" xml:space="preserve" class="head">[242] additionalProperties</text><text x="78" y="14482" xml:space="preserve" class="meta">/$defs/point/additionalProperties</text><text x="612" y="14463" xml:space="preserve" class="head">false · 値を許可しない</text></g>
+<g id="n243" data-pointer="/$defs/hostExtension"><text x="61" y="14515" xml:space="preserve" class="head">[243] $defs · hostExtension</text><text x="61" y="14534" xml:space="preserve" class="meta">/$defs/hostExtension</text><text x="612" y="14515" xml:space="preserve" class="meta">type: &quot;object&quot;</text><text x="612" y="14534" xml:space="preserve" class="meta">required: [&quot;namespace&quot;,&quot;data&quot;]</text></g>
+<g id="n244" data-pointer="/$defs/hostExtension/properties/namespace"><text x="78" y="14567" xml:space="preserve" class="head">[244] ◆ namespace</text><text x="78" y="14586" xml:space="preserve" class="meta">/$defs/hostExtension/properties/namespace</text><text x="612" y="14567" xml:space="preserve" class="meta">type: &quot;string&quot;</text><text x="612" y="14586" xml:space="preserve" class="meta">pattern: &quot;^[A-Za-z0-9]+(?:\\.[A-Za-z0-9-]+)+$&quot;</text></g>
+<g id="n245" data-pointer="/$defs/hostExtension/properties/version"><text x="78" y="14619" xml:space="preserve" class="head">[245] version</text><text x="78" y="14638" xml:space="preserve" class="meta">/$defs/hostExtension/properties/version</text><text x="612" y="14619" xml:space="preserve" class="meta">type: &quot;string&quot;</text><text x="612" y="14638" xml:space="preserve" class="meta">minLength: 1</text></g>
+<g id="n246" data-pointer="/$defs/hostExtension/properties/data"><text x="78" y="14671" xml:space="preserve" class="head">[246] ◆ data</text><text x="78" y="14690" xml:space="preserve" class="meta">/$defs/hostExtension/properties/data</text><text x="612" y="14671" xml:space="preserve" class="meta">type: &quot;object&quot;</text></g>
+<g id="n247" data-pointer="/$defs/hostExtension/additionalProperties"><text x="78" y="14723" xml:space="preserve" class="head">[247] additionalProperties</text><text x="78" y="14742" xml:space="preserve" class="meta">/$defs/hostExtension/additionalProperties</text><text x="612" y="14723" xml:space="preserve" class="head">false · 値を許可しない</text></g>
+<g id="n248" data-pointer="/$defs/audioRegion"><text x="61" y="14775" xml:space="preserve" class="head">[248] $defs · audioRegion</text><text x="61" y="14794" xml:space="preserve" class="meta">/$defs/audioRegion</text><text x="612" y="14775" xml:space="preserve" class="meta">type: &quot;object&quot;</text><text x="612" y="14794" xml:space="preserve">Source-score-tick オーディオ セグメントは、生産 トラックまたは score-bound トラッ</text><text x="612" y="14813" xml:space="preserve">ク チャンネルで、正確な audioSource PCM-decoded フレームの限られた範囲を参照します</text><text x="612" y="14832" xml:space="preserve">。</text><text x="612" y="14851" xml:space="preserve" class="meta">[EN] Source-score-tick audio segment on a production track or score-bound track ch</text><text x="612" y="14870" xml:space="preserve" class="meta">annel, referencing a bounded range of exact audioSource PCM-decoded frames.</text><text x="612" y="14889" xml:space="preserve" class="meta">required: [&quot;id&quot;,&quot;channelId&quot;,&quot;sourceAssetId&quot;,&quot;startTick&quot;,&quot;durationTicks&quot;,&quot;sourceSta</text><text x="612" y="14908" xml:space="preserve" class="meta">rtFrame&quot;,&quot;sourceFrameCount&quot;,&quot;playbackMode&quot;,&quot;gainDb&quot;,&quot;mute&quot;]</text></g>
+<g id="n249" data-pointer="/$defs/audioRegion/additionalProperties"><text x="78" y="14941" xml:space="preserve" class="head">[249] additionalProperties</text><text x="78" y="14960" xml:space="preserve" class="meta">/$defs/audioRegion/additionalProperties</text><text x="612" y="14941" xml:space="preserve" class="head">false · 値を許可しない</text></g>
+<g id="n250" data-pointer="/$defs/audioRegion/properties/id"><text x="78" y="14993" xml:space="preserve" class="head">[250] ◆ id</text><text x="78" y="15012" xml:space="preserve" class="meta">/$defs/audioRegion/properties/id</text><text x="612" y="14993" xml:space="preserve" class="ref">→ ostf-production-session-0.3.svg [21] /$defs/id</text></g>
+<g id="n251" data-pointer="/$defs/audioRegion/properties/channelId"><text x="78" y="15045" xml:space="preserve" class="head">[251] ◆ channelId</text><text x="78" y="15064" xml:space="preserve" class="meta">/$defs/audioRegion/properties/channelId</text><text x="612" y="15045" xml:space="preserve" class="ref">→ ostf-production-session-0.3.svg [21] /$defs/id</text></g>
+<g id="n252" data-pointer="/$defs/audioRegion/properties/sourceAssetId"><text x="78" y="15097" xml:space="preserve" class="head">[252] ◆ sourceAssetId</text><text x="78" y="15116" xml:space="preserve" class="meta">/$defs/audioRegion/properties/sourceAssetId</text><text x="612" y="15097" xml:space="preserve" class="ref">→ ostf-production-session-0.3.svg [21] /$defs/id</text></g>
+<g id="n253" data-pointer="/$defs/audioRegion/properties/startTick"><text x="78" y="15149" xml:space="preserve" class="head">[253] ◆ startTick</text><text x="78" y="15168" xml:space="preserve" class="meta">/$defs/audioRegion/properties/startTick</text><text x="612" y="15149" xml:space="preserve" class="meta">type: &quot;integer&quot;</text><text x="612" y="15168" xml:space="preserve" class="meta">minimum: 0</text></g>
+<g id="n254" data-pointer="/$defs/audioRegion/properties/durationTicks"><text x="78" y="15201" xml:space="preserve" class="head">[254] ◆ durationTicks</text><text x="78" y="15220" xml:space="preserve" class="meta">/$defs/audioRegion/properties/durationTicks</text><text x="612" y="15201" xml:space="preserve" class="meta">type: &quot;integer&quot;</text><text x="612" y="15220" xml:space="preserve" class="meta">minimum: 1</text></g>
+<g id="n255" data-pointer="/$defs/audioRegion/properties/sourceStartFrame"><text x="78" y="15253" xml:space="preserve" class="head">[255] ◆ sourceStartFrame</text><text x="78" y="15272" xml:space="preserve" class="meta">/$defs/audioRegion/properties/sourceStartFrame</text><text x="612" y="15253" xml:space="preserve" class="meta">type: &quot;integer&quot;</text><text x="612" y="15272" xml:space="preserve" class="meta">minimum: 0</text></g>
+<g id="n256" data-pointer="/$defs/audioRegion/properties/sourceFrameCount"><text x="78" y="15305" xml:space="preserve" class="head">[256] ◆ sourceFrameCount</text><text x="78" y="15324" xml:space="preserve" class="meta">/$defs/audioRegion/properties/sourceFrameCount</text><text x="612" y="15305" xml:space="preserve" class="meta">type: &quot;integer&quot;</text><text x="612" y="15324" xml:space="preserve" class="meta">minimum: 1</text></g>
+<g id="n257" data-pointer="/$defs/audioRegion/properties/playbackMode"><text x="78" y="15357" xml:space="preserve" class="head">[257] ◆ playbackMode</text><text x="78" y="15376" xml:space="preserve" class="meta">/$defs/audioRegion/properties/playbackMode</text><text x="612" y="15357" xml:space="preserve" class="meta">enum: [&quot;native&quot;,&quot;fit&quot;]</text><text x="612" y="15376" xml:space="preserve">地図理想 source-time サンプルフレームを数秒で sampleRateHz統一的に地図を適合し、選</text><text x="612" y="15395" xml:space="preserve">択されたフレームの範囲にグローバルな進歩を記録します。</text><text x="612" y="15414" xml:space="preserve" class="meta">[EN] native maps ideal source-time seconds to sample frames at sampleRateHz; fit u</text><text x="612" y="15433" xml:space="preserve" class="meta">niformly maps authored global Tick progress to the selected frame interval.</text></g>
+<g id="n258" data-pointer="/$defs/audioRegion/properties/pitchPolicy"><text x="78" y="15466" xml:space="preserve" class="head">[258] pitchPolicy</text><text x="78" y="15485" xml:space="preserve" class="meta">/$defs/audioRegion/properties/pitchPolicy</text><text x="612" y="15466" xml:space="preserve" class="meta">enum: [&quot;preserve&quot;,&quot;followRate&quot;]</text><text x="612" y="15485" xml:space="preserve">適合するために必要;保存とは、音楽の目的としてソースフィッチを維持することを意味し</text><text x="612" y="15504" xml:space="preserve">ます。 followRate 意味 speed/rate-based ピアノの変化、両方 DSP/host 依存</text><text x="612" y="15523" xml:space="preserve" class="meta">[EN] Required for fit; preserve means retain source pitch as a musical goal, follo</text><text x="612" y="15542" xml:space="preserve" class="meta">wRate means speed/rate-based pitch change. Both are DSP/host dependent.</text></g>
+<g id="n259" data-pointer="/$defs/audioRegion/properties/gainDb"><text x="78" y="15575" xml:space="preserve" class="head">[259] ◆ gainDb</text><text x="78" y="15594" xml:space="preserve" class="meta">/$defs/audioRegion/properties/gainDb</text><text x="612" y="15575" xml:space="preserve" class="meta">type: &quot;number&quot;</text><text x="612" y="15594" xml:space="preserve" class="meta">minimum: -120</text><text x="612" y="15613" xml:space="preserve" class="meta">maximum: 24</text></g>
+<g id="n260" data-pointer="/$defs/audioRegion/properties/mute"><text x="78" y="15646" xml:space="preserve" class="head">[260] ◆ mute</text><text x="78" y="15665" xml:space="preserve" class="meta">/$defs/audioRegion/properties/mute</text><text x="612" y="15646" xml:space="preserve" class="meta">type: &quot;boolean&quot;</text></g>
+<g id="n261" data-pointer="/$defs/audioRegion/properties/fadeInTicks"><text x="78" y="15698" xml:space="preserve" class="head">[261] fadeInTicks</text><text x="78" y="15717" xml:space="preserve" class="meta">/$defs/audioRegion/properties/fadeInTicks</text><text x="612" y="15698" xml:space="preserve" class="meta">type: &quot;integer&quot;</text><text x="612" y="15717" xml:space="preserve" class="meta">minimum: 0</text></g>
+<g id="n262" data-pointer="/$defs/audioRegion/properties/fadeOutTicks"><text x="78" y="15750" xml:space="preserve" class="head">[262] fadeOutTicks</text><text x="78" y="15769" xml:space="preserve" class="meta">/$defs/audioRegion/properties/fadeOutTicks</text><text x="612" y="15750" xml:space="preserve" class="meta">type: &quot;integer&quot;</text><text x="612" y="15769" xml:space="preserve" class="meta">minimum: 0</text></g>
+<g id="n263" data-pointer="/$defs/audioRegion/allOf/0"><text x="78" y="15802" xml:space="preserve" class="head">[263] allOf · 0</text><text x="78" y="15821" xml:space="preserve" class="meta">/$defs/audioRegion/allOf/0</text></g>
+<g id="n264" data-pointer="/$defs/audioRegion/allOf/0/if"><text x="95" y="15854" xml:space="preserve" class="head">[264] if</text><text x="95" y="15873" xml:space="preserve" class="meta">/$defs/audioRegion/allOf/0/if</text><text x="612" y="15854" xml:space="preserve" class="meta">required: [&quot;playbackMode&quot;]</text></g>
+<g id="n265" data-pointer="/$defs/audioRegion/allOf/0/if/properties/playbackMode"><text x="112" y="15906" xml:space="preserve" class="head">[265] ◆ playbackMode</text><text x="112" y="15925" xml:space="preserve" class="meta">/$defs/audioRegion/allOf/0/if/properties/playbackMode</text><text x="612" y="15906" xml:space="preserve" class="meta">const: &quot;fit&quot;</text></g>
+<g id="n266" data-pointer="/$defs/audioRegion/allOf/0/then"><text x="95" y="15958" xml:space="preserve" class="head">[266] then</text><text x="95" y="15977" xml:space="preserve" class="meta">/$defs/audioRegion/allOf/0/then</text><text x="612" y="15958" xml:space="preserve" class="meta">required: [&quot;pitchPolicy&quot;]</text></g>
+<g id="n267" data-pointer="/$defs/audioRegion/allOf/0/else"><text x="95" y="16010" xml:space="preserve" class="head">[267] else</text><text x="95" y="16029" xml:space="preserve" class="meta">/$defs/audioRegion/allOf/0/else</text></g>
+<g id="n268" data-pointer="/$defs/audioRegion/allOf/0/else/not"><text x="112" y="16062" xml:space="preserve" class="head">[268] not</text><text x="112" y="16081" xml:space="preserve" class="meta">/$defs/audioRegion/allOf/0/else/not</text><text x="612" y="16062" xml:space="preserve" class="meta">required: [&quot;pitchPolicy&quot;]</text></g>
+<g id="n269" data-pointer="/$defs/sidechainConnection"><text x="61" y="16114" xml:space="preserve" class="head">[269] $defs · sidechainConnection</text><text x="61" y="16133" xml:space="preserve" class="meta">/$defs/sidechainConnection</text><text x="612" y="16114" xml:space="preserve" class="meta">type: &quot;object&quot;</text><text x="612" y="16133" xml:space="preserve">指向 detector/key 信号から sourceChannelId 別のオーディオチャンネルに属するエフェ</text><text x="612" y="16152" xml:space="preserve">クトデバイスのキー入力ポートを名付け、その聴覚可能な出力パスに混ぜない。</text><text x="612" y="16171" xml:space="preserve" class="meta">[EN] Directed detector/key signal from sourceChannelId to named key input port of </text><text x="612" y="16190" xml:space="preserve" class="meta">an effect Device belonging to a different audio channel. Does not mix into its aud</text><text x="612" y="16209" xml:space="preserve" class="meta">ible output path.</text><text x="612" y="16228" xml:space="preserve" class="meta">required: [&quot;id&quot;,&quot;sourceChannelId&quot;,&quot;targetDeviceId&quot;,&quot;targetPortId&quot;,&quot;tapPoint&quot;,&quot;foll</text><text x="612" y="16247" xml:space="preserve" class="meta">owMute&quot;,&quot;gainDb&quot;,&quot;enabled&quot;]</text></g>
+<g id="n270" data-pointer="/$defs/sidechainConnection/additionalProperties"><text x="78" y="16280" xml:space="preserve" class="head">[270] additionalProperties</text><text x="78" y="16299" xml:space="preserve" class="meta">/$defs/sidechainConnection/additionalProperties</text><text x="612" y="16280" xml:space="preserve" class="head">false · 値を許可しない</text></g>
+<g id="n271" data-pointer="/$defs/sidechainConnection/properties/id"><text x="78" y="16332" xml:space="preserve" class="head">[271] ◆ id</text><text x="78" y="16351" xml:space="preserve" class="meta">/$defs/sidechainConnection/properties/id</text><text x="612" y="16332" xml:space="preserve" class="ref">→ ostf-production-session-0.3.svg [21] /$defs/id</text></g>
+<g id="n272" data-pointer="/$defs/sidechainConnection/properties/sourceChannelId"><text x="78" y="16384" xml:space="preserve" class="head">[272] ◆ sourceChannelId</text><text x="78" y="16403" xml:space="preserve" class="meta">/$defs/sidechainConnection/properties/sourceChannelId</text><text x="612" y="16384" xml:space="preserve" class="ref">→ ostf-production-session-0.3.svg [21] /$defs/id</text></g>
+<g id="n273" data-pointer="/$defs/sidechainConnection/properties/targetDeviceId"><text x="78" y="16436" xml:space="preserve" class="head">[273] ◆ targetDeviceId</text><text x="78" y="16455" xml:space="preserve" class="meta">/$defs/sidechainConnection/properties/targetDeviceId</text><text x="612" y="16436" xml:space="preserve" class="ref">→ ostf-production-session-0.3.svg [21] /$defs/id</text></g>
+<g id="n274" data-pointer="/$defs/sidechainConnection/properties/targetPortId"><text x="78" y="16488" xml:space="preserve" class="head">[274] ◆ targetPortId</text><text x="78" y="16507" xml:space="preserve" class="meta">/$defs/sidechainConnection/properties/targetPortId</text><text x="612" y="16488" xml:space="preserve" class="ref">→ ostf-production-session-0.3.svg [21] /$defs/id</text><text x="612" y="16507" xml:space="preserve">オパカ plugin-format-scoped ホストは実際にポートが存在することを確認しなければなり</text><text x="612" y="16526" xml:space="preserve">ません。 auto-matching ラベルによって</text><text x="612" y="16545" xml:space="preserve" class="meta">[EN] Opaque plugin-format-scoped sidechain input identifier. A host must verify th</text><text x="612" y="16564" xml:space="preserve" class="meta">e port actually exists; no port auto-matching by label.</text></g>
+<g id="n275" data-pointer="/$defs/sidechainConnection/properties/tapPoint"><text x="78" y="16597" xml:space="preserve" class="head">[275] ◆ tapPoint</text><text x="78" y="16616" xml:space="preserve" class="meta">/$defs/sidechainConnection/properties/tapPoint</text><text x="612" y="16597" xml:space="preserve" class="meta">enum: [&quot;preFader&quot;,&quot;postFader&quot;]</text></g>
+<g id="n276" data-pointer="/$defs/sidechainConnection/properties/followMute"><text x="78" y="16649" xml:space="preserve" class="head">[276] ◆ followMute</text><text x="78" y="16668" xml:space="preserve" class="meta">/$defs/sidechainConnection/properties/followMute</text><text x="612" y="16649" xml:space="preserve" class="meta">type: &quot;boolean&quot;</text><text x="612" y="16668" xml:space="preserve">もし真実なら、ソースチャンネルムーテはこのサイドチェーンを抑制し、もし偽物なら、そ</text><text x="612" y="16687" xml:space="preserve">のソースチャンネルが音に変動される場合でも、検出器フィードが存在する可能性がありま</text><text x="612" y="16706" xml:space="preserve">す。</text><text x="612" y="16725" xml:space="preserve" class="meta">[EN] If true, source channel mute suppresses this sidechain; if false, the detecto</text><text x="612" y="16744" xml:space="preserve" class="meta">r feed can remain present even when that source channel is muted audibly.</text></g>
+<g id="n277" data-pointer="/$defs/sidechainConnection/properties/gainDb"><text x="78" y="16777" xml:space="preserve" class="head">[277] ◆ gainDb</text><text x="78" y="16796" xml:space="preserve" class="meta">/$defs/sidechainConnection/properties/gainDb</text><text x="612" y="16777" xml:space="preserve" class="meta">type: &quot;number&quot;</text><text x="612" y="16796" xml:space="preserve" class="meta">minimum: -120</text><text x="612" y="16815" xml:space="preserve" class="meta">maximum: 24</text></g>
+<g id="n278" data-pointer="/$defs/sidechainConnection/properties/enabled"><text x="78" y="16848" xml:space="preserve" class="head">[278] ◆ enabled</text><text x="78" y="16867" xml:space="preserve" class="meta">/$defs/sidechainConnection/properties/enabled</text><text x="612" y="16848" xml:space="preserve" class="meta">type: &quot;boolean&quot;</text></g>
+</svg>

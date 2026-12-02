@@ -1,5 +1,9 @@
 # expression.schema.json
 
-[全形式の索引 / All schemas](README.md) · [原寸SVG / Full-size SVG](expression.svg?raw=true)
+[![English](../nav/lang-en.svg)](expression.md) [![日本語](../nav/lang-ja.svg)](ja/expression.md) [![Español](../nav/lang-es.svg)](es/expression.md) [![简体中文](../nav/lang-zh.svg)](zh/expression.md)
 
-![expression JSON parameter tree](expression.svg)
+[All diagrams](README.md) · [Open full-size SVG](expression.svg?raw=true)
+
+English prose comes from the source schemas.
+
+![expression.schema.json](expression.svg)

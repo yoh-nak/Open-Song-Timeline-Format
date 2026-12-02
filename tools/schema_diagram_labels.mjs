@@ -1,0 +1,55 @@
+// Reader labels for the static schema diagrams. Wire keys and constraints are kept verbatim.
+export const languageNames = { en: "English", ja: "日本語", es: "Español", zh: "简体中文" };
+
+const labels = {
+  index: ["OSTF JSON structure diagrams", "OSTF JSON構造の全項目図", "Diagramas de estructura JSON de OSTF", "OSTF JSON 结构全字段图"],
+  map: ["Cross-file schema references", "JSONスキーマの参照関係", "Referencias entre esquemas", "JSON 架构间的引用关系"],
+  mapLegend: ["One row per schema · → points to referenced schemas", "1行に1スキーマ · → は参照先", "Una fila por esquema · → indica el esquema referenciado", "每行一个架构 · → 指向被引用的架构"],
+  legend: ["Branches connect parent and child · → reference · ◆ required in parent", "枝線は親子関係 · → は参照先 · ◆ は親の中で必須", "Ramas: padre e hijo · → referencia · ◆ obligatorio en el padre", "连线表示父子关系 · → 引用 · ◆ 父对象中的必填项"],
+  tree: ["Tree and JSON Pointer", "項目ツリーとJSON Pointer", "Árbol y JSON Pointer", "字段树和 JSON Pointer"],
+  details: ["Description, constraints and reference target", "説明・制約・参照先", "Descripción, restricciones y destino", "说明、约束和引用目标"],
+  targets: ["Referenced schemas", "参照先スキーマ", "Esquemas referenciados", "被引用的架构"],
+  schema: ["Schema", "スキーマ", "Esquema", "架构"],
+  count: ["Nodes", "項目数", "Nodos", "节点数"],
+  figure: ["Diagram", "全項目図", "Diagrama", "完整字段图"],
+  full: ["Open full-size SVG", "原寸SVGを開く", "Abrir SVG a tamaño completo", "打开原尺寸 SVG"],
+  all: ["All diagrams", "全形式の図", "Todos los diagramas", "全部结构图"],
+  any: ["any value allowed", "任意の値を許可", "se admite cualquier valor", "允许任意值"],
+  forbidden: ["value forbidden", "値を許可しない", "no se admite ningún valor", "不允许任何值"],
+  current: ["OSTF 6.0 schemas", "OSTF 6.0のスキーマ", "Esquemas de OSTF 6.0", "OSTF 6.0 架构"],
+  baseline: ["Inherited and historical schemas from the pinned 5.4 archive", "固定した5.4配布版の継承・旧版スキーマ", "Esquemas heredados e históricos del archivo 5.4 fijado", "固定的 5.4 归档中的继承及历史架构"],
+  draft: ["Development drafts and their dependencies", "開発草案と参照先", "Borradores de desarrollo y sus dependencias", "开发草案及其依赖"],
+  draftNote: ["Draft 1 diagrams record development history and proposals. Use the published schemas for released data.", "Draft 1の図は開発経緯と提案を示します。正式なファイルの実装には公開版のスキーマを参照してください。", "Los diagramas Draft 1 documentan propuestas e historial. Para datos de una edición publicada, consulte sus esquemas oficiales.", "Draft 1 图记录开发历史和提案。实现正式版文件时，请查阅已发布的架构。"],
+  prose: ["Follow the numbered rows to see how objects, arrays and schema definitions connect. Arrows give the filename and target row. JSON keys, constraint values and reference paths are shown as written.", "番号をたどるとオブジェクト、配列、共通定義のつながりを読めます。矢印は参照先のファイル名と項目番号を示します。JSONのキー・制約値・参照パスは原文表記です。", "Siga las filas numeradas para relacionar objetos, matrices y definiciones. Las flechas indican el archivo y la fila de destino. Las claves JSON, los valores de las restricciones y las rutas se conservan tal como están escritos.", "沿着编号可查看对象、数组及架构定义之间的连接。箭头标出目标文件和行号。JSON 键、约束值和引用路径沿用原文。"],
+  translation: ["English prose comes from the source schemas.", "図中の説明・タイトル・コメントは機械翻訳を含む参考訳です。原文は同じ項目の [EN] に併記しています。", "Las descripciones, los títulos y los comentarios incluyen traducción automática de apoyo. El texto original aparece en la misma fila como [EN].", "说明、标题和注释包含辅助机器翻译。原文在同一行内标为 [EN]。"],
+  registry: ["Coverage by format family", "形式の系統別に網羅範囲を確認", "Cobertura por familia de formatos", "按格式系列查阅覆盖范围"],
+  family: ["Format family", "形式の系統", "Familia de formatos", "格式系列"],
+  published: ["Published binding", "現行規格の参照先", "Esquema vigente", "现行规范绑定"],
+  inherited: ["Pinned 5.4 binding", "5.4の固定参照先", "Esquema fijado de 5.4", "固定的 5.4 绑定"],
+  entryPoints: ["JSON entry points within schemas", "スキーマ内のJSONの入口", "Puntos de entrada JSON en los esquemas", "架构中的 JSON 入口"],
+  scope: ["The family table follows the specification inventory. An OSTFP is a ZIP container; its JSON starts at the Manifest. Other areas, such as Tools, also define runtime messages.", "形式の系統は規格の一覧に準拠します。OSTFPはZIPコンテナーで、収録文書や素材を確認するJSONはManifestです。OSTF Toolsなどには実行時のメッセージもあります。", "La tabla sigue el inventario de la especificación. OSTFP es un contenedor ZIP y su JSON de entrada es el manifiesto. Otras áreas, como Tools, definen mensajes de ejecución.", "格式系列表依据规范清单。OSTFP 是 ZIP 容器，Manifest 是其 JSON 入口。Tools 等领域还定义了运行时消息。"],
+  limits: ["These figures show schema-defined fields and the Tools draft JSON messages. Free-form extension payloads, binary media, and formats described only as future designs have no enumerable JSON fields here.", "図はスキーマで定義した全項目とTools草案のJSONメッセージを示します。任意の拡張データ、音声などのバイナリ、将来設計だけの形式には列挙できる共通JSON項目がありません。", "Los diagramas muestran los campos definidos por los esquemas y los mensajes JSON del borrador de Tools. Las extensiones libres, los archivos binarios y los diseños futuros carecen aquí de campos JSON enumerables.", "图中列出架构定义的字段及 Tools 草案的 JSON 消息。自由扩展内容、二进制素材和仅处于设计阶段的格式在此没有可枚举的通用 JSON 字段。"],
+  tools: ["OSTF Tools draft JSON messages", "OSTF Tools草案のJSONメッセージ", "Mensajes JSON del borrador de OSTF Tools", "OSTF Tools 草案的 JSON 消息"],
+  toolsNote: ["The draft prose defines these messages. A host negotiates capabilities, sends a request, validates the proposal and decides whether to commit it.", "草案本文に定義されたメッセージです。ホストは対応機能を合意してから要求を送り、提案を検証して採用を決めます。", "El texto del borrador define estos mensajes. El host negocia capacidades, envía una solicitud, valida la propuesta y decide si aplica el cambio.", "此图依据草案正文。宿主先协商能力，再发出请求，验证提案后决定是否提交。"],
+  regenerate: ["Regenerate after a schema update", "仕様更新時の再生成手順", "Regenerar al actualizar un esquema", "架构更新后重新生成"],
+  review: ["Use fresh output directories, add reader translations for new source prose in the catalogue, and review the updated diagrams before copying them here.", "新しい出力先を使い、説明文が増えたら翻訳カタログも更新したうえで、図の差分を確認して掲載します。", "Use directorios nuevos, añada al catálogo las traducciones de los textos nuevos y revise los diagramas antes de copiarlos aquí.", "使用新输出目录，将新增说明加入翻译目录，审核图的变更后再替换此处的文件。"],
+  preview: ["Excerpt with the same row numbers as the full Core diagram.", "Core全項目図と同じ番号で参照できます。", "Extracto con los mismos números de fila que el diagrama completo.", "摘录使用与 Core 完整字段图相同的行号。"],
+};
+
+export const label = (key, language) => labels[key][Object.keys(languageNames).indexOf(language)];
+
+export const coreNoteLabels = [
+  ["Tracks in the score", "スコア内の演奏トラック", "Pistas de la partitura", "乐曲中的演奏轨道"],
+  ["Each item refers to Track", "各要素はTrack定義を参照", "Cada elemento remite a Track", "每个元素引用 Track 定义"],
+  ["Track definition", "トラックの定義", "Definición de pista", "轨道定义"],
+  ["Clips in the track", "トラック内のクリップ", "Clips de la pista", "轨道中的片段"],
+  ["Each item refers to Clip", "各要素はClip定義を参照", "Cada elemento remite a Clip", "每个元素引用 Clip 定义"],
+  ["Clip definition", "クリップの定義", "Definición de clip", "片段定义"],
+  ["Notes in the clip", "クリップ内のノート", "Notas del clip", "片段中的音符"],
+  ["Each item refers to Note", "各要素はNote定義を参照", "Cada elemento remite a Note", "每个元素引用 Note 定义"],
+  ["Note definition", "ノートの定義", "Definición de nota", "音符定义"],
+  ["Start tick relative to clip", "クリップ起点の開始tick", "Tick inicial relativo al clip", "相对片段起点的开始 tick"],
+  ["Note duration in ticks", "ノートの長さ（tick）", "Duración de la nota en ticks", "音符时长（tick）"],
+  ["MIDI pitch number for pitched notes", "音程のあるノートのMIDI番号", "Número MIDI de la nota con altura", "有音高音符的 MIDI 编号"],
+  ["Note-on velocity", "発音時のベロシティ", "Velocidad de inicio de nota", "音符触发力度"],
+];

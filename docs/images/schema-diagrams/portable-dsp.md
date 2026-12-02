@@ -1,5 +1,9 @@
 # portable-dsp.schema.json
 
-[全形式の索引 / All schemas](README.md) · [原寸SVG / Full-size SVG](portable-dsp.svg?raw=true)
+[![English](../nav/lang-en.svg)](portable-dsp.md) [![日本語](../nav/lang-ja.svg)](ja/portable-dsp.md) [![Español](../nav/lang-es.svg)](es/portable-dsp.md) [![简体中文](../nav/lang-zh.svg)](zh/portable-dsp.md)
 
-![portable-dsp JSON parameter tree](portable-dsp.svg)
+[All diagrams](README.md) · [Open full-size SVG](portable-dsp.svg?raw=true)
+
+English prose comes from the source schemas.
+
+![portable-dsp.schema.json](portable-dsp.svg)

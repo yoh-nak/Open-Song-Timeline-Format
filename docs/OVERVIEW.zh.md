@@ -80,9 +80,9 @@ Program Change 在指定时刻切换音色。CC7 传递 MIDI 通道音量，CC11
 
 Core 摘图串联轨道、片段与音符。各完整图包含字段、JSON Pointer、类型、约束与源说明。跨文件引用注明目标图和节点编号。
 
-![查看全部 JSON 参数图](images/schema-diagrams/core-notes-preview.svg)
+![查看全部 JSON 参数图](images/schema-diagrams/zh/core-notes-preview.svg)
 
-[打开全部 JSON 图](images/schema-diagrams/README.md) · [查看跨文件引用](images/schema-diagrams/schema-map.md) · [查看 Core 完整图](images/schema-diagrams/core.md)
+[打开全部 JSON 图](images/schema-diagrams/zh/README.md) · [查看跨文件引用](images/schema-diagrams/zh/schema-map.md) · [查看 Core 完整图](images/schema-diagrams/zh/core.md)
 
 <a id="lite-or-core"></a>
 

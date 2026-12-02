@@ -80,9 +80,9 @@ Program Changeはタイムライン上で音源の音色を切り替えます。
 
 Coreの例では、トラックからクリップ、ノートまでを同じ図でたどれます。各形式の全項目図には、項目名とJSON Pointer、型・制約、スキーマの説明を掲載しています。別ファイルへの参照には、参照先の図名と項目番号が付いています。
 
-![JSON仕様を全パラメーターの図で見る](images/schema-diagrams/core-notes-preview.svg)
+![JSON仕様を全パラメーターの図で見る](images/schema-diagrams/ja/core-notes-preview.svg)
 
-[全JSON形式の図を開く](images/schema-diagrams/README.md) · [全ファイルの参照関係を見る](images/schema-diagrams/schema-map.md) · [Coreの全項目図を見る](images/schema-diagrams/core.md)
+[全JSON形式の図を開く](images/schema-diagrams/ja/README.md) · [全ファイルの参照関係を見る](images/schema-diagrams/ja/schema-map.md) · [Coreの全項目図を見る](images/schema-diagrams/ja/core.md)
 
 <a id="lite-or-core"></a>
 

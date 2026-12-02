@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1300" height="1067" viewBox="0 0 1300 1067" role="img" xml:lang="ja" aria-labelledby="title desc">
+<title id="title">native-generation-request.draft-1.schema.json</title><desc id="desc">枝線は親子関係 · → は参照先 · ◆ は親の中で必須</desc>
+<style>text{font:14px Consolas,"Yu Gothic","Microsoft YaHei","Noto Sans CJK SC",monospace;fill:#163843}.title{font:bold 26px Arial,"Yu Gothic",sans-serif}.head{font-weight:bold}.meta{fill:#345c68}.ref{fill:#124c99}.tree{stroke:#809b9f;stroke-width:1.2;fill:none}</style>
+<rect width="1300" height="1067" fill="#f6faf9"/>
+<rect x="10" y="10" width="1280" height="67" rx="10" fill="#d9ebe4"/>
+<text x="27" y="39" class="title">native-generation-request.draft-1.schema.json</text>
+<text x="28" y="64" class="meta">枝線は親子関係 · → は参照先 · ◆ は親の中で必須</text>
+<text x="28" y="97" xml:space="preserve" class="head">項目ツリーとJSON Pointer</text><text x="612" y="97" xml:space="preserve" class="head">説明・制約・参照先</text>
+<rect x="15" y="106" width="1270" height="109" fill="#ffffff"/>
+<rect x="15" y="215" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="267" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="319" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="371" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="423" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="475" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="527" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="579" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="631" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="683" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="735" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="787" width="1270" height="71" fill="#ffffff"/>
+<rect x="15" y="858" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="910" width="1270" height="71" fill="#ffffff"/>
+<rect x="15" y="981" width="1270" height="71" fill="#edf4f2"/>
+<path class="tree" d="M39 131 V235 H56"/>
+<path class="tree" d="M39 131 V287 H56"/>
+<path class="tree" d="M39 131 V339 H56"/>
+<path class="tree" d="M39 131 V391 H56"/>
+<path class="tree" d="M39 131 V443 H56"/>
+<path class="tree" d="M56 448 V495 H73"/>
+<path class="tree" d="M56 448 V547 H73"/>
+<path class="tree" d="M39 131 V599 H56"/>
+<path class="tree" d="M39 131 V651 H56"/>
+<path class="tree" d="M56 656 V703 H73"/>
+<path class="tree" d="M56 656 V755 H73"/>
+<path class="tree" d="M56 656 V807 H73"/>
+<path class="tree" d="M56 656 V878 H73"/>
+<path class="tree" d="M56 656 V930 H73"/>
+<path class="tree" d="M56 656 V1001 H73"/>
+<g id="n1" data-pointer=""><text x="44" y="126" xml:space="preserve" class="head">[1] (root)</text><text x="44" y="145" xml:space="preserve" class="meta">(root)</text><text x="612" y="126" xml:space="preserve" class="meta">$schema: &quot;https://json-schema.org/draft/2020-12/schema&quot;</text><text x="612" y="145" xml:space="preserve" class="meta">title: &quot;OSTF プロジェクト生産要請&quot;</text><text x="612" y="164" xml:space="preserve" class="meta">[EN] OSTF draft generation request</text><text x="612" y="183" xml:space="preserve" class="meta">type: &quot;object&quot;</text><text x="612" y="202" xml:space="preserve" class="meta">required: [&quot;profile&quot;,&quot;profileVersion&quot;,&quot;id&quot;,&quot;baseContext&quot;,&quot;scope&quot;,&quot;instruction&quot;]</text></g>
+<g id="n2" data-pointer="/additionalProperties"><text x="61" y="235" xml:space="preserve" class="head">[2] additionalProperties</text><text x="61" y="254" xml:space="preserve" class="meta">/additionalProperties</text><text x="612" y="235" xml:space="preserve" class="head">false · 値を許可しない</text></g>
+<g id="n3" data-pointer="/properties/profile"><text x="61" y="287" xml:space="preserve" class="head">[3] ◆ profile</text><text x="61" y="306" xml:space="preserve" class="meta">/properties/profile</text><text x="612" y="287" xml:space="preserve" class="meta">const: &quot;OSTF-Draft-Generation-Request&quot;</text></g>
+<g id="n4" data-pointer="/properties/profileVersion"><text x="61" y="339" xml:space="preserve" class="head">[4] ◆ profileVersion</text><text x="61" y="358" xml:space="preserve" class="meta">/properties/profileVersion</text><text x="612" y="339" xml:space="preserve" class="meta">const: &quot;0.1.0-draft.1&quot;</text></g>
+<g id="n5" data-pointer="/properties/id"><text x="61" y="391" xml:space="preserve" class="head">[5] ◆ id</text><text x="61" y="410" xml:space="preserve" class="meta">/properties/id</text><text x="612" y="391" xml:space="preserve" class="ref">→ native-evidence.draft-1.svg [19] /$defs/id</text></g>
+<g id="n6" data-pointer="/properties/instruction"><text x="61" y="443" xml:space="preserve" class="head">[6] ◆ instruction</text><text x="61" y="462" xml:space="preserve" class="meta">/properties/instruction</text><text x="612" y="443" xml:space="preserve" class="meta">type: &quot;string&quot;</text></g>
+<g id="n7" data-pointer="/properties/instruction/allOf/0"><text x="78" y="495" xml:space="preserve" class="head">[7] allOf · 0</text><text x="78" y="514" xml:space="preserve" class="meta">/properties/instruction/allOf/0</text><text x="612" y="495" xml:space="preserve" class="meta">pattern: &quot;[^ \\t\\r\\n]&quot;</text></g>
+<g id="n8" data-pointer="/properties/instruction/allOf/1"><text x="78" y="547" xml:space="preserve" class="head">[8] allOf · 1</text><text x="78" y="566" xml:space="preserve" class="meta">/properties/instruction/allOf/1</text><text x="612" y="547" xml:space="preserve" class="meta">pattern: &quot;^[^\\uD800-\\uDFFF]+$(?![\\s\\S])&quot;</text></g>
+<g id="n9" data-pointer="/properties/baseContext"><text x="61" y="599" xml:space="preserve" class="head">[9] ◆ baseContext</text><text x="61" y="618" xml:space="preserve" class="meta">/properties/baseContext</text><text x="612" y="599" xml:space="preserve" class="ref">→ native-evidence.draft-1.svg [22] /$defs/artifactBinding</text></g>
+<g id="n10" data-pointer="/properties/scope"><text x="61" y="651" xml:space="preserve" class="head">[10] ◆ scope</text><text x="61" y="670" xml:space="preserve" class="meta">/properties/scope</text><text x="612" y="651" xml:space="preserve" class="meta">type: &quot;object&quot;</text><text x="612" y="670" xml:space="preserve" class="meta">required: [&quot;clock&quot;,&quot;ppq&quot;,&quot;trackId&quot;,&quot;startTick&quot;,&quot;durationTicks&quot;]</text></g>
+<g id="n11" data-pointer="/properties/scope/additionalProperties"><text x="78" y="703" xml:space="preserve" class="head">[11] additionalProperties</text><text x="78" y="722" xml:space="preserve" class="meta">/properties/scope/additionalProperties</text><text x="612" y="703" xml:space="preserve" class="head">false · 値を許可しない</text></g>
+<g id="n12" data-pointer="/properties/scope/properties/clock"><text x="78" y="755" xml:space="preserve" class="head">[12] ◆ clock</text><text x="78" y="774" xml:space="preserve" class="meta">/properties/scope/properties/clock</text><text x="612" y="755" xml:space="preserve" class="meta">const: &quot;score-tick&quot;</text></g>
+<g id="n13" data-pointer="/properties/scope/properties/ppq"><text x="78" y="807" xml:space="preserve" class="head">[13] ◆ ppq</text><text x="78" y="826" xml:space="preserve" class="meta">/properties/scope/properties/ppq</text><text x="612" y="807" xml:space="preserve" class="meta">type: &quot;integer&quot;</text><text x="612" y="826" xml:space="preserve" class="meta">minimum: 1</text><text x="612" y="845" xml:space="preserve" class="meta">maximum: 960000</text></g>
+<g id="n14" data-pointer="/properties/scope/properties/trackId"><text x="78" y="878" xml:space="preserve" class="head">[14] ◆ trackId</text><text x="78" y="897" xml:space="preserve" class="meta">/properties/scope/properties/trackId</text><text x="612" y="878" xml:space="preserve" class="meta">type: &quot;string&quot;</text><text x="612" y="897" xml:space="preserve" class="meta">pattern: &quot;^[^\\uD800-\\uDFFF]+$(?![\\s\\S])&quot;</text></g>
+<g id="n15" data-pointer="/properties/scope/properties/startTick"><text x="78" y="930" xml:space="preserve" class="head">[15] ◆ startTick</text><text x="78" y="949" xml:space="preserve" class="meta">/properties/scope/properties/startTick</text><text x="612" y="930" xml:space="preserve" class="meta">type: &quot;integer&quot;</text><text x="612" y="949" xml:space="preserve" class="meta">minimum: 0</text><text x="612" y="968" xml:space="preserve" class="meta">maximum: 9007199254740990</text></g>
+<g id="n16" data-pointer="/properties/scope/properties/durationTicks"><text x="78" y="1001" xml:space="preserve" class="head">[16] ◆ durationTicks</text><text x="78" y="1020" xml:space="preserve" class="meta">/properties/scope/properties/durationTicks</text><text x="612" y="1001" xml:space="preserve" class="meta">type: &quot;integer&quot;</text><text x="612" y="1020" xml:space="preserve" class="meta">minimum: 1</text><text x="612" y="1039" xml:space="preserve" class="meta">maximum: 9007199254740991</text></g>
+</svg>

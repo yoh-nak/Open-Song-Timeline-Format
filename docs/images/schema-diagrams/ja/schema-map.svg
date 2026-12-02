@@ -1,0 +1,243 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1300" height="2181" viewBox="0 0 1300 2181" role="img" xml:lang="ja" aria-labelledby="title desc">
+<title id="title">JSONスキーマの参照関係</title><desc id="desc">1行に1スキーマ · → は参照先</desc>
+<style>text{font:14px Consolas,"Yu Gothic","Microsoft YaHei","Noto Sans CJK SC",monospace;fill:#163843}.title{font:bold 26px Arial,"Yu Gothic",sans-serif}.head{font-weight:bold}.meta{fill:#345c68}.ref{fill:#124c99}.tree{stroke:#809b9f;stroke-width:1.2;fill:none}</style>
+<rect width="1300" height="2181" fill="#f6faf9"/>
+<rect x="10" y="10" width="1280" height="67" rx="10" fill="#d9ebe4"/>
+<text x="27" y="39" class="title">JSONスキーマの参照関係</text>
+<text x="28" y="64" class="meta">1行に1スキーマ · → は参照先</text>
+<text x="30" y="100" xml:space="preserve" class="head">スキーマ</text>
+<text x="503" y="100" xml:space="preserve" class="head">参照先スキーマ</text>
+<rect x="16" y="110" width="1268" height="28" fill="#edf4f2"/>
+<text x="30" y="129" xml:space="preserve" class="head">audio-model</text>
+<text x="470" y="129" xml:space="preserve" class="ref">→</text>
+<text x="503" y="129" xml:space="preserve" class="ref">ostf-common-1.0</text>
+<rect x="16" y="138" width="1268" height="47" fill="#edf4f2"/>
+<text x="30" y="157" xml:space="preserve" class="head">core</text>
+<text x="470" y="157" xml:space="preserve" class="ref">→</text>
+<text x="503" y="157" xml:space="preserve" class="ref">ostf-musical-model-1.0 · ostf-notation-1.0 · ostf-interchange-1.0 · ostf-special-tracks-1.</text>
+<text x="503" y="176" xml:space="preserve" class="ref">0</text>
+<rect x="16" y="185" width="1268" height="28" fill="#ffffff"/>
+<text x="30" y="204" xml:space="preserve" class="head">distributed-session</text>
+<rect x="16" y="213" width="1268" height="28" fill="#ffffff"/>
+<text x="30" y="232" xml:space="preserve" class="head">evidence</text>
+<rect x="16" y="241" width="1268" height="28" fill="#ffffff"/>
+<text x="30" y="260" xml:space="preserve" class="head">expression</text>
+<text x="470" y="260" xml:space="preserve" class="ref">→</text>
+<text x="503" y="260" xml:space="preserve" class="ref">production · ostf-common-1.0</text>
+<rect x="16" y="269" width="1268" height="28" fill="#ffffff"/>
+<text x="30" y="288" xml:space="preserve" class="head">generative-music</text>
+<text x="470" y="288" xml:space="preserve" class="ref">→</text>
+<text x="503" y="288" xml:space="preserve" class="ref">production · ostf-common-1.0</text>
+<rect x="16" y="297" width="1268" height="28" fill="#ffffff"/>
+<text x="30" y="316" xml:space="preserve" class="head">migration-history</text>
+<text x="470" y="316" xml:space="preserve" class="ref">→</text>
+<text x="503" y="316" xml:space="preserve" class="ref">evidence · ostfp-manifest</text>
+<rect x="16" y="325" width="1268" height="28" fill="#ffffff"/>
+<text x="30" y="344" xml:space="preserve" class="head">native-audio-model.draft-1</text>
+<text x="470" y="344" xml:space="preserve" class="ref">→</text>
+<text x="503" y="344" xml:space="preserve" class="ref">ostf-common-1.0</text>
+<rect x="16" y="353" width="1268" height="47" fill="#ffffff"/>
+<text x="30" y="372" xml:space="preserve" class="head">native-core.draft-1</text>
+<text x="470" y="372" xml:space="preserve" class="ref">→</text>
+<text x="503" y="372" xml:space="preserve" class="ref">ostf-musical-model-1.0 · ostf-notation-1.0 · ostf-interchange-1.0 · ostf-special-tracks-1.</text>
+<text x="503" y="391" xml:space="preserve" class="ref">0</text>
+<rect x="16" y="400" width="1268" height="28" fill="#edf4f2"/>
+<text x="30" y="419" xml:space="preserve" class="head">native-evidence.draft-1</text>
+<rect x="16" y="428" width="1268" height="28" fill="#edf4f2"/>
+<text x="30" y="447" xml:space="preserve" class="head">native-expression.draft-1</text>
+<text x="470" y="447" xml:space="preserve" class="ref">→</text>
+<text x="503" y="447" xml:space="preserve" class="ref">native-production.draft-1 · ostf-common-1.0</text>
+<rect x="16" y="456" width="1268" height="28" fill="#edf4f2"/>
+<text x="30" y="475" xml:space="preserve" class="head">native-generation-outcome.draft-1</text>
+<text x="470" y="475" xml:space="preserve" class="ref">→</text>
+<text x="503" y="475" xml:space="preserve" class="ref">native-evidence.draft-1</text>
+<rect x="16" y="484" width="1268" height="28" fill="#edf4f2"/>
+<text x="30" y="503" xml:space="preserve" class="head">native-generation-request.draft-1</text>
+<text x="470" y="503" xml:space="preserve" class="ref">→</text>
+<text x="503" y="503" xml:space="preserve" class="ref">native-evidence.draft-1</text>
+<rect x="16" y="512" width="1268" height="28" fill="#edf4f2"/>
+<text x="30" y="531" xml:space="preserve" class="head">native-migration-history.draft-1</text>
+<text x="470" y="531" xml:space="preserve" class="ref">→</text>
+<text x="503" y="531" xml:space="preserve" class="ref">native-evidence.draft-1 · native-ostfp-manifest.draft-1</text>
+<rect x="16" y="540" width="1268" height="28" fill="#edf4f2"/>
+<text x="30" y="559" xml:space="preserve" class="head">native-ostfp-manifest.draft-1</text>
+<text x="470" y="559" xml:space="preserve" class="ref">→</text>
+<text x="503" y="559" xml:space="preserve" class="ref">native-migration-history.draft-1 · native-evidence.draft-1</text>
+<rect x="16" y="568" width="1268" height="28" fill="#edf4f2"/>
+<text x="30" y="587" xml:space="preserve" class="head">native-package-evidence.draft-1</text>
+<text x="470" y="587" xml:space="preserve" class="ref">→</text>
+<text x="503" y="587" xml:space="preserve" class="ref">native-evidence.draft-1 · native-ostfp-manifest.draft-1</text>
+<rect x="16" y="596" width="1268" height="28" fill="#edf4f2"/>
+<text x="30" y="615" xml:space="preserve" class="head">native-portable-dsp.draft-1</text>
+<text x="470" y="615" xml:space="preserve" class="ref">→</text>
+<text x="503" y="615" xml:space="preserve" class="ref">native-production.draft-1 · ostf-common-1.0</text>
+<rect x="16" y="624" width="1268" height="28" fill="#edf4f2"/>
+<text x="30" y="643" xml:space="preserve" class="head">native-production.draft-1</text>
+<text x="470" y="643" xml:space="preserve" class="ref">→</text>
+<text x="503" y="643" xml:space="preserve" class="ref">native-audio-model.draft-1</text>
+<rect x="16" y="652" width="1268" height="28" fill="#edf4f2"/>
+<text x="30" y="671" xml:space="preserve" class="head">native-session-event.draft-1</text>
+<text x="470" y="671" xml:space="preserve" class="ref">→</text>
+<text x="503" y="671" xml:space="preserve" class="ref">native-evidence.draft-1</text>
+<rect x="16" y="680" width="1268" height="28" fill="#edf4f2"/>
+<text x="30" y="699" xml:space="preserve" class="head">native-session-snapshot.draft-1</text>
+<text x="470" y="699" xml:space="preserve" class="ref">→</text>
+<text x="503" y="699" xml:space="preserve" class="ref">native-evidence.draft-1</text>
+<rect x="16" y="708" width="1268" height="28" fill="#edf4f2"/>
+<text x="30" y="727" xml:space="preserve" class="head">ostf-4.3.0</text>
+<rect x="16" y="736" width="1268" height="28" fill="#edf4f2"/>
+<text x="30" y="755" xml:space="preserve" class="head">ostf-5.0.0</text>
+<rect x="16" y="764" width="1268" height="28" fill="#edf4f2"/>
+<text x="30" y="783" xml:space="preserve" class="head">ostf-5.1.0</text>
+<rect x="16" y="792" width="1268" height="47" fill="#edf4f2"/>
+<text x="30" y="811" xml:space="preserve" class="head">ostf-5.2.0</text>
+<text x="470" y="811" xml:space="preserve" class="ref">→</text>
+<text x="503" y="811" xml:space="preserve" class="ref">ostf-musical-model-1.0 · ostf-notation-1.0 · ostf-interchange-1.0 · ostf-special-tracks-1.</text>
+<text x="503" y="830" xml:space="preserve" class="ref">0</text>
+<rect x="16" y="839" width="1268" height="47" fill="#ffffff"/>
+<text x="30" y="858" xml:space="preserve" class="head">ostf-5.3.0</text>
+<text x="470" y="858" xml:space="preserve" class="ref">→</text>
+<text x="503" y="858" xml:space="preserve" class="ref">ostf-musical-model-1.0 · ostf-notation-1.0 · ostf-interchange-1.0 · ostf-special-tracks-1.</text>
+<text x="503" y="877" xml:space="preserve" class="ref">0</text>
+<rect x="16" y="886" width="1268" height="47" fill="#edf4f2"/>
+<text x="30" y="905" xml:space="preserve" class="head">ostf-5.4.0</text>
+<text x="470" y="905" xml:space="preserve" class="ref">→</text>
+<text x="503" y="905" xml:space="preserve" class="ref">ostf-musical-model-1.0 · ostf-notation-1.0 · ostf-interchange-1.0 · ostf-special-tracks-1.</text>
+<text x="503" y="924" xml:space="preserve" class="ref">0</text>
+<rect x="16" y="933" width="1268" height="28" fill="#ffffff"/>
+<text x="30" y="952" xml:space="preserve" class="head">ostf-audio-model-1.0</text>
+<text x="470" y="952" xml:space="preserve" class="ref">→</text>
+<text x="503" y="952" xml:space="preserve" class="ref">ostf-common-1.0</text>
+<rect x="16" y="961" width="1268" height="28" fill="#ffffff"/>
+<text x="30" y="980" xml:space="preserve" class="head">ostf-common-1.0</text>
+<rect x="16" y="989" width="1268" height="28" fill="#ffffff"/>
+<text x="30" y="1008" xml:space="preserve" class="head">ostf-distributed-session-0.2</text>
+<rect x="16" y="1017" width="1268" height="28" fill="#ffffff"/>
+<text x="30" y="1036" xml:space="preserve" class="head">ostf-distributed-session-0.3</text>
+<rect x="16" y="1045" width="1268" height="28" fill="#ffffff"/>
+<text x="30" y="1064" xml:space="preserve" class="head">ostf-distributed-session-0.4</text>
+<rect x="16" y="1073" width="1268" height="28" fill="#ffffff"/>
+<text x="30" y="1092" xml:space="preserve" class="head">ostf-distributed-session-0.5</text>
+<rect x="16" y="1101" width="1268" height="28" fill="#ffffff"/>
+<text x="30" y="1120" xml:space="preserve" class="head">ostf-distributed-session-0.6</text>
+<rect x="16" y="1129" width="1268" height="28" fill="#ffffff"/>
+<text x="30" y="1148" xml:space="preserve" class="head">ostf-distributed-session-0.7</text>
+<rect x="16" y="1157" width="1268" height="28" fill="#ffffff"/>
+<text x="30" y="1176" xml:space="preserve" class="head">ostf-efficient-exchange-1.0</text>
+<text x="470" y="1176" xml:space="preserve" class="ref">→</text>
+<text x="503" y="1176" xml:space="preserve" class="ref">ostf-common-1.0 · ostf-package-manifest-1.4</text>
+<rect x="16" y="1185" width="1268" height="28" fill="#ffffff"/>
+<text x="30" y="1204" xml:space="preserve" class="head">ostf-generation-exchange-1.0</text>
+<text x="470" y="1204" xml:space="preserve" class="ref">→</text>
+<text x="503" y="1204" xml:space="preserve" class="ref">ostf-common-1.0 · ostf-generative-music-1.0</text>
+<rect x="16" y="1213" width="1268" height="28" fill="#ffffff"/>
+<text x="30" y="1232" xml:space="preserve" class="head">ostf-generation-exchange-1.1</text>
+<text x="470" y="1232" xml:space="preserve" class="ref">→</text>
+<text x="503" y="1232" xml:space="preserve" class="ref">ostf-common-1.0 · ostf-generative-music-1.1</text>
+<rect x="16" y="1241" width="1268" height="28" fill="#ffffff"/>
+<text x="30" y="1260" xml:space="preserve" class="head">ostf-generative-music-1.0</text>
+<text x="470" y="1260" xml:space="preserve" class="ref">→</text>
+<text x="503" y="1260" xml:space="preserve" class="ref">ostf-production-session-0.6 · ostf-common-1.0</text>
+<rect x="16" y="1269" width="1268" height="28" fill="#ffffff"/>
+<text x="30" y="1288" xml:space="preserve" class="head">ostf-generative-music-1.1</text>
+<text x="470" y="1288" xml:space="preserve" class="ref">→</text>
+<text x="503" y="1288" xml:space="preserve" class="ref">ostf-production-session-0.7 · ostf-common-1.0</text>
+<rect x="16" y="1297" width="1268" height="28" fill="#ffffff"/>
+<text x="30" y="1316" xml:space="preserve" class="head">ostf-implementation-profile-1.0</text>
+<text x="470" y="1316" xml:space="preserve" class="ref">→</text>
+<text x="503" y="1316" xml:space="preserve" class="ref">ostf-common-1.0</text>
+<rect x="16" y="1325" width="1268" height="28" fill="#ffffff"/>
+<text x="30" y="1344" xml:space="preserve" class="head">ostf-interchange-1.0</text>
+<text x="470" y="1344" xml:space="preserve" class="ref">→</text>
+<text x="503" y="1344" xml:space="preserve" class="ref">ostf-common-1.0</text>
+<rect x="16" y="1353" width="1268" height="28" fill="#ffffff"/>
+<text x="30" y="1372" xml:space="preserve" class="head">ostf-lite-1.0</text>
+<text x="470" y="1372" xml:space="preserve" class="ref">→</text>
+<text x="503" y="1372" xml:space="preserve" class="ref">ostf-common-1.0</text>
+<rect x="16" y="1381" width="1268" height="28" fill="#ffffff"/>
+<text x="30" y="1400" xml:space="preserve" class="head">ostf-musical-expression-1.0</text>
+<text x="470" y="1400" xml:space="preserve" class="ref">→</text>
+<text x="503" y="1400" xml:space="preserve" class="ref">ostf-production-session-0.7 · ostf-common-1.0</text>
+<rect x="16" y="1409" width="1268" height="28" fill="#ffffff"/>
+<text x="30" y="1428" xml:space="preserve" class="head">ostf-musical-model-1.0</text>
+<text x="470" y="1428" xml:space="preserve" class="ref">→</text>
+<text x="503" y="1428" xml:space="preserve" class="ref">ostf-common-1.0</text>
+<rect x="16" y="1437" width="1268" height="28" fill="#ffffff"/>
+<text x="30" y="1456" xml:space="preserve" class="head">ostf-notation-1.0</text>
+<text x="470" y="1456" xml:space="preserve" class="ref">→</text>
+<text x="503" y="1456" xml:space="preserve" class="ref">ostf-common-1.0</text>
+<rect x="16" y="1465" width="1268" height="28" fill="#ffffff"/>
+<text x="30" y="1484" xml:space="preserve" class="head">ostf-package-manifest-1.0</text>
+<rect x="16" y="1493" width="1268" height="28" fill="#ffffff"/>
+<text x="30" y="1512" xml:space="preserve" class="head">ostf-package-manifest-1.1</text>
+<rect x="16" y="1521" width="1268" height="28" fill="#ffffff"/>
+<text x="30" y="1540" xml:space="preserve" class="head">ostf-package-manifest-1.2</text>
+<rect x="16" y="1549" width="1268" height="28" fill="#ffffff"/>
+<text x="30" y="1568" xml:space="preserve" class="head">ostf-package-manifest-1.3</text>
+<rect x="16" y="1577" width="1268" height="28" fill="#ffffff"/>
+<text x="30" y="1596" xml:space="preserve" class="head">ostf-package-manifest-1.4</text>
+<rect x="16" y="1605" width="1268" height="28" fill="#ffffff"/>
+<text x="30" y="1624" xml:space="preserve" class="head">ostf-plugin-context-1.0</text>
+<rect x="16" y="1633" width="1268" height="28" fill="#ffffff"/>
+<text x="30" y="1652" xml:space="preserve" class="head">ostf-plugin-context-1.1</text>
+<rect x="16" y="1661" width="1268" height="28" fill="#ffffff"/>
+<text x="30" y="1680" xml:space="preserve" class="head">ostf-plugin-context-1.2</text>
+<rect x="16" y="1689" width="1268" height="28" fill="#ffffff"/>
+<text x="30" y="1708" xml:space="preserve" class="head">ostf-plugin-context-1.3</text>
+<rect x="16" y="1717" width="1268" height="28" fill="#ffffff"/>
+<text x="30" y="1736" xml:space="preserve" class="head">ostf-plugin-context-1.4</text>
+<rect x="16" y="1745" width="1268" height="28" fill="#ffffff"/>
+<text x="30" y="1764" xml:space="preserve" class="head">ostf-portable-dsp-1.0</text>
+<text x="470" y="1764" xml:space="preserve" class="ref">→</text>
+<text x="503" y="1764" xml:space="preserve" class="ref">ostf-production-session-0.7 · ostf-common-1.0</text>
+<rect x="16" y="1773" width="1268" height="28" fill="#ffffff"/>
+<text x="30" y="1792" xml:space="preserve" class="head">ostf-production-session-0.2</text>
+<rect x="16" y="1801" width="1268" height="28" fill="#ffffff"/>
+<text x="30" y="1820" xml:space="preserve" class="head">ostf-production-session-0.3</text>
+<rect x="16" y="1829" width="1268" height="28" fill="#ffffff"/>
+<text x="30" y="1848" xml:space="preserve" class="head">ostf-production-session-0.4</text>
+<rect x="16" y="1857" width="1268" height="28" fill="#ffffff"/>
+<text x="30" y="1876" xml:space="preserve" class="head">ostf-production-session-0.5</text>
+<text x="470" y="1876" xml:space="preserve" class="ref">→</text>
+<text x="503" y="1876" xml:space="preserve" class="ref">ostf-audio-model-1.0</text>
+<rect x="16" y="1885" width="1268" height="28" fill="#ffffff"/>
+<text x="30" y="1904" xml:space="preserve" class="head">ostf-production-session-0.6</text>
+<text x="470" y="1904" xml:space="preserve" class="ref">→</text>
+<text x="503" y="1904" xml:space="preserve" class="ref">ostf-audio-model-1.0</text>
+<rect x="16" y="1913" width="1268" height="28" fill="#ffffff"/>
+<text x="30" y="1932" xml:space="preserve" class="head">ostf-production-session-0.7</text>
+<text x="470" y="1932" xml:space="preserve" class="ref">→</text>
+<text x="503" y="1932" xml:space="preserve" class="ref">ostf-audio-model-1.0</text>
+<rect x="16" y="1941" width="1268" height="28" fill="#ffffff"/>
+<text x="30" y="1960" xml:space="preserve" class="head">ostf-reproducibility-1.0</text>
+<text x="470" y="1960" xml:space="preserve" class="ref">→</text>
+<text x="503" y="1960" xml:space="preserve" class="ref">ostf-production-session-0.7 · ostf-common-1.0</text>
+<rect x="16" y="1969" width="1268" height="28" fill="#ffffff"/>
+<text x="30" y="1988" xml:space="preserve" class="head">ostf-special-tracks-1.0</text>
+<text x="470" y="1988" xml:space="preserve" class="ref">→</text>
+<text x="503" y="1988" xml:space="preserve" class="ref">ostf-common-1.0</text>
+<rect x="16" y="1997" width="1268" height="28" fill="#ffffff"/>
+<text x="30" y="2016" xml:space="preserve" class="head">ostfp-manifest</text>
+<text x="470" y="2016" xml:space="preserve" class="ref">→</text>
+<text x="503" y="2016" xml:space="preserve" class="ref">migration-history · evidence</text>
+<rect x="16" y="2025" width="1268" height="28" fill="#ffffff"/>
+<text x="30" y="2044" xml:space="preserve" class="head">package-evidence</text>
+<text x="470" y="2044" xml:space="preserve" class="ref">→</text>
+<text x="503" y="2044" xml:space="preserve" class="ref">evidence · ostfp-manifest</text>
+<rect x="16" y="2053" width="1268" height="28" fill="#ffffff"/>
+<text x="30" y="2072" xml:space="preserve" class="head">portable-dsp</text>
+<text x="470" y="2072" xml:space="preserve" class="ref">→</text>
+<text x="503" y="2072" xml:space="preserve" class="ref">production · ostf-common-1.0</text>
+<rect x="16" y="2081" width="1268" height="28" fill="#ffffff"/>
+<text x="30" y="2100" xml:space="preserve" class="head">production</text>
+<text x="470" y="2100" xml:space="preserve" class="ref">→</text>
+<text x="503" y="2100" xml:space="preserve" class="ref">audio-model</text>
+<rect x="16" y="2109" width="1268" height="28" fill="#ffffff"/>
+<text x="30" y="2128" xml:space="preserve" class="head">reproducibility</text>
+<text x="470" y="2128" xml:space="preserve" class="ref">→</text>
+<text x="503" y="2128" xml:space="preserve" class="ref">production · ostf-common-1.0</text>
+<rect x="16" y="2137" width="1268" height="28" fill="#ffffff"/>
+<text x="30" y="2156" xml:space="preserve" class="head">session-snapshot</text>
+<text x="470" y="2156" xml:space="preserve" class="ref">→</text>
+<text x="503" y="2156" xml:space="preserve" class="ref">evidence</text>
+</svg>

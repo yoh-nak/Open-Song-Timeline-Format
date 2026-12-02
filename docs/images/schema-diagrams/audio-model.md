@@ -1,5 +1,9 @@
 # audio-model.schema.json
 
-[全形式の索引 / All schemas](README.md) · [原寸SVG / Full-size SVG](audio-model.svg?raw=true)
+[![English](../nav/lang-en.svg)](audio-model.md) [![日本語](../nav/lang-ja.svg)](ja/audio-model.md) [![Español](../nav/lang-es.svg)](es/audio-model.md) [![简体中文](../nav/lang-zh.svg)](zh/audio-model.md)
 
-![audio-model JSON parameter tree](audio-model.svg)
+[All diagrams](README.md) · [Open full-size SVG](audio-model.svg?raw=true)
+
+English prose comes from the source schemas.
+
+![audio-model.schema.json](audio-model.svg)

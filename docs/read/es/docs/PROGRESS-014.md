@@ -5,7 +5,16 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 1301–1321
+[Todos los registros](PROGRESS.md) · 1301–1322
+
+<a id="json構造図を4言語化し形式一覧と照合"></a>
+## Localizar los diagramas JSON en cuatro idiomas y revisar la cobertura de formatos
+
+Se generaron diagramas completos en inglés, japonés, español y chino simplificado. El índice abarca 19 familias y siete puntos de entrada JSON fijos. A los 57 esquemas se añadieron 13 borradores de desarrollo y un diagrama de los mensajes de ejecución de OSTF Tools.
+
+Se confirmaron los mismos números de fila y destinos de referencia en los cuatro idiomas. El cambio documental no incluyó pruebas de ejecución del SDK. Las futuras modificaciones de esquemas deben actualizar también las traducciones y los diagramas.
+
+[Abrir los diagramas JSON completos](../../../OVERVIEW.es.md#schema-trees)
 
 <a id="全jsonパラメーターを仕様書の画像として図示"></a>
 ## Diagramar todos los parámetros JSON en imágenes

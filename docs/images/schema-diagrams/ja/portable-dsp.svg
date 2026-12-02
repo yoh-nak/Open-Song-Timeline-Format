@@ -1,0 +1,884 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1300" height="18744" viewBox="0 0 1300 18744" role="img" xml:lang="ja" aria-labelledby="title desc">
+<title id="title">portable-dsp.schema.json</title><desc id="desc">枝線は親子関係 · → は参照先 · ◆ は親の中で必須</desc>
+<style>text{font:14px Consolas,"Yu Gothic","Microsoft YaHei","Noto Sans CJK SC",monospace;fill:#163843}.title{font:bold 26px Arial,"Yu Gothic",sans-serif}.head{font-weight:bold}.meta{fill:#345c68}.ref{fill:#124c99}.tree{stroke:#809b9f;stroke-width:1.2;fill:none}</style>
+<rect width="1300" height="18744" fill="#f6faf9"/>
+<rect x="10" y="10" width="1280" height="67" rx="10" fill="#d9ebe4"/>
+<text x="27" y="39" class="title">portable-dsp.schema.json</text>
+<text x="28" y="64" class="meta">枝線は親子関係 · → は参照先 · ◆ は親の中で必須</text>
+<text x="28" y="97" xml:space="preserve" class="head">項目ツリーとJSON Pointer</text><text x="612" y="97" xml:space="preserve" class="head">説明・制約・参照先</text>
+<rect x="15" y="106" width="1270" height="223" fill="#ffffff"/>
+<rect x="15" y="329" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="381" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="433" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="485" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="537" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="589" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="641" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="693" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="745" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="797" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="849" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="901" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="953" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="1005" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="1057" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="1109" width="1270" height="71" fill="#ffffff"/>
+<rect x="15" y="1180" width="1270" height="90" fill="#edf4f2"/>
+<rect x="15" y="1270" width="1270" height="147" fill="#ffffff"/>
+<rect x="15" y="1417" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="1469" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="1521" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="1573" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="1625" width="1270" height="71" fill="#edf4f2"/>
+<rect x="15" y="1696" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="1748" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="1800" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="1852" width="1270" height="147" fill="#edf4f2"/>
+<rect x="15" y="1999" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="2051" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="2103" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="2155" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="2207" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="2259" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="2311" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="2363" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="2415" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="2467" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="2519" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="2571" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="2623" width="1270" height="109" fill="#ffffff"/>
+<rect x="15" y="2732" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="2784" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="2836" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="2888" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="2940" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="2992" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="3044" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="3096" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="3148" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="3200" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="3252" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="3304" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="3356" width="1270" height="109" fill="#edf4f2"/>
+<rect x="15" y="3465" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="3517" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="3569" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="3621" width="1270" height="166" fill="#edf4f2"/>
+<rect x="15" y="3787" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="3839" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="3891" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="3943" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="3995" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="4047" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="4099" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="4151" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="4203" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="4255" width="1270" height="147" fill="#edf4f2"/>
+<rect x="15" y="4402" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="4454" width="1270" height="71" fill="#edf4f2"/>
+<rect x="15" y="4525" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="4577" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="4629" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="4681" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="4733" width="1270" height="90" fill="#ffffff"/>
+<rect x="15" y="4823" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="4875" width="1270" height="71" fill="#ffffff"/>
+<rect x="15" y="4946" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="4998" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="5050" width="1270" height="128" fill="#edf4f2"/>
+<rect x="15" y="5178" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="5230" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="5282" width="1270" height="71" fill="#ffffff"/>
+<rect x="15" y="5353" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="5405" width="1270" height="128" fill="#ffffff"/>
+<rect x="15" y="5533" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="5585" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="5637" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="5689" width="1270" height="71" fill="#ffffff"/>
+<rect x="15" y="5760" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="5812" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="5864" width="1270" height="90" fill="#edf4f2"/>
+<rect x="15" y="5954" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="6006" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="6058" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="6110" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="6162" width="1270" height="128" fill="#ffffff"/>
+<rect x="15" y="6290" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="6342" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="6394" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="6446" width="1270" height="71" fill="#ffffff"/>
+<rect x="15" y="6517" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="6569" width="1270" height="109" fill="#ffffff"/>
+<rect x="15" y="6678" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="6730" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="6782" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="6834" width="1270" height="71" fill="#ffffff"/>
+<rect x="15" y="6905" width="1270" height="71" fill="#edf4f2"/>
+<rect x="15" y="6976" width="1270" height="71" fill="#ffffff"/>
+<rect x="15" y="7047" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="7099" width="1270" height="128" fill="#ffffff"/>
+<rect x="15" y="7227" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="7279" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="7331" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="7383" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="7435" width="1270" height="71" fill="#edf4f2"/>
+<rect x="15" y="7506" width="1270" height="71" fill="#ffffff"/>
+<rect x="15" y="7577" width="1270" height="71" fill="#edf4f2"/>
+<rect x="15" y="7648" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="7700" width="1270" height="128" fill="#edf4f2"/>
+<rect x="15" y="7828" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="7880" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="7932" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="7984" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="8036" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="8088" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="8140" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="8192" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="8244" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="8296" width="1270" height="147" fill="#edf4f2"/>
+<rect x="15" y="8443" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="8495" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="8547" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="8599" width="1270" height="71" fill="#edf4f2"/>
+<rect x="15" y="8670" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="8722" width="1270" height="147" fill="#edf4f2"/>
+<rect x="15" y="8869" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="8921" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="8973" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="9025" width="1270" height="71" fill="#edf4f2"/>
+<rect x="15" y="9096" width="1270" height="71" fill="#ffffff"/>
+<rect x="15" y="9167" width="1270" height="71" fill="#edf4f2"/>
+<rect x="15" y="9238" width="1270" height="71" fill="#ffffff"/>
+<rect x="15" y="9309" width="1270" height="71" fill="#edf4f2"/>
+<rect x="15" y="9380" width="1270" height="71" fill="#ffffff"/>
+<rect x="15" y="9451" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="9503" width="1270" height="128" fill="#ffffff"/>
+<rect x="15" y="9631" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="9683" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="9735" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="9787" width="1270" height="71" fill="#ffffff"/>
+<rect x="15" y="9858" width="1270" height="71" fill="#edf4f2"/>
+<rect x="15" y="9929" width="1270" height="71" fill="#ffffff"/>
+<rect x="15" y="10000" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="10052" width="1270" height="128" fill="#ffffff"/>
+<rect x="15" y="10180" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="10232" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="10284" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="10336" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="10388" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="10440" width="1270" height="128" fill="#ffffff"/>
+<rect x="15" y="10568" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="10620" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="10672" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="10724" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="10776" width="1270" height="71" fill="#edf4f2"/>
+<rect x="15" y="10847" width="1270" height="71" fill="#ffffff"/>
+<rect x="15" y="10918" width="1270" height="71" fill="#edf4f2"/>
+<rect x="15" y="10989" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="11041" width="1270" height="185" fill="#edf4f2"/>
+<rect x="15" y="11226" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="11278" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="11330" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="11382" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="11434" width="1270" height="71" fill="#ffffff"/>
+<rect x="15" y="11505" width="1270" height="71" fill="#edf4f2"/>
+<rect x="15" y="11576" width="1270" height="71" fill="#ffffff"/>
+<rect x="15" y="11647" width="1270" height="71" fill="#edf4f2"/>
+<rect x="15" y="11718" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="11770" width="1270" height="185" fill="#edf4f2"/>
+<rect x="15" y="11955" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="12007" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="12059" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="12111" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="12163" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="12215" width="1270" height="71" fill="#edf4f2"/>
+<rect x="15" y="12286" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="12338" width="1270" height="71" fill="#edf4f2"/>
+<rect x="15" y="12409" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="12461" width="1270" height="71" fill="#edf4f2"/>
+<rect x="15" y="12532" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="12584" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="12636" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="12688" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="12740" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="12792" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="12844" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="12896" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="12948" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="13000" width="1270" height="128" fill="#edf4f2"/>
+<rect x="15" y="13128" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="13180" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="13232" width="1270" height="71" fill="#ffffff"/>
+<rect x="15" y="13303" width="1270" height="71" fill="#edf4f2"/>
+<rect x="15" y="13374" width="1270" height="71" fill="#ffffff"/>
+<rect x="15" y="13445" width="1270" height="71" fill="#edf4f2"/>
+<rect x="15" y="13516" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="13568" width="1270" height="90" fill="#edf4f2"/>
+<rect x="15" y="13658" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="13710" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="13762" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="13814" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="13866" width="1270" height="90" fill="#ffffff"/>
+<rect x="15" y="13956" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="14008" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="14060" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="14112" width="1270" height="147" fill="#ffffff"/>
+<rect x="15" y="14259" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="14311" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="14363" width="1270" height="71" fill="#edf4f2"/>
+<rect x="15" y="14434" width="1270" height="71" fill="#ffffff"/>
+<rect x="15" y="14505" width="1270" height="71" fill="#edf4f2"/>
+<rect x="15" y="14576" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="14628" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="14680" width="1270" height="128" fill="#ffffff"/>
+<rect x="15" y="14808" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="14860" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="14912" width="1270" height="71" fill="#edf4f2"/>
+<rect x="15" y="14983" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="15035" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="15087" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="15139" width="1270" height="90" fill="#edf4f2"/>
+<rect x="15" y="15229" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="15281" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="15333" width="1270" height="71" fill="#ffffff"/>
+<rect x="15" y="15404" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="15456" width="1270" height="204" fill="#ffffff"/>
+<rect x="15" y="15660" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="15712" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="15764" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="15816" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="15868" width="1270" height="71" fill="#edf4f2"/>
+<rect x="15" y="15939" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="15991" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="16043" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="16095" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="16147" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="16199" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="16251" width="1270" height="90" fill="#ffffff"/>
+<rect x="15" y="16341" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="16393" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="16445" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="16497" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="16549" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="16601" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="16653" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="16705" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="16757" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="16809" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="16861" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="16913" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="16965" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="17017" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="17069" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="17121" width="1270" height="166" fill="#ffffff"/>
+<rect x="15" y="17287" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="17339" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="17391" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="17443" width="1270" height="71" fill="#ffffff"/>
+<rect x="15" y="17514" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="17566" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="17618" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="17670" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="17722" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="17774" width="1270" height="71" fill="#ffffff"/>
+<rect x="15" y="17845" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="17897" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="17949" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="18001" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="18053" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="18105" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="18157" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="18209" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="18261" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="18313" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="18365" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="18417" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="18469" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="18521" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="18573" width="1270" height="52" fill="#edf4f2"/>
+<rect x="15" y="18625" width="1270" height="52" fill="#ffffff"/>
+<rect x="15" y="18677" width="1270" height="52" fill="#edf4f2"/>
+<path class="tree" d="M39 131 V349 H56"/>
+<path class="tree" d="M39 131 V401 H56"/>
+<path class="tree" d="M39 131 V453 H56"/>
+<path class="tree" d="M39 131 V505 H56"/>
+<path class="tree" d="M39 131 V557 H56"/>
+<path class="tree" d="M39 131 V609 H56"/>
+<path class="tree" d="M56 614 V661 H73"/>
+<path class="tree" d="M39 131 V713 H56"/>
+<path class="tree" d="M56 718 V765 H73"/>
+<path class="tree" d="M39 131 V817 H56"/>
+<path class="tree" d="M56 822 V869 H73"/>
+<path class="tree" d="M39 131 V921 H56"/>
+<path class="tree" d="M39 131 V973 H56"/>
+<path class="tree" d="M39 131 V1025 H56"/>
+<path class="tree" d="M39 131 V1077 H56"/>
+<path class="tree" d="M39 131 V1129 H56"/>
+<path class="tree" d="M39 131 V1200 H56"/>
+<path class="tree" d="M39 131 V1290 H56"/>
+<path class="tree" d="M56 1295 V1437 H73"/>
+<path class="tree" d="M56 1295 V1489 H73"/>
+<path class="tree" d="M56 1295 V1541 H73"/>
+<path class="tree" d="M56 1295 V1593 H73"/>
+<path class="tree" d="M56 1295 V1645 H73"/>
+<path class="tree" d="M56 1295 V1716 H73"/>
+<path class="tree" d="M56 1295 V1768 H73"/>
+<path class="tree" d="M56 1295 V1820 H73"/>
+<path class="tree" d="M39 131 V1872 H56"/>
+<path class="tree" d="M56 1877 V2019 H73"/>
+<path class="tree" d="M56 1877 V2071 H73"/>
+<path class="tree" d="M56 1877 V2123 H73"/>
+<path class="tree" d="M56 1877 V2175 H73"/>
+<path class="tree" d="M56 1877 V2227 H73"/>
+<path class="tree" d="M56 1877 V2279 H73"/>
+<path class="tree" d="M56 1877 V2331 H73"/>
+<path class="tree" d="M73 2336 V2383 H90"/>
+<path class="tree" d="M90 2388 V2435 H107"/>
+<path class="tree" d="M73 2336 V2487 H90"/>
+<path class="tree" d="M90 2492 V2539 H107"/>
+<path class="tree" d="M90 2492 V2591 H107"/>
+<path class="tree" d="M39 131 V2643 H56"/>
+<path class="tree" d="M56 2648 V2752 H73"/>
+<path class="tree" d="M56 2648 V2804 H73"/>
+<path class="tree" d="M56 2648 V2856 H73"/>
+<path class="tree" d="M39 131 V2908 H56"/>
+<path class="tree" d="M56 2913 V2960 H73"/>
+<path class="tree" d="M73 2965 V3012 H90"/>
+<path class="tree" d="M73 2965 V3064 H90"/>
+<path class="tree" d="M73 2965 V3116 H90"/>
+<path class="tree" d="M73 2965 V3168 H90"/>
+<path class="tree" d="M56 2913 V3220 H73"/>
+<path class="tree" d="M73 3225 V3272 H90"/>
+<path class="tree" d="M73 3225 V3324 H90"/>
+<path class="tree" d="M39 131 V3376 H56"/>
+<path class="tree" d="M56 3381 V3485 H73"/>
+<path class="tree" d="M56 3381 V3537 H73"/>
+<path class="tree" d="M56 3381 V3589 H73"/>
+<path class="tree" d="M39 131 V3641 H56"/>
+<path class="tree" d="M56 3646 V3807 H73"/>
+<path class="tree" d="M56 3646 V3859 H73"/>
+<path class="tree" d="M56 3646 V3911 H73"/>
+<path class="tree" d="M56 3646 V3963 H73"/>
+<path class="tree" d="M56 3646 V4015 H73"/>
+<path class="tree" d="M56 3646 V4067 H73"/>
+<path class="tree" d="M56 3646 V4119 H73"/>
+<path class="tree" d="M56 3646 V4171 H73"/>
+<path class="tree" d="M56 3646 V4223 H73"/>
+<path class="tree" d="M39 131 V4275 H56"/>
+<path class="tree" d="M56 4280 V4422 H73"/>
+<path class="tree" d="M56 4280 V4474 H73"/>
+<path class="tree" d="M56 4280 V4545 H73"/>
+<path class="tree" d="M56 4280 V4597 H73"/>
+<path class="tree" d="M56 4280 V4649 H73"/>
+<path class="tree" d="M39 131 V4701 H56"/>
+<path class="tree" d="M56 4706 V4753 H73"/>
+<path class="tree" d="M73 4758 V4843 H90"/>
+<path class="tree" d="M73 4758 V4895 H90"/>
+<path class="tree" d="M90 4900 V4966 H107"/>
+<path class="tree" d="M73 4758 V5018 H90"/>
+<path class="tree" d="M56 4706 V5070 H73"/>
+<path class="tree" d="M73 5075 V5198 H90"/>
+<path class="tree" d="M73 5075 V5250 H90"/>
+<path class="tree" d="M73 5075 V5302 H90"/>
+<path class="tree" d="M73 5075 V5373 H90"/>
+<path class="tree" d="M56 4706 V5425 H73"/>
+<path class="tree" d="M73 5430 V5553 H90"/>
+<path class="tree" d="M73 5430 V5605 H90"/>
+<path class="tree" d="M73 5430 V5657 H90"/>
+<path class="tree" d="M73 5430 V5709 H90"/>
+<path class="tree" d="M73 5430 V5780 H90"/>
+<path class="tree" d="M73 5430 V5832 H90"/>
+<path class="tree" d="M39 131 V5884 H56"/>
+<path class="tree" d="M56 5889 V5974 H73"/>
+<path class="tree" d="M56 5889 V6026 H73"/>
+<path class="tree" d="M56 5889 V6078 H73"/>
+<path class="tree" d="M56 5889 V6130 H73"/>
+<path class="tree" d="M39 131 V6182 H56"/>
+<path class="tree" d="M56 6187 V6310 H73"/>
+<path class="tree" d="M56 6187 V6362 H73"/>
+<path class="tree" d="M56 6187 V6414 H73"/>
+<path class="tree" d="M56 6187 V6466 H73"/>
+<path class="tree" d="M56 6187 V6537 H73"/>
+<path class="tree" d="M39 131 V6589 H56"/>
+<path class="tree" d="M56 6594 V6698 H73"/>
+<path class="tree" d="M56 6594 V6750 H73"/>
+<path class="tree" d="M56 6594 V6802 H73"/>
+<path class="tree" d="M56 6594 V6854 H73"/>
+<path class="tree" d="M56 6594 V6925 H73"/>
+<path class="tree" d="M73 6930 V6996 H90"/>
+<path class="tree" d="M56 6594 V7067 H73"/>
+<path class="tree" d="M39 131 V7119 H56"/>
+<path class="tree" d="M56 7124 V7247 H73"/>
+<path class="tree" d="M56 7124 V7299 H73"/>
+<path class="tree" d="M56 7124 V7351 H73"/>
+<path class="tree" d="M56 7124 V7403 H73"/>
+<path class="tree" d="M56 7124 V7455 H73"/>
+<path class="tree" d="M73 7460 V7526 H90"/>
+<path class="tree" d="M90 7531 V7597 H107"/>
+<path class="tree" d="M56 7124 V7668 H73"/>
+<path class="tree" d="M39 131 V7720 H56"/>
+<path class="tree" d="M56 7725 V7848 H73"/>
+<path class="tree" d="M56 7725 V7900 H73"/>
+<path class="tree" d="M56 7725 V7952 H73"/>
+<path class="tree" d="M56 7725 V8004 H73"/>
+<path class="tree" d="M56 7725 V8056 H73"/>
+<path class="tree" d="M56 7725 V8108 H73"/>
+<path class="tree" d="M56 7725 V8160 H73"/>
+<path class="tree" d="M56 7725 V8212 H73"/>
+<path class="tree" d="M56 7725 V8264 H73"/>
+<path class="tree" d="M39 131 V8316 H56"/>
+<path class="tree" d="M56 8321 V8463 H73"/>
+<path class="tree" d="M56 8321 V8515 H73"/>
+<path class="tree" d="M56 8321 V8567 H73"/>
+<path class="tree" d="M56 8321 V8619 H73"/>
+<path class="tree" d="M56 8321 V8690 H73"/>
+<path class="tree" d="M39 131 V8742 H56"/>
+<path class="tree" d="M56 8747 V8889 H73"/>
+<path class="tree" d="M56 8747 V8941 H73"/>
+<path class="tree" d="M56 8747 V8993 H73"/>
+<path class="tree" d="M56 8747 V9045 H73"/>
+<path class="tree" d="M56 8747 V9116 H73"/>
+<path class="tree" d="M56 8747 V9187 H73"/>
+<path class="tree" d="M56 8747 V9258 H73"/>
+<path class="tree" d="M56 8747 V9329 H73"/>
+<path class="tree" d="M56 8747 V9400 H73"/>
+<path class="tree" d="M56 8747 V9471 H73"/>
+<path class="tree" d="M39 131 V9523 H56"/>
+<path class="tree" d="M56 9528 V9651 H73"/>
+<path class="tree" d="M56 9528 V9703 H73"/>
+<path class="tree" d="M56 9528 V9755 H73"/>
+<path class="tree" d="M56 9528 V9807 H73"/>
+<path class="tree" d="M56 9528 V9878 H73"/>
+<path class="tree" d="M56 9528 V9949 H73"/>
+<path class="tree" d="M56 9528 V10020 H73"/>
+<path class="tree" d="M39 131 V10072 H56"/>
+<path class="tree" d="M56 10077 V10200 H73"/>
+<path class="tree" d="M56 10077 V10252 H73"/>
+<path class="tree" d="M56 10077 V10304 H73"/>
+<path class="tree" d="M56 10077 V10356 H73"/>
+<path class="tree" d="M56 10077 V10408 H73"/>
+<path class="tree" d="M39 131 V10460 H56"/>
+<path class="tree" d="M56 10465 V10588 H73"/>
+<path class="tree" d="M56 10465 V10640 H73"/>
+<path class="tree" d="M56 10465 V10692 H73"/>
+<path class="tree" d="M56 10465 V10744 H73"/>
+<path class="tree" d="M56 10465 V10796 H73"/>
+<path class="tree" d="M56 10465 V10867 H73"/>
+<path class="tree" d="M56 10465 V10938 H73"/>
+<path class="tree" d="M56 10465 V11009 H73"/>
+<path class="tree" d="M39 131 V11061 H56"/>
+<path class="tree" d="M56 11066 V11246 H73"/>
+<path class="tree" d="M56 11066 V11298 H73"/>
+<path class="tree" d="M56 11066 V11350 H73"/>
+<path class="tree" d="M56 11066 V11402 H73"/>
+<path class="tree" d="M56 11066 V11454 H73"/>
+<path class="tree" d="M56 11066 V11525 H73"/>
+<path class="tree" d="M56 11066 V11596 H73"/>
+<path class="tree" d="M56 11066 V11667 H73"/>
+<path class="tree" d="M56 11066 V11738 H73"/>
+<path class="tree" d="M39 131 V11790 H56"/>
+<path class="tree" d="M56 11795 V11975 H73"/>
+<path class="tree" d="M56 11795 V12027 H73"/>
+<path class="tree" d="M56 11795 V12079 H73"/>
+<path class="tree" d="M56 11795 V12131 H73"/>
+<path class="tree" d="M56 11795 V12183 H73"/>
+<path class="tree" d="M56 11795 V12235 H73"/>
+<path class="tree" d="M56 11795 V12306 H73"/>
+<path class="tree" d="M56 11795 V12358 H73"/>
+<path class="tree" d="M56 11795 V12429 H73"/>
+<path class="tree" d="M56 11795 V12481 H73"/>
+<path class="tree" d="M56 11795 V12552 H73"/>
+<path class="tree" d="M56 11795 V12604 H73"/>
+<path class="tree" d="M73 12609 V12656 H90"/>
+<path class="tree" d="M90 12661 V12708 H107"/>
+<path class="tree" d="M73 12609 V12760 H90"/>
+<path class="tree" d="M73 12609 V12812 H90"/>
+<path class="tree" d="M90 12817 V12864 H107"/>
+<path class="tree" d="M107 12869 V12916 H124"/>
+<path class="tree" d="M107 12869 V12968 H124"/>
+<path class="tree" d="M39 131 V13020 H56"/>
+<path class="tree" d="M56 13025 V13148 H73"/>
+<path class="tree" d="M56 13025 V13200 H73"/>
+<path class="tree" d="M56 13025 V13252 H73"/>
+<path class="tree" d="M56 13025 V13323 H73"/>
+<path class="tree" d="M56 13025 V13394 H73"/>
+<path class="tree" d="M56 13025 V13465 H73"/>
+<path class="tree" d="M56 13025 V13536 H73"/>
+<path class="tree" d="M39 131 V13588 H56"/>
+<path class="tree" d="M56 13593 V13678 H73"/>
+<path class="tree" d="M56 13593 V13730 H73"/>
+<path class="tree" d="M56 13593 V13782 H73"/>
+<path class="tree" d="M56 13593 V13834 H73"/>
+<path class="tree" d="M39 131 V13886 H56"/>
+<path class="tree" d="M56 13891 V13976 H73"/>
+<path class="tree" d="M56 13891 V14028 H73"/>
+<path class="tree" d="M56 13891 V14080 H73"/>
+<path class="tree" d="M39 131 V14132 H56"/>
+<path class="tree" d="M56 14137 V14279 H73"/>
+<path class="tree" d="M56 14137 V14331 H73"/>
+<path class="tree" d="M56 14137 V14383 H73"/>
+<path class="tree" d="M56 14137 V14454 H73"/>
+<path class="tree" d="M56 14137 V14525 H73"/>
+<path class="tree" d="M56 14137 V14596 H73"/>
+<path class="tree" d="M56 14137 V14648 H73"/>
+<path class="tree" d="M39 131 V14700 H56"/>
+<path class="tree" d="M56 14705 V14828 H73"/>
+<path class="tree" d="M56 14705 V14880 H73"/>
+<path class="tree" d="M56 14705 V14932 H73"/>
+<path class="tree" d="M56 14705 V15003 H73"/>
+<path class="tree" d="M73 15008 V15055 H90"/>
+<path class="tree" d="M56 14705 V15107 H73"/>
+<path class="tree" d="M39 131 V15159 H56"/>
+<path class="tree" d="M56 15164 V15249 H73"/>
+<path class="tree" d="M56 15164 V15301 H73"/>
+<path class="tree" d="M56 15164 V15353 H73"/>
+<path class="tree" d="M56 15164 V15424 H73"/>
+<path class="tree" d="M39 131 V15476 H56"/>
+<path class="tree" d="M56 15481 V15680 H73"/>
+<path class="tree" d="M56 15481 V15732 H73"/>
+<path class="tree" d="M56 15481 V15784 H73"/>
+<path class="tree" d="M56 15481 V15836 H73"/>
+<path class="tree" d="M56 15481 V15888 H73"/>
+<path class="tree" d="M73 15893 V15959 H90"/>
+<path class="tree" d="M56 15481 V16011 H73"/>
+<path class="tree" d="M56 15481 V16063 H73"/>
+<path class="tree" d="M56 15481 V16115 H73"/>
+<path class="tree" d="M56 15481 V16167 H73"/>
+<path class="tree" d="M56 15481 V16219 H73"/>
+<path class="tree" d="M39 131 V16271 H56"/>
+<path class="tree" d="M56 16276 V16361 H73"/>
+<path class="tree" d="M56 16276 V16413 H73"/>
+<path class="tree" d="M56 16276 V16465 H73"/>
+<path class="tree" d="M56 16276 V16517 H73"/>
+<path class="tree" d="M56 16276 V16569 H73"/>
+<path class="tree" d="M56 16276 V16621 H73"/>
+<path class="tree" d="M56 16276 V16673 H73"/>
+<path class="tree" d="M56 16276 V16725 H73"/>
+<path class="tree" d="M56 16276 V16777 H73"/>
+<path class="tree" d="M56 16276 V16829 H73"/>
+<path class="tree" d="M56 16276 V16881 H73"/>
+<path class="tree" d="M56 16276 V16933 H73"/>
+<path class="tree" d="M56 16276 V16985 H73"/>
+<path class="tree" d="M56 16276 V17037 H73"/>
+<path class="tree" d="M56 16276 V17089 H73"/>
+<path class="tree" d="M39 131 V17141 H56"/>
+<path class="tree" d="M56 17146 V17307 H73"/>
+<path class="tree" d="M56 17146 V17359 H73"/>
+<path class="tree" d="M56 17146 V17411 H73"/>
+<path class="tree" d="M56 17146 V17463 H73"/>
+<path class="tree" d="M56 17146 V17534 H73"/>
+<path class="tree" d="M56 17146 V17586 H73"/>
+<path class="tree" d="M56 17146 V17638 H73"/>
+<path class="tree" d="M56 17146 V17690 H73"/>
+<path class="tree" d="M56 17146 V17742 H73"/>
+<path class="tree" d="M56 17146 V17794 H73"/>
+<path class="tree" d="M73 17799 V17865 H90"/>
+<path class="tree" d="M56 17146 V17917 H73"/>
+<path class="tree" d="M73 17922 V17969 H90"/>
+<path class="tree" d="M56 17146 V18021 H73"/>
+<path class="tree" d="M73 18026 V18073 H90"/>
+<path class="tree" d="M56 17146 V18125 H73"/>
+<path class="tree" d="M73 18130 V18177 H90"/>
+<path class="tree" d="M56 17146 V18229 H73"/>
+<path class="tree" d="M56 17146 V18281 H73"/>
+<path class="tree" d="M56 17146 V18333 H73"/>
+<path class="tree" d="M56 17146 V18385 H73"/>
+<path class="tree" d="M56 17146 V18437 H73"/>
+<path class="tree" d="M73 18442 V18489 H90"/>
+<path class="tree" d="M90 18494 V18541 H107"/>
+<path class="tree" d="M73 18442 V18593 H90"/>
+<path class="tree" d="M73 18442 V18645 H90"/>
+<path class="tree" d="M90 18650 V18697 H107"/>
+<g id="n1" data-pointer=""><text x="44" y="126" xml:space="preserve" class="head">[1] (root)</text><text x="44" y="145" xml:space="preserve" class="meta">(root)</text><text x="612" y="126" xml:space="preserve" class="meta">$schema: &quot;https://json-schema.org/draft/2020-12/schema&quot;</text><text x="612" y="145" xml:space="preserve" class="meta">title: &quot;OSTF OSTF-Portable-DSP 候補者 リビング サブセット&quot;</text><text x="612" y="164" xml:space="preserve" class="meta">[EN] OSTF OSTF-Portable-DSP candidate rebind subset</text><text x="612" y="183" xml:space="preserve" class="meta">type: &quot;object&quot;</text><text x="612" y="202" xml:space="preserve" class="meta">required: [&quot;profile&quot;,&quot;profileVersion&quot;,&quot;id&quot;,&quot;score&quot;,&quot;resources&quot;,&quot;graphs&quot;]</text><text x="612" y="221" xml:space="preserve" class="meta">$comment: &quot;OSTF 5.4.0 schema/ostf-portable-dsp-1.0.schema.json から得られた地元の</text><text x="612" y="240" xml:space="preserve" class="meta">設計構造 セマンティックコンフォーマンスは別々のチェックを必要とします。&quot;</text><text x="612" y="259" xml:space="preserve" class="meta">[EN] Local draft structure derived from OSTF 5.4.0 schema/ostf-portable-dsp-1.0.sc</text><text x="612" y="278" xml:space="preserve" class="meta">hema.json. Semantic conformance requires separate checks.</text><text x="612" y="297" xml:space="preserve" class="meta">$id: &quot;https://yoh-nak.github.io/Open-Song-Timeline-Format/schema/6.0.0/portable-ds</text><text x="612" y="316" xml:space="preserve" class="meta">p.schema.json&quot;</text></g>
+<g id="n2" data-pointer="/properties/profile"><text x="61" y="349" xml:space="preserve" class="head">[2] ◆ profile</text><text x="61" y="368" xml:space="preserve" class="meta">/properties/profile</text><text x="612" y="349" xml:space="preserve" class="meta">const: &quot;OSTF-Portable-DSP&quot;</text></g>
+<g id="n3" data-pointer="/properties/profileVersion"><text x="61" y="401" xml:space="preserve" class="head">[3] ◆ profileVersion</text><text x="61" y="420" xml:space="preserve" class="meta">/properties/profileVersion</text><text x="612" y="401" xml:space="preserve" class="meta">const: &quot;1.1.0&quot;</text></g>
+<g id="n4" data-pointer="/properties/id"><text x="61" y="453" xml:space="preserve" class="head">[4] ◆ id</text><text x="61" y="472" xml:space="preserve" class="meta">/properties/id</text><text x="612" y="453" xml:space="preserve" class="ref">→ portable-dsp.svg [15] /$defs/Id</text></g>
+<g id="n5" data-pointer="/properties/score"><text x="61" y="505" xml:space="preserve" class="head">[5] ◆ score</text><text x="61" y="524" xml:space="preserve" class="meta">/properties/score</text><text x="612" y="505" xml:space="preserve" class="ref">→ production.svg [26] /$defs/score</text></g>
+<g id="n6" data-pointer="/properties/productionSha256"><text x="61" y="557" xml:space="preserve" class="head">[6] productionSha256</text><text x="61" y="576" xml:space="preserve" class="meta">/properties/productionSha256</text><text x="612" y="557" xml:space="preserve" class="ref">→ portable-dsp.svg [16] /$defs/Sha256</text></g>
+<g id="n7" data-pointer="/properties/resources"><text x="61" y="609" xml:space="preserve" class="head">[7] ◆ resources</text><text x="61" y="628" xml:space="preserve" class="meta">/properties/resources</text><text x="612" y="609" xml:space="preserve" class="meta">type: &quot;array&quot;</text><text x="612" y="628" xml:space="preserve" class="meta">minItems: 0</text></g>
+<g id="n8" data-pointer="/properties/resources/items"><text x="78" y="661" xml:space="preserve" class="head">[8] items []</text><text x="78" y="680" xml:space="preserve" class="meta">/properties/resources/items</text><text x="612" y="661" xml:space="preserve" class="ref">→ portable-dsp.svg [19] /$defs/Resource</text></g>
+<g id="n9" data-pointer="/properties/graphs"><text x="61" y="713" xml:space="preserve" class="head">[9] ◆ graphs</text><text x="61" y="732" xml:space="preserve" class="meta">/properties/graphs</text><text x="612" y="713" xml:space="preserve" class="meta">type: &quot;array&quot;</text><text x="612" y="732" xml:space="preserve" class="meta">minItems: 0</text></g>
+<g id="n10" data-pointer="/properties/graphs/items"><text x="78" y="765" xml:space="preserve" class="head">[10] items []</text><text x="78" y="784" xml:space="preserve" class="meta">/properties/graphs/items</text><text x="612" y="765" xml:space="preserve" class="ref">→ portable-dsp.svg [265] /$defs/Graph</text></g>
+<g id="n11" data-pointer="/properties/renderAlternatives"><text x="61" y="817" xml:space="preserve" class="head">[11] renderAlternatives</text><text x="61" y="836" xml:space="preserve" class="meta">/properties/renderAlternatives</text><text x="612" y="817" xml:space="preserve" class="meta">type: &quot;array&quot;</text><text x="612" y="836" xml:space="preserve" class="meta">minItems: 0</text></g>
+<g id="n12" data-pointer="/properties/renderAlternatives/items"><text x="78" y="869" xml:space="preserve" class="head">[12] items []</text><text x="78" y="888" xml:space="preserve" class="meta">/properties/renderAlternatives/items</text><text x="612" y="869" xml:space="preserve" class="ref">→ portable-dsp.svg [237] /$defs/RenderAlternative</text></g>
+<g id="n13" data-pointer="/properties/extensions"><text x="61" y="921" xml:space="preserve" class="head">[13] extensions</text><text x="61" y="940" xml:space="preserve" class="meta">/properties/extensions</text><text x="612" y="921" xml:space="preserve" class="ref">→ ostf-common-1.0.svg [23] /$defs/Extensions</text></g>
+<g id="n14" data-pointer="/additionalProperties"><text x="61" y="973" xml:space="preserve" class="head">[14] additionalProperties</text><text x="61" y="992" xml:space="preserve" class="meta">/additionalProperties</text><text x="612" y="973" xml:space="preserve" class="head">false · 値を許可しない</text></g>
+<g id="n15" data-pointer="/$defs/Id"><text x="61" y="1025" xml:space="preserve" class="head">[15] $defs · Id</text><text x="61" y="1044" xml:space="preserve" class="meta">/$defs/Id</text><text x="612" y="1025" xml:space="preserve" class="ref">→ ostf-common-1.0.svg [2] /$defs/Id</text></g>
+<g id="n16" data-pointer="/$defs/Sha256"><text x="61" y="1077" xml:space="preserve" class="head">[16] $defs · Sha256</text><text x="61" y="1096" xml:space="preserve" class="meta">/$defs/Sha256</text><text x="612" y="1077" xml:space="preserve" class="ref">→ ostf-common-1.0.svg [4] /$defs/Sha256</text></g>
+<g id="n17" data-pointer="/$defs/Frames"><text x="61" y="1129" xml:space="preserve" class="head">[17] $defs · Frames</text><text x="61" y="1148" xml:space="preserve" class="meta">/$defs/Frames</text><text x="612" y="1129" xml:space="preserve" class="meta">type: &quot;integer&quot;</text><text x="612" y="1148" xml:space="preserve" class="meta">minimum: 0</text><text x="612" y="1167" xml:space="preserve" class="meta">maximum: 9007199254740991</text></g>
+<g id="n18" data-pointer="/$defs/Channels"><text x="61" y="1200" xml:space="preserve" class="head">[18] $defs · Channels</text><text x="61" y="1219" xml:space="preserve" class="meta">/$defs/Channels</text><text x="612" y="1200" xml:space="preserve" class="meta">enum: [1,2]</text><text x="612" y="1219" xml:space="preserve">ネイティブ mono/stereo チャンネル数 フレームにはチャンネルごとに 1 つの値が含まれ</text><text x="612" y="1238" xml:space="preserve">ています。</text><text x="612" y="1257" xml:space="preserve" class="meta">[EN] Native mono/stereo channel count. A frame contains one value per channel.</text></g>
+<g id="n19" data-pointer="/$defs/Resource"><text x="61" y="1290" xml:space="preserve" class="head">[19] $defs · Resource</text><text x="61" y="1309" xml:space="preserve" class="meta">/$defs/Resource</text><text x="612" y="1290" xml:space="preserve" class="meta">type: &quot;object&quot;</text><text x="612" y="1309" xml:space="preserve" class="meta">required: [&quot;id&quot;,&quot;kind&quot;,&quot;uri&quot;,&quot;sha256&quot;,&quot;byteLength&quot;,&quot;mediaType&quot;]</text><text x="612" y="1328" xml:space="preserve">変換可能なnonaudio バイトは、Manifest dspResource によって結びついている . State/e</text><text x="612" y="1347" xml:space="preserve">vidence は保存データであり、自動実行またはチェックポイントの輸入ではありません。</text><text x="612" y="1366" xml:space="preserve" class="meta">[EN] Immutable nonaudio bytes, bound by Manifest dspResource. State/evidence are p</text><text x="612" y="1385" xml:space="preserve" class="meta">reservation data, not automatic execution or checkpoint import. Audio sources belo</text><text x="612" y="1404" xml:space="preserve" class="meta">ng to Production assets.</text></g>
+<g id="n20" data-pointer="/$defs/Resource/properties/id"><text x="78" y="1437" xml:space="preserve" class="head">[20] ◆ id</text><text x="78" y="1456" xml:space="preserve" class="meta">/$defs/Resource/properties/id</text><text x="612" y="1437" xml:space="preserve" class="ref">→ portable-dsp.svg [15] /$defs/Id</text></g>
+<g id="n21" data-pointer="/$defs/Resource/properties/kind"><text x="78" y="1489" xml:space="preserve" class="head">[21] ◆ kind</text><text x="78" y="1508" xml:space="preserve" class="meta">/$defs/Resource/properties/kind</text><text x="612" y="1489" xml:space="preserve" class="meta">enum: [&quot;coefficients&quot;,&quot;state&quot;,&quot;evidence&quot;,&quot;other&quot;]</text></g>
+<g id="n22" data-pointer="/$defs/Resource/properties/uri"><text x="78" y="1541" xml:space="preserve" class="head">[22] ◆ uri</text><text x="78" y="1560" xml:space="preserve" class="meta">/$defs/Resource/properties/uri</text><text x="612" y="1541" xml:space="preserve" class="meta">type: &quot;string&quot;</text><text x="612" y="1560" xml:space="preserve" class="meta">minLength: 1</text></g>
+<g id="n23" data-pointer="/$defs/Resource/properties/sha256"><text x="78" y="1593" xml:space="preserve" class="head">[23] ◆ sha256</text><text x="78" y="1612" xml:space="preserve" class="meta">/$defs/Resource/properties/sha256</text><text x="612" y="1593" xml:space="preserve" class="ref">→ portable-dsp.svg [16] /$defs/Sha256</text></g>
+<g id="n24" data-pointer="/$defs/Resource/properties/byteLength"><text x="78" y="1645" xml:space="preserve" class="head">[24] ◆ byteLength</text><text x="78" y="1664" xml:space="preserve" class="meta">/$defs/Resource/properties/byteLength</text><text x="612" y="1645" xml:space="preserve" class="meta">type: &quot;integer&quot;</text><text x="612" y="1664" xml:space="preserve" class="meta">minimum: 0</text><text x="612" y="1683" xml:space="preserve" class="meta">maximum: 9007199254740991</text></g>
+<g id="n25" data-pointer="/$defs/Resource/properties/mediaType"><text x="78" y="1716" xml:space="preserve" class="head">[25] ◆ mediaType</text><text x="78" y="1735" xml:space="preserve" class="meta">/$defs/Resource/properties/mediaType</text><text x="612" y="1716" xml:space="preserve" class="meta">type: &quot;string&quot;</text><text x="612" y="1735" xml:space="preserve" class="meta">minLength: 1</text></g>
+<g id="n26" data-pointer="/$defs/Resource/properties/description"><text x="78" y="1768" xml:space="preserve" class="head">[26] description</text><text x="78" y="1787" xml:space="preserve" class="meta">/$defs/Resource/properties/description</text><text x="612" y="1768" xml:space="preserve" class="meta">type: &quot;string&quot;</text></g>
+<g id="n27" data-pointer="/$defs/Resource/additionalProperties"><text x="78" y="1820" xml:space="preserve" class="head">[27] additionalProperties</text><text x="78" y="1839" xml:space="preserve" class="meta">/$defs/Resource/additionalProperties</text><text x="612" y="1820" xml:space="preserve" class="head">false · 値を許可しない</text></g>
+<g id="n28" data-pointer="/$defs/InputPort"><text x="61" y="1872" xml:space="preserve" class="head">[28] $defs · InputPort</text><text x="61" y="1891" xml:space="preserve" class="meta">/$defs/InputPort</text><text x="612" y="1872" xml:space="preserve" class="meta">type: &quot;object&quot;</text><text x="612" y="1891" xml:space="preserve" class="meta">required: [&quot;id&quot;,&quot;binding&quot;,&quot;channels&quot;,&quot;required&quot;]</text><text x="612" y="1910" xml:space="preserve">main/sidechain はオーディオを運ぶ. ノートコントロールの 3 つはスケーラー(チャネル=</text><text x="612" y="1929" xml:space="preserve">1)です. 欠けているオプションサイドチェーンはゼロです. 他の必要なソースは製造できな</text><text x="612" y="1948" xml:space="preserve">い。</text><text x="612" y="1967" xml:space="preserve" class="meta">[EN] main/sidechain carry audio. The three note controls are scalar (channels=1). </text><text x="612" y="1986" xml:space="preserve" class="meta">A missing optional sidechain is zero. Other required sources cannot be fabricated.</text></g>
+<g id="n29" data-pointer="/$defs/InputPort/properties/id"><text x="78" y="2019" xml:space="preserve" class="head">[29] ◆ id</text><text x="78" y="2038" xml:space="preserve" class="meta">/$defs/InputPort/properties/id</text><text x="612" y="2019" xml:space="preserve" class="ref">→ portable-dsp.svg [15] /$defs/Id</text></g>
+<g id="n30" data-pointer="/$defs/InputPort/properties/binding"><text x="78" y="2071" xml:space="preserve" class="head">[30] ◆ binding</text><text x="78" y="2090" xml:space="preserve" class="meta">/$defs/InputPort/properties/binding</text><text x="612" y="2071" xml:space="preserve" class="meta">enum: [&quot;main&quot;,&quot;sidechain&quot;,&quot;noteGate&quot;,&quot;noteFrequencyHz&quot;,&quot;noteVelocity&quot;]</text></g>
+<g id="n31" data-pointer="/$defs/InputPort/properties/channels"><text x="78" y="2123" xml:space="preserve" class="head">[31] ◆ channels</text><text x="78" y="2142" xml:space="preserve" class="meta">/$defs/InputPort/properties/channels</text><text x="612" y="2123" xml:space="preserve" class="ref">→ portable-dsp.svg [18] /$defs/Channels</text></g>
+<g id="n32" data-pointer="/$defs/InputPort/properties/required"><text x="78" y="2175" xml:space="preserve" class="head">[32] ◆ required</text><text x="78" y="2194" xml:space="preserve" class="meta">/$defs/InputPort/properties/required</text><text x="612" y="2175" xml:space="preserve" class="meta">type: &quot;boolean&quot;</text></g>
+<g id="n33" data-pointer="/$defs/InputPort/properties/description"><text x="78" y="2227" xml:space="preserve" class="head">[33] description</text><text x="78" y="2246" xml:space="preserve" class="meta">/$defs/InputPort/properties/description</text><text x="612" y="2227" xml:space="preserve" class="meta">type: &quot;string&quot;</text></g>
+<g id="n34" data-pointer="/$defs/InputPort/additionalProperties"><text x="78" y="2279" xml:space="preserve" class="head">[34] additionalProperties</text><text x="78" y="2298" xml:space="preserve" class="meta">/$defs/InputPort/additionalProperties</text><text x="612" y="2279" xml:space="preserve" class="head">false · 値を許可しない</text></g>
+<g id="n35" data-pointer="/$defs/InputPort/allOf/0"><text x="78" y="2331" xml:space="preserve" class="head">[35] allOf · 0</text><text x="78" y="2350" xml:space="preserve" class="meta">/$defs/InputPort/allOf/0</text></g>
+<g id="n36" data-pointer="/$defs/InputPort/allOf/0/if"><text x="95" y="2383" xml:space="preserve" class="head">[36] if</text><text x="95" y="2402" xml:space="preserve" class="meta">/$defs/InputPort/allOf/0/if</text><text x="612" y="2383" xml:space="preserve" class="meta">required: [&quot;binding&quot;]</text></g>
+<g id="n37" data-pointer="/$defs/InputPort/allOf/0/if/properties/binding"><text x="112" y="2435" xml:space="preserve" class="head">[37] ◆ binding</text><text x="112" y="2454" xml:space="preserve" class="meta">/$defs/InputPort/allOf/0/if/properties/binding</text><text x="612" y="2435" xml:space="preserve" class="meta">enum: [&quot;noteGate&quot;,&quot;noteFrequencyHz&quot;,&quot;noteVelocity&quot;]</text></g>
+<g id="n38" data-pointer="/$defs/InputPort/allOf/0/then"><text x="95" y="2487" xml:space="preserve" class="head">[38] then</text><text x="95" y="2506" xml:space="preserve" class="meta">/$defs/InputPort/allOf/0/then</text></g>
+<g id="n39" data-pointer="/$defs/InputPort/allOf/0/then/properties/channels"><text x="112" y="2539" xml:space="preserve" class="head">[39] channels</text><text x="112" y="2558" xml:space="preserve" class="meta">/$defs/InputPort/allOf/0/then/properties/channels</text><text x="612" y="2539" xml:space="preserve" class="meta">const: 1</text></g>
+<g id="n40" data-pointer="/$defs/InputPort/allOf/0/then/properties/required"><text x="112" y="2591" xml:space="preserve" class="head">[40] required</text><text x="112" y="2610" xml:space="preserve" class="meta">/$defs/InputPort/allOf/0/then/properties/required</text><text x="612" y="2591" xml:space="preserve" class="meta">const: true</text></g>
+<g id="n41" data-pointer="/$defs/SourceEndpoint"><text x="61" y="2643" xml:space="preserve" class="head">[41] $defs · SourceEndpoint</text><text x="61" y="2662" xml:space="preserve" class="meta">/$defs/SourceEndpoint</text><text x="612" y="2643" xml:space="preserve" class="meta">type: &quot;object&quot;</text><text x="612" y="2662" xml:space="preserve" class="meta">required: [&quot;kind&quot;,&quot;id&quot;]</text><text x="612" y="2681" xml:space="preserve">このグラフに入力ポートまたはノード出力があります. 各ノードには1つの出力があります</text><text x="612" y="2700" xml:space="preserve">。</text><text x="612" y="2719" xml:space="preserve" class="meta">[EN] An input port or a node output in this graph. Every node has one output.</text></g>
+<g id="n42" data-pointer="/$defs/SourceEndpoint/properties/kind"><text x="78" y="2752" xml:space="preserve" class="head">[42] ◆ kind</text><text x="78" y="2771" xml:space="preserve" class="meta">/$defs/SourceEndpoint/properties/kind</text><text x="612" y="2752" xml:space="preserve" class="meta">enum: [&quot;input&quot;,&quot;node&quot;]</text></g>
+<g id="n43" data-pointer="/$defs/SourceEndpoint/properties/id"><text x="78" y="2804" xml:space="preserve" class="head">[43] ◆ id</text><text x="78" y="2823" xml:space="preserve" class="meta">/$defs/SourceEndpoint/properties/id</text><text x="612" y="2804" xml:space="preserve" class="ref">→ portable-dsp.svg [15] /$defs/Id</text></g>
+<g id="n44" data-pointer="/$defs/SourceEndpoint/additionalProperties"><text x="78" y="2856" xml:space="preserve" class="head">[44] additionalProperties</text><text x="78" y="2875" xml:space="preserve" class="meta">/$defs/SourceEndpoint/additionalProperties</text><text x="612" y="2856" xml:space="preserve" class="head">false · 値を許可しない</text></g>
+<g id="n45" data-pointer="/$defs/TargetEndpoint"><text x="61" y="2908" xml:space="preserve" class="head">[45] $defs · TargetEndpoint</text><text x="61" y="2927" xml:space="preserve" class="meta">/$defs/TargetEndpoint</text></g>
+<g id="n46" data-pointer="/$defs/TargetEndpoint/oneOf/0"><text x="78" y="2960" xml:space="preserve" class="head">[46] oneOf · 0</text><text x="78" y="2979" xml:space="preserve" class="meta">/$defs/TargetEndpoint/oneOf/0</text><text x="612" y="2960" xml:space="preserve" class="meta">type: &quot;object&quot;</text><text x="612" y="2979" xml:space="preserve" class="meta">required: [&quot;kind&quot;,&quot;id&quot;,&quot;port&quot;]</text></g>
+<g id="n47" data-pointer="/$defs/TargetEndpoint/oneOf/0/properties/kind"><text x="95" y="3012" xml:space="preserve" class="head">[47] ◆ kind</text><text x="95" y="3031" xml:space="preserve" class="meta">/$defs/TargetEndpoint/oneOf/0/properties/kind</text><text x="612" y="3012" xml:space="preserve" class="meta">const: &quot;node&quot;</text></g>
+<g id="n48" data-pointer="/$defs/TargetEndpoint/oneOf/0/properties/id"><text x="95" y="3064" xml:space="preserve" class="head">[48] ◆ id</text><text x="95" y="3083" xml:space="preserve" class="meta">/$defs/TargetEndpoint/oneOf/0/properties/id</text><text x="612" y="3064" xml:space="preserve" class="ref">→ portable-dsp.svg [15] /$defs/Id</text></g>
+<g id="n49" data-pointer="/$defs/TargetEndpoint/oneOf/0/properties/port"><text x="95" y="3116" xml:space="preserve" class="head">[49] ◆ port</text><text x="95" y="3135" xml:space="preserve" class="meta">/$defs/TargetEndpoint/oneOf/0/properties/port</text><text x="612" y="3116" xml:space="preserve" class="meta">type: &quot;string&quot;</text><text x="612" y="3135" xml:space="preserve" class="meta">pattern: &quot;^[A-Za-z][A-Za-z0-9]*$&quot;</text></g>
+<g id="n50" data-pointer="/$defs/TargetEndpoint/oneOf/0/additionalProperties"><text x="95" y="3168" xml:space="preserve" class="head">[50] additionalProperties</text><text x="95" y="3187" xml:space="preserve" class="meta">/$defs/TargetEndpoint/oneOf/0/additionalProperties</text><text x="612" y="3168" xml:space="preserve" class="head">false · 値を許可しない</text></g>
+<g id="n51" data-pointer="/$defs/TargetEndpoint/oneOf/1"><text x="78" y="3220" xml:space="preserve" class="head">[51] oneOf · 1</text><text x="78" y="3239" xml:space="preserve" class="meta">/$defs/TargetEndpoint/oneOf/1</text><text x="612" y="3220" xml:space="preserve" class="meta">type: &quot;object&quot;</text><text x="612" y="3239" xml:space="preserve" class="meta">required: [&quot;kind&quot;]</text></g>
+<g id="n52" data-pointer="/$defs/TargetEndpoint/oneOf/1/properties/kind"><text x="95" y="3272" xml:space="preserve" class="head">[52] ◆ kind</text><text x="95" y="3291" xml:space="preserve" class="meta">/$defs/TargetEndpoint/oneOf/1/properties/kind</text><text x="612" y="3272" xml:space="preserve" class="meta">const: &quot;output&quot;</text></g>
+<g id="n53" data-pointer="/$defs/TargetEndpoint/oneOf/1/additionalProperties"><text x="95" y="3324" xml:space="preserve" class="head">[53] additionalProperties</text><text x="95" y="3343" xml:space="preserve" class="meta">/$defs/TargetEndpoint/oneOf/1/additionalProperties</text><text x="612" y="3324" xml:space="preserve" class="head">false · 値を許可しない</text></g>
+<g id="n54" data-pointer="/$defs/Connection"><text x="61" y="3376" xml:space="preserve" class="head">[54] $defs · Connection</text><text x="61" y="3395" xml:space="preserve" class="meta">/$defs/Connection</text><text x="612" y="3376" xml:space="preserve" class="meta">type: &quot;object&quot;</text><text x="612" y="3395" xml:space="preserve" class="meta">required: [&quot;from&quot;,&quot;to&quot;]</text><text x="612" y="3414" xml:space="preserve">無意味な金額、audio/control変換、再サンプルまたはチャンネル変換。</text><text x="612" y="3433" xml:space="preserve" class="meta">[EN] One typed edge. No implicit sum, audio/control conversion, resampling or chan</text><text x="612" y="3452" xml:space="preserve" class="meta">nel conversion.</text></g>
+<g id="n55" data-pointer="/$defs/Connection/properties/from"><text x="78" y="3485" xml:space="preserve" class="head">[55] ◆ from</text><text x="78" y="3504" xml:space="preserve" class="meta">/$defs/Connection/properties/from</text><text x="612" y="3485" xml:space="preserve" class="ref">→ portable-dsp.svg [41] /$defs/SourceEndpoint</text></g>
+<g id="n56" data-pointer="/$defs/Connection/properties/to"><text x="78" y="3537" xml:space="preserve" class="head">[56] ◆ to</text><text x="78" y="3556" xml:space="preserve" class="meta">/$defs/Connection/properties/to</text><text x="612" y="3537" xml:space="preserve" class="ref">→ portable-dsp.svg [45] /$defs/TargetEndpoint</text></g>
+<g id="n57" data-pointer="/$defs/Connection/additionalProperties"><text x="78" y="3589" xml:space="preserve" class="head">[57] additionalProperties</text><text x="78" y="3608" xml:space="preserve" class="meta">/$defs/Connection/additionalProperties</text><text x="612" y="3589" xml:space="preserve" class="head">false · 値を許可しない</text></g>
+<g id="n58" data-pointer="/$defs/Parameter"><text x="61" y="3641" xml:space="preserve" class="head">[58] $defs · Parameter</text><text x="61" y="3660" xml:space="preserve" class="meta">/$defs/Parameter</text><text x="612" y="3641" xml:space="preserve" class="meta">type: &quot;object&quot;</text><text x="612" y="3660" xml:space="preserve" class="meta">required: [&quot;id&quot;,&quot;nodeId&quot;,&quot;field&quot;,&quot;minimum&quot;,&quot;maximum&quot;,&quot;scale&quot;,&quot;quantization&quot;]</text><text x="612" y="3679" xml:space="preserve">遺伝された標準化されたデバイスのパラメーター値から許可されたノードスケーラーフィー</text><text x="612" y="3698" xml:space="preserve">ルドに明確にマッピングします。 著作されたノードフィールドは、最初の自動化ポイント</text><text x="612" y="3717" xml:space="preserve">の前にベースラインです。 フィールドの適用性、ユニット、および制限は標準です。</text><text x="612" y="3736" xml:space="preserve" class="meta">[EN] Explicit mapping from the inherited normalized device parameter value to one </text><text x="612" y="3755" xml:space="preserve" class="meta">permitted node scalar field. The authored node field is the baseline before the fi</text><text x="612" y="3774" xml:space="preserve" class="meta">rst automation point. Field eligibility, units and bounds are normative.</text></g>
+<g id="n59" data-pointer="/$defs/Parameter/properties/id"><text x="78" y="3807" xml:space="preserve" class="head">[59] ◆ id</text><text x="78" y="3826" xml:space="preserve" class="meta">/$defs/Parameter/properties/id</text><text x="612" y="3807" xml:space="preserve" class="ref">→ portable-dsp.svg [15] /$defs/Id</text></g>
+<g id="n60" data-pointer="/$defs/Parameter/properties/nodeId"><text x="78" y="3859" xml:space="preserve" class="head">[60] ◆ nodeId</text><text x="78" y="3878" xml:space="preserve" class="meta">/$defs/Parameter/properties/nodeId</text><text x="612" y="3859" xml:space="preserve" class="ref">→ portable-dsp.svg [15] /$defs/Id</text></g>
+<g id="n61" data-pointer="/$defs/Parameter/properties/field"><text x="78" y="3911" xml:space="preserve" class="head">[61] ◆ field</text><text x="78" y="3930" xml:space="preserve" class="meta">/$defs/Parameter/properties/field</text><text x="612" y="3911" xml:space="preserve" class="meta">type: &quot;string&quot;</text><text x="612" y="3930" xml:space="preserve" class="meta">minLength: 1</text></g>
+<g id="n62" data-pointer="/$defs/Parameter/properties/minimum"><text x="78" y="3963" xml:space="preserve" class="head">[62] ◆ minimum</text><text x="78" y="3982" xml:space="preserve" class="meta">/$defs/Parameter/properties/minimum</text><text x="612" y="3963" xml:space="preserve" class="meta">type: &quot;number&quot;</text></g>
+<g id="n63" data-pointer="/$defs/Parameter/properties/maximum"><text x="78" y="4015" xml:space="preserve" class="head">[63] ◆ maximum</text><text x="78" y="4034" xml:space="preserve" class="meta">/$defs/Parameter/properties/maximum</text><text x="612" y="4015" xml:space="preserve" class="meta">type: &quot;number&quot;</text></g>
+<g id="n64" data-pointer="/$defs/Parameter/properties/scale"><text x="78" y="4067" xml:space="preserve" class="head">[64] ◆ scale</text><text x="78" y="4086" xml:space="preserve" class="meta">/$defs/Parameter/properties/scale</text><text x="612" y="4067" xml:space="preserve" class="meta">enum: [&quot;linear&quot;,&quot;logarithmic&quot;]</text></g>
+<g id="n65" data-pointer="/$defs/Parameter/properties/quantization"><text x="78" y="4119" xml:space="preserve" class="head">[65] ◆ quantization</text><text x="78" y="4138" xml:space="preserve" class="meta">/$defs/Parameter/properties/quantization</text><text x="612" y="4119" xml:space="preserve" class="meta">enum: [&quot;continuous&quot;,&quot;nearest-integer&quot;]</text></g>
+<g id="n66" data-pointer="/$defs/Parameter/properties/description"><text x="78" y="4171" xml:space="preserve" class="head">[66] description</text><text x="78" y="4190" xml:space="preserve" class="meta">/$defs/Parameter/properties/description</text><text x="612" y="4171" xml:space="preserve" class="meta">type: &quot;string&quot;</text></g>
+<g id="n67" data-pointer="/$defs/Parameter/additionalProperties"><text x="78" y="4223" xml:space="preserve" class="head">[67] additionalProperties</text><text x="78" y="4242" xml:space="preserve" class="meta">/$defs/Parameter/additionalProperties</text><text x="612" y="4223" xml:space="preserve" class="head">false · 値を許可しない</text></g>
+<g id="n68" data-pointer="/$defs/VoicePolicy"><text x="61" y="4275" xml:space="preserve" class="head">[68] $defs · VoicePolicy</text><text x="61" y="4294" xml:space="preserve" class="meta">/$defs/VoicePolicy</text><text x="612" y="4275" xml:space="preserve" class="meta">type: &quot;object&quot;</text><text x="612" y="4294" xml:space="preserve" class="meta">required: [&quot;allocation&quot;,&quot;maxVoices&quot;,&quot;releaseFrames&quot;,&quot;steal&quot;]</text><text x="612" y="4313" xml:space="preserve">楽器図は、具体的なノートごとに1つの独立した図を即座に記録し、安定した音声順序を合</text><text x="612" y="4332" xml:space="preserve">計し、フレームの数を表明し、最古の例を決定的に盗みます。</text><text x="612" y="4351" xml:space="preserve" class="meta">[EN] Instrument graphs instantiate one independent graph per concrete note; sum st</text><text x="612" y="4370" xml:space="preserve" class="meta">able voice order, release for the declared number of frames, and steal oldest inst</text><text x="612" y="4389" xml:space="preserve" class="meta">ance deterministically.</text></g>
+<g id="n69" data-pointer="/$defs/VoicePolicy/properties/allocation"><text x="78" y="4422" xml:space="preserve" class="head">[69] ◆ allocation</text><text x="78" y="4441" xml:space="preserve" class="meta">/$defs/VoicePolicy/properties/allocation</text><text x="612" y="4422" xml:space="preserve" class="meta">const: &quot;per-note-oldest-steal&quot;</text></g>
+<g id="n70" data-pointer="/$defs/VoicePolicy/properties/maxVoices"><text x="78" y="4474" xml:space="preserve" class="head">[70] ◆ maxVoices</text><text x="78" y="4493" xml:space="preserve" class="meta">/$defs/VoicePolicy/properties/maxVoices</text><text x="612" y="4474" xml:space="preserve" class="meta">type: &quot;integer&quot;</text><text x="612" y="4493" xml:space="preserve" class="meta">minimum: 1</text><text x="612" y="4512" xml:space="preserve" class="meta">maximum: 1024</text></g>
+<g id="n71" data-pointer="/$defs/VoicePolicy/properties/releaseFrames"><text x="78" y="4545" xml:space="preserve" class="head">[71] ◆ releaseFrames</text><text x="78" y="4564" xml:space="preserve" class="meta">/$defs/VoicePolicy/properties/releaseFrames</text><text x="612" y="4545" xml:space="preserve" class="ref">→ portable-dsp.svg [17] /$defs/Frames</text></g>
+<g id="n72" data-pointer="/$defs/VoicePolicy/properties/steal"><text x="78" y="4597" xml:space="preserve" class="head">[72] ◆ steal</text><text x="78" y="4616" xml:space="preserve" class="meta">/$defs/VoicePolicy/properties/steal</text><text x="612" y="4597" xml:space="preserve" class="meta">const: &quot;immediate&quot;</text></g>
+<g id="n73" data-pointer="/$defs/VoicePolicy/additionalProperties"><text x="78" y="4649" xml:space="preserve" class="head">[73] additionalProperties</text><text x="78" y="4668" xml:space="preserve" class="meta">/$defs/VoicePolicy/additionalProperties</text><text x="612" y="4649" xml:space="preserve" class="head">false · 値を許可しない</text></g>
+<g id="n74" data-pointer="/$defs/Kernel"><text x="61" y="4701" xml:space="preserve" class="head">[74] $defs · Kernel</text><text x="61" y="4720" xml:space="preserve" class="meta">/$defs/Kernel</text></g>
+<g id="n75" data-pointer="/$defs/Kernel/oneOf/0"><text x="78" y="4753" xml:space="preserve" class="head">[75] oneOf · 0</text><text x="78" y="4772" xml:space="preserve" class="meta">/$defs/Kernel/oneOf/0</text><text x="612" y="4753" xml:space="preserve" class="meta">type: &quot;object&quot;</text><text x="612" y="4772" xml:space="preserve" class="meta">required: [&quot;kind&quot;,&quot;coefficients&quot;]</text><text x="612" y="4791" xml:space="preserve">すべてのチャンネルによって共有された1つの真のFIRコア;上昇のラグの順序。</text><text x="612" y="4810" xml:space="preserve" class="meta">[EN] One real FIR kernel, shared by all channels; ascending lag order.</text></g>
+<g id="n76" data-pointer="/$defs/Kernel/oneOf/0/properties/kind"><text x="95" y="4843" xml:space="preserve" class="head">[76] ◆ kind</text><text x="95" y="4862" xml:space="preserve" class="meta">/$defs/Kernel/oneOf/0/properties/kind</text><text x="612" y="4843" xml:space="preserve" class="meta">const: &quot;inline&quot;</text></g>
+<g id="n77" data-pointer="/$defs/Kernel/oneOf/0/properties/coefficients"><text x="95" y="4895" xml:space="preserve" class="head">[77] ◆ coefficients</text><text x="95" y="4914" xml:space="preserve" class="meta">/$defs/Kernel/oneOf/0/properties/coefficients</text><text x="612" y="4895" xml:space="preserve" class="meta">type: &quot;array&quot;</text><text x="612" y="4914" xml:space="preserve" class="meta">minItems: 1</text><text x="612" y="4933" xml:space="preserve" class="meta">maxItems: 262144</text></g>
+<g id="n78" data-pointer="/$defs/Kernel/oneOf/0/properties/coefficients/items"><text x="112" y="4966" xml:space="preserve" class="head">[78] items []</text><text x="112" y="4985" xml:space="preserve" class="meta">/$defs/Kernel/oneOf/0/properties/coefficients/items</text><text x="612" y="4966" xml:space="preserve" class="meta">type: &quot;number&quot;</text></g>
+<g id="n79" data-pointer="/$defs/Kernel/oneOf/0/additionalProperties"><text x="95" y="5018" xml:space="preserve" class="head">[79] additionalProperties</text><text x="95" y="5037" xml:space="preserve" class="meta">/$defs/Kernel/oneOf/0/additionalProperties</text><text x="612" y="5018" xml:space="preserve" class="head">false · 値を許可しない</text></g>
+<g id="n80" data-pointer="/$defs/Kernel/oneOf/1"><text x="78" y="5070" xml:space="preserve" class="head">[80] oneOf · 1</text><text x="78" y="5089" xml:space="preserve" class="meta">/$defs/Kernel/oneOf/1</text><text x="612" y="5070" xml:space="preserve" class="meta">type: &quot;object&quot;</text><text x="612" y="5089" xml:space="preserve" class="meta">required: [&quot;kind&quot;,&quot;resourceId&quot;,&quot;coefficientCount&quot;]</text><text x="612" y="5108" xml:space="preserve">正確 coefficientCount little-endian IEEE バイナリー64 最終的なコエクセント; byteLe</text><text x="612" y="5127" xml:space="preserve">ngth = 8* 計算; ヘッダーなし。</text><text x="612" y="5146" xml:space="preserve" class="meta">[EN] Exactly coefficientCount little-endian IEEE binary64 finite coefficients; byt</text><text x="612" y="5165" xml:space="preserve" class="meta">eLength=8*count; no header.</text></g>
+<g id="n81" data-pointer="/$defs/Kernel/oneOf/1/properties/kind"><text x="95" y="5198" xml:space="preserve" class="head">[81] ◆ kind</text><text x="95" y="5217" xml:space="preserve" class="meta">/$defs/Kernel/oneOf/1/properties/kind</text><text x="612" y="5198" xml:space="preserve" class="meta">const: &quot;resource&quot;</text></g>
+<g id="n82" data-pointer="/$defs/Kernel/oneOf/1/properties/resourceId"><text x="95" y="5250" xml:space="preserve" class="head">[82] ◆ resourceId</text><text x="95" y="5269" xml:space="preserve" class="meta">/$defs/Kernel/oneOf/1/properties/resourceId</text><text x="612" y="5250" xml:space="preserve" class="ref">→ portable-dsp.svg [15] /$defs/Id</text></g>
+<g id="n83" data-pointer="/$defs/Kernel/oneOf/1/properties/coefficientCount"><text x="95" y="5302" xml:space="preserve" class="head">[83] ◆ coefficientCount</text><text x="95" y="5321" xml:space="preserve" class="meta">/$defs/Kernel/oneOf/1/properties/coefficientCount</text><text x="612" y="5302" xml:space="preserve" class="meta">type: &quot;integer&quot;</text><text x="612" y="5321" xml:space="preserve" class="meta">minimum: 1</text><text x="612" y="5340" xml:space="preserve" class="meta">maximum: 262144</text></g>
+<g id="n84" data-pointer="/$defs/Kernel/oneOf/1/additionalProperties"><text x="95" y="5373" xml:space="preserve" class="head">[84] additionalProperties</text><text x="95" y="5392" xml:space="preserve" class="meta">/$defs/Kernel/oneOf/1/additionalProperties</text><text x="612" y="5373" xml:space="preserve" class="head">false · 値を許可しない</text></g>
+<g id="n85" data-pointer="/$defs/Kernel/oneOf/2"><text x="78" y="5425" xml:space="preserve" class="head">[85] oneOf · 2</text><text x="78" y="5444" xml:space="preserve" class="meta">/$defs/Kernel/oneOf/2</text><text x="612" y="5425" xml:space="preserve" class="meta">type: &quot;object&quot;</text><text x="612" y="5444" xml:space="preserve" class="meta">required: [&quot;kind&quot;,&quot;assetId&quot;,&quot;startFrame&quot;,&quot;frameCount&quot;,&quot;channelMapping&quot;]</text><text x="612" y="5463" xml:space="preserve">正確な生産 audioSource 範囲は、グラフ サンプル レートで衝動反応として使用されます.</text><text x="612" y="5482" xml:space="preserve"> 標準化、再サンプル化、または cross-channel 変換は、いかなる意味もありません。</text><text x="612" y="5501" xml:space="preserve" class="meta">[EN] Exact Production audioSource range used as an impulse response at graph sampl</text><text x="612" y="5520" xml:space="preserve" class="meta">e rate. No normalization, resampling or cross-channel convolution is implicit.</text></g>
+<g id="n86" data-pointer="/$defs/Kernel/oneOf/2/properties/kind"><text x="95" y="5553" xml:space="preserve" class="head">[86] ◆ kind</text><text x="95" y="5572" xml:space="preserve" class="meta">/$defs/Kernel/oneOf/2/properties/kind</text><text x="612" y="5553" xml:space="preserve" class="meta">const: &quot;audioAsset&quot;</text></g>
+<g id="n87" data-pointer="/$defs/Kernel/oneOf/2/properties/assetId"><text x="95" y="5605" xml:space="preserve" class="head">[87] ◆ assetId</text><text x="95" y="5624" xml:space="preserve" class="meta">/$defs/Kernel/oneOf/2/properties/assetId</text><text x="612" y="5605" xml:space="preserve" class="ref">→ portable-dsp.svg [15] /$defs/Id</text></g>
+<g id="n88" data-pointer="/$defs/Kernel/oneOf/2/properties/startFrame"><text x="95" y="5657" xml:space="preserve" class="head">[88] ◆ startFrame</text><text x="95" y="5676" xml:space="preserve" class="meta">/$defs/Kernel/oneOf/2/properties/startFrame</text><text x="612" y="5657" xml:space="preserve" class="ref">→ portable-dsp.svg [17] /$defs/Frames</text></g>
+<g id="n89" data-pointer="/$defs/Kernel/oneOf/2/properties/frameCount"><text x="95" y="5709" xml:space="preserve" class="head">[89] ◆ frameCount</text><text x="95" y="5728" xml:space="preserve" class="meta">/$defs/Kernel/oneOf/2/properties/frameCount</text><text x="612" y="5709" xml:space="preserve" class="meta">type: &quot;integer&quot;</text><text x="612" y="5728" xml:space="preserve" class="meta">minimum: 1</text><text x="612" y="5747" xml:space="preserve" class="meta">maximum: 262144</text></g>
+<g id="n90" data-pointer="/$defs/Kernel/oneOf/2/properties/channelMapping"><text x="95" y="5780" xml:space="preserve" class="head">[90] ◆ channelMapping</text><text x="95" y="5799" xml:space="preserve" class="meta">/$defs/Kernel/oneOf/2/properties/channelMapping</text><text x="612" y="5780" xml:space="preserve" class="meta">enum: [&quot;mono-shared&quot;,&quot;parallel&quot;]</text></g>
+<g id="n91" data-pointer="/$defs/Kernel/oneOf/2/additionalProperties"><text x="95" y="5832" xml:space="preserve" class="head">[91] additionalProperties</text><text x="95" y="5851" xml:space="preserve" class="meta">/$defs/Kernel/oneOf/2/additionalProperties</text><text x="612" y="5832" xml:space="preserve" class="head">false · 値を許可しない</text></g>
+<g id="n92" data-pointer="/$defs/ConstantNode"><text x="61" y="5884" xml:space="preserve" class="head">[92] $defs · ConstantNode</text><text x="61" y="5903" xml:space="preserve" class="meta">/$defs/ConstantNode</text><text x="612" y="5884" xml:space="preserve" class="meta">type: &quot;object&quot;</text><text x="612" y="5903" xml:space="preserve" class="meta">required: [&quot;id&quot;,&quot;kind&quot;,&quot;value&quot;]</text><text x="612" y="5922" xml:space="preserve">スカラーコントロールの出力は価値に等しい。</text><text x="612" y="5941" xml:space="preserve" class="meta">[EN] Scalar control output equal to value.</text></g>
+<g id="n93" data-pointer="/$defs/ConstantNode/properties/id"><text x="78" y="5974" xml:space="preserve" class="head">[93] ◆ id</text><text x="78" y="5993" xml:space="preserve" class="meta">/$defs/ConstantNode/properties/id</text><text x="612" y="5974" xml:space="preserve" class="ref">→ portable-dsp.svg [15] /$defs/Id</text></g>
+<g id="n94" data-pointer="/$defs/ConstantNode/properties/kind"><text x="78" y="6026" xml:space="preserve" class="head">[94] ◆ kind</text><text x="78" y="6045" xml:space="preserve" class="meta">/$defs/ConstantNode/properties/kind</text><text x="612" y="6026" xml:space="preserve" class="meta">const: &quot;constant&quot;</text></g>
+<g id="n95" data-pointer="/$defs/ConstantNode/properties/value"><text x="78" y="6078" xml:space="preserve" class="head">[95] ◆ value</text><text x="78" y="6097" xml:space="preserve" class="meta">/$defs/ConstantNode/properties/value</text><text x="612" y="6078" xml:space="preserve" class="meta">type: &quot;number&quot;</text></g>
+<g id="n96" data-pointer="/$defs/ConstantNode/additionalProperties"><text x="78" y="6130" xml:space="preserve" class="head">[96] additionalProperties</text><text x="78" y="6149" xml:space="preserve" class="meta">/$defs/ConstantNode/additionalProperties</text><text x="612" y="6130" xml:space="preserve" class="head">false · 値を許可しない</text></g>
+<g id="n97" data-pointer="/$defs/GainNode"><text x="61" y="6182" xml:space="preserve" class="head">[97] $defs · GainNode</text><text x="61" y="6201" xml:space="preserve" class="meta">/$defs/GainNode</text><text x="612" y="6182" xml:space="preserve" class="meta">type: &quot;object&quot;</text><text x="612" y="6201" xml:space="preserve" class="meta">required: [&quot;id&quot;,&quot;kind&quot;,&quot;channels&quot;,&quot;gain&quot;]</text><text x="612" y="6220" xml:space="preserve">オーディオイン; オプションスケーラー ファクター デフォルト 1. 出力=(in*gain)* ファ</text><text x="612" y="6239" xml:space="preserve">クター、 チャンネルごとに。</text><text x="612" y="6258" xml:space="preserve" class="meta">[EN] Audio in; optional scalar factor defaults to 1. Output=(in*gain)*factor, per </text><text x="612" y="6277" xml:space="preserve" class="meta">channel.</text></g>
+<g id="n98" data-pointer="/$defs/GainNode/properties/id"><text x="78" y="6310" xml:space="preserve" class="head">[98] ◆ id</text><text x="78" y="6329" xml:space="preserve" class="meta">/$defs/GainNode/properties/id</text><text x="612" y="6310" xml:space="preserve" class="ref">→ portable-dsp.svg [15] /$defs/Id</text></g>
+<g id="n99" data-pointer="/$defs/GainNode/properties/kind"><text x="78" y="6362" xml:space="preserve" class="head">[99] ◆ kind</text><text x="78" y="6381" xml:space="preserve" class="meta">/$defs/GainNode/properties/kind</text><text x="612" y="6362" xml:space="preserve" class="meta">const: &quot;gain&quot;</text></g>
+<g id="n100" data-pointer="/$defs/GainNode/properties/channels"><text x="78" y="6414" xml:space="preserve" class="head">[100] ◆ channels</text><text x="78" y="6433" xml:space="preserve" class="meta">/$defs/GainNode/properties/channels</text><text x="612" y="6414" xml:space="preserve" class="ref">→ portable-dsp.svg [18] /$defs/Channels</text></g>
+<g id="n101" data-pointer="/$defs/GainNode/properties/gain"><text x="78" y="6466" xml:space="preserve" class="head">[101] ◆ gain</text><text x="78" y="6485" xml:space="preserve" class="meta">/$defs/GainNode/properties/gain</text><text x="612" y="6466" xml:space="preserve" class="meta">type: &quot;number&quot;</text><text x="612" y="6485" xml:space="preserve" class="meta">minimum: -64</text><text x="612" y="6504" xml:space="preserve" class="meta">maximum: 64</text></g>
+<g id="n102" data-pointer="/$defs/GainNode/additionalProperties"><text x="78" y="6537" xml:space="preserve" class="head">[102] additionalProperties</text><text x="78" y="6556" xml:space="preserve" class="meta">/$defs/GainNode/additionalProperties</text><text x="612" y="6537" xml:space="preserve" class="head">false · 値を許可しない</text></g>
+<g id="n103" data-pointer="/$defs/MixNode"><text x="61" y="6589" xml:space="preserve" class="head">[103] $defs · MixNode</text><text x="61" y="6608" xml:space="preserve" class="meta">/$defs/MixNode</text><text x="612" y="6589" xml:space="preserve" class="meta">type: &quot;object&quot;</text><text x="612" y="6608" xml:space="preserve" class="meta">required: [&quot;id&quot;,&quot;kind&quot;,&quot;channels&quot;,&quot;inputCount&quot;,&quot;gains&quot;]</text><text x="612" y="6627" xml:space="preserve">音声 in0..in( inputCount-1 ) 各入力を上昇入力順に、相応の得点によって倍増する。</text><text x="612" y="6646" xml:space="preserve" class="meta">[EN] Audio in0..in(inputCount-1). Sum each input multiplied by the corresponding g</text><text x="612" y="6665" xml:space="preserve" class="meta">ain, in ascending input order.</text></g>
+<g id="n104" data-pointer="/$defs/MixNode/properties/id"><text x="78" y="6698" xml:space="preserve" class="head">[104] ◆ id</text><text x="78" y="6717" xml:space="preserve" class="meta">/$defs/MixNode/properties/id</text><text x="612" y="6698" xml:space="preserve" class="ref">→ portable-dsp.svg [15] /$defs/Id</text></g>
+<g id="n105" data-pointer="/$defs/MixNode/properties/kind"><text x="78" y="6750" xml:space="preserve" class="head">[105] ◆ kind</text><text x="78" y="6769" xml:space="preserve" class="meta">/$defs/MixNode/properties/kind</text><text x="612" y="6750" xml:space="preserve" class="meta">const: &quot;mix&quot;</text></g>
+<g id="n106" data-pointer="/$defs/MixNode/properties/channels"><text x="78" y="6802" xml:space="preserve" class="head">[106] ◆ channels</text><text x="78" y="6821" xml:space="preserve" class="meta">/$defs/MixNode/properties/channels</text><text x="612" y="6802" xml:space="preserve" class="ref">→ portable-dsp.svg [18] /$defs/Channels</text></g>
+<g id="n107" data-pointer="/$defs/MixNode/properties/inputCount"><text x="78" y="6854" xml:space="preserve" class="head">[107] ◆ inputCount</text><text x="78" y="6873" xml:space="preserve" class="meta">/$defs/MixNode/properties/inputCount</text><text x="612" y="6854" xml:space="preserve" class="meta">type: &quot;integer&quot;</text><text x="612" y="6873" xml:space="preserve" class="meta">minimum: 1</text><text x="612" y="6892" xml:space="preserve" class="meta">maximum: 32</text></g>
+<g id="n108" data-pointer="/$defs/MixNode/properties/gains"><text x="78" y="6925" xml:space="preserve" class="head">[108] ◆ gains</text><text x="78" y="6944" xml:space="preserve" class="meta">/$defs/MixNode/properties/gains</text><text x="612" y="6925" xml:space="preserve" class="meta">type: &quot;array&quot;</text><text x="612" y="6944" xml:space="preserve" class="meta">minItems: 1</text><text x="612" y="6963" xml:space="preserve" class="meta">maxItems: 32</text></g>
+<g id="n109" data-pointer="/$defs/MixNode/properties/gains/items"><text x="95" y="6996" xml:space="preserve" class="head">[109] items []</text><text x="95" y="7015" xml:space="preserve" class="meta">/$defs/MixNode/properties/gains/items</text><text x="612" y="6996" xml:space="preserve" class="meta">type: &quot;number&quot;</text><text x="612" y="7015" xml:space="preserve" class="meta">minimum: -64</text><text x="612" y="7034" xml:space="preserve" class="meta">maximum: 64</text></g>
+<g id="n110" data-pointer="/$defs/MixNode/additionalProperties"><text x="78" y="7067" xml:space="preserve" class="head">[110] additionalProperties</text><text x="78" y="7086" xml:space="preserve" class="meta">/$defs/MixNode/additionalProperties</text><text x="612" y="7067" xml:space="preserve" class="head">false · 値を許可しない</text></g>
+<g id="n111" data-pointer="/$defs/MatrixNode"><text x="61" y="7119" xml:space="preserve" class="head">[111] $defs · MatrixNode</text><text x="61" y="7138" xml:space="preserve" class="meta">/$defs/MatrixNode</text><text x="612" y="7119" xml:space="preserve" class="meta">type: &quot;object&quot;</text><text x="612" y="7138" xml:space="preserve" class="meta">required: [&quot;id&quot;,&quot;kind&quot;,&quot;channels&quot;,&quot;inputChannels&quot;,&quot;coefficients&quot;]</text><text x="612" y="7157" xml:space="preserve">inputChannels で音声入り; コエフェシントは同じ出力チャネル、コラムは同じ inputChan</text><text x="612" y="7176" xml:space="preserve">nels を順番。</text><text x="612" y="7195" xml:space="preserve" class="meta">[EN] Audio in with inputChannels; coefficient rows equal output channels, columns </text><text x="612" y="7214" xml:space="preserve" class="meta">equal inputChannels. Sum ascending columns.</text></g>
+<g id="n112" data-pointer="/$defs/MatrixNode/properties/id"><text x="78" y="7247" xml:space="preserve" class="head">[112] ◆ id</text><text x="78" y="7266" xml:space="preserve" class="meta">/$defs/MatrixNode/properties/id</text><text x="612" y="7247" xml:space="preserve" class="ref">→ portable-dsp.svg [15] /$defs/Id</text></g>
+<g id="n113" data-pointer="/$defs/MatrixNode/properties/kind"><text x="78" y="7299" xml:space="preserve" class="head">[113] ◆ kind</text><text x="78" y="7318" xml:space="preserve" class="meta">/$defs/MatrixNode/properties/kind</text><text x="612" y="7299" xml:space="preserve" class="meta">const: &quot;matrix&quot;</text></g>
+<g id="n114" data-pointer="/$defs/MatrixNode/properties/channels"><text x="78" y="7351" xml:space="preserve" class="head">[114] ◆ channels</text><text x="78" y="7370" xml:space="preserve" class="meta">/$defs/MatrixNode/properties/channels</text><text x="612" y="7351" xml:space="preserve" class="ref">→ portable-dsp.svg [18] /$defs/Channels</text></g>
+<g id="n115" data-pointer="/$defs/MatrixNode/properties/inputChannels"><text x="78" y="7403" xml:space="preserve" class="head">[115] ◆ inputChannels</text><text x="78" y="7422" xml:space="preserve" class="meta">/$defs/MatrixNode/properties/inputChannels</text><text x="612" y="7403" xml:space="preserve" class="ref">→ portable-dsp.svg [18] /$defs/Channels</text></g>
+<g id="n116" data-pointer="/$defs/MatrixNode/properties/coefficients"><text x="78" y="7455" xml:space="preserve" class="head">[116] ◆ coefficients</text><text x="78" y="7474" xml:space="preserve" class="meta">/$defs/MatrixNode/properties/coefficients</text><text x="612" y="7455" xml:space="preserve" class="meta">type: &quot;array&quot;</text><text x="612" y="7474" xml:space="preserve" class="meta">minItems: 1</text><text x="612" y="7493" xml:space="preserve" class="meta">maxItems: 2</text></g>
+<g id="n117" data-pointer="/$defs/MatrixNode/properties/coefficients/items"><text x="95" y="7526" xml:space="preserve" class="head">[117] items []</text><text x="95" y="7545" xml:space="preserve" class="meta">/$defs/MatrixNode/properties/coefficients/items</text><text x="612" y="7526" xml:space="preserve" class="meta">type: &quot;array&quot;</text><text x="612" y="7545" xml:space="preserve" class="meta">minItems: 1</text><text x="612" y="7564" xml:space="preserve" class="meta">maxItems: 2</text></g>
+<g id="n118" data-pointer="/$defs/MatrixNode/properties/coefficients/items/items"><text x="112" y="7597" xml:space="preserve" class="head">[118] items []</text><text x="112" y="7616" xml:space="preserve" class="meta">/$defs/MatrixNode/properties/coefficients/items/items</text><text x="612" y="7597" xml:space="preserve" class="meta">type: &quot;number&quot;</text><text x="612" y="7616" xml:space="preserve" class="meta">minimum: -64</text><text x="612" y="7635" xml:space="preserve" class="meta">maximum: 64</text></g>
+<g id="n119" data-pointer="/$defs/MatrixNode/additionalProperties"><text x="78" y="7668" xml:space="preserve" class="head">[119] additionalProperties</text><text x="78" y="7687" xml:space="preserve" class="meta">/$defs/MatrixNode/additionalProperties</text><text x="612" y="7668" xml:space="preserve" class="head">false · 値を許可しない</text></g>
+<g id="n120" data-pointer="/$defs/BiquadNode"><text x="61" y="7720" xml:space="preserve" class="head">[120] $defs · BiquadNode</text><text x="61" y="7739" xml:space="preserve" class="meta">/$defs/BiquadNode</text><text x="612" y="7720" xml:space="preserve" class="meta">type: &quot;object&quot;</text><text x="612" y="7739" xml:space="preserve" class="meta">required: [&quot;id&quot;,&quot;kind&quot;,&quot;channels&quot;,&quot;b0&quot;,&quot;b1&quot;,&quot;b2&quot;,&quot;a1&quot;,&quot;a2&quot;]</text><text x="612" y="7758" xml:space="preserve">直接フォーム I a0=1、ゼロ歴史と指定スケーラー評価順序を含む。</text><text x="612" y="7777" xml:space="preserve" class="meta">[EN] Direct Form I with a0=1, zero history and the specified scalar evaluation ord</text><text x="612" y="7796" xml:space="preserve" class="meta">er. Denominator must be strictly stable. Coefficients are immutable for an invocat</text><text x="612" y="7815" xml:space="preserve" class="meta">ion.</text></g>
+<g id="n121" data-pointer="/$defs/BiquadNode/properties/id"><text x="78" y="7848" xml:space="preserve" class="head">[121] ◆ id</text><text x="78" y="7867" xml:space="preserve" class="meta">/$defs/BiquadNode/properties/id</text><text x="612" y="7848" xml:space="preserve" class="ref">→ portable-dsp.svg [15] /$defs/Id</text></g>
+<g id="n122" data-pointer="/$defs/BiquadNode/properties/kind"><text x="78" y="7900" xml:space="preserve" class="head">[122] ◆ kind</text><text x="78" y="7919" xml:space="preserve" class="meta">/$defs/BiquadNode/properties/kind</text><text x="612" y="7900" xml:space="preserve" class="meta">const: &quot;biquad&quot;</text></g>
+<g id="n123" data-pointer="/$defs/BiquadNode/properties/channels"><text x="78" y="7952" xml:space="preserve" class="head">[123] ◆ channels</text><text x="78" y="7971" xml:space="preserve" class="meta">/$defs/BiquadNode/properties/channels</text><text x="612" y="7952" xml:space="preserve" class="ref">→ portable-dsp.svg [18] /$defs/Channels</text></g>
+<g id="n124" data-pointer="/$defs/BiquadNode/properties/b0"><text x="78" y="8004" xml:space="preserve" class="head">[124] ◆ b0</text><text x="78" y="8023" xml:space="preserve" class="meta">/$defs/BiquadNode/properties/b0</text><text x="612" y="8004" xml:space="preserve" class="meta">type: &quot;number&quot;</text></g>
+<g id="n125" data-pointer="/$defs/BiquadNode/properties/b1"><text x="78" y="8056" xml:space="preserve" class="head">[125] ◆ b1</text><text x="78" y="8075" xml:space="preserve" class="meta">/$defs/BiquadNode/properties/b1</text><text x="612" y="8056" xml:space="preserve" class="meta">type: &quot;number&quot;</text></g>
+<g id="n126" data-pointer="/$defs/BiquadNode/properties/b2"><text x="78" y="8108" xml:space="preserve" class="head">[126] ◆ b2</text><text x="78" y="8127" xml:space="preserve" class="meta">/$defs/BiquadNode/properties/b2</text><text x="612" y="8108" xml:space="preserve" class="meta">type: &quot;number&quot;</text></g>
+<g id="n127" data-pointer="/$defs/BiquadNode/properties/a1"><text x="78" y="8160" xml:space="preserve" class="head">[127] ◆ a1</text><text x="78" y="8179" xml:space="preserve" class="meta">/$defs/BiquadNode/properties/a1</text><text x="612" y="8160" xml:space="preserve" class="meta">type: &quot;number&quot;</text></g>
+<g id="n128" data-pointer="/$defs/BiquadNode/properties/a2"><text x="78" y="8212" xml:space="preserve" class="head">[128] ◆ a2</text><text x="78" y="8231" xml:space="preserve" class="meta">/$defs/BiquadNode/properties/a2</text><text x="612" y="8212" xml:space="preserve" class="meta">type: &quot;number&quot;</text></g>
+<g id="n129" data-pointer="/$defs/BiquadNode/additionalProperties"><text x="78" y="8264" xml:space="preserve" class="head">[129] additionalProperties</text><text x="78" y="8283" xml:space="preserve" class="meta">/$defs/BiquadNode/additionalProperties</text><text x="612" y="8264" xml:space="preserve" class="head">false · 値を許可しない</text></g>
+<g id="n130" data-pointer="/$defs/DelayNode"><text x="61" y="8316" xml:space="preserve" class="head">[130] $defs · DelayNode</text><text x="61" y="8335" xml:space="preserve" class="meta">/$defs/DelayNode</text><text x="612" y="8316" xml:space="preserve" class="meta">type: &quot;object&quot;</text><text x="612" y="8335" xml:space="preserve" class="meta">required: [&quot;id&quot;,&quot;kind&quot;,&quot;channels&quot;,&quot;delayFrames&quot;]</text><text x="612" y="8354" xml:space="preserve">原因 integer-frame 遅延、最初はゼロ グラフ評価の前に古いバッファーを読み、評価後に</text><text x="612" y="8373" xml:space="preserve">その入力を開始し、即時依存サイクルを切断します。</text><text x="612" y="8392" xml:space="preserve" class="meta">[EN] Causal integer-frame delay, initially zero. Read its old buffer before graph </text><text x="612" y="8411" xml:space="preserve" class="meta">evaluation and commit its input after evaluation; cuts instantaneous dependency cy</text><text x="612" y="8430" xml:space="preserve" class="meta">cles.</text></g>
+<g id="n131" data-pointer="/$defs/DelayNode/properties/id"><text x="78" y="8463" xml:space="preserve" class="head">[131] ◆ id</text><text x="78" y="8482" xml:space="preserve" class="meta">/$defs/DelayNode/properties/id</text><text x="612" y="8463" xml:space="preserve" class="ref">→ portable-dsp.svg [15] /$defs/Id</text></g>
+<g id="n132" data-pointer="/$defs/DelayNode/properties/kind"><text x="78" y="8515" xml:space="preserve" class="head">[132] ◆ kind</text><text x="78" y="8534" xml:space="preserve" class="meta">/$defs/DelayNode/properties/kind</text><text x="612" y="8515" xml:space="preserve" class="meta">const: &quot;delay&quot;</text></g>
+<g id="n133" data-pointer="/$defs/DelayNode/properties/channels"><text x="78" y="8567" xml:space="preserve" class="head">[133] ◆ channels</text><text x="78" y="8586" xml:space="preserve" class="meta">/$defs/DelayNode/properties/channels</text><text x="612" y="8567" xml:space="preserve" class="ref">→ portable-dsp.svg [18] /$defs/Channels</text></g>
+<g id="n134" data-pointer="/$defs/DelayNode/properties/delayFrames"><text x="78" y="8619" xml:space="preserve" class="head">[134] ◆ delayFrames</text><text x="78" y="8638" xml:space="preserve" class="meta">/$defs/DelayNode/properties/delayFrames</text><text x="612" y="8619" xml:space="preserve" class="meta">type: &quot;integer&quot;</text><text x="612" y="8638" xml:space="preserve" class="meta">minimum: 1</text><text x="612" y="8657" xml:space="preserve" class="meta">maximum: 16777216</text></g>
+<g id="n135" data-pointer="/$defs/DelayNode/additionalProperties"><text x="78" y="8690" xml:space="preserve" class="head">[135] additionalProperties</text><text x="78" y="8709" xml:space="preserve" class="meta">/$defs/DelayNode/additionalProperties</text><text x="612" y="8690" xml:space="preserve" class="head">false · 値を許可しない</text></g>
+<g id="n136" data-pointer="/$defs/CompressorNode"><text x="61" y="8742" xml:space="preserve" class="head">[136] $defs · CompressorNode</text><text x="61" y="8761" xml:space="preserve" class="meta">/$defs/CompressorNode</text><text x="612" y="8742" xml:space="preserve" class="meta">type: &quot;object&quot;</text><text x="612" y="8761" xml:space="preserve" class="meta">required: [&quot;id&quot;,&quot;kind&quot;,&quot;channels&quot;,&quot;thresholdDb&quot;,&quot;ratio&quot;,&quot;kneeDb&quot;,&quot;attackFrames&quot;,&quot;r</text><text x="612" y="8780" xml:space="preserve" class="meta">eleaseFrames&quot;,&quot;makeupDb&quot;]</text><text x="612" y="8799" xml:space="preserve">関連するピーク探知器、amplitude-domain attack/releaseの柔らかさとsoft-kneeの正確な</text><text x="612" y="8818" xml:space="preserve">転送 PORTABLE_DSP.md オプション探知器のオーディオデフォルトを入力します。</text><text x="612" y="8837" xml:space="preserve" class="meta">[EN] Linked peak detector, amplitude-domain attack/release smoothing and the exact</text><text x="612" y="8856" xml:space="preserve" class="meta"> soft-knee transfer in PORTABLE_DSP.md. Optional detector audio defaults to in.</text></g>
+<g id="n137" data-pointer="/$defs/CompressorNode/properties/id"><text x="78" y="8889" xml:space="preserve" class="head">[137] ◆ id</text><text x="78" y="8908" xml:space="preserve" class="meta">/$defs/CompressorNode/properties/id</text><text x="612" y="8889" xml:space="preserve" class="ref">→ portable-dsp.svg [15] /$defs/Id</text></g>
+<g id="n138" data-pointer="/$defs/CompressorNode/properties/kind"><text x="78" y="8941" xml:space="preserve" class="head">[138] ◆ kind</text><text x="78" y="8960" xml:space="preserve" class="meta">/$defs/CompressorNode/properties/kind</text><text x="612" y="8941" xml:space="preserve" class="meta">const: &quot;compressor&quot;</text></g>
+<g id="n139" data-pointer="/$defs/CompressorNode/properties/channels"><text x="78" y="8993" xml:space="preserve" class="head">[139] ◆ channels</text><text x="78" y="9012" xml:space="preserve" class="meta">/$defs/CompressorNode/properties/channels</text><text x="612" y="8993" xml:space="preserve" class="ref">→ portable-dsp.svg [18] /$defs/Channels</text></g>
+<g id="n140" data-pointer="/$defs/CompressorNode/properties/thresholdDb"><text x="78" y="9045" xml:space="preserve" class="head">[140] ◆ thresholdDb</text><text x="78" y="9064" xml:space="preserve" class="meta">/$defs/CompressorNode/properties/thresholdDb</text><text x="612" y="9045" xml:space="preserve" class="meta">type: &quot;number&quot;</text><text x="612" y="9064" xml:space="preserve" class="meta">minimum: -120</text><text x="612" y="9083" xml:space="preserve" class="meta">maximum: 24</text></g>
+<g id="n141" data-pointer="/$defs/CompressorNode/properties/ratio"><text x="78" y="9116" xml:space="preserve" class="head">[141] ◆ ratio</text><text x="78" y="9135" xml:space="preserve" class="meta">/$defs/CompressorNode/properties/ratio</text><text x="612" y="9116" xml:space="preserve" class="meta">type: &quot;number&quot;</text><text x="612" y="9135" xml:space="preserve" class="meta">minimum: 1</text><text x="612" y="9154" xml:space="preserve" class="meta">maximum: 1000</text></g>
+<g id="n142" data-pointer="/$defs/CompressorNode/properties/kneeDb"><text x="78" y="9187" xml:space="preserve" class="head">[142] ◆ kneeDb</text><text x="78" y="9206" xml:space="preserve" class="meta">/$defs/CompressorNode/properties/kneeDb</text><text x="612" y="9187" xml:space="preserve" class="meta">type: &quot;number&quot;</text><text x="612" y="9206" xml:space="preserve" class="meta">minimum: 0</text><text x="612" y="9225" xml:space="preserve" class="meta">maximum: 48</text></g>
+<g id="n143" data-pointer="/$defs/CompressorNode/properties/attackFrames"><text x="78" y="9258" xml:space="preserve" class="head">[143] ◆ attackFrames</text><text x="78" y="9277" xml:space="preserve" class="meta">/$defs/CompressorNode/properties/attackFrames</text><text x="612" y="9258" xml:space="preserve" class="meta">type: &quot;integer&quot;</text><text x="612" y="9277" xml:space="preserve" class="meta">minimum: 0</text><text x="612" y="9296" xml:space="preserve" class="meta">maximum: 16777216</text></g>
+<g id="n144" data-pointer="/$defs/CompressorNode/properties/releaseFrames"><text x="78" y="9329" xml:space="preserve" class="head">[144] ◆ releaseFrames</text><text x="78" y="9348" xml:space="preserve" class="meta">/$defs/CompressorNode/properties/releaseFrames</text><text x="612" y="9329" xml:space="preserve" class="meta">type: &quot;integer&quot;</text><text x="612" y="9348" xml:space="preserve" class="meta">minimum: 0</text><text x="612" y="9367" xml:space="preserve" class="meta">maximum: 16777216</text></g>
+<g id="n145" data-pointer="/$defs/CompressorNode/properties/makeupDb"><text x="78" y="9400" xml:space="preserve" class="head">[145] ◆ makeupDb</text><text x="78" y="9419" xml:space="preserve" class="meta">/$defs/CompressorNode/properties/makeupDb</text><text x="612" y="9400" xml:space="preserve" class="meta">type: &quot;number&quot;</text><text x="612" y="9419" xml:space="preserve" class="meta">minimum: -120</text><text x="612" y="9438" xml:space="preserve" class="meta">maximum: 24</text></g>
+<g id="n146" data-pointer="/$defs/CompressorNode/additionalProperties"><text x="78" y="9471" xml:space="preserve" class="head">[146] additionalProperties</text><text x="78" y="9490" xml:space="preserve" class="meta">/$defs/CompressorNode/additionalProperties</text><text x="612" y="9471" xml:space="preserve" class="head">false · 値を許可しない</text></g>
+<g id="n147" data-pointer="/$defs/LimiterNode"><text x="61" y="9523" xml:space="preserve" class="head">[147] $defs · LimiterNode</text><text x="61" y="9542" xml:space="preserve" class="meta">/$defs/LimiterNode</text><text x="612" y="9523" xml:space="preserve" class="meta">type: &quot;object&quot;</text><text x="612" y="9542" xml:space="preserve" class="meta">required: [&quot;id&quot;,&quot;kind&quot;,&quot;channels&quot;,&quot;ceilingDb&quot;,&quot;lookaheadFrames&quot;,&quot;releaseFrames&quot;]</text><text x="612" y="9561" xml:space="preserve">リンク sample-peak 明確な見通しの遅延とリリースの柔らかさとの制限。 true-peak 制限</text><text x="612" y="9580" xml:space="preserve">する。</text><text x="612" y="9599" xml:space="preserve" class="meta">[EN] Linked sample-peak limiter with explicit lookahead delay and release smoothin</text><text x="612" y="9618" xml:space="preserve" class="meta">g. It does not claim true-peak limiting.</text></g>
+<g id="n148" data-pointer="/$defs/LimiterNode/properties/id"><text x="78" y="9651" xml:space="preserve" class="head">[148] ◆ id</text><text x="78" y="9670" xml:space="preserve" class="meta">/$defs/LimiterNode/properties/id</text><text x="612" y="9651" xml:space="preserve" class="ref">→ portable-dsp.svg [15] /$defs/Id</text></g>
+<g id="n149" data-pointer="/$defs/LimiterNode/properties/kind"><text x="78" y="9703" xml:space="preserve" class="head">[149] ◆ kind</text><text x="78" y="9722" xml:space="preserve" class="meta">/$defs/LimiterNode/properties/kind</text><text x="612" y="9703" xml:space="preserve" class="meta">const: &quot;limiter&quot;</text></g>
+<g id="n150" data-pointer="/$defs/LimiterNode/properties/channels"><text x="78" y="9755" xml:space="preserve" class="head">[150] ◆ channels</text><text x="78" y="9774" xml:space="preserve" class="meta">/$defs/LimiterNode/properties/channels</text><text x="612" y="9755" xml:space="preserve" class="ref">→ portable-dsp.svg [18] /$defs/Channels</text></g>
+<g id="n151" data-pointer="/$defs/LimiterNode/properties/ceilingDb"><text x="78" y="9807" xml:space="preserve" class="head">[151] ◆ ceilingDb</text><text x="78" y="9826" xml:space="preserve" class="meta">/$defs/LimiterNode/properties/ceilingDb</text><text x="612" y="9807" xml:space="preserve" class="meta">type: &quot;number&quot;</text><text x="612" y="9826" xml:space="preserve" class="meta">minimum: -120</text><text x="612" y="9845" xml:space="preserve" class="meta">maximum: 0</text></g>
+<g id="n152" data-pointer="/$defs/LimiterNode/properties/lookaheadFrames"><text x="78" y="9878" xml:space="preserve" class="head">[152] ◆ lookaheadFrames</text><text x="78" y="9897" xml:space="preserve" class="meta">/$defs/LimiterNode/properties/lookaheadFrames</text><text x="612" y="9878" xml:space="preserve" class="meta">type: &quot;integer&quot;</text><text x="612" y="9897" xml:space="preserve" class="meta">minimum: 0</text><text x="612" y="9916" xml:space="preserve" class="meta">maximum: 16777216</text></g>
+<g id="n153" data-pointer="/$defs/LimiterNode/properties/releaseFrames"><text x="78" y="9949" xml:space="preserve" class="head">[153] ◆ releaseFrames</text><text x="78" y="9968" xml:space="preserve" class="meta">/$defs/LimiterNode/properties/releaseFrames</text><text x="612" y="9949" xml:space="preserve" class="meta">type: &quot;integer&quot;</text><text x="612" y="9968" xml:space="preserve" class="meta">minimum: 0</text><text x="612" y="9987" xml:space="preserve" class="meta">maximum: 16777216</text></g>
+<g id="n154" data-pointer="/$defs/LimiterNode/additionalProperties"><text x="78" y="10020" xml:space="preserve" class="head">[154] additionalProperties</text><text x="78" y="10039" xml:space="preserve" class="meta">/$defs/LimiterNode/additionalProperties</text><text x="612" y="10020" xml:space="preserve" class="head">false · 値を許可しない</text></g>
+<g id="n155" data-pointer="/$defs/FirNode"><text x="61" y="10072" xml:space="preserve" class="head">[155] $defs · FirNode</text><text x="61" y="10091" xml:space="preserve" class="meta">/$defs/FirNode</text><text x="612" y="10072" xml:space="preserve" class="meta">type: &quot;object&quot;</text><text x="612" y="10091" xml:space="preserve" class="meta">required: [&quot;id&quot;,&quot;kind&quot;,&quot;channels&quot;,&quot;kernel&quot;]</text><text x="612" y="10110" xml:space="preserve">ゼロの歴史、定義されたascending-lagの蓄積、定義された変動できない核を含む直接数学</text><text x="612" y="10129" xml:space="preserve">的FIRの変換。</text><text x="612" y="10148" xml:space="preserve" class="meta">[EN] Direct mathematical FIR convolution with zero prehistory, defined ascending-l</text><text x="612" y="10167" xml:space="preserve" class="meta">ag accumulation, and a specified immutable kernel.</text></g>
+<g id="n156" data-pointer="/$defs/FirNode/properties/id"><text x="78" y="10200" xml:space="preserve" class="head">[156] ◆ id</text><text x="78" y="10219" xml:space="preserve" class="meta">/$defs/FirNode/properties/id</text><text x="612" y="10200" xml:space="preserve" class="ref">→ portable-dsp.svg [15] /$defs/Id</text></g>
+<g id="n157" data-pointer="/$defs/FirNode/properties/kind"><text x="78" y="10252" xml:space="preserve" class="head">[157] ◆ kind</text><text x="78" y="10271" xml:space="preserve" class="meta">/$defs/FirNode/properties/kind</text><text x="612" y="10252" xml:space="preserve" class="meta">const: &quot;fir&quot;</text></g>
+<g id="n158" data-pointer="/$defs/FirNode/properties/channels"><text x="78" y="10304" xml:space="preserve" class="head">[158] ◆ channels</text><text x="78" y="10323" xml:space="preserve" class="meta">/$defs/FirNode/properties/channels</text><text x="612" y="10304" xml:space="preserve" class="ref">→ portable-dsp.svg [18] /$defs/Channels</text></g>
+<g id="n159" data-pointer="/$defs/FirNode/properties/kernel"><text x="78" y="10356" xml:space="preserve" class="head">[159] ◆ kernel</text><text x="78" y="10375" xml:space="preserve" class="meta">/$defs/FirNode/properties/kernel</text><text x="612" y="10356" xml:space="preserve" class="ref">→ portable-dsp.svg [74] /$defs/Kernel</text></g>
+<g id="n160" data-pointer="/$defs/FirNode/additionalProperties"><text x="78" y="10408" xml:space="preserve" class="head">[160] additionalProperties</text><text x="78" y="10427" xml:space="preserve" class="meta">/$defs/FirNode/additionalProperties</text><text x="612" y="10408" xml:space="preserve" class="head">false · 値を許可しない</text></g>
+<g id="n161" data-pointer="/$defs/SaturatorNode"><text x="61" y="10460" xml:space="preserve" class="head">[161] $defs · SaturatorNode</text><text x="61" y="10479" xml:space="preserve" class="meta">/$defs/SaturatorNode</text><text x="612" y="10460" xml:space="preserve" class="meta">type: &quot;object&quot;</text><text x="612" y="10479" xml:space="preserve" class="meta">required: [&quot;id&quot;,&quot;kind&quot;,&quot;channels&quot;,&quot;algorithm&quot;,&quot;drive&quot;,&quot;ceiling&quot;,&quot;mix&quot;]</text><text x="612" y="10498" xml:space="preserve">Independent-channel クリップまたは hyperbolic-tangent 波形化、正確な dry/wet 公式</text><text x="612" y="10517" xml:space="preserve">で、過剰なサンプルや反アリエーションは含まれていません。</text><text x="612" y="10536" xml:space="preserve" class="meta">[EN] Independent-channel clipping or hyperbolic-tangent waveshaping, with exact dr</text><text x="612" y="10555" xml:space="preserve" class="meta">y/wet formula. No oversampling or antialiasing is implied.</text></g>
+<g id="n162" data-pointer="/$defs/SaturatorNode/properties/id"><text x="78" y="10588" xml:space="preserve" class="head">[162] ◆ id</text><text x="78" y="10607" xml:space="preserve" class="meta">/$defs/SaturatorNode/properties/id</text><text x="612" y="10588" xml:space="preserve" class="ref">→ portable-dsp.svg [15] /$defs/Id</text></g>
+<g id="n163" data-pointer="/$defs/SaturatorNode/properties/kind"><text x="78" y="10640" xml:space="preserve" class="head">[163] ◆ kind</text><text x="78" y="10659" xml:space="preserve" class="meta">/$defs/SaturatorNode/properties/kind</text><text x="612" y="10640" xml:space="preserve" class="meta">const: &quot;saturator&quot;</text></g>
+<g id="n164" data-pointer="/$defs/SaturatorNode/properties/channels"><text x="78" y="10692" xml:space="preserve" class="head">[164] ◆ channels</text><text x="78" y="10711" xml:space="preserve" class="meta">/$defs/SaturatorNode/properties/channels</text><text x="612" y="10692" xml:space="preserve" class="ref">→ portable-dsp.svg [18] /$defs/Channels</text></g>
+<g id="n165" data-pointer="/$defs/SaturatorNode/properties/algorithm"><text x="78" y="10744" xml:space="preserve" class="head">[165] ◆ algorithm</text><text x="78" y="10763" xml:space="preserve" class="meta">/$defs/SaturatorNode/properties/algorithm</text><text x="612" y="10744" xml:space="preserve" class="meta">enum: [&quot;hard-clip&quot;,&quot;tanh&quot;]</text></g>
+<g id="n166" data-pointer="/$defs/SaturatorNode/properties/drive"><text x="78" y="10796" xml:space="preserve" class="head">[166] ◆ drive</text><text x="78" y="10815" xml:space="preserve" class="meta">/$defs/SaturatorNode/properties/drive</text><text x="612" y="10796" xml:space="preserve" class="meta">type: &quot;number&quot;</text><text x="612" y="10815" xml:space="preserve" class="meta">minimum: 0</text><text x="612" y="10834" xml:space="preserve" class="meta">maximum: 64</text></g>
+<g id="n167" data-pointer="/$defs/SaturatorNode/properties/ceiling"><text x="78" y="10867" xml:space="preserve" class="head">[167] ◆ ceiling</text><text x="78" y="10886" xml:space="preserve" class="meta">/$defs/SaturatorNode/properties/ceiling</text><text x="612" y="10867" xml:space="preserve" class="meta">type: &quot;number&quot;</text><text x="612" y="10886" xml:space="preserve" class="meta">exclusiveMinimum: 0</text><text x="612" y="10905" xml:space="preserve" class="meta">maximum: 16</text></g>
+<g id="n168" data-pointer="/$defs/SaturatorNode/properties/mix"><text x="78" y="10938" xml:space="preserve" class="head">[168] ◆ mix</text><text x="78" y="10957" xml:space="preserve" class="meta">/$defs/SaturatorNode/properties/mix</text><text x="612" y="10938" xml:space="preserve" class="meta">type: &quot;number&quot;</text><text x="612" y="10957" xml:space="preserve" class="meta">minimum: 0</text><text x="612" y="10976" xml:space="preserve" class="meta">maximum: 1</text></g>
+<g id="n169" data-pointer="/$defs/SaturatorNode/additionalProperties"><text x="78" y="11009" xml:space="preserve" class="head">[169] additionalProperties</text><text x="78" y="11028" xml:space="preserve" class="meta">/$defs/SaturatorNode/additionalProperties</text><text x="612" y="11009" xml:space="preserve" class="head">false · 値を許可しない</text></g>
+<g id="n170" data-pointer="/$defs/OscillatorNode"><text x="61" y="11061" xml:space="preserve" class="head">[170] $defs · OscillatorNode</text><text x="61" y="11080" xml:space="preserve" class="meta">/$defs/OscillatorNode</text><text x="612" y="11061" xml:space="preserve" class="meta">type: &quot;object&quot;</text><text x="612" y="11080" xml:space="preserve" class="meta">required: [&quot;id&quot;,&quot;kind&quot;,&quot;signalKind&quot;,&quot;waveform&quot;,&quot;frequencyHz&quot;,&quot;initialPhase&quot;,&quot;ampli</text><text x="612" y="11099" xml:space="preserve" class="meta">tude&quot;,&quot;offset&quot;]</text><text x="612" y="11118" xml:space="preserve">モノオーディオまたはスケーラーコントロールオスシラー オプションスケーラー周波数入</text><text x="612" y="11137" xml:space="preserve">力は frequencyHz を超えています 各サンプルを生成した後に段階進歩 周波数は &lt;= sampl</text><text x="612" y="11156" xml:space="preserve">eRateHz/2 を保持しなければなりません。</text><text x="612" y="11175" xml:space="preserve" class="meta">[EN] Mono audio or scalar control oscillator. Optional scalar frequency input over</text><text x="612" y="11194" xml:space="preserve" class="meta">rides frequencyHz. Phase advances after producing each sample; frequency must rema</text><text x="612" y="11213" xml:space="preserve" class="meta">in &lt;=sampleRateHz/2.</text></g>
+<g id="n171" data-pointer="/$defs/OscillatorNode/properties/id"><text x="78" y="11246" xml:space="preserve" class="head">[171] ◆ id</text><text x="78" y="11265" xml:space="preserve" class="meta">/$defs/OscillatorNode/properties/id</text><text x="612" y="11246" xml:space="preserve" class="ref">→ portable-dsp.svg [15] /$defs/Id</text></g>
+<g id="n172" data-pointer="/$defs/OscillatorNode/properties/kind"><text x="78" y="11298" xml:space="preserve" class="head">[172] ◆ kind</text><text x="78" y="11317" xml:space="preserve" class="meta">/$defs/OscillatorNode/properties/kind</text><text x="612" y="11298" xml:space="preserve" class="meta">const: &quot;oscillator&quot;</text></g>
+<g id="n173" data-pointer="/$defs/OscillatorNode/properties/signalKind"><text x="78" y="11350" xml:space="preserve" class="head">[173] ◆ signalKind</text><text x="78" y="11369" xml:space="preserve" class="meta">/$defs/OscillatorNode/properties/signalKind</text><text x="612" y="11350" xml:space="preserve" class="meta">enum: [&quot;audio&quot;,&quot;control&quot;]</text></g>
+<g id="n174" data-pointer="/$defs/OscillatorNode/properties/waveform"><text x="78" y="11402" xml:space="preserve" class="head">[174] ◆ waveform</text><text x="78" y="11421" xml:space="preserve" class="meta">/$defs/OscillatorNode/properties/waveform</text><text x="612" y="11402" xml:space="preserve" class="meta">enum: [&quot;sine&quot;,&quot;saw&quot;,&quot;triangle&quot;,&quot;square&quot;]</text></g>
+<g id="n175" data-pointer="/$defs/OscillatorNode/properties/frequencyHz"><text x="78" y="11454" xml:space="preserve" class="head">[175] ◆ frequencyHz</text><text x="78" y="11473" xml:space="preserve" class="meta">/$defs/OscillatorNode/properties/frequencyHz</text><text x="612" y="11454" xml:space="preserve" class="meta">type: &quot;number&quot;</text><text x="612" y="11473" xml:space="preserve" class="meta">minimum: 0</text><text x="612" y="11492" xml:space="preserve" class="meta">maximum: 384000</text></g>
+<g id="n176" data-pointer="/$defs/OscillatorNode/properties/initialPhase"><text x="78" y="11525" xml:space="preserve" class="head">[176] ◆ initialPhase</text><text x="78" y="11544" xml:space="preserve" class="meta">/$defs/OscillatorNode/properties/initialPhase</text><text x="612" y="11525" xml:space="preserve" class="meta">type: &quot;number&quot;</text><text x="612" y="11544" xml:space="preserve" class="meta">minimum: 0</text><text x="612" y="11563" xml:space="preserve" class="meta">exclusiveMaximum: 1</text></g>
+<g id="n177" data-pointer="/$defs/OscillatorNode/properties/amplitude"><text x="78" y="11596" xml:space="preserve" class="head">[177] ◆ amplitude</text><text x="78" y="11615" xml:space="preserve" class="meta">/$defs/OscillatorNode/properties/amplitude</text><text x="612" y="11596" xml:space="preserve" class="meta">type: &quot;number&quot;</text><text x="612" y="11615" xml:space="preserve" class="meta">minimum: 0</text><text x="612" y="11634" xml:space="preserve" class="meta">maximum: 16</text></g>
+<g id="n178" data-pointer="/$defs/OscillatorNode/properties/offset"><text x="78" y="11667" xml:space="preserve" class="head">[178] ◆ offset</text><text x="78" y="11686" xml:space="preserve" class="meta">/$defs/OscillatorNode/properties/offset</text><text x="612" y="11667" xml:space="preserve" class="meta">type: &quot;number&quot;</text><text x="612" y="11686" xml:space="preserve" class="meta">minimum: -16</text><text x="612" y="11705" xml:space="preserve" class="meta">maximum: 16</text></g>
+<g id="n179" data-pointer="/$defs/OscillatorNode/additionalProperties"><text x="78" y="11738" xml:space="preserve" class="head">[179] additionalProperties</text><text x="78" y="11757" xml:space="preserve" class="meta">/$defs/OscillatorNode/additionalProperties</text><text x="612" y="11738" xml:space="preserve" class="head">false · 値を許可しない</text></g>
+<g id="n180" data-pointer="/$defs/SamplePlayerNode"><text x="61" y="11790" xml:space="preserve" class="head">[180] $defs · SamplePlayerNode</text><text x="61" y="11809" xml:space="preserve" class="meta">/$defs/SamplePlayerNode</text><text x="612" y="11790" xml:space="preserve" class="meta">type: &quot;object&quot;</text><text x="612" y="11809" xml:space="preserve" class="meta">required: [&quot;id&quot;,&quot;kind&quot;,&quot;channels&quot;,&quot;assetId&quot;,&quot;startFrame&quot;,&quot;frameCount&quot;,&quot;mode&quot;,&quot;rate</text><text x="612" y="11828" xml:space="preserve" class="meta">&quot;]</text><text x="612" y="11847" xml:space="preserve">生産 audioSource スケーラーゲート、オプション速度、および指定線形インターポレーシ</text><text x="612" y="11866" xml:space="preserve">ョンで再生します。 リップポジションは絶対的なソースフレームです。 オーディオソース</text><text x="612" y="11885" xml:space="preserve">サンプル速度はグラフ速度と同じでなければなりません。</text><text x="612" y="11904" xml:space="preserve" class="meta">[EN] Production audioSource playback with scalar gate, optional rate, and specifie</text><text x="612" y="11923" xml:space="preserve" class="meta">d linear interpolation. Loop positions are absolute source frames. Audio source sa</text><text x="612" y="11942" xml:space="preserve" class="meta">mple rate must equal graph rate.</text></g>
+<g id="n181" data-pointer="/$defs/SamplePlayerNode/properties/id"><text x="78" y="11975" xml:space="preserve" class="head">[181] ◆ id</text><text x="78" y="11994" xml:space="preserve" class="meta">/$defs/SamplePlayerNode/properties/id</text><text x="612" y="11975" xml:space="preserve" class="ref">→ portable-dsp.svg [15] /$defs/Id</text></g>
+<g id="n182" data-pointer="/$defs/SamplePlayerNode/properties/kind"><text x="78" y="12027" xml:space="preserve" class="head">[182] ◆ kind</text><text x="78" y="12046" xml:space="preserve" class="meta">/$defs/SamplePlayerNode/properties/kind</text><text x="612" y="12027" xml:space="preserve" class="meta">const: &quot;samplePlayer&quot;</text></g>
+<g id="n183" data-pointer="/$defs/SamplePlayerNode/properties/channels"><text x="78" y="12079" xml:space="preserve" class="head">[183] ◆ channels</text><text x="78" y="12098" xml:space="preserve" class="meta">/$defs/SamplePlayerNode/properties/channels</text><text x="612" y="12079" xml:space="preserve" class="ref">→ portable-dsp.svg [18] /$defs/Channels</text></g>
+<g id="n184" data-pointer="/$defs/SamplePlayerNode/properties/assetId"><text x="78" y="12131" xml:space="preserve" class="head">[184] ◆ assetId</text><text x="78" y="12150" xml:space="preserve" class="meta">/$defs/SamplePlayerNode/properties/assetId</text><text x="612" y="12131" xml:space="preserve" class="ref">→ portable-dsp.svg [15] /$defs/Id</text></g>
+<g id="n185" data-pointer="/$defs/SamplePlayerNode/properties/startFrame"><text x="78" y="12183" xml:space="preserve" class="head">[185] ◆ startFrame</text><text x="78" y="12202" xml:space="preserve" class="meta">/$defs/SamplePlayerNode/properties/startFrame</text><text x="612" y="12183" xml:space="preserve" class="ref">→ portable-dsp.svg [17] /$defs/Frames</text></g>
+<g id="n186" data-pointer="/$defs/SamplePlayerNode/properties/frameCount"><text x="78" y="12235" xml:space="preserve" class="head">[186] ◆ frameCount</text><text x="78" y="12254" xml:space="preserve" class="meta">/$defs/SamplePlayerNode/properties/frameCount</text><text x="612" y="12235" xml:space="preserve" class="meta">type: &quot;integer&quot;</text><text x="612" y="12254" xml:space="preserve" class="meta">minimum: 1</text><text x="612" y="12273" xml:space="preserve" class="meta">maximum: 9007199254740991</text></g>
+<g id="n187" data-pointer="/$defs/SamplePlayerNode/properties/mode"><text x="78" y="12306" xml:space="preserve" class="head">[187] ◆ mode</text><text x="78" y="12325" xml:space="preserve" class="meta">/$defs/SamplePlayerNode/properties/mode</text><text x="612" y="12306" xml:space="preserve" class="meta">enum: [&quot;one-shot&quot;,&quot;gate-loop&quot;]</text></g>
+<g id="n188" data-pointer="/$defs/SamplePlayerNode/properties/rate"><text x="78" y="12358" xml:space="preserve" class="head">[188] ◆ rate</text><text x="78" y="12377" xml:space="preserve" class="meta">/$defs/SamplePlayerNode/properties/rate</text><text x="612" y="12358" xml:space="preserve" class="meta">type: &quot;number&quot;</text><text x="612" y="12377" xml:space="preserve" class="meta">minimum: 0</text><text x="612" y="12396" xml:space="preserve" class="meta">maximum: 256</text></g>
+<g id="n189" data-pointer="/$defs/SamplePlayerNode/properties/loopStartFrame"><text x="78" y="12429" xml:space="preserve" class="head">[189] loopStartFrame</text><text x="78" y="12448" xml:space="preserve" class="meta">/$defs/SamplePlayerNode/properties/loopStartFrame</text><text x="612" y="12429" xml:space="preserve" class="ref">→ portable-dsp.svg [17] /$defs/Frames</text></g>
+<g id="n190" data-pointer="/$defs/SamplePlayerNode/properties/loopEndFrame"><text x="78" y="12481" xml:space="preserve" class="head">[190] loopEndFrame</text><text x="78" y="12500" xml:space="preserve" class="meta">/$defs/SamplePlayerNode/properties/loopEndFrame</text><text x="612" y="12481" xml:space="preserve" class="meta">type: &quot;integer&quot;</text><text x="612" y="12500" xml:space="preserve" class="meta">minimum: 1</text><text x="612" y="12519" xml:space="preserve" class="meta">maximum: 9007199254740991</text></g>
+<g id="n191" data-pointer="/$defs/SamplePlayerNode/additionalProperties"><text x="78" y="12552" xml:space="preserve" class="head">[191] additionalProperties</text><text x="78" y="12571" xml:space="preserve" class="meta">/$defs/SamplePlayerNode/additionalProperties</text><text x="612" y="12552" xml:space="preserve" class="head">false · 値を許可しない</text></g>
+<g id="n192" data-pointer="/$defs/SamplePlayerNode/allOf/0"><text x="78" y="12604" xml:space="preserve" class="head">[192] allOf · 0</text><text x="78" y="12623" xml:space="preserve" class="meta">/$defs/SamplePlayerNode/allOf/0</text></g>
+<g id="n193" data-pointer="/$defs/SamplePlayerNode/allOf/0/if"><text x="95" y="12656" xml:space="preserve" class="head">[193] if</text><text x="95" y="12675" xml:space="preserve" class="meta">/$defs/SamplePlayerNode/allOf/0/if</text><text x="612" y="12656" xml:space="preserve" class="meta">required: [&quot;mode&quot;]</text></g>
+<g id="n194" data-pointer="/$defs/SamplePlayerNode/allOf/0/if/properties/mode"><text x="112" y="12708" xml:space="preserve" class="head">[194] ◆ mode</text><text x="112" y="12727" xml:space="preserve" class="meta">/$defs/SamplePlayerNode/allOf/0/if/properties/mode</text><text x="612" y="12708" xml:space="preserve" class="meta">const: &quot;gate-loop&quot;</text></g>
+<g id="n195" data-pointer="/$defs/SamplePlayerNode/allOf/0/then"><text x="95" y="12760" xml:space="preserve" class="head">[195] then</text><text x="95" y="12779" xml:space="preserve" class="meta">/$defs/SamplePlayerNode/allOf/0/then</text><text x="612" y="12760" xml:space="preserve" class="meta">required: [&quot;loopStartFrame&quot;,&quot;loopEndFrame&quot;]</text></g>
+<g id="n196" data-pointer="/$defs/SamplePlayerNode/allOf/0/else"><text x="95" y="12812" xml:space="preserve" class="head">[196] else</text><text x="95" y="12831" xml:space="preserve" class="meta">/$defs/SamplePlayerNode/allOf/0/else</text></g>
+<g id="n197" data-pointer="/$defs/SamplePlayerNode/allOf/0/else/not"><text x="112" y="12864" xml:space="preserve" class="head">[197] not</text><text x="112" y="12883" xml:space="preserve" class="meta">/$defs/SamplePlayerNode/allOf/0/else/not</text></g>
+<g id="n198" data-pointer="/$defs/SamplePlayerNode/allOf/0/else/not/anyOf/0"><text x="129" y="12916" xml:space="preserve" class="head">[198] anyOf · 0</text><text x="129" y="12935" xml:space="preserve" class="meta">/$defs/SamplePlayerNode/allOf/0/else/not/anyOf/0</text><text x="612" y="12916" xml:space="preserve" class="meta">required: [&quot;loopStartFrame&quot;]</text></g>
+<g id="n199" data-pointer="/$defs/SamplePlayerNode/allOf/0/else/not/anyOf/1"><text x="129" y="12968" xml:space="preserve" class="head">[199] anyOf · 1</text><text x="129" y="12987" xml:space="preserve" class="meta">/$defs/SamplePlayerNode/allOf/0/else/not/anyOf/1</text><text x="612" y="12968" xml:space="preserve" class="meta">required: [&quot;loopEndFrame&quot;]</text></g>
+<g id="n200" data-pointer="/$defs/EnvelopeNode"><text x="61" y="13020" xml:space="preserve" class="head">[200] $defs · EnvelopeNode</text><text x="61" y="13039" xml:space="preserve" class="meta">/$defs/EnvelopeNode</text><text x="612" y="13020" xml:space="preserve" class="meta">type: &quot;object&quot;</text><text x="612" y="13039" xml:space="preserve" class="meta">required: [&quot;id&quot;,&quot;kind&quot;,&quot;attackFrames&quot;,&quot;decayFrames&quot;,&quot;sustain&quot;,&quot;releaseFrames&quot;]</text><text x="612" y="13058" xml:space="preserve">スカラー線形ADSRはスカラーゲート&gt;0によって動かされます。正確なfirst-frame、zero-du</text><text x="612" y="13077" xml:space="preserve">ration、リトリガーの行動が指定されます。</text><text x="612" y="13096" xml:space="preserve" class="meta">[EN] Scalar linear ADSR driven by scalar gate&gt;0. Exact first-frame, zero-duration </text><text x="612" y="13115" xml:space="preserve" class="meta">and retrigger behavior are specified.</text></g>
+<g id="n201" data-pointer="/$defs/EnvelopeNode/properties/id"><text x="78" y="13148" xml:space="preserve" class="head">[201] ◆ id</text><text x="78" y="13167" xml:space="preserve" class="meta">/$defs/EnvelopeNode/properties/id</text><text x="612" y="13148" xml:space="preserve" class="ref">→ portable-dsp.svg [15] /$defs/Id</text></g>
+<g id="n202" data-pointer="/$defs/EnvelopeNode/properties/kind"><text x="78" y="13200" xml:space="preserve" class="head">[202] ◆ kind</text><text x="78" y="13219" xml:space="preserve" class="meta">/$defs/EnvelopeNode/properties/kind</text><text x="612" y="13200" xml:space="preserve" class="meta">const: &quot;envelope&quot;</text></g>
+<g id="n203" data-pointer="/$defs/EnvelopeNode/properties/attackFrames"><text x="78" y="13252" xml:space="preserve" class="head">[203] ◆ attackFrames</text><text x="78" y="13271" xml:space="preserve" class="meta">/$defs/EnvelopeNode/properties/attackFrames</text><text x="612" y="13252" xml:space="preserve" class="meta">type: &quot;integer&quot;</text><text x="612" y="13271" xml:space="preserve" class="meta">minimum: 0</text><text x="612" y="13290" xml:space="preserve" class="meta">maximum: 16777216</text></g>
+<g id="n204" data-pointer="/$defs/EnvelopeNode/properties/decayFrames"><text x="78" y="13323" xml:space="preserve" class="head">[204] ◆ decayFrames</text><text x="78" y="13342" xml:space="preserve" class="meta">/$defs/EnvelopeNode/properties/decayFrames</text><text x="612" y="13323" xml:space="preserve" class="meta">type: &quot;integer&quot;</text><text x="612" y="13342" xml:space="preserve" class="meta">minimum: 0</text><text x="612" y="13361" xml:space="preserve" class="meta">maximum: 16777216</text></g>
+<g id="n205" data-pointer="/$defs/EnvelopeNode/properties/sustain"><text x="78" y="13394" xml:space="preserve" class="head">[205] ◆ sustain</text><text x="78" y="13413" xml:space="preserve" class="meta">/$defs/EnvelopeNode/properties/sustain</text><text x="612" y="13394" xml:space="preserve" class="meta">type: &quot;number&quot;</text><text x="612" y="13413" xml:space="preserve" class="meta">minimum: 0</text><text x="612" y="13432" xml:space="preserve" class="meta">maximum: 1</text></g>
+<g id="n206" data-pointer="/$defs/EnvelopeNode/properties/releaseFrames"><text x="78" y="13465" xml:space="preserve" class="head">[206] ◆ releaseFrames</text><text x="78" y="13484" xml:space="preserve" class="meta">/$defs/EnvelopeNode/properties/releaseFrames</text><text x="612" y="13465" xml:space="preserve" class="meta">type: &quot;integer&quot;</text><text x="612" y="13484" xml:space="preserve" class="meta">minimum: 0</text><text x="612" y="13503" xml:space="preserve" class="meta">maximum: 16777216</text></g>
+<g id="n207" data-pointer="/$defs/EnvelopeNode/additionalProperties"><text x="78" y="13536" xml:space="preserve" class="head">[207] additionalProperties</text><text x="78" y="13555" xml:space="preserve" class="meta">/$defs/EnvelopeNode/additionalProperties</text><text x="612" y="13536" xml:space="preserve" class="head">false · 値を許可しない</text></g>
+<g id="n208" data-pointer="/$defs/MultiplyNode"><text x="61" y="13588" xml:space="preserve" class="head">[208] $defs · MultiplyNode</text><text x="61" y="13607" xml:space="preserve" class="meta">/$defs/MultiplyNode</text><text x="612" y="13588" xml:space="preserve" class="meta">type: &quot;object&quot;</text><text x="612" y="13607" xml:space="preserve" class="meta">required: [&quot;id&quot;,&quot;kind&quot;,&quot;channels&quot;]</text><text x="612" y="13626" xml:space="preserve">音声Aは、それぞれのチャンネルに対して独立して、音声Bによって倍増します。</text><text x="612" y="13645" xml:space="preserve" class="meta">[EN] Audio a multiplied by audio b, independently for each channel.</text></g>
+<g id="n209" data-pointer="/$defs/MultiplyNode/properties/id"><text x="78" y="13678" xml:space="preserve" class="head">[209] ◆ id</text><text x="78" y="13697" xml:space="preserve" class="meta">/$defs/MultiplyNode/properties/id</text><text x="612" y="13678" xml:space="preserve" class="ref">→ portable-dsp.svg [15] /$defs/Id</text></g>
+<g id="n210" data-pointer="/$defs/MultiplyNode/properties/kind"><text x="78" y="13730" xml:space="preserve" class="head">[210] ◆ kind</text><text x="78" y="13749" xml:space="preserve" class="meta">/$defs/MultiplyNode/properties/kind</text><text x="612" y="13730" xml:space="preserve" class="meta">const: &quot;multiply&quot;</text></g>
+<g id="n211" data-pointer="/$defs/MultiplyNode/properties/channels"><text x="78" y="13782" xml:space="preserve" class="head">[211] ◆ channels</text><text x="78" y="13801" xml:space="preserve" class="meta">/$defs/MultiplyNode/properties/channels</text><text x="612" y="13782" xml:space="preserve" class="ref">→ portable-dsp.svg [18] /$defs/Channels</text></g>
+<g id="n212" data-pointer="/$defs/MultiplyNode/additionalProperties"><text x="78" y="13834" xml:space="preserve" class="head">[212] additionalProperties</text><text x="78" y="13853" xml:space="preserve" class="meta">/$defs/MultiplyNode/additionalProperties</text><text x="612" y="13834" xml:space="preserve" class="head">false · 値を許可しない</text></g>
+<g id="n213" data-pointer="/$defs/ControlMultiplyNode"><text x="61" y="13886" xml:space="preserve" class="head">[213] $defs · ControlMultiplyNode</text><text x="61" y="13905" xml:space="preserve" class="meta">/$defs/ControlMultiplyNode</text><text x="612" y="13886" xml:space="preserve" class="meta">type: &quot;object&quot;</text><text x="612" y="13905" xml:space="preserve" class="meta">required: [&quot;id&quot;,&quot;kind&quot;]</text><text x="612" y="13924" xml:space="preserve">スカラーコントロール(a)はスカラーコントロール(b)によって倍増する。</text><text x="612" y="13943" xml:space="preserve" class="meta">[EN] Scalar control a multiplied by scalar control b.</text></g>
+<g id="n214" data-pointer="/$defs/ControlMultiplyNode/properties/id"><text x="78" y="13976" xml:space="preserve" class="head">[214] ◆ id</text><text x="78" y="13995" xml:space="preserve" class="meta">/$defs/ControlMultiplyNode/properties/id</text><text x="612" y="13976" xml:space="preserve" class="ref">→ portable-dsp.svg [15] /$defs/Id</text></g>
+<g id="n215" data-pointer="/$defs/ControlMultiplyNode/properties/kind"><text x="78" y="14028" xml:space="preserve" class="head">[215] ◆ kind</text><text x="78" y="14047" xml:space="preserve" class="meta">/$defs/ControlMultiplyNode/properties/kind</text><text x="612" y="14028" xml:space="preserve" class="meta">const: &quot;controlMultiply&quot;</text></g>
+<g id="n216" data-pointer="/$defs/ControlMultiplyNode/additionalProperties"><text x="78" y="14080" xml:space="preserve" class="head">[216] additionalProperties</text><text x="78" y="14099" xml:space="preserve" class="meta">/$defs/ControlMultiplyNode/additionalProperties</text><text x="612" y="14080" xml:space="preserve" class="head">false · 値を許可しない</text></g>
+<g id="n217" data-pointer="/$defs/NoteEvent"><text x="61" y="14132" xml:space="preserve" class="head">[217] $defs · NoteEvent</text><text x="61" y="14151" xml:space="preserve" class="meta">/$defs/NoteEvent</text><text x="612" y="14132" xml:space="preserve" class="meta">type: &quot;object&quot;</text><text x="612" y="14151" xml:space="preserve" class="meta">required: [&quot;id&quot;,&quot;startFrame&quot;,&quot;durationFrames&quot;,&quot;frequencyHz&quot;,&quot;velocity&quot;]</text><text x="612" y="14170" xml:space="preserve">完全実現ノートゲート 周波数はこの入力サブセットに固定されます オプションソースアイ</text><text x="612" y="14189" xml:space="preserve">デンティティは出身であり、欠けているパフォーマンスデータを発見するための要請ではあ</text><text x="612" y="14208" xml:space="preserve">りません。</text><text x="612" y="14227" xml:space="preserve" class="meta">[EN] Complete realized note gate. Frequency is fixed for this input subset. Option</text><text x="612" y="14246" xml:space="preserve" class="meta">al source identity is provenance, not a request to infer omitted performance data.</text></g>
+<g id="n218" data-pointer="/$defs/NoteEvent/properties/id"><text x="78" y="14279" xml:space="preserve" class="head">[218] ◆ id</text><text x="78" y="14298" xml:space="preserve" class="meta">/$defs/NoteEvent/properties/id</text><text x="612" y="14279" xml:space="preserve" class="ref">→ portable-dsp.svg [15] /$defs/Id</text></g>
+<g id="n219" data-pointer="/$defs/NoteEvent/properties/startFrame"><text x="78" y="14331" xml:space="preserve" class="head">[219] ◆ startFrame</text><text x="78" y="14350" xml:space="preserve" class="meta">/$defs/NoteEvent/properties/startFrame</text><text x="612" y="14331" xml:space="preserve" class="ref">→ portable-dsp.svg [17] /$defs/Frames</text></g>
+<g id="n220" data-pointer="/$defs/NoteEvent/properties/durationFrames"><text x="78" y="14383" xml:space="preserve" class="head">[220] ◆ durationFrames</text><text x="78" y="14402" xml:space="preserve" class="meta">/$defs/NoteEvent/properties/durationFrames</text><text x="612" y="14383" xml:space="preserve" class="meta">type: &quot;integer&quot;</text><text x="612" y="14402" xml:space="preserve" class="meta">minimum: 1</text><text x="612" y="14421" xml:space="preserve" class="meta">maximum: 9007199254740991</text></g>
+<g id="n221" data-pointer="/$defs/NoteEvent/properties/frequencyHz"><text x="78" y="14454" xml:space="preserve" class="head">[221] ◆ frequencyHz</text><text x="78" y="14473" xml:space="preserve" class="meta">/$defs/NoteEvent/properties/frequencyHz</text><text x="612" y="14454" xml:space="preserve" class="meta">type: &quot;number&quot;</text><text x="612" y="14473" xml:space="preserve" class="meta">exclusiveMinimum: 0</text><text x="612" y="14492" xml:space="preserve" class="meta">maximum: 384000</text></g>
+<g id="n222" data-pointer="/$defs/NoteEvent/properties/velocity"><text x="78" y="14525" xml:space="preserve" class="head">[222] ◆ velocity</text><text x="78" y="14544" xml:space="preserve" class="meta">/$defs/NoteEvent/properties/velocity</text><text x="612" y="14525" xml:space="preserve" class="meta">type: &quot;number&quot;</text><text x="612" y="14544" xml:space="preserve" class="meta">minimum: 0</text><text x="612" y="14563" xml:space="preserve" class="meta">maximum: 1</text></g>
+<g id="n223" data-pointer="/$defs/NoteEvent/properties/source"><text x="78" y="14596" xml:space="preserve" class="head">[223] source</text><text x="78" y="14615" xml:space="preserve" class="meta">/$defs/NoteEvent/properties/source</text><text x="612" y="14596" xml:space="preserve" class="ref">→ ostf-common-1.0.svg [17] /$defs/EntityRef</text></g>
+<g id="n224" data-pointer="/$defs/NoteEvent/additionalProperties"><text x="78" y="14648" xml:space="preserve" class="head">[224] additionalProperties</text><text x="78" y="14667" xml:space="preserve" class="meta">/$defs/NoteEvent/additionalProperties</text><text x="612" y="14648" xml:space="preserve" class="head">false · 値を許可しない</text></g>
+<g id="n225" data-pointer="/$defs/NoteEventSequence"><text x="61" y="14700" xml:space="preserve" class="head">[225] $defs · NoteEventSequence</text><text x="61" y="14719" xml:space="preserve" class="meta">/$defs/NoteEventSequence</text><text x="612" y="14700" xml:space="preserve" class="meta">type: &quot;object&quot;</text><text x="612" y="14719" xml:space="preserve" class="meta">required: [&quot;format&quot;,&quot;version&quot;,&quot;sampleRateHz&quot;,&quot;events&quot;]</text><text x="612" y="14738" xml:space="preserve">Language-neutral 実現入力 DTO ; 再生性のアーティファクトとして保存される可能性があ</text><text x="612" y="14757" xml:space="preserve">ります. 代替スコアまたは MIDI ドキュメントではありません。</text><text x="612" y="14776" xml:space="preserve" class="meta">[EN] Language-neutral realized input DTO; may be retained as a Reproducibility art</text><text x="612" y="14795" xml:space="preserve" class="meta">ifact. Not a replacement Score or MIDI document.</text></g>
+<g id="n226" data-pointer="/$defs/NoteEventSequence/properties/format"><text x="78" y="14828" xml:space="preserve" class="head">[226] ◆ format</text><text x="78" y="14847" xml:space="preserve" class="meta">/$defs/NoteEventSequence/properties/format</text><text x="612" y="14828" xml:space="preserve" class="meta">const: &quot;OSTF-DSP-Note-Events&quot;</text></g>
+<g id="n227" data-pointer="/$defs/NoteEventSequence/properties/version"><text x="78" y="14880" xml:space="preserve" class="head">[227] ◆ version</text><text x="78" y="14899" xml:space="preserve" class="meta">/$defs/NoteEventSequence/properties/version</text><text x="612" y="14880" xml:space="preserve" class="meta">const: &quot;1.0.0&quot;</text></g>
+<g id="n228" data-pointer="/$defs/NoteEventSequence/properties/sampleRateHz"><text x="78" y="14932" xml:space="preserve" class="head">[228] ◆ sampleRateHz</text><text x="78" y="14951" xml:space="preserve" class="meta">/$defs/NoteEventSequence/properties/sampleRateHz</text><text x="612" y="14932" xml:space="preserve" class="meta">type: &quot;integer&quot;</text><text x="612" y="14951" xml:space="preserve" class="meta">minimum: 1</text><text x="612" y="14970" xml:space="preserve" class="meta">maximum: 768000</text></g>
+<g id="n229" data-pointer="/$defs/NoteEventSequence/properties/events"><text x="78" y="15003" xml:space="preserve" class="head">[229] ◆ events</text><text x="78" y="15022" xml:space="preserve" class="meta">/$defs/NoteEventSequence/properties/events</text><text x="612" y="15003" xml:space="preserve" class="meta">type: &quot;array&quot;</text><text x="612" y="15022" xml:space="preserve" class="meta">minItems: 0</text></g>
+<g id="n230" data-pointer="/$defs/NoteEventSequence/properties/events/items"><text x="95" y="15055" xml:space="preserve" class="head">[230] items []</text><text x="95" y="15074" xml:space="preserve" class="meta">/$defs/NoteEventSequence/properties/events/items</text><text x="612" y="15055" xml:space="preserve" class="ref">→ portable-dsp.svg [217] /$defs/NoteEvent</text></g>
+<g id="n231" data-pointer="/$defs/NoteEventSequence/additionalProperties"><text x="78" y="15107" xml:space="preserve" class="head">[231] additionalProperties</text><text x="78" y="15126" xml:space="preserve" class="meta">/$defs/NoteEventSequence/additionalProperties</text><text x="612" y="15107" xml:space="preserve" class="head">false · 値を許可しない</text></g>
+<g id="n232" data-pointer="/$defs/AlternativeCoverage"><text x="61" y="15159" xml:space="preserve" class="head">[232] $defs · AlternativeCoverage</text><text x="61" y="15178" xml:space="preserve" class="meta">/$defs/AlternativeCoverage</text><text x="612" y="15159" xml:space="preserve" class="meta">type: &quot;object&quot;</text><text x="612" y="15178" xml:space="preserve" class="meta">required: [&quot;sourceChannelId&quot;,&quot;startTick&quot;,&quot;durationTicks&quot;]</text><text x="612" y="15197" xml:space="preserve">Half-open source-score タック範囲ではなく DSP サンプルフレーム。</text><text x="612" y="15216" xml:space="preserve" class="meta">[EN] Half-open source-score Tick scope, not DSP sample frames.</text></g>
+<g id="n233" data-pointer="/$defs/AlternativeCoverage/properties/sourceChannelId"><text x="78" y="15249" xml:space="preserve" class="head">[233] ◆ sourceChannelId</text><text x="78" y="15268" xml:space="preserve" class="meta">/$defs/AlternativeCoverage/properties/sourceChannelId</text><text x="612" y="15249" xml:space="preserve" class="ref">→ portable-dsp.svg [15] /$defs/Id</text></g>
+<g id="n234" data-pointer="/$defs/AlternativeCoverage/properties/startTick"><text x="78" y="15301" xml:space="preserve" class="head">[234] ◆ startTick</text><text x="78" y="15320" xml:space="preserve" class="meta">/$defs/AlternativeCoverage/properties/startTick</text><text x="612" y="15301" xml:space="preserve" class="ref">→ portable-dsp.svg [17] /$defs/Frames</text></g>
+<g id="n235" data-pointer="/$defs/AlternativeCoverage/properties/durationTicks"><text x="78" y="15353" xml:space="preserve" class="head">[235] ◆ durationTicks</text><text x="78" y="15372" xml:space="preserve" class="meta">/$defs/AlternativeCoverage/properties/durationTicks</text><text x="612" y="15353" xml:space="preserve" class="meta">type: &quot;integer&quot;</text><text x="612" y="15372" xml:space="preserve" class="meta">minimum: 1</text><text x="612" y="15391" xml:space="preserve" class="meta">maximum: 9007199254740991</text></g>
+<g id="n236" data-pointer="/$defs/AlternativeCoverage/additionalProperties"><text x="78" y="15424" xml:space="preserve" class="head">[236] additionalProperties</text><text x="78" y="15443" xml:space="preserve" class="meta">/$defs/AlternativeCoverage/additionalProperties</text><text x="612" y="15424" xml:space="preserve" class="head">false · 値を許可しない</text></g>
+<g id="n237" data-pointer="/$defs/RenderAlternative"><text x="61" y="15476" xml:space="preserve" class="head">[237] $defs · RenderAlternative</text><text x="61" y="15495" xml:space="preserve" class="meta">/$defs/RenderAlternative</text><text x="612" y="15476" xml:space="preserve" class="meta">type: &quot;object&quot;</text><text x="612" y="15495" xml:space="preserve" class="meta">required: [&quot;id&quot;,&quot;deviceId&quot;,&quot;graphId&quot;,&quot;audioAssetId&quot;,&quot;regionIds&quot;,&quot;coverage&quot;,&quot;relati</text><text x="612" y="15514" xml:space="preserve" class="meta">onship&quot;,&quot;basis&quot;,&quot;description&quot;]</text><text x="612" y="15533" xml:space="preserve">既存の生産 audioSource/regions を使用する情報代替品 . 再生を決して選択したり、同等</text><text x="612" y="15552" xml:space="preserve">性を証明したりしない。 観察された再生の証拠は再生性に属し、相互消化依存性なしにこ</text><text x="612" y="15571" xml:space="preserve">の document/graph を参照することができます。</text><text x="612" y="15590" xml:space="preserve" class="meta">[EN] An informational alternative using existing Production audioSource/regions. I</text><text x="612" y="15609" xml:space="preserve" class="meta">t never selects playback or proves equivalence. Observed reproduction evidence bel</text><text x="612" y="15628" xml:space="preserve" class="meta">ongs in Reproducibility and can refer to this document/graph without reciprocal di</text><text x="612" y="15647" xml:space="preserve" class="meta">gest dependencies.</text></g>
+<g id="n238" data-pointer="/$defs/RenderAlternative/properties/id"><text x="78" y="15680" xml:space="preserve" class="head">[238] ◆ id</text><text x="78" y="15699" xml:space="preserve" class="meta">/$defs/RenderAlternative/properties/id</text><text x="612" y="15680" xml:space="preserve" class="ref">→ portable-dsp.svg [15] /$defs/Id</text></g>
+<g id="n239" data-pointer="/$defs/RenderAlternative/properties/deviceId"><text x="78" y="15732" xml:space="preserve" class="head">[239] ◆ deviceId</text><text x="78" y="15751" xml:space="preserve" class="meta">/$defs/RenderAlternative/properties/deviceId</text><text x="612" y="15732" xml:space="preserve" class="ref">→ portable-dsp.svg [15] /$defs/Id</text></g>
+<g id="n240" data-pointer="/$defs/RenderAlternative/properties/graphId"><text x="78" y="15784" xml:space="preserve" class="head">[240] ◆ graphId</text><text x="78" y="15803" xml:space="preserve" class="meta">/$defs/RenderAlternative/properties/graphId</text><text x="612" y="15784" xml:space="preserve" class="ref">→ portable-dsp.svg [15] /$defs/Id</text></g>
+<g id="n241" data-pointer="/$defs/RenderAlternative/properties/audioAssetId"><text x="78" y="15836" xml:space="preserve" class="head">[241] ◆ audioAssetId</text><text x="78" y="15855" xml:space="preserve" class="meta">/$defs/RenderAlternative/properties/audioAssetId</text><text x="612" y="15836" xml:space="preserve" class="ref">→ portable-dsp.svg [15] /$defs/Id</text></g>
+<g id="n242" data-pointer="/$defs/RenderAlternative/properties/regionIds"><text x="78" y="15888" xml:space="preserve" class="head">[242] ◆ regionIds</text><text x="78" y="15907" xml:space="preserve" class="meta">/$defs/RenderAlternative/properties/regionIds</text><text x="612" y="15888" xml:space="preserve" class="meta">type: &quot;array&quot;</text><text x="612" y="15907" xml:space="preserve" class="meta">minItems: 1</text><text x="612" y="15926" xml:space="preserve" class="meta">uniqueItems: true</text></g>
+<g id="n243" data-pointer="/$defs/RenderAlternative/properties/regionIds/items"><text x="95" y="15959" xml:space="preserve" class="head">[243] items []</text><text x="95" y="15978" xml:space="preserve" class="meta">/$defs/RenderAlternative/properties/regionIds/items</text><text x="612" y="15959" xml:space="preserve" class="ref">→ portable-dsp.svg [15] /$defs/Id</text></g>
+<g id="n244" data-pointer="/$defs/RenderAlternative/properties/coverage"><text x="78" y="16011" xml:space="preserve" class="head">[244] ◆ coverage</text><text x="78" y="16030" xml:space="preserve" class="meta">/$defs/RenderAlternative/properties/coverage</text><text x="612" y="16011" xml:space="preserve" class="ref">→ portable-dsp.svg [232] /$defs/AlternativeCoverage</text></g>
+<g id="n245" data-pointer="/$defs/RenderAlternative/properties/relationship"><text x="78" y="16063" xml:space="preserve" class="head">[245] ◆ relationship</text><text x="78" y="16082" xml:space="preserve" class="meta">/$defs/RenderAlternative/properties/relationship</text><text x="612" y="16063" xml:space="preserve" class="meta">enum: [&quot;unassessed&quot;,&quot;approximation&quot;]</text></g>
+<g id="n246" data-pointer="/$defs/RenderAlternative/properties/basis"><text x="78" y="16115" xml:space="preserve" class="head">[246] ◆ basis</text><text x="78" y="16134" xml:space="preserve" class="meta">/$defs/RenderAlternative/properties/basis</text><text x="612" y="16115" xml:space="preserve" class="meta">enum: [&quot;author-declaration&quot;,&quot;authored-fixture&quot;]</text></g>
+<g id="n247" data-pointer="/$defs/RenderAlternative/properties/description"><text x="78" y="16167" xml:space="preserve" class="head">[247] ◆ description</text><text x="78" y="16186" xml:space="preserve" class="meta">/$defs/RenderAlternative/properties/description</text><text x="612" y="16167" xml:space="preserve" class="meta">type: &quot;string&quot;</text><text x="612" y="16186" xml:space="preserve" class="meta">minLength: 1</text></g>
+<g id="n248" data-pointer="/$defs/RenderAlternative/additionalProperties"><text x="78" y="16219" xml:space="preserve" class="head">[248] additionalProperties</text><text x="78" y="16238" xml:space="preserve" class="meta">/$defs/RenderAlternative/additionalProperties</text><text x="612" y="16219" xml:space="preserve" class="head">false · 値を許可しない</text></g>
+<g id="n249" data-pointer="/$defs/Node"><text x="61" y="16271" xml:space="preserve" class="head">[249] $defs · Node</text><text x="61" y="16290" xml:space="preserve" class="meta">/$defs/Node</text><text x="612" y="16271" xml:space="preserve">追加アルゴリズムは別の明確なprofile/versionを必要とし、これらの原始物として静かに</text><text x="612" y="16290" xml:space="preserve">表現されません。</text><text x="612" y="16309" xml:space="preserve" class="meta">[EN] Fifteen fully specified primitives. Additional algorithms require another exp</text><text x="612" y="16328" xml:space="preserve" class="meta">licit profile/version and are not silently rendered as these primitives.</text></g>
+<g id="n250" data-pointer="/$defs/Node/oneOf/0"><text x="78" y="16361" xml:space="preserve" class="head">[250] oneOf · 0</text><text x="78" y="16380" xml:space="preserve" class="meta">/$defs/Node/oneOf/0</text><text x="612" y="16361" xml:space="preserve" class="ref">→ portable-dsp.svg [92] /$defs/ConstantNode</text></g>
+<g id="n251" data-pointer="/$defs/Node/oneOf/1"><text x="78" y="16413" xml:space="preserve" class="head">[251] oneOf · 1</text><text x="78" y="16432" xml:space="preserve" class="meta">/$defs/Node/oneOf/1</text><text x="612" y="16413" xml:space="preserve" class="ref">→ portable-dsp.svg [97] /$defs/GainNode</text></g>
+<g id="n252" data-pointer="/$defs/Node/oneOf/2"><text x="78" y="16465" xml:space="preserve" class="head">[252] oneOf · 2</text><text x="78" y="16484" xml:space="preserve" class="meta">/$defs/Node/oneOf/2</text><text x="612" y="16465" xml:space="preserve" class="ref">→ portable-dsp.svg [103] /$defs/MixNode</text></g>
+<g id="n253" data-pointer="/$defs/Node/oneOf/3"><text x="78" y="16517" xml:space="preserve" class="head">[253] oneOf · 3</text><text x="78" y="16536" xml:space="preserve" class="meta">/$defs/Node/oneOf/3</text><text x="612" y="16517" xml:space="preserve" class="ref">→ portable-dsp.svg [111] /$defs/MatrixNode</text></g>
+<g id="n254" data-pointer="/$defs/Node/oneOf/4"><text x="78" y="16569" xml:space="preserve" class="head">[254] oneOf · 4</text><text x="78" y="16588" xml:space="preserve" class="meta">/$defs/Node/oneOf/4</text><text x="612" y="16569" xml:space="preserve" class="ref">→ portable-dsp.svg [120] /$defs/BiquadNode</text></g>
+<g id="n255" data-pointer="/$defs/Node/oneOf/5"><text x="78" y="16621" xml:space="preserve" class="head">[255] oneOf · 5</text><text x="78" y="16640" xml:space="preserve" class="meta">/$defs/Node/oneOf/5</text><text x="612" y="16621" xml:space="preserve" class="ref">→ portable-dsp.svg [130] /$defs/DelayNode</text></g>
+<g id="n256" data-pointer="/$defs/Node/oneOf/6"><text x="78" y="16673" xml:space="preserve" class="head">[256] oneOf · 6</text><text x="78" y="16692" xml:space="preserve" class="meta">/$defs/Node/oneOf/6</text><text x="612" y="16673" xml:space="preserve" class="ref">→ portable-dsp.svg [136] /$defs/CompressorNode</text></g>
+<g id="n257" data-pointer="/$defs/Node/oneOf/7"><text x="78" y="16725" xml:space="preserve" class="head">[257] oneOf · 7</text><text x="78" y="16744" xml:space="preserve" class="meta">/$defs/Node/oneOf/7</text><text x="612" y="16725" xml:space="preserve" class="ref">→ portable-dsp.svg [147] /$defs/LimiterNode</text></g>
+<g id="n258" data-pointer="/$defs/Node/oneOf/8"><text x="78" y="16777" xml:space="preserve" class="head">[258] oneOf · 8</text><text x="78" y="16796" xml:space="preserve" class="meta">/$defs/Node/oneOf/8</text><text x="612" y="16777" xml:space="preserve" class="ref">→ portable-dsp.svg [155] /$defs/FirNode</text></g>
+<g id="n259" data-pointer="/$defs/Node/oneOf/9"><text x="78" y="16829" xml:space="preserve" class="head">[259] oneOf · 9</text><text x="78" y="16848" xml:space="preserve" class="meta">/$defs/Node/oneOf/9</text><text x="612" y="16829" xml:space="preserve" class="ref">→ portable-dsp.svg [161] /$defs/SaturatorNode</text></g>
+<g id="n260" data-pointer="/$defs/Node/oneOf/10"><text x="78" y="16881" xml:space="preserve" class="head">[260] oneOf · 10</text><text x="78" y="16900" xml:space="preserve" class="meta">/$defs/Node/oneOf/10</text><text x="612" y="16881" xml:space="preserve" class="ref">→ portable-dsp.svg [170] /$defs/OscillatorNode</text></g>
+<g id="n261" data-pointer="/$defs/Node/oneOf/11"><text x="78" y="16933" xml:space="preserve" class="head">[261] oneOf · 11</text><text x="78" y="16952" xml:space="preserve" class="meta">/$defs/Node/oneOf/11</text><text x="612" y="16933" xml:space="preserve" class="ref">→ portable-dsp.svg [180] /$defs/SamplePlayerNode</text></g>
+<g id="n262" data-pointer="/$defs/Node/oneOf/12"><text x="78" y="16985" xml:space="preserve" class="head">[262] oneOf · 12</text><text x="78" y="17004" xml:space="preserve" class="meta">/$defs/Node/oneOf/12</text><text x="612" y="16985" xml:space="preserve" class="ref">→ portable-dsp.svg [200] /$defs/EnvelopeNode</text></g>
+<g id="n263" data-pointer="/$defs/Node/oneOf/13"><text x="78" y="17037" xml:space="preserve" class="head">[263] oneOf · 13</text><text x="78" y="17056" xml:space="preserve" class="meta">/$defs/Node/oneOf/13</text><text x="612" y="17037" xml:space="preserve" class="ref">→ portable-dsp.svg [208] /$defs/MultiplyNode</text></g>
+<g id="n264" data-pointer="/$defs/Node/oneOf/14"><text x="78" y="17089" xml:space="preserve" class="head">[264] oneOf · 14</text><text x="78" y="17108" xml:space="preserve" class="meta">/$defs/Node/oneOf/14</text><text x="612" y="17089" xml:space="preserve" class="ref">→ portable-dsp.svg [213] /$defs/ControlMultiplyNode</text></g>
+<g id="n265" data-pointer="/$defs/Graph"><text x="61" y="17141" xml:space="preserve" class="head">[265] $defs · Graph</text><text x="61" y="17160" xml:space="preserve" class="meta">/$defs/Graph</text><text x="612" y="17141" xml:space="preserve" class="meta">type: &quot;object&quot;</text><text x="612" y="17160" xml:space="preserve" class="meta">required: [&quot;id&quot;,&quot;name&quot;,&quot;role&quot;,&quot;sampleRateHz&quot;,&quot;channels&quot;,&quot;arithmetic&quot;,&quot;initializati</text><text x="612" y="17179" xml:space="preserve" class="meta">on&quot;,&quot;compensationFrames&quot;,&quot;tailFrames&quot;,&quot;inputs&quot;,&quot;nodes&quot;,&quot;connections&quot;,&quot;parameters&quot;]</text><text x="612" y="17198" xml:space="preserve">すべての地元のIDs/ports、必要な入力、タップの端、サイクル、パラメーター所有権、フ</text><text x="612" y="17217" xml:space="preserve">レームの境界線、数値ドメインは、規制プロザに従う。</text><text x="612" y="17236" xml:space="preserve" class="meta">[EN] One audio output with declared channel count. All local IDs/ports, required i</text><text x="612" y="17255" xml:space="preserve" class="meta">nputs, typed edges, cycles, parameter ownership, frame bounds and numerical domain</text><text x="612" y="17274" xml:space="preserve" class="meta">s obey the normative prose.</text></g>
+<g id="n266" data-pointer="/$defs/Graph/properties/id"><text x="78" y="17307" xml:space="preserve" class="head">[266] ◆ id</text><text x="78" y="17326" xml:space="preserve" class="meta">/$defs/Graph/properties/id</text><text x="612" y="17307" xml:space="preserve" class="ref">→ portable-dsp.svg [15] /$defs/Id</text></g>
+<g id="n267" data-pointer="/$defs/Graph/properties/name"><text x="78" y="17359" xml:space="preserve" class="head">[267] ◆ name</text><text x="78" y="17378" xml:space="preserve" class="meta">/$defs/Graph/properties/name</text><text x="612" y="17359" xml:space="preserve" class="meta">type: &quot;string&quot;</text><text x="612" y="17378" xml:space="preserve" class="meta">minLength: 1</text></g>
+<g id="n268" data-pointer="/$defs/Graph/properties/role"><text x="78" y="17411" xml:space="preserve" class="head">[268] ◆ role</text><text x="78" y="17430" xml:space="preserve" class="meta">/$defs/Graph/properties/role</text><text x="612" y="17411" xml:space="preserve" class="meta">enum: [&quot;instrument&quot;,&quot;effect&quot;,&quot;utility&quot;]</text></g>
+<g id="n269" data-pointer="/$defs/Graph/properties/sampleRateHz"><text x="78" y="17463" xml:space="preserve" class="head">[269] ◆ sampleRateHz</text><text x="78" y="17482" xml:space="preserve" class="meta">/$defs/Graph/properties/sampleRateHz</text><text x="612" y="17463" xml:space="preserve" class="meta">type: &quot;integer&quot;</text><text x="612" y="17482" xml:space="preserve" class="meta">minimum: 1</text><text x="612" y="17501" xml:space="preserve" class="meta">maximum: 768000</text></g>
+<g id="n270" data-pointer="/$defs/Graph/properties/channels"><text x="78" y="17534" xml:space="preserve" class="head">[270] ◆ channels</text><text x="78" y="17553" xml:space="preserve" class="meta">/$defs/Graph/properties/channels</text><text x="612" y="17534" xml:space="preserve" class="ref">→ portable-dsp.svg [18] /$defs/Channels</text></g>
+<g id="n271" data-pointer="/$defs/Graph/properties/arithmetic"><text x="78" y="17586" xml:space="preserve" class="head">[271] ◆ arithmetic</text><text x="78" y="17605" xml:space="preserve" class="meta">/$defs/Graph/properties/arithmetic</text><text x="612" y="17586" xml:space="preserve" class="meta">const: &quot;float64-ordered&quot;</text></g>
+<g id="n272" data-pointer="/$defs/Graph/properties/initialization"><text x="78" y="17638" xml:space="preserve" class="head">[272] ◆ initialization</text><text x="78" y="17657" xml:space="preserve" class="meta">/$defs/Graph/properties/initialization</text><text x="612" y="17638" xml:space="preserve" class="meta">const: &quot;node-defined-reset&quot;</text></g>
+<g id="n273" data-pointer="/$defs/Graph/properties/compensationFrames"><text x="78" y="17690" xml:space="preserve" class="head">[273] ◆ compensationFrames</text><text x="78" y="17709" xml:space="preserve" class="meta">/$defs/Graph/properties/compensationFrames</text><text x="612" y="17690" xml:space="preserve" class="ref">→ portable-dsp.svg [17] /$defs/Frames</text></g>
+<g id="n274" data-pointer="/$defs/Graph/properties/tailFrames"><text x="78" y="17742" xml:space="preserve" class="head">[274] ◆ tailFrames</text><text x="78" y="17761" xml:space="preserve" class="meta">/$defs/Graph/properties/tailFrames</text><text x="612" y="17742" xml:space="preserve" class="ref">→ portable-dsp.svg [17] /$defs/Frames</text></g>
+<g id="n275" data-pointer="/$defs/Graph/properties/inputs"><text x="78" y="17794" xml:space="preserve" class="head">[275] ◆ inputs</text><text x="78" y="17813" xml:space="preserve" class="meta">/$defs/Graph/properties/inputs</text><text x="612" y="17794" xml:space="preserve" class="meta">type: &quot;array&quot;</text><text x="612" y="17813" xml:space="preserve" class="meta">minItems: 0</text><text x="612" y="17832" xml:space="preserve" class="meta">maxItems: 64</text></g>
+<g id="n276" data-pointer="/$defs/Graph/properties/inputs/items"><text x="95" y="17865" xml:space="preserve" class="head">[276] items []</text><text x="95" y="17884" xml:space="preserve" class="meta">/$defs/Graph/properties/inputs/items</text><text x="612" y="17865" xml:space="preserve" class="ref">→ portable-dsp.svg [28] /$defs/InputPort</text></g>
+<g id="n277" data-pointer="/$defs/Graph/properties/nodes"><text x="78" y="17917" xml:space="preserve" class="head">[277] ◆ nodes</text><text x="78" y="17936" xml:space="preserve" class="meta">/$defs/Graph/properties/nodes</text><text x="612" y="17917" xml:space="preserve" class="meta">type: &quot;array&quot;</text><text x="612" y="17936" xml:space="preserve" class="meta">minItems: 1</text></g>
+<g id="n278" data-pointer="/$defs/Graph/properties/nodes/items"><text x="95" y="17969" xml:space="preserve" class="head">[278] items []</text><text x="95" y="17988" xml:space="preserve" class="meta">/$defs/Graph/properties/nodes/items</text><text x="612" y="17969" xml:space="preserve" class="ref">→ portable-dsp.svg [249] /$defs/Node</text></g>
+<g id="n279" data-pointer="/$defs/Graph/properties/connections"><text x="78" y="18021" xml:space="preserve" class="head">[279] ◆ connections</text><text x="78" y="18040" xml:space="preserve" class="meta">/$defs/Graph/properties/connections</text><text x="612" y="18021" xml:space="preserve" class="meta">type: &quot;array&quot;</text><text x="612" y="18040" xml:space="preserve" class="meta">minItems: 1</text></g>
+<g id="n280" data-pointer="/$defs/Graph/properties/connections/items"><text x="95" y="18073" xml:space="preserve" class="head">[280] items []</text><text x="95" y="18092" xml:space="preserve" class="meta">/$defs/Graph/properties/connections/items</text><text x="612" y="18073" xml:space="preserve" class="ref">→ portable-dsp.svg [54] /$defs/Connection</text></g>
+<g id="n281" data-pointer="/$defs/Graph/properties/parameters"><text x="78" y="18125" xml:space="preserve" class="head">[281] ◆ parameters</text><text x="78" y="18144" xml:space="preserve" class="meta">/$defs/Graph/properties/parameters</text><text x="612" y="18125" xml:space="preserve" class="meta">type: &quot;array&quot;</text><text x="612" y="18144" xml:space="preserve" class="meta">minItems: 0</text></g>
+<g id="n282" data-pointer="/$defs/Graph/properties/parameters/items"><text x="95" y="18177" xml:space="preserve" class="head">[282] items []</text><text x="95" y="18196" xml:space="preserve" class="meta">/$defs/Graph/properties/parameters/items</text><text x="612" y="18177" xml:space="preserve" class="ref">→ portable-dsp.svg [58] /$defs/Parameter</text></g>
+<g id="n283" data-pointer="/$defs/Graph/properties/voicePolicy"><text x="78" y="18229" xml:space="preserve" class="head">[283] voicePolicy</text><text x="78" y="18248" xml:space="preserve" class="meta">/$defs/Graph/properties/voicePolicy</text><text x="612" y="18229" xml:space="preserve" class="ref">→ portable-dsp.svg [68] /$defs/VoicePolicy</text></g>
+<g id="n284" data-pointer="/$defs/Graph/properties/description"><text x="78" y="18281" xml:space="preserve" class="head">[284] description</text><text x="78" y="18300" xml:space="preserve" class="meta">/$defs/Graph/properties/description</text><text x="612" y="18281" xml:space="preserve" class="meta">type: &quot;string&quot;</text></g>
+<g id="n285" data-pointer="/$defs/Graph/properties/extensions"><text x="78" y="18333" xml:space="preserve" class="head">[285] extensions</text><text x="78" y="18352" xml:space="preserve" class="meta">/$defs/Graph/properties/extensions</text><text x="612" y="18333" xml:space="preserve" class="ref">→ ostf-common-1.0.svg [23] /$defs/Extensions</text></g>
+<g id="n286" data-pointer="/$defs/Graph/additionalProperties"><text x="78" y="18385" xml:space="preserve" class="head">[286] additionalProperties</text><text x="78" y="18404" xml:space="preserve" class="meta">/$defs/Graph/additionalProperties</text><text x="612" y="18385" xml:space="preserve" class="head">false · 値を許可しない</text></g>
+<g id="n287" data-pointer="/$defs/Graph/allOf/0"><text x="78" y="18437" xml:space="preserve" class="head">[287] allOf · 0</text><text x="78" y="18456" xml:space="preserve" class="meta">/$defs/Graph/allOf/0</text></g>
+<g id="n288" data-pointer="/$defs/Graph/allOf/0/if"><text x="95" y="18489" xml:space="preserve" class="head">[288] if</text><text x="95" y="18508" xml:space="preserve" class="meta">/$defs/Graph/allOf/0/if</text><text x="612" y="18489" xml:space="preserve" class="meta">required: [&quot;role&quot;]</text></g>
+<g id="n289" data-pointer="/$defs/Graph/allOf/0/if/properties/role"><text x="112" y="18541" xml:space="preserve" class="head">[289] ◆ role</text><text x="112" y="18560" xml:space="preserve" class="meta">/$defs/Graph/allOf/0/if/properties/role</text><text x="612" y="18541" xml:space="preserve" class="meta">const: &quot;instrument&quot;</text></g>
+<g id="n290" data-pointer="/$defs/Graph/allOf/0/then"><text x="95" y="18593" xml:space="preserve" class="head">[290] then</text><text x="95" y="18612" xml:space="preserve" class="meta">/$defs/Graph/allOf/0/then</text><text x="612" y="18593" xml:space="preserve" class="meta">required: [&quot;voicePolicy&quot;]</text></g>
+<g id="n291" data-pointer="/$defs/Graph/allOf/0/else"><text x="95" y="18645" xml:space="preserve" class="head">[291] else</text><text x="95" y="18664" xml:space="preserve" class="meta">/$defs/Graph/allOf/0/else</text></g>
+<g id="n292" data-pointer="/$defs/Graph/allOf/0/else/not"><text x="112" y="18697" xml:space="preserve" class="head">[292] not</text><text x="112" y="18716" xml:space="preserve" class="meta">/$defs/Graph/allOf/0/else/not</text><text x="612" y="18697" xml:space="preserve" class="meta">required: [&quot;voicePolicy&quot;]</text></g>
+</svg>

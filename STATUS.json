@@ -3,9 +3,15 @@
     "branch": "develop",
     "generator": "tools/build_schema_tree_images.mjs",
     "figures": "docs/images/schema-diagrams/README.md",
-    "scope": "Static SVG diagrams for the exact 57 schema files in the current plus pinned baseline atlas, along with a cross-file map and Core example.",
-    "verification": "Checked 23544 numbered nodes against the verified reference, one tree connector per non-root node, and all 6066 numbered reference destinations. Verified deterministic regeneration and rendered Core and the cross-file map.",
-    "next": "Regenerate from the next verified schema layout using the commands in the diagram index."
+    "languages": [
+      "en",
+      "ja",
+      "es",
+      "zh"
+    ],
+    "scope": "70 schema images in each language: 13 OSTF 6.0 schemas, 44 pinned 5.4 archive schemas, 13 development drafts. The family index covers 19 specification families and 7 fixed JSON entry points. OSTF Tools runtime message images follow the draft prose contract.",
+    "verification": "Checked 26,983 row identities and 6,968 resolved schema references per language, pinned schema hashes, 3,680 local links, and Chromium samples of Japanese Core, Spanish Core detail and Simplified Chinese Tools. No SDK execution was needed for this reader documentation change.",
+    "next": "Regenerate using the index commands after a schema change and update new descriptions in tools/schema_diagram_text.json. The offline published-plus-pinned atlas remains tracked separately under jsonSchemaTrees."
   },
   "jsonSchemaTrees": {
     "branch": "develop",

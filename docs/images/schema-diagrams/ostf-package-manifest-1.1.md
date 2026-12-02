@@ -1,5 +1,9 @@
 # ostf-package-manifest-1.1.schema.json
 
-[全形式の索引 / All schemas](README.md) · [原寸SVG / Full-size SVG](ostf-package-manifest-1.1.svg?raw=true)
+[![English](../nav/lang-en.svg)](ostf-package-manifest-1.1.md) [![日本語](../nav/lang-ja.svg)](ja/ostf-package-manifest-1.1.md) [![Español](../nav/lang-es.svg)](es/ostf-package-manifest-1.1.md) [![简体中文](../nav/lang-zh.svg)](zh/ostf-package-manifest-1.1.md)
 
-![ostf-package-manifest-1.1 JSON parameter tree](ostf-package-manifest-1.1.svg)
+[All diagrams](README.md) · [Open full-size SVG](ostf-package-manifest-1.1.svg?raw=true)
+
+English prose comes from the source schemas.
+
+![ostf-package-manifest-1.1.schema.json](ostf-package-manifest-1.1.svg)

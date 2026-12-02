@@ -1,5 +1,9 @@
 # production.schema.json
 
-[全形式の索引 / All schemas](README.md) · [原寸SVG / Full-size SVG](production.svg?raw=true)
+[![English](../nav/lang-en.svg)](production.md) [![日本語](../nav/lang-ja.svg)](ja/production.md) [![Español](../nav/lang-es.svg)](es/production.md) [![简体中文](../nav/lang-zh.svg)](zh/production.md)
 
-![production JSON parameter tree](production.svg)
+[All diagrams](README.md) · [Open full-size SVG](production.svg?raw=true)
+
+English prose comes from the source schemas.
+
+![production.schema.json](production.svg)
