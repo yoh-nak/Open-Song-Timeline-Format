@@ -1,4 +1,12 @@
 {
+  "ostfToolsEditingProfile": {
+    "branch": "develop",
+    "status": "development-specification",
+    "contract": "spec/6.0/OSTF_TOOLS_EDITING_PROFILE.md",
+    "scope": "Transport-neutral Editing Profile revision 1 requires velocity, note splitting and scale additions across different DAWs, including atomic commit, save, reopen and Undo for the minimum Core 6.0.0 and OSTFP Manifest 2.0.0 subset.",
+    "verification": "Existing TypeScript Tools suite passed 14 tests. Existing Python Tools suite passed 12 tests. Full profile-wide conformance of two independent host integrations remains unverified.",
+    "next": "Integrate the common request and edit transactions in reusable SDK host examples. Run the same conforming tool build on two independent hosts, recording each operation and both save formats."
+  },
   "trackFreeze": {
     "branch": "develop",
     "status": "development-specification",

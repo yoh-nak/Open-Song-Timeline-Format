@@ -331,6 +331,8 @@ La entrada en el proyecto. [Procedimiento de verificación del esquema de distri
 <a id="m6任意のostf-tools相互運用"></a>
 ### M6: cualquier OSTF Tools interoperable
 
+[OSTF Tools Configuración de perfiles](../spec/6.0/OSTF_TOOLS_EDITING_PROFILE.md)Se trata de un criterio común de admisión. En SDK, se establece un procedimiento de referencia que conecta desde la elección a la verificación, la descarga y la re-codificación, y se verifica la misma herramienta con dos hostes independientes.
+
 Los datos de desarrollo de los consoles DAW y OSTF Tools se encuentran en el mismo registro de pruebas de SDK, muestras y conformidad. [Guía de desarrollo para herramientas de desarrollo AI](AI_DEVELOPMENT_GUIDE.ja.md) En el caso de que se trate de un SDK para la distribución, se añaden los procedimientos con imágenes de obtención, instalación y ejecución de las muestras que se han realizado en esa versión.
 
 OSTF SDK es un SDK de producción de música que se comparte en DAW, plugins, AI cooperation y aplicaciones web. Las prioridades se determinan por la necesidad de normas y la necesidad de operaciones musicales reutilizables. La implementación existente se refiere a la base de los casos de uso. La lectura, mantenimiento, verificación y transferencia de los estándares enteros, la coordinación de la AI, las sesiones distribuidas, el desarrollo de datos de audio y canción también se llevarán a cabo en paralelo.

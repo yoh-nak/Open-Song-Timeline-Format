@@ -345,6 +345,8 @@ Vincula los materiales de entrada, el intervalo editable y las propuestas recibi
 
 Este borrador opcional cubre el descubrimiento, la negociación de capacidades y las propuestas de edición. Los cambios confirmados quedan en la partitura. Plugin Context y el descubrimiento VST3 tienen contratos propios. [Ver guía](read/es/sdk/reference/python/tools.md#negotiate_draft_tool)
 
+[Perfil de interoperabilidad de edición](read/es/spec/6.0/OSTF_TOOLS_EDITING_PROFILE.md)
+
 <a id="assurance"></a>
 
 ### Implementation Profile · Reproducibility

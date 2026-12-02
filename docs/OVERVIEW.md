@@ -345,6 +345,8 @@ Bind input material, the editable range and returned candidates. Adoption record
 
 This optional draft covers discovery, capability negotiation and edit proposals. Committed edits remain ordinary score data. Plugin Context and VST3 discovery have distinct contracts. [Guide](read/en/sdk/reference/python/tools.md#negotiate_draft_tool)
 
+[Editing interoperability profile](read/en/spec/6.0/OSTF_TOOLS_EDITING_PROFILE.md)
+
 <a id="assurance"></a>
 
 ### Implementation Profile · Reproducibility

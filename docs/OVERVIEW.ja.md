@@ -345,6 +345,8 @@ ZIPを開き、ManifestでScore、付随文書、素材を特定します。Scor
 
 任意の草案で、ツールの発見、対応操作の合意、編集提案を扱います。確定した編集は通常のScoreに保存できます。Plugin ContextとVST3の発見手順にはそれぞれの契約があります。 [詳しく読む](read/ja/sdk/reference/python/tools.md#negotiate_draft_tool)
 
+[DAW間の編集互換プロファイル](read/ja/spec/6.0/OSTF_TOOLS_EDITING_PROFILE.md)
+
 <a id="assurance"></a>
 
 ### Implementation Profile · Reproducibility

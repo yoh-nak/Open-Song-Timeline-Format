@@ -30,6 +30,7 @@
 - [6.0 草案中的检查与转换边界](spec/6.0/INSPECTION_AND_CONVERSION.md)
 - [原生格式迁移约定草案](spec/6.0/NATIVE_MIGRATION_DRAFT.md)
 - [OSTF Tools 互操作草案](spec/6.0/OSTF_TOOLS_DRAFT.ja.md)
+- [OSTF 编辑互动性工具](spec/6.0/OSTF_TOOLS_EDITING_PROFILE.md)
 - [工程包读取与兼容性边界](spec/6.0/PACKAGE_READER_BOUNDARIES.md)
 - [Open Song Timeline Format 6.0](spec/6.0/SPECIFICATION.md)
 - [跟踪冷却和不冷却](spec/6.0/TRACK_FREEZE_DRAFT.md)

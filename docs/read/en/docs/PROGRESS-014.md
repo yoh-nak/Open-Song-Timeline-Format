@@ -5,7 +5,14 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 1301–1323
+[All entries](PROGRESS.md) · 1301–1324
+
+<a id="ostf-tools編集プロファイルを策定"></a>
+## Create the OSTF Tools editing profile.
+
+Two DAWs defined a common contract for the note operation of the same Tool and the audio level addition to confirm, save and re-download. Next, connect the common path to the reference host and compare the results of 2 hosts using the same tool and input.
+
+[Edit the profile.](../spec/6.0/OSTF_TOOLS_EDITING_PROFILE.md)
 
 <a id="フリーズと解除の保存仕様"></a>
 ## Freeze and discharge.

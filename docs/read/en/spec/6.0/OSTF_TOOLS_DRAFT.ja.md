@@ -8,6 +8,8 @@ Machine-assisted reader translation · consult the original for normative wordin
 
 OSTF Tools is an arbitrary contract between host and tool. The reading matching of the song files and the host matching of the tool are independent. The identificator of this book is a trial and the fixation and formalization of the ABI shall be carried out after the conclusion of independent implementation.
 
+The required conditions for verifying and storing the editing results of the same tool in different DAWs are:[OSTF Tools Profile Editing](https://github.com/yoh-nak/Open-Song-Timeline-Format/blob/develop/spec/6.0/OSTF_TOOLS_EDITING_PROFILE.md)to define it. In this conformity distinction, in addition to discovery, we verify the common operation confirmation, endowment and re-read.
+
 <a id="能力と発見"></a>
 ## Capacity and discovery.
 

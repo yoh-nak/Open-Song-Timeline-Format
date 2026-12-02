@@ -1,0 +1,79 @@
+<a id="ostf-tools-editing-interoperability"></a>
+# OSTF herramientas para la editación de la interoperabilidad
+
+[![English](../../../../images/nav/lang-en.svg)](../../../en/spec/6.0/OSTF_TOOLS_EDITING_PROFILE.md) [![日本語](../../../../images/nav/lang-ja.svg)](../../../ja/spec/6.0/OSTF_TOOLS_EDITING_PROFILE.md) [![Español](../../../../images/nav/lang-es.svg)](OSTF_TOOLS_EDITING_PROFILE.md) [![简体中文](../../../../images/nav/lang-zh.svg)](../../../zh/spec/6.0/OSTF_TOOLS_EDITING_PROFILE.md)
+
+Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../../../spec/6.0/OSTF_TOOLS_EDITING_PROFILE.md)
+
+
+
+**Especificaciones de desarrollo.** Esto define el OSTF Tools Editing Profile, revisión 1, para DAWs y herramientas. extenderá la actual [Proyecto de herramientas de OSTF](OSTF_TOOLS_DRAFT.ja.md). Los archivos OSTF 6.0.0 Core y OSTFP utilizan los mismos esquemas y identificadores.
+
+<a id="what-a-daw-promises"></a>
+## ¿Qué promete un Daw?
+
+Un DAW que reclama el Profilo de Editar debe implementar todas las operaciones de alojamiento requeridas a continuación y permitir que una herramienta de conformidad aplique sus operaciones apoyadas a un proyecto compatible. Una herramienta puede implementar una o más de esas operaciones y debe declarar exactamente qué es la que apoya. Un DAW puede implementar el contrato con el SDK OSTF compartido o una implementación independiente. La lectura y el almacenamiento de los archivos OSTF solo no hace ninguna reclamación del perfil de edición.
+
+Dos DAW de conformidad que utilizan el mismo proyecto, selección, versión de herramientas y configuraciones de herramientas efectivas deben proporcionar las entradas equivalentes a la herramienta y realizar cambios musicales equivalentes para la misma propuesta válida. El efecto debe sobrevivir salvando y reabriendo. El anfitrión posee selección, autorización, confirmación y Undo. Las diferencias en la interfaz, el almacenamiento de pista nativa, los identificadores generados y la serializacin se permiten dentro de las reglas de equivalencia a continuación.
+
+```mermaid
+flowchart LR
+  a["DAW A: Score + selection"] --> input["Same OSTF editing input"]
+  b["DAW B: Score + selection"] --> input
+  input --> tool["OSTF Tool"]
+  tool --> proposal["Same edit proposal"]
+  proposal --> ca["DAW A: validate and commit"]
+  proposal --> cb["DAW B: validate and commit"]
+  ca --> result["Equivalent saved musical edit"]
+  cb --> result
+```
+
+<a id="required-operations"></a>
+## Operaciones necesarias
+
+Ambos hostes deben soportar el Core 6.0.0 solo y el Core 6.0.0 en OSTFP Manifest 2.0.0. El subset mínimo del proyecto es un paquete de puntuación individual o de puntuación única, con notas marcadas directamente autorizadas en un Clip seleccionado o una gama de armonía seleccionado. Los paquetes de referencia pueden incluir rasgos y notas no relacionados. Un anfitrión puede además soportar documentos de compañero compatibles, tomos activos o salidas de Comp cuando pueda resolver y preservar sus dependencias. Un ingreso no apoyado debe dejar el proyecto intacto y reportar la razón.
+
+| Operation | Target | Entradas y resultados salvados |
+|---|---|---|
+| `edit-note-velocity` | `note-selection` | Pasar los identificadores de notas seleccionados y sus velocidades actuales de ataque. Utilice JSON null para un valor ausente. Sólo aplique los cambios de velocidad de ataque propuestos, preservando todos los demás valores de nota. |
+| `split-notes` | `note-selection` | Pasar los IDs de nota seleccionados y sus rango de puntaje semi-abierto. Convertir devolvió los ataques a las posiciones y duraderas de la nota relacionada con el clip. Conserva el lugar y el estado permitido. Mantenga el ID de nota original en el primer accidente y reserve IDs únicos para los siguientes accidente. Deja notas sin ataques intactos. |
+| `edit-scale` | `harmony-range` | Pass Score PPQ, el rango de escritura medio abierto, y los objetos autorizados Chord y Scale intersectan el rango en su orden salvado. Aplique aditivos de escala validados, no superlapping dentro del rango de escritura. No reemplazar ni borrar declaraciones existentes. |
+
+El anfitrión mapeará su selección visible a un documento específico, rastrear, clipar y identificadores de notas directas, o a una gama de armonía. Cuando hay más de una fuente posible, requiere una selección indiscutible. Utilice las etiquetas de la fuente y el PPQ del proyecto. No utilice el tiempo de reproducción, segundos, un canal MIDI de hardware o un número de línea de UI como la dirección de edición. Para las entradas de notas, mantiene la orden de las notas seleccionadas como aparecen en el Clip de fuente; la orden de clic selectivo no cambia la solicitud.
+
+<a id="shared-request-and-edit-transaction"></a>
+## Comparte solicitud y edita transacción
+
+1. **Negociación .** Intercambiar los descriptores de operaciones existentes y utilizar la revisión 1 envasado de propuesta común para las operaciones de edición de perfiles. Advertir y ajustar la revisión 1 para este perfil incluso si ambas partes también implementan otras revisións. Requiere la función de host `edit-transaction`. Utilice el existente `revision`, `operation`, `target` y `input` campos y formas de entrada y salida específicas de operación. El contrato es transporte-neutral; el proyecto de VST3 lo mapa a *IToolProposal*. El descubrimiento y el embalaje específicos de transporte permanecen separados. Las antiguas interfaces específicas de herramientas todavía pueden ser apoyadas fuera del camino de perfil común.
+2. **Proponer →** vincular la solicitud a la revisión exacta del proyecto y la selección captada. Utilice las mismas configuraciones y la entrada musical para el tamaño de la sonda y la lectura de carga donde el transporte tiene dos llamadas. Una herramienta de conformidad debe devolver la misma propuesta musical para entradas equivalentes en las mismas configuraciones de herramienta efectivas. No debe depender de la marca DAW, el pedido de clic de selección o el estado específico del anfitrión. Una herramienta que utiliza la aleatoria debe controlarla dentro de las configuraciones reproducibles. La herramienta devolve una propuesta al anfitrión, que mantiene autoridad escrita.
+3. **Validación .** Verificar la operación y la carga de pago, la propiedad, la selección, los límites y los valores originales. Utilice las reglas operativas existentes, incluidas las verificaciones duplicadas de identificación y conflicto. Rejee revisiones de acero, características necesarias desconocidas, referencias que el anfitrión no puede actualizar de forma segura, y intenta cambiar el material no seleccionado. Nunca aplicar un subsete válido de una propuesta invalida. Una propuesta rechazada o una propuesta que no produzca cambios no crea ningún paso editado o Undo.
+4. **Compromiso y Salvación.** Recuerda la frescura inmediatamente antes de publicar una edición atómica. Salva los mismos cambios normalizados en el puntuación de núcleo actual. Para OSTFP, actualiza la identidad del Manifest Score y todos los vínculos apoyados afectados en el mismo compromiso, manteniendo los bytes de miembro no tocados. Reapertura al mismo resultado musical sin solicitar una nueva propuesta. Si la persistencia falló, deja intactos el proyecto salvado original.
+5. **y en.** Un Undo reverte toda la edición aceptada, incluidas sus vinculaciones afectadas, al estado salvado anterior. Redo, si está disponible, restaura la edición comprometida sin una nueva propuesta de herramientas. La cancelación, las propuestas invalidas y las solicitudes de estantería dejan intactos los datos y la historia de Undo.
+
+<a id="using-the-sdk-from-a-daw"></a>
+### Usando el SDK de un DAW
+
+Utilice la selección de DAW para construir la entrada, luego utilice el codificador de solicitud común del SDK. Transmitir la respuesta de la herramienta al escritor de Cuervo o OSTFP desbloqueado. El DAW comete el candidato resultante contra la revisión del proyecto capturado y lo conecta a Undo. La misma secuencia se aplica a un DAW con un modelo de pista interna diferente.
+
+| Objetivo | Título / JavaScript | Python |
+|---|---|---|
+| El código de la solicitud negociada | `encodeDraftToolProposalRequest` | `encode_draft_tool_proposal_request` |
+| Aplicar una propuesta de velocidad | `writeDraftCoreNoteVelocities` / `writeOstfpNoteVelocities` | `write_draft_core_note_velocities` / `write_ostfp_note_velocities` |
+| Aplicar una propuesta dividida | `writeDraftCoreNoteSplits` / `writeOstfpNoteSplits` | `write_draft_core_note_splits` / `write_ostfp_note_splits` |
+| Aplicar una propuesta de escala | `writeDraftCoreScaleAdditions` / `writeOstfpScaleAdditions` | `write_draft_core_scale_additions` / `write_ostfp_scale_additions` |
+
+Los autores tienen sus restricciones de entrada documentadas. Ver el [Título: SDK API](../../sdk/API_REFERENCE.md).
+
+<a id="what-must-match-across-daws"></a>
+## Lo que debe coincidir en los DAWs
+
+Compare el contenido básico después de iniciar y después de reabrir. Los mismos IDs existentes estábles deben identificar los mismos Notas, con las mismas posiciones, longitudes, plazas, velocidades y estados activados después de la edición. Las adiciones de escala deben conservar las mismas IDs, límites, tonos y intervalos. Los identificadores de notas recientemente asignados pueden diferir entre los anfitriones si hay un mapeo uno a uno que conserva cada referencia y el ID original en el primer golpe. Compare datos musicales no relacionados y verifica la preservación de los miembros del paquete no tocado. La compresión ZIP, el espacio blanco JSON y el comportamiento de UI están fuera de esta comparación. El resultado es un equivalente redigido; la reproducción de audio depende del instrumento y el entorno de rendimiento.
+
+El [Figura de velocidad](../../../../../sdk/fixtures/tool-velocity-core-cases.json) Demostra sustituir 60 con 70 y añadir 50 a una nota sin velocidad anterior. El [Ficción dividida](../../../../../sdk/fixtures/tool-note-split-cases.json) divide una nota en dos columnas con una franja y deja una segunda nota seleccionada inalterada. Utilice las mismas entradas, las configuraciones efectivas y la construcción de herramientas en ambos hosts.
+
+<a id="conformance-and-rollout"></a>
+## Conformidad y rollout
+
+Antes de reclamar el perfil, implementar independientemente el límite de alojamiento en dos DAWs o alojamientos de prueba y ejecutar la misma construcción de herramientas con cada operación, tanto los formatos de almacenamiento como el subset requerido. Check commit, reopen, Undo, no-op, revisión de acero, una propuesta conflictiva y ediciones fuera de la selección. Confirmar que no se ofrece ninguna operación incompatible como aplicable. Recordar el alojador, la herramienta, SDK si se utiliza, las versiones aplicables y los resultados de operación. El ejercicio debe verificar los datos de puntuación cambiados en realidad, no sólo la descubrimiento o una llamada de plug-in exitosa.
+
+Los SDKs existentes de TypeScript y Python proporcionan bloqueos de negociación compartidos y de edición desplegados. Se sigue verificando un flujo de trabajo completo de host SDK reutilizable, la compatibilidad de dos hostes independientes y la interoperabilidad de DAW de terceros. Se mantienen las interfaces de operación de la herencia y los bytes de proyectos publicados. El procesamiento de eventos en tiempo real, la edición de audio y la portabilidad del estado de las herramientas pueden ser especificados por perfiles separados.

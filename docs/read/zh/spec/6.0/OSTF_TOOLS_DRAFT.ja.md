@@ -8,6 +8,8 @@
 
 OSTF Tools 是主机和工具之间的随机合同。歌曲文件的阅读兼容和工具的主机兼容是独立的。本书的标识符是试用作用,ABI的固定和正式化是在独立实施后进行的。
 
+要在不同的DAW中确认和保存相同工具的编辑结果的必需条件,[OSTF Tools 编辑档案](https://github.com/yoh-nak/Open-Song-Timeline-Format/blob/develop/spec/6.0/OSTF_TOOLS_EDITING_PROFILE.md)以定义。在此匹配区分中,除了发现之外,还检查到共同操作的确认、Undo、重读。
+
 <a id="能力と発見"></a>
 ## 能力与发现
 

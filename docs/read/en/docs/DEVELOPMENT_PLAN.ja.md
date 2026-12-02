@@ -331,6 +331,8 @@ The entrance to the project. [Distribution schema verification procedure](../spe
 <a id="m6任意のostf-tools相互運用"></a>
 ### M6: Any OSTF Tools interoperate
 
+[OSTF Tools Profile Editing](../spec/6.0/OSTF_TOOLS_EDITING_PROFILE.md)It is a common receipt standard. In SDK, make a reference procedure that connects from choice to confirmation, endowing and re-read, and verify the same tool with two separate hosts.
+
 The DAW and OSTF Tools development materials are referred to in the SDK sample and conformity test of the same repository. [AI Development Tools Development Guide](AI_DEVELOPMENT_GUIDE.ja.md) From use to use, and when the SDK for distribution is set, add the image-based procedure for obtaining, installing and running samples performed in that version.
 
 OSTF SDK is a music-producing SDK shared in DAW, plugins, AI co-operations and web applications. Priorities are determined by the need for standards and the need for re-use music operations. The existing implementation is referred to as a basis for the use case. Read, maintain, verify and transfer the entire standard, AI coordination, distributed sessions, audio and song data development will also progress parallelly.

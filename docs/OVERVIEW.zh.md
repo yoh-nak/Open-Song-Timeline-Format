@@ -345,6 +345,8 @@ A path into the chorus
 
 这一可选草案涵盖工具发现、能力协商与编辑建议。已确认的编辑保存为常规乐谱数据。Plugin Context 与 VST3 发现流程各有自己的约定。 [查看指南](read/zh/sdk/reference/python/tools.md#negotiate_draft_tool)
 
+[跨 DAW 编辑互操作配置](read/zh/spec/6.0/OSTF_TOOLS_EDITING_PROFILE.md)
+
 <a id="assurance"></a>
 
 ### Implementation Profile · Reproducibility

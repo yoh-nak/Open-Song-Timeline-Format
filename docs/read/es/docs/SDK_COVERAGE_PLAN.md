@@ -25,6 +25,11 @@ Las vistas previas de C++ y Rust identifican recursos independientes de Core 5.4
 
 Las versiones de desarrollo de los SDK de JavaScript y Python procesan saturación tanh estática en Portable DSP 1.0.0 y 1.1.0. Once casos de referencia cubren ambas ediciones, incluida la curva de transferencia, estéreo independiente, mezcla y salida parcial. La automatización y el sobremuestreo quedan fuera de esta operación. [PCM](../../../guides/es/audio.md#soft-saturation) · [JSON](../../../../sdk/fixtures/serial-tanh.json)
 
+<a id="ostf-tools-editing-profile"></a>
+## OSTF herramientas para editar perfiles
+
+El [Especificaciones de la interoperabilidad](../spec/6.0/OSTF_TOOLS_EDITING_PROFILE.md) Definición de operaciones DAW requeridas y la equivalencia musical salvada. Los SDK primitivos existentes cubren partes del flujo de trabajo. La integración de host compartido y la conformidad de perfil independiente permanecen abiertos.
+
 <a id="track-freeze"></a>
 ## Track congelado
 

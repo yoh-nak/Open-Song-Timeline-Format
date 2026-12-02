@@ -5,7 +5,14 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 1301–1323
+[Todos los registros](PROGRESS.md) · 1301–1324
+
+<a id="ostf-tools編集プロファイルを策定"></a>
+## OSTF Tools para crear perfiles de edición.
+
+Dos DAW definieron un contrato común para la operación de notas de la misma herramienta y para la confirmación, el almacenamiento y la reincorporación de los adicionamientos de audio. A continuación, conectar la ruta común al anfitrión de referencia y comparar los resultados de 2 anfitriones utilizando la misma herramienta y la entrada.
+
+[Editar el perfil](../spec/6.0/OSTF_TOOLS_EDITING_PROFILE.md)
 
 <a id="フリーズと解除の保存仕様"></a>
 ## Conservación de frío y descarga.

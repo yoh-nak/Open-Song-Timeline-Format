@@ -30,6 +30,7 @@
 - [Inspection and conversion limits in the 6.0 draft](spec/6.0/INSPECTION_AND_CONVERSION.md)
 - [Native migration contract draft](spec/6.0/NATIVE_MIGRATION_DRAFT.md)
 - [OSTF Tools interoperability draft](spec/6.0/OSTF_TOOLS_DRAFT.ja.md)
+- [OSTF Tools editing interoperability](spec/6.0/OSTF_TOOLS_EDITING_PROFILE.md)
 - [Package reading and compatibility limits](spec/6.0/PACKAGE_READER_BOUNDARIES.md)
 - [Open Song Timeline Format 6.0](spec/6.0/SPECIFICATION.md)
 - [Track freeze and unfreeze](spec/6.0/TRACK_FREEZE_DRAFT.md)

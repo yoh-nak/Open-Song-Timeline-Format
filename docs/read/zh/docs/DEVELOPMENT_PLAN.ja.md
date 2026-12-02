@@ -331,6 +331,8 @@ SDK 和 Converter 都处理了固定Lite 部署、单核心和明确拉普OSTFP 
 <a id="m6任意のostf-tools相互運用"></a>
 ### M6:任何OSTF Tools相互操作
 
+[OSTF Tools 编辑档案](../spec/6.0/OSTF_TOOLS_EDITING_PROFILE.md)以共同的接收标准为基础。SDK 将从选择到确认、Undo 重新阅读连接的参考程序安排,并通过两个独立主机验证相同工具。
+
 DAW 和 OSTF Tools 的开发资料,请参见相同存储库的 SDK 样品兼容测试。 [AI开发工具开发指南](AI_DEVELOPMENT_GUIDE.ja.md) 从用途分开引导,一旦配送SDK集合,则将添加在该版本中执行的获取、安装、运行样本的图像与程序。
 
 OSTF SDK 是 DAW、插件、AI 合作和 Web 应用中共享的音乐制作SDK。优先事项由标准的需要和可重复使用的音乐操作的需求决定。现有实施将被视为使用案例的基础。整個標準的閱讀、維持、檢查、轉移、AI協調、分散會議、音訊和歌唱資料的發展也將同時進行。

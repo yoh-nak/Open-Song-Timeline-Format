@@ -25,6 +25,11 @@ C++ 和 Rust 开发预览版支持核对独立 Core 5.4.0 和 6.0.0 的资源。
 
 JavaScript 和 Python SDK 开发版可渲染 Portable DSP 1.0.0 与 1.1.0 的静态 tanh 饱和。两个版本均验证了 11 组基准数据，覆盖传输曲线、独立声道、干湿混合及出错时的完整帧。本操作不含自动化及过采样。 [PCM](../../../guides/zh/audio.md#soft-saturation) · [JSON](../../../../sdk/fixtures/serial-tanh.json)
 
+<a id="ostf-tools-editing-profile"></a>
+## OSTF 工具编辑个人资料
+
+ [编辑互动性规格](../spec/6.0/OSTF_TOOLS_EDITING_PROFILE.md) 定义需要的 DAW 操作和保存音乐等级。现有 SDK 原始性覆盖工作流的部分。共享主机集成和独立的个人资料兼容性仍然开放。
+
 <a id="track-freeze"></a>
 ## 冰冷的轨道
 

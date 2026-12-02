@@ -8,6 +8,8 @@ Traducción de consulta asistida por máquina · para los requisitos normativos,
 
 OSTF Tools es un contrato arbitrario entre el anfitrión y la herramienta. La compatibilidad de lectura de los archivos de canciones y la compatibilidad de host de las herramientas son independientes. El identificador de este libro es una prueba, y la fixación y formalización del ABI se realizan después de la implementación independiente.
 
+Los requisitos necesarios para confirmar y almacenar los resultados de la misma herramienta en diferentes DAW son:[OSTF Tools Configuración de perfiles](https://github.com/yoh-nak/Open-Song-Timeline-Format/blob/develop/spec/6.0/OSTF_TOOLS_EDITING_PROFILE.md)Definirlo por eso. En esta diferencia de conformidad, además de la descubrimiento, se verifica hasta la confirmación de las operaciones comunes, Undo y re-lead.
+
 <a id="能力と発見"></a>
 ## Capacidad y descubrimiento
 

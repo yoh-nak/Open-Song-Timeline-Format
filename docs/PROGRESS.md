@@ -2,6 +2,12 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## OSTF Tools編集プロファイルを策定
+
+2つのDAWで同じToolのノート操作と音階追加を確定・保存・再読込するための共通契約を定義した。次は参照ホストに共通経路を接続し、同じToolと入力を使って2ホストの結果を比較する。
+
+[編集プロファイル](../spec/6.0/OSTF_TOOLS_EDITING_PROFILE.md)
+
 ## フリーズと解除の保存仕様
 
 Production Sessionのフリーズ状態、レンダーの参照、元トラックを維持する切替、解除と失敗時の扱いを定義した。構造検査はJSONスキーマ断片で行う。SDK実装と実音声の往復試験は次工程。
