@@ -2,6 +2,12 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## OSTF Toolsの仕組みを5枚の図で解説
+
+発見と合意、編集の確定、別Toolへの同期、VST3の搬送、保存先を4言語で図解した。
+
+[OSTF Toolsの仕組み](OVERVIEW.md#tools)
+
 ## OSTF Toolsの同期クライアントをSDKに実装
 
 TypeScriptとPythonのTool側に、最新改訂に基づく再取得、古い応答の破棄、切断時のビュー無効化を追加した。両言語で同じ和声編集とUndoを実行し、古い応答や別の購読の応答が表示用ビューに入らないことを確認した。実VST3でも古い応答の拒否、重複通知、読み取り権限を変更した再接続を確認した。正式リリースは保留。

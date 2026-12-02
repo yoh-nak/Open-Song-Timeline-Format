@@ -5,7 +5,13 @@
 
 機械翻訳を含む閲覧用資料です。規範上の記述は原文を参照してください · [原文](../../../PROGRESS.md)
 
-[記録一覧](PROGRESS.md) · 1301–1330
+[記録一覧](PROGRESS.md) · 1301–1331
+
+## OSTF Toolsの仕組みを5枚の図で解説
+
+発見と合意、編集の確定、別Toolへの同期、VST3の搬送、保存先を4言語で図解した。
+
+[OSTF Toolsの仕組み](../../../OVERVIEW.ja.md#tools)
 
 ## OSTF Toolsの同期クライアントをSDKに実装
 

@@ -1,4 +1,16 @@
 {
+  "ostfToolsGuide": {
+    "languages": [
+      "en",
+      "ja",
+      "es",
+      "zh"
+    ],
+    "guide": "docs/guides/ja/tools.md",
+    "figures": "docs/images/tools",
+    "scope": "Discovery and capability negotiation, edit transactions, project synchronization, native transport, and persisted score or device settings.",
+    "verification": "Checked text bounds for all 20 localized SVGs in Chromium, inspected the Japanese synchronization diagram, and checked reader links. Documentation-only milestone."
+  },
   "ostfToolsProjectSync": {
     "branch": "develop",
     "status": "sdk-host-and-client-verified",

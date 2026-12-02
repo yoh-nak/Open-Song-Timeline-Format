@@ -5,7 +5,14 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 1301–1330
+[All entries](PROGRESS.md) · 1301–1331
+
+<a id="ostf-toolsの仕組みを5枚の図で解説"></a>
+## Explain OSTF Tools in five diagrams
+
+Illustrated discovery and negotiation, commit, synchronization, VST3 transport, and persistence in four languages.
+
+[How OSTF Tools works](../../../OVERVIEW.md#tools)
 
 <a id="ostf-toolsの同期クライアントをsdkに実装"></a>
 ## OSTF Tools Sync Client to SDK

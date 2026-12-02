@@ -347,6 +347,8 @@ ZIPを開き、ManifestでScore、付随文書、素材を特定します。Scor
 
 [DAW間の編集互換プロファイル](read/ja/spec/6.0/OSTF_TOOLS_EDITING_PROFILE.md)
 
+[OSTF Toolsの仕組み](guides/ja/tools.md)
+
 <a id="assurance"></a>
 
 ### Implementation Profile · Reproducibility

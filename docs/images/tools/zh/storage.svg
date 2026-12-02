@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" xml:lang="zh" width="1040" height="330" viewBox="0 0 1040 330" role="img" aria-labelledby="title desc">
+<title id="title">工程中保留什么</title><desc id="desc">工具关闭后，已应用的音阶仍保存在乐曲中。</desc>
+<style>text{font:16px Arial,"Yu Gothic","Microsoft YaHei","Noto Sans CJK SC",sans-serif;fill:#153642}.title{font-size:29px;font-weight:bold}.label{font-size:20px;font-weight:bold}.small{font-size:14px;fill:#315b65}.mono{font:15px Consolas,monospace}.arrow{stroke:#30666d;stroke-width:2;fill:none;marker-end:url(#arrow)}.lane{stroke:#b9cfcb;stroke-width:1.2;stroke-dasharray:4 4}</style>
+<defs><marker id="arrow" markerWidth="9" markerHeight="9" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="#30666d"/></marker></defs>
+<rect width="1040" height="330" fill="#f3f8f6" rx="18"/>
+<text x="30" y="48" class="title">工程中保留什么</text>
+<text x="31" y="79" class="">工具关闭后，已应用的音阶仍保存在乐曲中。</text>
+<rect x="30" y="113" width="304" height="164" rx="12" fill="#d8eaf0"/>
+<text x="46" y="144" class="label">乐曲编辑结果</text>
+<text x="46" y="175" class="mono">harmony.scales[]</text>
+<text x="46" y="202" class="">音阶保存在</text>
+<text x="46" y="226" class="">Core；力度写入选中的音符。</text>
+<path class="arrow" d="M336 194L364 194"/>
+<rect x="368" y="113" width="304" height="164" rx="12" fill="#d8eee4"/>
+<text x="384" y="144" class="label">工程包与绑定</text>
+<text x="384" y="175" class="mono">manifest.json</text>
+<text x="384" y="202" class="">OSTFP 更新 Manifest</text>
+<text x="384" y="226" class="">绑定，保留未改动的成员字节。</text>
+<path class="arrow" d="M674 194L702 194"/>
+<rect x="706" y="113" width="304" height="164" rx="12" fill="#efe4d0"/>
+<text x="722" y="144" class="label">工具配置</text>
+<text x="722" y="175" class="mono">Production Session</text>
+<text x="722" y="202" class="">Production</text>
+<text x="722" y="226" class="">保留设备顺序、旁路与状态绑定。</text>
+<text x="31" y="308" class="small">待定提案和订阅修订属于运行时状态。保存不会应用待定提案。</text>
+</svg>

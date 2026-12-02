@@ -347,6 +347,8 @@ This optional draft covers discovery, capability negotiation and edit proposals.
 
 [Editing interoperability profile](read/en/spec/6.0/OSTF_TOOLS_EDITING_PROFILE.md)
 
+[How OSTF Tools works](guides/en/tools.md)
+
 <a id="assurance"></a>
 
 ### Implementation Profile · Reproducibility

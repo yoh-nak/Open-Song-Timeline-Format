@@ -347,6 +347,8 @@ A path into the chorus
 
 [跨 DAW 编辑互操作配置](read/zh/spec/6.0/OSTF_TOOLS_EDITING_PROFILE.md)
 
+[OSTF Tools 如何工作](guides/zh/tools.md)
+
 <a id="assurance"></a>
 
 ### Implementation Profile · Reproducibility

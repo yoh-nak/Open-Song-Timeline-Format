@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" xml:lang="ja" width="1040" height="330" viewBox="0 0 1040 330" role="img" aria-labelledby="title desc">
+<title id="title">Toolを発見し、編集操作を合意する</title><desc id="desc">例：ユーザーが和声の範囲を選びます。</desc>
+<style>text{font:16px Arial,"Yu Gothic","Microsoft YaHei","Noto Sans CJK SC",sans-serif;fill:#153642}.title{font-size:29px;font-weight:bold}.label{font-size:20px;font-weight:bold}.small{font-size:14px;fill:#315b65}.mono{font:15px Consolas,monospace}.arrow{stroke:#30666d;stroke-width:2;fill:none;marker-end:url(#arrow)}.lane{stroke:#b9cfcb;stroke-width:1.2;stroke-dasharray:4 4}</style>
+<defs><marker id="arrow" markerWidth="9" markerHeight="9" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="#30666d"/></marker></defs>
+<rect width="1040" height="330" fill="#f3f8f6" rx="18"/>
+<text x="30" y="48" class="title">Toolを発見し、編集操作を合意する</text>
+<text x="31" y="79" class="">例：ユーザーが和声の範囲を選びます。</text>
+<rect x="30" y="113" width="304" height="164" rx="12" fill="#d8eaf0"/>
+<text x="46" y="144" class="label">DAWがVST3を開く</text>
+<text x="46" y="175" class="mono">queryInterface</text>
+<text x="46" y="202" class="">実インスタンスに共通の発見インタ</text>
+<text x="46" y="226" class="">ーフェースがあるか確認します。</text>
+<path class="arrow" d="M336 194L364 194"/>
+<rect x="368" y="113" width="304" height="164" rx="12" fill="#d8eee4"/>
+<text x="384" y="144" class="label">Toolが操作を宣言</text>
+<text x="384" y="175" class="mono">getToolDescription</text>
+<text x="384" y="202" class="">対応改訂、操作、対象、必要なホス</text>
+<text x="384" y="226" class="">ト機能を返します。</text>
+<path class="arrow" d="M674 194L702 194"/>
+<rect x="706" y="113" width="304" height="164" rx="12" fill="#efe4d0"/>
+<text x="722" y="144" class="label">DAWが編集を有効にする</text>
+<text x="722" y="175" class="mono">edit-scale · harmony-range</text>
+<text x="722" y="202" class="">選択と必要機能が一致したときにス</text>
+<text x="722" y="226" class="">ケール編集を有効にします。</text>
+<text x="31" y="308" class="small">共通IIDは契約を、VST3のクラスIDはコンポーネントを識別します。</text>
+</svg>

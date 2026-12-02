@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" xml:lang="ja" width="1040" height="480" viewBox="0 0 1040 480" role="img" aria-labelledby="title desc">
+<title id="title">別のToolの背景データが更新されるまで</title><desc id="desc">同じプロジェクトで2つのToolを開いています。</desc>
+<style>text{font:16px Arial,"Yu Gothic","Microsoft YaHei","Noto Sans CJK SC",sans-serif;fill:#153642}.title{font-size:29px;font-weight:bold}.label{font-size:20px;font-weight:bold}.small{font-size:14px;fill:#315b65}.mono{font:15px Consolas,monospace}.arrow{stroke:#30666d;stroke-width:2;fill:none;marker-end:url(#arrow)}.lane{stroke:#b9cfcb;stroke-width:1.2;stroke-dasharray:4 4}</style>
+<defs><marker id="arrow" markerWidth="9" markerHeight="9" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="#30666d"/></marker></defs>
+<rect width="1040" height="480" fill="#f3f8f6" rx="18"/>
+<text x="30" y="48" class="title">別のToolの背景データが更新されるまで</text>
+<text x="31" y="79" class="">同じプロジェクトで2つのToolを開いています。</text>
+<rect x="36" y="108" width="228" height="40" rx="12" fill="#d8eaf0"/>
+<text x="150" y="134" class="label" text-anchor="middle">Tool A・和声</text>
+<path class="lane" d="M150 148V424"/>
+<rect x="406" y="108" width="228" height="40" rx="12" fill="#d8eee4"/>
+<text x="520" y="134" class="label" text-anchor="middle">DAW・改訂</text>
+<path class="lane" d="M520 148V424"/>
+<rect x="776" y="108" width="228" height="40" rx="12" fill="#efe4d0"/>
+<text x="890" y="134" class="label" text-anchor="middle">Tool B・ノート</text>
+<path class="lane" d="M890 148V424"/>
+<text x="335.0" y="174" class="" text-anchor="middle">Aがスケールを提案 → DAWが改訂42を確定</text>
+<path class="arrow" d="M150 188L520 188"/>
+<text x="705.0" y="228" class="" text-anchor="middle">表示対象外でもBへ改訂42を通知</text>
+<path class="arrow" d="M520 242L890 242"/>
+<text x="705.0" y="282" class="" text-anchor="middle">許可されたビューを改訂42以降で取得</text>
+<path class="arrow" d="M890 296L520 296"/>
+<text x="705.0" y="336" class="" text-anchor="middle">最新ビュー → Bはノート選択を維持</text>
+<path class="arrow" d="M520 350L890 350"/>
+<text x="705.0" y="390" class="" text-anchor="middle">Undoで改訂43 → 遅れて届いた42は破棄</text>
+<path class="arrow" d="M520 404L890 404"/>
+<text x="31" y="455" class="small">編集元のAにも通知します。別のプロジェクトには通知しません。</text>
+</svg>

@@ -5,7 +5,14 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 1301–1330
+[Todos los registros](PROGRESS.md) · 1301–1331
+
+<a id="ostf-toolsの仕組みを5枚の図で解説"></a>
+## Explicar OSTF Tools en cinco diagramas
+
+Se ilustraron en cuatro idiomas el descubrimiento y la negociación, la confirmación, la sincronización, el transporte VST3 y el almacenamiento.
+
+[Cómo funciona OSTF Tools](../../../OVERVIEW.es.md#tools)
 
 <a id="ostf-toolsの同期クライアントをsdkに実装"></a>
 ## Implementar el cliente de sincronización de OSTF Tools en SDK

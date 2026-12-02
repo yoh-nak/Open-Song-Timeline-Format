@@ -347,6 +347,8 @@ Este borrador opcional cubre el descubrimiento, la negociación de capacidades y
 
 [Perfil de interoperabilidad de edición](read/es/spec/6.0/OSTF_TOOLS_EDITING_PROFILE.md)
 
+[Cómo funciona OSTF Tools](guides/es/tools.md)
+
 <a id="assurance"></a>
 
 ### Implementation Profile · Reproducibility

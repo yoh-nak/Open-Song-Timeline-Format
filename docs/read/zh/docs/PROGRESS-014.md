@@ -5,7 +5,14 @@
 
 本阅读版含机器翻译，规范性措辞请以原文为准 · [原文](../../../PROGRESS.md)
 
-[全部记录](PROGRESS.md) · 1301–1330
+[全部记录](PROGRESS.md) · 1301–1331
+
+<a id="ostf-toolsの仕組みを5枚の図で解説"></a>
+## 用五张图说明 OSTF Tools
+
+以四种语言图解发现与协商、编辑提交、同步、VST3 传输和保存位置。
+
+[OSTF Tools 如何工作](../../../OVERVIEW.zh.md#tools)
 
 <a id="ostf-toolsの同期クライアントをsdkに実装"></a>
 ## 将 OSTF Tools 的同步客户端应用到 SDK

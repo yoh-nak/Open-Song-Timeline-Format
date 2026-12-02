@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" xml:lang="ja" width="1040" height="330" viewBox="0 0 1040 330" role="img" aria-labelledby="title desc">
+<title id="title">VST3の呼び出しと処理の境界</title><desc id="desc">制御経路でインスタンスを接続し、編集提案の取得や同期を行います。</desc>
+<style>text{font:16px Arial,"Yu Gothic","Microsoft YaHei","Noto Sans CJK SC",sans-serif;fill:#153642}.title{font-size:29px;font-weight:bold}.label{font-size:20px;font-weight:bold}.small{font-size:14px;fill:#315b65}.mono{font:15px Consolas,monospace}.arrow{stroke:#30666d;stroke-width:2;fill:none;marker-end:url(#arrow)}.lane{stroke:#b9cfcb;stroke-width:1.2;stroke-dasharray:4 4}</style>
+<defs><marker id="arrow" markerWidth="9" markerHeight="9" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="#30666d"/></marker></defs>
+<rect width="1040" height="330" fill="#f3f8f6" rx="18"/>
+<text x="30" y="48" class="title">VST3の呼び出しと処理の境界</text>
+<text x="31" y="79" class="">制御経路でインスタンスを接続し、編集提案の取得や同期を行います。</text>
+<rect x="30" y="113" width="304" height="164" rx="12" fill="#d8eaf0"/>
+<text x="46" y="144" class="label">発見・合意</text>
+<text x="46" y="175" class="mono">IToolDiscovery</text>
+<text x="46" y="202" class="">コンポーネントから記述子を読み、</text>
+<text x="46" y="226" class="">操作と改訂を合意します。</text>
+<path class="arrow" d="M336 194L364 194"/>
+<rect x="368" y="113" width="304" height="164" rx="12" fill="#d8eee4"/>
+<text x="384" y="144" class="label">提案を読み取る</text>
+<text x="384" y="175" class="mono">IToolProposal</text>
+<text x="384" y="202" class="">結果の長さを照会し、同じ要求で本</text>
+<text x="384" y="226" class="">文を取得します。</text>
+<path class="arrow" d="M674 194L702 194"/>
+<rect x="706" y="113" width="304" height="164" rx="12" fill="#efe4d0"/>
+<text x="722" y="144" class="label">開いているToolを更新</text>
+<text x="722" y="175" class="mono">IProjectSyncTool</text>
+<text x="722" y="202" class="">改訂を通知します。通知が戻った後</text>
+<text x="722" y="226" class="">、Toolが改訂に固定されたビューを</text>
+<text x="722" y="250" class="">読みます。</text>
+<text x="31" y="308" class="small">再生中のノート処理には別経路を使います。この図の処理はオーディオコールバック外で行います。</text>
+</svg>
