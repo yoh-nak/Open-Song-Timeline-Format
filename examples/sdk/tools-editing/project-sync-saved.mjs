@@ -11,9 +11,9 @@ import {
 } from "../../../sdk/typescript/dist/index.js";
 import { SqliteEfficientCheckpointStorage } from "../../../sdk/typescript/storage/sqlite.mjs";
 
-const [probe, loader, fixture, mode] = process.argv.slice(2);
-assert.ok(probe && loader && fixture && [undefined, "--ostfp"].includes(mode) && process.argv.length <= 6,
-  "Supply the Windows Project Sync test executable, proposal loader, VST3 module and optional --ostfp.");
+const [probe, loader, fixture, mode, python] = process.argv.slice(2);
+assert.ok(probe && loader && fixture && [undefined, "--ostfp"].includes(mode) && process.argv.length <= 7,
+  "Supply the Windows Project Sync test executable, proposal loader, VST3 module and optional --ostfp [PYTHON].");
 const packaged = mode === "--ostfp";
 const limit = 1_000_000;
 const limits = { maxArchiveBytes: limit, maxExpandedBytes: limit, maxMembers: 32 };
@@ -99,6 +99,40 @@ async function verifyPackageEdit(before, after) {
   assert.deepEqual(decode(changedPackage.readMember("manifest.json")), expectedManifest);
 }
 
+async function verifyPythonHost(expected, request, proposal) {
+  const working = join(workspace, "python-work.ostfp");
+  const configuration = join(workspace, "python-request.json");
+  await writeFile(working, original.copyBytes(), { flag: "wx" });
+  await writeFile(configuration, JSON.stringify({
+    operation, mode: "commit", startTick, endTick, native: [resolve(loader), resolve(fixture)],
+  }), { flag: "wx" });
+  const host = fileURLToPath(new URL("./host.py", import.meta.url));
+  const result = JSON.parse(execFileSync(python, [host, working, configuration, workspace], {
+    encoding: "utf8", maxBuffer: 65536, timeout: 35_000,
+  }));
+  assert.equal(result.status, "committed-and-undone");
+  assert.deepEqual(JSON.parse(await readFile(join(workspace, "request.json"))),
+    decode(ByteSequence.capture(request, limit)));
+  assert.deepEqual(await readFile(join(workspace, "proposal.json")), Buffer.from(proposal.copyBytes()));
+  const saved = ByteSequence.capture(await readFile(join(workspace, "saved.ostfp")), limit);
+  await verifyPackageEdit(original, saved);
+  const jsArchive = await inspectPackage(expected);
+  const pyArchive = await inspectPackage(saved);
+  assert.deepEqual(await readFile(join(workspace, "reopened.ostf")), Buffer.from(pyArchive.score.original.copyBytes()));
+  assert.deepEqual([...pyArchive.memberPaths].sort(), [...jsArchive.memberPaths].sort());
+  for (const path of jsArchive.memberPaths) {
+    assert.deepEqual(pyArchive.readMember(path).copyBytes(), jsArchive.readMember(path).copyBytes(), path);
+  }
+  const restored = new SqliteEfficientCheckpointStorage(join(workspace, "host.sqlite"), limit);
+  try {
+    assert.deepEqual((await restored.read("project")).bytes.copyBytes(), original.copyBytes());
+    assert.equal(Buffer.from((await restored.read("unrelated")).bytes.copyBytes()).toString(), "unrelated project");
+  } finally {
+    restored.close();
+  }
+  console.log("PASS: Python and JavaScript shared the native proposal, saved identical members and restored the original ZIP");
+}
+
 let storage;
 let session;
 try {
@@ -139,6 +173,7 @@ try {
   const committed = await reopen();
   assert.deepEqual(committed.bytes.copyBytes(), session.exportSnapshot().artifact.copyBytes());
   if (packaged) await verifyPackageEdit(original, committed.bytes);
+  if (python) await verifyPythonHost(committed.bytes, request, proposal);
   const committedViews = await readViews(committed.bytes);
   assert.deepEqual(decode(committedViews.get("harmony")).scales.at(-1), {
     id: "profile.scale", start: startTick, duration: endTick - startTick, tonic: { step: "A", alter: 0 },

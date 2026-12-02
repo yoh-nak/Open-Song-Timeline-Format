@@ -80,3 +80,5 @@ JavaScript 和 Python 宿主可在一次操作中替换有效的读取授权。�
 Windows 参考测试从 VST3 获取添加音阶的提案，将编辑后的 Core 乐曲保存到 SQLite，并从已保存的数据生成同步视图。撤销后，一个工具仍读取所选音符，另一个读取恢复的和声。 [保存和撤销流程图](../../../../../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#read-views-from-a-saved-edit-and-undo)
 
 在 Windows 参考测试中添加 `--ostfp`，即可测试包含 WAV 和 Production Session 的工程。保存会更新文档的 SHA-256 引用，并保留音频和路由。撤销后保存可完整恢复原始 ZIP。 [OSTFP 参考示例](../../../../../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#read-views-from-a-saved-edit-and-undo)
+
+在 `--ostfp` 后加上 Python 可执行文件，即可比较两个参考宿主。两者接收相同提案，保存的 ZIP 成员字节完全一致，撤销后均恢复原始 OSTFP。

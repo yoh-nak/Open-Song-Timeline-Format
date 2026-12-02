@@ -61,7 +61,7 @@
   },
   "ostfToolsProjectSync": {
     "branch": "develop",
-    "baseCommit": "c2d79b19",
+    "baseCommit": "8baa818d",
     "status": "sdk-host-and-client-verified",
     "contract": "spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md",
     "verification": "TypeScript and Python examples applied the same Core scale edit and matched the background harmony, unchanged selected Note and Undo revisions. Both checked read-grant isolation, a separate open project, stale revisions, coalesced notices and subscription revocation. The Windows C++ mock checked two tools, deferred capture, pinned chunk reads, Undo and detach. A freshly built anonymous Windows VST3 was loaded with two actual component instances; both read the same committed and undone revisions after deferred capture. Third-party DAW integration remains unverified. TypeScript Tools tests: 14 passed; Python Tools tests: 12 passed.",
@@ -70,7 +70,8 @@
     "sdkGrantReplacementVerification": "JavaScript and Python verified that ProjectSyncHost and ExternalOstfSession replace an active subscription with a fresh scoped view at the same revision. The SQLite reference covers save, reopen and Undo. The JavaScript IPC exercise kept the participant process connected while replacing its grant, rejected the old ID and cross-channel use of the new ID, and discarded a late old view after Undo.",
     "nativeSavedScoreVerification": "The JavaScript reference negotiated and obtained a scale proposal from the Windows fixture through its shared proposal interface. It rejected a stale reapplication, saved the edit to SQLite, and reopened byte-identical saved Undo. Two separate component instances of the same module read actual derived views. The narrowed instance received only the selected note and the other observed saved and undone harmony. The rebuilt loader and fixture also passed 30 paired Editing Profile cases (60 host outcomes).",
     "nativeOstfpVerification": "The JavaScript host replayed the Windows VST3 proposal and Project Sync test with examples/sdk/mixer-sends/two-sends.ostfp. Saved OSTFP updated the Score and Production SHA-256 pins, retained the bound WAV and other production metadata, and Undo restored the full original ZIP. Core mode also passed.",
-    "nextReferenceCheck": "Apply the same native proposal to the audio-bearing OSTFP with the Python reference host, and compare saved members, bindings and full ZIP Undo in both languages.",
+    "nativeOstfpParityVerification": "JavaScript and Python hosts independently requested the same Windows VST3 scale proposal for the audio-bearing OSTFP and committed to separate SQLite checkpoints. The request content, proposal bytes and all saved members agreed. Python reopened the same Score and restored exact ZIP bytes on Undo. Core mode and native Project Sync also passed.",
+    "nextReferenceCheck": "Extend the audio-bearing OSTFP sync case with a competing SQLite writer. Verify that save conflicts preserve the external artifact and neither a failed save nor a retry emits a new Project Sync notice.",
     "clientVerification": "The TypeScript and Python SDK examples matched the same Core scale edit and Undo. Both clients rejected an old reply after the Undo notice and a reply for another subscription. Both hid the stale view and ignored notices after disconnect, then checked a fresh subscription. A real Windows VST3 run rejected an older reply after Undo, skipped duplicate notifications, and switched to a narrower replacement subscription. TypeScript Tools tests: 14 passed; Python Tools tests: 12 passed."
   },
   "sdkReleaseHold": {

@@ -80,3 +80,5 @@ Los anfitriones de JavaScript y Python pueden sustituir un permiso de lectura ac
 La prueba de Windows obtiene una propuesta de escala del VST3 de prueba, guarda la partitura Core editada en SQLite y genera las vistas a partir de los datos guardados. Tras deshacer, una herramienta sigue viendo la nota seleccionada y la otra lee la armonía restaurada. [Diagrama de guardado y deshacer](../../../../../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#read-views-from-a-saved-edit-and-undo)
 
 Ejecuta la prueba de Windows con `--ostfp` para usar un proyecto con un WAV y una Production Session. Se actualizan las referencias SHA-256, se conservan el audio y el enrutamiento, y el guardado tras deshacer restaura el ZIP completo. [Ejemplo con OSTFP](../../../../../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#read-views-from-a-saved-edit-and-undo)
+
+Añade el ejecutable de Python tras `--ostfp` para comparar los dos anfitriones. Reciben la misma propuesta, guardan entradas ZIP idénticas y restauran el OSTFP original al deshacer.

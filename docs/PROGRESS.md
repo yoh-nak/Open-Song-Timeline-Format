@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 音声素材付きOSTFPの保存とUndoを両SDKで照合
+
+developの8baa818dから、JavaScriptとPythonの参照ホストが同じWindows VST3へ独立にスケール編集を依頼し、別々のSQLiteへ保存する比較を追加した。依頼内容と提案バイト列、保存済みZIP内の全ファイルが一致し、どちらもUndo後に元のZIPを復元した。実VST3の同期に使ったのはJavaScript側の再読込データ。Core単体と音声付きOSTFPの参照例、および既存のネイティブEditing Profile試験の30ケース・60結果が通過した。次は素材付きOSTFPの保存競合と同期通知を確認する。第三者DAWは未検証。SDKの正式リリースは保留。 [手順](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#read-views-from-a-saved-edit-and-undo)
+
 ## 音声素材付きOSTFPでVST3の編集・同期・Undoを検証
 
 developのc2d79b19から、WindowsのVST3試験を `examples/sdk/mixer-sends/two-sends.ostfp` に広げた。提案で追加したスケールを保存して別接続から読み直し、ManifestとProduction Sessionの参照ハッシュを照合した。同梱WAVのバイト列、素材IDの結び付き、オーディオ区間とミキサー設定を保持し、Undo後にZIP原本と完全一致した。Core単体とOSTFPの両方でネイティブ同期試験が通過した。次はPython参照ホストでも同じ素材付きOSTFPを編集・保存し、両言語の結果を照合する。実DAWは未検証。SDKの正式リリースは保留。 [図と手順](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#read-views-from-a-saved-edit-and-undo)

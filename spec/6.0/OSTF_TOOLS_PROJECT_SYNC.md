@@ -76,6 +76,14 @@ The reference host reads the selected harmony from Core and asks the VST3 fixtur
 
 Add `--ostfp` to run the same test with the [two-sends project](../../examples/sdk/mixer-sends/two-sends.ostfp). The SDK updates the Score SHA-256 in the Manifest and Production Session, then updates the Production Session SHA-256 in the Manifest. The recording bytes, asset binding, audio region and mixer settings are preserved. Undo restores the complete OSTFP ZIP byte for byte. The VST3 instances receive only the authorized Score views.
 
+Append a Python executable after `--ostfp` to run the Python reference host as well:
+
+```powershell
+node examples/sdk/tools-editing/project-sync-saved.mjs artifacts/tools-vst3-profile/project-sync-abi.exe artifacts/tools-vst3-profile/probe.exe artifacts/tools-vst3-profile/editing-profile.vst3 --ostfp python
+```
+
+The Python host queries the same VST3 module and opens a separate SQLite database. The checker compares the requests, returned proposal bytes and the exact bytes of each saved archive member across both hosts. The Python and JavaScript hosts each restore the original ZIP in their own database on Undo. The native Project Sync run uses the JavaScript host's reloaded views.
+
 ```mermaid
 sequenceDiagram
     participant Host as SDK reference host
