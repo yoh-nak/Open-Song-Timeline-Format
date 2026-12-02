@@ -202,6 +202,7 @@ ExternalOstfSession
 | `redo(self) -> int` | Rehace una edición deshecha como nueva revisión. Solo para el gestor. |
 | `export_snapshot(self) -> tuple[int, ByteSequence]` | Devuelve la revisión actual completa para una exportación explícita. Solo para el gestor. |
 | `save(self) -> int` | Guarda mediante el adaptador enlazado de comparación y reemplazo atómicos. Solo para el gestor. |
+| `reload_saved(self, expected_revision: int, artifact: ByteSequence) -> int` | Carga un artefacto guardado y verificado en una sesión limpia con la revisión esperada. Solo el gestor. |
 | `close(self) -> None` | Detener el gestor y revocar todas las suscripciones. |
 
 [Declaración](../../../../../../sdk/python/src/ostf_sdk/_external_session.py#L13) · [Contrato de la operación](../../API_REFERENCE.md#share-an-external-ostf-session)

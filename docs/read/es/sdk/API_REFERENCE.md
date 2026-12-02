@@ -66,6 +66,13 @@ Uso `ExternalOstfSession` en el gestor de confianza cuando varias extensiones de
 
 El estado reside en un proceso. En Python se serializan las llamadas. TypeScript/JavaScript admite operaciones y almacenamiento asíncronos, y bloquea cambios solapados. Mantén la E/S fuera del procesamiento de audio. Una revisión antigua, una suscripción cerrada o un guardado condicional fallido devuelve `SDK.STALE_ARTIFACT`. Repetir un ID de propuesta ya aplicado en la revisión actual devuelve `SDK.IDEMPOTENCY_CONFLICT`. Sin escritor condicional, devuelve `SDK.UNSUPPORTED_FORMAT`. Una operación denegada, sin efecto o sin historial para deshacer devuelve `SDK.INVALID_ARGUMENT`. Para importar o guardar con otro nombre, usa los lectores y escritores existentes. Al cambiar el destino, conserva las rutas de recursos del archivo y los enlaces de OSTFP. [Contrato y diagrama](../spec/6.0/OSTF_DAW_EXTENSION_DRAFT.ja.md#external-session) · [Ejemplos Runnable](../../../../examples/sdk/daw-extensions/README.md#manage-an-external-session)
 
+<a id="reload-a-saved-artifact"></a>
+### Recargar un artefacto guardado
+
+Uso `reloadSaved` / `reload_saved` cuando otro gestor haya guardado un nuevo artefacto y la sesión no tenga cambios sin guardar. El gestor lee y valida el artefacto del mismo almacenamiento y lo pasa con la revisión de sesión que comprobó. Si la revisión es obsoleta o no se ha guardado, el SDK devuelve `SDK.STALE_ARTIFACT`. El adaptador se encarga de leer el almacenamiento y de gestionar sus identificadores de revisión.
+
+El artefacto cambiado pasa a ser la revisión de trabajo y la guardada. Publica vistas autorizadas actualizadas y borra el historial anterior de deshacer y rehacer. Con bytes idénticos, la revisión y el historial se conservan. La recarga no escribe en el almacenamiento ni cambia los identificadores de suscripción. [Diagrama y ejemplo ejecutable](../../../../examples/sdk/daw-extensions/README.md#reload-an-externally-saved-score)
+
 <a id="replace-a-project-sync-subscription"></a>
 ### Cambiar una suscripción de Project Sync
 

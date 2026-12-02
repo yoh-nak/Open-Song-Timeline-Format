@@ -66,6 +66,13 @@
 
 状态保存在单个进程内。Python 调用方串行执行调用。TypeScript/JavaScript 支持异步操作和存储，并在运行时拒绝重叠的状态变更。请在音频回调之外执行 I/O。陈旧修订、已结束的订阅或条件保存失败返回 `SDK.STALE_ARTIFACT`。在当前修订上重放已应用的提案 ID 会返回 `SDK.IDEMPOTENCY_CONFLICT`。未配置条件写入器时返回 `SDK.UNSUPPORTED_FORMAT`。不允许的操作、无变化操作或无撤销历史时返回 `SDK.INVALID_ARGUMENT`。导入或另存为可使用已有文件读写器。更改输出位置时应保留独立文件的资源路径与 OSTFP 绑定。 [约定与示意图](../spec/6.0/OSTF_DAW_EXTENSION_DRAFT.ja.md#external-session) · [可行的例子](../../../../examples/sdk/daw-extensions/README.md#manage-an-external-session)
 
+<a id="reload-a-saved-artifact"></a>
+### 重新加载已保存的数据
+
+用途 `reloadSaved` / `reload_saved` 来处理另一写入方已保存新数据且会话没有未保存更改的情况。管理器从同一存储读取并验证数据，同时传入它确认过的会话修订。对于过期或未保存的修订，SDK 返回 `SDK.STALE_ARTIFACT`。适配器负责读取存储并管理存储侧的版本令牌。
+
+内容发生变化时，新数据同时成为工作修订和已保存修订。SDK 发布新的授权视图，并清除原有的撤销与重做历史。字节相同时，修订和历史保持原样。重新加载不会写入存储或改变订阅 ID。 [流程图和可运行示例](../../../../examples/sdk/daw-extensions/README.md#reload-an-externally-saved-score)
+
 <a id="replace-a-project-sync-subscription"></a>
 ### 替换 Project Sync 订阅
 

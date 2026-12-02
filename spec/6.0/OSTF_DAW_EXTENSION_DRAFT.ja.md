@@ -112,6 +112,8 @@ JavaScriptの参照例では、別々のプロセスで動く編集側とエフ�
 
 参照例のSQLiteアダプターは、保存先の改訂を条件に更新する。別の管理役が先に保存すると、元の管理役の上書きは競合になる。この判定は、別の管理役が後から同じバイト列へ戻しても変わらない。競合した管理役は編集中のスコアを保持する。 [保存競合の図と再現手順](../../examples/sdk/daw-extensions/README.md#detect-a-save-conflict-between-managers)
 
+JavaScriptとPythonの共有セッションSDKは、管理役が同じ保存先から検証済みのスコアを明示的に読み直す操作を提供する。未保存の改訂がある場合や、確認した改訂からセッションが先に進んでいる場合は適用を拒否する。別の内容を取り込んだときは、新しい確定・保存済み改訂として既存の購読へ通知し、それまでのUndo／Redo履歴を終了する。 [再読込の図と実行例](../../examples/sdk/daw-extensions/README.md#reload-an-externally-saved-score)
+
 SQLiteの参照アダプターは、保存操作に付けたID、保存先、基準改訂、保存したバイトの識別情報を、スコアと同じトランザクションで記録できる。応答を失った管理役はその記録を照会し、該当する保存が確定したかを確認する。記録が見つからなければ結果は未確認とする。保存記録の改訂は、その操作で確定した時点を示す。現在の保存先の改訂は別に取得する。 [応答喪失時の図と再現手順](../../examples/sdk/daw-extensions/README.md#confirm-a-save-when-the-reply-is-lost)
 
 JavaScriptとPythonの参照例では、別プロセスで同じSQLiteファイルを開き、互いの保存記録を照会した。同じスコアのバイト列を別々の操作で保存しても、それぞれの確定改訂を取得できた。 [言語をまたぐ保存記録の図](../../examples/sdk/daw-extensions/README.md#read-receipts-across-javascript-and-python)

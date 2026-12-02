@@ -202,6 +202,7 @@ ExternalOstfSession
 | `redo(self) -> int` | 将已撤销的编辑重做为新修订。仅由管理器执行。 |
 | `export_snapshot(self) -> tuple[int, ByteSequence]` | 返回完整的当前修订以供显式导出。仅由管理器执行。 |
 | `save(self) -> int` | 通过已绑定的适配器原子地比较并替换以保存。仅由管理器执行。 |
+| `reload_saved(self, expected_revision: int, artifact: ByteSequence) -> int` | 在预期修订处，将经过验证的已保存数据加载到没有未保存更改的会话中。仅供管理器使用。 |
 | `close(self) -> None` | 停止管理器并撤销所有订阅。 |
 
 [声明](../../../../../../sdk/python/src/ostf_sdk/_external_session.py#L13) · [操作约定](../../API_REFERENCE.md#share-an-external-ostf-session)

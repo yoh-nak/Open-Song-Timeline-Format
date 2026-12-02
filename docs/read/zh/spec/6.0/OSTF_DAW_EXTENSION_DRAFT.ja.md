@@ -32,4 +32,6 @@ SQLite 适配器可在同一事务中保存乐曲数据与特定操作的回执�
 
 JavaScript 和 Python 参考进程打开同一个 SQLite 文件，并读取彼此保存的回执。 [跨语言示例](../../../../../examples/sdk/daw-extensions/README.md#read-receipts-across-javascript-and-python)
 
+会话没有未保存的更改时，管理器可从同一存储显式重新加载经过验证的乐曲。乐曲内容改变时，现有订阅者会收到新修订，撤销和重做历史将重置。 [重新加载流程图](../../../../../examples/sdk/daw-extensions/README.md#reload-an-externally-saved-score)
+
 管理器可在保存前记录操作 ID、基准修订和确切的字节标识。重启后可凭这些记录确认原始操作，日志中无需保留乐曲数据的字节。 [保存中断流程图](../../../../../examples/sdk/daw-extensions/README.md#recover-a-save-after-the-manager-stops)

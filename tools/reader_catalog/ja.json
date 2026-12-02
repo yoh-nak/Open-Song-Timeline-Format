@@ -2741,5 +2741,10 @@
   "Replace the read grant and edit handlers together, issuing a fresh subscription.": "読み取り許可と編集ハンドラーを一緒に変更し、新しい購読を発行します。",
   "and leaves the old subscription active. An ended subscription reports": "。この場合、旧購読は有効なままです。終了済みの購読を指定したときは次のエラーになります",
   "take the active subscription ID and the new scope, then return a new subscription and its current snapshot. The session manager also accepts the newly authorized edit handlers. Omit handlers to give the replacement read access only.": "は、有効な購読IDと新しい範囲を受け取り、現在のスナップショットを新しい購読で返します。共有セッション管理役には、新しく許可した編集ハンドラーも渡せます。編集ハンドラーを省略すると読み取り専用になります。",
-  "when a participant's authorized read scope changes. Both": "は、参加者の読み取り範囲を変更するときに使います。"
+  "when a participant's authorized read scope changes. Both": "は、参加者の読み取り範囲を変更するときに使います。",
+  ". Storage reads and any storage-side version tokens remain the adapter's responsibility.": "。保存先の読み取りや保存側の改訂トークンは、アダプターが管理します。",
+  "A changed artifact becomes both the working and saved revision. It publishes fresh authorized views and clears Undo and Redo for the old working history. Identical bytes leave the revision and history unchanged. Reload does not write to storage or change the subscription IDs.": "変更された内容は作業中と保存済みの両方の改訂になります。許可された範囲のビューを更新し、以前のUndoとRedoをクリアします。バイト列が同じ場合は改訂と履歴を維持します。再読込は保存先への書き込みや購読IDの変更を行いません。",
+  "Load a verified saved artifact into a clean session at the expected revision. Manager only.": "検証済みの保存内容を、指定した改訂の未保存編集がないセッションへ読み込みます。管理役専用です。",
+  "Reload a saved artifact": "保存した内容を読み直す",
+  "when another writer has saved a new artifact and the session has no unsaved revision. The manager reads and validates the artifact from the same bound storage and passes it with the session revision it reviewed. The SDK rejects a stale or unsaved revision with": "は、別の管理役が保存し、セッションに未保存の改訂がない場合に使います。管理役は同じ保存先から取得した内容を検証し、確認したセッション改訂と一緒に渡します。古い改訂や未保存の状態では次のエラーを返します"
 }

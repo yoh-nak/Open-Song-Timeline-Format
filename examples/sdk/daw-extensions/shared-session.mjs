@@ -91,6 +91,7 @@ try {
   assert.equal(decode(client.snapshot.view).title, decode(original).song.title);
   const outsideEdit = await editTitle(original, encode("External writer"));
   external.prepare("UPDATE score SET bytes = ? WHERE id = 1").run(outsideEdit.copyBytes());
+  assert.throws(() => session.reloadSaved(3, outsideEdit), /unsaved session/);
   await assert.rejects(session.save(), /Storage changed/);
   assert.equal(session.savedRevision, 2);
   assert.deepEqual(db.prepare("SELECT bytes FROM score WHERE id = 1").get().bytes, outsideEdit.copyBytes());
@@ -108,7 +109,39 @@ try {
   assert.throws(() => session.read(secondEditor.subscriptionId, 4), /closed/);
   client.disconnect();
   assert.equal(client.accept(reply), false);
-  console.log("PASS: scoped replacement across save/reopen and Undo, SQLite conflict, standalone export");
+
+  const readStored = () => capture(db.prepare("SELECT bytes FROM score WHERE id = 1").get().bytes);
+  let rejectProjection = false;
+  const reloading = new ExternalOstfSession("reload", readStored(), artifact => {
+    if (rejectProjection) throw new Error("Projection unavailable");
+    return project(artifact);
+  },
+    (before, after) => replace.run(after.copyBytes(), before.copyBytes()).changes === 1);
+  const grant = reloading.join("song", edits);
+  assert.equal(await reloading.apply(grant.subscriptionId, 1, "reload-title", "title", title), 2);
+  assert.equal(await reloading.save(), 2);
+  assert.equal(reloading.reloadSaved(2, readStored()), 2);
+  assert.equal(reloading.notice(grant.subscriptionId, 2), undefined);
+  external.prepare("UPDATE score SET bytes = ? WHERE id = 1").run(outsideEdit.copyBytes());
+  assert.throws(() => reloading.reloadSaved(1, readStored()), /changed revision/);
+  rejectProjection = true;
+  assert.throws(() => reloading.reloadSaved(2, readStored()), /Projection unavailable/);
+  assert.equal(reloading.savedRevision, 2);
+  assert.equal(reloading.notice(grant.subscriptionId, 2), undefined);
+  assert.equal(decode(reloading.read(grant.subscriptionId, 2).view).title, "A shared revision");
+  rejectProjection = false;
+  assert.equal(reloading.reloadSaved(2, readStored()), 3);
+  assert.equal(reloading.savedRevision, 3);
+  assert.equal(reloading.notice(grant.subscriptionId, 2).projectRevision, 3);
+  assert.deepEqual(decode(reloading.read(grant.subscriptionId, 3).view), { title: "External writer" });
+  assert.throws(() => reloading.undo(), /No edit/);
+  await assert.rejects(reloading.apply(grant.subscriptionId, 3, "reload-title", "title", title), /already applied/);
+  assert.deepEqual(readStored().copyBytes(), outsideEdit.copyBytes());
+  assert.equal(await reloading.apply(grant.subscriptionId, 3, "after-reload", "title", title), 4);
+  assert.equal(await reloading.save(), 4);
+  assert.equal(decode(readStored()).song.title, "A shared revision");
+  reloading.close();
+  console.log("PASS: scoped sync, guarded reload, new save baseline and SQLite conflicts");
 } finally {
   external.close();
   db.close();

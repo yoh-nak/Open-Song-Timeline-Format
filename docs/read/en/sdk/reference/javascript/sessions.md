@@ -135,6 +135,7 @@ ExternalOstfSession
 | `instance.redo()` | Restore an undone edit as a new revision. Manager only. |
 | `instance.exportSnapshot()` | Return the complete current revision for explicit export. Manager only. |
 | `instance.save()` | Save only through the bound, atomic compare-and-replace storage adapter. Manager only. |
+| `instance.reloadSaved(expectedRevision, artifact)` | Load a verified saved artifact into a clean session at the expected revision. Manager only. |
 | `instance.close()` | Stop the manager and revoke all subscriptions. |
 
 [Declaration](../../../../../../sdk/typescript/src/external-session.ts#L10) · [Operation contract](../../API_REFERENCE.md#share-an-external-ostf-session)

@@ -201,6 +201,7 @@ ExternalOstfSession
 | `redo(self) -> int` | Restore an undone edit as a new revision. Manager only. |
 | `export_snapshot(self) -> tuple[int, ByteSequence]` | Return the complete current revision for explicit export. Manager only. |
 | `save(self) -> int` | Save through the bound, atomic compare-and-replace adapter. Manager only. |
+| `reload_saved(self, expected_revision: int, artifact: ByteSequence) -> int` | Load a verified saved artifact into a clean session at the expected revision. Manager only. |
 | `close(self) -> None` | Stop the manager and revoke all subscriptions. |
 
 [Declaration](../../../../../../sdk/python/src/ostf_sdk/_external_session.py#L13) · [Operation contract](../../API_REFERENCE.md#share-an-external-ostf-session)

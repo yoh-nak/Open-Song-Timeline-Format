@@ -60,6 +60,8 @@ The same Windows exercise runs against an OSTFP containing a bound WAV and Produ
 
 With a competing SQLite write, the OSTFP reference checks that failed Save, retry and an attempted save of local Undo preserve the newer checkpoint. Only the local Redo and Undo operations advance the Project Sync revision. The conflict and notice assertions exercise the JavaScript host-side SDK.
 
+The JavaScript and Python external session managers can explicitly load a verified stored artifact at a clean session revision. Their SQLite examples verify refusal while unsaved, no-op reload of identical bytes, unchanged subscribers on a failed projection, and the next conditional save against the new baseline. [Reload example](../examples/sdk/daw-extensions/README.md#reload-an-externally-saved-score)
+
 ## OSTF Tools editing profile
 
 The [editing interoperability specification](../spec/6.0/OSTF_TOOLS_EDITING_PROFILE.md) defines required DAW operations and saved musical equivalence. The reference exercise runs the same tool against JavaScript and Python hosts with standalone Core and Score-only OSTFP. The Windows exercise additionally runs a native VST3 and tests revision-checked SQLite commit, reopen and Undo in the Python host. The external adapter exercise verifies the acceptance interface with a reference loopback. A third-party DAW must run the same cases through its actual Save and Undo operations.

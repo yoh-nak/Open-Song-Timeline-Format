@@ -226,6 +226,7 @@ ExternalOstfSession
 | `redo(): number` | Restore an undone edit as a new revision. Manager only. |
 | `exportSnapshot(): Readonly<{ revision: number; artifact: ByteSequence }>` | Return the complete current revision for explicit export. Manager only. |
 | `save(): Promise<number>` | Save only through the bound, atomic compare-and-replace storage adapter. Manager only. |
+| `reloadSaved(expectedRevision: number, artifact: ByteSequence): number` | Load a verified saved artifact into a clean session at the expected revision. Manager only. |
 | `close(): void` | Stop the manager and revoke all subscriptions. |
 
 [Declaration](../../../../../../sdk/typescript/src/external-session.ts#L10) · [Operation contract](../../API_REFERENCE.md#share-an-external-ostf-session)

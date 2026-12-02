@@ -136,6 +136,7 @@ ExternalOstfSession
 | `instance.redo()` | 取り消した編集を新しい改訂としてやり直します。管理役が実行します。 |
 | `instance.exportSnapshot()` | 明示的な書き出しのために、現在の改訂の全体を返します。管理役が実行します。 |
 | `instance.save()` | 結び付け済みの保存先で、照合と置換を原子的に行うアダプターを通じて保存します。管理役が実行します。 |
+| `instance.reloadSaved(expectedRevision, artifact)` | 検証済みの保存内容を、指定した改訂の未保存編集がないセッションへ読み込みます。管理役専用です。 |
 | `instance.close()` | 管理役を停止し、すべての購読を失効させる。 |
 
 [宣言](../../../../../../sdk/typescript/src/external-session.ts#L10) · [操作の契約](../../API_REFERENCE.md#share-an-external-ostf-session)

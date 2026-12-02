@@ -113,6 +113,7 @@ def check(workspace):
         outside = edit_title(original, encode("External writer"))
         with external:
             external.execute("UPDATE score SET bytes = ? WHERE id = 1", (outside.copy_bytes(),))
+        rejected("SDK.STALE_ARTIFACT", session.reload_saved, 3, outside)
         rejected("SDK.STALE_ARTIFACT", session.save)
         assert session.saved_revision == 2
         assert db.execute("SELECT bytes FROM score WHERE id = 1").fetchone()[0] == outside.copy_bytes()
@@ -133,8 +134,44 @@ def check(workspace):
         client.disconnect()
         assert not client.accept(reply)
 
+        def read_stored():
+            return capture(db.execute("SELECT bytes FROM score WHERE id = 1").fetchone()[0])
+
+        reject_projection = False
+
+        def reload_project(artifact):
+            if reject_projection:
+                raise SdkError("SDK.INVALID_ARGUMENT", "Projection unavailable.")
+            return project(artifact)
+
+        reloading = ExternalOstfSession("reload", read_stored(), reload_project, replace)
+        grant = reloading.join("song", {"title": edit_title}).subscription_id
+        assert reloading.apply(grant, 1, "reload-title", "title", title) == 2
+        assert reloading.save() == 2
+        assert reloading.reload_saved(2, read_stored()) == 2
+        assert reloading.notice(grant, 2) is None
+        with external:
+            external.execute("UPDATE score SET bytes = ? WHERE id = 1", (outside.copy_bytes(),))
+        rejected("SDK.STALE_ARTIFACT", reloading.reload_saved, 1, read_stored())
+        reject_projection = True
+        rejected("SDK.INVALID_ARGUMENT", reloading.reload_saved, 2, read_stored())
+        assert reloading.saved_revision == 2
+        assert reloading.notice(grant, 2) is None
+        assert decode(reloading.read(grant, 2).view)["title"] == "A shared revision"
+        reject_projection = False
+        assert reloading.reload_saved(2, read_stored()) == 3
+        assert reloading.saved_revision == 3
+        assert reloading.notice(grant, 2)["projectRevision"] == 3
+        assert decode(reloading.read(grant, 3).view) == {"title": "External writer"}
+        rejected("SDK.INVALID_ARGUMENT", reloading.undo)
+        rejected("SDK.IDEMPOTENCY_CONFLICT", reloading.apply, grant, 3, "reload-title", "title", title)
+        assert read_stored().copy_bytes() == outside.copy_bytes()
+        assert reloading.apply(grant, 3, "after-reload", "title", title) == 4
+        assert reloading.save() == 4
+        assert decode(read_stored())["song"]["title"] == "A shared revision"
+        reloading.close()
 
 if __name__ == "__main__":
     with TemporaryDirectory(prefix="ostf-extension-session-") as directory:
         check(Path(directory))
-    print("PASS: scoped replacement across save/reopen and Undo, SQLite conflict, standalone export")
+    print("PASS: scoped sync, guarded reload, new save baseline and SQLite conflicts")

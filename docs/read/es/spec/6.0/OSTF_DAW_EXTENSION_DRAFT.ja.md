@@ -32,4 +32,6 @@ El adaptador de SQLite puede guardar la partitura y el comprobante de una operac
 
 Los procesos de referencia de JavaScript y Python abren el mismo archivo SQLite y consultan los comprobantes guardados por el otro. [Ejemplo entre lenguajes](../../../../../examples/sdk/daw-extensions/README.md#read-receipts-across-javascript-and-python)
 
+El gestor puede volver a cargar una partitura verificada del mismo almacenamiento si la sesión no tiene cambios sin guardar. Un cambio publica una revisión para los suscriptores actuales y reinicia el historial de deshacer y rehacer. [Diagrama de recarga](../../../../../examples/sdk/daw-extensions/README.md#reload-an-externally-saved-score)
+
 Antes de guardar, el gestor puede registrar el identificador de operación, la revisión base y la identidad exacta de los bytes. Tras reiniciar, puede usar ese registro para confirmar la operación original sin guardar los bytes de la partitura en el registro. [Diagrama de guardado interrumpido](../../../../../examples/sdk/daw-extensions/README.md#recover-a-save-after-the-manager-stops)

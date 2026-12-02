@@ -32,11 +32,11 @@
   },
   "ostfDawExtensionExternalSession": {
     "branch": "develop",
-    "baseCommit": "51072729",
-    "status": "sqlite-save-receipts-from-interrupted-manager-verified",
+    "baseCommit": "b268f869",
+    "status": "explicit-saved-reload-verified",
     "contract": "spec/6.0/OSTF_DAW_EXTENSION_DRAFT.ja.md#external-session",
-    "verification": "TypeScript build, focused JavaScript and Python SQLite tests, and cross-language receipt tests passed. Separate JavaScript manager processes stopped before and after the SQLite commit. The reopened manager proved a save from the retained identity without a write, preserved a later revision, and left a missing receipt unconfirmed after another operation saved identical bytes. Native DAW and plain-file save recovery were not exercised.",
-    "next": "Resume the native read and sync reference exercise under ostfDawExtensionInterop. Start by inspecting sdk/cpp/tests/tools_project_sync_vst3.cpp and add the authorized scope replacement case to the native client harness."
+    "verification": "JavaScript and Python SQLite examples verified explicit reload from the same storage, refusal of unsaved and stale revisions, no-op reload, projection failure preservation, notification of changed views, clearing Undo history, rejection of previously applied proposals and the next conditional save using the reloaded baseline. The native OSTFP conflict and cross-process examples also passed. Native DAW and plain-file save recovery remain open.",
+    "next": "Use reloadSaved with an audio-bearing OSTFP and a version-token SQLite adapter. Bind the reopened storage token to the new save baseline and exercise a competing write between the read and the next save."
   },
   "ostfDawExtensionInterop": {
     "branch": "develop",

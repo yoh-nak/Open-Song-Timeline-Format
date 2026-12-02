@@ -202,6 +202,7 @@ ExternalOstfSession
 | `redo(self) -> int` | 取り消した編集を新しい改訂としてやり直します。管理役が実行します。 |
 | `export_snapshot(self) -> tuple[int, ByteSequence]` | 明示的な書き出しのために、現在の改訂の全体を返します。管理役が実行します。 |
 | `save(self) -> int` | 結び付け済みのアダプターを通じて、照合と置換を原子的に行い保存します。管理役が実行します。 |
+| `reload_saved(self, expected_revision: int, artifact: ByteSequence) -> int` | 検証済みの保存内容を、指定した改訂の未保存編集がないセッションへ読み込みます。管理役専用です。 |
 | `close(self) -> None` | 管理役を停止し、すべての購読を失効させる。 |
 
 [宣言](../../../../../../sdk/python/src/ostf_sdk/_external_session.py#L13) · [操作の契約](../../API_REFERENCE.md#share-an-external-ostf-session)

@@ -32,4 +32,6 @@ The SQLite adapter can save the score and the receipt for a specific operation t
 
 The JavaScript and Python reference processes open the same SQLite file and read each other's save receipts. [Cross-language example](../../../../../examples/sdk/daw-extensions/README.md#read-receipts-across-javascript-and-python)
 
+The manager can explicitly reload a verified score saved to the same storage when the session has no unsaved changes. A changed score publishes a fresh revision to existing subscribers and resets Undo and Redo. [Reload diagram](../../../../../examples/sdk/daw-extensions/README.md#reload-an-externally-saved-score)
+
 The manager can record a save's operation ID, base revision and exact byte identity before sending it. After a restart, the manager can use this record to confirm the original operation without retaining the score bytes in the journal. [Interrupted save diagram](../../../../../examples/sdk/daw-extensions/README.md#recover-a-save-after-the-manager-stops)

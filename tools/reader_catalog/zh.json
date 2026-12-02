@@ -11427,5 +11427,10 @@
   "Replace the read grant and edit handlers together, issuing a fresh subscription.": "同时替换读取权限和编辑处理程序，并签发新订阅。",
   "and leaves the old subscription active. An ended subscription reports": "，旧订阅仍然有效。如果订阅已终止，则返回",
   "take the active subscription ID and the new scope, then return a new subscription and its current snapshot. The session manager also accepts the newly authorized edit handlers. Omit handlers to give the replacement read access only.": "都接收有效的订阅 ID 和新范围，并返回新订阅及其当前快照。会话管理器还可接收新授权的编辑处理程序。省略这些处理程序时，新订阅仅有读取权限。",
-  "when a participant's authorized read scope changes. Both": "来更改参与者的授权读取范围。"
+  "when a participant's authorized read scope changes. Both": "来更改参与者的授权读取范围。",
+  ". Storage reads and any storage-side version tokens remain the adapter's responsibility.": "。适配器负责读取存储并管理存储侧的版本令牌。",
+  "A changed artifact becomes both the working and saved revision. It publishes fresh authorized views and clears Undo and Redo for the old working history. Identical bytes leave the revision and history unchanged. Reload does not write to storage or change the subscription IDs.": "内容发生变化时，新数据同时成为工作修订和已保存修订。SDK 发布新的授权视图，并清除原有的撤销与重做历史。字节相同时，修订和历史保持原样。重新加载不会写入存储或改变订阅 ID。",
+  "Load a verified saved artifact into a clean session at the expected revision. Manager only.": "在预期修订处，将经过验证的已保存数据加载到没有未保存更改的会话中。仅供管理器使用。",
+  "Reload a saved artifact": "重新加载已保存的数据",
+  "when another writer has saved a new artifact and the session has no unsaved revision. The manager reads and validates the artifact from the same bound storage and passes it with the session revision it reviewed. The SDK rejects a stale or unsaved revision with": "来处理另一写入方已保存新数据且会话没有未保存更改的情况。管理器从同一存储读取并验证数据，同时传入它确认过的会话修订。对于过期或未保存的修订，SDK 返回"
 }

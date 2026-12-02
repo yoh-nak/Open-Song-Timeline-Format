@@ -257,7 +257,7 @@ inline Steinberg::tresult readToolProposal(Steinberg::FUnknown& component, std::
 
 **戻り値 / Returns** `Steinberg::tresult`
 
-[宣言 / Source](../../../sdk/cpp/include/ostf/tools_vst3_draft.hpp#L95) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#共通のツール提案要求) · [実際の呼び出し / Example](../../../sdk/cpp/tests/tools_project_sync_vst3.cpp#L143)
+[宣言 / Source](../../../sdk/cpp/include/ostf/tools_vst3_draft.hpp#L95) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#共通のツール提案要求) · [実際の呼び出し / Example](../../../sdk/cpp/tests/tools_project_sync_vst3.cpp#L173)
 
 ## readVelocityProposal
 

@@ -137,6 +137,26 @@ class ExternalOstfSession:
         finally:
             self._busy = False
 
+    def reload_saved(self, expected_revision: int, artifact: ByteSequence) -> int:
+        """Load a verified saved artifact into a clean session at the expected revision. Manager only."""
+        self._require_idle()
+        if (type(expected_revision) is not int or expected_revision != self.revision
+                or self.revision != self._saved_revision):
+            raise SdkError("SDK.STALE_ARTIFACT", "Cannot reload a changed revision or unsaved session.")
+        if not isinstance(artifact, ByteSequence):
+            raise SdkError("SDK.INVALID_ARGUMENT", "Expected an owned saved artifact.")
+        if artifact == self._persisted:
+            return self._saved_revision
+        self._busy = True
+        try:
+            self._saved_revision = self._publish(artifact)
+            self._persisted = artifact
+            self._undo.clear()
+            self._redo.clear()
+            return self._saved_revision
+        finally:
+            self._busy = False
+
     def close(self) -> None:
         self._require_idle()
         self._sync.close()

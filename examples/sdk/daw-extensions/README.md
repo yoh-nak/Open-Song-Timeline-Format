@@ -188,6 +188,27 @@ sequenceDiagram
 
 While replacing the grant, the manager supplies the new edit handlers explicitly. A read-only replacement cannot apply the old title operation. A failed scope check leaves the old subscription in place. [Project Sync API](../../../sdk/API_REFERENCE.md#replace-a-project-sync-subscription)
 
+### Reload an externally saved score
+
+The JavaScript and Python exercises also take a clean session through an external SQLite write. The manager reads the stored score, verifies the same session revision and explicitly reloads it. Participants refresh their permitted views through their existing subscriptions. The next Save uses the reloaded bytes as its expected baseline.
+
+```mermaid
+sequenceDiagram
+    participant Other as Another writer
+    participant Storage as SQLite score
+    participant Manager as Session manager
+    participant Client as Authorized participant
+    Other->>Storage: Save an updated title
+    Manager->>Storage: Read the confirmed artifact
+    alt Expected revision is saved
+        Manager-->>Client: New revision, refresh the authorized view
+    else Local revision is unsaved or changed
+        Note over Manager: Keep the working score and Undo history
+    end
+```
+
+An accepted reload with changed bytes starts a new Undo history for the now-current score. A rejected reload or identical bytes leaves the existing state untouched. The sample uses a byte-comparing SQLite writer. A revision-token adapter must also adopt the matching token for its next conditional save. [API reference](../../../sdk/API_REFERENCE.md#reload-a-saved-artifact)
+
 ### Connect independent participants
 
 Run `node examples/sdk/daw-extensions/shared-session-processes.mjs` after building the TypeScript SDK. The manager launches an editor and an effect in separate Node.js processes and assigns each process a scope on its own IPC channel. The editor can change the title. The effect receives section timing and can refresh after the same edit, even though its timing view still contains the same data.

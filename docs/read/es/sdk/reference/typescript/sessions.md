@@ -227,6 +227,7 @@ ExternalOstfSession
 | `redo(): number` | Rehace una edición deshecha como nueva revisión. Solo para el gestor. |
 | `exportSnapshot(): Readonly<{ revision: number; artifact: ByteSequence }>` | Devuelve la revisión actual completa para una exportación explícita. Solo para el gestor. |
 | `save(): Promise<number>` | Guarda mediante el adaptador de almacenamiento enlazado que compara y reemplaza de forma atómica. Solo para el gestor. |
+| `reloadSaved(expectedRevision: number, artifact: ByteSequence): number` | Carga un artefacto guardado y verificado en una sesión limpia con la revisión esperada. Solo el gestor. |
 | `close(): void` | Detener el gestor y revocar todas las suscripciones. |
 
 [Declaración](../../../../../../sdk/typescript/src/external-session.ts#L10) · [Contrato de la operación](../../API_REFERENCE.md#share-an-external-ostf-session)

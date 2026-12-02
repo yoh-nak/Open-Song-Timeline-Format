@@ -148,6 +148,28 @@ export class ExternalOstfSession {
     }
   }
 
+  /** Load a verified saved artifact into a clean session at the expected revision. Manager only. */
+  reloadSaved(expectedRevision: number, artifact: ByteSequence): number {
+    this.#requireIdle();
+    if (expectedRevision !== this.revision || this.revision !== this.#savedRevision) {
+      throw new SdkError("SDK.STALE_ARTIFACT", "Cannot reload a changed revision or unsaved session.");
+    }
+    if (!(artifact instanceof ByteSequence)) {
+      throw new SdkError("SDK.INVALID_ARGUMENT", "Expected an owned saved artifact.");
+    }
+    if (this.#sameBytes(artifact, this.#persisted)) return this.#savedRevision;
+    this.#busy = true;
+    try {
+      this.#savedRevision = this.#publish(artifact);
+      this.#persisted = artifact;
+      this.#undo.length = 0;
+      this.#redo.length = 0;
+      return this.#savedRevision;
+    } finally {
+      this.#busy = false;
+    }
+  }
+
   close(): void {
     this.#requireIdle();
     this.#sync.close();

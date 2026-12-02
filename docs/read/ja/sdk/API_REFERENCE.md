@@ -66,6 +66,13 @@ Submitを試みたもののローカルに受理の記録がない場合、任�
 
 状態は一つのプロセスにあります。Pythonでは呼び出しを直列化します。TypeScript／JavaScriptでは非同期の処理と保存を扱い、その実行中は重なる状態変更を拒否します。音声処理のコールバックでI/Oを行わないでください。古い改訂、終了した購読、条件付き保存の失敗には `SDK.STALE_ARTIFACT`。適用済みの提案IDを現在の改訂で再送すると `SDK.IDEMPOTENCY_CONFLICT`。条件付き書き込みが設定されていなければ `SDK.UNSUPPORTED_FORMAT`。未許可の操作、変更なし、Undo履歴が空の場合は `SDK.INVALID_ARGUMENT`。取込や別名保存には既存の読み書き機能を使えます。保存先を変える場合は、単体ファイルの素材パスとOSTFPの結び付きを保持します。 [契約と図解](../../../../spec/6.0/OSTF_DAW_EXTENSION_DRAFT.ja.md#external-session) · [実行例](../../../../examples/sdk/daw-extensions/README.md#manage-an-external-session)
 
+<a id="reload-a-saved-artifact"></a>
+### 保存した内容を読み直す
+
+用途 `reloadSaved` / `reload_saved` は、別の管理役が保存し、セッションに未保存の改訂がない場合に使います。管理役は同じ保存先から取得した内容を検証し、確認したセッション改訂と一緒に渡します。古い改訂や未保存の状態では次のエラーを返します `SDK.STALE_ARTIFACT`。保存先の読み取りや保存側の改訂トークンは、アダプターが管理します。
+
+変更された内容は作業中と保存済みの両方の改訂になります。許可された範囲のビューを更新し、以前のUndoとRedoをクリアします。バイト列が同じ場合は改訂と履歴を維持します。再読込は保存先への書き込みや購読IDの変更を行いません。 [図と実行例](../../../../examples/sdk/daw-extensions/README.md#reload-an-externally-saved-score)
+
 <a id="replace-a-project-sync-subscription"></a>
 ### Project Syncの購読を差し替える
 
