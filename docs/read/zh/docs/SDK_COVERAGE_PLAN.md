@@ -28,7 +28,7 @@ JavaScript 和 Python SDK 开发版可渲染 Portable DSP 1.0.0 与 1.1.0 的静
 <a id="ostf-tools-editing-profile"></a>
 ## OSTF 工具编辑个人资料
 
- [编辑互动性规格](../spec/6.0/OSTF_TOOLS_EDITING_PROFILE.md) 定义需要的 DAW 操作和保存音乐等级。参考练习运行相同的工具,反对JavaScript和Python主机与单独的核心和分数 - 仅是OSTFP。此外,Windows 练习还运行一个原始的 VST3 和测试审查的 SQLite 承诺,重新打开和 Undo 在 Python 主机。生产 DAW 的整合仍然不受影响。
+ [编辑互动性规格](../spec/6.0/OSTF_TOOLS_EDITING_PROFILE.md) 定义需要的 DAW 操作和保存音乐等级。参考练习运行相同的工具,反对JavaScript和Python主机与单独的核心和分数 - 仅是OSTFP。此外,Windows 练习还运行一个原始的 VST3 和测试审查的 SQLite 承诺,重新打开和 Undo 在 Python 主机。外部适配器练习通过参考转换来验证接收界面。第三方 DAW 必须通过其实际 Save 和 Undo 操作运行相同的案例。
 
 <a id="track-freeze"></a>
 ## 冰冷的轨道

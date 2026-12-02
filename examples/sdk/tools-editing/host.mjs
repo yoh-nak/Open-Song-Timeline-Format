@@ -33,6 +33,8 @@ const host = { revisions: [1], operations: [
   { operation: "edit-scale", target: "harmony-range", requiredHostFeatures: [] },
 ] };
 const features = new Set(mode === "unavailable" ? [] : ["edit-transaction"]);
+const undo = [];
+const undoDepth = [undo.length, undo.length];
 
 async function commit(bytes) {
   const temporary = workingFile + ".staged";
@@ -67,13 +69,16 @@ async function run() {
   if (selection.concurrent) await commit(await readFile(selection.concurrent));
   if (!(await readFile(workingFile)).equals(original)) return "stale";
   await commit(saved);
+  undo.push(original);
+  undoDepth[1] = undo.length;
   const committed = await readFile(workingFile);
   const reopened = await readScore(committed);
   await writeFile(join(outputDir, "reopened.ostf"), reopened);
   await writeFile(join(outputDir, "saved" + (packaged ? ".ostfp" : ".ostf")), committed);
   if (selection.concurrentUndo) await commit(await readFile(selection.concurrentUndo));
   if (!(await readFile(workingFile)).equals(committed)) return "undo-stale";
-  await commit(original);
+  await commit(undo.at(-1));
+  undo.pop();
   assert.deepEqual(await readFile(workingFile), original);
   await readScore(original);
   return "committed-and-undone";
@@ -113,7 +118,8 @@ async function edit(reply, ids, requestInput) {
 }
 
 try {
-  console.log(JSON.stringify({ status: await run() }));
+  const status = await run();
+  console.log(JSON.stringify({ status, undoDepth: [...undoDepth, undo.length] }));
 } catch (error) {
   if (!(error instanceof sdk.SdkError)) throw error;
   console.log(JSON.stringify({ status: "rejected", diagnostic: error.diagnostic.code }));

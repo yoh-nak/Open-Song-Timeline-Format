@@ -49,4 +49,33 @@ python examples/sdk/tools-editing/check.py --vst3 artifacts/tools-vst3-profile/p
 
 ローダーがビルドしたモジュールを開き、共通提案インターフェースを呼びます。すべての操作と保存形式で、正常な編集、確定前の古い改訂、Undo前の競合編集、辞退、非対応のホスト機能を確認します。Pythonホストは確定・Undoの後にSQLiteデータベースを開き直します。比較スクリプトは保存された改訂を照合し、無関係なプロジェクトが維持されることも確かめます。JavaScriptホストはファイルを置換します。
 
+<a id="run-a-third-party-host-adapter"></a>
+## 第三者DAWのアダプターで試験する
+
+上記のWindowsビルドを使います。任意のオプションに続けて、作業プロジェクト、ケースJSON、出力先ディレクトリの3引数を受け取るコマンドを実装します。ケースごとに新しい出力先を使い、渡されたプロジェクトだけを操作します。
+
+```powershell
+python examples/sdk/tools-editing/check.py --vst3 artifacts/tools-vst3-profile/probe.exe artifacts/tools-vst3-profile/editing-profile.vst3 --host-adapter PATH_TO_ADAPTER.exe --host-build "DAW name and exact build" --evidence artifacts/daw-tools-evidence.json
+```
+
+追加 `--adapter-arg VALUE` で3つの試験用パスより前に渡します。ケースJSONから `operation`, `target`, `noteIds`, `startTick`, `endTick`, `mode` そして、 `native` を読み取ります。 `native` の2パスは試験用のローダーとモジュールを指します。DAWへの組み込みを検証するときはDAW自身の搬送経路でモジュールを使います。ローダーは比較用です。
+
+| Case | 操作と確認結果 |
+|---|---|
+| `commit` | 提案を確定し、DAWの保存機能で保存して開き直します。Undoを1回実行し、次の結果を返します。 `committed-and-undone`. |
+| `stale` | 競合する正常なプロジェクトを `concurrent` から、候補を準備した後に反映します。元の候補を拒否し、次の結果を返します。 `stale`. |
+| `undo-conflict` | Toolの編集を保存して開き直し、競合するプロジェクトを `concurrentUndo`から反映してUndoを実行します。新しい状態を保持し、次の結果を返します。 `undo-stale`. |
+| `decline` | 渡された選択で要求を記録します。この選択ではモジュールが提案を辞退します。次の結果を返します。 `declined`. |
+| `unavailable` | 必須ホスト機能を省き、操作が適用可能として提示されないことを確認します。次の結果 `unavailable` を返し、提案インターフェースは呼び出しません。 |
+
+実際に送った要求は `request.json` に記録し、提案を受け取った場合は `proposal.json` に記録します。編集を保存する2ケースでは実際に保存されたプロジェクトを `saved.ostf` あるいは `saved.ostfp` に保存し、開き直した後のScoreを `reopened.ostf`とします。最終状態を作業ファイルに書き出します。検証器は楽曲データ、束縛、対象外の内包ファイルを比較します。分割後の2音目には別の一意IDを割り当てられます。
+
+観測した結果と、編集前・編集の試行後・Undo後の各時点でのTool編集のUndo履歴件数を、標準出力にJSONオブジェクト1件で出します。対象プロジェクトのTool操作だけを数えます。確定後にUndoできた場合の例を示します。
+
+```json
+{"status":"committed-and-undone","undoDepth":[0,1,0]}
+```
+
+全ケースに合格した場合だけ検証器が結果をJSONに出します。検証器、アダプターの実行ファイル、VST3のSHA-256と、DAWのビルド、入力、観測結果を記録します。これは組み込みを確認する試験です。独立実装の適合を示すときはDAW側の記録も保持します。
+
 [OSTF Tools編集プロファイル](../../../spec/6.0/OSTF_TOOLS_EDITING_PROFILE.md)

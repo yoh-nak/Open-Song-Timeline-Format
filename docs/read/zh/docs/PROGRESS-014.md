@@ -5,7 +5,14 @@
 
 本阅读版含机器翻译，规范性措辞请以原文为准 · [原文](../../../PROGRESS.md)
 
-[全部记录](PROGRESS.md) · 1301–1326
+[全部记录](PROGRESS.md) · 1301–1327
+
+<a id="第三者daw向けの受け入れ手順を公開"></a>
+## 向第三方DAW公开接受程序
+
+将外部主机连接到实际VST3的共同考试,使DAW的存储、重新录制、Undo能够合并。参考主机连接到外部入口,检查了测试器。第三方DAW的合适性结果在该DAW的适配器进行同样的考试。
+
+[第三方DAW的考试程序](../examples/sdk/tools-editing/README.md#run-a-third-party-host-adapter)
 
 <a id="実vst3の共通提案とsqliteのundoを検証"></a>
 ## 真实的VST3的共同建议和SQLite的Undo验证

@@ -2,6 +2,12 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 第三者DAW向けの受け入れ手順を公開
+
+実VST3の共通試験に外部ホストを接続し、DAWの保存・再読込・Undoを照合できるようにした。参照ホストを外部入口に接続して試験器を確認した。第三者DAWの適合結果は、そのDAWのアダプターで同じ試験を実行して取得する。
+
+[第三者DAWの試験手順](../examples/sdk/tools-editing/README.md#run-a-third-party-host-adapter)
+
 ## 実VST3の共通提案とSQLiteのUndoを検証
 
 匿名のWindows VST3から共通IIDで3操作の提案を受け取り、単体CoreとOSTFPで比較した。Python参照ホストではSQLiteを再接続し、古い改訂の拒否、Undo後の原本一致と別プロジェクトの維持を確認した。第三者DAWでは、同じ試験入力を実際の編集とUndoに接続して検証する工程が残る。

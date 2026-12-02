@@ -49,4 +49,33 @@ python examples/sdk/tools-editing/check.py --vst3 artifacts/tools-vst3-profile/p
 
 加载器打开了内置模块,并召唤了常见的提议界面。对于每个操作和文件格式,比较检查一个成功的编辑,一个停车前的修订,一个冲突的编辑之前的 Undo,一个下降和一个不提供的主机功能。Python 主机在承诺和 Undo 后重新打开 SQLite 数据库。检查员检查存储的审查,并确认未相关项目正在保存。JavaScript 主机使用文件更换。
 
+<a id="run-a-third-party-host-adapter"></a>
+## 运行第三方主机适配器
+
+使用上面的 Windows 构建。执行一个命令,在任何适配器选项后接收准确的三个跟踪论点:工作项目文件,JSON案例和输出目录。每个案例的目录都是新的。只在提供的项目上进行操作。
+
+```powershell
+python examples/sdk/tools-editing/check.py --vst3 artifacts/tools-vst3-profile/probe.exe artifacts/tools-vst3-profile/editing-profile.vst3 --host-adapter PATH_TO_ADAPTER.exe --host-build "DAW name and exact build" --evidence artifacts/daw-tools-evidence.json
+```
+
+添加 `--adapter-arg VALUE` 每個論點都必須先於三個測試路徑。阅读 `operation`, `target`, `noteIds`, `startTick`, `endTick`, `mode` 和 `native` 关于JSON的案例两条道路在 `native` 查找所提供的充电器和模块。在 DAW 自己的运输中使用模块来验证整合。加载器可用于比较。
+
+| Case | 行动和预期观察 |
+|---|---|
+| `commit` | 确认提议,使用 DAW 的保存和重新打开,然后召唤一个 Undo。回归 `committed-and-undone`. |
+| `stale` | 发布有效的竞赛项目 `concurrent` 准备候选人后。拒绝原始候选人和返回 `stale`. |
+| `undo-conflict` | 保存和重新打开工具编辑,发布竞争项目从 `concurrentUndo`然后尝试一下。保持更新的项目和返回 `undo-stale`. |
+| `decline` | 使用所提供的选择,并记录请求。该模块拒绝了该提案。回归 `declined`. |
+| `unavailable` | 忽略所需的托管能力,并确保工具操作不如适用提供。回归 `unavailable` 没有联系提案界面。 |
+
+写下实际请求 `request.json` 当发送和收到的提议时 `proposal.json` 当可用时。对于保存编辑的两个案例,请写下真正保存的项目为 `saved.ostf` 或 `saved.ostfp` 再开门后,再开门后再开门。 `reopened.ostf`是的将最终项目状态返回工作文件。检查器将音乐内容、包装链接和与不相关的会员进行比较。它接受了分裂的第二次冲击的不同独特ID。
+
+将一个 JSON 对象打印到默认输出,并将观察到的结果和工具编辑输入的数量在主机 Undo 插槽上,在尝试之前,尝试后和 Undo 之后。仅计算测试项目的工具交易。一个成功的承诺,由 Undo 跟随,有这种形状。
+
+```json
+{"status":"committed-and-undone","undoDepth":[0,1,0]}
+```
+
+检查员只在每个案例经过后写下证据报告。该报告识别了 SHA-256 的检查器、适配器可执行和 VST3 二进制,并记录了提供的托管结构、输入和观察结果。这是一个集成烟草测试。保留 DAW 侧记录,以便独立索赔。
+
 [OSTF 工具编辑个人资料](../../../spec/6.0/OSTF_TOOLS_EDITING_PROFILE.md)

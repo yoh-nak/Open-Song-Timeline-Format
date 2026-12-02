@@ -5,7 +5,14 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 1301–1326
+[All entries](PROGRESS.md) · 1301–1327
+
+<a id="第三者daw向けの受け入れ手順を公開"></a>
+## Publication of third-party acceptance procedures for DAW.
+
+Connecting external hosts to the common test of the real VST3 so that they can match the DAW storage, re-read and Undo. I connected the reference host to the external entrance and checked the test device. Third party DAW's conformity results are obtained by conducting the same test on the DAW adapter.
+
+[Third party DAW exam procedure.](../examples/sdk/tools-editing/README.md#run-a-third-party-host-adapter)
 
 <a id="実vst3の共通提案とsqliteのundoを検証"></a>
 ## Real VST3 common suggestions and SQLite's Undo check

@@ -74,3 +74,9 @@ Before claiming the profile, independently implement the host boundary in two DA
 The [two-host reference exercise](../../examples/sdk/tools-editing/README.md) implements request preparation, validation, commit, reopen and Undo separately against the JavaScript and Python SDKs. Both run the same test tool over the common revision 1 proposal contract. JSON object member order and whitespace do not affect equivalence; array order remains significant. A transport-level decline is used when a Scale tool has no additions, because the Scale reply contract requires at least one addition.
 
 The Windows reference run also loads a native VST3 through the shared proposal IID. The JavaScript host uses a local file and the Python host uses revision-checked SQLite storage. Both check the same saved musical results and restore the original bytes with Undo. The checked inputs are Score-only. Production DAW integration and broader project dependencies still need independent evidence. Legacy interfaces and published project bytes are kept.
+
+### Independent DAW integration evidence
+
+For an independent DAW claim, run the reference comparison with an adapter to the DAW's actual project model, persistent Save and reopen operations, and Undo stack. The adapter may automate those operations. It must not substitute the reference host for those steps. A reference-loopback run checks the test interface only.
+
+Retain the project and tool build identities, the request and proposal observations, the saved and reopened results, and the observed Undo stack counts. A passed smoke comparison applies to the exercised operations and project subset. Supply separate cases for malformed and out-of-selection proposals, and for any additional dependency scope claimed by the DAW. See the [external host procedure](../../examples/sdk/tools-editing/README.md#run-a-third-party-host-adapter).

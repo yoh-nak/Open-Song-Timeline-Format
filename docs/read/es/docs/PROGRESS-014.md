@@ -5,7 +5,14 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 1301–1326
+[Todos los registros](PROGRESS.md) · 1301–1327
+
+<a id="第三者daw向けの受け入れ手順を公開"></a>
+## Publicado el procedimiento de aceptación para la tercera parte DAW
+
+Conectó a los huéspedes externos al examen común de VST3 real, para que pudiera conectar el almacenamiento, la redimensionamiento y la Undo de DAW. Se conectó al anfitrión de referencia a la entrada exterior para comprobar el testador. Los resultados de conformidad de la DAW de terceros se obtendrán realizando el mismo examen en el adaptador de la DAW.
+
+[Procedimiento de prueba de terceros DAW](../examples/sdk/tools-editing/README.md#run-a-third-party-host-adapter)
 
 <a id="実vst3の共通提案とsqliteのundoを検証"></a>
 ## Recomendaciones comunes de VST3 real y verificación de Undo de SQLite

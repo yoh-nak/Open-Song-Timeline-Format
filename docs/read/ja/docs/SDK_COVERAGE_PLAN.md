@@ -28,7 +28,7 @@ JavaScript・Python SDKの開発版ではPortable DSP 1.0.0と1.1.0の固定設�
 <a id="ostf-tools-editing-profile"></a>
 ## OSTF Tools編集プロファイル
 
-対象の [編集相互運用の仕様](../spec/6.0/OSTF_TOOLS_EDITING_PROFILE.md) はDAWの必須操作と保存結果の同等性を定義する。参照試験は同じToolをJavaScriptとPythonのホストに接続し、単体CoreとスコアのみのOSTFPを扱う。Windows試験では実VST3を通し、Pythonホストで改訂照合付きSQLiteの確定・再読込・Undoも確認する。実製品のDAWへの組み込みは未検証。
+対象の [編集相互運用の仕様](../spec/6.0/OSTF_TOOLS_EDITING_PROFILE.md) はDAWの必須操作と編集結果の同等性を定める。参照試験は同じToolをJavaScriptとPythonに接続し、単体CoreとスコアのみのOSTFPを扱う。Windows試験では実VST3を通し、Pythonホストで改訂照合付きSQLiteの確定・再読込・Undoも確認する。外部接続口は参照ホストで検証した。第三者DAWは同じケースを実際の保存・Undoに接続して実行する。
 
 <a id="track-freeze"></a>
 ## トラックのフリーズ

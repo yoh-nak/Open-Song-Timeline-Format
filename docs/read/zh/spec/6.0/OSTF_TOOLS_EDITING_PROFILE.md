@@ -86,3 +86,10 @@ flowchart LR
  [二位主持人参考练习](../../examples/sdk/tools-editing/README.md) 执行请求准备,验证,承诺,重新打开和 Undo 单独反对 JavaScript 和 Python SDK。两者都执行同一测试工具,在共同审查1提案合同上进行测试。JSON 对象会员命令和白空间不会影响平等;序列命令仍然显著。运输水平下降是使用的,当一个规模工具没有添加,因为规模回复合同需要至少一个添加。
 
 Windows 引用运行也通过共享提案 IID 加载了本地 VST3。JavaScript 主机使用本地文件,Python 主机使用修订检查的 SQLite 存储。兩者都檢查相同的保存音樂結果,並與 Undo 恢復原始字符串。检查的输入仅为得分。生产 DAW 集成和更广泛的项目依赖仍然需要独立的证据。遗产界面和发布项目比特保持。
+
+<a id="independent-daw-integration-evidence"></a>
+### DAW独立融入证据
+
+对于一个独立的 DAW 要求,运行参考比较与 DAW 的实际项目模型的适配器,持续保存和重新打开操作,以及 Undo 插槽。适配器可以自动化这些操作。它不应取代这些步骤的参考主机。一个参考路由驱动器只检查测试界面。
+
+保持项目和工具构建身份,请求和提议观察,保存和重新开放的结果,以及观察的 Undo 堆数。过去的烟雾比较适用于所进行的操作和项目子组。提交分开案例的错误和未选择的提议,以及任何额外依赖范围要求的DAW。看《 [外部主持程序](../../examples/sdk/tools-editing/README.md#run-a-third-party-host-adapter).

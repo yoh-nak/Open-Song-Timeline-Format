@@ -5,7 +5,13 @@
 
 機械翻訳を含む閲覧用資料です。規範上の記述は原文を参照してください · [原文](../../../PROGRESS.md)
 
-[記録一覧](PROGRESS.md) · 1301–1326
+[記録一覧](PROGRESS.md) · 1301–1327
+
+## 第三者DAW向けの受け入れ手順を公開
+
+実VST3の共通試験に外部ホストを接続し、DAWの保存・再読込・Undoを照合できるようにした。参照ホストを外部入口に接続して試験器を確認した。第三者DAWの適合結果は、そのDAWのアダプターで同じ試験を実行して取得する。
+
+[第三者DAWの試験手順](../examples/sdk/tools-editing/README.md#run-a-third-party-host-adapter)
 
 ## 実VST3の共通提案とSQLiteのUndoを検証
 

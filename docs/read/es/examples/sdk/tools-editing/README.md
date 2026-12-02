@@ -49,4 +49,33 @@ python examples/sdk/tools-editing/check.py --vst3 artifacts/tools-vst3-profile/p
 
 El cargador abre el módulo integrado y llama la interfaz de propuesta común. Para cada operación y formato de archivo, la comparación verifica un edito exitoso, una revisión de la mesa antes de comenzar, un edito conflictivo antes de Undo, un declive y una característica host inaccesible. El anfitrión de Python reabre la base de datos SQLite después de cometer y Undo. El checker verifica la revisión almacenada y confirma que se conserva un proyecto no relacionado. El host JavaScript utiliza la sustitución de archivos.
 
+<a id="run-a-third-party-host-adapter"></a>
+## Descargar un adaptador de host de terceros
+
+Utilice el Windows construido arriba. Implementar un comando que recibe exactamente tres argumentos de seguimiento después de cualquier opción de adaptador: el archivo de proyecto de trabajo, el caso JSON, y un directorio de salida. El directorio es nuevo para cada caso. Sólo en los proyectos suministrados.
+
+```powershell
+python examples/sdk/tools-editing/check.py --vst3 artifacts/tools-vst3-profile/probe.exe artifacts/tools-vst3-profile/editing-profile.vst3 --host-adapter PATH_TO_ADAPTER.exe --host-build "DAW name and exact build" --evidence artifacts/daw-tools-evidence.json
+```
+
+Añadir `--adapter-arg VALUE` Para cada argumento que debe preceder los tres caminos de prueba. Leer `operation`, `target`, `noteIds`, `startTick`, `endTick`, `mode` y `native` En el caso JSON. Los dos caminos en `native` Identificar el cargador y el módulo suministrados. Utilice el módulo en el transporte propio de DAW para verificar la integración. El cargador está disponible para la comparación.
+
+| Case | Acción y observación esperada |
+|---|---|
+| `commit` | Confirmar la propuesta, usar el Save y reabre de DAW, luego invocar un Undo. regreso `committed-and-undone`. |
+| `stale` | Publicar el proyecto competitivo en `concurrent` Después de preparar al candidato. Rejee el candidato original y regresa `stale`. |
+| `undo-conflict` | Salva y reabre la herramienta edit, publica el proyecto competitivo de `concurrentUndo`Entonces intenta y no. Mantener el nuevo proyecto y regresar `undo-stale`. |
+| `decline` | Utilice la selección proporcionada y graba la solicitud. El módulo rechaza la propuesta. regreso `declined`. |
+| `unavailable` | Omite la capacidad de alojamiento requerida y verifique que el funcionamiento de la herramienta no se ofrece como aplicable. regreso `unavailable` sin contactar con la interfaz de la propuesta. |
+
+Escribe la solicitud real para `request.json` cuando se envían y la propuesta recibida a `proposal.json` Cuando está disponible. Para los dos casos que salvan un edit, escriba el proyecto real salvado como `saved.ostf` o `saved.ostfp` y extraer el puntuación después de reabrir como `reopened.ostf`. Exportar el estado del proyecto final de vuelta al archivo de trabajo. El checker compara el contenido musical, los enlaces de paquetes y los miembros no relacionados. Se acepta un ID diferente único para el segundo golpe de una división.
+
+Imprimir uno de los objetos JSON a la salida estándar con el resultado observado y el número de las entradas de la herramienta de edición en la barra de host Undo antes del intento, después del intento y después de Undo. Cuenta sólo las transacciones de herramientas para el proyecto probado. Un compromiso exitoso seguido por Undo tiene esta forma.
+
+```json
+{"status":"committed-and-undone","undoDepth":[0,1,0]}
+```
+
+El checker escribe el informe de evidencia sólo después de que cada caso pase. El informe identifica el checker, adaptador ejecutable y VST3 binario por SHA-256 y registra la construcción de host suministrado, las entradas y los resultados observados. Es una prueba de fumaje de integración. Conservar los registros de la parte DAW para una reclamación independiente.
+
 [OSTF herramientas para editar perfiles](../../../spec/6.0/OSTF_TOOLS_EDITING_PROFILE.md)
