@@ -527,7 +527,7 @@ ProjectSyncClient
 | `accept(self, snapshot: ProjectSyncSnapshot) -> bool` | The host accepts the proposals confirmed by authorization and editing scope. Accept only a complete reply satisfying the latest outstanding refresh. |
 | `disconnect(self) -> None` | Hide the view and ignore all late replies; reconnect with a new client. |
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_tool_project_sync.py#L107)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_tool_project_sync.py#L114)
 
 ## ProjectSyncHost
 
@@ -552,13 +552,14 @@ ProjectSyncHost
 | `__init__(self, instance_id: str, views: Mapping[str, ByteSequence])` | — |
 | `project_revision: int (property)` | — |
 | `subscribe(self, scope: str) -> ProjectSyncSnapshot` | Register a host-authorized scope and capture its initial view. |
+| `replace_subscription(self, subscription_id: str, scope: str) -> ProjectSyncSnapshot` | Replace an active subscription and return only the newly authorized view at the current revision. |
 | `notice(self, subscription_id: str, after_revision: int) -> dict[str, str \| int] \| None` | Return the latest coalesced wire notice without consuming it. |
 | `read(self, subscription_id: str, minimum_revision: int) -> ProjectSyncSnapshot` | Download the checkpoint stored in the specified name space. Read the complete authorized view at the current revision. |
 | `publish_committed(self, expected_revision: int, views: Mapping[str, ByteSequence]) -> int` | Publish all projections of an already committed edit or Undo. |
 | `unsubscribe(self, subscription_id: str) -> None` | Revoke a subscription and discard its pending notice. |
 | `close(self) -> None` | Closed the connection to the SQLite storage site. End all subscriptions and reject subsequent reads. |
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_tool_project_sync.py#L16)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_tool_project_sync.py#L16) · [Operation contract](../../API_REFERENCE.md#replace-a-project-sync-subscription)
 
 ## ProjectSyncSnapshot
 

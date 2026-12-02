@@ -74,3 +74,5 @@ Attach 成功保留非零源。Detach 释放它,即使项目结束时也必须�
 TypeScript 和 Python SDK 提供一个过程中的 Project Sync 主机。DAW 根据授权范围提供不可变的视图,在其控制路线上进行主机通话和调查通知。通知保持在订阅者进行审查之前可用。主持人不承诺编辑 DAW 或安排调查。参考示例使用相同的规模编辑和 Undo 在两个 SDK。一个 Windows 参考测试加载了相同的本地测试 VST3 的两个例子,并检查了在控制路通知后阅读编辑和无视视图。这是一个实验性强制性。独立的 DAW 互动性仍然开放。
 
 Windows 参考测试在通知排队期间切换工具的订阅。宿主丢弃旧通知，工具从新授权的工程刷新段落视图。 [流程图和参考测试](../../../../../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#verify-a-queued-notice-across-a-subscription-change)
+
+JavaScript 和 Python 宿主可在一次操作中替换有效的读取授权。旧订阅随即结束，工具用返回的授权视图初始化新客户端。 [权限切换示例](../../../../../examples/sdk/daw-extensions/README.md#replace-the-read-and-edit-grant)

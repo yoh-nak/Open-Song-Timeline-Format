@@ -217,6 +217,7 @@ ExternalOstfSession
 | `get revision: number` | — |
 | `get savedRevision: number` | — |
 | `join(scope: string, edits: ReadonlyMap<string, Edit> = new Map()): ProjectSyncSnapshot` | The manager passes only the authorized scope and validated operation handlers. |
+| `replaceSubscription(subscriptionId: string, scope: string, edits: ReadonlyMap<string, Edit> = new Map()): ProjectSyncSnapshot` | Replace the read grant and edit handlers together, issuing a fresh subscription. |
 | `notice(subscriptionId: string, afterRevision: number): ReturnType<ProjectSyncHost["notice"]>` | — |
 | `read(subscriptionId: string, minimumRevision: number): ProjectSyncSnapshot` | Read the view authorized for the subscription at the requested revision or newer. |
 | `leave(subscriptionId: string): void` | — |

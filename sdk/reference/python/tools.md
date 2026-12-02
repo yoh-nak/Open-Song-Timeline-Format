@@ -483,7 +483,7 @@ ProjectSyncClient
 | `accept(self, snapshot: ProjectSyncSnapshot) -> bool` | ホストが権限と編集範囲を確認した提案を受理する。 Accept only a complete reply satisfying the latest outstanding refresh. |
 | `disconnect(self) -> None` | Hide the view and ignore all late replies; reconnect with a new client. |
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_tool_project_sync.py#L107)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_tool_project_sync.py#L114)
 
 ## ProjectSyncHost
 
@@ -506,13 +506,14 @@ ProjectSyncHost
 | `__init__(self, instance_id: str, views: Mapping[str, ByteSequence])` | — |
 | `project_revision: int (property)` | — |
 | `subscribe(self, scope: str) -> ProjectSyncSnapshot` | Register a host-authorized scope and capture its initial view. |
+| `replace_subscription(self, subscription_id: str, scope: str) -> ProjectSyncSnapshot` | Replace an active subscription and return only the newly authorized view at the current revision. |
 | `notice(self, subscription_id: str, after_revision: int) -> dict[str, str \| int] \| None` | Return the latest coalesced wire notice without consuming it. |
 | `read(self, subscription_id: str, minimum_revision: int) -> ProjectSyncSnapshot` | 指定の名前空間に保存されたチェックポイントを読み込む。 Read the complete authorized view at the current revision. |
 | `publish_committed(self, expected_revision: int, views: Mapping[str, ByteSequence]) -> int` | Publish all projections of an already committed edit or Undo. |
 | `unsubscribe(self, subscription_id: str) -> None` | Revoke a subscription and discard its pending notice. |
 | `close(self) -> None` | 利用が終わったSQLite保存先との接続を閉じる。 End all subscriptions and reject subsequent reads. |
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_tool_project_sync.py#L16)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_tool_project_sync.py#L16) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#replace-a-project-sync-subscription)
 
 ## ProjectSyncSnapshot
 

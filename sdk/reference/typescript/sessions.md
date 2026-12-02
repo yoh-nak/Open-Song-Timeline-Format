@@ -197,6 +197,7 @@ ExternalOstfSession
 | `get revision: number` | — |
 | `get savedRevision: number` | — |
 | `join(scope: string, edits: ReadonlyMap<string, Edit> = new Map()): ProjectSyncSnapshot` | The manager passes only the authorized scope and validated operation handlers. |
+| `replaceSubscription(subscriptionId: string, scope: string, edits: ReadonlyMap<string, Edit> = new Map()): ProjectSyncSnapshot` | Replace the read grant and edit handlers together, issuing a fresh subscription. |
 | `notice(subscriptionId: string, afterRevision: number): ReturnType<ProjectSyncHost["notice"]>` | — |
 | `read(subscriptionId: string, minimumRevision: number): ProjectSyncSnapshot` | 購読に許可された範囲のビューを、要求した改訂以上で取得する。 |
 | `leave(subscriptionId: string): void` | — |

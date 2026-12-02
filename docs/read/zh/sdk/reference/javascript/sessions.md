@@ -127,6 +127,7 @@ ExternalOstfSession
 | `instance.revision` | — |
 | `instance.savedRevision` | — |
 | `instance.join(scope, edits)` | 管理器仅传递获准的范围和已验证的操作处理函数。 |
+| `instance.replaceSubscription(subscriptionId, scope, edits)` | 同时替换读取权限和编辑处理程序，并签发新订阅。 |
 | `instance.notice(subscriptionId, afterRevision)` | — |
 | `instance.read(subscriptionId, minimumRevision)` | 读取订阅获准访问的视图，修订号不低于请求值。 |
 | `instance.leave(subscriptionId)` | — |

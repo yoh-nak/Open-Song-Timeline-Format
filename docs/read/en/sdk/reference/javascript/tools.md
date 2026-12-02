@@ -346,7 +346,7 @@ ProjectSyncClient
 | `instance.accept(snapshot)` | The host accepts the proposals confirmed by authorization and editing scope. Accept a complete reply only if it satisfies the latest outstanding refresh. |
 | `instance.disconnect()` | Hide the view and ignore all late replies for this connection. |
 
-[Declaration](../../../../../../sdk/typescript/src/tool-project-sync.ts#L105)
+[Declaration](../../../../../../sdk/typescript/src/tool-project-sync.ts#L113)
 
 ## ProjectSyncHost
 
@@ -371,13 +371,14 @@ ProjectSyncHost
 | `new ProjectSyncHost(instanceId, views)` | — |
 | `instance.projectRevision` | — |
 | `instance.subscribe(scope)` | Register a host-authorized scope and return its initial snapshot in one operation. |
+| `instance.replaceSubscription(subscriptionId, scope)` | Replace an active subscription and return only the newly authorized view at the current revision. |
 | `instance.notice(subscriptionId, afterRevision)` | Return the latest coalesced notice without consuming it; callers poll outside audio and UI focus. |
 | `instance.read(subscriptionId, minimumRevision)` | Download the checkpoint stored in the specified name space. Read the complete authorized view at the current revision. |
 | `instance.publishCommitted(expectedRevision, views)` | Publish all projections of a committed edit or Undo. No-op and rejected edits must not call this. |
 | `instance.unsubscribe(subscriptionId)` | Revoke one subscription. Resubscribing issues a fresh identifier. |
 | `instance.close()` | Closed the connection to the SQLite storage site. End all subscriptions and reject subsequent reads. |
 
-[Declaration](../../../../../../sdk/typescript/src/tool-project-sync.ts#L11)
+[Declaration](../../../../../../sdk/typescript/src/tool-project-sync.ts#L11) · [Operation contract](../../API_REFERENCE.md#replace-a-project-sync-subscription)
 
 ## readDraftScaleContext
 

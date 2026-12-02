@@ -218,6 +218,7 @@ ExternalOstfSession
 | `get revision: number` | — |
 | `get savedRevision: number` | — |
 | `join(scope: string, edits: ReadonlyMap<string, Edit> = new Map()): ProjectSyncSnapshot` | 管理器仅传递获准的范围和已验证的操作处理函数。 |
+| `replaceSubscription(subscriptionId: string, scope: string, edits: ReadonlyMap<string, Edit> = new Map()): ProjectSyncSnapshot` | 同时替换读取权限和编辑处理程序，并签发新订阅。 |
 | `notice(subscriptionId: string, afterRevision: number): ReturnType<ProjectSyncHost["notice"]>` | — |
 | `read(subscriptionId: string, minimumRevision: number): ProjectSyncSnapshot` | 读取订阅获准访问的视图，修订号不低于请求值。 |
 | `leave(subscriptionId: string): void` | — |

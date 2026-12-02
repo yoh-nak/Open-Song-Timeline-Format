@@ -46,6 +46,17 @@ class ExternalOstfSession:
         self._grants[snapshot.subscription_id] = handlers
         return snapshot
 
+    def replace_subscription(
+        self, subscription_id: str, scope: str, edits: Mapping[str, Edit] | None = None,
+    ) -> ProjectSyncSnapshot:
+        """Replace the read grant and edit handlers together, issuing a fresh subscription."""
+        self._require_idle()
+        handlers = dict(edits) if edits is not None else {}
+        snapshot = self._sync.replace_subscription(subscription_id, scope)
+        del self._grants[subscription_id]
+        self._grants[snapshot.subscription_id] = handlers
+        return snapshot
+
     def notice(self, subscription_id: str, after_revision: int) -> dict[str, str | int] | None:
         return self._sync.notice(subscription_id, after_revision)
 

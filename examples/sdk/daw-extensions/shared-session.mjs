@@ -58,7 +58,33 @@ try {
   await assert.rejects(session.apply(editor.subscriptionId, 2, "edit-1", "title", title), /already applied/);
   assert.equal(await session.save(), 2);
 
+  const editorId = editor.subscriptionId;
+  const saved = capture(external.prepare("SELECT bytes FROM score WHERE id = 1").get().bytes);
+  const reopened = new ExternalOstfSession("reopened", saved, project);
+  assert.equal(decode(reopened.join("song").view).title, "A shared revision");
+  reopened.close();
+
+  assert.throws(() => session.replaceSubscription(editorId, "unknown"), /unrecognized read scope/i);
+  assert.equal(decode(session.read(editorId, 2).view).title, "A shared revision");
+  const queuedReply = session.read(editorId, 2);
+  const narrowed = session.replaceSubscription(editorId, "timing");
+  assert.notEqual(narrowed.subscriptionId, editorId);
+  assert.equal(narrowed.projectRevision, 2);
+  assert.equal(session.savedRevision, 2);
+  assert.deepEqual(Object.keys(decode(narrowed.view)), ["sections"]);
+  assert.throws(() => session.notice(editorId, 2), /not active/);
+  assert.throws(() => session.read(editorId, 2), /not active/);
+  assert.throws(() => session.replaceSubscription(editorId, "song"), /not active/);
+  await assert.rejects(session.apply(editorId, 2, "old-edit", "title", title), /not active/);
+  await assert.rejects(session.apply(narrowed.subscriptionId, 2, "new-edit", "title", title), /authorized/);
+  const narrowClient = new ProjectSyncClient(narrowed);
+
   assert.equal(session.undo(), 3);
+  assert.equal(narrowClient.notify(session.notice(narrowed.subscriptionId, 2)), true);
+  assert.equal(narrowClient.accept(queuedReply), false);
+  assert.equal(narrowClient.snapshot, undefined);
+  assert.equal(narrowClient.accept(session.read(narrowed.subscriptionId, 3)), true);
+  assert.deepEqual(Object.keys(decode(narrowClient.snapshot.view)), ["sections"]);
   assert.equal(client.notify(session.notice(secondEditor.subscriptionId, 2)), true);
   assert.equal(client.accept(reply), false);
   assert.equal(client.accept(session.read(secondEditor.subscriptionId, 3)), true);
@@ -76,13 +102,13 @@ try {
   assert.equal(session.redo(), 4);
   assert.equal(decode(session.read(secondEditor.subscriptionId, 4).view).title, "A shared revision");
   await assert.rejects(separate.save(), /No conditional writer/);
-  session.leave(editor.subscriptionId);
-  await assert.rejects(session.apply(editor.subscriptionId, 4, "edit-3", "title", title), /not active/);
+  session.leave(narrowed.subscriptionId);
+  assert.throws(() => session.read(narrowed.subscriptionId, 4), /not active/);
   session.close();
   assert.throws(() => session.read(secondEditor.subscriptionId, 4), /closed/);
   client.disconnect();
   assert.equal(client.accept(reply), false);
-  console.log("PASS: two editors, scoped sync, Undo/Redo, SQLite conflict, standalone export and close");
+  console.log("PASS: scoped replacement across save/reopen and Undo, SQLite conflict, standalone export");
 } finally {
   external.close();
   db.close();

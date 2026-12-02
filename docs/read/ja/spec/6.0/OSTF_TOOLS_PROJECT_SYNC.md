@@ -74,3 +74,5 @@ flowchart LR
 TypeScriptとPythonのSDKは、プロセス内のProject Syncホストを提供します。DAWは読み取り権限ごとの不変ビューを用意し、制御経路で各呼び出しを順番に処理して通知を取得します。購読側が把握する改訂を進めるまで、通知は取得できます。実際の確定と通知取得の実行はDAWが管理します。両SDKの参照例では同じスケール編集とUndoを使います。Windowsでは匿名の実VST3を2インスタンス開き、通知後に両方が編集済みとUndo後のビューを取得できることを確認しました。ABIは試作段階です。独立DAWでの相互運用は未検証です。
 
 Windowsの参照試験では、通知の待機中にToolの購読先を切り替えました。旧プロジェクトの改訂4の通知をホストが破棄し、Toolが新しいプロジェクトのセクションを改訂1から読み直せることを確認しました。 [通知の流れと参照試験](../../../../../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#verify-a-queued-notice-across-a-subscription-change)
+
+JavaScriptとPythonのホストSDKは、読み取り範囲の差し替えを一度の操作で行えます。旧購読を終了し、新しい許可範囲のビューを返します。Toolはそのビューから新しいクライアントを初期化します。 [権限切り替えの図と実行例](../../../../../examples/sdk/daw-extensions/README.md#replace-the-read-and-edit-grant)

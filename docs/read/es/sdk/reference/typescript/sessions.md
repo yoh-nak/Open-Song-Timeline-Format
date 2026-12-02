@@ -218,6 +218,7 @@ ExternalOstfSession
 | `get revision: number` | — |
 | `get savedRevision: number` | — |
 | `join(scope: string, edits: ReadonlyMap<string, Edit> = new Map()): ProjectSyncSnapshot` | El gestor solo pasa el alcance autorizado y los controladores de operación validados. |
+| `replaceSubscription(subscriptionId: string, scope: string, edits: ReadonlyMap<string, Edit> = new Map()): ProjectSyncSnapshot` | Cambia el permiso de lectura y los manejadores de edición en una sola operación y emite una nueva suscripción. |
 | `notice(subscriptionId: string, afterRevision: number): ReturnType<ProjectSyncHost["notice"]>` | — |
 | `read(subscriptionId: string, minimumRevision: number): ProjectSyncSnapshot` | Leer la vista autorizada para la suscripción en la revisión solicitada o en una posterior. |
 | `leave(subscriptionId: string): void` | — |

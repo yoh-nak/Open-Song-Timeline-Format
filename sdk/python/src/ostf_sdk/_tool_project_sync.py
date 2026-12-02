@@ -42,6 +42,13 @@ class ProjectSyncHost:
         self._subscriptions[identifier] = scope
         return ProjectSyncSnapshot(identifier, self._revision, self._views[scope])
 
+    def replace_subscription(self, subscription_id: str, scope: str) -> ProjectSyncSnapshot:
+        """Replace an active subscription and return only the newly authorized view at the current revision."""
+        self._scope(subscription_id)
+        replacement = self.subscribe(scope)
+        self.unsubscribe(subscription_id)
+        return replacement
+
     def notice(self, subscription_id: str, after_revision: int) -> dict[str, str | int] | None:
         """Return the latest coalesced wire notice without consuming it."""
         self._scope(subscription_id)

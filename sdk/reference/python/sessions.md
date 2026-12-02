@@ -174,6 +174,7 @@ ExternalOstfSession
 | `revision: int (property)` | — |
 | `saved_revision: int (property)` | — |
 | `join(self, scope: str, edits: Mapping[str, Edit] \| None=None) -> ProjectSyncSnapshot` | Register only the scope and validated operation handlers authorized by the manager. |
+| `replace_subscription(self, subscription_id: str, scope: str, edits: Mapping[str, Edit] \| None=None) -> ProjectSyncSnapshot` | Replace the read grant and edit handlers together, issuing a fresh subscription. |
 | `notice(self, subscription_id: str, after_revision: int) -> dict[str, str \| int] \| None` | — |
 | `read(self, subscription_id: str, minimum_revision: int) -> ProjectSyncSnapshot` | 購読に許可された範囲のビューを、要求した改訂以上で取得する。 |
 | `leave(self, subscription_id: str) -> None` | — |

@@ -193,6 +193,7 @@ ExternalOstfSession
 | `revision: int (property)` | — |
 | `saved_revision: int (property)` | — |
 | `join(self, scope: str, edits: Mapping[str, Edit] \| None=None) -> ProjectSyncSnapshot` | 管理役が許可した範囲と検証済みの操作処理だけを登録します。 |
+| `replace_subscription(self, subscription_id: str, scope: str, edits: Mapping[str, Edit] \| None=None) -> ProjectSyncSnapshot` | 読み取り許可と編集ハンドラーを一緒に変更し、新しい購読を発行します。 |
 | `notice(self, subscription_id: str, after_revision: int) -> dict[str, str \| int] \| None` | — |
 | `read(self, subscription_id: str, minimum_revision: int) -> ProjectSyncSnapshot` | 購読に許可された範囲のビューを、要求した改訂以上で取得する。 |
 | `leave(self, subscription_id: str) -> None` | — |

@@ -8,6 +8,8 @@ SDKの正式リリースは、OSTF Toolsの共通編集・同期・適合試験�
 
 WindowsのVST3参照試験では、購読を切り替えたときにホストが旧通知を破棄し、新しい読み取り範囲の改訂に追従することを確認した。次は独立DAWの制御経路で、同じ購読切り替えを編集、保存、Undoと組み合わせて照合する。 [ネイティブ試験の図](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#verify-a-queued-notice-across-a-subscription-change)
 
+JavaScriptとPythonのホストSDKに購読の差し替えを追加した。SQLiteの参照例で、保存・再読込後に編集権限を読み取り専用へ変更し、Undo後に旧購読の応答を拒否することを確認した。次は別プロセスの参加者を接続したまま同じ操作を実行し、通信経路に新しい購読だけが結び付くことを検証する。 [SDKでの権限切り替え](../examples/sdk/daw-extensions/README.md#replace-the-read-and-edit-grant)
+
 ## AIへの接続・切断
 
 [AI接続の仕様案](../spec/6.0/OSTF_AI_CONNECTION_DRAFT.ja.md)に沿って、SQLite参照提供元での復帰・状態照会・取消を検証した。両SDKは、取消の保存直後に応答を失っても、再接続後の状態照会だけで受付を確認できる。実サービスと実DAWの検証は、接続先の実装が揃い次第進める。

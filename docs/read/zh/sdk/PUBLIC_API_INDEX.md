@@ -136,7 +136,7 @@
 | `PackageEvidenceRole` | 把证据随项目交付，并注明它对应哪份资料。 | 将证据绑定到指定资料，加入包时声明其角色。 | [package-evidence.ts](../../../../sdk/typescript/src/package-evidence.ts#L9) |
 | `PackagedObservationEvidenceOptions` | 使用指定证据重新验证包内观测。 | 根据包内引用和明确传入的外部资料取得重算结果。 | [implementation-profile.ts](../../../../sdk/typescript/src/implementation-profile.ts#L749) |
 | `PcmComparisonUnavailableError` | 说明两段录音无法比较的原因 | 可查看采样率、声道数或比较帧数的哪一项不一致，以及两个输入的各自取值。 | [implementation-profile.ts](../../../../sdk/typescript/src/implementation-profile.ts#L944) |
-| `ProjectSyncClient` | 更新工具的背面视图时,想破坏迟到的回复。 | 只使用与最新通知和订阅相匹配的完整视图,在切断时可以禁用视图。 | [tool-project-sync.ts](../../../../sdk/typescript/src/tool-project-sync.ts#L105) |
+| `ProjectSyncClient` | 更新工具的背面视图时,想破坏迟到的回复。 | 只使用与最新通知和订阅相匹配的完整视图,在切断时可以禁用视图。 | [tool-project-sync.ts](../../../../sdk/typescript/src/tool-project-sync.ts#L113) |
 | `ProjectSyncHost` | 我想告诉你确定的编辑到多个工具打开相同的歌曲。 | 提供每份订阅允许的视图,并通知最新修改。编辑和Undo确认时由主机发行。 | [tool-project-sync.ts](../../../../sdk/typescript/src/tool-project-sync.ts#L11) |
 | `ProjectSyncSnapshot` | 希望在外界的 Harmony 等,以相同的修改重新阅读。 | 接收订阅ID和修改相关的阅读专用视图。 | [tool-project-sync.ts](../../../../sdk/typescript/src/tool-project-sync.ts#L4) |
 | `SDK_VERSION` | 确认当前安装并运行的 SDK 版本。 | 读取正在运行的 SDK 版本；支持的 OSTF 文档版本见能力声明。 | [index.ts](../../../../sdk/typescript/src/index.ts#L2) |
@@ -643,7 +643,7 @@
 | `PCM_WAVE_S16LE_DECODER` | 标记读取 WAVE 录音所用的解码器 | 将对应位深的标识符写入 decodedAudio.decoderDescription。 | [_implementation_profile.py](../../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L981) |
 | `PCM_WAVE_S24LE_DECODER` | 标记读取 WAVE 录音所用的解码器 | 将对应位深的标识符写入 decodedAudio.decoderDescription。 | [_implementation_profile.py](../../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L982) |
 | `PcmComparisonUnavailableError` | 说明两段录音无法比较的原因 | 可查看采样率、声道数或比较帧数的哪一项不一致，以及两个输入的各自取值。 | [_implementation_profile.py](../../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L998) |
-| `ProjectSyncClient` | 更新工具的背面视图时,想破坏迟到的回复。 | 只使用与最新通知和订阅相匹配的完整视图,在切断时可以禁用视图。 | [_tool_project_sync.py](../../../../sdk/python/src/ostf_sdk/_tool_project_sync.py#L107) |
+| `ProjectSyncClient` | 更新工具的背面视图时,想破坏迟到的回复。 | 只使用与最新通知和订阅相匹配的完整视图,在切断时可以禁用视图。 | [_tool_project_sync.py](../../../../sdk/python/src/ostf_sdk/_tool_project_sync.py#L114) |
 | `ProjectSyncHost` | 我想告诉你确定的编辑到多个工具打开相同的歌曲。 | 提供每份订阅允许的视图,并通知最新修改。编辑和Undo确认时由主机发行。 | [_tool_project_sync.py](../../../../sdk/python/src/ostf_sdk/_tool_project_sync.py#L16) |
 | `ProjectSyncSnapshot` | 希望在外界的 Harmony 等,以相同的修改重新阅读。 | 接收订阅ID和修改相关的阅读专用视图。 | [_tool_project_sync.py](../../../../sdk/python/src/ostf_sdk/_tool_project_sync.py#L10) |
 | `ProjectTransferInventory` | 共享供生成或协作使用的音乐快照组成。 | 为目标范围准备传输清单，区分音乐快照与整个项目。 | [_efficient_exchange.py](../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L162) |

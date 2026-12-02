@@ -347,7 +347,7 @@ ProjectSyncClient
 | `instance.accept(snapshot)` | ホストが権限と編集範囲を確認した提案を受理する。 最新の取得要求を満たす完全な応答だけを採用します。 |
 | `instance.disconnect()` | ビューを隠し、この接続への以後の応答を無視します。 |
 
-[宣言](../../../../../../sdk/typescript/src/tool-project-sync.ts#L105)
+[宣言](../../../../../../sdk/typescript/src/tool-project-sync.ts#L113)
 
 ## ProjectSyncHost
 
@@ -372,13 +372,14 @@ ProjectSyncHost
 | `new ProjectSyncHost(instanceId, views)` | — |
 | `instance.projectRevision` | — |
 | `instance.subscribe(scope)` | ホスト認定範囲を記録し、1 つの操作で最初のスナップショットを返します。 |
+| `instance.replaceSubscription(subscriptionId, scope)` | 有効な購読を差し替え、現在の改訂から新たに許可された範囲のビューだけを返します。 |
 | `instance.notice(subscriptionId, afterRevision)` | 消費せずに最新の通話通知を返す; 通話者はオーディオとUIの焦点の外で調査します。 |
 | `instance.read(subscriptionId, minimumRevision)` | 指定の名前空間に保存されたチェックポイントを読み込む。 現在の修正案の完全な認定見解を参照してください。 |
 | `instance.publishCommitted(expectedRevision, views)` | すべてのプロジェクションをコミットエディットまたは Undo に掲載します。No-op と rejected エディションはこれを呼ばないべきです。 |
 | `instance.unsubscribe(subscriptionId)` | 1 サブスクリプションをキャンセル新しいアイデンティティを再登録する。 |
 | `instance.close()` | 利用が終わったSQLite保存先との接続を閉じる。 すべてのサブスクリプションを終了し、その後の読書を拒否します。 |
 
-[宣言](../../../../../../sdk/typescript/src/tool-project-sync.ts#L11)
+[宣言](../../../../../../sdk/typescript/src/tool-project-sync.ts#L11) · [操作の契約](../../API_REFERENCE.md#replace-a-project-sync-subscription)
 
 ## readDraftScaleContext
 

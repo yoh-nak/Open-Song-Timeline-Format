@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## SDKで読み取り範囲と編集権限を同時に切り替え
+
+developのe56fcf78から、JavaScriptとPythonのProject Syncホストと共有セッション管理役に購読差し替えAPIを追加した。SQLiteに保存した曲名を再読込した後、編集許可をセクションの読み取り専用へ切り替えた。旧購読による参照・通知・編集を拒否し、Undo後には遅延した曲名の応答を捨ててセクションだけを再取得した。無効な範囲を指定すると切り替え前の購読が維持された。TypeScriptビルド、JavaScript 83件とPython 72件のテスト、両言語の参照例、4言語のAPI資料の照合が通過した。第三者DAWは未検証。次は別プロセスの参加者を接続したまま差し替えを検証する。SDKの正式リリースは保留。 [図と手順](../examples/sdk/daw-extensions/README.md#replace-the-read-and-edit-grant)
+
 ## 実VST3の購読を切り替えたときに旧通知を破棄
 
 developの3f421ebfから、WindowsのVST3参照試験に、旧プロジェクトの改訂4の通知を待機させたまま、新しいプロジェクトの読み取り許可へ切り替えるケースを追加した。ホストが旧通知を破棄し、失効済みの読み取り元が取得を拒否した。Toolは新しいセクション情報を改訂1で読み、改訂2の通知後に更新した。LLVM-MinGWで再ビルドした実VST3とC++の単体試験が通過した。第三者DAWは未検証。実ホストの制御経路、保存、Undoを使った相互運用確認が残る。SDKの正式リリースは保留。 [通知の流れと再現手順](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#verify-a-queued-notice-across-a-subscription-change)

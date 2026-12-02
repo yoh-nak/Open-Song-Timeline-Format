@@ -127,6 +127,7 @@ ExternalOstfSession
 | `instance.revision` | — |
 | `instance.savedRevision` | — |
 | `instance.join(scope, edits)` | El gestor solo pasa el alcance autorizado y los controladores de operación validados. |
+| `instance.replaceSubscription(subscriptionId, scope, edits)` | Cambia el permiso de lectura y los manejadores de edición en una sola operación y emite una nueva suscripción. |
 | `instance.notice(subscriptionId, afterRevision)` | — |
 | `instance.read(subscriptionId, minimumRevision)` | Leer la vista autorizada para la suscripción en la revisión solicitada o en una posterior. |
 | `instance.leave(subscriptionId)` | — |

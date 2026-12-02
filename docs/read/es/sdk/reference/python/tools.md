@@ -528,7 +528,7 @@ ProjectSyncClient
 | `accept(self, snapshot: ProjectSyncSnapshot) -> bool` | El anfitrión acepta las propuestas que confirman los permisos y el alcance de la redacción. Sólo aceptar una respuesta completa que satisfaga el último refresco destacado. |
 | `disconnect(self) -> None` | Esconde la vista y ignore todas las respuestas tardías; reconecta con un nuevo cliente. |
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/_tool_project_sync.py#L107)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_tool_project_sync.py#L114)
 
 ## ProjectSyncHost
 
@@ -553,13 +553,14 @@ ProjectSyncHost
 | `__init__(self, instance_id: str, views: Mapping[str, ByteSequence])` | — |
 | `project_revision: int (property)` | — |
 | `subscribe(self, scope: str) -> ProjectSyncSnapshot` | Registrar un alcance autorizado por el anfitrión y capturar su visión inicial. |
+| `replace_subscription(self, subscription_id: str, scope: str) -> ProjectSyncSnapshot` | Sustituye una suscripción activa y devuelve solo la vista recién autorizada de la revisión actual. |
 | `notice(self, subscription_id: str, after_revision: int) -> dict[str, str \| int] \| None` | Devolver el último aviso de cable de carbón sin consumirlo. |
 | `read(self, subscription_id: str, minimum_revision: int) -> ProjectSyncSnapshot` | Descarga los puntos de verificación almacenados en el espacio de nombre especificado. Lea la visión autorizada completa en la actual revisión. |
 | `publish_committed(self, expected_revision: int, views: Mapping[str, ByteSequence]) -> int` | Publica todas las proyecciones de un edit ya comprometido o Undo. |
 | `unsubscribe(self, subscription_id: str) -> None` | Revoca una suscripción y descuida su aviso pendiente. |
 | `close(self) -> None` | Se cierra la conexión con el archivo SQLite terminado. Terminar todas las suscripciones y rechazar las lecturas posteriores. |
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/_tool_project_sync.py#L16)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_tool_project_sync.py#L16) · [Contrato de la operación](../../API_REFERENCE.md#replace-a-project-sync-subscription)
 
 ## ProjectSyncSnapshot
 

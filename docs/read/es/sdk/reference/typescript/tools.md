@@ -715,7 +715,7 @@ ProjectSyncClient
 | `accept(snapshot: ProjectSyncSnapshot): boolean` | El anfitrión acepta las propuestas que confirman los permisos y el alcance de la redacción. Aceptar una respuesta completa sólo si satisface el último refresco destacado. |
 | `disconnect(): void` | Esconde la vista y ignore todas las respuestas tardías para esta conexión. |
 
-[Declaración](../../../../../../sdk/typescript/src/tool-project-sync.ts#L105)
+[Declaración](../../../../../../sdk/typescript/src/tool-project-sync.ts#L113)
 
 ## ProjectSyncHost
 
@@ -740,13 +740,14 @@ ProjectSyncHost
 | `constructor(instanceId: string, views: ReadonlyMap<string, ByteSequence>): ProjectSyncHost` | — |
 | `get projectRevision: number` | — |
 | `subscribe(scope: string): ProjectSyncSnapshot` | Registrar un alcance autorizado por el anfitrión y devolver su snapshot inicial en una sola operación. |
+| `replaceSubscription(subscriptionId: string, scope: string): ProjectSyncSnapshot` | Sustituye una suscripción activa y devuelve solo la vista recién autorizada de la revisión actual. |
 | `notice(subscriptionId: string, afterRevision: number): Omit<ProjectSyncSnapshot, "view"> \| undefined` | Devolver el último aviso coalesado sin consumirlo; los llamadores sondeos fuera de audio y UI foco. |
 | `read(subscriptionId: string, minimumRevision: number): ProjectSyncSnapshot` | Descarga los puntos de verificación almacenados en el espacio de nombre especificado. Lea la visión autorizada completa en la actual revisión. |
 | `publishCommitted(expectedRevision: number, views: ReadonlyMap<string, ByteSequence>): number` | Publica todas las proyecciones de una edición comprometida o Undo. No-op y los editores rechazados no deben llamar esto. |
 | `unsubscribe(subscriptionId: string): void` | Revoca una suscripción. La reinscripción es un nuevo identificador. |
 | `close(): void` | Se cierra la conexión con el archivo SQLite terminado. Terminar todas las suscripciones y rechazar las lecturas posteriores. |
 
-[Declaración](../../../../../../sdk/typescript/src/tool-project-sync.ts#L11)
+[Declaración](../../../../../../sdk/typescript/src/tool-project-sync.ts#L11) · [Contrato de la operación](../../API_REFERENCE.md#replace-a-project-sync-subscription)
 
 ## ProjectSyncSnapshot
 

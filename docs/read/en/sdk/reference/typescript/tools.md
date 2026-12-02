@@ -714,7 +714,7 @@ ProjectSyncClient
 | `accept(snapshot: ProjectSyncSnapshot): boolean` | The host accepts the proposals confirmed by authorization and editing scope. Accept a complete reply only if it satisfies the latest outstanding refresh. |
 | `disconnect(): void` | Hide the view and ignore all late replies for this connection. |
 
-[Declaration](../../../../../../sdk/typescript/src/tool-project-sync.ts#L105)
+[Declaration](../../../../../../sdk/typescript/src/tool-project-sync.ts#L113)
 
 ## ProjectSyncHost
 
@@ -739,13 +739,14 @@ ProjectSyncHost
 | `constructor(instanceId: string, views: ReadonlyMap<string, ByteSequence>): ProjectSyncHost` | — |
 | `get projectRevision: number` | — |
 | `subscribe(scope: string): ProjectSyncSnapshot` | Register a host-authorized scope and return its initial snapshot in one operation. |
+| `replaceSubscription(subscriptionId: string, scope: string): ProjectSyncSnapshot` | Replace an active subscription and return only the newly authorized view at the current revision. |
 | `notice(subscriptionId: string, afterRevision: number): Omit<ProjectSyncSnapshot, "view"> \| undefined` | Return the latest coalesced notice without consuming it; callers poll outside audio and UI focus. |
 | `read(subscriptionId: string, minimumRevision: number): ProjectSyncSnapshot` | Download the checkpoint stored in the specified name space. Read the complete authorized view at the current revision. |
 | `publishCommitted(expectedRevision: number, views: ReadonlyMap<string, ByteSequence>): number` | Publish all projections of a committed edit or Undo. No-op and rejected edits must not call this. |
 | `unsubscribe(subscriptionId: string): void` | Revoke one subscription. Resubscribing issues a fresh identifier. |
 | `close(): void` | Closed the connection to the SQLite storage site. End all subscriptions and reject subsequent reads. |
 
-[Declaration](../../../../../../sdk/typescript/src/tool-project-sync.ts#L11)
+[Declaration](../../../../../../sdk/typescript/src/tool-project-sync.ts#L11) · [Operation contract](../../API_REFERENCE.md#replace-a-project-sync-subscription)
 
 ## ProjectSyncSnapshot
 

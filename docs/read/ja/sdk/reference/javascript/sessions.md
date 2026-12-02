@@ -127,6 +127,7 @@ ExternalOstfSession
 | `instance.revision` | — |
 | `instance.savedRevision` | — |
 | `instance.join(scope, edits)` | 管理役は、許可された範囲と検証済みの操作処理だけを渡します。 |
+| `instance.replaceSubscription(subscriptionId, scope, edits)` | 読み取り許可と編集ハンドラーを一緒に変更し、新しい購読を発行します。 |
 | `instance.notice(subscriptionId, afterRevision)` | — |
 | `instance.read(subscriptionId, minimumRevision)` | 購読に許可された範囲のビューを、要求した改訂以上で取得する。 |
 | `instance.leave(subscriptionId)` | — |

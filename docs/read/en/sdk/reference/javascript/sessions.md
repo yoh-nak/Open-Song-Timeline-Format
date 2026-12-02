@@ -126,6 +126,7 @@ ExternalOstfSession
 | `instance.revision` | — |
 | `instance.savedRevision` | — |
 | `instance.join(scope, edits)` | The manager passes only the authorized scope and validated operation handlers. |
+| `instance.replaceSubscription(subscriptionId, scope, edits)` | Replace the read grant and edit handlers together, issuing a fresh subscription. |
 | `instance.notice(subscriptionId, afterRevision)` | — |
 | `instance.read(subscriptionId, minimumRevision)` | Read the view authorized for the subscription at the requested revision or newer. |
 | `instance.leave(subscriptionId)` | — |

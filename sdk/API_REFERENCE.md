@@ -57,6 +57,12 @@ Use `ExternalOstfSession` in the trusted manager when multiple DAW extensions mu
 
 The core state lives in one process. Python callers serialize calls. TypeScript/JavaScript accepts asynchronous operation and storage handlers and rejects overlapping state changes while they run. Keep I/O off the audio callback. A stale revision, ended subscription or failed conditional save reports `SDK.STALE_ARTIFACT`. A replay using an applied proposal ID and the current revision reports `SDK.IDEMPOTENCY_CONFLICT`. An absent conditional writer reports `SDK.UNSUPPORTED_FORMAT`. A disallowed operation, no-op, or empty Undo reports `SDK.INVALID_ARGUMENT`. An import or Save As can use existing artifact readers and writers. Keep standalone resource paths and OSTFP bindings intact when changing the output location. [Contract and diagram](../spec/6.0/OSTF_DAW_EXTENSION_DRAFT.ja.md#external-session) · [Runnable examples](../examples/sdk/daw-extensions/README.md#manage-an-external-session)
 
+### Replace a Project Sync subscription
+
+Use `replaceSubscription` / `replace_subscription` when a participant's authorized read scope changes. Both `ProjectSyncHost` and `ExternalOstfSession` take the active subscription ID and the new scope, then return a new subscription and its current snapshot. The session manager also accepts the newly authorized edit handlers. Omit handlers to give the replacement read access only.
+
+After a successful replacement, discard the old client view and start a new client from the returned snapshot. The old subscription can no longer read, poll, or apply edits. An unrecognized scope fails with `SDK.INVALID_ARGUMENT` and leaves the old subscription active. An ended subscription reports `SDK.STALE_ARTIFACT`. To withdraw access regardless of replacement, revoke the old subscription explicitly. The project and saved revisions stay the same when the grant changes. [Diagram and example](../examples/sdk/daw-extensions/README.md#replace-the-read-and-edit-grant)
+
 ## Send two channels to one bus
 
 The melody and recording each have a send to the parallel bus. Use a unique send ID throughout the mixer, even for disabled sends. If a later send repeats an ID, the routing report points to that entry with duplicate-send-id.

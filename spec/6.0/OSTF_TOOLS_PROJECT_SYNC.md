@@ -48,6 +48,8 @@ Create a ProjectSyncClient from the initial authorized snapshot. Feed it notices
 
 A duplicate notice does not create additional work. A delayed reply may complete a read only if it belongs to the current subscription and meets the most recently observed revision. Create a new client after reconnecting with a new subscription and its initial snapshot. The SDK does not schedule I/O, handle timeouts, or replace the host's final edit revision check.
 
+The TypeScript and Python hosts can replace an active subscription on the serialized control path. The host validates the new read scope before issuing its snapshot. Successful replacement ends the old subscription and leaves the project revision unchanged. The Tool creates a new client from the returned snapshot. [Grant replacement diagram and examples](../../examples/sdk/daw-extensions/README.md#replace-the-read-and-edit-grant)
+
 ## VST3 binding
 
 The experimental [C++ declarations](../../sdk/cpp/include/ostf/tools_project_sync_vst3_draft.hpp) expose one optional interface on the live Tool component. The host discovers this interface separately from editing support and provides a read-only source bound to a single subscription. Closing or revoking the subscription invalidates the source. The Tool replaces its source and drops all old snapshots when the host attaches a new source. A null source detaches.

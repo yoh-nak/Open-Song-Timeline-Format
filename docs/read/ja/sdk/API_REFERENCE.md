@@ -66,6 +66,13 @@ Submitを試みたもののローカルに受理の記録がない場合、任�
 
 状態は一つのプロセスにあります。Pythonでは呼び出しを直列化します。TypeScript／JavaScriptでは非同期の処理と保存を扱い、その実行中は重なる状態変更を拒否します。音声処理のコールバックでI/Oを行わないでください。古い改訂、終了した購読、条件付き保存の失敗には `SDK.STALE_ARTIFACT`。適用済みの提案IDを現在の改訂で再送すると `SDK.IDEMPOTENCY_CONFLICT`。条件付き書き込みが設定されていなければ `SDK.UNSUPPORTED_FORMAT`。未許可の操作、変更なし、Undo履歴が空の場合は `SDK.INVALID_ARGUMENT`。取込や別名保存には既存の読み書き機能を使えます。保存先を変える場合は、単体ファイルの素材パスとOSTFPの結び付きを保持します。 [契約と図解](../../../../spec/6.0/OSTF_DAW_EXTENSION_DRAFT.ja.md#external-session) · [実行例](../../../../examples/sdk/daw-extensions/README.md#manage-an-external-session)
 
+<a id="replace-a-project-sync-subscription"></a>
+### Project Syncの購読を差し替える
+
+用途 `replaceSubscription` / `replace_subscription` は、参加者の読み取り範囲を変更するときに使います。 `ProjectSyncHost` そして、 `ExternalOstfSession` は、有効な購読IDと新しい範囲を受け取り、現在のスナップショットを新しい購読で返します。共有セッション管理役には、新しく許可した編集ハンドラーも渡せます。編集ハンドラーを省略すると読み取り専用になります。
+
+差し替えが成功したら、旧クライアントのビューを破棄し、返されたスナップショットから新しいクライアントを開始します。旧購読からの読み取り、通知取得、編集適用は拒否されます。指定した範囲が存在しないときは次のエラーになります `SDK.INVALID_ARGUMENT` 。この場合、旧購読は有効なままです。終了済みの購読を指定したときは次のエラーになります `SDK.STALE_ARTIFACT`。差し替えの成否にかかわらずアクセスを止める場合は、旧購読を明示的に取り消してください。権限の切り替えでプロジェクトや保存済みの改訂は変わりません。 [図解と実行例](../../../../examples/sdk/daw-extensions/README.md#replace-the-read-and-edit-grant)
+
 <a id="send-two-channels-to-one-bus"></a>
 ## 2つのチャンネルから同じバスへ送る
 

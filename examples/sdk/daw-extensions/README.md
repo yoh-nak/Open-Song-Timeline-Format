@@ -169,6 +169,25 @@ PYTHONPATH=sdk/python/src python examples/sdk/daw-extensions/shared_session.py
 
 On PowerShell, set `$env:PYTHONPATH = "sdk/python/src"` on its own line before running the Python example. The save exercise uses SQLite as the bound storage adapter. A second database connection changes the row, and the manager's conditional update refuses to overwrite it. The example uses exclusive creation for its export and leaves the input Core file unchanged. A conditional writer for a regular filesystem requires separate integration.
 
+### Replace the read and edit grant
+
+The examples above save a title edit at revision 2 and reopen the score to check the saved title. The manager then changes the editor to a section-timing viewer. The replacement returns only section timing at revision 2 and gives it a fresh subscription. Undo advances the project to revision 3. The new client rejects the delayed title reply, then reads the section timing at revision 3.
+
+```mermaid
+sequenceDiagram
+    participant H as Session manager
+    participant DB as SQLite
+    participant C as Extension
+    H->>DB: Save and reopen the title edit
+    H-->>C: Replace title editing with section reading at revision 2
+    H-->>C: Undo, notify new subscription at revision 3
+    Note over C: Drop the delayed title reply from the old subscription
+    C->>H: Read section timing at revision 3
+    H-->>C: Section timing only
+```
+
+While replacing the grant, the manager supplies the new edit handlers explicitly. A read-only replacement cannot apply the old title operation. A failed scope check leaves the old subscription in place. [Project Sync API](../../../sdk/API_REFERENCE.md#replace-a-project-sync-subscription)
+
 ### Connect independent participants
 
 Run `node examples/sdk/daw-extensions/shared-session-processes.mjs` after building the TypeScript SDK. The manager launches an editor and an effect in separate Node.js processes and assigns each process a scope on its own IPC channel. The editor can change the title. The effect receives section timing and can refresh after the same edit, even though its timing view still contains the same data.

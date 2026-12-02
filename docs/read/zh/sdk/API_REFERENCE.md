@@ -66,6 +66,13 @@
 
 状态保存在单个进程内。Python 调用方串行执行调用。TypeScript/JavaScript 支持异步操作和存储，并在运行时拒绝重叠的状态变更。请在音频回调之外执行 I/O。陈旧修订、已结束的订阅或条件保存失败返回 `SDK.STALE_ARTIFACT`。在当前修订上重放已应用的提案 ID 会返回 `SDK.IDEMPOTENCY_CONFLICT`。未配置条件写入器时返回 `SDK.UNSUPPORTED_FORMAT`。不允许的操作、无变化操作或无撤销历史时返回 `SDK.INVALID_ARGUMENT`。导入或另存为可使用已有文件读写器。更改输出位置时应保留独立文件的资源路径与 OSTFP 绑定。 [约定与示意图](../spec/6.0/OSTF_DAW_EXTENSION_DRAFT.ja.md#external-session) · [可行的例子](../../../../examples/sdk/daw-extensions/README.md#manage-an-external-session)
 
+<a id="replace-a-project-sync-subscription"></a>
+### 替换 Project Sync 订阅
+
+用途 `replaceSubscription` / `replace_subscription` 来更改参与者的授权读取范围。 `ProjectSyncHost` 和 `ExternalOstfSession` 都接收有效的订阅 ID 和新范围，并返回新订阅及其当前快照。会话管理器还可接收新授权的编辑处理程序。省略这些处理程序时，新订阅仅有读取权限。
+
+替换成功后，丢弃旧客户端视图，并用返回的快照初始化新客户端。旧订阅无法继续读取、轮询通知或应用编辑。如果范围无法识别，则返回 `SDK.INVALID_ARGUMENT` ，旧订阅仍然有效。如果订阅已终止，则返回 `SDK.STALE_ARTIFACT`。如需无论替换结果如何都撤销访问，请显式撤销旧订阅。权限切换不会改变工程修订或已保存修订。 [流程图和示例](../../../../examples/sdk/daw-extensions/README.md#replace-the-read-and-edit-grant)
+
 <a id="send-two-channels-to-one-bus"></a>
 ## 将两个通道发送到同一总线
 

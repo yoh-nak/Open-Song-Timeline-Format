@@ -50,6 +50,8 @@ The [Project Sync specification](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md) defines
 
 The Windows fixture also verifies replacement of a read grant while the host has a queued notice for the previous attachment. The old source rejects capture and the new Tool view follows the new project's section revisions. [Native sequence and test](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#verify-a-queued-notice-across-a-subscription-change)
 
+TypeScript/JavaScript and Python provide a host operation to replace an active Project Sync subscription. External session managers can replace the authorized edit handlers in the same operation. The SQLite examples verify replacement and rejection of old reads, notices and edit proposals across save, reopen and Undo. [Grant replacement example](../examples/sdk/daw-extensions/README.md#replace-the-read-and-edit-grant)
+
 ## OSTF Tools editing profile
 
 The [editing interoperability specification](../spec/6.0/OSTF_TOOLS_EDITING_PROFILE.md) defines required DAW operations and saved musical equivalence. The reference exercise runs the same tool against JavaScript and Python hosts with standalone Core and Score-only OSTFP. The Windows exercise additionally runs a native VST3 and tests revision-checked SQLite commit, reopen and Undo in the Python host. The external adapter exercise verifies the acceptance interface with a reference loopback. A third-party DAW must run the same cases through its actual Save and Undo operations.

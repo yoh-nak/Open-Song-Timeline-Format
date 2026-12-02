@@ -83,10 +83,10 @@ def main():
     assert client.read_request() is None and client.snapshot is None
     assert host.read(note_tool.subscription_id, 2).view.copy_bytes() == original.copy_bytes()
     assert host.notice(note_tool.subscription_id, 3) is None
-    host.unsubscribe(note_tool.subscription_id)
+    reopened = host.replace_subscription(note_tool.subscription_id, "notes")
     expect_error(lambda: host.read(note_tool.subscription_id, 3), "SDK.STALE_ARTIFACT")
-    reopened = host.subscribe("score")
     assert reopened.subscription_id != note_tool.subscription_id and reopened.project_revision == 3
+    assert reopened.view.copy_bytes() == narrow.copy_bytes()
     assert not ProjectSyncClient(reopened).notify(undo_notice)
     host.close()
     expect_error(lambda: host.read(reopened.subscription_id, 3), "SDK.STALE_ARTIFACT")

@@ -528,7 +528,7 @@ ProjectSyncClient
 | `accept(self, snapshot: ProjectSyncSnapshot) -> bool` | ホストが権限と編集範囲を確認した提案を受理する。 最新の取得要求を満たす完全な応答だけを採用します。 |
 | `disconnect(self) -> None` | ビューを隠し、遅れて届いた応答を無視します。再接続には新しいクライアントを使います。 |
 
-[宣言](../../../../../../sdk/python/src/ostf_sdk/_tool_project_sync.py#L107)
+[宣言](../../../../../../sdk/python/src/ostf_sdk/_tool_project_sync.py#L114)
 
 ## ProjectSyncHost
 
@@ -553,13 +553,14 @@ ProjectSyncHost
 | `__init__(self, instance_id: str, views: Mapping[str, ByteSequence])` | — |
 | `project_revision: int (property)` | — |
 | `subscribe(self, scope: str) -> ProjectSyncSnapshot` | ホスト認定範囲を記録し、最初の視点を捕獲します。 |
+| `replace_subscription(self, subscription_id: str, scope: str) -> ProjectSyncSnapshot` | 有効な購読を差し替え、現在の改訂から新たに許可された範囲のビューだけを返します。 |
 | `notice(self, subscription_id: str, after_revision: int) -> dict[str, str \| int] \| None` | 消費せずに最新の炭化電線通知を返す。 |
 | `read(self, subscription_id: str, minimum_revision: int) -> ProjectSyncSnapshot` | 指定の名前空間に保存されたチェックポイントを読み込む。 現在の修正案の完全な認定見解を参照してください。 |
 | `publish_committed(self, expected_revision: int, views: Mapping[str, ByteSequence]) -> int` | すべてのプロジェクションをすでに取り組んだ編集または Undo に掲載します。 |
 | `unsubscribe(self, subscription_id: str) -> None` | サブスクリプションをキャンセルし、現在の通知をキャンセルします。 |
 | `close(self) -> None` | 利用が終わったSQLite保存先との接続を閉じる。 すべてのサブスクリプションを終了し、その後の読書を拒否します。 |
 
-[宣言](../../../../../../sdk/python/src/ostf_sdk/_tool_project_sync.py#L16)
+[宣言](../../../../../../sdk/python/src/ostf_sdk/_tool_project_sync.py#L16) · [操作の契約](../../API_REFERENCE.md#replace-a-project-sync-subscription)
 
 ## ProjectSyncSnapshot
 

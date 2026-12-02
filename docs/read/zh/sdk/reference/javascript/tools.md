@@ -347,7 +347,7 @@ ProjectSyncClient
 | `instance.accept(snapshot)` | 主持人确认权限和编辑范围的提议接受。 只接受完整的回复,如果满足最新的突出更新。 |
 | `instance.disconnect()` | 隐藏视图并忽略所有迟到的回复这个连接。 |
 
-[声明](../../../../../../sdk/typescript/src/tool-project-sync.ts#L105)
+[声明](../../../../../../sdk/typescript/src/tool-project-sync.ts#L113)
 
 ## ProjectSyncHost
 
@@ -372,13 +372,14 @@ ProjectSyncHost
 | `new ProjectSyncHost(instanceId, views)` | — |
 | `instance.projectRevision` | — |
 | `instance.subscribe(scope)` | 记录主机授权范围,并在一个操作中返回其初始截图。 |
+| `instance.replaceSubscription(subscriptionId, scope)` | 替换有效订阅，仅返回当前修订中新授权的视图。 |
 | `instance.notice(subscriptionId, afterRevision)` | 返回最新的通讯通知,而不消耗它;呼叫者在音频和UI焦点外进行调查。 |
 | `instance.read(subscriptionId, minimumRevision)` | 在指定名称空间中保存的检查点下载。 请在当前修订中查看完整的授权观点。 |
 | `instance.publishCommitted(expectedRevision, views)` | 发布一个承诺编辑或 Undo 的所有项目。否定和拒绝的编辑不应称之为此。 |
 | `instance.unsubscribe(subscriptionId)` | 取消一份订阅。重新订阅提出新鲜的标识。 |
 | `instance.close()` | 已使用的 SQLite 存储先关闭连接。 终止所有订阅,并拒绝随后的阅读。 |
 
-[声明](../../../../../../sdk/typescript/src/tool-project-sync.ts#L11)
+[声明](../../../../../../sdk/typescript/src/tool-project-sync.ts#L11) · [操作约定](../../API_REFERENCE.md#replace-a-project-sync-subscription)
 
 ## readDraftScaleContext
 

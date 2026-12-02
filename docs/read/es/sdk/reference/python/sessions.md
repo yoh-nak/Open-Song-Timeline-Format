@@ -193,6 +193,7 @@ ExternalOstfSession
 | `revision: int (property)` | — |
 | `saved_revision: int (property)` | — |
 | `join(self, scope: str, edits: Mapping[str, Edit] \| None=None) -> ProjectSyncSnapshot` | Registra únicamente el alcance y los controladores validados que autoriza el gestor. |
+| `replace_subscription(self, subscription_id: str, scope: str, edits: Mapping[str, Edit] \| None=None) -> ProjectSyncSnapshot` | Cambia el permiso de lectura y los manejadores de edición en una sola operación y emite una nueva suscripción. |
 | `notice(self, subscription_id: str, after_revision: int) -> dict[str, str \| int] \| None` | — |
 | `read(self, subscription_id: str, minimum_revision: int) -> ProjectSyncSnapshot` | Leer la vista autorizada para la suscripción en la revisión solicitada o en una posterior. |
 | `leave(self, subscription_id: str) -> None` | — |

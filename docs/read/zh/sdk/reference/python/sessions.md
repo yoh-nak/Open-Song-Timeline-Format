@@ -193,6 +193,7 @@ ExternalOstfSession
 | `revision: int (property)` | — |
 | `saved_revision: int (property)` | — |
 | `join(self, scope: str, edits: Mapping[str, Edit] \| None=None) -> ProjectSyncSnapshot` | 只注册管理器授权的范围和已验证的操作处理函数。 |
+| `replace_subscription(self, subscription_id: str, scope: str, edits: Mapping[str, Edit] \| None=None) -> ProjectSyncSnapshot` | 同时替换读取权限和编辑处理程序，并签发新订阅。 |
 | `notice(self, subscription_id: str, after_revision: int) -> dict[str, str \| int] \| None` | — |
 | `read(self, subscription_id: str, minimum_revision: int) -> ProjectSyncSnapshot` | 读取订阅获准访问的视图，修订号不低于请求值。 |
 | `leave(self, subscription_id: str) -> None` | — |

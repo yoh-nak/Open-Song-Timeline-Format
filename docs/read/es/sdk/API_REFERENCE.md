@@ -66,6 +66,13 @@ Uso `ExternalOstfSession` en el gestor de confianza cuando varias extensiones de
 
 El estado reside en un proceso. En Python se serializan las llamadas. TypeScript/JavaScript admite operaciones y almacenamiento asíncronos, y bloquea cambios solapados. Mantén la E/S fuera del procesamiento de audio. Una revisión antigua, una suscripción cerrada o un guardado condicional fallido devuelve `SDK.STALE_ARTIFACT`. Repetir un ID de propuesta ya aplicado en la revisión actual devuelve `SDK.IDEMPOTENCY_CONFLICT`. Sin escritor condicional, devuelve `SDK.UNSUPPORTED_FORMAT`. Una operación denegada, sin efecto o sin historial para deshacer devuelve `SDK.INVALID_ARGUMENT`. Para importar o guardar con otro nombre, usa los lectores y escritores existentes. Al cambiar el destino, conserva las rutas de recursos del archivo y los enlaces de OSTFP. [Contrato y diagrama](../spec/6.0/OSTF_DAW_EXTENSION_DRAFT.ja.md#external-session) · [Ejemplos Runnable](../../../../examples/sdk/daw-extensions/README.md#manage-an-external-session)
 
+<a id="replace-a-project-sync-subscription"></a>
+### Cambiar una suscripción de Project Sync
+
+Uso `replaceSubscription` / `replace_subscription` cuando cambie el ámbito de lectura autorizado para el participante. Tanto `ProjectSyncHost` y `ExternalOstfSession` reciben el identificador de la suscripción activa y el ámbito nuevo. Devuelven una suscripción nueva y su instantánea actual. El gestor de sesiones también recibe los manejadores de edición recién autorizados. Omítelos para conceder solo lectura.
+
+Tras un cambio de suscripción, descarta la vista del cliente anterior e inicia un cliente nuevo a partir de la instantánea devuelta. La suscripción anterior ya no puede leer, consultar avisos ni aplicar ediciones. Un ámbito desconocido produce `SDK.INVALID_ARGUMENT` y conserva activa la suscripción anterior. Si la suscripción ya terminó, devuelve `SDK.STALE_ARTIFACT`. Para retirar el acceso con independencia del cambio, revoca expresamente la suscripción anterior. Las revisiones actuales y guardadas no cambian al modificar los permisos. [Diagrama y ejemplo](../../../../examples/sdk/daw-extensions/README.md#replace-the-read-and-edit-grant)
+
 <a id="send-two-channels-to-one-bus"></a>
 ## Enviar dos canales al mismo bus
 

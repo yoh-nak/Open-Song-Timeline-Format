@@ -314,7 +314,7 @@ ProjectSyncClient
 | `instance.accept(snapshot)` | ホストが権限と編集範囲を確認した提案を受理する。 Accept a complete reply only if it satisfies the latest outstanding refresh. |
 | `instance.disconnect()` | Hide the view and ignore all late replies for this connection. |
 
-[宣言 / Source](../../../sdk/typescript/src/tool-project-sync.ts#L105)
+[宣言 / Source](../../../sdk/typescript/src/tool-project-sync.ts#L113)
 
 ## ProjectSyncHost
 
@@ -337,13 +337,14 @@ ProjectSyncHost
 | `new ProjectSyncHost(instanceId, views)` | — |
 | `instance.projectRevision` | — |
 | `instance.subscribe(scope)` | Register a host-authorized scope and return its initial snapshot in one operation. |
+| `instance.replaceSubscription(subscriptionId, scope)` | Replace an active subscription and return only the newly authorized view at the current revision. |
 | `instance.notice(subscriptionId, afterRevision)` | Return the latest coalesced notice without consuming it; callers poll outside audio and UI focus. |
 | `instance.read(subscriptionId, minimumRevision)` | 指定の名前空間に保存されたチェックポイントを読み込む。 Read the complete authorized view at the current revision. |
 | `instance.publishCommitted(expectedRevision, views)` | Publish all projections of a committed edit or Undo. No-op and rejected edits must not call this. |
 | `instance.unsubscribe(subscriptionId)` | Revoke one subscription. Resubscribing issues a fresh identifier. |
 | `instance.close()` | 利用が終わったSQLite保存先との接続を閉じる。 End all subscriptions and reject subsequent reads. |
 
-[宣言 / Source](../../../sdk/typescript/src/tool-project-sync.ts#L11)
+[宣言 / Source](../../../sdk/typescript/src/tool-project-sync.ts#L11) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#replace-a-project-sync-subscription)
 
 ## readDraftScaleContext
 

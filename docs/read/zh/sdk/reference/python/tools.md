@@ -528,7 +528,7 @@ ProjectSyncClient
 | `accept(self, snapshot: ProjectSyncSnapshot) -> bool` | 主持人确认权限和编辑范围的提议接受。 只接受一个完整的回复,满足最新的突出更新。 |
 | `disconnect(self) -> None` | 隐藏视图并忽略所有迟到的回复;重新连接到一个新的客户端。 |
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_tool_project_sync.py#L107)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_tool_project_sync.py#L114)
 
 ## ProjectSyncHost
 
@@ -553,13 +553,14 @@ ProjectSyncHost
 | `__init__(self, instance_id: str, views: Mapping[str, ByteSequence])` | — |
 | `project_revision: int (property)` | — |
 | `subscribe(self, scope: str) -> ProjectSyncSnapshot` | 记录主机授权范围,并捕获其初始视图。 |
+| `replace_subscription(self, subscription_id: str, scope: str) -> ProjectSyncSnapshot` | 替换有效订阅，仅返回当前修订中新授权的视图。 |
 | `notice(self, subscription_id: str, after_revision: int) -> dict[str, str \| int] \| None` | 返回最新的加热电缆通知,而不消耗它。 |
 | `read(self, subscription_id: str, minimum_revision: int) -> ProjectSyncSnapshot` | 在指定名称空间中保存的检查点下载。 请在当前修订中查看完整的授权观点。 |
 | `publish_committed(self, expected_revision: int, views: Mapping[str, ByteSequence]) -> int` | 发布已承诺的编辑或 Undo 的所有项目。 |
 | `unsubscribe(self, subscription_id: str) -> None` | 取消订阅并取消即将到来的通知。 |
 | `close(self) -> None` | 已使用的 SQLite 存储先关闭连接。 终止所有订阅,并拒绝随后的阅读。 |
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_tool_project_sync.py#L16)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_tool_project_sync.py#L16) · [操作约定](../../API_REFERENCE.md#replace-a-project-sync-subscription)
 
 ## ProjectSyncSnapshot
 

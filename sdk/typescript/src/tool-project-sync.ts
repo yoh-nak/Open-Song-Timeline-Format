@@ -37,6 +37,14 @@ export class ProjectSyncHost {
     return Object.freeze({ subscriptionId, projectRevision: this.#revision, view });
   }
 
+  /** Replace an active subscription and return only the newly authorized view at the current revision. */
+  replaceSubscription(subscriptionId: string, scope: string): ProjectSyncSnapshot {
+    this.#scope(subscriptionId);
+    const replacement = this.subscribe(scope);
+    this.unsubscribe(subscriptionId);
+    return replacement;
+  }
+
   /** Return the latest coalesced notice without consuming it; callers poll outside audio and UI focus. */
   notice(subscriptionId: string, afterRevision: number): Omit<ProjectSyncSnapshot, "view"> | undefined {
     this.#scope(subscriptionId);

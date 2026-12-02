@@ -79,7 +79,32 @@ def check(workspace):
         rejected("SDK.INVALID_ARGUMENT", session.apply, effect, 2, "edit-2", "title", title)
         rejected("SDK.IDEMPOTENCY_CONFLICT", session.apply, editor, 2, "edit-1", "title", title)
         assert session.save() == 2
+
+        saved = capture(external.execute("SELECT bytes FROM score WHERE id = 1").fetchone()[0])
+        reopened = ExternalOstfSession("reopened", saved, project)
+        assert decode(reopened.join("song").view)["title"] == "A shared revision"
+        reopened.close()
+
+        rejected("SDK.INVALID_ARGUMENT", session.replace_subscription, editor, "unknown")
+        assert decode(session.read(editor, 2).view)["title"] == "A shared revision"
+        queued_reply = session.read(editor, 2)
+        narrowed = session.replace_subscription(editor, "timing")
+        assert narrowed.subscription_id != editor
+        assert narrowed.project_revision == session.saved_revision == 2
+        assert set(decode(narrowed.view)) == {"sections"}
+        rejected("SDK.STALE_ARTIFACT", session.notice, editor, 2)
+        rejected("SDK.STALE_ARTIFACT", session.read, editor, 2)
+        rejected("SDK.STALE_ARTIFACT", session.replace_subscription, editor, "song")
+        rejected("SDK.STALE_ARTIFACT", session.apply, editor, 2, "old-edit", "title", title)
+        rejected("SDK.INVALID_ARGUMENT", session.apply, narrowed.subscription_id, 2, "new-edit", "title", title)
+        narrow_client = ProjectSyncClient(narrowed)
+
         assert session.undo() == 3
+        assert narrow_client.notify(session.notice(narrowed.subscription_id, 2))
+        assert not narrow_client.accept(queued_reply)
+        assert narrow_client.snapshot is None
+        assert narrow_client.accept(session.read(narrowed.subscription_id, 3))
+        assert set(decode(narrow_client.snapshot.view)) == {"sections"}
         assert client.notify(session.notice(reader.subscription_id, 2))
         assert not client.accept(reply)
         assert client.accept(session.read(reader.subscription_id, 3))
@@ -101,8 +126,8 @@ def check(workspace):
         assert session.redo() == 4
         assert decode(session.read(reader.subscription_id, 4).view)["title"] == "A shared revision"
         rejected("SDK.UNSUPPORTED_FORMAT", separate.save)
-        session.leave(editor)
-        rejected("SDK.STALE_ARTIFACT", session.apply, editor, 4, "edit-3", "title", title)
+        session.leave(narrowed.subscription_id)
+        rejected("SDK.STALE_ARTIFACT", session.read, narrowed.subscription_id, 4)
         session.close()
         rejected("SDK.STALE_ARTIFACT", session.read, reader.subscription_id, 4)
         client.disconnect()
@@ -112,4 +137,4 @@ def check(workspace):
 if __name__ == "__main__":
     with TemporaryDirectory(prefix="ostf-extension-session-") as directory:
         check(Path(directory))
-    print("PASS: two editors, scoped sync, Undo/Redo, SQLite conflict, standalone export and close")
+    print("PASS: scoped replacement across save/reopen and Undo, SQLite conflict, standalone export")

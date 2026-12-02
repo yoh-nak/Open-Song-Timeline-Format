@@ -2732,5 +2732,14 @@
   "with those four values if the reply is lost. A matching receipt returns the original saved revision, even after later saves. An absent receipt leaves the outcome unconfirmed. A different base revision or byte identity for the same committed operation ID reports": "に、この4つの値を渡します。記録が一致すれば、後続の保存があっても元の保存改訂を返します。記録がなければ保存結果は未確認です。確定済みの同じ操作IDに異なる基準改訂やバイト識別情報を渡すと、次のエラーを返します",
   "If the manager may stop before receiving the result, record the namespace, base storage revision, operation ID and the proposed bytes' exact identity before writing. For receipt lookup, use that retained identity in place of the original bytes. It contains SHA-256 and the full byte length.": "結果を受け取る前に管理役が停止する可能性がある場合は、書き込む前に名前空間、保存先の基準改訂、操作ID、保存予定のバイト列の識別情報を記録します。再起動後の照会には、元のバイト列の代わりにこの識別情報を使えます。SHA-256とバイト列の全長が必要です。",
   "Manager restart example": "管理役を再起動する例",
-  "Read an original save receipt by proposed bytes or their retained exact identity.": "保存予定のバイト列、または記録済みの識別情報から、元の保存記録を読み取ります。"
+  "Read an original save receipt by proposed bytes or their retained exact identity.": "保存予定のバイト列、または記録済みの識別情報から、元の保存記録を読み取ります。",
+  ". To withdraw access regardless of replacement, revoke the old subscription explicitly. The project and saved revisions stay the same when the grant changes.": "。差し替えの成否にかかわらずアクセスを止める場合は、旧購読を明示的に取り消してください。権限の切り替えでプロジェクトや保存済みの改訂は変わりません。",
+  "After a successful replacement, discard the old client view and start a new client from the returned snapshot. The old subscription can no longer read, poll, or apply edits. An unrecognized scope fails with": "差し替えが成功したら、旧クライアントのビューを破棄し、返されたスナップショットから新しいクライアントを開始します。旧購読からの読み取り、通知取得、編集適用は拒否されます。指定した範囲が存在しないときは次のエラーになります",
+  "Diagram and example": "図解と実行例",
+  "Replace a Project Sync subscription": "Project Syncの購読を差し替える",
+  "Replace an active subscription and return only the newly authorized view at the current revision.": "有効な購読を差し替え、現在の改訂から新たに許可された範囲のビューだけを返します。",
+  "Replace the read grant and edit handlers together, issuing a fresh subscription.": "読み取り許可と編集ハンドラーを一緒に変更し、新しい購読を発行します。",
+  "and leaves the old subscription active. An ended subscription reports": "。この場合、旧購読は有効なままです。終了済みの購読を指定したときは次のエラーになります",
+  "take the active subscription ID and the new scope, then return a new subscription and its current snapshot. The session manager also accepts the newly authorized edit handlers. Omit handlers to give the replacement read access only.": "は、有効な購読IDと新しい範囲を受け取り、現在のスナップショットを新しい購読で返します。共有セッション管理役には、新しく許可した編集ハンドラーも渡せます。編集ハンドラーを省略すると読み取り専用になります。",
+  "when a participant's authorized read scope changes. Both": "は、参加者の読み取り範囲を変更するときに使います。"
 }

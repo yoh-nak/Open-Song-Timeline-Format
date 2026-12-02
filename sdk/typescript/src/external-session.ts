@@ -46,6 +46,16 @@ export class ExternalOstfSession {
     return snapshot;
   }
 
+  /** Replace the read grant and edit handlers together, issuing a fresh subscription. */
+  replaceSubscription(subscriptionId: string, scope: string, edits: ReadonlyMap<string, Edit> = new Map()): ProjectSyncSnapshot {
+    this.#requireIdle();
+    const handlers = new Map(edits);
+    const snapshot = this.#sync.replaceSubscription(subscriptionId, scope);
+    this.#grants.delete(subscriptionId);
+    this.#grants.set(snapshot.subscriptionId, handlers);
+    return snapshot;
+  }
+
   notice(subscriptionId: string, afterRevision: number): ReturnType<ProjectSyncHost["notice"]> {
     return this.#sync.notice(subscriptionId, afterRevision);
   }
