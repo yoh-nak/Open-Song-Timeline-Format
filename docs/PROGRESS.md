@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## AI接続・切断を共通仕様として草案化
+
+developの3d466939から、DAWと拡張機能のAI接続、送信権限、候補の採用、切断と取消、既存ジョブへの再接続を図解付き草案に追加した。4言語の図と案内リンクを確認。SDK変更と実サービスへの接続はこの工程の対象外。次は模擬提供元で接続の失効、遅延応答の破棄、取消確認、同じジョブへの再接続を再現する。 [AI接続・切断仕様案](../spec/6.0/OSTF_AI_CONNECTION_DRAFT.ja.md)
+
 ## Overviewの全体図にOSTF非対応DAWでの利用経路を追加
 
 developの95535fa3から、4言語の全体像と関連図に「外部Core／OSTFP → 対応プラグイン → DAWに音声出力」の経路を追加し、複数参加時の管理役と、OSTF Toolsを確定する対応ホストの役割を示した。全体図5枚をブラウザーで描画し、図中の文字の収まりと案内リンクを確認した。今回の変更は資料のみ。製品間通信の参照試験を継続する。 [OSTFの全体像](OVERVIEW.ja.md#daw-extensions)

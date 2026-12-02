@@ -339,6 +339,8 @@ Solicita intervalos ausentes de un recurso e intercambia propuestas de edición 
 
 ### Generation
 
+[Borrador ilustrado de conexión y desconexión de IA](read/es/spec/6.0/OSTF_AI_CONNECTION_DRAFT.ja.md)
+
 Vincula los materiales de entrada, el intervalo editable y las propuestas recibidas. El registro de adopción identifica cuál se incorporó al proyecto. [Ver guía](read/es/sdk/reference/python/generation.md)
 
 <a id="tools"></a>

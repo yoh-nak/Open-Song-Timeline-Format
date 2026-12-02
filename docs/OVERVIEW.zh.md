@@ -339,6 +339,8 @@ A path into the chorus
 
 ### Generation
 
+[AI 连接与断开草案及示意图](read/zh/spec/6.0/OSTF_AI_CONNECTION_DRAFT.ja.md)
+
 关联输入素材、可编辑范围和返回的候选结果。采用记录说明哪个候选结果已并入工程。 [查看指南](read/zh/sdk/reference/python/generation.md)
 
 <a id="tools"></a>

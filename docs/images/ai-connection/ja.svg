@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1020" height="523" viewBox="0 0 1020 523" role="img" aria-labelledby="title desc" xml:lang="ja">
+  <title id="title">DAWとプラグインで共通のAI接続</title>
+  <desc id="desc">OSTF対応DAW · OSTF Tools · 非対応DAWの対応プラグイン · 非対応DAW ＋ 外部アプリ · AI接続の管理役 · AI提供元 · APIキーの入力を求めない構成も可能。使える認可は提供元が決める。 · 接続から候補の採用・切断まで · 提供元を選び認可 · 接続だけでは曲を送らない · 送信範囲を確認 · 選んだデータで生成を依頼 · AIが候補を返す · 曲の管理役が採用を確定 · 新規送信と旧応答を止める · 同じ仕事は再接続後に照会 · 切断しても生成が取り消されたとは限らない。取消済みは提供元の応答で確認する。</desc>
+  <defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#28636c"/></marker></defs>
+  <rect x="0" y="0" width="1020" height="523" rx="16" fill="#f1f6f5"/>
+  <g font-family="system-ui, 'Segoe UI', 'Yu Gothic UI', 'Microsoft YaHei', sans-serif">
+  <text x="24" y="43" font-size="28" font-weight="700" fill="#153342">DAWとプラグインで共通のAI接続</text>
+  <text x="24" y="72" font-size="16" font-weight="400" fill="#375764">同じ接続契約を使い、曲の保存はそれぞれの管理役が行う</text>
+  <rect x="24" y="94" width="275" height="32" rx="8" fill="#d8eaf1"/>
+  <text x="37" y="116" font-size="15" font-weight="600" fill="#153342">OSTF対応DAW</text>
+  <path d="M300 110H320" fill="none" stroke="#28636c" stroke-width="1.8"/>
+  <rect x="24" y="133" width="275" height="32" rx="8" fill="#d8eaf1"/>
+  <text x="37" y="155" font-size="15" font-weight="600" fill="#153342">OSTF Tools</text>
+  <path d="M300 149H320" fill="none" stroke="#28636c" stroke-width="1.8"/>
+  <rect x="24" y="172" width="275" height="32" rx="8" fill="#d8eaf1"/>
+  <text x="37" y="194" font-size="15" font-weight="600" fill="#153342">非対応DAWの対応プラグイン</text>
+  <path d="M300 188H320" fill="none" stroke="#28636c" stroke-width="1.8"/>
+  <rect x="24" y="211" width="275" height="32" rx="8" fill="#d8eaf1"/>
+  <text x="37" y="233" font-size="15" font-weight="600" fill="#153342">非対応DAW ＋ 外部アプリ</text>
+  <path d="M300 227H320" fill="none" stroke="#28636c" stroke-width="1.8"/>
+  <path d="M320 110V227" fill="none" stroke="#28636c" stroke-width="1.8"/>
+  <path d="M320 169H365" fill="none" stroke="#28636c" stroke-width="1.8" marker-end="url(#arrow)"/>
+  <rect x="373" y="131" width="283" height="77" rx="8" fill="#d6ece2"/>
+  <text x="389" y="159" font-size="20" font-weight="700" fill="#153342">AI接続の管理役</text>
+  <text x="389" y="184" font-size="15" font-weight="400" fill="#153342">提供元を選ぶ・認可・機能確認</text>
+  <path d="M657 168H708" fill="none" stroke="#28636c" stroke-width="1.8" marker-end="url(#arrow)"/>
+  <rect x="717" y="131" width="279" height="77" rx="8" fill="#f1e7d1"/>
+  <text x="733" y="159" font-size="20" font-weight="700" fill="#153342">AI提供元</text>
+  <text x="733" y="184" font-size="15" font-weight="400" fill="#153342">ローカル／外部サービス</text>
+  <text x="24" y="269" font-size="15" font-weight="400" fill="#375764">APIキーの入力を求めない構成も可能。使える認可は提供元が決める。</text>
+  <path d="M24 293H996" stroke="#a8c4c7"/>
+  <text x="24" y="326" font-size="21" font-weight="700" fill="#153342">接続から候補の採用・切断まで</text>
+  <rect x="24" y="348" width="230" height="108" rx="8" fill="#d8eaf1"/>
+  <text x="36" y="375" font-size="17" font-weight="650" fill="#153342">接続</text>
+  <text x="36" y="404" font-size="14" font-weight="400" fill="#153342">提供元を選び認可</text>
+  <text x="36" y="428" font-size="13" font-weight="400" fill="#153342">接続だけでは曲を送らない</text>
+  <path d="M256 399H268" fill="none" stroke="#28636c" stroke-width="1.8" marker-end="url(#arrow)"/>
+  <rect x="271" y="348" width="230" height="108" rx="8" fill="#d6ece2"/>
+  <text x="283" y="375" font-size="17" font-weight="650" fill="#153342">依頼</text>
+  <text x="283" y="404" font-size="14" font-weight="400" fill="#153342">送信範囲を確認</text>
+  <text x="283" y="428" font-size="13" font-weight="400" fill="#153342">選んだデータで生成を依頼</text>
+  <path d="M503 399H515" fill="none" stroke="#28636c" stroke-width="1.8" marker-end="url(#arrow)"/>
+  <rect x="518" y="348" width="230" height="108" rx="8" fill="#f1e7d1"/>
+  <text x="530" y="375" font-size="17" font-weight="650" fill="#153342">候補を確認</text>
+  <text x="530" y="404" font-size="14" font-weight="400" fill="#153342">AIが候補を返す</text>
+  <text x="530" y="428" font-size="13" font-weight="400" fill="#153342">曲の管理役が採用を確定</text>
+  <path d="M750 399H762" fill="none" stroke="#28636c" stroke-width="1.8" marker-end="url(#arrow)"/>
+  <rect x="765" y="348" width="230" height="108" rx="8" fill="#f5e0d9"/>
+  <text x="777" y="375" font-size="17" font-weight="650" fill="#153342">切断・再接続</text>
+  <text x="777" y="404" font-size="14" font-weight="400" fill="#153342">新規送信と旧応答を止める</text>
+  <text x="777" y="428" font-size="13" font-weight="400" fill="#153342">同じ仕事は再接続後に照会</text>
+  <text x="24" y="493" font-size="15" font-weight="400" fill="#375764">切断しても生成が取り消されたとは限らない。取消済みは提供元の応答で確認する。</text>
+  </g>
+</svg>

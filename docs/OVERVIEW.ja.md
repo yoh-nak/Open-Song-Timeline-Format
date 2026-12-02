@@ -339,6 +339,8 @@ ZIPを開き、ManifestでScore、付随文書、素材を特定します。Scor
 
 ### Generation
 
+[AI接続・切断の仕様と図解](../spec/6.0/OSTF_AI_CONNECTION_DRAFT.ja.md)
+
 入力素材、編集可能範囲、返された候補を関連付けます。採用記録から、どの候補が曲に組み込まれたかをたどれます。 [詳しく読む](read/ja/sdk/reference/python/generation.md)
 
 <a id="tools"></a>

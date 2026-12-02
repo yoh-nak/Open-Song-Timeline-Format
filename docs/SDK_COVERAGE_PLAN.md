@@ -20,6 +20,10 @@ Standalone Core 5.4.0 and 6.0.0 resource identification is available in the C++ 
 
 The development builds of the JavaScript and Python SDKs render static tanh saturation in Portable DSP 1.0.0 and 1.1.0. Eleven reference cases cover both editions, including the transfer curve, separate stereo channels, dry/wet mixing and partial frames. Automation and oversampling remain outside this operation. [PCM](guides/en/audio.md#soft-saturation) · [JSON](../sdk/fixtures/serial-tanh.json)
 
+## AI connection for OSTF clients
+
+The [AI connection draft](../spec/6.0/OSTF_AI_CONNECTION_DRAFT.ja.md) defines authorization, scoped submission, disconnection, cancellation and reconnection for DAWs and extensions. This is a specification milestone. Existing Generation Exchange evidence covers only its tested job messages and artifacts. A connection implementation and live providers are still to be verified.
+
 ## OSTF interoperability for DAW extensions
 
 The [external file and shared session draft](../spec/6.0/OSTF_DAW_EXTENSION_DRAFT.ja.md#external-session) is implemented as an in-process manager in TypeScript/JavaScript and Python. [Reference examples](../examples/sdk/daw-extensions/README.md#manage-an-external-session) exercise separate grants, scoped synchronization, stale proposals, Undo/Redo, a conflicting write from another SQLite connection and export to a standalone Core file. The caller supplies format-aware projectors, operation handlers, authenticated transport and a conditional writer. Cross-product transport, native DAW bindings and safe replacement of ordinary OSTF files are open.

@@ -1,4 +1,13 @@
 {
+  "ostfAiConnection": {
+    "branch": "develop",
+    "baseCommit": "3d466939",
+    "status": "development-draft",
+    "contract": "spec/6.0/OSTF_AI_CONNECTION_DRAFT.ja.md",
+    "figures": "docs/images/ai-connection",
+    "verification": "Rendered four localized figures and checked guide links and status JSON. Dedicated SDK connection behavior and provider interoperability are unverified.",
+    "next": "Create a mock provider exercise for scoped submit, stale replies on disconnect, cancellation acknowledgement and reconnecting to the same job."
+  },
   "ostfDawExtensionIllustratedGuide": {
     "branch": "develop",
     "baseCommit": "145ac026",

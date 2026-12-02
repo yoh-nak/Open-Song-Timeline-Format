@@ -1,0 +1,11 @@
+# OSTF AI connection and disconnection draft
+
+[![English](../../../../images/nav/lang-en.svg)](../../../en/spec/6.0/OSTF_AI_CONNECTION_DRAFT.ja.md) [![日本語](../../../../images/nav/lang-ja.svg)](../../../../../spec/6.0/OSTF_AI_CONNECTION_DRAFT.ja.md) [![Español](../../../../images/nav/lang-es.svg)](../../../es/spec/6.0/OSTF_AI_CONNECTION_DRAFT.ja.md) [![简体中文](../../../../images/nav/lang-zh.svg)](../../../zh/spec/6.0/OSTF_AI_CONNECTION_DRAFT.ja.md)
+
+OSTF-aware DAWs, OSTF Tools, OSTF-aware plug-ins in other DAWs, and external apps can share the same lifecycle. The connection manager checks provider, authorization, and capabilities before submitting scoped music data. Sign-in or a managed connection can avoid manual key entry when supported by the provider. A DAW or external session manager retains authority to adopt candidates and save the song.
+
+![One AI connection contract for DAWs and plug-ins](../../../../images/ai-connection/en.svg)
+
+Disconnect stops new requests and invalidates late replies. A job may still be running. Cancellation requires provider confirmation, and reconnection checks the same authorized job before sending again.
+
+[Full Japanese draft](../../../../../spec/6.0/OSTF_AI_CONNECTION_DRAFT.ja.md)

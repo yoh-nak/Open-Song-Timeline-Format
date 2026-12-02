@@ -6,6 +6,10 @@
 
 SDKの正式リリースは、OSTF Toolsの共通編集・同期・適合試験の開発が進むまで保留する。同期は共通SDKの読み取りと改訂管理、VST3接続、複数ホストの順に確認する。仕様の確定に必要な相互運用の記録を揃える。
 
+## AIへの接続・切断
+
+[AI接続の仕様案](../spec/6.0/OSTF_AI_CONNECTION_DRAFT.ja.md)に沿って、模擬提供元で送信スコープ、接続の失効、取消確認、既存ジョブの照会を確認する。接続機能の検証後、既存のGeneration Exchangeの依頼・状態・候補の処理へつなぐ。
+
 ## DAW拡張機能のOSTF連携
 
 [非対応DAWでの外部ファイル操作と共有セッション](../spec/6.0/OSTF_DAW_EXTENSION_DRAFT.ja.md#external-session)に沿って、TypeScriptとPythonでセッション管理役を実装した。次は `examples/sdk/daw-extensions/shared-session.mjs` の参加者を独立プロセスに分け、接続ごとの権限と購読の結び付け、管理役停止後の明示再接続を確認する。一般のファイルを条件付きで置き換える場合は、保存先ごとに競合防止を検証する。

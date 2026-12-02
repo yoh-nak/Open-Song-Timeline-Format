@@ -339,6 +339,8 @@ Request missing asset ranges or exchange edit proposals and commit results witho
 
 ### Generation
 
+[AI connection and disconnection draft with diagram](read/en/spec/6.0/OSTF_AI_CONNECTION_DRAFT.ja.md)
+
 Bind input material, the editable range and returned candidates. Adoption records which candidate became part of the project. [Guide](read/en/sdk/reference/python/generation.md)
 
 <a id="tools"></a>

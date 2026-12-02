@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1020" height="523" viewBox="0 0 1020 523" role="img" aria-labelledby="title desc" xml:lang="zh-Hans">
+  <title id="title">DAW 与插件共用的 AI 连接约定</title>
+  <desc id="desc">支持 OSTF 的 DAW · OSTF Tools · 非 OSTF DAW 中的插件 · 非 OSTF DAW ＋ 外部应用 · 连接管理器 · AI 提供方 · 如果提供方支持其他授权途径，用户可以不用手动输入 API 密钥。 · 从连接到采纳候选结果或断开 · 授权所选提供方 · 连接时无需发送歌曲 · 确认发送范围 · 提交生成任务 · AI 返回候选结果 · 歌曲管理方确认采纳 · 停止新请求，丢弃旧响应 · 重连后查询同一任务 · 断开连接与取消任务是两个操作。取消状态以提供方的确认结果为准。</desc>
+  <defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#28636c"/></marker></defs>
+  <rect x="0" y="0" width="1020" height="523" rx="16" fill="#f1f6f5"/>
+  <g font-family="system-ui, 'Segoe UI', 'Yu Gothic UI', 'Microsoft YaHei', sans-serif">
+  <text x="24" y="43" font-size="28" font-weight="700" fill="#153342">DAW 与插件共用的 AI 连接约定</text>
+  <text x="24" y="72" font-size="16" font-weight="400" fill="#375764">各端共用连接规则，由歌曲管理方决定是否采纳并保存。</text>
+  <rect x="24" y="94" width="275" height="32" rx="8" fill="#d8eaf1"/>
+  <text x="37" y="116" font-size="15" font-weight="600" fill="#153342">支持 OSTF 的 DAW</text>
+  <path d="M300 110H320" fill="none" stroke="#28636c" stroke-width="1.8"/>
+  <rect x="24" y="133" width="275" height="32" rx="8" fill="#d8eaf1"/>
+  <text x="37" y="155" font-size="15" font-weight="600" fill="#153342">OSTF Tools</text>
+  <path d="M300 149H320" fill="none" stroke="#28636c" stroke-width="1.8"/>
+  <rect x="24" y="172" width="275" height="32" rx="8" fill="#d8eaf1"/>
+  <text x="37" y="194" font-size="15" font-weight="600" fill="#153342">非 OSTF DAW 中的插件</text>
+  <path d="M300 188H320" fill="none" stroke="#28636c" stroke-width="1.8"/>
+  <rect x="24" y="211" width="275" height="32" rx="8" fill="#d8eaf1"/>
+  <text x="37" y="233" font-size="15" font-weight="600" fill="#153342">非 OSTF DAW ＋ 外部应用</text>
+  <path d="M300 227H320" fill="none" stroke="#28636c" stroke-width="1.8"/>
+  <path d="M320 110V227" fill="none" stroke="#28636c" stroke-width="1.8"/>
+  <path d="M320 169H365" fill="none" stroke="#28636c" stroke-width="1.8" marker-end="url(#arrow)"/>
+  <rect x="373" y="131" width="283" height="77" rx="8" fill="#d6ece2"/>
+  <text x="389" y="159" font-size="20" font-weight="700" fill="#153342">连接管理器</text>
+  <text x="389" y="184" font-size="15" font-weight="400" fill="#153342">选择提供方、授权、协商能力</text>
+  <path d="M657 168H708" fill="none" stroke="#28636c" stroke-width="1.8" marker-end="url(#arrow)"/>
+  <rect x="717" y="131" width="279" height="77" rx="8" fill="#f1e7d1"/>
+  <text x="733" y="159" font-size="20" font-weight="700" fill="#153342">AI 提供方</text>
+  <text x="733" y="184" font-size="15" font-weight="400" fill="#153342">本地或远程</text>
+  <text x="24" y="269" font-size="15" font-weight="400" fill="#375764">如果提供方支持其他授权途径，用户可以不用手动输入 API 密钥。</text>
+  <path d="M24 293H996" stroke="#a8c4c7"/>
+  <text x="24" y="326" font-size="21" font-weight="700" fill="#153342">从连接到采纳候选结果或断开</text>
+  <rect x="24" y="348" width="230" height="108" rx="8" fill="#d8eaf1"/>
+  <text x="36" y="375" font-size="17" font-weight="650" fill="#153342">连接</text>
+  <text x="36" y="404" font-size="14" font-weight="400" fill="#153342">授权所选提供方</text>
+  <text x="36" y="428" font-size="13" font-weight="400" fill="#153342">连接时无需发送歌曲</text>
+  <path d="M256 399H268" fill="none" stroke="#28636c" stroke-width="1.8" marker-end="url(#arrow)"/>
+  <rect x="271" y="348" width="230" height="108" rx="8" fill="#d6ece2"/>
+  <text x="283" y="375" font-size="17" font-weight="650" fill="#153342">提交</text>
+  <text x="283" y="404" font-size="14" font-weight="400" fill="#153342">确认发送范围</text>
+  <text x="283" y="428" font-size="13" font-weight="400" fill="#153342">提交生成任务</text>
+  <path d="M503 399H515" fill="none" stroke="#28636c" stroke-width="1.8" marker-end="url(#arrow)"/>
+  <rect x="518" y="348" width="230" height="108" rx="8" fill="#f1e7d1"/>
+  <text x="530" y="375" font-size="17" font-weight="650" fill="#153342">审查候选结果</text>
+  <text x="530" y="404" font-size="14" font-weight="400" fill="#153342">AI 返回候选结果</text>
+  <text x="530" y="428" font-size="13" font-weight="400" fill="#153342">歌曲管理方确认采纳</text>
+  <path d="M750 399H762" fill="none" stroke="#28636c" stroke-width="1.8" marker-end="url(#arrow)"/>
+  <rect x="765" y="348" width="230" height="108" rx="8" fill="#f5e0d9"/>
+  <text x="777" y="375" font-size="17" font-weight="650" fill="#153342">断开与重连</text>
+  <text x="777" y="404" font-size="14" font-weight="400" fill="#153342">停止新请求，丢弃旧响应</text>
+  <text x="777" y="428" font-size="13" font-weight="400" fill="#153342">重连后查询同一任务</text>
+  <text x="24" y="493" font-size="15" font-weight="400" fill="#375764">断开连接与取消任务是两个操作。取消状态以提供方的确认结果为准。</text>
+  </g>
+</svg>
