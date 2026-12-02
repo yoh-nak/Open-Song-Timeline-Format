@@ -3,13 +3,15 @@ import { execFileSync } from "node:child_process";
 import { mkdtemp, readFile, readdir, rm, rmdir, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 import {
-  ByteSequence, ExternalOstfSession, SdkError, writeDraftCoreScaleAdditions,
+  ByteSequence, ExternalOstfSession, SdkError, encodeDraftScaleContext, encodeDraftToolProposalRequest,
+  negotiateDraftTool, parseDraftToolDescription, readDraftScaleContext, writeDraftCoreScaleAdditions,
 } from "../../../sdk/typescript/dist/index.js";
 import { SqliteEfficientCheckpointStorage } from "../../../sdk/typescript/storage/sqlite.mjs";
 
-const [probe, fixture] = process.argv.slice(2);
-assert.ok(probe && fixture, "Supply the Windows Project Sync test executable and VST3 module.");
+const [probe, loader, fixture] = process.argv.slice(2);
+assert.ok(probe && loader && fixture, "Supply the Windows Project Sync test executable, proposal loader and VST3 module.");
 const limit = 1_000_000;
 const encode = value => ByteSequence.capture(Buffer.from(JSON.stringify(value)), limit);
 const decode = value => JSON.parse(Buffer.from(value.copyBytes()));
@@ -18,9 +20,10 @@ delete score.song.primaryLyricDocumentId;
 for (const key of Object.keys(score.lyrics)) score.lyrics[key] = [];
 const original = encode(score);
 const selected = score.tracks[0].clips[1].notes[0].id;
-const scale = { id: "sync.saved.scale", start: 480, duration: 480, tonic: { step: "A", alter: 0 },
-  intervals: [0, 2, 3, 5, 7, 8, 10] };
-const proposal = encode([scale]);
+const startTick = 480;
+const endTick = 960;
+const operation = "edit-scale";
+const target = "harmony-range";
 const project = artifact => {
   const current = decode(artifact);
   const note = current.tracks[0].clips[1].notes.find(item => item.id === selected);
@@ -31,12 +34,15 @@ const project = artifact => {
     ["sections", encode({ sections: current.timeline.sections })],
   ]);
 };
-const edits = new Map([["edit-scale", async (artifact, payload) =>
+const edits = new Map([[operation, async (artifact, payload) =>
   (await writeDraftCoreScaleAdditions(artifact.copyBytes(), await artifact.identify(),
-    limit, 480, 960, payload.copyBytes())).output]]);
+    limit, startTick, endTick, payload.copyBytes())).output]]);
 const namespace = "core";
 const workspace = await mkdtemp(join(tmpdir(), "ostf-native-saved-sync-"));
 const database = join(workspace, "core.sqlite");
+const transport = fileURLToPath(new URL("./vst3-transport.mjs", import.meta.url));
+const callTool = (...args) => execFileSync(process.execPath,
+  [transport, resolve(loader), resolve(fixture), ...args], { maxBuffer: 65536, timeout: 20_000 });
 const reopen = async () => {
   const reader = new SqliteEfficientCheckpointStorage(database, limit);
   try {
@@ -51,6 +57,19 @@ try {
   storage = new SqliteEfficientCheckpointStorage(database, limit);
   assert.equal((await storage.replace(namespace, undefined, original)).state, "saved");
   let head = await reopen();
+  const descriptor = parseDraftToolDescription(callTool());
+  const hostOffer = { revisions: [1], operations: [{ operation, target, requiredHostFeatures: [] }] };
+  const features = new Set(["edit-transaction"]);
+  assert.ok(negotiateDraftTool(hostOffer, descriptor, target, features)?.operations.includes(operation));
+  const context = readDraftScaleContext(head.bytes.copyBytes(), limit, startTick, endTick);
+  const request = encodeDraftToolProposalRequest(hostOffer, descriptor, target, features,
+    operation, encodeDraftScaleContext(context));
+  const requestPath = join(workspace, "request.json");
+  await writeFile(requestPath, request, { flag: "wx" });
+  const rawProposal = callTool(requestPath);
+  assert.ok(rawProposal.length, "The Windows fixture must propose the scale addition.");
+  const proposal = ByteSequence.capture(rawProposal, limit);
+
   session = new ExternalOstfSession("saved-native-reference", head.bytes, project, async (before, after) => {
     assert.deepEqual(before.copyBytes(), head.bytes.copyBytes());
     const write = await storage.replace(namespace, head.revision, after);
@@ -60,12 +79,17 @@ try {
   });
   const editor = session.join("harmony", edits);
   const observer = session.join("harmony");
-  assert.equal(await session.apply(editor.subscriptionId, 1, "scale-edit", "edit-scale", proposal), 2);
+  assert.equal(await session.apply(editor.subscriptionId, 1, "scale-edit", operation, proposal), 2);
+  await assert.rejects(session.apply(editor.subscriptionId, 1, "old-scale-edit", operation, proposal),
+    error => error instanceof SdkError && error.diagnostic.code === "SDK.STALE_ARTIFACT");
   assert.equal(await session.save(), 2);
   const committed = await reopen();
   assert.deepEqual(committed.bytes.copyBytes(), session.exportSnapshot().artifact.copyBytes());
   const committedViews = project(committed.bytes);
-  assert.equal(decode(committedViews.get("harmony")).scales.at(-1).id, scale.id);
+  assert.deepEqual(decode(committedViews.get("harmony")).scales.at(-1), {
+    id: "profile.scale", start: startTick, duration: endTick - startTick, tonic: { step: "A", alter: 0 },
+    intervals: [0, 2, 3, 5, 7, 8, 10],
+  });
   const narrowed = session.replaceSubscription(observer.subscriptionId, "notes");
   assert.deepEqual(narrowed.view.copyBytes(), committedViews.get("notes").copyBytes());
   assert.throws(() => session.read(observer.subscriptionId, 2),
@@ -87,7 +111,7 @@ try {
     await writeFile(join(workspace, name), value.copyBytes(), { flag: "wx" });
   }
   execFileSync(resolve(probe), [resolve(fixture), workspace], { stdio: "inherit", timeout: 20_000 });
-  console.log("PASS: Windows VST3 scoped views from a saved Core scale edit and byte-exact saved Undo");
+  console.log("PASS: Windows VST3 scale proposal, saved Core, scoped Project Sync and byte-exact saved Undo");
 } finally {
   session?.close();
   storage?.close();

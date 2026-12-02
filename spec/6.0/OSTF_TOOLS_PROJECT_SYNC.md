@@ -66,20 +66,23 @@ The TypeScript and Python SDKs provide an in-process Project Sync host. The DAW 
 
 ### Read views from a saved edit and Undo
 
-Use the [native build commands](../../examples/sdk/tools-editing/README.md#verify-the-native-project-sync-binding) to build the Windows test and VST3 fixture. Build the TypeScript SDK, then run:
+Use the [native build commands](../../examples/sdk/tools-editing/README.md#verify-the-native-project-sync-binding) to build the Windows test, proposal loader and VST3 fixture. Build the TypeScript SDK, then run:
 
 ```powershell
-node examples/sdk/tools-editing/project-sync-saved.mjs artifacts/tools-vst3-profile/project-sync-abi.exe artifacts/tools-vst3-profile/editing-profile.vst3
+node examples/sdk/tools-editing/project-sync-saved.mjs artifacts/tools-vst3-profile/project-sync-abi.exe artifacts/tools-vst3-profile/probe.exe artifacts/tools-vst3-profile/editing-profile.vst3
 ```
 
-The reference host applies an OSTF scale addition and saves the Core score to SQLite. It opens that checkpoint through a separate connection, narrows one Tool to its selected note, and uses Undo to restore and save the original bytes. Two native VST3 instances receive the resulting projections through the draft Project Sync binding.
+The reference host reads the selected harmony from Core and asks the VST3 fixture for an OSTF scale addition through the shared proposal interface. It applies that proposal and saves the Core score to SQLite. It opens that checkpoint through a separate connection, narrows one Tool to its selected note, and uses Undo to restore and save the original bytes. Two instances of the same VST3 module receive the resulting projections through the draft Project Sync binding. The proposal loader and synchronization test use separate instances.
 
 ```mermaid
 sequenceDiagram
     participant Host as SDK reference host
+    participant P as VST3 proposal instance
     participant Store as SQLite
     participant A as Tool A
     participant B as Tool B
+    Host->>P: Request edit for the selected harmony
+    P-->>Host: Scale addition proposal
     Host->>Store: Save and reload Core with the added scale
     Host-->>A: Notify revision 2, then narrow to the selected note
     Host-->>B: Notify revision 2, read the saved harmony

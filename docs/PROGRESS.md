@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 実VST3の提案をCore保存・Undo・同期につなぐ
+
+developの2f631639から、共通提案インターフェースで試験用VST3にスケール追加を依頼し、返された提案を保存・Undo・Project Sync試験で使った。古い改訂での再適用を拒否し、保存後のスケールとUndo後のCoreの原本一致を確認した。同期試験の2インスタンスは提案取得とは別に起動した。再ビルドしたローダーとVST3で、Editing Profileの30ケースを2つの参照ホストで実行し、60結果が通過した。次は同じ同期試験を素材付きOSTFPに広げ、Manifestと変更対象外の同梱データを照合する。第三者DAWは未検証。SDKの正式リリースは保留。 [図と再現手順](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#read-views-from-a-saved-edit-and-undo)
+
 ## 保存したCoreの編集とUndoを実VST3のビューで照合
 
 developの3c7765aaから、Coreにスケールを追加し、SQLiteに保存して別接続から読み直した。試験用VST3の2インスタンスに保存済みスコアのビューを渡し、購読を絞った側は選択ノートだけを、もう片方は和声の変化を受け取った。Undo後に保存・再読込したCoreは編集前のバイト列と一致した。LLVM-MinGWで実行ファイルと試験用VST3を再ビルドし、既存の同期試験と保存済みスコアの試験を実行した。次は同じVST3の共通提案インターフェースからスケール編集を受け取る。実DAWでは未検証。SDKの正式リリースは保留。 [図と再現手順](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#read-views-from-a-saved-edit-and-undo)

@@ -77,4 +77,4 @@ La prueba de referencia de Windows cambia la suscripción de la herramienta mien
 
 Los anfitriones de JavaScript y Python pueden sustituir un permiso de lectura activo en una sola operación. La suscripción anterior termina y la herramienta inicializa un nuevo cliente a partir de la vista autorizada que recibe. [Ejemplo de cambio de permisos](../../../../../examples/sdk/daw-extensions/README.md#replace-the-read-and-edit-grant)
 
-El VST3 de prueba en Windows también lee vistas de una partitura Core guardada en SQLite. Una herramienta con acceso limitado mantiene la nota seleccionada tras deshacer, mientras la otra lee la armonía restaurada. [Diagrama de guardado y deshacer](../../../../../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#read-views-from-a-saved-edit-and-undo)
+La prueba de Windows obtiene una propuesta de escala del VST3 de prueba, guarda la partitura Core editada en SQLite y genera las vistas a partir de los datos guardados. Tras deshacer, una herramienta sigue viendo la nota seleccionada y la otra lee la armonía restaurada. [Diagrama de guardado y deshacer](../../../../../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#read-views-from-a-saved-edit-and-undo)
