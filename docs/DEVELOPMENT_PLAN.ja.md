@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/DEVELOPMENT_PLAN.ja.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/DEVELOPMENT_PLAN.ja.md) [![Español](images/nav/lang-es.svg)](read/es/docs/DEVELOPMENT_PLAN.ja.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/DEVELOPMENT_PLAN.ja.md)
 
+## フリーズの保存往復
+
+[トラックのフリーズ仕様](../spec/6.0/TRACK_FREEZE_DRAFT.md)に沿って、Productionの状態読取と参照検査を先に実装する。MIDIとオーディオでフリーズ・ミキサー編集・解除の往復を確認できた段階で版結合を決める。
+
 ## MIDI・楽譜の変換とプラグイン状態を図解
 
 MIDI 2.0、表現制御、DAWproject、MusicXML、楽譜記号、プラグイン状態を6枚で図示した。楽譜記号を保持し、再生値の生成過程を記録する変換設計を追加した。

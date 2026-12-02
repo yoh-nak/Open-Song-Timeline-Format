@@ -220,6 +220,11 @@ This comparison results will not be the basis for determining the overall score 
 
 **Reinitiated Conditions:** Choosing small tasks with the objective performance and number contracts, status, input, asset, execution environment, and expected results. It does not declare that it can be completely separated or edited from unknown mixed sound sources.
 
+<a id="トラックのフリーズdevelop"></a>
+### Freeze of the track (develop)
+
+The existing Production Session has a way to keep rendered sound and take. The original track and freeze sound are switched exclusively and stored during discovery.[Additional specifications.](TRACK_FREEZE_DRAFT.md)to define it. Keep the public version and join it with the new Production Session.
+
 <a id="13-d6-109--追加言語と独立ホスト"></a>
 ## 13. D6-109 — Additional languages and independent hosts
 

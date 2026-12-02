@@ -313,6 +313,8 @@ Abre el ZIP y localiza la partitura, los documentos asociados y los medios media
 
 Describe equipos, rutas, tomas y regiones de audio. Audio Model vincula los recursos con planes de edición no destructiva. Consulta qué operaciones admite el motor antes de renderizar. [Ver guía](guides/es/audio.md)
 
+[Congelar y descongelar pistas](read/es/spec/6.0/TRACK_FREEZE_DRAFT.md)
+
 <a id="sound"></a>
 
 ### Musical Expression · Portable DSP

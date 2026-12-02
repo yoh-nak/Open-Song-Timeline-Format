@@ -32,6 +32,7 @@
 - [OSTF Tools 互操作草案](spec/6.0/OSTF_TOOLS_DRAFT.ja.md)
 - [工程包读取与兼容性边界](spec/6.0/PACKAGE_READER_BOUNDARIES.md)
 - [Open Song Timeline Format 6.0](spec/6.0/SPECIFICATION.md)
+- [跟踪冷却和不冷却](spec/6.0/TRACK_FREEZE_DRAFT.md)
 
 ## SDK 手册与操作约定
 

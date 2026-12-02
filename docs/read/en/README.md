@@ -32,6 +32,7 @@
 - [OSTF Tools interoperability draft](spec/6.0/OSTF_TOOLS_DRAFT.ja.md)
 - [Package reading and compatibility limits](spec/6.0/PACKAGE_READER_BOUNDARIES.md)
 - [Open Song Timeline Format 6.0](spec/6.0/SPECIFICATION.md)
+- [Track freeze and unfreeze](spec/6.0/TRACK_FREEZE_DRAFT.md)
 
 ## SDK manuals and API contracts
 

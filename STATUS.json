@@ -1,4 +1,13 @@
 {
+  "trackFreeze": {
+    "branch": "develop",
+    "status": "development-specification",
+    "contract": "spec/6.0/TRACK_FREEZE_DRAFT.md",
+    "schemaFragment": "spec/6.0/track-freezes.draft-1.schema.json",
+    "scope": "Production Session state, verified embedded pre-mixer PCM, reversible atomic freeze/unfreeze and compatibility handling.",
+    "verification": "Ajv 2020 accepted 2 shape cases and rejected 10 malformed cases. Verified and compiled all 18 schemas in the staged public layout. SDK rendering, runtime transitions and interoperability remain unverified.",
+    "next": "Implement saved-state and render binding inspection in both SDKs, then exercise stale and missing assets before freeze/unfreeze round trips and profile version assignment."
+  },
   "staticSchemaImages": {
     "branch": "develop",
     "generator": "tools/build_schema_tree_images.mjs",

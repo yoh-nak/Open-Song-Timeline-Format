@@ -25,6 +25,11 @@ C++とRustの開発プレビューでは単体Core 5.4.0と6.0.0の素材を照�
 
 JavaScript・Python SDKの開発版ではPortable DSP 1.0.0と1.1.0の固定設定tanhサチュレーションに対応した。両文書版で基準11ケースを検証し、入出力曲線、左右独立処理、ドライ・ウェット混合、途中終了時の完了フレームを確認した。オートメーションとオーバーサンプリングはこの操作の対象外。 [PCM](../../../guides/ja/audio.md#soft-saturation) · [JSON](../../../../sdk/fixtures/serial-tanh.json)
 
+<a id="track-freeze"></a>
+## トラックのフリーズ
+
+対象の [フリーズ草案](../spec/6.0/TRACK_FREEZE_DRAFT.md) で状態の取得、フリーズ、解除、レンダーの再生を定義します。SDKは保存状態と束縛された音声素材の検証から実装します。レンダリングと一括の状態切替は今後の予定です。
+
 <a id="match-an-audio-boundary-to-the-tempo-saved-in-the-score"></a>
 ## スコアに保存したテンポでオーディオの境界を求める
 

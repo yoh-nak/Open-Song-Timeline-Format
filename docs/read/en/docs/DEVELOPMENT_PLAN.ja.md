@@ -7,6 +7,11 @@ Machine-assisted reader translation · consult the original for normative wordin
 
 
 
+<a id="フリーズの保存往復"></a>
+## The freezing rescue.
+
+[Freeze of track.](../spec/6.0/TRACK_FREEZE_DRAFT.md)Following the production state reading and reference testing first implement. Decide the version connection at the stage in which you can verify the journey of freezing mixer editing and dismantling with MIDI and audio.
+
 <a id="midi楽譜の変換とプラグイン状態を図解"></a>
 ## Diagram MIDI, notation exchange and plug-in state
 

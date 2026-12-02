@@ -32,6 +32,7 @@
 - [OSTF Tools 相互運用草案](spec/6.0/OSTF_TOOLS_DRAFT.ja.md)
 - [パッケージ読み取りと互換性の境界](spec/6.0/PACKAGE_READER_BOUNDARIES.md)
 - [Open Song Timeline Format 6.0](spec/6.0/SPECIFICATION.md)
+- [トラックのフリーズと解除](spec/6.0/TRACK_FREEZE_DRAFT.md)
 
 ## SDKマニュアル・API契約
 

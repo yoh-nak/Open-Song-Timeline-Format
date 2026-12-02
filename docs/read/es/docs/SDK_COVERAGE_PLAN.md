@@ -25,6 +25,11 @@ Las vistas previas de C++ y Rust identifican recursos independientes de Core 5.4
 
 Las versiones de desarrollo de los SDK de JavaScript y Python procesan saturación tanh estática en Portable DSP 1.0.0 y 1.1.0. Once casos de referencia cubren ambas ediciones, incluida la curva de transferencia, estéreo independiente, mezcla y salida parcial. La automatización y el sobremuestreo quedan fuera de esta operación. [PCM](../../../guides/es/audio.md#soft-saturation) · [JSON](../../../../sdk/fixtures/serial-tanh.json)
 
+<a id="track-freeze"></a>
+## Track congelado
+
+El [Proyecto de Frigorífico](../spec/6.0/TRACK_FREEZE_DRAFT.md) Definición de inspección estatal, congelar, desfriar y render playback. El trabajo de SDK comienza con la validación del estado salvado y su activo audio vinculado. Las transiciones nucleares y renacentistas permanecen previstas.
+
 <a id="match-an-audio-boundary-to-the-tempo-saved-in-the-score"></a>
 ## Situar un límite de audio con el tempo guardado
 

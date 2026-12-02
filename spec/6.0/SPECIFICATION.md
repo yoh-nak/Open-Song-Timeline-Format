@@ -18,6 +18,10 @@ OSTF 5.4.0の配布例は `01-song.ostfl.json` です。Liteリーダーはこ�
 
 旧名から移すときは、単体Liteのファイル名だけを変更できます。JSONの再保存は不要で、バイト列・SHA-256・展開規則は同じです。そのファイルをパスで参照している場合は参照先も更新します。既存ファイルは、利用者が改名や別名保存を選ぶまで元の名前を保持します。
 
+## トラックのフリーズと解除（developの追加仕様）
+
+Production Sessionでトラックのフリーズ状態を保存し、元の演奏や録音を保持したまま、再生入力をレンダー済み音声に切り替えます。解除すると元のトラック処理に戻ります。保存形式・操作・互換性は[トラックのフリーズ仕様](https://github.com/yoh-nak/Open-Song-Timeline-Format/blob/develop/spec/6.0/TRACK_FREEZE_DRAFT.md)を参照してください。
+
 ## 適用する規則
 
 1. 単体Scoreでは `format` と `version`、OSTFPではManifestの `packageFormat`、`packageVersion`、Score宣言と実メンバーを照合する。固定5.4.0、初期草案、6.0.0の版結合はそれぞれの入力に適用する。6.0用に採用したスキーマURIと付随文書の版は[版結合表](CONFORMANCE_AND_VERSIONING.md#候補ostfpの適合性と受入証拠)にある。

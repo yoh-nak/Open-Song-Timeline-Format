@@ -5,7 +5,14 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 1301–1322
+[Todos los registros](PROGRESS.md) · 1301–1323
+
+<a id="フリーズと解除の保存仕様"></a>
+## Conservación de frío y descarga.
+
+Definición del estado de congelación de la Sesión de Producción, referencia a los renderes y cambio para mantener el track original, desactivar y tratar en caso de fracaso. El examen se realiza en piezas de esquema JSON. La implementación de SDK y el examen de movimiento de voz real son los siguientes proyectos.
+
+[Freezer especificaciones](../spec/6.0/TRACK_FREEZE_DRAFT.md)
 
 <a id="json構造図を4言語化し形式一覧と照合"></a>
 ## Localizar los diagramas JSON en cuatro idiomas y revisar la cobertura de formatos

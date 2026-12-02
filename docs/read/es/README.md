@@ -32,6 +32,7 @@
 - [Borrador de interoperabilidad de OSTF Tools](spec/6.0/OSTF_TOOLS_DRAFT.ja.md)
 - [Límites de lectura de paquetes y compatibilidad](spec/6.0/PACKAGE_READER_BOUNDARIES.md)
 - [Open Song Timeline Format 6.0](spec/6.0/SPECIFICATION.md)
+- [Track congelar y no congelar](spec/6.0/TRACK_FREEZE_DRAFT.md)
 
 ## Manuales y contratos del SDK
 

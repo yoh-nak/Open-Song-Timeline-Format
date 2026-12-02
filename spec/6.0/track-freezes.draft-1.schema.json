@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "OSTF Production Session trackFreezes fragment (draft 1)",
+  "description": "Value of the optional trackFreezes property. Owner uniqueness, package bindings, media metadata and time mapping require additional semantic validation.",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "channelId",
+      "renderAssetId",
+      "endTick",
+      "scoreSha256",
+      "inputProjectSha256"
+    ],
+    "properties": {
+      "channelId": {
+        "$ref": "#/$defs/id"
+      },
+      "renderAssetId": {
+        "$ref": "#/$defs/id"
+      },
+      "endTick": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 9007199254740991
+      },
+      "scoreSha256": {
+        "$ref": "#/$defs/sha256"
+      },
+      "inputProjectSha256": {
+        "$ref": "#/$defs/sha256"
+      }
+    }
+  },
+  "$defs": {
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^\\S+$"
+    },
+    "sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    }
+  }
+}

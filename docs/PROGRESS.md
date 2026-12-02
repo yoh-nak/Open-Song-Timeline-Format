@@ -2,6 +2,12 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## フリーズと解除の保存仕様
+
+Production Sessionのフリーズ状態、レンダーの参照、元トラックを維持する切替、解除と失敗時の扱いを定義した。構造検査はJSONスキーマ断片で行う。SDK実装と実音声の往復試験は次工程。
+
+[フリーズ仕様](../spec/6.0/TRACK_FREEZE_DRAFT.md)
+
 ## JSON構造図を4言語化し形式一覧と照合
 
 英語・日本語・スペイン語・簡体字中国語の全項目図を生成した。規格の19系統と固定JSON入口7件を索引に載せ、既存の57スキーマに開発草案13件とOSTF Toolsの実行時メッセージ図を追加した。

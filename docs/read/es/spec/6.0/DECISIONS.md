@@ -220,6 +220,11 @@ El resultado de esta comparación no constituye una base para determinar la adec
 
 **Condiciones de reinicio:** Elegir tareas pequeñas que establezcan el cálculo objetivo y los contratos numéricos, el estado, la entrada y el activo, el entorno de ejecución y los resultados esperados. No se declara que se puede separar y editar completamente de una fuente mixta desconocida.
 
+<a id="トラックのフリーズdevelop"></a>
+### El desarrollo de la pista (Develop)
+
+La Sesión de Producción existente tiene una manera de mantener el sonido y la toma renderizados. Convertir el original track y el sonido frío de forma exclusiva y almacenar el contenido en el momento de desactivar.[Más especificaciones](TRACK_FREEZE_DRAFT.md)Definirlo por eso. Mantener una versión publicada y unirla a la nueva versión de Production Session.
+
 <a id="13-d6-109--追加言語と独立ホスト"></a>
 ## 13. D6-109 — Idiomas adicionales y hostes independientes
 

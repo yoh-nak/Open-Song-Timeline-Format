@@ -24,6 +24,11 @@ The OSTF 5.4.0 release ships `01-song.ostfl.json`. A Lite reader must continue t
 
 To adopt the new spelling, rename a standalone Lite file without reserializing it. Its bytes, SHA-256 and expansion rules stay the same. Update any references you maintain to its path. Opening an existing file must preserve its name unless the user requests a rename or a new copy.
 
+<a id="トラックのフリーズと解除developの追加仕様"></a>
+## Freeze and dismantle track (additional details for developers)
+
+In Production Session, save track’s freezing state and keep the original play and recording and switch the play-in to rendered sound. After dismantling, we will return to the original track processing. Conservation form, operation and compatibility.[Freeze of track.](https://github.com/yoh-nak/Open-Song-Timeline-Format/blob/develop/spec/6.0/TRACK_FREEZE_DRAFT.md)Please see it.
+
 <a id="適用する規則"></a>
 ## Rules to apply
 

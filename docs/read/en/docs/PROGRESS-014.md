@@ -5,7 +5,14 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 1301–1322
+[All entries](PROGRESS.md) · 1301–1323
+
+<a id="フリーズと解除の保存仕様"></a>
+## Freeze and discharge.
+
+Production Session defines the freezing state, render reference, exchange, deactivation and failure treatment to maintain the original track. Structural testing is done in JSON scheme pieces. The SDK implementation and real sound travel test is the next project.
+
+[Freeze is specific.](../spec/6.0/TRACK_FREEZE_DRAFT.md)
 
 <a id="json構造図を4言語化し形式一覧と照合"></a>
 ## Localize JSON diagrams in four languages and audit format coverage

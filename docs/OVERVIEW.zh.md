@@ -313,6 +313,8 @@ A path into the chorus
 
 记录设备、路由、录制片段与音频区域。Audio Model 把素材与非破坏性编辑计划关联起来。渲染前应检查引擎支持的操作。 [查看指南](guides/zh/audio.md)
 
+[轨道冻结与解冻](read/zh/spec/6.0/TRACK_FREEZE_DRAFT.md)
+
 <a id="sound"></a>
 
 ### Musical Expression · Portable DSP

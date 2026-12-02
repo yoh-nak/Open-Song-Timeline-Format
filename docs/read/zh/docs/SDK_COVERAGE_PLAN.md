@@ -25,6 +25,11 @@ C++ 和 Rust 开发预览版支持核对独立 Core 5.4.0 和 6.0.0 的资源。
 
 JavaScript 和 Python SDK 开发版可渲染 Portable DSP 1.0.0 与 1.1.0 的静态 tanh 饱和。两个版本均验证了 11 组基准数据，覆盖传输曲线、独立声道、干湿混合及出错时的完整帧。本操作不含自动化及过采样。 [PCM](../../../guides/zh/audio.md#soft-saturation) · [JSON](../../../../sdk/fixtures/serial-tanh.json)
 
+<a id="track-freeze"></a>
+## 冰冷的轨道
+
+ [冰箱路线草案](../spec/6.0/TRACK_FREEZE_DRAFT.md) 定义国家检查、冻结、不冻结和播放。SDK 工作开始于验证保存状态及其附属音频资产。原子转型和转型仍在计划中。
+
 <a id="match-an-audio-boundary-to-the-tempo-saved-in-the-score"></a>
 ## 按保存的速度计算音频边界
 

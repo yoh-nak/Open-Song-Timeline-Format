@@ -313,6 +313,8 @@ ZIPを開き、ManifestでScore、付随文書、素材を特定します。Scor
 
 機器、ルーティング、テイク、オーディオの配置を記述します。Audio Modelは素材と非破壊編集の計画を結びます。レンダー前にエンジンの対応操作を確認します。 [詳しく読む](guides/ja/audio.md)
 
+[トラックのフリーズと解除](read/ja/spec/6.0/TRACK_FREEZE_DRAFT.md)
+
 <a id="sound"></a>
 
 ### Musical Expression · Portable DSP

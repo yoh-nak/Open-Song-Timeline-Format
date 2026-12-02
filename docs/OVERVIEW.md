@@ -313,6 +313,8 @@ Open the ZIP and use its manifest to identify the score, companion documents and
 
 Describe devices, routing, takes and audio regions. Audio Model links assets to nondestructive edit plans. Check the engine’s supported operations before rendering. [Guide](guides/en/audio.md)
 
+[Track freeze and unfreeze](read/en/spec/6.0/TRACK_FREEZE_DRAFT.md)
+
 <a id="sound"></a>
 
 ### Musical Expression · Portable DSP

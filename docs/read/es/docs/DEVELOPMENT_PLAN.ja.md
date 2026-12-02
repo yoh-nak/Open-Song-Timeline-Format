@@ -7,6 +7,11 @@ Traducción de consulta asistida por máquina · para los requisitos normativos,
 
 
 
+<a id="フリーズの保存往復"></a>
+## El viaje de la fría.
+
+[Los fríos de la pista.](../spec/6.0/TRACK_FREEZE_DRAFT.md)A continuación, primero se realiza la lectura y el examen de referencia del estado de Production. Se decide la conexión de versiones en la etapa en que se puede comprobar el camino de edición y desactivación de freeze mixer en MIDI y audio.
+
 <a id="midi楽譜の変換とプラグイン状態を図解"></a>
 ## Diagramas de MIDI, notación y plugins
 
