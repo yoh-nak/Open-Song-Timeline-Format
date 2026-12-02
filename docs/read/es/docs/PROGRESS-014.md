@@ -5,7 +5,14 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 1301–1318
+[Todos los registros](PROGRESS.md) · 1301–1319
+
+<a id="midi楽譜の変換とプラグイン状態を図解"></a>
+## Diagramas de MIDI, notación y plugins
+
+Seis diagramas cubren MIDI 2.0, expresión, DAWproject, MusicXML, signos y estado de plugins. La propuesta conserva los signos y documenta las decisiones de reproducción.
+
+[Diseño de conversión y reproducción](../../../guides/es/score.md#format-exchange)
 
 <a id="歌唱データと歌唱ソフトへの受け渡しを図解"></a>
 ## Ilustrar datos vocales e intercambio con editores

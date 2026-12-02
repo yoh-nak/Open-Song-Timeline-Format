@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="245" viewBox="0 0 960 245" role="img" aria-labelledby="t d" xml:lang="ja">
+<title id="t">外部プラグインの設定を保存して再現する</title><desc id="d">Production SessionとOSTFPに保存用の参照がある。</desc>
+<style>text{font-family:Arial,"Yu Gothic","Microsoft YaHei",sans-serif;fill:#163644}.title{font-size:24px;font-weight:700}.head{font-size:16px;font-weight:700}.body{font-size:14px}</style>
+<rect x="0" y="0" width="960" height="245" rx="9" fill="#f7faf8" />
+<text x="22" y="35" class="title">外部プラグインの設定を保存して再現する</text>
+<text x="22" y="60" class="body">Production SessionとOSTFPに保存用の参照がある。</text>
+<rect x="22" y="80" width="289" height="120" rx="9" fill="#dceee6" />
+<text x="34" y="106" class="head">チャンネルとデバイス順</text>
+<text x="34" y="131" class="body">channels[].deviceIds[]</text>
+<text x="34" y="150" class="body">devices[].plugin: format / pluginId</text>
+<text x="34" y="169" class="body">devices[].stateAssetId</text>
+<path d="M312 140h20m-7 -5 7 5-7 5" fill="none" stroke="#356171" stroke-width="2" />
+<rect x="335" y="80" width="289" height="120" rx="9" fill="#f7ebd0" />
+<text x="347" y="106" class="head">プロジェクト内の設定バイト</text>
+<text x="347" y="131" class="body">Production asset: pluginState</text>
+<text x="347" y="150" class="body">Manifest binding → ZIP member</text>
+<text x="347" y="169" class="body">保存したSHA-256を照合</text>
+<path d="M625 140h20m-7 -5 7 5-7 5" fill="none" stroke="#356171" stroke-width="2" />
+<rect x="648" y="80" width="289" height="120" rx="9" fill="#dceaf5" />
+<text x="660" y="106" class="head">受け側で読み込み・再生</text>
+<text x="660" y="131" class="body">互換プラグインを読み込む</text>
+<text x="660" y="150" class="body">状態とオートメーションを適用</text>
+<text x="660" y="169" class="body">onUnavailable / rendererSelection</text>
+<text x="22" y="227" class="body">使えない場合は状態を保持し、宣言された方針や選択済みのPortable DSPに従う。</text>
+</svg>

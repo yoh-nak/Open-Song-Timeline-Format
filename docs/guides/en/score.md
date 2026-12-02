@@ -330,6 +330,66 @@ python examples/sdk/visit-note-window/read.py examples/sdk/visit-note-window/res
 
 [Score](../../../examples/sdk/visit-note-window/rest-on-repeat.ostf) · [API](../../read/en/sdk/API_REFERENCE.md#read-a-finite-visit-note-window)
 
+<a id="format-exchange"></a>
+
+## Exchanging OSTF with MIDI 2.0, DAWproject and MusicXML
+
+<a id="exchange-midi2"></a>
+
+### OSTF and MIDI 2.0 in both directions
+
+![OSTF and MIDI 2.0 in both directions](../../images/structure/exchange-midi2.svg)
+
+Core describes the song. MIDI 2.0 Channel Voice uses UMP for performance messages. A MIDI Clip File stores timed UMP. The proposed exporter adds clip and note offsets, emits Note On/Off, maps the logical bus to a configured Group and Channel, and scales velocity according to MIDI Association rules. Import pairs messages, converts to a selected PPQ and reports rounding, ambiguous overlaps and attributes that Core cannot express. Preserve the source UMP if needed. The SDK converter is unverified.
+
+[MIDI Association · UMP / MIDI 2.0](https://midi.org/midi-2-0-protocol) · [Bit scaling](https://midi.org/midi-2-0-bit-scaling-and-resolution) · [MIDI Clip File / Profiles](https://midi.org/the-state-of-midi-2-0-high-resolution-performance-and-the-rise-of-profiles-update-feb-2026)
+
+<a id="exchange-expression"></a>
+
+### From performance markings to sound
+
+![From performance markings to sound](../../images/structure/exchange-expression.svg)
+
+Resolve the Visit, voice and note. Map a weak attack to velocity, or an ongoing gesture to a supported controller. Map cents to per-note pitch only with a known receiver and range. Phonemes, breaths and vocal techniques can be handed to a compatible singing engine for WAV rendering. Keep authored values and report approximations by original ID.
+
+<a id="exchange-dawproject"></a>
+
+### OSTFP to DAWproject
+
+![OSTFP to DAWproject](../../images/structure/exchange-dawproject.svg)
+
+Proposed adapter. Map Core tracks to Arrangement lanes, notes and clips. Resolve Production channels, sends, automation, WAV and plugin state through the Manifest. Convert Score ticks to quarter-note units and audio frame offsets using the sample rate. Validate project.xml, reopen it in the receiving DAW and compare routes and clip positions. Report unsupported information.
+
+[DAWproject format](https://github.com/bitwig/dawproject) · [Project.xsd](https://github.com/bitwig/dawproject/blob/main/Project.xsd)
+
+<a id="exchange-musicxml"></a>
+
+### OSTF to MusicXML
+
+![OSTF to MusicXML](../../images/structure/exchange-musicxml.svg)
+
+Existing Notation mappings use parts, voices, measures and written events. Choose divisions that represent rational timing exactly, then map ties, lyrics and directions. Core-only export needs policies for spelling, voice allocation and quantization. On import, preserve the original and report unsupported mappings. SDK conversion remains unverified.
+
+[MusicXML 4.0 · Notation basics](https://www.w3.org/2021/06/musicxml40/tutorial/notation-basics/)
+
+<a id="exchange-notation-control"></a>
+
+### Which marks belong in a global lane?
+
+![Which marks belong in a global lane?](../../images/structure/exchange-notation-control.svg)
+
+Show shared tempo and repeats in a global view. Dynamics and hairpins can be scoped to a part or voice. Preserve the printed sign in Notation and resolve playback separately. Proposed first checks include a local hairpin, dotted quarter = 90 alongside 135 quarter-note BPM, and an ending mapped to a finite Visit sequence. This proposal adds no schema fields.
+
+[MusicXML · Wedge](https://www.w3.org/2021/06/musicxml40/musicxml-reference/examples/wedge-element/) · [MusicXML · Sound](https://www.w3.org/2021/06/musicxml40/musicxml-reference/elements/sound/)
+
+<a id="exchange-plugin-state"></a>
+
+### Restoring third-party plug-in state
+
+![Restoring third-party plug-in state](../../images/structure/exchange-plugin-state.svg)
+
+Production stores ordered devices, plug-in identity, stateAssetId and automation. The OSTFP Manifest binds state to file bytes. Verify the state and compatible plug-in before loading. Preserve state under the declared unavailable policy, and use a declared fallback when applicable. Byte identity and audio reproduction require separate evidence.
+
 <a id="vocal-arrangement"></a>
 
 ## How OSTF represents a vocal arrangement

@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="245" viewBox="0 0 960 245" role="img" aria-labelledby="t d" xml:lang="ja">
+<title id="t">演奏指示・歌唱表現から実際の出力へ</title><desc id="d">変換アダプターの設計案・SDKでの変換は未検証</desc>
+<style>text{font-family:Arial,"Yu Gothic","Microsoft YaHei",sans-serif;fill:#163644}.title{font-size:24px;font-weight:700}.head{font-size:16px;font-weight:700}.body{font-size:14px}</style>
+<rect x="0" y="0" width="960" height="245" rx="9" fill="#f7faf8" />
+<text x="22" y="35" class="title">演奏指示・歌唱表現から実際の出力へ</text>
+<text x="22" y="60" class="body">変換アダプターの設計案・SDKでの変換は未検証</text>
+<rect x="22" y="80" width="289" height="120" rx="9" fill="#dceee6" />
+<text x="34" y="106" class="head">保存した演奏指示</text>
+<text x="34" y="131" class="body">notation.marks / spans</text>
+<text x="34" y="150" class="body">vocalPerformances.pitchCurves</text>
+<text x="34" y="169" class="body">phonemeEvents / breathEvents</text>
+<path d="M312 140h20m-7 -5 7 5-7 5" fill="none" stroke="#356171" stroke-width="2" />
+<rect x="335" y="80" width="289" height="120" rx="9" fill="#f7ebd0" />
+<text x="347" y="106" class="head">演奏内容を確定</text>
+<text x="347" y="131" class="body">Visit・声部・ノートIDを解決</text>
+<text x="347" y="150" class="body">音源と対応レンジを確認</text>
+<text x="347" y="169" class="body">近似した項目を記録</text>
+<path d="M625 140h20m-7 -5 7 5-7 5" fill="none" stroke="#356171" stroke-width="2" />
+<rect x="648" y="80" width="289" height="120" rx="9" fill="#dceaf5" />
+<text x="660" y="106" class="head">2つの出力経路</text>
+<text x="660" y="131" class="body">MIDI：ベロシティ／コントローラー</text>
+<text x="660" y="150" class="body">歌唱エンジン：音素＋表現値</text>
+<text x="660" y="169" class="body">歌声を合成 → WAV</text>
+<text x="22" y="227" class="body">例：−50セントのしゃくりは、対応音源ならノート単位のピッチデータに変換。</text>
+</svg>

@@ -330,6 +330,66 @@ python examples/sdk/visit-note-window/read.py examples/sdk/visit-note-window/res
 
 [Score](../../../examples/sdk/visit-note-window/rest-on-repeat.ostf) · [API](../../read/es/sdk/API_REFERENCE.md#read-a-finite-visit-note-window)
 
+<a id="format-exchange"></a>
+
+## Intercambio con MIDI 2.0, DAWproject y MusicXML
+
+<a id="exchange-midi2"></a>
+
+### OSTF y MIDI 2.0 en ambos sentidos
+
+![OSTF y MIDI 2.0 en ambos sentidos](../../images/structure/es/exchange-midi2.svg)
+
+Adaptador propuesto. Convierte los tiempos de Core en Note On/Off y asigna Group y Channel. En la importación, empareja los mensajes y registra pérdidas de resolución o atributos. MIDI Clip File almacena UMP con tiempos.
+
+[MIDI Association · UMP / MIDI 2.0](https://midi.org/midi-2-0-protocol) · [Bit scaling](https://midi.org/midi-2-0-bit-scaling-and-resolution) · [MIDI Clip File / Profiles](https://midi.org/the-state-of-midi-2-0-high-resolution-performance-and-the-rise-of-profiles-update-feb-2026)
+
+<a id="exchange-expression"></a>
+
+### Instrucciones de interpretación
+
+![Instrucciones de interpretación](../../images/structure/es/exchange-expression.svg)
+
+Resuelve visita, voz y nota. Usa velocidad o controles que admita el receptor. Un motor vocal compatible interpreta fonemas, respiración y técnicas. Registra las aproximaciones.
+
+<a id="exchange-dawproject"></a>
+
+### De OSTFP a DAWproject
+
+![De OSTFP a DAWproject](../../images/structure/es/exchange-dawproject.svg)
+
+Mapea pistas y clips a Arrangement. Resuelve canales, envíos, automatización, WAV y estado de plugins mediante el Manifest. Convierte ticks y offsets, valida project.xml y vuelve a abrir el proyecto para comprobarlo.
+
+[DAWproject format](https://github.com/bitwig/dawproject) · [Project.xsd](https://github.com/bitwig/dawproject/blob/main/Project.xsd)
+
+<a id="exchange-musicxml"></a>
+
+### De OSTF a MusicXML
+
+![De OSTF a MusicXML](../../images/structure/es/exchange-musicxml.svg)
+
+Usa Notation para partes, compases, voces, figuras y direcciones. Elige divisions según los tiempos racionales. Conserva el original y registra pérdidas al importar. La conversión del SDK está por verificar.
+
+[MusicXML 4.0 · Notation basics](https://www.w3.org/2021/06/musicxml40/tutorial/notation-basics/)
+
+<a id="exchange-notation-control"></a>
+
+### Signos escritos y reproducción
+
+![Signos escritos y reproducción](../../images/structure/es/exchange-notation-control.svg)
+
+El tempo y las repeticiones comunes se muestran en el carril global. La dinámica puede pertenecer a una parte o voz. La propuesta conserva los signos y resuelve los valores de reproducción sin cambiar el esquema.
+
+[MusicXML · Wedge](https://www.w3.org/2021/06/musicxml40/musicxml-reference/examples/wedge-element/) · [MusicXML · Sound](https://www.w3.org/2021/06/musicxml40/musicxml-reference/elements/sound/)
+
+<a id="exchange-plugin-state"></a>
+
+### Restaurar el estado de plugins
+
+![Restaurar el estado de plugins](../../images/structure/es/exchange-plugin-state.svg)
+
+Production guarda el orden, la identidad y stateAssetId. Manifest enlaza los bytes. Verifica la compatibilidad antes de cargar. Conserva el estado y aplica la política declarada si el plugin falta.
+
 <a id="vocal-arrangement"></a>
 
 ## Cómo representa OSTF un arreglo vocal

@@ -6,6 +6,12 @@
 
 
 
+## MIDI・楽譜の変換とプラグイン状態を図解
+
+MIDI 2.0、表現制御、DAWproject、MusicXML、楽譜記号、プラグイン状態を6枚で図示した。楽譜記号を保持し、再生値の生成過程を記録する変換設計を追加した。
+
+[変換と再生の設計](../../../guides/ja/score.md#format-exchange)
+
 ## スコアに保存したテンポでオーディオの境界を求める
 
 波形を保存済みのスコアに合わせるときは、Coreの元のバイト列を ostfElapsedSourceSampleFrames に渡します。四分音符が480 tick、120.1 BPM、44,100 Hzなら、最初の1 tickは正確に55125/1201フレームです。Rustの elapsed_sample_frames でも同じ分数になります。C++エディターでテンポを編集中なら、編集後の概要を ostfElapsedSampleFrames に渡すと、画面上のテンポで計算できます。

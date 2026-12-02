@@ -2,6 +2,12 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## MIDI・楽譜の変換とプラグイン状態を図解
+
+MIDI 2.0、表現制御、DAWproject、MusicXML、楽譜記号、プラグイン状態を6枚で図示した。楽譜記号を保持し、再生値の生成過程を記録する変換設計を追加した。
+
+[変換と再生の設計](guides/ja/score.md#format-exchange)
+
 ## 歌唱データと歌唱ソフトへの受け渡しを図解
 
 声部と歌詞の時間関係、歌唱表現の保存、Synthesizer VとVOCALOIDへの受け渡し設計を3枚の図で説明した。製品別のプロジェクト変換と実機での往復は未検証。

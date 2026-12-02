@@ -330,6 +330,66 @@ python examples/sdk/visit-note-window/read.py examples/sdk/visit-note-window/res
 
 [Score](../../../examples/sdk/visit-note-window/rest-on-repeat.ostf) · [API](../../read/zh/sdk/API_REFERENCE.md#read-a-finite-visit-note-window)
 
+<a id="format-exchange"></a>
+
+## 与 MIDI 2.0、DAWproject 和 MusicXML 交换
+
+<a id="exchange-midi2"></a>
+
+### OSTF 与 MIDI 2.0 双向转换
+
+![OSTF 与 MIDI 2.0 双向转换](../../images/structure/zh/exchange-midi2.svg)
+
+适配器设计。把 Core 的时刻转换为 Note On/Off，分配 Group 和 Channel。导入时配对消息并记录精度与属性损失。MIDI Clip File 保存带时间的 UMP。
+
+[MIDI Association · UMP / MIDI 2.0](https://midi.org/midi-2-0-protocol) · [Bit scaling](https://midi.org/midi-2-0-bit-scaling-and-resolution) · [MIDI Clip File / Profiles](https://midi.org/the-state-of-midi-2-0-high-resolution-performance-and-the-rise-of-profiles-update-feb-2026)
+
+<a id="exchange-expression"></a>
+
+### 从演奏指令到输出
+
+![从演奏指令到输出](../../images/structure/zh/exchange-expression.svg)
+
+先解析 Visit、声部和音符，再使用接收端支持的力度或控制消息。音素、呼吸和唱法可由兼容歌声引擎处理，并记录近似项。
+
+<a id="exchange-dawproject"></a>
+
+### 从 OSTFP 到 DAWproject
+
+![从 OSTFP 到 DAWproject](../../images/structure/zh/exchange-dawproject.svg)
+
+将轨道与片段映射到 Arrangement，借助 Manifest 解析通道、发送、自动化、WAV 与插件状态。换算 tick 与源音频偏移，验证 project.xml 并重新打开核对。
+
+[DAWproject format](https://github.com/bitwig/dawproject) · [Project.xsd](https://github.com/bitwig/dawproject/blob/main/Project.xsd)
+
+<a id="exchange-musicxml"></a>
+
+### 从 OSTF 到 MusicXML
+
+![从 OSTF 到 MusicXML](../../images/structure/zh/exchange-musicxml.svg)
+
+按 Notation 映射声部、小节、音符与指示。以 divisions 精确表示有理时值。导入时保留原件并记录损失。SDK 转换尚未验证。
+
+[MusicXML 4.0 · Notation basics](https://www.w3.org/2021/06/musicxml40/tutorial/notation-basics/)
+
+<a id="exchange-notation-control"></a>
+
+### 记谱符号与播放
+
+![记谱符号与播放](../../images/structure/zh/exchange-notation-control.svg)
+
+共享速度和反复可显示在全局轨道，力度可限定到声部。提案保留印刷符号，另行解析播放值，不改变模式。
+
+[MusicXML · Wedge](https://www.w3.org/2021/06/musicxml40/musicxml-reference/examples/wedge-element/) · [MusicXML · Sound](https://www.w3.org/2021/06/musicxml40/musicxml-reference/elements/sound/)
+
+<a id="exchange-plugin-state"></a>
+
+### 恢复第三方插件状态
+
+![恢复第三方插件状态](../../images/structure/zh/exchange-plugin-state.svg)
+
+Production 保存设备顺序、身份和 stateAssetId。Manifest 关联实际状态字节。加载前核对兼容插件，缺失时保留状态并遵循声明的策略。
+
 <a id="vocal-arrangement"></a>
 
 ## OSTF 如何描述主旋律、和声、歌词与唱法

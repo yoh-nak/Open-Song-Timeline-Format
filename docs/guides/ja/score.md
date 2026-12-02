@@ -330,6 +330,95 @@ python examples/sdk/visit-note-window/read.py examples/sdk/visit-note-window/res
 
 [Score](../../../examples/sdk/visit-note-window/rest-on-repeat.ostf) · [API](../../read/ja/sdk/API_REFERENCE.md#read-a-finite-visit-note-window)
 
+<a id="format-exchange"></a>
+
+## MIDI 2.0・DAWproject・MusicXMLとの受け渡し
+
+<a id="exchange-midi2"></a>
+
+### MIDI 2.0とOSTFの相互変換
+
+![MIDI 2.0とOSTFの相互変換](../../images/structure/ja/exchange-midi2.svg)
+
+OSTF 6.0のCoreは、クリップ・ノート・演奏順を持つ曲のJSONです。MIDI 2.0のChannel Voiceメッセージは、音を鳴らす操作をUMPで伝えます。MIDI Clip FileはUMPに時刻情報を付けて保存する経路です。ここで示すのは変換器の設計案です。
+
+| OSTFから出す | MIDI 2.0から取り込む |
+|---|---|
+| クリップ開始＋ノートの相対位置でNote On、さらに長さを足してNote Off。反復を演奏として出す場合は有限のVisit順で展開。 | Group・Channel・ピッチとイベント順で開始と終了を組にし、選んだPPQへ換算。重なる同音や終端のない音は黙って割り当てず診断する。クリップの区切りやIDは取り込み方針で作る。 |
+| OSTFのバスをホスト設定でGroup／Channelへ割り当てる。7ビットのベロシティをMIDI Associationの変換規則で16ビットに換算。 | 16ビットのベロシティをCoreの範囲に縮約し、元の精度や再構成できない情報を報告。必要なら入力UMPも別素材として保持。 |
+| CC・チャンネル圧・ピッチベンド等は対象メッセージと分解能を対応付ける。ライブの受け側が使えるプロトコル・機能を確認する。 | Coreで表せないノート属性、32ビット値、対応付けのないノート単位制御を記録。元の曲のセクション、歌詞とノートのID関係、DAWのミックス設定はメッセージだけから復元できない。 |
+
+[MIDI Association · UMP / MIDI 2.0](https://midi.org/midi-2-0-protocol) · [Bit scaling](https://midi.org/midi-2-0-bit-scaling-and-resolution) · [MIDI Clip File / Profiles](https://midi.org/the-state-of-midi-2-0-high-resolution-performance-and-the-rise-of-profiles-update-feb-2026)
+
+<a id="exchange-expression"></a>
+
+### 演奏指示・歌唱表現をMIDIや音声に反映する
+
+![演奏指示・歌唱表現をMIDIや音声に反映する](../../images/structure/ja/exchange-expression.svg)
+
+変換器は先に演奏順、声部、対象ノートを確定します。たとえば「弱く入る」はノート開始時のベロシティに、ノートを鳴らしたまま強める意図は、受け側がその用途で解釈するCCやノート単位のコントローラーに割り当てる案です。元データに明示値があればその値を保存し、記号から生成した値を別の変換結果として記録します。
+
+歌唱ピッチ曲線の −50 セントをノート単位のピッチへ変換する場合、音源の対応・レンジ・時刻・補間を確認します。発音、息継ぎ、声質や歌唱技法は、対象音源に共通の解釈が確認できる項目だけを割り当てます。音素と表現を受け取れる歌唱エンジンに渡してWAVを生成する経路もあります。似た名前のCCやパラメーターへの自動読み替えは変換として認めず、未対応項目を元ID付きで報告する設計です。
+
+<a id="exchange-dawproject"></a>
+
+### OSTFPからDAWprojectへ
+
+![OSTFPからDAWprojectへ](../../images/structure/ja/exchange-dawproject.svg)
+
+変換器はManifestを開き、CoreとProduction Sessionを結びます。CoreのトラックID、制作チャンネルのID、デバイスのIDを対応表にして参照を書き換えます。曲上の配置はtick ÷ PPQで四分音符単位に換算し、録音の切り出しは元のサンプルレートでframeから時間に換算します。DAWprojectの時間単位とクリップ内の時刻原点を項目ごとに確認します。
+
+| OSTFPの元データ | DAWprojectへの配置案 |
+|---|---|
+| `tracks[]`、`clips[]`、`notes[]` | TrackとArrangement上のClip／Notes |
+| `audioRegions[]` とWAV | オーディオClip、Audio、素材参照。クリップ位置と原音オフセットを個別に変換 |
+| `channels[]`、センド、`automation[]` | Channel、ルーティング、送信先、制御点。受け側で解釈できる範囲を報告 |
+| デバイスIDと状態素材 | 対応する形式と状態の正確な対応が確認できた場合にデバイスとStateへ配置 |
+
+ZIP内の `project.xml` を公開XSDで検査し、受け側DAWで開き直してノート位置、原音の切り出し、センド、音源状態を照合します。OSTF独自の声部への発音指定やVisit等、変換先に対応がない情報は原本に保持します。SDKの変換器・DAWでの再オープンは未検証です。
+
+[DAWproject format](https://github.com/bitwig/dawproject) · [Project.xsd](https://github.com/bitwig/dawproject/blob/main/Project.xsd)
+
+<a id="exchange-musicxml"></a>
+
+### OSTFからMusicXMLへ
+
+![OSTFからMusicXMLへ](../../images/structure/ja/exchange-musicxml.svg)
+
+OSTF Notationには楽譜のパート・段・声部・小節や、音符・休符、実音と記譜音の区別があります。MusicXMLへの出力では `parts`・`measures`・`events` を `part`・`measure`・`note` に対応付け、小節内の有理数の時価から `divisions` と `duration` を選びます。たとえば四分音符の1/3を `divisions=3` なら `duration=1` で表せます。タイ、連符、歌詞の継続は関連付けをたどって出力します。Coreのみから作る場合は、異名同音の綴り・声部・タイや連符の推定方針を指定します。
+
+取り込み時はMusicXMLの原本を保持し、変換できた意図と元のまま保持した項目をInterchangeで区別します。未解決の反復や未対応のレイアウトを報告し、変換後に編集した場合は元ファイルへの完全な復元を前提としません。既存の対応規則に基づく説明であり、SDKの変換器は未検証です。
+
+[MusicXML 4.0 · Notation basics](https://www.w3.org/2021/06/musicxml40/tutorial/notation-basics/)
+
+<a id="exchange-notation-control"></a>
+
+### 強弱・テンポ・反復記号はグローバルトラックに置く？
+
+![強弱・テンポ・反復記号はグローバルトラックに置く？](../../images/structure/ja/exchange-notation-control.svg)
+
+テンポと全体の演奏順はDAWのグローバルレーンに表示できます。強弱は曲全体だけでなく、パート・段・声部・ノートに局所的に付けられます。現行形式にはNotationの `marks`、`spans`、`navigation` と、再生側のCore `timeline`、`performancePlans` があり、新しいグローバルトラックを追加する必要はありません。
+
+| 原本の記号 | 保持する記譜 | 再生用に確定する例 |
+|---|---|---|
+| p、f、クレッシェンド | `marks[].kind: dynamic` と `spans[].kind: hairpin`。MusicXMLの `dynamics`・`wedge` に対応 | 対象パートの強弱曲線。個別値がなければ変換方針とともに決める |
+| 付点四分音符＝90 | `marks[].tempo` に拍単位と付点、音符あたりの回数。MusicXMLの `metronome` に対応 | 四分音符換算で135 BPM。明示された再生テンポはそちらを使用 |
+| 反復線、1・2番括弧 | `navigation[]` の `repeat-start`、`repeat-end`、`ending`。MusicXMLの `repeat`・`ending` に対応 | 対応が解決できたら有限のVisit列へ。未解決の移動は診断 |
+
+**改善案。** 現行の保存形式を使い、まず上の3種類で「印刷する記号」「明示済みの再生値」「アダプターが補った再生値」を突き合わせる相互変換プロファイルを作ります。既存ファイル・スキーマはそのままで、公開SDKへの変換器追加は別工程です。初期の合格条件は、パート限定のクレッシェンドを他声部へ適用しないこと、付点四分音符＝90の表示と135 BPMの再生値を併存できること、反復の各回が有限のVisit列と一致することです。対応が不明な記号は原本に残し、再生への反映を未解決として報告します。
+
+[MusicXML · Wedge](https://www.w3.org/2021/06/musicxml40/musicxml-reference/examples/wedge-element/) · [MusicXML · Sound](https://www.w3.org/2021/06/musicxml40/musicxml-reference/elements/sound/)
+
+<a id="exchange-plugin-state"></a>
+
+### サードパーティ製プラグインの状態を再現する
+
+![サードパーティ製プラグインの状態を再現する](../../images/structure/ja/exchange-plugin-state.svg)
+
+Production Sessionのチャンネルは `deviceIds[]` に処理順を保存します。デバイスは `plugin.format`、`plugin.pluginId` と任意の版情報で音源・エフェクトを識別します。`stateAssetId` はProductionの状態素材を指し、Manifestの `productionAsset` 束縛からOSTFP内の実バイトにたどれます。設定のバイト列に加え、デバイスID・パラメーターIDを参照するオートメーション、バイパス、ルーティングも保存します。
+
+開き直すときは状態ファイルの同一性を照合し、対応するプラグイン・版・依存素材を確認して、状態をプラグインの対応する方法で渡します。使えない場合は `onUnavailable` を確認して元の状態を保持します。明示的に選択したPortable DSPや保存済みレンダーが利用可能な場合は、それぞれの適用条件に従います。同じ状態ファイルを保持したことと、同じ音を得られたことの確認には、それぞれバイト照合とレンダリング検証が必要です。
+
 <a id="vocal-arrangement"></a>
 
 ## メロディー・コーラス・歌詞・歌唱表現を一緒に見る

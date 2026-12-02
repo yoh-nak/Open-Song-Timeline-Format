@@ -8506,5 +8506,41 @@
     "ja": "声部と歌詞の時間関係、歌唱表現の保存、Synthesizer VとVOCALOIDへの受け渡し設計を3枚の図で説明した。製品別のプロジェクト変換と実機での往復は未検証。",
     "es": "Tres figuras muestran la línea vocal, los controles y el intercambio con Synthesizer V y VOCALOID. La conversión nativa y la prueba de ida y vuelta quedan por verificar.",
     "zh": "三张图说明声部时序、演唱表情和传给 Synthesizer V 或 VOCALOID 的设计。原生项目转换及来回验证尚未完成。"
+  },
+  "MIDI・楽譜の変換とプラグイン状態を図解": {
+    "en": "Diagram MIDI, notation exchange and plug-in state",
+    "ja": "MIDI・楽譜の変換とプラグイン状態を図解",
+    "es": "Diagramas de MIDI, notación y plugins",
+    "zh": "图解 MIDI、乐谱转换与插件状态"
+  },
+  "Diagram MIDI, notation exchange and plug-in state": {
+    "en": "Diagram MIDI, notation exchange and plug-in state",
+    "ja": "MIDI・楽譜の変換とプラグイン状態を図解",
+    "es": "Diagramas de MIDI, notación y plugins",
+    "zh": "图解 MIDI、乐谱转换与插件状态"
+  },
+  "MIDI 2.0、表現制御、DAWproject、MusicXML、楽譜記号、プラグイン状態を6枚で図示した。楽譜記号を保持し、再生値の生成過程を記録する変換設計を追加した。": {
+    "en": "Six illustrations cover MIDI 2.0, expression, DAWproject, MusicXML, notation marks and plug-in state. The proposed notation adapter preserves printed marks and reports derived playback decisions.",
+    "ja": "MIDI 2.0、表現制御、DAWproject、MusicXML、楽譜記号、プラグイン状態を6枚で図示した。楽譜記号を保持し、再生値の生成過程を記録する変換設計を追加した。",
+    "es": "Seis diagramas cubren MIDI 2.0, expresión, DAWproject, MusicXML, signos y estado de plugins. La propuesta conserva los signos y documenta las decisiones de reproducción.",
+    "zh": "六张图说明 MIDI 2.0、表情、DAWproject、MusicXML、乐谱标记与插件状态。提案保留原标记并记录生成播放值的决策。"
+  },
+  "Six illustrations cover MIDI 2.0, expression, DAWproject, MusicXML, notation marks and plug-in state. The proposed notation adapter preserves printed marks and reports derived playback decisions.": {
+    "en": "Six illustrations cover MIDI 2.0, expression, DAWproject, MusicXML, notation marks and plug-in state. The proposed notation adapter preserves printed marks and reports derived playback decisions.",
+    "ja": "MIDI 2.0、表現制御、DAWproject、MusicXML、楽譜記号、プラグイン状態を6枚で図示した。楽譜記号を保持し、再生値の生成過程を記録する変換設計を追加した。",
+    "es": "Seis diagramas cubren MIDI 2.0, expresión, DAWproject, MusicXML, signos y estado de plugins. La propuesta conserva los signos y documenta las decisiones de reproducción.",
+    "zh": "六张图说明 MIDI 2.0、表情、DAWproject、MusicXML、乐谱标记与插件状态。提案保留原标记并记录生成播放值的决策。"
+  },
+  "変換と再生の設計": {
+    "en": "Conversion and playback design",
+    "ja": "変換と再生の設計",
+    "es": "Diseño de conversión y reproducción",
+    "zh": "转换与播放设计"
+  },
+  "Conversion and playback design": {
+    "en": "Conversion and playback design",
+    "ja": "変換と再生の設計",
+    "es": "Diseño de conversión y reproducción",
+    "zh": "转换与播放设计"
   }
 }

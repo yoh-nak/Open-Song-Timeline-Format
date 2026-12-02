@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="245" viewBox="0 0 960 245" role="img" aria-labelledby="t d" xml:lang="en">
+<title id="t">Turn performance instructions into output</title><desc id="d">Proposed adapter · SDK conversion unverified</desc>
+<style>text{font-family:Arial,"Yu Gothic","Microsoft YaHei",sans-serif;fill:#163644}.title{font-size:24px;font-weight:700}.head{font-size:16px;font-weight:700}.body{font-size:14px}</style>
+<rect x="0" y="0" width="960" height="245" rx="9" fill="#f7faf8"/>
+<text x="22" y="35" class="title">Turn performance instructions into output</text>
+<text x="22" y="60" class="body">Proposed adapter · SDK conversion unverified</text>
+<rect x="22" y="80" width="289" height="120" rx="9" fill="#dceee6"/>
+<text x="34" y="106" class="head">Stored intent</text>
+<text x="34" y="131" class="body">notation.marks / spans</text>
+<text x="34" y="150" class="body">vocalPerformances.pitchCurves</text>
+<text x="34" y="169" class="body">phonemeEvents / breathEvents</text>
+<path d="M312 140h20m-7 -5 7 5-7 5" fill="none" stroke="#356171" stroke-width="2"/>
+<rect x="335" y="80" width="289" height="120" rx="9" fill="#f7ebd0"/>
+<text x="347" y="106" class="head">Resolve the performance</text>
+<text x="347" y="131" class="body">Resolve Visit, voice and note IDs</text>
+<text x="347" y="150" class="body">Choose the receiver and its range</text>
+<text x="347" y="169" class="body">Record any approximation</text>
+<path d="M625 140h20m-7 -5 7 5-7 5" fill="none" stroke="#356171" stroke-width="2"/>
+<rect x="648" y="80" width="289" height="120" rx="9" fill="#dceaf5"/>
+<text x="660" y="106" class="head">Two output paths</text>
+<text x="660" y="131" class="body">MIDI: velocity and controllers</text>
+<text x="660" y="150" class="body">Singing engine: phonemes + controls</text>
+<text x="660" y="169" class="body">Rendered vocal → WAV</text>
+<text x="22" y="227" class="body">Example: a −50 cent scoop can become per-note pitch data when the MIDI receiver supports it.</text>
+</svg>

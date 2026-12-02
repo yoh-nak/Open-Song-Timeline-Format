@@ -5,7 +5,14 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 1301–1318
+[All entries](PROGRESS.md) · 1301–1319
+
+<a id="midi楽譜の変換とプラグイン状態を図解"></a>
+## Diagram MIDI, notation exchange and plug-in state
+
+Six illustrations cover MIDI 2.0, expression, DAWproject, MusicXML, notation marks and plug-in state. The proposed notation adapter preserves printed marks and reports derived playback decisions.
+
+[Conversion and playback design](../../../guides/en/score.md#format-exchange)
 
 <a id="歌唱データと歌唱ソフトへの受け渡しを図解"></a>
 ## Illustrate vocal data and singing editor exchange

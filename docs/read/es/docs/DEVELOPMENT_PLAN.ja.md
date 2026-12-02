@@ -7,6 +7,13 @@ Traducción de consulta asistida por máquina · para los requisitos normativos,
 
 
 
+<a id="midi楽譜の変換とプラグイン状態を図解"></a>
+## Diagramas de MIDI, notación y plugins
+
+Seis diagramas cubren MIDI 2.0, expresión, DAWproject, MusicXML, signos y estado de plugins. La propuesta conserva los signos y documenta las decisiones de reproducción.
+
+[Diseño de conversión y reproducción](../../../guides/es/score.md#format-exchange)
+
 <a id="スコアに保存したテンポでオーディオの境界を求める"></a>
 ## Situar un límite de audio con el tempo guardado
 

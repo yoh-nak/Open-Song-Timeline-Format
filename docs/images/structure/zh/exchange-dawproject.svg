@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="245" viewBox="0 0 960 245" role="img" aria-labelledby="t d" xml:lang="zh">
+<title id="t">从 OSTFP 到 DAWproject</title><desc id="d">适配器设计 · SDK 转换尚未验证</desc>
+<style>text{font-family:Arial,"Yu Gothic","Microsoft YaHei",sans-serif;fill:#163644}.title{font-size:24px;font-weight:700}.head{font-size:16px;font-weight:700}.body{font-size:14px}</style>
+<rect x="0" y="0" width="960" height="245" rx="9" fill="#f7faf8" />
+<text x="22" y="35" class="title">从 OSTFP 到 DAWproject</text>
+<text x="22" y="60" class="body">适配器设计 · SDK 转换尚未验证</text>
+<rect x="22" y="80" width="289" height="120" rx="9" fill="#dceee6" />
+<text x="34" y="106" class="head">OSTFP</text>
+<text x="34" y="131" class="body">score.ostf · tracks / clips / notes</text>
+<text x="34" y="150" class="body">Production Session · channels</text>
+<text x="34" y="169" class="body">Manifest · WAV / plug-in assets</text>
+<path d="M312 140h20m-7 -5 7 5-7 5" fill="none" stroke="#356171" stroke-width="2" />
+<rect x="335" y="80" width="289" height="120" rx="9" fill="#f7ebd0" />
+<text x="347" y="106" class="head">解析引用与时间单位</text>
+<text x="347" y="131" class="body">作品 tick ÷ PPQ → 四分音符单位</text>
+<text x="347" y="150" class="body">解析录音素材与设备 ID</text>
+<text x="347" y="169" class="body">保留原录音偏移</text>
+<path d="M625 140h20m-7 -5 7 5-7 5" fill="none" stroke="#356171" stroke-width="2" />
+<rect x="648" y="80" width="289" height="120" rx="9" fill="#dceaf5" />
+<text x="660" y="106" class="head">.dawproject ZIP</text>
+<text x="660" y="131" class="body">project.xml · Track / Channel</text>
+<text x="660" y="150" class="body">Arrangement · Clip / Notes / Audio</text>
+<text x="660" y="169" class="body">State files and media assets</text>
+<text x="22" y="227" class="body">验证 XML，并在目标 DAW 中重新打开检查路由与时间。</text>
+</svg>

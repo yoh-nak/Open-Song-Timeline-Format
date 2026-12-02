@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="245" viewBox="0 0 960 245" role="img" aria-labelledby="t d" xml:lang="ja">
+<title id="t">OSTF CoreとMIDI 2.0 UMP</title><desc id="d">変換アダプターの設計案・SDKでの変換は未検証</desc>
+<style>text{font-family:Arial,"Yu Gothic","Microsoft YaHei",sans-serif;fill:#163644}.title{font-size:24px;font-weight:700}.head{font-size:16px;font-weight:700}.body{font-size:14px}</style>
+<rect x="0" y="0" width="960" height="245" rx="9" fill="#f7faf8" />
+<text x="22" y="35" class="title">OSTF CoreとMIDI 2.0 UMP</text>
+<text x="22" y="60" class="body">変換アダプターの設計案・SDKでの変換は未検証</text>
+<rect x="22" y="80" width="289" height="120" rx="9" fill="#dceee6" />
+<text x="34" y="106" class="head">OSTF Core JSON</text>
+<text x="34" y="131" class="body">clip.start 3840 + note.start 960</text>
+<text x="34" y="150" class="body">note.duration 480 · pitch 69</text>
+<text x="34" y="169" class="body">ppq 960 · velocity 80</text>
+<path d="M312 140h20m-7 -5 7 5-7 5" fill="none" stroke="#356171" stroke-width="2" />
+<path d="M332 158h-20m7 -5 -7 5 7 5" fill="none" stroke="#356171" stroke-width="2" />
+<rect x="335" y="80" width="289" height="120" rx="9" fill="#f7ebd0" />
+<text x="347" y="106" class="head">時刻・出力先を変換</text>
+<text x="347" y="131" class="body">開始4800／終了5280 tick</text>
+<text x="347" y="150" class="body">バス → 設定したGroup／Channel</text>
+<text x="347" y="169" class="body">7-bit velocity → 16-bit velocity</text>
+<path d="M625 140h20m-7 -5 7 5-7 5" fill="none" stroke="#356171" stroke-width="2" />
+<path d="M645 158h-20m7 -5 -7 5 7 5" fill="none" stroke="#356171" stroke-width="2" />
+<rect x="648" y="80" width="289" height="120" rx="9" fill="#dceaf5" />
+<text x="660" y="106" class="head">MIDI 2.0 Channel Voice</text>
+<text x="660" y="131" class="body">Note On · 69</text>
+<text x="660" y="150" class="body">Note Off · 69</text>
+<text x="660" y="169" class="body">MIDI Clip Fileに時刻を収録</text>
+<text x="22" y="227" class="body">逆変換ではNote On／Offを対にしてCoreに戻し、時刻や分解能の損失を記録。</text>
+</svg>

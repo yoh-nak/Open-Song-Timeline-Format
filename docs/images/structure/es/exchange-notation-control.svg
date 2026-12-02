@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="245" viewBox="0 0 960 245" role="img" aria-labelledby="t d" xml:lang="es">
+<title id="t">Un signo impreso y su reproducción</title><desc id="d">El ámbito distingue toda la obra, una parte o una nota.</desc>
+<style>text{font-family:Arial,"Yu Gothic","Microsoft YaHei",sans-serif;fill:#163644}.title{font-size:24px;font-weight:700}.head{font-size:16px;font-weight:700}.body{font-size:14px}</style>
+<rect x="0" y="0" width="960" height="245" rx="9" fill="#f7faf8" />
+<text x="22" y="35" class="title">Un signo impreso y su reproducción</text>
+<text x="22" y="60" class="body">El ámbito distingue toda la obra, una parte o una nota.</text>
+<rect x="22" y="80" width="289" height="120" rx="9" fill="#dceee6" />
+<text x="34" y="106" class="head">Signos en la partitura</text>
+<text x="34" y="131" class="body">p → crescendo → f</text>
+<text x="34" y="150" class="body">♩ = 120</text>
+<text x="34" y="169" class="body">|: A :|   /   1.  2.</text>
+<path d="M312 140h20m-7 -5 7 5-7 5" fill="none" stroke="#356171" stroke-width="2" />
+<rect x="335" y="80" width="289" height="120" rx="9" fill="#f7ebd0" />
+<text x="347" y="106" class="head">OSTF Notation</text>
+<text x="347" y="131" class="body">marks[].kind: dynamic / tempo</text>
+<text x="347" y="150" class="body">spans[].kind: hairpin</text>
+<text x="347" y="169" class="body">navigation[]: repeat / ending</text>
+<path d="M625 140h20m-7 -5 7 5-7 5" fill="none" stroke="#356171" stroke-width="2" />
+<rect x="648" y="80" width="289" height="120" rx="9" fill="#dceaf5" />
+<text x="660" y="106" class="head">Reproducción realizada</text>
+<text x="660" y="131" class="body">Velocidad o curva expresiva</text>
+<text x="660" y="150" class="body">timeline.tempoChanges[]</text>
+<text x="660" y="169" class="body">performancePlans[].visits[]</text>
+<text x="22" y="227" class="body">Tempo y repeticiones globales en un carril común. La dinámica puede pertenecer a una voz.</text>
+</svg>

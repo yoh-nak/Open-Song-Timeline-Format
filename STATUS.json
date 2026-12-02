@@ -1,4 +1,11 @@
 {
+  "formatExchangeGuide": {
+    "branch": "develop",
+    "guide": "docs/guides/ja/score.md#format-exchange",
+    "scope": "4 reader languages, 6 figures. Inherited Notation/Interchange and Production Session; proposed MIDI 2.0 and DAWproject adapters and focused MusicXML playback realization profile. Converter, device playback and third-party reopen unverified.",
+    "verification": "Checked inherited schema fields and notation kinds, exact time examples, and the binding of a WAV in the sample OSTFP. All 24 localized SVGs passed Chromium text bounds checks. No converter or target application was executed.",
+    "next": "Prepare MusicXML 4.0 input fixtures for a scoped hairpin, dotted metronome and finite endings; verify source/derived fields separately before implementing adapters."
+  },
   "vocalInterchangeGuide": {
     "branch": "develop",
     "guide": "docs/guides/ja/score.md#vocal-arrangement",

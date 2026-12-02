@@ -7,6 +7,13 @@ Machine-assisted reader translation · consult the original for normative wordin
 
 
 
+<a id="midi楽譜の変換とプラグイン状態を図解"></a>
+## Diagram MIDI, notation exchange and plug-in state
+
+Six illustrations cover MIDI 2.0, expression, DAWproject, MusicXML, notation marks and plug-in state. The proposed notation adapter preserves printed marks and reports derived playback decisions.
+
+[Conversion and playback design](../../../guides/en/score.md#format-exchange)
+
 <a id="スコアに保存したテンポでオーディオの境界を求める"></a>
 ## Match an audio boundary to the tempo saved in the score
 

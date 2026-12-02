@@ -1798,5 +1798,235 @@
     "ja": "移行先で発音・使う音源・音程・歌の強弱を確認する。",
     "es": "Revisar fonemas, banco de voz, altura y dinámica en el destino.",
     "zh": "在目标编辑器检查发音、音源、音高和力度。"
+  },
+  "Proposed adapter · SDK conversion unverified": {
+    "ja": "変換アダプターの設計案・SDKでの変換は未検証",
+    "es": "Adaptador propuesto · conversión sin verificar",
+    "zh": "适配器设计 · SDK 转换尚未验证"
+  },
+  "OSTF Core and MIDI 2.0 UMP": {
+    "ja": "OSTF CoreとMIDI 2.0 UMP",
+    "es": "OSTF Core y MIDI 2.0 UMP",
+    "zh": "OSTF Core 与 MIDI 2.0 UMP"
+  },
+  "Clock and route mapping": {
+    "ja": "時刻・出力先を変換",
+    "es": "Convertir tiempo y ruta",
+    "zh": "转换时间与路由"
+  },
+  "Onset 4800, release 5280 ticks": {
+    "ja": "開始4800／終了5280 tick",
+    "es": "Inicio 4800, fin 5280 ticks",
+    "zh": "起音 4800，结束 5280 tick"
+  },
+  "Bus → configured Group / Channel": {
+    "ja": "バス → 設定したGroup／Channel",
+    "es": "Bus → Group / Channel configurado",
+    "zh": "总线 → 配置的 Group / Channel"
+  },
+  "MIDI Clip File can carry timing": {
+    "ja": "MIDI Clip Fileに時刻を収録",
+    "es": "MIDI Clip File almacena tiempos",
+    "zh": "MIDI Clip File 可保存时间"
+  },
+  "Import pairs Note On/Off, builds Core tracks and reports timing or resolution loss.": {
+    "ja": "逆変換ではNote On／Offを対にしてCoreに戻し、時刻や分解能の損失を記録。",
+    "es": "La importación empareja Note On/Off y registra pérdidas de tiempo o resolución.",
+    "zh": "导入时配对 Note On/Off，构建 Core 轨道并记录时间或精度损失。"
+  },
+  "Turn performance instructions into output": {
+    "ja": "演奏指示・歌唱表現から実際の出力へ",
+    "es": "De instrucciones de interpretación a la salida",
+    "zh": "从演奏指令到输出"
+  },
+  "Stored intent": {
+    "ja": "保存した演奏指示",
+    "es": "Intención guardada",
+    "zh": "保存的演奏意图"
+  },
+  "Resolve the performance": {
+    "ja": "演奏内容を確定",
+    "es": "Realizar la interpretación",
+    "zh": "确定演奏内容"
+  },
+  "Resolve Visit, voice and note IDs": {
+    "ja": "Visit・声部・ノートIDを解決",
+    "es": "Resolver Visit, voz y notas",
+    "zh": "解析 Visit、声部和音符ID"
+  },
+  "Choose the receiver and its range": {
+    "ja": "音源と対応レンジを確認",
+    "es": "Elegir receptor y rango",
+    "zh": "选择音源与参数范围"
+  },
+  "Record any approximation": {
+    "ja": "近似した項目を記録",
+    "es": "Registrar aproximaciones",
+    "zh": "记录近似处理"
+  },
+  "Two output paths": {
+    "ja": "2つの出力経路",
+    "es": "Dos vías de salida",
+    "zh": "两个输出路径"
+  },
+  "MIDI: velocity and controllers": {
+    "ja": "MIDI：ベロシティ／コントローラー",
+    "es": "MIDI: velocidad y controles",
+    "zh": "MIDI：力度与控制器"
+  },
+  "Singing engine: phonemes + controls": {
+    "ja": "歌唱エンジン：音素＋表現値",
+    "es": "Motor vocal: fonemas + controles",
+    "zh": "歌声引擎：音素与表情"
+  },
+  "Rendered vocal → WAV": {
+    "ja": "歌声を合成 → WAV",
+    "es": "Canto renderizado → WAV",
+    "zh": "合成歌声 → WAV"
+  },
+  "Example: a −50 cent scoop can become per-note pitch data when the MIDI receiver supports it.": {
+    "ja": "例：−50セントのしゃくりは、対応音源ならノート単位のピッチデータに変換。",
+    "es": "Ejemplo: una subida desde −50 cents puede convertirse en altura por nota si el receptor lo admite.",
+    "zh": "例如兼容音源可将从 −50 音分滑入转换为逐音符音高数据。"
+  },
+  "OSTFP to DAWproject": {
+    "ja": "OSTFPからDAWprojectへ",
+    "es": "De OSTFP a DAWproject",
+    "zh": "从 OSTFP 到 DAWproject"
+  },
+  "Resolve references and units": {
+    "ja": "参照と時間単位を解決",
+    "es": "Resolver referencias y unidades",
+    "zh": "解析引用与时间单位"
+  },
+  "Score tick ÷ PPQ → beat units": {
+    "ja": "曲のtick ÷ PPQ → 四分音符単位",
+    "es": "Tick ÷ PPQ → negras",
+    "zh": "作品 tick ÷ PPQ → 四分音符单位"
+  },
+  "Resolve audio and device IDs": {
+    "ja": "録音素材・デバイスIDを解決",
+    "es": "Resolver audio y dispositivos",
+    "zh": "解析录音素材与设备 ID"
+  },
+  "Keep source audio offsets": {
+    "ja": "原音からの切り出し位置を保持",
+    "es": "Conservar offsets de audio",
+    "zh": "保留原录音偏移"
+  },
+  "Validate the XML and reopen it in the destination DAW to check routing and timing.": {
+    "ja": "XMLを検証し、受け側DAWで開き直してルーティング・位置を確認。",
+    "es": "Validar el XML y comprobar rutas y tiempos en el DAW receptor.",
+    "zh": "验证 XML，并在目标 DAW 中重新打开检查路由与时间。"
+  },
+  "OSTF Notation and MusicXML 4.0": {
+    "ja": "OSTF NotationとMusicXML 4.0",
+    "es": "OSTF Notation y MusicXML 4.0",
+    "zh": "OSTF Notation 与 MusicXML 4.0"
+  },
+  "Existing mapping rules · converter not yet verified": {
+    "ja": "既存の対応規則・変換器は未検証",
+    "es": "Reglas existentes · conversor sin verificar",
+    "zh": "既有映射规则 · 转换器尚未验证"
+  },
+  "Write the score structure": {
+    "ja": "楽譜の構造に組み立てる",
+    "es": "Construir la partitura",
+    "zh": "构建乐谱结构"
+  },
+  "Choose exact divisions per measure": {
+    "ja": "小節内の時間を表せるdivisions",
+    "es": "Elegir divisions exactas",
+    "zh": "选择能精确表示时值的 divisions"
+  },
+  "Apply voices, ties and lyric links": {
+    "ja": "声部・タイ・歌詞を結ぶ",
+    "es": "Unir voces, ligaduras y letra",
+    "zh": "关联声部、延音线和歌词"
+  },
+  "Keep the original on import": {
+    "ja": "取り込み時に原本を保持",
+    "es": "Conservar el original al importar",
+    "zh": "导入时保留原件"
+  },
+  "Core-only input needs an explicit notation policy for spelling, note values and voices.": {
+    "ja": "Coreだけから出すときは、異名同音の綴り・音価・声部を決める方針が必要。",
+    "es": "Con solo Core se necesita una política de grafía, figuras y voces.",
+    "zh": "仅有 Core 时，需要明确音名拼写、音符时值和声部策略。"
+  },
+  "A printed sign and its playback meaning": {
+    "ja": "楽譜記号と再生制御のつながり",
+    "es": "Un signo impreso y su reproducción",
+    "zh": "记谱符号与播放控制"
+  },
+  "Use scope to distinguish the whole song from one part or note.": {
+    "ja": "曲全体か、特定パート／ノートかを指定する。",
+    "es": "El ámbito distingue toda la obra, una parte o una nota.",
+    "zh": "通过作用范围区分全曲、声部或单音。"
+  },
+  "Symbols in the score": {
+    "ja": "楽譜上の記号",
+    "es": "Signos en la partitura",
+    "zh": "谱面符号"
+  },
+  "Resolved playback": {
+    "ja": "確定した再生データ",
+    "es": "Reproducción realizada",
+    "zh": "确定后的播放数据"
+  },
+  "Velocity or an expression curve": {
+    "ja": "ベロシティ／表現曲線",
+    "es": "Velocidad o curva expresiva",
+    "zh": "力度或表情曲线"
+  },
+  "Tempo and shared repeat order can appear in a global lane. Dynamics can be local to a voice or part.": {
+    "ja": "テンポ・全体の反復はグローバルレーンへ。強弱は声部やパート単位にも指定。",
+    "es": "Tempo y repeticiones globales en un carril común. La dinámica puede pertenecer a una voz.",
+    "zh": "速度与全曲反复可显示在全局轨道，力度可限定到声部。"
+  },
+  "Preserve and reopen third-party plug-in state": {
+    "ja": "外部プラグインの設定を保存して再現する",
+    "es": "Guardar y restaurar un plugin externo",
+    "zh": "保存并恢复第三方插件状态"
+  },
+  "Production Session and OSTFP already define the stored links.": {
+    "ja": "Production SessionとOSTFPに保存用の参照がある。",
+    "es": "Production Session y OSTFP ya definen los vínculos.",
+    "zh": "Production Session 与 OSTFP 已定义保存引用。"
+  },
+  "Channel and device chain": {
+    "ja": "チャンネルとデバイス順",
+    "es": "Canal y cadena de dispositivos",
+    "zh": "通道与设备链"
+  },
+  "State bytes inside the project": {
+    "ja": "プロジェクト内の設定バイト",
+    "es": "Estado binario en el proyecto",
+    "zh": "项目内的状态字节"
+  },
+  "Verify the stored SHA-256": {
+    "ja": "保存したSHA-256を照合",
+    "es": "Verificar el SHA-256 guardado",
+    "zh": "核验已保存的 SHA-256"
+  },
+  "Recipient chooses how to render": {
+    "ja": "受け側で読み込み・再生",
+    "es": "Cargar y reproducir en el destino",
+    "zh": "在接收端加载并播放"
+  },
+  "Load a compatible plug-in": {
+    "ja": "互換プラグインを読み込む",
+    "es": "Cargar un plugin compatible",
+    "zh": "加载兼容插件"
+  },
+  "Apply state and automation": {
+    "ja": "状態とオートメーションを適用",
+    "es": "Aplicar estado y automatización",
+    "zh": "应用状态与自动化"
+  },
+  "If unavailable, preserve the state and follow the declared policy or selected portable renderer.": {
+    "ja": "使えない場合は状態を保持し、宣言された方針や選択済みのPortable DSPに従う。",
+    "es": "Si no está disponible, conservar el estado y aplicar la política o renderizador seleccionado.",
+    "zh": "不可用时保留状态，并按声明策略或已选可移植渲染器处理。"
   }
 }

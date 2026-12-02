@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="245" viewBox="0 0 960 245" role="img" aria-labelledby="t d" xml:lang="es">
+<title id="t">OSTF Notation y MusicXML 4.0</title><desc id="d">Reglas existentes · conversor sin verificar</desc>
+<style>text{font-family:Arial,"Yu Gothic","Microsoft YaHei",sans-serif;fill:#163644}.title{font-size:24px;font-weight:700}.head{font-size:16px;font-weight:700}.body{font-size:14px}</style>
+<rect x="0" y="0" width="960" height="245" rx="9" fill="#f7faf8" />
+<text x="22" y="35" class="title">OSTF Notation y MusicXML 4.0</text>
+<text x="22" y="60" class="body">Reglas existentes · conversor sin verificar</text>
+<rect x="22" y="80" width="289" height="120" rx="9" fill="#dceee6" />
+<text x="34" y="106" class="head">OSTF Notation</text>
+<text x="34" y="131" class="body">parts / staves / voices / measures</text>
+<text x="34" y="150" class="body">events · writtenPitch</text>
+<text x="34" y="169" class="body">offsetQuarter / durationQuarter</text>
+<path d="M312 140h20m-7 -5 7 5-7 5" fill="none" stroke="#356171" stroke-width="2" />
+<path d="M332 158h-20m7 -5 -7 5 7 5" fill="none" stroke="#356171" stroke-width="2" />
+<rect x="335" y="80" width="289" height="120" rx="9" fill="#f7ebd0" />
+<text x="347" y="106" class="head">Construir la partitura</text>
+<text x="347" y="131" class="body">Elegir divisions exactas</text>
+<text x="347" y="150" class="body">Unir voces, ligaduras y letra</text>
+<text x="347" y="169" class="body">Conservar el original al importar</text>
+<path d="M625 140h20m-7 -5 7 5-7 5" fill="none" stroke="#356171" stroke-width="2" />
+<path d="M645 158h-20m7 -5 -7 5 7 5" fill="none" stroke="#356171" stroke-width="2" />
+<rect x="648" y="80" width="289" height="120" rx="9" fill="#dceaf5" />
+<text x="660" y="106" class="head">MusicXML 4.0</text>
+<text x="660" y="131" class="body">part / measure / note / lyric</text>
+<text x="660" y="150" class="body">direction / metronome / wedge</text>
+<text x="660" y="169" class="body">barline / repeat / ending</text>
+<text x="22" y="227" class="body">Con solo Core se necesita una política de grafía, figuras y voces.</text>
+</svg>
