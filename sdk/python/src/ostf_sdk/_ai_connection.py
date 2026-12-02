@@ -32,6 +32,7 @@ class _Job(TypedDict):
     job_id: str
     sequence: int
     state: str
+    cancellation_requested: NotRequired[bool]
 
 
 class _Attempt(TypedDict):
@@ -211,14 +212,24 @@ class AiConnectionManager:
         self._active(client_id, connection_id)
         if (not isinstance(reply, dict) or reply.get("request_id") != request_id or not _text(reply.get("job_id"))
                 or type(reply.get("sequence")) is not int or not 0 <= reply["sequence"] <= MAX_SAFE_INTEGER
-                or not _text(reply.get("state")) or reply["state"] not in _STATES):
+                or not _text(reply.get("state")) or reply["state"] not in _STATES
+                or ("cancellation_requested" in reply and type(reply["cancellation_requested"]) is not bool)):
             raise SdkError("SDK.INVALID_STRUCTURE", "Provider reply does not match the recorded request.")
         prior = job.latest
+        cancellation_requested = reply.get("cancellation_requested")
+        previous_cancellation = prior.get("cancellation_requested") if prior else None
+        same_sequence = prior is not None and prior["sequence"] == reply["sequence"]
         if prior and (prior["job_id"] != reply["job_id"] or prior["sequence"] > reply["sequence"]
-                      or (prior["sequence"] == reply["sequence"] or prior["state"] in _TERMINAL)
-                      and prior["state"] != reply["state"]):
+                      or (same_sequence or prior["state"] in _TERMINAL) and prior["state"] != reply["state"]
+                      or (cancellation_requested is not None and previous_cancellation is not None
+                          and (same_sequence or previous_cancellation) and previous_cancellation != cancellation_requested)):
             raise SdkError("SDK.STALE_ARTIFACT", "Provider reply conflicts with the accepted job state.")
-        job.latest = _Job(request_id=request_id, job_id=reply["job_id"], sequence=reply["sequence"], state=reply["state"])
+        snapshot = _Job(request_id=request_id, job_id=reply["job_id"], sequence=reply["sequence"], state=reply["state"])
+        if cancellation_requested is None and (same_sequence or previous_cancellation is True):
+            cancellation_requested = previous_cancellation
+        if cancellation_requested is not None:
+            snapshot["cancellation_requested"] = cancellation_requested
+        job.latest = snapshot
         return job.latest.copy()
 
     def _require(self, client_id: str, connection_id: str) -> tuple[_Grant, _Transport]:

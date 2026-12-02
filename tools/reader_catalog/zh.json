@@ -11401,5 +11401,10 @@
   ". The transport must enforce scope and recheck authorization before sending the receipt.": "。传输层必须验证授权范围，并在发送回执前再次确认授权。",
   "Authenticated recovery example": "认证恢复示例",
   "On a provider recovery route, derive the requester from the authenticated grant. Pass": "在提供方的恢复路由中，根据经过身份验证的授权确定请求者。将",
-  "to the provider lookup to check the grant before reading storage and again before returning. The TypeScript/JavaScript callback can be asynchronous, while Python takes a synchronous keyword-only callback. Only a result of true allows the lookup to continue. Revocation or expiry reports": "传给提供方的查询函数，以便在读取存储前和返回结果前检查授权。TypeScript/JavaScript 支持异步回调，Python 接收仅限关键字的同步回调。只有返回 true 才继续查询。如果授权过期或被撤销，则返回"
+  "to the provider lookup to check the grant before reading storage and again before returning. The TypeScript/JavaScript callback can be asynchronous, while Python takes a synchronous keyword-only callback. Only a result of true allows the lookup to continue. Revocation or expiry reports": "传给提供方的查询函数，以便在读取存储前和返回结果前检查授权。TypeScript/JavaScript 支持异步回调，Python 接收仅限关键字的同步回调。只有返回 true 才继续查询。如果授权过期或被撤销，则返回",
+  ". The Generation Exchange adapter returns the provider's recorded value. A true value means the provider recorded the request. Use the job state": "。Generation Exchange 适配器返回提供方记录的值。true 表示提供方已记录取消请求。请使用任务状态",
+  "Job snapshots can include a boolean": "任务快照可以包含布尔字段",
+  "Lost cancellation reply example": "取消响应丢失示例",
+  "to recover the recorded value without issuing another cancellation request.": "，即可读取记录的值，无需重新发出取消请求。",
+  "to show confirmed cancellation. Adapters without cancellation evidence can omit the field. If the cancellation reply was lost, reconnect with a fresh grant and call": "来显示取消已确认。无法确认是否记录取消请求的适配器可以省略此字段。如果取消响应丢失，请使用新的授权重新连接并调用"
 }

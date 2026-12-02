@@ -192,7 +192,7 @@ AiConnectionManager
 | `status(self, client_id: str, connection_id: str, request_id: str) -> _Job` | 查询同一请求与提供方任务，无须启动新的生成。 通过同一条授权的提供方路径查询已记录的请求。 |
 | `cancel(self, client_id: str, connection_id: str, request_id: str) -> _Job` | 请求提供方取消，并确认是否已收到取消结果。 请求取消。只有提供方返回 cancelled 才表示取消已确认。 |
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_ai_connection.py#L79) · [操作约定](../../API_REFERENCE.md#manage-a-shared-ai-connection)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_ai_connection.py#L80) · [操作约定](../../API_REFERENCE.md#manage-a-shared-ai-connection)
 
 ## attach_baseline_generation_context
 

@@ -149,7 +149,7 @@ AiConnectionManager
 | `instance.status(clientId, connectionId, requestId)` | 查询同一请求与提供方任务，无须启动新的生成。 用同一客户端、连接路径和范围的有效授权查询已有任务。 |
 | `instance.cancel(clientId, connectionId, requestId)` | 请求提供方取消，并确认是否已收到取消结果。 请求取消。只有提供方返回 cancelled 才表示取消已确认。 |
 
-[声明](../../../../../../sdk/typescript/src/ai-connection.ts#L32) · [操作约定](../../API_REFERENCE.md#manage-a-shared-ai-connection)
+[声明](../../../../../../sdk/typescript/src/ai-connection.ts#L33) · [操作约定](../../API_REFERENCE.md#manage-a-shared-ai-connection)
 
 ## attachBaselineGenerationContext
 
@@ -289,7 +289,7 @@ await commitGenerationProviderJobState(storage, storageKey, expectedRevision, se
 
 **返回值** `Promise<Readonly<{ state: "conflict"; }> | Readonly<{ state: "unknown"; }> | Readonly<{ state: "replayed"; revision: string; jobState: ByteSequence; }> | Readonly<...>>`
 
-[声明](../../../../../../sdk/typescript/src/generation_exchange.ts#L2292) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../examples/sdk/daw-extensions/generation-ai.mjs#L102)
+[声明](../../../../../../sdk/typescript/src/generation_exchange.ts#L2292) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../examples/sdk/daw-extensions/generation-ai-restart.mjs#L266)
 
 ## commitGenerationProviderSubmit
 
@@ -309,7 +309,7 @@ await commitGenerationProviderSubmit(storage, storageKey, expectedRevision, serv
 
 **返回值** `Promise<Readonly<{ state: "conflict"; }> | Readonly<{ state: "unknown"; }> | Readonly<{ state: "rejected"; response: ByteSequence; }> | Readonly<{ ...; }>>`
 
-[声明](../../../../../../sdk/typescript/src/generation_exchange.ts#L2133) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../examples/sdk/daw-extensions/generation-ai-restart.mjs#L97)
+[声明](../../../../../../sdk/typescript/src/generation_exchange.ts#L2133) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../examples/sdk/daw-extensions/generation-ai-restart.mjs#L132)
 
 ## compareCandidateFrameDurationLimit
 
@@ -429,7 +429,7 @@ createGenerationExchangeAiAdapter(binding, scopeId, maxMessageBytes, exchange, n
 
 **返回值** `Transport`
 
-[声明](../../../../../../sdk/typescript/src/generation-ai-adapter.ts#L16) · [操作约定](../../API_REFERENCE.md#bind-an-ai-connection-to-generation-exchange) · [调用示例](../../../../../../examples/sdk/daw-extensions/generation-ai-restart.mjs#L92)
+[声明](../../../../../../sdk/typescript/src/generation-ai-adapter.ts#L16) · [操作约定](../../API_REFERENCE.md#bind-an-ai-connection-to-generation-exchange) · [调用示例](../../../../../../examples/sdk/daw-extensions/generation-ai-restart.mjs#L142)
 
 ## DraftCandidateReportReissueError
 
@@ -785,7 +785,7 @@ await inspectGenerationSubmitBinding(message, maxMessageBytes, maxRequestBytes, 
 
 **返回值** `Promise<Readonly<{ original: ByteSequence; requestBytes: ByteSequence; requestIdentity: Readonly<ArtifactIdentity>; project: GenerationProjectArtifactInspection; baseContext: OstfpInspection<...>; activeContextStatus: "unsupported" | ... 1 more ... | "mismatch"; scopeAnchors: readonly Readonly<...>[]; resourceBindin...`
 
-[声明](../../../../../../sdk/typescript/src/generation_exchange.ts#L65) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../examples/sdk/daw-extensions/generation-ai-restart.mjs#L83)
+[声明](../../../../../../sdk/typescript/src/generation_exchange.ts#L65) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../examples/sdk/daw-extensions/generation-ai-restart.mjs#L118)
 
 ## projectOstfpMusicalSnapshot
 
@@ -843,7 +843,7 @@ await readGenerationProviderSubmission(storage, storageKey, serviceNamespace, re
 
 **返回值** `Promise<ByteSequence | undefined>`
 
-[声明](../../../../../../sdk/typescript/src/generation_exchange.ts#L2329) · [操作约定](../../API_REFERENCE.md#bind-an-ai-connection-to-generation-exchange) · [调用示例](../../../../../../examples/sdk/daw-extensions/generation-ai-restart.mjs#L53)
+[声明](../../../../../../sdk/typescript/src/generation_exchange.ts#L2329) · [操作约定](../../API_REFERENCE.md#bind-an-ai-connection-to-generation-exchange) · [调用示例](../../../../../../examples/sdk/daw-extensions/generation-ai-restart.mjs#L66)
 
 ## respondGenerationProviderJob
 
@@ -863,7 +863,7 @@ await respondGenerationProviderJob(storage, storageKey, expectedRevision, servic
 
 **返回值** `Promise<Readonly<{ state: "conflict"; }> | Readonly<{ state: "unknown"; }> | Readonly<{ state: "replied"; revision: string; response: ByteSequence; }> | Readonly<...>>`
 
-[声明](../../../../../../sdk/typescript/src/generation_exchange.ts#L2231) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../examples/sdk/daw-extensions/generation-ai-restart.mjs#L103)
+[声明](../../../../../../sdk/typescript/src/generation_exchange.ts#L2231) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../examples/sdk/daw-extensions/generation-ai-restart.mjs#L75)
 
 ## restoreGenerationProviderCheckpoint
 

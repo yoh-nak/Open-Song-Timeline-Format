@@ -160,7 +160,7 @@ AiConnectionManager
 | `status(clientId: string, connectionId: string, requestId: string): Promise<Job>` | 同じ依頼と提供元の仕事を照会し、新たな生成を開始せずに状態を確認する。 同じ呼び出し元・接続経路・範囲に対する有効な許可で、既存のジョブを照会します。 |
 | `cancel(clientId: string, connectionId: string, requestId: string): Promise<Job>` | 提供元に取り消しを依頼し、結果が確認できたかを判別する。 取消を要求します。提供元が cancelled を返した時点で取消が確定します。 |
 
-[宣言](../../../../../../sdk/typescript/src/ai-connection.ts#L32) · [操作の契約](../../API_REFERENCE.md#manage-a-shared-ai-connection)
+[宣言](../../../../../../sdk/typescript/src/ai-connection.ts#L33) · [操作の契約](../../API_REFERENCE.md#manage-a-shared-ai-connection)
 
 ## attachBaselineGenerationContext
 
@@ -314,7 +314,7 @@ commitGenerationProviderJobState(storage: EfficientCheckpointStorage, storageKey
 
 **戻り値** `Promise<Readonly<{ state: "conflict"; }> | Readonly<{ state: "unknown"; }> | Readonly<{ state: "replayed"; revision: string; jobState: ByteSequence; }> | Readonly<...>>`
 
-[宣言](../../../../../../sdk/typescript/src/generation_exchange.ts#L2292) · [操作の契約](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し](../../../../../../examples/sdk/daw-extensions/generation-ai.mjs#L102)
+[宣言](../../../../../../sdk/typescript/src/generation_exchange.ts#L2292) · [操作の契約](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し](../../../../../../examples/sdk/daw-extensions/generation-ai-restart.mjs#L266)
 
 ## commitGenerationProviderSubmit
 
@@ -336,7 +336,7 @@ commitGenerationProviderSubmit(storage: EfficientCheckpointStorage, storageKey: 
 
 **戻り値** `Promise<Readonly<{ state: "conflict"; }> | Readonly<{ state: "unknown"; }> | Readonly<{ state: "rejected"; response: ByteSequence; }> | Readonly<{ ...; }>>`
 
-[宣言](../../../../../../sdk/typescript/src/generation_exchange.ts#L2133) · [操作の契約](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し](../../../../../../examples/sdk/daw-extensions/generation-ai-restart.mjs#L97)
+[宣言](../../../../../../sdk/typescript/src/generation_exchange.ts#L2133) · [操作の契約](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し](../../../../../../examples/sdk/daw-extensions/generation-ai-restart.mjs#L132)
 
 ## compareCandidateFrameDurationLimit
 
@@ -468,7 +468,7 @@ createGenerationExchangeAiAdapter(binding: Binding, scopeId: string, maxMessageB
 
 **戻り値** `Transport`
 
-[宣言](../../../../../../sdk/typescript/src/generation-ai-adapter.ts#L16) · [操作の契約](../../API_REFERENCE.md#bind-an-ai-connection-to-generation-exchange) · [実際の呼び出し](../../../../../../examples/sdk/daw-extensions/generation-ai-restart.mjs#L92)
+[宣言](../../../../../../sdk/typescript/src/generation-ai-adapter.ts#L16) · [操作の契約](../../API_REFERENCE.md#bind-an-ai-connection-to-generation-exchange) · [実際の呼び出し](../../../../../../examples/sdk/daw-extensions/generation-ai-restart.mjs#L142)
 
 ## DraftCandidateReportReissueError
 
@@ -989,7 +989,7 @@ inspectGenerationSubmitBinding(message: Uint8Array, maxMessageBytes: number, max
 
 **戻り値** `Promise<Readonly<{ original: ByteSequence; requestBytes: ByteSequence; requestIdentity: Readonly<ArtifactIdentity>; project: GenerationProjectArtifactInspection; baseContext: OstfpInspection<...>; activeContextStatus: "unsupported" | ... 1 more ... | "mismatch"; scopeAnchors: readonly Readonly<...>[]; resourceBindin...`
 
-[宣言](../../../../../../sdk/typescript/src/generation_exchange.ts#L65) · [操作の契約](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し](../../../../../../examples/sdk/daw-extensions/generation-ai-restart.mjs#L83)
+[宣言](../../../../../../sdk/typescript/src/generation_exchange.ts#L65) · [操作の契約](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し](../../../../../../examples/sdk/daw-extensions/generation-ai-restart.mjs#L118)
 
 ## projectOstfpMusicalSnapshot
 
@@ -1053,7 +1053,7 @@ readGenerationProviderSubmission(storage: EfficientCheckpointStorage, storageKey
 
 **戻り値** `Promise<ByteSequence | undefined>`
 
-[宣言](../../../../../../sdk/typescript/src/generation_exchange.ts#L2329) · [操作の契約](../../API_REFERENCE.md#bind-an-ai-connection-to-generation-exchange) · [実際の呼び出し](../../../../../../examples/sdk/daw-extensions/generation-ai-restart.mjs#L53)
+[宣言](../../../../../../sdk/typescript/src/generation_exchange.ts#L2329) · [操作の契約](../../API_REFERENCE.md#bind-an-ai-connection-to-generation-exchange) · [実際の呼び出し](../../../../../../examples/sdk/daw-extensions/generation-ai-restart.mjs#L66)
 
 ## respondGenerationProviderJob
 
@@ -1075,7 +1075,7 @@ respondGenerationProviderJob(storage: EfficientCheckpointStorage, storageKey: st
 
 **戻り値** `Promise<Readonly<{ state: "conflict"; }> | Readonly<{ state: "unknown"; }> | Readonly<{ state: "replied"; revision: string; response: ByteSequence; }> | Readonly<...>>`
 
-[宣言](../../../../../../sdk/typescript/src/generation_exchange.ts#L2231) · [操作の契約](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し](../../../../../../examples/sdk/daw-extensions/generation-ai-restart.mjs#L103)
+[宣言](../../../../../../sdk/typescript/src/generation_exchange.ts#L2231) · [操作の契約](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し](../../../../../../examples/sdk/daw-extensions/generation-ai-restart.mjs#L75)
 
 ## restoreGenerationProviderCheckpoint
 

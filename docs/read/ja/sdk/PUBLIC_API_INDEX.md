@@ -14,7 +14,7 @@
 
 | API | 使う場面 | 得られるもの | 宣言 |
 |---|---|---|---|
-| `AiConnectionManager` | DAWとプラグインから許可されたAI接続を再利用し、切断後に同じ生成ジョブを照会したい | 接続元・提供元・送信範囲を照合し、切断後の古い応答や二重送信を防ぐ。 | [ai-connection.ts](../../../../sdk/typescript/src/ai-connection.ts#L32) |
+| `AiConnectionManager` | DAWとプラグインから許可されたAI接続を再利用し、切断後に同じ生成ジョブを照会したい | 接続元・提供元・送信範囲を照合し、切断後の古い応答や二重送信を防ぐ。 | [ai-connection.ts](../../../../sdk/typescript/src/ai-connection.ts#L33) |
 | `ArtifactIdentity` | 別の保存時点や転送先のデータが元のバイト列と同じか照合したい | SHA-256を比較に使える。成果物の識別情報には全体のバイト長も含まれる。 | [index.ts](../../../../sdk/typescript/src/index.ts#L17) |
 | `AudioModelPlaybackError` | 非破壊編集を再現する前に、保存されたAudio Modelとレンダー参照を点検したい。 | 検査できた範囲、診断位置、確認を保留したレンダーなどを識別できる。検査だけで新しい波形は生成されない。 | [package.ts](../../../../sdk/typescript/src/package.ts#L4872) |
 | `BaselineAudioRenderReplayOptions` | 5.4に投影したレンダーを再現して照合したい。 | 投影の再実行で資料と参照を照合し、選択したレンダーまたは検査全体の結果を得られる。 | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L1095) |
@@ -426,7 +426,7 @@
 
 | API | 使う場面 | 得られるもの | 宣言 |
 |---|---|---|---|
-| `AiConnectionManager` | DAWとプラグインから許可されたAI接続を再利用し、切断後に同じ生成ジョブを照会したい | 接続元・提供元・送信範囲を照合し、切断後の古い応答や二重送信を防ぐ。 | [_ai_connection.py](../../../../sdk/python/src/ostf_sdk/_ai_connection.py#L79) |
+| `AiConnectionManager` | DAWとプラグインから許可されたAI接続を再利用し、切断後に同じ生成ジョブを照会したい | 接続元・提供元・送信範囲を照合し、切断後の古い応答や二重送信を防ぐ。 | [_ai_connection.py](../../../../sdk/python/src/ostf_sdk/_ai_connection.py#L80) |
 | `ArtifactIdentity` | 別の保存時点や転送先のデータが元のバイト列と同じか照合したい | SHA-256を比較に使える。成果物の識別情報には全体のバイト長も含まれる。 | [__init__.py](../../../../sdk/python/src/ostf_sdk/__init__.py#L90) |
 | `AudioModelPlaybackError` | 非破壊編集を再現する前に、保存されたAudio Modelとレンダー参照を点検したい。 | 検査できた範囲、診断位置、確認を保留したレンダーなどを識別できる。検査だけで新しい波形は生成されない。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L5430) |
 | `BaselineActiveGenerationContextDiagnostic` | プロジェクトに保存された生成Contextが今の曲に対応するか確認したい。 | 有効なContextの照合結果と、問題が見つかった箇所を確認できる。 | [_generation_exchange.py](../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L476) |

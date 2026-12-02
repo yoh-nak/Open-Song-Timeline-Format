@@ -14,7 +14,10 @@ const submitted = [];
 let sequence = 1;
 let state = "running";
 let jobId = "job-1";
-const result = requestId => ({ requestId, jobId, sequence, state });
+let cancellationRequested;
+const result = requestId => ({ requestId, jobId, sequence, state,
+  ...(cancellationRequested !== undefined && { cancellationRequested }),
+});
 const adapter = {
   submit: approved => {
     submitted.push(approved);
@@ -51,11 +54,28 @@ const wrongRoute = manager.connect({ ...grant, providerId: "different-provider" 
 await assert.rejects(manager.status(grant.clientId, wrongRoute, request.requestId), errorCode("SDK.STALE_ARTIFACT"));
 const noLookup = manager.connect(grant, { submit: adapter.submit });
 await assert.rejects(manager.status(grant.clientId, noLookup, request.requestId), errorCode("SDK.UNSUPPORTED_FORMAT"));
-assert.equal((await manager.status(grant.clientId, second, request.requestId)).state, "running");
+const status = () => manager.status(grant.clientId, second, request.requestId);
+const legacy = await status();
+assert.equal(legacy.state, "running");
+assert.equal(Object.hasOwn(legacy, "cancellationRequested"), false);
 jobId = "foreign-job";
 await assert.rejects(manager.status(grant.clientId, second, request.requestId), errorCode("SDK.STALE_ARTIFACT"));
 jobId = "job-1";
 assert.equal((await manager.cancel(grant.clientId, second, request.requestId)).state, "running");
+cancellationRequested = "true";
+await assert.rejects(status(), errorCode("SDK.INVALID_STRUCTURE"));
+cancellationRequested = false;
+assert.equal((await status()).cancellationRequested, false);
+cancellationRequested = true;
+await assert.rejects(status(), errorCode("SDK.STALE_ARTIFACT"));
+sequence++;
+assert.equal((await status()).cancellationRequested, true);
+cancellationRequested = undefined;
+assert.equal((await status()).cancellationRequested, true);
+sequence++;
+cancellationRequested = false;
+await assert.rejects(status(), errorCode("SDK.STALE_ARTIFACT"));
+cancellationRequested = true;
 sequence++;
 state = "cancelled";
 assert.equal((await manager.status(grant.clientId, second, request.requestId)).state, "cancelled");

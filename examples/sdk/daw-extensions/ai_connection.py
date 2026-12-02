@@ -30,12 +30,16 @@ async def check():
     sequence = 1
     state = "running"
     job_id = "job-1"
+    cancellation_requested = None
     sent = asyncio.Event()
     release = asyncio.Event()
     submitted = []
 
     def result(request_id):
-        return {"request_id": request_id, "job_id": job_id, "sequence": sequence, "state": state}
+        snapshot = {"request_id": request_id, "job_id": job_id, "sequence": sequence, "state": state}
+        if cancellation_requested is not None:
+            snapshot["cancellation_requested"] = cancellation_requested
+        return snapshot
 
     async def submit(approved):
         submitted.append(approved)
@@ -70,14 +74,33 @@ async def check():
     await rejects("SDK.STALE_ARTIFACT", manager.status(client, wrong_route, request["request_id"]))
     no_lookup = manager.connect(grant, {"submit": submit})
     await rejects("SDK.UNSUPPORTED_FORMAT", manager.status(client, no_lookup, request["request_id"]))
-    assert (await manager.status(client, second, request["request_id"]))["state"] == "running"
+    async def status():
+        return await manager.status(client, second, request["request_id"])
+
+    legacy = await status()
+    assert legacy["state"] == "running"
+    assert "cancellation_requested" not in legacy
     job_id = "foreign-job"
     await rejects("SDK.STALE_ARTIFACT", manager.status(client, second, request["request_id"]))
     job_id = "job-1"
     assert (await manager.cancel(client, second, request["request_id"]))["state"] == "running"
-    sequence, state = 2, "cancelled"
+    cancellation_requested = "true"
+    await rejects("SDK.INVALID_STRUCTURE", status())
+    cancellation_requested = False
+    assert (await status())["cancellation_requested"] is False
+    cancellation_requested = True
+    await rejects("SDK.STALE_ARTIFACT", status())
+    sequence += 1
+    assert (await status())["cancellation_requested"] is True
+    cancellation_requested = None
+    assert (await status())["cancellation_requested"] is True
+    sequence += 1
+    cancellation_requested = False
+    await rejects("SDK.STALE_ARTIFACT", status())
+    cancellation_requested = True
+    sequence, state = sequence + 1, "cancelled"
     assert (await manager.status(client, second, request["request_id"]))["state"] == "cancelled"
-    sequence, state = 3, "running"
+    sequence, state = sequence + 1, "running"
     await rejects("SDK.STALE_ARTIFACT", manager.status(client, second, request["request_id"]))
     assert len(submitted) == 1
 

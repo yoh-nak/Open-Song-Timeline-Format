@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 取消応答を失っても状態照会で受付を復元
+
+developのeb613209から、TypeScript／JavaScriptとPythonの接続SDKに、提供元が記録した取消受付を返す項目を追加した。JavaScriptは認証付きローカルHTTP、Pythonはローカルアダプターで、SQLite保存直後の応答喪失を再現した。再接続後の照会で受付が分かり、生成や取消は再送されず、保存先の改訂も変化しなかった。TypeScriptビルド、Generation ExchangeのJavaScript 9件・Python 5件、両言語のAI接続例3本ずつを実行した。実サービス、実DAW、分散保存先は未検証。次は `examples/sdk/daw-extensions/shared-session.mjs` の参加者を独立プロセスに分けて検証する。SDKの正式リリースは保留。 [図と手順](../examples/sdk/daw-extensions/README.md#recover-after-losing-the-cancellation-reply)
+
 ## 復帰した生成ジョブの状態照会と取消を認証付きHTTPで検証
 
 developの6a906c54から、JavaScript参照提供元に状態照会と取消の経路を接続した。取消権限なし・範囲外・別利用者を拒否し、SQLiteへの書き込み直前に失効した場合も改訂が変わらないことを確認した。有効な取消では受付を記録し、処理側が確定した後の照会で初めて `cancelled` が返った。両言語の再起動例とGeneration Exchangeのテストを実行した。実サービス・実DAW・分散保存先は未検証。次はSQLiteへの取消保存後に応答を喪失させ、再認可後の状態照会で受付を復元できるか検証する。SDKの正式リリースは保留。 [図と手順](../examples/sdk/daw-extensions/README.md#check-and-cancel-the-recovered-job)

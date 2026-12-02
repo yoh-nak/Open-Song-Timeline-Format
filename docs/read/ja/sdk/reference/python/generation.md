@@ -192,7 +192,7 @@ AiConnectionManager
 | `status(self, client_id: str, connection_id: str, request_id: str) -> _Job` | 同じ依頼と提供元の仕事を照会し、新たな生成を開始せずに状態を確認する。 提供元への同じ認可済み経路で、記録済みの依頼を照会します。 |
 | `cancel(self, client_id: str, connection_id: str, request_id: str) -> _Job` | 提供元に取り消しを依頼し、結果が確認できたかを判別する。 取消を要求します。提供元が cancelled を返した時点で取消が確定します。 |
 
-[宣言](../../../../../../sdk/python/src/ostf_sdk/_ai_connection.py#L79) · [操作の契約](../../API_REFERENCE.md#manage-a-shared-ai-connection)
+[宣言](../../../../../../sdk/python/src/ostf_sdk/_ai_connection.py#L80) · [操作の契約](../../API_REFERENCE.md#manage-a-shared-ai-connection)
 
 ## attach_baseline_generation_context
 

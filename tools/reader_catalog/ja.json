@@ -2715,5 +2715,10 @@
   ". The transport must enforce scope and recheck authorization before sending the receipt.": "。通信層は許可された範囲を確認し、応答を送る直前にも認可を確認します。",
   "Authenticated recovery example": "認証付き復帰の例",
   "On a provider recovery route, derive the requester from the authenticated grant. Pass": "提供元の復帰経路では、認証済みの認可から依頼者を特定します。照会関数に",
-  "to the provider lookup to check the grant before reading storage and again before returning. The TypeScript/JavaScript callback can be asynchronous, while Python takes a synchronous keyword-only callback. Only a result of true allows the lookup to continue. Revocation or expiry reports": "を渡すと、保存先を読む前と応答を返す直前に認可を確認できます。TypeScript／JavaScriptでは非同期コールバックも使えます。Pythonでは同期コールバックをキーワード引数として渡します。真偽値の true が返ったときだけ照会を続けます。失効または期限切れの場合は次のエラーを返します"
+  "to the provider lookup to check the grant before reading storage and again before returning. The TypeScript/JavaScript callback can be asynchronous, while Python takes a synchronous keyword-only callback. Only a result of true allows the lookup to continue. Revocation or expiry reports": "を渡すと、保存先を読む前と応答を返す直前に認可を確認できます。TypeScript／JavaScriptでは非同期コールバックも使えます。Pythonでは同期コールバックをキーワード引数として渡します。真偽値の true が返ったときだけ照会を続けます。失効または期限切れの場合は次のエラーを返します",
+  ". The Generation Exchange adapter returns the provider's recorded value. A true value means the provider recorded the request. Use the job state": "。Generation Exchangeのアダプターは提供元に保存された値を返します。trueなら取消受付済みです。ジョブの状態",
+  "Job snapshots can include a boolean": "ジョブの状態には真偽値の項目を含められます。項目名は",
+  "Lost cancellation reply example": "取消応答を失った場合の例",
+  "to recover the recorded value without issuing another cancellation request.": "を呼び出すと、取消を再送せずに記録済みの値を取得できます。",
+  "to show confirmed cancellation. Adapters without cancellation evidence can omit the field. If the cancellation reply was lost, reconnect with a fresh grant and call": "で取消確定を表示します。受付を確認できないアダプターでは、この項目を省略できます。取消の応答を失ったときは、新しい認可で接続して"
 }

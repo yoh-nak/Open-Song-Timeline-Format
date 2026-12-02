@@ -49,7 +49,8 @@ def create_generation_exchange_ai_adapter(
             busy = False
 
     def project(job: GenerationJobSnapshot) -> _Job:
-        return _Job(request_id=job.request_id, job_id=job.job_id, sequence=job.sequence, state=job.state)
+        return _Job(request_id=job.request_id, job_id=job.job_id, sequence=job.sequence, state=job.state,
+                    cancellation_requested=job.cancellation_requested)
 
     async def receive(message: ByteSequence, message_id: str, job_id: str | None = None) -> bytes:
         return read_reply(await exchange(message), message_id, job_id)

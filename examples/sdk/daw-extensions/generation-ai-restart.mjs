@@ -29,6 +29,7 @@ async function withGenerationServer(store, nextId, exercise) {
   };
   let pauseRead;
   let pauseWrite;
+  let dropCancelReply = false;
   const server = createServer(async (incoming, outgoing) => {
     const send = (status, body) => outgoing.writeHead(status, {
       "Cache-Control": "no-store",
@@ -76,6 +77,11 @@ async function withGenerationServer(store, nextId, exercise) {
         if (!authorized()) return send(401);
         if (result.state === "conflict") return send(409);
         if (result.state === "unknown") return send(503);
+        if (operation === "cancel" && result.state === "saved" && dropCancelReply) {
+          dropCancelReply = false;
+          outgoing.destroy();
+          return;
+        }
         receipt = result.response;
       }
       // Check again at the transport handoff, before sending any receipt bytes.
@@ -99,6 +105,7 @@ async function withGenerationServer(store, nextId, exercise) {
     });
     await exercise({ issue, revoke: token => grants.delete(token), lookup,
       control: (token, bytes) => lookup(token, bytes, controlRoute),
+      dropNextCancelReply: () => { dropCancelReply = true; },
       pauseReads: fn => { pauseRead = fn; }, pauseWrites: fn => { pauseWrite = fn; } });
   } finally {
     await new Promise(resolve => server.close(resolve));
@@ -147,7 +154,9 @@ async function run(mode, path) {
         binding.original.copyBytes(), nextId(), maxStore, maxMessage, limits, async () => ++checks === 1),
       code("SDK.STALE_ARTIFACT"));
       assert.equal(checks, 2);
-      await withGenerationServer(store, nextId, async ({ issue, revoke, lookup, control, pauseReads, pauseWrites }) => {
+      await withGenerationServer(store, nextId, async ({
+        issue, revoke, lookup, control, pauseReads, pauseWrites, dropNextCancelReply,
+      }) => {
         const bytes = binding.original.copyBytes();
         const old = issue("alice");
         const bob = issue("bob");
@@ -180,12 +189,16 @@ async function run(mode, path) {
           assert.equal(reply.status, 200);
           return sdk.ByteSequence.capture(new Uint8Array(await reply.arrayBuffer()), maxMessage);
         };
+        let activeToken = fresh;
+        let cancelCalls = 0;
         const transport = sdk.createGenerationExchangeAiAdapter(binding, request.scopeId, maxMessage,
           async message => {
-            assert.notEqual(decode(message).operation, "submit");
-            return receive(await control(fresh, message.copyBytes()));
+            const { operation } = decode(message);
+            assert.notEqual(operation, "submit");
+            if (operation === "cancel") cancelCalls++;
+            return receive(await control(activeToken, message.copyBytes()));
           }, nextId, async original => {
-            const reply = await lookup(fresh, original.copyBytes());
+            const reply = await lookup(activeToken, original.copyBytes());
             return reply.status === 404 ? undefined : receive(reply);
           });
         const connection = manager.connect(grant, transport);
@@ -198,6 +211,7 @@ async function run(mode, path) {
         await assert.rejects(duplicate.submit("daw", duplicateConnection, request, reserve), code("SDK.IDEMPOTENCY_CONFLICT"));
         const recovered = await manager.resume("daw", connection, request, attempt);
         assert.equal(recovered.jobId, "job-1");
+        assert.equal(recovered.cancellationRequested, false);
         assert.deepEqual(await manager.status("daw", connection, request.requestId), recovered);
         assert.equal((await store.read("provider")).revision, providerBefore);
 
@@ -230,10 +244,21 @@ async function run(mode, path) {
         pauseWrites(undefined);
         assert.equal((await store.read("provider")).revision, providerBefore);
 
-        const requested = await manager.cancel("daw", connection, request.requestId);
+        dropNextCancelReply();
+        await assert.rejects(manager.cancel("daw", connection, request.requestId),
+          error => error.cause?.code === "UND_ERR_SOCKET");
+        const checkpoint = await store.read("provider");
+        assert.notEqual(checkpoint.revision, providerBefore);
+        manager.disconnect("daw", connection);
+        revoke(fresh);
+        activeToken = issue("alice"); // Status permission suffices for recovery.
+        const renewed = manager.connect(grant, transport);
+        const requested = await manager.status("daw", renewed, request.requestId);
+        assert.equal(requested.cancellationRequested, true);
         assert.equal(requested.state, recovered.state);
         assert.equal(requested.sequence, recovered.sequence + 1);
-        const checkpoint = await store.read("provider");
+        assert.equal(cancelCalls, 1);
+        assert.equal((await store.read("provider")).revision, checkpoint.revision);
         const terminal = encode({
           ...envelope, operation: "jobState", messageId: nextId(),
           payload: { ...job, state: "cancelled", sequence: requested.sequence + 1, cancellationRequested: true },
@@ -241,7 +266,7 @@ async function run(mode, path) {
         const worker = await sdk.commitGenerationProviderJobState(store, "provider", checkpoint.revision, "service",
           "alice", recovered.jobId, terminal.copyBytes(), maxStore, maxMessage, limits);
         assert.equal(worker.state, "saved");
-        assert.equal((await manager.status("daw", connection, request.requestId)).state, "cancelled");
+        assert.equal((await manager.status("daw", renewed, request.requestId)).state, "cancelled");
       });
       assert.equal((await store.read("attempt")).revision, stored.revision);
       assert.equal(submits, 0);
@@ -262,7 +287,7 @@ if (mode) {
       const child = spawnSync(process.execPath, [fileURLToPath(import.meta.url), phase, database], { stdio: "inherit" });
       assert.equal(child.status, 0);
     }
-    console.log("PASS: authenticated HTTP recovery, status, cancellation and revocation before lookup reply or write");
+    console.log("PASS: authenticated HTTP recovery, revocation, lost cancellation reply and read-only recovery of acceptance");
   } finally {
     for (const name of ["state.sqlite", "state.sqlite-wal", "state.sqlite-shm"]) {
       await rm(join(folder, name), { force: true });

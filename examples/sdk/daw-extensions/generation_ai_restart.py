@@ -47,13 +47,16 @@ async def run(phase, store):
              "expires_at_ms": time.time_ns() // 1_000_000 + 60_000}
     serial = count(1)
     submits = 0
+    cancels = 0
+    can_cancel = True
 
     def next_id():
         return f"{phase}-{next(serial)}"
 
     async def exchange(message):
-        nonlocal submits
-        if decode(message)["operation"] == "submit":
+        nonlocal submits, cancels
+        operation = decode(message)["operation"]
+        if operation == "submit":
             submits += 1
             assert phase == "send"
             assert store.read("attempt") is not None, "Journal must be written before provider submission"
@@ -65,8 +68,12 @@ async def run(phase, store):
             raise ConnectionError("Lost acknowledgement")
         reply = sdk.respond_generation_provider_job(
             store, "provider", store.read("provider").revision, "service", "alice", message.copy_bytes(),
-            next_id(), False, MAX_STORE, MAX_MSG, LIMITS,
+            next_id(), can_cancel, MAX_STORE, MAX_MSG, LIMITS,
         )
+        if operation == "cancel":
+            cancels += 1
+            assert reply.state == "saved"
+            raise ConnectionError("Lost cancellation acknowledgement")
         return reply.response
 
     async def recover(original, authorize=lambda: True):
@@ -108,8 +115,26 @@ async def run(phase, store):
         await rejects("SDK.IDEMPOTENCY_CONFLICT", duplicate.submit("daw", duplicate_connection, request, reserve))
         recovered = await manager.resume("daw", connection, request, attempt)
         assert recovered["job_id"] == "job-1"
+        assert recovered["cancellation_requested"] is False
         assert await manager.status("daw", connection, request["request_id"]) == recovered
         assert store.read("provider").revision == provider_before
+        try:
+            await manager.cancel("daw", connection, request["request_id"])
+        except ConnectionError as error:
+            assert str(error) == "Lost cancellation acknowledgement"
+        else:
+            raise AssertionError("Expected lost cancellation acknowledgement")
+        after_cancel = store.read("provider").revision
+        assert after_cancel != provider_before
+        manager.disconnect("daw", connection)
+        can_cancel = False
+        renewed = manager.connect(grant, transport)
+        requested = await manager.status("daw", renewed, request["request_id"])
+        assert requested["cancellation_requested"] is True
+        assert requested["state"] == recovered["state"]
+        assert requested["sequence"] == recovered["sequence"] + 1
+        assert store.read("provider").revision == after_cancel
+        assert cancels == 1
         assert store.read("attempt").revision == stored.revision
         assert submits == 0
 
@@ -123,4 +148,4 @@ if __name__ == "__main__":
             database = Path(folder) / "state.sqlite"
             for step in ("send", "resume"):
                 subprocess.run([sys.executable, __file__, step, str(database)], check=True)
-        print("PASS: two client processes, restart recovery without a second Submit, revoked authorization")
+        print("PASS: two client processes, revoked authorization and read-only recovery of lost cancellation acknowledgement")

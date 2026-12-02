@@ -192,7 +192,7 @@ AiConnectionManager
 | `status(self, client_id: str, connection_id: str, request_id: str) -> _Job` | Consultar la misma solicitud y el mismo trabajo del proveedor sin iniciar otra generación. Consulta la solicitud registrada a través de la misma ruta autorizada del proveedor. |
 | `cancel(self, client_id: str, connection_id: str, request_id: str) -> _Job` | Pedir al proveedor que cancele y comprobar si confirmó la cancelación. Solicita la cancelación. Solo el estado cancelled del proveedor la confirma. |
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/_ai_connection.py#L79) · [Contrato de la operación](../../API_REFERENCE.md#manage-a-shared-ai-connection)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_ai_connection.py#L80) · [Contrato de la operación](../../API_REFERENCE.md#manage-a-shared-ai-connection)
 
 ## attach_baseline_generation_context
 

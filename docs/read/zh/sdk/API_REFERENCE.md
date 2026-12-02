@@ -24,6 +24,8 @@
 
 提供方回调是异步的。TypeScript/JavaScript 的输入字段为 `clientId`, `providerId`, `endpointId`, `principalId`, `scopeId`, `operations`, `maxBytes` 和 `expiresAtMs`。Python 使用相应的 snake_case 字段。 `submit(request)` 接收已批准的请求字段及字节。可选函数 `status(requestId, knownJobId)` 和 `cancel(requestId, knownJobId)` 仅对现有任务操作。适配器在返回规范化快照前必须验证消息身份、调用权限以及错误。若没有任务 ID 就无法定位请求，应报告失败而不重新提交。
 
+任务快照可以包含布尔字段 `cancellationRequested` / `cancellation_requested`。Generation Exchange 适配器返回提供方记录的值。true 表示提供方已记录取消请求。请使用任务状态 `cancelled` 来显示取消已确认。无法确认是否记录取消请求的适配器可以省略此字段。如果取消响应丢失，请使用新的授权重新连接并调用 `status` ，即可读取记录的值，无需重新发出取消请求。 [取消响应丢失示例](../../../../examples/sdk/daw-extensions/README.md#recover-after-losing-the-cancellation-reply)
+
 应用提供已认证的调用方身份，不应将管理器对象直接暴露为插件能力。范围 ID 表示应用定义的工程实例和授权数据范围。管理器检查身份与字节上限。应用准备范围内数据并请求批准。过期、外部、陈旧或冲突的响应以 `SDK.STALE_ARTIFACT`；重复提交返回 `SDK.IDEMPOTENCY_CONFLICT`；适配器未提供的操作返回 `SDK.UNSUPPORTED_FORMAT`。无效请求或响应返回 `SDK.INVALID_ARGUMENT` 或 `SDK.INVALID_STRUCTURE`。状态和任务查询记录保存在管理器生命周期内的内存中。候选字节、持久恢复和提供方认证由相应集成负责。 [草案及示意图](../spec/6.0/OSTF_AI_CONNECTION_DRAFT.ja.md#ai-connection-diagram) · [模拟提供方示例](../../../../examples/sdk/daw-extensions/README.md#connect-to-a-mock-ai-provider)
 
 <a id="bind-an-ai-connection-to-generation-exchange"></a>

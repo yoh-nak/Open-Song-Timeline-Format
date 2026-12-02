@@ -34,6 +34,7 @@ export function createGenerationExchangeAiAdapter(
   // The inspected wire parser admitted only Generation Exchange job states.
   const project = (job: Snapshot): Job => ({
     requestId: job.requestId, jobId: job.jobId, sequence: job.sequence, state: job.state as Job["state"],
+    cancellationRequested: job.cancellationRequested,
   });
   async function receive(message: ByteSequence, messageId: string, jobId?: string): Promise<Uint8Array> {
     return readReply(await exchange(message), messageId, jobId);

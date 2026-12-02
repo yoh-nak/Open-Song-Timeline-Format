@@ -24,6 +24,8 @@
 
 提供元のコールバックは非同期です。TypeScript／JavaScriptの入力フィールドは `clientId`, `providerId`, `endpointId`, `principalId`, `scopeId`, `operations`, `maxBytes` そして、 `expiresAtMs`。Pythonでは対応するsnake_caseのフィールドを使います。 `submit(request)` は承認済みの依頼フィールドとバイト列を受け取ります。任意の関数 `status(requestId, knownJobId)` そして、 `cancel(requestId, knownJobId)` は既存のジョブだけを操作します。アダプターは状態を返す前にメッセージの識別情報、呼び出し元の許可、エラーを検証します。ジョブIDなしで依頼を照会できない場合は、再送せず失敗を返します。
 
+ジョブの状態には真偽値の項目を含められます。項目名は `cancellationRequested` / `cancellation_requested`。Generation Exchangeのアダプターは提供元に保存された値を返します。trueなら取消受付済みです。ジョブの状態 `cancelled` で取消確定を表示します。受付を確認できないアダプターでは、この項目を省略できます。取消の応答を失ったときは、新しい認可で接続して `status` を呼び出すと、取消を再送せずに記録済みの値を取得できます。 [取消応答を失った場合の例](../../../../examples/sdk/daw-extensions/README.md#recover-after-losing-the-cancellation-reply)
+
 アプリは認証済みの呼び出し元IDを渡し、管理役オブジェクト自体をプラグインに公開しません。範囲IDは、アプリが定めたプロジェクトインスタンスと許可済みデータ範囲を表します。管理役がIDとバイト上限を照合し、アプリが範囲内のデータを用意して承認を求めます。古い、別の依頼に属する、期限切れ、矛盾する応答は `SDK.STALE_ARTIFACT`。重複送信には `SDK.IDEMPOTENCY_CONFLICT`。アダプターが提供しない操作には `SDK.UNSUPPORTED_FORMAT`。依頼や応答が不正な場合は `SDK.INVALID_ARGUMENT` あるいは `SDK.INVALID_STRUCTURE`。状態とジョブの照会記録は管理役の有効期間中、メモリに保持します。候補のバイト、永続化された復帰、提供元の認証はそれぞれの連携が担当します。 [草案と図解](../../../../spec/6.0/OSTF_AI_CONNECTION_DRAFT.ja.md#ai-connection-diagram) · [模擬提供元を使う例](../../../../examples/sdk/daw-extensions/README.md#connect-to-a-mock-ai-provider)
 
 <a id="bind-an-ai-connection-to-generation-exchange"></a>

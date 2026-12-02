@@ -14,7 +14,7 @@ Traducción de consulta asistida por máquina · para los requisitos normativos,
 
 | API | Cuándo usarla | Qué se obtiene | Declaración |
 |---|---|---|---|
-| `AiConnectionManager` | Reutilizar una conexión de IA autorizada desde un DAW o plugin y consultar el mismo trabajo después de desconectarse. | Verificar el llamador, el proveedor y el alcance para descartar respuestas tardías y evitar envíos duplicados. | [ai-connection.ts](../../../../sdk/typescript/src/ai-connection.ts#L32) |
+| `AiConnectionManager` | Reutilizar una conexión de IA autorizada desde un DAW o plugin y consultar el mismo trabajo después de desconectarse. | Verificar el llamador, el proveedor y el alcance para descartar respuestas tardías y evitar envíos duplicados. | [ai-connection.ts](../../../../sdk/typescript/src/ai-connection.ts#L33) |
 | `ArtifactIdentity` | Identificar los bytes exactos recibidos de otra aplicación. | Compara las huellas SHA-256. La identidad del artefacto también incluye su longitud total en bytes. | [index.ts](../../../../sdk/typescript/src/index.ts#L17) |
 | `AudioModelPlaybackError` | Comprueba el Audio Model guardado y sus referencias de renderizado antes de reproducir las ediciones no destructivas. | Identifica el alcance comprobado, la ubicación de los problemas y los renders pendientes. La inspección no genera audio. | [package.ts](../../../../sdk/typescript/src/package.ts#L4872) |
 | `BaselineAudioRenderReplayOptions` | Reproduce y comprueba la proyección de un render a 5.4. | Repite la proyección y coteja documentos y referencias de un render o del conjunto. | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L1095) |
@@ -425,7 +425,7 @@ Traducción de consulta asistida por máquina · para los requisitos normativos,
 
 | API | Cuándo usarla | Qué se obtiene | Declaración |
 |---|---|---|---|
-| `AiConnectionManager` | Reutilizar una conexión de IA autorizada desde un DAW o plugin y consultar el mismo trabajo después de desconectarse. | Verificar el llamador, el proveedor y el alcance para descartar respuestas tardías y evitar envíos duplicados. | [_ai_connection.py](../../../../sdk/python/src/ostf_sdk/_ai_connection.py#L79) |
+| `AiConnectionManager` | Reutilizar una conexión de IA autorizada desde un DAW o plugin y consultar el mismo trabajo después de desconectarse. | Verificar el llamador, el proveedor y el alcance para descartar respuestas tardías y evitar envíos duplicados. | [_ai_connection.py](../../../../sdk/python/src/ostf_sdk/_ai_connection.py#L80) |
 | `ArtifactIdentity` | Identificar los bytes exactos recibidos de otra aplicación. | Compara las huellas SHA-256. La identidad del artefacto también incluye su longitud total en bytes. | [__init__.py](../../../../sdk/python/src/ostf_sdk/__init__.py#L90) |
 | `AudioModelPlaybackError` | Comprueba el Audio Model guardado y sus referencias de renderizado antes de reproducir las ediciones no destructivas. | Identifica el alcance comprobado, la ubicación de los problemas y los renders pendientes. La inspección no genera audio. | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L5430) |
 | `BaselineActiveGenerationContextDiagnostic` | Comprueba que el Context de generación guardado sigue correspondiendo a la canción. | Consulta el resultado de la comprobación del Context activo y la ubicación de los problemas. | [_generation_exchange.py](../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L476) |

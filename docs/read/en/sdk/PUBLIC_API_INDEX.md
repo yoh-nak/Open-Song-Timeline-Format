@@ -13,7 +13,7 @@ Machine-assisted reader translation · consult the original for normative wordin
 
 | API | When to use | What you get | Declaration |
 |---|---|---|---|
-| `AiConnectionManager` | Reuse an authorized AI connection from a DAW or plug-in and check the same job after disconnecting. | Match the client, provider and scope to block late replies after disconnect and prevent duplicate submissions. | [ai-connection.ts](../../../../sdk/typescript/src/ai-connection.ts#L32) |
+| `AiConnectionManager` | Reuse an authorized AI connection from a DAW or plug-in and check the same job after disconnecting. | Match the client, provider and scope to block late replies after disconnect and prevent duplicate submissions. | [ai-connection.ts](../../../../sdk/typescript/src/ai-connection.ts#L33) |
 | `ArtifactIdentity` | Identify the exact bytes received from another application. | Compare SHA-256 digests. An artifact identity also includes the total byte length. | [index.ts](../../../../sdk/typescript/src/index.ts#L17) |
 | `AudioModelPlaybackError` | Check a saved Audio Model and its render references before replaying nondestructive edits. | Find the inspected scope, diagnostic locations and deferred renders. Inspection does not generate a waveform. | [package.ts](../../../../sdk/typescript/src/package.ts#L4872) |
 | `BaselineAudioRenderReplayOptions` | Reproduce and verify a render projection to 5.4. | Rerun the projection and compare documents and references for a selected render or the whole inspection. | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L1095) |
@@ -424,7 +424,7 @@ Machine-assisted reader translation · consult the original for normative wordin
 
 | API | When to use | What you get | Declaration |
 |---|---|---|---|
-| `AiConnectionManager` | Reuse an authorized AI connection from a DAW or plug-in and check the same job after disconnecting. | Match the client, provider and scope to block late replies after disconnect and prevent duplicate submissions. | [_ai_connection.py](../../../../sdk/python/src/ostf_sdk/_ai_connection.py#L79) |
+| `AiConnectionManager` | Reuse an authorized AI connection from a DAW or plug-in and check the same job after disconnecting. | Match the client, provider and scope to block late replies after disconnect and prevent duplicate submissions. | [_ai_connection.py](../../../../sdk/python/src/ostf_sdk/_ai_connection.py#L80) |
 | `ArtifactIdentity` | Identify the exact bytes received from another application. | Compare SHA-256 digests. An artifact identity also includes the total byte length. | [__init__.py](../../../../sdk/python/src/ostf_sdk/__init__.py#L90) |
 | `AudioModelPlaybackError` | Check a saved Audio Model and its render references before replaying nondestructive edits. | Find the inspected scope, diagnostic locations and deferred renders. Inspection does not generate a waveform. | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L5430) |
 | `BaselineActiveGenerationContextDiagnostic` | Check that a saved generation Context still matches the song. | Read the active Context check and the locations of any problems. | [_generation_exchange.py](../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L476) |

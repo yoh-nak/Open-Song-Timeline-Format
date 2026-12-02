@@ -11,6 +11,7 @@ type ApprovedRequest = Readonly<{
 type Job = Readonly<{
   requestId: string; jobId: string; sequence: number;
   state: "queued" | "running" | "succeeded" | "failed" | "cancelled";
+  cancellationRequested?: boolean;
 }>;
 type Attempt = Readonly<Pick<Grant, "clientId" | "providerId" | "endpointId" | "principalId" | "scopeId"> & {
   version: 1; requestId: string; operation: string; payloadIdentity: ArtifactIdentity;
@@ -174,16 +175,24 @@ export class AiConnectionManager {
   #accept(clientId: string, connectionId: string, requestId: string, job: TrackedJob, reply: Job): Job {
     this.#active(clientId, connectionId);
     if (!reply || reply.requestId !== requestId || !text(reply.jobId) ||
-        !Number.isSafeInteger(reply.sequence) || reply.sequence < 0 || !states.has(reply.state)) {
+        !Number.isSafeInteger(reply.sequence) || reply.sequence < 0 || !states.has(reply.state) ||
+        (reply.cancellationRequested !== undefined && typeof reply.cancellationRequested !== "boolean")) {
       throw new SdkError("SDK.INVALID_STRUCTURE", "Provider reply does not match the recorded request.");
     }
     const prior = job.latest;
+    const previousCancellation = prior?.cancellationRequested;
+    const sameSequence = prior?.sequence === reply.sequence;
     if (prior && (prior.jobId !== reply.jobId || prior.sequence > reply.sequence ||
-        (prior.sequence === reply.sequence || terminal.has(prior.state)) && prior.state !== reply.state)) {
+        (sameSequence || terminal.has(prior.state)) && prior.state !== reply.state ||
+        (reply.cancellationRequested !== undefined && previousCancellation !== undefined &&
+          (sameSequence || previousCancellation) && previousCancellation !== reply.cancellationRequested))) {
       throw new SdkError("SDK.STALE_ARTIFACT", "Provider reply conflicts with the accepted job state.");
     }
+    const cancellationRequested = reply.cancellationRequested ??
+      (sameSequence || previousCancellation === true ? previousCancellation : undefined);
     job.latest = Object.freeze({
       requestId, jobId: reply.jobId, sequence: reply.sequence, state: reply.state,
+      ...(cancellationRequested !== undefined && { cancellationRequested }),
     });
     return job.latest;
   }

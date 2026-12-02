@@ -9,12 +9,12 @@
   },
   "ostfAiConnection": {
     "branch": "develop",
-    "baseCommit": "6a906c54",
-    "status": "loopback-authenticated-generation-controls-verified",
+    "baseCommit": "eb613209",
+    "status": "lost-generation-cancel-reply-recovery-verified",
     "contract": "spec/6.0/OSTF_AI_CONNECTION_DRAFT.ja.md",
     "figures": "docs/images/ai-connection",
-    "verification": "Nine JavaScript and five Python Generation Exchange tests and both restart examples passed. JavaScript loopback HTTP status and cancellation rejected missing cancellation permission, wrong scope and a foreign requester. Revocation at the synchronous SQLite write boundary left the checkpoint unchanged. The client distinguished requested from worker-confirmed cancellation. Live provider authentication, native DAW binding and distributed storage remain open.",
-    "next": "In examples/sdk/daw-extensions/generation-ai-restart.mjs, drop the cancellation acknowledgement after the SQLite commit. Verify that reconnecting with fresh authorization and querying status recovers the recorded cancellation without a second write."
+    "verification": "TypeScript build, nine JavaScript and five Python Generation Exchange tests, and three AI examples per binding passed. JavaScript loopback HTTP and Python local transport dropped the reply after the cancellation commit, then recovered the recorded flag with a read-only lookup and without resending Submit or Cancel. Live provider authentication, native DAW binding and distributed storage remain open.",
+    "next": "Use the product-neutral external session example in examples/sdk/daw-extensions/shared-session.mjs to verify grant and subscription isolation between independent processes. Live AI provider and native DAW testing require their integrations."
   },
   "ostfDawExtensionIllustratedGuide": {
     "branch": "develop",

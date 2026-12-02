@@ -138,6 +138,25 @@ sequenceDiagram
 
 For an asynchronous or distributed storage system, the application needs an equivalent authorization check at the commit boundary. This example uses one in-memory grant authority and synchronous SQLite. [Shared AI connection contract](../../../sdk/API_REFERENCE.md#manage-a-shared-ai-connection)
 
+### Recover after losing the cancellation reply
+
+Run the restart examples above. JavaScript drops the HTTP response after committing the cancellation request. Python drops the reply in the local adapter. Both clients reconnect and read the recorded request using status permission. Neither the Submit nor the cancellation request is sent again.
+
+```mermaid
+sequenceDiagram
+    participant Client as DAW client
+    participant Provider as Generation Exchange provider
+    participant Store as SQLite checkpoint
+    Client->>Provider: Request cancellation
+    Provider->>Store: Save cancellationRequested = true
+    Provider--xClient: Cancellation reply is lost
+    Client->>Provider: Read status with fresh authorization
+    Provider->>Store: Read the same job
+    Provider-->>Client: queued with cancellationRequested = true
+```
+
+Display **Cancellation requested** when the flag is true and the job is still active. Display **Cancelled** when the state is `cancelled`. The TypeScript/JavaScript field is `cancellationRequested` and the Python field is `cancellation_requested`. [API reference](../../../sdk/API_REFERENCE.md#manage-a-shared-ai-connection)
+
 ## Manage an external session
 
 Two participant clients share an external Core score without using the DAW as an OSTF host. Both can propose a title edit, while a third client receives only section timings. One manager applies the explicitly confirmed operation by invoking the existing scoped Core title writer. The other editor reads the new title and cannot apply a proposal based on the previous revision. The manager can Undo to the original bytes and export them to a standalone score under a new name.

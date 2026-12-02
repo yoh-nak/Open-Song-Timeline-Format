@@ -191,7 +191,7 @@ AiConnectionManager
 | `status(self, client_id: str, connection_id: str, request_id: str) -> _Job` | Check the same request and provider job without starting a new generation. Check the recorded request through the same authorized provider route. |
 | `cancel(self, client_id: str, connection_id: str, request_id: str) -> _Job` | Ask the provider to cancel and check whether it confirmed cancellation. Request cancellation. Only provider state 'cancelled' confirms it. |
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_ai_connection.py#L79) · [Operation contract](../../API_REFERENCE.md#manage-a-shared-ai-connection)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_ai_connection.py#L80) · [Operation contract](../../API_REFERENCE.md#manage-a-shared-ai-connection)
 
 ## attach_baseline_generation_context
 

@@ -26,6 +26,8 @@ The [AI connection draft](../spec/6.0/OSTF_AI_CONNECTION_DRAFT.ja.md) defines au
 
 The JavaScript reference transport also carries status and cancellation. It rechecks the grant at the synchronous SQLite write boundary, and verifies that only a worker update confirms a requested cancellation. This milestone adds integration evidence for the existing public SDK calls. [Reference transport sequence](../examples/sdk/daw-extensions/README.md#check-and-cancel-the-recovered-job)
 
+The TypeScript/JavaScript and Python job snapshots expose the recorded cancellation flag. Both restart examples drop the reply after the SQLite commit and recover the flag through status without a second cancellation. [Recovery sequence](../examples/sdk/daw-extensions/README.md#recover-after-losing-the-cancellation-reply)
+
 ## OSTF interoperability for DAW extensions
 
 The [external file and shared session draft](../spec/6.0/OSTF_DAW_EXTENSION_DRAFT.ja.md#external-session) is implemented as an in-process manager in TypeScript/JavaScript and Python. [Reference examples](../examples/sdk/daw-extensions/README.md#manage-an-external-session) exercise separate grants, scoped synchronization, stale proposals, Undo/Redo, a conflicting write from another SQLite connection and export to a standalone Core file. The caller supplies format-aware projectors, operation handlers, authenticated transport and a conditional writer. Cross-product transport, native DAW bindings and safe replacement of ordinary OSTF files are open.

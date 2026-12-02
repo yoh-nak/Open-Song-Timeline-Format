@@ -21,3 +21,5 @@ Si se pierde la respuesta de aceptación, los adaptadores pueden recuperar el mi
 Tras reiniciar el cliente, ambos SDK pueden recuperar el mismo trabajo con un intento registrado antes del envío, los bytes originales aprobados y una autorización nueva. [Ejemplo de reinicio](../../../../../examples/sdk/daw-extensions/README.md#resume-after-a-client-process-restart)
 
 El proveedor identifica al solicitante a partir de la autorización autenticada y comprueba su vigencia antes de leer el registro guardado y antes de devolver la confirmación. El ejemplo JavaScript con HTTP local verifica la revocación durante la consulta. [Diagrama de recuperación autenticada](../../../../../examples/sdk/daw-extensions/README.md#authenticated-recovery-over-http)
+
+Si se pierde la respuesta a la solicitud de cancelación, vuelve a conectarte y consulta el mismo trabajo. El indicador `cancellationRequested` señala que el proveedor registró la solicitud. El estado `cancelled` confirma la cancelación. Ambos SDK exponen esos valores en el estado recuperado. [Diagrama y ejemplos](../../../../../examples/sdk/daw-extensions/README.md#recover-after-losing-the-cancellation-reply)

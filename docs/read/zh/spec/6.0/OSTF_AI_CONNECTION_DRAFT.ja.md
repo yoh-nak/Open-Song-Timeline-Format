@@ -21,3 +21,5 @@ TypeScript/JavaScript 与 Python SDK 提供进程内连接管理器，已用模�
 客户端重启后，两个 SDK 均可使用提交前记录的尝试、已批准的原始字节和新的授权来恢复同一任务。 [重启示例](../../../../../examples/sdk/daw-extensions/README.md#resume-after-a-client-process-restart)
 
 提供方根据经过身份验证的授权确定请求者，并在读取检查点前和返回回执前确认授权仍然有效。JavaScript 本机 HTTP 示例验证了查询期间撤销授权的情况。 [认证恢复流程图](../../../../../examples/sdk/daw-extensions/README.md#authenticated-recovery-over-http)
+
+如果取消响应丢失，请重新连接并查询同一任务。`cancellationRequested` 表示提供方已记录取消请求，任务状态 `cancelled` 表示取消已确认。两个 SDK 都会在恢复的任务快照中提供这些值。 [流程图和示例](../../../../../examples/sdk/daw-extensions/README.md#recover-after-losing-the-cancellation-reply)

@@ -57,6 +57,8 @@
 
 送信が成功したか不明な場合は、状態照会または既存プロトコルで同一依頼の再送が保証される手順を使う。重複する新規依頼を自動で作らない。切断前に保存した候補は閲覧・審査できる。再接続しても過去の応答を自動で曲へ適用しない。提供元側の履歴削除やログアウトは、提供元の機能として別に扱う。
 
+取消の受付応答を失った場合は、新しい認可で同じジョブを状態照会する。Generation Exchangeの `cancellationRequested` が真なら受付済み、ジョブの状態が `cancelled` なら取消が確定している。SDKは両方をアプリへ渡す。受付を確認するための状態照会で、取消や生成依頼を再送しない。 [応答喪失時の図と再現手順](../../examples/sdk/daw-extensions/README.md#recover-after-losing-the-cancellation-reply)
+
 ## 既存仕様との関係と検証条件
 
 Generation Exchangeの依頼、状態、取消、候補の契約と、Generative Musicの依頼・候補・採用記録を使う。曲の権限と確定は[OSTF Tools編集プロファイル](OSTF_TOOLS_EDITING_PROFILE.md)または[DAW拡張機能の共有セッション](OSTF_DAW_EXTENSION_DRAFT.ja.md#external-session)に従う。Core、OSTFP、既存のGeneration Exchangeのスキーマは現行のまま使う。本案は接続の振る舞いを定め、固有の認証方式、JSONの搬送形式、ABIをこの段階で固定しない。 [既存の文書系列](ARCHITECTURE.md)
