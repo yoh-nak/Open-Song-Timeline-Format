@@ -4,6 +4,8 @@
 
 **Guía de lectura del borrador de desarrollo.** Un instrumento de canto, un efecto o un dispositivo Max for Live puede importar archivos, leer una vista acotada del proyecto, seguir revisiones confirmadas o proponer ediciones. Estas capacidades se negocian por separado cuando corresponde. La lectura es necesaria para la sincronización y las propuestas. Cada extensión puede usar las capacidades que necesita sin declarar conformidad con el perfil de edición de OSTF Tools.
 
+En un DAW sin integración con OSTF, cada extensión puede abrir o guardar archivos OSTF externos. Para compartir cambios en vivo entre productos se requiere un gestor de sesión común, participación explícita y conexiones compatibles. El gestor confirma cambios, notifica a los participantes autorizados y evita sobrescribir ediciones externas. El DAW y la sesión OSTF guardan por separado en este modo. [Borrador de archivos externos y sesiones compartidas](../../../../../spec/6.0/OSTF_DAW_EXTENSION_DRAFT.ja.md#external-session)
+
 | Uso | Resultado |
 | --- | --- |
 | Importar un archivo | Trabajar con datos locales. Exportar de forma explícita para compartir cambios. |

@@ -1,4 +1,12 @@
 {
+  "ostfDawExtensionExternalSession": {
+    "branch": "develop",
+    "baseCommit": "7009b07f",
+    "status": "development-draft",
+    "contract": "spec/6.0/OSTF_DAW_EXTENSION_DRAFT.ja.md#external-session",
+    "verification": "Checked links to the draft section and STATUS.json. This milestone does not implement or verify external sharing or file transactions.",
+    "next": "Exercise two reference clients and one session manager against the draft acceptance table, including a stale proposal and an external write during save."
+  },
   "ostfDawExtensionInterop": {
     "branch": "develop",
     "baseCommit": "02997877",

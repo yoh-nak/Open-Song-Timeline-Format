@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## OSTF非対応DAWでのファイル保存とプラグイン間共有を策定
+
+developの7009b07fから、独立取込・ファイル交換・共有セッションの違いと、管理役への明示参加、編集・Undo、保存競合、参照素材の保持を草案に追加した。4言語の案内先と進捗JSONを確認。SDK・搬送・外部保存の実装は未検証。次は仕様案の適合試験に沿って二つの参照クライアントと管理役の保存競合を再現する。 [共有セッション仕様案](../spec/6.0/OSTF_DAW_EXTENSION_DRAFT.ja.md#external-session)
+
 ## DAW拡張機能の読み取り・同期プロファイルを具体化
 
 `develop` の `02997877` から、改訂1の要求・許可・取得・終了、Source Tickの時間範囲、部分ビューと権限失効を定義した。TypeScript SDK 0.12.0-dev.0をビルドし、`node examples/sdk/daw-extensions/read-sync.mjs` でファイル取込の分離、歌詞とセクションの個別取得、確定とUndo、旧応答の破棄、権限失効、再接続、正当な空ビューを確認。既存のTools同期サンプルも通過した。

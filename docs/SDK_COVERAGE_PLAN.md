@@ -22,6 +22,8 @@ The development builds of the JavaScript and Python SDKs render static tanh satu
 
 ## OSTF interoperability for DAW extensions
 
+The [external file and shared session draft](../spec/6.0/OSTF_DAW_EXTENSION_DRAFT.ja.md#external-session) defines file handling and a single session manager for participating extensions in a DAW without OSTF integration. No shared session manager, cross-product transport or conditional file save is claimed as implemented by this milestone.
+
 The [DAW extension draft](../spec/6.0/OSTF_DAW_EXTENSION_DRAFT.ja.md) specifies optional file import, project read, committed revision sync and edit proposals for instruments, effects and other extensions. The [read and sync reference example](../examples/sdk/daw-extensions/README.md) uses existing TypeScript Project Sync and lyric-window APIs to verify separate authorized views, commit/Undo, stale replies and revocation in one process. Dedicated bindings for VST3 and M4L and host edit transactions remain open.
 
 ## OSTF Tools Project Sync
