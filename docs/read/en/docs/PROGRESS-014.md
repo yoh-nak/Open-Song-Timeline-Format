@@ -5,7 +5,14 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 1301–1319
+[All entries](PROGRESS.md) · 1301–1320
+
+<a id="全jsonパラメーターの参照ツリーを生成"></a>
+## Generate linked JSON trees from the schemas
+
+The generator builds navigable field trees for the current edition. The optional offline bundle adds every schema pinned in the 5.4 baseline.
+
+[JSON parameter trees](../../../OVERVIEW.md#schema-trees)
 
 <a id="midi楽譜の変換とプラグイン状態を図解"></a>
 ## Diagram MIDI, notation exchange and plug-in state

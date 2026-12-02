@@ -8542,5 +8542,41 @@
     "ja": "変換と再生の設計",
     "es": "Diseño de conversión y reproducción",
     "zh": "转换与播放设计"
+  },
+  "Generate linked JSON trees from the schemas": {
+    "en": "Generate linked JSON trees from the schemas",
+    "ja": "全JSONパラメーターの参照ツリーを生成",
+    "es": "Generar árboles JSON enlazados desde los esquemas",
+    "zh": "从架构生成相互链接的 JSON 树"
+  },
+  "全JSONパラメーターの参照ツリーを生成": {
+    "en": "Generate linked JSON trees from the schemas",
+    "ja": "全JSONパラメーターの参照ツリーを生成",
+    "es": "Generar árboles JSON enlazados desde los esquemas",
+    "zh": "从架构生成相互链接的 JSON 树"
+  },
+  "The generator builds navigable field trees for the current edition. The optional offline bundle adds every schema pinned in the 5.4 baseline.": {
+    "en": "The generator builds navigable field trees for the current edition. The optional offline bundle adds every schema pinned in the 5.4 baseline.",
+    "ja": "スキーマから現行版の項目ツリーを生成するようにした。追加のオフライン版には、OSTF Liteなど5.4で固定した全スキーマも収録する。",
+    "es": "El generador produce árboles navegables para la edición actual. El paquete opcional agrega todos los esquemas fijados en la base 5.4.",
+    "zh": "生成器为当前版本创建可浏览的参数树。可选离线包加入 5.4 基线固定的全部架构。"
+  },
+  "スキーマから現行版の項目ツリーを生成するようにした。追加のオフライン版には、OSTF Liteなど5.4で固定した全スキーマも収録する。": {
+    "en": "The generator builds navigable field trees for the current edition. The optional offline bundle adds every schema pinned in the 5.4 baseline.",
+    "ja": "スキーマから現行版の項目ツリーを生成するようにした。追加のオフライン版には、OSTF Liteなど5.4で固定した全スキーマも収録する。",
+    "es": "El generador produce árboles navegables para la edición actual. El paquete opcional agrega todos los esquemas fijados en la base 5.4.",
+    "zh": "生成器为当前版本创建可浏览的参数树。可选离线包加入 5.4 基线固定的全部架构。"
+  },
+  "JSON parameter trees": {
+    "en": "JSON parameter trees",
+    "ja": "JSONパラメーターのツリー",
+    "es": "Árboles de parámetros JSON",
+    "zh": "JSON 参数树"
+  },
+  "JSONパラメーターのツリー": {
+    "en": "JSON parameter trees",
+    "ja": "JSONパラメーターのツリー",
+    "es": "Árboles de parámetros JSON",
+    "zh": "JSON 参数树"
   }
 }

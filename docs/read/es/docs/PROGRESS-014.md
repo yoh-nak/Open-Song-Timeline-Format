@@ -5,7 +5,14 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 1301–1319
+[Todos los registros](PROGRESS.md) · 1301–1320
+
+<a id="全jsonパラメーターの参照ツリーを生成"></a>
+## Generar árboles JSON enlazados desde los esquemas
+
+El generador produce árboles navegables para la edición actual. El paquete opcional agrega todos los esquemas fijados en la base 5.4.
+
+[Árboles de parámetros JSON](../../../OVERVIEW.es.md#schema-trees)
 
 <a id="midi楽譜の変換とプラグイン状態を図解"></a>
 ## Diagramas de MIDI, notación y plugins

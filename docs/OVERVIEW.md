@@ -6,7 +6,7 @@ To send four bars of chords to a bandmate, start with **Lite**. To exchange the 
 
 ![Map of song documents, production layers and application contracts](images/ostf-overview-en.svg)
 
-[From DAW lanes to the saved tracks](#daw-tracks) · [How track data connects to the mixer](#track-connections) · [How song and DAW data are stored](#song-storage) · [Exchanging OSTF with MIDI 2.0, DAWproject and MusicXML](guides/en/score.md#format-exchange) · [How OSTF represents a vocal arrangement](guides/en/score.md#vocal-arrangement) · [What Lite and Core save](#lite-or-core) · [Where production and collaboration data live](#storage-owners) · [SDKs for web, desktop and servers](#choose-sdk)
+[From DAW lanes to the saved tracks](#daw-tracks) · [How track data connects to the mixer](#track-connections) · [How song and DAW data are stored](#song-storage) · [Browse every JSON parameter as a tree](#schema-trees) · [Exchanging OSTF with MIDI 2.0, DAWproject and MusicXML](guides/en/score.md#format-exchange) · [How OSTF represents a vocal arrangement](guides/en/score.md#vocal-arrangement) · [What Lite and Core save](#lite-or-core) · [Where production and collaboration data live](#storage-owners) · [SDKs for web, desktop and servers](#choose-sdk)
 
 <a id="daw-tracks"></a>
 
@@ -73,6 +73,20 @@ In the downloadable project the Core track `lite.melody` maps to the mixer chann
 **Takes and changes over time.** Core’s MIDI take group and Production Session’s audio take group keep alternatives and the selected comp. Mixer automation is a Production Session document field. The track connection diagram above shows how its target names a mixer channel.
 
 [Open the OSTFP shown](../examples/sdk/mixer-sends/two-sends.ostfp) · [Hear the repeated passage](guides/en/score.md#visit-note-window)
+
+<a id="schema-trees"></a>
+
+### Browse every JSON parameter as a tree
+
+Expand all properties, array items, conditional branches and definitions. A $ref link opens the referenced branch, even in another file. The index lists each schema and its outgoing file references.
+
+After preparing the baseline and current edition, the last command adds the pinned 5.4 schemas, including Lite, Plug-in Context and previous revisions. Open reference/index.html in the output directory. Choose fresh output directories for each run.
+
+```sh
+python tools/bootstrap_baseline.py
+node tools/build_native_draft_schemas.mjs artifacts/spec-layout --candidate-public-layout
+node tools/build_schema_tree_atlas.mjs artifacts/spec-layout artifacts/ostf-json-trees
+```
 
 <a id="lite-or-core"></a>
 

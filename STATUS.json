@@ -1,4 +1,16 @@
 {
+  "jsonSchemaTrees": {
+    "branch": "develop",
+    "generator": "tools/edition_schema_reference.mjs",
+    "offlineBundleCommand": "node tools/build_schema_tree_atlas.mjs PUBLIC_LAYOUT NEW_DIRECTORY",
+    "guide": "docs/OVERVIEW.ja.md#schema-trees",
+    "coverage": {
+      "currentAndPinnedSchemas": 57,
+      "treeNodes": 23544,
+      "resolvedReferenceLinks": 6066
+    },
+    "verification": "Compared every generated node and reference target against the source schemas. The regenerated staged public layout passed verifyPublicSchemaLayout with matchCheckout. Historical published release bytes are preserved."
+  },
   "formatExchangeGuide": {
     "branch": "develop",
     "guide": "docs/guides/ja/score.md#format-exchange",
