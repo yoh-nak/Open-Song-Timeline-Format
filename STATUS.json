@@ -1,4 +1,13 @@
 {
+  "ostfDawExtensionInterop": {
+    "branch": "develop",
+    "baseCommit": "a5d84237",
+    "status": "development-draft",
+    "contract": "spec/6.0/OSTF_DAW_EXTENSION_DRAFT.ja.md",
+    "scope": "File import, host project read, committed revision sync and edit proposals for instruments, effects and other DAW extensions.",
+    "verification": "Checked draft and reader links and STATUS.json parsing. No new SDK implementation or extension binding was exercised.",
+    "next": "Build an import and read/sync reference fixture for a singing instrument and an audio effect on the same project. Verify scope, revision, disconnect and playback behavior before negotiating a specific transport."
+  },
   "ostfToolsGuide": {
     "languages": [
       "en",

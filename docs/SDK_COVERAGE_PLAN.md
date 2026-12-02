@@ -20,6 +20,10 @@ Standalone Core 5.4.0 and 6.0.0 resource identification is available in the C++ 
 
 The development builds of the JavaScript and Python SDKs render static tanh saturation in Portable DSP 1.0.0 and 1.1.0. Eleven reference cases cover both editions, including the transfer curve, separate stereo channels, dry/wet mixing and partial frames. Automation and oversampling remain outside this operation. [PCM](guides/en/audio.md#soft-saturation) · [JSON](../sdk/fixtures/serial-tanh.json)
 
+## OSTF interoperability for DAW extensions
+
+The [DAW extension draft](../spec/6.0/OSTF_DAW_EXTENSION_DRAFT.ja.md) specifies optional file import, project read, committed revision sync and edit proposals for instruments, effects and other extensions. Existing OSTF Tools sync trials provide evidence only for their tested scope. The broader draft has no dedicated SDK APIs or verified VST3 or M4L bindings yet.
+
 ## OSTF Tools Project Sync
 
 The [Project Sync specification](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md) defines automatic snapshot refresh outside a Tool window. TypeScript and Python provide in-process scoped subscriptions, revision checks and a Tool client that rejects delayed replies and hides an invalidated view. Two native Windows fixture instances verified notification, snapshot capture and Undo over the draft ABI. Independent DAW integration remains open.

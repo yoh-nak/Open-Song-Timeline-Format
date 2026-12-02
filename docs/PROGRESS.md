@@ -2,6 +2,12 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## DAW拡張機能のOSTF相互運用を草案化
+
+`develop` の `a5d84237` から、ファイル取込、ホスト取得、同期、編集提案を定義した。歌唱音源、エフェクト、M4Lを対象に、読み取り権限、再生時の状態切替、ホストによる確定・Undoを記載した。4言語の導線、仕様案と解説の相対リンク、STATUS.jsonの構文を確認。SDK変更や新しい接続の実行検証はこの工程の対象外。次は仕様案の適合試験表を基に、歌唱音源とエフェクトの取得・同期を同じプロジェクトで検証する。
+
+[DAW拡張機能の相互運用仕様案](../spec/6.0/OSTF_DAW_EXTENSION_DRAFT.ja.md)
+
 ## OSTF Toolsの仕組みを5枚の図で解説
 
 発見と合意、編集の確定、別Toolへの同期、VST3の搬送、保存先を4言語で図解した。

@@ -349,6 +349,8 @@ Este borrador opcional cubre el descubrimiento, la negociación de capacidades y
 
 [Cómo funciona OSTF Tools](guides/es/tools.md)
 
+[Interoperabilidad de OSTF para instrumentos, efectos y otras extensiones de DAW](read/es/spec/6.0/OSTF_DAW_EXTENSION_DRAFT.ja.md)
+
 <a id="assurance"></a>
 
 ### Implementation Profile · Reproducibility

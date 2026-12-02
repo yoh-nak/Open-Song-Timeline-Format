@@ -1,0 +1,15 @@
+# OSTF interoperability for DAW extensions
+
+[![English](../../../../images/nav/lang-en.svg)](../../../en/spec/6.0/OSTF_DAW_EXTENSION_DRAFT.ja.md) [![日本語](../../../../images/nav/lang-ja.svg)](../../../../../spec/6.0/OSTF_DAW_EXTENSION_DRAFT.ja.md) [![Español](../../../../images/nav/lang-es.svg)](../../../es/spec/6.0/OSTF_DAW_EXTENSION_DRAFT.ja.md) [![简体中文](../../../../images/nav/lang-zh.svg)](../../../zh/spec/6.0/OSTF_DAW_EXTENSION_DRAFT.ja.md)
+
+**Reading guide to the development draft.** A singing instrument, effect or Max for Live device may import a file, read a scoped view of the host project, follow committed revisions or propose edits. These capabilities are negotiated independently where applicable. Reading is required for live sync and proposals. Each extension can use the capabilities it needs without claiming the OSTF Tools Editing Profile.
+
+| Use | Result |
+| --- | --- |
+| Import a file | Work locally. Export explicitly to share changes. |
+| Read or follow the project | Use an authorized, revision-pinned view. Refresh after a commit, Undo or Redo when synchronization is supported. |
+| Propose an edit | The DAW validates the exact project, base revision, permissions and operation. The user explicitly applies it. The DAW owns the atomic edit, save and Undo. |
+
+A singing instrument chooses one note trigger source per part and outputs audio to the mixer. An effect uses host audio plus authorized context such as tempo or song sections. Each prepares data off the real-time audio path. Normal audio output does not persist project edits. Neither a VST3 installation nor JSON sharing implies live host support. The draft defines runtime behavior. Dedicated transport bindings and independent interoperability still need verification.
+
+[Full Japanese draft and diagram](../../../../../spec/6.0/OSTF_DAW_EXTENSION_DRAFT.ja.md)

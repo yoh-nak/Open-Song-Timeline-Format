@@ -1,0 +1,15 @@
+# Interoperabilidad de OSTF para extensiones de DAW
+
+[![English](../../../../images/nav/lang-en.svg)](../../../en/spec/6.0/OSTF_DAW_EXTENSION_DRAFT.ja.md) [![日本語](../../../../images/nav/lang-ja.svg)](../../../../../spec/6.0/OSTF_DAW_EXTENSION_DRAFT.ja.md) [![Español](../../../../images/nav/lang-es.svg)](../../../es/spec/6.0/OSTF_DAW_EXTENSION_DRAFT.ja.md) [![简体中文](../../../../images/nav/lang-zh.svg)](../../../zh/spec/6.0/OSTF_DAW_EXTENSION_DRAFT.ja.md)
+
+**Guía de lectura del borrador de desarrollo.** Un instrumento de canto, un efecto o un dispositivo Max for Live puede importar archivos, leer una vista acotada del proyecto, seguir revisiones confirmadas o proponer ediciones. Estas capacidades se negocian por separado cuando corresponde. La lectura es necesaria para la sincronización y las propuestas. Cada extensión puede usar las capacidades que necesita sin declarar conformidad con el perfil de edición de OSTF Tools.
+
+| Uso | Resultado |
+| --- | --- |
+| Importar un archivo | Trabajar con datos locales. Exportar de forma explícita para compartir cambios. |
+| Leer o seguir el proyecto | Usar una vista autorizada de una revisión concreta. Con sincronización, actualizar tras confirmar, deshacer o rehacer. |
+| Proponer una edición | El DAW valida el proyecto exacto, la revisión de partida, los permisos y la operación. El usuario aplica el cambio explícitamente. El DAW confirma la edición como una unidad y se encarga de guardar y deshacer. |
+
+Un instrumento vocal elige una sola fuente de notas por parte y envía audio al mezclador. Un efecto usa el audio del DAW y datos autorizados, como el tempo o las secciones. Ambos preparan los datos fuera del procesamiento de audio en tiempo real. La salida de audio ordinaria no modifica el proyecto guardado. Instalar un VST3 o compartir JSON no garantiza la conexión en vivo. El borrador define el comportamiento en ejecución. Queda por verificar cada forma de conexión y la interoperabilidad independiente.
+
+[Borrador completo en japonés y diagrama](../../../../../spec/6.0/OSTF_DAW_EXTENSION_DRAFT.ja.md)
