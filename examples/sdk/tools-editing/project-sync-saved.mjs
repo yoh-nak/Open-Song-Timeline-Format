@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url";
 import {
   ByteSequence, ExternalOstfSession, SdkError, encodeDraftScaleContext, encodeDraftToolProposalRequest,
   inspectNativeOstfpCandidate, negotiateDraftTool, parseDraftToolDescription, readDraftScaleContext,
-  writeDraftCoreScaleAdditions, writeOstfpScaleAdditions,
+  replaceCandidateScoreTitle, writeDraftCoreScaleAdditions, writeOstfpScaleAdditions,
 } from "../../../sdk/typescript/dist/index.js";
 import { SqliteEfficientCheckpointStorage } from "../../../sdk/typescript/storage/sqlite.mjs";
 
@@ -133,6 +133,47 @@ async function verifyPythonHost(expected, request, proposal) {
   console.log("PASS: Python and JavaScript shared the native proposal, saved identical members and restored the original ZIP");
 }
 
+async function verifySaveConflict(session, editor, observer, savedEdit, savedUndo) {
+  const { output: competitor } = await replaceCandidateScoreTitle(
+    savedUndo.bytes.copyBytes(), limits, "Saved by another host");
+  const competing = new SqliteEfficientCheckpointStorage(database, limit);
+  try {
+    assert.equal((await competing.replace(namespace, savedUndo.revision, competitor)).state, "saved");
+  } finally {
+    competing.close();
+  }
+  const external = await reopen();
+  assert.deepEqual(external.bytes.copyBytes(), competitor.copyBytes());
+  const packageView = await inspectPackage(external.bytes);
+  assert.equal(decode(packageView.score.original).song.title, "Saved by another host");
+
+  assert.equal(session.redo(), 4);
+  const ids = [editor.subscriptionId, observer.subscriptionId];
+  for (const id of ids) assert.equal(session.notice(id, 3).projectRevision, 4);
+  const workingViews = ids.map(id => session.read(id, 4).view);
+  const checkFailedSave = async (revision, workingArtifact) => {
+    await assert.rejects(session.save(),
+      error => error instanceof SdkError && error.diagnostic.code === "SDK.STALE_ARTIFACT");
+    assert.equal(session.revision, revision);
+    assert.equal(session.savedRevision, 3);
+    for (const id of ids) assert.equal(session.notice(id, revision), undefined);
+    assert.deepEqual(session.exportSnapshot().artifact.copyBytes(), workingArtifact.copyBytes());
+    const stored = await reopen();
+    assert.equal(stored.revision, external.revision);
+    assert.deepEqual(stored.bytes.copyBytes(), external.bytes.copyBytes());
+  };
+  await checkFailedSave(4, savedEdit.bytes);
+  await checkFailedSave(4, savedEdit.bytes);
+  for (const [index, id] of ids.entries()) {
+    assert.deepEqual(session.read(id, 4).view.copyBytes(), workingViews[index].copyBytes());
+  }
+
+  assert.equal(session.undo(), 5);
+  for (const id of ids) assert.equal(session.notice(id, 4).projectRevision, 5);
+  await checkFailedSave(5, savedUndo.bytes);
+  console.log("PASS: a competing OSTFP save survived a failed save, retry and Undo save without extra sync notices");
+}
+
 let storage;
 let session;
 try {
@@ -203,6 +244,7 @@ try {
   console.log(packaged
     ? "PASS: Windows VST3 scale proposal, OSTFP audio and binding preserved, scoped sync and byte-exact ZIP Undo"
     : "PASS: Windows VST3 scale proposal, saved Core, scoped Project Sync and byte-exact saved Undo");
+  if (packaged) await verifySaveConflict(session, editor, narrowed, committed, undone);
 } finally {
   session?.close();
   storage?.close();

@@ -82,3 +82,5 @@ Windowsの参照試験では、試験用VST3からスケール追加の提案を
 Windowsの参照例に `--ostfp` を付けると、WAVとProduction Sessionを同梱したプロジェクトで検証できます。スコアと制作文書の参照ハッシュを更新し、素材とミキサー経路を保持します。Undo後の保存でZIP原本が復元されます。 [OSTFPでの再現手順](../../../../../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#read-views-from-a-saved-edit-and-undo)
 
 `--ostfp` の後ろにPythonの実行コマンドを指定すると、両言語の参照ホストを比較できます。同じ提案を受け取り、保存したZIP内の全ファイルが一致し、UndoでOSTFP原本を復元します。
+
+別の管理役が先に保存した場合は新しいパッケージが保持されます。保存失敗や再試行は通知を追加せず、ローカルのUndoだけが改訂を進めます。

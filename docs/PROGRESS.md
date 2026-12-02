@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## OSTFPの保存競合を検出し、同期の余分な通知を防ぐ
+
+developの020b36ebから、音声付きOSTFPの参照例に別のSQLite接続からの先行保存を追加した。古い管理役の保存、再試行、Undo後の保存はすべて拒否され、先に保存したパッケージはバイト単位で保持された。同期通知は実際のRedoとUndoでだけ増え、失敗した保存では改訂も通知も増えなかった。Core単体とPython比較付きOSTFPの参照例が通過した。次は未保存の編集を保護したうえで、外部の保存内容を明示的に読み直すSDK操作を検証する。第三者DAWは未検証。SDKの正式リリースは保留。 [OSTFPの試験手順](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#read-views-from-a-saved-edit-and-undo)
+
 ## 音声素材付きOSTFPの保存とUndoを両SDKで照合
 
 developの8baa818dから、JavaScriptとPythonの参照ホストが同じWindows VST3へ独立にスケール編集を依頼し、別々のSQLiteへ保存する比較を追加した。依頼内容と提案バイト列、保存済みZIP内の全ファイルが一致し、どちらもUndo後に元のZIPを復元した。実VST3の同期に使ったのはJavaScript側の再読込データ。Core単体と音声付きOSTFPの参照例、および既存のネイティブEditing Profile試験の30ケース・60結果が通過した。次は素材付きOSTFPの保存競合と同期通知を確認する。第三者DAWは未検証。SDKの正式リリースは保留。 [手順](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#read-views-from-a-saved-edit-and-undo)

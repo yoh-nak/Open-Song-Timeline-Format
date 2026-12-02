@@ -84,6 +84,8 @@ node examples/sdk/tools-editing/project-sync-saved.mjs artifacts/tools-vst3-prof
 
 The Python host queries the same VST3 module and opens a separate SQLite database. The checker compares the requests, returned proposal bytes and the exact bytes of each saved archive member across both hosts. The Python and JavaScript hosts each restore the original ZIP in their own database on Undo. The native Project Sync run uses the JavaScript host's reloaded views.
 
+The OSTFP run also exercises a competing SQLite writer. A Save after the other write fails and leaves the current artifact and saved revision unchanged in the first host. A repeated Save adds no notice. An in-memory Undo publishes one new revision as usual. A stale Save of that Undo leaves the other writer's package intact.
+
 ```mermaid
 sequenceDiagram
     participant Host as SDK reference host

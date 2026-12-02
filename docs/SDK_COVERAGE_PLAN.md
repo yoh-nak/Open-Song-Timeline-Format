@@ -58,6 +58,8 @@ The Windows reference obtains a scale edit from the shared VST3 proposal interfa
 
 The same Windows exercise runs against an OSTFP containing a bound WAV and Production Session. It verifies the saved Score and Production hashes, preserves the audio member and production settings, and restores the original ZIP on Undo. With the optional Python reference host, both hosts obtain the same native proposal, produce identical saved member bytes and undo their separate SQLite saves. [OSTFP run](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#read-views-from-a-saved-edit-and-undo)
 
+With a competing SQLite write, the OSTFP reference checks that failed Save, retry and an attempted save of local Undo preserve the newer checkpoint. Only the local Redo and Undo operations advance the Project Sync revision. The conflict and notice assertions exercise the JavaScript host-side SDK.
+
 ## OSTF Tools editing profile
 
 The [editing interoperability specification](../spec/6.0/OSTF_TOOLS_EDITING_PROFILE.md) defines required DAW operations and saved musical equivalence. The reference exercise runs the same tool against JavaScript and Python hosts with standalone Core and Score-only OSTFP. The Windows exercise additionally runs a native VST3 and tests revision-checked SQLite commit, reopen and Undo in the Python host. The external adapter exercise verifies the acceptance interface with a reference loopback. A third-party DAW must run the same cases through its actual Save and Undo operations.

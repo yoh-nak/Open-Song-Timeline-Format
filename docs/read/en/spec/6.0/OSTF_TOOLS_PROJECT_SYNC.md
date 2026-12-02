@@ -75,3 +75,5 @@ The Windows reference obtains a scale proposal from the VST3 fixture, saves the 
 Run the same Windows reference with `--ostfp` to use a project containing a WAV and a Production Session. The updated document hashes remain consistent, the audio bytes and routing are preserved, and saved Undo restores the complete ZIP. [OSTFP reference run](../../../../../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#read-views-from-a-saved-edit-and-undo)
 
 Append a Python executable after `--ostfp` to compare the two reference hosts. They receive the same proposal, save byte-identical archive members and restore the original OSTFP on Undo.
+
+The competing-writer case preserves the newer saved package. Failed saves and retries add no notices. A local Undo still publishes its own revision.
