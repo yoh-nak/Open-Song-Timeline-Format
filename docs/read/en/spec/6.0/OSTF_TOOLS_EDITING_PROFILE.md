@@ -59,6 +59,12 @@ Use the DAW's selection to build the input, then use the SDK's common request en
 
 The writers have their documented input restrictions. See the [SDK API reference](../../sdk/API_REFERENCE.md).
 
+### VST3 proposal results and host persistence
+
+For the common VST3 proposal interface, only a decline during the size query means no proposal. A failed interface query, a failed copy after a successful size query, or a different copied length is a transport failure. A host must leave the project unchanged in all of these cases. It must not retry the same edit through a legacy operation interface after the common call declines or fails.
+
+A host using shared project storage must compare and replace the expected revision atomically. It may stage the complete edited file first. Undo must compare against the committed revision before restoring the previous project; it must not overwrite a newer edit. A failed compare-and-replace leaves the current revision intact.
+
 ## What must match across DAWs
 
 Compare Core content after commit and after reopen. The same stable existing IDs must identify the same Notes, with the same positions, lengths, pitches, velocities and enabled states after editing. Scale additions must retain the same IDs, boundaries, tonic and intervals. Newly allocated Note IDs may differ across hosts if there is a one-to-one mapping that preserves every reference and the original ID on the first stroke. Compare unrelated musical data and verify preservation of untouched package members. ZIP compression, JSON whitespace and UI behavior are outside this comparison. The result is an equivalent saved edit; audio playback depends on the instrument and rendering environment.
@@ -71,4 +77,4 @@ Before claiming the profile, independently implement the host boundary in two DA
 
 The [two-host reference exercise](../../examples/sdk/tools-editing/README.md) implements request preparation, validation, commit, reopen and Undo separately against the JavaScript and Python SDKs. Both run the same test tool over the common revision 1 proposal contract. JSON object member order and whitespace do not affect equivalence; array order remains significant. A transport-level decline is used when a Scale tool has no additions, because the Scale reply contract requires at least one addition.
 
-This evidence covers the two reference hosts and the tested Score-only inputs. Conformance for production DAWs, binary plug-in integration and broader project dependencies still needs independent evidence. Legacy interfaces and published project bytes are kept.
+The Windows reference run also loads a native VST3 through the shared proposal IID. The JavaScript host uses a local file and the Python host uses revision-checked SQLite storage. Both check the same saved musical results and restore the original bytes with Undo. The checked inputs are Score-only. Production DAW integration and broader project dependencies still need independent evidence. Legacy interfaces and published project bytes are kept.

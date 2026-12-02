@@ -33,6 +33,20 @@ python examples/sdk/tools-editing/check.py
 
 比较检查每个结果与预期的分数数据。它比较请求和提议 JSON 值,验证 Manifest 插件,检查字节准确的 Undo 以及在两种文件格式中进行失败或拒绝的编辑。工作发生在临时副本的 [demo](../../../../../../examples/6.0/a-path-into-the-chorus.ostf)是的测试通过排除语法参考来产生一个单纯的分数输入。
 
-测试工具作为一个子过程通过标准输入和输出运行。样品主持人使用单作者的存储,并在承诺进行拒绝之前注入竞争对手的审查。真正的 DAW 必须将相同的交易与其自己的原子存储和 UI Undo 联系起来。二进制插件检测和运行时间音频在这个比较之外。
+在移动运行中,测试工具作为标准输入和输出的子过程运行。两家移动主机使用单写的存储,并在承诺进行拒绝之前注入竞争对手审查。真正的 DAW 必须将相同的交易与其自己的原子存储和 UI Undo 联系起来。Runtime 音频在比较之外。
+
+<a id="run-the-windows-vst3-comparison"></a>
+## 运行 Windows VST3 比较
+
+使用现有的 LLVM-MinGW,VST3 SDK 标题根和 jsoncons 1.5.0 包括根。设置 `$vstSdk` 和 `$jsoncons` 其中包括路径。首先要创建 TypeScript SDK。
+
+```powershell
+New-Item -ItemType Directory -Force artifacts/tools-vst3-profile | Out-Null
+clang++ -std=c++17 -O2 -static -shared -DOSTF_TOOLS_PROFILE_FIXTURE -I sdk/cpp/include -isystem $vstSdk -isystem $jsoncons sdk/cpp/tests/tools_vst3_fixture.cpp -o artifacts/tools-vst3-profile/editing-profile.vst3
+clang++ -std=c++17 -O2 -static -municode -I sdk/cpp/include -isystem $vstSdk sdk/cpp/tests/tools_vst3_loader_win.cpp -o artifacts/tools-vst3-profile/probe.exe
+python examples/sdk/tools-editing/check.py --vst3 artifacts/tools-vst3-profile/probe.exe artifacts/tools-vst3-profile/editing-profile.vst3
+```
+
+加载器打开了内置模块,并召唤了常见的提议界面。对于每个操作和文件格式,比较检查一个成功的编辑,一个停车前的修订,一个冲突的编辑之前的 Undo,一个下降和一个不提供的主机功能。Python 主机在承诺和 Undo 后重新打开 SQLite 数据库。检查员检查存储的审查,并确认未相关项目正在保存。JavaScript 主机使用文件更换。
 
 [OSTF 工具编辑个人资料](../../../spec/6.0/OSTF_TOOLS_EDITING_PROFILE.md)

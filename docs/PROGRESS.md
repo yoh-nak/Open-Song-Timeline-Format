@@ -2,6 +2,12 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 実VST3の共通提案とSQLiteのUndoを検証
+
+匿名のWindows VST3から共通IIDで3操作の提案を受け取り、単体CoreとOSTFPで比較した。Python参照ホストではSQLiteを再接続し、古い改訂の拒否、Undo後の原本一致と別プロジェクトの維持を確認した。第三者DAWでは、同じ試験入力を実際の編集とUndoに接続して検証する工程が残る。
+
+[実VST3試験の再現手順](../examples/sdk/tools-editing/README.md#run-the-windows-vst3-comparison)
+
 ## 共通のOSTF Toolで2つの参照ホストを照合
 
 同じ試験用ToolをJavaScriptとPythonの参照ホストに接続し、単体スコアとOSTFPで編集・再読込・Undoを比較した。次は共通提案の実プラグイン搬送と、独立DAWの保存・Undoへの接続を検証する。

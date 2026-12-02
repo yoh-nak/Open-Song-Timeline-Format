@@ -32,6 +32,19 @@ python examples/sdk/tools-editing/check.py
 
 The comparison checks each result against expected Score data. It compares request and proposal JSON by value, verifies Manifest pins, checks byte-exact Undo and exercises failed or declined edits in both file formats. The work happens on temporary copies of the [demo](../../../../../../examples/6.0/a-path-into-the-chorus.ostf). The test derives a score-only input by excluding lyric references.
 
-The test tool runs as a subprocess through standard input and output. The sample hosts use single-writer storage and inject a competing revision before commit to exercise rejection. Real DAWs must bind the same transaction to their own atomic storage and UI Undo. Binary plug-in discovery and runtime audio are outside this comparison.
+In the portable run, the test tool runs as a subprocess through standard input and output. Both portable hosts use single-writer storage and inject a competing revision before commit to exercise rejection. Real DAWs must bind the same transaction to their own atomic storage and UI Undo. Runtime audio is outside the comparison.
+
+## Run the Windows VST3 comparison
+
+Use the existing LLVM-MinGW, VST3 SDK header root and jsoncons 1.5.0 include root. Set `$vstSdk` and `$jsoncons` to those include paths. Build the TypeScript SDK first.
+
+```powershell
+New-Item -ItemType Directory -Force artifacts/tools-vst3-profile | Out-Null
+clang++ -std=c++17 -O2 -static -shared -DOSTF_TOOLS_PROFILE_FIXTURE -I sdk/cpp/include -isystem $vstSdk -isystem $jsoncons sdk/cpp/tests/tools_vst3_fixture.cpp -o artifacts/tools-vst3-profile/editing-profile.vst3
+clang++ -std=c++17 -O2 -static -municode -I sdk/cpp/include -isystem $vstSdk sdk/cpp/tests/tools_vst3_loader_win.cpp -o artifacts/tools-vst3-profile/probe.exe
+python examples/sdk/tools-editing/check.py --vst3 artifacts/tools-vst3-profile/probe.exe artifacts/tools-vst3-profile/editing-profile.vst3
+```
+
+The loader opens the built module and calls the common proposal interface. For every operation and file format, the comparison checks a successful edit, a stale revision before commit, a conflicting edit before Undo, a decline and an unavailable host feature. The Python host reopens the SQLite database after commit and Undo. The checker verifies the stored revision and confirms that an unrelated project is preserved. The JavaScript host uses file replacement.
 
 [OSTF Tools Editing Profile](../../../spec/6.0/OSTF_TOOLS_EDITING_PROFILE.md)

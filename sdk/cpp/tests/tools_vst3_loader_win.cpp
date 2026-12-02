@@ -106,11 +106,12 @@ int wmain(int argc, wchar_t** argv) {
     const wchar_t* scaleContextPath = nullptr;
     const wchar_t* noteSplitSelectionPath = nullptr;
     const wchar_t* proposalRequestPath = nullptr;
+    bool allowProposalDecline = false;
     std::string selected;
     const wchar_t* statePath = nullptr;
     const wchar_t* captureStatePath = nullptr;
     const auto usage = [] {
-        std::cerr << "Usage: ostf-tools-vst3-loader MODULE [--fixture] [--velocity-proposal] [--scale-context FILE] [--note-split-selection FILE] [--proposal-request FILE] [--class-id HEX [--state FILE] [--capture-state FILE]]\n";
+        std::cerr << "Usage: ostf-tools-vst3-loader MODULE [--fixture] [--velocity-proposal] [--scale-context FILE] [--note-split-selection FILE] [--proposal-request FILE [--allow-proposal-decline]] [--class-id HEX [--state FILE] [--capture-state FILE]]\n";
         return 2;
     };
     if (argc < 2) return usage();
@@ -126,6 +127,8 @@ int wmain(int argc, wchar_t** argv) {
             noteSplitSelectionPath = argv[++index];
         } else if (option == L"--proposal-request" && !proposalRequestPath && index + 1 < argc) {
             proposalRequestPath = argv[++index];
+        } else if (option == L"--allow-proposal-decline" && !allowProposalDecline) {
+            allowProposalDecline = true;
         } else if (option == L"--class-id" && selected.empty() && index + 1 < argc) {
             const std::wstring_view input(argv[++index]);
             if (input.size() != 32) return usage();
@@ -152,6 +155,7 @@ int wmain(int argc, wchar_t** argv) {
     if (captureStatePath && selected.empty()) return usage();
     if (scaleContextPath && !readBoundedFile(scaleContextPath, scaleContext)) return usage();
     if (noteSplitSelectionPath && !readBoundedFile(noteSplitSelectionPath, noteSplitSelection)) return usage();
+    if (allowProposalDecline && !proposalRequestPath) return usage();
     if (proposalRequestPath && !readBoundedFile(proposalRequestPath, proposalRequest)) return usage();
     HMODULE module = LoadLibraryW(argv[1]);
     if (!module) {
@@ -254,8 +258,11 @@ int wmain(int argc, wchar_t** argv) {
             }
             if (proposalRequestPath) {
                 std::string proposal;
-                if (draft::readToolProposal(*component, proposalRequest, proposal) == kResultOk) {
+                const auto result = draft::readToolProposal(*component, proposalRequest, proposal);
+                if (result == kResultOk) {
                     std::cout << "OSTF Tools shared proposal: " << proposal << '\n';
+                } else if (result == kResultFalse && allowProposalDecline) {
+                    std::cout << "OSTF Tools shared proposal declined\n";
                 } else ++probeErrors;
             }
             if (fixture || velocityProposal) {

@@ -64,6 +64,13 @@ Utilice la selección de DAW para construir la entrada, luego utilice el codific
 
 Los autores tienen sus restricciones de entrada documentadas. Ver el [Título: SDK API](../../sdk/API_REFERENCE.md).
 
+<a id="vst3-proposal-results-and-host-persistence"></a>
+### Resultados de la propuesta VST3 y persistencia host
+
+Para la interfaz de propuesta común VST3, sólo un declive durante la consulta de tamaño significa no una propuesta. Una consulta de interfaz fallida, una copia fallida después de una consulta de tamaño exitosa, o una longitud copiada diferente es un fracaso de transporte. Un anfitrión debe dejar el proyecto inalterado en todos estos casos. No debe retirar la misma edición a través de una interfaz de operación heredada después de que las llamadas comunes declinen o fallen.
+
+Un alojador que utilice almacenamiento de proyecto comparado debe comparar y reemplazar la revisión esperada de forma atómica. Puede colocar el archivo editado completo primero. Undo debe comparar contra la revisión comprometida antes de restaurar el proyecto anterior; no debe sobreescribir una edición más nueva. Un fracaso de comparación y reemplazo deja la revisión actual intacta.
+
 <a id="what-must-match-across-daws"></a>
 ## Lo que debe coincidir en los DAWs
 
@@ -78,4 +85,4 @@ Antes de reclamar el perfil, implementar independientemente el límite de alojam
 
 El [Exercicio de referencia de dos huéspedes](../../examples/sdk/tools-editing/README.md) implemente solicitudes de preparación, validación, compromiso, reabertura y Undo separadamente contra los SDKs JavaScript y Python. Ambos ejecutan el mismo instrumento de prueba sobre el contrato de propuesta de revisión común 1. El orden de miembro y el espacio blanco del objeto JSON no afectan a la equivalencia; el orden de array sigue siendo significativo. Se utiliza una disminución del nivel de transporte cuando una herramienta de escala no tiene aditivos, ya que el contrato de respuesta de escala requiere al menos una adición.
 
-Esta evidencia cubre los dos anfitriones de referencia y las entradas de puntuación sólo probadas. La conformidad para los DAWs de producción, la integración de plug-in binario y las dependencias de proyectos más amplias todavía necesitan evidencia independiente. Se conservan las interfaces de herencia y los bytes de proyectos publicados.
+El curso de referencia de Windows también carga un nativo VST3 a través de la propuesta compartida IID. El alojador de JavaScript utiliza un archivo local y el alojador de Python utiliza el almacenamiento SQLite revisado. Ambos verifiquen los mismos resultados musicales guardados y restaurar los bajetas originales con Undo. Las entradas verificadas son solo de puntuación. La integración de DAW en la producción y las dependencias de proyectos más amplias todavía necesitan evidencias independientes. Se conservan las interfaces de herencia y los bajos de proyectos publicados.

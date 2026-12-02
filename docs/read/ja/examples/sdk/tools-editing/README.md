@@ -33,6 +33,20 @@ python examples/sdk/tools-editing/check.py
 
 各結果を期待するスコアと照合します。要求と提案のJSONを値で比較し、Manifestの参照ハッシュとUndo後の完全一致を確認します。提案の拒否・辞退も両形式で試します。編集対象は [demo](../../../../../../examples/6.0/a-path-into-the-chorus.ostf)の一時コピーです。テストでは歌詞の参照を外して、スコアのみの入力を作ります。
 
-試験用Toolは別プロセスで動き、標準入力と標準出力でやり取りします。参照ホストのストレージは単一書き込みを前提とし、古い改訂を拒否できるか調べるため、確定前に競合する改訂を入れます。実際のDAWでは、同じトランザクションを各DAWの一括保存と画面のUndoに接続します。バイナリプラグインの発見と再生時の音声は今回の比較対象外です。
+標準入出力の試験では、試験用Toolは別プロセスで動きます。両ホストとも単一書き込みを前提とし、確定前に競合する改訂を入れて拒否を確かめます。実際のDAWでは、同じトランザクションをDAWの一括保存と画面のUndoに接続します。実行時の音声は比較の対象外です。
+
+<a id="run-the-windows-vst3-comparison"></a>
+## Windowsで実VST3を使って比較する
+
+LLVM-MinGW、VST3 SDKのヘッダー、jsoncons 1.5.0のインクルードディレクトリを用意します。 `$vstSdk` そして、 `$jsoncons` に対応するインクルードパスを設定し、先にTypeScript SDKをビルドします。
+
+```powershell
+New-Item -ItemType Directory -Force artifacts/tools-vst3-profile | Out-Null
+clang++ -std=c++17 -O2 -static -shared -DOSTF_TOOLS_PROFILE_FIXTURE -I sdk/cpp/include -isystem $vstSdk -isystem $jsoncons sdk/cpp/tests/tools_vst3_fixture.cpp -o artifacts/tools-vst3-profile/editing-profile.vst3
+clang++ -std=c++17 -O2 -static -municode -I sdk/cpp/include -isystem $vstSdk sdk/cpp/tests/tools_vst3_loader_win.cpp -o artifacts/tools-vst3-profile/probe.exe
+python examples/sdk/tools-editing/check.py --vst3 artifacts/tools-vst3-profile/probe.exe artifacts/tools-vst3-profile/editing-profile.vst3
+```
+
+ローダーがビルドしたモジュールを開き、共通提案インターフェースを呼びます。すべての操作と保存形式で、正常な編集、確定前の古い改訂、Undo前の競合編集、辞退、非対応のホスト機能を確認します。Pythonホストは確定・Undoの後にSQLiteデータベースを開き直します。比較スクリプトは保存された改訂を照合し、無関係なプロジェクトが維持されることも確かめます。JavaScriptホストはファイルを置換します。
 
 [OSTF Tools編集プロファイル](../../../spec/6.0/OSTF_TOOLS_EDITING_PROFILE.md)

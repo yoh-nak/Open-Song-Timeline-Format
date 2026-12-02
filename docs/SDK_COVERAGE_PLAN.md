@@ -22,7 +22,7 @@ The development builds of the JavaScript and Python SDKs render static tanh satu
 
 ## OSTF Tools editing profile
 
-The [editing interoperability specification](../spec/6.0/OSTF_TOOLS_EDITING_PROFILE.md) defines required DAW operations and saved musical equivalence. The reference exercise runs the same tool against JavaScript and Python hosts with standalone Core and Score-only OSTFP. Production DAW integration remains unverified.
+The [editing interoperability specification](../spec/6.0/OSTF_TOOLS_EDITING_PROFILE.md) defines required DAW operations and saved musical equivalence. The reference exercise runs the same tool against JavaScript and Python hosts with standalone Core and Score-only OSTFP. The Windows exercise additionally runs a native VST3 and tests revision-checked SQLite commit, reopen and Undo in the Python host. Production DAW integration remains unverified.
 
 ## Track freeze
 

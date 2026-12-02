@@ -5,7 +5,14 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 1301–1325
+[Todos los registros](PROGRESS.md) · 1301–1326
+
+<a id="実vst3の共通提案とsqliteのundoを検証"></a>
+## Recomendaciones comunes de VST3 real y verificación de Undo de SQLite
+
+Anónimo Windows VST3 recibió tres propuestas de operaciones en el IID común, comparado con un solo Core y OSTFP. En Python, el anfitrión de referencia reconectó SQLite y confirmó la negativa a la modificación antigua, la consistencia original después de Undo y el mantenimiento de un proyecto distinto. En la DAW de terceros, se mantiene un trabajo para ver la misma entrada de prueba en la edición real y conectarse a Undo.
+
+[Reproducción de los exámenes VST3](../examples/sdk/tools-editing/README.md#run-the-windows-vst3-comparison)
 
 <a id="共通のostf-toolで2つの参照ホストを照合"></a>
 ## Con una herramienta de OSTF común, conectar a dos anfitriones de referencia

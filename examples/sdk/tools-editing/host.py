@@ -24,10 +24,15 @@ HOST = {"revisions": [1], "operations": [
 ]}
 
 
-def tool(mode, request=None):
-    executable = Path(__file__).with_name("tool.mjs")
-    result = subprocess.run(["node", executable, mode], input=request, stdout=subprocess.PIPE,
-                            check=True, timeout=10)
+def tool(mode, selection, output, request=None):
+    if "native" in selection:
+        args = [Path(__file__).with_name("vst3-transport.mjs"), *selection["native"]]
+        if request is not None:
+            args.append(output / "request.json")
+    else:
+        args = [Path(__file__).with_name("tool.mjs"), mode]
+    result = subprocess.run(["node", *args], input=request, stdout=subprocess.PIPE,
+                            check=True, timeout=15)
     if len(result.stdout) > 65536:
         raise ValueError("Fixture reply exceeds the proposal byte limit.")
     return result.stdout
@@ -94,12 +99,66 @@ def replace(path, data):
         staged.unlink(missing_ok=True)
 
 
+def publish_sqlite(path, original, edited, selection, output):
+    # Open a new connection for every stage to exercise durable commit and Undo.
+    database = output / "host.sqlite"
+
+    def storage():
+        return sdk.SqliteEfficientCheckpointStorage(database, LIMIT)
+
+    def write(namespace, revision, data):
+        connection = storage()
+        try:
+            return connection.replace(namespace, revision, sdk.ByteSequence.capture(data, LIMIT))
+        finally:
+            connection.close()
+
+    def read():
+        connection = storage()
+        try:
+            return connection.read("project")
+        finally:
+            connection.close()
+
+    assert write("project", None, original).state == "saved"
+    assert write("unrelated", None, b"unrelated project").state == "saved"
+    expected = read().revision
+    if "concurrent" in selection:
+        competitor = Path(selection["concurrent"]).read_bytes()
+        assert write("project", expected, competitor).state == "saved"
+    result = write("project", expected, edited)
+    if result.state == "conflict":
+        assert "concurrent" in selection
+        assert read().bytes.copy_bytes() == competitor
+        return "stale"
+
+    assert result.state == "saved"
+    committed = read()
+    saved = committed.bytes.copy_bytes()
+    assert saved == edited and committed.revision == result.revision
+    (output / "reopened.ostf").write_bytes(open_score(path, saved))
+    (output / ("saved" + path.suffix)).write_bytes(saved)
+    if "concurrentUndo" in selection:
+        competitor = Path(selection["concurrentUndo"]).read_bytes()
+        assert write("project", committed.revision, competitor).state == "saved"
+    undo = write("project", committed.revision, original)
+    if undo.state == "conflict":
+        assert "concurrentUndo" in selection
+        assert read().bytes.copy_bytes() == competitor
+        return "undo-stale"
+    assert undo.state == "saved"
+    restored = read().bytes.copy_bytes()
+    assert restored == original
+    open_score(path, restored)
+    return "committed-and-undone"
+
+
 def run(path, selection, output):
     original = path.read_bytes()
     score = open_score(path, original)
     operation, mode = selection["operation"], selection["mode"]
     kind = OPERATIONS[operation]
-    descriptor = sdk.parse_draft_tool_description(tool("describe"))
+    descriptor = sdk.parse_draft_tool_description(tool("describe", selection, output))
     features = set() if mode == "unavailable" else {FEATURE}
     agreement = sdk.negotiate_draft_tool(HOST, descriptor, kind, features)
     if not agreement or operation not in agreement["operations"]:
@@ -121,13 +180,16 @@ def run(path, selection, output):
 
     request = sdk.encode_draft_tool_proposal_request(HOST, descriptor, kind, features, operation, payload)
     (output / "request.json").write_bytes(request)
-    proposal = tool(mode, request)
+    proposal = tool(mode, selection, output, request)
     if not proposal:
         return "declined"
     (output / "proposal.json").write_bytes(proposal)
     edited = stage(path, original, score, selection, ids, payload, proposal)
     if open_score(path, edited) == score:
         return "noop"
+
+    if "native" in selection:
+        return publish_sqlite(path, original, edited, selection, output)
 
     if "concurrent" in selection:
         replace(path, Path(selection["concurrent"]).read_bytes())

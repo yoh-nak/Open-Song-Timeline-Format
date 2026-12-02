@@ -4,6 +4,10 @@
 
 #include <cstring>
 
+#ifdef OSTF_TOOLS_PROFILE_FIXTURE
+#include "tools_vst3_profile_fixture.hpp"
+#endif
+
 using namespace Steinberg;
 namespace draft = ostf::tools::vst3_draft;
 namespace {
@@ -107,7 +111,11 @@ public:
         if (body == R"({"revision":1,"operation":"example.org/quantize-clip-v1","target":"clip-selection","input":{"clipId":"clip1","startTick":121}})") {
             return draft::writeToolDescription(R"({"clipId":"clip1","startTick":120})", buffer, capacity, size);
         }
+#ifdef OSTF_TOOLS_PROFILE_FIXTURE
+        return editing_profile_fixture::propose(body, buffer, capacity, size);
+#else
         return kResultFalse;
+#endif
     }
 
 private:

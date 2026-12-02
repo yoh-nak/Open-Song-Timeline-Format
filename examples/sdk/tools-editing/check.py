@@ -1,10 +1,13 @@
 """Run the same transport-neutral Tool against two independent SDK host samples."""
 
+import argparse
+from contextlib import closing
 import copy
 import hashlib
 from io import BytesIO
 import json
 from pathlib import Path
+import sqlite3
 import subprocess
 import sys
 from tempfile import TemporaryDirectory
@@ -57,7 +60,7 @@ def expected_edit(core, operation, host):
     return expected
 
 
-def run_pair(root, source, competitor, core, extension, operation, mode, expected_status):
+def run_pair(root, source, competitor, core, extension, operation, mode, expected_status, native=None):
     wire = []
     for host, command in HOSTS.items():
         directory = root / (host + extension + "-" + operation + "-" + mode)
@@ -69,18 +72,34 @@ def run_pair(root, source, competitor, core, extension, operation, mode, expecte
             "noteIds": ["lite.note.2.2", "lite.note.2.1"],
             "startTick": 480, "endTick": 960,
         }
-        if mode == "stale":
+        if native:
+            configuration["native"] = [str(path) for path in native]
+            if mode == "decline":
+                configuration["noteIds"] = ["lite.note.2.2"]
+                configuration["startTick"], configuration["endTick"] = 1920, 2880
+        if mode in {"stale", "undo-conflict"}:
             competing = directory / "concurrent"
             competing.write_bytes(competitor)
-            configuration["concurrent"] = str(competing)
+            configuration["concurrent" if mode == "stale" else "concurrentUndo"] = str(competing)
         case = directory / "case.json"
         case.write_text(json.dumps(configuration), encoding="utf-8")
 
-        output = subprocess.check_output([*command, working, case, directory], timeout=20)
+        output = subprocess.check_output([*command, working, case, directory], timeout=35)
         result = json.loads(output)
         assert result["status"] == expected_status, (extension, operation, mode, host, result)
-        assert working.read_bytes() == (competitor if mode == "stale" else source)
-        if mode == "commit":
+        if native and host == "py" and mode in {"commit", "stale", "undo-conflict"}:
+            with closing(sqlite3.connect(directory / "host.sqlite")) as connection:
+                rows = {name: (revision, data) for name, revision, data in connection.execute(
+                    "SELECT namespace, revision, data FROM ostf_checkpoints"
+                )}
+            assert rows == {
+                "unrelated": (1, b"unrelated project"),
+                "project": {"stale": (2, competitor), "undo-conflict": (3, competitor), "commit": (3, source)}[mode],
+            }
+            assert working.read_bytes() == source
+        else:
+            assert working.read_bytes() == (competitor if mode in {"stale", "undo-conflict"} else source)
+        if mode in {"commit", "undo-conflict"}:
             score = (directory / "reopened.ostf").read_bytes()
             assert json.loads(score) == expected_edit(core, operation, host), (extension, operation, host)
             saved = directory / ("saved" + extension)
@@ -106,6 +125,10 @@ def run_pair(root, source, competitor, core, extension, operation, mode, expecte
 
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--vst3", nargs=2, type=Path, metavar=("LOADER", "MODULE"))
+    args = parser.parse_args()
+    native = tuple(path.resolve(strict=True) for path in args.vst3) if args.vst3 else None
     core = json.loads((DEMO / "a-path-into-the-chorus.ostf").read_bytes())
     # Use the demo's exact notes and chords, with lyric editing dependencies excluded.
     del core["song"]["primaryLyricDocumentId"]
@@ -127,10 +150,13 @@ def main():
                 if operation != "edit-scale":
                     cases.append(("noop", "noop"))
                 cases.append(("conflict", "rejected"))
+                if native:
+                    cases = [case for case in cases if case[0] in {"commit", "stale", "decline", "unavailable"}]
+                    cases.append(("undo-conflict", "undo-stale"))
                 for mode, status in cases:
-                    run_pair(root, base, concurrent, core, extension, operation, mode, status)
+                    run_pair(root, base, concurrent, core, extension, operation, mode, status, native)
                     rows += 1
-    tool_sha256 = hashlib.sha256((HERE / "tool.mjs").read_bytes()).hexdigest()
+    tool_sha256 = hashlib.sha256((native[1] if native else HERE / "tool.mjs").read_bytes()).hexdigest()
     print(f"{rows} paired cases; {2 * rows} host outcomes; Tool SHA-256 {tool_sha256}")
 
 

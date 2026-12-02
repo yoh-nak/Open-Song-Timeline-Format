@@ -5,7 +5,14 @@
 
 本阅读版含机器翻译，规范性措辞请以原文为准 · [原文](../../../PROGRESS.md)
 
-[全部记录](PROGRESS.md) · 1301–1325
+[全部记录](PROGRESS.md) · 1301–1326
+
+<a id="実vst3の共通提案とsqliteのundoを検証"></a>
+## 真实的VST3的共同建议和SQLite的Undo验证
+
+从匿名的Windows VST3接受了3操作的共同IID的建议,并在单一Core和OSTFP比较。Python 参考主持人重新连接 SQLite 并确认拒绝旧修正,Undo 后原始一致和其他项目的维护。在第三方DAW中,仍然有同样的测试输入的实际编辑和连接到Undo并验证的项目。
+
+[VST3考试的重复程序](../examples/sdk/tools-editing/README.md#run-the-windows-vst3-comparison)
 
 <a id="共通のostf-toolで2つの参照ホストを照合"></a>
 ## 共用OSTF Tool 连接两个参考主机

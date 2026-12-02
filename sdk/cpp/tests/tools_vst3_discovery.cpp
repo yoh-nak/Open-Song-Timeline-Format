@@ -43,6 +43,30 @@ public:
     }
 };
 
+class MockProposal final : public draft::IToolProposal {
+public:
+    tresult queryResult = kResultOk;
+    tresult sizeResult = kResultOk;
+    tresult copyResult = kResultOk;
+    uint32 references = 1;
+
+    tresult PLUGIN_API queryInterface(const TUID iid, void** object) override {
+        *object = nullptr;
+        if (queryResult != kResultOk) return queryResult;
+        if (std::memcmp(iid, draft::tool_proposal_iid, sizeof(TUID)) != 0) return kNoInterface;
+        *object = static_cast<draft::IToolProposal*>(this);
+        addRef();
+        return kResultOk;
+    }
+    uint32 PLUGIN_API addRef() override { return ++references; }
+    uint32 PLUGIN_API release() override { return --references; }
+    tresult PLUGIN_API getProposal(const char*, uint32, char* buffer, uint32 capacity, uint32* size) override {
+        if (buffer && copyResult != kResultOk) return copyResult;
+        if (!buffer && sizeResult != kResultOk) return sizeResult;
+        return draft::writeToolDescription("{}", buffer, capacity, size);
+    }
+};
+
 int main() {
     char buffer[] = "xxx";
     uint32 length = 0;
@@ -92,4 +116,19 @@ int main() {
     component.copyFailure = kNoInterface;
     assert(draft::readToolDescription(component, output, &stage) == kNoInterface);
     assert(stage == draft::DiscoveryStage::descriptionCopy && output == "original" && component.references == 1);
+
+    MockProposal proposal;
+    proposal.sizeResult = kResultFalse;
+    assert(draft::readToolProposal(proposal, "{}", output) == kResultFalse);
+    assert(output == "original" && proposal.references == 1);
+    proposal.sizeResult = kResultOk;
+    proposal.copyResult = kResultFalse;
+    assert(draft::readToolProposal(proposal, "{}", output) == kInternalError);
+    assert(output == "original" && proposal.references == 1);
+    proposal.queryResult = kResultFalse;
+    assert(draft::readToolProposal(proposal, "{}", output) == kInternalError);
+    assert(output == "original" && proposal.references == 1);
+    proposal.queryResult = proposal.copyResult = kResultOk;
+    assert(draft::readToolProposal(proposal, "{}", output) == kResultOk);
+    assert(output == "{}" && proposal.references == 1);
 }

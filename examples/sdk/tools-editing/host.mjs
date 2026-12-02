@@ -18,9 +18,14 @@ const score = await readScore(original);
 const { operation, mode, startTick, endTick, target } = selection;
 const targetKind = operation === "edit-scale" ? "harmony-range" : "note-selection";
 const toolPath = fileURLToPath(new URL("./tool.mjs", import.meta.url));
-const call = (command, input) => execFileSync(process.execPath, [toolPath, command], {
-  input, maxBuffer: 65536, timeout: 10000,
-});
+const requestPath = join(outputDir, "request.json");
+const adapter = fileURLToPath(new URL("./vst3-transport.mjs", import.meta.url));
+function call(command, input) {
+  const args = selection.native
+    ? [adapter, ...selection.native, ...(command === "describe" ? [] : [requestPath])]
+    : [toolPath, command];
+  return execFileSync(process.execPath, args, { input, maxBuffer: 65536, timeout: 15000 });
+}
 const descriptor = sdk.parseDraftToolDescription(call("describe"));
 const host = { revisions: [1], operations: [
   { operation: "edit-note-velocity", target: "note-selection", requiredHostFeatures: [] },
@@ -51,7 +56,7 @@ async function run() {
       ? { noteId: note.id, before: note.velocity ?? null }
       : { noteId: note.id, startTick: clip.start + note.start, endTick: clip.start + note.start + note.duration })));
   const request = sdk.encodeDraftToolProposalRequest(host, descriptor, targetKind, features, operation, requestInput);
-  await writeFile(join(outputDir, "request.json"), request);
+  await writeFile(requestPath, request);
   const reply = call(mode, request);
   if (!reply.length) return "declined";
   await writeFile(join(outputDir, "proposal.json"), reply);
@@ -62,9 +67,12 @@ async function run() {
   if (selection.concurrent) await commit(await readFile(selection.concurrent));
   if (!(await readFile(workingFile)).equals(original)) return "stale";
   await commit(saved);
-  const reopened = await readScore(await readFile(workingFile));
+  const committed = await readFile(workingFile);
+  const reopened = await readScore(committed);
   await writeFile(join(outputDir, "reopened.ostf"), reopened);
-  await writeFile(join(outputDir, "saved" + (packaged ? ".ostfp" : ".ostf")), await readFile(workingFile));
+  await writeFile(join(outputDir, "saved" + (packaged ? ".ostfp" : ".ostf")), committed);
+  if (selection.concurrentUndo) await commit(await readFile(selection.concurrentUndo));
+  if (!(await readFile(workingFile)).equals(committed)) return "undo-stale";
   await commit(original);
   assert.deepEqual(await readFile(workingFile), original);
   await readScore(original);

@@ -33,6 +33,20 @@ python examples/sdk/tools-editing/check.py
 
 La comparación verifica cada resultado contra los datos de puntuación esperados. Compare la solicitud y la propuesta de JSON por valor, verifica los pines Manifest, verifica los bajos de Undo exacto y realiza editoriales falladas o declinadas en ambos formatos de archivo. El trabajo se realiza en copias temporales de la [demo](../../../../../../examples/6.0/a-path-into-the-chorus.ostf). El test derive una entrada de puntuación solo al excluir las referencias líricas.
 
-La herramienta de prueba funciona como un subproceso a través de la entrada y la salida estándar. Los anfitriones de muestras utilizan almacenamiento de un único autor y inyectan una revisión competitiva antes de comprometerse a ejercer una rechaza. Los DAWs reales deben vincular la misma transacción a su propio almacenamiento atómico y UI Undo. El descubrimiento de plug-in binario y el audio de tiempo de funcionamiento están fuera de esta comparación.
+En el curso portátil, la herramienta de prueba funciona como un subproceso a través de la entrada y la salida estándar. Ambos hostes portátiles utilizan almacenamiento de un único autor y inyectan una revisión competitiva antes de comprometerse a ejercer una rechaza. Los DAW reales deben vincular la misma transacción a su propio almacenamiento atómico y UI Undo. El audio de Runtime está fuera de la comparación.
+
+<a id="run-the-windows-vst3-comparison"></a>
+## Descargar la comparación de Windows VST3
+
+Utilice el LLVM-MinGW existente, la raíz del título SDK VST3 y los jsoncons 1.5.0 incluyen la raíz. Sitio `$vstSdk` y `$jsoncons` Entre ellos se incluyen los caminos. Construye el TypeScript SDK primero.
+
+```powershell
+New-Item -ItemType Directory -Force artifacts/tools-vst3-profile | Out-Null
+clang++ -std=c++17 -O2 -static -shared -DOSTF_TOOLS_PROFILE_FIXTURE -I sdk/cpp/include -isystem $vstSdk -isystem $jsoncons sdk/cpp/tests/tools_vst3_fixture.cpp -o artifacts/tools-vst3-profile/editing-profile.vst3
+clang++ -std=c++17 -O2 -static -municode -I sdk/cpp/include -isystem $vstSdk sdk/cpp/tests/tools_vst3_loader_win.cpp -o artifacts/tools-vst3-profile/probe.exe
+python examples/sdk/tools-editing/check.py --vst3 artifacts/tools-vst3-profile/probe.exe artifacts/tools-vst3-profile/editing-profile.vst3
+```
+
+El cargador abre el módulo integrado y llama la interfaz de propuesta común. Para cada operación y formato de archivo, la comparación verifica un edito exitoso, una revisión de la mesa antes de comenzar, un edito conflictivo antes de Undo, un declive y una característica host inaccesible. El anfitrión de Python reabre la base de datos SQLite después de cometer y Undo. El checker verifica la revisión almacenada y confirma que se conserva un proyecto no relacionado. El host JavaScript utiliza la sustitución de archivos.
 
 [OSTF herramientas para editar perfiles](../../../spec/6.0/OSTF_TOOLS_EDITING_PROFILE.md)

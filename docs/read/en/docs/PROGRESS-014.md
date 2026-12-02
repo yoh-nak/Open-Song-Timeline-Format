@@ -5,7 +5,14 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 1301–1325
+[All entries](PROGRESS.md) · 1301–1326
+
+<a id="実vst3の共通提案とsqliteのundoを検証"></a>
+## Real VST3 common suggestions and SQLite's Undo check
+
+Anonymous Windows VST3 received three operations proposals in common IID and compared them with single Core and OSTFP. The Python reference host re-connected SQLite and confirmed the rejection of old modifications, original consistency after Undo and the maintenance of separate projects. Third-party DAW remains a work to verify the same test input for real editing and connecting to the Undo.
+
+[The real VST3 exam procedure.](../examples/sdk/tools-editing/README.md#run-the-windows-vst3-comparison)
 
 <a id="共通のostf-toolで2つの参照ホストを照合"></a>
 ## Combining two reference hosts with a common OSTF Tool

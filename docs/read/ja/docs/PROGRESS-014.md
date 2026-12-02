@@ -5,7 +5,13 @@
 
 機械翻訳を含む閲覧用資料です。規範上の記述は原文を参照してください · [原文](../../../PROGRESS.md)
 
-[記録一覧](PROGRESS.md) · 1301–1325
+[記録一覧](PROGRESS.md) · 1301–1326
+
+## 実VST3の共通提案とSQLiteのUndoを検証
+
+匿名のWindows VST3から共通IIDで3操作の提案を受け取り、単体CoreとOSTFPで比較した。Python参照ホストではSQLiteを再接続し、古い改訂の拒否、Undo後の原本一致と別プロジェクトの維持を確認した。第三者DAWでは、同じ試験入力を実際の編集とUndoに接続して検証する工程が残る。
+
+[実VST3試験の再現手順](../examples/sdk/tools-editing/README.md#run-the-windows-vst3-comparison)
 
 ## 共通のOSTF Toolで2つの参照ホストを照合
 

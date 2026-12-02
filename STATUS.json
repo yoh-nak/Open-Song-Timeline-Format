@@ -1,11 +1,11 @@
 {
   "ostfToolsEditingProfile": {
     "branch": "develop",
-    "status": "reference-hosts-verified",
+    "status": "windows-vst3-reference-hosts-verified",
     "contract": "spec/6.0/OSTF_TOOLS_EDITING_PROFILE.md",
     "scope": "Transport-neutral Editing Profile revision 1 requires velocity, note splitting and scale additions across different DAWs, including atomic commit, save, reopen and Undo for the minimum Core 6.0.0 and OSTFP Manifest 2.0.0 subset.",
-    "verification": "The same test tool ran against a Node.js 24.19.0 host and Python 3.13.9 host: 40 paired cases, 80 host outcomes, using both formats. All three operations produced the expected reopened Score. Compared semantic requests and proposals, checked Manifest pins and original bytes after Undo, and exercised declines, no-op, conflicts, stale revisions and unavailable features. Tool SHA-256 ffda55cbd321574497bb124d65d89fd72014c29b56f0623f9b122e34af534eb8. Real DAWs and binary plug-in transport remain unverified by this exercise.",
-    "next": "Wire the same three operations through a native binary transport and run the shared fixture against independent DAW storage and Undo integrations.",
+    "verification": "Portable JSON comparison passed 40 paired cases / 80 outcomes. Windows native shared proposal transport passed 30 paired cases / 60 outcomes across Core 6.0.0 and OSTFP Manifest 2.0.0, using a freshly built fixture with SHA-256 9f09aa7f19d298fd642ce1cd6d1f8207c80f28034befb465932ef1b869964ed6. C++ tested that only a size-query decline is a no-proposal result, and verified legacy fixture discovery. Native cases verified edit, save, reopen, exact Undo, stale commits, stale Undo, declines, and unavailable features. Python closed and reopened SQLite on each step and preserved a separate project namespace. Node 24.19.0 and Python 3.13.9. Third-party DAW integration, VST3 bundle scanning and broader project dependencies remain unverified.",
+    "next": "Run the portable fixture command with --vst3 against a product-neutral independently implemented DAW host adapter. Compare all three operations and both formats, including project revision conflicts and the host Undo stack. No compatible third-party DAW host adapter is available in this workspace.",
     "example": "examples/sdk/tools-editing/check.py"
   },
   "trackFreeze": {
