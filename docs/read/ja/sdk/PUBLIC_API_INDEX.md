@@ -134,6 +134,8 @@
 | `PackageEvidenceRole` | [パッケージ証拠.ts](../../../../sdk/typescript/src/package-evidence.ts#L9) |
 | `PackagedObservationEvidenceOptions` | [実施プロフィール.ts](../../../../sdk/typescript/src/implementation-profile.ts#L749) |
 | `PcmComparisonUnavailableError` | [実施プロフィール.ts](../../../../sdk/typescript/src/implementation-profile.ts#L944) |
+| `ProjectSyncHost` | [ツールプロジェクト - sync.ts](../../../../sdk/typescript/src/tool-project-sync.ts#L11) |
+| `ProjectSyncSnapshot` | [ツールプロジェクト - sync.ts](../../../../sdk/typescript/src/tool-project-sync.ts#L4) |
 | `SDK_VERSION` | [index.ts](../../../../sdk/typescript/src/index.ts#L2) |
 | `SdkError` | [errors.ts](../../../../sdk/typescript/src/errors.ts#L24) |
 | `SerialDspInvocation` | [トップページ > トップページ >](../../../../sdk/typescript/src/dsp-render.ts#L110) |
@@ -635,6 +637,8 @@
 | `PCM_WAVE_S16LE_DECODER` | [_implementation_profile.py プロフィール](../../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L981) |
 | `PCM_WAVE_S24LE_DECODER` | [_implementation_profile.py プロフィール](../../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L982) |
 | `PcmComparisonUnavailableError` | [_implementation_profile.py プロフィール](../../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L998) |
+| `ProjectSyncHost` | [_tool_project_シンク](../../../../sdk/python/src/ostf_sdk/_tool_project_sync.py#L16) |
+| `ProjectSyncSnapshot` | [_tool_project_シンク](../../../../sdk/python/src/ostf_sdk/_tool_project_sync.py#L10) |
 | `ProjectTransferInventory` | [_efficient_exchange.py の略](../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L162) |
 | `RestoredDraftMigrationSource` | [コンバージョン.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L429) |
 | `SDK_VERSION` | [☆ ☆ ☆ ☆ ☆ ☆](../../../../sdk/python/src/ostf_sdk/__init__.py#L7) |

@@ -35,6 +35,16 @@ python examples/sdk/tools-editing/check.py
 
 標準入出力の試験では、試験用Toolは別プロセスで動きます。両ホストとも単一書き込みを前提とし、確定前に競合する改訂を入れて拒否を確かめます。実際のDAWでは、同じトランザクションをDAWの一括保存と画面のUndoに接続します。実行時の音声は比較の対象外です。
 
+<a id="refresh-background-harmony-after-a-commit"></a>
+## 編集確定後に背景の和声データを更新する
+
+これらの2つの例は、ホスト上で同じスケール編集を実行します。ノートを表示するツールは、選択を変更せずに更新した調和を読み取ります。例はまた、ノートだけ読む補助金、別のオープンプロジェクト、古い提案、コレッシュされた通知、およびUndoをテストします。
+
+```sh
+node examples/sdk/tools-editing/project-sync.mjs
+python examples/sdk/tools-editing/project_sync.py
+```
+
 <a id="run-the-windows-vst3-comparison"></a>
 ## Windowsで実VST3を使って比較する
 
@@ -48,6 +58,16 @@ python examples/sdk/tools-editing/check.py --vst3 artifacts/tools-vst3-profile/p
 ```
 
 ローダーがビルドしたモジュールを開き、共通提案インターフェースを呼びます。すべての操作と保存形式で、正常な編集、確定前の古い改訂、Undo前の競合編集、辞退、非対応のホスト機能を確認します。Pythonホストは確定・Undoの後にSQLiteデータベースを開き直します。比較スクリプトは保存された改訂を照合し、無関係なプロジェクトが維持されることも確かめます。JavaScriptホストはファイルを置換します。
+
+<a id="verify-the-native-project-sync-binding"></a>
+## 実VST3のProject Syncを検証する
+
+上記のWindows用VST3をビルドしたら、同期試験をビルドして実行します。同じモジュールを2インスタンス開き、接続・編集確定・Undo・切断時のビューを確認します。
+
+```powershell
+clang++ -std=c++17 -O2 -static -I sdk/cpp/include -isystem $vstSdk sdk/cpp/tests/tools_project_sync_vst3.cpp -o artifacts/tools-vst3-profile/project-sync-abi.exe
+& ./artifacts/tools-vst3-profile/project-sync-abi.exe artifacts/tools-vst3-profile/editing-profile.vst3
+```
 
 <a id="run-a-third-party-host-adapter"></a>
 ## 第三者DAWのアダプターで試験する

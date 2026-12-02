@@ -241,7 +241,7 @@ encode_draft_scale_context(context: DraftScaleContext) -> bytes
 
 **返回值** `bytes`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_tool_scale.py#L59) · [操作约定](../../API_REFERENCE.md#note-split-editing) · [调用示例](../../../../../../sdk/python/tests/test_tool_negotiation.py#L470)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_tool_scale.py#L59) · [操作约定](../../API_REFERENCE.md#note-split-editing) · [调用示例](../../../../../../examples/sdk/tools-editing/host.py#L170)
 
 ## encode_draft_tool_proposal_request
 
@@ -263,7 +263,7 @@ encode_draft_tool_proposal_request(host: ToolCapabilities, tool: ToolCapabilitie
 
 **返回值** `bytes`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_tool_negotiation.py#L50) · [操作约定](../../API_REFERENCE.md#共通のツール提案要求) · [调用示例](../../../../../../sdk/python/tests/test_tool_negotiation.py#L51)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_tool_negotiation.py#L50) · [操作约定](../../API_REFERENCE.md#共通のツール提案要求) · [调用示例](../../../../../../examples/sdk/tools-editing/host.py#L181)
 
 ## inspect_draft_core_comp_note_links
 
@@ -307,7 +307,7 @@ negotiate_draft_tool(host: ToolCapabilities, tool: ToolCapabilities, target: str
 
 **返回值** `ToolAgreement | None`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_tool_negotiation.py#L87) · [操作约定](../../API_REFERENCE.md#optional-ostf-tools-discovery-draft) · [调用示例](../../../../../../sdk/python/tests/test_tool_negotiation.py#L499)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_tool_negotiation.py#L87) · [操作约定](../../API_REFERENCE.md#optional-ostf-tools-discovery-draft) · [调用示例](../../../../../../examples/sdk/tools-editing/host.py#L163)
 
 ## parse_draft_note_splits
 
@@ -329,7 +329,7 @@ parse_draft_note_splits(source: bytes, selected_notes: Sequence[Mapping[str, obj
 
 **返回值** `tuple[dict, ...]`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_tool_note_split.py#L455) · [操作约定](../../API_REFERENCE.md#note-split-editing) · [调用示例](../../../../../../sdk/python/tests/test_tool_negotiation.py#L124)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_tool_note_split.py#L455) · [操作约定](../../API_REFERENCE.md#note-split-editing) · [调用示例](../../../../../../examples/sdk/tools-editing/host.py#L82)
 
 ## parse_draft_scale_additions
 
@@ -373,7 +373,7 @@ parse_draft_tool_description(source: bytes) -> ToolCapabilities
 
 **返回值** `ToolCapabilities`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_tool_negotiation.py#L65) · [操作约定](../../API_REFERENCE.md#vst3-ostf-tools-descriptor-decoding) · [调用示例](../../../../../../sdk/python/tests/test_tool_negotiation.py#L494)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_tool_negotiation.py#L65) · [操作约定](../../API_REFERENCE.md#vst3-ostf-tools-descriptor-decoding) · [调用示例](../../../../../../examples/sdk/tools-editing/host.py#L161)
 
 ## parse_draft_tool_proposal_request
 
@@ -417,7 +417,7 @@ parse_draft_velocity_changes(source: bytes) -> tuple[DraftVelocityChange, ...]
 
 **返回值** `tuple[DraftVelocityChange, ...]`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_tool_velocity.py#L317) · [操作约定](../../API_REFERENCE.md#vst3-ostf-tools-descriptor-decoding) · [调用示例](../../../../../../sdk/python/tests/test_tool_negotiation.py#L518)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_tool_velocity.py#L317) · [操作约定](../../API_REFERENCE.md#vst3-ostf-tools-descriptor-decoding) · [调用示例](../../../../../../examples/sdk/tools-editing/host.py#L72)
 
 ## plan_draft_velocity_clip_edits
 
@@ -441,6 +441,57 @@ plan_draft_velocity_clip_edits(candidates: Sequence[Mapping[str, object]], targe
 
 [声明](../../../../../../sdk/python/src/ostf_sdk/_tool_velocity.py#L207) · [操作约定](../../API_REFERENCE.md#note-split-editing) · [调用示例](../../../../../../sdk/python/tests/test_tool_negotiation.py#L162)
 
+## ProjectSyncHost
+
+[EN](../../../../en/sdk/reference/python/tools.md#projectsynchost) · [JA](../../../../ja/sdk/reference/python/tools.md#projectsynchost) · [ES](../../../../es/sdk/reference/python/tools.md#projectsynchost)
+
+**使用场景**　我想告诉你确定的编辑到打开相同的歌曲的多个工具。
+
+**可以获得什么**　提供每份订阅允许的视图,并通知最新修改。编辑和Undo确认时由主机发行。
+
+**所属规范领域**　[OSTF 工具](../../../../../OVERVIEW.zh.md#tools)
+
+提供不可变的,主机授权的一个独特地识别的开放项目的视图。
+
+~~~python
+ProjectSyncHost
+~~~
+
+**公开成员**
+
+- `__init__(self, instance_id: str, views: Mapping[str, ByteSequence])`
+- `project_revision: int (property)`
+- `subscribe(self, scope: str) -> ProjectSyncSnapshot` — 记录主机授权范围,并捕获其初始视图。
+- `notice(self, subscription_id: str, after_revision: int) -> dict[str, str | int] | None` — 返回最新的加热电缆通知,而不消耗它。
+- `read(self, subscription_id: str, minimum_revision: int) -> ProjectSyncSnapshot` — 在指定名称空间中保存的检查点下载。 请在当前修订中查看完整的授权观点。
+- `publish_committed(self, expected_revision: int, views: Mapping[str, ByteSequence]) -> int` — 发布已承诺的编辑或 Undo 的所有项目。
+- `unsubscribe(self, subscription_id: str) -> None` — 取消订阅并取消即将到来的通知。
+- `close(self) -> None` — 已使用的 SQLite 存储先关闭连接。 终止所有订阅,并拒绝随后的阅读。
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_tool_project_sync.py#L16)
+
+## ProjectSyncSnapshot
+
+[EN](../../../../en/sdk/reference/python/tools.md#projectsyncsnapshot) · [JA](../../../../ja/sdk/reference/python/tools.md#projectsyncsnapshot) · [ES](../../../../es/sdk/reference/python/tools.md#projectsyncsnapshot)
+
+**使用场景**　我想用相同的修改来重新阅读显示范围之外的 harmony 等。
+
+**可以获得什么**　接收订阅ID和修改相关的阅读专用视图。
+
+**所属规范领域**　[OSTF 工具](../../../../../OVERVIEW.zh.md#tools)
+
+~~~python
+ProjectSyncSnapshot
+~~~
+
+**公开成员**
+
+- `subscription_id: str`
+- `project_revision: int`
+- `view: ByteSequence`
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_tool_project_sync.py#L10)
+
 ## read_draft_scale_context
 
 [EN](../../../../en/sdk/reference/python/tools.md#read_draft_scale_context) · [JA](../../../../ja/sdk/reference/python/tools.md#read_draft_scale_context) · [ES](../../../../es/sdk/reference/python/tools.md#read_draft_scale_context)
@@ -461,7 +512,7 @@ read_draft_scale_context(source: bytes, max_byte_length: int, start_tick: int, e
 
 **返回值** `DraftScaleContext`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_tool_scale.py#L29) · [操作约定](../../API_REFERENCE.md#note-split-editing) · [调用示例](../../../../../../sdk/python/tests/test_tool_negotiation.py#L468)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_tool_scale.py#L29) · [操作约定](../../API_REFERENCE.md#note-split-editing) · [调用示例](../../../../../../examples/sdk/tools-editing/host.py#L169)
 
 ## resolve_draft_core_comp_output_notes
 
@@ -800,7 +851,7 @@ write_draft_core_note_splits(source: bytes, expected: ArtifactIdentity, max_byte
 
 **返回值** `DraftCoreNoteSplitOutput`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_tool_note_split.py#L20) · [操作约定](../../API_REFERENCE.md#note-split-editing) · [调用示例](../../../../../../sdk/python/tests/test_tool_negotiation.py#L77)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_tool_note_split.py#L20) · [操作约定](../../API_REFERENCE.md#note-split-editing) · [调用示例](../../../../../../examples/sdk/tools-editing/host.py#L88)
 
 ## write_draft_core_note_velocities
 
@@ -826,7 +877,7 @@ write_draft_core_note_velocities(source: bytes | bytearray, max_byte_length: int
 
 **返回值** `DraftCoreVelocityOutput`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_tool_velocity.py#L336) · [操作约定](../../API_REFERENCE.md#optional-ostf-tools-discovery-draft) · [调用示例](../../../../../../sdk/python/tests/test_tool_negotiation.py#L528)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_tool_velocity.py#L336) · [操作约定](../../API_REFERENCE.md#optional-ostf-tools-discovery-draft) · [调用示例](../../../../../../examples/sdk/tools-editing/host.py#L77)
 
 ## write_draft_core_scale_additions
 
@@ -848,7 +899,7 @@ write_draft_core_scale_additions(source: bytes, expected_identity: ArtifactIdent
 
 **返回值** `DraftCoreScaleOutput`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_tool_scale.py#L70) · [操作约定](../../API_REFERENCE.md#note-split-editing) · [调用示例](../../../../../../sdk/python/tests/test_tool_negotiation.py#L482)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_tool_scale.py#L70) · [操作约定](../../API_REFERENCE.md#note-split-editing) · [调用示例](../../../../../../examples/sdk/tools-editing/host.py#L67)
 
 ## write_draft_core_velocity_batch
 

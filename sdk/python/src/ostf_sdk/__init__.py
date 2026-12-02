@@ -378,3 +378,7 @@ from ._validation import CoreWindowNote, read_core_note_window, CoreVisitNote, r
 from ._validation import CoreLyricWindow, CoreWindowAlignment, read_core_lyric_window
 from ._conversion import migrate_core_with_supplied_resources
 from ._validation import inspect_supplied_core_resource, CoreWindowMidiEvent, read_core_midi_event_window, CoreWindowPhoneme, read_core_phoneme_window
+
+from ._tool_project_sync import ProjectSyncHost, ProjectSyncSnapshot
+
+__all__ += ["ProjectSyncHost", "ProjectSyncSnapshot"]

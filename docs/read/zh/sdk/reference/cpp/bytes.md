@@ -82,3 +82,115 @@ class ByteSequence final
 **使用的** [decodeOstfpManifestJson](archive.md#decodeostfpmanifestjson) · [identifyOstfScoreVersion](archive.md#identifyostfscoreversion) · [inspectOstfpPrefix](archive.md#inspectostfpprefix) · [inspectOstfpReadOnly](archive.md#inspectostfpreadonly) · [inspectOstfpStoredZip](archive.md#inspectostfpstoredzip)
 
 [声明](../../../../../../sdk/cpp/include/ostf/byte_sequence.hpp#L25) · [操作约定](../../API_REFERENCE.md#byte-and-identity-apis)
+
+## IProjectSyncSource
+
+[EN](../../../../en/sdk/reference/cpp/bytes.md#iprojectsyncsource) · [JA](../../../../ja/sdk/reference/cpp/bytes.md#iprojectsyncsource) · [ES](../../../../es/sdk/reference/cpp/bytes.md#iprojectsyncsource)
+
+**使用场景**　我想从 VST 3 工具中获取最新的允许视图。
+
+**可以获得什么**　获得指定修改以上的阅读专用视图。
+
+**所属规范领域**　[OSTF 工具](../../../../../OVERVIEW.zh.md#tools)
+
+~~~cpp
+class IProjectSyncSource : public Steinberg::FUnknown
+~~~
+
+**公开成员**
+
+- `virtual Steinberg::tresult PLUGIN_API capture( Steinberg::uint64 minimumRevision, IProjectSyncView** view) = 0` — 获得输入的字符在上限内,随后编辑保持独立的原文。 成功将返回一个拥有的Snapshot参考。被取消的消息来源拒绝捕获。
+
+[声明](../../../../../../sdk/cpp/include/ostf/tools_project_sync_vst3_draft.hpp#L24)
+
+## IProjectSyncTool
+
+[EN](../../../../en/sdk/reference/cpp/bytes.md#iprojectsynctool) · [JA](../../../../ja/sdk/reference/cpp/bytes.md#iprojectsynctool) · [ES](../../../../es/sdk/reference/cpp/bytes.md#iprojectsynctool)
+
+**使用场景**　我想将订阅连接到 VST 3 工具,并通知修改。
+
+**可以获得什么**　可以连接或解除阅读源,并在确认后通知修改。
+
+**所属规范领域**　[OSTF 工具](../../../../../OVERVIEW.zh.md#tools)
+
+~~~cpp
+class IProjectSyncTool : public Steinberg::FUnknown
+~~~
+
+**公开成员**
+
+- `virtual Steinberg::tresult PLUGIN_API setProjectSyncSource(IProjectSyncSource* source) = 0` — 成功的附件保留源;零分开并释放它。
+- `virtual Steinberg::tresult PLUGIN_API projectChanged(Steinberg::uint64 revision) = 0` — 等待新的修订。回归后,阅读控制路线的视图。
+
+[声明](../../../../../../sdk/cpp/include/ostf/tools_project_sync_vst3_draft.hpp#L31)
+
+## IProjectSyncView
+
+[EN](../../../../en/sdk/reference/cpp/bytes.md#iprojectsyncview) · [JA](../../../../ja/sdk/reference/cpp/bytes.md#iprojectsyncview) · [ES](../../../../es/sdk/reference/cpp/bytes.md#iprojectsyncview)
+
+**使用场景**　我想把大同期视图分成几次。
+
+**可以获得什么**　从同一修正的视图中查看字段范围。
+
+**所属规范领域**　[OSTF 工具](../../../../../OVERVIEW.zh.md#tools)
+
+~~~cpp
+class IProjectSyncView : public Steinberg::FUnknown
+~~~
+
+**公开成员**
+
+- `virtual Steinberg::tresult PLUGIN_API describe( Steinberg::uint64* revision, Steinberg::uint64* byteLength) = 0` — 可读,不可改变的授权视野。召唤者拥有输出泡沫。
+- `virtual Steinberg::tresult PLUGIN_API copy( Steinberg::uint64 offset, char* buffer, Steinberg::uint32 length) = 0`
+
+[声明](../../../../../../sdk/cpp/include/ostf/tools_project_sync_vst3_draft.hpp#L15)
+
+## project_sync_source_iid
+
+[EN](../../../../en/sdk/reference/cpp/bytes.md#project_sync_source_iid) · [JA](../../../../ja/sdk/reference/cpp/bytes.md#project_sync_source_iid) · [ES](../../../../es/sdk/reference/cpp/bytes.md#project_sync_source_iid)
+
+**使用场景**　我想看到订阅的界面。
+
+**可以获得什么**　获取阅读专用SnapShot获得的试用作用ID。
+
+**所属规范领域**　[OSTF 工具](../../../../../OVERVIEW.zh.md#tools)
+
+~~~cpp
+inline constexpr Steinberg::TUID project_sync_source_iid = INLINE_UID(0x4989CF30, 0xE7E24DFA, 0xA912795D, 0x70123C11)
+~~~
+
+[声明](../../../../../../sdk/cpp/include/ostf/tools_project_sync_vst3_draft.hpp#L10)
+
+## project_sync_tool_iid
+
+[EN](../../../../en/sdk/reference/cpp/bytes.md#project_sync_tool_iid) · [JA](../../../../ja/sdk/reference/cpp/bytes.md#project_sync_tool_iid) · [ES](../../../../es/sdk/reference/cpp/bytes.md#project_sync_tool_iid)
+
+**使用场景**　我想在VST3的实例中找到同步响应。
+
+**可以获得什么**　获取使用同期界面视图的试用作用ID。
+
+**所属规范领域**　[OSTF 工具](../../../../../OVERVIEW.zh.md#tools)
+
+实验审查 1 ABI。在现场组件上确认 IID。
+
+~~~cpp
+inline constexpr Steinberg::TUID project_sync_tool_iid = INLINE_UID(0xC1531D84, 0x9FA94391, 0x8EC71719, 0x05C48301)
+~~~
+
+[声明](../../../../../../sdk/cpp/include/ostf/tools_project_sync_vst3_draft.hpp#L8)
+
+## project_sync_view_iid
+
+[EN](../../../../en/sdk/reference/cpp/bytes.md#project_sync_view_iid) · [JA](../../../../ja/sdk/reference/cpp/bytes.md#project_sync_view_iid) · [ES](../../../../es/sdk/reference/cpp/bytes.md#project_sync_view_iid)
+
+**使用场景**　我想看到修正的视图界面。
+
+**可以获得什么**　获取试用身份证,以阅读视图的长度和范围。
+
+**所属规范领域**　[OSTF 工具](../../../../../OVERVIEW.zh.md#tools)
+
+~~~cpp
+inline constexpr Steinberg::TUID project_sync_view_iid = INLINE_UID(0x8F6737F4, 0x47A54AF3, 0x91CF36B9, 0xB940AF19)
+~~~
+
+[声明](../../../../../../sdk/cpp/include/ostf/tools_project_sync_vst3_draft.hpp#L12)

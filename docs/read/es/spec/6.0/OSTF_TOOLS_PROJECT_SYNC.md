@@ -7,7 +7,7 @@ Traducción de consulta asistida por máquina · para los requisitos normativos,
 
 
 
-**Especificaciones de desarrollo.** Project Sync Revision 1 es una capacidad de tiempo de trabajo opcional junto con el [Editar el perfil](OSTF_TOOLS_EDITING_PROFILE.md). Tanto el anfitrión como la herramienta deben apoyarlo antes de que la publicidad funcione sincronizado. Se define un contrato de transporte-neutral. La interfaz de propuesta VST3 existente no tiene ninguna obligación de notificación. Los formatos de archivo Core, OSTFP y Plugin Context están inalterados.
+**Especificaciones de desarrollo.** Project Sync Revision 1 es una capacidad de tiempo de trabajo opcional junto con el [Editar el perfil](OSTF_TOOLS_EDITING_PROFILE.md). Tanto el anfitrión como la herramienta deben apoyarlo antes de que la publicidad funcione sincronizado. Se define un contrato de transporte-neutral. El enlace opcional VST3 a continuación utiliza una interfaz separada. Los formatos de archivo Core, OSTFP y Plugin Context están inalterados.
 
 <a id="update-every-open-tool"></a>
 ## Actualiza cada herramienta abierta
@@ -50,9 +50,18 @@ El aviso a continuación identifica una revisión realizada, no los datos en sí
 3. Cualquier propuesta pendiente basada en una revisión anterior se vuelve estable, incluso si su propia selección no fue afectada. El anfitrión verifica la instancia exacta del proyecto y la revisión en el comité. Una herramienta sólo puede recomputar desde la vista refrescada bajo las reglas de confirmación de edición existentes. Refrigerar solo nunca aplica una propuesta pendiente.
 4. Notificar una edición aceptada de una herramienta, DAW o otra fuente, independientemente de la pista que se muestra. Undo y Redo siguen el mismo camino con nuevas revisiones. Las previsiones, los declinos, las propuestas rechazadas, las editorias no-op y una reserva sin cambios no avanzan la revisión o desencadenan una actualización. Serializar la entrega en el camino de control del anfitrión, fuera de la llamada de audio y después de liberar los bloqueos de edición.
 
+<a id="vst3-binding"></a>
+## VST3 de vinculación
+
+El experimento [Declaraciones C++](../../../../../sdk/cpp/include/ostf/tools_project_sync_vst3_draft.hpp) Exponer una interfaz opcional en el componente de la herramienta en vivo. El anfitrión descubre esta interfaz separadamente del soporte de edición y proporciona un enlace de fuente leído a una sola suscripción. El cierre o revocación de la suscripción invalida la fuente. La herramienta reemplaza su fuente y cae todos los viejos snapshots cuando el anfitrión adhiere a una nueva fuente. Una fuente nula se desprende.
+
+Sólo la vía de control del anfitrión llama a añadir y cambiar la notificación. La herramienta registra la revisión más alta recibida y los horarios se captan después de que el llamamiento vuelva, sin esperar por el foco de UI. En el anexo se planifica una captura inicial de la revisión 1 o más reciente. En éxito, la fuente emite una referencia a una vista UTF-8 JSON inmutable, válida para múltiples lecturas limitadas en la misma revisión. El suscriptor debe rechazar la opinión si la suscripción cambia. La forma de la vista autorizada pertenece a la licencia de lectura, y una licencia de puntuación entera devuelve los bajos JSON core originales comprometidos.
+
+El éxito de Attach mantiene la fuente no nula. Detach lo libera y debe funcionar incluso cuando el proyecto se cierre. El éxito de la captura devolve una referencia de vista propiedad; el retiro o el fracaso devolve cero. El anfitrión rechaza la captura en una fuente revocada. Cada vista presenta una revisión segura positiva y una longitud de byte segura. Debe copiar todo el espacio solicitado o fallar sin escribir. Los llamadores revisan las longitudes y rechazan vistas excesivas o incompletas. El anfitrión serializará el ciclo de vida, las notificaciones y la adquisición de snapshot; ninguna parte invoca este contrato en la llamada de audio o permite que las excepciones cruzan el ABI. El anfitrión debe deshacerse antes de liberar su componente.
+
 <a id="implementation-and-conformance"></a>
 ## Implementación y conformidad
 
 Testar dos herramientas abiertas en el mismo proyecto, más una herramienta en un proyecto abierto diferente. Con una herramienta que muestra armonía y la otra que muestra Notas, comete un edito de escala. Verificar la segunda herramienta puede leer la armonía actualizada en su vista de fondo mientras mantiene su selección. También ejercitar Undo, una edición pendiente, mensajes congelados y retrasados, reconectar, y una concesión de lectura estrecha. Verifique que el proyecto no relacionado no reciba ningún aviso y que la concesión estrecha no proporciona datos adicionales.
 
-Este documento define el comportamiento del runtime. Las suscripciones de SDK y un vinculante de notificación VST3 todavía requieren implementación y verificación cross-host.
+Los SDK de TypeScript y Python proporcionan un alojamiento de Project Sync en el proceso. El DAW proporciona vistas inmutables por alcance autorizado, serializan las llamadas de alojamiento y los avisos de encuentro en su ruta de control. Un aviso permanece disponible hasta que el abogado avance su revisión. El anfitrión no se compromete a editar o planificar la encuesta. Los ejemplos de referencia utilizan la misma escala edit y Undo en ambos SDKs. Un test de referencia de Windows carga dos instantes del mismo test nativo VST3 y verifica que tanto las vistas editadas como las vistas no editadas después de la notificación de control-path. Es una obligación experimental. La interoperabilidad independiente de DAW permanece abierta.

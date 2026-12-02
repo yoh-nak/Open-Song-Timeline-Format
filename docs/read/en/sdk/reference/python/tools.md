@@ -240,7 +240,7 @@ encode_draft_scale_context(context: DraftScaleContext) -> bytes
 
 **Returns** `bytes`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_tool_scale.py#L59) · [Operation contract](../../API_REFERENCE.md#note-split-editing) · [Usage example](../../../../../../sdk/python/tests/test_tool_negotiation.py#L470)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_tool_scale.py#L59) · [Operation contract](../../API_REFERENCE.md#note-split-editing) · [Usage example](../../../../../../examples/sdk/tools-editing/host.py#L170)
 
 ## encode_draft_tool_proposal_request
 
@@ -262,7 +262,7 @@ encode_draft_tool_proposal_request(host: ToolCapabilities, tool: ToolCapabilitie
 
 **Returns** `bytes`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_tool_negotiation.py#L50) · [Operation contract](../../API_REFERENCE.md#共通のツール提案要求) · [Usage example](../../../../../../sdk/python/tests/test_tool_negotiation.py#L51)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_tool_negotiation.py#L50) · [Operation contract](../../API_REFERENCE.md#共通のツール提案要求) · [Usage example](../../../../../../examples/sdk/tools-editing/host.py#L181)
 
 ## inspect_draft_core_comp_note_links
 
@@ -306,7 +306,7 @@ negotiate_draft_tool(host: ToolCapabilities, tool: ToolCapabilities, target: str
 
 **Returns** `ToolAgreement | None`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_tool_negotiation.py#L87) · [Operation contract](../../API_REFERENCE.md#optional-ostf-tools-discovery-draft) · [Usage example](../../../../../../sdk/python/tests/test_tool_negotiation.py#L499)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_tool_negotiation.py#L87) · [Operation contract](../../API_REFERENCE.md#optional-ostf-tools-discovery-draft) · [Usage example](../../../../../../examples/sdk/tools-editing/host.py#L163)
 
 ## parse_draft_note_splits
 
@@ -328,7 +328,7 @@ parse_draft_note_splits(source: bytes, selected_notes: Sequence[Mapping[str, obj
 
 **Returns** `tuple[dict, ...]`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_tool_note_split.py#L455) · [Operation contract](../../API_REFERENCE.md#note-split-editing) · [Usage example](../../../../../../sdk/python/tests/test_tool_negotiation.py#L124)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_tool_note_split.py#L455) · [Operation contract](../../API_REFERENCE.md#note-split-editing) · [Usage example](../../../../../../examples/sdk/tools-editing/host.py#L82)
 
 ## parse_draft_scale_additions
 
@@ -372,7 +372,7 @@ parse_draft_tool_description(source: bytes) -> ToolCapabilities
 
 **Returns** `ToolCapabilities`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_tool_negotiation.py#L65) · [Operation contract](../../API_REFERENCE.md#vst3-ostf-tools-descriptor-decoding) · [Usage example](../../../../../../sdk/python/tests/test_tool_negotiation.py#L494)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_tool_negotiation.py#L65) · [Operation contract](../../API_REFERENCE.md#vst3-ostf-tools-descriptor-decoding) · [Usage example](../../../../../../examples/sdk/tools-editing/host.py#L161)
 
 ## parse_draft_tool_proposal_request
 
@@ -416,7 +416,7 @@ parse_draft_velocity_changes(source: bytes) -> tuple[DraftVelocityChange, ...]
 
 **Returns** `tuple[DraftVelocityChange, ...]`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_tool_velocity.py#L317) · [Operation contract](../../API_REFERENCE.md#vst3-ostf-tools-descriptor-decoding) · [Usage example](../../../../../../sdk/python/tests/test_tool_negotiation.py#L518)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_tool_velocity.py#L317) · [Operation contract](../../API_REFERENCE.md#vst3-ostf-tools-descriptor-decoding) · [Usage example](../../../../../../examples/sdk/tools-editing/host.py#L72)
 
 ## plan_draft_velocity_clip_edits
 
@@ -440,6 +440,57 @@ plan_draft_velocity_clip_edits(candidates: Sequence[Mapping[str, object]], targe
 
 [Declaration](../../../../../../sdk/python/src/ostf_sdk/_tool_velocity.py#L207) · [Operation contract](../../API_REFERENCE.md#note-split-editing) · [Usage example](../../../../../../sdk/python/tests/test_tool_negotiation.py#L162)
 
+## ProjectSyncHost
+
+[JA](../../../../ja/sdk/reference/python/tools.md#projectsynchost) · [ES](../../../../es/sdk/reference/python/tools.md#projectsynchost) · [ZH](../../../../zh/sdk/reference/python/tools.md#projectsynchost)
+
+**When to use**　I want to inform you of the confirmed editing to multiple tools that open the same song.
+
+**What you get**　Provide permitted views for each subscription and inform you about the latest modifications. Published by the host when the editing or undeo is confirmed.
+
+**Relevant part of OSTF**　[OSTF Tools](../../../../../OVERVIEW.md#tools)
+
+Serve immutable, host-authorized views of one uniquely identified open project.
+
+~~~python
+ProjectSyncHost
+~~~
+
+**Public members**
+
+- `__init__(self, instance_id: str, views: Mapping[str, ByteSequence])`
+- `project_revision: int (property)`
+- `subscribe(self, scope: str) -> ProjectSyncSnapshot` — Register a host-authorized scope and capture its initial view.
+- `notice(self, subscription_id: str, after_revision: int) -> dict[str, str | int] | None` — Return the latest coalesced wire notice without consuming it.
+- `read(self, subscription_id: str, minimum_revision: int) -> ProjectSyncSnapshot` — Download the checkpoint stored in the specified name space. Read the complete authorized view at the current revision.
+- `publish_committed(self, expected_revision: int, views: Mapping[str, ByteSequence]) -> int` — Publish all projections of an already committed edit or Undo.
+- `unsubscribe(self, subscription_id: str) -> None` — Revoke a subscription and discard its pending notice.
+- `close(self) -> None` — Closed the connection to the SQLite storage site. End all subscriptions and reject subsequent reads.
+
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_tool_project_sync.py#L16)
+
+## ProjectSyncSnapshot
+
+[JA](../../../../ja/sdk/reference/python/tools.md#projectsyncsnapshot) · [ES](../../../../es/sdk/reference/python/tools.md#projectsyncsnapshot) · [ZH](../../../../zh/sdk/reference/python/tools.md#projectsyncsnapshot)
+
+**When to use**　I would like to read the harmony outside the display range with the same modification.
+
+**What you get**　Get a subscription ID and modified reading-specific view.
+
+**Relevant part of OSTF**　[OSTF Tools](../../../../../OVERVIEW.md#tools)
+
+~~~python
+ProjectSyncSnapshot
+~~~
+
+**Public members**
+
+- `subscription_id: str`
+- `project_revision: int`
+- `view: ByteSequence`
+
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_tool_project_sync.py#L10)
+
 ## read_draft_scale_context
 
 [JA](../../../../ja/sdk/reference/python/tools.md#read_draft_scale_context) · [ES](../../../../es/sdk/reference/python/tools.md#read_draft_scale_context) · [ZH](../../../../zh/sdk/reference/python/tools.md#read_draft_scale_context)
@@ -460,7 +511,7 @@ read_draft_scale_context(source: bytes, max_byte_length: int, start_tick: int, e
 
 **Returns** `DraftScaleContext`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_tool_scale.py#L29) · [Operation contract](../../API_REFERENCE.md#note-split-editing) · [Usage example](../../../../../../sdk/python/tests/test_tool_negotiation.py#L468)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_tool_scale.py#L29) · [Operation contract](../../API_REFERENCE.md#note-split-editing) · [Usage example](../../../../../../examples/sdk/tools-editing/host.py#L169)
 
 ## resolve_draft_core_comp_output_notes
 
@@ -799,7 +850,7 @@ write_draft_core_note_splits(source: bytes, expected: ArtifactIdentity, max_byte
 
 **Returns** `DraftCoreNoteSplitOutput`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_tool_note_split.py#L20) · [Operation contract](../../API_REFERENCE.md#note-split-editing) · [Usage example](../../../../../../sdk/python/tests/test_tool_negotiation.py#L77)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_tool_note_split.py#L20) · [Operation contract](../../API_REFERENCE.md#note-split-editing) · [Usage example](../../../../../../examples/sdk/tools-editing/host.py#L88)
 
 ## write_draft_core_note_velocities
 
@@ -825,7 +876,7 @@ write_draft_core_note_velocities(source: bytes | bytearray, max_byte_length: int
 
 **Returns** `DraftCoreVelocityOutput`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_tool_velocity.py#L336) · [Operation contract](../../API_REFERENCE.md#optional-ostf-tools-discovery-draft) · [Usage example](../../../../../../sdk/python/tests/test_tool_negotiation.py#L528)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_tool_velocity.py#L336) · [Operation contract](../../API_REFERENCE.md#optional-ostf-tools-discovery-draft) · [Usage example](../../../../../../examples/sdk/tools-editing/host.py#L77)
 
 ## write_draft_core_scale_additions
 
@@ -847,7 +898,7 @@ write_draft_core_scale_additions(source: bytes, expected_identity: ArtifactIdent
 
 **Returns** `DraftCoreScaleOutput`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_tool_scale.py#L70) · [Operation contract](../../API_REFERENCE.md#note-split-editing) · [Usage example](../../../../../../sdk/python/tests/test_tool_negotiation.py#L482)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_tool_scale.py#L70) · [Operation contract](../../API_REFERENCE.md#note-split-editing) · [Usage example](../../../../../../examples/sdk/tools-editing/host.py#L67)
 
 ## write_draft_core_velocity_batch
 

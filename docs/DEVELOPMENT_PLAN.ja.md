@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/DEVELOPMENT_PLAN.ja.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/DEVELOPMENT_PLAN.ja.md) [![Español](images/nav/lang-es.svg)](read/es/docs/DEVELOPMENT_PLAN.ja.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/DEVELOPMENT_PLAN.ja.md)
 
+## OSTF Toolsの実装を優先
+
+SDKの正式リリースは、OSTF Toolsの共通編集・同期・適合試験の開発が進むまで保留する。同期は共通SDKの読み取りと改訂管理、VST3接続、複数ホストの順に確認する。仕様の確定に必要な相互運用の記録を揃える。
+
 ## フリーズの保存往復
 
 [トラックのフリーズ仕様](../spec/6.0/TRACK_FREEZE_DRAFT.md)に沿って、Productionの状態読取と参照検査を先に実装する。MIDIとオーディオでフリーズ・ミキサー編集・解除の往復を確認できた段階で版結合を決める。

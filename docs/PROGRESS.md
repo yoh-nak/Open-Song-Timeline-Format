@@ -2,6 +2,12 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## OSTF Toolsの同期ホストをSDKに実装
+
+TypeScriptとPythonに読み取り範囲付きの購読・改訂通知・スナップショットを追加した。和声を編集しても、ノート側の選択を維持しながら内部の和声が更新され、Undoも新しい改訂として届くことを両言語で確認した。正式リリースは保留。Windowsで同じVST3を2インスタンス開き、編集とUndoで両方のビューが更新されることを確認した。独立したDAWでの確認は残る。
+
+[プロジェクト同期仕様](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md)
+
 ## 開いているOSTF Toolsのプロジェクト同期を策定
 
 同じプロジェクトの変更を、画面の表示範囲にかかわらず購読中の全Toolに通知する仕様を追加した。各Toolは許可済みの背景データを自動更新し、古い提案は確定できない。SDKの購読処理とVST3への接続は未実装。

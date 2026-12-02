@@ -410,7 +410,7 @@ encodeDraftScaleContext(context: ReturnType<typeof readDraftScaleContext>): Uint
 
 **Devuelve** `Uint8Array`
 
-[Declaración](../../../../../../sdk/typescript/src/tool-scale.ts#L53) · [Contrato de la operación](../../API_REFERENCE.md#note-split-editing) · [Ejemplo de uso](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L155)
+[Declaración](../../../../../../sdk/typescript/src/tool-scale.ts#L53) · [Contrato de la operación](../../API_REFERENCE.md#note-split-editing) · [Ejemplo de uso](../../../../../../examples/sdk/tools-editing/host.mjs#L56)
 
 ## encodeDraftToolProposalRequest
 
@@ -432,7 +432,7 @@ encodeDraftToolProposalRequest(host: ToolCapabilities, tool: ToolCapabilities, t
 
 **Devuelve** `Uint8Array`
 
-[Declaración](../../../../../../sdk/typescript/src/tool-negotiation.ts#L38) · [Contrato de la operación](../../API_REFERENCE.md#共通のツール提案要求)
+[Declaración](../../../../../../sdk/typescript/src/tool-negotiation.ts#L38) · [Contrato de la operación](../../API_REFERENCE.md#共通のツール提案要求) · [Ejemplo de uso](../../../../../../examples/sdk/tools-editing/host.mjs#L60)
 
 ## inspectDraftCoreCompNoteLinks
 
@@ -476,7 +476,7 @@ negotiateDraftTool(host: ToolCapabilities, tool: ToolCapabilities, target: strin
 
 **Devuelve** `Readonly<{ revision: number; operations: readonly string[]; }> | null`
 
-[Declaración](../../../../../../sdk/typescript/src/tool-negotiation.ts#L80) · [Contrato de la operación](../../API_REFERENCE.md#optional-ostf-tools-discovery-draft) · [Ejemplo de uso](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L176)
+[Declaración](../../../../../../sdk/typescript/src/tool-negotiation.ts#L80) · [Contrato de la operación](../../API_REFERENCE.md#optional-ostf-tools-discovery-draft) · [Ejemplo de uso](../../../../../../examples/sdk/tools-editing/host.mjs#L51)
 
 ## parseDraftNoteSplits
 
@@ -498,7 +498,7 @@ parseDraftNoteSplits(source: Uint8Array, selectedNotes: readonly DraftSplitNote[
 
 **Devuelve** `readonly DraftNoteSplit[]`
 
-[Declaración](../../../../../../sdk/typescript/src/tool-note-split.ts#L440) · [Contrato de la operación](../../API_REFERENCE.md#note-split-editing) · [Ejemplo de uso](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L106)
+[Declaración](../../../../../../sdk/typescript/src/tool-note-split.ts#L440) · [Contrato de la operación](../../API_REFERENCE.md#note-split-editing) · [Ejemplo de uso](../../../../../../examples/sdk/tools-editing/host.mjs#L107)
 
 ## parseDraftScaleAdditions
 
@@ -542,7 +542,7 @@ parseDraftToolDescription(source: Uint8Array): ToolCapabilities
 
 **Devuelve** `ToolCapabilities`
 
-[Declaración](../../../../../../sdk/typescript/src/tool-negotiation.ts#L58) · [Contrato de la operación](../../API_REFERENCE.md#vst3-ostf-tools-descriptor-decoding) · [Ejemplo de uso](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L174)
+[Declaración](../../../../../../sdk/typescript/src/tool-negotiation.ts#L58) · [Contrato de la operación](../../API_REFERENCE.md#vst3-ostf-tools-descriptor-decoding) · [Ejemplo de uso](../../../../../../examples/sdk/tools-editing/host.mjs#L29)
 
 ## parseDraftToolProposalRequest
 
@@ -586,7 +586,7 @@ parseDraftVelocityChanges(source: Uint8Array): readonly DraftVelocityChange[]
 
 **Devuelve** `readonly DraftVelocityChange[]`
 
-[Declaración](../../../../../../sdk/typescript/src/tool-velocity-host.ts#L349) · [Contrato de la operación](../../API_REFERENCE.md#vst3-ostf-tools-descriptor-decoding) · [Ejemplo de uso](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L293)
+[Declaración](../../../../../../sdk/typescript/src/tool-velocity-host.ts#L349) · [Contrato de la operación](../../API_REFERENCE.md#vst3-ostf-tools-descriptor-decoding) · [Ejemplo de uso](../../../../../../examples/sdk/tools-editing/host.mjs#L101)
 
 ## planDraftVelocityClipEdits
 
@@ -610,6 +610,57 @@ planDraftVelocityClipEdits(candidates: ReturnType<typeof resolveDraftVelocityOwn
 
 [Declaración](../../../../../../sdk/typescript/src/tool-velocity-host.ts#L197) · [Contrato de la operación](../../API_REFERENCE.md#note-split-editing) · [Ejemplo de uso](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L244)
 
+## ProjectSyncHost
+
+[EN](../../../../en/sdk/reference/typescript/tools.md#projectsynchost) · [JA](../../../../ja/sdk/reference/typescript/tools.md#projectsynchost) · [ZH](../../../../zh/sdk/reference/typescript/tools.md#projectsynchost)
+
+**Cuándo usarla**　Quiero informar la edición confirmada a varias herramientas que abren la misma canción.
+
+**Qué se obtiene**　Ofrece una vista permitida para cada suscripción y le informa de las últimas modificaciones. La edición y el lanzamiento de los huéspedes cuando se confirme que Undo.
+
+**Área de OSTF**　[herramientas OSTF](../../../../../OVERVIEW.es.md#tools)
+
+Serio, en proceso Project Sync alojado para un proyecto abierto únicamente identificado.
+
+~~~typescript
+ProjectSyncHost
+~~~
+
+**Miembros públicos**
+
+- `constructor(instanceId: string, views: ReadonlyMap<string, ByteSequence>): ProjectSyncHost`
+- `get projectRevision: number`
+- `subscribe(scope: string): ProjectSyncSnapshot` — Registrar un alcance autorizado por el anfitrión y devolver su snapshot inicial en una sola operación.
+- `notice(subscriptionId: string, afterRevision: number): Omit<ProjectSyncSnapshot, "view"> | undefined` — Devolver el último aviso coalesado sin consumirlo; los llamadores sondeos fuera de audio y UI foco.
+- `read(subscriptionId: string, minimumRevision: number): ProjectSyncSnapshot` — Descarga los puntos de verificación almacenados en el espacio de nombre especificado. Lea la visión autorizada completa en la actual revisión.
+- `publishCommitted(expectedRevision: number, views: ReadonlyMap<string, ByteSequence>): number` — Publica todas las proyecciones de una edición comprometida o Undo. No-op y los editores rechazados no deben llamar esto.
+- `unsubscribe(subscriptionId: string): void` — Revoca una suscripción. La reinscripción es un nuevo identificador.
+- `close(): void` — Se cierra la conexión con el archivo SQLite terminado. Terminar todas las suscripciones y rechazar las lecturas posteriores.
+
+[Declaración](../../../../../../sdk/typescript/src/tool-project-sync.ts#L11)
+
+## ProjectSyncSnapshot
+
+[EN](../../../../en/sdk/reference/typescript/tools.md#projectsyncsnapshot) · [JA](../../../../ja/sdk/reference/typescript/tools.md#projectsyncsnapshot) · [ZH](../../../../zh/sdk/reference/typescript/tools.md#projectsyncsnapshot)
+
+**Cuándo usarla**　En este caso, se recomienda revisar el armonio fuera de la línea de referencia.
+
+**Qué se obtiene**　Obtenga una vista especial de lectura asociada con el ID de suscripción y la modificación.
+
+**Área de OSTF**　[herramientas OSTF](../../../../../OVERVIEW.es.md#tools)
+
+~~~typescript
+ProjectSyncSnapshot
+~~~
+
+**Miembros públicos**
+
+- `subscriptionId: string`
+- `projectRevision: number`
+- `view: ByteSequence`
+
+[Declaración](../../../../../../sdk/typescript/src/tool-project-sync.ts#L4)
+
 ## readDraftScaleContext
 
 [EN](../../../../en/sdk/reference/typescript/tools.md#readdraftscalecontext) · [JA](../../../../ja/sdk/reference/typescript/tools.md#readdraftscalecontext) · [ZH](../../../../zh/sdk/reference/typescript/tools.md#readdraftscalecontext)
@@ -630,7 +681,7 @@ readDraftScaleContext(source: Uint8Array, maxByteLength: number, startTick: numb
 
 **Devuelve** `{ original: ByteSequence; ppq: number; startTick: number; endTick: number; chords: (Record<string, unknown> & DraftScalePlacement)[]; scales: (Record<string, unknown> & DraftScalePlacement)[]; }`
 
-[Declaración](../../../../../../sdk/typescript/src/tool-scale.ts#L20) · [Contrato de la operación](../../API_REFERENCE.md#note-split-editing) · [Ejemplo de uso](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L153)
+[Declaración](../../../../../../sdk/typescript/src/tool-scale.ts#L20) · [Contrato de la operación](../../API_REFERENCE.md#note-split-editing) · [Ejemplo de uso](../../../../../../examples/sdk/tools-editing/host.mjs#L56)
 
 ## resolveDraftCoreCompOutputNotes
 
@@ -946,7 +997,7 @@ writeDraftCoreNoteSplits(source: Uint8Array, expected: ArtifactIdentity, maxByte
 
 **Devuelve** `Promise<Readonly<{ original: ByteSequence; output: ByteSequence; inspection: CoreInspection<"6.0.0" | "5.4.0" | "6.0.0-draft.1">; }>>`
 
-[Declaración](../../../../../../sdk/typescript/src/tool-note-split.ts#L19) · [Contrato de la operación](../../API_REFERENCE.md#note-split-editing) · [Ejemplo de uso](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L65)
+[Declaración](../../../../../../sdk/typescript/src/tool-note-split.ts#L19) · [Contrato de la operación](../../API_REFERENCE.md#note-split-editing) · [Ejemplo de uso](../../../../../../examples/sdk/tools-editing/host.mjs#L111)
 
 ## writeDraftCoreNoteVelocities
 
@@ -972,7 +1023,7 @@ writeDraftCoreNoteVelocities(source: Uint8Array, maxByteLength: number, target: 
 
 **Devuelve** `Readonly<{ original: ByteSequence; output: ByteSequence; inspection: CoreInspection<"6.0.0" | "5.4.0" | "6.0.0-draft.1">; }>`
 
-[Declaración](../../../../../../sdk/typescript/src/tool-velocity-host.ts#L446) · [Contrato de la operación](../../API_REFERENCE.md#optional-ostf-tools-discovery-draft) · [Ejemplo de uso](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L317)
+[Declaración](../../../../../../sdk/typescript/src/tool-velocity-host.ts#L446) · [Contrato de la operación](../../API_REFERENCE.md#optional-ostf-tools-discovery-draft) · [Ejemplo de uso](../../../../../../examples/sdk/tools-editing/host.mjs#L104)
 
 ## writeDraftCoreScaleAdditions
 
@@ -994,7 +1045,7 @@ writeDraftCoreScaleAdditions(source: Uint8Array, expectedIdentity: ArtifactIdent
 
 **Devuelve** `Promise<Readonly<{ original: ByteSequence; output: ByteSequence; inspection: CoreInspection<"6.0.0" | "5.4.0" | "6.0.0-draft.1">; }>>`
 
-[Declaración](../../../../../../sdk/typescript/src/tool-scale.ts#L61) · [Contrato de la operación](../../API_REFERENCE.md#note-split-editing) · [Ejemplo de uso](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L164)
+[Declaración](../../../../../../sdk/typescript/src/tool-scale.ts#L61) · [Contrato de la operación](../../API_REFERENCE.md#note-split-editing) · [Ejemplo de uso](../../../../../../examples/sdk/tools-editing/host.mjs#L115)
 
 ## writeDraftCoreVelocityBatch
 

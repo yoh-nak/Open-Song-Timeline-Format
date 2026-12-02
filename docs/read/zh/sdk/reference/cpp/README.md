@@ -44,7 +44,7 @@ int main() {
 
 - [发现工具并提出编辑建议](tools.md) (18)
 - [打开工程并解析资源](archive.md) (71)
-- [保留原始字节并查看诊断](bytes.md) (3)
+- [保留原始字节并查看诊断](bytes.md) (9)
 
 <a id="by-area"></a>
 ## 按领域
@@ -149,12 +149,18 @@ int main() {
 - [discovery_iid](tools.md#discovery_iid)
 - [DiscoveryStage](tools.md#discoverystage)
 - [INoteSplitProposal](tools.md#inotesplitproposal)
+- [IProjectSyncSource](bytes.md#iprojectsyncsource)
+- [IProjectSyncTool](bytes.md#iprojectsynctool)
+- [IProjectSyncView](bytes.md#iprojectsyncview)
 - [IScaleProposal](tools.md#iscaleproposal)
 - [IToolDiscovery](tools.md#itooldiscovery)
 - [IToolProposal](tools.md#itoolproposal)
 - [IVelocityProposal](tools.md#ivelocityproposal)
 - [max_description_bytes](tools.md#max_description_bytes)
 - [note_split_proposal_iid](tools.md#note_split_proposal_iid)
+- [project_sync_source_iid](bytes.md#project_sync_source_iid)
+- [project_sync_tool_iid](bytes.md#project_sync_tool_iid)
+- [project_sync_view_iid](bytes.md#project_sync_view_iid)
 - [readNoteSplitProposal](tools.md#readnotesplitproposal)
 - [readScaleProposal](tools.md#readscaleproposal)
 - [readToolDescription](tools.md#readtooldescription)
@@ -200,6 +206,9 @@ int main() {
 - [inspectOstfpZip32](archive.md#inspectostfpzip32) — 读取 ZIP 中的乐谱和素材，并核对文件头与数据。
 - [inspectOstfScoreOverview](archive.md#inspectostfscoreoverview) — 在 C++ 宿主中建立时间线或和弦谱的初始视图。
 - [inspectSuppliedCoreResource](archive.md#inspectsuppliedcoreresource) — 按 ID 检查收到的文件是否匹配独立 Core 资源
+- [IProjectSyncSource](bytes.md#iprojectsyncsource) — 我想从 VST 3 工具中获取最新的允许视图
+- [IProjectSyncTool](bytes.md#iprojectsynctool) — 我想将订阅连接到 VST 3 工具,并通知修改。
+- [IProjectSyncView](bytes.md#iprojectsyncview) — 我想把大同期视图分成几次阅读。
 - [IScaleProposal](tools.md#iscaleproposal) — 请 VST3 工具为和弦进行提出合适的音阶。
 - [IToolDiscovery](tools.md#itooldiscovery) — 通过公共接口 ID 发现支持 OSTF 的工具。
 - [IToolProposal](tools.md#itoolproposal) — 使用同一约定向不同工具请求编辑提案。
@@ -253,6 +262,9 @@ int main() {
 - [OstfVisitSegmentOverview](archive.md#ostfvisitsegmentoverview) — 在跳转前后将播放光标对应回原谱位置。
 - [OstfVocalFreedomOverview](archive.md#ostfvocalfreedomoverview) — 改变唱法时确定哪些声部允许修改歌词或旋律。
 - [prepareOstfpReadOnlyScore](archive.md#prepareostfpreadonlyscore) — 将内嵌乐谱交给只读查看器。
+- [project_sync_source_iid](bytes.md#project_sync_source_iid) — 我想看到订阅的界面。
+- [project_sync_tool_iid](bytes.md#project_sync_tool_iid) — 我想在VST3的实例中找到同步响应。
+- [project_sync_view_iid](bytes.md#project_sync_view_iid) — 我想看到修正的视图界面。
 - [readNoteSplitProposal](tools.md#readnotesplitproposal) — 请 VST3 工具为选中音符提出拆分方案。
 - [readOstfpBoundResource](archive.md#readostfpboundresource) — 从文档内的本地资源 ID 找到实际素材字节。
 - [readOstfpDeclaredResource](archive.md#readostfpdeclaredresource) — 从文档内的本地资源 ID 找到实际素材字节。

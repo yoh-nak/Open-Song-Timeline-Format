@@ -35,6 +35,16 @@ La comparación verifica cada resultado contra los datos de puntuación esperado
 
 En el curso portátil, la herramienta de prueba funciona como un subproceso a través de la entrada y la salida estándar. Ambos hostes portátiles utilizan almacenamiento de un único autor y inyectan una revisión competitiva antes de comprometerse a ejercer una rechaza. Los DAW reales deben vincular la misma transacción a su propio almacenamiento atómico y UI Undo. El audio de Runtime está fuera de la comparación.
 
+<a id="refresh-background-harmony-after-a-commit"></a>
+## Refresca la armonía de fondo después de un compromiso
+
+Estos dos ejemplos ejecutan la misma escala edit en el anfitrión. La herramienta que muestra Notas lee la armonía actualizada sin cambiar su selección. Los ejemplos también prueben una nota-sólo leyendo subvención, un proyecto abierto diferente, una vieja propuesta, notas coalescadas y Undo.
+
+```sh
+node examples/sdk/tools-editing/project-sync.mjs
+python examples/sdk/tools-editing/project_sync.py
+```
+
 <a id="run-the-windows-vst3-comparison"></a>
 ## Descargar la comparación de Windows VST3
 
@@ -48,6 +58,16 @@ python examples/sdk/tools-editing/check.py --vst3 artifacts/tools-vst3-profile/p
 ```
 
 El cargador abre el módulo integrado y llama la interfaz de propuesta común. Para cada operación y formato de archivo, la comparación verifica un edito exitoso, una revisión de la mesa antes de comenzar, un edito conflictivo antes de Undo, un declive y una característica host inaccesible. El anfitrión de Python reabre la base de datos SQLite después de cometer y Undo. El checker verifica la revisión almacenada y confirma que se conserva un proyecto no relacionado. El host JavaScript utiliza la sustitución de archivos.
+
+<a id="verify-the-native-project-sync-binding"></a>
+## Verificar la vinculación nativa de Project Sync
+
+Después de construir la fijación de Windows arriba, compila y ejecuta el test de sincronización. Carga dos instantes de componentes del mismo módulo y verifica las vistas después de adjuntar, comprometerse, Undo y deshacerse.
+
+```powershell
+clang++ -std=c++17 -O2 -static -I sdk/cpp/include -isystem $vstSdk sdk/cpp/tests/tools_project_sync_vst3.cpp -o artifacts/tools-vst3-profile/project-sync-abi.exe
+& ./artifacts/tools-vst3-profile/project-sync-abi.exe artifacts/tools-vst3-profile/editing-profile.vst3
+```
 
 <a id="run-a-third-party-host-adapter"></a>
 ## Descargar un adaptador de host de terceros

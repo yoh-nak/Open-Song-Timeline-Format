@@ -133,6 +133,8 @@ Machine-assisted reader translation · consult the original for normative wordin
 | `PackageEvidenceRole` | [package-evidence.ts](../../../../sdk/typescript/src/package-evidence.ts#L9) |
 | `PackagedObservationEvidenceOptions` | [implementation-profile.ts](../../../../sdk/typescript/src/implementation-profile.ts#L749) |
 | `PcmComparisonUnavailableError` | [implementation-profile.ts](../../../../sdk/typescript/src/implementation-profile.ts#L944) |
+| `ProjectSyncHost` | [tool-project-sync.ts](../../../../sdk/typescript/src/tool-project-sync.ts#L11) |
+| `ProjectSyncSnapshot` | [tool-project-sync.ts](../../../../sdk/typescript/src/tool-project-sync.ts#L4) |
 | `SDK_VERSION` | [index.ts](../../../../sdk/typescript/src/index.ts#L2) |
 | `SdkError` | [errors.ts](../../../../sdk/typescript/src/errors.ts#L24) |
 | `SerialDspInvocation` | [dsp-render.ts](../../../../sdk/typescript/src/dsp-render.ts#L110) |
@@ -633,6 +635,8 @@ Machine-assisted reader translation · consult the original for normative wordin
 | `PCM_WAVE_S16LE_DECODER` | [_implementation_profile.py](../../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L981) |
 | `PCM_WAVE_S24LE_DECODER` | [_implementation_profile.py](../../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L982) |
 | `PcmComparisonUnavailableError` | [_implementation_profile.py](../../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L998) |
+| `ProjectSyncHost` | [_tool_project_sync.py](../../../../sdk/python/src/ostf_sdk/_tool_project_sync.py#L16) |
+| `ProjectSyncSnapshot` | [_tool_project_sync.py](../../../../sdk/python/src/ostf_sdk/_tool_project_sync.py#L10) |
 | `ProjectTransferInventory` | [_efficient_exchange.py](../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L162) |
 | `RestoredDraftMigrationSource` | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L429) |
 | `SDK_VERSION` | [__init__.py](../../../../sdk/python/src/ostf_sdk/__init__.py#L7) |

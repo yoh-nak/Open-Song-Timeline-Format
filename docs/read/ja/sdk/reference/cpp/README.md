@@ -44,7 +44,7 @@ int main() {
 
 - [ツールを発見し、編集を提案する](tools.md) (18)
 - [プロジェクトを開き、宣言・素材・参照をたどる](archive.md) (71)
-- [原本のバイト・版・診断を扱う](bytes.md) (3)
+- [原本のバイト・版・診断を扱う](bytes.md) (9)
 
 <a id="by-area"></a>
 ## 仕様分野から探す
@@ -149,12 +149,18 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 - [discovery_iid](tools.md#discovery_iid)
 - [DiscoveryStage](tools.md#discoverystage)
 - [INoteSplitProposal](tools.md#inotesplitproposal)
+- [IProjectSyncSource](bytes.md#iprojectsyncsource)
+- [IProjectSyncTool](bytes.md#iprojectsynctool)
+- [IProjectSyncView](bytes.md#iprojectsyncview)
 - [IScaleProposal](tools.md#iscaleproposal)
 - [IToolDiscovery](tools.md#itooldiscovery)
 - [IToolProposal](tools.md#itoolproposal)
 - [IVelocityProposal](tools.md#ivelocityproposal)
 - [max_description_bytes](tools.md#max_description_bytes)
 - [note_split_proposal_iid](tools.md#note_split_proposal_iid)
+- [project_sync_source_iid](bytes.md#project_sync_source_iid)
+- [project_sync_tool_iid](bytes.md#project_sync_tool_iid)
+- [project_sync_view_iid](bytes.md#project_sync_view_iid)
 - [readNoteSplitProposal](tools.md#readnotesplitproposal)
 - [readScaleProposal](tools.md#readscaleproposal)
 - [readToolDescription](tools.md#readtooldescription)
@@ -200,6 +206,9 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 - [inspectOstfpZip32](archive.md#inspectostfpzip32) — ZIPに収まった譜面や素材を、ヘッダーとデータの対応を確かめて読みたい。
 - [inspectOstfScoreOverview](archive.md#inspectostfscoreoverview) — C++ホストで譜面を開き、タイムラインとコード譜の初期画面を作りたい。
 - [inspectSuppliedCoreResource](archive.md#inspectsuppliedcoreresource) — 単体スコアに記録した素材IDと受け取ったファイルを照合したい
+- [IProjectSyncSource](bytes.md#iprojectsyncsource) — VST3のToolから最新の許可済みビューを取得したい
+- [IProjectSyncTool](bytes.md#iprojectsynctool) — VST3のToolに購読を接続して改訂を知らせたい
+- [IProjectSyncView](bytes.md#iprojectsyncview) — 大きな同期ビューを複数回に分けて読みたい
 - [IScaleProposal](tools.md#iscaleproposal) — VST3ツールにコード進行に合うスケールを提案してほしい。
 - [IToolDiscovery](tools.md#itooldiscovery) — プラグイン名に頼らず、OSTFツールに対応しているかを発見したい。
 - [IToolProposal](tools.md#itoolproposal) — 異なるツールへ同じ契約で編集案を依頼したい。
@@ -253,6 +262,9 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 - [OstfVisitSegmentOverview](archive.md#ostfvisitsegmentoverview) — ジャンプの前後で演奏カーソルを元の譜面に対応付けたい。
 - [OstfVocalFreedomOverview](archive.md#ostfvocalfreedomoverview) — 歌い回しを変えるとき、どの声部で歌詞や旋律を変えてよいか判断したい。
 - [prepareOstfpReadOnlyScore](archive.md#prepareostfpreadonlyscore) — 内包譜面を読み取り専用の表示器に渡したい。
+- [project_sync_source_iid](bytes.md#project_sync_source_iid) — 購読元のインターフェースを照会したい
+- [project_sync_tool_iid](bytes.md#project_sync_tool_iid) — VST3の実インスタンスで同期対応を発見したい
+- [project_sync_view_iid](bytes.md#project_sync_view_iid) — 改訂に固定したビューのインターフェースを照会したい
 - [readNoteSplitProposal](tools.md#readnotesplitproposal) — VST3ツールに選択ノートの刻み方を提案してほしい。
 - [readOstfpBoundResource](archive.md#readostfpboundresource) — 文書中のローカル資源IDから実際の素材バイトを渡したい。
 - [readOstfpDeclaredResource](archive.md#readostfpdeclaredresource) — 文書中のローカル資源IDから実際の素材バイトを渡したい。

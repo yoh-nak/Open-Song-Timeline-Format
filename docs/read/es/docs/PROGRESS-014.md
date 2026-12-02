@@ -5,7 +5,14 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 1301–1328
+[Todos los registros](PROGRESS.md) · 1301–1329
+
+<a id="ostf-toolsの同期ホストをsdkに実装"></a>
+## Implementación de hostes de sincronización de OSTF Tools en SDK
+
+Añadió en TypeScript y Python un abono, notificaciones de modificación y snapshots con el alcance de lectura. A pesar de editar la harmonía, la harmonía interna se actualizó mientras mantenió la elección del lado de la nota, y Undo confirmó que llegará como una nueva modificación en ambos idiomas. La liberación oficial está reservada. Abriendo el mismo VST3 en Windows en dos instantes, se confirmó que las vistas se actualizan tanto en Editar como en Undo. Se mantendrá la confirmación en una DAW independiente.
+
+[Proyecto de tiempo simultáneo.](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md)
 
 <a id="開いているostf-toolsのプロジェクト同期を策定"></a>
 ## Sincronización del proyecto de OSTF Tools abierto

@@ -5,7 +5,14 @@
 
 本阅读版含机器翻译，规范性措辞请以原文为准 · [原文](../../../PROGRESS.md)
 
-[全部记录](PROGRESS.md) · 1301–1328
+[全部记录](PROGRESS.md) · 1301–1329
+
+<a id="ostf-toolsの同期ホストをsdkに実装"></a>
+## 将 OSTF Tools 的同步主机应用到 SDK
+
+添加了 TypeScript 和 Python 的订阅、修改通知和扫描图。即使编辑了 harmony,同时保持笔记侧的选择,内部的 harmony 也被更新,Undo 也确认在两种语言中将作为新的修改。正式发布保留。在Windows上打开相同的VST3两次,并确认编辑和Undo的视图都将更新。在独立的DAW中保持确认。
+
+[项目同期规格](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md)
 
 <a id="開いているostf-toolsのプロジェクト同期を策定"></a>
 ## 打开OSTF Tools的项目同步

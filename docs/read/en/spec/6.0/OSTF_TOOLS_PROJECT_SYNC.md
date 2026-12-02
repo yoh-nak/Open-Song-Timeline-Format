@@ -6,7 +6,7 @@ Machine-assisted reader translation · consult the original for normative wordin
 
 
 
-**Development specification.** Project Sync revision 1 is an optional runtime capability alongside the [Editing Profile](OSTF_TOOLS_EDITING_PROFILE.md). Both host and Tool must support it before advertising synchronized operation. It defines a transport-neutral contract. The existing VST3 proposal interface has no notification binding. Core, OSTFP and Plugin Context file formats are unchanged.
+**Development specification.** Project Sync revision 1 is an optional runtime capability alongside the [Editing Profile](OSTF_TOOLS_EDITING_PROFILE.md). Both host and Tool must support it before advertising synchronized operation. It defines a transport-neutral contract. The optional VST3 binding below uses a separate interface. Core, OSTFP and Plugin Context file formats are unchanged.
 
 ## Update every open Tool
 
@@ -46,8 +46,16 @@ The notice below identifies a committed revision, not the data itself. A transpo
 3. Any pending proposal based on an older revision becomes stale, even if its own selection was unaffected. The host checks the exact project instance and revision at commit. A Tool may recompute only from the refreshed view under the existing edit confirmation rules. Refresh alone never applies a pending proposal.
 4. Notify an accepted edit from a Tool, the DAW, or another source regardless of the displayed track. Undo and Redo follow the same path with new revisions. Previews, declines, rejected proposals, no-op edits and an unchanged save do not advance the revision or trigger an update. Serialize delivery on the host control path, outside the audio callback and after releasing edit locks.
 
+## VST3 binding
+
+The experimental [C++ declarations](../../../../../sdk/cpp/include/ostf/tools_project_sync_vst3_draft.hpp) expose one optional interface on the live Tool component. The host discovers this interface separately from editing support and provides a read-only source bound to a single subscription. Closing or revoking the subscription invalidates the source. The Tool replaces its source and drops all old snapshots when the host attaches a new source. A null source detaches.
+
+Only the host control path calls attach and change notification. The Tool records the highest received revision and schedules capture after the callback returns, without waiting for UI focus. On attach it schedules an initial capture from revision 1 or newer. On success the source hands out a reference to an immutable UTF-8 JSON view, valid for multiple bounded reads at that same revision. The subscriber must discard the view if the subscription changes. The shape of the authorized view belongs to the read grant, and a whole-Score grant returns the original committed Core JSON bytes.
+
+Attach success retains the non-null source. Detach releases it and must work even when the project closes. Capture success returns one owned view reference; retry or failure returns null. The host rejects capture on a revoked source. Each view reports a positive safe revision and a safe byte length. It must copy the entire requested span or fail without writing. Callers check lengths and reject oversized or incomplete views. The host serializes lifecycle, notifications and snapshot acquisition; neither side invokes this contract in the audio callback or lets exceptions cross the ABI. The host must detach before releasing its component.
+
 ## Implementation and conformance
 
 Test two open Tools on the same project, plus a Tool on a different open project. With one Tool showing harmony and the other showing Notes, commit a scale edit. Verify the second Tool can read the updated harmony in its background view while keeping its selection. Also exercise Undo, a pending stale edit, coalesced and delayed messages, reconnect, and a narrow read grant. Verify that the unrelated project receives no notice and the narrow grant yields no additional data.
 
-This document defines the runtime behavior. SDK subscriptions and a VST3 notification binding still require implementation and cross-host verification.
+The TypeScript and Python SDKs provide an in-process Project Sync host. The DAW supplies immutable views per authorized scope, serializes the host calls and polls notices on its control path. A notice stays available until the subscriber advances its revision. The host does not commit the DAW edit or schedule the poll. The reference examples use the same scale edit and Undo in both SDKs. A Windows reference test loads two instances of the same native test VST3 and checks that both read the edited and undone views after control-path notification. This is an experimental binding. Independent DAW interoperability remains open.

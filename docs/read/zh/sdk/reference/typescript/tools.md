@@ -410,7 +410,7 @@ encodeDraftScaleContext(context: ReturnType<typeof readDraftScaleContext>): Uint
 
 **返回值** `Uint8Array`
 
-[声明](../../../../../../sdk/typescript/src/tool-scale.ts#L53) · [操作约定](../../API_REFERENCE.md#note-split-editing) · [调用示例](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L155)
+[声明](../../../../../../sdk/typescript/src/tool-scale.ts#L53) · [操作约定](../../API_REFERENCE.md#note-split-editing) · [调用示例](../../../../../../examples/sdk/tools-editing/host.mjs#L56)
 
 ## encodeDraftToolProposalRequest
 
@@ -432,7 +432,7 @@ encodeDraftToolProposalRequest(host: ToolCapabilities, tool: ToolCapabilities, t
 
 **返回值** `Uint8Array`
 
-[声明](../../../../../../sdk/typescript/src/tool-negotiation.ts#L38) · [操作约定](../../API_REFERENCE.md#共通のツール提案要求)
+[声明](../../../../../../sdk/typescript/src/tool-negotiation.ts#L38) · [操作约定](../../API_REFERENCE.md#共通のツール提案要求) · [调用示例](../../../../../../examples/sdk/tools-editing/host.mjs#L60)
 
 ## inspectDraftCoreCompNoteLinks
 
@@ -476,7 +476,7 @@ negotiateDraftTool(host: ToolCapabilities, tool: ToolCapabilities, target: strin
 
 **返回值** `Readonly<{ revision: number; operations: readonly string[]; }> | null`
 
-[声明](../../../../../../sdk/typescript/src/tool-negotiation.ts#L80) · [操作约定](../../API_REFERENCE.md#optional-ostf-tools-discovery-draft) · [调用示例](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L176)
+[声明](../../../../../../sdk/typescript/src/tool-negotiation.ts#L80) · [操作约定](../../API_REFERENCE.md#optional-ostf-tools-discovery-draft) · [调用示例](../../../../../../examples/sdk/tools-editing/host.mjs#L51)
 
 ## parseDraftNoteSplits
 
@@ -498,7 +498,7 @@ parseDraftNoteSplits(source: Uint8Array, selectedNotes: readonly DraftSplitNote[
 
 **返回值** `readonly DraftNoteSplit[]`
 
-[声明](../../../../../../sdk/typescript/src/tool-note-split.ts#L440) · [操作约定](../../API_REFERENCE.md#note-split-editing) · [调用示例](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L106)
+[声明](../../../../../../sdk/typescript/src/tool-note-split.ts#L440) · [操作约定](../../API_REFERENCE.md#note-split-editing) · [调用示例](../../../../../../examples/sdk/tools-editing/host.mjs#L107)
 
 ## parseDraftScaleAdditions
 
@@ -542,7 +542,7 @@ parseDraftToolDescription(source: Uint8Array): ToolCapabilities
 
 **返回值** `ToolCapabilities`
 
-[声明](../../../../../../sdk/typescript/src/tool-negotiation.ts#L58) · [操作约定](../../API_REFERENCE.md#vst3-ostf-tools-descriptor-decoding) · [调用示例](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L174)
+[声明](../../../../../../sdk/typescript/src/tool-negotiation.ts#L58) · [操作约定](../../API_REFERENCE.md#vst3-ostf-tools-descriptor-decoding) · [调用示例](../../../../../../examples/sdk/tools-editing/host.mjs#L29)
 
 ## parseDraftToolProposalRequest
 
@@ -586,7 +586,7 @@ parseDraftVelocityChanges(source: Uint8Array): readonly DraftVelocityChange[]
 
 **返回值** `readonly DraftVelocityChange[]`
 
-[声明](../../../../../../sdk/typescript/src/tool-velocity-host.ts#L349) · [操作约定](../../API_REFERENCE.md#vst3-ostf-tools-descriptor-decoding) · [调用示例](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L293)
+[声明](../../../../../../sdk/typescript/src/tool-velocity-host.ts#L349) · [操作约定](../../API_REFERENCE.md#vst3-ostf-tools-descriptor-decoding) · [调用示例](../../../../../../examples/sdk/tools-editing/host.mjs#L101)
 
 ## planDraftVelocityClipEdits
 
@@ -610,6 +610,57 @@ planDraftVelocityClipEdits(candidates: ReturnType<typeof resolveDraftVelocityOwn
 
 [声明](../../../../../../sdk/typescript/src/tool-velocity-host.ts#L197) · [操作约定](../../API_REFERENCE.md#note-split-editing) · [调用示例](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L244)
 
+## ProjectSyncHost
+
+[EN](../../../../en/sdk/reference/typescript/tools.md#projectsynchost) · [JA](../../../../ja/sdk/reference/typescript/tools.md#projectsynchost) · [ES](../../../../es/sdk/reference/typescript/tools.md#projectsynchost)
+
+**使用场景**　我想告诉你确定的编辑到打开相同的歌曲的多个工具。
+
+**可以获得什么**　提供每份订阅允许的视图,并通知最新修改。编辑和Undo确认时由主机发行。
+
+**所属规范领域**　[OSTF 工具](../../../../../OVERVIEW.zh.md#tools)
+
+序列化、进程中的项目同步主机为一个独特地识别的开放项目。
+
+~~~typescript
+ProjectSyncHost
+~~~
+
+**公开成员**
+
+- `constructor(instanceId: string, views: ReadonlyMap<string, ByteSequence>): ProjectSyncHost`
+- `get projectRevision: number`
+- `subscribe(scope: string): ProjectSyncSnapshot` — 记录主机授权范围,并在一个操作中返回其初始截图。
+- `notice(subscriptionId: string, afterRevision: number): Omit<ProjectSyncSnapshot, "view"> | undefined` — 返回最新的通讯通知,而不消耗它;呼叫者在音频和UI焦点外进行调查。
+- `read(subscriptionId: string, minimumRevision: number): ProjectSyncSnapshot` — 在指定名称空间中保存的检查点下载。 请在当前修订中查看完整的授权观点。
+- `publishCommitted(expectedRevision: number, views: ReadonlyMap<string, ByteSequence>): number` — 发布一个承诺编辑或 Undo 的所有项目。否定和拒绝的编辑不应称之为此。
+- `unsubscribe(subscriptionId: string): void` — 取消一份订阅。重新订阅提出新鲜的标识。
+- `close(): void` — 已使用的 SQLite 存储先关闭连接。 终止所有订阅,并拒绝随后的阅读。
+
+[声明](../../../../../../sdk/typescript/src/tool-project-sync.ts#L11)
+
+## ProjectSyncSnapshot
+
+[EN](../../../../en/sdk/reference/typescript/tools.md#projectsyncsnapshot) · [JA](../../../../ja/sdk/reference/typescript/tools.md#projectsyncsnapshot) · [ES](../../../../es/sdk/reference/typescript/tools.md#projectsyncsnapshot)
+
+**使用场景**　我想用相同的修改来重新阅读显示范围之外的 harmony 等。
+
+**可以获得什么**　接收订阅ID和修改相关的阅读专用视图。
+
+**所属规范领域**　[OSTF 工具](../../../../../OVERVIEW.zh.md#tools)
+
+~~~typescript
+ProjectSyncSnapshot
+~~~
+
+**公开成员**
+
+- `subscriptionId: string`
+- `projectRevision: number`
+- `view: ByteSequence`
+
+[声明](../../../../../../sdk/typescript/src/tool-project-sync.ts#L4)
+
 ## readDraftScaleContext
 
 [EN](../../../../en/sdk/reference/typescript/tools.md#readdraftscalecontext) · [JA](../../../../ja/sdk/reference/typescript/tools.md#readdraftscalecontext) · [ES](../../../../es/sdk/reference/typescript/tools.md#readdraftscalecontext)
@@ -630,7 +681,7 @@ readDraftScaleContext(source: Uint8Array, maxByteLength: number, startTick: numb
 
 **返回值** `{ original: ByteSequence; ppq: number; startTick: number; endTick: number; chords: (Record<string, unknown> & DraftScalePlacement)[]; scales: (Record<string, unknown> & DraftScalePlacement)[]; }`
 
-[声明](../../../../../../sdk/typescript/src/tool-scale.ts#L20) · [操作约定](../../API_REFERENCE.md#note-split-editing) · [调用示例](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L153)
+[声明](../../../../../../sdk/typescript/src/tool-scale.ts#L20) · [操作约定](../../API_REFERENCE.md#note-split-editing) · [调用示例](../../../../../../examples/sdk/tools-editing/host.mjs#L56)
 
 ## resolveDraftCoreCompOutputNotes
 
@@ -946,7 +997,7 @@ writeDraftCoreNoteSplits(source: Uint8Array, expected: ArtifactIdentity, maxByte
 
 **返回值** `Promise<Readonly<{ original: ByteSequence; output: ByteSequence; inspection: CoreInspection<"6.0.0" | "5.4.0" | "6.0.0-draft.1">; }>>`
 
-[声明](../../../../../../sdk/typescript/src/tool-note-split.ts#L19) · [操作约定](../../API_REFERENCE.md#note-split-editing) · [调用示例](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L65)
+[声明](../../../../../../sdk/typescript/src/tool-note-split.ts#L19) · [操作约定](../../API_REFERENCE.md#note-split-editing) · [调用示例](../../../../../../examples/sdk/tools-editing/host.mjs#L111)
 
 ## writeDraftCoreNoteVelocities
 
@@ -972,7 +1023,7 @@ writeDraftCoreNoteVelocities(source: Uint8Array, maxByteLength: number, target: 
 
 **返回值** `Readonly<{ original: ByteSequence; output: ByteSequence; inspection: CoreInspection<"6.0.0" | "5.4.0" | "6.0.0-draft.1">; }>`
 
-[声明](../../../../../../sdk/typescript/src/tool-velocity-host.ts#L446) · [操作约定](../../API_REFERENCE.md#optional-ostf-tools-discovery-draft) · [调用示例](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L317)
+[声明](../../../../../../sdk/typescript/src/tool-velocity-host.ts#L446) · [操作约定](../../API_REFERENCE.md#optional-ostf-tools-discovery-draft) · [调用示例](../../../../../../examples/sdk/tools-editing/host.mjs#L104)
 
 ## writeDraftCoreScaleAdditions
 
@@ -994,7 +1045,7 @@ writeDraftCoreScaleAdditions(source: Uint8Array, expectedIdentity: ArtifactIdent
 
 **返回值** `Promise<Readonly<{ original: ByteSequence; output: ByteSequence; inspection: CoreInspection<"6.0.0" | "5.4.0" | "6.0.0-draft.1">; }>>`
 
-[声明](../../../../../../sdk/typescript/src/tool-scale.ts#L61) · [操作约定](../../API_REFERENCE.md#note-split-editing) · [调用示例](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L164)
+[声明](../../../../../../sdk/typescript/src/tool-scale.ts#L61) · [操作约定](../../API_REFERENCE.md#note-split-editing) · [调用示例](../../../../../../examples/sdk/tools-editing/host.mjs#L115)
 
 ## writeDraftCoreVelocityBatch
 

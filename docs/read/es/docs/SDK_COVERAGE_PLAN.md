@@ -28,7 +28,7 @@ Las versiones de desarrollo de los SDK de JavaScript y Python procesan saturaci�
 <a id="ostf-tools-project-sync"></a>
 ## OSTF Tools Proyecto Sync
 
-El [Síntomas de Project Sync](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md) Defina la refresca automática de las fotos fuera de una ventana de herramientas. Las APIs de suscripción y un obligatorio de notificación VST3 siguen programadas.
+El [Síntomas de Project Sync](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md) Defina la refresca automática de las fotos fuera de una ventana de herramientas. TypeScript y Python proporcionan suscripciones descontadas en el proceso y verificaciones de revisión. Dos instantes nativas de ficha de Windows verifican la notificación, la captura de snapshot y Undo sobre el proyecto ABI. La integración independiente de DAW sigue abierta.
 
 <a id="ostf-tools-editing-profile"></a>
 ## OSTF herramientas para editar perfiles

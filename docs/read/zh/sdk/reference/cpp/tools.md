@@ -49,7 +49,7 @@ enum class DiscoveryStage
 
 **使用的** [readToolDescription](tools.md#readtooldescription)
 
-[声明](../../../../../../sdk/cpp/include/ostf/tools_vst3_draft.hpp#L129)
+[声明](../../../../../../sdk/cpp/include/ostf/tools_vst3_draft.hpp#L132)
 
 ## INoteSplitProposal
 
@@ -199,7 +199,7 @@ inline Steinberg::tresult readNoteSplitProposal(Steinberg::FUnknown& component, 
 
 **返回值** `Steinberg::tresult`
 
-[声明](../../../../../../sdk/cpp/include/ostf/tools_vst3_draft.hpp#L110) · [调用示例](../../../../../../sdk/cpp/tests/tools_vst3_loader_win.cpp#L251)
+[声明](../../../../../../sdk/cpp/include/ostf/tools_vst3_draft.hpp#L113) · [调用示例](../../../../../../sdk/cpp/tests/tools_vst3_loader_win.cpp#L255)
 
 ## readScaleProposal
 
@@ -217,7 +217,7 @@ inline Steinberg::tresult readScaleProposal(Steinberg::FUnknown& component, std:
 
 **返回值** `Steinberg::tresult`
 
-[声明](../../../../../../sdk/cpp/include/ostf/tools_vst3_draft.hpp#L104) · [操作约定](../../API_REFERENCE.md#note-split-editing) · [调用示例](../../../../../../sdk/cpp/tests/tools_vst3_loader_win.cpp#L245)
+[声明](../../../../../../sdk/cpp/include/ostf/tools_vst3_draft.hpp#L107) · [操作约定](../../API_REFERENCE.md#note-split-editing) · [调用示例](../../../../../../sdk/cpp/tests/tools_vst3_loader_win.cpp#L249)
 
 ## readToolDescription
 
@@ -237,7 +237,7 @@ inline Steinberg::tresult readToolDescription(Steinberg::FUnknown& component, st
 
 **返回值** `Steinberg::tresult`
 
-[声明](../../../../../../sdk/cpp/include/ostf/tools_vst3_draft.hpp#L132) · [操作约定](../../API_REFERENCE.md#optional-ostf-tools-discovery-draft) · [调用示例](../../../../../../sdk/cpp/tests/tools_vst3_discovery.cpp#L62)
+[声明](../../../../../../sdk/cpp/include/ostf/tools_vst3_draft.hpp#L135) · [操作约定](../../API_REFERENCE.md#optional-ostf-tools-discovery-draft) · [调用示例](../../../../../../sdk/cpp/tests/tools_vst3_discovery.cpp#L86)
 
 ## readToolProposal
 
@@ -255,7 +255,7 @@ inline Steinberg::tresult readToolProposal(Steinberg::FUnknown& component, std::
 
 **返回值** `Steinberg::tresult`
 
-[声明](../../../../../../sdk/cpp/include/ostf/tools_vst3_draft.hpp#L92) · [操作约定](../../API_REFERENCE.md#共通のツール提案要求) · [调用示例](../../../../../../sdk/cpp/tests/tools_vst3_loader_win.cpp#L257)
+[声明](../../../../../../sdk/cpp/include/ostf/tools_vst3_draft.hpp#L95) · [操作约定](../../API_REFERENCE.md#共通のツール提案要求) · [调用示例](../../../../../../sdk/cpp/tests/tools_project_sync_vst3.cpp#L142)
 
 ## readVelocityProposal
 
@@ -273,7 +273,7 @@ inline Steinberg::tresult readVelocityProposal(Steinberg::FUnknown& component, s
 
 **返回值** `Steinberg::tresult`
 
-[声明](../../../../../../sdk/cpp/include/ostf/tools_vst3_draft.hpp#L98) · [操作约定](../../API_REFERENCE.md#note-split-editing) · [调用示例](../../../../../../sdk/cpp/tests/tools_vst3_loader_win.cpp#L263)
+[声明](../../../../../../sdk/cpp/include/ostf/tools_vst3_draft.hpp#L101) · [操作约定](../../API_REFERENCE.md#note-split-editing) · [调用示例](../../../../../../sdk/cpp/tests/tools_vst3_loader_win.cpp#L270)
 
 ## scale_proposal_iid
 
@@ -341,4 +341,4 @@ inline Steinberg::tresult writeToolDescription(std::string_view declaration, cha
 
 **返回值** `Steinberg::tresult`
 
-[声明](../../../../../../sdk/cpp/include/ostf/tools_vst3_draft.hpp#L117) · [调用示例](../../../../../../sdk/cpp/tests/tools_vst3_discovery.cpp#L49)
+[声明](../../../../../../sdk/cpp/include/ostf/tools_vst3_draft.hpp#L120) · [调用示例](../../../../../../sdk/cpp/tests/tools_vst3_discovery.cpp#L66)

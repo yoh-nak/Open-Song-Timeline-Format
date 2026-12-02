@@ -128,6 +128,8 @@
 | `PackageEvidenceRole` | [package-evidence.ts](typescript/src/package-evidence.ts#L9) |
 | `PackagedObservationEvidenceOptions` | [implementation-profile.ts](typescript/src/implementation-profile.ts#L749) |
 | `PcmComparisonUnavailableError` | [implementation-profile.ts](typescript/src/implementation-profile.ts#L944) |
+| `ProjectSyncHost` | [tool-project-sync.ts](typescript/src/tool-project-sync.ts#L11) |
+| `ProjectSyncSnapshot` | [tool-project-sync.ts](typescript/src/tool-project-sync.ts#L4) |
 | `SDK_VERSION` | [index.ts](typescript/src/index.ts#L2) |
 | `SdkError` | [errors.ts](typescript/src/errors.ts#L24) |
 | `SerialDspInvocation` | [dsp-render.ts](typescript/src/dsp-render.ts#L110) |
@@ -628,6 +630,8 @@
 | `PCM_WAVE_S16LE_DECODER` | [_implementation_profile.py](python/src/ostf_sdk/_implementation_profile.py#L981) |
 | `PCM_WAVE_S24LE_DECODER` | [_implementation_profile.py](python/src/ostf_sdk/_implementation_profile.py#L982) |
 | `PcmComparisonUnavailableError` | [_implementation_profile.py](python/src/ostf_sdk/_implementation_profile.py#L998) |
+| `ProjectSyncHost` | [_tool_project_sync.py](python/src/ostf_sdk/_tool_project_sync.py#L16) |
+| `ProjectSyncSnapshot` | [_tool_project_sync.py](python/src/ostf_sdk/_tool_project_sync.py#L10) |
 | `ProjectTransferInventory` | [_efficient_exchange.py](python/src/ostf_sdk/_efficient_exchange.py#L162) |
 | `RestoredDraftMigrationSource` | [_conversion.py](python/src/ostf_sdk/_conversion.py#L429) |
 | `SDK_VERSION` | [__init__.py](python/src/ostf_sdk/__init__.py#L7) |

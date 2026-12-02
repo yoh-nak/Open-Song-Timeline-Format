@@ -1,0 +1,102 @@
+import { ByteSequence } from "./index.js";
+import { SdkError } from "./errors.js";
+
+export interface ProjectSyncSnapshot {
+  readonly subscriptionId: string;
+  readonly projectRevision: number;
+  readonly view: ByteSequence;
+}
+
+/** Serialized, in-process Project Sync host for one uniquely identified open project. */
+export class ProjectSyncHost {
+  #revision = 1;
+  #serial = 0;
+  #closed = false;
+  #subscriptions = new Map<string, string>();
+  #views: Map<string, ByteSequence>;
+  #instanceId: string;
+
+  constructor(instanceId: string, views: ReadonlyMap<string, ByteSequence>) {
+    if (typeof instanceId !== "string" || !instanceId) {
+      throw new SdkError("SDK.INVALID_ARGUMENT", "Expected a unique open project instance ID.");
+    }
+    this.#instanceId = instanceId;
+    this.#views = this.#capture(views);
+  }
+
+  get projectRevision(): number { return this.#revision; }
+
+  /** Register a host-authorized scope and return its initial snapshot in one operation. */
+  subscribe(scope: string): ProjectSyncSnapshot {
+    this.#requireOpen();
+    const view = this.#views.get(scope);
+    if (!view) throw new SdkError("SDK.INVALID_ARGUMENT", "Unrecognized read scope.");
+    if (this.#serial === Number.MAX_SAFE_INTEGER) throw new SdkError("SDK.RESOURCE_LIMIT", "Subscription IDs exhausted.");
+    const subscriptionId = this.#instanceId + ":" + ++this.#serial;
+    this.#subscriptions.set(subscriptionId, scope);
+    return Object.freeze({ subscriptionId, projectRevision: this.#revision, view });
+  }
+
+  /** Return the latest coalesced notice without consuming it; callers poll outside audio and UI focus. */
+  notice(subscriptionId: string, afterRevision: number): Omit<ProjectSyncSnapshot, "view"> | undefined {
+    this.#scope(subscriptionId);
+    this.#checkRevision(afterRevision);
+    if (afterRevision === this.#revision) return undefined;
+    return Object.freeze({ subscriptionId, projectRevision: this.#revision });
+  }
+
+  /** Read the complete authorized view at the current revision. */
+  read(subscriptionId: string, minimumRevision: number): ProjectSyncSnapshot {
+    const scope = this.#scope(subscriptionId);
+    this.#checkRevision(minimumRevision);
+    return Object.freeze({ subscriptionId, projectRevision: this.#revision, view: this.#views.get(scope)! });
+  }
+
+  /** Publish all projections of a committed edit or Undo. No-op and rejected edits must not call this. */
+  publishCommitted(expectedRevision: number, views: ReadonlyMap<string, ByteSequence>): number {
+    this.#requireOpen();
+    if (expectedRevision !== this.#revision) throw new SdkError("SDK.STALE_ARTIFACT", "Project revision changed.");
+    if (this.#revision === Number.MAX_SAFE_INTEGER) throw new SdkError("SDK.RESOURCE_LIMIT", "Project revisions exhausted.");
+    const next = this.#capture(views);
+    if (next.size !== this.#views.size || [...this.#views.keys()].some(scope => !next.has(scope))) {
+      throw new SdkError("SDK.INVALID_ARGUMENT", "Published views must cover the existing read scopes.");
+    }
+    this.#views = next;
+    return ++this.#revision;
+  }
+
+  /** Revoke one subscription. Resubscribing issues a fresh identifier. */
+  unsubscribe(subscriptionId: string): void { this.#subscriptions.delete(subscriptionId); }
+
+  /** End all subscriptions and reject subsequent reads. */
+  close(): void {
+    this.#closed = true;
+    this.#subscriptions.clear();
+    this.#views.clear();
+  }
+
+  #requireOpen(): void {
+    if (this.#closed) throw new SdkError("SDK.STALE_ARTIFACT", "Project is closed.");
+  }
+
+  #scope(id: string): string {
+    this.#requireOpen();
+    const scope = this.#subscriptions.get(id);
+    if (!scope) throw new SdkError("SDK.STALE_ARTIFACT", "Subscription is not active.");
+    return scope;
+  }
+
+  #checkRevision(revision: number): void {
+    if (!Number.isSafeInteger(revision) || revision < 1 || revision > this.#revision) {
+      throw new SdkError("SDK.INVALID_ARGUMENT", "Revision is outside the current project history.");
+    }
+  }
+
+  #capture(views: ReadonlyMap<string, ByteSequence>): Map<string, ByteSequence> {
+    const copy = new Map(views);
+    if (!copy.size || [...copy].some(([scope, view]) => typeof scope !== "string" || !scope || !(view instanceof ByteSequence))) {
+      throw new SdkError("SDK.INVALID_ARGUMENT", "Expected named immutable project views.");
+    }
+    return copy;
+  }
+}

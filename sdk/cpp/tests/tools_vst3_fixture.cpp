@@ -6,6 +6,8 @@
 
 #ifdef OSTF_TOOLS_PROFILE_FIXTURE
 #include "tools_vst3_profile_fixture.hpp"
+#include "ostf/tools_project_sync_vst3_draft.hpp"
+#include <memory>
 #endif
 
 using namespace Steinberg;
@@ -20,9 +22,16 @@ constexpr char description[] =
 bool sameId(FIDString a, FIDString b) { return a && std::memcmp(a, b, sizeof(TUID)) == 0; }
 
 class Component final : public Vst::IComponent, public draft::IToolDiscovery, public draft::IVelocityProposal,
-                        public draft::IScaleProposal, public draft::INoteSplitProposal, public draft::IToolProposal {
+                        public draft::IScaleProposal, public draft::INoteSplitProposal, public draft::IToolProposal
+#ifdef OSTF_TOOLS_PROFILE_FIXTURE
+                        , public draft::IProjectSyncTool
+#endif
+{
 public:
     explicit Component(bool tool) : tool_(tool) {}
+#ifdef OSTF_TOOLS_PROFILE_FIXTURE
+    ~Component() { if (syncSource_) syncSource_->release(); }
+#endif
     tresult PLUGIN_API queryInterface(const TUID iid, void** out) override {
         if (!out) return kInvalidArgument;
         *out = nullptr;
@@ -33,6 +42,9 @@ public:
         else if (tool_ && sameId(iid, draft::scale_proposal_iid)) *out = static_cast<draft::IScaleProposal*>(this);
         else if (tool_ && sameId(iid, draft::note_split_proposal_iid)) *out = static_cast<draft::INoteSplitProposal*>(this);
         else if (tool_ && sameId(iid, draft::tool_proposal_iid)) *out = static_cast<draft::IToolProposal*>(this);
+#ifdef OSTF_TOOLS_PROFILE_FIXTURE
+        else if (tool_ && sameId(iid, draft::project_sync_tool_iid)) *out = static_cast<draft::IProjectSyncTool*>(this);
+#endif
         if (!*out) return kNoInterface;
         addRef();
         return kResultOk;
@@ -112,13 +124,60 @@ public:
             return draft::writeToolDescription(R"({"clipId":"clip1","startTick":120})", buffer, capacity, size);
         }
 #ifdef OSTF_TOOLS_PROFILE_FIXTURE
+        if (body == R"({"revision":1,"operation":"example.org/project-sync-fixture-read","target":"project","input":{}})") {
+            return readProjectSync(buffer, capacity, size);
+        }
         return editing_profile_fixture::propose(body, buffer, capacity, size);
 #else
         return kResultFalse;
 #endif
     }
 
+#ifdef OSTF_TOOLS_PROFILE_FIXTURE
+    tresult PLUGIN_API setProjectSyncSource(draft::IProjectSyncSource* source) override {
+        if (source) source->addRef();
+        if (syncSource_) syncSource_->release();
+        syncSource_ = source;
+        pendingRevision_ = source ? 1 : 0;
+        cachedRevision_ = 0;
+        cachedView_.clear();
+        return kResultOk;
+    }
+
+    tresult PLUGIN_API projectChanged(uint64 revision) override {
+        if (!syncSource_ || !revision) return kInvalidArgument;
+        if (revision > cachedRevision_ && revision > pendingRevision_) pendingRevision_ = revision;
+        return kResultOk;
+    }
+#endif
+
 private:
+#ifdef OSTF_TOOLS_PROFILE_FIXTURE
+    tresult readProjectSync(char* buffer, uint32 capacity, uint32* size) {
+        if (!syncSource_) return kResultFalse;
+        // This fixture operation pumps the Tool's deferred control work.
+        if (pendingRevision_) {
+            draft::IProjectSyncView* raw = nullptr;
+            const auto capture = syncSource_->capture(pendingRevision_, &raw);
+            if (capture != kResultOk || !raw) return kInternalError;
+            const auto release = [](draft::IProjectSyncView* view) { view->release(); };
+            const std::unique_ptr<draft::IProjectSyncView, decltype(release)> view(raw, release);
+            uint64 revision = 0, bytes = 0;
+            if (view->describe(&revision, &bytes) != kResultOk || revision < pendingRevision_ ||
+                bytes == 0 || bytes > draft::max_description_bytes) return kInternalError;
+            std::string next(static_cast<std::size_t>(bytes), char{});
+            if (view->copy(0, next.data(), static_cast<uint32>(bytes)) != kResultOk) return kInternalError;
+            cachedView_ = std::move(next);
+            cachedRevision_ = revision;
+            pendingRevision_ = 0;
+        }
+        return draft::writeToolDescription(cachedView_, buffer, capacity, size);
+    }
+    draft::IProjectSyncSource* syncSource_ = nullptr;
+    uint64 pendingRevision_ = 0;
+    uint64 cachedRevision_ = 0;
+    std::string cachedView_;
+#endif
     bool restored_ = false;
     uint32 refs_ = 1;
     bool tool_;

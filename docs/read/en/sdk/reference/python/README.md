@@ -49,7 +49,7 @@ The pitch notes. `pitch`The percussion slot. `sound_slot_id` I will read.[area s
 <a id="分野別の全項目--all-entries-by-topic"></a>
 ### All entries by topic
 
-- [Discover tools and propose edits](tools.md) (38)
+- [Discover tools and propose edits](tools.md) (40)
 - [Exchange changes and persist transactions](exchange.md) (54)
 - [Inspect and resume sessions](sessions.md) (14)
 - [Track generation inputs, candidates and adoption](generation.md) (83)
@@ -695,6 +695,8 @@ You can find in the documents and interoperability contracts that the API deals 
 - [parse_draft_tool_description](tools.md#parse_draft_tool_description)
 - [parse_draft_tool_proposal_request](tools.md#parse_draft_tool_proposal_request)
 - [parse_draft_velocity_changes](tools.md#parse_draft_velocity_changes)
+- [ProjectSyncHost](tools.md#projectsynchost)
+- [ProjectSyncSnapshot](tools.md#projectsyncsnapshot)
 - [read_draft_scale_context](tools.md#read_draft_scale_context)
 - [stage_draft_note_splits](tools.md#stage_draft_note_splits)
 - [stage_draft_scale_additions](tools.md#stage_draft_scale_additions)
@@ -1123,6 +1125,8 @@ You can find in the documents and interoperability contracts that the API deals 
 - [project_ostfp_musical_snapshot](generation.md#project_ostfp_musical_snapshot) — Send musical state from the current production to an AI system.
 - [project_ostfp_to_lite](migrate.md#project_ostfp_to_lite) — Export a score-only project as a Lite chart for the band
 - [project_ostfp_to_score](migrate.md#project_ostfp_to_score) — Send only a project's score to another app.
+- [ProjectSyncHost](tools.md#projectsynchost) — I want to inform you of the confirmed editing to multiple tools that open the same song.
+- [ProjectSyncSnapshot](tools.md#projectsyncsnapshot) — I would like to read the harmony outside the display range and so on with the same modification.
 - [ProjectTransferInventory](exchange.md#projecttransferinventory) — Share the contents of a musical snapshot for generation or collaboration.
 - [read_baseline_session_history](sessions.md#read_baseline_session_history) — Record session changes and read them back after a restart.
 - [read_blob_range](exchange.md#read_blob_range) — Send only the required part of a large asset.

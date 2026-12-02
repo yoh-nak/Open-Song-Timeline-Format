@@ -7,6 +7,11 @@ Machine-assisted reader translation · consult the original for normative wordin
 
 
 
+<a id="ostf-toolsの実装を優先"></a>
+## Implementation of OSTF Tools.
+
+The official release of the SDK will be retained until the development of the joint editing, synchronization and conformity tests of the OSTF Tools is ongoing. Synchronization is verified in the order of the common SDK read and revision management, VST3 connection, and multiple hosts. A record of interoperability required to establish the specifications.
+
 <a id="フリーズの保存往復"></a>
 ## The freezing rescue.
 

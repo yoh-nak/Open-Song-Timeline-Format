@@ -42,7 +42,7 @@ print([(n.id, n.sound_slot_id) for n in notes])  # [('pickup', None), ('hit', 'b
 
 ### 分野別の全項目 / All entries by topic
 
-- [ツールを発見し、編集を提案する / Discover tools and propose edits](tools.md) (38)
+- [ツールを発見し、編集を提案する / Discover tools and propose edits](tools.md) (40)
 - [差分を交換してトランザクションを保存する / Exchange changes and persist transactions](exchange.md) (54)
 - [セッションの参加・同期・再開を扱う / Inspect and resume sessions](sessions.md) (14)
 - [生成の入力・候補・採用を追う / Track generation inputs, candidates and adoption](generation.md) (83)
@@ -688,6 +688,8 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 - [parse_draft_tool_description](tools.md#parse_draft_tool_description)
 - [parse_draft_tool_proposal_request](tools.md#parse_draft_tool_proposal_request)
 - [parse_draft_velocity_changes](tools.md#parse_draft_velocity_changes)
+- [ProjectSyncHost](tools.md#projectsynchost)
+- [ProjectSyncSnapshot](tools.md#projectsyncsnapshot)
 - [read_draft_scale_context](tools.md#read_draft_scale_context)
 - [stage_draft_note_splits](tools.md#stage_draft_note_splits)
 - [stage_draft_scale_additions](tools.md#stage_draft_scale_additions)
@@ -1115,6 +1117,8 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 - [project_ostfp_musical_snapshot](generation.md#project_ostfp_musical_snapshot) — AIへ現在の制作状態から楽曲部分を渡したい
 - [project_ostfp_to_lite](migrate.md#project_ostfp_to_lite) — スコアだけのプロジェクトをバンド用のLiteファイルに書き出したい
 - [project_ostfp_to_score](migrate.md#project_ostfp_to_score) — 素材を含むプロジェクトから譜面だけを別アプリへ渡したい
+- [ProjectSyncHost](tools.md#projectsynchost) — 同じ曲を開いている複数のToolへ確定済みの編集を知らせたい
+- [ProjectSyncSnapshot](tools.md#projectsyncsnapshot) — 表示範囲外の和声などを同じ改訂で読み直したい
 - [ProjectTransferInventory](exchange.md#projecttransferinventory) — 生成や共同作業へ渡す楽曲スナップショットの構成を共有したい
 - [read_baseline_session_history](sessions.md#read_baseline_session_history) — セッションの状態変更を記録し、再開時に読み直したい
 - [read_blob_range](exchange.md#read_blob_range) — 大きな素材の必要箇所だけを送信したい

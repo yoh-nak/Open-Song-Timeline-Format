@@ -43,7 +43,7 @@ int main() {
 
 - [Discover tools and propose edits](tools.md) (18)
 - [Open packages and resolve resources](archive.md) (71)
-- [Retain bytes and inspect diagnostics](bytes.md) (3)
+- [Retain bytes and inspect diagnostics](bytes.md) (9)
 
 ## By area
 
@@ -145,12 +145,18 @@ You can find in the documents and interoperability contracts that the API deals 
 - [discovery_iid](tools.md#discovery_iid)
 - [DiscoveryStage](tools.md#discoverystage)
 - [INoteSplitProposal](tools.md#inotesplitproposal)
+- [IProjectSyncSource](bytes.md#iprojectsyncsource)
+- [IProjectSyncTool](bytes.md#iprojectsynctool)
+- [IProjectSyncView](bytes.md#iprojectsyncview)
 - [IScaleProposal](tools.md#iscaleproposal)
 - [IToolDiscovery](tools.md#itooldiscovery)
 - [IToolProposal](tools.md#itoolproposal)
 - [IVelocityProposal](tools.md#ivelocityproposal)
 - [max_description_bytes](tools.md#max_description_bytes)
 - [note_split_proposal_iid](tools.md#note_split_proposal_iid)
+- [project_sync_source_iid](bytes.md#project_sync_source_iid)
+- [project_sync_tool_iid](bytes.md#project_sync_tool_iid)
+- [project_sync_view_iid](bytes.md#project_sync_view_iid)
 - [readNoteSplitProposal](tools.md#readnotesplitproposal)
 - [readScaleProposal](tools.md#readscaleproposal)
 - [readToolDescription](tools.md#readtooldescription)
@@ -195,6 +201,9 @@ You can find in the documents and interoperability contracts that the API deals 
 - [inspectOstfpZip32](archive.md#inspectostfpzip32) — Read scores and assets from a ZIP while checking their headers against their data.
 - [inspectOstfScoreOverview](archive.md#inspectostfscoreoverview) — Build the first timeline or chord-chart view in a C++ host.
 - [inspectSuppliedCoreResource](archive.md#inspectsuppliedcoreresource) — Check that a received file matches a standalone score resource by ID
+- [IProjectSyncSource](bytes.md#iprojectsyncsource) — I want to get the latest permitted views from VST3 Tools.
+- [IProjectSyncTool](bytes.md#iprojectsynctool) — I want to connect your subscription to VST3 Tools and notify you of the modification.
+- [IProjectSyncView](bytes.md#iprojectsyncview) — I want to share the big synchronic view in several times.
 - [IScaleProposal](tools.md#iscaleproposal) — Ask a VST3 tool for a scale that fits a chord progression.
 - [IToolDiscovery](tools.md#itooldiscovery) — Discover an OSTF tool by its public interface ID.
 - [IToolProposal](tools.md#itoolproposal) — Request an edit proposal from different tools through the same contract.
@@ -248,6 +257,9 @@ You can find in the documents and interoperability contracts that the API deals 
 - [OstfVisitSegmentOverview](archive.md#ostfvisitsegmentoverview) — Map the playback cursor to the score around a jump.
 - [OstfVocalFreedomOverview](archive.md#ostfvocalfreedomoverview) — Decide which voice permits changing lyrics or melody during variation.
 - [prepareOstfpReadOnlyScore](archive.md#prepareostfpreadonlyscore) — Pass an embedded score to a read-only viewer.
+- [project_sync_source_iid](bytes.md#project_sync_source_iid) — I want to see the subscriber interface.
+- [project_sync_tool_iid](bytes.md#project_sync_tool_iid) — I want to find a real response in the VST3 instance.
+- [project_sync_view_iid](bytes.md#project_sync_view_iid) — I want to see a fixed view interface for modification.
 - [readNoteSplitProposal](tools.md#readnotesplitproposal) — Ask a VST3 tool how to subdivide selected notes.
 - [readOstfpBoundResource](archive.md#readostfpboundresource) — Get asset bytes from a document-local resource ID.
 - [readOstfpDeclaredResource](archive.md#readostfpdeclaredresource) — Get asset bytes from a document-local resource ID.

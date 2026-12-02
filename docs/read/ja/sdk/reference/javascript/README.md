@@ -48,7 +48,7 @@ console.log(notes.map(n => n.id)); // ["second-out-note", "pickup", "hit"]
 <a id="分野別の全項目--all-entries-by-topic"></a>
 ### 分野別の全項目
 
-- [ツールを発見し、編集を提案する](tools.md) (28)
+- [ツールを発見し、編集を提案する](tools.md) (29)
 - [差分を交換してトランザクションを保存する](exchange.md) (30)
 - [セッションの参加・同期・再開を扱う](sessions.md) (12)
 - [生成の入力・候補・採用を追う](generation.md) (47)
@@ -438,6 +438,7 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 - [parseDraftToolDescription](tools.md#parsedrafttooldescription)
 - [parseDraftToolProposalRequest](tools.md#parsedrafttoolproposalrequest)
 - [parseDraftVelocityChanges](tools.md#parsedraftvelocitychanges)
+- [ProjectSyncHost](tools.md#projectsynchost)
 - [readDraftScaleContext](tools.md#readdraftscalecontext)
 - [stageDraftNoteSplits](tools.md#stagedraftnotesplits)
 - [stageDraftScaleAdditions](tools.md#stagedraftscaleadditions)
@@ -653,6 +654,7 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 - [projectOstfpMusicalSnapshot](generation.md#projectostfpmusicalsnapshot) — AIへ現在の制作状態から楽曲部分を渡したい。
 - [projectOstfpToLite](migrate.md#projectostfptolite) — スコアだけのプロジェクトをバンド用のLiteファイルに書き出したい
 - [projectOstfpToScore](migrate.md#projectostfptoscore) — 素材を含むプロジェクトから譜面だけを別アプリへ渡したい。
+- [ProjectSyncHost](tools.md#projectsynchost) — 同じ曲を開いている複数のToolへ確定済みの編集を知らせたい
 - [readBaselineSessionHistory](sessions.md#readbaselinesessionhistory) — セッションの状態変更を記録し、再開時に読み直したい。
 - [readBlobRange](exchange.md#readblobrange) — 大きな素材の必要箇所だけを送信したい。
 - [readCoreLyricWindow](score.md#readcorelyricwindow) — 歌唱エディターで選択したトラックの歌詞をノートに重ねたい

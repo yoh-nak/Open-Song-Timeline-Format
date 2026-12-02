@@ -34,6 +34,15 @@ The comparison checks each result against expected Score data. It compares reque
 
 In the portable run, the test tool runs as a subprocess through standard input and output. Both portable hosts use single-writer storage and inject a competing revision before commit to exercise rejection. Real DAWs must bind the same transaction to their own atomic storage and UI Undo. Runtime audio is outside the comparison.
 
+## Refresh background harmony after a commit
+
+These two examples run the same scale edit on the host. The Tool that displays Notes reads the updated harmony without changing its selection. The examples also test a notes-only read grant, a different open project, an old proposal, coalesced notices and Undo.
+
+```sh
+node examples/sdk/tools-editing/project-sync.mjs
+python examples/sdk/tools-editing/project_sync.py
+```
+
 ## Run the Windows VST3 comparison
 
 Use the existing LLVM-MinGW, VST3 SDK header root and jsoncons 1.5.0 include root. Set `$vstSdk` and `$jsoncons` to those include paths. Build the TypeScript SDK first.
@@ -46,6 +55,15 @@ python examples/sdk/tools-editing/check.py --vst3 artifacts/tools-vst3-profile/p
 ```
 
 The loader opens the built module and calls the common proposal interface. For every operation and file format, the comparison checks a successful edit, a stale revision before commit, a conflicting edit before Undo, a decline and an unavailable host feature. The Python host reopens the SQLite database after commit and Undo. The checker verifies the stored revision and confirms that an unrelated project is preserved. The JavaScript host uses file replacement.
+
+## Verify the native Project Sync binding
+
+After building the Windows fixture above, compile and run the synchronization test. It loads two component instances of the same module and checks the views after attach, commit, Undo and detach.
+
+```powershell
+clang++ -std=c++17 -O2 -static -I sdk/cpp/include -isystem $vstSdk sdk/cpp/tests/tools_project_sync_vst3.cpp -o artifacts/tools-vst3-profile/project-sync-abi.exe
+& ./artifacts/tools-vst3-profile/project-sync-abi.exe artifacts/tools-vst3-profile/editing-profile.vst3
+```
 
 ## Run a third-party host adapter
 

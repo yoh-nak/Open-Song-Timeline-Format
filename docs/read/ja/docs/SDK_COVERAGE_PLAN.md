@@ -28,7 +28,7 @@ JavaScript・Python SDKの開発版ではPortable DSP 1.0.0と1.1.0の固定設�
 <a id="ostf-tools-project-sync"></a>
 ## OSTF Toolsのプロジェクト同期
 
-対象の [Project Sync仕様](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md) はToolの画面外で参照するスナップショットの自動更新を定める。購読APIとVST3の通知経路は今後の実装対象。
+対象の [Project Sync仕様](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md) ツールウィンドウの外で自動スナップショットのリフレッシュを設定します。TypeScript と Python は、プロセス内で分解されたサブスクリプションと修正チェックを提供します。インテリジェントの2つのWindows固定例が確認された通知、スナップショットキャプチャ、およびABIプロジェクト上の Undo。独立したDAW統合はまだ開かれています。
 
 <a id="ostf-tools-editing-profile"></a>
 ## OSTF Tools編集プロファイル

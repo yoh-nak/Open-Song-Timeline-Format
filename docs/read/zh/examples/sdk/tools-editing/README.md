@@ -35,6 +35,16 @@ python examples/sdk/tools-editing/check.py
 
 在移动运行中,测试工具作为标准输入和输出的子过程运行。两家移动主机使用单写的存储,并在承诺进行拒绝之前注入竞争对手审查。真正的 DAW 必须将相同的交易与其自己的原子存储和 UI Undo 联系起来。Runtime 音频在比较之外。
 
+<a id="refresh-background-harmony-after-a-commit"></a>
+## 重新恢复背景和谐之后的承诺
+
+这些两个例子在主机上运行相同的规模编辑。显示笔记的工具会阅读更新的和谐,而不会改变其选择。这些例子还测试了一份笔记仅阅读奖学金,另一个开放项目,一个旧的提议,收集的通知和Undo。
+
+```sh
+node examples/sdk/tools-editing/project-sync.mjs
+python examples/sdk/tools-editing/project_sync.py
+```
+
 <a id="run-the-windows-vst3-comparison"></a>
 ## 运行 Windows VST3 比较
 
@@ -48,6 +58,16 @@ python examples/sdk/tools-editing/check.py --vst3 artifacts/tools-vst3-profile/p
 ```
 
 加载器打开了内置模块,并召唤了常见的提议界面。对于每个操作和文件格式,比较检查一个成功的编辑,一个停车前的修订,一个冲突的编辑之前的 Undo,一个下降和一个不提供的主机功能。Python 主机在承诺和 Undo 后重新打开 SQLite 数据库。检查员检查存储的审查,并确认未相关项目正在保存。JavaScript 主机使用文件更换。
+
+<a id="verify-the-native-project-sync-binding"></a>
+## 检查本地项目同步强制性
+
+建造 Windows 固定器后,编写并运行同步测试。它充电了两个组件的同一模块,并检查了插入,承诺, Undo 和分开后的视图。
+
+```powershell
+clang++ -std=c++17 -O2 -static -I sdk/cpp/include -isystem $vstSdk sdk/cpp/tests/tools_project_sync_vst3.cpp -o artifacts/tools-vst3-profile/project-sync-abi.exe
+& ./artifacts/tools-vst3-profile/project-sync-abi.exe artifacts/tools-vst3-profile/editing-profile.vst3
+```
 
 <a id="run-a-third-party-host-adapter"></a>
 ## 运行第三方主机适配器

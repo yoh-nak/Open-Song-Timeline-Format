@@ -678,7 +678,7 @@ inspect_native_core_candidate(source: bytes | bytearray, max_byte_length: int) -
 
 **返回值** `CoreInspection`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L193) · [操作约定](../../API_REFERENCE.md#standalone-core-migration-and-transaction-receipts) · [调用示例](../../../../../../examples/sdk/workshop/check-recording.py#L14)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L193) · [操作约定](../../API_REFERENCE.md#standalone-core-migration-and-transaction-receipts) · [调用示例](../../../../../../examples/sdk/tools-editing/host.py#L45)
 
 ## inspect_native_core_draft
 

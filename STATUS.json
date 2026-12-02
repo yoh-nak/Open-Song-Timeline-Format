@@ -1,10 +1,14 @@
 {
   "ostfToolsProjectSync": {
     "branch": "develop",
-    "status": "development-specification",
+    "status": "sdk-and-windows-vst3-reference-verified",
     "contract": "spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md",
-    "verification": "Checked the notification example and generated reader links. SDK and VST3 synchronization were not exercised.",
-    "next": "Implement snapshot subscriptions in the reference hosts, then test two Tools including out-of-view edits, stale proposals and Undo before defining a VST3 binding."
+    "verification": "TypeScript and Python examples applied the same Core scale edit and matched the background harmony, unchanged selected Note and Undo revisions. Both checked read-grant isolation, a separate open project, stale revisions, coalesced notices and subscription revocation. The Windows C++ mock checked two tools, deferred capture, pinned chunk reads, Undo and detach. A freshly built anonymous Windows VST3 was loaded with two actual component instances; both read the same committed and undone revisions after deferred capture. Third-party DAW integration remains unverified. TypeScript Tools tests: 14 passed; Python Tools tests: 12 passed.",
+    "next": "Validate Project Sync in an independent DAW implementing control-queue scheduling, persistent edits and Undo. Use the shared editing patterns and replay project isolation, coalescing and reconnect. A compatible third-party host integration is unavailable in the workspace."
+  },
+  "sdkReleaseHold": {
+    "reason": "Prioritize OSTF Tools editing and synchronization until the shared contract can be finalized.",
+    "state": "held"
   },
   "ostfToolsEditingProfile": {
     "branch": "develop",

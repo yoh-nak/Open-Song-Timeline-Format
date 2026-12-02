@@ -71,3 +71,103 @@ class ByteSequence final
 **この型を使う操作 / Used by** [decodeOstfpManifestJson](archive.md#decodeostfpmanifestjson) · [identifyOstfScoreVersion](archive.md#identifyostfscoreversion) · [inspectOstfpPrefix](archive.md#inspectostfpprefix) · [inspectOstfpReadOnly](archive.md#inspectostfpreadonly) · [inspectOstfpStoredZip](archive.md#inspectostfpstoredzip)
 
 [宣言 / Source](../../../sdk/cpp/include/ostf/byte_sequence.hpp#L25) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#byte-and-identity-apis)
+
+## IProjectSyncSource
+
+**使う場面 / When to use**　VST3のToolから最新の許可済みビューを取得したい。
+
+**得られるもの / Outcome**　指定改訂以上の読み取り専用ビューを取得する。
+
+**仕様分野 / Area**　[OSTF Tools](../../../docs/OVERVIEW.md#tools)
+
+~~~cpp
+class IProjectSyncSource : public Steinberg::FUnknown
+~~~
+
+**公開メンバー / Members**
+
+- `virtual Steinberg::tresult PLUGIN_API capture( Steinberg::uint64 minimumRevision, IProjectSyncView** view) = 0` — 入力のバイトを上限内で取得し、以後の編集とは独立した原本を保持する。 Success returns one owned snapshot reference. A revoked source rejects capture.
+
+[宣言 / Source](../../../sdk/cpp/include/ostf/tools_project_sync_vst3_draft.hpp#L24)
+
+## IProjectSyncTool
+
+**使う場面 / When to use**　VST3のToolに購読を接続して改訂を知らせたい。
+
+**得られるもの / Outcome**　読み取り元を接続または解除し、確定後に改訂を通知できる。
+
+**仕様分野 / Area**　[OSTF Tools](../../../docs/OVERVIEW.md#tools)
+
+~~~cpp
+class IProjectSyncTool : public Steinberg::FUnknown
+~~~
+
+**公開メンバー / Members**
+
+- `virtual Steinberg::tresult PLUGIN_API setProjectSyncSource(IProjectSyncSource* source) = 0` — A successful attach retains the source; null detaches and releases it.
+- `virtual Steinberg::tresult PLUGIN_API projectChanged(Steinberg::uint64 revision) = 0` — Mark a newer revision pending. Read the view on the control path after returning.
+
+[宣言 / Source](../../../sdk/cpp/include/ostf/tools_project_sync_vst3_draft.hpp#L31)
+
+## IProjectSyncView
+
+**使う場面 / When to use**　大きな同期ビューを複数回に分けて読みたい。
+
+**得られるもの / Outcome**　同じ改訂に固定されたビューからバイト範囲を読み取る。
+
+**仕様分野 / Area**　[OSTF Tools](../../../docs/OVERVIEW.md#tools)
+
+~~~cpp
+class IProjectSyncView : public Steinberg::FUnknown
+~~~
+
+**公開メンバー / Members**
+
+- `virtual Steinberg::tresult PLUGIN_API describe( Steinberg::uint64* revision, Steinberg::uint64* byteLength) = 0` — Read-only, immutable authorized view. The caller owns the output buffer.
+- `virtual Steinberg::tresult PLUGIN_API copy( Steinberg::uint64 offset, char* buffer, Steinberg::uint32 length) = 0`
+
+[宣言 / Source](../../../sdk/cpp/include/ostf/tools_project_sync_vst3_draft.hpp#L15)
+
+## project_sync_source_iid
+
+**使う場面 / When to use**　購読元のインターフェースを照会したい。
+
+**得られるもの / Outcome**　読み取り専用スナップショットの取得に使う試作用IDを得る。
+
+**仕様分野 / Area**　[OSTF Tools](../../../docs/OVERVIEW.md#tools)
+
+~~~cpp
+inline constexpr Steinberg::TUID project_sync_source_iid = INLINE_UID(0x4989CF30, 0xE7E24DFA, 0xA912795D, 0x70123C11)
+~~~
+
+[宣言 / Source](../../../sdk/cpp/include/ostf/tools_project_sync_vst3_draft.hpp#L10)
+
+## project_sync_tool_iid
+
+**使う場面 / When to use**　VST3の実インスタンスで同期対応を発見したい。
+
+**得られるもの / Outcome**　同期インターフェースの照会に使う試作用IDを得る。
+
+**仕様分野 / Area**　[OSTF Tools](../../../docs/OVERVIEW.md#tools)
+
+Experimental revision 1 ABI. Confirm the IID on the live component.
+
+~~~cpp
+inline constexpr Steinberg::TUID project_sync_tool_iid = INLINE_UID(0xC1531D84, 0x9FA94391, 0x8EC71719, 0x05C48301)
+~~~
+
+[宣言 / Source](../../../sdk/cpp/include/ostf/tools_project_sync_vst3_draft.hpp#L8)
+
+## project_sync_view_iid
+
+**使う場面 / When to use**　改訂に固定したビューのインターフェースを照会したい。
+
+**得られるもの / Outcome**　ビューの長さと範囲を読み取るための試作用IDを得る。
+
+**仕様分野 / Area**　[OSTF Tools](../../../docs/OVERVIEW.md#tools)
+
+~~~cpp
+inline constexpr Steinberg::TUID project_sync_view_iid = INLINE_UID(0x8F6737F4, 0x47A54AF3, 0x91CF36B9, 0xB940AF19)
+~~~
+
+[宣言 / Source](../../../sdk/cpp/include/ostf/tools_project_sync_vst3_draft.hpp#L12)

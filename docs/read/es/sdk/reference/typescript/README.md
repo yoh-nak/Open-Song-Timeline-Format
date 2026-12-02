@@ -49,7 +49,7 @@ console.log(identity.byteLength, [...snapshot.copyRange(1, 2, 2)]); // 3 [64, 67
 <a id="分野別の全項目--all-entries-by-topic"></a>
 ### Todas las entradas por tema
 
-- [Descubrir herramientas y proponer ediciones](tools.md) (44)
+- [Descubrir herramientas y proponer ediciones](tools.md) (46)
 - [Intercambiar cambios y guardar transacciones](exchange.md) (37)
 - [Inspeccionar y reanudar sesiones](sessions.md) (15)
 - [Seguir las entradas, propuestas y adopciones de una generación](generation.md) (52)
@@ -574,6 +574,8 @@ Se puede encontrar en los documentos y contratos de interconexión tratados por 
 - [parseDraftToolDescription](tools.md#parsedrafttooldescription)
 - [parseDraftToolProposalRequest](tools.md#parsedrafttoolproposalrequest)
 - [parseDraftVelocityChanges](tools.md#parsedraftvelocitychanges)
+- [ProjectSyncHost](tools.md#projectsynchost)
+- [ProjectSyncSnapshot](tools.md#projectsyncsnapshot)
 - [readDraftScaleContext](tools.md#readdraftscalecontext)
 - [stageDraftNoteSplits](tools.md#stagedraftnotesplits)
 - [stageDraftScaleAdditions](tools.md#stagedraftscaleadditions)
@@ -912,6 +914,8 @@ Se puede encontrar en los documentos y contratos de interconexión tratados por 
 - [projectOstfpMusicalSnapshot](generation.md#projectostfpmusicalsnapshot) — Envía a una IA el estado musical de la producción actual.
 - [projectOstfpToLite](migrate.md#projectostfptolite) — Exportar un proyecto con solo el score a Lite para el grupo
 - [projectOstfpToScore](migrate.md#projectostfptoscore) — Envía a otra aplicación solo la partitura del proyecto.
+- [ProjectSyncHost](tools.md#projectsynchost) — Quiero informarle de la edición confirmada a varias herramientas que abren la misma canción.
+- [ProjectSyncSnapshot](tools.md#projectsyncsnapshot) — Se trata de una revisión de la armonía fuera del alcance de muestra.
 - [readBaselineSessionHistory](sessions.md#readbaselinesessionhistory) — Registra los cambios de sesión para recuperarlos al reiniciar.
 - [readBlobRange](exchange.md#readblobrange) — Envía solo la parte necesaria de un recurso grande.
 - [readCoreLyricWindow](score.md#readcorelyricwindow) — Mostrar la letra de la pista seleccionada junto a sus notas en un editor vocal.

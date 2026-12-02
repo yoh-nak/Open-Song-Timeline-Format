@@ -621,7 +621,7 @@ inspect_native_core_candidate(source: bytes | bytearray, max_byte_length: int) -
 
 **戻り値 / Returns** `CoreInspection`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_validation.py#L193) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#standalone-core-migration-and-transaction-receipts) · [実際の呼び出し / Example](../../../examples/sdk/workshop/check-recording.py#L14)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_validation.py#L193) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#standalone-core-migration-and-transaction-receipts) · [実際の呼び出し / Example](../../../examples/sdk/tools-editing/host.py#L45)
 
 ## inspect_native_core_draft
 

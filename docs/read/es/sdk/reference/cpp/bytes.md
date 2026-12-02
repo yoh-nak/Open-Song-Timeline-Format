@@ -82,3 +82,115 @@ class ByteSequence final
 **Usado por** [decodeOstfpManifestJson](archive.md#decodeostfpmanifestjson) · [identifyOstfScoreVersion](archive.md#identifyostfscoreversion) · [inspectOstfpPrefix](archive.md#inspectostfpprefix) · [inspectOstfpReadOnly](archive.md#inspectostfpreadonly) · [inspectOstfpStoredZip](archive.md#inspectostfpstoredzip)
 
 [Declaración](../../../../../../sdk/cpp/include/ostf/byte_sequence.hpp#L25) · [Contrato de la operación](../../API_REFERENCE.md#byte-and-identity-apis)
+
+## IProjectSyncSource
+
+[EN](../../../../en/sdk/reference/cpp/bytes.md#iprojectsyncsource) · [JA](../../../../ja/sdk/reference/cpp/bytes.md#iprojectsyncsource) · [ZH](../../../../zh/sdk/reference/cpp/bytes.md#iprojectsyncsource)
+
+**Cuándo usarla**　Quiero obtener las últimas vistas autorizadas de la herramienta VST3.
+
+**Qué se obtiene**　Más de una modificación de la lectura.
+
+**Área de OSTF**　[herramientas OSTF](../../../../../OVERVIEW.es.md#tools)
+
+~~~cpp
+class IProjectSyncSource : public Steinberg::FUnknown
+~~~
+
+**Miembros públicos**
+
+- `virtual Steinberg::tresult PLUGIN_API capture( Steinberg::uint64 minimumRevision, IProjectSyncView** view) = 0` — Obtener los ingresos en el límite superior y mantener un original independiente de la edición posterior. El éxito devuelve una referencia de snapshot propiedad. Una fuente revocada rechaza la captura.
+
+[Declaración](../../../../../../sdk/cpp/include/ostf/tools_project_sync_vst3_draft.hpp#L24)
+
+## IProjectSyncTool
+
+[EN](../../../../en/sdk/reference/cpp/bytes.md#iprojectsynctool) · [JA](../../../../ja/sdk/reference/cpp/bytes.md#iprojectsynctool) · [ZH](../../../../zh/sdk/reference/cpp/bytes.md#iprojectsynctool)
+
+**Cuándo usarla**　Quiero conectar la suscripción a la herramienta de VST3 para notificar su modificación.
+
+**Qué se obtiene**　Se puede conectar o desactivar el lector y notificar la modificación después de la confirmación.
+
+**Área de OSTF**　[herramientas OSTF](../../../../../OVERVIEW.es.md#tools)
+
+~~~cpp
+class IProjectSyncTool : public Steinberg::FUnknown
+~~~
+
+**Miembros públicos**
+
+- `virtual Steinberg::tresult PLUGIN_API setProjectSyncSource(IProjectSyncSource* source) = 0` — Un apéndice exitoso mantiene la fuente; el nulo se deshace y la libera.
+- `virtual Steinberg::tresult PLUGIN_API projectChanged(Steinberg::uint64 revision) = 0` — Marca una nueva revisión en espera. Lea la vista en el camino de control después de regresar.
+
+[Declaración](../../../../../../sdk/cpp/include/ostf/tools_project_sync_vst3_draft.hpp#L31)
+
+## IProjectSyncView
+
+[EN](../../../../en/sdk/reference/cpp/bytes.md#iprojectsyncview) · [JA](../../../../ja/sdk/reference/cpp/bytes.md#iprojectsyncview) · [ZH](../../../../zh/sdk/reference/cpp/bytes.md#iprojectsyncview)
+
+**Cuándo usarla**　Me gustaría leer una gran serie de imágenes en varias ocasiones.
+
+**Qué se obtiene**　Lea el rango de bytes de la vista fijada en la misma modificación.
+
+**Área de OSTF**　[herramientas OSTF](../../../../../OVERVIEW.es.md#tools)
+
+~~~cpp
+class IProjectSyncView : public Steinberg::FUnknown
+~~~
+
+**Miembros públicos**
+
+- `virtual Steinberg::tresult PLUGIN_API describe( Steinberg::uint64* revision, Steinberg::uint64* byteLength) = 0` — La visión autorizada, inmutable y inmutable. El llamador posee el buffer de salida.
+- `virtual Steinberg::tresult PLUGIN_API copy( Steinberg::uint64 offset, char* buffer, Steinberg::uint32 length) = 0`
+
+[Declaración](../../../../../../sdk/cpp/include/ostf/tools_project_sync_vst3_draft.hpp#L15)
+
+## project_sync_source_iid
+
+[EN](../../../../en/sdk/reference/cpp/bytes.md#project_sync_source_iid) · [JA](../../../../ja/sdk/reference/cpp/bytes.md#project_sync_source_iid) · [ZH](../../../../zh/sdk/reference/cpp/bytes.md#project_sync_source_iid)
+
+**Cuándo usarla**　Quiero ver la interfaz de suscripciones.
+
+**Qué se obtiene**　Obtenga el ID de prueba que se utiliza para obtener un snapshot dedicado a la lectura.
+
+**Área de OSTF**　[herramientas OSTF](../../../../../OVERVIEW.es.md#tools)
+
+~~~cpp
+inline constexpr Steinberg::TUID project_sync_source_iid = INLINE_UID(0x4989CF30, 0xE7E24DFA, 0xA912795D, 0x70123C11)
+~~~
+
+[Declaración](../../../../../../sdk/cpp/include/ostf/tools_project_sync_vst3_draft.hpp#L10)
+
+## project_sync_tool_iid
+
+[EN](../../../../en/sdk/reference/cpp/bytes.md#project_sync_tool_iid) · [JA](../../../../ja/sdk/reference/cpp/bytes.md#project_sync_tool_iid) · [ZH](../../../../zh/sdk/reference/cpp/bytes.md#project_sync_tool_iid)
+
+**Cuándo usarla**　Quiero encontrar la respuesta sincronizada en el instante real de VST3.
+
+**Qué se obtiene**　Obtenga el ID de prueba que se utiliza para la visualización de la interfaz de sincronización.
+
+**Área de OSTF**　[herramientas OSTF](../../../../../OVERVIEW.es.md#tools)
+
+Revisión Experimental 1 ABI. Confirmar el IID en el componente vivo.
+
+~~~cpp
+inline constexpr Steinberg::TUID project_sync_tool_iid = INLINE_UID(0xC1531D84, 0x9FA94391, 0x8EC71719, 0x05C48301)
+~~~
+
+[Declaración](../../../../../../sdk/cpp/include/ostf/tools_project_sync_vst3_draft.hpp#L8)
+
+## project_sync_view_iid
+
+[EN](../../../../en/sdk/reference/cpp/bytes.md#project_sync_view_iid) · [JA](../../../../ja/sdk/reference/cpp/bytes.md#project_sync_view_iid) · [ZH](../../../../zh/sdk/reference/cpp/bytes.md#project_sync_view_iid)
+
+**Cuándo usarla**　Quiero ver la interfaz de visualización fijada para modificar.
+
+**Qué se obtiene**　Obtenga el ID de acción de prueba para leer la longitud y el alcance de la vista.
+
+**Área de OSTF**　[herramientas OSTF](../../../../../OVERVIEW.es.md#tools)
+
+~~~cpp
+inline constexpr Steinberg::TUID project_sync_view_iid = INLINE_UID(0x8F6737F4, 0x47A54AF3, 0x91CF36B9, 0xB940AF19)
+~~~
+
+[Declaración](../../../../../../sdk/cpp/include/ostf/tools_project_sync_vst3_draft.hpp#L12)

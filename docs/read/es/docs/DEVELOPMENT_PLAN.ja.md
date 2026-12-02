@@ -7,6 +7,11 @@ Traducción de consulta asistida por máquina · para los requisitos normativos,
 
 
 
+<a id="ostf-toolsの実装を優先"></a>
+## La implementación de los OSTF Tools.
+
+La versión oficial de SDK se conservará hasta que se desarrolle el examen de edición, sincronización y adecuación de OSTF Tools. La sincronización se verifica en el orden de la lectura y la gestión de la modificación de SDK común, la conexión VST3 y varios anfitriones. El registro de las operaciones necesarias para determinar las especificaciones.
+
 <a id="フリーズの保存往復"></a>
 ## El viaje de la fría.
 

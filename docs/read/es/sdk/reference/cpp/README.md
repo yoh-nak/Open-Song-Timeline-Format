@@ -44,7 +44,7 @@ int main() {
 
 - [Descubrir herramientas y proponer ediciones](tools.md) (18)
 - [Abrir proyectos y resolver recursos](archive.md) (71)
-- [Conservar los bytes originales y consultar diagnósticos](bytes.md) (3)
+- [Conservar los bytes originales y consultar diagnósticos](bytes.md) (9)
 
 <a id="by-area"></a>
 ## Por área
@@ -149,12 +149,18 @@ Se puede encontrar en los documentos y contratos de interconexión tratados por 
 - [discovery_iid](tools.md#discovery_iid)
 - [DiscoveryStage](tools.md#discoverystage)
 - [INoteSplitProposal](tools.md#inotesplitproposal)
+- [IProjectSyncSource](bytes.md#iprojectsyncsource)
+- [IProjectSyncTool](bytes.md#iprojectsynctool)
+- [IProjectSyncView](bytes.md#iprojectsyncview)
 - [IScaleProposal](tools.md#iscaleproposal)
 - [IToolDiscovery](tools.md#itooldiscovery)
 - [IToolProposal](tools.md#itoolproposal)
 - [IVelocityProposal](tools.md#ivelocityproposal)
 - [max_description_bytes](tools.md#max_description_bytes)
 - [note_split_proposal_iid](tools.md#note_split_proposal_iid)
+- [project_sync_source_iid](bytes.md#project_sync_source_iid)
+- [project_sync_tool_iid](bytes.md#project_sync_tool_iid)
+- [project_sync_view_iid](bytes.md#project_sync_view_iid)
 - [readNoteSplitProposal](tools.md#readnotesplitproposal)
 - [readScaleProposal](tools.md#readscaleproposal)
 - [readToolDescription](tools.md#readtooldescription)
@@ -200,6 +206,9 @@ Se puede encontrar en los documentos y contratos de interconexión tratados por 
 - [inspectOstfpZip32](archive.md#inspectostfpzip32) — Lee partituras y recursos de un ZIP y comprueba que los datos coinciden con sus cabeceras.
 - [inspectOstfScoreOverview](archive.md#inspectostfscoreoverview) — Crea una primera vista de línea temporal o de acordes en un anfitrión C++.
 - [inspectSuppliedCoreResource](archive.md#inspectsuppliedcoreresource) — Comprobar por ID si el archivo recibido coincide con un recurso del archivo Core
+- [IProjectSyncSource](bytes.md#iprojectsyncsource) — Quiero obtener las últimas vistas autorizadas de la herramienta VST3
+- [IProjectSyncTool](bytes.md#iprojectsynctool) — Quiero conectar la suscripción a la herramienta de VST3 y notificar su modificación.
+- [IProjectSyncView](bytes.md#iprojectsyncview) — Me gustaría compartir una gran imagen en varias ocasiones.
 - [IScaleProposal](tools.md#iscaleproposal) — Solicita a una herramienta VST3 una escala que encaje con la progresión de acordes.
 - [IToolDiscovery](tools.md#itooldiscovery) — Descubre una herramienta OSTF mediante su identificador público de interfaz.
 - [IToolProposal](tools.md#itoolproposal) — Solicita propuestas de edición a herramientas distintas con el mismo contrato.
@@ -253,6 +262,9 @@ Se puede encontrar en los documentos y contratos de interconexión tratados por 
 - [OstfVisitSegmentOverview](archive.md#ostfvisitsegmentoverview) — Asocia el cursor de reproducción con la partitura antes y después de un salto.
 - [OstfVocalFreedomOverview](archive.md#ostfvocalfreedomoverview) — Averigua qué voz permite variar la letra o la melodía.
 - [prepareOstfpReadOnlyScore](archive.md#prepareostfpreadonlyscore) — Entrega la partitura interna a un visor de solo lectura.
+- [project_sync_source_iid](bytes.md#project_sync_source_iid) — Quiero ver la interfaz de suscripciones.
+- [project_sync_tool_iid](bytes.md#project_sync_tool_iid) — Quiero encontrar la respuesta sincronizada en el instante real de VST3.
+- [project_sync_view_iid](bytes.md#project_sync_view_iid) — Quiero ver la interfaz de visualización fijada para modificar.
 - [readNoteSplitProposal](tools.md#readnotesplitproposal) — Solicita a una herramienta VST3 una subdivisión de las notas seleccionadas.
 - [readOstfpBoundResource](archive.md#readostfpboundresource) — Obtén los bytes de un recurso a partir de su ID local en un documento.
 - [readOstfpDeclaredResource](archive.md#readostfpdeclaredresource) — Obtén los bytes de un recurso a partir de su ID local en un documento.

@@ -1,0 +1,79 @@
+"""Repeat the background harmony and Undo exchange with the Python SDK."""
+
+import json
+from pathlib import Path
+import sys
+
+here = Path(__file__).resolve().parent
+sys.path.insert(0, str(here.parents[2] / "sdk/python/src"))
+from ostf_sdk import ByteSequence, ProjectSyncHost, SdkError, write_draft_core_scale_additions
+
+
+def encode(data):
+    return ByteSequence.capture(json.dumps(data, ensure_ascii=False).encode(), 1_000_000)
+
+
+def expect_error(action, code):
+    try:
+        action()
+    except SdkError as error:
+        assert error.diagnostic.code == code
+    else:
+        raise AssertionError(f"Expected {code}")
+
+
+def main():
+    score_path = here.parents[1] / "6.0/a-path-into-the-chorus.ostf"
+    score = json.loads(score_path.read_bytes())
+    del score["song"]["primaryLyricDocumentId"]
+    score["lyrics"] = {key: [] for key in score["lyrics"]}
+    original = encode(score)
+    narrow = encode(score["tracks"][0]["clips"][1]["notes"])
+
+    def views(full):
+        return {"score": full, "notes": narrow}
+
+    host = ProjectSyncHost("open-a", views(original))
+    other = ProjectSyncHost("open-b", views(original))
+    harmony_tool = host.subscribe("score")
+    note_tool = host.subscribe("score")
+    limited_tool = host.subscribe("notes")
+    unrelated = other.subscribe("score")
+    selected_note = score["tracks"][0]["clips"][1]["notes"][0]["id"]
+    proposal = encode([{"id": "sync.scale", "start": 480, "duration": 480,
+                        "tonic": {"step": "A", "alter": 0}, "intervals": [0, 2, 3, 5, 7, 8, 10]}])
+    output = write_draft_core_scale_additions(original.copy_bytes(), original.identify(),
+                                              1_000_000, 480, 960, proposal.copy_bytes()).output
+    assert host.publish_committed(harmony_tool.project_revision, views(output)) == 2
+    expect_error(lambda: host.publish_committed(note_tool.project_revision, views(original)), "SDK.STALE_ARTIFACT")
+    expect_error(lambda: other.read(note_tool.subscription_id, 1), "SDK.STALE_ARTIFACT")
+    assert other.notice(unrelated.subscription_id, 1) is None
+    assert host.notice(harmony_tool.subscription_id, 1)["projectRevision"] == 2
+    update = host.notice(note_tool.subscription_id, 1)
+    refreshed = host.read(note_tool.subscription_id, update["projectRevision"])
+    background = json.loads(refreshed.view.copy_bytes())
+    assert background["harmony"]["scales"][0]["id"] == "sync.scale"
+    assert background["tracks"][0]["clips"][1]["notes"][0]["id"] == selected_note
+    assert host.notice(limited_tool.subscription_id, 1)["projectRevision"] == 2
+    assert host.read(limited_tool.subscription_id, 2).view.copy_bytes() == narrow.copy_bytes()
+    assert json.loads(note_tool.view.copy_bytes())["harmony"]["scales"] == []
+    expect_error(lambda: host.publish_committed(2, {"notes": narrow}), "SDK.INVALID_ARGUMENT")
+    assert host.project_revision == 2
+    assert host.publish_committed(2, views(original)) == 3
+    assert host.notice(note_tool.subscription_id, 1)["projectRevision"] == 3
+    assert host.read(note_tool.subscription_id, 2).view.copy_bytes() == original.copy_bytes()
+    assert host.notice(note_tool.subscription_id, 3) is None
+    host.unsubscribe(note_tool.subscription_id)
+    expect_error(lambda: host.read(note_tool.subscription_id, 3), "SDK.STALE_ARTIFACT")
+    reopened = host.subscribe("score")
+    assert reopened.subscription_id != note_tool.subscription_id and reopened.project_revision == 3
+    host.close()
+    expect_error(lambda: host.read(reopened.subscription_id, 3), "SDK.STALE_ARTIFACT")
+    print(json.dumps({"editRevision": 2, "undoRevision": 3, "visibleNote": selected_note, "backgroundScale": "sync.scale"},
+                     separators=(",", ":")))
+
+
+if __name__ == "__main__":
+    if not __debug__:
+        raise SystemExit("Run the example without Python optimization.")
+    main()

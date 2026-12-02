@@ -48,7 +48,7 @@ console.log(notes.map(n => n.id)); // ["second-out-note", "pickup", "hit"]
 <a id="分野別の全項目--all-entries-by-topic"></a>
 ### 按主题列出所有条目
 
-- [发现工具并提出编辑建议](tools.md) (28)
+- [发现工具并提出编辑建议](tools.md) (29)
 - [交换更改并保存事务](exchange.md) (30)
 - [检查与恢复会话](sessions.md) (12)
 - [跟踪生成输入、候选与采用](generation.md) (47)
@@ -438,6 +438,7 @@ console.log(notes.map(n => n.id)); // ["second-out-note", "pickup", "hit"]
 - [parseDraftToolDescription](tools.md#parsedrafttooldescription)
 - [parseDraftToolProposalRequest](tools.md#parsedrafttoolproposalrequest)
 - [parseDraftVelocityChanges](tools.md#parsedraftvelocitychanges)
+- [ProjectSyncHost](tools.md#projectsynchost)
 - [readDraftScaleContext](tools.md#readdraftscalecontext)
 - [stageDraftNoteSplits](tools.md#stagedraftnotesplits)
 - [stageDraftScaleAdditions](tools.md#stagedraftscaleadditions)
@@ -653,6 +654,7 @@ console.log(notes.map(n => n.id)); // ["second-out-note", "pickup", "hit"]
 - [projectOstfpMusicalSnapshot](generation.md#projectostfpmusicalsnapshot) — 把当前制作状态中的音乐数据交给 AI。
 - [projectOstfpToLite](migrate.md#projectostfptolite) — 将仅含 Score 的项目导出为乐队使用的 Lite 文件
 - [projectOstfpToScore](migrate.md#projectostfptoscore) — 只将含素材项目中的乐谱交给另一应用。
+- [ProjectSyncHost](tools.md#projectsynchost) — 我想告诉你确定的编辑到多个工具打开相同的歌曲。
 - [readBaselineSessionHistory](sessions.md#readbaselinesessionhistory) — 记录会话状态变更，在重启后重新读取。
 - [readBlobRange](exchange.md#readblobrange) — 只发送大型素材中所需的部分。
 - [readCoreLyricWindow](score.md#readcorelyricwindow) — 在歌唱编辑器中把所选轨道的歌词显示在对应音符旁。

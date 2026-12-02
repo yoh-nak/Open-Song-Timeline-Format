@@ -81,3 +81,115 @@ class ByteSequence final
 **Used by** [decodeOstfpManifestJson](archive.md#decodeostfpmanifestjson) · [identifyOstfScoreVersion](archive.md#identifyostfscoreversion) · [inspectOstfpPrefix](archive.md#inspectostfpprefix) · [inspectOstfpReadOnly](archive.md#inspectostfpreadonly) · [inspectOstfpStoredZip](archive.md#inspectostfpstoredzip)
 
 [Declaration](../../../../../../sdk/cpp/include/ostf/byte_sequence.hpp#L25) · [Operation contract](../../API_REFERENCE.md#byte-and-identity-apis)
+
+## IProjectSyncSource
+
+[JA](../../../../ja/sdk/reference/cpp/bytes.md#iprojectsyncsource) · [ES](../../../../es/sdk/reference/cpp/bytes.md#iprojectsyncsource) · [ZH](../../../../zh/sdk/reference/cpp/bytes.md#iprojectsyncsource)
+
+**When to use**　I want to get the latest permitted views from VST3 Tools.
+
+**What you get**　Read more than specified modifications.
+
+**Relevant part of OSTF**　[OSTF Tools](../../../../../OVERVIEW.md#tools)
+
+~~~cpp
+class IProjectSyncSource : public Steinberg::FUnknown
+~~~
+
+**Public members**
+
+- `virtual Steinberg::tresult PLUGIN_API capture( Steinberg::uint64 minimumRevision, IProjectSyncView** view) = 0` — Get the input bits within the upper limit and keep the original independent of the subsequent editing. Success returns one owned snapshot reference. A revoked source rejects capture.
+
+[Declaration](../../../../../../sdk/cpp/include/ostf/tools_project_sync_vst3_draft.hpp#L24)
+
+## IProjectSyncTool
+
+[JA](../../../../ja/sdk/reference/cpp/bytes.md#iprojectsynctool) · [ES](../../../../es/sdk/reference/cpp/bytes.md#iprojectsynctool) · [ZH](../../../../zh/sdk/reference/cpp/bytes.md#iprojectsynctool)
+
+**When to use**　I want to connect your subscription to the VST3 Tool and notify you of the modification.
+
+**What you get**　You can connect or disconnect the reader and notify the modification after confirmation.
+
+**Relevant part of OSTF**　[OSTF Tools](../../../../../OVERVIEW.md#tools)
+
+~~~cpp
+class IProjectSyncTool : public Steinberg::FUnknown
+~~~
+
+**Public members**
+
+- `virtual Steinberg::tresult PLUGIN_API setProjectSyncSource(IProjectSyncSource* source) = 0` — A successful attach retains the source; null detaches and releases it.
+- `virtual Steinberg::tresult PLUGIN_API projectChanged(Steinberg::uint64 revision) = 0` — Mark a newer revision pending. Read the view on the control path after returning.
+
+[Declaration](../../../../../../sdk/cpp/include/ostf/tools_project_sync_vst3_draft.hpp#L31)
+
+## IProjectSyncView
+
+[JA](../../../../ja/sdk/reference/cpp/bytes.md#iprojectsyncview) · [ES](../../../../es/sdk/reference/cpp/bytes.md#iprojectsyncview) · [ZH](../../../../zh/sdk/reference/cpp/bytes.md#iprojectsyncview)
+
+**When to use**　I would like to share the big synchronic view in several times.
+
+**What you get**　Read the bits range from a view fixed on the same modification.
+
+**Relevant part of OSTF**　[OSTF Tools](../../../../../OVERVIEW.md#tools)
+
+~~~cpp
+class IProjectSyncView : public Steinberg::FUnknown
+~~~
+
+**Public members**
+
+- `virtual Steinberg::tresult PLUGIN_API describe( Steinberg::uint64* revision, Steinberg::uint64* byteLength) = 0` — Read-only, immutable authorized view. The caller owns the output buffer.
+- `virtual Steinberg::tresult PLUGIN_API copy( Steinberg::uint64 offset, char* buffer, Steinberg::uint32 length) = 0`
+
+[Declaration](../../../../../../sdk/cpp/include/ostf/tools_project_sync_vst3_draft.hpp#L15)
+
+## project_sync_source_iid
+
+[JA](../../../../ja/sdk/reference/cpp/bytes.md#project_sync_source_iid) · [ES](../../../../es/sdk/reference/cpp/bytes.md#project_sync_source_iid) · [ZH](../../../../zh/sdk/reference/cpp/bytes.md#project_sync_source_iid)
+
+**When to use**　I want to see the subscriber interface.
+
+**What you get**　Get the test ID used to obtain a special snapshot.
+
+**Relevant part of OSTF**　[OSTF Tools](../../../../../OVERVIEW.md#tools)
+
+~~~cpp
+inline constexpr Steinberg::TUID project_sync_source_iid = INLINE_UID(0x4989CF30, 0xE7E24DFA, 0xA912795D, 0x70123C11)
+~~~
+
+[Declaration](../../../../../../sdk/cpp/include/ostf/tools_project_sync_vst3_draft.hpp#L10)
+
+## project_sync_tool_iid
+
+[JA](../../../../ja/sdk/reference/cpp/bytes.md#project_sync_tool_iid) · [ES](../../../../es/sdk/reference/cpp/bytes.md#project_sync_tool_iid) · [ZH](../../../../zh/sdk/reference/cpp/bytes.md#project_sync_tool_iid)
+
+**When to use**　I want to find a real-time response in the VST3 instance.
+
+**What you get**　Get the test ID used for the synchronization of the interface.
+
+**Relevant part of OSTF**　[OSTF Tools](../../../../../OVERVIEW.md#tools)
+
+Experimental revision 1 ABI. Confirm the IID on the live component.
+
+~~~cpp
+inline constexpr Steinberg::TUID project_sync_tool_iid = INLINE_UID(0xC1531D84, 0x9FA94391, 0x8EC71719, 0x05C48301)
+~~~
+
+[Declaration](../../../../../../sdk/cpp/include/ostf/tools_project_sync_vst3_draft.hpp#L8)
+
+## project_sync_view_iid
+
+[JA](../../../../ja/sdk/reference/cpp/bytes.md#project_sync_view_iid) · [ES](../../../../es/sdk/reference/cpp/bytes.md#project_sync_view_iid) · [ZH](../../../../zh/sdk/reference/cpp/bytes.md#project_sync_view_iid)
+
+**When to use**　I want to see the fixed view interface for modification.
+
+**What you get**　Get a test action ID to read the length and range of the view.
+
+**Relevant part of OSTF**　[OSTF Tools](../../../../../OVERVIEW.md#tools)
+
+~~~cpp
+inline constexpr Steinberg::TUID project_sync_view_iid = INLINE_UID(0x8F6737F4, 0x47A54AF3, 0x91CF36B9, 0xB940AF19)
+~~~
+
+[Declaration](../../../../../../sdk/cpp/include/ostf/tools_project_sync_vst3_draft.hpp#L12)

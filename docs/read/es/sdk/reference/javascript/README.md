@@ -49,7 +49,7 @@ Ejecutar desde la ruta del repositorio. El inicio y el final de SDK es el lugar 
 <a id="分野別の全項目--all-entries-by-topic"></a>
 ### Todas las entradas por tema
 
-- [Descubrir herramientas y proponer ediciones](tools.md) (28)
+- [Descubrir herramientas y proponer ediciones](tools.md) (29)
 - [Intercambiar cambios y guardar transacciones](exchange.md) (30)
 - [Inspeccionar y reanudar sesiones](sessions.md) (12)
 - [Seguir las entradas, propuestas y adopciones de una generación](generation.md) (47)
@@ -439,6 +439,7 @@ Se puede encontrar en los documentos y contratos de interconexión tratados por 
 - [parseDraftToolDescription](tools.md#parsedrafttooldescription)
 - [parseDraftToolProposalRequest](tools.md#parsedrafttoolproposalrequest)
 - [parseDraftVelocityChanges](tools.md#parsedraftvelocitychanges)
+- [ProjectSyncHost](tools.md#projectsynchost)
 - [readDraftScaleContext](tools.md#readdraftscalecontext)
 - [stageDraftNoteSplits](tools.md#stagedraftnotesplits)
 - [stageDraftScaleAdditions](tools.md#stagedraftscaleadditions)
@@ -654,6 +655,7 @@ Se puede encontrar en los documentos y contratos de interconexión tratados por 
 - [projectOstfpMusicalSnapshot](generation.md#projectostfpmusicalsnapshot) — Envía a una IA el estado musical de la producción actual.
 - [projectOstfpToLite](migrate.md#projectostfptolite) — Exportar un proyecto con solo el score a Lite para el grupo
 - [projectOstfpToScore](migrate.md#projectostfptoscore) — Envía a otra aplicación solo la partitura del proyecto.
+- [ProjectSyncHost](tools.md#projectsynchost) — Quiero informarle de la edición confirmada a varias herramientas que abren la misma canción.
 - [readBaselineSessionHistory](sessions.md#readbaselinesessionhistory) — Registra los cambios de sesión para recuperarlos al reiniciar.
 - [readBlobRange](exchange.md#readblobrange) — Envía solo la parte necesaria de un recurso grande.
 - [readCoreLyricWindow](score.md#readcorelyricwindow) — Mostrar la letra de la pista seleccionada junto a sus notas en un editor vocal.

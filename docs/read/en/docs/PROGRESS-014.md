@@ -5,7 +5,14 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 1301–1328
+[All entries](PROGRESS.md) · 1301–1329
+
+<a id="ostf-toolsの同期ホストをsdkに実装"></a>
+## OSTF Tools Sync Hosts to SDK
+
+Added subscription, modification notifications and snapshots with reading range to TypeScript and Python. Even when we edited the harmony, the internal harmony was updated while keeping the note side choice, and Undo confirmed that it would come as a new modification in both languages. Official release is reserved. We opened the same VST3 in Windows for two instances, and verified that both the views are updated in Editing and Undo. Confirmation in independent DAW remains.
+
+[The project is synchronized.](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md)
 
 <a id="開いているostf-toolsのプロジェクト同期を策定"></a>
 ## Open OSTF Tools Project Sync.

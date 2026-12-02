@@ -1,0 +1,52 @@
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import { ByteSequence, ProjectSyncHost, writeDraftCoreScaleAdditions } from "../../../sdk/typescript/dist/index.js";
+
+const limit = 1_000_000;
+const encode = data => ByteSequence.capture(Buffer.from(JSON.stringify(data)), limit);
+const decode = bytes => JSON.parse(Buffer.from(bytes.copyBytes()));
+const score = JSON.parse(await readFile(new URL("../../6.0/a-path-into-the-chorus.ostf", import.meta.url)));
+delete score.song.primaryLyricDocumentId;
+for (const key of Object.keys(score.lyrics)) score.lyrics[key] = [];
+const original = encode(score);
+const narrow = encode(score.tracks[0].clips[1].notes);
+const views = full => new Map([["score", full], ["notes", narrow]]);
+const host = new ProjectSyncHost("open-a", views(original));
+const other = new ProjectSyncHost("open-b", views(original));
+const harmonyTool = host.subscribe("score");
+const noteTool = host.subscribe("score");
+const limitedTool = host.subscribe("notes");
+const otherTool = other.subscribe("score");
+
+const selectedNote = score.tracks[0].clips[1].notes[0].id;
+const proposal = encode([{ id: "sync.scale", start: 480, duration: 480, tonic: { step: "A", alter: 0 },
+  intervals: [0, 2, 3, 5, 7, 8, 10] }]);
+const { output } = await writeDraftCoreScaleAdditions(original.copyBytes(), await original.identify(),
+  limit, 480, 960, proposal.copyBytes());
+assert.equal(host.publishCommitted(harmonyTool.projectRevision, views(output)), 2);
+assert.throws(() => host.publishCommitted(noteTool.projectRevision, views(original)), /revision changed/i);
+assert.throws(() => other.read(noteTool.subscriptionId, 1), /subscription is not active/i);
+assert.equal(other.notice(otherTool.subscriptionId, 1), undefined);
+assert.equal(host.notice(harmonyTool.subscriptionId, 1).projectRevision, 2);
+const update = host.notice(noteTool.subscriptionId, 1);
+const refreshed = host.read(noteTool.subscriptionId, update.projectRevision);
+const background = decode(refreshed.view);
+assert.equal(background.harmony.scales[0].id, "sync.scale");
+assert.equal(background.tracks[0].clips[1].notes[0].id, selectedNote);
+assert.deepEqual(host.read(limitedTool.subscriptionId, 2).view.copyBytes(), narrow.copyBytes());
+assert.equal(host.notice(limitedTool.subscriptionId, 1).projectRevision, 2);
+assert.equal(decode(noteTool.view).harmony.scales.length, 0);
+assert.throws(() => host.publishCommitted(2, new Map([["notes", narrow]])), /existing read scopes/);
+assert.equal(host.projectRevision, 2);
+assert.equal(host.publishCommitted(2, views(original)), 3);
+assert.equal(host.notice(noteTool.subscriptionId, 1).projectRevision, 3);
+assert.deepEqual(host.read(noteTool.subscriptionId, 2).view.copyBytes(), original.copyBytes());
+assert.equal(host.notice(noteTool.subscriptionId, 3), undefined);
+host.unsubscribe(noteTool.subscriptionId);
+assert.throws(() => host.read(noteTool.subscriptionId, 3), /subscription is not active/i);
+const reopened = host.subscribe("score");
+assert.notEqual(reopened.subscriptionId, noteTool.subscriptionId);
+assert.equal(reopened.projectRevision, 3);
+host.close();
+assert.throws(() => host.read(reopened.subscriptionId, 3), /closed/i);
+console.log(JSON.stringify({ editRevision: 2, undoRevision: 3, visibleNote: selectedNote, backgroundScale: "sync.scale" }));
