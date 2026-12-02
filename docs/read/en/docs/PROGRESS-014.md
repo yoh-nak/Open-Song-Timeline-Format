@@ -5,7 +5,14 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 1301–1329
+[All entries](PROGRESS.md) · 1301–1330
+
+<a id="ostf-toolsの同期クライアントをsdkに実装"></a>
+## OSTF Tools Sync Client to SDK
+
+TypeScript and Python’s Tool side have added re-acquisition based on the latest modifications, old responses destroyed, and cut-out view disabled. We performed the same harmony editing and Undo in both languages and verified that the old responses or other subscription responses were not included in the display view. The actual VST3 also confirmed re-connection with the rejection of the old response, repeated notifications, and read permits. Official release is reserved.
+
+[Synchronization of the tool side.](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#using-the-sdk-in-the-tool)
 
 <a id="ostf-toolsの同期ホストをsdkに実装"></a>
 ## OSTF Tools Sync Hosts to SDK

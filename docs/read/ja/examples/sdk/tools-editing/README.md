@@ -38,7 +38,7 @@ python examples/sdk/tools-editing/check.py
 <a id="refresh-background-harmony-after-a-commit"></a>
 ## 編集確定後に背景の和声データを更新する
 
-これらの2つの例は、ホスト上で同じスケール編集を実行します。ノートを表示するツールは、選択を変更せずに更新した調和を読み取ります。例はまた、ノートだけ読む補助金、別のオープンプロジェクト、古い提案、コレッシュされた通知、およびUndoをテストします。
+2つの例で同じスケール編集を実行します。ノートを表示するToolは選択を維持しながら、更新された和声を読み取ります。ノートのみの読み取り権限、別のプロジェクト、古い提案、通知の集約、Undoも試します。ProjectSyncClientへ応答を遅らせて渡し、必要な改訂が届いたときだけ新しいビューを利用できることを確認します。
 
 ```sh
 node examples/sdk/tools-editing/project-sync.mjs

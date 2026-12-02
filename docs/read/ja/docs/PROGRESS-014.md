@@ -5,7 +5,13 @@
 
 機械翻訳を含む閲覧用資料です。規範上の記述は原文を参照してください · [原文](../../../PROGRESS.md)
 
-[記録一覧](PROGRESS.md) · 1301–1329
+[記録一覧](PROGRESS.md) · 1301–1330
+
+## OSTF Toolsの同期クライアントをSDKに実装
+
+TypeScriptとPythonのTool側に、最新改訂に基づく再取得、古い応答の破棄、切断時のビュー無効化を追加した。両言語で同じ和声編集とUndoを実行し、古い応答や別の購読の応答が表示用ビューに入らないことを確認した。実VST3でも古い応答の拒否、重複通知、読み取り権限を変更した再接続を確認した。正式リリースは保留。
+
+[Tool側の同期手順](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#using-the-sdk-in-the-tool)
 
 ## OSTF Toolsの同期ホストをSDKに実装
 

@@ -252,6 +252,31 @@ planDraftVelocityClipEdits(candidates, targets, proposals)
 
 [宣言 / Source](../../../sdk/typescript/src/tool-velocity-host.ts#L197) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#note-split-editing) · [実際の呼び出し / Example](../../../sdk/typescript/tests/tool-negotiation.test.mjs#L244)
 
+## ProjectSyncClient
+
+**使う場面 / When to use**　Toolの裏側のビューを更新しながら遅延した応答を破棄したい。
+
+**得られるもの / Outcome**　最新の通知と購読に一致した完全なビューだけを使い、切断時はビューを無効にできる。
+
+**仕様分野 / Area**　[OSTF Tools](../../../docs/OVERVIEW.md#tools)
+
+Track the latest readable view for one Tool subscription. Create a new client on reconnect.
+
+~~~js
+ProjectSyncClient
+~~~
+
+**公開メンバー / Members**
+
+- `new ProjectSyncClient(initial)`
+- `instance.snapshot` — A fresh view, unavailable while a refresh is pending or after disconnect.
+- `instance.notify(notice)` — Apply a newer notice and hide the stale view; ignore duplicates and other subscriptions.
+- `instance.readRequest()` — The subscription and minimum revision to pass to the host's snapshot reader.
+- `instance.accept(snapshot)` — ホストが権限と編集範囲を確認した提案を受理する。 Accept a complete reply only if it satisfies the latest outstanding refresh.
+- `instance.disconnect()` — Hide the view and ignore all late replies for this connection.
+
+[宣言 / Source](../../../sdk/typescript/src/tool-project-sync.ts#L105)
+
 ## ProjectSyncHost
 
 **使う場面 / When to use**　同じ曲を開いている複数のToolへ確定済みの編集を知らせたい。

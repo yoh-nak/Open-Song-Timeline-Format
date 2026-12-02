@@ -5,7 +5,14 @@
 
 本阅读版含机器翻译，规范性措辞请以原文为准 · [原文](../../../PROGRESS.md)
 
-[全部记录](PROGRESS.md) · 1301–1329
+[全部记录](PROGRESS.md) · 1301–1330
+
+<a id="ostf-toolsの同期クライアントをsdkに実装"></a>
+## 将 OSTF Tools 的同步客户端应用到 SDK
+
+TypeScript 和 Python 工具方面添加了基于最新修正的重新获取、旧回复破坏、切断时视图禁用。在两种语言中,运行相同的和谐编辑和Undo,并确保旧回复或其他订阅回复没有进入显示视图。事实VST3也确认了旧回复拒绝、重复通知、阅读权限更改的重新连接。正式发布保留。
+
+[工具侧的同步程序](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#using-the-sdk-in-the-tool)
 
 <a id="ostf-toolsの同期ホストをsdkに実装"></a>
 ## 将 OSTF Tools 的同步主机应用到 SDK

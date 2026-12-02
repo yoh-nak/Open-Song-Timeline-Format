@@ -50,7 +50,7 @@ Pitch con nota. `pitch`El juego de percussion. `sound_slot_id` Lo leeré.[búsqu
 <a id="分野別の全項目--all-entries-by-topic"></a>
 ### Todas las entradas por tema
 
-- [Descubrir herramientas y proponer ediciones](tools.md) (40)
+- [Descubrir herramientas y proponer ediciones](tools.md) (41)
 - [Intercambiar cambios y guardar transacciones](exchange.md) (54)
 - [Inspeccionar y reanudar sesiones](sessions.md) (14)
 - [Seguir las entradas, propuestas y adopciones de una generación](generation.md) (83)
@@ -701,6 +701,7 @@ Se puede encontrar en los documentos y contratos de interconexión tratados por 
 - [parse_draft_tool_description](tools.md#parse_draft_tool_description)
 - [parse_draft_tool_proposal_request](tools.md#parse_draft_tool_proposal_request)
 - [parse_draft_velocity_changes](tools.md#parse_draft_velocity_changes)
+- [ProjectSyncClient](tools.md#projectsyncclient)
 - [ProjectSyncHost](tools.md#projectsynchost)
 - [ProjectSyncSnapshot](tools.md#projectsyncsnapshot)
 - [read_draft_scale_context](tools.md#read_draft_scale_context)
@@ -1133,6 +1134,7 @@ Se puede encontrar en los documentos y contratos de interconexión tratados por 
 - [project_ostfp_musical_snapshot](generation.md#project_ostfp_musical_snapshot) — Envía a una IA el estado musical de la producción actual.
 - [project_ostfp_to_lite](migrate.md#project_ostfp_to_lite) — Exportar un proyecto con solo el score a Lite para el grupo
 - [project_ostfp_to_score](migrate.md#project_ostfp_to_score) — Envía a otra aplicación solo la partitura del proyecto.
+- [ProjectSyncClient](tools.md#projectsyncclient) — Para actualizar la vista de la parte trasera de la herramienta, desea eliminar las respuestas retrasadas.
 - [ProjectSyncHost](tools.md#projectsynchost) — Quiero informarle de la edición confirmada a varias herramientas que abren la misma canción.
 - [ProjectSyncSnapshot](tools.md#projectsyncsnapshot) — Se trata de una revisión de la armonía fuera del alcance de muestra.
 - [ProjectTransferInventory](exchange.md#projecttransferinventory) — Comparte la composición de una instantánea musical para generación o colaboración.

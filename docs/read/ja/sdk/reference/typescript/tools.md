@@ -610,6 +610,33 @@ planDraftVelocityClipEdits(candidates: ReturnType<typeof resolveDraftVelocityOwn
 
 [宣言](../../../../../../sdk/typescript/src/tool-velocity-host.ts#L197) · [操作の契約](../../API_REFERENCE.md#note-split-editing) · [実際の呼び出し](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L244)
 
+## ProjectSyncClient
+
+[EN](../../../../en/sdk/reference/typescript/tools.md#projectsyncclient) · [ES](../../../../es/sdk/reference/typescript/tools.md#projectsyncclient) · [ZH](../../../../zh/sdk/reference/typescript/tools.md#projectsyncclient)
+
+**使う場面**　Toolの裏側のビューを更新しながら遅延した応答を破棄したい。
+
+**得られるもの**　最新の通知と購読に一致した完全なビューだけを使い、切断時はビューを無効にできる。
+
+**関連する仕様分野**　[OSTFツール](../../../../../OVERVIEW.ja.md#tools)
+
+1つのTool購読について、現在読み取れる最新ビューを管理します。再接続時は新しいクライアントを使います。
+
+~~~typescript
+ProjectSyncClient
+~~~
+
+**公開メンバー**
+
+- `constructor(initial: ProjectSyncSnapshot): ProjectSyncClient`
+- `get snapshot: ProjectSyncSnapshot | undefined` — 現在有効なビューです。更新待ちや切断後は取得できません。
+- `notify(notice: Omit<ProjectSyncSnapshot, "view">): boolean` — 新しい通知を反映して古いビューを隠します。重複や他の購読の通知は無視します。
+- `readRequest(): Omit<ProjectSyncSnapshot, "view"> | undefined` — ホストからビューを取得するための購読と最低改訂です。
+- `accept(snapshot: ProjectSyncSnapshot): boolean` — ホストが権限と編集範囲を確認した提案を受理する。 最新の取得要求を満たす完全な応答だけを採用します。
+- `disconnect(): void` — ビューを隠し、この接続への以後の応答を無視します。
+
+[宣言](../../../../../../sdk/typescript/src/tool-project-sync.ts#L105)
+
 ## ProjectSyncHost
 
 [EN](../../../../en/sdk/reference/typescript/tools.md#projectsynchost) · [ES](../../../../es/sdk/reference/typescript/tools.md#projectsynchost) · [ZH](../../../../zh/sdk/reference/typescript/tools.md#projectsynchost)

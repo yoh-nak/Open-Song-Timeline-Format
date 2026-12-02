@@ -36,7 +36,7 @@ In the portable run, the test tool runs as a subprocess through standard input a
 
 ## Refresh background harmony after a commit
 
-These two examples run the same scale edit on the host. The Tool that displays Notes reads the updated harmony without changing its selection. The examples also test a notes-only read grant, a different open project, an old proposal, coalesced notices and Undo.
+These two examples run the same scale edit on the host. The Tool that displays Notes reads the updated harmony without changing its selection. The examples also test a notes-only read grant, a different open project, an old proposal, coalesced notices and Undo. They drive ProjectSyncClient with a delayed reply and verify that it exposes the refreshed view only after receiving the expected revision.
 
 ```sh
 node examples/sdk/tools-editing/project-sync.mjs

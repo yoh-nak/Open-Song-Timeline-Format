@@ -60,13 +60,14 @@ public:
     uint64 revision = 1;
     int captures = 0;
     bool active = true;
+    bool staleReply = false;
     std::string json = R"({"harmony":[]})";
     tresult PLUGIN_API capture(uint64 minimum, draft::IProjectSyncView** result) override {
         if (!result) return kInvalidArgument;
         *result = nullptr;
         if (!active || minimum == 0 || minimum > revision) return kResultFalse;
         ++captures;
-        *result = new View(revision, json);
+        *result = new View(staleReply ? revision - 1 : revision, json);
         return kResultOk;
     }
 };
@@ -156,12 +157,28 @@ void runNative(const char* path) {
         source.revision = 3;
         source.json = original;
     }
-    for (auto* tool : tools) assert(tool->projectChanged(3) == kResultOk);
-    check();
-    for (auto& source : sources) {
-        assert(source.captures == 3);
-        source.active = false;
+    for (auto* tool : tools) {
+        assert(tool->projectChanged(3) == kResultOk);
+        assert(tool->projectChanged(2) == kResultOk);
+        assert(tool->projectChanged(3) == kResultOk);
     }
+    sources[0].staleReply = true;
+    std::string rejected = "untouched";
+    assert(draft::readToolProposal(*components[0], request, rejected) == kInternalError);
+    assert(rejected == "untouched");
+    sources[0].staleReply = false;
+    check();
+    check(); // Already applied; duplicate notices must not cause another capture.
+    assert(sources[0].captures == 4 && sources[1].captures == 3);
+    for (auto& source : sources) source.active = false;
+    // A new grant may expose a different projection, even at the same project revision.
+    Source replacement;
+    replacement.revision = 3;
+    replacement.json = R"({"notes":[]})";
+    assert(tools[0]->setProjectSyncSource(&replacement) == kResultOk && sources[0].refs == 1);
+    std::string observed;
+    assert(draft::readToolProposal(*components[0], request, observed) == kResultOk);
+    assert(observed == replacement.json && replacement.captures == 1);
     for (int index = 0; index < 2; ++index) {
         assert(tools[index]->setProjectSyncSource(nullptr) == kResultOk);
         std::string unused;
@@ -171,6 +188,7 @@ void runNative(const char* path) {
         components[index]->release();
     }
     for (const auto& source : sources) assert(source.refs == 1);
+    assert(replacement.refs == 1);
     factory->release();
     assert(exit());
     FreeLibrary(module);

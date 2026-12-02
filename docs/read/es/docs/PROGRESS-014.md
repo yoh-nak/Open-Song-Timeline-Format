@@ -5,7 +5,14 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 1301–1329
+[Todos los registros](PROGRESS.md) · 1301–1330
+
+<a id="ostf-toolsの同期クライアントをsdkに実装"></a>
+## Implementar el cliente de sincronización de OSTF Tools en SDK
+
+A la parte de TypeScript y la herramienta de Python se añadió la revisión basada en las últimas modificaciones, la destrucción de las respuestas antiguas y la desactivación de la vista durante el corte. En ambos idiomas se ha realizado la misma edición de harmony con Undo y se ha asegurado de que las respuestas antiguas o otras respuestas de suscripción no entran en la vista de visualización. En realidad, VST3 también confirmó el rechazo de las respuestas antiguas, notificaciones repetidas y la reconectividad que cambió los permisos de lectura. La liberación oficial está reservada.
+
+[Procedimiento de sincronización de la parte Tool.](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#using-the-sdk-in-the-tool)
 
 <a id="ostf-toolsの同期ホストをsdkに実装"></a>
 ## Implementación de hostes de sincronización de OSTF Tools en SDK

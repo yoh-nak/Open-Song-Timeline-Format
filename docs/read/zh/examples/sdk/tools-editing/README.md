@@ -38,7 +38,7 @@ python examples/sdk/tools-editing/check.py
 <a id="refresh-background-harmony-after-a-commit"></a>
 ## 重新恢复背景和谐之后的承诺
 
-这些两个例子在主机上运行相同的规模编辑。显示笔记的工具会阅读更新的和谐,而不会改变其选择。这些例子还测试了一份笔记仅阅读奖学金,另一个开放项目,一个旧的提议,收集的通知和Undo。
+这些两个例子在主机上运行相同的规模编辑。显示笔记的工具会阅读更新的和谐,而不会改变其选择。这些例子还测试了一份笔记仅阅读奖学金,另一个开放项目,一个旧的提议,合并的通知和Udo。他们运行 ProjectSyncClient 以延迟回复,并确认它仅在收到预期的修订后暴露更新视图。
 
 ```sh
 node examples/sdk/tools-editing/project-sync.mjs

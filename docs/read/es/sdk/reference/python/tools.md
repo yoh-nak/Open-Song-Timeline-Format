@@ -441,6 +441,33 @@ plan_draft_velocity_clip_edits(candidates: Sequence[Mapping[str, object]], targe
 
 [Declaración](../../../../../../sdk/python/src/ostf_sdk/_tool_velocity.py#L207) · [Contrato de la operación](../../API_REFERENCE.md#note-split-editing) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_tool_negotiation.py#L162)
 
+## ProjectSyncClient
+
+[EN](../../../../en/sdk/reference/python/tools.md#projectsyncclient) · [JA](../../../../ja/sdk/reference/python/tools.md#projectsyncclient) · [ZH](../../../../zh/sdk/reference/python/tools.md#projectsyncclient)
+
+**Cuándo usarla**　Para actualizar la vista de la parte trasera de la herramienta, desea eliminar las respuestas retrasadas.
+
+**Qué se obtiene**　Sólo se puede utilizar una vista completa que coincide con las últimas notificaciones y suscripciones, para desactivar la vista en el momento del corte.
+
+**Área de OSTF**　[herramientas OSTF](../../../../../OVERVIEW.es.md#tools)
+
+Siga la última vista leible de una suscripción de herramientas.
+
+~~~python
+ProjectSyncClient
+~~~
+
+**Miembros públicos**
+
+- `__init__(self, initial: ProjectSyncSnapshot)`
+- `snapshot: ProjectSyncSnapshot | None (property)` — En la pantalla de edición se muestra el estado y la modificación que el anfitrión mantiene actualmente. Devolver una vista fresca, o None durante el refresco y después de desaconear.
+- `notify(self, notice: Mapping[str, object]) -> bool` — Invalida la vista sobre un nuevo aviso para esta suscripción.
+- `read_request(self) -> dict[str, str | int] | None` — Devolver la suscripción y la revisión mínima para el lector host snapshot.
+- `accept(self, snapshot: ProjectSyncSnapshot) -> bool` — El anfitrión acepta las propuestas que confirman los permisos y el alcance de la redacción. Sólo aceptar una respuesta completa que satisfaga el último refresco destacado.
+- `disconnect(self) -> None` — Esconde la vista y ignore todas las respuestas tardías; reconecta con un nuevo cliente.
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_tool_project_sync.py#L107)
+
 ## ProjectSyncHost
 
 [EN](../../../../en/sdk/reference/python/tools.md#projectsynchost) · [JA](../../../../ja/sdk/reference/python/tools.md#projectsynchost) · [ZH](../../../../zh/sdk/reference/python/tools.md#projectsynchost)

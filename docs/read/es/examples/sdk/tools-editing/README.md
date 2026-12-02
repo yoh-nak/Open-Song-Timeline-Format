@@ -38,7 +38,7 @@ En el curso portátil, la herramienta de prueba funciona como un subproceso a tr
 <a id="refresh-background-harmony-after-a-commit"></a>
 ## Refresca la armonía de fondo después de un compromiso
 
-Estos dos ejemplos ejecutan la misma escala edit en el anfitrión. La herramienta que muestra Notas lee la armonía actualizada sin cambiar su selección. Los ejemplos también prueben una nota-sólo leyendo subvención, un proyecto abierto diferente, una vieja propuesta, notas coalescadas y Undo.
+Estos dos ejemplos ejecutan la misma escala edit en el anfitrión. La herramienta que muestra Notas lee la armonía actualizada sin cambiar su selección. Los ejemplos también prueben una nota-sólo leyendo subvención, un proyecto abierto diferente, una vieja propuesta, notas coalescadas y Undo. Conducen ProjectSyncClient con una respuesta retardada y verifican que expone la vista refrescada sólo después de recibir la revisión esperada.
 
 ```sh
 node examples/sdk/tools-editing/project-sync.mjs

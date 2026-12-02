@@ -28,7 +28,7 @@ JavaScript 和 Python SDK 开发版可渲染 Portable DSP 1.0.0 与 1.1.0 的静
 <a id="ostf-tools-project-sync"></a>
 ## OSTF 工具项目同步
 
- [项目Sync规格](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md) 定义在工具窗外的自动拍摄更新。TypeScript 和 Python 提供在流程中解密订阅和审查检查。两个原生 Windows 固定例子验证通知,截图捕捉和 Undo 关于 ABI 草案。独立的DAW集成仍然开放。
+ [项目Sync规格](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md) 定义在工具窗外的自动拍摄更新。TypeScript 和 Python 提供在流程中解密订阅、审查检查以及拒绝延迟回复的工具客户端,并隐藏失效的视图。两个原生 Windows 固定例子验证通知,截图捕获和 Undo 关于 ABI 草案。独立的DAW集成仍然开放。
 
 <a id="ostf-tools-editing-profile"></a>
 ## OSTF 工具编辑个人资料

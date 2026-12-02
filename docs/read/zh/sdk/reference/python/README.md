@@ -49,7 +49,7 @@ print([(n.id, n.sound_slot_id) for n in notes])  # [('pickup', None), ('hit', 'b
 <a id="分野別の全項目--all-entries-by-topic"></a>
 ### 按主题列出所有条目
 
-- [发现工具并提出编辑建议](tools.md) (40)
+- [发现工具并提出编辑建议](tools.md) (41)
 - [交换更改并保存事务](exchange.md) (54)
 - [检查与恢复会话](sessions.md) (14)
 - [跟踪生成输入、候选与采用](generation.md) (83)
@@ -700,6 +700,7 @@ print([(n.id, n.sound_slot_id) for n in notes])  # [('pickup', None), ('hit', 'b
 - [parse_draft_tool_description](tools.md#parse_draft_tool_description)
 - [parse_draft_tool_proposal_request](tools.md#parse_draft_tool_proposal_request)
 - [parse_draft_velocity_changes](tools.md#parse_draft_velocity_changes)
+- [ProjectSyncClient](tools.md#projectsyncclient)
 - [ProjectSyncHost](tools.md#projectsynchost)
 - [ProjectSyncSnapshot](tools.md#projectsyncsnapshot)
 - [read_draft_scale_context](tools.md#read_draft_scale_context)
@@ -1132,6 +1133,7 @@ print([(n.id, n.sound_slot_id) for n in notes])  # [('pickup', None), ('hit', 'b
 - [project_ostfp_musical_snapshot](generation.md#project_ostfp_musical_snapshot) — 把当前制作状态中的音乐数据交给 AI。
 - [project_ostfp_to_lite](migrate.md#project_ostfp_to_lite) — 将仅含 Score 的项目导出为乐队使用的 Lite 文件
 - [project_ostfp_to_score](migrate.md#project_ostfp_to_score) — 只将含素材项目中的乐谱交给另一应用。
+- [ProjectSyncClient](tools.md#projectsyncclient) — 更新工具的背面视图时,想破坏迟到的回复。
 - [ProjectSyncHost](tools.md#projectsynchost) — 我想告诉你确定的编辑到多个工具打开相同的歌曲。
 - [ProjectSyncSnapshot](tools.md#projectsyncsnapshot) — 希望在外界的 Harmony 等,以相同的修改重新阅读。
 - [ProjectTransferInventory](exchange.md#projecttransferinventory) — 共享供生成或协作使用的音乐快照组成。

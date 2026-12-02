@@ -100,3 +100,71 @@ export class ProjectSyncHost {
     return copy;
   }
 }
+
+/** Track the latest readable view for one Tool subscription. Create a new client on reconnect. */
+export class ProjectSyncClient {
+  #subscriptionId: string;
+  #minimumRevision: number;
+  #snapshot: ProjectSyncSnapshot | undefined;
+  #connected = true;
+
+  constructor(initial: ProjectSyncSnapshot) {
+    if (!initial || typeof initial.subscriptionId !== "string" || !initial.subscriptionId) {
+      throw new SdkError("SDK.INVALID_ARGUMENT", "Expected an initial subscription snapshot.");
+    }
+    this.#subscriptionId = initial.subscriptionId;
+    this.#minimumRevision = initial.projectRevision;
+    this.#snapshot = this.#capture(initial);
+  }
+
+  /** A fresh view, unavailable while a refresh is pending or after disconnect. */
+  get snapshot(): ProjectSyncSnapshot | undefined { return this.#snapshot; }
+
+  /** Apply a newer notice and hide the stale view; ignore duplicates and other subscriptions. */
+  notify(notice: Omit<ProjectSyncSnapshot, "view">): boolean {
+    if (!this.#connected || notice.subscriptionId !== this.#subscriptionId) return false;
+    this.#checkRevision(notice.projectRevision);
+    if (notice.projectRevision <= this.#minimumRevision) return false;
+    this.#minimumRevision = notice.projectRevision;
+    this.#snapshot = undefined;
+    return true;
+  }
+
+  /** The subscription and minimum revision to pass to the host's snapshot reader. */
+  readRequest(): Omit<ProjectSyncSnapshot, "view"> | undefined {
+    if (!this.#connected || this.#snapshot) return undefined;
+    return Object.freeze({ subscriptionId: this.#subscriptionId, projectRevision: this.#minimumRevision });
+  }
+
+  /** Accept a complete reply only if it satisfies the latest outstanding refresh. */
+  accept(snapshot: ProjectSyncSnapshot): boolean {
+    if (!this.#connected || this.#snapshot || snapshot.subscriptionId !== this.#subscriptionId) return false;
+    this.#checkRevision(snapshot.projectRevision);
+    if (snapshot.projectRevision < this.#minimumRevision) return false;
+    this.#snapshot = this.#capture(snapshot);
+    this.#minimumRevision = this.#snapshot.projectRevision;
+    return true;
+  }
+
+  /** Hide the view and ignore all late replies for this connection. */
+  disconnect(): void {
+    this.#connected = false;
+    this.#snapshot = undefined;
+  }
+
+  #checkRevision(revision: number): void {
+    if (!Number.isSafeInteger(revision) || revision < 1) {
+      throw new SdkError("SDK.INVALID_ARGUMENT", "Expected a positive safe project revision.");
+    }
+  }
+
+  #capture(snapshot: ProjectSyncSnapshot): ProjectSyncSnapshot {
+    this.#checkRevision(snapshot.projectRevision);
+    if (!(snapshot.view instanceof ByteSequence)) {
+      throw new SdkError("SDK.INVALID_ARGUMENT", "Expected an immutable project view.");
+    }
+    return Object.freeze({
+      subscriptionId: this.#subscriptionId, projectRevision: snapshot.projectRevision, view: snapshot.view,
+    });
+  }
+}

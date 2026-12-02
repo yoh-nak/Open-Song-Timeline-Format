@@ -48,7 +48,7 @@ console.log(identity.byteLength, [...snapshot.copyRange(1, 2, 2)]); // 3 [64, 67
 <a id="分野別の全項目--all-entries-by-topic"></a>
 ### All entries by topic
 
-- [Discover tools and propose edits](tools.md) (46)
+- [Discover tools and propose edits](tools.md) (47)
 - [Exchange changes and persist transactions](exchange.md) (37)
 - [Inspect and resume sessions](sessions.md) (15)
 - [Track generation inputs, candidates and adoption](generation.md) (52)
@@ -568,6 +568,7 @@ You can find in the documents and interoperability contracts that the API deals 
 - [parseDraftToolDescription](tools.md#parsedrafttooldescription)
 - [parseDraftToolProposalRequest](tools.md#parsedrafttoolproposalrequest)
 - [parseDraftVelocityChanges](tools.md#parsedraftvelocitychanges)
+- [ProjectSyncClient](tools.md#projectsyncclient)
 - [ProjectSyncHost](tools.md#projectsynchost)
 - [ProjectSyncSnapshot](tools.md#projectsyncsnapshot)
 - [readDraftScaleContext](tools.md#readdraftscalecontext)
@@ -906,6 +907,7 @@ You can find in the documents and interoperability contracts that the API deals 
 - [projectOstfpMusicalSnapshot](generation.md#projectostfpmusicalsnapshot) — Send musical state from the current production to an AI system.
 - [projectOstfpToLite](migrate.md#projectostfptolite) — Export a score-only project as a Lite chart for the band
 - [projectOstfpToScore](migrate.md#projectostfptoscore) — Send only a project's score to another app.
+- [ProjectSyncClient](tools.md#projectsyncclient) — Updated the back view of the tool, I want to destroy the delayed response.
 - [ProjectSyncHost](tools.md#projectsynchost) — I want to inform you of the confirmed editing to multiple tools that open the same song.
 - [ProjectSyncSnapshot](tools.md#projectsyncsnapshot) — I would like to read the harmony outside the display range and so on with the same modification.
 - [readBaselineSessionHistory](sessions.md#readbaselinesessionhistory) — Record session changes and read them back after a restart.

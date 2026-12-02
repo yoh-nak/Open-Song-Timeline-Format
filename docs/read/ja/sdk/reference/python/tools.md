@@ -441,6 +441,33 @@ plan_draft_velocity_clip_edits(candidates: Sequence[Mapping[str, object]], targe
 
 [宣言](../../../../../../sdk/python/src/ostf_sdk/_tool_velocity.py#L207) · [操作の契約](../../API_REFERENCE.md#note-split-editing) · [実際の呼び出し](../../../../../../sdk/python/tests/test_tool_negotiation.py#L162)
 
+## ProjectSyncClient
+
+[EN](../../../../en/sdk/reference/python/tools.md#projectsyncclient) · [ES](../../../../es/sdk/reference/python/tools.md#projectsyncclient) · [ZH](../../../../zh/sdk/reference/python/tools.md#projectsyncclient)
+
+**使う場面**　Toolの裏側のビューを更新しながら遅延した応答を破棄したい。
+
+**得られるもの**　最新の通知と購読に一致した完全なビューだけを使い、切断時はビューを無効にできる。
+
+**関連する仕様分野**　[OSTFツール](../../../../../OVERVIEW.ja.md#tools)
+
+1つのTool購読について、現在読み取れる最新ビューを管理します。
+
+~~~python
+ProjectSyncClient
+~~~
+
+**公開メンバー**
+
+- `__init__(self, initial: ProjectSyncSnapshot)`
+- `snapshot: ProjectSyncSnapshot | None (property)` — 編集画面に、ホストが現在保持している状態と改訂を表示する。 現在有効なビューを返します。更新待ちや切断後はNoneを返します。
+- `notify(self, notice: Mapping[str, object]) -> bool` — この購読に新しい通知が届いたらビューを無効にします。
+- `read_request(self) -> dict[str, str | int] | None` — ホストからビューを取得するための購読と最低改訂を返します。
+- `accept(self, snapshot: ProjectSyncSnapshot) -> bool` — ホストが権限と編集範囲を確認した提案を受理する。 最新の取得要求を満たす完全な応答だけを採用します。
+- `disconnect(self) -> None` — ビューを隠し、遅れて届いた応答を無視します。再接続には新しいクライアントを使います。
+
+[宣言](../../../../../../sdk/python/src/ostf_sdk/_tool_project_sync.py#L107)
+
 ## ProjectSyncHost
 
 [EN](../../../../en/sdk/reference/python/tools.md#projectsynchost) · [ES](../../../../es/sdk/reference/python/tools.md#projectsynchost) · [ZH](../../../../zh/sdk/reference/python/tools.md#projectsynchost)

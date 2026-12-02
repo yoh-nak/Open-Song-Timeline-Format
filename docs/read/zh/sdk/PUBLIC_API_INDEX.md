@@ -134,6 +134,7 @@
 | `PackageEvidenceRole` | [包装证据.ts](../../../../sdk/typescript/src/package-evidence.ts#L9) |
 | `PackagedObservationEvidenceOptions` | [实施资料.ts](../../../../sdk/typescript/src/implementation-profile.ts#L749) |
 | `PcmComparisonUnavailableError` | [实施资料.ts](../../../../sdk/typescript/src/implementation-profile.ts#L944) |
+| `ProjectSyncClient` | [工具项目 - sync.ts](../../../../sdk/typescript/src/tool-project-sync.ts#L105) |
 | `ProjectSyncHost` | [工具项目 - sync.ts](../../../../sdk/typescript/src/tool-project-sync.ts#L11) |
 | `ProjectSyncSnapshot` | [工具项目 - sync.ts](../../../../sdk/typescript/src/tool-project-sync.ts#L4) |
 | `SDK_VERSION` | [index.ts](../../../../sdk/typescript/src/index.ts#L2) |
@@ -636,6 +637,7 @@
 | `PCM_WAVE_S16LE_DECODER` | [_implementation_profile.py 编辑](../../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L981) |
 | `PCM_WAVE_S24LE_DECODER` | [_implementation_profile.py 编辑](../../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L982) |
 | `PcmComparisonUnavailableError` | [_implementation_profile.py 编辑](../../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L998) |
+| `ProjectSyncClient` | [_tool_project_sync.py 中的内容](../../../../sdk/python/src/ostf_sdk/_tool_project_sync.py#L107) |
 | `ProjectSyncHost` | [_tool_project_sync.py 中的内容](../../../../sdk/python/src/ostf_sdk/_tool_project_sync.py#L16) |
 | `ProjectSyncSnapshot` | [_tool_project_sync.py 中的内容](../../../../sdk/python/src/ostf_sdk/_tool_project_sync.py#L10) |
 | `ProjectTransferInventory` | [_efficient_exchange.py 可用](../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L162) |

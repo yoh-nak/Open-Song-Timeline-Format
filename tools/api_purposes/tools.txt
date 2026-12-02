@@ -37,3 +37,4 @@ IProjectSyncView | tools | 大きな同期ビューを複数回に分けて読�
 project_sync_tool_iid | tools | VST3の実インスタンスで同期対応を発見したい | 同期インターフェースの照会に使う試作用IDを得る。
 project_sync_source_iid | tools | 購読元のインターフェースを照会したい | 読み取り専用スナップショットの取得に使う試作用IDを得る。
 project_sync_view_iid | tools | 改訂に固定したビューのインターフェースを照会したい | ビューの長さと範囲を読み取るための試作用IDを得る。
+ProjectSyncClient | tools | Toolの裏側のビューを更新しながら遅延した応答を破棄したい | 最新の通知と購読に一致した完全なビューだけを使い、切断時はビューを無効にできる。

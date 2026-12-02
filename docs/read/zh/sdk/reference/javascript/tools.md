@@ -283,6 +283,33 @@ planDraftVelocityClipEdits(candidates, targets, proposals)
 
 [声明](../../../../../../sdk/typescript/src/tool-velocity-host.ts#L197) · [操作约定](../../API_REFERENCE.md#note-split-editing) · [调用示例](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L244)
 
+## ProjectSyncClient
+
+[EN](../../../../en/sdk/reference/javascript/tools.md#projectsyncclient) · [JA](../../../../ja/sdk/reference/javascript/tools.md#projectsyncclient) · [ES](../../../../es/sdk/reference/javascript/tools.md#projectsyncclient)
+
+**使用场景**　我想在更新工具的背面视图时删除延迟的回复。
+
+**可以获得什么**　只使用与最新通知和订阅相匹配的完整视图,在切断时可以禁用视图。
+
+**所属规范领域**　[OSTF 工具](../../../../../OVERVIEW.zh.md#tools)
+
+跟踪一个工具订阅的最新可读视图。创建一个新的客户端重新连接。
+
+~~~js
+ProjectSyncClient
+~~~
+
+**公开成员**
+
+- `new ProjectSyncClient(initial)`
+- `instance.snapshot` — 新鲜的视野,在新鲜时不可用,或者在关闭后。
+- `instance.notify(notice)` — 应用一个更新的通知,隐藏钢板视图;忽略复制和其他订阅。
+- `instance.readRequest()` — 订阅和最低修订将转移到主机的Snapshot读者。
+- `instance.accept(snapshot)` — 主持人确认权限和编辑范围的提议接受。 只接受完整的回复,如果满足最新的突出更新。
+- `instance.disconnect()` — 隐藏视图并忽略所有迟到的回复这个连接。
+
+[声明](../../../../../../sdk/typescript/src/tool-project-sync.ts#L105)
+
 ## ProjectSyncHost
 
 [EN](../../../../en/sdk/reference/javascript/tools.md#projectsynchost) · [JA](../../../../ja/sdk/reference/javascript/tools.md#projectsynchost) · [ES](../../../../es/sdk/reference/javascript/tools.md#projectsynchost)

@@ -102,3 +102,67 @@ class ProjectSyncHost:
                            for scope, view in copy.items()):
             raise SdkError("SDK.INVALID_ARGUMENT", "Expected named immutable project views.")
         return copy
+
+
+class ProjectSyncClient:
+    """Track the latest readable view of one Tool subscription."""
+
+    def __init__(self, initial: ProjectSyncSnapshot):
+        if (not isinstance(initial, ProjectSyncSnapshot) or not isinstance(initial.subscription_id, str)
+                or not initial.subscription_id):
+            raise SdkError("SDK.INVALID_ARGUMENT", "Expected an initial subscription snapshot.")
+        self._subscription_id = initial.subscription_id
+        self._snapshot: ProjectSyncSnapshot | None = self._capture(initial)
+        self._minimum_revision = initial.project_revision
+        self._connected = True
+
+    @property
+    def snapshot(self) -> ProjectSyncSnapshot | None:
+        """Return a fresh view, or None during refresh and after disconnect."""
+        return self._snapshot
+
+    def notify(self, notice: Mapping[str, object]) -> bool:
+        """Invalidate the view on a newer notice for this subscription."""
+        if not self._connected or notice.get("subscriptionId") != self._subscription_id:
+            return False
+        revision = self._check_revision(notice.get("projectRevision"))
+        if revision <= self._minimum_revision:
+            return False
+        self._minimum_revision = revision
+        self._snapshot = None
+        return True
+
+    def read_request(self) -> dict[str, str | int] | None:
+        """Return the subscription and minimum revision for the host snapshot reader."""
+        if not self._connected or self._snapshot is not None:
+            return None
+        return {"subscriptionId": self._subscription_id, "projectRevision": self._minimum_revision}
+
+    def accept(self, snapshot: ProjectSyncSnapshot) -> bool:
+        """Accept only a complete reply satisfying the latest outstanding refresh."""
+        if (not self._connected or self._snapshot is not None
+                or snapshot.subscription_id != self._subscription_id):
+            return False
+        self._check_revision(snapshot.project_revision)
+        if snapshot.project_revision < self._minimum_revision:
+            return False
+        self._snapshot = self._capture(snapshot)
+        self._minimum_revision = snapshot.project_revision
+        return True
+
+    def disconnect(self) -> None:
+        """Hide the view and ignore all late replies; reconnect with a new client."""
+        self._connected = False
+        self._snapshot = None
+
+    @staticmethod
+    def _check_revision(revision: object) -> int:
+        if type(revision) is not int or not 1 <= revision <= MAX_SAFE_INTEGER:
+            raise SdkError("SDK.INVALID_ARGUMENT", "Expected a positive safe project revision.")
+        return revision
+
+    def _capture(self, snapshot: ProjectSyncSnapshot) -> ProjectSyncSnapshot:
+        self._check_revision(snapshot.project_revision)
+        if not isinstance(snapshot.view, ByteSequence):
+            raise SdkError("SDK.INVALID_ARGUMENT", "Expected an immutable project view.")
+        return ProjectSyncSnapshot(self._subscription_id, snapshot.project_revision, snapshot.view)

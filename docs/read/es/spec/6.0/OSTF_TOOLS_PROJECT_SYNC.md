@@ -50,6 +50,13 @@ El aviso a continuación identifica una revisión realizada, no los datos en sí
 3. Cualquier propuesta pendiente basada en una revisión anterior se vuelve estable, incluso si su propia selección no fue afectada. El anfitrión verifica la instancia exacta del proyecto y la revisión en el comité. Una herramienta sólo puede recomputar desde la vista refrescada bajo las reglas de confirmación de edición existentes. Refrigerar solo nunca aplica una propuesta pendiente.
 4. Notificar una edición aceptada de una herramienta, DAW o otra fuente, independientemente de la pista que se muestra. Undo y Redo siguen el mismo camino con nuevas revisiones. Las previsiones, los declinos, las propuestas rechazadas, las editorias no-op y una reserva sin cambios no avanzan la revisión o desencadenan una actualización. Serializar la entrega en el camino de control del anfitrión, fuera de la llamada de audio y después de liberar los bloqueos de edición.
 
+<a id="using-the-sdk-in-the-tool"></a>
+### Usar el SDK en la herramienta
+
+Crea un ProjectSyncClient desde la imagen inicial autorizada. La alimentación que se observa en el camino de control. Cuando informa de una lectura pendiente, solicite la suscripción y la revisión mínima que proporciona. Deja la respuesta completa de vuelta al cliente. Una nota más nueva supera una lectura extraordinaria. Mientras la vista es estancada o desconectada, el cliente no exponerá ninguna imagen de vista actual. El estado de UI local puede mantener la última pantalla, pero no puede usar esa pantalla como datos de proyecto frescos.
+
+Un duplicado no crea trabajo adicional. Una respuesta retardada sólo puede completar una lectura si pertenece a la suscripción actual y cumple con la revisión más reciente observada. Crea un nuevo cliente después de conectarse con una nueva suscripción y su snapshot inicial. El SDK no planifica I/O, mantiene temporadas o reemplaza el control de revisión de edición final del anfitrión.
+
 <a id="vst3-binding"></a>
 ## VST3 de vinculación
 
@@ -57,7 +64,7 @@ El experimento [Declaraciones C++](../../../../../sdk/cpp/include/ostf/tools_pro
 
 Sólo la vía de control del anfitrión llama a añadir y cambiar la notificación. La herramienta registra la revisión más alta recibida y los horarios se captan después de que el llamamiento vuelva, sin esperar por el foco de UI. En el anexo se planifica una captura inicial de la revisión 1 o más reciente. En éxito, la fuente emite una referencia a una vista UTF-8 JSON inmutable, válida para múltiples lecturas limitadas en la misma revisión. El suscriptor debe rechazar la opinión si la suscripción cambia. La forma de la vista autorizada pertenece a la licencia de lectura, y una licencia de puntuación entera devuelve los bajos JSON core originales comprometidos.
 
-El éxito de Attach mantiene la fuente no nula. Detach lo libera y debe funcionar incluso cuando el proyecto se cierre. El éxito de la captura devolve una referencia de vista propiedad; el retiro o el fracaso devolve cero. El anfitrión rechaza la captura en una fuente revocada. Cada vista presenta una revisión segura positiva y una longitud de byte segura. Debe copiar todo el espacio solicitado o fallar sin escribir. Los llamadores revisan las longitudes y rechazan vistas excesivas o incompletas. El anfitrión serializará el ciclo de vida, las notificaciones y la adquisición de snapshot; ninguna parte invoca este contrato en la llamada de audio o permite que las excepciones cruzan el ABI. El anfitrión debe deshacerse antes de liberar su componente.
+El éxito de Attach mantiene la fuente no nula. Detach lo libera y debe funcionar incluso cuando el proyecto se cierre. El éxito de la captura devolve una referencia de vista propiedad; el retiro o el fracaso devolve cero. El anfitrión rechaza la captura en una fuente revocada. Cada vista presenta una revisión segura positiva y una longitud de byte segura. Debe copiar todo el espacio solicitado o fallar sin escribir. Los llamadores revisan las longitudes y rechazan vistas excesivas o incompletas. El anfitrión asocia las notificaciones queudadas con el anexo actual y cae las notificaciones para un anexo anterior antes de invocar la herramienta. El anfitrión serializará el ciclo de vida, las notificaciones y la adquisición de snapshot; ninguna parte invoca este contrato en la llamada de audio o permite que las excepciones cruzan el ABI. El anfitrión debe deshacerse antes de liberar su componente.
 
 <a id="implementation-and-conformance"></a>
 ## Implementación y conformidad

@@ -283,6 +283,33 @@ planDraftVelocityClipEdits(candidates, targets, proposals)
 
 [Declaración](../../../../../../sdk/typescript/src/tool-velocity-host.ts#L197) · [Contrato de la operación](../../API_REFERENCE.md#note-split-editing) · [Ejemplo de uso](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L244)
 
+## ProjectSyncClient
+
+[EN](../../../../en/sdk/reference/javascript/tools.md#projectsyncclient) · [JA](../../../../ja/sdk/reference/javascript/tools.md#projectsyncclient) · [ZH](../../../../zh/sdk/reference/javascript/tools.md#projectsyncclient)
+
+**Cuándo usarla**　Para actualizar la vista de la parte trasera de la herramienta, desea eliminar las respuestas retrasadas.
+
+**Qué se obtiene**　Sólo se puede utilizar una vista completa que coincide con las últimas notificaciones y suscripciones, para desactivar la vista en el momento del corte.
+
+**Área de OSTF**　[herramientas OSTF](../../../../../OVERVIEW.es.md#tools)
+
+Siga la última vista leible para una suscripción de herramientas. Crear un nuevo cliente en la reconectada.
+
+~~~js
+ProjectSyncClient
+~~~
+
+**Miembros públicos**
+
+- `new ProjectSyncClient(initial)`
+- `instance.snapshot` — Una vista fresca, inaccesible mientras un refresco está pendiente o después de desconectarse.
+- `instance.notify(notice)` — Aplique un aviso más nuevo y esconde la vista de la roca; ignore duplicados y otras suscripciones.
+- `instance.readRequest()` — La suscripción y la revisión mínima para pasar al lector de snapshot del anfitrión.
+- `instance.accept(snapshot)` — El anfitrión acepta las propuestas que confirman los permisos y el alcance de la redacción. Aceptar una respuesta completa sólo si satisface el último refresco destacado.
+- `instance.disconnect()` — Esconde la vista y ignore todas las respuestas tardías para esta conexión.
+
+[Declaración](../../../../../../sdk/typescript/src/tool-project-sync.ts#L105)
+
 ## ProjectSyncHost
 
 [EN](../../../../en/sdk/reference/javascript/tools.md#projectsynchost) · [JA](../../../../ja/sdk/reference/javascript/tools.md#projectsynchost) · [ZH](../../../../zh/sdk/reference/javascript/tools.md#projectsynchost)

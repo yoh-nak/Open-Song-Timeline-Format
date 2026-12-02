@@ -441,6 +441,33 @@ plan_draft_velocity_clip_edits(candidates: Sequence[Mapping[str, object]], targe
 
 [声明](../../../../../../sdk/python/src/ostf_sdk/_tool_velocity.py#L207) · [操作约定](../../API_REFERENCE.md#note-split-editing) · [调用示例](../../../../../../sdk/python/tests/test_tool_negotiation.py#L162)
 
+## ProjectSyncClient
+
+[EN](../../../../en/sdk/reference/python/tools.md#projectsyncclient) · [JA](../../../../ja/sdk/reference/python/tools.md#projectsyncclient) · [ES](../../../../es/sdk/reference/python/tools.md#projectsyncclient)
+
+**使用场景**　我想在更新工具的背面视图时删除延迟的回复。
+
+**可以获得什么**　只使用与最新通知和订阅相匹配的完整视图,在切断时可以禁用视图。
+
+**所属规范领域**　[OSTF 工具](../../../../../OVERVIEW.zh.md#tools)
+
+跟踪一个工具订阅的最新可读视图。
+
+~~~python
+ProjectSyncClient
+~~~
+
+**公开成员**
+
+- `__init__(self, initial: ProjectSyncSnapshot)`
+- `snapshot: ProjectSyncSnapshot | None (property)` — 编辑屏幕显示主持人目前保持的状态和修改。 返回新鲜的视图,或在新鲜和关闭后没有。
+- `notify(self, notice: Mapping[str, object]) -> bool` — 将此订阅的更新的通知视图无效。
+- `read_request(self) -> dict[str, str | int] | None` — 返回订阅和最小审查为主机Snapshot阅读器。
+- `accept(self, snapshot: ProjectSyncSnapshot) -> bool` — 主持人确认权限和编辑范围的提议接受。 只接受一个完整的回复,满足最新的突出更新。
+- `disconnect(self) -> None` — 隐藏视图并忽略所有迟到的回复;重新连接到一个新的客户端。
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_tool_project_sync.py#L107)
+
 ## ProjectSyncHost
 
 [EN](../../../../en/sdk/reference/python/tools.md#projectsynchost) · [JA](../../../../ja/sdk/reference/python/tools.md#projectsynchost) · [ES](../../../../es/sdk/reference/python/tools.md#projectsynchost)

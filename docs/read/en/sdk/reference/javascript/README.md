@@ -48,7 +48,7 @@ Run from the Routes of Repository. The SDK returns the start and end of the orig
 <a id="分野別の全項目--all-entries-by-topic"></a>
 ### All entries by topic
 
-- [Discover tools and propose edits](tools.md) (29)
+- [Discover tools and propose edits](tools.md) (30)
 - [Exchange changes and persist transactions](exchange.md) (30)
 - [Inspect and resume sessions](sessions.md) (12)
 - [Track generation inputs, candidates and adoption](generation.md) (47)
@@ -433,6 +433,7 @@ You can find in the documents and interoperability contracts that the API deals 
 - [parseDraftToolDescription](tools.md#parsedrafttooldescription)
 - [parseDraftToolProposalRequest](tools.md#parsedrafttoolproposalrequest)
 - [parseDraftVelocityChanges](tools.md#parsedraftvelocitychanges)
+- [ProjectSyncClient](tools.md#projectsyncclient)
 - [ProjectSyncHost](tools.md#projectsynchost)
 - [readDraftScaleContext](tools.md#readdraftscalecontext)
 - [stageDraftNoteSplits](tools.md#stagedraftnotesplits)
@@ -647,6 +648,7 @@ You can find in the documents and interoperability contracts that the API deals 
 - [projectOstfpMusicalSnapshot](generation.md#projectostfpmusicalsnapshot) — Send musical state from the current production to an AI system.
 - [projectOstfpToLite](migrate.md#projectostfptolite) — Export a score-only project as a Lite chart for the band
 - [projectOstfpToScore](migrate.md#projectostfptoscore) — Send only a project's score to another app.
+- [ProjectSyncClient](tools.md#projectsyncclient) — Updated the back view of the tool, I want to destroy the delayed response.
 - [ProjectSyncHost](tools.md#projectsynchost) — I want to inform you of the confirmed editing to multiple tools that open the same song.
 - [readBaselineSessionHistory](sessions.md#readbaselinesessionhistory) — Record session changes and read them back after a restart.
 - [readBlobRange](exchange.md#readblobrange) — Send only the required part of a large asset.

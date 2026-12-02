@@ -282,6 +282,33 @@ planDraftVelocityClipEdits(candidates, targets, proposals)
 
 [Declaration](../../../../../../sdk/typescript/src/tool-velocity-host.ts#L197) · [Operation contract](../../API_REFERENCE.md#note-split-editing) · [Usage example](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L244)
 
+## ProjectSyncClient
+
+[JA](../../../../ja/sdk/reference/javascript/tools.md#projectsyncclient) · [ES](../../../../es/sdk/reference/javascript/tools.md#projectsyncclient) · [ZH](../../../../zh/sdk/reference/javascript/tools.md#projectsyncclient)
+
+**When to use**　I want to update the back view of the tool while delaying the response.
+
+**What you get**　Use only the full view that corresponds to the latest notifications and subscriptions, and you can disable the view during cutting.
+
+**Relevant part of OSTF**　[OSTF Tools](../../../../../OVERVIEW.md#tools)
+
+Track the latest readable view for one Tool subscription. Create a new client on reconnect.
+
+~~~js
+ProjectSyncClient
+~~~
+
+**Public members**
+
+- `new ProjectSyncClient(initial)`
+- `instance.snapshot` — A fresh view, unavailable while a refresh is pending or after disconnect.
+- `instance.notify(notice)` — Apply a newer notice and hide the stale view; ignore duplicates and other subscriptions.
+- `instance.readRequest()` — The subscription and minimum revision to pass to the host's snapshot reader.
+- `instance.accept(snapshot)` — The host accepts the proposals confirmed by authorization and editing scope. Accept a complete reply only if it satisfies the latest outstanding refresh.
+- `instance.disconnect()` — Hide the view and ignore all late replies for this connection.
+
+[Declaration](../../../../../../sdk/typescript/src/tool-project-sync.ts#L105)
+
 ## ProjectSyncHost
 
 [JA](../../../../ja/sdk/reference/javascript/tools.md#projectsynchost) · [ES](../../../../es/sdk/reference/javascript/tools.md#projectsynchost) · [ZH](../../../../zh/sdk/reference/javascript/tools.md#projectsynchost)

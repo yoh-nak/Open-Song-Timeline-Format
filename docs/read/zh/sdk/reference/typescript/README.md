@@ -48,7 +48,7 @@ console.log(identity.byteLength, [...snapshot.copyRange(1, 2, 2)]); // 3 [64, 67
 <a id="分野別の全項目--all-entries-by-topic"></a>
 ### 按主题列出所有条目
 
-- [发现工具并提出编辑建议](tools.md) (46)
+- [发现工具并提出编辑建议](tools.md) (47)
 - [交换更改并保存事务](exchange.md) (37)
 - [检查与恢复会话](sessions.md) (15)
 - [跟踪生成输入、候选与采用](generation.md) (52)
@@ -573,6 +573,7 @@ console.log(identity.byteLength, [...snapshot.copyRange(1, 2, 2)]); // 3 [64, 67
 - [parseDraftToolDescription](tools.md#parsedrafttooldescription)
 - [parseDraftToolProposalRequest](tools.md#parsedrafttoolproposalrequest)
 - [parseDraftVelocityChanges](tools.md#parsedraftvelocitychanges)
+- [ProjectSyncClient](tools.md#projectsyncclient)
 - [ProjectSyncHost](tools.md#projectsynchost)
 - [ProjectSyncSnapshot](tools.md#projectsyncsnapshot)
 - [readDraftScaleContext](tools.md#readdraftscalecontext)
@@ -913,6 +914,7 @@ console.log(identity.byteLength, [...snapshot.copyRange(1, 2, 2)]); // 3 [64, 67
 - [projectOstfpMusicalSnapshot](generation.md#projectostfpmusicalsnapshot) — 把当前制作状态中的音乐数据交给 AI。
 - [projectOstfpToLite](migrate.md#projectostfptolite) — 将仅含 Score 的项目导出为乐队使用的 Lite 文件
 - [projectOstfpToScore](migrate.md#projectostfptoscore) — 只将含素材项目中的乐谱交给另一应用。
+- [ProjectSyncClient](tools.md#projectsyncclient) — 更新工具的背面视图时,想破坏迟到的回复。
 - [ProjectSyncHost](tools.md#projectsynchost) — 我想告诉你确定的编辑到多个工具打开相同的歌曲。
 - [ProjectSyncSnapshot](tools.md#projectsyncsnapshot) — 希望在外界的 Harmony 等,以相同的修改重新阅读。
 - [readBaselineSessionHistory](sessions.md#readbaselinesessionhistory) — 记录会话状态变更，在重启后重新读取。

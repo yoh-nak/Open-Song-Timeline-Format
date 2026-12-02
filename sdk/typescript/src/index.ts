@@ -207,5 +207,5 @@ export type { OstfpVelocityEditReview } from "./package.js";
 export { readLiteNoteWindow, type LiteWindowNote } from "./lite-note-window.js";
 export { readCoreMidiEventWindow, type CoreWindowMidiEvent, readCorePhonemeWindow, type CoreWindowPhoneme, readCoreLyricWindow, type CoreLyricWindow, type CoreWindowAlignment, readCoreNoteWindow, readCoreVisitNoteWindow, type CoreWindowNote, type CoreVisitNote } from "./validation.js";
 
-export { ProjectSyncHost } from "./tool-project-sync.js";
+export { ProjectSyncClient, ProjectSyncHost } from "./tool-project-sync.js";
 export type { ProjectSyncSnapshot } from "./tool-project-sync.js";

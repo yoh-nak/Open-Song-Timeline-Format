@@ -1,10 +1,11 @@
 {
   "ostfToolsProjectSync": {
     "branch": "develop",
-    "status": "sdk-and-windows-vst3-reference-verified",
+    "status": "sdk-host-and-client-verified",
     "contract": "spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md",
     "verification": "TypeScript and Python examples applied the same Core scale edit and matched the background harmony, unchanged selected Note and Undo revisions. Both checked read-grant isolation, a separate open project, stale revisions, coalesced notices and subscription revocation. The Windows C++ mock checked two tools, deferred capture, pinned chunk reads, Undo and detach. A freshly built anonymous Windows VST3 was loaded with two actual component instances; both read the same committed and undone revisions after deferred capture. Third-party DAW integration remains unverified. TypeScript Tools tests: 14 passed; Python Tools tests: 12 passed.",
-    "next": "Validate Project Sync in an independent DAW implementing control-queue scheduling, persistent edits and Undo. Use the shared editing patterns and replay project isolation, coalescing and reconnect. A compatible third-party host integration is unavailable in the workspace."
+    "next": "Run the ProjectSyncClient workflow through an independent DAW control queue and native host transport, including late replies, reconnect, durable edits and Undo. No compatible independent DAW integration is available in the workspace.",
+    "clientVerification": "The TypeScript and Python SDK examples matched the same Core scale edit and Undo. Both clients rejected an old reply after the Undo notice and a reply for another subscription. Both hid the stale view and ignored notices after disconnect, then checked a fresh subscription. A real Windows VST3 run rejected an older reply after Undo, skipped duplicate notifications, and switched to a narrower replacement subscription. TypeScript Tools tests: 14 passed; Python Tools tests: 12 passed."
   },
   "sdkReleaseHold": {
     "reason": "Prioritize OSTF Tools editing and synchronization until the shared contract can be finalized.",

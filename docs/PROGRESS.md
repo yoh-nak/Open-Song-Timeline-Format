@@ -2,6 +2,12 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## OSTF Toolsの同期クライアントをSDKに実装
+
+TypeScriptとPythonのTool側に、最新改訂に基づく再取得、古い応答の破棄、切断時のビュー無効化を追加した。両言語で同じ和声編集とUndoを実行し、古い応答や別の購読の応答が表示用ビューに入らないことを確認した。実VST3でも古い応答の拒否、重複通知、読み取り権限を変更した再接続を確認した。正式リリースは保留。
+
+[Tool側の同期手順](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#using-the-sdk-in-the-tool)
+
 ## OSTF Toolsの同期ホストをSDKに実装
 
 TypeScriptとPythonに読み取り範囲付きの購読・改訂通知・スナップショットを追加した。和声を編集しても、ノート側の選択を維持しながら内部の和声が更新され、Undoも新しい改訂として届くことを両言語で確認した。正式リリースは保留。Windowsで同じVST3を2インスタンス開き、編集とUndoで両方のビューが更新されることを確認した。独立したDAWでの確認は残る。

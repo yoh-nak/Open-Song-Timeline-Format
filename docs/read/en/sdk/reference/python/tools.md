@@ -440,6 +440,33 @@ plan_draft_velocity_clip_edits(candidates: Sequence[Mapping[str, object]], targe
 
 [Declaration](../../../../../../sdk/python/src/ostf_sdk/_tool_velocity.py#L207) · [Operation contract](../../API_REFERENCE.md#note-split-editing) · [Usage example](../../../../../../sdk/python/tests/test_tool_negotiation.py#L162)
 
+## ProjectSyncClient
+
+[JA](../../../../ja/sdk/reference/python/tools.md#projectsyncclient) · [ES](../../../../es/sdk/reference/python/tools.md#projectsyncclient) · [ZH](../../../../zh/sdk/reference/python/tools.md#projectsyncclient)
+
+**When to use**　I want to update the back view of the tool while delaying the response.
+
+**What you get**　Use only the full view that corresponds to the latest notifications and subscriptions, and you can disable the view during cutting.
+
+**Relevant part of OSTF**　[OSTF Tools](../../../../../OVERVIEW.md#tools)
+
+Track the latest readable view of one Tool subscription.
+
+~~~python
+ProjectSyncClient
+~~~
+
+**Public members**
+
+- `__init__(self, initial: ProjectSyncSnapshot)`
+- `snapshot: ProjectSyncSnapshot | None (property)` — The editing screen shows the status and modifications that the host is currently keeping. Return a fresh view, or None during refresh and after disconnect.
+- `notify(self, notice: Mapping[str, object]) -> bool` — Invalidate the view on a newer notice for this subscription.
+- `read_request(self) -> dict[str, str | int] | None` — Return the subscription and minimum revision for the host snapshot reader.
+- `accept(self, snapshot: ProjectSyncSnapshot) -> bool` — The host accepts the proposals confirmed by authorization and editing scope. Accept only a complete reply satisfying the latest outstanding refresh.
+- `disconnect(self) -> None` — Hide the view and ignore all late replies; reconnect with a new client.
+
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_tool_project_sync.py#L107)
+
 ## ProjectSyncHost
 
 [JA](../../../../ja/sdk/reference/python/tools.md#projectsynchost) · [ES](../../../../es/sdk/reference/python/tools.md#projectsynchost) · [ZH](../../../../zh/sdk/reference/python/tools.md#projectsynchost)

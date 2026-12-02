@@ -6,7 +6,7 @@ import sys
 
 here = Path(__file__).resolve().parent
 sys.path.insert(0, str(here.parents[2] / "sdk/python/src"))
-from ostf_sdk import ByteSequence, ProjectSyncHost, SdkError, write_draft_core_scale_additions
+from ostf_sdk import ByteSequence, ProjectSyncClient, ProjectSyncHost, SdkError, write_draft_core_scale_additions
 
 
 def encode(data):
@@ -37,6 +37,7 @@ def main():
     other = ProjectSyncHost("open-b", views(original))
     harmony_tool = host.subscribe("score")
     note_tool = host.subscribe("score")
+    client = ProjectSyncClient(note_tool)
     limited_tool = host.subscribe("notes")
     unrelated = other.subscribe("score")
     selected_note = score["tracks"][0]["clips"][1]["notes"][0]["id"]
@@ -50,8 +51,16 @@ def main():
     assert other.notice(unrelated.subscription_id, 1) is None
     assert host.notice(harmony_tool.subscription_id, 1)["projectRevision"] == 2
     update = host.notice(note_tool.subscription_id, 1)
-    refreshed = host.read(note_tool.subscription_id, update["projectRevision"])
-    background = json.loads(refreshed.view.copy_bytes())
+    assert client.notify(update)
+    assert not client.notify(update) and client.snapshot is None
+    request = client.read_request()
+    assert request == update
+    refreshed = host.read(request["subscriptionId"], request["projectRevision"])
+    assert not client.accept(host.read(limited_tool.subscription_id, 2))
+    assert client.accept(refreshed)
+    assert not client.accept(refreshed)
+    assert client.read_request() is None
+    background = json.loads(client.snapshot.view.copy_bytes())
     assert background["harmony"]["scales"][0]["id"] == "sync.scale"
     assert background["tracks"][0]["clips"][1]["notes"][0]["id"] == selected_note
     assert host.notice(limited_tool.subscription_id, 1)["projectRevision"] == 2
@@ -60,13 +69,25 @@ def main():
     expect_error(lambda: host.publish_committed(2, {"notes": narrow}), "SDK.INVALID_ARGUMENT")
     assert host.project_revision == 2
     assert host.publish_committed(2, views(original)) == 3
-    assert host.notice(note_tool.subscription_id, 1)["projectRevision"] == 3
+    undo_notice = host.notice(note_tool.subscription_id, 1)
+    assert undo_notice["projectRevision"] == 3
+    assert client.notify(undo_notice)
+    assert not client.notify(update)
+    assert not client.accept(refreshed) and client.snapshot is None
+    after_undo = host.read(note_tool.subscription_id, 3)
+    assert client.accept(after_undo)
+    assert client.snapshot.view.copy_bytes() == original.copy_bytes()
+    client.disconnect()
+    assert not client.accept(after_undo)
+    assert not client.notify(undo_notice)
+    assert client.read_request() is None and client.snapshot is None
     assert host.read(note_tool.subscription_id, 2).view.copy_bytes() == original.copy_bytes()
     assert host.notice(note_tool.subscription_id, 3) is None
     host.unsubscribe(note_tool.subscription_id)
     expect_error(lambda: host.read(note_tool.subscription_id, 3), "SDK.STALE_ARTIFACT")
     reopened = host.subscribe("score")
     assert reopened.subscription_id != note_tool.subscription_id and reopened.project_revision == 3
+    assert not ProjectSyncClient(reopened).notify(undo_notice)
     host.close()
     expect_error(lambda: host.read(reopened.subscription_id, 3), "SDK.STALE_ARTIFACT")
     print(json.dumps({"editRevision": 2, "undoRevision": 3, "visibleNote": selected_note, "backgroundScale": "sync.scale"},

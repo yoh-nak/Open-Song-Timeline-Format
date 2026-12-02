@@ -398,6 +398,31 @@ plan_draft_velocity_clip_edits(candidates: Sequence[Mapping[str, object]], targe
 
 [宣言 / Source](../../../sdk/python/src/ostf_sdk/_tool_velocity.py#L207) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#note-split-editing) · [実際の呼び出し / Example](../../../sdk/python/tests/test_tool_negotiation.py#L162)
 
+## ProjectSyncClient
+
+**使う場面 / When to use**　Toolの裏側のビューを更新しながら遅延した応答を破棄したい。
+
+**得られるもの / Outcome**　最新の通知と購読に一致した完全なビューだけを使い、切断時はビューを無効にできる。
+
+**仕様分野 / Area**　[OSTF Tools](../../../docs/OVERVIEW.md#tools)
+
+Track the latest readable view of one Tool subscription.
+
+~~~python
+ProjectSyncClient
+~~~
+
+**公開メンバー / Members**
+
+- `__init__(self, initial: ProjectSyncSnapshot)`
+- `snapshot: ProjectSyncSnapshot | None (property)` — 編集画面に、ホストが現在保持している状態と改訂を表示する。 Return a fresh view, or None during refresh and after disconnect.
+- `notify(self, notice: Mapping[str, object]) -> bool` — Invalidate the view on a newer notice for this subscription.
+- `read_request(self) -> dict[str, str | int] | None` — Return the subscription and minimum revision for the host snapshot reader.
+- `accept(self, snapshot: ProjectSyncSnapshot) -> bool` — ホストが権限と編集範囲を確認した提案を受理する。 Accept only a complete reply satisfying the latest outstanding refresh.
+- `disconnect(self) -> None` — Hide the view and ignore all late replies; reconnect with a new client.
+
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_tool_project_sync.py#L107)
+
 ## ProjectSyncHost
 
 **使う場面 / When to use**　同じ曲を開いている複数のToolへ確定済みの編集を知らせたい。
