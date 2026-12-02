@@ -8,7 +8,7 @@ SDKの正式リリースは、OSTF Toolsの共通編集・同期・適合試験�
 
 WindowsのVST3参照試験では、購読を切り替えたときにホストが旧通知を破棄し、新しい読み取り範囲の改訂に追従することを確認した。次は独立DAWの制御経路で、同じ購読切り替えを編集、保存、Undoと組み合わせて照合する。 [ネイティブ試験の図](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#verify-a-queued-notice-across-a-subscription-change)
 
-JavaScriptとPythonのホストSDKに購読の差し替えを追加した。WindowsのVST3参照試験では、スケール編集の保存とUndoの結果を読み取り範囲の異なるToolで照合した。両SDKの素材付きOSTFP例では、再読込したSQLiteの改訂を次の保存条件に使い、競合時は外部保存と手元の未保存編集を保持した。次は再読込後の保存応答を失ったとき、SQLiteに記録した保存結果を使って復旧できるかを確認する。 [OSTFPの改訂管理の図](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#reload-an-ostfp-and-carry-its-storage-revision-forward)
+JavaScriptとPythonのホストSDKに購読の差し替えを追加した。WindowsのVST3参照試験では、スケール編集の保存とUndoの結果を読み取り範囲の異なるToolで照合した。両SDKの素材付きOSTFP例で、再読込後の競合から外部保存と手元の未保存編集を保護した。JavaScriptでは、応答を失った保存結果を別のSQLite接続から確認した。次はPythonでも再現し、別の接続が次の改訂を確定した場合を確認する。 [保存結果の照会図](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#recover-a-save-response-after-reload)
 
 ## AIへの接続・切断
 

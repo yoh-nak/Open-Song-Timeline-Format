@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 再読込後に失われた保存応答をSQLiteで確認する
+
+developの441674cdから、JavaScriptの参照例で音声付きOSTFPを再読込したあとの最初の保存応答を破棄し、応答が失われた状況を再現した。別のSQLite接続から操作ID・保存前の改訂・書き込んだバイト列を指定して保存結果を照会し、再書き込みや追加の同期通知なしで、保存済みの改訂と内容を確認した。Windows VST3のCore単体とPython比較付きOSTFPの試験が通過した。Python側での応答消失、競合相手が次の改訂を確定した後の照会、第三者DAW、通常ファイルでの復旧は未検証。SDKの正式リリースは保留。次は `examples/sdk/tools-editing/project_sync_reload.py` に応答消失を追加する。 [保存結果の照会図](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#recover-a-save-response-after-reload)
+
 ## 音声付きOSTFPの再読込と保存競合を両SDKで照合
 
 developのa55eefa2から、`examples/sdk/tools-editing/project_sync_reload.py` を追加した。JavaScriptとPythonが別々のSQLiteで、外部の曲名変更を再読込して保存し、同じバイト列で保存先の改訂だけが進んだ場合も次の保存条件に引き継いだ。その後の競合では手元の編集と先に保存されたファイルを保持した。保存済み・未保存・競合相手が保存した3つのOSTFPで、WAVを含む全ZIPメンバーの名前と内容が一致した。Windows VST3参照例のCore単体と音声付きOSTFPの両方が通過した。第三者DAWと通常ファイルの保存復旧は未検証。SDKの正式リリースは保留。次は `examples/sdk/tools-editing/project-sync-saved.mjs` で再読込後の保存応答を失うケースを追加し、SQLiteの保存結果を照会する。 [図と試験手順](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#reload-an-ostfp-and-carry-its-storage-revision-forward)

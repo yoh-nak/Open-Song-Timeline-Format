@@ -88,3 +88,5 @@ Cuando otro gestor guarda primero, se conserva el paquete más reciente. Los fal
 La prueba OSTFP conserva la revisión de SQLite leída con el paquete recargado. Si otra escritura se adelanta, se preservan tanto el paquete más reciente como la edición local. [Diagrama de recarga y revisión](../../../../../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#reload-an-ostfp-and-carry-its-storage-revision-forward)
 
 Las pruebas de JavaScript y Python comparan cada miembro ZIP del paquete guardado, la versión local sin guardar y el paquete guardado por la otra conexión.
+
+El ejemplo de JavaScript también simula la pérdida de la respuesta de guardado. El gestor consulta el comprobante desde otra conexión SQLite y adopta la revisión confirmada sin volver a escribir. [Diagrama de consulta del comprobante](../../../../../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#recover-a-save-response-after-reload)

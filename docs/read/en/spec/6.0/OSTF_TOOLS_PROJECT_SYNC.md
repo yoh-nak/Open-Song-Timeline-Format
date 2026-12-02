@@ -81,3 +81,5 @@ The competing-writer case preserves the newer saved package. Failed saves and re
 The OSTFP test carries forward the SQLite revision read with the reloaded package. A competing write after a reload protects the newer package and leaves the local edit available. [Reload and storage revision diagram](../../../../../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#reload-an-ostfp-and-carry-its-storage-revision-forward)
 
 The JavaScript and Python runs also compare every ZIP member of the saved package, the unsaved local version and the package saved by the competing writer.
+
+The JavaScript example also simulates a lost Save response. The manager reads the receipt from a second SQLite connection and accepts the committed revision without writing again. [Save receipt sequence](../../../../../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#recover-a-save-response-after-reload)

@@ -64,6 +64,8 @@ The JavaScript and Python external session managers can explicitly load a verifi
 
 The JavaScript and Python audio-bearing OSTFP references carry the SQLite storage revision forward from the accepted reload. Both exercise a successful Save, a byte-identical reload at a newer storage revision, and a later competing write. ZIP member names and contents match across bindings for the saved, local unsaved and competing packages. [OSTFP storage revision test](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#reload-an-ostfp-and-carry-its-storage-revision-forward)
 
+The JavaScript reference simulates a lost response after the first post-reload Save and reads its durable receipt through an independent SQLite connection. [Save receipt sequence](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#recover-a-save-response-after-reload)
+
 ## OSTF Tools editing profile
 
 The [editing interoperability specification](../spec/6.0/OSTF_TOOLS_EDITING_PROFILE.md) defines required DAW operations and saved musical equivalence. The reference exercise runs the same tool against JavaScript and Python hosts with standalone Core and Score-only OSTFP. The Windows exercise additionally runs a native VST3 and tests revision-checked SQLite commit, reopen and Undo in the Python host. The external adapter exercise verifies the acceptance interface with a reference loopback. A third-party DAW must run the same cases through its actual Save and Undo operations.

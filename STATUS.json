@@ -32,12 +32,13 @@
   },
   "ostfDawExtensionExternalSession": {
     "branch": "develop",
-    "baseCommit": "a55eefa2",
-    "status": "ostfp-reload-storage-revision-cross-binding-verified",
+    "baseCommit": "441674cd",
+    "status": "ostfp-post-reload-save-receipt-reference-verified",
     "contract": "spec/6.0/OSTF_DAW_EXTENSION_DRAFT.ja.md#external-session",
     "verification": "JavaScript and Python SQLite examples verified explicit reload from the same storage, refusal of unsaved and stale revisions, no-op reload, projection failure preservation, notification of changed views, clearing Undo history, rejection of previously applied proposals and the next conditional save using the reloaded baseline. The native OSTFP conflict and cross-process examples also passed. Native DAW and plain-file save recovery remain open.",
     "ostfpReloadVerification": "JavaScript and Python independently reloaded an audio-bearing OSTFP, saved using the observed SQLite revision, adopted a newer storage revision for identical bytes without a project notice, and retained the local edit and winning package after a competing write. All ZIP member names and contents matched across both bindings for the saved, unsaved and winning artifacts.",
-    "next": "Extend examples/sdk/tools-editing/project-sync-saved.mjs to simulate losing the Save acknowledgement after accepting a reloaded OSTFP baseline and reconcile the exact write through the SQLite receipt."
+    "ostfpSaveReceiptVerification": "The JavaScript reference discarded the first Save response after reload, read the durable receipt through a separate SQLite connection, and confirmed the saved revision and bytes without another Save or Project Sync notice. The Core and cross-binding audio-bearing OSTFP runs passed.",
+    "next": "Extend examples/sdk/tools-editing/project_sync_reload.py to recover the same post-reload operation receipt and verify recovery when a later writer has already advanced the SQLite revision."
   },
   "ostfDawExtensionInterop": {
     "branch": "develop",

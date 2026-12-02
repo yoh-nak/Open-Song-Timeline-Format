@@ -180,6 +180,8 @@ async function verifyReloadBaseline(storage) {
   const initial = baseline.bytes;
   await prepare(baseline.bytes);
   const attempts = [];
+  let recoveredReceipt;
+  const competing = new SqliteEfficientCheckpointStorage(database, limit);
   const session = new ExternalOstfSession("reload-native-reference", baseline.bytes, artifact => {
     const views = preparedViews.get(artifact);
     assert.ok(views);
@@ -187,12 +189,19 @@ async function verifyReloadBaseline(storage) {
   }, async (before, after) => {
     assert.deepEqual(before.copyBytes(), baseline.bytes.copyBytes());
     attempts.push(baseline.revision);
-    const result = await storage.replace(namespace, baseline.revision, after);
+    const expectedStorageRevision = baseline.revision;
+    const operationId = "save-after-reload-" + attempts.length;
+    let result = await storage.replace(namespace, expectedStorageRevision, after, operationId);
+    if (attempts.length === 1) {
+      // Discard the direct response to emulate losing the acknowledgement after the write.
+      result = await competing.readSaveReceipt(namespace, expectedStorageRevision, after, operationId);
+      recoveredReceipt = result;
+    }
+    if (!result) return false;
     if (result.state !== "saved") return false;
     baseline = { revision: result.revision, bytes: after };
     return true;
   });
-  const competing = new SqliteEfficientCheckpointStorage(database, limit);
   try {
     const editor = session.join("title", new Map([["title", (artifact, payload) => titleEdit(artifact, decode(payload))]]));
     const observer = session.join("notes");
@@ -209,7 +218,9 @@ async function verifyReloadBaseline(storage) {
     assert.equal(await session.save(), 3);
     assert.equal(attempts.at(-1), external.revision);
     const saved = await reopen();
+    assert.deepEqual(recoveredReceipt, { state: "saved", revision: saved.revision });
     assert.deepEqual(saved.bytes.copyBytes(), session.exportSnapshot().artifact.copyBytes());
+    assert.equal(session.notice(observer.subscriptionId, 3), undefined);
 
     const sameBytes = await saveExternally(baseline.bytes);
     assert.notEqual(sameBytes.revision, baseline.revision);
@@ -232,7 +243,7 @@ async function verifyReloadBaseline(storage) {
     assert.equal(stored.revision, winner.revision);
     assert.deepEqual(stored.bytes.copyBytes(), winner.bytes.copyBytes());
     await verifyPackageEdit(original, stored.bytes);
-    console.log("PASS: OSTFP reload uses the matching storage revision, and a later writer wins without losing the local edit");
+    console.log("PASS: OSTFP reload uses the matching storage revision, recovers a lost Save response, and preserves both versions on conflict");
     if (python) await verifyPythonReload(initial, saved.bytes, local.artifact, stored.bytes);
   } finally {
     session.close();

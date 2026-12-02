@@ -88,3 +88,5 @@ Windows 参考测试从 VST3 获取添加音阶的提案，将编辑后的 Core 
 OSTFP 测试将随包读出的 SQLite 修订用作下一次保存的条件。重新加载后若发生写入冲突，较新的包和本地编辑都会保留。 [重新加载和存储修订流程图](../../../../../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#reload-an-ostfp-and-carry-its-storage-revision-forward)
 
 JavaScript 和 Python 测试会逐一核对已保存的包、本地未保存的版本和另一连接所保存的包中的每个 ZIP 成员。
+
+JavaScript 示例还模拟了保存响应丢失。管理器通过另一个 SQLite 连接读取保存回执，采用已提交的修订，无需再次写入。 [保存回执查询流程图](../../../../../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#recover-a-save-response-after-reload)
