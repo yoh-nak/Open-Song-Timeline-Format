@@ -181,6 +181,7 @@ async function verifyReloadBaseline(storage) {
   await prepare(baseline.bytes);
   const attempts = [];
   let recoveredReceipt;
+  let intervening;
   const competing = new SqliteEfficientCheckpointStorage(database, limit);
   const session = new ExternalOstfSession("reload-native-reference", baseline.bytes, artifact => {
     const views = preparedViews.get(artifact);
@@ -194,11 +195,14 @@ async function verifyReloadBaseline(storage) {
     let result = await storage.replace(namespace, expectedStorageRevision, after, operationId);
     if (attempts.length === 1) {
       // Discard the direct response to emulate losing the acknowledgement after the write.
+      const committed = await competing.read(namespace);
+      assert.deepEqual(committed.bytes.copyBytes(), after.copyBytes());
+      intervening = await saveExternally(await titleEdit(after, "Intervening external title"), committed.revision);
       result = await competing.readSaveReceipt(namespace, expectedStorageRevision, after, operationId);
+      assert.deepEqual(result, { state: "saved", revision: committed.revision });
       recoveredReceipt = result;
     }
-    if (!result) return false;
-    if (result.state !== "saved") return false;
+    if (result?.state !== "saved") return false;
     baseline = { revision: result.revision, bytes: after };
     return true;
   });
@@ -217,34 +221,39 @@ async function verifyReloadBaseline(storage) {
       encode("First local save after reload")), 3);
     assert.equal(await session.save(), 3);
     assert.equal(attempts.at(-1), external.revision);
-    const saved = await reopen();
-    assert.deepEqual(recoveredReceipt, { state: "saved", revision: saved.revision });
-    assert.deepEqual(saved.bytes.copyBytes(), session.exportSnapshot().artifact.copyBytes());
+    const saved = session.exportSnapshot().artifact;
+    assert.equal(baseline.revision, recoveredReceipt.revision);
+    assert.notEqual(baseline.revision, intervening.revision);
+    const current = await reopen();
+    assert.equal(current.revision, intervening.revision);
+    assert.deepEqual(current.bytes.copyBytes(), intervening.bytes.copyBytes());
     assert.equal(session.notice(observer.subscriptionId, 3), undefined);
+    assert.equal(reload(3, intervening), 4);
+    assert.deepEqual(decode(session.read(editor.subscriptionId, 4).view), { title: "Intervening external title" });
 
     const sameBytes = await saveExternally(baseline.bytes);
     assert.notEqual(sameBytes.revision, baseline.revision);
-    assert.equal(reload(3, sameBytes), 3);
-    assert.equal(session.notice(observer.subscriptionId, 3), undefined);
-    assert.equal(await session.apply(editor.subscriptionId, 3, "second-after-reload", "title",
-      encode("Unsaved title after reload")), 4);
+    assert.equal(reload(4, sameBytes), 4);
+    assert.equal(session.notice(observer.subscriptionId, 4), undefined);
+    assert.equal(await session.apply(editor.subscriptionId, 4, "second-after-reload", "title",
+      encode("Unsaved title after reload")), 5);
 
     const winner = await saveExternally(await titleEdit(sameBytes.bytes, "Later external title"));
     const local = session.exportSnapshot();
-    assert.throws(() => reload(4, winner), /unsaved session/);
+    assert.throws(() => reload(5, winner), /unsaved session/);
     await assert.rejects(session.save(),
       error => error instanceof SdkError && error.diagnostic.code === "SDK.STALE_ARTIFACT");
     assert.deepEqual(attempts, [external.revision, sameBytes.revision]);
-    assert.equal(session.savedRevision, 3);
-    assert.equal(session.revision, 4);
-    assert.equal(session.notice(observer.subscriptionId, 4), undefined);
+    assert.equal(session.savedRevision, 4);
+    assert.equal(session.revision, 5);
+    assert.equal(session.notice(observer.subscriptionId, 5), undefined);
     assert.deepEqual(session.exportSnapshot().artifact.copyBytes(), local.artifact.copyBytes());
     const stored = await reopen();
     assert.equal(stored.revision, winner.revision);
     assert.deepEqual(stored.bytes.copyBytes(), winner.bytes.copyBytes());
     await verifyPackageEdit(original, stored.bytes);
-    console.log("PASS: OSTFP reload uses the matching storage revision, recovers a lost Save response, and preserves both versions on conflict");
-    if (python) await verifyPythonReload(initial, saved.bytes, local.artifact, stored.bytes);
+    console.log("PASS: historic Save receipt recovered after a newer OSTFP commit; explicit reload and stale Save preserved the right versions");
+    if (python) await verifyPythonReload(initial, saved, intervening.bytes, local.artifact, stored.bytes);
   } finally {
     session.close();
     competing.close();
@@ -256,8 +265,8 @@ async function verifyReloadBaseline(storage) {
     return revision;
   }
 
-  async function saveExternally(artifact) {
-    const result = await competing.replace(namespace, baseline.revision, artifact);
+  async function saveExternally(artifact, expectedStorageRevision = baseline.revision) {
+    const result = await competing.replace(namespace, expectedStorageRevision, artifact);
     assert.equal(result.state, "saved");
     const checkpoint = await reopen();
     assert.equal(checkpoint.revision, result.revision);
@@ -266,12 +275,12 @@ async function verifyReloadBaseline(storage) {
   }
 }
 
-async function verifyPythonReload(initial, saved, local, winner) {
+async function verifyPythonReload(initial, saved, intervening, local, winner) {
   const path = join(workspace, "initial-reload.ostfp");
   await writeFile(path, initial.copyBytes(), { flag: "wx" });
   const runner = fileURLToPath(new URL("./project_sync_reload.py", import.meta.url));
   execFileSync(python, [runner, path, workspace], { stdio: "inherit", timeout: 35_000 });
-  for (const [name, expected] of [["saved", saved], ["local", local], ["winner", winner]]) {
+  for (const [name, expected] of [["saved", saved], ["intervening", intervening], ["local", local], ["winner", winner]]) {
     const actual = ByteSequence.capture(await readFile(join(workspace, "python-reload-" + name + ".ostfp")), limit);
     const jsArchive = await inspectPackage(expected);
     const pyArchive = await inspectPackage(actual);
@@ -282,7 +291,7 @@ async function verifyPythonReload(initial, saved, local, winner) {
       assert.ok(actualBytes.equals(expectedBytes), `${name}: ${member} differs between the bindings`);
     }
   }
-  console.log("PASS: Python and JavaScript agree on the saved, local and winning OSTFP members after reload");
+  console.log("PASS: Python and JavaScript agree on all four OSTFP snapshots after receipt recovery and reload");
 }
 
 async function prepare(artifact) {

@@ -43,30 +43,40 @@ def run(source, output):
     with closing(sdk.SqliteEfficientCheckpointStorage(database, LIMIT)) as storage:
         with closing(sdk.SqliteEfficientCheckpointStorage(database, LIMIT)) as competing:
             assert storage.replace(NAMESPACE, None, original).state == "saved"
-            baseline = storage.read(NAMESPACE)
+            initial = storage.read(NAMESPACE)
+            baseline_revision, baseline_bytes = initial.revision, initial.bytes
             attempts = []
+            intervening = None
 
             def replace(before, after):
-                nonlocal baseline
-                assert before.copy_bytes() == baseline.bytes.copy_bytes()
-                attempts.append(baseline.revision)
-                result = storage.replace(NAMESPACE, baseline.revision, after)
-                if result.state != "saved":
+                nonlocal baseline_revision, baseline_bytes, intervening
+                expected = baseline_revision
+                assert before.copy_bytes() == baseline_bytes.copy_bytes()
+                attempts.append(expected)
+                operation = f"save-after-reload-{len(attempts)}"
+                result = storage.replace(NAMESPACE, expected, after, operation)
+                if len(attempts) == 1:
+                    # An external commit lands before recovery of the discarded response.
+                    committed = competing.read(NAMESPACE)
+                    assert committed.bytes.copy_bytes() == after.copy_bytes()
+                    intervening = save_externally(title_edit(after, "Intervening external title"), committed.revision)
+                    result = competing.read_save_receipt(NAMESPACE, expected, after, operation)
+                    assert result is not None and result.state == "saved" and result.revision == committed.revision
+                if result is None or result.state != "saved":
                     return False
-                baseline = storage.read(NAMESPACE)
-                assert baseline.revision == result.revision and baseline.bytes.copy_bytes() == after.copy_bytes()
+                baseline_revision, baseline_bytes = result.revision, after
                 return True
 
-            session = sdk.ExternalOstfSession("python-reload-reference", baseline.bytes, project, replace)
+            session = sdk.ExternalOstfSession("python-reload-reference", baseline_bytes, project, replace)
 
             def reload(expected_revision, checkpoint):
-                nonlocal baseline
+                nonlocal baseline_revision, baseline_bytes
                 revision = session.reload_saved(expected_revision, checkpoint.bytes)
-                baseline = checkpoint
+                baseline_revision, baseline_bytes = checkpoint.revision, checkpoint.bytes
                 return revision
 
-            def save_externally(artifact):
-                result = competing.replace(NAMESPACE, baseline.revision, artifact)
+            def save_externally(artifact, expected):
+                result = competing.replace(NAMESPACE, expected, artifact)
                 assert result.state == "saved"
                 checkpoint = storage.read(NAMESPACE)
                 assert checkpoint.revision == result.revision
@@ -76,31 +86,38 @@ def run(source, output):
                 editor = session.join("title", {
                     "title": lambda artifact, payload: title_edit(artifact, json.loads(payload.copy_bytes())),
                 }).subscription_id
-                external = save_externally(title_edit(baseline.bytes, "Reloaded external title"))
+                external = save_externally(title_edit(baseline_bytes, "Reloaded external title"), baseline_revision)
                 assert reload(1, external) == session.saved_revision == 2
                 assert session.notice(editor, 1)["projectRevision"] == 2
                 assert json.loads(session.read(editor, 2).view.copy_bytes()) == {"title": "Reloaded external title"}
                 assert session.apply(editor, 2, "first-after-reload", "title", encode("First local save after reload")) == 3
                 assert session.save() == 3
                 assert attempts[-1] == external.revision
-                saved = storage.read(NAMESPACE).bytes
-
-                same_bytes = save_externally(baseline.bytes)
-                assert same_bytes.revision != baseline.revision
-                assert reload(3, same_bytes) == 3
+                saved = session.export_snapshot()[1]
+                current = storage.read(NAMESPACE)
+                assert baseline_revision != intervening.revision == current.revision
+                assert current.bytes.copy_bytes() == intervening.bytes.copy_bytes()
                 assert session.notice(editor, 3) is None
-                assert session.apply(editor, 3, "second-after-reload", "title", encode("Unsaved title after reload")) == 4
-                winner = save_externally(title_edit(same_bytes.bytes, "Later external title"))
-                stale(lambda: reload(4, winner))
+                assert reload(3, intervening) == 4
+                assert json.loads(session.read(editor, 4).view.copy_bytes()) == {"title": "Intervening external title"}
+
+                same_bytes = save_externally(baseline_bytes, baseline_revision)
+                assert same_bytes.revision != baseline_revision
+                assert reload(4, same_bytes) == 4
+                assert session.notice(editor, 4) is None
+                assert session.apply(editor, 4, "second-after-reload", "title", encode("Unsaved title after reload")) == 5
+                winner = save_externally(title_edit(same_bytes.bytes, "Later external title"), same_bytes.revision)
+                stale(lambda: reload(5, winner))
                 stale(session.save)
                 assert attempts == [external.revision, same_bytes.revision]
-                assert session.saved_revision == 3 and session.revision == 4
-                assert session.notice(editor, 4) is None
+                assert session.saved_revision == 4 and session.revision == 5
+                assert session.notice(editor, 5) is None
                 assert storage.read(NAMESPACE).revision == winner.revision
                 assert storage.read(NAMESPACE).bytes.copy_bytes() == winner.bytes.copy_bytes()
                 revision, local = session.export_snapshot()
-                assert revision == 4
+                assert revision == 5
                 for name, artifact in (("python-reload-saved.ostfp", saved),
+                                       ("python-reload-intervening.ostfp", intervening.bytes),
                                        ("python-reload-local.ostfp", local),
                                        ("python-reload-winner.ostfp", winner.bytes)):
                     with (output / name).open("xb") as stream:

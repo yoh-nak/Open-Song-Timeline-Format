@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 新しい保存のあとでも元の保存結果を確認する
+
+developの5508eff6から、JavaScriptとPythonの音声付きOSTFP参照例で、保存応答を破棄した直後に別接続で異なる曲名を保存した。照会では元の操作の改訂を確認でき、SQLiteには新しい方のファイルが残った。新しい曲名は明示的な再読込で表示された。両言語で4つのOSTFPスナップショットの全同梱ファイルがバイト単位で一致し、Windows VST3のCore単体と音声付きOSTFPの試験が通過した。第三者DAWと通常ファイルの復旧は未検証。SDKの正式リリースは保留。次は `examples/sdk/tools-editing/project-sync-saved.mjs` で再読込時にビューの生成が失敗した場合、SQLiteの改訂を維持して再試行できることを確認する。 [保存結果の照会図](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#recover-a-save-response-after-reload)
+
 ## 再読込後に失われた保存応答をSQLiteで確認する
 
 developの441674cdから、JavaScriptの参照例で音声付きOSTFPを再読込したあとの最初の保存応答を破棄し、応答が失われた状況を再現した。別のSQLite接続から操作ID・保存前の改訂・書き込んだバイト列を指定して保存結果を照会し、再書き込みや追加の同期通知なしで、保存済みの改訂と内容を確認した。Windows VST3のCore単体とPython比較付きOSTFPの試験が通過した。Python側での応答消失、競合相手が次の改訂を確定した後の照会、第三者DAW、通常ファイルでの復旧は未検証。SDKの正式リリースは保留。次は `examples/sdk/tools-editing/project_sync_reload.py` に応答消失を追加する。 [保存結果の照会図](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#recover-a-save-response-after-reload)

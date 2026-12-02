@@ -120,22 +120,25 @@ sequenceDiagram
     Note over Manager: Keep the unsaved local edit
 ```
 
-Give the `--ostfp` run a Python executable to repeat the reload and competing-write sequence with the Python SDK. The reference run compares every ZIP member in the successful Save, the unsaved local snapshot and the package saved by the other writer.
+Give the `--ostfp` run a Python executable to repeat the reload and competing-write sequence with the Python SDK. The reference run compares every ZIP member in four snapshots, including the intervening external Save, the manager's Save, the unsaved local edit and the final external Save.
 
 ### Recover a Save response after reload
 
-In the JavaScript example, the first Save after reload commits to SQLite and its direct response is discarded. The manager looks up the operation ID, expected storage revision and exact written bytes through a second connection. The receipt lets it use the committed revision without another write or a Project Sync notice.
+In the JavaScript and Python examples, SQLite commits the first Save after reload and its direct response is discarded. Before the manager checks the receipt, another connection saves a different title. The manager looks up its operation ID, expected storage revision and exact written bytes. The receipt confirms the revision of that operation. The current storage revision and the newer song title remain in SQLite. An explicit reload makes that title visible to subscribers.
 
 ```mermaid
 sequenceDiagram
     participant Manager as Session manager
     participant Save as SQLite write connection
-    participant Read as Second SQLite connection
+    participant Other as Other SQLite connection
     Manager->>Save: Save the OSTFP against the revision read at reload
     Note over Save: Commit the package and receipt together
     Save--xManager: Save response lost
-    Manager->>Read: Look up operation ID, prior revision and written bytes
-    Read-->>Manager: Return the committed revision
+    Other->>Save: Save a different title at a newer revision
+    Manager->>Other: Look up operation ID, prior revision and written bytes
+    Other-->>Manager: Return the original operation's revision
+    Manager->>Save: Read the latest package for explicit reload
+    Save-->>Manager: Return the newer package and revision
 ```
 
 ### Verify a queued notice across a subscription change

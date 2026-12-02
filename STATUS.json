@@ -32,13 +32,13 @@
   },
   "ostfDawExtensionExternalSession": {
     "branch": "develop",
-    "baseCommit": "441674cd",
-    "status": "ostfp-post-reload-save-receipt-reference-verified",
+    "baseCommit": "5508eff6",
+    "status": "ostfp-post-reload-historical-receipt-cross-binding-verified",
     "contract": "spec/6.0/OSTF_DAW_EXTENSION_DRAFT.ja.md#external-session",
     "verification": "JavaScript and Python SQLite examples verified explicit reload from the same storage, refusal of unsaved and stale revisions, no-op reload, projection failure preservation, notification of changed views, clearing Undo history, rejection of previously applied proposals and the next conditional save using the reloaded baseline. The native OSTFP conflict and cross-process examples also passed. Native DAW and plain-file save recovery remain open.",
     "ostfpReloadVerification": "JavaScript and Python independently reloaded an audio-bearing OSTFP, saved using the observed SQLite revision, adopted a newer storage revision for identical bytes without a project notice, and retained the local edit and winning package after a competing write. All ZIP member names and contents matched across both bindings for the saved, unsaved and winning artifacts.",
-    "ostfpSaveReceiptVerification": "The JavaScript reference discarded the first Save response after reload, read the durable receipt through a separate SQLite connection, and confirmed the saved revision and bytes without another Save or Project Sync notice. The Core and cross-binding audio-bearing OSTFP runs passed.",
-    "next": "Extend examples/sdk/tools-editing/project_sync_reload.py to recover the same post-reload operation receipt and verify recovery when a later writer has already advanced the SQLite revision."
+    "ostfpSaveReceiptVerification": "Both references discarded the first Save response after reload. After a separate connection saved a different title, the lookup returned the original operation revision while SQLite retained the newer package. An explicit reload exposed the newer title. All ZIP members in the four saved and unsaved snapshots matched across bindings.",
+    "next": "In examples/sdk/tools-editing/project-sync-saved.mjs, verify a failed view projection during a clean OSTFP reload leaves the original SQLite token attached and that a later explicit retry advances it."
   },
   "ostfDawExtensionInterop": {
     "branch": "develop",

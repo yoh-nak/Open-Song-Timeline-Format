@@ -89,4 +89,4 @@ OSTFPの試験では、再読込したパッケージと一緒に取得したSQL
 
 JavaScriptとPythonの試験では、保存済みのパッケージ、手元の未保存版、競合相手が保存したパッケージの全ZIPメンバーを照合します。
 
-JavaScriptの例では保存応答が失われる状況も再現します。管理役は別のSQLite接続から保存結果を取得し、再書き込みせずに確定済みの改訂を採用します。 [保存結果の照会図](../../../../../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#recover-a-save-response-after-reload)
+両SDKの例では、保存応答が失われた間に別のSQLite接続が新しい曲名を保存します。管理役は記録から自分の保存結果を確認し、明示的な再読込で新しい曲名を表示します。 [保存結果の照会図](../../../../../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#recover-a-save-response-after-reload)

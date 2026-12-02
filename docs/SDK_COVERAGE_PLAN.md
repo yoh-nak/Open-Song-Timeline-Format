@@ -64,7 +64,7 @@ The JavaScript and Python external session managers can explicitly load a verifi
 
 The JavaScript and Python audio-bearing OSTFP references carry the SQLite storage revision forward from the accepted reload. Both exercise a successful Save, a byte-identical reload at a newer storage revision, and a later competing write. ZIP member names and contents match across bindings for the saved, local unsaved and competing packages. [OSTFP storage revision test](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#reload-an-ostfp-and-carry-its-storage-revision-forward)
 
-The JavaScript reference simulates a lost response after the first post-reload Save and reads its durable receipt through an independent SQLite connection. [Save receipt sequence](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#recover-a-save-response-after-reload)
+Both references recover the first post-reload Save receipt through an independent SQLite connection after a later commit stores a different title. Receipt recovery preserves the newer stored package, and subscribers see its title after an explicit reload. [Save receipt sequence](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#recover-a-save-response-after-reload)
 
 ## OSTF Tools editing profile
 

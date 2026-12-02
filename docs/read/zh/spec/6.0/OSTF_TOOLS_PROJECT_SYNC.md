@@ -89,4 +89,4 @@ OSTFP 测试将随包读出的 SQLite 修订用作下一次保存的条件。重
 
 JavaScript 和 Python 测试会逐一核对已保存的包、本地未保存的版本和另一连接所保存的包中的每个 ZIP 成员。
 
-JavaScript 示例还模拟了保存响应丢失。管理器通过另一个 SQLite 连接读取保存回执，采用已提交的修订，无需再次写入。 [保存回执查询流程图](../../../../../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#recover-a-save-response-after-reload)
+两个示例都模拟了保存响应丢失后，另一条 SQLite 连接写入新版本的情况。管理器用回执确认自己的写入，再显式重新加载以显示新曲名。 [保存回执查询流程图](../../../../../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#recover-a-save-response-after-reload)
