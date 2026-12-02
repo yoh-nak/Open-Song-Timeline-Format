@@ -1,12 +1,12 @@
 {
   "ostfDawExtensionInterop": {
     "branch": "develop",
-    "baseCommit": "a5d84237",
-    "status": "development-draft",
+    "baseCommit": "02997877",
+    "status": "read-sync-profile-draft-with-in-process-evidence",
     "contract": "spec/6.0/OSTF_DAW_EXTENSION_DRAFT.ja.md",
     "scope": "File import, host project read, committed revision sync and edit proposals for instruments, effects and other DAW extensions.",
-    "verification": "Checked draft and reader links and STATUS.json parsing. No new SDK implementation or extension binding was exercised.",
-    "next": "Build an import and read/sync reference fixture for a singing instrument and an audio effect on the same project. Verify scope, revision, disconnect and playback behavior before negotiating a specific transport."
+    "verification": "TypeScript SDK 0.12.0-dev.0 build and DAW extension reference example passed. Checked import isolation, vocal/effect scope, commit and Undo, stale replies, revocation, reconnect and empty view. Existing Tools Project Sync JavaScript example also passed. No real-time audio, native VST3 or M4L transport or host write-back was exercised.",
+    "next": "Define and verify the first host binding for bounded read and sync. Start from sdk/cpp/include/ostf/tools_project_sync_vst3_draft.hpp and replay the scope, stale-reply and revocation cases in examples/sdk/daw-extensions/read-sync.mjs with separate native reference clients."
   },
   "ostfToolsGuide": {
     "languages": [

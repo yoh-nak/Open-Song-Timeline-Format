@@ -22,7 +22,7 @@ The development builds of the JavaScript and Python SDKs render static tanh satu
 
 ## OSTF interoperability for DAW extensions
 
-The [DAW extension draft](../spec/6.0/OSTF_DAW_EXTENSION_DRAFT.ja.md) specifies optional file import, project read, committed revision sync and edit proposals for instruments, effects and other extensions. Existing OSTF Tools sync trials provide evidence only for their tested scope. The broader draft has no dedicated SDK APIs or verified VST3 or M4L bindings yet.
+The [DAW extension draft](../spec/6.0/OSTF_DAW_EXTENSION_DRAFT.ja.md) specifies optional file import, project read, committed revision sync and edit proposals for instruments, effects and other extensions. The [read and sync reference example](../examples/sdk/daw-extensions/README.md) uses existing TypeScript Project Sync and lyric-window APIs to verify separate authorized views, commit/Undo, stale replies and revocation in one process. Dedicated bindings for VST3 and M4L and host edit transactions remain open.
 
 ## OSTF Tools Project Sync
 

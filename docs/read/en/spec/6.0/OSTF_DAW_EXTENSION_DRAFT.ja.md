@@ -12,4 +12,4 @@
 
 A singing instrument chooses one note trigger source per part and outputs audio to the mixer. An effect uses host audio plus authorized context such as tempo or song sections. Each prepares data off the real-time audio path. Normal audio output does not persist project edits. Neither a VST3 installation nor JSON sharing implies live host support. The draft defines runtime behavior. Dedicated transport bindings and independent interoperability still need verification.
 
-[Full Japanese draft and diagram](../../../../../spec/6.0/OSTF_DAW_EXTENSION_DRAFT.ja.md)
+Revision 1 of the read and sync profile defines negotiated scopes, Source Tick ranges, response limits, revision-pinned views and revocation. The reference exercise gives a singing instrument the lyrics and an effect the section timing, then checks that both refresh after the host edit and Undo. [Full Japanese draft and diagram](../../../../../spec/6.0/OSTF_DAW_EXTENSION_DRAFT.ja.md) · [Reference exercise](../../../../../examples/sdk/daw-extensions/README.md)

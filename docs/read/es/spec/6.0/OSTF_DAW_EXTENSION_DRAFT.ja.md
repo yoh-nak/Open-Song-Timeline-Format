@@ -12,4 +12,4 @@
 
 Un instrumento vocal elige una sola fuente de notas por parte y envía audio al mezclador. Un efecto usa el audio del DAW y datos autorizados, como el tempo o las secciones. Ambos preparan los datos fuera del procesamiento de audio en tiempo real. La salida de audio ordinaria no modifica el proyecto guardado. Instalar un VST3 o compartir JSON no garantiza la conexión en vivo. El borrador define el comportamiento en ejecución. Queda por verificar cada forma de conexión y la interoperabilidad independiente.
 
-[Borrador completo en japonés y diagrama](../../../../../spec/6.0/OSTF_DAW_EXTENSION_DRAFT.ja.md)
+La revisión 1 del perfil de lectura y sincronización define el alcance, los intervalos en ticks de origen, el tamaño máximo de la respuesta, las vistas vinculadas a una revisión y la revocación de permisos. El ejemplo entrega la letra al instrumento vocal y la duración de la sección al efecto, y comprueba que ambos se actualicen después de editar y deshacer. [Borrador completo en japonés y diagrama](../../../../../spec/6.0/OSTF_DAW_EXTENSION_DRAFT.ja.md) · [Ejemplo de referencia](../../../../../examples/sdk/daw-extensions/README.md)
