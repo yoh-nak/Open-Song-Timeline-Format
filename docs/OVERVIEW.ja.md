@@ -6,6 +6,8 @@
 
 ![楽曲文書・制作情報・アプリ間契約の関係](images/ostf-overview-ja.svg)
 
+[DAW・プラグインからAIに接続する方法を図で見る](../spec/6.0/OSTF_AI_CONNECTION_DRAFT.ja.md#ai-connection-diagram)
+
 [OSTF非対応DAWで使うOSTFプラグイン](#daw-extensions)
 
 [DAWのトラックはどこに保存される？](#daw-tracks) · [トラックのインプットからアウトプットまで](#track-connections) · [曲とDAWの情報はJSONのどこに入る？](#song-storage) · [JSON仕様を全パラメーターの図で見る](#schema-trees) · [MIDI 2.0・DAWproject・MusicXMLとの受け渡し](guides/ja/score.md#format-exchange) · [メロディー・コーラス・歌詞・歌唱表現を一緒に見る](guides/ja/score.md#vocal-arrangement) · [Lite／Coreで保存できるもの](#lite-or-core) · [制作・共同作業の保存先](#storage-owners) · [Web・デスクトップ・サーバーのSDK選び](#choose-sdk)

@@ -1,12 +1,12 @@
 {
   "ostfAiConnection": {
     "branch": "develop",
-    "baseCommit": "3d466939",
-    "status": "development-draft",
+    "baseCommit": "6788d9a5",
+    "status": "in-process-sdk-verified",
     "contract": "spec/6.0/OSTF_AI_CONNECTION_DRAFT.ja.md",
     "figures": "docs/images/ai-connection",
-    "verification": "Rendered four localized figures and checked guide links and status JSON. Dedicated SDK connection behavior and provider interoperability are unverified.",
-    "next": "Create a mock provider exercise for scoped submit, stale replies on disconnect, cancellation acknowledgement and reconnecting to the same job."
+    "verification": "Overview links to the existing illustrated draft from all four language editions. TypeScript/JavaScript and Python mock examples verify scope, caller isolation, stale replies after disconnect, cancellation acknowledgement and reconnecting to the same job without resubmitting.",
+    "next": "Bind sdk/typescript/src/ai-connection.ts and sdk/python/src/ostf_sdk/_ai_connection.py to a reference Generation Exchange adapter. Verify actual message identity and provider authorization."
   },
   "ostfDawExtensionIllustratedGuide": {
     "branch": "develop",

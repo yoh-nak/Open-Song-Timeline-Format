@@ -58,6 +58,30 @@ await adoptDraftRenderReplacementCandidate(storage, namespace, maxBytes, adoptio
 
 [宣言 / Source](../../../sdk/typescript/src/native-adoption.ts#L75) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#draft-ostfp-to-54) · [実際の呼び出し / Example](../../../sdk/typescript/tests/bytes.test.mjs#L808)
 
+## AiConnectionManager
+
+**使う場面 / When to use**　DAWとプラグインから許可されたAI接続を再利用し、切断後に同じ生成ジョブを照会したい。
+
+**得られるもの / Outcome**　接続元・提供元・送信範囲を照合し、切断後の古い応答や二重送信を防ぐ。
+
+**仕様分野 / Area**　[Generation](../../../docs/OVERVIEW.md#generation) · [DAW extensions](../../../docs/OVERVIEW.md#daw-extensions)
+
+Trusted application-side lifecycle for AI provider adapters. No network or credentials.
+
+~~~js
+AiConnectionManager
+~~~
+
+**公開メンバー / Members**
+
+- `instance.connect(grant, transport)` — 認可済みの提供元と利用範囲を登録し、呼び出し元専用の接続IDを取得する。 Register an authorized, negotiated grant and an adapter already bound to that provider.
+- `instance.disconnect(clientId, connectionId)` — End the grant immediately; any provider job may continue.
+- `instance.submit(clientId, connectionId, request)` — 承認済みのデータだけを送り、応答したジョブの状態を確認する。 Send immutable bytes whose disclosure the application has already approved.
+- `instance.status(clientId, connectionId, requestId)` — 同じ依頼と提供元の仕事を照会し、新たな生成を開始せずに状態を確認する。 Check an existing job with a current grant for the same client, route and scope.
+- `instance.cancel(clientId, connectionId, requestId)` — 提供元に取り消しを依頼し、結果が確認できたかを判別する。 Ask to cancel; only a provider response with state cancelled confirms cancellation.
+
+[宣言 / Source](../../../sdk/typescript/src/ai-connection.ts#L28) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#manage-a-shared-ai-connection)
+
 ## attachBaselineGenerationContext
 
 **使う場面 / When to use**　作成した5.4生成Contextをプロジェクトと一緒に渡したい。

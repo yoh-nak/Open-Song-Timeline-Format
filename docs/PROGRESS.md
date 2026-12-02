@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## OverviewのAI接続図とSDKの共通接続管理
+
+developの6788d9a5から、Overview冒頭に4言語のAI接続図へのリンクを置き、TypeScript／JavaScriptとPythonに同一プロセス用の接続管理役を追加した。模擬提供元で範囲外送信、別の呼び出し元、切断後の応答、重複送信、再接続時の同じ仕事の照会、取消未確認と取消済みの区別を検証した。次は参照アダプターを既存のGeneration Exchangeの実メッセージに接続する。提供元の認証、実DAW接続、プロセス再起動後の復帰は未検証。SDKの正式リリースは保留。 [図](OVERVIEW.ja.md#generation) · [参照例](../examples/sdk/daw-extensions/README.md#connect-to-a-mock-ai-provider)
+
 ## AI接続・切断を共通仕様として草案化
 
 developの3d466939から、DAWと拡張機能のAI接続、送信権限、候補の採用、切断と取消、既存ジョブへの再接続を図解付き草案に追加した。4言語の図と案内リンクを確認。SDK変更と実サービスへの接続はこの工程の対象外。次は模擬提供元で接続の失効、遅延応答の破棄、取消確認、同じジョブへの再接続を再現する。 [AI接続・切断仕様案](../spec/6.0/OSTF_AI_CONNECTION_DRAFT.ja.md)

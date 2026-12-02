@@ -8,6 +8,7 @@
 
 | Public name | Declaration |
 |---|---|
+| `AiConnectionManager` | [ai-connection.ts](typescript/src/ai-connection.ts#L28) |
 | `ArtifactIdentity` | [index.ts](typescript/src/index.ts#L17) |
 | `AudioModelPlaybackError` | [package.ts](typescript/src/package.ts#L4872) |
 | `BaselineAudioRenderReplayOptions` | [conversion.ts](typescript/src/conversion.ts#L1095) |
@@ -416,6 +417,7 @@
 
 | Public name | Declaration |
 |---|---|
+| `AiConnectionManager` | [_ai_connection.py](python/src/ostf_sdk/_ai_connection.py#L65) |
 | `ArtifactIdentity` | [__init__.py](python/src/ostf_sdk/__init__.py#L90) |
 | `AudioModelPlaybackError` | [_package.py](python/src/ostf_sdk/_package.py#L5430) |
 | `BaselineActiveGenerationContextDiagnostic` | [_generation_exchange.py](python/src/ostf_sdk/_generation_exchange.py#L476) |

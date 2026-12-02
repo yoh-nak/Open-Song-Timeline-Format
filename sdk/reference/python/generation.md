@@ -64,6 +64,31 @@ adopt_draft_render_replacement_candidate(storage: EfficientCheckpointStorage, na
 
 [宣言 / Source](../../../sdk/python/src/ostf_sdk/_native_adoption.py#L81) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#draft-ostfp-to-54) · [実際の呼び出し / Example](../../../sdk/python/tests/test_bytes.py#L1359)
 
+## AiConnectionManager
+
+**使う場面 / When to use**　DAWとプラグインから許可されたAI接続を再利用し、切断後に同じ生成ジョブを照会したい。
+
+**得られるもの / Outcome**　接続元・提供元・送信範囲を照合し、切断後の古い応答や二重送信を防ぐ。
+
+**仕様分野 / Area**　[Generation](../../../docs/OVERVIEW.md#generation) · [DAW extensions](../../../docs/OVERVIEW.md#daw-extensions)
+
+Manage authorized AI connections in one application event loop.
+
+~~~python
+AiConnectionManager
+~~~
+
+**公開メンバー / Members**
+
+- `__init__(self) -> None`
+- `connect(self, grant: _Grant, transport: _Transport) -> str` — 認可済みの提供元と利用範囲を登録し、呼び出し元専用の接続IDを取得する。 Register an authorized grant and an adapter bound to its provider.
+- `disconnect(self, client_id: str, connection_id: str) -> None` — Revoke the connection immediately. Provider jobs may continue.
+- `submit(self, client_id: str, connection_id: str, request: _Request) -> _Job` — 承認済みのデータだけを送り、応答したジョブの状態を確認する。 Send immutable bytes whose disclosure the application has approved.
+- `status(self, client_id: str, connection_id: str, request_id: str) -> _Job` — 同じ依頼と提供元の仕事を照会し、新たな生成を開始せずに状態を確認する。 Check the recorded request through the same authorized provider route.
+- `cancel(self, client_id: str, connection_id: str, request_id: str) -> _Job` — 提供元に取り消しを依頼し、結果が確認できたかを判別する。 Request cancellation. Only provider state 'cancelled' confirms it.
+
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_ai_connection.py#L65) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#manage-a-shared-ai-connection)
+
 ## attach_baseline_generation_context
 
 **使う場面 / When to use**　作成した5.4生成Contextをプロジェクトと一緒に渡したい。

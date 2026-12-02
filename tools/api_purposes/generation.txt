@@ -31,3 +31,4 @@ inspectGenerationCandidateBinding GenerationCandidateBinding correlateGeneration
 commitGenerationProviderCandidate GenerationProviderCandidateResult | generation | サービスから返す生成候補をジョブに記録したい | 確定結果を取得し、依頼と結び付いた候補として受け渡せる。
 inspectGenerationProjectArtifact GenerationProjectArtifactInspection | generation | 生成交換で参照されたプロジェクト資料を確認したい | 与えられた資料を検査し、候補や依頼の参照先との照合に利用できる。
 saveGenerationProviderCheckpoint restoreGenerationProviderCheckpoint GenerationProviderCheckpoint | generation | 生成サービスの停止後に受付状態やジョブを引き継ぎたい | チェックポイントを保存し、再開時にサービスの記録を復元できる。
+AiConnectionManager | generation daw-extensions | DAWとプラグインから許可されたAI接続を再利用し、切断後に同じ生成ジョブを照会したい | 接続元・提供元・送信範囲を照合し、切断後の古い応答や二重送信を防ぐ。

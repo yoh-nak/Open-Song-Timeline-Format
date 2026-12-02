@@ -386,3 +386,7 @@ __all__ += ["ProjectSyncClient", "ProjectSyncHost", "ProjectSyncSnapshot"]
 from ._external_session import ExternalOstfSession
 
 __all__ += ["ExternalOstfSession"]
+
+from ._ai_connection import AiConnectionManager
+
+__all__ += ["AiConnectionManager"]

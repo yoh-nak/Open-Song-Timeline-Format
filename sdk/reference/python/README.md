@@ -45,7 +45,7 @@ print([(n.id, n.sound_slot_id) for n in notes])  # [('pickup', None), ('hit', 'b
 - [ツールを発見し、編集を提案する / Discover tools and propose edits](tools.md) (41)
 - [差分を交換してトランザクションを保存する / Exchange changes and persist transactions](exchange.md) (54)
 - [セッションの参加・同期・再開を扱う / Inspect and resume sessions](sessions.md) (15)
-- [生成の入力・候補・採用を追う / Track generation inputs, candidates and adoption](generation.md) (83)
+- [生成の入力・候補・採用を追う / Track generation inputs, candidates and adoption](generation.md) (84)
 - [演奏表現と信号処理を扱う / Interpret expression and process audio](audio.md) (5)
 - [対応能力・根拠・再現性を確かめる / Check capabilities and reproducibility](evidence.md) (22)
 - [Liteファイルを読み、版や形式を変換する / Read Lite and convert formats](migrate.md) (93)
@@ -579,6 +579,7 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 - [adopt_draft_dsp_fallback_replacement](generation.md#adopt_draft_dsp_fallback_replacement)
 - [adopt_draft_generation_candidate](generation.md#adopt_draft_generation_candidate)
 - [adopt_draft_render_replacement_candidate](generation.md#adopt_draft_render_replacement_candidate)
+- [AiConnectionManager](generation.md#aiconnectionmanager)
 - [attach_baseline_generation_context](generation.md#attach_baseline_generation_context)
 - [author_baseline_generation_context](generation.md#author_baseline_generation_context)
 - [author_draft_generation_candidate](generation.md#author_draft_generation_candidate)
@@ -703,6 +704,7 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 
 [全体図での位置 / Role](../../../docs/OVERVIEW.md#daw-extensions)
 
+- [AiConnectionManager](generation.md#aiconnectionmanager)
 - [ExternalOstfSession](sessions.md#externalostfsession)
 
 ### Profiles & Evidence
@@ -767,6 +769,7 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 - [adopt_draft_generation_candidate](generation.md#adopt_draft_generation_candidate) — 確認した生成候補をプロジェクトに採用したい
 - [adopt_draft_render_replacement_candidate](generation.md#adopt_draft_render_replacement_candidate) — 古いレンダーを検査済み候補に差し替えたい
 - [advance_efficient_proposal_status](exchange.md#advance_efficient_proposal_status) — 提案がどの段階にあるかを記録し、相手に伝えたい
+- [AiConnectionManager](generation.md#aiconnectionmanager) — DAWとプラグインから許可されたAI接続を再利用し、切断後に同じ生成ジョブを照会したい
 - [append_candidate_history_snapshot](migrate.md#append_candidate_history_snapshot) — 現在のプロジェクトに戻れるチェックポイントを残したい
 - [append_candidate_history_snapshot_and_reissue_evidence](archive.md#append_candidate_history_snapshot_and_reissue_evidence) — 現在のプロジェクトに戻れるチェックポイントを残したい
 - [ArtifactIdentity](bytes.md#artifactidentity) — 別の保存時点や転送先のデータが元のバイト列と同じか照合したい

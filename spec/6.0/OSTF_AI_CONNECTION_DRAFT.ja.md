@@ -4,6 +4,8 @@
 
 **開発草案。** DAW、OSTF Tools、音源やエフェクトなどの拡張機能がAIを使うときの接続、権限、切断、再接続を定める。AIが候補を作る仕事そのものは既存のGeneration Exchangeを使う。接続はAIへ依頼できる状態を作り、採用は曲を管理するアプリケーションが候補を反映する操作とする。
 
+<a id="ai-connection-diagram"></a>
+
 ![四つの利用環境からのAI接続経路と、依頼・切断・再接続の流れ](../../docs/images/ai-connection/ja.svg)
 
 ## 利用環境と曲の管理
@@ -67,4 +69,4 @@ Generation Exchangeの依頼、状態、取消、候補の契約と、Generative
 | 再接続と再送 | 同じ利用者・提供元の既存ジョブを安全に照会し、重複依頼を作らない。別提供元へ同じデータを自動転送しない |
 | 管理役による採用 | OSTF対応DAW、プラグインが管理する作業コピー、または外部の共有セッションのうち、対象の曲を管理する側が現在の改訂を確認して採用を確定する |
 
-次は模擬提供元を使い、送信範囲、切断中の遅延応答、取消確認、既存ジョブの復帰を再現する。この草案の接続機能のSDK実装や実サービスとの相互運用は未検証。
+TypeScript／JavaScriptとPythonのSDKに、同一プロセスで複数の呼び出し元を扱う接続管理役を実装した。模擬提供元に対して、範囲外送信の拒否、切断後の応答の破棄、取消の確認、同じ仕事の照会を検証した。SDKに渡す権限はアプリの認可・利用許可の確定後に登録する。提供元の認証、実際のGeneration Exchange搬送、候補の採用、プロセス再起動後の復帰、実DAWでの接続は別工程で検証する。 [API](../../sdk/API_REFERENCE.md#manage-a-shared-ai-connection) · [再現手順](../../examples/sdk/daw-extensions/README.md#connect-to-a-mock-ai-provider)

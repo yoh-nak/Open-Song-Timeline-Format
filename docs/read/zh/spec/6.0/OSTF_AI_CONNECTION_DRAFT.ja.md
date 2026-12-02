@@ -4,8 +4,12 @@
 
 OSTF 兼容 DAW、OSTF Tools、其他 DAW 中的 OSTF 插件和独立应用可共用连接流程。连接管理器先确认提供方、授权和能力，再发送已批准范围内的音乐数据。若提供方支持，可通过登录或托管连接免去手动输入密钥。DAW 或外部会话管理器负责确认采纳并保存歌曲。
 
+<a id="ai-connection-diagram"></a>
+
 ![DAW 与插件共用的 AI 连接约定](../../../../images/ai-connection/zh.svg)
 
 断开连接后停止新请求并丢弃迟到的回复，但任务可能仍在运行。取消需要提供方确认。重新连接后先查询同一获准访问的任务。
 
 [完整日语草案](../../../../../spec/6.0/OSTF_AI_CONNECTION_DRAFT.ja.md)
+
+TypeScript/JavaScript 与 Python SDK 提供进程内连接管理器，已用模拟提供方验证。 [API 与支持范围](../../../../../sdk/API_REFERENCE.md#manage-a-shared-ai-connection)

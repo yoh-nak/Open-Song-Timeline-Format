@@ -4,8 +4,12 @@
 
 Los DAW compatibles con OSTF, OSTF Tools, los plugins en otros DAW y las aplicaciones externas comparten el ciclo de conexión. El gestor comprueba el proveedor, la autorización y las capacidades antes de enviar datos musicales delimitados. Si el proveedor lo permite, el inicio de sesión o una conexión administrada evitan introducir una clave manualmente. El DAW o el gestor de sesión externo decide si incorpora una propuesta y guarda la canción.
 
+<a id="ai-connection-diagram"></a>
+
 ![Conectar DAW y plugins a un proveedor de IA](../../../../images/ai-connection/es.svg)
 
 La desconexión detiene nuevos envíos y descarta respuestas tardías. Un trabajo puede seguir activo. La cancelación requiere confirmación del proveedor. Al volver a conectar se comprueba el mismo trabajo autorizado.
 
 [Borrador completo en japonés](../../../../../spec/6.0/OSTF_AI_CONNECTION_DRAFT.ja.md)
+
+Los SDK de TypeScript/JavaScript y Python incluyen un gestor dentro de un proceso, verificado con un proveedor simulado. [API y funciones disponibles](../../../../../sdk/API_REFERENCE.md#manage-a-shared-ai-connection)

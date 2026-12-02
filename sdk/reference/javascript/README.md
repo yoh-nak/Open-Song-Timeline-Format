@@ -44,7 +44,7 @@ console.log(notes.map(n => n.id)); // ["second-out-note", "pickup", "hit"]
 - [ツールを発見し、編集を提案する / Discover tools and propose edits](tools.md) (30)
 - [差分を交換してトランザクションを保存する / Exchange changes and persist transactions](exchange.md) (30)
 - [セッションの参加・同期・再開を扱う / Inspect and resume sessions](sessions.md) (13)
-- [生成の入力・候補・採用を追う / Track generation inputs, candidates and adoption](generation.md) (47)
+- [生成の入力・候補・採用を追う / Track generation inputs, candidates and adoption](generation.md) (48)
 - [演奏表現と信号処理を扱う / Interpret expression and process audio](audio.md) (4)
 - [対応能力・根拠・再現性を確かめる / Check capabilities and reproducibility](evidence.md) (21)
 - [Liteファイルを読み、版や形式を変換する / Read Lite and convert formats](migrate.md) (48)
@@ -362,6 +362,7 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 - [adoptDraftDspFallbackReplacement](generation.md#adoptdraftdspfallbackreplacement)
 - [adoptDraftGenerationCandidate](generation.md#adoptdraftgenerationcandidate)
 - [adoptDraftRenderReplacementCandidate](generation.md#adoptdraftrenderreplacementcandidate)
+- [AiConnectionManager](generation.md#aiconnectionmanager)
 - [attachBaselineGenerationContext](generation.md#attachbaselinegenerationcontext)
 - [authorBaselineGenerationContext](generation.md#authorbaselinegenerationcontext)
 - [authorDraftGenerationCandidate](generation.md#authordraftgenerationcandidate)
@@ -436,6 +437,7 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 
 [全体図での位置 / Role](../../../docs/OVERVIEW.md#daw-extensions)
 
+- [AiConnectionManager](generation.md#aiconnectionmanager)
 - [ExternalOstfSession](sessions.md#externalostfsession)
 
 ### Profiles & Evidence
@@ -491,6 +493,7 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 - [adoptDraftGenerationCandidate](generation.md#adoptdraftgenerationcandidate) — 確認した生成候補をプロジェクトに採用したい
 - [adoptDraftRenderReplacementCandidate](generation.md#adoptdraftrenderreplacementcandidate) — 古いレンダーを検査済み候補に差し替えたい
 - [advanceEfficientProposalStatus](exchange.md#advanceefficientproposalstatus) — 提案がどの段階にあるかを記録し、相手に伝えたい
+- [AiConnectionManager](generation.md#aiconnectionmanager) — DAWとプラグインから許可されたAI接続を再利用し、切断後に同じ生成ジョブを照会したい
 - [appendCandidateHistorySnapshot](migrate.md#appendcandidatehistorysnapshot) — 現在のプロジェクトに戻れるチェックポイントを残したい
 - [appendCandidateHistorySnapshotAndReissueEvidence](archive.md#appendcandidatehistorysnapshotandreissueevidence) — 現在のプロジェクトに戻れるチェックポイントを残したい
 - [assembleEfficientBlob](exchange.md#assembleefficientblob) — 分割転送した素材を受信側で復元したい

@@ -4,6 +4,22 @@
 
 [全体図と仕様分野別API索引 / Ecosystem map and API areas](../docs/OVERVIEW.md)
 
+## Manage a shared AI connection
+
+Use `AiConnectionManager` in the trusted control process of a DAW, plug-in host, or companion application. One manager can serve several callers, with a separate authorized grant for each caller. Obtain consent and negotiate provider capabilities first. The adapter owns provider authentication, the network or local runtime, and validation of Generation Exchange messages and artifacts.
+
+| Method | Required inputs and result |
+| --- | --- |
+| `connect` | Authorized client, provider, endpoint, principal, scope, supported operations, byte limit, expiration (Unix milliseconds), and adapter. Returns a fresh local connection ID. It sends no music data |
+| `submit` | The caller, active connection, and an approved request ID, scope ID, operation and immutable [owned byte snapshot](#byte-and-identity-apis). Returns a provider job snapshot with request ID, job ID, sequence and state. The caller must supply only bytes approved for this scope and destination |
+| `disconnect` | The owning caller and connection ID. Revokes that connection locally, including replies still in flight. Existing jobs can continue at the provider |
+| `status` | The owning caller, an authorized active connection to the original provider and scope, and the known request ID. Asks the adapter to identify the existing job, passing the job ID when known. No new submission is issued |
+| `cancel` | The same identity inputs as `status`, plus a provider adapter that supports cancellation. A returned state of `cancelled` confirms it. Other states do not mean the job was cancelled |
+
+Provider callbacks are asynchronous. In TypeScript/JavaScript, the input fields are `clientId`, `providerId`, `endpointId`, `principalId`, `scopeId`, `operations`, `maxBytes` and `expiresAtMs`. Python uses the equivalent snake_case fields. `submit(request)` receives the approved request fields and bytes. Optional `status(requestId, knownJobId)` and `cancel(requestId, knownJobId)` only act on existing jobs. Adapters must verify message identity, caller permissions and any errors before returning a normalized job snapshot. An adapter unable to look up a request with no known job ID reports failure without re-submitting.
+
+The application supplies authenticated caller identities and must not expose the manager object directly as a plug-in capability. A scope ID represents an application-defined project instance and authorized data range. The manager checks its identity and the byte bound. The application creates the scoped payload and prompts for approval. Old, foreign, expired or conflicting replies are rejected with `SDK.STALE_ARTIFACT`, duplicated submissions with `SDK.IDEMPOTENCY_CONFLICT`, and unavailable adapter operations with `SDK.UNSUPPORTED_FORMAT`. Invalid requests and replies report `SDK.INVALID_ARGUMENT` or `SDK.INVALID_STRUCTURE`. State and job lookup records live in memory for the lifetime of the manager. Candidate bytes, persistent recovery and provider authentication belong to their respective integrations. [Draft and diagram](../spec/6.0/OSTF_AI_CONNECTION_DRAFT.ja.md#ai-connection-diagram) · [Mock-provider examples](../examples/sdk/daw-extensions/README.md#connect-to-a-mock-ai-provider)
+
 ## Share an external OSTF session
 
 Use `ExternalOstfSession` in the trusted manager when multiple DAW extensions must review and update one external Core score without relying on a DAW's OSTF integration. Give each participant a separate subscription and a projection with only the data it may read. The caller validates the input format when opening a file and supplies scope-aware projectors and operation handlers that validate target and scope and return a complete preserved artifact. The manager assigns a unique session instance ID, authorizes participation and transmits invalidation or disconnect events to clients.
