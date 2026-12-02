@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 管理役の再起動後に保存済みスコアから復帰
+
+developの452f9f8eから、JavaScriptの共有セッション例を別々の管理役プロセスで実行した。SQLiteに保存した改訂2のスコアをバイト単位で復元し、保存していない改訂3の編集は復帰後に現れなかった。旧購読IDを拒否し、新しい購読で改訂1から開始した。復帰前後でSQLiteの改訂は同じだった。JavaScriptのプロセス間例と両言語の既存の共有セッション例が通過した。実DAWは未検証。次は同じSQLite保存先を開いた別の管理役が先に保存した場合の競合を確認する。SDKの正式リリースは保留。 [図と手順](../examples/sdk/daw-extensions/README.md#reopen-a-saved-score-after-restarting-the-manager)
+
 ## DAW拡張機能の共有セッションを独立プロセスで検証
 
 developの0a728950から、JavaScriptの参照例で編集側とエフェクト側を別プロセスに分けた。エフェクト側は曲名編集後にセクション時刻だけを最新改訂で読み直し、別のプロセスの購読IDによる取得、未許可の編集、遅延した旧ビューは拒否された。セッションを開き直すと新しい購読が必要になった。JavaScriptのプロセス間試験と、両言語の既存の共有セッション例を実行した。新セッションはメモリ内で開き直した。次は管理役を別プロセスで再起動し、SQLiteの保存済みスコアから復帰を検証する。実DAWと正式リリースは保留。 [図と手順](../examples/sdk/daw-extensions/README.md#connect-independent-participants)

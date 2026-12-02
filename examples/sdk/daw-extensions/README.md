@@ -187,4 +187,24 @@ sequenceDiagram
     Manager-->>Effect: Section timing at revision 2
 ```
 
-The manager rejects an edit from the effect and a read using the editor's subscription on the effect channel. After the session closes, an explicit new connection obtains a new subscription. The reopened example retains the latest score in memory and starts a new revision sequence. These checks use local Node.js IPC. Native plug-in transport and manager restart from durable storage require separate verification. [Shared session draft](../../../spec/6.0/OSTF_DAW_EXTENSION_DRAFT.ja.md#external-session)
+The manager rejects an edit from the effect and a read using the editor's subscription on the effect channel. Each check uses local Node.js IPC. [Shared session draft](../../../spec/6.0/OSTF_DAW_EXTENSION_DRAFT.ja.md#external-session)
+
+### Reopen a saved score after restarting the manager
+
+The same command launches a first manager, saves the edited title to SQLite at session revision 2 and makes a further edit at revision 3 without saving it. After the first manager exits, a separate manager process opens the SQLite checkpoint. The example compares the recovered score bytes with the expected saved edit and checks that the checkpoint revision is unchanged by reopening.
+
+```mermaid
+sequenceDiagram
+    participant Old as First manager
+    participant Store as SQLite checkpoint
+    participant New as New manager
+    participant Client as New participant connection
+    Old->>Store: Save the score at session revision 2
+    Note over Old: Edit revision 3 in memory, then exit
+    New->>Store: Open the saved score
+    Store-->>New: Exact saved bytes
+    Client->>New: Explicitly join with a fresh grant
+    New-->>Client: New subscription and revision 1
+```
+
+The reopened document starts a fresh session at revision 1. Earlier subscription IDs are rejected. The SQLite checkpoint contains the score bytes. Undo history and uncommitted views belong to the former manager's memory. Native plug-in transport is a separate verification step. [Save and reopen draft](../../../spec/6.0/OSTF_DAW_EXTENSION_DRAFT.ja.md#external-session)

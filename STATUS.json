@@ -32,11 +32,11 @@
   },
   "ostfDawExtensionExternalSession": {
     "branch": "develop",
-    "baseCommit": "0a728950",
-    "status": "loopback-ipc-participants-verified",
+    "baseCommit": "452f9f8e",
+    "status": "sqlite-manager-process-restart-verified",
     "contract": "spec/6.0/OSTF_DAW_EXTENSION_DRAFT.ja.md#external-session",
-    "verification": "Both in-process examples and the JavaScript Node IPC reference passed. Independent editor and effect processes verified scoped edit and refresh, channel-bound subscriptions, stale reply rejection, revocation and explicit join after reopening the retained score in a new session. Native DAW and durable manager restart were not exercised.",
-    "next": "Extend examples/sdk/daw-extensions/shared-session-processes.mjs to run the manager in a separate process, restart it against SQLite, and verify the durable revision's score and fresh grants."
+    "verification": "The JavaScript IPC reference ran two successive manager processes against SQLite. The reopened score matched the exact saved bytes, an unsaved edit was excluded, reopening left the storage revision unchanged, and old subscriptions were rejected. In-process JavaScript and Python examples passed. Native DAW was not exercised.",
+    "next": "Add an independent manager process that changes the same SQLite checkpoint before the first manager saves. Verify the first manager rejects the stale write and retains its unsaved score."
   },
   "ostfDawExtensionInterop": {
     "branch": "develop",

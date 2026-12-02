@@ -21,3 +21,5 @@ TypeScript/JavaScript 与 Python SDK 已提供进程内会话管理器，支持�
 读取与同步配置第 1 修订版定义了授权范围、源 Tick 区间、响应大小限制、绑定修订的视图以及权限撤销。参考示例将歌词交给歌声乐器，将段落时长交给效果器，并验证两者在宿主编辑和撤销后都能刷新。 [完整日语草案及流程图](../../../../../spec/6.0/OSTF_DAW_EXTENSION_DRAFT.ja.md) · [参考示例](../../../../../examples/sdk/daw-extensions/README.md)
 
 JavaScript 进程间通信示例将编辑器和效果器分别放在不同进程中。曲名修改后，效果器只刷新段落时间信息。重新打开会话时需要新订阅。 [流程图和示例](../../../../../examples/sdk/daw-extensions/README.md#connect-independent-participants)
+
+新的管理进程从 SQLite 打开乐曲数据，恢复已保存的字节，并开始新的修订序列。未保存的编辑及旧订阅属于原会话。 [重启流程图和示例](../../../../../examples/sdk/daw-extensions/README.md#reopen-a-saved-score-after-restarting-the-manager)
