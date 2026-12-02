@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 復帰した生成ジョブの状態照会と取消を認証付きHTTPで検証
+
+developの6a906c54から、JavaScript参照提供元に状態照会と取消の経路を接続した。取消権限なし・範囲外・別利用者を拒否し、SQLiteへの書き込み直前に失効した場合も改訂が変わらないことを確認した。有効な取消では受付を記録し、処理側が確定した後の照会で初めて `cancelled` が返った。両言語の再起動例とGeneration Exchangeのテストを実行した。実サービス・実DAW・分散保存先は未検証。次はSQLiteへの取消保存後に応答を喪失させ、再認可後の状態照会で受付を復元できるか検証する。SDKの正式リリースは保留。 [図と手順](../examples/sdk/daw-extensions/README.md#check-and-cancel-the-recovered-job)
+
 ## 認証付きHTTPで再起動後の生成ジョブに復帰
 
 developの31a2f7cfから、TypeScript／JavaScriptとPythonの提供元用SDKに復帰認可を確認するコールバックを追加した。TypeScriptのビルド、Generation ExchangeテストのJavaScript 9件・Python 5件、両言語の再起動例が通過した。JavaScriptのローカルHTTPでは、新しい認可で同じジョブを取得し、期限切れ、照会中の失効、別の提供元・曲の範囲・利用者、異なる依頼バイト列を拒否した。復帰による再送とSQLiteの改訂変化はなかった。実サービスの認証と実DAWは未検証。次は `examples/sdk/daw-extensions/generation-ai-restart.mjs` に認証付きの状態照会と取消を接続し、失効後に取消が保存されないことを確かめる。SDKの正式リリースは保留。 [図と手順](../examples/sdk/daw-extensions/README.md#authenticated-recovery-over-http)

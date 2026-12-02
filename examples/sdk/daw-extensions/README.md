@@ -119,6 +119,25 @@ sequenceDiagram
 
 The route takes the requester from the grant and uses the original Submit only as a lookup key. A different requester or altered bytes yields an empty 404. No second Submit is sent and the journal and provider revisions stay the same. The Python example calls the provider directly and tests authorization before the lookup and before the receipt returns. The reference grant is kept in process memory and the HTTP listener uses the local machine only. [Provider lookup contract](../../../sdk/API_REFERENCE.md#resume-an-ai-job-after-restarting-the-client)
 
+### Check and cancel the recovered job
+
+The same example sends status and cancellation through the authenticated control route. The status grant is enough to read the job. Cancellation requires a grant with cancellation permission. The provider checks the grant again in the storage adapter immediately before the synchronous SQLite compare-and-write. If the grant was revoked while the cancellation was pending, the stored revision remains unchanged.
+
+```mermaid
+sequenceDiagram
+    participant Client as DAW client
+    participant Provider as Provider
+    participant Store as SQLite checkpoint
+    Client->>Provider: Cancel with a current grant
+    Provider->>Store: Check grant and save cancellation request
+    Provider-->>Client: Cancellation requested
+    Provider->>Store: Worker confirms cancellation
+    Client->>Provider: Read current job state
+    Provider-->>Client: Cancelled
+```
+
+For an asynchronous or distributed storage system, the application needs an equivalent authorization check at the commit boundary. This example uses one in-memory grant authority and synchronous SQLite. [Shared AI connection contract](../../../sdk/API_REFERENCE.md#manage-a-shared-ai-connection)
+
 ## Manage an external session
 
 Two participant clients share an external Core score without using the DAW as an OSTF host. Both can propose a title edit, while a third client receives only section timings. One manager applies the explicitly confirmed operation by invoking the existing scoped Core title writer. The other editor reads the new title and cannot apply a proposal based on the previous revision. The manager can Undo to the original bytes and export them to a standalone score under a new name.

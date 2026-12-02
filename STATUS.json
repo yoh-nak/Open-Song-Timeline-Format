@@ -9,12 +9,12 @@
   },
   "ostfAiConnection": {
     "branch": "develop",
-    "baseCommit": "31a2f7cf",
-    "status": "loopback-authenticated-generation-recovery-verified",
+    "baseCommit": "6a906c54",
+    "status": "loopback-authenticated-generation-controls-verified",
     "contract": "spec/6.0/OSTF_AI_CONNECTION_DRAFT.ja.md",
     "figures": "docs/images/ai-connection",
-    "verification": "TypeScript build, nine JavaScript and five Python Generation Exchange tests, and both restart examples passed. JavaScript loopback HTTP verified a fresh grant, expiry, in-flight revocation, provider/score/requester isolation and exact Submit matching. Both SDKs check live authorization before a checkpoint read and before returning. Live provider authentication and native DAW binding remain open.",
-    "next": "Extend examples/sdk/daw-extensions/generation-ai-restart.mjs with authenticated status and cancellation. Verify that a revoked or wrong-scope grant cannot change the durable cancellation state and that accepted cancellation remains distinct from a confirmed terminal state."
+    "verification": "Nine JavaScript and five Python Generation Exchange tests and both restart examples passed. JavaScript loopback HTTP status and cancellation rejected missing cancellation permission, wrong scope and a foreign requester. Revocation at the synchronous SQLite write boundary left the checkpoint unchanged. The client distinguished requested from worker-confirmed cancellation. Live provider authentication, native DAW binding and distributed storage remain open.",
+    "next": "In examples/sdk/daw-extensions/generation-ai-restart.mjs, drop the cancellation acknowledgement after the SQLite commit. Verify that reconnecting with fresh authorization and querying status recovers the recorded cancellation without a second write."
   },
   "ostfDawExtensionIllustratedGuide": {
     "branch": "develop",
